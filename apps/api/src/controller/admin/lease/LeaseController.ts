@@ -669,7 +669,9 @@ export const updateLease = async (req: Request, res: Response) => {
 
     const updated = await withCashAndBankTransaction(
       async (tx) => {
-        let occupancyRentChanged = false;
+        // ONE OCCUPANCY PATH (the owner, 23 November 2026, 17:00 section 1): an occupancy edit no
+        // longer moves the rent or the deposit. A switch to owner-occupied used to zero both here,
+        // and to resync the unpaid schedules below because of it; only the request's own rent does.
         if (shouldApplyOccupancy) {
           const occupancyFields = await applyLeaseOccupancyUpdate(tx, {
             companyId,
@@ -677,22 +679,8 @@ export const updateLease = async (req: Request, res: Response) => {
             unitId: existing.unitId,
             startDate: body.startDate ?? existing.startDate,
             input: occupancyInput,
-            currentOccupantType: existing.occupantType,
           });
           data.occupantType = occupancyFields.occupantType;
-          if (
-            occupancyFields.rentAmount !== undefined &&
-            body.rentAmount === undefined
-          ) {
-            data.rentAmount = occupancyFields.rentAmount;
-            occupancyRentChanged = true;
-          }
-          if (
-            occupancyFields.securityDeposit !== undefined &&
-            body.securityDeposit === undefined
-          ) {
-            data.securityDeposit = occupancyFields.securityDeposit;
-          }
         }
 
         // brief 14 D (ledger review F1): the hold and the minimum, re-checked inside the transaction;
@@ -715,7 +703,7 @@ export const updateLease = async (req: Request, res: Response) => {
           row.terminationReason,
         );
 
-        if (rentOrBillingChanged || occupancyRentChanged) {
+        if (rentOrBillingChanged) {
           await syncUnpaidScheduleAmountsFromLease(leaseId, companyId, tx);
         }
 
@@ -781,9 +769,7 @@ export const updateLease = async (req: Request, res: Response) => {
       msg.includes("terminationReason") ||
       msg.includes("active lease") ||
       msg.includes("Unit already") ||
-      msg.includes("owner-occupied") ||
       msg.includes("At least one tenant is required") ||
-      msg.includes("Owner is required") ||
       msg.includes("Owner not found")
     ) {
       return res.status(400).json({ success: false, error: msg });

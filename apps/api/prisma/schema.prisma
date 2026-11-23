@@ -439,8 +439,21 @@ enum UnitStatus {
   MAINTENANCE
 }
 
-/// Derived Occupancy cache on Ownership (RENTAL = rented) — see
-/// utils/occupancy.ts. Written only by syncUnitOccupancy().
+/// Derived Occupancy cache on Ownership — see utils/occupancy.ts. Written only
+/// by syncUnitOccupancy().
+///
+/// ONE OCCUPANCY PATH (the owner, 23 Nov 2026, 17:00 section 1): a Unit is
+/// occupied by a running Lease or it is vacant. OWNER_OCCUPIED is RETIRED and
+/// is never written, exactly as UnitStatus.MAINTENANCE is retired above: the
+/// value stays in the enum only so legacy rows still load. RENTAL is the value
+/// written for every occupied Unit now, and it is kept rather than renamed
+/// because renaming it would rewrite every row to say the same thing.
+///
+/// Retired on measurement, not on assumption: across every database on this
+/// machine there were ZERO rows with OWNER_OCCUPIED and ZERO Leases with
+/// occupantType OWNER, so there is nothing to migrate (his own test: "measure
+/// how many exist before writing a migration - if the answer is zero, there is
+/// no migration").
 enum OccupancyType {
   OWNER_OCCUPIED
   RENTAL
@@ -480,6 +493,18 @@ model RentalProfile {
   @@map("pm_rental_profiles")
 }
 
+/// Who occupies a Unit under a Lease. ONE ANSWER NOW (the owner, 23 Nov 2026,
+/// 17:00 section 1): "From that point everything is a tenant. Even the owner,
+/// if he wants to live in his own unit, is handled as a tenant and as nothing
+/// else." OWNER is RETIRED - never written, kept so legacy rows load - and the
+/// request words that used to ask for it are refused by name in
+/// validation/admin/lease/LeaseValidation.ts rather than coerced, so nobody is
+/// told an answer was saved when it was dropped.
+///
+/// The column itself is deliberately NOT dropped here. Nothing derives
+/// Occupancy from it any more (utils/occupancy.ts ignores it), so it is inert;
+/// removing it is a separate change with its own reason, and "nothing is
+/// deleted" was part of the ruling.
 enum LeaseOccupantType {
   TENANT
   OWNER

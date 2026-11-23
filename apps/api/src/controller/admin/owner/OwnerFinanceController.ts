@@ -262,7 +262,7 @@ export const getOwnerLedger = async (req: Request, res: Response) => {
 
     const mappedOwnerships = ownerships.map((row) => {
       const occupancyType = inferOccupancyType({
-        activeLeaseOccupantType: row.unit.leases[0]?.occupantType ?? null,
+        activeLease: row.unit.leases[0] ?? null,
       });
       const fee = row.unit.feeSettings[0];
       return {

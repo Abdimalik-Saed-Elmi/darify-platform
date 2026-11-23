@@ -209,7 +209,7 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
 
     expect(result.detached).toMatchObject({ module: "sales", roleKind: "SALES_INVENTORY_ITEM", outcome: "DETACHED" });
     expect(result.attached).toMatchObject({ module: "pm", roleKind: "PM_RENTAL_UNIT", outcome: "CONTINUED" });
-    expect(result.listeners.pm).toMatchObject({ occupancy: "RENTED", mandateImplemented: false, mandate: { periodApportionment: "WHOLE_PERIOD" } });
+    expect(result.listeners.pm).toMatchObject({ occupancy: "OCCUPIED", mandateImplemented: false, mandate: { periodApportionment: "WHOLE_PERIOD" } });
 
     const items = await db.salesInventoryItem.findMany({ where: { unitId: U } });
     expect(items.map((i) => i.effectiveTo?.toISOString())).toEqual(["2025-04-01T00:00:00.000Z"]);
@@ -572,22 +572,10 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
     expect(await getOwnerBalance(buyer.userId, C, db as unknown as Tx)).toBe(0);
   });
 
-  it("D4: an owner-occupied Unit (the seller's own OWNER Lease running) is refused until that Lease ends", async () => {
-    const C = await company();
-    const seller = await ownerLogin(C, "Maryan");
-    const buyer = await ownerLogin(C, "Naasir");
-    const U = await unit(C);
-    await openOwnership(db as unknown as Tx, { unitId: U, companyId: C, ownerId: seller.userId, startDate: day("2024-01-01") });
-    const t = await db.tenant.create({ data: { companyId: C, displayName: "Maryan", isActive: true }, select: { id: true } });
-    const l = await db.lease.create({ data: { companyId: C, unitId: U, startDate: day("2024-01-01"), rentAmount: 0, status: "ACTIVE", occupantType: "OWNER" }, select: { id: true } });
-    await db.leaseTenant.create({ data: { leaseId: l.id, tenantId: t.id } });
-    await syncUnitOccupancy(U, db as unknown as Tx);
-    await list(C, U, "2025-02-01");
-    const deal = await closedDeal(C, U, buyer.personId);
-    const before = await snapshot();
-    await expect(handover({ companyId: C, unitId: U, saleRef: deal, to: "pm", transferDate: day("2025-04-01") })).rejects.toMatchObject({ code: "OWNER_OCCUPIED_LEASE_OPEN" });
-    expect(await snapshot()).toEqual(before);
-  });
+  // The D4 test stood here ("an owner-occupied Unit ... is refused until that Lease ends": the code
+  // OWNER_OCCUPIED_LEASE_OPEN, and nothing written). It was DELETED, not loosened: it proved a refusal
+  // for a kind of Lease that one occupancy path withdrew (the owner, 23 November 2026, 17:00
+  // section 1), and the guard it tested is gone from areas/pm/unit-handover.ts with it.
   // ------------------------------------------------- brief 9 section B1 (D7, D1's standing check, D8, R6-LR-I-1)
   /** A let Unit sold on 1 April 2025, with January to March billed and paid under the seller. */
   async function soldLetUnit(names: [string, string]) {

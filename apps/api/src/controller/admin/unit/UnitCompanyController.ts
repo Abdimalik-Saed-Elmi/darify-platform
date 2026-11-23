@@ -12,6 +12,7 @@ import {
   occupancyUnitWhere,
   unitStatusCache,
   withDerivedOccupancy,
+  occupancyWire,
 } from "@/utils/occupancy";
 import logger from "@/utils/logger";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
@@ -310,7 +311,8 @@ export const makeGetCompanyUnitById =
         documents: await signDocumentUrls(unit.documents, { keepVisibility: false }),
         // ----- end brief 9 AC -----
         status: unitStatusCache(occupancy),
-        occupancy,
+        // The WIRE word (occupancyWire): a frozen response, and the web keys its labels off it.
+        occupancy: occupancyWire(occupancy),
         currency: currentLease?.currency || companyCurrencyCode || "USD",
         currentLease,
         currentTenant: primaryBinding?.tenant ?? null,

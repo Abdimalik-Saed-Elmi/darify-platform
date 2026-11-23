@@ -16,6 +16,12 @@
  * ADR-022 + ADR-038 fallback: emails are copied as they are; a Person whose email came from (or
  * equals) an owner's login email is flagged `emailNeedsReview`.
  * ADR-030: soft-deleted sources are included and their flag is carried.
+ *
+ * READS A RETIRED VALUE, ON PURPOSE. One occupancy path (the owner, 23 November 2026, 17:00
+ * section 1) retired occupantType OWNER: nothing writes it any more and the owner-occupier flow that
+ * made these profiles is no longer called. This backfill is about rows that flow ALREADY wrote, so
+ * condition (1) still reads the legacy value; it never writes it. On data with no such Lease the
+ * set is empty and no profile is linked, which is the right answer. Nothing here changed.
  */
 
 export const OWNER_OCCUPIED_LABEL = "Owner-occupied profile for ";

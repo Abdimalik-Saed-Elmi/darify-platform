@@ -1,6 +1,5 @@
 import { openOwnership } from "@/areas/core/ownership.service";
 import type { OccupancyType, Prisma } from "@prisma/client";
-import { UserRole } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { syncUnitOccupancy } from "@/services/unit-occupancy.service";
 
@@ -84,47 +83,17 @@ export async function getActiveOwnershipForUnit(
   });
 }
 
-/**
- * Ensure a Tenant row exists for an owner-occupied lease (no userId link —
- * PROPERTY_OWNER cannot be linked as tenant user). Match by email when possible.
+/*
+ * `ensureTenantProfileForOwner` STOOD HERE AND IS GONE (one occupancy path — the owner, 23 November
+ * 2026, 17:00 section 1). It made the Owner's Tenant profile as a side effect of a Lease create on
+ * the second path. Two reasons it is removed rather than kept dormant:
+ *
+ *   it matched an existing profile BY EMAIL and returned whatever it found, so a profile belonging
+ *   to a different human on the same address silently became the Owner's tenant; and
+ *
+ *   leaving a second, wronger maker beside the real one invites the next caller to pick it.
+ *
+ * The one answer to "who makes the Owner's Tenant profile" is now
+ * `ensureOwnerTenantProfile` (services/owner-tenant-profile.service.ts), which matches on the
+ * Owner's PERSON and is called deliberately rather than from inside a Lease create.
  */
-export async function ensureTenantProfileForOwner(
-  ownerId: string,
-  companyId: string,
-  tx: Prisma.TransactionClient,
-) {
-  const owner = await tx.user.findFirst({
-    where: {
-      id: ownerId,
-      companyId,
-      role: UserRole.PROPERTY_OWNER,
-      isDeleted: false,
-    },
-    select: { id: true, name: true, email: true, phone: true },
-  });
-  if (!owner) {
-    throw new Error("Owner not found");
-  }
-
-  if (owner.email) {
-    const byEmail = await tx.tenant.findFirst({
-      where: {
-        companyId,
-        isDeleted: false,
-        contactEmail: owner.email,
-      },
-    });
-    if (byEmail) return byEmail;
-  }
-
-  return tx.tenant.create({
-    data: {
-      companyId,
-      displayName: owner.name,
-      contactEmail: owner.email,
-      contactPhone: owner.phone ?? undefined,
-      notes: `Owner-occupied profile for ${owner.name}`,
-      isActive: true,
-    },
-  });
-}

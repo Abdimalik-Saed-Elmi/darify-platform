@@ -138,6 +138,18 @@ export const requirePmForWrites = (mount: string): PmWriteGate =>
 
 /** Property Management's mounts: every write below them needs the Company to hold pm. */
 export const PM_GATED_MOUNTS = [
+  /*
+   * ONE ROUTE UNDER /owners IS GATED, and longest-match is what makes that possible (see the note
+   * above: these win over the never-gated list). Added 23 November 2026 after an independent review.
+   *
+   * `/owners` is in NEVER_GATED_MOUNTS for a stated reason - "/owners writes User, which is
+   * platform's" - and an association-only company must keep every screen it paid for. But
+   * `POST /owners/:ownerId/tenant-profile` writes **pm's Tenant** (area-register.ts), so under the
+   * blanket exemption a company with no PM entitlement, or PM read-only, could create PM tenant
+   * profiles here while `POST /admin/tenants` refused them. The mount was right about every other
+   * write under it and wrong about this one, which is exactly the shape longest-match exists for.
+   */
+  "/owners/:ownerId/tenant-profile",
   "/units/:unitId/leases",
   "/units/:unitId/reservations",
   "/units/:unitId/fee-settings",

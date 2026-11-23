@@ -139,6 +139,11 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/services/unit-occupancy.service.ts",
     "src/services/ownership-occupancy.service.ts",
     "src/services/owner-charge.service.ts",
+    // The Owner's Tenant profile (one occupancy path, 23 Nov 2026). pm, because the record it
+    // creates is pm's Tenant; it reads core's Person service, which pm may do (ADR-020). It was
+    // UNMAPPED when first written, and the gate said what that costs: "maps to no area, so the code
+    // check would skip it" - it had never been judged by the area rules at all.
+    "src/services/owner-tenant-profile.service.ts",
     "src/services/rent-payment-unit.service.ts",
     "src/services/rent-invoice-unit.service.ts",
     "src/services/rent-schedule-unit.service.ts", // the owner's ruling C

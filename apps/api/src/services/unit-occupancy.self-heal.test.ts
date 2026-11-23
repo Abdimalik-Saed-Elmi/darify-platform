@@ -28,7 +28,7 @@ describe("syncUnitOccupancy self-heals a stale Unit.status mirror (ledger review
 
   it("profile already OCCUPIED, mirror stale at AVAILABLE: the mirror is rewritten", async () => {
     const { db, unit } = world({ mirror: "AVAILABLE", profile: "OCCUPIED" });
-    expect(await syncUnitOccupancy(unit.id, db.asGlobalClient as unknown as DbClient)).toBe("RENTED");
+    expect(await syncUnitOccupancy(unit.id, db.asGlobalClient as unknown as DbClient)).toBe("OCCUPIED");
     expect(db.all("unit").find((u) => u.id === unit.id)?.status).toBe("OCCUPIED");
     expect(db.all("rentalProfile").find((p) => p.unitId === unit.id)?.status).toBe("OCCUPIED");
   });

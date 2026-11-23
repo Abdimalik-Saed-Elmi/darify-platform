@@ -66,40 +66,62 @@ export const leaseCreateSchema = z
     numberOfMonths: z.coerce.number().int().min(1).max(120).optional().nullable(),
     discountType: optionalTrimmed,
     discountAmount: z.coerce.number().min(0).optional().nullable(),
-    /** TENANT (default) or OWNER (owner-occupied). */
-    occupantType: z.enum(["TENANT", "OWNER"]).optional(),
+    /*
+     * ONE OCCUPANCY PATH (the owner, 23 November 2026, 17:00 section 1). These two words named the
+     * withdrawn distinction, and they are REFUSED BY NAME rather than quietly coerced to TENANT.
+     * Coercing would accept an answer and then drop it, which is the fault this project keeps
+     * finding; refusing tells the caller the one thing they need to know - that the owner occupying
+     * his own unit is now simply the tenant on that unit's lease, so his Person goes in `tenants`.
+     */
+    occupantType: z
+      .literal("TENANT", {
+        error: () =>
+            "Occupancy has one path: every lease has a tenant. An owner living in his own unit is " +
+          "the tenant of that unit - put his Person in tenants and omit occupantType.",
+      })
+      .optional(),
     /** When unit is unassigned: assign owner during lease create. */
     ownerId: z.string().trim().min(1).optional(),
-    occupancyType: z.enum(["OWNER_OCCUPIED", "RENTAL"]).optional(),
+    occupancyType: z
+      .literal("RENTAL", {
+        error: () =>
+            "occupancyType is withdrawn: a unit is occupied by a running lease or it is vacant. " +
+          "Omit it.",
+      })
+      .optional(),
     tenants: z.array(leaseTenantLineSchema).optional(),
   })
   .superRefine((data, ctx) => {
-    const occupantType = data.occupantType ?? "TENANT";
-    const isOwnerOccupied =
-      occupantType === "OWNER" || data.occupancyType === "OWNER_OCCUPIED";
-
-    if (isOwnerOccupied) {
-      if (!data.ownerId) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: "ownerId is required when occupancy type is owner-occupied",
-          path: ["ownerId"],
-        });
-      }
-    } else if (!data.tenants || data.tenants.length < 1) {
+    /*
+     * EVERY LEASE HAS A TENANT, with no exception for the owner. The branch this replaces gave an
+     * owner-occupied lease TWO exemptions nothing else had: no tenant was required, and the rent was
+     * excused from the positivity check below. That pair is what the owner meant by "two modes is two
+     * sets of money rules, and the second one is always the under-tested one".
+     */
+    if (!data.tenants || data.tenants.length < 1) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "At least one tenant is required",
+        message:
+          "At least one tenant is required. An owner living in his own unit is the tenant of that " +
+          "unit: name his Person here.",
         path: ["tenants"],
       });
     }
-    if (!isOwnerOccupied && (data.rentAmount ?? 0) <= 0) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "Rent amount must be positive",
-        path: ["rentAmount"],
-      });
-    }
+    /*
+     * RENT AT ZERO IS NOW A LEASE, AND THE GUARD THAT USED TO CATCH A TYPO IS GONE WITH IT. The
+     * ruling is explicit: "A lease at market rent, a lease at a reduced rent, a lease at zero - all
+     * three are the same record with a different number on it", and "a lease at zero earns zero"
+     * fee. The old rule refused rent <= 0 for every lease that was not owner-occupied, so keeping it
+     * would have made the owner-at-zero case - the exact case this ruling exists to serve -
+     * impossible to record.
+     *
+     * The cost, stated rather than buried: a mistyped 0 on an ordinary tenant lease is no longer
+     * refused here. It cannot be: zero is now a legitimate figure and nothing in the request
+     * distinguishes a deliberate zero from a slip. `rentAmount` is still refused below zero by the
+     * field rule, and the fee computing from the lease means a zero earns zero rather than
+     * misbilling. If the company wants a confirmation step for a zero-rent lease, that is a screen
+     * decision and belongs to the owner, not to this validator.
+     */
   });
 
 export const leaseUpdateSchema = z
@@ -124,9 +146,28 @@ export const leaseUpdateSchema = z
     numberOfMonths: z.coerce.number().int().min(1).max(120).optional().nullable(),
     discountType: optionalTrimmed,
     discountAmount: z.coerce.number().min(0).optional().nullable(),
-    occupantType: z.enum(["TENANT", "OWNER"]).optional(),
+    /*
+     * ONE OCCUPANCY PATH (the owner, 23 November 2026, 17:00 section 1). These two words named the
+     * withdrawn distinction, and they are REFUSED BY NAME rather than quietly coerced to TENANT.
+     * Coercing would accept an answer and then drop it, which is the fault this project keeps
+     * finding; refusing tells the caller the one thing they need to know - that the owner occupying
+     * his own unit is now simply the tenant on that unit's lease, so his Person goes in `tenants`.
+     */
+    occupantType: z
+      .literal("TENANT", {
+        error: () =>
+            "Occupancy has one path: every lease has a tenant. An owner living in his own unit is " +
+          "the tenant of that unit - put his Person in tenants and omit occupantType.",
+      })
+      .optional(),
     ownerId: z.string().trim().min(1).optional(),
-    occupancyType: z.enum(["OWNER_OCCUPIED", "RENTAL"]).optional(),
+    occupancyType: z
+      .literal("RENTAL", {
+        error: () =>
+            "occupancyType is withdrawn: a unit is occupied by a running lease or it is vacant. " +
+          "Omit it.",
+      })
+      .optional(),
     tenants: z.array(leaseTenantLineSchema).optional(),
     terminationReason: optionalTrimmed,
     moveOutDate: z.coerce.date().optional().nullable(),
@@ -153,22 +194,17 @@ export const leaseUpdateSchema = z
       data.tenants !== undefined;
     if (!hasOccupancyInput) return;
 
-    const occupantType = data.occupantType ?? "TENANT";
-    const isOwnerOccupied =
-      occupantType === "OWNER" || data.occupancyType === "OWNER_OCCUPIED";
-
-    if (isOwnerOccupied) {
-      if (!data.ownerId) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: "ownerId is required when occupancy type is owner-occupied",
-          path: ["ownerId"],
-        });
-      }
-    } else if (!data.tenants || data.tenants.length < 1) {
+    /*
+     * One path on update too. This refinement only runs when the request touches occupancy at all
+     * (`hasOccupancyInput` above), so a lease edited for its rent or its dates is unaffected - but a
+     * request that DOES touch occupancy must name a tenant, owner or not.
+     */
+    if (!data.tenants || data.tenants.length < 1) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "At least one tenant is required",
+        message:
+          "At least one tenant is required. An owner living in his own unit is the tenant of that " +
+          "unit: name his Person here.",
         path: ["tenants"],
       });
     }

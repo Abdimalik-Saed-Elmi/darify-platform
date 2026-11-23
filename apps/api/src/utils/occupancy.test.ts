@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   ACTIVE_LEASE_WHERE,
+  OCCUPANCIES,
   deriveOccupancy,
+  isOccupied,
   occupancyFromLeases,
   occupancyLabel,
   occupancyUnitWhere,
@@ -12,6 +14,15 @@ import {
   resolveLeaseOccupant,
   withDerivedOccupancy,
 } from "./occupancy";
+
+/*
+ * ONE OCCUPANCY PATH (the owner, 23 November 2026, 17:00 section 1): a Unit is occupied by a running
+ * Lease or it is vacant, and nothing else. This file used to prove a three-way world (RENTED /
+ * OWNER_OCCUPIED / VACANT). Those assertions were not loosened into passing; the ones that proved
+ * the withdrawn distinction were removed, and where a legacy row can still carry the retired value
+ * (occupantType OWNER) the test now proves the opposite of what it used to: that the value changes
+ * NOTHING.
+ */
 
 const lease = (
   over: Partial<{
@@ -28,16 +39,30 @@ const lease = (
   ...over,
 });
 
+describe("the two values", () => {
+  it("there are exactly two occupancies", () => {
+    expect([...OCCUPANCIES]).toEqual(["OCCUPIED", "VACANT"]);
+  });
+  it("occupied is occupied, vacant is not", () => {
+    expect(isOccupied("OCCUPIED")).toBe(true);
+    expect(isOccupied("VACANT")).toBe(false);
+  });
+});
+
 describe("deriveOccupancy", () => {
   it("a Unit with no active Lease is vacant", () => {
     expect(deriveOccupancy(null)).toBe("VACANT");
     expect(deriveOccupancy(undefined)).toBe("VACANT");
   });
-  it("a tenant Lease makes the Unit rented", () => {
-    expect(deriveOccupancy({ occupantType: "TENANT" })).toBe("RENTED");
+  it("a running Lease makes the Unit occupied", () => {
+    expect(deriveOccupancy({ occupantType: "TENANT" })).toBe("OCCUPIED");
+    expect(deriveOccupancy({})).toBe("OCCUPIED");
   });
-  it("an owner-occupier Lease makes the Unit owner-occupied", () => {
-    expect(deriveOccupancy({ occupantType: "OWNER" })).toBe("OWNER_OCCUPIED");
+  it("who the occupant is cannot change the answer: a legacy OWNER row is occupied, the same value", () => {
+    expect(deriveOccupancy({ occupantType: "OWNER" })).toBe(
+      deriveOccupancy({ occupantType: "TENANT" }),
+    );
+    expect(deriveOccupancy({ occupantType: "OWNER" })).toBe("OCCUPIED");
   });
 });
 
@@ -59,17 +84,22 @@ describe("pickActiveLease / occupancyFromLeases", () => {
   it("uses the active lease among historical ones", () => {
     expect(
       occupancyFromLeases([
-        lease({ status: "EXPIRED", occupantType: "TENANT" }),
-        lease({ status: "ACTIVE", occupantType: "OWNER" }),
+        lease({ status: "EXPIRED" }),
+        lease({ status: "ACTIVE" }),
       ]),
-    ).toBe("OWNER_OCCUPIED");
+    ).toBe("OCCUPIED");
+    expect(
+      occupancyFromLeases([
+        lease({ status: "EXPIRED" }),
+        lease({ status: "TERMINATED" }),
+      ]),
+    ).toBe("VACANT");
   });
   it("prefers the most recently started active lease if data has two", () => {
-    const picked = pickActiveLease([
-      lease({ occupantType: "TENANT", startDate: new Date("2025-01-01") }),
-      lease({ occupantType: "OWNER", startDate: new Date("2026-03-01") }),
-    ]);
-    expect(picked?.occupantType).toBe("OWNER");
+    const earlier = lease({ startDate: new Date("2025-01-01") });
+    const later = lease({ startDate: new Date("2026-03-01") });
+    expect(pickActiveLease([earlier, later])).toBe(later);
+    expect(pickActiveLease([later, earlier])).toBe(later);
   });
   it("handles no leases", () => {
     expect(occupancyFromLeases([])).toBe("VACANT");
@@ -78,9 +108,9 @@ describe("pickActiveLease / occupancyFromLeases", () => {
 });
 
 describe("expiring a lease leaves the Unit vacant", () => {
-  it("ACTIVE → EXPIRED flips a rented Unit to vacant", () => {
+  it("ACTIVE → EXPIRED flips an occupied Unit to vacant", () => {
     const l = lease();
-    expect(occupancyFromLeases([l])).toBe("RENTED");
+    expect(occupancyFromLeases([l])).toBe("OCCUPIED");
     expect(occupancyFromLeases([{ ...l, status: "EXPIRED" }])).toBe("VACANT");
     expect(unitStatusCache(occupancyFromLeases([{ ...l, status: "EXPIRED" }]))).toBe(
       "AVAILABLE",
@@ -91,25 +121,29 @@ describe("expiring a lease leaves the Unit vacant", () => {
 describe("derived caches", () => {
   it("maps occupancy to the Unit.status cache", () => {
     expect(unitStatusCache("VACANT")).toBe("AVAILABLE");
-    expect(unitStatusCache("RENTED")).toBe("OCCUPIED");
-    expect(unitStatusCache("OWNER_OCCUPIED")).toBe("OCCUPIED");
+    expect(unitStatusCache("OCCUPIED")).toBe("OCCUPIED");
   });
-  it("maps occupancy to the Ownership.occupancyType cache", () => {
+  it("maps occupancy to the Ownership.occupancyType cache, and never to the retired OWNER_OCCUPIED", () => {
     expect(ownershipOccupancyCache("VACANT")).toBe("VACANT");
-    expect(ownershipOccupancyCache("RENTED")).toBe("RENTAL");
-    expect(ownershipOccupancyCache("OWNER_OCCUPIED")).toBe("OWNER_OCCUPIED");
+    expect(ownershipOccupancyCache("OCCUPIED")).toBe("RENTAL");
+    expect(OCCUPANCIES.map(ownershipOccupancyCache)).not.toContain("OWNER_OCCUPIED");
   });
 });
 
 describe("toOccupancy", () => {
-  it("accepts the domain words and legacy filter values", () => {
-    expect(toOccupancy("RENTED")).toBe("RENTED");
-    expect(toOccupancy("rented")).toBe("RENTED");
-    expect(toOccupancy("RENTAL")).toBe("RENTED");
-    expect(toOccupancy("OWNER_OCCUPIED")).toBe("OWNER_OCCUPIED");
-    expect(toOccupancy("VACANT")).toBe("VACANT");
-    expect(toOccupancy("AVAILABLE")).toBe("VACANT");
+  it("accepts the two domain words", () => {
     expect(toOccupancy("OCCUPIED")).toBe("OCCUPIED");
+    expect(toOccupancy("occupied")).toBe("OCCUPIED");
+    expect(toOccupancy("VACANT")).toBe("VACANT");
+  });
+  it("reads every legacy word for a let Unit as OCCUPIED: they no longer name different sets", () => {
+    expect(toOccupancy("RENTED")).toBe("OCCUPIED");
+    expect(toOccupancy("rented")).toBe("OCCUPIED");
+    expect(toOccupancy("RENTAL")).toBe("OCCUPIED");
+    expect(toOccupancy("OWNER_OCCUPIED")).toBe("OCCUPIED");
+  });
+  it("reads the legacy AVAILABLE as vacant, and anything else as no filter", () => {
+    expect(toOccupancy("AVAILABLE")).toBe("VACANT");
     expect(toOccupancy("MAINTENANCE")).toBeNull();
     expect(toOccupancy("")).toBeNull();
     expect(toOccupancy(undefined)).toBeNull();
@@ -122,54 +156,26 @@ describe("occupancyUnitWhere", () => {
       leases: { none: ACTIVE_LEASE_WHERE },
     });
   });
-  it("occupied = any active lease", () => {
+  it("occupied = any active lease, with no clause on who occupies", () => {
     expect(occupancyUnitWhere("OCCUPIED")).toEqual({
       leases: { some: ACTIVE_LEASE_WHERE },
     });
-  });
-  it("rented / owner-occupied filter by the active lease's occupant", () => {
-    expect(occupancyUnitWhere("RENTED")).toEqual({
-      leases: { some: { ...ACTIVE_LEASE_WHERE, occupantType: "TENANT" } },
-    });
-    expect(occupancyUnitWhere("OWNER_OCCUPIED")).toEqual({
-      leases: { some: { ...ACTIVE_LEASE_WHERE, occupantType: "OWNER" } },
-    });
+    expect(JSON.stringify(occupancyUnitWhere("OCCUPIED"))).not.toContain("occupantType");
   });
 });
 
 describe("occupancyLabel", () => {
   it("uses the glossary words", () => {
-    expect(occupancyLabel("RENTED")).toBe("Rented");
-    expect(occupancyLabel("OWNER_OCCUPIED")).toBe("Owner-occupied");
+    expect(occupancyLabel("OCCUPIED")).toBe("Occupied");
     expect(occupancyLabel("VACANT")).toBe("Vacant");
   });
 });
 
 describe("resolveLeaseOccupant", () => {
-  it("an explicit occupantType wins", () => {
-    expect(resolveLeaseOccupant({ occupantType: "OWNER" })).toBe("OWNER");
-    expect(
-      resolveLeaseOccupant({
-        occupantType: "TENANT",
-        occupancyType: "OWNER_OCCUPIED",
-      }),
-    ).toBe("TENANT");
-  });
-  it("falls back to the requested owner-occupied assignment", () => {
-    expect(resolveLeaseOccupant({ occupancyType: "OWNER_OCCUPIED" })).toBe(
-      "OWNER",
-    );
-    expect(resolveLeaseOccupant({ occupancyType: "RENTAL" })).toBe("TENANT");
-  });
-  it("keeps the current occupant on edit when nothing is requested", () => {
-    expect(resolveLeaseOccupant({ current: "OWNER" })).toBe("OWNER");
-    expect(resolveLeaseOccupant({})).toBe("TENANT");
-  });
-  it("does not depend on the Ownership's cached occupancy", () => {
-    // A vacant owned Unit (cache VACANT) can still get an owner-occupier Lease.
-    expect(
-      resolveLeaseOccupant({ occupantType: "OWNER", occupancyType: "VACANT" }),
-    ).toBe("OWNER");
+  it("has one answer and takes nothing to change it", () => {
+    expect(resolveLeaseOccupant()).toBe("TENANT");
+    // No parameter at all: a request value cannot reach it, which is the point of the ruling.
+    expect(resolveLeaseOccupant.length).toBe(0);
   });
 });
 
@@ -185,12 +191,14 @@ describe("withDerivedOccupancy", () => {
     expect(out.status).toBe("AVAILABLE");
     expect(out.id).toBe("u1");
   });
-  it("marks a Unit with an owner-occupier Lease occupied", () => {
-    const out = withDerivedOccupancy({
-      status: "AVAILABLE",
-      leases: [lease({ occupantType: "OWNER" })],
-    });
-    expect(out.occupancy).toBe("OWNER_OCCUPIED");
-    expect(out.status).toBe("OCCUPIED");
+  it("marks a Unit with a running Lease occupied, a legacy OWNER row included", () => {
+    for (const occupantType of ["TENANT", "OWNER"]) {
+      const out = withDerivedOccupancy({
+        status: "AVAILABLE",
+        leases: [lease({ occupantType })],
+      });
+      expect(out.occupancy).toBe("OCCUPIED");
+      expect(out.status).toBe("OCCUPIED");
+    }
   });
 });

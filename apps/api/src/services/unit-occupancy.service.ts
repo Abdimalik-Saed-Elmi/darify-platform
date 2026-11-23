@@ -68,11 +68,14 @@ export async function syncUnitsOccupancy(
   }
 }
 
+/*
+ * ONE OCCUPANCY PATH (the owner, 23 November 2026, 17:00 section 1). This used to break `occupied`
+ * into `rented` and `ownerOccupied`; there is one figure now, a Unit with a running Lease, and the
+ * two parts are gone rather than left to disagree with it.
+ */
 export type OccupancyCounts = {
-  rented: number;
-  ownerOccupied: number;
   vacant: number;
-  /** rented + owner-occupied */
+  /** Units with a running Lease. */
   occupied: number;
   total: number;
 };
@@ -86,15 +89,11 @@ export async function countUnitsByOccupancy(
     db.unit.count({
       where: { AND: [where, filter as Prisma.UnitWhereInput] },
     });
-  const [rented, ownerOccupied, total] = await Promise.all([
-    scoped(occupancyUnitWhere("RENTED")),
-    scoped(occupancyUnitWhere("OWNER_OCCUPIED")),
+  const [occupied, total] = await Promise.all([
+    scoped(occupancyUnitWhere("OCCUPIED")),
     db.unit.count({ where }),
   ]);
-  const occupied = rented + ownerOccupied;
   return {
-    rented,
-    ownerOccupied,
     occupied,
     vacant: Math.max(total - occupied, 0),
     total,

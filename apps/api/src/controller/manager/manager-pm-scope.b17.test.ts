@@ -244,7 +244,9 @@ describe("brief 17: the manager's dashboard, buildings and unit assignments", ()
     const out = await call(getManagerDashboard, { manager: true, query: { buildingId: DAYAX } });
     expect(out.status).toBe(200);
     expect(out.body.data.counts).toMatchObject({ units: 4, leasesActive: 3 });
-    expect(out.body.data.unitsByOccupancy).toMatchObject({ rented: 3, ownerOccupied: 0, vacant: 1 });
+    // One occupancy path (the owner, 23 November 2026, 17:00 section 1): the whole shape, so a
+    // returning `ownerOccupied` key fails here rather than passing a partial match.
+    expect(out.body.data.unitsByOccupancy).toEqual({ rented: 3, vacant: 1 });
     expect(out.body.data.unitsByStatus).toMatchObject({ AVAILABLE: 1, OCCUPIED: 3 });
     // Both buildings: Dayax's four and Waberi's three (all vacant).
     const both = await call(getManagerDashboard, { manager: true });
@@ -298,7 +300,8 @@ describe("brief 17: the administrator's Property Management reports", () => {
   it("the vacancy report lists and counts only flats in Property Management in Dayax; Waberi whole", async () => {
     const dayax = await getOccupancyVacancyReport({ companyId: C, buildingIds: [DAYAX] });
     expect(numbers(dayax.rows)).toEqual(["7", "8", "9", "10"]);
-    expect(dayax.kpis).toMatchObject({ totalApartments: 4, rented: { count: 3 }, vacant: { count: 1, percentage: 25 } });
+    expect(dayax.kpis).toMatchObject({ totalApartments: 4, occupied: { count: 3 }, vacant: { count: 1, percentage: 25 } });
+    expect(Object.keys(dayax.kpis).sort()).toEqual(["occupied", "totalApartments", "vacant"]); // rented / ownerOccupied are gone
     const company = await getOccupancyVacancyReport({ companyId: C });
     expect(company.kpis).toMatchObject({ totalApartments: 7, vacant: { count: 4 } });
   });
@@ -320,7 +323,7 @@ describe("brief 17: the administrator's Property Management reports", () => {
     const out = await call(getAdminPropertyDashboard, { query: { buildingId: DAYAX } });
     expect(out.status).toBe(200);
     expect(out.body.data.counts).toMatchObject({ units: 10, propertyOwners: 5 });
-    expect(out.body.data.unitsByOccupancy).toMatchObject({ rented: 3, ownerOccupied: 0, vacant: 1 });
+    expect(out.body.data.unitsByOccupancy).toEqual({ rented: 3, vacant: 1 });
     expect(out.body.data.buildingsOverview).toMatchObject([{ id: DAYAX, unitCount: 4, occupiedCount: 3, occupancyRate: 0.75 }]);
   });
 });

@@ -15,15 +15,27 @@ import { syncUnitsOccupancy } from "@/services/unit-occupancy.service";
  * never a separately chosen value.
  *
  * `unitStatus` and `requested` are accepted for older callers but ignored.
+ *
+ * ONE OCCUPANCY PATH (the owner, 23 November 2026, 17:00 section 1): the answer is RENTAL when the
+ * Unit has an active Lease and VACANT when it has none; OWNER_OCCUPIED is never returned.
+ * IT TAKES THE LEASE, NOT A COLUMN, and that changed on 23 November 2026 after an independent
+ * review. It used to read `activeLeaseOccupantType` and infer "there is an active Lease" from that
+ * string being non-empty - while the schema tells the next reader that `Lease.occupantType` is
+ * RETIRED and inert, and that dropping it "is a separate change". **Drop it, or write one row
+ * without it, and these responses would have reported VACANT for an occupied Unit** - and that value
+ * feeds the labels on the unit-assignment screens. The only thing holding it up was the column's
+ * `@default(TENANT)`.
+ *
+ * So the question is asked of the thing that answers it: a Lease, or nothing.
  */
 export function inferOccupancyType(input: {
-  activeLeaseOccupantType?: string | null;
+  /** The Unit's active Lease, or null/undefined when it has none. Its fields are not read. */
+  activeLease?: object | null;
   unitStatus?: string;
   requested?: OccupancyType | string | null;
 }): OccupancyType {
-  const occupant = input.activeLeaseOccupantType ?? null;
   return ownershipOccupancyCache(
-    deriveOccupancy(occupant ? { occupantType: occupant } : null),
+    deriveOccupancy(input.activeLease ?? null),
   ) as OccupancyType;
 }
 
@@ -38,14 +50,16 @@ export async function resolveOccupancyTypeForUnit(
   const lease = await db.lease.findFirst({
     where: { unitId, companyId, isDeleted: false, status: LeaseStatus.ACTIVE },
     orderBy: { startDate: "desc" },
-    select: { occupantType: true },
+    // `id` only: nothing about the Lease is read, its EXISTENCE is the whole answer.
+    select: { id: true },
   });
-  return inferOccupancyType({ activeLeaseOccupantType: lease?.occupantType });
+  return inferOccupancyType({ activeLease: lease });
 }
 
 /**
  * Ownership `where` fragment filtering by the owned Unit's derived Occupancy.
- * Accepts OccupancyType values (RENTAL/OWNER_OCCUPIED/VACANT) or domain words.
+ * Accepts the domain words (OCCUPIED/VACANT) and the legacy values clients still send: RENTAL,
+ * RENTED and the retired OWNER_OCCUPIED all mean OCCUPIED now (see toOccupancy).
  */
 export function ownershipOccupancyWhere(
   value: string | null | undefined,

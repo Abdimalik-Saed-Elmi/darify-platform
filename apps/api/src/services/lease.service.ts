@@ -1,4 +1,3 @@
-import { linkOwnerOccupierProfile } from "@/areas/pm/person-links";
 // ----- brief 14 D -----
 import { assertUnitNotHeldForOthers, personIdsOfTenants } from "@/areas/pm/reservation/reservation.service";
 import { assertLeaseTermMeetsMinimum } from "@/areas/pm/lease-minimum/lease-minimum.service";
@@ -138,7 +137,6 @@ import {
 } from "@/utils/lease-period";
 import {
   createOwnershipRecord,
-  ensureTenantProfileForOwner,
   getActiveOwnershipForUnit,
 } from "@/services/ownership-creation.service";
 import {
@@ -296,37 +294,32 @@ export async function runCreateLeaseTransaction(input: {
 
   const existingOwnership = await getActiveOwnershipForUnit(unitId, companyId);
 
-  // The Lease decides Occupancy: its occupant is what was asked for. An
-  // existing Ownership only fixes *which* Owner an owner-occupier Lease is for.
-  const occupantType: LeaseOccupantType =
-    resolveLeaseOccupant({
-      occupantType: data.occupantType,
-      occupancyType: data.occupancyType,
-    }) === "OWNER"
-      ? LeaseOccupantType.OWNER
-      : LeaseOccupantType.TENANT;
+  // ONE OCCUPANCY PATH (the owner, 23 November 2026, 17:00 section 1): every Lease is a tenant's
+  // Lease, an Owner living in his own Unit included. Nothing is read off the request here on
+  // purpose; the validator refuses the withdrawn words by name (LeaseValidation.ts).
+  const occupantType: LeaseOccupantType = resolveLeaseOccupant();
   const assignOwnerId = existingOwnership
     ? existingOwnership.ownerId
     : data.ownerId;
 
-  let rentAmount = data.rentAmount;
-  let securityDeposit = data.securityDeposit ?? null;
-  if (occupantType === LeaseOccupantType.OWNER) {
-    rentAmount = 0;
-    securityDeposit = 0;
-  }
+  // The rent and the deposit are what the request says. The owner-occupier branch that stood here
+  // forced both to zero; under the ruling a Lease at zero is a figure somebody typed, never a kind
+  // of Lease, so no branch may rewrite the money.
+  const rentAmount = data.rentAmount;
+  const securityDeposit = data.securityDeposit ?? null;
 
   const status = data.status ?? LeaseStatus.PENDING;
 
   // ----- brief 14 D -----
   // R10-D9 (a), D10: the Company's minimum term, on the Lease's dates only (a letting with an end date).
-  await assertLeaseTermMeetsMinimum(companyId, { startDate: data.startDate, endDate: data.endDate ?? null, occupantType });
+  await assertLeaseTermMeetsMinimum(companyId, { startDate: data.startDate, endDate: data.endDate ?? null });
   // R10-D2: a live Reservation holds the Unit against anyone but the reserving Person, for the held
   // dates. Checked here and again inside the transaction, as the active-Lease count is. A PENDING
   // Lease still holds nothing (R10-D1 (a)).
-  // An owner-occupier's Lease names no prospective tenant, so against a hold it is someone else.
-  const leasePersonIds: (string | null)[] =
-    occupantType === LeaseOccupantType.OWNER ? [] : await personIdsOfTenants(prisma, companyId, (data.tenants ?? []).map((t) => t.tenantId));
+  // One path (ruling of 23 November 2026, 17:00 section 1): an Owner moving into his own Unit is
+  // named in `tenants` like anyone else, so a hold in his name lets him through and a hold in
+  // someone else's refuses him. Before, his Lease named nobody and was refused by every hold.
+  const leasePersonIds: (string | null)[] = await personIdsOfTenants(prisma, companyId, (data.tenants ?? []).map((t) => t.tenantId));
   // brief 15 C (R10-R1 (a)): the Lease's days, start to end (open-ended runs for ever), against the held days.
   const leaseLast = leaseLastDay({ endDate: data.endDate ?? null });
   await assertUnitNotHeldForOthers(prisma, { companyId, unitId, startDate: data.startDate, lastDay: leaseLast, personIds: leasePersonIds });
@@ -368,34 +361,15 @@ export async function runCreateLeaseTransaction(input: {
       }
     >;
 
-    if (occupantType === LeaseOccupantType.OWNER) {
-      const ownerId =
-        existingOwnership?.ownerId ??
-        assignOwnerId ??
-        data.ownerId;
-      if (!ownerId) {
-        throw new Error("Owner is required for owner-occupied lease");
-      }
-      const tenantProfile = await ensureTenantProfileForOwner(
-        ownerId,
-        companyId,
-        tx,
-      );
-      // Phase 0 step 5: a profile the flow created shares its Owner's Person (ADR-024).
-      await linkOwnerOccupierProfile(tx, tenantProfile.id, ownerId);
-      tenantLines = [
-        {
-          tenantId: tenantProfile.id,
-          role: LeaseTenantRole.PRIMARY,
-        },
-      ];
-    } else {
-      if (!data.tenants || data.tenants.length < 1) {
-        throw new Error("At least one tenant is required");
-      }
-      tenantLines = normalizeLeaseTenantRoles(data.tenants);
-      await validateTenantsForLease(companyId, tenantLines, tx);
+    // Every Lease names its tenant, here as well as in the validator: a job, an import or another
+    // service reaches this function without passing the route. The branch that stood here made a
+    // Tenant profile for the Owner on the caller's behalf (ensureTenantProfileForOwner); it is gone
+    // with the second path (ruling of 23 November 2026, 17:00 section 1).
+    if (!data.tenants || data.tenants.length < 1) {
+      throw new Error("At least one tenant is required");
     }
+    tenantLines = normalizeLeaseTenantRoles(data.tenants);
+    await validateTenantsForLease(companyId, tenantLines, tx);
 
     const u = await tx.unit.findFirst({
       where: { id: unitId, companyId, isDeleted: false },
@@ -464,10 +438,15 @@ export async function runCreateLeaseTransaction(input: {
   });
 }
 
+/*
+ * `occupantType` and `occupancyType` stay on this type only as the one value the validator still
+ * lets through for each (LeaseValidation.ts refuses the withdrawn words by name). Neither is read
+ * below: sending one still marks the request as touching occupancy, and nothing more.
+ */
 export type LeaseOccupancyUpdateInput = {
-  occupantType?: "TENANT" | "OWNER";
+  occupantType?: "TENANT";
   ownerId?: string;
-  occupancyType?: "OWNER_OCCUPIED" | "RENTAL" | "VACANT";
+  occupancyType?: "RENTAL";
   tenants?: NonNullable<LeaseCreateInput["tenants"]>;
 };
 
@@ -482,7 +461,15 @@ export function hasLeaseOccupancyInput(
   );
 }
 
-/** Update occupant type, primary tenant, and optional unit ownership on lease edit. */
+/**
+ * Update the primary tenant, and optionally the Unit's ownership, on lease edit.
+ *
+ * ONE OCCUPANCY PATH (the owner, 23 November 2026, 17:00 section 1). This used to return a rent and
+ * a deposit as well: a Lease switched to owner-occupied had both forced to zero. It returns neither
+ * now, because no kind of occupant changes the money; the rent is whatever the request says. The
+ * `occupantType` it returns is always TENANT, so an edit that touches the occupancy of a legacy
+ * OWNER row rewrites that row to TENANT and leaves its rent alone.
+ */
 export async function applyLeaseOccupancyUpdate(
   tx: DbClient,
   params: {
@@ -491,15 +478,11 @@ export async function applyLeaseOccupancyUpdate(
     unitId: string;
     startDate: Date;
     input: LeaseOccupancyUpdateInput;
-    currentOccupantType: LeaseOccupantType;
   },
 ): Promise<{
   occupantType: LeaseOccupantType;
-  rentAmount?: number;
-  securityDeposit?: number;
 }> {
-  const { companyId, leaseId, unitId, startDate, input, currentOccupantType } =
-    params;
+  const { companyId, leaseId, unitId, startDate, input } = params;
 
   const existingOwnership = await getActiveOwnershipForUnit(
     unitId,
@@ -507,16 +490,9 @@ export async function applyLeaseOccupancyUpdate(
     tx,
   );
 
-  // The Lease decides Occupancy (see resolveLeaseOccupant); an existing
-  // Ownership only fixes which Owner an owner-occupier Lease is for.
-  const occupantType: LeaseOccupantType =
-    resolveLeaseOccupant({
-      occupantType: input.occupantType,
-      occupancyType: input.occupancyType,
-      current: currentOccupantType,
-    }) === "OWNER"
-      ? LeaseOccupantType.OWNER
-      : LeaseOccupantType.TENANT;
+  // Nothing is read off the request or off the stored row: there is one answer (see
+  // resolveLeaseOccupant), and "keep the current occupant" would keep a retired OWNER alive.
+  const occupantType: LeaseOccupantType = resolveLeaseOccupant();
 
   const assignOwnerId = existingOwnership
     ? existingOwnership.ownerId
@@ -547,32 +523,16 @@ export async function applyLeaseOccupancyUpdate(
     );
   }
 
-  let primaryTenantId: string;
-
-  if (occupantType === LeaseOccupantType.OWNER) {
-    const ownerId =
-      existingOwnership?.ownerId ?? assignOwnerId ?? input.ownerId;
-    if (!ownerId) {
-      throw new Error("Owner is required for owner-occupied lease");
-    }
-    const tenantProfile = await ensureTenantProfileForOwner(
-      ownerId,
-      companyId,
-      tx,
-    );
-    // Phase 0 step 5: a profile the flow created shares its Owner's Person (ADR-024).
-    await linkOwnerOccupierProfile(tx, tenantProfile.id, ownerId);
-    primaryTenantId = tenantProfile.id;
-  } else {
-    if (!input.tenants || input.tenants.length < 1) {
-      throw new Error("At least one tenant is required");
-    }
-    const tenantLines = normalizeLeaseTenantRoles(input.tenants);
-    await validateTenantsForLease(companyId, tenantLines, tx);
-    primaryTenantId = tenantLines.find(
-      (t) => t.role === LeaseTenantRole.PRIMARY,
-    )!.tenantId;
+  // A request that touches occupancy names a tenant, Owner or not (checked here as well as in the
+  // validator, for callers that do not come through the route).
+  if (!input.tenants || input.tenants.length < 1) {
+    throw new Error("At least one tenant is required");
   }
+  const tenantLines = normalizeLeaseTenantRoles(input.tenants);
+  await validateTenantsForLease(companyId, tenantLines, tx);
+  const primaryTenantId: string = tenantLines.find(
+    (t) => t.role === LeaseTenantRole.PRIMARY,
+  )!.tenantId;
 
   const existingPrimary = await tx.leaseTenant.findFirst({
     where: {
@@ -599,21 +559,7 @@ export async function applyLeaseOccupancyUpdate(
     });
   }
 
-  const result: {
-    occupantType: LeaseOccupantType;
-    rentAmount?: number;
-    securityDeposit?: number;
-  } = { occupantType };
-
-  if (
-    occupantType === LeaseOccupantType.OWNER &&
-    currentOccupantType !== LeaseOccupantType.OWNER
-  ) {
-    result.rentAmount = 0;
-    result.securityDeposit = 0;
-  }
-
-  return result;
+  return { occupantType };
 }
 
 /** Apply status side-effects after lease row is updated (within or outside transaction). */
@@ -859,14 +805,15 @@ export async function assertLeaseUpdateAllowed(
 ): Promise<void> {
   const { companyId, lease, body } = input;
   const status = body.status ?? lease.status;
-  const occupantType = body.occupantType ?? lease.occupantType;
+  // `occupantType` is not read off the body or the stored Lease any more (ruling of 23 November
+  // 2026, 17:00 section 1): a legacy OWNER row meets the minimum term and the hold like any Lease.
   const startDate = body.startDate ?? lease.startDate;
   const endDate = body.endDate !== undefined ? body.endDate : lease.endDate;
   const moveOutDate = body.moveOutDate !== undefined ? body.moveOutDate : (lease.moveOutDate ?? null);
   // Brief 18: first, as the Property Management refusal is first for a new Lease.
   await assertLeaseEditStaysInPm(db, { companyId, lease, after: { status, startDate, endDate, moveOutDate }, now: input.now });
   if ((body.startDate !== undefined || body.endDate !== undefined) && !ENDED_LEASE_STATUSES.has(status)) {
-    await assertLeaseTermMeetsMinimum(companyId, { startDate, endDate, occupantType }, db);
+    await assertLeaseTermMeetsMinimum(companyId, { startDate, endDate }, db);
   }
   const activating = body.status === LeaseStatus.ACTIVE && lease.status !== LeaseStatus.ACTIVE;
   const datesMove = body.startDate !== undefined || body.endDate !== undefined || body.moveOutDate !== undefined;
@@ -874,12 +821,9 @@ export async function assertLeaseUpdateAllowed(
   if ((activating || datesMove || partiesChange) && !ENDED_LEASE_STATUSES.has(status)) {
     if (input.inTransaction) await claimUnitLetting(db, companyId, lease.unitId);
     else await ensureUnitLettingGuard(db, companyId, lease.unitId);
-    const personIds: (string | null)[] =
-      occupantType === LeaseOccupantType.OWNER
-        ? []
-        : body.tenants?.length
-          ? await personIdsOfTenants(db, companyId, body.tenants.map((t) => t.tenantId))
-          : await leasePersonIdsOf(db, companyId, lease.id);
+    const personIds: (string | null)[] = body.tenants?.length
+      ? await personIdsOfTenants(db, companyId, body.tenants.map((t) => t.tenantId))
+      : await leasePersonIdsOf(db, companyId, lease.id);
     await assertUnitNotHeldForOthers(db, { companyId, unitId: lease.unitId, startDate, lastDay: leaseLastDay({ endDate, moveOutDate }), personIds, now: input.now });
   }
 }
@@ -908,8 +852,9 @@ export async function withLeasePartiesChange<T>(
     if (!lease || ENDED_LEASE_STATUSES.has(lease.status)) return change(tx);
     if (lease.unitId !== first.unitId) throw new UnitLettingConflict(); // moved to another Unit meanwhile: reload
     const out = await change(tx);
-    // An owner-occupier's Lease names no prospective tenant: against a hold it is someone else.
-    const personIds = lease.occupantType === LeaseOccupantType.OWNER ? [] : await leasePersonIdsOf(tx, companyId, lease.id);
+    // One path: the hold is checked against the Lease's own parties, whoever they are. A legacy
+    // OWNER row used to count as "someone else" to every hold; it is now judged by its LeaseTenants.
+    const personIds = await leasePersonIdsOf(tx, companyId, lease.id);
     await assertUnitNotHeldForOthers(tx, { companyId, unitId: lease.unitId, startDate: lease.startDate, lastDay: leaseLastDay(lease), personIds, now: input.now });
     return out;
   });

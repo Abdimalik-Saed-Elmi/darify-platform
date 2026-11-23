@@ -94,11 +94,14 @@ describe("one Unit holds an active RentalUnit and an active SalesInventoryItem a
     ]);
   });
 
-  it("an owner-occupier's lease is not a tenancy the buyer takes on, and a vacant unit is vacant possession", async () => {
+  // One occupancy path (the owner, 23 November 2026, 17:00 section 1). This test used to open by
+  // turning the Lease into an owner-occupier's and asserting VACANT_POSSESSION for it; that half
+  // asserted the withdrawn exemption and is replaced by its opposite. The vacant half is unchanged.
+  it("a legacy OWNER lease is a tenancy like any other, and a vacant unit is vacant possession", async () => {
     h.db.all("lease")[0].occupantType = "OWNER";
     await call(salesController.attachInventory, { unitId }, {});
     const created = await call(salesController.create, {}, { unitId, askingPriceMinor: 100 });
-    expect(created.body.data).toMatchObject({ possession: "VACANT_POSSESSION", tenancyEndsOn: null });
+    expect(created.body.data).toMatchObject({ possession: "SUBJECT_TO_TENANCY", tenancyEndsOn: d("2027-06-30") });
     h.db.all("lease")[0].status = "TERMINATED";
     const listed = await call(salesController.list, {}, {}, { open: "true" });
     expect(listed.body.data).toMatchObject([{ possession: "VACANT_POSSESSION" }]);

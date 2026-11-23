@@ -1,7 +1,41 @@
 import { z } from "zod";
 import { optionalNonNegRate } from "@/validation/admin/unit-type/UnitTypeValidation";
 
-export const occupancyTypeSchema = z.enum([
+/*
+ * ONE OCCUPANCY PATH (the owner, 23 November 2026, 17:00 section 1). OWNER_OCCUPIED is withdrawn, and
+ * the two places it could arrive are treated differently, on purpose:
+ *
+ * - In an ASSIGNMENT or OWNERSHIP body it is STILL ACCEPTED AND STILL IGNORED, every value,
+ *   including OWNER_OCCUPIED.
+ *
+ *   REVERSED 23 November 2026 after an independent review, and the distinction is the point. I had
+ *   made this refuse the withdrawn word by name, reasoning that "accepting an answer and dropping it
+ *   tells them it was saved" - which is exactly right **on the Lease**, where the word CHOSE A
+ *   BEHAVIOUR, and wrong here, where it has been accepted and ignored for every value since long
+ *   before the ruling. Refusing it here fixes an older, unrelated grievance inside a money-lane
+ *   change, and it costs: the live web app still sends it from the owner edit screen, and on the bulk
+ *   path one withdrawn word would fail an assignment batch of **up to 500 Units** that succeeded
+ *   yesterday. ADR-018's rule is the same accepted input, not only the same answer.
+ *
+ *   So the by-name refusal lives in LeaseValidation.ts alone, where the word used to decide
+ *   something. It comes out of these bodies when the web app stops sending it, in one cutover.
+ *
+ * - In a list FILTER it is read (occupancyFilterSchema), as OCCUPIED: utils/occupancy.ts
+ *   toOccupancy maps it, because a saved link asking for it has no narrower answer left and a 400 on
+ *   a link somebody already holds buys nothing.
+ */
+/*
+ * DEFINED IN CORE, imported here. The column is on core's `Ownership`, and core may not read pm -
+ * the architecture gate refused the other direction by name. pm reading core is allowed (ADR-020).
+ */
+import { occupancyTypeSchema } from "@/validation/admin/unit/OwnershipValidation";
+
+// Re-exported so the call sites that already name it here keep working.
+export { occupancyTypeSchema };
+
+/** Query filter only: the legacy words are mapped by toOccupancy, never refused. */
+export const occupancyFilterSchema = z.enum([
+  "OCCUPIED",
   "OWNER_OCCUPIED",
   "RENTAL",
   "VACANT",
@@ -10,8 +44,9 @@ export const occupancyTypeSchema = z.enum([
 export const unitAssignmentUpsertSchema = z.object({
   ownerId: z.string().trim().min(1, "Owner is required"),
   /**
-   * Ignored: Occupancy is derived from the Unit's active Lease. Accepted so
-   * older clients keep working.
+   * Ignored: Occupancy is derived from the Unit's active Lease. Accepted so older clients keep
+   * working - including OWNER_OCCUPIED, which is withdrawn as a CONCEPT but was never acted on
+   * here. The live web app still sends it; see the header.
    */
   occupancyType: occupancyTypeSchema.optional(),
   startDate: z.coerce.date().optional(),
@@ -53,7 +88,7 @@ export const unitAssignmentListQuerySchema = z.object({
   search: z.string().trim().optional(),
   buildingId: z.string().trim().optional(),
   /** Filter by the owned Unit's derived Occupancy. */
-  occupancyType: occupancyTypeSchema.optional(),
+  occupancyType: occupancyFilterSchema.optional(),
   unassignedOnly: boolQuery,
   /** When true, only units with an active ownership (recent assignments list). */
   assignedOnly: boolQuery,

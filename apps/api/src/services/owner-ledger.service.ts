@@ -179,7 +179,7 @@ export async function postOwnerRentCollection(
     select: { ownerId: true, owner: { select: { name: true } } },
   });
 
-  // No Occupancy check: owner-occupier Leases carry zero rent (rejected above),
+  // No Occupancy check: a Lease at zero rent credits nothing (rejected above),
   // and Ownership.occupancyType is only a derived cache — it reads VACANT once a
   // Lease has ended, yet rent paid on that ended Lease is still Owner income.
   if (!ownership) return null;

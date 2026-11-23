@@ -5,6 +5,8 @@ import {
   deriveOccupancy,
   isOccupied,
   occupancyLabel,
+  occupancyWire,
+  type OccupancyWire,
   type Occupancy,
 } from "@/utils/occupancy";
 import type { ReportScope } from "./types";
@@ -16,9 +18,13 @@ export type OccupancyVacancyRow = {
   unitNumber: string;
   building: string;
   tenantName: string;
-  /** Derived Occupancy: RENTED | OWNER_OCCUPIED | VACANT. */
-  occupancy: Occupancy;
-  /** Human label for the Occupancy (Rented / Owner-occupied / Vacant). */
+  /**
+   * The WIRE word, which is RENTED | VACANT - not the internal OCCUPIED | VACANT. This is a frozen
+   * response (ADR-018) and the web app keys its labels off this exact string; see occupancyWire in
+   * utils/occupancy.ts for why the name outlives the concept.
+   */
+  occupancy: OccupancyWire;
+  /** Human label (Rented / Vacant), read from the wire word so one row cannot say two things. */
   status: string;
   rentAmount: number | null;
 };
@@ -26,9 +32,23 @@ export type OccupancyVacancyRow = {
 export type OccupancyVacancyResult = {
   kpis: {
     totalApartments: number;
-    /** Rented + owner-occupied. */
+    /*
+     * ONE OCCUPANCY PATH (the owner, 23 November 2026, 17:00 section 1): `occupied` is the figure - a
+     * Unit with a running Lease, and nothing else. It was already here before the ruling, beside the
+     * two kinds the ruling withdrew.
+     *
+     * REVERSED 23 November 2026, after an independent review. This comment used to say `rented` and
+     * `ownerOccupied` were "REMOVED from this report, not kept at a duplicate and a zero". **They
+     * stay.** This is a frozen response (ADR-018) and the proof that no screen changed is that the
+     * JSON is identical - and because `occupied` was ALREADY here, keeping the other two makes it
+     * exactly identical: `rented` is the same figure under its old name, `ownerOccupied` has always
+     * been 0. There is nothing to weigh: removing them bought tidiness and risked a report screen for
+     * it. They go with the web cutover, which is where ADR-018 always put them.
+     */
     occupied: { count: number; percentage: number };
+    /** The same figure as `occupied`, under the name this report has always used. */
     rented: { count: number; percentage: number };
+    /** Always 0. Kept so this frozen response is byte-identical on real data. */
     ownerOccupied: { count: number; percentage: number };
     vacant: { count: number; percentage: number };
   };
@@ -74,8 +94,7 @@ export async function getOccupancyVacancyReport(
   });
 
   const counts: Record<Occupancy, number> = {
-    RENTED: 0,
-    OWNER_OCCUPIED: 0,
+    OCCUPIED: 0,
     VACANT: 0,
   };
   // Phase 0 step 9 (ADR-005): the Unit's asking rent comes from the pm RentalProfile.
@@ -96,7 +115,7 @@ export async function getOccupancyVacancyReport(
       unitNumber: u.unitNumber,
       building: place(u),
       tenantName,
-      occupancy,
+      occupancy: occupancyWire(occupancy),
       status: occupancyLabel(occupancy),
       rentAmount: activeLease?.rentAmount ?? rentalValuesFor(rentals, u.id).monthlyRent,
     };
@@ -111,9 +130,9 @@ export async function getOccupancyVacancyReport(
   return {
     kpis: {
       totalApartments: total,
-      occupied: kpi(counts.RENTED + counts.OWNER_OCCUPIED),
-      rented: kpi(counts.RENTED),
-      ownerOccupied: kpi(counts.OWNER_OCCUPIED),
+      occupied: kpi(counts.OCCUPIED),
+      rented: kpi(counts.OCCUPIED),
+      ownerOccupied: kpi(0),
       vacant: kpi(counts.VACANT),
     },
     rows,

@@ -11,8 +11,9 @@ import {
   denyIfManagerBuildingDenied,
   managerBuildingIdFilter,
 } from "@/utils/manager-scope";
-import { deriveOccupancy, type Occupancy } from "@/utils/occupancy";
+import { deriveOccupancy, occupancyWire, type Occupancy } from "@/utils/occupancy";
 import { getOwnerBalance } from "@/services/owner-ledger.service";
+import { ensureOwnerTenantProfile } from "@/services/owner-tenant-profile.service";
 import {
   resolveServiceChargeRate,
   serviceChargeRateUnitSelect,
@@ -96,9 +97,25 @@ const activeLeaseSelect = {
   select: { occupantType: true },
 };
 
+/*
+ * ONE OCCUPANCY PATH (the owner, 23 November 2026, 17:00 section 1). `rented` is this response's
+ * existing name for its one occupied figure and it now counts every Unit with a running Lease; it is
+ * not renamed, because a rename is a new key and that is the owner's call, not this controller's.
+ *
+ * REVERSED 23 November 2026, after an independent review, and the reversal is the point of this
+ * comment. It used to say `ownerOccupied` was gone "not kept at zero: a key that can only ever say 0
+ * tells a screen the concept still exists". That was a style preference overriding an accepted ADR.
+ * **The key stays at 0.** This is a frozen response (ADR-018) and the proof that no screen changed is
+ * that the JSON is identical - and the key has ALWAYS emitted 0, because there are zero
+ * owner-occupied rows in any database. Removing it bought tidiness and broke the owner page, which
+ * computes `rented + ownerOccupied` and rendered **NaN** in its Occupied/Vacant card. The key goes
+ * when the web app moves, in one cutover, which is where ADR-018 always said it would go.
+ */
 type OccupancyCounts = {
   total: number;
+  /** Units with a running Lease (occupied). */
   rented: number;
+  /** Always 0. Kept so the frozen response and the screens that add it up are unchanged. */
   ownerOccupied: number;
   vacant: number;
 };
@@ -109,8 +126,7 @@ function emptyCounts(): OccupancyCounts {
 
 function addOccupancy(counts: OccupancyCounts, occupancy: Occupancy) {
   counts.total += 1;
-  if (occupancy === "RENTED") counts.rented += 1;
-  else if (occupancy === "OWNER_OCCUPIED") counts.ownerOccupied += 1;
+  if (occupancy === "OCCUPIED") counts.rented += 1;
   else counts.vacant += 1;
 }
 
@@ -323,10 +339,11 @@ export const listOwnerUnits = async (req: Request, res: Response) => {
       const unit = { ...row.unit, serviceChargeOverride: rentalValuesFor(rentals, row.unit.id).serviceChargeOverride };
       const lease = unit.leases[0] ?? null;
       const occupancy = deriveOccupancy(lease);
-      const leaseTenant =
-        lease && occupancy === "RENTED"
-          ? lease.tenants.find((t) => t.role === "PRIMARY") ?? lease.tenants[0]
-          : undefined;
+      // Every running Lease shows its tenant. An owner-occupied Unit used to show none; the Owner
+      // living in his own Unit is now that Lease's tenant and is listed as one (the owner, 23 November 2026, 17:00 section 1).
+      const leaseTenant = lease
+        ? lease.tenants.find((t) => t.role === "PRIMARY") ?? lease.tenants[0]
+        : undefined;
       const tenant = leaseTenant?.tenant ?? null;
       const fee = unit.feeSettings[0];
       return {
@@ -339,7 +356,8 @@ export const listOwnerUnits = async (req: Request, res: Response) => {
           building: unit.building,
           unitType: unit.unitTypeCatalog?.name ?? unit.unitType ?? null,
         },
-        occupancy,
+        // The WIRE word (occupancyWire): a frozen response, and the web app keys its labels off it.
+        occupancy: occupancyWire(occupancy),
         leaseId: lease?.id ?? null,
         tenant: tenant
           ? {
@@ -487,6 +505,93 @@ export const setOwnerUnitServiceCharge = async (
     return res.status(500).json({
       success: false,
       error: "Failed to update service charge",
+    });
+  }
+};
+
+/**
+ * POST /owners/:ownerId/tenant-profile — the Owner's own Tenant profile, so he can be named on the
+ * Lease of the Unit he lives in.
+ *
+ * One occupancy path (the owner, 23 November 2026, 17:00 section 1): "even the owner, if he wants to
+ * live in his own unit, is handled as a tenant and as nothing else." A Lease names Tenant-profile
+ * ids, so without this endpoint the screen's only route to the ruling's own case was to type the
+ * Owner in again on the tenant screen — which is how an Owner acquires a second identity (ADR-024).
+ *
+ * IDEMPOTENT, AND THAT IS WHY IT IS A POST THAT ANSWERS 200 RATHER THAN 201. Asking twice returns
+ * the same profile with `created: false`.
+ *
+ * CORRECTED 23 November 2026, after an independent review: this used to end "so a double-submit on
+ * the Lease screen CANNOT leave the Owner with two profiles". It could. The match is check-then-act
+ * - `findFirst` on `personId`, then `create` - and nothing in the database stopped two concurrent
+ * requests both finding nothing and both creating. **A claim the database does not hold is a
+ * sentence standing in for a constraint**, which is the fault this project keeps finding.
+ *
+ * So the constraint now exists: `ONE_OWNER_TENANT_PROFILE_INDEX` in
+ * `src/areas/pm/owner-tenant-index.ts` is a PARTIAL unique index on (companyId, personId), applying
+ * only to rows that carry a Person - most profiles are their own identity and have none. The service
+ * still matches first and returns the existing profile, so the ordinary path never races; the index
+ * is what makes the promise true when it does. And the call runs inside `prisma.$transaction`,
+ * because the create and the Person link must not be two steps: a failure between them would leave a
+ * profile with no `personId`, which the next call would not find and would duplicate.
+ */
+export const ensureOwnerTenantProfileEndpoint = async (
+  req: ActorRequest,
+  res: Response,
+) => {
+  try {
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+
+    const { ownerId } = req.params;
+    const owner = ownerId ? await findOwner(ownerId, companyId) : null;
+    if (!owner) {
+      return res.status(404).json({ success: false, error: "Owner not found" });
+    }
+
+    const profile = await prisma.$transaction((tx) =>
+      ensureOwnerTenantProfile(owner.id, companyId, tx),
+    );
+
+    /*
+     * Audited only when it CREATED something. An audit line for a lookup that changed nothing is
+     * noise in the one record this project sells as true, and a reader cannot tell the two apart
+     * once they are both in there.
+     */
+    if (profile.created) {
+      await createAuditLog({
+        action: "CREATE",
+        entityType: "TENANT",
+        entityId: profile.tenantId,
+        newData: {
+          displayName: profile.displayName,
+          personId: profile.personId,
+          ownerId: owner.id,
+        },
+        description: `Created the owner's own tenant profile for ${owner.name}, sharing his Person`,
+        ipAddress: req.ip,
+        userAgent: req.get("User-Agent"),
+        userId: req.user?.id,
+        userName: req.user?.name,
+        userEmail: req.user?.email,
+        userRole: req.user?.role,
+        companyId,
+        metadata: { ownerId: owner.id, module: "owner-tenant-profile" },
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: profile,
+      message: profile.created
+        ? "Created the owner's tenant profile"
+        : "The owner already has a tenant profile",
+    });
+  } catch (error) {
+    logger.error("Error ensuring the owner's tenant profile:", error);
+    return res.status(500).json({
+      success: false,
+      error: "Failed to prepare the owner's tenant profile",
     });
   }
 };

@@ -126,21 +126,53 @@ export async function relinkTenantLogin(db: Db, userId: string): Promise<void> {
 }
 
 /**
- * The owner-occupier flow (`ensureTenantProfileForOwner`) created or found a profile for this
- * Owner. A profile the flow itself created meets ADR-024's four conditions by construction (system
- * flow, same Company, the Owner's own email, the label; no domain is marked fabricated yet), so it
- * shares the Owner's Person. A profile the flow merely found by email gets its own Person.
+ * Point a Tenant profile at an OWNER's Person, so the Owner holds one identity across both roles
+ * (ADR-024). pm's side of the link; `ensureOwnerTenantProfile` is its only caller.
+ *
+ * REPLACES `linkOwnerOccupierProfile`, and the difference is the point. That function decided
+ * whether to share the Owner's Person by READING THE ROW IT WAS HANDED - no login, plus the
+ * "Owner-occupied profile for " label in its notes - because its caller matched an existing profile
+ * BY EMAIL and so could not know whose record it had got. A profile that merely happened to carry
+ * the Owner's email therefore got its own Person, silently, and the Lease named a tenant who was
+ * not the Owner. Under one occupancy path (the owner, 23 November 2026, 17:00 section 1) that is no
+ * longer a near-miss to be logged: the ruling is that the tenant of the Owner's own Unit IS that
+ * Owner's Person, so a link that might not be him is the whole defect.
+ *
+ * So the decision moved to the caller, which creates the row itself and knows it is the Owner's,
+ * and this function asserts rather than guesses. It REFUSES a profile that already has a DIFFERENT
+ * Person instead of overwriting the link: that profile belongs to somebody, and ADR-003 is one
+ * Person per profile with no merging.
  */
-export async function linkOwnerOccupierProfile(db: Db, tenantId: string, ownerUserId: string): Promise<void> {
-  const t = await db.tenant.findUnique({ where: { id: tenantId }, select: { personId: true, notes: true, userId: true } });
-  if (!t || t.personId) {
-    if (t) await syncTenantPerson(db, tenantId);
-    return;
+/*
+ * COMPANY-SCOPED, and it was not. Changed 23 November 2026 after an independent review: this is an
+ * exported pm primitive and it never compared the profile's Company with the Owner's. It was safe
+ * only because its single caller had just created the row in the right Company - and "safe because
+ * of who happens to call it" is not a property of an exported function. Unscoped, it could point a
+ * Person at a profile in ANOTHER Company, which ADR-022 forbids.
+ */
+export async function linkTenantToOwnerPerson(
+  db: Db,
+  tenantId: string,
+  ownerUserId: string,
+  companyId: string,
+): Promise<string> {
+  const ownerPersonId = await ensureOwnerPerson(db, ownerUserId);
+  if (!ownerPersonId) {
+    throw new Error("Owner has no Person; the login is not a property owner of a company");
   }
-  const createdByFlow = !t.userId && (t.notes ?? "").includes("Owner-occupied profile for ");
-  const ownerPersonId = createdByFlow ? await ensureOwnerPerson(db, ownerUserId) : null;
-  if (ownerPersonId) await setTenantPersonId(db, tenantId, ownerPersonId);
-  else await syncTenantPerson(db, tenantId);
+  const t = await db.tenant.findFirst({
+    where: { id: tenantId, companyId },
+    select: { personId: true },
+  });
+  if (!t) throw new Error("Tenant profile not found");
+  if (t.personId) {
+    if (t.personId !== ownerPersonId) {
+      throw new Error("That tenant profile already belongs to a different Person");
+    }
+    return ownerPersonId;
+  }
+  await setTenantPersonId(db, tenantId, ownerPersonId);
+  return ownerPersonId;
 }
 
 /**

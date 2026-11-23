@@ -390,9 +390,20 @@ export const getAdminPropertyDashboard = async (req: Request, res: Response) => 
           },
         })),
         unitsByStatus,
+        // One occupancy path (the owner, 23 November 2026, 17:00 section 1): `ownerOccupied` is gone
+        // from this shape. `rented` is its existing name for the one occupied figure and now counts
+        // every Unit with a running Lease; renaming it would be a new key, which is the owner's call.
         unitsByOccupancy: {
-          rented: unitOccupancyCounts.rented,
-          ownerOccupied: unitOccupancyCounts.ownerOccupied,
+          rented: unitOccupancyCounts.occupied,
+          /*
+           * `ownerOccupied: 0` STAYS, and it is a reversal of my own call (23 November 2026, after an
+           * independent review). This is a frozen response (ADR-018) and the proof that no screen
+           * changed is that the JSON is identical. The key has ALWAYS emitted 0 - measured: zero
+           * owner-occupied rows in every database - so keeping it costs nothing and removing it broke
+           * the owner page, which computes `rented + ownerOccupied` and rendered NaN. The key goes
+           * when the web app moves, in one cutover.
+           */
+          ownerOccupied: 0,
           vacant: unitOccupancyCounts.vacant,
         },
         buildingsOverview,

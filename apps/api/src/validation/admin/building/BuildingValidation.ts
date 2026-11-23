@@ -8,9 +8,11 @@ import { toOccupancy } from "@/utils/occupancy";
 import { optionalNonNegRate } from "@/validation/admin/unit-type/UnitTypeValidation";
 
 /**
- * Occupancy filter for unit lists (rented / owner-occupied / vacant, or
- * OCCUPIED for either). Derived from the active Lease, never a stored status;
- * legacy AVAILABLE is read as vacant and the retired MAINTENANCE is ignored.
+ * Occupancy filter for unit lists (occupied / vacant). Derived from the active
+ * Lease, never a stored status; legacy AVAILABLE is read as vacant, the legacy
+ * RENTED / RENTAL / OWNER_OCCUPIED are all read as occupied (one occupancy
+ * path: the owner, 23 November 2026, 17:00 section 1) and the retired
+ * MAINTENANCE is ignored.
  */
 export const occupancyQueryParam = z
   .union([z.string(), z.undefined()])

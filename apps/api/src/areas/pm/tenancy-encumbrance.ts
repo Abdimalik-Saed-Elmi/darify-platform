@@ -13,8 +13,11 @@ import { securityDepositHeld } from "@/services/financial/deposit-settlement.ser
  *
  * It reuses pm's own occupancy rule (utils/occupancy.ts: the Unit's active Lease, latest start wins)
  * and discloses the least a buyer needs (ADR-012 visibility: no tenant, rent or arrears):
- *   subjectToTenancy  the active Lease is a TENANT lease (an owner-occupier's lease is not an
- *                     encumbrance a buyer takes on: the seller is the occupier);
+ *   subjectToTenancy  the Unit has an active Lease. ONE OCCUPANCY PATH (the owner, 23 November
+ *                     2026, 17:00 section 1): an owner-occupier's Lease used to be left out here
+ *                     ("the seller is the occupier"). An Owner living in his own Unit is now that
+ *                     Lease's tenant and nothing else, the handover passes his Lease to the buyer
+ *                     like any other, and so the buyer is told of it like any other;
  *   tenancyEndsOn     its contract end, null when open-ended or when there is no tenancy.
  * Read-only.
  */
@@ -37,10 +40,10 @@ export type TenancyDisclosure = { subjectToTenancy: boolean; depositHeld: boolea
 export async function readTenancyDisclosure(db: Db, unit: { companyId: string; unitId: string }): Promise<TenancyDisclosure> {
   const leases = await db.lease.findMany({
     where: { unitId: unit.unitId, companyId: unit.companyId, status: "ACTIVE", isDeleted: false },
-    select: { id: true, status: true, occupantType: true, isDeleted: true, startDate: true, endDate: true },
+    select: { id: true, status: true, isDeleted: true, startDate: true, endDate: true },
   });
   const active = pickActiveLease(leases);
-  if (!active || active.occupantType !== "TENANT") return { subjectToTenancy: false, depositHeld: false, leaseEndsOn: null };
+  if (!active) return { subjectToTenancy: false, depositHeld: false, leaseEndsOn: null };
   const held = await securityDepositHeld(unit.companyId, active.id, db);
   return { subjectToTenancy: true, depositHeld: held > 0, leaseEndsOn: active.endDate ? active.endDate.toISOString() : null };
 }
@@ -48,9 +51,9 @@ export async function readTenancyDisclosure(db: Db, unit: { companyId: string; u
 export async function readTenancyEncumbrance(unit: { companyId: string; unitId: string }, db: Db = prisma): Promise<TenancyEncumbrance> {
   const leases = await db.lease.findMany({
     where: { unitId: unit.unitId, companyId: unit.companyId, status: "ACTIVE", isDeleted: false },
-    select: { status: true, occupantType: true, isDeleted: true, startDate: true, endDate: true },
+    select: { status: true, isDeleted: true, startDate: true, endDate: true },
   });
   const active = pickActiveLease(leases);
-  if (!active || active.occupantType !== "TENANT") return { subjectToTenancy: false, tenancyEndsOn: null };
+  if (!active) return { subjectToTenancy: false, tenancyEndsOn: null };
   return { subjectToTenancy: true, tenancyEndsOn: active.endDate ?? null };
 }

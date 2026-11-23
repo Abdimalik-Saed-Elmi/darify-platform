@@ -13,6 +13,8 @@ import {
   deriveOccupancy,
   unitStatusCache,
   type Occupancy,
+  occupancyWire,
+  type OccupancyWire,
 } from "@/utils/occupancy";
 import {
   customerRefreshFor,
@@ -64,8 +66,8 @@ function occupiedUnitWhere(
 }
 
 /**
- * Same definition as listOccupiedUnits — Units with an active Lease (rented or
- * owner-occupied; Occupancy is derived, never read from Unit.status).
+ * Same definition as listOccupiedUnits — Units with an active Lease (Occupancy
+ * is derived, never read from Unit.status).
  */
 export async function countOccupiedUnits(
   parentCompanyId: string,
@@ -347,7 +349,8 @@ export type UnitStatementProfile = {
   bathrooms: number | null;
   /** Derived from the active Lease (legacy AVAILABLE / OCCUPIED). */
   status: "AVAILABLE" | "OCCUPIED";
-  occupancy: Occupancy;
+  /** The WIRE word (RENTED | VACANT), not the internal one - see occupancyWire. ADR-018. */
+  occupancy: OccupancyWire;
   monthlyRent: number | null;
   /** null for a Unit with no Building (ADR-028). */
   building: { id: string; name: string; address: string | null } | null;
@@ -437,7 +440,7 @@ export async function getUnitStatementProfile(
     rooms: unit.rooms,
     bathrooms: unit.bathrooms,
     status: unitStatusCache(occupancy),
-    occupancy,
+    occupancy: occupancyWire(occupancy),
     // Phase 0 step 9 (ADR-005): this reads the ADR-018 mirror column, not pm's RentalProfile,
     // because utility -> pm is not a decided direction (ADR-011). Repoint or drop at step 13.
     monthlyRent: unit.monthlyRent,

@@ -1,13 +1,10 @@
 import { Request as ExpressRequest, Response } from "express";
-import { OccupancyType } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { assertUnitInCompany } from "@/utils/unit-access";
 import { denyIfManagerBuildingDenied } from "@/utils/manager-scope";
-import { getActiveOwnershipForUnit } from "@/services/ownership-creation.service";
-import { resolveOccupancyTypeForUnit } from "@/services/ownership-occupancy.service";
 import { unitFeeSettingsUpsertSchema } from "@/validation/admin/owner/OwnerFinanceValidation";
 import { feeSettingsForUnit } from "@/areas/pm/mandate/mandate.service";
 import { saveUnitFeeSettings } from "@/areas/pm/mandate/unit-fee-settings.service";
@@ -88,18 +85,10 @@ export const upsertUnitFeeSettings = async (req: Request, res: Response) => {
     }
     if (denyIfManagerBuildingDenied(req, res, unit.buildingId)) return;
 
-    const ownership = await getActiveOwnershipForUnit(unitId, companyId);
-    // Occupancy is derived from the Unit's active Lease, not the Ownership row.
-    if (
-      ownership &&
-      (await resolveOccupancyTypeForUnit(unitId, companyId)) ===
-        OccupancyType.OWNER_OCCUPIED
-    ) {
-      return res.status(400).json({
-        success: false,
-        error: "Fee settings apply to Rental units only (not owner-occupied)",
-      });
-    }
+    // The refusal "Fee settings apply to Rental units only (not owner-occupied)" stood here, with
+    // the Ownership read that fed it. One occupancy path (the owner, 23 November 2026, 17:00
+    // section 1): there is no owner-occupied Unit to refuse. The fee computes from the Lease, so an
+    // Owner living in his own Unit at zero rent earns a zero fee from the same settings as everyone.
 
     const body = parsed.data;
     // Brief 20 (ruling G): refused when the Unit is outside Property Management; the check and the write

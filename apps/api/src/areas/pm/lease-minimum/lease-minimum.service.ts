@@ -20,16 +20,18 @@ export async function readLeaseMinimum(companyId: string, db: Db = prisma): Prom
 }
 
 /**
- * Refuses a term shorter than the Company's minimum. Applies to a letting (occupantType TENANT): an
- * owner-occupier's Lease is not a letting and carries no term the Company sells. Nothing to check
- * without an end date.
+ * Refuses a term shorter than the Company's minimum. Nothing to check without an end date.
+ *
+ * It applies to EVERY Lease (the owner, 23 November 2026, 17:00 section 1: one occupancy path). An
+ * owner-occupier's Lease used to be let through here unchecked; an Owner living in his own Unit is
+ * now a tenant like any other and his Lease meets the same minimum. The `occupantType` field is
+ * gone from the parameter so no caller can ask for the exemption back.
  */
 export async function assertLeaseTermMeetsMinimum(
   companyId: string,
-  term: { startDate: Date; endDate?: Date | null; occupantType?: string | null },
+  term: { startDate: Date; endDate?: Date | null },
   db: Db = prisma,
 ): Promise<void> {
-  if (term.occupantType === "OWNER") return;
   if (!term.endDate) return;
   assertLeaseMeetsMinimum(term, await readLeaseMinimum(companyId, db));
 }

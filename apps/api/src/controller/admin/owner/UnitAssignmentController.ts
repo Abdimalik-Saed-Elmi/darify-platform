@@ -105,11 +105,17 @@ async function assignmentMeta(
     AND: [ownershipScope, ownershipOccupancyWhere(value)],
   });
 
-  const [assigned, rental, ownerOccupied, vacant, totalUnits] =
+  // One occupancy path (the owner, 23 November 2026, 17:00 section 1): `rental` is this meta's
+  // existing name for the one occupied figure and now counts every owned Unit with a running Lease,
+  // matching the RENTAL the Ownership cache carries for all of them.
+  //
+  // `ownerOccupied` STAYS AT 0, reversing my own call after an independent review: this is a frozen
+  // response (ADR-018), the key has always emitted 0 (zero such rows in any database), and removing
+  // it blanked a card on the unit-assignments screen for nothing. It goes with the web cutover.
+  const [assigned, rental, vacant, totalUnits] =
     await Promise.all([
       prisma.ownership.count({ where: ownershipScope }),
-      prisma.ownership.count({ where: byOccupancy("RENTED") }),
-      prisma.ownership.count({ where: byOccupancy("OWNER_OCCUPIED") }),
+      prisma.ownership.count({ where: byOccupancy("OCCUPIED") }),
       prisma.ownership.count({ where: byOccupancy("VACANT") }),
       prisma.unit.count({ where: unitScope }),
     ]);
@@ -117,7 +123,7 @@ async function assignmentMeta(
   return {
     assigned,
     rental,
-    ownerOccupied,
+    ownerOccupied: 0,
     vacant,
     unassigned: Math.max(totalUnits - assigned, 0),
     totalUnits,
@@ -295,7 +301,7 @@ export const listUnitAssignments = async (req: Request, res: Response) => {
       const data = ownerships.map((row) => {
         const activeLease = row.unit.leases[0] ?? null;
         const occupancyTypeResolved = inferOccupancyType({
-          activeLeaseOccupantType: activeLease?.occupantType,
+          activeLease,
         });
         const primaryTenant =
           activeLease?.tenants?.[0]?.tenant ?? null;
@@ -458,7 +464,7 @@ export const listUnitAssignments = async (req: Request, res: Response) => {
       const activeLease = u.leases[0] ?? null;
       const resolvedOccupancy = rawAssignment
         ? inferOccupancyType({
-            activeLeaseOccupantType: activeLease?.occupantType,
+            activeLease,
           })
         : null;
       const primaryTenant = activeLease?.tenants?.[0]?.tenant ?? null;
@@ -630,7 +636,7 @@ export const getUnitAssignment = async (req: Request, res: Response) => {
       fullUnit.leases.find((l) => l.status === LeaseStatus.ACTIVE) ?? null;
     const occupancyType = ownership
       ? inferOccupancyType({
-          activeLeaseOccupantType: activeLease?.occupantType,
+          activeLease,
         })
       : null;
 

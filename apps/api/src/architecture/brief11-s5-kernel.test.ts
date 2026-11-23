@@ -2,7 +2,14 @@
 // Brief 11 section 5: the kernel split executed on the line (docs/plans/KERNEL-SPLIT-design.md;
 // BRIEF-11-contracts.md amendment 1, "Section 5"). K-S2 and K-C6 are built, so their residue entries
 // are gone from the shrink-only lists. These tests pin that the crossings those entries covered now
-// fail, and that what the design leaves as residue this run (K-S1, K-S3, K-C1 to K-C5) is still named.
+// fail, and that what the design leaves as residue (K-S1, K-S3, K-C1 to K-C4, K-C7) is still named.
+//
+// K-C5 IS ALSO CLOSED, as of 23 November 2026, and not by its scheduled step: the one-occupancy-path
+// ruling removed ensureTenantProfileForOwner from ownership-creation.service.ts, which was the only
+// thing there reading platform's User. Its entry went because that list may only shrink, and the
+// expectation below shrank with it rather than being loosened. The work K-C5 named - read from
+// Person, ADR-026 - is what the replacement does: src/services/owner-tenant-profile.service.ts
+// matches the Owner's Tenant profile on personId, never on an email.
 import { describe, expect, it } from "vitest";
 import { AREA_REGISTER, OPAQUE_REFERENCE_MODELS, RESERVED_PLACEMENTS } from "./area-register";
 import { checkCode } from "./code-check";
@@ -96,9 +103,9 @@ describe("what the split leaves as named residue this run", () => {
   // Under the kernel rules one more core -> platform model read surfaced (the handover's owner-login check,
   // src/areas/core/ownership.service.ts -> model:User). Threshold written before counting: exactly one. It is
   // named K-C7 (K-C6 is closed) and goes with K-S1, so the pin names it here instead of being loosened.
-  it("names exactly K-S1 and K-S3 on the schema allowlist, and K-C1 to K-C5 plus the integration's K-C7 on the code allowlist", () => {
+  it("names exactly K-S1 and K-S3 on the schema allowlist, and K-C1 to K-C4 plus the integration's K-C7 on the code allowlist (K-C5 closed 23 Nov 2026)", () => {
     expect(KNOWN_SCHEMA_VIOLATIONS.filter((v) => v.basis.includes("Kernel split residue")).map((v) => v.key).sort()).toEqual(["Ownership.owner -> User", "Person.userId -> User"]);
-    expect(KNOWN_CODE_VIOLATIONS.filter((v) => v.basis.includes("Kernel split residue")).map((v) => /K-C\d/.exec(v.basis)![0]).sort()).toEqual(["K-C1", "K-C2", "K-C3", "K-C4", "K-C5", "K-C7"]);
+    expect(KNOWN_CODE_VIOLATIONS.filter((v) => v.basis.includes("Kernel split residue")).map((v) => /K-C\d/.exec(v.basis)![0]).sort()).toEqual(["K-C1", "K-C2", "K-C3", "K-C4", "K-C7"]);
   });
 });
 describe("D2 (ARCH-REVIEW-S5): J-3 widened to the reviewer's rewrites of d3b", () => {

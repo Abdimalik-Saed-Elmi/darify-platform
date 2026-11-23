@@ -87,9 +87,11 @@ export async function ownerChangeBlockers(db: Db, args: { companyId: string; uni
 
   // Ledger review D1: rent days before the transfer that no Invoice covers yet. Invoiced later (back
   // rent, a manual Invoice), today's code would post them to the buyer. Every day of a rent-bearing
-  // tenant Lease before the transfer must be on some Invoice (its period, or a rentPeriods line).
+  // Lease before the transfer must be on some Invoice (its period, or a rentPeriods line).
+  // One occupancy path (the owner, 23 November 2026, 17:00 section 1): the filter on occupantType TENANT is gone. Every
+  // Lease is a tenant's Lease, and "rent-bearing" is the figure (rentAmount > 0), never the kind.
   const leases = await db.lease.findMany({
-    where: { companyId, unitId, isDeleted: false, occupantType: "TENANT", rentAmount: { gt: 0 }, status: { notIn: ["PENDING", "CANCELLED"] } },
+    where: { companyId, unitId, isDeleted: false, rentAmount: { gt: 0 }, status: { notIn: ["PENDING", "CANCELLED"] } },
     select: { id: true, startDate: true, endDate: true, terminatedAt: true },
   });
   const unbilledBeforeTransfer: Array<{ leaseId: string; fromDay: string; toDay: string; days: number }> = [];
@@ -123,7 +125,59 @@ export async function ownerChangeBlockers(db: Db, args: { companyId: string; uni
       if (!(await findActiveJournalEntry(db, companyId, { type: JOURNAL_SOURCE.INVOICE, id: i.id }))) notPostedBeforeTransfer.push(view(i));
     }
   }
-  return { openBeforeTransfer, issuedForLaterPeriods, managementChargesForLaterPeriods, unbilledBeforeTransfer, notPostedBeforeTransfer };
+  /*
+   * THE BUYER IS NOT HANDED A LEASE AT ZERO WITHOUT BEING TOLD. Added 23 November 2026, after an
+   * independent review found the one money hole the one-occupancy-path ruling left.
+   *
+   * The guard that used to refuse a handover on an owner-occupied Lease is gone, and rightly: the
+   * ruling withdrew that KIND of lease. But the harm it prevented was never a kind, it was a figure.
+   * After the handover of a Unit the seller occupies at zero rent:
+   *   - the seller stays, on the rent written on his Lease;
+   *   - the buyer INHERITS that Lease and is billed the flat Management Charge every period, because
+   *     the charge is billed by Ownership with no occupancy condition;
+   *   - the buyer receives no rent;
+   *   - and `readTenancyDisclosure` tells him a tenancy exists but NOT what it costs him, because
+   *     ADR-012 withholds the rent on purpose.
+   * So the buyer pays to hold a Unit that earns him nothing, and nothing in the system said so.
+   *
+   * IT IS A BLOCKER AND NOT A DISCLOSURE, deliberately: ADR-012 decides what a buyer may be told
+   * about a tenant's money, and overriding an ADR is not mine to do. This is the mechanism built for
+   * exactly this - "what blocks a change of Owner on this Unit" - and it names the Lease and its
+   * figure to the people doing the handover, who already see the Unit's own money.
+   *
+   * THE TEST IS THE FIGURE, NOT THE KIND (`rentAmount <= 0`), which is the ruling's own preference:
+   * "the distinction it carried is a figure, not a kind". A Lease at market rent transfers silently,
+   * as it always has. A Lease at zero stops and asks.
+   */
+  const zeroRentInherited = (
+    await db.lease.findMany({
+      where: {
+        companyId,
+        unitId,
+        isDeleted: false,
+        rentAmount: { lte: MONEY_EPSILON },
+        status: { notIn: ["PENDING", "CANCELLED"] },
+      },
+      select: { id: true, startDate: true, endDate: true, rentAmount: true },
+    })
+  )
+    // Only a Lease the buyer would actually inherit: still running on the transfer day.
+    .filter((l) => !l.endDate || businessDay(l.endDate, tz) >= transferDay)
+    .map((l) => ({
+      leaseId: l.id,
+      rentAmount: l.rentAmount,
+      startDay: businessDay(l.startDate, tz),
+      endDay: l.endDate ? businessDay(l.endDate, tz) : null,
+    }));
+
+  return {
+    openBeforeTransfer,
+    issuedForLaterPeriods,
+    managementChargesForLaterPeriods,
+    unbilledBeforeTransfer,
+    notPostedBeforeTransfer,
+    zeroRentInherited,
+  };
 }
 
 /**
@@ -215,19 +269,19 @@ export function makePmHandover(mandate: ManagementMandatePort = NO_MANDATE_YET):
           );
         }
       }
-      // Ledger review D4: the seller lives in the Unit on an owner-occupier Lease (rent 0). After the
-      // sale the buyer's Ownership would be cached OWNER_OCCUPIED and the seller would stay rent-free.
-      const ownerLease = await db.lease.findFirst({
-        where: { companyId, unitId, isDeleted: false, occupantType: "OWNER", status: { in: ["ACTIVE", "PENDING"] } },
-        select: { id: true },
-      });
-      if (ownerLease) {
-        throw new HandoverRefused(
-          "OWNER_OCCUPIED_LEASE_OPEN",
-          "The seller occupies the Unit on an owner-occupier Lease. End that Lease, or replace it with a tenant Lease, before the handover.",
-          { leaseId: ownerLease.id },
-        );
-      }
+      // Ledger review D4 stood here: a seller living in the Unit on an owner-occupier Lease refused
+      // the handover (OWNER_OCCUPIED_LEASE_OPEN), because the buyer's Ownership would have been cached
+      // owner-occupied and the seller would have stayed rent-free. One occupancy path
+      // (the owner, 23 November 2026, 17:00 section 1) withdraws the kind of Lease that guard looked
+      // for: the seller's Lease is a tenant's Lease, and the buyer inherits it with the Unit like any
+      // other, at the rent written on it.
+      //
+      // AND IT IS DECIDED NOW, 23 November 2026, after an independent review named it as the one
+      // money hole this ruling left. A Lease the buyer inherits at ZERO rent refuses the handover
+      // until somebody deals with it (RENT_FREE_LEASE_INHERITED below). THE TEST IS THE FIGURE, NOT
+      // THE KIND - which is the ruling's own preference, "the distinction it carried is a figure, not
+      // a kind" - so it is `rentAmount <= 0` and NOT "is the seller the tenant". A Lease at market
+      // rent transfers silently as it always has.
       const b = await ownerChangeBlockers(db, { companyId, unitId, transferDate });
       if (b.openBeforeTransfer.length) {
         throw new HandoverRefused(
@@ -248,6 +302,20 @@ export function makePmHandover(mandate: ManagementMandatePort = NO_MANDATE_YET):
           "RENT_NOT_POSTED_BEFORE_TRANSFER",
           "Invoices for periods before the transfer date have no Journal Entry yet (a posting failed, or they were saved before the Books Start Date was set). Post them first (run the books catch-up), so the seller's books are complete on the day the Unit changes hands.",
           { invoices: b.notPostedBeforeTransfer },
+        );
+      }
+      if (b.zeroRentInherited.length) {
+        /*
+         * The buyer would pay the flat Management Charge every period on a Unit that earns him
+         * nothing, and ADR-012 stops the disclosure telling him the rent. So the handover stops here
+         * rather than transferring a silent cost. It is LAST of the refusals on purpose: the four
+         * above are about money already in the books, which must be settled whatever is decided
+         * about this one.
+         */
+        throw new HandoverRefused(
+          "RENT_FREE_LEASE_INHERITED",
+          "The buyer would inherit a lease with no rent on it, and would still be billed the management charge for the unit every period. End or re-price the lease before the handover, or transfer the unit on a date after it ends.",
+          { leases: b.zeroRentInherited },
         );
       }
       if (b.issuedForLaterPeriods.length || b.managementChargesForLaterPeriods.length) {
