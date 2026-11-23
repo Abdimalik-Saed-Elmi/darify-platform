@@ -34,6 +34,17 @@ const d = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 let db: FakePrisma;
 let property: string;
 const tx = <T>(work: (t: FakePrisma["direct"]) => Promise<T>) => db.runner.$transaction(work);
+/**
+ * The head owner every building tick must name, and the administrator who records it (the owner's
+ * ruling of 23 November 2026, 17:00 section 2). Seeded into every database this file makes - it
+ * makes a fresh one in three places - and BEFORE any transaction opens, never from inside one.
+ */
+const HEAD_OWNER = "dddddddddddddddddddddddd";
+const HEAD = { ownerPersonId: HEAD_OWNER, actor: { userId: "u1", role: "ADMIN", companyId: C } };
+const withHeadOwner = (fresh: FakePrisma) => {
+  fresh.seed("person", { id: HEAD_OWNER, companyId: C, kind: "INDIVIDUAL", origin: "RECORDED", isCompanySelf: false, name: "Hodan Yusuf", isDeleted: false });
+  return fresh;
+};
 const unit = (unitNumber: string, extra: { sizeSqm?: number | null; sizeSqft?: number | null; isDeleted?: boolean; buildingId?: string; propertyId?: string; id?: string } = {}, companyId = C) =>
   db.seed("unit", { companyId, propertyId: property, buildingId: BUILDING, unitNumber, isDeleted: false, ...extra }).id as string;
 const rows = (associationId: string, version = 1) =>
@@ -53,7 +64,7 @@ const refused = async (work: Promise<unknown>): Promise<string> => {
 
 beforeEach(() => {
   h.wrong = null;
-  db = new FakePrisma({ schema: true });
+  db = withHeadOwner(new FakePrisma({ schema: true }));
   property = db.seed("property", { companyId: C, name: "Hodan Towers", isDeleted: false }).id as string;
 });
 
@@ -327,7 +338,7 @@ describe("the building tick takes a basis too (the whole building in one save)",
     db.seed("building", { id: BUILDING, companyId: C, propertyId: property, name: "Hodan Towers", isDeleted: false });
     const [a, b, c] = [unit("01"), unit("02"), unit("03")];
     const done = await tx((t) =>
-      attachAssocBuilding(t, { companyId: C, buildingId: BUILDING, effectiveFrom: d("2026-01-01"), votingRule: "BY_QUOTA", quotas: [], quotaBasis: { basis: "EQUAL", units: [a, b, c].map((unitId) => ({ unitId })) } }, { isModuleOn: () => true }),
+      attachAssocBuilding(t, { ...HEAD, companyId: C, buildingId: BUILDING, effectiveFrom: d("2026-01-01"), votingRule: "BY_QUOTA", quotas: [], quotaBasis: { basis: "EQUAL", units: [a, b, c].map((unitId) => ({ unitId })) } }, { isModuleOn: () => true }),
     );
     expect(rows(done.associationId).map((r) => [r.basisPoints, r.basis, r.tookRemainder])).toEqual([
       [3334, "EQUAL", true],
@@ -346,7 +357,7 @@ describe("the building tick onto an EXISTING Association, by basis", () => {
     const done = await tx((t) =>
       attachAssocBuilding(
         t,
-        { companyId: C, buildingId: BUILDING, associationId: id, effectiveFrom: d("2026-03-01"), votingRule: "BY_QUOTA", quotas: [], quotaBasis: { basis: "AREA", units: [a, b, c].map((unitId) => ({ unitId })) } },
+        { ...HEAD, companyId: C, buildingId: BUILDING, associationId: id, effectiveFrom: d("2026-03-01"), votingRule: "BY_QUOTA", quotas: [], quotaBasis: { basis: "AREA", units: [a, b, c].map((unitId) => ({ unitId })) } },
         { isModuleOn: () => true },
       ),
     );
@@ -663,7 +674,7 @@ describe("THE OWNER'S RULING, 18 November 2026 20:15: largest remainder, one poi
 
   it("THE SENTENCE NAMES AT MOST SIX and counts the rest; `units` always has them all", async () => {
     const reset = () => {
-      db = new FakePrisma({ schema: true });
+      db = withHeadOwner(new FakePrisma({ schema: true }));
       property = db.seed("property", { companyId: C, name: "Hodan Towers", isDeleted: false }).id as string;
     };
     const equalOf = async (count: number) => {
@@ -766,7 +777,7 @@ describe("THE OWNER'S RULING, 18 November 2026 20:15: largest remainder, one poi
       const sized = unit("A-1", { id: "111111111111111111111111", sizeSqm: 50 });
       unit("A-1", { id: "222222222222222222222222" });
       const message = await refused(
-        tx((t) => attachAssocBuilding(t, { companyId: C, buildingId: BUILDING, effectiveFrom: d("2026-01-01"), votingRule: "BY_QUOTA", quotas: [], quotaBasis: { basis: "AREA", units: [sized, "222222222222222222222222"].map((unitId) => ({ unitId })) } }, { isModuleOn: () => true })),
+        tx((t) => attachAssocBuilding(t, { ...HEAD, companyId: C, buildingId: BUILDING, effectiveFrom: d("2026-01-01"), votingRule: "BY_QUOTA", quotas: [], quotaBasis: { basis: "AREA", units: [sized, "222222222222222222222222"].map((unitId) => ({ unitId })) } }, { isModuleOn: () => true })),
       );
       expect(message).toContain("Unit A-1 (record 222222222222222222222222) has no size recorded");
       expect(message).not.toContain("Unit A-1 has no size recorded");
@@ -894,7 +905,7 @@ describe("THE OWNER'S RULING, 18 November 2026 20:15: largest remainder, one poi
     const EXPECTED = ["1", "2", "9", "10"];
     /** A fresh database each time: a Unit is in one Association at a time, so a door cannot be walked through twice on one. */
     const fresh = (seedOrder: string[]) => {
-      db = new FakePrisma({ schema: true });
+      db = withHeadOwner(new FakePrisma({ schema: true }));
       property = db.seed("property", { companyId: C, name: "Hodan Towers", isDeleted: false }).id as string;
       db.seed("building", { id: BUILDING, companyId: C, propertyId: property, name: "Hodan Towers", isDeleted: false });
       // Seeded in the payload's order too, so neither the order of the request nor the order of the rows in the collection can be what decides.
@@ -935,7 +946,7 @@ describe("THE OWNER'S RULING, 18 November 2026 20:15: largest remainder, one poi
 
       it(`the BUILDING TICK, sent ${name}`, async () => {
         fresh(order);
-        const done = await tx((t) => attachAssocBuilding(t, { companyId: C, buildingId: BUILDING, effectiveFrom: d("2026-01-01"), votingRule: "BY_QUOTA", quotas: [], quotaBasis: basis(order) }, { isModuleOn: () => true }));
+        const done = await tx((t) => attachAssocBuilding(t, { ...HEAD, companyId: C, buildingId: BUILDING, effectiveFrom: d("2026-01-01"), votingRule: "BY_QUOTA", quotas: [], quotaBasis: basis(order) }, { isModuleOn: () => true }));
         expect(storedHolders(done.associationId)).toEqual(EXPECTED);
         expect(storedFigures(done.associationId)).toEqual(FIGURES);
       });

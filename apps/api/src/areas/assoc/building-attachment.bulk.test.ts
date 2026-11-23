@@ -25,6 +25,13 @@ import {
  */
 
 const C = "aaaaaaaaaaaaaaaaaaaaaaaa";
+/**
+ * The head owner every tick names (the owner's ruling of 23 November 2026, 17:00 section 2: "a
+ * building registered through the association door must capture its owner like every other door"),
+ * and the Company's administrator who records it.
+ */
+const HEAD_OWNER = "d0000000000000000000000a";
+const ADMIN = { userId: "u1", role: "ADMIN", companyId: C };
 const d = (s: string) => new Date(`${s}T00:00:00.000Z`);
 const on = { isModuleOn: async () => true };
 
@@ -49,6 +56,8 @@ function tick(over: Partial<AttachAssocBuilding> = {}) {
     attachAssocBuilding(
       t,
       {
+        ownerPersonId: HEAD_OWNER,
+        actor: ADMIN,
         companyId: C,
         buildingId: building,
         effectiveFrom: d("2026-01-01"),
@@ -88,6 +97,7 @@ beforeEach(() => {
   units = ["101", "102", "103"].map((unitNumber) => db.seed("unit", { companyId: C, propertyId: property, buildingId: building, unitNumber, isDeleted: false }).id as string);
   foreignUnit = db.seed("unit", { companyId: C, propertyId: property, buildingId: otherBuilding, unitNumber: "201", isDeleted: false }).id as string;
   person = db.seed("person", { companyId: C, name: "Amina Warsame", isDeleted: false }).id as string;
+  db.seed("person", { id: HEAD_OWNER, companyId: C, kind: "INDIVIDUAL", origin: "RECORDED", isCompanySelf: false, name: "Hodan Yusuf", isDeleted: false });
 });
 
 describe("the tick (attach)", () => {
@@ -212,9 +222,103 @@ describe("the tick (attach)", () => {
   });
 
   it("a Company whose Module is not usable for writing is refused in the service, not only at the route", async () => {
-    const r = await rejects(tx((t) => attachAssocBuilding(t, { companyId: C, buildingId: building, effectiveFrom: d("2026-01-01"), votingRule: "BY_QUOTA", quotas: quotasOf(units) }, { isModuleOn: async () => false })));
+    const r = await rejects(tx((t) => attachAssocBuilding(t, { ownerPersonId: HEAD_OWNER, actor: ADMIN, companyId: C, buildingId: building, effectiveFrom: d("2026-01-01"), votingRule: "BY_QUOTA", quotas: quotasOf(units) }, { isModuleOn: async () => false })));
     expect(r).toMatchObject({ code: "MODULE_DISABLED", status: 403 });
     for (const m of WRITTEN) expect(db.all(m), m).toEqual([]);
+  });
+});
+
+describe("the head owner at the tick (the owner's ruling of 23 November 2026, 17:00 section 2)", () => {
+  const REQUIRED = `Name this building's head owner. Search for them by name, phone or ID; if they are not on record yet, add them here. If the company owns the building itself, choose "This company owns it".`;
+  const NOT_FOUND = "That head owner is not on this company's records. Search for them by name, phone or ID, or add them here.";
+
+  it("a tick WITH a head owner records the Person on the period row, says RECORDED, and the read shows them by name", async () => {
+    const done = await tick();
+    expect(db.all("assocBuildingAttachment")).toEqual([expect.objectContaining({ id: done.attachmentId, ownerPersonId: HEAD_OWNER, ownerOrigin: "RECORDED" })]);
+    const [period] = await readAssocBuildingPeriods(db.direct, C, building);
+    expect(period).toMatchObject({ ownerPersonId: HEAD_OWNER, ownerName: "Hodan Yusuf", ownerIsCompanySelf: false, ownerOrigin: "RECORDED" });
+    const [byAssociation] = await readAssocBuildingPeriodsOfAssociation(db.direct, C, done.associationId);
+    expect(byAssociation).toMatchObject({ ownerPersonId: HEAD_OWNER, ownerName: "Hodan Yusuf", ownerOrigin: "RECORDED" });
+  });
+
+  it("a tick naming NOBODY is refused (OWNER_REQUIRED) before anything is written: no period, no Association, no membership", async () => {
+    for (const ownerPersonId of ["", "   ", undefined, null]) {
+      const r = await rejects(tick({ ownerPersonId: ownerPersonId as never }));
+      expect(r, JSON.stringify(ownerPersonId)).toMatchObject({ code: "OWNER_REQUIRED", status: 409 });
+      expect(r.message).toBe(REQUIRED);
+    }
+    for (const m of WRITTEN) expect(db.all(m), m).toEqual([]);
+  });
+
+  it("a tick naming a Person who is not this Company's live Person is REFUSED by name, and writes nothing", async () => {
+    const theirs = db.seed("person", { companyId: "bbbbbbbbbbbbbbbbbbbbbbbb", kind: "INDIVIDUAL", origin: "RECORDED", isCompanySelf: false, name: "Theirs", isDeleted: false }).id as string;
+    const deleted = db.seed("person", { companyId: C, kind: "INDIVIDUAL", origin: "RECORDED", isCompanySelf: false, name: "Gone", isDeleted: true }).id as string;
+    const nobody = "d00000000000000000000097";
+    for (const ownerPersonId of [theirs, deleted, nobody]) {
+      const r = await rejects(tick({ ownerPersonId }));
+      expect(r, ownerPersonId).toMatchObject({ code: "OWNER_NOT_FOUND", status: 409, details: { kind: "ASSOC_BUILDING_ATTACHMENT", ownerPersonId } });
+      expect(r.message).toBe(NOT_FOUND);
+    }
+    for (const m of WRITTEN) expect(db.all(m), m).toEqual([]);
+  });
+
+  it("the Company's own Person is accepted ('This company owns it'), and the read says so", async () => {
+    const self = db.seed("person", { companyId: C, kind: "ORGANISATION", origin: "RECORDED", isCompanySelf: true, name: "Hamar Homes", isDeleted: false }).id as string;
+    await tick({ ownerPersonId: self });
+    const [period] = await readAssocBuildingPeriods(db.direct, C, building);
+    expect(period).toMatchObject({ ownerPersonId: self, ownerName: "Hamar Homes", ownerIsCompanySelf: true, ownerOrigin: "RECORDED" });
+  });
+
+  /*
+   * THE WHOLE KEY SET, as pm and sales already pin theirs (src/areas/pm/building-attachment.bulk.test.ts
+   * asserts the period with `toEqual` AND its sorted keys; sales asserts both periods with `toEqual`).
+   * Added after the independent review of AB pointed out that every assertion on this endpoint is a
+   * `toMatchObject`, so the ADR-018 guard here was WEAKER AFTER the change that added four keys than
+   * before it: a later rename of `ownerName` to `headOwnerName`, or a dropped `associationName`,
+   * would have left the whole assoc suite green.
+   *
+   * The key set rather than the values, because the values are asserted case by case above. What
+   * nothing held was the SHAPE.
+   */
+  it("the period's key set is pinned, so a renamed or dropped field cannot pass unseen (ADR-018)", async () => {
+    const owner = db.seed("person", { companyId: C, kind: "INDIVIDUAL", origin: "RECORDED", isCompanySelf: false, name: "Hodan Yusuf", isDeleted: false }).id as string;
+    await tick({ ownerPersonId: owner });
+    const [period] = await readAssocBuildingPeriods(db.direct, C, building);
+    expect(Object.keys(period).sort()).toEqual([
+      "associationId",
+      "associationName",
+      "buildingId",
+      "bylawsDatedOn",
+      "bylawsDocumentId",
+      "committee",
+      "effectiveFrom",
+      "effectiveTo",
+      "foundedOn",
+      "id",
+      "ownerIsCompanySelf",
+      "ownerName",
+      "ownerOrigin",
+      "ownerPersonId",
+      "quorumBasisPoints",
+      "sharedParts",
+      "unitCount",
+      "votingRule",
+    ]);
+  });
+
+  it("a caller who is not the Company's administrator is refused in the service (NOT_COMPANY_ADMIN, 403), and writes nothing", async () => {
+    const r = await rejects(tick({ actor: { userId: "u9", role: "OWNER", companyId: C } }));
+    expect(r).toMatchObject({ code: "NOT_COMPANY_ADMIN", status: 403 });
+    expect(r.message).toBe("Only the company's administrator can record a building's head owner.");
+    for (const m of WRITTEN) expect(db.all(m), m).toEqual([]);
+  });
+
+  it("a period from BEFORE the ruling still reads NOT_ASKED with no head owner: a question never put is told apart from an owner gone missing", async () => {
+    // The row as the door wrote it until 23 November 2026: no `ownerPersonId`, and the schema's default.
+    const association = db.seed("association", { companyId: C, name: "Hodan Tower Owners", isDeleted: false }).id as string;
+    db.seed("assocBuildingAttachment", { companyId: C, buildingId: building, associationId: association, effectiveFrom: d("2025-01-01"), effectiveTo: null, votingRule: "BY_QUOTA", openSlot: "OPEN", ownerOrigin: "NOT_ASKED" });
+    const [period] = await readAssocBuildingPeriods(db.direct, C, building);
+    expect(period).toMatchObject({ ownerPersonId: null, ownerName: null, ownerIsCompanySelf: false, ownerOrigin: "NOT_ASKED" });
   });
 });
 

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { buildingOwnerFields } from "@/areas/core/building-owner.validation";
 import { quotaBasisSchema, quotaLineSchema } from "./AssociationValidation";
 
 /**
@@ -45,6 +46,14 @@ const endRow = z.object({ id: objectId("Row"), effectiveTo: day });
 export const attachAssocBuildingSchema = z
   .object({
     effectiveFrom: day,
+    // The HEAD OWNER, core's own field, typed once for all three doors (building-owner.validation.ts):
+    // either the Person the form chose (`ownerPersonId`) or `companyOwnsIt: true`. DECLARED here so
+    // that `.strict()` below takes them - it is not loosened, and every other unknown key is still
+    // refused. Both are optional in the request because which is required, and that both at once is
+    // refused, is the rule's (`resolveBuildingOwner`, then the service again), which answers in this
+    // door's own word, "head owner". The owner's ruling of 23 November 2026, 17:00 section 2: "a
+    // building registered through the association door must capture its owner like every other door".
+    ...buildingOwnerFields,
     associationId: objectId("Association").optional(),
     association: z
       .object({

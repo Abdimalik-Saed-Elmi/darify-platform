@@ -6,6 +6,8 @@ import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { AuditAction, AuditLogger, EntityType } from "@/lib/audit-logger";
 import { BuildingNotFoundError } from "@/areas/core/building-role.service";
 import { BuildingRoleRuleError, openPeriod } from "@/areas/core/building-roles";
+import { BuildingOwnerForbiddenError, BuildingOwnerRuleError } from "@/areas/core/building-owner";
+import { resolveBuildingOwner } from "@/areas/core/building-owner.service";
 import {
   attachAssocBuilding,
   BuildingAttachmentError,
@@ -41,6 +43,11 @@ function fail(res: Response, error: unknown, what: string) {
     return res.status(error.statusCode).json({ success: false, error: error.message, code: error.code, ...(error.details !== undefined ? { details: error.details } : {}) });
   }
   if (error instanceof BuildingRoleRuleError) return res.status(409).json({ success: false, error: error.message, code: error.code });
+  // The head owner's refusals, core's own (building-owner.ts): 409 OWNER_REQUIRED / OWNER_AMBIGUOUS /
+  // OWNER_NOT_FOUND with the facts in `details`, and 403 NOT_COMPANY_ADMIN. Neither is an AppError, so
+  // without these two lines a form that named nobody would have been answered 500.
+  if (error instanceof BuildingOwnerRuleError) return res.status(error.statusCode).json({ success: false, error: error.message, code: error.code, details: error.details });
+  if (error instanceof BuildingOwnerForbiddenError) return res.status(error.statusCode).json({ success: false, error: error.message, code: error.code });
   if (error instanceof BuildingNotFoundError) return res.status(404).json({ success: false, error: error.message, code: "BUILDING_NOT_FOUND" });
   if (error instanceof AppError) {
     // changeMembership's own refusals (quotas, forward-only, unit already in an Association) keep their sentence.
@@ -56,6 +63,30 @@ const invalid = (res: Response, error: unknown) => res.status(400).json({ succes
 /** `oldData` is the before-image of a row amended in place (ledger review F3); left out where a write only adds. */
 const audit = (req: AuthedRequest, companyId: string, action: AuditAction, entityId: string, newData: unknown, description: string, oldData?: unknown) =>
   new AuditLogger(req as never).log({ action, entityType: EntityType.ASSOC_BUILDING_ATTACHMENT, entityId, ...(oldData === undefined ? {} : { oldData }), newData, description, metadata: { companyId } });
+
+/** Who is asking, in the shape the core owner rules take. */
+const actorOf = (req: AuthedRequest, companyId: string) => ({ userId: req.user?.id ?? "", role: req.user?.role ?? "", companyId, name: req.user?.name ?? null });
+
+/**
+ * The HEAD OWNER the body named, resolved before any transaction opens (the owner's ruling of
+ * 23 November 2026, 17:00 section 2; the shape is sales' `resolveSellerForBuilding`). "This company
+ * owns it" may have to CREATE the Company's own Person, which must not happen inside a transaction
+ * (person.service.ts's note on `ensureCompanySelfPerson`); inside it the service's own check is then
+ * a read. The Company's name is read here because core may not read platform's Company (ADR-019).
+ */
+async function resolveHeadOwnerForBuilding(req: AuthedRequest, companyId: string, buildingId: string, choice: { ownerPersonId?: string; companyOwnsIt?: true }) {
+  const company = await prisma.company.findFirst({ where: { id: companyId }, select: { name: true } });
+  const out = await resolveBuildingOwner(prisma, {
+    companyId,
+    buildingId,
+    kind: "ASSOC_BUILDING_ATTACHMENT",
+    actor: actorOf(req, companyId),
+    // The parsed body's, never `req.body` read again: the schema is what says an id looks like an id.
+    choice: { ownerPersonId: choice.ownerPersonId ?? null, companyOwnsIt: choice.companyOwnsIt === true },
+    companyName: company?.name ?? null,
+  });
+  return out.owner;
+}
 
 const periodById = async (companyId: string, buildingId: string, id: string) => (await readAssocBuildingPeriods(prisma, companyId, buildingId)).find((p) => p.id === id) ?? null;
 
@@ -91,9 +122,21 @@ export const attachBuildingHandler = async (req: AuthedRequest, res: Response) =
     const parsed = attachAssocBuildingSchema.safeParse(req.body);
     if (!parsed.success) return invalid(res, parsed.error.flatten());
     const buildingId = req.params.buildingId;
-    const done = await prisma.$transaction((tx) => attachAssocBuilding(tx, { ...parsed.data, companyId, buildingId, byUserId: req.user?.id ?? null }));
+    // The two owner keys are the controller's to read: the service takes the one id they resolve to.
+    const { ownerPersonId, companyOwnsIt, ...fields } = parsed.data;
+    const headOwner = await resolveHeadOwnerForBuilding(req, companyId, buildingId, { ownerPersonId, companyOwnsIt });
+    const done = await prisma.$transaction((tx) =>
+      attachAssocBuilding(tx, { ...fields, companyId, buildingId, ownerPersonId: headOwner.ownerPersonId, actor: actorOf(req, companyId), byUserId: req.user?.id ?? null }),
+    );
     const data = await periodById(companyId, buildingId, done.attachmentId);
-    await audit(req, companyId, AuditAction.CREATE, done.attachmentId, { ...req.body, associationId: done.associationId }, `Attached building to association ${data?.associationName ?? done.associationId}`);
+    await audit(
+      req,
+      companyId,
+      AuditAction.CREATE,
+      done.attachmentId,
+      { ...req.body, associationId: done.associationId, ownerPersonId: headOwner.ownerPersonId, headOwnerName: headOwner.name },
+      `Attached building to association ${data?.associationName ?? done.associationId}, head owner ${headOwner.name ?? "the person on record"}`,
+    );
     return res.status(201).json({ success: true, data });
   } catch (error) {
     return fail(res, error, "attach the building to an association");

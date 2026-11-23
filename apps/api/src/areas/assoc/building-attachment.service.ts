@@ -1,7 +1,9 @@
-import type { AssocBuildingAttachment, AssocCommitteeOffice, AssocSharedPartKind, AssocVotingRule, PeriodApportionment, Prisma } from "@prisma/client";
+import type { AssocBuildingAttachment, AssocCommitteeOffice, AssocSharedPartKind, AssocVotingRule, BuildingOwnerOrigin, PeriodApportionment, Prisma } from "@prisma/client";
 import { ObjectId } from "mongodb";
 import { assertBuilding, attachBuildingRole, BuildingNotFoundError, detachBuildingRole, unitsOfBuilding } from "@/areas/core/building-role.service";
 import { assertMayAttach, assertMayDetach, BuildingRoleRuleError, OPEN_SLOT, openPeriod, toUtcDayKey } from "@/areas/core/building-roles";
+import { assertCompanyAdmin, assertOwnerGiven, type BuildingOwnerActor } from "@/areas/core/building-owner";
+import { assertOwnerPerson } from "@/areas/core/building-owner.service";
 import { changeMembership, createAssociation, type QuotaBasisRequest } from "@/areas/assoc/association.service";
 import { ownerLevyBalances } from "@/areas/assoc/levy-payments.service";
 import type { QuotaInput } from "@/areas/assoc/quota-rules";
@@ -47,6 +49,14 @@ import { AppError } from "@/utils/errors";
  * `quotas` must cover all of them (the Units already attached are not attached again).
  * Ending: the Units are detached through `changeMembership` with `closing: true`, the one case where it
  * leaves no schedule (it refuses that otherwise: a schedule needs a Unit).
+ *
+ * THE HEAD OWNER (the owner's ruling of 23 November 2026, 17:00 section 2: "a building registered
+ * through the association door must capture its owner like every other door"). The period row
+ * carries `ownerPersonId`, a core Person, and it is REQUIRED to open one - here and not only on the
+ * form. The rules and the sentences are core's (building-owner.ts, building-owner.service.ts), the
+ * same ones Property Management and sales refuse with, so the three doors refuse alike; nothing
+ * about the owner is decided in this file. Undated (BUILDINGS-AND-OWNERS section 10.4): no Levy, no
+ * quota and no vote is computed from it.
  */
 
 type Db = Prisma.TransactionClient;
@@ -94,14 +104,42 @@ export type OpenAssocBuildingAttachment = {
   /** Basis points: 10000 = 100%. */
   quorumBasisPoints?: number | null;
   byUserId?: string | null;
+  /**
+   * THE HEAD OWNER, AND IT IS REQUIRED (the owner's ruling of 23 November 2026, 17:00 section 2; the
+   * field itself is the ruling of 18 November 2026, 21:10 section 5 - one owner record, and the KIND
+   * IS THE ATTACHMENT, so the same Person is a building's owner under Property Management, its
+   * seller in sales and its head owner here). Required in the SERVICE and not only on the form,
+   * because a job or an import never passes a request schema. The core Person the form chose, or the
+   * Company's own Person when "This company owns it" was clicked (the controller resolves that click
+   * to an id before the transaction opens).
+   */
+  ownerPersonId: string;
+  /** Who is recording it: the Company's administrator, checked again by the core rule. */
+  actor: BuildingOwnerActor;
 };
 export type CloseAssocBuildingAttachment = { companyId: string; buildingId: string; effectiveTo: Date; byUserId?: string | null };
+
+/**
+ * The head owner is given, the caller is this Company's administrator, and the Person is this
+ * Company's and live. Core's own three checks, in core's words for this door ("head owner"), run by
+ * BOTH writers below: the tick, so a tick naming nobody is refused before it has written anything,
+ * and the period row's own writer, so no caller can reach the create without them. The caller has
+ * already checked the Building (`assertBuilding`), so a call naming another Company's building still
+ * answers `BuildingNotFoundError` first, as it did before this field existed (ADR-018).
+ */
+async function assertHeadOwner(db: Db, args: { companyId: string; ownerPersonId: string; actor: BuildingOwnerActor }) {
+  assertOwnerGiven("ASSOC_BUILDING_ATTACHMENT", { ownerPersonId: args.ownerPersonId });
+  assertCompanyAdmin(args.actor, args.companyId, "ASSOC_BUILDING_ATTACHMENT");
+  await assertOwnerPerson(db, args.companyId, "ASSOC_BUILDING_ATTACHMENT", args.ownerPersonId);
+}
 
 /** Every period of the Building in ANY Association, closed ones included, oldest first. */
 export const listAssocBuildingAttachmentPeriods = (db: Db, companyId: string, buildingId: string) =>
   db.assocBuildingAttachment.findMany({ where: { companyId, buildingId }, orderBy: [{ effectiveFrom: "asc" }, { id: "asc" }] });
 
 export async function openAssocBuildingAttachment(db: Db, args: OpenAssocBuildingAttachment) {
+  await assertBuilding(db, args.companyId, args.buildingId);
+  await assertHeadOwner(db, args);
   return attachBuildingRole(db, { companyId: args.companyId, buildingId: args.buildingId, kind: "ASSOC_BUILDING_ATTACHMENT", effectiveFrom: args.effectiveFrom }, {
     periods: () => listAssocBuildingAttachmentPeriods(db, args.companyId, args.buildingId),
     create: (effectiveFrom) =>
@@ -118,6 +156,12 @@ export async function openAssocBuildingAttachment(db: Db, args: OpenAssocBuildin
           bylawsDocumentId: args.bylawsDocumentId ?? null,
           votingRule: args.votingRule,
           quorumBasisPoints: args.quorumBasisPoints ?? null,
+          ownerPersonId: args.ownerPersonId,
+          // Somebody was asked and answered. The constant is honest HERE, as it is in sales and unlike
+          // on the pm period row: this function cannot reach this line without a head owner (the
+          // refusals are at its top and the id is written on this same row), so RECORDED with nothing
+          // behind it is unreachable. A row written before 23 November 2026 keeps NOT_ASKED.
+          ownerOrigin: "RECORDED",
           attachedById: args.byUserId ?? null,
           detachedById: null,
         },
@@ -250,13 +294,18 @@ export type AttachAssocBuilding = {
   /** The quota tool, stage one: the same schedule by its basis, computed by `changeMembership` (then `quotas` is empty). */
   quotaBasis?: QuotaBasisRequest | null;
   byUserId?: string | null;
+  /** The head owner: REQUIRED, as on the period row (`OpenAssocBuildingAttachment`). */
+  ownerPersonId: string;
+  /** Who is recording it: the Company's administrator. */
+  actor: BuildingOwnerActor;
 };
 
 /**
  * The tick: one transaction (the caller's). Opens the period row FIRST (ledger review F1: the index on
  * the open slot of the Building refuses a second tick there), creates the Association when none is
  * given, writes the shared parts and the committee, and attaches the Units named in `quotas` through
- * `changeMembership`. Refuses, before writing anything: `ALREADY_ATTACHED`, `BUILDING_HAS_NO_UNITS`,
+ * `changeMembership`. Refuses, before writing anything: `OWNER_REQUIRED`, `NOT_COMPANY_ADMIN` and
+ * `OWNER_NOT_FOUND` (the head owner, core's refusals), `ALREADY_ATTACHED`, `BUILDING_HAS_NO_UNITS`,
  * `UNIT_NOT_IN_BUILDING`, `COMMITTEE_PERSON_NOT_FOUND`, `ASSOCIATION_HAS_OTHER_UNITS`; and, from
  * `changeMembership`, a quota schedule that does not cover the Units or sum to 100%.
  */
@@ -264,6 +313,9 @@ export async function attachAssocBuilding(db: Db, input: AttachAssocBuilding, de
   const { companyId, buildingId } = input;
   await assertAssocWritable(companyId, deps);
   const building = await assertBuilding(db, companyId, buildingId);
+  // The head owner, straight after the Building and before any other question is asked of the tick:
+  // a form that named nobody is told so first, not after its quotas have been put right.
+  await assertHeadOwner(db, input);
   const from = day(input.effectiveFrom);
   if (input.associationId && input.association) throw new BuildingAttachmentError("ASSOCIATION_AND_NEW_GIVEN", "Name an existing Association or describe a new one, not both.", 400);
   assertQuorum(input.quorumBasisPoints);
@@ -334,6 +386,8 @@ export async function attachAssocBuilding(db: Db, input: AttachAssocBuilding, de
     votingRule: input.votingRule,
     quorumBasisPoints: input.quorumBasisPoints,
     byUserId: input.byUserId,
+    ownerPersonId: input.ownerPersonId,
+    actor: input.actor,
   });
   if (!input.associationId) {
     await createAssociation(db, {
@@ -532,6 +586,15 @@ export type AssocBuildingPeriod = {
   unitCount: number;
   sharedParts: { id: string; kind: AssocSharedPartKind; name: string; note: string | null; effectiveFrom: string; effectiveTo: string | null }[];
   committee: { id: string; personId: string; name: string | null; office: AssocCommitteeOffice; effectiveFrom: string; effectiveTo: string | null }[];
+  /** The HEAD OWNER on record, and their name for the screen (section 10.4: record them, SHOW them). The same four fields sales returns for its seller. */
+  ownerPersonId: string | null;
+  ownerName: string | null;
+  ownerIsCompanySelf: boolean;
+  /**
+   * RECORDED or NOT_ASKED (schema `BuildingOwnerOrigin`): returned so a screen can tell "nobody was
+   * ever asked about this period" (every row before 23 November 2026) from "the head owner went missing".
+   */
+  ownerOrigin: BuildingOwnerOrigin;
 };
 
 const byStart = <T extends { effectiveFrom: Date; id: string }>(a: T, b: T) => a.effectiveFrom.getTime() - b.effectiveFrom.getTime() || a.id.localeCompare(b.id);
@@ -547,6 +610,11 @@ async function shapePeriods(db: Db, companyId: string, rows: AssocBuildingAttach
   const persons = members.length
     ? await db.person.findMany({ where: { id: { in: [...new Set(members.map((m) => m.personId))] }, companyId }, select: { id: true, name: true } })
     : [];
+  // The head owners of these periods, by one read, so a screen gets a name and not an id. A period
+  // that predates the field has none, and that is answered as null rather than as a blank name.
+  const headOwnerIds = [...new Set(rows.map((r) => r.ownerPersonId).filter((id): id is string => !!id))];
+  const headOwners = headOwnerIds.length ? await db.person.findMany({ where: { id: { in: headOwnerIds }, companyId }, select: { id: true, name: true, isCompanySelf: true } }) : [];
+  const headOwnerOf = new Map(headOwners.map((p) => [p.id, p]));
   const units = await db.unit.findMany({ where: { companyId, buildingId: { in: buildingIds } }, select: { id: true, buildingId: true } });
   const roles = units.length
     ? await db.assocUnit.findMany({
@@ -595,6 +663,10 @@ async function shapePeriods(db: Db, companyId: string, rows: AssocBuildingAttach
           effectiveFrom: m.effectiveFrom.toISOString(),
           effectiveTo: iso(m.effectiveTo),
         })),
+      ownerPersonId: r.ownerPersonId ?? null,
+      ownerName: r.ownerPersonId ? (headOwnerOf.get(r.ownerPersonId)?.name ?? null) : null,
+      ownerIsCompanySelf: r.ownerPersonId ? (headOwnerOf.get(r.ownerPersonId)?.isCompanySelf ?? false) : false,
+      ownerOrigin: r.ownerOrigin,
     };
   });
 }
