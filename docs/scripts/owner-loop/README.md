@@ -77,3 +77,44 @@ timer cannot stop me approving something. What stops it is the rule, and that a 
 a wrong approval costs you money. 5 (a usage limit is not a failure) comes free: a killed cycle simply
 leaves the next firing to re-read both files. 6 is the one line above. 7 is the first paragraph of this
 file and the first paragraph of the runner.
+
+## Rule 8, added 24 Nov 02:40: the briefing is a verdict too
+
+**The timer handed every cycle it ever launched the single word `Read`.**
+`Start-Process -ArgumentList @("-p", $prompt)` does not quote, so Windows PowerShell split the prompt
+into 105 command-line arguments and `claude` kept the first. The rules the box rests on — a money
+decision means stop, nothing lands on its own author's verdict, write one line per cycle — **reached
+no cycle at all.** The line was in this file from its first commit on 19 Nov and never
+changed, and **all six launches** - 23 Nov 18:19 through 24 Nov 02:18, about eight hours - ran
+under it. The full account and its measurements:
+`docs/findings/THE-LOOP-WAS-BRIEFED-WITH-ONE-WORD.md`.
+
+**Why it survived so long is the part worth keeping:** a cycle told one word looks exactly like a
+cycle told everything. The sessions read `MEMORY.md` and the owner's two files unprompted, found the
+live item, and wrote their cycle line — so the log read like a briefed loop. It was running on
+standing memory instead of on the channel. **That is luck, and luck is not a channel.**
+
+So the handover is now checked rather than assumed:
+
+- the prompt goes over **stdin**, never the command line — no quoting question, survives quotes and
+  newlines, not capped at 8191 characters;
+- it is written to `last-cycle-prompt.txt` and **asserted to have round-tripped**, and the cycle is
+  refused with **exit 4** if it did not. A mis-briefed cycle is worse than no cycle;
+- the file stays on disk, so **"what was this cycle actually told" is answerable afterwards.** It was
+  not, which is the whole reason nobody could have checked;
+- `$null = $p.Handle` before the wait, because `$p.ExitCode` is **empty** without it — which is why
+  every `the cycle exited` line in `cycles.log` before tonight ends in nothing, and why a cycle that
+  crashed and a cycle that finished looked the same.
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\owner-loop\prove-cycle-prompt.ps1
+```
+
+Four cases. The pass case runs **the runner's own bytes** — it copies `run-cycle.ps1` to a scratch
+tree and asserts the copy's SHA-256 equals the original's, so the prompt cannot drift between the
+runner and its proof. Three plants: the prompt back on the command line · the child's stdin fed an
+empty file · the handle touch removed. Each reddens a different check, and each asserts its own edit
+landed first, because a plant that did not change the file has proved nothing.
+
+**It checks the prompt's TAIL, not its head** — the money rule and the last sentence. A check on the
+first words would have been green through every one of those six launches.

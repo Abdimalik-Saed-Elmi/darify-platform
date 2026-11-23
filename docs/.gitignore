@@ -2,3 +2,7 @@ Backend/
 Frontend/
 .DS_Store
 Thumbs.db
+
+# Written by scripts/owner-loop/run-cycle.ps1 every firing: the exact prompt the cycle was handed.
+# Derived, and kept on disk so "what was this cycle actually told" is answerable after the fact.
+scripts/owner-loop/cycle-prompt-*.txt
