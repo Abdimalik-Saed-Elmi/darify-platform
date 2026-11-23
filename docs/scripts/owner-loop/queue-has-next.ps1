@@ -9,7 +9,8 @@
 
     So rule 1 becomes a FUNCTION with an exit code, and the task's first step.
 
-    Exit 0 = at least one item says `next`.  Exit 3 = nothing does, so the loop must end.
+    Exit 0 = at least one item is live (`next`, `queued` or `NOT STARTED`).  Exit 3 = none is, so
+             the loop must end.
     Exit 2 = the queue could not be read at all, which is NOT the same answer as "nothing is next" and
              must never be treated as one: a missing or unreadable file means stop and say so, not
              "everything is finished".
@@ -68,12 +69,24 @@ foreach ($line in $live) {
         continue
     }
     $cells = $line.Split("|")
-    # "| id | item | status | ruling |" splits to ["", id, item, status, ruling, ""]
-    if ($cells.Count -lt 4) { continue }
+    # "| id | item | status | ruling |" splits to ["", id, item, status, ruling, ""] - SIX elements.
+    #
+    # A THREE-COLUMN TABLE HAS NO STATUS COLUMN, AND READING ONE WAS THE 11-vs-9 BUG. "| order | what
+    # | the ruling |" splits to five elements, so $cells[3] is the RULING - prose. That is how ".next/"
+    # and "Next edits that config itself" came to be counted as live items, and how I reported eleven
+    # live where nine were. Six elements or this row has no status to read.
+    if ($cells.Count -lt 6) { continue }
     $id = $cells[1].Trim()
     $status = $cells[3].Trim()
     if ($id -eq "#" -or $id -match "^-+$") { continue }
-    if ($status -match "(?i)\bnext\b") { $nextItems += "$id ($status)" }
+
+    # THE VOCABULARY THE QUEUE ACTUALLY USES, which cost a night to learn. On 23 November I removed
+    # the word "next" from every status cell - to stop the prose match above - and this check then
+    # correctly found nothing, so the 23:18 cycle disabled the task. The signal and the file had to
+    # agree, and making the file say "next" again would just restore the prose bug. So the signal is
+    # the words a status cell really carries, and "BLOCKED" is deliberately NOT among them: blocked
+    # work needs the owner, and a timer that wakes for it is the "politely doing nothing" he warned of.
+    if ($status -match "(?i)\b(next|queued|not started)\b") { $nextItems += "$id ($status)" }
 }
 
 if ($nextItems.Count -eq 0) {

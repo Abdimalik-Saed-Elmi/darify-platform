@@ -8,6 +8,32 @@ branch is pushed, including `spike/b24-occupancy`, which until tonight existed o
 
 ---
 
+## And I stopped the loop by accident, then fixed the cause
+
+**It fired at 23:18 and disabled itself, and that was my doing.** `queue-has-next.ps1` decides whether
+work remains by matching `next` on a row's status cell. Earlier in the run I removed the word
+"next" from every status cell - to stop the prose match that had made me report eleven live items where
+nine were - and so the 23:18 cycle correctly found nothing live and turned the task off. The off switch
+worked perfectly; I had taken away the thing it reads.
+
+**Making the file say "next" again would only have restored the prose bug, so the fix is in the
+script**, and it closes both faults at once:
+
+- **A three-column table has no status column.** `| order | what | the ruling |` splits so that the
+  cell being read is the RULING - which is how "`.next/`" and "Next edits that config itself" were
+  ever counted as live work. It now requires a real fourth cell.
+- **The signal is the vocabulary the queue actually uses**: `next`, `queued`, `NOT STARTED`.
+  **`BLOCKED` is deliberately excluded** - blocked work needs you, and a timer waking for it is the
+  "politely doing nothing" you warned about.
+
+Proved both ways. On the live queue: **exit 0, five live items** (Z, I, D, E, K), no prose matches. On a
+queue whose only "next"-ish words are `.next/`, "Next edits" and "due next week" in a ruling cell, plus
+a BLOCKED row: **exit 3**, nothing live.
+
+**The loop is `Ready`**, next run 00:18:18, last result 0.
+
+---
+
 ## The thing that stopped the run
 
 **The harness killed the mongod and the gate run twice, for critically low system memory**, and its
