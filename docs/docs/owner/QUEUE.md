@@ -1,3 +1,30 @@
+# The seven-hour run of 23-24 November — where it stopped
+
+**Six of the eight finished. Items 2 (land `spike/b19-int`) and 3 (the gate's own review) did NOT**,
+because the harness killed the mongod and the gate twice for critically low system memory and
+instructed me not to restart them. Both items depend on a gate verdict, so neither could be produced.
+Full account in `TO-OWNER.md`.
+
+| # | item | state |
+|---|---|---|
+| 1 | the loop enabled and confirmed | **DONE** — `State: Ready` |
+| 2 | `spike/b19-int` landed | **BLOCKED** — gate failed once, then could not be re-run |
+| 3 | the gate's own independent review | **NOT STARTED** — ordered after the landing |
+| 4 | admin password reset narrowed by role | **DONE** `c17789a` |
+| 5 | S | **DONE** — reviewed, rejected, corrected `f047d67` |
+| 6 | W | **DONE** — reviewed and CLEARED, two defects fixed `cfa66b7`, third recorded |
+| 7 | repost-guard made deterministic | **DONE** `324c21c` |
+| 8 | AA's third review | **DONE** — came back NOT FIT; fixes `4fe81ae`; needs a fourth |
+
+Parked, all pushed, every worktree clean: `spike/b21-ui` at `cfa66b7`, `spike/b19-int` at
+`324c21c` (fast-forwardable), `spike/b24-occupancy` at `4fe81ae` (off this disk for the first time).
+`origin/phase-0/screens` still `980bfa1`; `origin/phase-0/boundaries` still `fd21032`.
+
+Not reached, none half-built: AB, the buyer's rent disclosure (ADR-012 amended in `adc518f`; code not
+written), D, I, V/X verification.
+
+---
+
 # Answered 23 Nov 22:35 — nothing on this list waits on me
 
 **New standing rule: a completeness claim is a measurement, and a regex is not one. To claim "all N
