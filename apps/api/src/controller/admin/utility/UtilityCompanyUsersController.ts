@@ -299,16 +299,38 @@ export const updateUtilityCompanyUser = async (req: Request, res: Response) => {
 
     const body = parsed.data;
 
+    /*
+     * THE ADDRESS IS THE LOGIN IDENTITY, SO AN ADMINISTRATOR MAY NOT MOVE IT.
+     *
+     * The owner, 23 November 2026: "same family as the invitation link: close it. An administrator
+     * who can change the address can redirect the invitation." That is the whole attack, and it is
+     * short: a parent-company administrator edits this user's address to one he controls, asks for an
+     * invitation or a reset, and receives the link for somebody else's account. Nothing else about
+     * the account has to be touched. The sister ruling made the invitation refuse rather than hand
+     * back a link; this closes the other end, where the link's DESTINATION was editable.
+     *
+     * A PASSWORD CHANGE ALREADY BLACKLISTS EVERY TOKEN HERE AND AN E-MAIL CHANGE DID NOT, which is
+     * the asymmetry that gives it away: the file already treats one of the two credentials as
+     * security-bearing and the other as a contact detail. They are the same credential.
+     *
+     * REFUSED ON THE CHANGE, NOT ON THE FIELD - and that distinction is the whole care in this fix.
+     * The utility-users screen (web: utilities/_components/users/List.tsx) PRE-FILLS the form with
+     * the stored address and sends `email` on EVERY edit, so refusing the field by name would 400 an
+     * administrator who only wanted to fix a phone number. Exactly that mistake was made this week in
+     * the occupancy work, on a 500-unit batch, by refusing a word the live web still sends. So an
+     * address equal to the stored one passes untouched, and only a real move is refused.
+     *
+     * The legitimate case this costs: correcting a typo in an address. It is not silently absorbed -
+     * the message says what to do instead, and the right answer is a new account, because an account
+     * reachable only at a mistyped address has no proven owner to protect.
+     */
     if (body.email !== undefined && body.email.toLowerCase() !== user.email) {
-      const taken = await prisma.user.findFirst({
-        where: { email: body.email.toLowerCase(), id: { not: userId } },
+      return res.status(409).json({
+        success: false,
+        error:
+          "This user's e-mail address is their login, and the address an invitation or a password reset is sent to, so it cannot be changed here. To move the account to a different address, disable this user and add the new address as a new user.",
+        code: "EMAIL_IS_LOGIN_IDENTITY",
       });
-      if (taken) {
-        return res.status(400).json({
-          success: false,
-          error: "Email already in use",
-        });
-      }
     }
 
     let hashedPassword: string | undefined;
@@ -322,9 +344,9 @@ export const updateUtilityCompanyUser = async (req: Request, res: Response) => {
       where: { id: userId },
       data: {
         ...(body.name !== undefined && { name: body.name }),
-        ...(body.email !== undefined && {
-          email: body.email.toLowerCase(),
-        }),
+        // No `email` here. The refusal above means a changed address never reaches this point, and
+        // an unchanged one has nothing to write. Writing it anyway would tell the next reader the
+        // address is editable.
         ...(body.phone !== undefined && {
           phone: body.phone?.trim() || null,
         }),
