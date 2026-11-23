@@ -11,6 +11,22 @@ import { attachAssocBuilding, endAssocBuilding, readAssocBuildingPeriods } from 
  */
 const URL = process.env.ASSOC_MONGO_TEST_URL;
 const local = !!URL && /^mongodb:\/\/127\.0\.0\.1:\d+\/[a-z0-9_]+_test\?/.test(URL);
+/*
+ * ITS OWN DATABASE, not the one named in the URL (23 November 2026). All three
+ * ASSOC_MONGO_TEST_URL suites used to share the URL's database AND drop it in `beforeEach`, so two
+ * of them landing in one shard - where vitest runs files in parallel - meant one wiped the other's
+ * rows mid-test. The failures read like product bugs ("Building not found", "Unit(s) not found",
+ * a transaction aborted) and were nothing of the kind: run sequentially the same code passed.
+ * Proved both ways before this was changed. Pattern copied from the TIER2 suites, which have always
+ * each used their own database.
+ */
+const DB = "b_assoc_attachment_test";
+const dbUrl = () => {
+  // `URL` is shadowed in this module by the env constant above, so the global is named explicitly.
+  const u = new globalThis.URL(URL!);
+  u.pathname = "/" + DB;
+  return u.toString();
+};
 
 const C = "665f0000000000000000c001";
 const d = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
@@ -23,7 +39,7 @@ describe.skipIf(!local)("Association building attachment on a real mongod", { ti
   let foreignUnit: string;
 
   beforeAll(async () => {
-    prisma = new PrismaClient({ ...sharedPrismaClientOptions, transactionOptions: { maxWait: 60_000, timeout: 120_000 }, datasourceUrl: URL });
+    prisma = new PrismaClient({ ...sharedPrismaClientOptions, transactionOptions: { maxWait: 60_000, timeout: 120_000 }, datasourceUrl: dbUrl() });
     await prisma.$connect();
   }, 60_000);
   afterAll(async () => {

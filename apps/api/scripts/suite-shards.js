@@ -101,10 +101,34 @@ const OUT = flag("out", path.join(os.tmpdir(), "suite-shards"));
  */
 const ONLY = flag("only", "");
 
+/*
+ * A SUITE THAT SKIPS IS NOT A SUITE THAT PASSED (the owner, 23 November 2026, 16:50 decision 2).
+ *
+ * Thirty `*.mongo.test.ts` files skipped silently for days and this gate stayed green, because a
+ * file whose every test is skipped reports `status: "passed"` to the JSON reporter and exits 0.
+ * Measured on one such file alone, rather than assumed:
+ *     success: true | total 3 | passed 0 | pending 3 | failed 0 | file status: "passed"
+ * BOTH channels of the two-way rule said green about a file that tested nothing. That is the same
+ * fault as a plant that never applied: a green meaning "I never tested it" wearing the face of "it
+ * held", for the third time this month in a different costume.
+ *
+ * From here a wholly skipped file is a FAULT, named. The only way to skip the mongo suites is to
+ * DECLARE it with --no-mongo (or SUITE_NO_MONGO=1), and a declared run can never be mistaken for a
+ * full one: `noMongo: true` goes in verdict.json, every skipped file is listed there by name, and
+ * the pass line says in words that it was not the whole suite. A declaration is not a hatch - it
+ * cannot excuse a NON-mongo file that skips, which stays a fault whatever is declared.
+ */
+const NO_MONGO =
+  process.argv.slice(2).includes("--no-mongo") || !!process.env.SUITE_NO_MONGO;
+
 const norm = (p) => String(p).split("\\").join("/");
 const PREFIX = `${norm(ROOT)}/`;
 const rel = (f) =>
   norm(f).startsWith(PREFIX) ? norm(f).slice(PREFIX.length) : norm(f);
+
+/* Suffix match, not a regex: an unescaped dot in a pattern matches any character, and a gate that
+ * decides which refusals are excused must not be the place that guess goes wrong. */
+const IS_MONGO_SUITE = (f) => norm(f).endsWith(".mongo.test.ts");
 
 /*
  * `fail()` MUST NOT CLOBBER THE DETAILED VERDICT, and in the first draft it did - found by this
@@ -273,6 +297,31 @@ function runShard(shard, n, of) {
   costs.sort((a, b) => b.ms - a.ms);
   out.assertionMs = costs.reduce((a, c) => a + c.ms, 0);
   out.slowest = costs.slice(0, 3);
+
+  /*
+   * WHAT EACH FILE ACTUALLY RAN. Counted from the per-assertion status rather than from the shard's
+   * `numPendingTests`, because a shard total cannot say WHICH file was hollow and the refusal has to
+   * name it. "skipped" is what this reporter writes on the assertion while the top-level count calls
+   * the same thing "pending"; both spellings are counted, so a reporter that changes its word cannot
+   * quietly turn a skip into a run.
+   */
+  const RAN = new Set(["passed", "failed"]);
+  const SKIPPED = new Set(["skipped", "pending", "todo"]);
+  out.hollow = [];
+  out.partial = [];
+  for (const t of j.testResults || []) {
+    const a = t.assertionResults || [];
+    const ran = a.filter((x) => RAN.has(x.status)).length;
+    const skipped = a.filter((x) => SKIPPED.has(x.status)).length;
+    if (ran === 0 && (skipped > 0 || a.length === 0))
+      out.hollow.push({
+        file: rel(t.name),
+        skipped,
+        mongo: IS_MONGO_SUITE(t.name),
+      });
+    else if (skipped > 0)
+      out.partial.push({ file: rel(t.name), ran, skipped });
+  }
   return out;
 }
 
@@ -309,6 +358,31 @@ for (const r of runs) {
   if (r.failedSuites > 0) faults.push(`${r.failedSuites} failed suites`);
   if ((r.files || []).length !== r.asked)
     faults.push(`asked for ${r.asked} files and ran ${(r.files || []).length}`);
+  /*
+   * A hollow file is a fault. A mongo one is forgiven ONLY by the declaration, and even then it is
+   * recorded rather than forgotten. A non-mongo one is never forgiven: nothing in this suite skips a
+   * whole file on purpose, so if one starts, this gate should be what says so.
+   *
+   * THE MESSAGE DOES NOT NAME AN ENVIRONMENT VARIABLE, and the first version of it did - wrongly.
+   * It said "TIER2_INDEX_TEST_URL is set but did not match 127.0.0.1", which was true of 26 of the
+   * 30 mongo suites and false of the other four: `src/areas/assoc/*` three use ASSOC_MONGO_TEST_URL
+   * (and want a URL carrying a `<name>_test?` database), and `src/areas/sales/double-sale` uses
+   * TITLE_TEST_URL. So the gate confidently blamed a variable that was not the one at fault. A gate
+   * that guesses the cause is worse than one that reports only what it measured, because the guess
+   * is what gets acted on - it points at the file's own header instead, which is where the truth is.
+   */
+  for (const h of r.hollow || []) {
+    if (h.mongo && NO_MONGO) continue;
+    faults.push(
+      h.mongo
+        ? `${h.file} RAN NOTHING - ${h.skipped} test(s) skipped. Its own env switch did not match; ` +
+          "the switch and the URL shape it wants are named in the file's header comment, and they " +
+          "are NOT the same for every mongo suite. A suite that skips is not a suite that passed; " +
+          "declare --no-mongo to run without it"
+        : `${h.file} RAN NOTHING - ${h.skipped} test(s) skipped, and it is not a mongo suite, so no ` +
+          "declaration can excuse it",
+    );
+  }
   if (faults.length) broken.push(`${r.label}: ${faults.join("; ")}`);
 }
 
@@ -368,6 +442,34 @@ for (const f of twice.slice(0, 10)) console.error(`  RAN TWICE:    ${rel(f)}`);
 for (const f of stranger.slice(0, 10))
   console.error(`  NOT IN SUITE: ${rel(f)}`);
 
+/*
+ * THE DECLARED SKIPS, LISTED BY NAME. A --no-mongo run may skip mongo suites and may NOT look like a
+ * full one, so what it did not test is written into the verdict rather than left to the reader's
+ * memory of which flag somebody passed.
+ */
+const hollowAll = [];
+for (const r of runs) for (const h of r.hollow || []) hollowAll.push(h);
+const declaredSkips = hollowAll
+  .filter((h) => h.mongo)
+  .map((h) => h.file)
+  .sort();
+const partialAll = [];
+for (const r of runs) for (const q of r.partial || []) partialAll.push(q);
+if (NO_MONGO) {
+  console.log(
+    "\nDECLARED: --no-mongo. " +
+      `${declaredSkips.length} mongo suite(s) ran nothing and are excused by the declaration. ` +
+      "THIS IS NOT THE WHOLE SUITE, and verdict.json records it as noMongo: true.",
+  );
+  for (const f of declaredSkips.slice(0, 40)) console.log(`  NOT TESTED:   ${f}`);
+} else if (declaredSkips.length) {
+  console.error(
+    `\n${declaredSkips.length} mongo suite(s) RAN NOTHING and this run did not declare --no-mongo.`,
+  );
+}
+for (const q of partialAll.slice(0, 10))
+  console.log(`  partly skipped: ${q.file} - ${q.ran} ran, ${q.skipped} skipped`);
+
 const pass = !broken.length && !coverage.length && !ONLY;
 fs.writeFileSync(
   path.join(OUT, "verdict.json"),
@@ -375,6 +477,12 @@ fs.writeFileSync(
     {
       pass,
       only: ONLY || undefined,
+      /* A green from a declared no-mongo run must never read as a green from the whole suite. */
+      noMongo: NO_MONGO,
+      wholeSuiteTested: pass && !NO_MONGO,
+      declaredSkips,
+      hollowFiles: hollowAll,
+      partlySkipped: partialAll,
       ownShard: OWN_SHARD,
       shards: plan.length,
       restBuckets: SHARDS,
@@ -406,5 +514,10 @@ if (!pass) {
   fail([...broken, ...coverage].join(" | "));
 }
 console.log(
-  "\nSUITE SHARDS: PASS - every shard green in both channels, and together they are the whole suite.",
+  NO_MONGO
+    ? "\nSUITE SHARDS: PASS, BUT NOT THE WHOLE SUITE - every shard green in both channels and " +
+        `every file present, BUT ${declaredSkips.length} declared mongo suite(s) ran nothing. This ` +
+        "is the no-mongo run; it does not clear what those suites exist to prove."
+    : "\nSUITE SHARDS: PASS - every shard green in both channels, every file ran something, and " +
+        "together they are the whole suite.",
 );

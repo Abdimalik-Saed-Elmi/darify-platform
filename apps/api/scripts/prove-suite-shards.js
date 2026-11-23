@@ -83,10 +83,20 @@ const PLANTS = [
   },
 ];
 
+/*
+ * WHY THIS PROOF DECLARES `--no-mongo` (23 November 2026). The gate now refuses a test file that ran
+ * nothing, and `--only=src/lib` happens to include `src/lib/counter-floor-survey.mongo.test.ts`,
+ * which skips without a mongod. That made this proof's BASELINE unclean - correctly, and it stopped
+ * the proof rather than letting four plants be judged against a baseline that already had a fault in
+ * it. The declaration is the honest fix: this is a sixty-second plant-catching run over eight files,
+ * not a coverage run, and it has never claimed to prove what the mongo suites prove. Setting
+ * TIER2_INDEX_TEST_URL here instead would make the gate's own proof need a database to answer, which
+ * is the opposite of what a proof should need.
+ */
 function runGate() {
   const r = spawnSync(
     process.execPath,
-    [GATE, "--shards=4", `--out=${OUT}`, `--only=${ONLY}`],
+    [GATE, "--shards=4", `--out=${OUT}`, `--only=${ONLY}`, "--no-mongo"],
     {
       cwd: ROOT,
       encoding: "utf8",
