@@ -36,8 +36,16 @@ X, and decision 4.
 **`spike/b23-excel` has the merge (`de227fa`, a true merge, two parents, author-only), and Z's SUITE
 gate is green on it:** `pass: true`, exit 0, **`wholeSuiteTested: true`, 333/333 files, 3638 tests,
 0 hollow, 9.9 minutes.** It took four rounds and three of them were real findings rather than retries
-— section 3. **The 99 sheet-engine plants are the other half of Z's gate and are running now, so
-decision 1 is not finished and I am not calling it finished.**
+— section 3. **And the 99 sheet-engine plants: 99 of 99 caught, every file restored byte-identical,
+exit 0.** Both halves of Z's gate are green on the tree that carries `fd21032`, so **decision 1 is
+finished.**
+
+**Decision 6 is done.** The rent-ledger import is out of Z entirely — **three files, 1,314 lines**:
+the button, the matcher that decided which open invoice each spreadsheet row paid and how an amount
+split across rent, deposit and utility charges, and the parser that turned a workbook into money and
+dates. Recording money by hand is untouched; only the spreadsheet door is gone. **It is item W's
+second use**, on the item W was not built for: all three files exist at the baseline, so without W it
+could not have been done without editing the guard.
 
 ---
 
@@ -316,3 +324,24 @@ Disable-ScheduledTask -TaskName "sukaan-owner-loop"
 untouched either way. **The other answer** is to leave it armed and let each firing stop itself the
 way this one did — which costs a session an hour and relies on every future session being as careful.
 **The lock-file change is still yours to rule**: I used your switch, I did not touch your loop.
+
+### A correction to that cycle, from the session it was watching
+
+**It was right to stop, and one of its two pieces of evidence was wrong.** It reported that
+`spike/b23-excel` "wrote" `sheet-import.controller.ts`, `Sheets.Routes.ts`, the owner
+sheet/rows/import trio and `OwnerInviteController.ts` between 19:12 and 19:18. **Nothing wrote them.**
+What ran in that window was the 99-plant sheet-engine harness, which breaks each guard, runs the one
+test that should notice, and **restores the file byte for byte**, checking the sha before and after.
+Every one of those files is byte-identical to `HEAD`, the worktree is clean, and their mtimes —
+19:06:04, 19:09:31, 19:13:23 — all fall inside the plant run.
+
+**So an mtime moved and nothing was written.** The loop inferred a writer from a timestamp, and a
+harness whose entire discipline is restoring content exactly will move every timestamp it touches
+while changing nothing. **This is the family you named, again:** a tool answering from something other
+than the content — the twin of `git status` calling a file modified, or clean, on stat information
+while the bytes say otherwise. The remedy is the one that entry already reaches for: compare
+`git hash-object` against `git rev-parse HEAD:<file>`, never a date.
+
+**Its other piece of evidence was correct** — `spike/b21-ui` at 19:23 was my decision-6 commit — and
+stopping was the right call. I am saying which half was wrong rather than letting the correction imply
+the conclusion was.

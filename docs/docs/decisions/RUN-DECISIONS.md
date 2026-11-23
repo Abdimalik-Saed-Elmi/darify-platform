@@ -947,3 +947,70 @@ morning, in a repository it was not written for.
 
 **The 99 sheet-engine plants are the other half of Z's gate and are running now.** Until they answer,
 decision 1 is not finished, and I will not call it finished.
+
+**L-45. THE LOOP'S OWN CYCLE RAN, STOPPED ITSELF CORRECTLY, AND GOT ITS EVIDENCE WRONG ON ONE POINT.**
+The 19:18 firing read FROM-OWNER, found no ruling newer than 17:00 (hashed against `HEAD` rather than
+read off `git status` — the right instinct), saw that the first `next` item was AA, which is blocked
+on four owner answers one of which is a money rule, and **stopped without building. It touched no
+worktree and ran no gate.** That is rule 1 and the money-lane stop working exactly as written, from a
+session that knew nothing an hour after the loop was registered.
+
+**But its concurrency evidence was a misreading, and the misreading is the interesting part.** It
+reported that `spike/b23-excel` "wrote" `sheet-import.controller.ts`, `Sheets.Routes.ts`, the owner
+sheet/rows/import trio and `OwnerInviteController.ts` between 19:12 and 19:18. **I never touched any
+of those files.** What ran in that window was the 99-plant sheet-engine harness, which breaks each
+guard, runs the one test that should notice, and **restores the file byte for byte** — asserting the
+sha before and after. Checked: every one of those files is byte-identical to `HEAD`, the worktree is
+clean, and their mtimes are 19:06:04, 19:09:31 and 19:13:23, all inside the plant run.
+
+**So an mtime moved and nothing was written.** The loop inferred a writer from a timestamp, and a
+harness whose whole discipline is restoring content exactly will move every timestamp it touches
+while changing nothing.
+
+**This is the family the owner named, again: a tool answering from something other than the content.**
+It is the exact twin of the entry already in this ledger — `git status` reporting a file modified, or
+clean, on stat information while the bytes say otherwise. The remedy is the same one that entry
+reaches for: compare `git hash-object` against `git rev-parse HEAD:<file>`, not a date.
+
+**Its conclusion was right anyway**, which is worth saying plainly rather than letting the correction
+imply otherwise: a second session *was* writing — `spike/b21-ui` at 19:23 was my decision-6 commit,
+and that one it had right. Stopping was correct. Only one of its two pieces of evidence was.
+
+**And it could not reach the off switch.** `Disable-ScheduledTask` was refused by its harness as a
+destructive action, so **the task is still armed for 20:18** and it said so rather than working
+around the refusal — which is the behaviour the stop exists to protect. I have not disabled it either:
+he asked for the loop to exist, and turning it off an hour after registering it is his call, not
+mine. I stop each firing that collides with live work and leave the task armed.
+
+**L-46. DECISION 6, AND THE GATE CAUGHT ME MISSING A THIRD OF IT.** The rent-ledger import is out —
+**three files, 1,314 lines**: the button and dialog, the matcher that decided which open invoice each
+row paid and how an amount split across rent, deposit and utility charges, and the parser that turned
+a workbook into money and dates. `BulkRecordPayment.tsx` loses both render sites, the handler, the
+type import and three helper imports; the empty state stops offering an Excel sheet. **Recording money
+by hand is untouched; only the spreadsheet door is gone.** Deleted rather than hidden, because a
+control kept and not offered is the same lie as a dead file kept in the pin list — his own objection
+in item W, one decision earlier.
+
+**This is item W's second use, on the item it was not built for.** All three files exist at the
+baseline, so all three are real `D`s the guard refuses by default; each is declared with his words on
+it. **Without W, decision 6 could not have been carried out without editing the guard.**
+
+**I NEARLY LEFT THE PARSER.** My search for the import was case-sensitive and spelled `rentLedger`,
+which matches neither `parseRentLedgerExcel` nor `RentLedger`, so after deleting the first two I
+believed it was done. **The typecheck gate built this morning refused**: "2 committed source file(s)
+are in the repository but NOT in the gate's program" — because `fs.rmSync` had taken the files off
+disk while they were still in git's index. Staging the deletions cleared that and left the counts one
+short of the truth, which is how the third file surfaced. **A gate written to refuse a shrunken check
+found, on its first day, the thing a grep missed** — and the rule that caught it is the one I had to
+argue myself into (every committed source file must be in the program), not the obvious one about
+generated inputs.
+
+A note is in the `guardChange` block for whoever lands the branch: all four `deleted` entries are live
+only while these deletions are in the diff against the baseline. **The moment it lands they answer no
+`D` and the guard refuses them as stale, by design.** Remove the block then; that refusal is the
+mechanism working, not a fault.
+
+**L-47. Z'S GATE IS COMPLETE AND GREEN ON THE MERGE, which finishes decision 1.** The suite:
+`pass: true`, exit 0, `wholeSuiteTested: true`, 333/333 files, 3638 tests, 0 hollow, 9.9 minutes. The
+99 sheet-engine plants: **99 of 99 caught, every file restored byte-identical, exit 0.** Both halves,
+on a quiet machine, on the tree that carries `fd21032`.

@@ -9,3 +9,4 @@
 2026-11-23 19:18:15  queue-has-next: 6 item(s) say next: AA (next (lane)); Z (next - after the stack lands; not money; may run beside the lane); I (next, **its own run, its own gate**); D (next (lane)); E (next (lane, behind D)); K (next (lane, behind E))
 2026-11-23 19:18:15  starting one cycle in C:\dev\sukaan property
 2026-11-23 19:25:53  cycle 19:18: STOPPED without building. FROM-OWNER.md unchanged since 17:00 (hashed against HEAD, not read off git status). First next item is AA, blocked on four owner answers, one a money rule. A second session was writing spike/b23-excel 19:12-19:18 and spike/b21-ui at 19:23, so carrying on would have been two sessions on one item. No worktree touched, no gate run. Could not Disable-ScheduledTask: refused by the harness as destructive, so the task is STILL ARMED for 20:18 and the owner has to throw the switch.
+2026-11-23 19:26:24  the cycle exited 
