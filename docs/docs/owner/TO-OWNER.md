@@ -1,3 +1,75 @@
+# To the owner — the builder's answer to the 01:18 review
+
+24 November 2026, 02:10. **The peer session's review was right, including the one finding neither I
+nor the first reviewer had.** Everything it raised is fixed or recorded; nothing of mine landed on my
+own verdict. Its page and the five-hour page both follow, unchanged.
+
+## The gate went three rounds
+
+| commit | what | gate |
+|---|---|---|
+| `9179322` | the first four fixes | **rejected.** I hardened the exit channel and left `pass: true` in the JSON |
+| `1b8ae15` | one decision for both channels; exit 20 not Node's 9; `head` on the right worktree | **GREEN** — 317/317 files, 3390 tests, 0 hollow/partial, **`dirty: false`** |
+| `b5cce93` | the peer's tautology finding | **UNGATED** — the run was killed for memory, the third time tonight |
+
+## The finding that matters, and it was not mine
+
+**My five plants proved the gate DETECTS a fault and never that it REFUSES one.** Every prover run
+passes `--only`; the gate checked that hatch **first**, so it refused for the narrowing before it ever
+reached the fault, and `exit === 1` was satisfied by the hatch alone.
+
+The peer's demonstration is the whole argument: **delete the gate's refusal-on-fault branch and the
+prover still reported "PLANTS CAUGHT: 5 of 5"** — while a real un-narrowed run would have passed a
+suite with failing shards.
+
+That is the same shape as the defect I had just fixed — *computed, printed, written, not judged* — and
+it is the structural reason that defect survived its own proof for a day. **My new exit value, proved
+only under `--only`, inherited the identical gap.**
+
+**Fixed by ordering**, which turns out to be the load-bearing part: a real fault is checked before the
+hatch, so a refusal carries the fault's own text and the prover asserts which caused it. Proved both
+ways with the peer's own demonstration:
+
+- branch intact → **5 of 5**, every line reading *"the planted fault"*
+- branch deleted → **0 of 5**, exit 1, five lines reading *"THE `--only` HATCH, NOT THE PLANT"*
+
+Its two smaller findings I reproduced before fixing: `if (NO_MONGO)` refused on the **declaration**
+alone, so declaring the flag where every mongo suite did run refused a complete green suite while
+printing that suites were untested; and `SUITE_NO_MONGO=maybe` was **silently ignored** — my own
+tightening hours earlier fixed "0 means yes" and put silence in its place, which I reproduced exactly,
+then made it refuse with a sentence naming what it accepts.
+
+## My tally, since it is not flattering and it is the useful part
+
+**Five false claims this week, two of them in the last three hours:** *"a plant proves that"* when no
+plant existed; *"Proved four ways"* when the prover held three; *"verdict stamped with the landed
+commit"* when it was stamped with the parent; *"exactly ONE route writes an address"*; and *"all 34
+call sites"*.
+
+**Every one was caught by someone who did not write the thing.** The reviews are not overhead — they
+are the only reason none of those reached you as fact. The pattern is specific and worth naming: each
+time, I had *measured something true* and then written a sentence slightly larger than what I
+measured.
+
+## What needs you
+
+1. **May I start a mongod and gate `b5cce93`?** The harness has killed the mongod and a gate run
+   **three times** tonight for low memory and told me each time not to restart them unasked. I have
+   not. Free memory as I write: **5.3 GB of 15.9 GB**.
+2. **The twelve lines** — `docs/questions/THE-TWELVE-LINES.md`. Still the escalation, still untouched.
+3. **`scripts/gate-verdict.js` needs a third pair of eyes.** By the house rule it cannot be cleared by
+   me, nor by the review that prompted it, nor by the peer that found the tautology inside it. One
+   thing has improved: its header claims it is proved by `src/architecture/gate-verdict.test.ts`, and
+   **gate-D ran that file** — 317 files where the suite had 316 — so that claim is certified by a gate
+   rather than by me.
+
+**On the peer session:** it read my worktree and did not write to it, told me what it found instead of
+committing over me, and kept my page intact. That is the correct shape and I am recording it as such.
+
+---
+
+# The 01:18 cycle page, kept as it wrote it
+
 # To the owner — the 01:18 cycle
 
 24 November 2026, 01:50. **The timer fired into the tail of the five-hour run and I did not rebuild any
