@@ -1,3 +1,134 @@
+# To the owner — the 01:18 cycle
+
+24 November 2026, 01:50. **The timer fired into the tail of the five-hour run and I did not rebuild any
+of it.** That run's own page is kept below, unchanged, because you have not read it yet and it is the
+larger thing. This page is the delta.
+
+## Where we are
+
+`origin/phase-0/boundaries` is `324c21c` — **the landing happened**, and I re-verified its verdict from
+the artifact rather than anyone's word. `origin/phase-0/screens` is still `980bfa1`. **One item is live
+and waits on nobody: `I`, the Prisma skew.** Everything else is done, or yours, or blocked behind the
+twelve lines. **A second session is working in `b15-int` right now**, so that worktree is not free.
+
+## What is next
+
+1. **The gate fix `9179322` does not land.** Reviewed tonight by an agent that did not write it:
+   **NOT FIT.** Two false-pass paths, both verified. Five small changes would fix it, and **they are
+   blocked, not on you, but on the other session** — it is already building part of them.
+2. **`I`, the Prisma skew** — the one item free to start. **Not started, and deliberately:** it rewrites
+   `package.json` and reinstalls under two worktrees, it must run alone, and free memory is 27%, the
+   level at which the harness killed two gate runs tonight. Not measured.
+3. **The twelve lines** and **Resend** — yours, both unchanged from the page below.
+
+---
+
+## The three things I actually did
+
+### 1. The timer woke on 26 live items when 2 were live
+
+`queue-has-next` reported **26**. Nine were the current edition and **seventeen were two editions you
+had already superseded** — the 00:35 and 00:30 notes — still sitting above the marker with `next` in
+their status cells. **Not a prose match and not the script's fault:** the marker's own instruction is
+"MOVE IT when an edition is finished", and nobody moved it when your 00:45 note landed in front of the
+other two. Both are now below the marker, kept whole.
+
+Then nine stale statuses in the live edition, and double-counted standing rows. **26 → 7 → 3 → 2 → 1.**
+Proved both ways on the real file: exit 0 with the live rows, exit 3 on the same file with them marked
+done. The script's own prover still passes 4 of 4.
+
+**And the script caught me mid-fix.** I rewrote one status cell to "DONE as ruled (was: queued …)" and
+it stayed counted as live, because the cell still contained the word "queued" — the same fault the
+marker exists to stop, one column over, found by the script rather than by me. The rule is now written
+where the next person doing this bookkeeping will read it: **a status cell holds a status and nothing
+else.**
+
+### 2. The landing rested on a gate that had just been found unfit — so I re-read its verdict
+
+The gate that authorised `fd21032..324c21c` is the one the review called NOT FIT, and its worst defect
+was a field computed and never judged. So the question was whether the landing rode on that hole.
+**It did not, and this is measured.** `gate-A/verdict.json`, written 00:44:07: `pass: true`,
+`wholeSuiteTested: true`, `noMongo: false`, `expectedFiles: 316` / `ranFiles: 316`, 3384 tests, and
+**`hollowFiles`, `partlySkipped`, `declaredSkips`, `missing`, `duplicated`, `notInSuite` and `broken`
+all empty.** There was nothing for the unjudged rule to judge.
+
+**One caveat, which the fix already closes.** That verdict carries **no provenance** — no `head`, no
+`ranAt`, no `argv` — so the artifact cannot prove which tree it ran on; the match was made by hand from
+the file and test counts. `9179322` adds exactly those three keys. Provenance on every report, one run
+late.
+
+### 3. The gate fix was "with a reviewer" and no verdict existed
+
+There was **no review artifact on disk.** The verdict had been handed off and never recorded — one more
+cycle and it would have read as a cleared review nobody could produce. So I had it reviewed by an agent
+that did not write it. **Verdict: NOT FIT.** Full report:
+`docs/findings/F10-the-gate-fix-reviewed-NOT-FIT.md`.
+
+**The good news first, because it is real:** the central defect *is* fixed, and now measured rather than
+claimed — the new plant is caught on the commit and **not** on its parent, so before this commit a
+non-mongo file that skipped a test produced no fault at all.
+
+**The two that stop it landing, both of which I verified myself:**
+
+- **A declared `--no-mongo` run writes `pass: true` and exits 9.** Line 556 computes `pass` with no
+  `NO_MONGO` term. Before the commit both channels said "pass" — agreeing and wrong. **Now they
+  disagree by design, in the field that answers "may this land".** The scenario is the accident the
+  commit itself documents: `SUITE_NO_MONGO=1` left in a shell, thirty mongo suites testing nothing, and
+  the machine channel reading `pass: true`. **Reading the verdict JSON is the procedure actually used
+  tonight**, so this is in the path, not hypothetical.
+- **Exit 9 is Node's own "Invalid Argument" code**, and the comment invites callers to test for it. I
+  ran it: a typo in **`NODE_OPTIONS=--max-old-space-size`** — the one variable this machine's memory
+  ceiling needs — gives exit 9 with **zero tests run and no verdict file at all.** A caller taking up
+  that invitation reads it as "green, declared skips".
+
+**And the sharpest finding is about a proof, again.** No plant proves that a detected fault actually
+*refuses*: the `--only` hatch returns before the refusal does, so the prover's `exit === 1` is a
+tautology. **Delete the refusal and the prover still reports "5 of 5 caught."** Same shape as the defect
+being fixed — a field computed, printed, written, not judged — which is the structural reason that
+defect survived its own proof.
+
+---
+
+## Two corrections I owe
+
+**I accused the reviewer of writing code instead of reviewing, and I was wrong.** I saw the gate file
+modified and two new files in `b15-int` and told it so. It disproved me with hashes: the file was
+already modified when it first read it, and already carried prose about an event it had no part in. It
+committed nothing, restored every plant victim by hash, and cleaned up its scratch copies.
+
+**And my own earlier note said that session was "idle and handed off".** That was true when I measured
+it at 01:24 and **false by 01:34.** It resumed and is editing `b15-int` now — the gate file hashed three
+different values across three readings, and it spawned three test processes at 01:46. The lesson is the
+one already in the record: a measurement is true at its timestamp and nowhere else.
+
+---
+
+## What needs you
+
+1. **The twelve lines** and **Resend** — unchanged from the page below. Both are still the only two
+   things nothing can proceed without.
+2. **May I kill eight stale processes?** Measured, not guessed: **636 MB** across three orphaned
+   `ts-node-dev` API servers from 22 November **listening on no port at all** (so serving nothing),
+   their three `npm run dev` wrappers, a scratchpad `sms-stub.js` on 9099, and one more `ts-node-dev` on
+   5055 from last night. That is 636 MB against 4.4 GB free, and **it is the difference between `I`
+   being runnable tonight and not.** I have not touched them: the precedent you set with PID 15752 is
+   that a process gets killed once you have named it, and these are now named —
+   **4484, 8828, 15724, 16124, 12464, 8628, 12304, 19052.**
+3. **Two sessions are live on one machine**, and the five-hour run and this cycle both nearly worked the
+   same item. The 19:18 cycle stopped for exactly this. **If you want the timer to keep running while
+   you also drive a session by hand, that is fine — but it needs a rule for who owns a worktree**, or
+   the next collision will not be caught by hashes but by a lost edit.
+
+---
+
+---
+
+# The five-hour run's page, kept because you have not read it
+
+**Everything below this line is the five-hour run's own closing page, unchanged.** It is the bigger document and the one your rulings should answer; the section above it is only tonight's delta.
+
+---
+
 # To the owner — the end of the five-hour run
 
 24 November 2026. **All five must-finish items are addressed, one of them by stopping rather than
