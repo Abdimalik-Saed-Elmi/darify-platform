@@ -338,7 +338,14 @@ function runShard(shard, n, of) {
         mongo: IS_MONGO_SUITE(t.name),
       });
     else if (skipped > 0)
-      out.partial.push({ file: rel(t.name), ran, skipped });
+      /*
+       * `mongo` IS ON THE RECORD, because the hollow record beside it always carried one and this did
+       * not (the gate's second review, 24 November 2026). Without it a consumer reading the JSON
+       * cannot tell an EXCUSED partial from a REFUSING one without re-implementing the suffix rule
+       * this file deliberately centralises - so the fault I fixed in the human channel was still open
+       * in the machine one.
+       */
+      out.partial.push({ file: rel(t.name), ran, skipped, mongo: IS_MONGO_SUITE(t.name) });
   }
   return out;
 }
@@ -357,12 +364,29 @@ try {
   /* nothing to clear is the normal case */
 }
 
-/** The commit the verdict is about, so a reader can tell whether it is theirs. */
+/*
+ * THE COMMIT THE VERDICT IS ABOUT - and both halves of this were wrong when first written (the
+ * gate's second review, 24 November 2026).
+ *
+ *   IT READ THE WRONG REPOSITORY. `cwd: process.cwd()` is wherever the caller happened to stand, not
+ *   the worktree being gated. Run from the docs checkout, the gate stamped the DOCS repo's HEAD onto
+ *   a verdict about eight API test files - the field added so a reader could tell whether a verdict
+ *   was theirs, confidently describing a different repository. Every other spawn in this file already
+ *   used `cwd: ROOT`; this one did not.
+ *
+ *   AND IT NAMED THE WRONG COMMIT EVEN SO. A verification run happens BEFORE the change is
+ *   committed, so `head` systematically named the code the run did not test - my own artifact for
+ *   this gate is stamped with its PARENT - and the commit message's claim "verdict stamped with the
+ *   landed commit" was false. A commit alone cannot describe a working tree, so the verdict now says
+ *   whether the tree was dirty, and a dirty tree means the commit is a LANDMARK and not an identity.
+ */
 let HEAD_SHA = "(unknown)";
+let TREE_DIRTY = null;
 try {
-  HEAD_SHA = require("child_process")
-    .execFileSync("git", ["rev-parse", "HEAD"], { cwd: process.cwd(), encoding: "utf8" })
-    .trim();
+  const git = (args) =>
+    require("node:child_process").execFileSync("git", args, { cwd: ROOT, encoding: "utf8" });
+  HEAD_SHA = git(["rev-parse", "HEAD"]).trim();
+  TREE_DIRTY = git(["status", "--porcelain=v1"]).split("\n").filter((l) => l.trim()).length > 0;
 } catch {
   /* a verdict without a commit is still a verdict; it just says so */
 }
@@ -523,6 +547,13 @@ for (const f of stranger.slice(0, 10))
  */
 const hollowAll = [];
 for (const r of runs) for (const h of r.hollow || []) hollowAll.push(h);
+/*
+ * R-4b: `declaredSkips` is what a consumer asks "what did this declared run not test?", and it
+ * listed only the HOLLOW files - so it answered 28 of 30 and the two partly-skipped suites, with 29
+ * tests between them, were in neither this list nor any other machine-readable field. I had fixed
+ * that in stdout ("PART TESTED") and called it fixed, which is a verdict read from human output: the
+ * one thing the house rule forbids.
+ */
 const declaredSkips = hollowAll
   .filter((h) => h.mongo)
   .map((h) => h.file)
@@ -553,12 +584,34 @@ if (NO_MONGO) {
 for (const q of partialAll.slice(0, 10))
   console.log(`  partly skipped: ${q.file} - ${q.ran} ran, ${q.skipped} skipped`);
 
-const pass = !broken.length && !coverage.length && !ONLY;
+/*
+ * R-1 (the gate's second review): `pass` and the exit code used to be decided SEPARATELY, and on 23
+ * November I hardened one and left the other lying - a declared run wrote `pass: true` and exited 9.
+ * My own verification artifact proves it. They now come from one pure function, so there is nothing
+ * left to disagree with, and that function is proved by `src/architecture/gate-verdict.test.ts`,
+ * which this gate's own runner collects - not by a sentence in a commit message.
+ */
+const { gateVerdict, EXIT_NOT_WHOLE } = require("./gate-verdict.js");
+const verdict = gateVerdict({
+  broken,
+  coverage,
+  only: ONLY,
+  noMongo: NO_MONGO,
+  notTested: declaredSkips.length + partialMongo.length,
+});
+const pass = verdict.pass;
 fs.writeFileSync(
   path.join(OUT, "verdict.json"),
   JSON.stringify(
     {
       pass,
+      /*
+       * THE REASON TRAVELS WITH THE VERDICT. It used to be written only by `fail()`, so a declared
+       * no-mongo run - which does not go through fail() - wrote an EMPTY reason beside pass: false,
+       * and a consumer reading the machine channel was told it was not a pass and not told why. Found
+       * by running the thing rather than by reading it.
+       */
+      reason: verdict.reason,
       only: ONLY || undefined,
       /* A green from a declared no-mongo run must never read as a green from the whole suite. */
       /*
@@ -575,6 +628,11 @@ fs.writeFileSync(
        */
       ranAt: new Date().toISOString(),
       head: HEAD_SHA,
+      /*
+       * `dirty: true` means `head` is the nearest landmark and NOT what was tested - which is the
+       * normal case for a verification run, since the change is not committed yet.
+       */
+      dirty: TREE_DIRTY,
       argv: process.argv.slice(2),
       noMongo: NO_MONGO,
       wholeSuiteTested: pass && !NO_MONGO,
@@ -603,13 +661,13 @@ fs.writeFileSync(
 );
 detailWritten = true;
 
-if (ONLY)
-  fail(
-    `--only=${ONLY} was used: a narrowed suite is never a pass. Shard verdicts: ${JSON.stringify(broken)}`,
-  );
-if (!pass) {
+if (verdict.exit === 1) {
   for (const b of broken) console.error(`  ${b}`);
-  fail([...broken, ...coverage].join(" | "));
+  fail(
+    ONLY
+      ? `${verdict.reason} Shard verdicts: ${JSON.stringify(broken)}`
+      : verdict.reason,
+  );
 }
 if (NO_MONGO) {
   /*
@@ -624,12 +682,12 @@ if (NO_MONGO) {
    * and a caller that wants this run can test for 9 deliberately. The sentence says which.
    */
   console.log(
-    "\nSUITE SHARDS: NOT THE WHOLE SUITE (exit 9) - every shard green in both channels and every " +
-      `file present, BUT ${declaredSkips.length} declared mongo suite(s) ran nothing and ` +
-      `${partialMongo.length} ran only part. This is the no-mongo run; it does not clear what those ` +
-      "suites exist to prove, and it does not exit 0, because the exit code is a channel too.",
+    `\nSUITE SHARDS: NOT THE WHOLE SUITE (exit ${EXIT_NOT_WHOLE}) - every shard green in both ` +
+      `channels and every file present, BUT ${declaredSkips.length} declared mongo suite(s) ran ` +
+      `nothing and ${partialMongo.length} ran only part. verdict.json says pass: false for the same ` +
+      "reason: green as far as it went is not a pass of the suite.",
   );
-  process.exit(9);
+  process.exit(verdict.exit);
 }
 console.log(
   "\nSUITE SHARDS: PASS - every shard green in both channels, every file ran something, and " +
