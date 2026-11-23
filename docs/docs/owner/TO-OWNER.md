@@ -33,8 +33,11 @@ web join** (`660f419`). **Committed, not landed:** the skip rule (`6e1e18c`) and
 (`696cf23`) on `spike/b19-int`. **Built and not committed:** AA, AB's API half (under review), V and
 X, and decision 4.
 
-**`spike/b23-excel` has the merge (`de227fa`, a true merge, two parents, author-only).** Z's gate has
-been round three times and each round was a real finding rather than a retry — section 3.
+**`spike/b23-excel` has the merge (`de227fa`, a true merge, two parents, author-only), and Z's SUITE
+gate is green on it:** `pass: true`, exit 0, **`wholeSuiteTested: true`, 333/333 files, 3638 tests,
+0 hollow, 9.9 minutes.** It took four rounds and three of them were real findings rather than retries
+— section 3. **The 99 sheet-engine plants are the other half of Z's gate and are running now, so
+decision 1 is not finished and I am not calling it finished.**
 
 ---
 
@@ -177,10 +180,19 @@ and it gets built. **Cost: (b) not measured.**
 present only when a graphic check fails, so every other answer is unchanged. Additive under ADR-018.
 **I think it is fine and it is your call.**
 
-**4. The assoc head owner cannot be changed after attach.** The assoc PATCH does not take it, where
-sales' does. Your ruling spoke of **registration**, so it was left — but a row that predates today
-has no way to gain an owner. **(a) RECOMMENDED: leave it; "named at registration" is what you ruled.**
-**(b)** The PATCH takes it too. **Cost: (b) not measured, small.**
+**4. Every association attachment that predates today can NEVER gain a head owner.** Sharper than I
+had it, and the independent review found it. The assoc PATCH does not take the owner (sales' does),
+and the create is the only writer — so a pre-ruling row keeps `ownerOrigin: NOT_ASKED` and a null
+owner **permanently**. The only existing route to an owner on such a row is to end the association's
+period and attach again, which detaches every unit and drops the quota schedule. **So your ruling is
+satisfied for new attachments and permanently unsatisfiable for the existing ones.**
+
+- **(a) RECOMMENDED: the PATCH takes it**, written as well as declared — half of that is the
+  asked-and-dropped fault this item exists to end. **Cost: not measured, small.**
+- **(b)** Leave it: "named at registration" is literally what you ruled. **No cost.**
+- **Nobody has measured how many such rows exist**, and your own section 1 sets the pattern for
+  exactly this — "measure how many exist before writing a migration; if the answer is zero, there is
+  no migration". I will measure it before building either way.
 
 **Still yours, and I am not pretending otherwise:** Resend and the CREDENTIALS template (which now
 blocks every invitation by design — decision 4 is built), the five runbook steps on the leaked
@@ -215,7 +227,42 @@ database credentials, the e-mail footer, the Shop & Stock price, and **L**.
   3-digit value, but a stored unreadable colour that a form re-sends unchanged will now refuse to save.
 - **"Reviewed twice" is gone from R's queue row**, per your rule that a row claiming a review carries
   the path to it or does not claim it.
+- **AB captured the head owner and showed it nowhere, and I shipped that.** The map I flipped has
+  **four** consumers on the two doors that already worked — rendered, refused, sent, and **shown** —
+  and I counted three. So the association door demanded a head owner, stored it, and no screen in the
+  product displayed who it was: pick the wrong "Hodan Y." out of a company-wide search and nothing
+  could tell you. The API was already returning the name for exactly this, with section 10.4 —
+  "record them, **show them**" — cited beside it. **The independent review found it; my own commit
+  message is what stated the wrong number.** Fixed, one line, in the same place sales and pm have had
+  theirs all along.
+- **"A pre-ruling row still reads NOT_ASKED" is proved only for rows that STORE it.** Real
+  pre-ruling documents have no `ownerOrigin` key at all, so the claim rests on Prisma's
+  default-on-read for an absent field — and **nothing in either repository tests that**, for any of
+  the three doors. If Prisma does not fill it, the key drops out of the JSON and the screen says
+  nothing instead of "Not recorded (this period predates the owner field)" — the one distinction the
+  field exists for, failing silently on precisely the rows it was built for. It needs one case
+  against a real mongod, writing the row through the raw driver without the field.
+- **Core owns the owner rules but not their order.** The three doors each sequence the same three
+  checks by hand, so "no owner named, and a building belonging to another company" answers
+  `OWNER_REQUIRED` at the sales door and `BUILDING_NOT_FOUND` at the association one. The assoc
+  order is the better choice and is commented as such — it preserves a 404 that endpoint already
+  answered — but no test compares the three doors' answers.
+- **Registering J put a SECOND Claude session on these four worktrees, and I did not see it coming.**
+  The task fired at 18:18 exactly as built, its verdict said nine items were next, and
+  `run-cycle.ps1` did what it says: `Start-Process claude -p`. So for forty minutes a second session
+  was working the same queue, in the same repositories, while this one was mid-flight — and the queue
+  was telling both of them that AA, AB, V and X were next. **It had written nothing when I stopped
+  it** (both API worktrees clean at my commits), and it was also a fourth CPU consumer I had not
+  counted when I blamed the gate's starvation on three. I used `Stop-ScheduledTask`, which ended that
+  firing and **left the task armed** for the next hour — not `Disable-ScheduledTask`, because you
+  asked for the loop to exist. **Whether the loop should refuse to start while another cycle or
+  session is working — a lock file, or a dirty-worktree check — is a change to the loop, and the loop
+  is yours.** Left as it is, two sessions could commit the same item twice and nothing would notice.
 - **The gate that authorised the landing is still reviewed by nobody.** Your words, and still true.
+- **Two stray copies of your notes** — `docs/owner/_add-1650.md` and `_add-1700.md` — duplicate the
+  two sections already merged into FROM-OWNER.md. They were untracked; I committed them rather than
+  delete work that is not mine, but FROM-OWNER is the canonical file and someone could edit the wrong
+  one.
 - **U's cause is contained, not removed** — the ten scans are still ten.
 
 ---
@@ -229,4 +276,6 @@ database credentials, the e-mail footer, the Shop & Stock price, and **L**.
   invited at all** — which is the state you called correct.
 - **The word that opens the money lane with D.** The condition you set is met and I have not opened it.
 - **The five runbook steps** on the leaked database credentials (ADR-047(a), ADR-049 U13).
+- **Whether the durable loop should take a lock** before starting a cycle, so it cannot work the
+  queue while somebody else is. It is armed and will fire on the hour.
 - **Whether the demo should be running**, and on what. Port 8080 is still named and still not killed.

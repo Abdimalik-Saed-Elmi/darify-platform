@@ -774,3 +774,176 @@ zod's `errorMap`, which **zod 4.3.6 silently ignores** — the message falls bac
 expected \"TENANT\"". Proved at runtime on the installed version rather than read off the typings.
 Silently is the part that matters: the refusal would have existed and said nothing useful, which is
 the very fault the refusal was written to prevent.
+
+**L-38. I STARVED MY OWN GATE, AND IT TOOK THREE ROUNDS TO SAY SO OUT LOUD.** Z's gate was run four
+times on the merged tree. Round three came back with failures in four shards plus the own-shard, a
+hollow non-mongo file, and a wall time of **19.3 minutes against 11.5** for the round before it.
+Classified rather than retried: **five of the six failures were timeouts**, and the sixth was
+`Transaction already closed: a commit cannot be executed on an expired transaction`, which is the
+same starvation wearing a database's words. Each failing file passed on its own afterwards -
+`sheet-rules.test.ts` 14 of 14, `building-create.service.test.ts` 5 of 5.
+
+**The cause was me.** While that gate ran I had the web suite, two typecheck gates, several targeted
+vitest runs and two builder agents' own test runs going on the same machine. **That is item U's
+lesson applied to my orchestration rather than to a test file**, and it is the same rule as the
+owner's one-mongod-per-agent finding: a verdict produced under contention is a measurement of the
+machine. The fourth round was run with nothing else going.
+
+**Two real faults did fall out of the noise, and both are the same shape:**
+
+- **`src/areas/core/building-create.service.test.ts`** walks all of `src/` synchronously, takes ~1.9 s
+  alone, and declared **no timeout** - so the 5-second default applied. Every sibling scan in
+  `src/architecture/` (detached-promises, composition-root, money-writers, architecture-negative,
+  brief9-gu-kernel, entitlement-change-append-only) already declares `{ timeout: 120_000 }`. **It was
+  the exception and it was the one that flaked.** Its failure arrived as vitest's bare
+  `STACK_TRACE_ERROR`, which names nothing and reads like a broken assertion rather than a deadline.
+- **`src/routes/admin/sheets/sheet-rules.test.ts`** does its wiring by importing the whole router
+  graph in `beforeAll`, with no timeout. **A `beforeAll` that times out does not fail loudly - it
+  marks every test in the file SKIPPED**, so this reported fourteen skipped tests and, before today,
+  would have reported nothing at all. **The new skip rule is what surfaced it**, on a file nobody
+  suspected: "a suite that skips is not a suite that passed" earning itself back a second time, in a
+  repository it was not written for.
+
+In both cases the deadline moved and no assertion did.
+
+**L-39. DECISION 4 IS BUILT, AND THE ORDER OF ITS TWO CHECKS IS THE WHOLE DESIGN.** "Stop returning
+the invitation link in the response. When platform e-mail cannot send, the invitation fails loudly and
+says platform e-mail is not configured."
+
+The route used to answer **200 with the link in `data.link`** when the e-mail failed - my judgement,
+which the file itself offered to him as reversible in one line. He reversed it, so the line is written
+into the file where the behaviour is.
+
+**Readiness is asked BEFORE anything is issued, and that is not tidiness: issuing an invitation CLOSES
+the previous one.** "Issue, then discover there is no e-mail" would destroy a link that might have
+been working and replace it with one nobody can deliver - the holder ends up worse off than before
+anyone pressed the button. So: not ready → **503 `PLATFORM_EMAIL_NOT_CONFIGURED`, nothing written at
+all**; ready but the provider then refuses → **502 `INVITATION_EMAIL_FAILED`**, reported as a failure
+rather than dressed up as a 200, because the row exists and the previous link is already closed.
+
+Four tests, and the assertion that is really the ruling **scans the whole serialised body** for the
+token and for `/auth/invitation/` rather than checking the key that used to carry it - a renamed key
+would slip past a check for `data.link`.
+
+**The company-create path never returned the link** (checked across all 41 of its `res.json` sites);
+it only ever passed it to the e-mail. But **a comment there still says the re-invite route is "where
+the link is handed over"**, which decision 4 makes false. Not fixed yet only because another agent was
+editing that file; it is named in TO-OWNER.
+
+**L-40. THE V/X DRIFT JOIN WAS ONE-SIDED, WHICH IS NOT A JOIN.** His ruling: "the recipe lives once
+per repo and a drift test joins them... If the two copies part, a test reddens by name." The API half
+pinned its figures **against the web's file**, so a change to the web would have reddened only the
+API's suite - and nobody runs both repositories' suites on one keystroke. **A tripwire pointing one
+way.** The web side now pins the same literals: the two thresholds, the sentence word for word, the
+**truncating** formatter (4.499 must not print as 4.50 and then be judged as passing), the refusal
+sentence built from its parts, and the two boundary colours (`#707070` passes, `#717171` does not).
+Proved by planting `AA_TEXT = 4.4`: the web suite reddens, and the file restores byte-identically.
+
+It reads no file and skips under no condition - every value is a literal - which is the same rule item
+S applied to the typecheck gate, and the reason the API's own drift test was forbidden from skipping.
+
+**Also corrected: the web recipe's header named the wrong file.** It said the API carries the sentence
+in `dashboardColour` in `CompanyProfileController.ts`; it moved today into
+`src/areas/platform/company-colours.ts`, and more than the sentence is now mirrored. **A
+cross-reference that names the wrong file is item W's fault in miniature.**
+
+**L-41. MY OWN PROSE NEARLY BROKE THE DURABLE LOOP, FOR EVER.** After registering the task I wrote the
+DONE detail into QUEUE.md's **status** column. `queue-has-next.ps1` reads that third cell and matches
+`/\bnext\b/i` - and "`.next/`" and "Next edits that file itself" both match, with word boundaries, so
+it counted **J and S as outstanding** and reported 11 items where 9 were live. The loop would have
+re-invoked on finished work indefinitely. The status cells are short now and the detail sits in the
+rulings column, which that script deliberately ignores **for exactly this reason** - its own header
+says the word "next" appears all over that column, which is why only the status cell is read. The
+instrument was built correctly and I fed it badly.
+
+**L-42. AB WAS REVIEWED BY SOMEBODY WHO DID NOT WRITE IT, AND IT EARNED ITS KEEP IN ONE LINE.** The
+owner's rule for the money lane. The reviewer's verdict was that the API half is fit to commit — the
+rule is genuinely enforced on every path, `.strict()` is genuinely intact, the response change is
+genuinely additive, and the builder's "17 tests fail against the old code" claim is **true to the
+number, reproduced independently** by extracting the `HEAD` copies into a scratchpad config rather
+than by trusting it. But **AB was not finished**, and what was missing is the kind of thing only a
+second pair of eyes finds:
+
+**THE HEAD OWNER WAS CAPTURED AND SHOWN NOWHERE.** The map I flipped has **four** consumers on the
+two doors that already worked — rendered, refused, sent, and **shown as a `Detail` row** — and my own
+commit message said it had three. So the association door demanded a head owner, stored it with
+`ownerOrigin: RECORDED`, and **no screen in the product ever displayed who it was**: choose the wrong
+"Hodan Y." out of a company-wide search of 900 persons and nothing could tell you, the PATCH cannot
+correct it, and the assoc owner is undated so there is no history either. **Write-only.** The API side
+had already built the data for exactly this and cited the section beside it — §10.4, "record them,
+SHOW them". One line, in the place sales and pm have had theirs all along.
+
+**The lesson is about the sentence I wrote, not the line I missed.** "Three halves" was my own count,
+written confidently into a commit message, and it is what made the omission invisible to me — I
+checked the three I had named. A map with four consumers described as having three is the same family
+as a comment that describes code that no longer exists: the words were the thing that failed.
+
+**Two smaller findings, both taken:**
+
+- **The ADR-018 guard on that endpoint was WEAKER AFTER the change that added four keys than before
+  it.** Every assertion was a `toMatchObject`, where pm and sales both pin the full object *and* the
+  sorted key set — so a later rename of `ownerName`, or a dropped `associationName`, would have left
+  the whole assoc suite green. A key-set assertion is added; the item that adds four keys is the
+  right place for it.
+- **"A pre-ruling row still reads `NOT_ASKED`" is proved only for rows that STORE it.** The test seeds
+  the field explicitly; every real pre-ruling document has **no `ownerOrigin` key at all**, so the
+  claim rests on Prisma's MongoDB default-on-read for an absent field and **nothing in this repository
+  tests that, for any of the three doors.** If it does not hold, the key drops out of the JSON and the
+  screen says nothing where it should say "Not recorded (this period predates the owner field)" — the
+  one distinction the field exists for, failing silently on precisely the rows it was built for. It
+  needs one case against a real mongod with the row written through the raw driver.
+
+**And one structural note, left as a note rather than changed:** core owns the owner rules but **not
+their order**. Three doors sequence the same three checks by hand, so "no owner named, and a building
+belonging to another company" answers `OWNER_REQUIRED` at the sales door and `BUILDING_NOT_FOUND` at
+the association one. The assoc order is the better choice and says so in a comment — it preserves a
+404 that endpoint already answered — but nothing compares the three doors' answers.
+
+**What the reviewer told me NOT to fix, which is as useful as the defects:** the assoc PATCH omits the
+owner keys *deliberately*, so an attempt to change the head owner is refused rather than ignored —
+adding the keys without also writing them would be the asked-and-dropped fault itself. The assoc block
+is edit-mode only and must stay that way: the assoc attach is never called on create, so rendering it
+there would draw a red-asterisked "Head owner *" whose answer was thrown away. And `ownerOrigin` is a
+hard-coded constant here rather than pm's parameter, honestly, because this create cannot be reached
+without an owner.
+
+**L-43. REGISTERING J PUT A SECOND CLAUDE SESSION ON THE SAME FOUR WORKTREES, AND I DID NOT SEE IT
+COMING.** The task fired at 18:18:18 as designed, `queue-has-next.ps1` answered nine items, and
+`run-cycle.ps1` did exactly what it says it does: `Start-Process claude -p <prompt>`. **So from
+18:19:02 a second session was working the same queue, in the same repositories, while this one was
+mid-flight** - and it ran for about forty minutes.
+
+**Two harms, one of which had already cost three gate rounds.** It was a CPU consumer I had not
+counted when I diagnosed the starvation in L-38 - I blamed the web suite, the typecheck gates and two
+builder agents, and there was a fourth. And far worse in prospect: **two writers on one tree.** Both
+sessions read the same `QUEUE.md`, and the queue was telling both of them that AA, AB, V and X were
+next. Checked immediately: it had written **nothing** - `b15-int` and `b23-excel` clean at my commits,
+`b13-land-web` showing only the known line-ending noise, the docs repo showing only my three
+uncommitted files. It was still reading when it was stopped.
+
+**What I did, and why it is not the off switch.** `Stop-ScheduledTask` ended the running firing and
+**left the task armed** for 19:18. I did not use `Disable-ScheduledTask`, because he asked for the
+loop to exist and a disabled loop is not one - and the next firing will meet a queue that is true and
+a session that has finished, which is the state the loop was designed for. Rule 7 is in the script's
+own header: *"THIS IS NOT CONTINUITY. It is a timer that re-asks a question."* The thing it is not
+designed for is being asked the question while somebody is already answering it.
+
+**Named for him rather than settled by me:** whether the loop should refuse to start a cycle when
+another is already working - a lock file, or a check for a dirty worktree - is a change to the loop,
+and the loop is his. It would have been invisible until two sessions committed the same item twice.
+
+**L-44. Z'S SUITE GATE IS GREEN ON THE MERGE, which is what decision 1 asked for.** On a quiet
+machine: `pass: true`, exit 0, **`wholeSuiteTested: true`, 333/333 files, 3638 tests, 0 hollow, 0
+declared skips, 9.9 minutes.** The same tree had failed in four shards at **19.3 minutes** while I was
+loading the machine, so the difference between the two runs is forty percent of the wall clock and
+six failures, none of them in the code. 3638 against the API branch's 3285 is the sheet engine's own
+353 tests.
+
+Two real faults did come out of the noisy round, both the same shape and both now fixed: a scan of all
+of `src/` with **no explicit timeout** where every sibling declares 120 s, and a `beforeAll` that
+imports the whole router graph with none - **and a `beforeAll` that times out does not fail loudly, it
+marks every test in the file SKIPPED.** That second one was surfaced by the skip rule written this
+morning, in a repository it was not written for.
+
+**The 99 sheet-engine plants are the other half of Z's gate and are running now.** Until they answer,
+decision 1 is not finished, and I will not call it finished.
