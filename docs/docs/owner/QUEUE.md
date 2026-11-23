@@ -1,3 +1,77 @@
+# AA IS STOPPED AND ESCALATED — 24 November 2026
+
+**The fourth review found two more defects in the same twelve lines, so the owner's escalation of
+00:35 §2 fires: stop, do not fix a fourth symptom, bring him the twelve lines.** They are in
+`docs/questions/THE-TWELVE-LINES.md` with the four rounds, the three precedents in this codebase that
+contradict the current filter, and the question I think the design is asking.
+
+**AA does not land.** It stays on `spike/b24-occupancy`, pushed, gated, nothing mid-edit. Lane A is
+therefore halted at its head: AB is verified done and landed, and the buyer's rent-disclosure code
+half and D sit behind AA by his own lane order.
+
+---
+
+# THE FIVE-HOUR RUN — 24 Nov 00:45
+
+**Nothing here waits on me.** Five must finish; the lanes run as far as they go.
+
+| # | item | status | the ruling |
+|---|---|---|---|
+| F1 | **Reclaim memory, then the gates one at a time** | **next, first** | kill PID 15752, stop orphaned mongods, one mongod, **no five-shard run** |
+| F2 | **Land `spike/b19-int`** on its green gate | **next** | — |
+| F3 | **The gate's own independent review** | **next**, immediately after F2 | — |
+| F4 | **AA's fourth review** | **next** | **if another defect appears in those same twelve lines, STOP and bring me the twelve lines.** AA lands on this verdict if it clears |
+| F5 | **AB — the association door captures the owner** | **next** | all three doors, no exception |
+| F6 | **Lane A after AB:** the buyer's rent disclosure code half, then **D** | **queued** (lane) | ADR-012 amended at `adc518f` |
+| F7 | **I — the Prisma skew** | **queued**, its own run, its own gate, **alone** | the five driver behaviours re-measured on the aligned pair **before** it lands |
+| F8 | **Z** — merge `fd21032` into `spike/b23-excel`, not rebase; Z's gate; tickets 01-04 | **queued** | — |
+| F9 | **V and X verified**, and the pdf accent on one recipe joined by the drift test | **queued** | verify against the 19 Nov rulings rather than assume |
+
+**If `reservation.service.mongo.test.ts` fails a second time in a full gate, it stops being intermittent and becomes item one.**
+
+**End the run as you ended the last one:** land what clears, park the rest cleanly, nothing mid-edit, nothing large in the last hour.
+
+---
+
+# Answered 24 Nov 00:35 — go
+
+| # | item | status | the ruling |
+|---|---|---|---|
+| G1 | **Reclaim memory, then the gates** | **next, first** | **kill PID 15752, the stray Next dev server** — now named, so now killable, and **it is also what writes `.next/dev/types` and breaks the typecheck gate: one kill, two problems.** Then stop orphaned mongods. Then **one mongod and the two gates ONE AT A TIME**, not five shards |
+| G2 | **Land `spike/b19-int`** on its green gate | **next**, after G1 | then **the gate's own review immediately after** |
+| G3 | **AA's fourth review** | **next** | **escalation: if a fourth round finds another defect in those same twelve lines, STOP and bring me the twelve lines.** Three rounds of real defects in one place is the design asking a question nobody has put to me |
+| G4 | **AB · the buyer's rent disclosure code half · D · I · V/X** | **queued**, in that order | ADR-012 is amended at `adc518f`; the code half is not written |
+
+**On the intermittent `reservation.service.mongo.test.ts`:** right not to call it a flake and right not to call it fixed. Three reproduction attempts including a hostile one is enough. **The next full gate says. A second failure and it becomes item one.**
+
+**New standing rule: a verdict is never read through a pipe.** The exit code at the end of a pipeline belongs to the last command — usually the one that printed the file. Same family as reporter-versus-exit-code, which already says the two must agree.
+
+**The CREDENTIALS e-mail template is in `FROM-OWNER.md`'s 00:35 section.** Resend itself needs the owner's hand: account, verified sending domain, API key, secret store.
+
+---
+
+# THE SEVEN-HOUR RUN — the eight that must finish, 24 Nov 00:30
+
+**`queue-has-next` reported Z, I, D, E, K and none of the eight. That is my fault, not the
+script's: I wrote the eight in `FROM-OWNER.md` and never gave them rows that say `next`.** A
+status nobody can check is worse than no status. Corrected here — **these eight come before
+Z, I, D, E and K.**
+
+| # | item | status | the ruling |
+|---|---|---|---|
+| M1 | **Enable the loop** — `Enable-ScheduledTask -TaskName "sukaan-owner-loop"` | **next** | confirm it reads `Ready`, not `Disabled`, in cycle 1. Without it this is one turn |
+| M2 | **Land `spike/b19-int`** once its gate is green | **next** | authorised 23 Nov 22:35 |
+| M3 | **The gate's own independent review** | **next**, immediately after M2 | it decides what enters the branch; three mechanical plants are not a second pair of eyes |
+| M4 | **Admin password reset narrowed by role** | **next** | `PROPERTY_OWNER` and any role whose money we hold: refused. Staff logins unchanged. **Needs no e-mail** |
+| M5 | **S — the typecheck gate and its false allowlist entry** | **next**, one change | a gate that cannot answer must say so and fail, never exit 2 read by hand |
+| M6 | **W — the guard's declared `deleted` list** | **next**, its own change, reviewed | authorised 19 Nov 06:30 |
+| M7 | **`repost-guard.mongo.test.ts` — deterministic collision** | **next** | keep the proof, remove the dice |
+| M8 | **AA's third review** | **next** | rejected twice, corrected twice. Nothing is built on it until a third pair of eyes clears it |
+
+**Then** the lanes of the 22:45 note, and then Z, I, D, E, K in the order they already have.
+
+---
+
 # The seven-hour run of 23-24 November — where it stopped
 
 **Six of the eight finished. Items 2 (land `spike/b19-int`) and 3 (the gate's own review) did NOT**,

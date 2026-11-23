@@ -15,3 +15,6 @@
 2026-11-23 20:19:56  the cycle exited 
 2026-11-23 23:18:15  queue-has-next: NOTHING says next - the loop ends here (rule 1)
 2026-11-23 23:18:15  nothing is next: disabling sukaan-owner-loop. Enable-ScheduledTask turns it back on.
+2026-11-24 00:18:14  queue-has-next: 5 item(s) say next: Z (queued - after the stack lands; not money; may run beside the lane); I (queued, **its own run, its own gate**); D (queued (lane)); E (queued (lane, behind D)); K (queued (lane, behind E))
+2026-11-24 00:18:14  starting one cycle in C:\dev\sukaan property
+2026-11-24 00:36:13  the cycle exited 
