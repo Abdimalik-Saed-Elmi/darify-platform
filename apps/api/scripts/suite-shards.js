@@ -88,7 +88,18 @@ function flag(name, dflt) {
 }
 
 const SHARDS = Number(flag("shards", process.env.SUITE_SHARDS || "4"));
-const OUT = flag("out", path.join(os.tmpdir(), "suite-shards"));
+/*
+ * DEFECT 4 (the gate's own review): the default was a FIXED path with no run id, so two worktrees
+ * gating at once wrote into one directory. That is not hypothetical - the reviewer found reports
+ * from two different runs over two different trees (308 files and 316) side by side in it, with one
+ * shard's report unlinked and never rewritten. The collision mostly produces a FALSE REFUSAL ("the
+ * shard wrote no JSON report"), which is the safe direction and still means the gate's answer
+ * depends on what else is running on the machine - the exact fault its sibling web gate exists for.
+ *
+ * The run id is the pid: unique per run, and still a readable path when somebody has to look.
+ */
+const RUN_ID = `run-${process.pid}`;
+const OUT = flag("out", path.join(os.tmpdir(), "suite-shards", RUN_ID));
 
 /*
  * THE PROVING HATCH, AND WHY IT CAN NEVER PRODUCE A PASS. `--only=<text>` keeps just the test files
@@ -118,8 +129,15 @@ const ONLY = flag("only", "");
  * the pass line says in words that it was not the whole suite. A declaration is not a hatch - it
  * cannot excuse a NON-mongo file that skips, which stays a fault whatever is declared.
  */
+/*
+ * DEFECT 3b (the gate's own review, 24 November 2026): this was `!!process.env.SUITE_NO_MONGO`, so
+ * every non-empty string turned the escape ON - including "0", "false" and "no". Somebody setting
+ * `SUITE_NO_MONGO=0` to mean "run the mongo suites" switched them off. An env var that reads its own
+ * negation as assent is worse than no env var.
+ */
+const envSaysNoMongo = (v) => typeof v === "string" && /^(1|true|yes|on)$/i.test(v.trim());
 const NO_MONGO =
-  process.argv.slice(2).includes("--no-mongo") || !!process.env.SUITE_NO_MONGO;
+  process.argv.slice(2).includes("--no-mongo") || envSaysNoMongo(process.env.SUITE_NO_MONGO);
 
 const norm = (p) => String(p).split("\\").join("/");
 const PREFIX = `${norm(ROOT)}/`;
@@ -326,6 +344,28 @@ function runShard(shard, n, of) {
 }
 
 fs.mkdirSync(OUT, { recursive: true });
+
+/*
+ * DEFECT 2: the stale verdict is removed BEFORE the shards start. Per-shard reports were already
+ * cleared before use (the author knew to do it); verdict.json was not. A run that dies leaves no
+ * verdict now, which is the only honest state for a run that produced none.
+ */
+const VERDICT = path.join(OUT, "verdict.json");
+try {
+  fs.rmSync(VERDICT, { force: true });
+} catch {
+  /* nothing to clear is the normal case */
+}
+
+/** The commit the verdict is about, so a reader can tell whether it is theirs. */
+let HEAD_SHA = "(unknown)";
+try {
+  HEAD_SHA = require("child_process")
+    .execFileSync("git", ["rev-parse", "HEAD"], { cwd: process.cwd(), encoding: "utf8" })
+    .trim();
+} catch {
+  /* a verdict without a commit is still a verdict; it just says so */
+}
 if (!Number.isInteger(SHARDS) || SHARDS < 1)
   fail(`--shards must be a positive whole number, got ${SHARDS}`);
 if (!fs.existsSync(VITEST)) fail(`vitest is not installed at ${VITEST}`);
@@ -371,6 +411,40 @@ for (const r of runs) {
    * that guesses the cause is worse than one that reports only what it measured, because the guess
    * is what gets acted on - it points at the file's own header instead, which is where the truth is.
    */
+  /*
+   * DEFECT 1, found by the gate's own independent review (24 November 2026), and it was the biggest
+   * hole in this file: `partial` was computed, collected, printed and written into verdict.json -
+   * and NOTHING JUDGED IT. The faults list was built from the exit code, `success`, the failed
+   * counts, the file count and `hollow`. So the implemented rule was "a file that ran NOTHING is a
+   * fault", while the header above claims the broader one: "A SUITE THAT SKIPS IS NOT A SUITE THAT
+   * PASSED".
+   *
+   * A file that skipped 23 of its 28 tests passed this gate. The reviewer measured it rather than
+   * argued it: run all 30 mongo suites with no env vars and TWO of them are partial rather than
+   * hollow - `src/lib/partial-unique-indexes.mongo.test.ts` (5 ran, 23 skipped, because one
+   * top-level describe of pure-logic tests always runs beside a `describe.skipIf`) and
+   * `owner-login.mongo.test.ts` (2 ran, 6 skipped). 29 tests skipped in silence, `declaredSkips: []`,
+   * exit 0.
+   *
+   * And it got WEAKER as the suites got better: adding one env-independent unit test to any of the 28
+   * hollow suites moved it from hollow to partial and out of the rule's reach.
+   *
+   * It is judged on the same terms as hollow: a mongo file is excused only by the declaration and is
+   * still recorded; a non-mongo file is never excused, because nothing in this suite skips part of a
+   * file on purpose.
+   */
+  for (const q of r.partial || []) {
+    const mongo = IS_MONGO_SUITE(q.file);
+    if (mongo && NO_MONGO) continue;
+    faults.push(
+      mongo
+        ? `${q.file} RAN ${q.ran} AND SKIPPED ${q.skipped}. Part of a mongo suite skipping is the ` +
+          "same fault as all of it skipping, and it hides better: the file reports passed. Its own " +
+          "env switch is named in its header; declare --no-mongo to run without it"
+        : `${q.file} RAN ${q.ran} AND SKIPPED ${q.skipped}, and it is not a mongo suite, so no ` +
+          "declaration can excuse it. A suite that skips is not a suite that passed",
+    );
+  }
   for (const h of r.hollow || []) {
     if (h.mongo && NO_MONGO) continue;
     faults.push(
@@ -455,6 +529,13 @@ const declaredSkips = hollowAll
   .sort();
 const partialAll = [];
 for (const r of runs) for (const q of r.partial || []) partialAll.push(q);
+/*
+ * DEFECT 1b: the header promised that under `--no-mongo` "every skipped file is listed there by
+ * name". It listed only the HOLLOW ones, so the two partial files and their 29 skipped tests were
+ * named in neither `declaredSkips` nor the NOT TESTED list. A declaration that does not disclose
+ * what it excused is the same fault as no declaration.
+ */
+const partialMongo = partialAll.filter((q) => IS_MONGO_SUITE(q.file));
 if (NO_MONGO) {
   console.log(
     "\nDECLARED: --no-mongo. " +
@@ -462,6 +543,8 @@ if (NO_MONGO) {
       "THIS IS NOT THE WHOLE SUITE, and verdict.json records it as noMongo: true.",
   );
   for (const f of declaredSkips.slice(0, 40)) console.log(`  NOT TESTED:   ${f}`);
+  for (const q of partialMongo.slice(0, 40))
+    console.log(`  PART TESTED:  ${q.file} - ${q.ran} ran, ${q.skipped} skipped`);
 } else if (declaredSkips.length) {
   console.error(
     `\n${declaredSkips.length} mongo suite(s) RAN NOTHING and this run did not declare --no-mongo.`,
@@ -478,6 +561,21 @@ fs.writeFileSync(
       pass,
       only: ONLY || undefined,
       /* A green from a declared no-mongo run must never read as a green from the whole suite. */
+      /*
+       * DEFECT 2 (the gate's own review, 24 November 2026): this file was NEVER CLEARED and carried
+       * NOTHING a reader could date. A `pass: true` verdict from 21 November was found sitting in the
+       * default output directory - 308 files, 3262 tests, 199 pending, none of the keys added since -
+       * beside shard reports from two different runs over two different trees. A gate that dies
+       * mid-run (this machine's memory ceiling is a documented event) leaves that file untouched, and
+       * the next reader of the JSON channel gets a three-day-old pass for a different suite.
+       *
+       * So the run now stamps itself. `ranAt`, `head` and `argv` are what let a consumer say "this
+       * is not my run" instead of trusting a filename, and the file is unlinked before the shards
+       * start so a dead run leaves NO verdict rather than a stale one.
+       */
+      ranAt: new Date().toISOString(),
+      head: HEAD_SHA,
+      argv: process.argv.slice(2),
       noMongo: NO_MONGO,
       wholeSuiteTested: pass && !NO_MONGO,
       declaredSkips,
@@ -513,11 +611,27 @@ if (!pass) {
   for (const b of broken) console.error(`  ${b}`);
   fail([...broken, ...coverage].join(" | "));
 }
+if (NO_MONGO) {
+  /*
+   * DEFECT 3 (the gate's own review): a declared no-mongo run used to exit 0, so the EXIT-CODE
+   * CHANNEL could not tell a whole-suite pass from a 30-suite-short one. The disclosure in the JSON
+   * and in the console was good and it was not enough: the house rule is that a consumer may judge
+   * from the exit code alone, and `npm test` is `node scripts/suite-shards.js && ...`, which reads
+   * nothing else. A `SUITE_NO_MONGO=1` left in a shell made `npm test` succeed with thirty suites
+   * untested, warning only in prose.
+   *
+   * So it exits 9 - not 0, because it is not a pass of the suite; not 1, because nothing is broken
+   * and a caller that wants this run can test for 9 deliberately. The sentence says which.
+   */
+  console.log(
+    "\nSUITE SHARDS: NOT THE WHOLE SUITE (exit 9) - every shard green in both channels and every " +
+      `file present, BUT ${declaredSkips.length} declared mongo suite(s) ran nothing and ` +
+      `${partialMongo.length} ran only part. This is the no-mongo run; it does not clear what those ` +
+      "suites exist to prove, and it does not exit 0, because the exit code is a channel too.",
+  );
+  process.exit(9);
+}
 console.log(
-  NO_MONGO
-    ? "\nSUITE SHARDS: PASS, BUT NOT THE WHOLE SUITE - every shard green in both channels and " +
-        `every file present, BUT ${declaredSkips.length} declared mongo suite(s) ran nothing. This ` +
-        "is the no-mongo run; it does not clear what those suites exist to prove."
-    : "\nSUITE SHARDS: PASS - every shard green in both channels, every file ran something, and " +
-        "together they are the whole suite.",
+  "\nSUITE SHARDS: PASS - every shard green in both channels, every file ran something, and " +
+    "together they are the whole suite.",
 );

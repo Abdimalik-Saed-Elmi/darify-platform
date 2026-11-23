@@ -81,6 +81,46 @@ const PLANTS = [
       "the coverage check reporting a file that ran nowhere, with every shard itself still green",
     ok: (v) => v.missing.length === 1 && v.broken.length === 0,
   },
+  /*
+   * E AND F EXIST BECAUSE THE COMMIT MESSAGE CLAIMED THEM AND THE FILE DID NOT CONTAIN THEM.
+   *
+   * `6e1e18c` said of the skip rule: "The declaration is not a hatch - it cannot excuse a NON-mongo
+   * file that skips, AND A PLANT PROVES THAT", and "Proved four ways". The committed PLANTS array
+   * held B, C and D. Three of those four ways were established by hand and never again - which is the
+   * fault this very file opens by naming: a proof kept in a scratchpad is the same bug as a test that
+   * never runs. The gate's newest guard had no executable plant, and the message said it had one. An
+   * independent review of the gate found it.
+   *
+   * Both plants run under `--only=src/lib --no-mongo`, so they also prove the declaration cannot
+   * excuse them: the escape is ON and they are refused anyway.
+   */
+  {
+    id: "E",
+    what: "A PARTLY-SKIPPED NON-MONGO FILE - the hole the gate's own review found",
+    victim: TEST_VICTIM,
+    find: "describe(",
+    put: 'it.skip("PLANTED skip", () => { expect(1).toBe(1); });\ndescribe(',
+    wants:
+      "the file reported as partly skipped AND refused, with --no-mongo set: a non-mongo file that " +
+      "skips part of itself is a fault no declaration can excuse",
+    ok: (v) =>
+      v.broken.length > 0 &&
+      (v.partlySkipped || []).some((q) => q.file === "src/lib/money-minor.test.ts" && q.skipped >= 1) &&
+      v.broken.some((b) => b.includes("src/lib/money-minor.test.ts") && b.includes("SKIPPED")),
+  },
+  {
+    id: "F",
+    what: "A HOLLOW NON-MONGO FILE - claimed proved on 23 November, never planted",
+    victim: TEST_VICTIM,
+    find: "describe(",
+    put: "describe.skip(",
+    wants:
+      "the file reported as hollow AND refused with --no-mongo set, naming it as not a mongo suite",
+    ok: (v) =>
+      v.broken.length > 0 &&
+      (v.hollowFiles || []).some((h) => h.file === "src/lib/money-minor.test.ts" && h.mongo === false) &&
+      v.broken.some((b) => b.includes("src/lib/money-minor.test.ts") && b.includes("RAN NOTHING")),
+  },
 ];
 
 /*
