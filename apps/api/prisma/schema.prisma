@@ -1748,7 +1748,15 @@ model Lease {
   currency                   String?
   status                     LeaseStatus       @default(PENDING)
   /**
-   * TENANT = normal rental occupant; OWNER = owner-occupied (rent/security typically $0).
+   * RETIRED, and kept only so legacy rows load. One occupancy path (the owner, 23 November 2026,
+   * 17:00 section 1): every Lease is a tenant's Lease, the owner's included, so this column no
+   * longer chooses a behaviour and is never written with anything but TENANT. NOTHING MAY INFER
+   * FROM IT - not even "a Lease exists", which `inferOccupancyType` used to do and which reported
+   * VACANT for an occupied Unit the moment a row was written without it. Dropping the column is a
+   * separate change.
+   * This doc used to read "TENANT = normal rental occupant; OWNER = owner-occupied (rent/security
+   * typically $0)", eight lines below the enum that already said OWNER was retired - so the model's
+   * own field told a reader the opposite of the enum. A reviewer found it.
    */
   occupantType               LeaseOccupantType @default(TENANT)
   isHistorical               Boolean           @default(false)

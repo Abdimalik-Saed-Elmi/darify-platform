@@ -150,35 +150,53 @@ export async function ownerChangeBlockers(db: Db, args: { companyId: string; uni
    * as it always has. A Lease at zero stops and asks.
    */
   /*
-   * CORRECTED 23 November 2026, after a second review took the first version apart. Both of its
-   * findings were right and both were in the STATUS filter, which I had written as
-   * `notIn: ["PENDING", "CANCELLED"]`:
+   * CORRECTED TWICE. Review 2 found this filter refusing sales on leases already over; review 3 found
+   * my correction had overshot in both directions at once. The rule is now derived from what the
+   * schema and this codebase's own helpers actually mean, and it needs BOTH halves - a status test
+   * alone misses the date cases, and a date test alone misses the leases that carry no date.
    *
-   *   IT REFUSED HANDOVERS ON LEASES THAT WERE ALREADY OVER. Terminating a lease sets `terminatedAt`
-   *   and LEAVES `endDate` alone (LeaseController: `data.terminatedAt = new Date()`, nothing else).
-   *   So a zero-rent lease with a contract to 2027 that was terminated in June 2026 still had a
-   *   future `endDate`, and a sale in September was refused - told to "end or re-price the lease",
-   *   which was already ended. The only ways past were to falsify a historical record or to defer the
-   *   sale by a year. The sibling query twelve lines above selects `terminatedAt` and honours it;
-   *   mine did not even select it. That is the fault: five blockers in one function, four reading the
-   *   same fact and the fifth inventing its own rule.
+   * WHAT REVIEW 2 FOUND. `notIn: ["PENDING", "CANCELLED"]`. Terminating sets `terminatedAt` and
+   * leaves `endDate` alone, and I selected neither - so a zero-rent lease terminated in June with a
+   * contract to 2027 refused a September sale, telling the operator to end a lease that had ended.
+   * And excluding PENDING - the SCHEMA DEFAULT - missed this refusal's own stated harm: a zero-rent
+   * lease written for next month, left pending, sold.
    *
-   *   AND IT MISSED THE HARM IT WAS WRITTEN FOR, by excluding PENDING - which is the SCHEMA DEFAULT
-   *   (`status LeaseStatus @default(PENDING)`), so it is the shape every lease has until somebody
-   *   activates it. A seller could write himself a zero-rent lease starting next month, leave it
-   *   pending, and sell: no blocker fired, the lease activated under the buyer, and the buyer paid
-   *   the management charge on a unit earning him nothing. That is this refusal's own stated case,
-   *   walking through it. The guard this replaced read `status: { in: ["ACTIVE", "PENDING"] }`, so
-   *   the information was in the code I deleted.
+   * WHAT REVIEW 3 THEN FOUND IN MY FIX, and both were right:
    *
-   * SO THE TEST IS NOW "WOULD THE BUYER INHERIT IT", asked of the dates and not of the status word:
-   * not cancelled, not superseded by a renewal, and not finished before the transfer day by EITHER
-   * date. PENDING and ACTIVE both qualify, which is the point.
+   *   RENEWED WAS EXCLUDED ON A PREMISE THIS CODEBASE CONTRADICTS. I wrote "superseded by the lease
+   *   that renewed it". There is no successor lease. `unit-history-rules.ts` is explicit - a renewal
+   *   moves the SAME row's contract end: "a lease that is not terminated has its contract end moved
+   *   later, or made open-ended... **Only the end moves.**" So RENEWED means EXTENDED AND STILL
+   *   RUNNING, the opposite of what I assumed. Nothing in `src/` writes it; the only writer is the
+   *   operator, through the status dropdown on the lease screen. So the refusal could be evaded with
+   *   one field and no record falsified: set Status to Renewed, sell, set it back. That is the PENDING
+   *   fault again - a status word excluded on an assumption about what it means.
    *
-   * ONE EVASION LEFT, NAMED RATHER THAN HIDDEN: a rent of 0.01 passes, because `MONEY_EPSILON` is
-   * 0.005. Any threshold has an outside, and where a "real" rent begins is a money policy I do not
-   * get to invent - it is in the owner's report as a question.
+   *   AND A LEASE WHOSE STATUS SAYS IT IS OVER WITH NO DATE TO SHOW IT STILL REFUSED THE SALE.
+   *   `expireLease` writes `status: EXPIRED` and NO date, and an open-ended lease has no `endDate` to
+   *   close it. So the ruling's own central case - an owner living in his own unit at zero rent,
+   *   open-ended, who moves out and whose lease is marked Expired - refused the sale, with the remedy
+   *   "end the lease" already done and no date to transfer after. That is review 2's harm restored
+   *   under a different word: fixed for `terminatedAt`, left open for EXPIRED.
+   *
+   * SO: STATUS SAYS WHETHER IT CAN STILL RUN, DATES SAY WHETHER IT HAS STOPPED.
+   *   - ACTIVE, PENDING, RENEWED  -> the buyer carries it, unless a date has closed it;
+   *   - CANCELLED                 -> never ran;
+   *   - TERMINATED, EXPIRED       -> the operator has said it is over, and that is true whether or
+   *                                  not a date was written, which is the half I had missing.
+   * The closing day is the EARLIEST of `terminatedAt` and pm's own `moveOutDate ?? endDate`
+   * (`leaseLastDay`, R10-R1(a)) - I had ignored `moveOutDate` entirely, so a tenant who had moved out
+   * with a future contract end still blocked the sale.
+   *
+   * I did not take review 3's own suggested fix (`status: { in: ["ACTIVE","PENDING"] }` plus the
+   * dates): it drops RENEWED, so the evasion it had just found would have survived its own remedy.
+   *
+   * ONE EVASION REMAINS AND IT IS NOW SETTLED FROM THE OTHER SIDE: a rent of 0.01 passes, because
+   * MONEY_EPSILON is 0.005. The owner ruled (22:35) that no floor is named and that the buyer is told
+   * the rent instead - his ADR-012 amendment. Block the nothing; disclose the rest.
    */
+  const INHERITABLE_STATUSES = ["ACTIVE", "PENDING", "RENEWED"] as const;
+
   const zeroRentInherited = (
     await db.lease.findMany({
       where: {
@@ -186,23 +204,31 @@ export async function ownerChangeBlockers(db: Db, args: { companyId: string; uni
         unitId,
         isDeleted: false,
         rentAmount: { lte: MONEY_EPSILON },
-        // RENEWED is superseded by the lease that renewed it; CANCELLED never ran.
-        status: { notIn: ["CANCELLED", "RENEWED"] },
+        status: { in: [...INHERITABLE_STATUSES] },
       },
-      select: { id: true, startDate: true, endDate: true, terminatedAt: true, rentAmount: true },
+      select: {
+        id: true,
+        startDate: true,
+        endDate: true,
+        moveOutDate: true,
+        terminatedAt: true,
+        rentAmount: true,
+      },
     })
   )
-    // Still to be inherited on the transfer day: neither date has closed it yet.
-    .filter(
-      (l) =>
-        (!l.endDate || businessDay(l.endDate, tz) >= transferDay) &&
-        (!l.terminatedAt || businessDay(l.terminatedAt, tz) >= transferDay),
-    )
+    .filter((l) => {
+      // pm's own rule for a lease's last day, plus the early-termination date. The earliest wins:
+      // a tenant who has moved out has stopped, whatever the contract end still says.
+      const lastDay = l.moveOutDate ?? l.endDate ?? null;
+      const closers = [lastDay, l.terminatedAt].filter((d): d is Date => !!d).map((d) => businessDay(d, tz));
+      return closers.length === 0 || closers.sort()[0]! >= transferDay;
+    })
     .map((l) => ({
       leaseId: l.id,
       rentAmount: l.rentAmount,
       startDay: businessDay(l.startDate, tz),
       endDay: l.endDate ? businessDay(l.endDate, tz) : null,
+      movedOutOn: l.moveOutDate ? businessDay(l.moveOutDate, tz) : null,
       terminatedOn: l.terminatedAt ? businessDay(l.terminatedAt, tz) : null,
     }));
 

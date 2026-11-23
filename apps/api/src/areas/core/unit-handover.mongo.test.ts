@@ -588,7 +588,7 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
   async function zeroRentLease(
     companyId: string,
     unitId: string,
-    opts: { status?: string; startDate?: Date; endDate?: Date | null; terminatedAt?: Date | null; rentAmount?: number } = {},
+    opts: { status?: string; startDate?: Date; endDate?: Date | null; moveOutDate?: Date | null; terminatedAt?: Date | null; rentAmount?: number } = {},
   ) {
     const t = await db.tenant.create({ data: { companyId, displayName: "Caasha Nuur", isActive: true }, select: { id: true } });
     const l = await db.lease.create({
@@ -597,6 +597,7 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
         unitId,
         startDate: opts.startDate ?? day("2025-01-01"),
         endDate: opts.endDate === undefined ? day("2025-12-31") : opts.endDate,
+        moveOutDate: opts.moveOutDate ?? null,
         terminatedAt: opts.terminatedAt ?? null,
         rentAmount: opts.rentAmount ?? 0,
         status: (opts.status ?? "ACTIVE") as never,
@@ -682,6 +683,75 @@ describe.skipIf(!local)("unit handover on a real mongod (brief 8 section I)", ()
     await syncUnitOccupancy(x.U, db as unknown as Tx);
     await invoice(x.C, x.U, L, "2025-04", 0); // issued for a period from the transfer date onward
     await expect(sellOn(x, "2025-04-01")).rejects.toMatchObject({ code: "BACKDATED_TRANSFER_NEEDS_CORRECTION" });
+  });
+
+  /*
+   * THE THREE CASES REVIEW 3 FOUND, AND THEY ARE BOTH DIRECTIONS OF THE SAME MISTAKE. My corrected
+   * filter made two status exceptions: it honoured the one status no code enforces and omitted the
+   * two that do mean over. Every case here was RED against that version.
+   */
+
+  it("PLANTED: RENEWED is EXTENDED AND STILL RUNNING, so the lease is still inherited", async () => {
+    /*
+     * I had excluded RENEWED as "superseded by the lease that renewed it". There is no successor
+     * lease in this system. `unit-history-rules.ts`: "a lease that is not terminated has its contract
+     * end moved later, or made open-ended (a renewal or an extension). **Only the end moves.**" And
+     * nothing in src/ ever writes RENEWED - the only writer is the operator, through the status
+     * dropdown on the lease screen.
+     *
+     * So the refusal could be evaded with ONE FIELD and no record falsified: set Status to Renewed,
+     * sell, set it back to Active. The buyer then holds a running zero-rent lease and pays the
+     * management charge on it. That is the PENDING fault again - a status word excluded on an
+     * assumption about what it means - which is why the filter now asks the dates and names only the
+     * statuses that genuinely say "never ran" or "over".
+     */
+    const x = await unitForSale(["Ifrah", "Warsame"]);
+    await zeroRentLease(x.C, x.U, { status: "RENEWED", endDate: day("2026-12-31") });
+    await syncUnitOccupancy(x.U, db as unknown as Tx);
+    await expect(sellOn(x, "2025-04-01")).rejects.toMatchObject({ code: "RENT_FREE_LEASE_INHERITED" });
+  });
+
+  it("PLANTED: EXPIRED with NO closing date lets the sale through - the ruling's own central case", async () => {
+    /*
+     * `expireLease` writes `status: EXPIRED` and NO date, and an open-ended lease has no `endDate` to
+     * close it. So the case this whole ruling exists for - an owner living in his own unit at zero
+     * rent, open-ended, who moves out and whose lease is marked Expired - was refused, with the
+     * remedy "end or re-price the lease" already done and no date to transfer after. The only ways
+     * past were to back-date an end (falsifying when it ended) or to call it CANCELLED (claiming it
+     * never ran). That is review 2's harm restored under a different status word: I fixed it for
+     * `terminatedAt` and left it open for EXPIRED.
+     */
+    const x = await unitForSale(["Deeqa", "Siyaad"]);
+    await zeroRentLease(x.C, x.U, { status: "EXPIRED", endDate: null });
+    await syncUnitOccupancy(x.U, db as unknown as Tx);
+    await expect(sellOn(x, "2025-04-01")).resolves.toBeTruthy();
+  });
+
+  it("PLANTED: a tenant who has MOVED OUT has stopped, whatever the contract end still says", async () => {
+    // pm's own rule for a lease's last day is `moveOutDate ?? endDate` (leaseLastDay, R10-R1(a)), and
+    // my filter ignored `moveOutDate` entirely - so a zero-rent lease whose tenant left in February,
+    // with a contract still reading 2027, blocked an April sale.
+    const x = await unitForSale(["Barwaaqo", "Jaamac"]);
+    await zeroRentLease(x.C, x.U, { endDate: day("2027-12-31"), moveOutDate: day("2025-02-28") });
+    await syncUnitOccupancy(x.U, db as unknown as Tx);
+    await expect(sellOn(x, "2025-04-01")).resolves.toBeTruthy();
+  });
+
+  it("THE CONTROL on the other side: a RUNNING zero-rent lease with no dates at all still refuses", async () => {
+    // Open-ended, ACTIVE, no end, no move-out, no termination. Nothing says it has stopped, so the
+    // buyer carries it. If the date test alone decided, this would be the case it got right and the
+    // two above the ones it got wrong - both halves are needed.
+    const x = await unitForSale(["Qamar", "Liibaan"]);
+    await zeroRentLease(x.C, x.U, { endDate: null });
+    await syncUnitOccupancy(x.U, db as unknown as Tx);
+    await expect(sellOn(x, "2025-04-01")).rejects.toMatchObject({ code: "RENT_FREE_LEASE_INHERITED" });
+  });
+
+  it("CANCELLED never ran, so it does not block the sale", async () => {
+    const x = await unitForSale(["Sagal", "Cumar"]);
+    await zeroRentLease(x.C, x.U, { status: "CANCELLED", endDate: null });
+    await syncUnitOccupancy(x.U, db as unknown as Tx);
+    await expect(sellOn(x, "2025-04-01")).resolves.toBeTruthy();
   });
   // ------------------------------------------------- brief 9 section B1 (D7, D1's standing check, D8, R6-LR-I-1)
   /** A let Unit sold on 1 April 2025, with January to March billed and paid under the seller. */

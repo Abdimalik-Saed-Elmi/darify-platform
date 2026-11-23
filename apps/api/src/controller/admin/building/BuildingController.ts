@@ -1143,9 +1143,13 @@ export const getBuildingReport = async (req: Request, res: Response) => {
         },
         totalUnits,
         unitsByStatus,
-        // One occupancy path (the owner, 23 November 2026, 17:00 section 1): `ownerOccupied` is gone
-        // from this shape. `rented` is its existing name for the one occupied figure and now counts
-        // every Unit with a running Lease; renaming it would be a new key, which is the owner's call.
+        // One occupancy path (the owner, 23 November 2026, 17:00 section 1): `rented` is the existing
+        // name for the one occupied figure and now counts every Unit with a running Lease; renaming
+        // it would be a new key, which is the owner's call. This used to begin "`ownerOccupied` is
+        // gone from this shape" - written before the ADR-018 reversal in the same commit, and left
+        // standing directly above the block that explains why the key STAYS. A reviewer found all
+        // three copies. A false sentence in the place a reader looks first is the fault this change
+        // set keeps being corrected for.
         unitsByOccupancy: {
           rented: occupancyCounts.occupied,
           /*
