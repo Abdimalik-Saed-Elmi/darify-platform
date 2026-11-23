@@ -31,10 +31,13 @@
  * The complete guard is a type-aware lint gate (`no-floating-promises`, `no-misused-promises`),
  * which is its own task. Until then this pins the shapes a parser can prove.
  *
- * Pure: it is given the files.
+ * Pure in the sense that matters: same files in, same sites out. It is NOT stateless - since
+ * 23 November 2026 it memoises parsed facts (see `factsCache` below), which is the largest piece
+ * of retained state in `src/architecture/`. The old one-line "Pure: it is given the files" told
+ * the next reader it held none.
  */
 import * as ts from "typescript";
-import { createHash } from "node:crypto";
+import { createHash } from "crypto";
 import { resolveImport, type SourceFile } from "./code-check";
 
 export type DetachedKind = "VOID" | "CHAIN" | "CALLBACK" | "FLOATING";
@@ -137,8 +140,11 @@ function factsOf(file: SourceFile, known: ReadonlySet<string>): FileFacts {
  * else: `readSourceFiles()` ALREADY runs once at module level, and the ten probes do not scan the
  * same corpus. Each appends a planted line to ONE file and scans the result, so there are ten
  * different corpora and no single answer to share. The cost is `factsOf`, which runs
- * `ts.createSourceFile` for every file on every call - about a thousand parses, ten times over, of
- * which all but ten are byte-identical repeats.
+ * `ts.createSourceFile` for every file on every call. The corpus is **675 files** - `isCheckedSource`
+ * excludes `*.test.ts`, `*.d.ts`, `src/test-support/` and `src/architecture/` - so that is 6,750
+ * parses across the ten calls, of which all but ten are byte-identical repeats. (I first wrote
+ * "about a thousand" from the standing figure of 705 in `scripts/suite-shards.js`, which is itself
+ * stale; a reviewer counted it.)
  *
  * So the sharing happens a level down, where it is sound: facts are cached on the EXACT inputs
  * `factsOf` reads - the path, a hash of the text, and the set of paths that exist (which
@@ -146,21 +152,41 @@ function factsOf(file: SourceFile, known: ReadonlySet<string>): FileFacts {
  * Identical inputs, identical output. The probes' edited file has different text, so it gets a fresh
  * parse every time, which is the only thing that must stay fresh.
  *
- * THE EXISTING SUITE IS THE PROOF, and no new test is needed for it: a cache keyed too loosely - on
- * the path alone - would hand each probe the UNEDITED facts, and every one of the seven probes that
- * expects a failure would go green on stale data and fail. They pass, so the key is tight enough.
+ * WHAT THE EXISTING SUITE DOES AND DOES NOT PROVE, corrected after review because the first version
+ * of this comment claimed one step too much. A cache keyed too loosely - on the path alone - would
+ * hand each probe the UNEDITED facts, and the assertions in **five** `it()` blocks would fail. So
+ * the suite REFUTES a path-only key, which is why no new test is added for that.
  *
- * The cache lives as long as the process. It holds a `ts.SourceFile` per entry and nothing here
- * mutates one, so entries are shared read-only between calls.
+ * It does NOT prove the chosen key is sound. That holds for an independent reason: `factsOf` reads
+ * exactly `file.path`, `file.text` and `known`, and everything it calls (`returnsPromise`,
+ * `calleeText`, `chainRoot`, `resolveImport`) is pure over its arguments - no module state, no env,
+ * no clock, no filesystem. The suite exercises only one shape of corpus change and could not prove
+ * it.
+ *
+ * And the dangerous direction is worth naming: under a path-only key the case "passes what is
+ * awaited, returned, or collected" would go wrongly **GREEN**, not red. A loose cache does not only
+ * break tests; it can make one falsely pass.
+ *
+ * HOW LONG IT LIVES, and the honest answer is not "the process". This module is imported by nothing
+ * but its own test (and a type-only import in `known-detached-promises.ts`), vitest isolates test
+ * files by default, and U-8 already gave this file its own shard - so the cache dies with one test
+ * file, after about 20 seconds, and never shares a worker's heap with anything. It holds a
+ * `ts.SourceFile` per entry and nothing here mutates one, so entries are shared read-only between
+ * calls. If this module is ever imported by a long-lived process, that is the moment to add an
+ * eviction - `load-repo.ts` has `forgetSourceFiles()` as the precedent.
  */
 const factsCache = new Map<string, FileFacts>();
 
 export function detachedPromiseSites(files: readonly SourceFile[]): DetachedSite[] {
   const known = new Set(files.map((f) => f.path));
-  const knownKey = createHash("sha1").update([...known].sort().join("\n")).digest("hex");
+  // sha256 and `from "crypto"`, because that is what the rest of `src/` uses - `double-sale.ts` does
+  // this same sorted-join-then-hash with sha256. Nothing here is security-bearing; the first version
+  // used sha1 and a `node:` import, and introduced a second hash algorithm and a second import form
+  // into a codebase that had one of each.
+  const knownKey = createHash("sha256").update([...known].sort().join("\n")).digest("hex");
   const facts = new Map<string, FileFacts>();
   for (const file of files) {
-    const key = `${knownKey}\u0000${file.path}\u0000${createHash("sha1").update(file.text).digest("hex")}`;
+    const key = `${knownKey}\u0000${file.path}\u0000${createHash("sha256").update(file.text).digest("hex")}`;
     let hit = factsCache.get(key);
     if (!hit) {
       hit = factsOf(file, known);

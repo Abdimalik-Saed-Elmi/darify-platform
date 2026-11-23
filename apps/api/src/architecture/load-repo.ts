@@ -23,7 +23,9 @@ export function isCheckedSource(rel: string): boolean {
 
 /**
  * Read once per process: the repository does not change while the suite runs, and the checkers call
- * this case after case (643 files each time).
+ * this case after case (675 files each time - the figure said 643 until it was counted again on
+ * 23 November 2026; it drifts every time the tree grows, which is why the count is now derived in the
+ * one place that needs it rather than quoted in prose).
  *
  * Measured, 15 November 2026, so nobody repeats the experiment: this is NOT why the suite is slow.
  * With and without the cache it spends ~97 seconds in its tests - the cost is the scanning in the
