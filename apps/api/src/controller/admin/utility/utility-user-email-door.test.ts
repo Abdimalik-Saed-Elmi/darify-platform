@@ -122,10 +122,62 @@ describe("PUT /admin/utility-companies/:utilityCompanyId/users/:userId - the add
     expect(storedEmail()).toBe(STORED);
   });
 
-  it("a change of case alone is not a change: the address is stored lower-cased", async () => {
+  it("a change of case alone is not a change", async () => {
+    // RETITLED 23 November 2026. It used to end "the address is stored lower-cased", and a reviewer
+    // pointed out the test cannot see that: nothing is written at all now, so the stored value is
+    // unchanged because there was no write, not because of normalisation. A title that asserts what
+    // the assertions cannot reach is the small version of the same fault as the rest of this file.
     const out = await put({ name: "Ahmed", email: STORED.toUpperCase(), loginEnabled: true });
     expect(out.status).toBe(200);
     expect(storedEmail()).toBe(STORED);
+  });
+
+  it("PLANTED: a MIXED-CASE STORED address still passes, and this was the live bug", async () => {
+    /*
+     * THE ONE BRANCH THE FIRST VERSION OF THIS FILE DID NOT COVER, and the bug was in it. Every case
+     * seeded the stored address already lower-cased, so the comparison - which normalised only the
+     * SENT side - was never distinguished from the correct one. `User.email` is a plain `@unique`
+     * column and several live routes write whatever case was typed, so this row is reachable.
+     *
+     * Against the first version this answered 409 and that user could never be edited again through
+     * this screen: not the phone, not the name, not login enable/disable. RED there, green here.
+     */
+    h.db = new FakePrisma({ schema: true });
+    h.db.seed("company", { id: COMPANY, name: "Hamar Homes", isActive: true, isDeleted: false });
+    h.db.seed("utilityCompany", { id: UTILITY, parentCompanyId: COMPANY, name: "Water Co", type: "WATER", isActive: true, isDeleted: false });
+    h.db.seed("user", {
+      id: USER,
+      companyId: COMPANY,
+      utilityCompanyId: UTILITY,
+      utilityCompanyIds: [UTILITY],
+      role: "UTILITY_ADMIN",
+      name: "Ahmed",
+      email: "Ahmed@WaterCo.test",
+      phone: "+252611111111",
+      password: "hashed",
+      isActive: true,
+      isDeleted: false,
+    });
+    const out = await put({ name: "Ahmed", email: "Ahmed@WaterCo.test", phone: "+252617777777", loginEnabled: true });
+    expect(out.status).toBe(200);
+    const row = (h.db.all("user") as Array<Record<string, unknown>>).find((u) => u.id === USER)!;
+    expect(row.phone).toBe("+252617777777");
+    expect(row.email).toBe("Ahmed@WaterCo.test");
+  });
+
+  it("another company's administrator cannot reach this user at all", async () => {
+    // The scoping the fake really does evaluate, exercised in the refusing direction too.
+    h.db.seed("company", { id: "665f0000000000000000c999", name: "Other Co", isActive: true, isDeleted: false });
+    const res = { status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } } as never;
+    const req = {
+      params: { utilityCompanyId: UTILITY, userId: USER },
+      body: { name: "Ahmed", email: STORED, loginEnabled: true },
+      user: { id: "admin2", name: "Other", email: "a@other.test", role: "COMPANY_ADMIN", companyId: "665f0000000000000000c999" },
+      ip: "127.0.0.1",
+      get: () => undefined,
+    } as never;
+    await updateUtilityCompanyUser(req, res);
+    expect((res as unknown as { code: number }).code).toBe(404);
   });
 
   it("THE OTHER HALF: the pre-filled address passes, and the phone edit lands", async () => {

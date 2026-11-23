@@ -324,7 +324,16 @@ export const updateUtilityCompanyUser = async (req: Request, res: Response) => {
      * the message says what to do instead, and the right answer is a new account, because an account
      * reachable only at a mistyped address has no proven owner to protect.
      */
-    if (body.email !== undefined && body.email.toLowerCase() !== user.email) {
+    /*
+     * BOTH SIDES LOWER-CASED, corrected 23 November 2026. This normalised only the SENT address and
+     * compared it to the stored one raw, and the commit message justified that by asserting the
+     * column is stored lower-cased. It is not: `User.email` is a plain `@unique` column, and several
+     * live routes write whatever case was typed. A stored `Ahmed@WaterCo.test` would therefore have
+     * failed this comparison against its own pre-filled self and answered 409 - locking that user out
+     * of every future edit, not just the address. Which is the exact failure this refusal was shaped
+     * to avoid, reintroduced through the stored side instead of the sent side.
+     */
+    if (body.email !== undefined && body.email.toLowerCase() !== String(user.email).toLowerCase()) {
       return res.status(409).json({
         success: false,
         error:

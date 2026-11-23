@@ -229,6 +229,24 @@ export const updateUser = async (req: Request, res: Response) => {
 
     const updateData = validation.data;
 
+    /*
+     * THE ADDRESS IS LOWER-CASED HERE, which it was not, and this route is where the mixed-case rows
+     * came from. `userSchema` carries `email`, the whole validated body is handed to Prisma as
+     * `data`, and `User.email` is a plain `@unique` column - so platform staff typing
+     * `Ahmed@WaterCo.test` stored exactly that, and `ahmed@waterco.test` could then exist beside it as
+     * a SECOND login. Found 23 November 2026 by a reviewer checking a claim I had made about which
+     * routes write an address; my own sweep missed this one because no literal `email` key appears
+     * here at all.
+     *
+     * NOT REFUSED, unlike the two company-facing routes. This is GLOBAL_ADMIN - platform staff, who
+     * can already do nearly anything, and who are the only actor able to press the invitation button
+     * this family of items is about. Whether platform staff should be able to move a login address at
+     * all is a question for the owner, and it is in his report rather than decided here.
+     */
+    if (updateData.email !== undefined) {
+      updateData.email = String(updateData.email).trim().toLowerCase();
+    }
+
     // Check if password is being changed
     const isPasswordChange = !!updateData.password;
 

@@ -650,17 +650,47 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
       }
     }
 
-    if (email !== undefined && email !== user.email) {
-      const nextEmail = String(email).toLowerCase();
-      const taken = await prisma.user.findFirst({
-        where: { email: nextEmail, id: { not: userId } },
+    /*
+     * THE ADDRESS IS THE LOGIN IDENTITY, SO NOBODY MOVES IT FROM HERE.
+     *
+     * THIS IS THE ROUTE THE OWNER ACTUALLY NAMED, and I told him on 23 November that it did not
+     * exist. His item was "the owner's e-mail writable by an administrator - same family as the
+     * invitation link: close it." I swept the API, concluded the owner's address was not writable,
+     * closed the service-provider route instead, and wrote in a commit message that "exactly ONE"
+     * route writes an address. A second reviewer found this one in minutes.
+     *
+     * It was reachable the whole time: PUT /api/v1/admin/users/:userId, behind
+     * authorize(UserRole.ADMIN), scoped by companyUsersWhere to TENANT_ROLES - which INCLUDES
+     * PROPERTY_OWNER. So a company administrator could move a property owner's login address in one
+     * request. Through the manager mount the same handler serves MANAGER_CREATABLE_ROLES, which also
+     * includes PROPERTY_OWNER, so a building manager could do it too.
+     *
+     * HOW THE SWEEP MISSED IT, because the method matters more than the apology. I searched the
+     * `user.update` data blocks for an `email` key anchored at the start of a line. Here the write is
+     * `...(email !== undefined && { email: ... })`, where `email:` sits mid-line after `&& {`, so the
+     * anchor skipped it; and a sibling in the global controller passes a whole validated body object
+     * as `data`, where no literal `email` appears at all. Then I reported the result as "all 34 call
+     * sites". That is L-50 again, verbatim: "Four from memory out of 109 is not a check, it is a
+     * sample - and I presented it as a check." A regex over source is a sample too.
+     *
+     * REFUSED ON THE CHANGE, NOT ON THE FIELD. The user edit screen pre-fills the form and sends
+     * `email` on every edit, so refusing the field would 400 an administrator who only wanted to fix
+     * a phone number. BOTH SIDES ARE LOWER-CASED: this comparison used to be `email !== user.email`
+     * with no normalisation at all, and `User.email` is a plain `@unique` column that several live
+     * routes write in whatever case was typed - so a stored `Ahmed@X` would otherwise have locked
+     * that user out of every future edit, which is the same failure in a new place.
+     *
+     * The duplicate-address check that stood here is gone with the write it guarded; a changed
+     * address no longer reaches the database, so there is nothing left to collide.
+     */
+    const sentEmail = email === undefined ? undefined : String(email).trim().toLowerCase();
+    if (sentEmail !== undefined && sentEmail !== String(user.email).toLowerCase()) {
+      return res.status(409).json({
+        success: false,
+        error:
+          "This user's e-mail address is their login, and the address an invitation or a password reset is sent to, so it cannot be changed here. To move the account to a different address, deactivate this user and add the new address as a new user.",
+        code: "EMAIL_IS_LOGIN_IDENTITY",
       });
-      if (taken) {
-        return res.status(400).json({
-          success: false,
-          error: "Email already in use",
-        });
-      }
     }
 
     const linkTenantId =
@@ -749,7 +779,9 @@ export const updateCompanyUser = async (req: Request, res: Response) => {
           ...(twoFactorEnabled !== undefined && {
             twoFactorEnabled: Boolean(twoFactorEnabled),
           }),
-          ...(email !== undefined && { email: String(email).toLowerCase() }),
+          // No `email`. The refusal above means a changed address never reaches this point, and an
+          // unchanged one has nothing to write. Writing it anyway would tell the next reader the
+          // address is editable here, which is how this route stayed open while I reported it shut.
           ...(hashedPassword && { password: hashedPassword }),
         },
       });
