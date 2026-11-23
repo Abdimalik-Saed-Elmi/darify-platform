@@ -62,9 +62,7 @@ import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import {
   defaultSplitDraft,
-  invoiceRemaining,
   splitDraftError,
-  splitDraftFromCharges,
   splitDraftPayload,
 } from "../../../_components/payment-allocation";
 import {
@@ -72,15 +70,12 @@ import {
   CHARGE_TONES,
   CHARGE_TYPES,
   UTILITY_CHARGE_TYPES,
-  defaultChargeSplit,
   emptyCharges,
   round2,
   toChargeAmounts,
 } from "@/lib/charges";
 import { getBulkRecordColumns } from "./Columns";
 import { DateField } from "./DateField";
-import { ImportRentLedgerButton } from "./ImportRentLedgerButton";
-import type { LedgerImportMatch } from "./matchRentLedgerImport";
 import {
   defaultDraftForInvoice,
   isOpenInvoice,
@@ -363,54 +358,6 @@ export function BulkRecordPayment() {
       return next;
     });
   }, []);
-
-  const applyLedgerMatches = useCallback(
-    (matches: LedgerImportMatch[]) => {
-      if (matches.length === 0) return;
-      setRowOrder((prev) => {
-        const existing = new Set(prev);
-        const additions = matches
-          .map((m) => m.invoice.id)
-          .filter((id) => !existing.has(id));
-        return additions.length ? [...prev, ...additions] : prev;
-      });
-      setDrafts((prev) => {
-        const next = new Map(prev);
-        for (const m of matches) {
-          if (next.has(m.invoice.id)) continue;
-          const draft = defaultDraftForInvoice(
-            m.invoice,
-            {
-              paymentMethodId: m.paymentMethodId || header.paymentMethodId,
-              accountId: m.accountId || header.accountId,
-              paidAt: m.paidAt || header.paidAt,
-              paymentMonth: m.yearMonth || header.paymentMonth,
-            },
-            m.excelAmount,
-          );
-          // Prefer the Excel Security column for the deposit; the Rent column
-          // settles rent first, then any Utility Charges (overpayment stays rent).
-          if (m.allocatedRent > 0 || m.excelAmount > 0) {
-            const nonDeposit = defaultChargeSplit(m.allocatedRent, {
-              ...invoiceRemaining(m.invoice),
-              SECURITY_DEPOSIT: 0,
-            });
-            next.set(m.invoice.id, {
-              ...draft,
-              split: splitDraftFromCharges(
-                { ...nonDeposit, SECURITY_DEPOSIT: round2(m.allocatedDeposit) },
-                m.excelAmount,
-              ),
-            });
-          } else {
-            next.set(m.invoice.id, draft);
-          }
-        }
-        return next;
-      });
-    },
-    [header],
-  );
 
   const addAllAvailable = () => {
     if (availableToAdd.length === 0) return;
@@ -844,14 +791,6 @@ export function BulkRecordPayment() {
                   ))}
               </SelectContent>
             </Select>
-            <ImportRentLedgerButton
-              invoices={openInvoices}
-              methods={methods}
-              accounts={accounts}
-              alreadyAddedIds={new Set(rowOrder)}
-              disabled={isLoading}
-              onApply={applyLedgerMatches}
-            />
             <Button
               type="button"
               variant="outline"
@@ -895,18 +834,10 @@ export function BulkRecordPayment() {
             <p className="mt-1 max-w-sm text-xs text-slate-500">
               {openInvoices.length === 0
                 ? "There are no open invoices with a balance due for this filter."
-                : "Import an Excel payment sheet (Unit, Security, Rent), or click Add payment to pick open invoices."}
+                : "Click Add payment to pick open invoices."}
             </p>
             {openInvoices.length > 0 && (
               <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-                <ImportRentLedgerButton
-                  invoices={openInvoices}
-                  methods={methods}
-                  accounts={accounts}
-                  alreadyAddedIds={new Set(rowOrder)}
-                  disabled={isLoading}
-                  onApply={applyLedgerMatches}
-                />
                 {availableToAdd.length > 0 && (
                   <Button
                     type="button"
