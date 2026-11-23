@@ -43,8 +43,13 @@ the work is off one disk; `origin/phase-0/boundaries` is still `fd21032`, asked 
 directly. **The evidence is measured and the landing is one word.**
 
 **Done and pushed on the web branch:** **S** (`5618306`), **W** (`56b6567`), **AB's web half**
-(`5bcd180` + `06d490e`), the **V/X web join** (`660f419`), **decision 6** (`4f0d54b`). **Built and
-not committed: AA alone**, and only because of section 4.
+(`5bcd180` + `06d490e`), the **V/X web join** (`660f419`), **decision 6** (`4f0d54b`). **Built and NOT committed: AA.** It went to a
+reviewer who did not write it, as the lane requires, and **came back a NO** — the ruling is soundly
+implemented and the money walk is clean, but there are three gate-red files, fifteen frozen responses
+and five live screens broken by a decision of mine the reviewer reversed (now reversed in "Taken on
+the recommendation" 2), an entitlement bypass and an unenforced idempotency claim in the
+concurrently-written half, and the handover hole that is now decision 3. **It stays uncommitted, which
+costs nothing: nothing depends on it and D waits behind it either way.**
 
 **`spike/b23-excel` has the merge (`de227fa`, a true merge, two parents, author-only), and Z's SUITE
 gate is green on it:** `pass: true`, exit 0, **`wholeSuiteTested: true`, 333/333 files, 3638 tests,
@@ -180,6 +185,28 @@ change to your loop, and its own note says so. **(b)** Leave it armed and let ea
 which costs a session an hour and relies on every future session being as careful as that one was.
 **(c)** `Disable-ScheduledTask -TaskName "sukaan-owner-loop"` and turn it on when a run is not live.
 
+**3. MONEY: after a handover, who tells the buyer what the inherited lease costs him?** The
+independent review of AA found this and it is the one defect in that change that moves money. The
+handover guard that refused an owner-occupied lease is gone — correctly, because the ruling withdrew
+that kind of lease. But the harm it prevented was never a kind; it was a figure. So today:
+
+- the seller stays in the unit at the rent on his lease, **zero in your ruling's own case**;
+- the buyer inherits it and **is billed the flat Management Charge every period**, because the charge
+  is billed by Ownership with no occupancy condition;
+- the buyer **receives no rent**;
+- and `readTenancyDisclosure` discloses no rent on purpose (ADR-012), so he is told a tenancy exists
+  and **not what it costs him**;
+- `ownerChangeBlockers` — the function that exists to stop money surprises at a change of owner —
+  has nothing to say about it.
+
+**(a) RECOMMENDED: carry the rent figure in the disclosure for an inherited lease**, so the buyer sees
+it before he signs. **Cost: not measured, small.** **(b)** Refuse a handover where an inherited lease
+carries `rentAmount = 0` unless it is explicitly acknowledged. **(c)** Leave it, and the buyer finds
+out from his first invoice. **Why it is yours:** it is a money rule nobody has stated, and your own
+ruling says the distinction is "a figure, not a kind" — which is why (a) and (b) are both
+ruling-consistent and (c) is the only one that is not. **If left undecided: AA cannot land**, because
+it would land a silent transfer.
+
 **And one thing that is NOT a decision, only a warning:** that second session wrote into
 `C:/dev/sukaan-wt/b24-occ` between 18:48 and 19:01 — two new files, a route, and a dependency
 install — while its own log said "No worktree touched". Section 5 has it. The work is good and I have
@@ -207,18 +234,34 @@ profile itself, as the old path did — and a create that invents its own counte
 the first path came to have two sets of rules.** So the Lease stays ordinary and somebody asks for the
 profile first, for the owner exactly as for anyone else.
 
-**2. AA's frozen response keys — THE KEYS GO (ADR-018).** `ownerOccupied` leaves the building, admin
-and manager dashboards, the owner summary and the unit-assignment meta. **The other answer was to keep
-reporting `ownerOccupied: 0` for ever** — compatibility shaped like a lie, about a concept you have
-withdrawn. You cannot report a thing that no longer exists. The characterisation fixtures and the
-golden master are re-recorded with it, and the precedent for a deliberate ADR-018 change getting a
-recorded decision is S8-13.
+**2. AA's frozen response keys — ~~THE KEYS GO~~ REVERSED BY THE REVIEWER, AND HE WAS RIGHT.** I had
+taken "the keys go", on the argument that you cannot report a concept you withdrew. **The keys stay.**
 
-**3. The seller who is his own tenant at handover — THE BUYER INHERITS THE LEASE.** The guard that
-refused a handover on an owner-occupied lease is gone, so a zero-rent lease travels to the buyer as
-`SUBJECT_TO_TENANCY`. **That is your ruling's own consequence: a lease at zero is a lease.** The other
-answer — refusing the handover — would be a NEW money rule nobody has stated, and I did not invent
-one. If you want the refusal, it is one word and it is a money-lane item.
+Why I was wrong, on my own evidence: **`ownerOccupied` has always emitted `0`** — my own measurement
+found zero owner-occupied rows anywhere — so **keeping it at `0` makes the JSON byte-identical on all
+real data.** No fixture re-record, no screen broken, nothing. Removing it bought tidiness and paid
+with the freeze. ADR-018's whole argument is that identical JSON is the proof no screen changed, with
+the key's removal scheduled for the frontend cutover. **And the change had already made the opposite
+call twice for the right reason** — `Ownership.occupancyType` keeps `RENTAL` because "renaming it
+would rewrite every row to say the same thing", and the counts key keeps the name `rented`. The
+per-unit wire word keeps `RENTED` on the same reasoning; the internal type stays `OCCUPIED | VACANT`.
+
+**And the part that was my actual fault: I never opened the screens.** I reasoned about ADR-018 as an
+abstraction. The reviewer opened the web app and found **five live breakages** — `NaN` rendered in the
+owner page's Occupied/Vacant card, a bar drawn at `width: NaN%`, "undefined owner-occupied" printed in
+a branch report, a blank unit-assignments card, and every occupancy badge rendering empty because
+`lib/occupancy.ts` has no `OCCUPIED` member — which also makes `floor-utils.ts` **undercount every
+occupied unit** and read `occupiedCount` as 0 on the floors view. **Fifteen frozen responses change,
+not "several".** Reversing this removes all of it.
+
+**3. The seller who is his own tenant at handover — RIGHT ABOUT INHERITANCE, INCOMPLETE ABOUT
+DISCLOSURE, and it is now decision 3 in section 4.** I took "the buyer inherits", which is your
+ruling's own consequence: a lease at zero is a lease. The reviewer accepts that and shows the hole it
+leaves — **the buyer is billed the flat Management Charge every period, receives no rent, and the
+seller lives there free**, while `readTenancyDisclosure` deliberately discloses no rent (ADR-012), so
+he is told a tenancy exists and not what it costs him. The guard I removed was never about a kind of
+lease. **Inheriting is right; inheriting SILENTLY is the defect**, and the fix the ruling itself
+prefers is a figure rather than a kind. That needs your word, so it has moved to section 4.
 
 **4. The pdf ACCENT colour — LEFT EXACTLY AS YOUR WORDS SAY, with the gap named.** X says the pdf pair
 passes "the same contrast boundary as the dashboard pair", and that is what was built: the brand

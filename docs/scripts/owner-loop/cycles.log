@@ -12,3 +12,4 @@
 2026-11-23 19:26:24  the cycle exited 
 2026-11-23 20:18:14  queue-has-next: 6 item(s) say next: AA (next (lane)); Z (next - after the stack lands; not money; may run beside the lane); I (next, **its own run, its own gate**); D (next (lane)); E (next (lane, behind D)); K (next (lane, behind E))
 2026-11-23 20:18:14  starting one cycle in C:\dev\sukaan property
+2026-11-23 20:19:56  the cycle exited 

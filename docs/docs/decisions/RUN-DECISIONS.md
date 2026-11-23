@@ -1132,3 +1132,87 @@ work is not finished.
 **Also measured, because the old gate hid it:** AA's tree reports `wholeSuiteTested: undefined` — it
 is based on `fd21032` and therefore carries the gate *without* the skip refusal. So AA has never yet
 been judged by the rule written this morning, and will not be until `spike/b19-int` is merged into it.
+
+**L-52. AA WENT TO A REVIEWER WHO DID NOT WRITE IT AND CAME BACK A NO — AND IT REVERSED ONE OF MY OWN
+DECISIONS WITH A BETTER ARGUMENT THAN I HAD.** This is the money lane working as the owner designed
+it, and the single most valuable hour of the run.
+
+**THE RULING IS SOUNDLY IMPLEMENTED AND THE MONEY WALK IS CLEAN.** Checked line by line rather than
+taken: `owner-ledger.service.ts:169` returns before the Ownership read, the fee-settings read and
+ruling K's `feeShare`, so a zero-rent lease posts no RENT_INCOME, no SERVICE_FEE, no OTHER_FEE. **The
+fee does answer itself.** And the reviewer found why that is load-bearing in a way nobody had said:
+`computeFeeAmount` returns the flat value for a **FIXED** fee *regardless of rent*, so a FIXED fee on
+a zero-rent lease would have billed in full — the early return is the only thing holding that shut.
+Nobody may "tidy" it.
+
+**WHAT I HAD WRONG, AND I AM REVERSING IT.** My "Taken on the recommendation" entry 2 said AA's frozen
+response keys must go, because "you cannot report a concept you withdrew". The reviewer's answer is
+better on my own evidence:
+
+- **`ownerOccupied` has ALWAYS emitted `0`** — my own measurement found zero owner-occupied rows
+  anywhere. So **keeping the key at `0` makes the JSON byte-identical on all real data**: no fixture
+  re-record, no broken screen, nothing. Removing it buys tidiness and pays with the freeze.
+- **ADR-018's whole argument is that identical JSON is the proof no screen changed**, with the shim as
+  the designated home for a dead shape and the key's removal scheduled with the frontend cutover.
+- **And the change had already made the opposite call twice, for the right reason both times**:
+  `Ownership.occupancyType` keeps `RENTAL` because "renaming it would rewrite every row to say the
+  same thing", and the counts key keeps the name `rented`. The per-unit wire word should keep
+  `RENTED` on the same reasoning. The internal type can stay `OCCUPIED | VACANT`; only the response
+  word needs the legacy spelling until the web app moves.
+
+**AND I NEVER CHECKED THE SCREENS, WHICH IS THE REAL FAULT.** I reviewed the API and reasoned about
+ADR-018 as an abstraction. The reviewer opened the web app and found **five live breakages** from my
+decision: `owners/[id]/page.tsx:170` computes `units.rented + units.ownerOccupied` → **`NaN`**
+rendered in a StatCard; `OwnerOverviewTab` draws a bar at `width: NaN%`; a branch report prints
+"undefined owner-occupied"; a unit-assignments card goes blank; and `lib/occupancy.ts` has no
+`OCCUPIED` member, so every occupancy badge renders empty **and `floor-utils.ts` increments a key
+outside its `Record`, undercounting every occupied unit and reading `occupiedCount` as 0** on the
+floors view. **Fifteen frozen responses change, not "several"** — the reviewer enumerated the 452-route
+fixture — plus a sixteenth outside it in the utility units response.
+
+**THE MONEY DEFECT, which is the owner's to rule (D3).** The handover guard is gone, and the harm it
+prevented was never a kind of lease: after a handover of a unit the seller occupies at zero rent, the
+**buyer is billed the flat Management Charge every period** (billed by Ownership with no occupancy
+condition), **receives no rent**, and the seller lives there free — and `readTenancyDisclosure`
+deliberately discloses no rent (ADR-012), so the buyer is told a tenancy exists and not what it costs
+him. `ownerChangeBlockers`, the function that exists to stop money surprises at a change of owner, no
+longer has anything to say about it. **My recorded decision — the buyer inherits — is right about
+inheritance and incomplete about disclosure.** The ruling-consistent answer is a FIGURE, not a kind,
+which is the ruling's own preference: refuse, or require an acknowledgement, where an inherited lease
+carries `rentAmount = 0` — or carry the rent in the disclosure.
+
+**FOUR MORE THAT ARE NOT MINE AND MUST BE FIXED BEFORE IT LANDS:**
+
+- **The new route is on a mount that is NEVER gated.** `POST /owners/:ownerId/tenant-profile` sits
+  under `/owners`, which `pm-write-gate.ts` lists in `NEVER_GATED_MOUNTS` — justified in its own
+  comment as "**/owners writes User, which is platform's**". This route writes **pm's `Tenant`**. So a
+  company with no PM entitlement can create PM tenant profiles here, while `POST /admin/tenants`
+  refuses them. The gate's test judges by mount, so it cannot catch it.
+- **The idempotency the route's docstring promises is asserted, not enforced.** Check-then-act
+  (`findFirst` → `create`) with **no unique constraint** on `(companyId, personId)`, so two concurrent
+  requests both find nothing and both create — **two profiles sharing one Person**, the exact
+  duplicate-identity outcome ADR-024 exists to prevent. The docstring says a double-submit "cannot"
+  do that. And `tx` defaults to `prisma`, so called from the route the create and the link are two
+  non-atomic steps: a failure between them leaves a profile with no `personId`, which the next call
+  will not find and will duplicate.
+- **Occupancy is still derived from the column the schema calls inert.**
+  `ownership-occupancy.service.ts` infers "has an active lease" from `activeLeaseOccupantType` being
+  non-empty. Drop that column, as the schema comment says is a separate change, and those responses
+  report **VACANT for an occupied unit**.
+- **A 500-unit batch now 400s on a word that was always ignored.** `occupancyTypeSchema` is reused by
+  the unit-assignment and bulk-assign bodies, where the word was accepted and ignored for *every*
+  value before the ruling — and the live web app still sends it. Refusing it there fixes an older,
+  unrelated grievance inside a money-lane change.
+
+**And the gap in the tests is exactly where the change's heart is:** no test parses
+`leaseCreateSchema`/`leaseUpdateSchema`, so the by-name refusals and the removal of the rent-positivity
+guard are unpinned, and nothing proves zero rent → zero fee end to end. The reviewer probed the
+validators by hand and they behave as documented — **but a hand-run is not a gate.**
+
+**Nine things it told me NOT to fix** are as useful as the defects, and the sharpest is the one above
+about the FIXED fee. Another: removing the forced `securityDeposit = 0` on an occupancy edit is a
+compliance improvement, not a simplification — that branch could silently zero a **held deposit
+liability** with no reversal document.
+
+**AA stays uncommitted.** That is the safe state and it costs nothing: nothing depends on it, and D
+waits behind it either way.
