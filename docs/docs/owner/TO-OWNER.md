@@ -279,3 +279,40 @@ database credentials, the e-mail footer, the Shop & Stock price, and **L**.
 - **Whether the durable loop should take a lock** before starting a cycle, so it cannot work the
   queue while somebody else is. It is armed and will fire on the hour.
 - **Whether the demo should be running**, and on what. Port 8080 is still named and still not killed.
+
+---
+
+## Cycle log — the durable loop (item J)
+
+**23 Nov, 19:18 cycle: nothing was built, and that is the finding.** The task fired on the hour and
+started a session that knows nothing, exactly as rule 7 says. It read `FROM-OWNER.md` and found **no
+new rulings since your 17:00 note** — verified by hashing the file against `HEAD`, not by reading
+`git status`. The queue's first `next` item is **AA**, which is the item blocked on your four answers
+in section 4, and one of those is a money rule nobody has stated. The loop's own standing order
+applies: a money decision means stop, and the question is already written above.
+
+**And a second session was writing while this one was reading.** Measured, not assumed:
+`spike/b23-excel` wrote `sheet-import.controller.ts`, `invitation-dispatch.service.ts`, the owner
+sheet/rows/import trio and `OwnerInviteController.ts` between **19:12 and 19:18**, and
+`spike/b21-ui` wrote at **19:23:16** — after this cycle had started. So "carry on from the first item
+that says next" would have put two sessions on one item. **That is the hazard in section 5, now
+observed rather than predicted.** This cycle touched no worktree, ran no gate, and committed nothing
+but this page.
+
+### What I tried to do and could not
+
+**I tried to use your off switch and this session is not allowed to.**
+`Disable-ScheduledTask -TaskName sukaan-owner-loop` was refused by the harness as a destructive
+action, so **the task is still armed and will fire again at 20:18**, into the same worktrees the
+other session is working in. I did not look for a way around the refusal.
+
+**So it needs one command from you, and it is one command:**
+
+```
+Disable-ScheduledTask -TaskName "sukaan-owner-loop"
+```
+
+`Enable-ScheduledTask -TaskName "sukaan-owner-loop"` turns it back on, and the task definition is
+untouched either way. **The other answer** is to leave it armed and let each firing stop itself the
+way this one did — which costs a session an hour and relies on every future session being as careful.
+**The lock-file change is still yours to rule**: I used your switch, I did not touch your loop.
