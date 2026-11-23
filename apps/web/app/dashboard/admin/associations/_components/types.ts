@@ -63,11 +63,24 @@ export interface AssociationDetail {
 }
 
 /** A row of the owners register: one Person, grouped from units[].owners[]. */
+/**
+ * One unit on an owner's row of the register. `buildingId` is carried (item §10.5, 23 November
+ * 2026) because two units in different buildings can share a number, so "Unit 5" alone names no
+ * particular unit on the one screen whose job is to say who owns what.
+ */
+export interface OwnerRegisterUnit {
+  unitId: string;
+  unitNumber: string | null;
+  buildingId: string | null;
+  quotaBasisPoints: number | null;
+  ownerShare: number;
+}
+
 export interface OwnerRegisterRow {
   id: string; // personId, or the ownershipId when the owner has no Person
   name: string;
   since: string;
-  units: { unitId: string; unitNumber: string | null; quotaBasisPoints: number | null; ownerShare: number }[];
+  units: OwnerRegisterUnit[];
 }
 
 /** 100% of the association's quota, in basis points. */

@@ -3,6 +3,12 @@
 // Follows: app/dashboard/admin/tenants/_components/List.tsx:107-206 (catalogue row 3)
 // Rows are built by grouping units[].owners[] of GET /associations/:id (catalogue row 3).
 // Contact columns have no data (R9-8): the read returns names only, so the register has no Contact column.
+//
+// GROUPED BY BUILDING, item §10.5 (the owner, 23 November 2026): "one change to a list component. No
+// new route, no new screen - the structure is already in the data." The row building and the ordering
+// live in `lib/association-owner-rows.ts`, where they are unit-tested; this file renders them.
+// Nothing new is fetched: `buildingId` was already on every association unit, and `useBuildingsById`
+// already turns those ids into names for the detail view.
 
 import { useMemo } from "react";
 import Link from "@/lib/portal-link";
@@ -19,78 +25,128 @@ import {
   shrinkColMeta,
 } from "@/components/ui/data-table-cells";
 import { formatOwnerInvoiceDate } from "@/lib/owner-invoices";
+import {
+  buildOwnerRows,
+  isGroupedByBuilding,
+  NO_BUILDING,
+  ownerBuildings,
+  registerBuildingIds,
+  type BuildingNamer,
+} from "@/lib/association-owner-rows";
 import { useAssociation } from "./association-api";
-import { quotaPercent, type AssociationDetail, type OwnerRegisterRow } from "./types";
+import { useBuildingsById } from "./association-building-api";
+import { quotaPercent, type OwnerRegisterRow, type OwnerRegisterUnit } from "./types";
 
-export function buildOwnerRows(association: AssociationDetail): OwnerRegisterRow[] {
-  const byOwner = new Map<string, OwnerRegisterRow>();
-  for (const u of association.units) {
-    for (const o of u.owners) {
-      const key = o.personId ?? o.ownershipId;
-      const row = byOwner.get(key) ?? { id: key, name: o.name ?? "Unnamed owner", since: o.since, units: [] };
-      if (new Date(o.since).getTime() < new Date(row.since).getTime()) row.since = o.since;
-      row.units.push({
-        unitId: u.unitId,
-        unitNumber: u.unitNumber,
-        quotaBasisPoints: u.quotaBasisPoints,
-        ownerShare: o.ownerShare,
-      });
-      byOwner.set(key, row);
-    }
-  }
-  return [...byOwner.values()].sort((a, b) => a.name.localeCompare(b.name));
+export { buildOwnerRows };
+
+/** "Unit 5" names no particular unit when two buildings each have one. This is the unit's own label. */
+function unitLabel(u: OwnerRegisterUnit, nameOf: BuildingNamer): string {
+  const number = `Unit ${u.unitNumber ?? "—"}`;
+  return u.buildingId ? `${number} · ${nameOf(u.buildingId)}` : number;
 }
 
-const columns: ColumnDef<OwnerRegisterRow>[] = [
-  dataTableSelectColumn<OwnerRegisterRow>(),
-  dataTableIndexColumn<OwnerRegisterRow>(),
-  {
-    id: "name",
-    accessorFn: (row) => row.name,
-    header: "Owner",
-    meta: fillColMeta,
-    cell: ({ row }) => {
-      const o = row.original;
-      return (
-        <StackedCell
-          primary={o.name}
-          secondary={o.units.map((u) => `Unit ${u.unitNumber ?? "—"}`).join(", ")}
-          tertiary={`Owner since ${formatOwnerInvoiceDate(o.since)}`}
-        />
-      );
-    },
-  },
-  {
-    id: "units",
-    accessorFn: (row) => row.units.length,
-    header: "Units",
-    meta: shrinkColMeta,
-    cell: ({ row }) => <span className="text-sm text-slate-700">{row.original.units.length}</span>,
-  },
-  {
-    id: "quotas",
-    header: "Participation quota",
-    enableSorting: false,
+function makeColumns(nameOf: BuildingNamer, grouped: boolean): ColumnDef<OwnerRegisterRow>[] {
+  const buildingColumn: ColumnDef<OwnerRegisterRow> = {
+    id: "building",
+    accessorFn: (row) => ownerBuildings(row, nameOf).join(", "),
+    header: "Building",
     meta: shrinkColMeta,
     cell: ({ row }) => (
       <div className="space-y-0.5">
-        {row.original.units.map((u) => (
-          <div key={u.unitId} className="whitespace-nowrap text-sm tabular-nums text-slate-700">
-            <span className="text-slate-500">Unit {u.unitNumber ?? "—"}</span>{" "}
-            <span className="font-semibold text-slate-900">{quotaPercent(u.quotaBasisPoints)}</span>
-            {u.ownerShare !== 10_000 ? (
-              <span className="text-xs text-slate-500"> · owns {quotaPercent(u.ownerShare)} of the unit</span>
-            ) : null}
+        {ownerBuildings(row.original, nameOf).map((b) => (
+          <div
+            key={b}
+            className={
+              b === NO_BUILDING
+                ? "whitespace-nowrap text-sm text-slate-400"
+                : "whitespace-nowrap text-sm text-slate-700"
+            }
+          >
+            {b}
           </div>
         ))}
       </div>
     ),
-  },
-];
+  };
+
+  return [
+    dataTableSelectColumn<OwnerRegisterRow>(),
+    dataTableIndexColumn<OwnerRegisterRow>(),
+    {
+      id: "name",
+      accessorFn: (row) => row.name,
+      header: "Owner",
+      meta: fillColMeta,
+      cell: ({ row }) => {
+        const o = row.original;
+        return (
+          <StackedCell
+            primary={o.name}
+            secondary={o.units.map((u) => unitLabel(u, nameOf)).join(", ")}
+            tertiary={`Owner since ${formatOwnerInvoiceDate(o.since)}`}
+          />
+        );
+      },
+    },
+    /*
+     * THE BUILDING IS A COLUMN, NOT ONLY AN ORDER (the owner, 18 November 2026, item 4: "grouping is
+     * navigation, the column is the fact"). The rows are ordered by building, but an order is a
+     * property of WHERE a row sits and it is lost the moment the row is read on its own, copied out,
+     * or re-sorted by another column - and this table is sortable. So the fact travels on the row.
+     *
+     * Dropped entirely for an association of plots, where every row would read "No building" and the
+     * column would say nothing.
+     */
+    ...(grouped ? [buildingColumn] : []),
+    {
+      id: "units",
+      accessorFn: (row) => row.units.length,
+      header: "Units",
+      meta: shrinkColMeta,
+      cell: ({ row }) => <span className="text-sm text-slate-700">{row.original.units.length}</span>,
+    },
+    {
+      id: "quotas",
+      header: "Participation quota",
+      enableSorting: false,
+      meta: shrinkColMeta,
+      cell: ({ row }) => (
+        <div className="space-y-0.5">
+          {row.original.units.map((u) => (
+            <div key={u.unitId} className="whitespace-nowrap text-sm tabular-nums text-slate-700">
+              <span className="text-slate-500">{unitLabel(u, nameOf)}</span>{" "}
+              <span className="font-semibold text-slate-900">{quotaPercent(u.quotaBasisPoints)}</span>
+              {u.ownerShare !== 10_000 ? (
+                <span className="text-xs text-slate-500"> · owns {quotaPercent(u.ownerShare)} of the unit</span>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      ),
+    },
+  ];
+}
 
 export function OwnersList({ associationId }: { associationId: string }) {
   const { data: association, isLoading, error } = useAssociation(associationId);
-  const owners = useMemo(() => (association ? buildOwnerRows(association) : []), [association]);
+
+  const buildingIds = useMemo(() => (association ? registerBuildingIds(association) : []), [association]);
+  const buildingQueries = useBuildingsById(buildingIds);
+  const namesKey = buildingQueries.map((q) => q.data?.name ?? "").join("|");
+  const nameOf = useMemo<BuildingNamer>(() => {
+    const byId = new Map(buildingIds.map((id, i) => [id, buildingQueries[i]?.data?.name] as const));
+    // "Building" while a name is still loading, exactly as the detail view does, so the column never
+    // flashes an id and never renders a blank cell.
+    return (id: string) => byId.get(id) ?? "Building";
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [buildingIds, namesKey]);
+
+  const grouped = association ? isGroupedByBuilding(association) : false;
+  const owners = useMemo(
+    () => (association ? buildOwnerRows(association, nameOf) : []),
+    [association, nameOf],
+  );
+  const columns = useMemo(() => makeColumns(nameOf, grouped), [nameOf, grouped]);
 
   if (error) {
     return (
@@ -121,6 +177,7 @@ export function OwnersList({ associationId }: { associationId: string }) {
           <h1 className="text-xl font-semibold tracking-tight text-slate-900">Owners</h1>
           <p className="mt-1 max-w-xl text-sm text-slate-500">
             The owners of {association?.name ?? "this association"} and the participation quota of each unit they own.
+            {grouped ? " Grouped by building." : null}
           </p>
         </div>
 
