@@ -92,10 +92,23 @@ async function main() {
    * failing. Renaming the hook to keep a dead file forever would institutionalise a lie in the pin
    * list.")
    *
-   * The gap: a `D` on a watched path was ALWAYS a violation - "on the allowlist for modification,
-   * not deletion" - so a dead file this guard watches could not be removed at all without editing
-   * the guard. It bit when a dead, unmeasured second writer of the company's theme tokens was
-   * deleted on the colour guard's OWN written advice and a different guard refused it.
+   * The gap: a `D` on any path this guard watches was ALWAYS a violation, so a dead file could not
+   * be removed at all without editing the guard. It bit when a dead, unmeasured second writer of the
+   * company's theme tokens was deleted on the colour guard's OWN written advice and a different
+   * guard refused it.
+   *
+   * CORRECTED 23 November 2026, after an independent review, because the description was narrower
+   * than the thing: this paragraph used to quote the refusal as "on the allowlist for modification,
+   * not deletion", which is the message an ALLOWLISTED path gets. The file that actually prompted
+   * this - `contexts/ThemeContext.tsx` - is not on the allowlist at all, so it would have hit the
+   * catch-all ("exists on origin/phase-0/screens and is not on the allowlist"), and the quoted
+   * sentence described a refusal it would never have received.
+   *
+   * And the mechanism is correspondingly wider than that quote implies: because the declaration is
+   * consulted before the allowlist check, **a declaration answers a `D` on ANY file that exists at
+   * the baseline**, listed or not. That is what the owner authorised - "answering only a `D`" says
+   * nothing about allowlist membership - and it is how the landed deletion worked. It is written
+   * here because a reader of the old paragraph would have believed the narrower rule.
    *
    * THREE PROPERTIES, and the third is the one that keeps this from becoming a back door:
    *   1. a declaration answers ONLY a `D`. It says nothing about a modification, so it cannot be
@@ -110,8 +123,6 @@ async function main() {
   const declaredDeletions = new Map(
     (allowlist.deleted || []).map((e) => [e.path, typeof e.reason === "string" ? e.reason.trim() : ""]),
   );
-  const deletionsUsed = new Set();
-
   const isProtected = (p) => protectedPaths.some((x) => (x.endsWith("/") ? p.startsWith(x) : p === x));
   const isExempt = (p) => !isProtected(p) && exempt.some((x) => p.startsWith(x));
 
@@ -121,6 +132,25 @@ async function main() {
   const parts = raw.split("\0").filter((s) => s.length > 0);
   const changes = [];
   for (let i = 0; i < parts.length; i += 2) changes.push({ status: parts[i], path: parts[i + 1].replace(/\\/g, "/") });
+  /*
+   * W1, 23 November 2026, found by an independent review: a declaration is credited HERE, from the
+   * diff itself, and not inside the branch that happens to handle the path.
+   *
+   * It used to be credited at the point of acceptance, which sits after the `scriptsOnly`,
+   * `isProtected` and `isExempt` branches - each of which `continue`s first. So deleting an exempt
+   * file (anything under `harness/`, for instance) and declaring it properly produced a refusal
+   * reading "is declared in deleted but nothing deletes it in this change", while the diff plainly
+   * showed a `D` for it. The verdict failed in the safe direction, but the SENTENCE was false, which
+   * is the exact class of fault both this guard and item W exist to end: a false statement in the one
+   * place the guard trusts.
+   *
+   * It has to come after `changes` is built, which the first attempt got wrong - and the guard said
+   * so properly, exiting 2 ("the guard itself could not run") rather than pretending to a verdict.
+   */
+  const deletionsUsed = new Set(
+    changes.filter((c) => c.status === "D" && declaredDeletions.has(c.path)).map((c) => c.path),
+  );
+
   // Untracked files are new files: allowed, but counted for the summary.
   const untracked = git(["ls-files", "--others", "--exclude-standard", "-z"]).split("\0").filter(Boolean);
 
@@ -283,7 +313,7 @@ async function main() {
      */
     if (c.status === "D" && declaredDeletions.has(p)) {
       const reason = declaredDeletions.get(p);
-      deletionsUsed.add(p);
+      // Credited above, from the diff, so that a `D` on an exempt or protected path counts too.
       if (reason.length < 60) {
         violations.push({
           ...c,
