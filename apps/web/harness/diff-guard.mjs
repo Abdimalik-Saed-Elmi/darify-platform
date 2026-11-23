@@ -186,25 +186,61 @@ async function main() {
        * free as it was.
        */
       if (p === "package.json") {
-        const scriptOf = (text, label) => {
+        /*
+         * AND `typecheck` JOINS `guard` (23 November 2026), because a reviewer found the new gate had
+         * not inherited this protection. `harness/typecheck-gate.mjs` sat under the exempt `harness/`
+         * prefix and outside `protected.paths`, and this block stripped the whole scripts list - so
+         * `"typecheck": "true"` was an accepted change, and so was replacing the gate script with
+         * `process.exit(0)`. Both are "the guard permitting its own removal", the fault the paragraph
+         * above was written about, in a second place. The gate's four files are now protected and its
+         * script is compared by name.
+         */
+        const scriptOf = (text, name, label) => {
           try {
-            return (JSON.parse(text).scripts ?? {}).guard ?? null;
+            return (JSON.parse(text).scripts ?? {})[name] ?? null;
           } catch {
             throw new Error(`${label} is not readable JSON`);
           }
         };
-        const guardBefore = scriptOf(before, `${p}@${mergeBase.slice(0, 7)}`);
-        const guardAfter = scriptOf(after, p);
-        if (guardBefore !== guardAfter) {
-          violations.push({
-            ...c,
-            why:
-              `${p} changes the "guard" script itself, from ${JSON.stringify(guardBefore)} to ` +
-              `${JSON.stringify(guardAfter)}. A branch may change any other script; it may not change the one ` +
-              `that runs this guard.`,
-          });
-          continue;
+        /*
+         * ADDING A GATE IS ALLOWED; WEAKENING ONE IS NOT - and the difference needed stating, because
+         * the first version of this rule refused the commit that introduced the typecheck gate. The
+         * script was absent at the merge base, so "unchanged" was never going to be true for it.
+         *
+         * So: a script that EXISTED may not change at all. A script that did not exist may be added
+         * only if what is added actually runs the gate file it is named for - otherwise
+         * `"typecheck": "true"` on a branch whose baseline had no such script would be a free pass,
+         * which is the same hole in a new place.
+         */
+        const RUNS = { guard: "harness/diff-guard.mjs", typecheck: "harness/typecheck-gate.mjs" };
+        let pinnedScriptChanged = false;
+        for (const name of ["guard", "typecheck"]) {
+          const scriptBefore = scriptOf(before, name, `${p}@${mergeBase.slice(0, 7)}`);
+          const scriptAfter = scriptOf(after, name, p);
+          if (scriptBefore === null && scriptAfter !== null) {
+            if (String(scriptAfter).includes(RUNS[name])) continue;
+            violations.push({
+              ...c,
+              why:
+                `${p} adds a "${name}" script that does not run ${RUNS[name]}: ` +
+                `${JSON.stringify(scriptAfter)}. A gate script may be added, but it has to run the gate.`,
+            });
+            pinnedScriptChanged = true;
+            break;
+          }
+          if (scriptBefore !== scriptAfter) {
+            violations.push({
+              ...c,
+              why:
+                `${p} changes the "${name}" script itself, from ${JSON.stringify(scriptBefore)} to ` +
+                `${JSON.stringify(scriptAfter)}. A branch may change any other script; it may not change ` +
+                `one that runs a gate.`,
+            });
+            pinnedScriptChanged = true;
+            break;
+          }
         }
+        if (pinnedScriptChanged) continue;
       }
       if (same) accepted.push({ ...c, rule: `scriptsOnly: ${scriptsOnly.get(p)}` });
       else violations.push({ ...c, why: `${p} changed outside its scripts block (${scriptsOnly.get(p)})` });

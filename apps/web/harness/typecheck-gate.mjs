@@ -49,14 +49,29 @@ const rel = (p) => {
   return n.startsWith(r) ? n.slice(r.length) : n;
 };
 
-let verdictWritten = false;
+const VERDICT = path.join(OUT, "typecheck-verdict.json");
+
+/*
+ * THE STALE VERDICT IS REMOVED BEFORE ANYTHING RUNS. A reviewer found two faults here. The file was
+ * never cleared, so a run that died before writing left the PREVIOUS run's verdict on disk for
+ * anything reading the JSON channel - and a run whose write FAILED (full disk, read-only temp, the
+ * path held open) printed PASS, exited 0, and discarded the one variable that knew, with a literal
+ * `void verdictWritten;`. The header claimed the verdict was "available BOTH WAYS, as the house rule
+ * requires", and it could silently be available one way and wrong the other.
+ */
+try {
+  fs.rmSync(VERDICT, { force: true });
+} catch {
+  /* nothing to clear is the normal case */
+}
+
+let writeError = null;
 function write(v) {
   try {
     fs.mkdirSync(OUT, { recursive: true });
-    fs.writeFileSync(path.join(OUT, "typecheck-verdict.json"), JSON.stringify(v, null, 2));
-    verdictWritten = true;
-  } catch {
-    /* the exit code is the verdict that always survives */
+    fs.writeFileSync(VERDICT, JSON.stringify(v, null, 2));
+  } catch (e) {
+    writeError = e;
   }
 }
 function fail(reason, extra = {}) {
@@ -88,6 +103,68 @@ function tscAllowingErrors(args) {
 }
 
 if (!fs.existsSync(PROJECT)) fail(`${rel(PROJECT)} is missing - the gate has no config to read`);
+
+/* ---- 0. rule 0: the options this gate judges under cannot drift ---- */
+/*
+ * THE FAULT THIS CLOSES IS MINE, AND IT WAS THE SAME FAULT TWICE. Item S was ordered because `tsc`
+ * answered differently on two machines with the same code. I built this gate, wrote in the diff
+ * guard's allowlist that "the typecheck gate no longer reads this config", and an independent
+ * reviewer ran one command and showed the sentence was false:
+ *
+ *   tsc -p tsconfig.gate.json --showConfig
+ *     -> target, lib, strict, jsx, moduleResolution, paths, plugins ... all of them from tsconfig.json
+ *
+ * `tsconfig.gate.json` line 16 is `"extends": "./tsconfig.json"`. Only `include`, `exclude`,
+ * `noEmit` and `incremental` are the gate's own; every compilerOption is inherited from the file
+ * NEXT REWRITES. So I had replaced a false sentence with a different false sentence, in the place the
+ * entry itself calls "the one place the guard trusts" - which is the W fault, from me, in the commit
+ * that corrected it.
+ *
+ * The reviewer's concrete failure: flip `"strict": false` in `tsconfig.json` - a Next rewrite, a bad
+ * merge, or a developer experimenting - and the diff guard still exits 0, because `tsconfig.json` is
+ * on its allow list, and this gate reports PASS on code with null-safety errors. Same committed code,
+ * two answers.
+ *
+ * WHY THE PIN, AND NOT DROPPING `extends`. Dropping it would mean restating every compilerOption
+ * here, which then drifts from the options the BUILD uses - so the gate would check real code under
+ * unreal settings, which is a worse version of the same disease. Inheriting is right; inheriting
+ * SILENTLY is not. So the gate resolves its own effective options and refuses unless they are exactly
+ * the committed set in `harness/gate-compiler-options.json`.
+ *
+ * It pins the RESOLVED set, which is the point: `strict: true` implies `strictNullChecks`,
+ * `noImplicitAny` and six more, so flipping the one flag moves eight pinned values and the gate names
+ * every one of them. A TypeScript upgrade that changes a default also fails here, deliberately - for
+ * a gate whose purpose is "the same code gets the same answer", a changed default IS a change of
+ * answer, and updating the pin is a decision somebody should have to make on purpose.
+ */
+const PINNED = path.join(ROOT, "harness", "gate-compiler-options.json");
+if (!fs.existsSync(PINNED)) fail(`${rel(PINNED)} is missing - the gate cannot tell what it is judging under`);
+
+const shown = tscAllowingErrors(["-p", norm(PROJECT), "--showConfig"]);
+let effective;
+try {
+  effective = JSON.parse(shown.out).compilerOptions ?? {};
+} catch {
+  fail("tsc could not report the gate's effective configuration, so the gate cannot answer", {
+    showConfigStatus: shown.status,
+  });
+}
+const pinned = JSON.parse(fs.readFileSync(PINNED, "utf8"));
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const drift = [];
+for (const k of new Set([...Object.keys(pinned), ...Object.keys(effective)])) {
+  if (!same(pinned[k], effective[k])) {
+    drift.push(`${k}: pinned ${JSON.stringify(pinned[k]) ?? "(absent)"}, now ${JSON.stringify(effective[k]) ?? "(absent)"}`);
+  }
+}
+if (drift.length)
+  fail(
+    `${drift.length} compiler option(s) differ from harness/gate-compiler-options.json. The gate ` +
+      "inherits its options from tsconfig.json, which Next rewrites, so a drift here means this run " +
+      "would judge the same code under different settings than the last one. Read the change, then " +
+      "update the pin on purpose if it is wanted.",
+    { drift },
+  );
 
 /* ---- 1. what is in the program? ---- */
 const listed = tscAllowingErrors(["-p", norm(PROJECT), "--listFilesOnly"]);
@@ -126,6 +203,24 @@ try {
   fail("git ls-files failed, so the gate cannot tell whether it checked every committed source file");
 }
 const seen = new Set(inputs);
+const trackedSet = new Set(tracked);
+
+/*
+ * RULE 2 WENT ONLY ONE WAY, which a reviewer caught from the gate's own output: it reported "1170
+ * project files checked, 1169 committed .ts/.tsx tracked". One input was not a committed file and the
+ * gate neither named nor refused it. `include` is a filesystem glob, so ANY untracked .ts/.tsx under
+ * app/, components/, hooks/, lib/, types/ is an input - which means a developer with an uncommitted
+ * `lib/scratch.ts` gets exit 1 while CI on the identical committed tree gets exit 0. That is the
+ * machine-dependence this gate exists to remove, in the direction I had not looked.
+ */
+const uncommitted = inputs.filter((f) => !trackedSet.has(f) && !f.endsWith(".d.ts"));
+if (uncommitted.length)
+  fail(
+    `${uncommitted.length} file(s) in the gate's program are NOT committed, so this run judged code ` +
+      "that CI will not have. Commit them or move them out of the project's include globs.",
+    { uncommitted: uncommitted.slice(0, 25), inputCount: inputs.length },
+  );
+
 /* `.d.ts` files are ambient and may legitimately be pulled in by reference rather than by include. */
 const unchecked = tracked.filter((f) => !seen.has(f) && !f.endsWith(".d.ts"));
 if (unchecked.length)
@@ -168,7 +263,20 @@ if (!verdict.pass) {
   );
 }
 console.log(
-  "TYPECHECK GATE: PASS - no type errors, no generated input, and every committed source file was " +
-    "in the program.",
+  "TYPECHECK GATE: PASS - no type errors, no generated input, pinned compiler options, and every " +
+    "committed source file in the program and nothing else.",
 );
-void verdictWritten;
+
+/*
+ * AND IF THE JSON CHANNEL IS NOT THERE, SAY SO RATHER THAN CLAIM TWO. The exit code is the verdict
+ * that always survives, which is why the gate still exits 0 here - but a reader told there are two
+ * channels must not be left reading a file this run never wrote. The old code set a flag and then
+ * discarded it with `void verdictWritten;`.
+ */
+if (writeError) {
+  console.error(
+    `TYPECHECK GATE: the verdict JSON could not be written (${writeError.code ?? writeError.message}). ` +
+      "The exit code above is the only channel for this run; do not read " +
+      `${rel(VERDICT)}, which is not this run's.`,
+  );
+}

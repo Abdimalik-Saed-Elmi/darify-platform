@@ -18,6 +18,7 @@
  * talked into answering differently on two machines with the same code.
  */
 import { execFileSync } from "node:child_process";
+import { bytesChanged } from "./plant.mjs";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -129,7 +130,31 @@ let caught = 0;
 for (const p of plants) {
   const before = sha(p.victim);
   const original = fs.readFileSync(p.victim, "utf8");
-  fs.writeFileSync(p.victim, p.apply(original));
+  const planted = p.apply(original);
+
+  /*
+   * ASSERT THE PLANT LANDED, BEFORE BELIEVING ANYTHING THE GATE SAYS. The owner's rule, and
+   * `harness/plant.mjs` was written four days before this file to implement it: "a plant that fails
+   * to apply is indistinguishable from a guard that holds", with `bytesChanged` and a reserved
+   * `exit 3  the fault was NOT planted`. This file asked neither question - it wrote, ran, and read
+   * the exit code - so a plant that silently did nothing scored the same as a gate with no hole.
+   *
+   * A reviewer showed both plants could go that way. Plant C filters `include` for `hooks/`, and
+   * fires only because `hooks/use-toast.ts` happens to be an orphan today; give it an importer, or
+   * delete the duplicate it shadows, and the plant is a no-op. Plant B needs `next-env.d.ts` and
+   * `.next/dev/types/routes.d.ts` to exist on disk - both gitignored - so on a clean clone where no
+   * dev server has run it plants nothing, and the proof of machine-independence was itself
+   * machine-dependent.
+   */
+  if (!bytesChanged(original, planted)) {
+    console.error(`
+PLANT ${p.name} DID NOT APPLY: ${path.relative(ROOT, p.victim)} is unchanged.`);
+    console.error("A plant that does not bite is indistinguishable from a gate with no hole, so this");
+    console.error("is a failure of the proof and not a pass. Exit 3, as harness/plant.mjs reserves.");
+    process.exit(3);
+  }
+
+  fs.writeFileSync(p.victim, planted);
   const r = runGate();
   fs.writeFileSync(p.victim, original);
   const after = sha(p.victim);
