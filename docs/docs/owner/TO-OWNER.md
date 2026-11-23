@@ -74,7 +74,7 @@ could not have been done without editing the guard.
 | 1 | **AA** — four decisions in section 4 before it can be committed. One of them makes it unusable as built. | built; **not measured** to finish |
 | 2 | **AB** — the reviewer's verdict, then commit both halves together. | review in flight |
 | 3 | **Land `spike/b19-int`** onto `phase-0/boundaries` — gate-green, fast-forwardable, waiting on your word. | **one push** |
-| 4 | **Tickets 01–04**, from the Buildings screen as the tickets say. Z's gate is green both halves. | **not measured** |
+| 4 | ~~Tickets 01–04~~ **DONE** — Template / Export / Import on the Buildings screen and the same control on Units. **Unexercised against a live engine** until the sheet engine lands. | done |
 | 5 | ~~Decision 6~~ **DONE** — three files, 1,314 lines, out. | done |
 | 6 | **I** — the Prisma skew, its own run and its own gate, the five driver behaviours re-measured first. **Not started.** | **not measured** |
 | 7 | **Then D**, and the money lane. **Not started.** | **not measured** |

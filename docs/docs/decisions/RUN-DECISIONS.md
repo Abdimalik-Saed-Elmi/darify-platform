@@ -1216,3 +1216,40 @@ liability** with no reversal document.
 
 **AA stays uncommitted.** That is the safe state and it costs nothing: nothing depends on it, and D
 waits behind it either way.
+
+**L-53. TICKETS 01-04 ARE BUILT ON THE WEB, AND ONE THING ABOUT THEM IS WORTH MORE THAN THE FEATURE.**
+His decision 7 said build them after decision 1 lands, "from the Buildings screen as the tickets say".
+Decision 1 landed, so they are built: a Template / Export / Import control on the Buildings screen and
+the same component on the Units screen, four new files and three small edits.
+
+**The dry run is the whole design and it is ticket 03's own sentence:** choosing a file does not import
+it. It asks `/dry-run`, which writes nothing, and shows what the server says. The Create button
+appears only when the server says `wouldCreate`; when it does not, the way forward is the rejects file
+— the user's own sheet handed back with a Reason column — not a retry. **The verdict text is the
+server's, verbatim**, because its own comment says it is phrased that way "because 'willCreate: 12,
+rejected: 1' has caught people out before", and a screen that re-words a refusal is how the two come
+to disagree.
+
+**TICKET 02 SAID "WITH FILTERS APPLIED", so the mapping is a pure function in `lib/` with tests, not
+three lines in a component.** `vitest.config.ts` includes `lib/**` and `components/**` only, so the
+mapping would otherwise have been covered by nothing. And it maps onto the SERVER's parser rather than
+inventing a contract: that parser keeps `search`, `buildingKind` and `isActive`, so **an unknown
+filter is dropped here rather than guessed** — a fourth filter added to that screen reddens a test
+instead of quietly producing an export wider than the list. Both statuses chosen is the same set as
+neither, so nothing is sent. The units twin is deliberately a separate file: two different server
+contracts, and one mapper taking a key set as an argument would let one screen's filter be translated
+with the other's keys.
+
+**WHAT I WILL NOT CLAIM: none of it has been run against a live engine.** The five routes live on
+`spike/b23-excel` and are not on `phase-0/boundaries`, so every call answers 404 against the API this
+app is pointed at. The server side is covered by the engine's 99 plants; this screen is covered by a
+typecheck, a suite and the eight-plus-eight mapping tests. **It is unexercised end to end, it says so
+in its own header and in the allowlist entry, and it will stay unexercised until the engine lands.**
+
+**And the guard made me say what I was doing twice.** The Buildings mount point is a baseline file with
+no entry, so it took one — declared. The Units mount point already had an entry whose rule is about
+every on-screen "Apartment" reading "Unit", which says nothing about an import control: the guard
+matches by path and would have accepted the change under a sentence that does not describe it, so the
+entry gained a sentence and **no path was added**. That is the third time today the allowlist's
+match-by-path rule has caught a true-but-irrelevant reason, and each time the remedy was a sentence
+rather than a new permission.
