@@ -40,6 +40,13 @@ const ROUNDS = 5;
 const building = (round: number) => oid(0xb00 + round);
 const unit = (round: number, n: number) => oid(0xa000 + round * 16 + n);
 const unitIds = (round: number) => [unit(round, 1).toHexString(), unit(round, 2).toHexString()];
+/**
+ * The building's owner, required with the tick since the owner's ruling of 18 November 2026, 21:10.
+ * It is written in the SAME transaction as the period row and under its own unique index on
+ * (companyId, buildingId, openSlot), so the loser of this race writes neither.
+ */
+const OWNER_PERSON = oid(0xd50);
+const PM_OWNER = { ownerPersonId: OWNER_PERSON.toHexString(), actor: { userId: oid(0xad1).toHexString(), role: "ADMIN", companyId } };
 
 describe.skipIf(!local)("two concurrent Property Management ticks on one building, on a real mongod (Brief 16 review F1)", { timeout: 180_000 }, () => {
   let client: MongoClient;
@@ -72,6 +79,9 @@ describe.skipIf(!local)("two concurrent Property Management ticks on one buildin
     for (const { name } of await db.listCollections({}, { nameOnly: true }).toArray()) await db.collection(name).deleteMany({});
     for (let round = 0; round < ROUNDS; round++) {
       await db.collection("Building").insertOne({ _id: building(round), companyId: C, name: `Waberi Heights ${round + 1}`, isDeleted: false });
+      await db
+        .collection("core_persons")
+        .updateOne({ _id: OWNER_PERSON }, { $set: { companyId: C, kind: "INDIVIDUAL", origin: "RECORDED", isCompanySelf: false, name: "Hodan Yusuf", emailNeedsReview: false, isDeleted: false, createdAt: new Date(), updatedAt: new Date() } }, { upsert: true });
       await db.collection("Unit").insertMany([
         { _id: unit(round, 1), companyId: C, buildingId: building(round), unitNumber: "101", floorNumber: 1, isDeleted: false },
         { _id: unit(round, 2), companyId: C, buildingId: building(round), unitNumber: "102", floorNumber: 1, isDeleted: false },
@@ -80,7 +90,7 @@ describe.skipIf(!local)("two concurrent Property Management ticks on one buildin
   });
 
   const tick = (round: number) =>
-    prisma.$transaction((tx) => attachPmBuilding(tx, { companyId, buildingId: building(round).toHexString(), effectiveFrom: d("2026-01-01"), unitIds: unitIds(round) }), TX);
+    prisma.$transaction((tx) => attachPmBuilding(tx, { owner: PM_OWNER, companyId, buildingId: building(round).toHexString(), effectiveFrom: d("2026-01-01"), unitIds: unitIds(round) }), TX);
 
   it("prisma db push builds the unique index on (companyId, buildingId, openSlot)", async () => {
     const index = (await db.collection("pm_building_attachments").indexes()).find((i) => i.unique && Object.keys(i.key).join() === "companyId,buildingId,openSlot");

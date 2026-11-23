@@ -36,5 +36,11 @@ describe("Ownership changes run in a transaction with their Mandate sync (step 8
       });
     }
     expect(offenders, "wrap the call in prisma.$transaction((tx) => changeOwnership(tx, ...)) so the Mandate sync cannot half-commit").toEqual([]);
-  });
+    // The timeout, not the assertion: this scan reads every file under src/ and scripts/, which takes
+    // longer than vitest's 5 s default once the whole folder runs in parallel (it tipped over when the
+    // building-owner suites were added beside it). The same scan next door has carried 120 s since
+    // Brief 9 (pm and assoc building-attachment-single-writer.test.ts; RUN-DECISIONS SW-10). A gate
+    // that reddens on how many files happen to run beside it is a false alarm, and the owner has had
+    // one of those retired this week already.
+  }, 120_000);
 });

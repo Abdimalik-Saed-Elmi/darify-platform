@@ -17,6 +17,7 @@ import {
 } from "@/services/sms/hormuud.client";
 import { resolveBuildingIdFromRelatedEntity } from "@/services/sms/sms-building-resolve.service";
 import { recordOutboundMessage } from "@/services/messaging/outbound-message-record";
+import { redactForLog, redactJsonForLog, type LogRedaction } from "@/services/messaging/log-redaction";
 
 export type SendSmsLoggedInput = {
   companyId: string;
@@ -36,6 +37,12 @@ export type SendSmsLoggedInput = {
   relatedEntityId?: string | null;
   /** When true, do not mirror into OutboundMessage (compose path already owns the row). */
   skipOutboundMirror?: boolean;
+  /**
+   * Secrets in `body` that the log must not keep (src/services/messaging/log-redaction.ts). The
+   * provider is still sent `body` as it is; the SmsMessage row, its OutboundMessage mirror, the
+   * stored provider answer and the failure reason keep the marker instead. Unset: nothing changes.
+   */
+  redactInLog?: LogRedaction[] | null;
 };
 
 export type SendSmsLoggedResult = {
@@ -102,6 +109,9 @@ export async function sendSmsLogged(
     throw new Error("SMS is not configured for this company");
   }
 
+  // What the log keeps of the body. The same string as `input.body` unless the caller asked otherwise.
+  const storedBody = redactForLog(input.body, input.redactInLog);
+
   let buildingId = input.buildingId ?? undefined;
   let source = input.source ?? undefined;
   let notificationType = input.notificationType ?? undefined;
@@ -135,7 +145,7 @@ export async function sendSmsLogged(
       source,
       notificationType,
       toPhone: mobile,
-      body: input.body,
+      body: storedBody,
       senderId: auth.senderId,
       status: SmsOutboundStatus.PENDING,
       // ----- brief 9 SW ----- only when the sender names one (older rows never carry it)
@@ -155,7 +165,7 @@ export async function sendSmsLogged(
     });
 
     const providerMessageId = response.Data?.MessageID ?? null;
-    const providerResponse = response as unknown as Prisma.InputJsonValue;
+    const providerResponse = redactJsonForLog(response, input.redactInLog) as unknown as Prisma.InputJsonValue;
 
     await prisma.smsMessage.update({
       where: { id: row.id },
@@ -173,7 +183,7 @@ export async function sendSmsLogged(
         sentById: input.createdById,
         channel: OutboundMessageChannel.SMS,
         to: mobile,
-        body: input.body,
+        body: storedBody,
         status: OutboundMessageStatus.SENT,
         providerMessageId,
         relatedType: input.relatedEntityType,
@@ -188,12 +198,14 @@ export async function sendSmsLogged(
       failureReason: null,
     };
   } catch (err) {
-    const failureReason =
-      err instanceof Error ? err.message : String(err);
+    const failureReason = redactForLog(
+      err instanceof Error ? err.message : String(err),
+      input.redactInLog,
+    );
     invalidateHormuudTokenCache(auth.username, auth.password);
     const providerResponse =
       err instanceof HormuudApiError && err.providerResponse
-        ? (err.providerResponse as unknown as Prisma.InputJsonValue)
+        ? (redactJsonForLog(err.providerResponse, input.redactInLog) as unknown as Prisma.InputJsonValue)
         : ({ error: failureReason } as Prisma.InputJsonValue);
     await prisma.smsMessage.update({
       where: { id: row.id },
@@ -210,7 +222,7 @@ export async function sendSmsLogged(
         sentById: input.createdById,
         channel: OutboundMessageChannel.SMS,
         to: mobile,
-        body: input.body,
+        body: storedBody,
         status: OutboundMessageStatus.FAILED,
         error: failureReason,
         relatedType: input.relatedEntityType,

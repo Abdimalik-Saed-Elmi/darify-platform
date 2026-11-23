@@ -93,6 +93,15 @@ const flat = (n: number) => hex(0x100 + n); // Dayax flats 7 to 10
 const ZAHRA = hex(0x0a3);
 const FAARAX = hex(0x0a4);
 const AHMED = hex(0xad1); // the administrator
+/**
+ * The building's owner, required with the tick since the owner's ruling of 18 November 2026, 21:10
+ * (BUILDINGS-AND-OWNERS section 10): a core Person, and the administrator who recorded it. This
+ * suite is about the START of the period, which the owner does not move: a correction re-dates the
+ * period row and the units' roles, and the owner period is left exactly as it was.
+ */
+const OWNER_PERSON = hex(0xd50);
+const PM_OWNER_ACTOR = { userId: AHMED, role: "ADMIN", companyId: C };
+const PM_OWNER = { ownerPersonId: OWNER_PERSON, actor: PM_OWNER_ACTOR };
 const HASSAN = hex(0xad2); // a manager
 const BANK = hex(0xe01);
 const D = (s: string) => new Date(`${s}T00:00:00.000Z`);
@@ -127,6 +136,7 @@ function world() {
   fake.seed("booksSettings", { companyId: C, booksStartDate: D("2026-01-01"), chartVersion: 0, lastManualJournalNumber: 0 });
   fake.seed("account", { id: BANK, companyId: C, name: "Salaam Bank", balance: 1000, isDeleted: false, isActive: true });
   fake.seed("building", { id: DAYAX, companyId: C, name: "Dayax", isDeleted: false });
+  fake.seed("person", { id: OWNER_PERSON, companyId: C, kind: "INDIVIDUAL", origin: "RECORDED", isCompanySelf: false, name: "Hodan Yusuf", isDeleted: false });
   const owner = (id: string, name: string) =>
     fake.seed("user", { id, companyId: C, role: "PROPERTY_OWNER", name, email: `${name.split(" ")[0].toLowerCase()}@example.test`, phone: null, password: "x", isActive: true, isDeleted: false });
   owner(ZAHRA, "Zahra Invented");
@@ -141,7 +151,7 @@ function world() {
 }
 
 /** The Property Management tick, through the real service. */
-const tick = (from: string, ...ns: number[]) => h.db.runner.$transaction((tx) => attachPmBuilding(tx, { companyId: C, buildingId: DAYAX, effectiveFrom: D(from), unitIds: flats(...ns), byUserId: AHMED }));
+const tick = (from: string, ...ns: number[]) => h.db.runner.$transaction((tx) => attachPmBuilding(tx, { owner: PM_OWNER, companyId: C, buildingId: DAYAX, effectiveFrom: D(from), unitIds: flats(...ns), byUserId: AHMED }));
 /** A Unit added later under the open period, through the real service. */
 const addLater = (from: string, n: number) => h.db.runner.$transaction((tx) => changePmBuildingUnits(tx, { companyId: C, buildingId: DAYAX, effectiveFrom: D(from), attach: [flat(n)], byUserId: AHMED }));
 
@@ -642,7 +652,22 @@ describe("brief 19: the record says who, from what, to what and why, and is mark
 
     const periods = await readPmBuildingPeriods(h.db.direct, C, DAYAX);
     expect(periods).toEqual([{ ...periodsBefore[0], effectiveFrom: iso("2026-11-01") }]);
-    expect(Object.keys(periods[0]).sort()).toEqual(["effectiveFrom", "effectiveTo", "id", "unitCount", "unitIds"]);
+    // The shape gained the owner on 18 November 2026 (section 10.4: record them, show them). The
+    // correction does not touch it: the owner on record is the same, from the same day, and the
+    // comparison above proves it by holding every other key equal to what it was.
+    expect(Object.keys(periods[0]).sort()).toEqual([
+      "effectiveFrom",
+      "effectiveTo",
+      "id",
+      "ownerFrom",
+      "ownerIsCompanySelf",
+      "ownerName",
+      "ownerOrigin",
+      "ownerPersonId",
+      "unitCount",
+      "unitIds",
+    ]);
+    expect(periods[0]).toMatchObject({ ownerPersonId: OWNER_PERSON, ownerName: "Hodan Yusuf", ownerFrom: iso("2026-12-01") });
 
     const history = await readUnitHistory(h.db.direct, { companyId: C, unitId: flat(7) });
     expect(Object.keys(history).sort()).toEqual(Object.keys(historyBefore).sort());
@@ -919,7 +944,7 @@ describe("ruling A: the door the refusal should name — end the period, then ti
 
     // 2. End the building's period on the day the ended role's own time stops mattering.
     const ended = await h.db.runner.$transaction((tx) =>
-      endPmBuilding(tx, { companyId: C, buildingId: DAYAX, effectiveTo: D("2026-10-20"), byUserId: AHMED }),
+      endPmBuilding(tx, { actor: PM_OWNER_ACTOR, companyId: C, buildingId: DAYAX, effectiveTo: D("2026-10-20"), byUserId: AHMED }),
     );
     expect(ended).toBeTruthy();
     expect(all("pmBuildingAttachment").every((p) => p.effectiveTo != null)).toBe(true);
@@ -946,7 +971,7 @@ describe("ruling A: the door the refusal should name — end the period, then ti
     h.db.seed("lease", { id: "lease-open", companyId: C, unitId: flat(7), isDeleted: false, isArchived: false, status: "ACTIVE", startDate: D("2026-10-05"), endDate: null, rentAmount: 300, securityDeposit: 0 });
 
     const refused = await refusal(
-      h.db.runner.$transaction((tx) => endPmBuilding(tx, { companyId: C, buildingId: DAYAX, effectiveTo: D("2026-10-20"), byUserId: AHMED })),
+      h.db.runner.$transaction((tx) => endPmBuilding(tx, { actor: PM_OWNER_ACTOR, companyId: C, buildingId: DAYAX, effectiveTo: D("2026-10-20"), byUserId: AHMED })),
     );
     expect(refused.code).toBe("BUILDING_HAS_OPEN_LETTINGS");
   });

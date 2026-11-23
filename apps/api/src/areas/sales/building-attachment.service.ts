@@ -1,6 +1,8 @@
-import type { Prisma, SalesCapacity, SalesSellMode } from "@prisma/client";
+import type { BuildingOwnerOrigin, Prisma, SalesCapacity, SalesSellMode } from "@prisma/client";
 import { assertBuilding, attachBuildingRole, detachBuildingRole, unitsOfBuilding, type BuildingUnit } from "@/areas/core/building-role.service";
 import { assertMayDetach, BuildingRoleRuleError, OPEN_SLOT, openPeriod, toUtcDayKey } from "@/areas/core/building-roles";
+import { assertCompanyAdmin, assertOwnerGiven, type BuildingOwnerActor } from "@/areas/core/building-owner";
+import { assertOwnerPerson } from "@/areas/core/building-owner.service";
 import { UnitRoleRuleError } from "@/areas/core/unit-role.service";
 import { companyTimeZone } from "@/areas/platform/company-time-zone";
 import { businessDateOf } from "@/utils/business-timezone";
@@ -58,6 +60,18 @@ export type OpenSalesBuildingAttachment = {
   description?: string | null;
   viewingArrangements?: string | null;
   byUserId?: string | null;
+  /**
+   * THE SELLER, AND IT IS REQUIRED (the owner's ruling of 18 November 2026, 21:10 point 2;
+   * BUILDINGS-AND-OWNERS section 10.2 - one owner record, and the KIND IS THE ATTACHMENT, so the
+   * same Person is a building's owner under Property Management and its seller here). Required in
+   * the SERVICE and not only on the form, because a job or an import never passes a request schema.
+   * The core Person the form chose, or the Company's own Person when "This company owns it" was
+   * clicked - which is how a Company sells its own building, one row and no new concept (§10.7).
+   * UNDATED (§10.4): no money is computed from it, and the books key on no seller.
+   */
+  ownerPersonId: string;
+  /** Who is recording it: the Company's administrator, checked again by the core rule. */
+  actor: BuildingOwnerActor;
 };
 export type CloseSalesBuildingAttachment = { companyId: string; buildingId: string; effectiveTo: Date; byUserId?: string | null };
 
@@ -66,6 +80,18 @@ export const listSalesBuildingAttachmentPeriods = (db: Db, companyId: string, bu
   db.salesBuildingAttachment.findMany({ where: { companyId, buildingId }, orderBy: [{ effectiveFrom: "asc" }, { id: "asc" }] });
 
 export async function openSalesBuildingAttachment(db: Db, args: OpenSalesBuildingAttachment) {
+  // The seller: required, the administrator's to record, and a live Person of this Company. Core's
+  // own rules and sentences, so all three doors refuse alike (src/areas/core/building-owner.ts).
+  //
+  // The Building is checked FIRST, by its own read, even though `attachBuildingRole` checks it again:
+  // a call naming another Company's building answered `BuildingNotFoundError` before this field
+  // existed, and that answer is recorded (ADR-018), so this change is not the place to move it. It is
+  // not about secrecy - `companyId` comes from the token on every HTTP path, so the admin check can
+  // only fail on the role - and core orders the two the other way round in its own writes.
+  assertOwnerGiven("SALES_BUILDING_ATTACHMENT", { ownerPersonId: args.ownerPersonId });
+  await assertBuilding(db, args.companyId, args.buildingId);
+  assertCompanyAdmin(args.actor, args.companyId, "SALES_BUILDING_ATTACHMENT");
+  await assertOwnerPerson(db, args.companyId, "SALES_BUILDING_ATTACHMENT", args.ownerPersonId);
   return attachBuildingRole(db, { companyId: args.companyId, buildingId: args.buildingId, kind: "SALES_BUILDING_ATTACHMENT", effectiveFrom: args.effectiveFrom }, {
     periods: () => listSalesBuildingAttachmentPeriods(db, args.companyId, args.buildingId),
     create: (effectiveFrom) =>
@@ -84,6 +110,11 @@ export async function openSalesBuildingAttachment(db: Db, args: OpenSalesBuildin
           offerTerms: args.offerTerms ?? null,
           description: args.description ?? null,
           viewingArrangements: args.viewingArrangements ?? null,
+          ownerPersonId: args.ownerPersonId,
+          // Somebody was asked and answered. The constant is honest HERE, unlike on the pm period row:
+          // this function cannot reach this line without an owner (the refusals are at its top and the
+          // id is written on this same row), so RECORDED with nothing behind it is unreachable.
+          ownerOrigin: "RECORDED",
           attachedByUserId: args.byUserId ?? null,
           detachedByUserId: null,
         },
@@ -167,7 +198,7 @@ export async function attachSalesBuilding(db: Db, args: AttachSalesBuilding) {
 }
 
 /** What may be amended on the open period. Not `currency`: it is the Company's, set once on the tick (ledger review F3). */
-export type SalesBuildingPatch = Partial<Pick<OpenSalesBuildingAttachment, "sellMode" | "capacity" | "costMinor" | "askingPriceMinor" | "offerTerms" | "description" | "viewingArrangements">>;
+export type SalesBuildingPatch = Partial<Pick<OpenSalesBuildingAttachment, "sellMode" | "capacity" | "costMinor" | "askingPriceMinor" | "offerTerms" | "description" | "viewingArrangements" | "ownerPersonId">>;
 
 /**
  * The open period's descriptive fields. Its Building, dates and currency never change here. The row
@@ -175,8 +206,12 @@ export type SalesBuildingPatch = Partial<Pick<OpenSalesBuildingAttachment, "sell
  * change with that before-image, which is the only history a changed cost or asking price has
  * (ledger review F3).
  */
-export async function updateSalesBuildingAttachment(db: Db, args: { companyId: string; buildingId: string; fields: SalesBuildingPatch }) {
+export async function updateSalesBuildingAttachment(db: Db, args: { companyId: string; buildingId: string; fields: SalesBuildingPatch; actor: BuildingOwnerActor }) {
   await assertBuilding(db, args.companyId, args.buildingId);
+  // The administrator's, in the service as well as at the route - and this is the path that changes
+  // WHO THE COMPANY SELLS FOR. It was the one write in this group with no service-level check, which
+  // was not a principle but an asymmetry: the attach beside it checks in both places.
+  assertCompanyAdmin(args.actor, args.companyId, "SALES_BUILDING_ATTACHMENT");
   const open = openPeriod(await listSalesBuildingAttachmentPeriods(db, args.companyId, args.buildingId));
   if (!open) throw new BuildingRoleRuleError("NOT_ATTACHED", "This building is not in Real Estate.");
   const f = args.fields;
@@ -188,6 +223,14 @@ export async function updateSalesBuildingAttachment(db: Db, args: { companyId: s
   if (f.offerTerms !== undefined) patch.offerTerms = f.offerTerms;
   if (f.description !== undefined) patch.description = f.description;
   if (f.viewingArrangements !== undefined) patch.viewingArrangements = f.viewingArrangements;
+  // The seller is UNDATED (§10.4), so a change is an amend in place and the before-image returned
+  // below IS its history: the caller's audit row is where "who it was" lives. The Person is checked
+  // again here, because this door is reached without the attach.
+  if (f.ownerPersonId !== undefined) {
+    assertOwnerGiven("SALES_BUILDING_ATTACHMENT", { ownerPersonId: f.ownerPersonId });
+    await assertOwnerPerson(db, args.companyId, "SALES_BUILDING_ATTACHMENT", f.ownerPersonId);
+    patch.ownerPersonId = f.ownerPersonId;
+  }
   const attachment = await db.salesBuildingAttachment.update({ where: { id: open.id }, data: { ...patch } });
   return { before: open, attachment };
 }
@@ -294,6 +337,15 @@ export type SalesBuildingPeriodView = {
   soldCount: number;
   /** The sum of their agreed prices: the price sold, never stored. */
   soldTotalMinor: number;
+  /** The SELLER on record, and their name for the screen (section 10.4: record them, SHOW them). */
+  ownerPersonId: string | null;
+  ownerName: string | null;
+  ownerIsCompanySelf: boolean;
+  /**
+   * RECORDED or NOT_ASKED (schema `BuildingOwnerOrigin`): returned so a screen can tell "nobody was
+   * ever asked about this period" from "the seller went missing", which read the same before it existed.
+   */
+  ownerOrigin: BuildingOwnerOrigin;
 };
 
 const time = (d: Date | null | undefined) => (d ? d.getTime() : Number.POSITIVE_INFINITY);
@@ -318,6 +370,11 @@ export async function readSalesBuildingPeriods(db: Db, companyId: string, buildi
   const unitIds = (await everyUnitOfBuilding(db, companyId, buildingId)).map((u) => u.id);
   const items = unitIds.length ? await db.salesInventoryItem.findMany({ where: { companyId, unitId: { in: unitIds } } }) : [];
   const closings = await closingsOnUnits(db, companyId, unitIds);
+  // The sellers of these periods, by one read, so a screen gets a name and not an id. A period that
+  // predates the field has none, and that is answered as null rather than as a blank name.
+  const sellerIds = [...new Set(periods.map((p) => p.ownerPersonId).filter((id): id is string => !!id))];
+  const sellers = sellerIds.length ? await db.person.findMany({ where: { id: { in: sellerIds }, companyId }, select: { id: true, name: true, isCompanySelf: true } }) : [];
+  const sellerOf = new Map(sellers.map((x) => [x.id, x]));
   const counted = new Set<string>();
   return periods.map((p) => {
     const from = p.effectiveFrom.getTime();
@@ -340,6 +397,10 @@ export async function readSalesBuildingPeriods(db: Db, companyId: string, buildi
       unitCount: inPeriod.size,
       soldCount: sold.length,
       soldTotalMinor: sold.reduce((sum, c) => sum + c.agreedPriceMinor, 0),
+      ownerPersonId: p.ownerPersonId ?? null,
+      ownerName: p.ownerPersonId ? (sellerOf.get(p.ownerPersonId)?.name ?? null) : null,
+      ownerIsCompanySelf: p.ownerPersonId ? (sellerOf.get(p.ownerPersonId)?.isCompanySelf ?? false) : false,
+      ownerOrigin: p.ownerOrigin,
     };
   });
 }

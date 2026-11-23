@@ -11,11 +11,21 @@ import { attachSalesBuilding, closeSalesBuildingAttachment, openSalesBuildingAtt
  */
 
 const C = "c0000000000000000000000a";
+/**
+ * The SELLER, required with the tick since the owner's ruling of 18 November 2026, 21:10
+ * (BUILDINGS-AND-OWNERS section 10.2: one owner record, and the kind is the attachment). A core
+ * Person, seeded below because the write checks it is this company's and live, and the administrator
+ * who recorded it.
+ */
+const SELLER = "d0000000000000000000000a";
+const SELLER_ACTOR = { userId: "u1", role: "ADMIN", companyId: C };
+
 const d = (s: string) => new Date(`${s}T00:00:00.000Z`);
-const base = { companyId: C, sellMode: "UNIT_BY_UNIT" as const, capacity: "PRINCIPAL" as const, currency: "USD" };
+const base = { companyId: C, ownerPersonId: SELLER, actor: SELLER_ACTOR, sellMode: "UNIT_BY_UNIT" as const, capacity: "PRINCIPAL" as const, currency: "USD" };
 
 function setup() {
   const fake = new FakePrisma({ schema: true });
+  fake.seed("person", { id: SELLER, companyId: C, kind: "INDIVIDUAL", origin: "RECORDED", isCompanySelf: false, name: "Hodan Yusuf", isDeleted: false });
   const building = fake.seed("building", { companyId: C, name: "Hodan Tower", isDeleted: false });
   for (const unitNumber of ["101", "102"]) fake.seed("unit", { companyId: C, buildingId: building.id, unitNumber, floorNumber: 1, isDeleted: false });
   return { fake, buildingId: building.id as string, run: fake.runner.$transaction };

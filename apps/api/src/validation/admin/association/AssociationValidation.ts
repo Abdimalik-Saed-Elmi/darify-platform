@@ -1,4 +1,20 @@
 import { z } from "zod";
+import { quotaBasisPointsField } from "@/areas/core/quota.validation";
+/*
+ * THE SCHEMA OWNS ITS OWN LIST OF BASIS NAMES, and does not import it from the assoc area.
+ *
+ * This read `import { QUOTA_BASES } from "@/areas/assoc/quota-basis"` for one afternoon, and
+ * module-switch-proof.test.ts caught it: a static scan there refuses any file outside the switched
+ * route files, the handover and the Unit's history from importing assoc or sales code, so that a
+ * company without the module cannot reach it by another path. A three-string constant in a zod enum
+ * is harmless at runtime - the guard's own "every route refused when off, no model touched" cases
+ * stayed green - but widening a guard for a convenience import is how a guard stops being one.
+ *
+ * So the dependency is inverted and `quota-basis-names.test.ts` holds the two lists to each other,
+ * which is the pattern harness/catch-up-labels.mjs already uses for the two catch-up label maps:
+ * compare membership, not text, and fail when one side gains a name the other does not have.
+ */
+export const QUOTA_BASIS_NAMES = ["AREA", "EQUAL", "VALUE"] as const;
 
 const objectId = (label: string) => z.string().trim().regex(/^[a-f0-9]{24}$/i, `${label} must be a valid id`);
 
@@ -25,9 +41,48 @@ const quota = z.object({
    *
    * No upper bound here, deliberately - the service's range rule carries it, and a second rule in
    * two places is how they drift apart.
+   *
+   * `.min(1)`, 18 November 2026 (the quota tool, stage one, item 4): THE SCHEMA NOW SAYS WHAT THE
+   * SERVICE DOES. It said `.min(0)` and the service refuses `< 1`, so a zero parsed here and was
+   * refused one layer down - the schema promised something the system would not do. Where the two
+   * disagree the service wins, so the bound moved to the service's. This does NOT settle whether a
+   * Unit may hold no share: that is still the owner's question (TO-OWNER), and if he rules that it
+   * may, `quotaScheduleFailures` changes first and this bound follows it. Exported as one object so
+   * the building attachment uses the same bound rather than a copy of it.
    */
-  basisPoints: z.number().int("Quota must be a whole number of basis points").min(0, "A quota cannot be negative"),
+  // The bound itself is written ONCE, in core, and the handover door imports the same field (the
+  // review, 18 November 2026: the handover had been given its own typed-out copy of `.min(1)`).
+  basisPoints: quotaBasisPointsField,
 });
+export const quotaLineSchema = quota;
+
+/*
+ * THE QUOTA TOOL, STAGE ONE (the owner, 18 November 2026): "Never ask a person for a percentage. Ask
+ * for the thing the percentage is computed from." A schedule given by its BASIS:
+ *   - AREA:  list the Units; each one's recorded size is read by the service. No number is typed.
+ *   - EQUAL: list the Units. No number is typed.
+ *   - VALUE: list the Units, each with the `value` a person typed (more than zero).
+ * Unknown keys are refused, never ignored: a mistyped field must not look saved. The service holds
+ * the same rules (a background caller does not pass through here).
+ */
+export const quotaBasisSchema = z
+  .object({
+    basis: z.enum(QUOTA_BASIS_NAMES),
+    units: z
+      .array(z.object({ unitId: objectId("Unit"), value: z.number().finite().positive("A value must be more than zero").optional() }).strict())
+      .min(1, "List every Unit of the Association"),
+  })
+  .strict()
+  .superRefine((b, ctx) => {
+    b.units.forEach((u, i) => {
+      if (b.basis === "VALUE" && u.value === undefined) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["units", i, "value"], message: "Type a value for every Unit" });
+      if (b.basis !== "VALUE" && u.value !== undefined) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["units", i, "value"], message: "A value is typed only on the VALUE basis" });
+    });
+  });
+
+/** The schedule is given one way: as figures (`quotas`) or by a basis (`quotaBasis`). */
+const oneSchedule = (b: { quotas?: unknown[]; quotaBasis?: unknown }) => ((b.quotas?.length ?? 0) > 0) !== (b.quotaBasis !== undefined);
+const ONE_SCHEDULE = { message: "Give the quota schedule by a basis (quotaBasis) or as figures (quotas): one of the two", path: ["quotas"] };
 
 const periodApportionment = z.enum(["WHOLE_PERIOD", "PRO_RATA"]);
 
@@ -38,8 +93,9 @@ export const associationCreateSchema = z.object({
   moneyAccountId: objectId("Money account").optional().nullable(),
   /** The day the Units join and the first quota schedule takes effect. */
   effectiveFrom: z.coerce.date(),
-  quotas: z.array(quota).min(1, "At least one Unit with its quota is required"),
-});
+  quotas: z.array(quota).optional(),
+  quotaBasis: quotaBasisSchema.optional(),
+}).refine(oneSchedule, ONE_SCHEDULE);
 
 export const associationUpdateSchema = z
   .object({
@@ -56,8 +112,23 @@ export const membershipChangeSchema = z.object({
   attach: z.array(objectId("Unit")).optional(),
   detach: z.array(objectId("Unit")).optional(),
   /** The complete new schedule for every Unit in the Association from effectiveFrom. */
-  quotas: z.array(quota).min(1, "The new quota schedule is required"),
-});
+  quotas: z.array(quota).optional(),
+  /** ... or the same schedule by its basis; `units` names every Unit in the Association from effectiveFrom. */
+  quotaBasis: quotaBasisSchema.optional(),
+}).refine(oneSchedule, ONE_SCHEDULE);
+
+/**
+ * POST /associations/quota-preview: computes, saves nothing. `associationId` for an existing
+ * Association (with the `attach` / `detach` the save would carry); left out for one not yet created.
+ */
+export const quotaPreviewSchema = z
+  .object({
+    associationId: objectId("Association").optional(),
+    attach: z.array(objectId("Unit")).optional(),
+    detach: z.array(objectId("Unit")).optional(),
+    quotaBasis: quotaBasisSchema,
+  })
+  .strict();
 
 export const asOfQuerySchema = z.object({ asOf: z.coerce.date().optional() });
 

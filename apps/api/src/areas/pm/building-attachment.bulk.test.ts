@@ -6,7 +6,7 @@ vi.mock("@/lib/prisma", () => ({ default: {} }));
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { attachRentalUnit } from "./rental-unit.service";
-import { attachPmBuilding, changePmBuildingUnits, endPmBuilding, readPmBuildingPeriods } from "./building-attachment.service";
+import { attachPmBuilding, changePmBuildingUnits, closePmBuildingAttachment, endPmBuilding, openPmBuildingAttachment, readPmBuildingPeriods } from "./building-attachment.service";
 import { pmBuildingAttachSchema, pmBuildingEndSchema, pmBuildingUnitsSchema } from "./building-attachment.validation";
 
 /**
@@ -20,6 +20,15 @@ import { pmBuildingAttachSchema, pmBuildingEndSchema, pmBuildingUnitsSchema } fr
  */
 
 const C = "c0000000000000000000000a";
+/**
+ * The building's owner, required with the tick since the owner's ruling of 18 November 2026,
+ * 21:10 (BUILDINGS-AND-OWNERS section 10): a core Person, and the administrator who recorded it.
+ * Seeded in the fixtures below, because the write checks the Person is this company's and live.
+ */
+const OWNER_ID = "d0000000000000000000000a";
+const PM_OWNER_ACTOR = { userId: "u1", role: "ADMIN", companyId: C };
+const PM_OWNER = { ownerPersonId: OWNER_ID, actor: PM_OWNER_ACTOR };
+
 const OTHER = "c000000000000000000000bb";
 const OWNER = "a0000000000000000000000a";
 const d = (s: string) => new Date(`${s}T00:00:00.000Z`);
@@ -30,6 +39,7 @@ const PM_RECORDS = ["managementMandate", "lease", "unitFeeSettings", "staffAssig
 
 function setup() {
   const fake = new FakePrisma({ schema: true });
+  fake.seed("person", { id: OWNER_ID, companyId: C, kind: "INDIVIDUAL", origin: "RECORDED", isCompanySelf: false, name: "Hodan Yusuf", isDeleted: false });
   fake.seed("company", { id: C, name: "Hamar Homes", currency: "USD", timezone: "Africa/Mogadishu", isActive: true, isDeleted: false });
   const building = fake.seed("building", { companyId: C, name: "Hodan Tower", isDeleted: false });
   const units: string[] = [];
@@ -73,7 +83,7 @@ describe("pm building attachment: the tick over a Building's Units (Brief 16 ite
     const before = env.pmRecords();
 
     // Given out of order and with a repeat: the answer is by Unit number, each Unit once.
-    const result = await run((tx) => attachPmBuilding(tx, { companyId: C, buildingId, effectiveFrom: d("2026-01-01"), unitIds: [four[3], four[0], four[2], four[1], four[0]], byUserId: "u1" }));
+    const result = await run((tx) => attachPmBuilding(tx, { owner: PM_OWNER, companyId: C, buildingId, effectiveFrom: d("2026-01-01"), unitIds: [four[3], four[0], four[2], four[1], four[0]], byUserId: "u1" }));
 
     expect(result.attachment).toMatchObject({ companyId: C, buildingId, effectiveTo: null, attachedByUserId: "u1", detachedByUserId: null });
     expect(result.attachment.effectiveFrom.toISOString()).toBe(iso("2026-01-01"));
@@ -95,39 +105,112 @@ describe("pm building attachment: the tick over a Building's Units (Brief 16 ite
 
     // The read, in exactly the contract's shape.
     const periods = await readPmBuildingPeriods(env.db, C, buildingId);
-    expect(periods).toEqual([{ id: result.attachment.id, effectiveFrom: iso("2026-01-01"), effectiveTo: null, unitCount: 4, unitIds: four }]);
-    expect(Object.keys(periods[0]).sort()).toEqual(["effectiveFrom", "effectiveTo", "id", "unitCount", "unitIds"]);
+    // The owner is part of that shape since the owner's ruling of 18 November 2026, 21:10 (section
+    // 10.4: record them, SHOW them). `ownerFrom` is the day the owner on record took the building,
+    // which is the tick's own day on a first tick.
+    expect(periods).toEqual([
+      {
+        id: result.attachment.id,
+        effectiveFrom: iso("2026-01-01"),
+        effectiveTo: null,
+        unitCount: 4,
+        unitIds: four,
+        ownerPersonId: OWNER_ID,
+        ownerName: "Hodan Yusuf",
+        ownerIsCompanySelf: false,
+        ownerFrom: iso("2026-01-01"),
+        // Somebody was asked and answered, so the row says so: a query for "attachments nobody was
+        // ever asked about" must not hand this one back.
+        ownerOrigin: "RECORDED",
+      },
+    ]);
+    expect(Object.keys(periods[0]).sort()).toEqual([
+      "effectiveFrom",
+      "effectiveTo",
+      "id",
+      "ownerFrom",
+      "ownerIsCompanySelf",
+      "ownerName",
+      "ownerOrigin",
+      "ownerPersonId",
+      "unitCount",
+      "unitIds",
+    ]);
+    // The row itself, not the read: RECORDED and an owner row, written in one transaction.
+    expect(fake.all("pmBuildingAttachment")[0]).toMatchObject({ ownerOrigin: "RECORDED" });
+    expect(fake.all("pmBuildingOwner")).toHaveLength(1);
 
     // Property Management does not move: no Mandate, Lease, fee setting, staff assignment or money row.
     expect(env.pmRecords()).toBe(before);
   });
 
+  /**
+   * THE SERVICE IS THE GATE, not only the handler. A background job, a bulk import or a second
+   * controller never passes a request schema, and the column is optional only so the field could be
+   * added to rows that already exist - so the refusal is proved HERE, where nothing but the service
+   * runs. The first version of this work had the rule in core and the field on the form with nothing
+   * in between, and a reviewer found it by probing the schemas; the route-level proof is in
+   * src/routes/admin/building/pm-building-owner.test.ts.
+   */
+  it("refuses a tick with no owner, from the service itself, and writes nothing at all", async () => {
+    const env = setup();
+    const { fake, buildingId, units, run } = env;
+    for (const owner of [{ ownerPersonId: "", actor: PM_OWNER_ACTOR }, { ownerPersonId: "   ", actor: PM_OWNER_ACTOR }]) {
+      const r = await refusal(run((tx) => attachPmBuilding(tx, { owner, companyId: C, buildingId, effectiveFrom: d("2026-01-01"), unitIds: [units[0]] })));
+      expect(r.code).toBe("OWNER_REQUIRED");
+      expect(String(r.message)).toContain("This company owns it");
+    }
+    expect(fake.all("pmBuildingAttachment")).toEqual([]);
+    expect(fake.all("pmBuildingOwner")).toEqual([]);
+    expect(fake.all("rentalUnit")).toEqual([]);
+    expect(fake.all("unitEvent")).toEqual([]);
+  });
+
+  /**
+   * THE PAIR THE MARKER EXISTS TO MAKE IMPOSSIBLE: a row saying RECORDED with no owner behind it. The
+   * period row's own writer takes `ownerRecorded` as a parameter rather than writing the constant, so
+   * a caller that opens a period WITHOUT recording an owner gets NOT_ASKED - which is true of it - and
+   * `attachPmBuilding`, the only caller that records one, is the only one that passes true.
+   */
+  it("a period opened without an owner says NOT_ASKED; only the tick that records one says RECORDED", async () => {
+    const { fake, buildingId, units, run } = setup();
+    await run((tx) => openPmBuildingAttachment(tx, { companyId: C, buildingId, effectiveFrom: d("2026-01-01") }));
+    expect(fake.all("pmBuildingAttachment")[0]).toMatchObject({ ownerOrigin: "NOT_ASKED" });
+    expect(fake.all("pmBuildingOwner")).toEqual([]);
+    await run((tx) => closePmBuildingAttachment(tx, { companyId: C, buildingId, effectiveTo: d("2026-02-01") }));
+    await run((tx) => attachPmBuilding(tx, { owner: PM_OWNER, companyId: C, buildingId, effectiveFrom: d("2026-02-01"), unitIds: [units[0]] }));
+    const rows = fake.all("pmBuildingAttachment");
+    expect(rows.map((r) => r.ownerOrigin)).toEqual(["NOT_ASKED", "RECORDED"]);
+    // ...and the RECORDED one has an owner row behind it, which is the whole claim.
+    expect(fake.all("pmBuildingOwner")).toHaveLength(1);
+  });
+
   it("refuses a Unit of another Building, naming it by number, and writes nothing", async () => {
     const env = setup();
     const { fake, buildingId, units, run } = env;
-    const r = await refusal(run((tx) => attachPmBuilding(tx, { companyId: C, buildingId, effectiveFrom: d("2026-01-01"), unitIds: [units[0], env.unitElsewhere] })));
+    const r = await refusal(run((tx) => attachPmBuilding(tx, { owner: PM_OWNER, companyId: C, buildingId, effectiveFrom: d("2026-01-01"), unitIds: [units[0], env.unitElsewhere] })));
     expect(r.code).toBe("UNIT_NOT_IN_BUILDING");
     expect(r.message).toMatch(/Unit 201 is not in this building/);
     expect(r.details).toMatchObject({ units: [{ unitId: env.unitElsewhere, unitNumber: "201" }] });
     for (const model of ["pmBuildingAttachment", "rentalUnit", "unitEvent"]) expect(fake.all(model), model).toEqual([]);
 
     // Another Company's Unit is refused the same way and is never named.
-    const other = await refusal(run((tx) => attachPmBuilding(tx, { companyId: C, buildingId, effectiveFrom: d("2026-01-01"), unitIds: [env.theirs] })));
+    const other = await refusal(run((tx) => attachPmBuilding(tx, { owner: PM_OWNER, companyId: C, buildingId, effectiveFrom: d("2026-01-01"), unitIds: [env.theirs] })));
     expect(other.code).toBe("UNIT_NOT_IN_BUILDING");
     expect(other.message).not.toMatch(/909/);
     expect(other.details).toMatchObject({ units: [{ unitId: env.theirs, unitNumber: null }] });
     // A deleted Unit of the Building is not a live Unit of it.
     const gone = fake.seed("unit", { companyId: C, buildingId, unitNumber: "111", floorNumber: 1, isDeleted: true });
-    expect((await refusal(run((tx) => attachPmBuilding(tx, { companyId: C, buildingId, effectiveFrom: d("2026-01-01"), unitIds: [gone.id as string] })))).code).toBe("UNIT_NOT_IN_BUILDING");
+    expect((await refusal(run((tx) => attachPmBuilding(tx, { owner: PM_OWNER, companyId: C, buildingId, effectiveFrom: d("2026-01-01"), unitIds: [gone.id as string] })))).code).toBe("UNIT_NOT_IN_BUILDING");
     // And a Building of another Company is not found at all.
-    expect((await refusal(run((tx) => attachPmBuilding(tx, { companyId: OTHER, buildingId, effectiveFrom: d("2026-01-01"), unitIds: [units[0]] })))).code).toBe("BuildingNotFoundError");
+    expect((await refusal(run((tx) => attachPmBuilding(tx, { owner: PM_OWNER, companyId: OTHER, buildingId, effectiveFrom: d("2026-01-01"), unitIds: [units[0]] })))).code).toBe("BuildingNotFoundError");
     for (const model of ["pmBuildingAttachment", "rentalUnit", "unitEvent"]) expect(fake.all(model), model).toEqual([]);
   });
 
   it("refuses a second open period with the core code, and writes no RentalUnit row for it", async () => {
     const { fake, buildingId, units, run } = setup();
-    await run((tx) => attachPmBuilding(tx, { companyId: C, buildingId, effectiveFrom: d("2026-01-01"), unitIds: [units[0]] }));
-    expect((await refusal(run((tx) => attachPmBuilding(tx, { companyId: C, buildingId, effectiveFrom: d("2026-02-01"), unitIds: [units[1]] })))).code).toBe("ALREADY_ATTACHED");
+    await run((tx) => attachPmBuilding(tx, { owner: PM_OWNER, companyId: C, buildingId, effectiveFrom: d("2026-01-01"), unitIds: [units[0]] }));
+    expect((await refusal(run((tx) => attachPmBuilding(tx, { owner: PM_OWNER, companyId: C, buildingId, effectiveFrom: d("2026-02-01"), unitIds: [units[1]] })))).code).toBe("ALREADY_ATTACHED");
     expect(fake.all("pmBuildingAttachment")).toHaveLength(1);
     expect(fake.all("rentalUnit")).toHaveLength(1);
   });
@@ -137,13 +220,13 @@ describe("pm building attachment: ending the period (contract 3.3, round-10 defa
   it("refuses while an attached Unit has an active Lease, naming the Unit, and changes nothing", async () => {
     const env = setup();
     const { fake, buildingId, units, run } = env;
-    await run((tx) => attachPmBuilding(tx, { companyId: C, buildingId, effectiveFrom: d("2026-01-01"), unitIds: [units[0], units[1]] }));
+    await run((tx) => attachPmBuilding(tx, { owner: PM_OWNER, companyId: C, buildingId, effectiveFrom: d("2026-01-01"), unitIds: [units[0], units[1]] }));
     fake.seed("lease", { companyId: C, unitId: units[1], startDate: d("2026-02-01"), endDate: null, rentAmount: 500, status: "ACTIVE", occupantType: "TENANT", isDeleted: false });
     // A Lease on a Unit of the Building that is NOT in PM under this path does not count.
     fake.seed("lease", { companyId: C, unitId: units[9], startDate: d("2026-02-01"), endDate: null, rentAmount: 400, status: "ACTIVE", occupantType: "TENANT", isDeleted: false });
     const before = JSON.stringify([fake.all("pmBuildingAttachment"), fake.all("rentalUnit"), fake.all("unitEvent"), fake.all("lease")]);
 
-    const r = await refusal(run((tx) => endPmBuilding(tx, { companyId: C, buildingId, effectiveTo: d("2026-04-01"), byUserId: "u2" })));
+    const r = await refusal(run((tx) => endPmBuilding(tx, { actor: PM_OWNER_ACTOR, companyId: C, buildingId, effectiveTo: d("2026-04-01"), byUserId: "u2" })));
     expect(r.code).toBe("BUILDING_HAS_OPEN_LETTINGS");
     expect(r.message).toMatch(/Unit 102 has an active or pending lease/);
     expect(r.message).not.toMatch(/Unit 101|Unit 110/);
@@ -155,7 +238,7 @@ describe("pm building attachment: ending the period (contract 3.3, round-10 defa
   it("refuses for a PENDING Lease, an unpaid Invoice and an owner balance not paid out, each named", async () => {
     const env = setup();
     const { fake, buildingId, units, run } = env;
-    await run((tx) => attachPmBuilding(tx, { companyId: C, buildingId, effectiveFrom: d("2026-01-01"), unitIds: [units[0], units[1], units[2], units[3]] }));
+    await run((tx) => attachPmBuilding(tx, { owner: PM_OWNER, companyId: C, buildingId, effectiveFrom: d("2026-01-01"), unitIds: [units[0], units[1], units[2], units[3]] }));
     // 101: a Lease not yet started.
     fake.seed("lease", { companyId: C, unitId: units[0], startDate: d("2026-06-01"), endDate: null, rentAmount: 500, status: "PENDING", occupantType: "TENANT", isDeleted: false });
     // 102: an Invoice with a balance (a paid one and a cancelled one beside it do not count).
@@ -168,7 +251,7 @@ describe("pm building attachment: ending the period (contract 3.3, round-10 defa
     fake.seed("ownerLedgerTransaction", { companyId: C, ownerId: OWNER, unitId: units[2], type: "RENT_INCOME", amount: 120, runningBalance: 120, isDeleted: false });
     // 104: nothing open.
 
-    const r = await refusal(run((tx) => endPmBuilding(tx, { companyId: C, buildingId, effectiveTo: d("2026-04-01") })));
+    const r = await refusal(run((tx) => endPmBuilding(tx, { actor: PM_OWNER_ACTOR, companyId: C, buildingId, effectiveTo: d("2026-04-01") })));
     expect(r.code).toBe("BUILDING_HAS_OPEN_LETTINGS");
     expect(r.details).toMatchObject({
       units: [
@@ -188,10 +271,10 @@ describe("pm building attachment: ending the period (contract 3.3, round-10 defa
     const env = setup();
     const { fake, buildingId, units, run } = env;
     const four = [units[0], units[2], units[4], units[6]];
-    const first = await run((tx) => attachPmBuilding(tx, { companyId: C, buildingId, effectiveFrom: d("2026-01-01"), unitIds: four, byUserId: "u1" }));
+    const first = await run((tx) => attachPmBuilding(tx, { owner: PM_OWNER, companyId: C, buildingId, effectiveFrom: d("2026-01-01"), unitIds: four, byUserId: "u1" }));
     const before = env.pmRecords();
 
-    const ended = await run((tx) => endPmBuilding(tx, { companyId: C, buildingId, effectiveTo: d("2026-04-01"), byUserId: "u2" }));
+    const ended = await run((tx) => endPmBuilding(tx, { actor: PM_OWNER_ACTOR, companyId: C, buildingId, effectiveTo: d("2026-04-01"), byUserId: "u2" }));
     expect(ended.attachment).toMatchObject({ id: first.attachment.id, detachedByUserId: "u2" });
     expect(ended.attachment.effectiveTo?.toISOString()).toBe(iso("2026-04-01"));
     expect(ended.detached).toEqual(four);
@@ -205,29 +288,31 @@ describe("pm building attachment: ending the period (contract 3.3, round-10 defa
     expect(fake.all("pmBuildingAttachment")).toHaveLength(1);
     expect(fake.all("unitEvent").map((e) => e.type)).toEqual([...Array(4).fill("ROLE_ATTACHED"), ...Array(4).fill("ROLE_DETACHED")]);
     // Ended twice is refused by the core rule.
-    expect((await refusal(run((tx) => endPmBuilding(tx, { companyId: C, buildingId, effectiveTo: d("2026-04-02") })))).code).toBe("ALREADY_DETACHED");
+    expect((await refusal(run((tx) => endPmBuilding(tx, { actor: PM_OWNER_ACTOR, companyId: C, buildingId, effectiveTo: d("2026-04-02") })))).code).toBe("ALREADY_DETACHED");
 
     // Attached again, with two Units: a new period row and new Unit rows; the old ones are untouched.
-    const second = await run((tx) => attachPmBuilding(tx, { companyId: C, buildingId, effectiveFrom: d("2026-05-01"), unitIds: [units[0], units[1]] }));
+    const second = await run((tx) => attachPmBuilding(tx, { owner: PM_OWNER, companyId: C, buildingId, effectiveFrom: d("2026-05-01"), unitIds: [units[0], units[1]] }));
     expect(second.attachment.id).not.toBe(first.attachment.id);
     expect(fake.all("pmBuildingAttachment")).toHaveLength(2);
     expect(fake.all("pmBuildingAttachment").find((p) => p.id === first.attachment.id)).toMatchObject({ detachedByUserId: "u2" });
     expect(fake.all("rentalUnit")).toHaveLength(6);
     expect(openRows(fake, "rentalUnit").map((r) => r.unitId).sort()).toEqual([units[0], units[1]].sort());
 
+    // The ENDED period keeps the owner it had, and the new one has its own: the owner period was
+    // closed with the attachment and a new one opened with the re-tick. Nothing was rewritten.
     expect(await readPmBuildingPeriods(env.db, C, buildingId)).toEqual([
-      { id: first.attachment.id, effectiveFrom: iso("2026-01-01"), effectiveTo: iso("2026-04-01"), unitCount: 4, unitIds: four },
-      { id: second.attachment.id, effectiveFrom: iso("2026-05-01"), effectiveTo: null, unitCount: 2, unitIds: [units[0], units[1]] },
+      { id: first.attachment.id, effectiveFrom: iso("2026-01-01"), effectiveTo: iso("2026-04-01"), unitCount: 4, unitIds: four, ownerPersonId: OWNER_ID, ownerName: "Hodan Yusuf", ownerIsCompanySelf: false, ownerFrom: iso("2026-01-01"), ownerOrigin: "RECORDED" },
+      { id: second.attachment.id, effectiveFrom: iso("2026-05-01"), effectiveTo: null, unitCount: 2, unitIds: [units[0], units[1]], ownerPersonId: OWNER_ID, ownerName: "Hodan Yusuf", ownerIsCompanySelf: false, ownerFrom: iso("2026-05-01"), ownerOrigin: "RECORDED" },
     ]);
     // A re-attach inside the ended period is refused (history is never rewritten).
-    await run((tx) => endPmBuilding(tx, { companyId: C, buildingId, effectiveTo: d("2026-06-01") }));
-    expect((await refusal(run((tx) => attachPmBuilding(tx, { companyId: C, buildingId, effectiveFrom: d("2026-05-15"), unitIds: [units[0]] })))).code).toBe("ATTACH_INSIDE_PAST_PERIOD");
+    await run((tx) => endPmBuilding(tx, { actor: PM_OWNER_ACTOR, companyId: C, buildingId, effectiveTo: d("2026-06-01") }));
+    expect((await refusal(run((tx) => attachPmBuilding(tx, { owner: PM_OWNER, companyId: C, buildingId, effectiveFrom: d("2026-05-15"), unitIds: [units[0]] })))).code).toBe("ATTACH_INSIDE_PAST_PERIOD");
     expect(env.pmRecords()).toBe(before);
   });
 
   it("refuses to end a Building that is not in Property Management", async () => {
     const { buildingId, run } = setup();
-    expect((await refusal(run((tx) => endPmBuilding(tx, { companyId: C, buildingId, effectiveTo: d("2026-04-01") })))).code).toBe("NOT_ATTACHED");
+    expect((await refusal(run((tx) => endPmBuilding(tx, { actor: PM_OWNER_ACTOR, companyId: C, buildingId, effectiveTo: d("2026-04-01") })))).code).toBe("NOT_ATTACHED");
   });
 });
 
@@ -235,7 +320,7 @@ describe("pm building attachment: changing the Units under the open period (cont
   it("adds and takes out Units through the per-unit functions; the period row is not written", async () => {
     const env = setup();
     const { fake, buildingId, units, run } = env;
-    const first = await run((tx) => attachPmBuilding(tx, { companyId: C, buildingId, effectiveFrom: d("2026-01-01"), unitIds: [units[0], units[1]] }));
+    const first = await run((tx) => attachPmBuilding(tx, { owner: PM_OWNER, companyId: C, buildingId, effectiveFrom: d("2026-01-01"), unitIds: [units[0], units[1]] }));
     const periodBefore = JSON.stringify(fake.all("pmBuildingAttachment"));
 
     const changed = await run((tx) => changePmBuildingUnits(tx, { companyId: C, buildingId, effectiveFrom: d("2026-03-01"), attach: [units[2], units[0]], detach: [units[1]], byUserId: "u3" }));
@@ -251,7 +336,7 @@ describe("pm building attachment: changing the Units under the open period (cont
     const env = setup();
     const { fake, buildingId, units, run } = env;
     expect((await refusal(run((tx) => changePmBuildingUnits(tx, { companyId: C, buildingId, effectiveFrom: d("2026-03-01"), attach: [units[0]] })))).code).toBe("NOT_ATTACHED");
-    await run((tx) => attachPmBuilding(tx, { companyId: C, buildingId, effectiveFrom: d("2026-01-01"), unitIds: [units[0], units[1]] }));
+    await run((tx) => attachPmBuilding(tx, { owner: PM_OWNER, companyId: C, buildingId, effectiveFrom: d("2026-01-01"), unitIds: [units[0], units[1]] }));
     fake.seed("lease", { companyId: C, unitId: units[1], startDate: d("2026-02-01"), endDate: null, rentAmount: 500, status: "ACTIVE", occupantType: "TENANT", isDeleted: false });
     const before = JSON.stringify([fake.all("rentalUnit"), fake.all("unitEvent")]);
 

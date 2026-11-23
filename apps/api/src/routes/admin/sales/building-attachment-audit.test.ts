@@ -21,6 +21,12 @@ import { salesController } from "./Sales.Routes";
 import { buildingAttachmentUpdateSchema, buildingAttachSchema } from "@/areas/sales/sales.validation";
 
 const C = "c0000000000000000000000a";
+/**
+ * The SELLER, required on the tick since the owner's ruling of 18 November 2026, 21:10 (section 10.2:
+ * one owner record, and the kind is the attachment). Seeded below, because the handler resolves it
+ * before it opens the transaction and the service checks it is this company's and live.
+ */
+const SELLER = "d0000000000000000000000a";
 
 function call(handler: (req: Request, res: Response) => unknown, params: object, body: object = {}) {
   let status = 200;
@@ -40,7 +46,7 @@ function call(handler: (req: Request, res: Response) => unknown, params: object,
 }
 
 let buildingId: string;
-const tickBody = { effectiveFrom: "2026-01-01", sellMode: "UNIT_BY_UNIT", capacity: "PRINCIPAL", costMinor: 500_000_00, description: "Ten flats" };
+const tickBody = { effectiveFrom: "2026-01-01", sellMode: "UNIT_BY_UNIT", capacity: "PRINCIPAL", costMinor: 500_000_00, description: "Ten flats", ownerPersonId: SELLER };
 const audits = () => h.db.all("auditLog").filter((a) => a.entityType === "SALES_BUILDING_ATTACHMENT");
 const row = () => h.db.all("salesBuildingAttachment")[0];
 
@@ -49,6 +55,7 @@ beforeEach(() => {
   h.db.seed("company", { id: C, name: "Hamar Homes", currency: "USD", timezone: "Africa/Mogadishu" });
   buildingId = h.db.seed("building", { companyId: C, name: "Hodan Tower", isDeleted: false }).id as string;
   for (const unitNumber of ["101", "102"]) h.db.seed("unit", { companyId: C, buildingId, unitNumber, floorNumber: 1, isDeleted: false });
+  h.db.seed("person", { id: SELLER, companyId: C, kind: "INDIVIDUAL", origin: "RECORDED", isCompanySelf: false, name: "Hodan Yusuf", isDeleted: false });
 });
 
 describe("the sales building PATCH keeps the before-image (Brief 16 review F3)", () => {
@@ -96,6 +103,44 @@ describe("currency is the Company's, never the request's (Brief 16 review F3, AD
     // Beside another field it is refused whole: nothing is half-applied.
     expect((await call(salesController.updateBuildingAttachment, { buildingId }, { costMinor: 1, currency: "EUR" })).status).toBe(400);
     expect(JSON.stringify(row())).toBe(before);
+  });
+
+  /**
+   * THE SELLER, from the request body to the row (the owner's ruling of 18 November 2026, 21:10
+   * section 5). Here rather than in a file of its own, because this is where the sales tick is driven
+   * through its real handler. The first version of this work had the field on the form, the rule in
+   * core, and zod silently stripping it in between - so the body a form sends is what is driven.
+   */
+  it("the seller is required, recorded on the row, and changed with the before-image as its history", async () => {
+    // No seller: refused, and nothing is written.
+    const { ownerPersonId: _omit, ...noSeller } = tickBody;
+    const refused = await call(salesController.attachBuilding, { buildingId }, noSeller);
+    expect(refused.status).toBe(409);
+    expect(refused.body.code).toBe("OWNER_REQUIRED");
+    expect(String(refused.body.error)).toContain("seller");
+    expect(h.db.all("salesBuildingAttachment")).toEqual([]);
+    expect(h.db.all("salesInventoryItem")).toEqual([]);
+
+    // With a seller: recorded on the row and returned by the read, with their name.
+    expect((await call(salesController.attachBuilding, { buildingId }, tickBody)).status).toBe(201);
+    expect(row()).toMatchObject({ ownerPersonId: SELLER });
+    const listed = (await call(salesController.listBuildingAttachments, { buildingId })).body.data as { periods: Array<Record<string, unknown>> };
+    expect(listed.periods[0]).toMatchObject({ ownerPersonId: SELLER, ownerName: "Hodan Yusuf", ownerIsCompanySelf: false });
+
+    // The seller is UNDATED (section 10.4), so a change is an amend in place and the audit row's
+    // before-image is where "who it was" lives.
+    const other = h.db.seed("person", { id: "d0000000000000000000000b", companyId: C, kind: "INDIVIDUAL", origin: "RECORDED", isCompanySelf: false, name: "Cali Nuur", isDeleted: false });
+    const patched = await call(salesController.updateBuildingAttachment, { buildingId }, { ownerPersonId: other.id });
+    expect(patched.status).toBe(200);
+    expect(row()).toMatchObject({ ownerPersonId: other.id });
+    const audit = audits().find((a) => a.action === "UPDATE");
+    expect((audit?.oldData as { ownerPersonId?: string })?.ownerPersonId).toBe(SELLER);
+    expect(String(audit?.description)).toContain("Cali Nuur");
+
+    // A seller who is not this company's live Person is refused, and the row does not move.
+    const theirs = h.db.seed("person", { id: "d00000000000000000000099", companyId: "c000000000000000000000bb", kind: "INDIVIDUAL", origin: "RECORDED", isCompanySelf: false, name: "Theirs", isDeleted: false });
+    expect((await call(salesController.updateBuildingAttachment, { buildingId }, { ownerPersonId: theirs.id })).body.code).toBe("OWNER_NOT_FOUND");
+    expect(row()).toMatchObject({ ownerPersonId: other.id });
   });
 
   it("the schemas: the tick's output has no currency; the PATCH's has none either, and still takes cost and asking price", () => {

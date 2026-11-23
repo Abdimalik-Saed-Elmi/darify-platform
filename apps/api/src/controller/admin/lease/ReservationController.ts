@@ -122,6 +122,8 @@ export const createPmReservationForUnit = async (req: Request, res: Response) =>
       depositMinor: b.depositMinor,
       moneyAccountId: b.moneyAccountId,
       paymentMethodId: b.paymentMethodId,
+      // The owner, 18 November 2026, 15:25 section 1: the named link this deposit consumes, if any.
+      reservationLinkId: b.reservationLinkId,
     });
     await createAuditLog({
       action: "CREATE",
@@ -130,7 +132,7 @@ export const createPmReservationForUnit = async (req: Request, res: Response) =>
       newData: data,
       companyId,
       userId: req.user?.id,
-      metadata: { module: "admin-reservations", unitId: unit.id },
+      metadata: { module: "admin-reservations", unitId: unit.id, ...(b.reservationLinkId != null ? { reservationLinkId: String(b.reservationLinkId) } : {}) },
     });
     return res.status(201).json({ success: true, data });
   } catch (error) {

@@ -9,11 +9,11 @@ datasource db {
 
 // ==================== COMPANY MANAGEMENT ====================
 model Company {
-  id                  String       @id @default(auto()) @map("_id") @db.ObjectId
+  id                  String   @id @default(auto()) @map("_id") @db.ObjectId
   name                String
   code                String?
   phone               String
-  email               String       @unique
+  email               String   @unique
   country             String
   city                String
   address             String?
@@ -22,13 +22,13 @@ model Company {
   domain              String?
   currency            String
   timezone            String
-  isActive            Boolean      @default(true)
-  isDeleted           Boolean      @default(false)
-  createdAt           DateTime     @default(now())
-  updatedAt           DateTime     @updatedAt
-  maxBuildings        Int          @default(5)
-  currentPlanId       String?      @db.ObjectId
-  currentMembershipId String?      @db.ObjectId
+  isActive            Boolean  @default(true)
+  isDeleted           Boolean  @default(false)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  maxBuildings        Int      @default(5)
+  currentPlanId       String?  @db.ObjectId
+  currentMembershipId String?  @db.ObjectId
 
   primaryColor   String?             @default("#000000")
   secondaryColor String?             @default("#FFFFFF")
@@ -96,7 +96,7 @@ model Company {
   stockAdjustments             StockAdjustment[]
   currentPlan                  SubscriptionPlan?             @relation("CompanyCurrentPlan", fields: [currentPlanId], references: [id])
   currentMembership            CompanyMembership?            @relation("CompanyCurrentMembership", fields: [currentMembershipId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  overrides          CompanyOverride[] @relation("CompanyOverrides")
+  overrides                    CompanyOverride[]             @relation("CompanyOverrides")
   memberships                  CompanyMembership[]           @relation("CompanyMemberships")
   platformPayments             PlatformPayment[]
   promoCodeUsages              PromoCodeUsage[]
@@ -210,9 +210,9 @@ model UtilityCustomer {
 }
 
 model UtilityBill {
-  id                 String            @id @default(auto()) @map("_id") @db.ObjectId
+  id                 String                 @id @default(auto()) @map("_id") @db.ObjectId
   billNumber         String
-  issueDate          DateTime          @default(now())
+  issueDate          DateTime               @default(now())
   billingPeriodStart DateTime?
   billingPeriodEnd   DateTime?
   previousReading    Float
@@ -221,9 +221,9 @@ model UtilityBill {
   ratePerUnit        Float
   unitLabel          String
   usageCost          Float
-  previousBalance    Float             @default(0)
+  previousBalance    Float                  @default(0)
   totalAmount        Float
-  status             UtilityBillStatus @default(DRAFT)
+  status             UtilityBillStatus      @default(DRAFT)
   dueDate            DateTime?
   notes              String?
   sentAt             DateTime?
@@ -251,9 +251,9 @@ model UtilityBill {
   /// It carries no meaning beyond `status == CANCELLED` and nothing reads it but the index. The
   /// alternative, putting `status` in the index key, would make CANCELLING A SECOND BILL collide with
   /// the first cancelled one - a cancel failing because of an index, which must never happen.
-  isVoided           Boolean           @default(false)
-  createdAt          DateTime          @default(now())
-  updatedAt          DateTime          @updatedAt
+  isVoided           Boolean                @default(false)
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
 
   utilityCompanyId  String          @db.ObjectId
   utilityCompany    UtilityCompany  @relation(fields: [utilityCompanyId], references: [id])
@@ -317,7 +317,7 @@ model CompanySettings {
    * is billed monthly. Checked on the Lease's dates only, for new Leases and renewals. Default one
    * month. There is no unit: daily letting is a Phase 1 item (R10-D9), and this setting does not give it.
    */
-  minimumLeaseLength Int    @default(1)
+  minimumLeaseLength Int @default(1)
 
   emailAddress          String?
   emailPassword         String? // legacy SMTP (unused; prefer resendApiKeyEncrypted)
@@ -737,11 +737,11 @@ model Property {
 /// because "somebody tried to import a file and it was refused" is exactly what a person asking
 /// "where did my buildings go?" needs to find.
 model ImportRun {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  id          String           @id @default(auto()) @map("_id") @db.ObjectId
   /// Which sheet: the declaration's key, "buildings".
-  sheetKey  String
+  sheetKey    String
   /// The name of the file they uploaded, as they named it.
-  fileName  String
+  fileName    String
   /// How many rows the file held, and how many records were created. Create-only, so no updates.
   rowsInFile  Int
   rowsCreated Int
@@ -749,9 +749,9 @@ model ImportRun {
   /// The file-level refusal code when the whole file was rejected, or null when rows were the cause.
   refusalCode String?
   /// Who. The name is copied as it was, so a later rename does not rewrite history.
-  byUserId   String  @db.ObjectId
-  byUserName String?
-  createdAt  DateTime @default(now())
+  byUserId    String           @db.ObjectId
+  byUserName  String?
+  createdAt   DateTime         @default(now())
 
   companyId String @db.ObjectId
 
@@ -773,17 +773,17 @@ enum ImportRunOutcome {
 /// (src/areas/core/address/building-address-compat.ts, ADR-018); the old fields are dropped in step 13.
 /// No declared relation, so no model gains a mirror list (ADR-020). New collection, prefixed (ADR-021).
 model Address {
-  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  id                  String   @id @default(auto()) @map("_id") @db.ObjectId
   /// Building.location (an area such as "Hodan, Mogadishu"); not called location, see CONTEXT.md.
-  locality   String?
+  locality            String?
   /// Building.address (the one-line address).
-  line       String?
+  line                String?
   /// Building.streetAddress.
-  street     String?
-  city       String?
-  state      String?
-  postalCode String?
-  country    String?
+  street              String?
+  city                String?
+  state               String?
+  postalCode          String?
+  country             String?
   // ----- brief 17 -----
   /// The map pin (WGS84 decimal degrees), set from the building registration wizard; hidden from whole-row reads (FROZEN_RESPONSE_OMIT), read by name.
   latitude            Float?
@@ -794,9 +794,9 @@ model Address {
   coordinateDecimals  Int?
   // ----- end brief 17 -----
   /// Carries the source Building's deleted flag (ADR-030).
-  isDeleted  Boolean  @default(false)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  isDeleted           Boolean  @default(false)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 
   companyId String @db.ObjectId
 
@@ -1050,10 +1050,10 @@ model UnitFeeSettings {
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
-  companyId String  @db.ObjectId
-  company   Company @relation(fields: [companyId], references: [id])
-  unitId    String  @db.ObjectId
-  unit      Unit    @relation(fields: [unitId], references: [id])
+  companyId String             @db.ObjectId
+  company   Company            @relation(fields: [companyId], references: [id])
+  unitId    String             @db.ObjectId
+  unit      Unit               @relation(fields: [unitId], references: [id])
   /// The Mandate these terms belong to (step 8). Optional only so the field is additive: the step 8 backfill
   /// sets it on every row, and the pm Mandate service on every row written since. Absent from the frozen
   /// fee-settings response (src/areas/pm/mandate/fee-settings-response-shim.ts, ADR-018).
@@ -1456,18 +1456,18 @@ model SmsMessage {
   source            SmsMessageSource?
   notificationType  NotificationType?
 
-  companyId      String        @db.ObjectId
-  company        Company       @relation(fields: [companyId], references: [id])
-  batchId        String?       @db.ObjectId
-  batch          SmsBatch?     @relation(fields: [batchId], references: [id])
-  buildingId     String?       @db.ObjectId
-  building       Building?     @relation("SmsMessageBuilding", fields: [buildingId], references: [id])
-  createdById    String        @db.ObjectId
-  createdBy      User          @relation("SmsMessageCreatedBy", fields: [createdById], references: [id])
-  userId         String?       @db.ObjectId
-  user           User?         @relation("SmsMessageRecipientUser", fields: [userId], references: [id])
-  notificationId String?       @db.ObjectId
-  notification   Notification? @relation(fields: [notificationId], references: [id])
+  companyId         String        @db.ObjectId
+  company           Company       @relation(fields: [companyId], references: [id])
+  batchId           String?       @db.ObjectId
+  batch             SmsBatch?     @relation(fields: [batchId], references: [id])
+  buildingId        String?       @db.ObjectId
+  building          Building?     @relation("SmsMessageBuilding", fields: [buildingId], references: [id])
+  createdById       String        @db.ObjectId
+  createdBy         User          @relation("SmsMessageCreatedBy", fields: [createdById], references: [id])
+  userId            String?       @db.ObjectId
+  user              User?         @relation("SmsMessageRecipientUser", fields: [userId], references: [id])
+  notificationId    String?       @db.ObjectId
+  notification      Notification? @relation(fields: [notificationId], references: [id])
   /// brief 9 SW: what the message is about (the sender's relatedEntityType, e.g. "ASSOC_ASSOCIATION"), so
   /// a Module the Company may not read leaves no SMS in its lists. Written only when the sender names
   /// one; never set on older rows. Hidden from frozen responses (FROZEN_RESPONSE_OMIT).
@@ -1608,15 +1608,15 @@ model Tenant {
   /// The core Person this Tenant role belongs to (ADR-003, Phase 0 step 5). Added beside userId, not in its place.
   personId  String? @db.ObjectId
 
-  leaseTenants         LeaseTenant[]
-  documents            Document[]            @relation("TenantDocuments")
-  invoices             Invoice[]
-  payments             FinancialPayment[]
-  invoiceReminders     InvoiceReminder[]
-  utilityCustomers     UtilityCustomer[]     @relation("UtilityCustomerTenants")
-  utilityBills         UtilityBill[]         @relation("UtilityBillTenants")
-  posSales             PosSale[]
-  posTenantPayments    PosTenantPayment[]
+  leaseTenants      LeaseTenant[]
+  documents         Document[]         @relation("TenantDocuments")
+  invoices          Invoice[]
+  payments          FinancialPayment[]
+  invoiceReminders  InvoiceReminder[]
+  utilityCustomers  UtilityCustomer[]  @relation("UtilityCustomerTenants")
+  utilityBills      UtilityBill[]      @relation("UtilityBillTenants")
+  posSales          PosSale[]
+  posTenantPayments PosTenantPayment[]
 
   @@index([companyId])
   @@index([userId])
@@ -2111,9 +2111,9 @@ model Invoice {
   buildingId String?   @db.ObjectId
   building   Building? @relation(fields: [buildingId], references: [id])
 
-  payments             FinancialPayment[]
-  reminders            InvoiceReminder[]
-  utilityCharges       UtilityCharge[]
+  payments       FinancialPayment[]
+  reminders      InvoiceReminder[]
+  utilityCharges UtilityCharge[]
 
   @@unique([companyId, invoiceNumber])
   @@index([companyId])
@@ -2634,7 +2634,7 @@ model SalaryStructureDeduction {
 }
 
 model SalaryAdvance {
-  id               String                     @id @default(auto()) @map("_id") @db.ObjectId
+  id               String   @id @default(auto()) @map("_id") @db.ObjectId
   amount           Float
   remainingBalance Float
   requestDate      DateTime
@@ -2653,15 +2653,15 @@ model SalaryAdvance {
   /// Null on every row written before this. Those are not posted, because which advances a given
   /// line recovered cannot be told apart when an employee has more than one payslip carrying a
   /// deduction - an attribution ambiguity, not a missing date.
-  recoveredAt               DateTime?
-  recoveredAmount           Float?
-  recoveredByPayrollLineId  String?   @db.ObjectId
-  repaymentType    SalaryAdvanceRepaymentType @default(LUMP_SUM)
-  reason           String?
-  status           SalaryAdvanceStatus        @default(PENDING)
-  isDeleted        Boolean                    @default(false)
-  createdAt        DateTime                   @default(now())
-  updatedAt        DateTime                   @updatedAt
+  recoveredAt              DateTime?
+  recoveredAmount          Float?
+  recoveredByPayrollLineId String?                    @db.ObjectId
+  repaymentType            SalaryAdvanceRepaymentType @default(LUMP_SUM)
+  reason                   String?
+  status                   SalaryAdvanceStatus        @default(PENDING)
+  isDeleted                Boolean                    @default(false)
+  createdAt                DateTime                   @default(now())
+  updatedAt                DateTime                   @updatedAt
 
   companyId  String   @db.ObjectId
   company    Company  @relation(fields: [companyId], references: [id])
@@ -2818,28 +2818,28 @@ enum PromoScope {
 /// `retiredAt` replaces deleting: "A plan in use cannot be deleted, only retired - new companies
 /// cannot pick it, existing companies keep it."
 model SubscriptionPlan {
-  id                     String    @id @default(auto()) @map("_id") @db.ObjectId
-  name                   String    @unique
-  monthlyPrice           Float
-  setupPrice             Float
+  id                    String    @id @default(auto()) @map("_id") @db.ObjectId
+  name                  String    @unique
+  monthlyPrice          Float
+  setupPrice            Float
   /// What one building over the allowance costs, per month. The owner's section 2: buildings are the
   /// only thing counted for money.
-  pricePerExtraBuilding  Float     @default(0)
-  maxBuildings           Int
+  pricePerExtraBuilding Float     @default(0)
+  maxBuildings          Int
   /// Never counted (see the note above); kept because a frozen response carries the key.
-  maxUnits               Int       @default(-1)
+  maxUnits              Int       @default(-1)
   /// -1 means unlimited. No screen ever prints a negative number as a limit (his section 3): the
   /// word "Unlimited" is what a person reads.
-  maxStaffUsers          Int
+  maxStaffUsers         Int
   /// The newest version number; SubscriptionPlanVersion holds one row per priced snapshot.
-  currentVersion         Int       @default(1)
+  currentVersion        Int       @default(1)
   /// Retired: no new company may be put on it, every company already on it keeps it.
-  retiredAt              DateTime?
-  isActive               Boolean   @default(true)
-  isDeleted              Boolean   @default(false)
-  sortOrder              Int       @default(0)
-  createdAt              DateTime  @default(now())
-  updatedAt              DateTime  @updatedAt
+  retiredAt             DateTime?
+  isActive              Boolean   @default(true)
+  isDeleted             Boolean   @default(false)
+  sortOrder             Int       @default(0)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
   features         SubscriptionPlanFeature[]
   memberships      CompanyMembership[]
@@ -2858,8 +2858,8 @@ model SubscriptionPlan {
 /// "The day someone edits the Growth plan to please one client, every other Growth client changes
 /// too").
 model SubscriptionPlanVersion {
-  id                    String   @id @default(auto()) @map("_id") @db.ObjectId
-  planId                String   @db.ObjectId
+  id                    String           @id @default(auto()) @map("_id") @db.ObjectId
+  planId                String           @db.ObjectId
   plan                  SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
   version               Int
   monthlyPrice          Float
@@ -2871,8 +2871,8 @@ model SubscriptionPlanVersion {
   effectiveFrom         DateTime
   /// Required: a price is a decision, so it carries its reason, like every other decision here.
   reason                String
-  createdById           String?  @db.ObjectId
-  createdAt             DateTime @default(now())
+  createdById           String?          @db.ObjectId
+  createdAt             DateTime         @default(now())
 
   memberships CompanyMembership[]
 
@@ -2908,13 +2908,13 @@ model CompanyOverride {
 
   /// When it starts to apply, and when it stops. `endsOn` null means "until revoked"; the date does
   /// not act on anything by itself - it is read when the bill is worked out.
-  startsOn  DateTime
-  endsOn    DateTime?
+  startsOn DateTime
+  endsOn   DateTime?
 
   /// Required. A discount with no reason is a discount nobody can defend a year later.
   reason      String
-  createdById String?   @db.ObjectId
-  createdAt   DateTime  @default(now())
+  createdById String?  @db.ObjectId
+  createdAt   DateTime @default(now())
 
   /// Revoking is its own record, with its own reason: taking a discount away is a decision too.
   revokedAt     DateTime?
@@ -2958,18 +2958,18 @@ model SubscriptionPlanFeature {
 /// change appends a new version and leaves this alone, so what the company pays does not move until
 /// somebody moves it, deliberately, with a date (the owner, PLATFORM.md section 3).
 model CompanyMembership {
-  id        String           @id @default(auto()) @map("_id") @db.ObjectId
-  companyId String           @db.ObjectId
-  company   Company          @relation("CompanyMemberships", fields: [companyId], references: [id])
-  planId    String           @db.ObjectId
-  planVersionId String? @db.ObjectId
+  id            String                   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId     String                   @db.ObjectId
+  company       Company                  @relation("CompanyMemberships", fields: [companyId], references: [id])
+  planId        String                   @db.ObjectId
+  planVersionId String?                  @db.ObjectId
   planVersion   SubscriptionPlanVersion? @relation(fields: [planVersionId], references: [id])
-  plan      SubscriptionPlan @relation(fields: [planId], references: [id])
-  startDate DateTime
-  endDate   DateTime
-  status    MembershipStatus @default(ACTIVE)
-  createdAt DateTime         @default(now())
-  updatedAt DateTime         @updatedAt
+  plan          SubscriptionPlan         @relation(fields: [planId], references: [id])
+  startDate     DateTime
+  endDate       DateTime
+  status        MembershipStatus         @default(ACTIVE)
+  createdAt     DateTime                 @default(now())
+  updatedAt     DateTime                 @updatedAt
 
   currentForCompanies Company[]         @relation("CompanyCurrentMembership")
   platformPayments    PlatformPayment[]
@@ -4302,26 +4302,26 @@ enum ListingState {
 
 /// A sales listing of the Unit of one inventory item (src/areas/sales/listing-rules.ts).
 model Listing {
-  id               String             @id @default(auto()) @map("_id") @db.ObjectId
-  companyId        String             @db.ObjectId
+  id                   String       @id @default(auto()) @map("_id") @db.ObjectId
+  companyId            String       @db.ObjectId
   /// The SalesInventoryItem this listing offers (same area; a plain scalar, as contract A3 asks).
-  salesInventoryItemId String          @db.ObjectId
-  unitId           String             @db.ObjectId
+  salesInventoryItemId String       @db.ObjectId
+  unitId               String       @db.ObjectId
   /// Integer minor units (cents) of `currency` (ADR-010).
-  askingPriceMinor Int
+  askingPriceMinor     Int
   /// ISO code: the Company's currency when the listing was made.
-  currency         String
-  state            ListingState       @default(DRAFT)
-  stateChangedAt   DateTime
+  currency             String
+  state                ListingState @default(DRAFT)
+  stateChangedAt       DateTime
   /// First time it was LISTED.
-  listedAt         DateTime?
+  listedAt             DateTime?
   /// The Company's own date from which the Unit is offered. Possession (vacant or subject to a
   /// tenancy) is read at request time from pm through the composition root, never stored here.
-  availableFrom    DateTime?
-  notes            String?
-  createdByUserId  String?            @db.ObjectId
-  createdAt        DateTime           @default(now())
-  updatedAt        DateTime           @updatedAt
+  availableFrom        DateTime?
+  notes                String?
+  createdByUserId      String?      @db.ObjectId
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
 
   @@index([companyId, state])
   @@index([salesInventoryItemId, state])
@@ -4390,18 +4390,66 @@ model AssocUnit {
 /// Written as schedules: every version covers exactly the Units attached from its effectiveFrom and
 /// sums to exactly 10000. A change is a new version; the old rows are closed (effectiveTo), never edited.
 model ParticipationQuota {
-  id            String    @id @default(auto()) @map("_id") @db.ObjectId
-  companyId     String    @db.ObjectId
-  associationId String    @db.ObjectId
-  unitId        String    @db.ObjectId
-  basisPoints   Int
+  id                    String    @id @default(auto()) @map("_id") @db.ObjectId
+  companyId             String    @db.ObjectId
+  associationId         String    @db.ObjectId
+  unitId                String    @db.ObjectId
+  basisPoints           Int
   /// The schedule this row belongs to: 1, 2, 3 ... per Association.
-  version       Int
-  effectiveFrom DateTime
-  effectiveTo   DateTime?
-  createdById   String?   @db.ObjectId
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  version               Int
+  /// HOW THIS FIGURE WAS REACHED (the quota tool, stage one; the owner, 18 November 2026, section 4):
+  /// AREA, EQUAL or VALUE. "Never ask a person for a percentage. Ask for the thing the percentage is
+  /// computed from." Null on every row written before the tool existed, which reads as "entered by
+  /// hand" and is the honest answer for them.
+  basis                 String?
+  /// The number the basis was computed from for THIS Unit, **as the integer the apportionment used**:
+  /// the figure multiplied by 1000 and rounded, which is exactly what goes into the BigInt division.
+  /// Snapshotted deliberately - a Unit's area may be corrected later and this schedule must not move
+  /// with it, by the same rule that snapshots the basis onto a levy.
+  ///
+  /// IT WAS A `Float?` FOR THREE HOURS, and an independent reviewer was right to refuse it: ADR-010
+  /// says no new money field in assoc, sales or books is a Float, and on the VALUE basis this holds
+  /// the figure a person typed for a Unit's worth, which is money. No figure was ever wrong - the
+  /// apportionment scales to integers and divides in BigInt - but the stored SNAPSHOT is the thing a
+  /// future audit re-derives from, and it would have cost a migration once rows existed.
+  ///
+  /// The scale is in the name rather than implied, and rather than in a second column: an implicit
+  /// scale is the next person's trap.
+  ///
+  /// `BigInt`, NOT `Int`, AND THE REASON IS THE CLIENT'S CURRENCY. A Prisma `Int` on MongoDB is
+  /// 32-bit, so thousandths capped a Unit's VALUE at 2,147,483.647. That is survivable in dollars and
+  /// useless in Somali shillings, where a hundred-thousand-dollar flat is about 57,000,000 - so the
+  /// basis the owner asked for would have refused the buildings it was built for. The builder had
+  /// written a named refusal for it, which was the right thing to do with a limit it could not change;
+  /// the limit is what was wrong.
+  ///
+  /// On the AREA basis this is always thousandths of a SQUARE METRE: a Unit recorded only in square
+  /// feet is converted before it is kept, so the row cannot say the figure was recorded in feet.
+  /// An EQUAL share is weighed and kept as 1000.
+  basisInputThousandths BigInt?
+  /// True on EVERY row that took ONE of the leftover points of the rounding. Each Unit gets the floor
+  /// of its exact share; the points the flooring dropped are handed out one at a time to the Units
+  /// with the largest fractional parts, and Units whose fractional parts are equal take them in order
+  /// of unit number, ascending - **the house order (`compareUnitNumbers`), then the record id**, which
+  /// is one definition shared with the thirty-odd screens a person reads his unit list on, and the id
+  /// is what settles two Units of the same number. So several rows carry it - exactly as many as there were points, which
+  /// the save re-counts from the stored rows after the write. Three equal units give 3333 x 3 = 9999
+  /// and one row carries it; seventy give 142 x 70 = 9940 and sixty rows carry it, at 143 beside ten
+  /// at 142. His rule is that the screen says which Units. "Never silently: the owner who gets it is
+  /// a person." False on every row of a schedule typed as figures, and absent (read as false) on rows
+  /// written before the tool.
+  ///
+  /// Until the owner's ruling of 18 November 2026, 20:15, this meant "the single row that absorbed the
+  /// whole remainder". HE RULED AGAINST HIS OWN WORDING, and the arithmetic is why: on seventy equal
+  /// units that one owner held 202 beside neighbours at 142. His words - "a man paying 42% more levy
+  /// than his neighbour because he was first in a list is not a rounding detail, it is a bill he would
+  /// be right to refuse."
+  tookRemainder         Boolean   @default(false)
+  effectiveFrom         DateTime
+  effectiveTo           DateTime?
+  createdById           String?   @db.ObjectId
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
   @@unique([associationId, version, unitId])
   @@index([companyId])
@@ -4536,25 +4584,25 @@ model LevyRun {
 
 /// A charge to one Owner (Person) for one Unit for one period. Posted Dr Levies Receivable / Cr Fund.
 model Levy {
-  id            String   @id @default(auto()) @map("_id") @db.ObjectId
-  companyId     String   @db.ObjectId
-  associationId String   @db.ObjectId
-  levyRunId     String   @db.ObjectId
-  unitId        String   @db.ObjectId
-  personId      String   @db.ObjectId
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId         String   @db.ObjectId
+  associationId     String   @db.ObjectId
+  levyRunId         String   @db.ObjectId
+  unitId            String   @db.ObjectId
+  personId          String   @db.ObjectId
   /// LVY-<period year>-<5+ digit sequence>, from the association's ASSOC_LEVY counter (document-numbering.ts,
   /// period "<associationId>:<year>"), so unique per association, not per Company.
-  levyNumber    String
-  amountMinor   Int
+  levyNumber        String
+  amountMinor       Int
   /// Cents this Levy took from the remainder within its Unit (0 or 1).
-  residualMinor Int
+  residualMinor     Int
   /// Participation Quota of the Unit (basis points) and this Owner's weight, as apportioned.
-  basisPoints   Int
-  ownerWeight   Int
-  dueDate       DateTime
-  periodStart   DateTime
-  periodEnd     DateTime
-  createdAt     DateTime @default(now())
+  basisPoints       Int
+  ownerWeight       Int
+  dueDate           DateTime
+  periodStart       DateTime
+  periodEnd         DateTime
+  createdAt         DateTime @default(now())
   // brief 9 AS (A1 C-7): the charge's whole basis, so it can be recomputed from the Levy alone.
   /// The Unit's stage-1 amount and the cents it took from the budget's remainder (0 or 1).
   unitAmountMinor   Int?
@@ -4594,9 +4642,9 @@ model AssocReconciliation {
   /// Books: the owner credit Ledger Account (Cr - Dr).
   booksOwnerCreditMinor Int
   /// The association's Book (contract A7) the books sides were read from.
-  bookRef                String
+  bookRef               String
   /// Books: sum(debit - credit) over every line of that Book; 0 when it balances on its own.
-  bookNetMinor           Int
+  bookNetMinor          Int
   /// bankMinor - (fundMinor - ownersMinor); 0 when the three sides agree.
   differenceMinor       Int
   /// MATCHED or MISMATCH.
@@ -4728,6 +4776,7 @@ model DealDocument {
   @@index([documentId])
   @@map("sales_deal_documents")
 }
+
 // (end brief 8 section G)
 
 // ===== brief 8 section H =====
@@ -4976,6 +5025,7 @@ model UserModuleAccess {
   @@index([companyId, capability])
   @@map("platform_user_module_access")
 }
+
 // ----- end brief 9 SW -----
 // ----- brief 9 AS -----
 // Association money, brief 9 section AS. Links are plain ObjectId scalars with no declared relation
@@ -5043,21 +5093,22 @@ model LevyReopening {
 /// A2 E-10: the resolution of a MISMATCH reconciliation: who, why, by which correcting document, and the
 /// later MATCHED reconciliation that shows it resolved. A MISMATCH with no resolution stays listed as unresolved.
 model AssocReconciliationResolution {
-  id                       String   @id @default(auto()) @map("_id") @db.ObjectId
-  companyId                String   @db.ObjectId
-  associationId            String   @db.ObjectId
-  reconciliationId         String   @db.ObjectId
-  matchedReconciliationId  String   @db.ObjectId
-  reason                   String
+  id                      String   @id @default(auto()) @map("_id") @db.ObjectId
+  companyId               String   @db.ObjectId
+  associationId           String   @db.ObjectId
+  reconciliationId        String   @db.ObjectId
+  matchedReconciliationId String   @db.ObjectId
+  reason                  String
   /// The correcting document, as free text ("LRC-2026-00004 correction", "Manual Journal MJ-0012").
-  correctingDocument       String
-  resolvedById             String   @db.ObjectId
-  createdAt                DateTime @default(now())
+  correctingDocument      String
+  resolvedById            String   @db.ObjectId
+  createdAt               DateTime @default(now())
 
   @@unique([reconciliationId])
   @@index([companyId, associationId])
   @@map("assoc_reconciliation_resolutions")
 }
+
 // ----- end brief 9 AS -----
 // ----- brief 11 S11 (round 7, R7-AS-6) -----
 /// R7-AS-6: the one append-only cancellation of an association budget keyed to the wrong period:
@@ -5081,6 +5132,7 @@ model AssocBudgetCancellation {
   @@index([companyId, associationId])
   @@map("assoc_budget_cancellations")
 }
+
 // ----- end brief 11 S11 -----
 // ----- brief 14 D (round 10, R10-D1 to D5, D8) -----
 /// The state of a PM Reservation. HELD: the holding deposit is held and the Unit is reserved from
@@ -5146,6 +5198,84 @@ model Reservation {
   @@map("pm_reservations")
 }
 
+/// A NAMED-LINK RESERVATION OFFER (the owner, 18 November 2026, 15:25 section 1).
+///
+/// Staff send a link to a named Person by SMS or WhatsApp; the person opens it and sees the Unit and
+/// the terms. **There is no payment on it** - his ruling took the four-day version, "the whole of your
+/// idea except who types the payment", because the paid version is ten to fourteen days and six to
+/// eight of them money lane, and because "money taken from a stranger for a reservation that then
+/// cannot be made ... is the kind of thing we have spent two weeks removing from this system."
+///
+/// So this row RESERVES NOTHING. The Unit is not held, the first deposit recorded wins, and the link's
+/// expiry is the release - the pre-paid hold was refused by name as the wrong trade. A Reservation is
+/// still created only by staff recording the deposit, exactly as today, and that is the act which
+/// stamps `usedAt` here.
+///
+/// The terms are SNAPSHOTTED so the page shows what was sent rather than what is current: a person
+/// reading a link must not be shown a deposit nobody quoted them.
+model ReservationLink {
+  id                String    @id @default(auto()) @map("_id") @db.ObjectId
+  companyId         String    @db.ObjectId
+  /// The core Unit the offer is for. A plain scalar, no relation (ADR-020).
+  unitId            String    @db.ObjectId
+  /// The named person it was sent to. Required: a link addressed to nobody is not a named link, and
+  /// the whole reason this exists is that a prospect has no record of their own until they have one.
+  personId          String    @db.ObjectId
+  /// Only the SHA-256 of the token is stored, by pattern of UserInvitation.
+  ///
+  /// THIS COMMENT SAID "the token itself is in the message and nowhere else" AND THAT WAS FALSE, found
+  /// by the builder of item B within hours of my writing it. `sendSmsLogged` and `sendWhatsAppLogged`
+  /// PERSIST THE MESSAGE BODY, and the body carries the link - so a live token was readable from the
+  /// SMS and outbound-message logs, and a company admin could SEARCH for one: `OutboundMessageController`
+  /// offers `body: { contains: ... }`.
+  ///
+  /// RULED AND CLOSED (the owner, 18 November 2026, 20:15 section 2.1): **redact the body.** The person
+  /// is sent the real link; what is STORED keeps the marker `[one-time link, not kept in this log]`.
+  /// His words: *"Nobody needs to read a one-time URL back out of a log."* The senders now take an
+  /// explicit `redactInLog` list, so the caller names the exact value to keep out rather than a sender
+  /// guessing at the shape of a URL that pm builds. `LinkDelivery.send` requires the token, so a link
+  /// cannot be sent without naming what must not be kept.
+  ///
+  /// ROWS WRITTEN BEFORE THAT CHANGE STILL HOLD THEIR TOKENS and are still findable by the staff
+  /// search. Two tests marked PINNED assert exactly that, so that nobody reads a green suite as proof
+  /// that history was scrubbed. Clearing them needs a one-off script that has not been written.
+  ///
+  /// What the exposure is worth knowing for: the page behind a token shows a Unit, the quoted terms,
+  /// the client company's name and logo, and the named person's first name. No money moves through it
+  /// and it writes nothing. It is a shopfront, not an account - which is why this is recorded rather
+  /// than treated as an emergency.
+  tokenHash         String    @unique
+  /// The quoted terms, as at the moment of sending.
+  holdFrom          DateTime
+  holdUntil         DateTime
+  depositMinor      Int
+  /// The Company's currency when the offer was made.
+  currency          String
+  /// The number or address it was sent to, as it was at the time.
+  sentTo            String
+  /// SMS or WHATSAPP. Both are switchable and chargeable per his section 7, so a link cannot be sent
+  /// on a channel a Company does not have.
+  channel           String
+  /// The shorter of 72 hours and the move-in date (his ruling). 72 is the only durable token life in
+  /// this codebase, and a link that outlives its own move-in date fails at the moment it is used.
+  expiresAt         DateTime
+  /// Stamped when a Reservation is recorded against this link - the act that consumes it, since with
+  /// no payment on the link there is nothing else for "used" to mean.
+  usedAt            DateTime?
+  usedReservationId String?   @db.ObjectId
+  /// Withdrawn by staff before it expired; the page then reads as any other dead link, in one
+  /// sentence, saying no more to a stranger than it must.
+  revokedAt         DateTime?
+  revokedReason     String?
+  createdById       String?   @db.ObjectId
+  createdAt         DateTime  @default(now())
+
+  @@index([companyId, unitId])
+  @@index([personId])
+  @@index([companyId, usedAt])
+  @@map("pm_reservation_links")
+}
+
 /// Append-only: one row per Reservation transition (kind TRANSITION). Never edited or deleted.
 model ReservationEvent {
   id            String             @id @default(auto()) @map("_id") @db.ObjectId
@@ -5181,6 +5311,7 @@ model UnitLettingGuard {
 
   @@map("pm_unit_letting_guards")
 }
+
 // ----- end brief 14 D -----
 // ----- brief 16 -----
 // Building-level attachments (BRIEF-16-contracts.md section 2; rulings D1 to D4). One dated row says
@@ -5220,9 +5351,35 @@ model PmBuildingAttachment {
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
+  /// NOT_ASKED on every row that predates the field, which the default gives them **without a backfill
+  /// script**. RECORDED is what a new attachment is written with, and **as of 19 November 2026 THE
+  /// WIRING SETS IT** - the three writers set it in the same change as this field, because a marker that
+  /// is wrong on exactly the rows it was added for is worse than no marker.
+  ///
+  /// It is NOT set the same way on all three, and the difference is the point. On
+  /// `SalesBuildingAttachment` the writer sets the **constant**, because it cannot reach its create
+  /// without a seller, so RECORDED with nothing behind it is unreachable. On `PmBuildingAttachment` the
+  /// owner is a **separate row**, so a hard-coded constant would be a claim about a write that has not
+  /// happened yet: the writer takes a **parameter** (`ownerRecorded`), and only `attachPmBuilding` - the
+  /// one caller that also writes the owner row, in the same transaction - passes true. A period opened
+  /// on its own says NOT_ASKED, which is **true of it**. On `AssocBuildingAttachment` nothing sets it and
+  /// every row says NOT_ASKED, which is also true: that door asks nobody until the assoc service writes
+  /// `ownerPersonId`.
+  ///
+  /// An earlier version of this paragraph claimed RECORDED in the present tense about code that did not
+  /// exist, and the version after it said nothing set it at all - true for exactly one pass. Both are
+  /// kept on the record here because this field's whole purpose is that a reader can tell what was
+  /// actually asked from what was merely intended. Required-with-a-default
+  /// is load-bearing here exactly as it is on `tookRemainder`: there is no third state, and no row is
+  /// ever silent about which it is.
+  ///
+  /// **A row saying RECORDED with no owner behind it is a defect by construction, and nothing may write
+  /// that pair.** The single-writer pin is where that is held.
+  ownerOrigin BuildingOwnerOrigin @default(NOT_ASKED)
+
+  @@unique([companyId, buildingId, openSlot])
   @@index([companyId, buildingId])
   @@index([buildingId, effectiveTo])
-  @@unique([companyId, buildingId, openSlot])
   @@map("pm_building_attachments")
 }
 
@@ -5239,6 +5396,79 @@ enum SalesCapacity {
   AGENT
 }
 
+/// WHY AN ATTACHMENT HAS NO OWNER, WHEN IT HAS NONE.
+///
+/// The owner's ruling of 18 November 2026, 21:10 section 5, and the precedent this schema already set
+/// twice: **ADR-023 and ADR-025 both settled that an assumption is marked IN THE DATA and not in a
+/// migration note**, because a note is invisible to whoever reads the record later. ADR-046's reasoning
+/// applies to the timing - it cannot be retrofitted cheaply once production rows exist.
+///
+/// The fault this closes: a row written before the owner field existed read **identically** to a row
+/// whose owner a bug had dropped. Both showed nothing, and the screen made the row vanish, so a
+/// pre-existing blank and a defect were indistinguishable. A reviewer found it.
+enum BuildingOwnerOrigin {
+  /// Somebody was asked and answered: the owner is on record - the dated `PmBuildingOwner` row for
+  /// Property Management, `ownerPersonId` for the other two. **The only value a new attachment is ever
+  /// written with.**
+  RECORDED
+  /// The row predates the owner field, so nobody has ever been asked. This is NOT "the owner is
+  /// unknown" and NOT "the owner went missing": it is a question that was never put.
+  NOT_ASKED
+}
+
+/// PM'S BUILDING OWNER - the only owner money is computed from, so the only one with dates.
+///
+/// The owner's ruling of 18 November 2026, 21:10 section 5, and BUILDINGS-AND-OWNERS section 10.2 and
+/// 10.4: one owner record, the KIND IS THE ATTACHMENT and never a field on the person, and
+/// **effective-dated for the PM owner only** - *"because that is the only one money is computed
+/// from"*. Owner roles with their own dates are stage (b) and are deliberately NOT built here: the
+/// dates live on a row that is a sibling of the PM attachment, in pm, so no general three-business
+/// role machinery exists to maintain.
+///
+/// WHY THIS IS NOT THE ATTACHMENT'S OWN PERIOD, which is the question a reader will ask first. Ending
+/// a PM attachment refuses while any letting is open and detaches every RentalUnit. A change of owner
+/// must not do either of those things - a building changes hands with its tenants in place - so the
+/// owner's period cannot be the attachment's period. They are siblings with their own dates.
+///
+/// NOT A MONEY ROW, AND IT IS NOT RECONCILED WITH ONE. Rent, the Service Fee and the Owner Invoice are
+/// computed from the Unit-level Ownership and the Mandate's Representative Owner; this row is a
+/// building-level RECORD and nothing connects the two, so **nothing stops them disagreeing**. A change
+/// here closes no Mandate (ADR-025 governs a Unit's owner, not a building's). It is dated so the history
+/// exists on the day something reads it for money - which is item D's re-key or stage (b) of section
+/// 10.3, and is owned there, not here. A reviewer asked for this to be named rather than left between
+/// the two items.
+///
+/// A change CLOSES the open row and OPENS a new one (ADR-025's shape at building level). Rows are
+/// never edited and never deleted, so who owned it in March is still readable in June.
+model PmBuildingOwner {
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  companyId        String    @db.ObjectId
+  /// The core Building.
+  buildingId       String    @db.ObjectId
+  /// The core Person who owns it - including the company itself, which is one more Person on one more
+  /// row ("This company owns it", section 10.7: one row, no new concept). A plain ObjectId with no
+  /// declared relation, so Person gains no mirror list (ADR-020, ADR-041(i)).
+  ownerPersonId    String    @db.ObjectId
+  /// Half-open period [effectiveFrom, effectiveTo), UTC midnight day keys. A null effectiveTo is the
+  /// owner ON RECORD.
+  effectiveFrom    DateTime
+  effectiveTo      DateTime?
+  /// Exists ONLY for the unique index below, exactly as PmBuildingAttachment's does: the constant
+  /// "OPEN" while the row is open, the row's own id once it is closed, so one open row per building is
+  /// a database guarantee rather than a hope. NEVER read as data.
+  openSlot         String
+  recordedByUserId String?   @db.ObjectId
+  endedByUserId    String?   @db.ObjectId
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([companyId, buildingId, openSlot])
+  @@index([companyId, buildingId])
+  @@index([buildingId, effectiveTo])
+  @@index([companyId, ownerPersonId])
+  @@map("pm_building_owners")
+}
+
 /// sales's building attachment: the Building is in the Company's sales business over the period,
 /// with what the Company paid and how it is offered (ruling D4). The Units for sale are the
 /// SalesInventoryItem rows; the price sold is the sum of the closed Deals, never stored here.
@@ -5250,6 +5480,27 @@ model SalesBuildingAttachment {
   /// Half-open period [effectiveFrom, effectiveTo), UTC midnight. Null effectiveTo = attached now.
   effectiveFrom       DateTime
   effectiveTo         DateTime?
+  /// The SELLER: a core Person (the owner's ruling of 18 November 2026, 21:10 section 5;
+  /// BUILDINGS-AND-OWNERS section 10.2 - one owner record, and the KIND IS THE ATTACHMENT). Undated,
+  /// per section 10.4: no money is computed from it, and the books do not key on a seller - a sales
+  /// journal line carries `unitId` and nothing else, and "Owed to Sellers" is one liability per
+  /// Company. That was verified rather than assumed before this field was added, because "money
+  /// hanging off the seller" was one of the two conditions that would have stopped the build.
+  ///
+  /// Optional so the field is additive to rows written before it existed. **It IS required now**, in
+  /// the service (`openSalesBuildingAttachment`) and not only at the route, so a job or an import is
+  /// refused too. An earlier version of this comment said "nothing yet requires it", which was true
+  /// when sales was unwired and stopped being true the hour it was wired.
+  ///
+  /// Which row was never asked is answered by `ownerOrigin` below, not by this field being null.
+  ///
+  /// THE SELLER MAY BE REPLACED IN PLACE on the open attachment, and that is the ruling rather than an
+  /// oversight: section 10.4 says "record them, show them, and let the existing history entry carry a
+  /// change", so the audit row's before-image IS the history. It does not breach "nothing is edited" -
+  /// that governs ledger documents and money records, and this is an undated reference field with an
+  /// audit trail. **The day anything keys money on the seller, that exemption has to be revisited**, the
+  /// way `PmBuildingOwner` carries the same warning.
+  ownerPersonId       String?       @db.ObjectId
   sellMode            SalesSellMode
   capacity            SalesCapacity
   /// What the Company paid for the Building, in integer minor units of `currency` (ADR-010).
@@ -5270,9 +5521,35 @@ model SalesBuildingAttachment {
   createdAt           DateTime      @default(now())
   updatedAt           DateTime      @updatedAt
 
+  /// NOT_ASKED on every row that predates the field, which the default gives them **without a backfill
+  /// script**. RECORDED is what a new attachment is written with, and **as of 19 November 2026 THE
+  /// WIRING SETS IT** - the three writers set it in the same change as this field, because a marker that
+  /// is wrong on exactly the rows it was added for is worse than no marker.
+  ///
+  /// It is NOT set the same way on all three, and the difference is the point. On
+  /// `SalesBuildingAttachment` the writer sets the **constant**, because it cannot reach its create
+  /// without a seller, so RECORDED with nothing behind it is unreachable. On `PmBuildingAttachment` the
+  /// owner is a **separate row**, so a hard-coded constant would be a claim about a write that has not
+  /// happened yet: the writer takes a **parameter** (`ownerRecorded`), and only `attachPmBuilding` - the
+  /// one caller that also writes the owner row, in the same transaction - passes true. A period opened
+  /// on its own says NOT_ASKED, which is **true of it**. On `AssocBuildingAttachment` nothing sets it and
+  /// every row says NOT_ASKED, which is also true: that door asks nobody until the assoc service writes
+  /// `ownerPersonId`.
+  ///
+  /// An earlier version of this paragraph claimed RECORDED in the present tense about code that did not
+  /// exist, and the version after it said nothing set it at all - true for exactly one pass. Both are
+  /// kept on the record here because this field's whole purpose is that a reader can tell what was
+  /// actually asked from what was merely intended. Required-with-a-default
+  /// is load-bearing here exactly as it is on `tookRemainder`: there is no third state, and no row is
+  /// ever silent about which it is.
+  ///
+  /// **A row saying RECORDED with no owner behind it is a defect by construction, and nothing may write
+  /// that pair.** The single-writer pin is where that is held.
+  ownerOrigin BuildingOwnerOrigin @default(NOT_ASKED)
+
+  @@unique([companyId, buildingId, openSlot])
   @@index([companyId, buildingId])
   @@index([buildingId, effectiveTo])
-  @@unique([companyId, buildingId, openSlot])
   @@map("sales_building_attachments")
 }
 
@@ -5314,6 +5591,24 @@ model AssocBuildingAttachment {
   effectiveTo       DateTime?
   foundedOn         DateTime?
   bylawsDatedOn     DateTime?
+  /// The association's HEAD OWNER: a core Person (the owner's ruling of 18 November 2026, 21:10
+  /// section 5; BUILDINGS-AND-OWNERS section 10.2). Undated, per section 10.4 - **no money is computed
+  /// from it**, and dating only the owner money depends on is what keeps the cheap half cheap.
+  ///
+  /// A plain ObjectId with no declared relation, so Person gains no mirror list (ADR-020, ADR-041(i)).
+  /// Optional so the field is additive to rows that already exist. **AND, SAID IN THE PRESENT TENSE
+  /// BECAUSE IT IS TRUE TODAY: NOTHING YET REQUIRES IT.** The core rule that refuses a missing owner is
+  /// written (`src/areas/core/building-owner.ts`) and no controller calls it, so an attachment can
+  /// still be created without an owner. An earlier version of this comment said "the service requires
+  /// it for every new attachment", which was a description of the intention written as a description of
+  /// the code - and a reviewer caught it. When the wiring lands, this sentence changes.
+  ///
+  /// THAT DECISION IS CLOSED, by `ownerOrigin` in this same model: a row that predates the field says
+  /// `NOT_ASKED` and a row written since says `RECORDED`, so a historical gap can no longer be mistaken
+  /// for an owner a bug dropped. ADR-023 and ADR-025 both settled it that way - an assumption is marked
+  /// IN THE DATA, not in a migration note. The earlier version of this paragraph said the decision was
+  /// still open, and it stayed that way for about an hour after it had been taken.
+  ownerPersonId     String?         @db.ObjectId
   /// The bylaws file: a core Document, linked from here (ADR-014).
   bylawsDocumentId  String?         @db.ObjectId
   votingRule        AssocVotingRule
@@ -5327,11 +5622,37 @@ model AssocBuildingAttachment {
   createdAt         DateTime        @default(now())
   updatedAt         DateTime        @updatedAt
 
+  /// NOT_ASKED on every row that predates the field, which the default gives them **without a backfill
+  /// script**. RECORDED is what a new attachment is written with, and **as of 19 November 2026 THE
+  /// WIRING SETS IT** - the three writers set it in the same change as this field, because a marker that
+  /// is wrong on exactly the rows it was added for is worse than no marker.
+  ///
+  /// It is NOT set the same way on all three, and the difference is the point. On
+  /// `SalesBuildingAttachment` the writer sets the **constant**, because it cannot reach its create
+  /// without a seller, so RECORDED with nothing behind it is unreachable. On `PmBuildingAttachment` the
+  /// owner is a **separate row**, so a hard-coded constant would be a claim about a write that has not
+  /// happened yet: the writer takes a **parameter** (`ownerRecorded`), and only `attachPmBuilding` - the
+  /// one caller that also writes the owner row, in the same transaction - passes true. A period opened
+  /// on its own says NOT_ASKED, which is **true of it**. On `AssocBuildingAttachment` nothing sets it and
+  /// every row says NOT_ASKED, which is also true: that door asks nobody until the assoc service writes
+  /// `ownerPersonId`.
+  ///
+  /// An earlier version of this paragraph claimed RECORDED in the present tense about code that did not
+  /// exist, and the version after it said nothing set it at all - true for exactly one pass. Both are
+  /// kept on the record here because this field's whole purpose is that a reader can tell what was
+  /// actually asked from what was merely intended. Required-with-a-default
+  /// is load-bearing here exactly as it is on `tookRemainder`: there is no third state, and no row is
+  /// ever silent about which it is.
+  ///
+  /// **A row saying RECORDED with no owner behind it is a defect by construction, and nothing may write
+  /// that pair.** The single-writer pin is where that is held.
+  ownerOrigin BuildingOwnerOrigin @default(NOT_ASKED)
+
+  // Across ALL Associations (no associationId in it): one Association at a time per Building.
+  @@unique([companyId, buildingId, openSlot])
   @@index([companyId, buildingId])
   @@index([buildingId, effectiveTo])
   @@index([associationId, effectiveTo])
-  // Across ALL Associations (no associationId in it): one Association at a time per Building.
-  @@unique([companyId, buildingId, openSlot])
   @@map("assoc_building_attachments")
 }
 
@@ -5385,4 +5706,5 @@ model AssocCommitteeMember {
   @@index([personId])
   @@map("assoc_committee_members")
 }
+
 // ----- end brief 16 -----

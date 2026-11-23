@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { buildingOwnerFields } from "@/areas/core/building-owner.validation";
 
 /**
  * Request bodies of Property Management's building attachment API (Brief 16 item 4;
@@ -24,10 +25,29 @@ const day = (label: string) =>
     }, `${label} must be a real date, as YYYY-MM-DD`)
     .transform((s) => new Date(`${s}T00:00:00.000Z`));
 
-/** POST /pm/buildings/:buildingId/attachment */
+/**
+ * POST /pm/buildings/:buildingId/attachment
+ *
+ * The owner fields are core's, typed once for all three doors (building-owner.validation.ts): either
+ * the Person the form chose, or `companyOwnsIt: true`. Which of the two is required, and that both at
+ * once is refused, is the RULE's (`resolveBuildingOwner`, called by the handler before it opens the
+ * transaction, and `attachPmBuilding` again inside it) - so the sentence a user reads names the owner
+ * rather than two field names.
+ */
 export const pmBuildingAttachSchema = z.object({
   effectiveFrom: day("The start date"),
   unitIds: z.array(unitId).min(1, "Choose at least one unit to bring into Property Management"),
+  ...buildingOwnerFields,
+});
+
+/**
+ * POST /pm/buildings/:buildingId/attachment/owner (the owner's ruling of 18 November 2026, 21:10
+ * point 5): change who owns the building, from a day. The period on record closes on that day and a
+ * new one opens on it, so last March still answers. Dated for Property Management only (section 10.4).
+ */
+export const pmBuildingOwnerSchema = z.object({
+  effectiveFrom: day("The day the new owner takes it"),
+  ...buildingOwnerFields,
 });
 
 /** POST /pm/buildings/:buildingId/attachment/units */

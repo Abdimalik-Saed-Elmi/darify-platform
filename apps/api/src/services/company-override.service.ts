@@ -164,11 +164,43 @@ const safeCount = (v: number | null | undefined): number => (Number.isFinite(v) 
 /** A non-negative amount, for a discount in money or percent. Anything else reads as none. */
 const safeAmount = (v: number | null | undefined): number => (Number.isFinite(v) ? Math.max(0, v as number) : 0);
 
+/**
+ * THE GRANTER COMES BACK WITH THE GRANT (the owner, 18 November 2026, 20:15 §3).
+ *
+ * His own example of what the company form should show is *"5 included by Growth - +3 granted 12 Nov
+ * by Ahmed - reason: ..."*, and the screen could not say "by Ahmed": the row has carried
+ * `createdById` since it was first written, and the API simply never returned a name. His words:
+ * **"an override that records when and why but not by whom is the same fault as the module switch
+ * recording 'no reason'."**
+ *
+ * `grantedBy` is `{ id, name }` or **null**, and null is the honest answer rather than a blank
+ * pretending to be a person: a row granted before the actor was recorded, or by an account since
+ * deleted, has no name to give. Nothing is invented - *"I would rather a line said less than said
+ * something I would have to retract to an owner."*
+ *
+ * Reading `User` is within this area's rule: billing may read kernel and platform (ADR-009), and
+ * `User` is platform. No core model is touched.
+ */
 export async function listOverrides(companyId: string, opts: { includeRevoked?: boolean } = {}) {
-  return prisma.companyOverride.findMany({
+  const all = await prisma.companyOverride.findMany({
     where: { companyId },
     orderBy: [{ createdAt: "desc" }],
-  }).then((rows) => (opts.includeRevoked ? rows : rows.filter((r) => !r.revokedAt)));
+  });
+  const rows = opts.includeRevoked ? all : all.filter((r) => !r.revokedAt);
+
+  const granterIds = [...new Set(rows.map((r) => r.createdById).filter((id): id is string => !!id))];
+  const granters = granterIds.length
+    ? await prisma.user.findMany({ where: { id: { in: granterIds } }, select: { id: true, name: true } })
+    : [];
+  const nameById = new Map(granters.map((u) => [u.id, u.name]));
+
+  return rows.map((row) => ({
+    ...row,
+    grantedBy:
+      row.createdById && nameById.has(row.createdById)
+        ? { id: row.createdById, name: nameById.get(row.createdById) ?? null }
+        : null,
+  }));
 }
 
 /** Is this override in force at `at`: granted, not revoked, started, not ended. */

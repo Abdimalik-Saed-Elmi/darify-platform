@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { quotaBasisSchema, quotaLineSchema } from "./AssociationValidation";
 
 /**
  * Brief 16 item 4: the bodies of the association building-attachment routes (BRIEF-16-contracts.md
@@ -63,9 +64,14 @@ export const attachAssocBuildingSchema = z
     // `.min(0)` for the same reason as AssociationValidation's quota: a negative share of the
     // association's money passes the sum check (-2000 with 12000 sums to 10000) and leaves one owner
     // credited by every levy. His ruling of 17 November 2026, 01:20.
-    quotas: z.array(z.object({ unitId: objectId("Unit"), basisPoints: z.number().int("Quota must be a whole number of basis points").min(0, "A quota cannot be negative") })),
+    // 18 November 2026: the line IS AssociationValidation's (`.min(1)`, the service's own bound), not
+    // a copy of it - the copy is how this one came to say `.min(0)` while the service refused zero.
+    quotas: z.array(quotaLineSchema).default([]),
+    /** The quota tool, stage one: the same schedule by its basis (AREA, EQUAL, VALUE) instead of as figures. */
+    quotaBasis: quotaBasisSchema.optional(),
   })
   .strict()
+  .refine((b) => !(b.quotas.length && b.quotaBasis), { message: "Give the quota schedule by a basis (quotaBasis) or as figures (quotas): one of the two", path: ["quotas"] })
   .refine((b) => !(b.associationId && b.association), { message: "Name an existing Association or describe a new one, not both", path: ["association"] });
 
 export const updateAssocBuildingAttachmentSchema = z

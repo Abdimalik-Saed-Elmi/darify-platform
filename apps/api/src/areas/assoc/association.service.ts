@@ -1,8 +1,11 @@
 import type { PeriodApportionment, Prisma } from "@prisma/client";
 import { ownersForPeriod, ownershipsHeldOn, type OwnershipPeriod, type PeriodOwnersResult } from "@/areas/core/ownership-period";
-import { inForceOn, quotaScheduleFailures, quotaSumOn, type QuotaInput } from "@/areas/assoc/quota-rules";
+import { inForceOn, quotaLeftoverPoints, quotaScheduleFailures, quotaSumOn, type QuotaInput, type UnitLabel } from "@/areas/assoc/quota-rules";
+import { computeQuotaSchedule, QUOTA_BASES, QUOTA_REMAINDER_RULE, QuotaBasisError, type ComputedQuotaSchedule, type QuotaBasis } from "@/areas/assoc/quota-basis";
+import { formatBasisPointsPercent } from "@/areas/core/basis-points";
 import { attachUnitRole, detachUnitRole, UnitRoleRuleError } from "@/areas/core/unit-role.service";
 import { ConflictError, NotFoundError, ValidationError } from "@/utils/errors";
+import { compareUnitNumbers } from "@/utils/unit-order";
 import { JournalRuleError } from "@/services/books/journal-rules";
 import { associationAccounts } from "./association-books";
 
@@ -55,6 +58,16 @@ export type AssociationDetails = {
   moneyAccountId?: string | null;
 };
 
+/**
+ * The quota tool, stage one (the owner, 18 November 2026): the schedule given as a BASIS and the
+ * numbers a person actually knows, never as percentages. Every Unit that will be in the Association
+ * from the day is named, as in `quotas`.
+ *   - AREA:  no number is typed; each Unit's recorded size is read (and a Unit without one is refused by name);
+ *   - EQUAL: no number is typed;
+ *   - VALUE: `value` is typed for every Unit, and snapshotted on the row (a Unit holds no value field).
+ */
+export type QuotaBasisRequest = { basis: QuotaBasis; units: Array<{ unitId: string; value?: number | null }> };
+
 export type MembershipChange = {
   companyId: string;
   associationId: string;
@@ -63,8 +76,14 @@ export type MembershipChange = {
   attach?: string[];
   /** Units to detach on effectiveFrom. */
   detach?: string[];
-  /** The complete new schedule, for every Unit attached on effectiveFrom. */
+  /** The complete new schedule, for every Unit attached on effectiveFrom. Empty when `quotaBasis` is given. */
   quotas: QuotaInput[];
+  /**
+   * The same schedule, computed here from a basis instead of typed as figures (give one or the other).
+   * A convenience and never a bypass: what is computed goes through `quotaScheduleFailures` and the
+   * post-write re-proof below exactly as typed figures do.
+   */
+  quotaBasis?: QuotaBasisRequest | null;
   byUserId?: string | null;
   /**
    * Brief 16: the building-level end. Honoured ONLY when the change leaves no Unit attached and `quotas` is
@@ -93,13 +112,308 @@ async function assertUnitsInCompany(db: Db, companyId: string, unitIds: string[]
   }
 }
 
-/** Names Units by number in a refusal (round 10 H4); an id that is not found is shown as itself. */
-async function unitLabelsFor(db: Db, unitIds: string[]): Promise<(unitId: string) => string> {
+/**
+ * Names Units by number in a refusal (round 10 H4); an id that is not found is shown as itself.
+ *
+ * SCOPED TO THE COMPANY (the review of the quota tool, 18 November 2026). The ids come from the caller:
+ * `assertUnitsInCompany` checks `attach` and never `quotas`, so a schedule naming another company's
+ * Unit reached this read, and the refusal ("Unit 77 has a quota but is not in the Association") read
+ * that company's unit number out of its record. An id that is not this company's is shown as the id
+ * the caller sent, which tells him nothing he did not already have.
+ */
+async function unitLabelsFor(db: Db, companyId: string, unitIds: string[]): Promise<(unitId: string) => string> {
   if (!unitIds.length) return (id) => id;
-  const rows = await db.unit.findMany({ where: { id: { in: unitIds } }, select: { id: true, unitNumber: true } });
+  const rows = await db.unit.findMany({ where: { id: { in: unitIds }, companyId }, select: { id: true, unitNumber: true, buildingId: true } });
   const numbers = new Map(rows.map((u) => [u.id, u.unitNumber]));
-  return (id) => numbers.get(id) ?? id;
+  // The save's refusals name a Unit as the preview does: two Units of one number are told apart.
+  const labels = await labelsForRepeatedNumbers(db, companyId, rows);
+  return (id) => labels.get(id) ?? numbers.get(id) ?? id;
 }
+
+/**
+ * TWO UNITS OF ONE NUMBER (two Buildings on one Property) must not be named alike: "Unit A-1, Unit
+ * A-1" reads as a bug - in the preview's sentence beside "in order of unit number", and just as much
+ * in a refusal ("Unit A-1 has no size recorded": which one?). Where a number repeats among the Units
+ * given - and only then, so an ordinary building costs no extra read - each such Unit is named with
+ * its Building ("A-1 in Block D"), and with its record id where that still does not tell them apart
+ * (the same Building, or none).
+ *
+ * ONE helper for every door: the preview, and the refusals of `createAssociation`,
+ * `changeMembership` and the building tick (which all pass through `scheduleFromBasis` and
+ * `unitLabelsFor`). A caller that skips the preview is shown the same names.
+ *
+ * ONE read of Buildings however many share the number (a `findMany` over the distinct ids, never a
+ * read a Building), and none at all when no number repeats. Scoped to the company, as every read
+ * behind a label is: a Building that is not this company's gives no name, and the id is used.
+ *
+ * Returns labels for the Units whose number repeats ONLY; every other Unit keeps its plain number.
+ */
+async function labelsForRepeatedNumbers(db: Db, companyId: string, units: ReadonlyArray<{ id: string; unitNumber?: string | null; buildingId?: string | null }>): Promise<Map<string, string>> {
+  const labels = new Map<string, string>();
+  const sorted = [...units].sort(compareUnitNumberThenId);
+  const repeated: typeof sorted = [];
+  sorted.forEach((u, i) => {
+    const same = (other?: (typeof sorted)[number]) => !!other && compareUnitNumbers(other.unitNumber, u.unitNumber) === 0;
+    if (same(sorted[i - 1]) || same(sorted[i + 1])) repeated.push(u);
+  });
+  if (!repeated.length) return labels;
+  const wanted = [...new Set(repeated.map((u) => u.buildingId).filter((b): b is string => !!b))];
+  const buildings = wanted.length ? await db.building.findMany({ where: { id: { in: wanted }, companyId }, select: { id: true, name: true } }) : [];
+  const nameOf = new Map(buildings.map((b) => [b.id, b.name]));
+  const withBuilding = (u: (typeof sorted)[number]) => {
+    const building = nameOf.get(u.buildingId ?? "");
+    return building ? `${u.unitNumber ?? u.id} in ${building}` : null;
+  };
+  const uses = new Map<string, number>();
+  for (const u of repeated) {
+    const label = withBuilding(u);
+    if (label) uses.set(label.toLowerCase(), (uses.get(label.toLowerCase()) ?? 0) + 1);
+  }
+  for (const u of repeated) {
+    const label = withBuilding(u);
+    labels.set(u.id, label && uses.get(label.toLowerCase()) === 1 ? label : `${u.unitNumber ?? u.id} (record ${u.id})`);
+  }
+  return labels;
+}
+
+// ----- the quota tool, stage one (the owner, 18 November 2026) -----
+/**
+ * `basisInputThousandths` on its way out of the service: a plain NUMBER, never the BigInt the column holds
+ * and never a string.
+ *   - Not the BigInt: `JSON.stringify` throws on one, so a row read back and returned as it is would turn
+ *     every association read into a 500 at the response, far from here.
+ *   - Not a string: nothing is lost as a number. The computation refuses an input above 1e12, so the
+ *     thousandths never pass 1e15, and Number.MAX_SAFE_INTEGER is 9,007,199,254,740,991 (about nine
+ *     trillion of the typed currency for ONE Unit). A screen gets a number it can format, not a string it
+ *     must parse.
+ * Should a row ever hold more than a number is exact for (written by something other than this service),
+ * it is refused loudly here rather than rounded quietly, and the refusal NAMES THE ROW (Association,
+ * schedule, Unit), because the person who meets it is an operator with a 500 and a database to search.
+ *
+ * THIS AND `MAX_INPUT` (quota-basis.ts) ARE EACH OTHER'S ONLY PROTECTION. The ceiling on what may be
+ * typed is what keeps the thousandths below 2^53; raise it without widening this and every read of an
+ * Association holding such a row fails here. That is the loud failure this exists for, and both ends
+ * are pinned by a test (the boundary at 1e12; a seeded row of 9,007,199,254,740,993 thousandths).
+ */
+type KeptRow = { associationId: string; unitId: string; version: number; basisInputThousandths?: bigint | number | null };
+function keptForJson(row: KeptRow | null | undefined): number | null {
+  const kept = row?.basisInputThousandths;
+  if (row === null || row === undefined || kept === null || kept === undefined) return null;
+  const n = Number(kept);
+  if (!Number.isSafeInteger(n)) {
+    throw new Error(
+      `Participation Quota of Unit ${row.unitId} in Association ${row.associationId} (schedule ${row.version}): basisInputThousandths ${String(kept)} is larger than a number holds exactly, so it is not returned rounded`,
+    );
+  }
+  return n;
+}
+
+/** One square foot in square metres (exact, by definition). */
+const SQM_PER_SQFT = 0.09290304;
+
+/**
+ * "UNIT NUMBER, ASCENDING" MEANS ONE THING IN THIS SYSTEM: the house order of `compareUnitNumbers`
+ * (src/utils/unit-order.ts, the order every list shows a person: G01, G02, 99, 101, 1001), THEN THE
+ * UNIT'S ID, ascending. It is the tie-break of the remainder rule (`scheduleFromBasis`) and the order
+ * the read hands the Units back in (`readAssociation`), so the Units a screen lists first are the
+ * Units that took the points.
+ *
+ * THE ID IS NOT OPTIONAL. `compareUnitNumbers("5", "5")` is 0, and it folds case ("a1" and "A1" are
+ * equal to it), so on its own it leaves two Units of one number in whatever order they arrived in -
+ * and the ruling is that the same Units take the points on every save.
+ *
+ * WHAT IT DELIBERATELY IS NOT: the screens' order groups by Building first and then by unit number
+ * (`sortByUnit`). This one is FLAT - the owner's words were "order by unit number, ascending" - so in
+ * an Association of several Buildings a screen grouped by Building interleaves differently from the
+ * order the points were handed out in. That is his ruling as given, not an oversight, and it is not
+ * to be closed quietly by adding the Building here: doing so changes which owner takes a point.
+ *
+ * NOT EXPORTED, on purpose: the house primitive lives in one place (`compareUnitNumbers`), and this
+ * flat variant is this file's rule, not an order for screens to pick up.
+ *
+ * It replaced two `localeCompare(..., { numeric: true })` calls that agreed with it on every
+ * all-numeric number and disagreed on letter-prefixed ones (they put G01 after 99), one of which
+ * passed no locale at all and so sorted by whatever the host's was.
+ */
+function compareUnitNumberThenId(a: { unitNumber?: string | null; id: string }, b: { unitNumber?: string | null; id: string }): number {
+  return compareUnitNumbers(a.unitNumber, b.unitNumber) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+}
+const byUnitNumber = (numbers: Map<string, string | null | undefined>) => (a: string, b: string) =>
+  compareUnitNumberThenId({ unitNumber: numbers.get(a), id: a }, { unitNumber: numbers.get(b), id: b });
+
+/**
+ * Turns a basis and its inputs into a schedule, through the one pure function (`computeQuotaSchedule`),
+ * for the preview and for the save alike, so the two cannot disagree.
+ *
+ * AREA reads core Unit: `sizeSqm`, or `sizeSqft` converted when only that is recorded, so one schedule
+ * is never part square metres and part square feet. A Unit with neither (or with 0) has NO size and is
+ * refused by name. A NEGATIVE size is a wrong record, not a missing one: it is passed on as it is and
+ * refused as "must be more than zero", and it never falls through to the other measure, which would
+ * compute a share from a figure nobody was shown. What is snapshotted for AREA is therefore always
+ * square metres: a row cannot say its figure was recorded in feet.
+ *
+ * The Units are put in UNIT NUMBER order, ASCENDING, first (`compareUnitNumberThenId`: the house order,
+ * 2 before 10 and G01 before both; then by id, for two Units of one number). That order IS the tie-break of the remainder rule:
+ * the leftover points go one each to the largest fractional parts, and Units whose fractional parts
+ * are equal - every Unit of an equal-share building - take them in this order. It must not depend on
+ * the order a screen sent them in: "a figure that moves between two identical saves is a figure
+ * nobody can defend in front of an owner" (the owner, 18 November 2026, 20:15).
+ *
+ * LIVE UNITS OF THIS COMPANY ONLY (`isDeleted: false`, as `assertUnitsInCompany` has for an attach).
+ * Without it the preview showed 5000 / 5000, balanced, with a deleted Unit's number and size, and the
+ * save then refused it: a screen showing figures it cannot save is the complaint this tool exists to
+ * remove. It holds for the save too, so the two still read the same Units: a deleted Unit that is
+ * still attached is detached in the same change (`detach`) and left off the list; it is not given a
+ * new share by a basis.
+ *
+ * Reads only. A refusal is a `ValidationError` with the quota prefix every other quota refusal carries.
+ */
+async function scheduleFromBasis(db: Db, companyId: string, request: QuotaBasisRequest): Promise<{ computed: ComputedQuotaSchedule; unitLabel: UnitLabel; numbers: Map<string, string | null | undefined>; labels: Map<string, string> }> {
+  if (!QUOTA_BASES.includes(request.basis)) throw new ValidationError(`Participation Quotas refused: the basis must be one of ${QUOTA_BASES.join(", ")}.`);
+  const ids = [...new Set(request.units.map((u) => u.unitId))];
+  const rows = ids.length ? await db.unit.findMany({ where: { id: { in: ids }, companyId, isDeleted: false }, select: { id: true, unitNumber: true, buildingId: true, sizeSqm: true, sizeSqft: true } }) : [];
+  const found = new Map(rows.map((u) => [u.id, u]));
+  const missing = ids.filter((id) => !found.has(id));
+  if (missing.length) throw new ValidationError(`Unit(s) not found in your company: ${missing.join(", ")}`);
+  const numbers = new Map(rows.map((u) => [u.id, u.unitNumber]));
+  // Named as the preview names them, so a refusal from the save ("has no size recorded") says WHICH A-1.
+  const labels = await labelsForRepeatedNumbers(db, companyId, rows);
+  const unitLabel: UnitLabel = (id) => labels.get(id) ?? numbers.get(id) ?? id;
+
+  if (request.basis !== "VALUE") {
+    const typed = request.units.filter((u) => u.value !== undefined && u.value !== null).map((u) => `Unit ${unitLabel(u.unitId)}`);
+    if (typed.length) {
+      const why = request.basis === "AREA" ? "A share by area is worked out from each Unit's recorded size" : "Equal shares need no number";
+      throw new ValidationError(`Participation Quotas refused: ${why}, so no value is typed (${typed.join(", ")}). Choose the VALUE basis to type values.`);
+    }
+  }
+  const size = (id: string): number | null => {
+    const u = found.get(id);
+    // 0 or nothing in square metres means "not recorded there": look at square feet. Anything else,
+    // a negative included, IS the recorded size and is judged as it stands.
+    if (u?.sizeSqm != null && u.sizeSqm !== 0) return u.sizeSqm;
+    if (u?.sizeSqft != null && u.sizeSqft !== 0) return u.sizeSqft * SQM_PER_SQFT;
+    return null;
+  };
+  const order = byUnitNumber(numbers);
+  const units = [...request.units]
+    .sort((a, b) => order(a.unitId, b.unitId))
+    .map((u) => ({ unitId: u.unitId, input: request.basis === "AREA" ? size(u.unitId) : request.basis === "VALUE" ? u.value ?? null : null }));
+  try {
+    return { computed: computeQuotaSchedule(request.basis, units, unitLabel), unitLabel, numbers, labels };
+  } catch (error) {
+    if (error instanceof QuotaBasisError) throw new ValidationError(`Participation Quotas refused: ${error.failures.join(" ")}`);
+    throw error;
+  }
+}
+
+export type QuotaPreviewRequest = {
+  companyId: string;
+  /** An existing Association: the schedule must cover its Units on the day, after `attach` and `detach`. Left out for one not yet created. */
+  associationId?: string | null;
+  attach?: string[];
+  detach?: string[];
+  quotaBasis: QuotaBasisRequest;
+};
+
+/**
+ * THE PREVIEW: what a save with this basis would write, and EVERY Unit that would take one of the
+ * leftover points, computed by the same function and judged by the same rule (`quotaScheduleFailures`)
+ * as the save. WRITES NOTHING.
+ *
+ * Two kinds of "no":
+ *   - the inputs cannot be turned into a schedule at all (a Unit with no size on AREA, a missing or
+ *     non-positive VALUE): a `ValidationError`, naming each Unit, because there are no figures to show;
+ *   - a schedule was computed but the rule would refuse to save it (a Unit of the Association left off,
+ *     a Unit so small its share rounds to 0%): the figures come back with `balanced: false` and the
+ *     rule's own sentences in `failures`, so the screen can show both.
+ *
+ * It does not check the day (`changeMembership` refuses a schedule that starts before the one in force)
+ * or the attach/detach rules of core's role table: those are the save's, and they do not change a figure.
+ */
+export async function previewQuotaSchedule(db: Db, request: QuotaPreviewRequest) {
+  const attach = [...new Set(request.attach ?? [])];
+  const detach = [...new Set(request.detach ?? [])];
+  let attachedOnDay: string[];
+  if (request.associationId) {
+    const association = await loadAssociation(db, request.companyId, request.associationId);
+    const open = await db.assocUnit.findMany({ where: { associationId: association.id, ...OPEN }, select: { unitId: true } });
+    // The save's own check on the Units being attached (live, this company's, on the Association's
+    // Property), so the preview does not show figures for a Unit the save will refuse.
+    await assertUnitsInCompany(db, request.companyId, attach, association.propertyId ?? null);
+    attachedOnDay = [...new Set([...open.map((r) => r.unitId).filter((id) => !detach.includes(id)), ...attach])];
+  } else {
+    // NOT CHECKED HERE, deliberately, and said rather than left silent:
+    //   - the Property of an Association that does not exist yet. The preview is not told it (the
+    //     create body names it, and the building tick takes it from the Building), so there is nothing
+    //     to compare a Unit's Property with; `createAssociation` checks it at the save.
+    //   - the Building. "Every Unit is a live Unit of THIS Building" is the building tick's rule
+    //     (`attachAssocBuilding`, UNIT_NOT_IN_BUILDING), not the Association's: an Association made on
+    //     the association route may hold Units of several Buildings on one Property. A preview that
+    //     enforced it would refuse schedules that route saves.
+    if (attach.length || detach.length) throw new ValidationError("Attach and detach apply to an existing Association: name it, or list every Unit of the new one under the basis.");
+    attachedOnDay = [...new Set(request.quotaBasis.units.map((u) => u.unitId))];
+  }
+  const { computed, numbers, labels } = await scheduleFromBasis(db, request.companyId, request.quotaBasis);
+  const others = attachedOnDay.filter((id) => !numbers.has(id));
+  if (others.length) {
+    const rows = await db.unit.findMany({ where: { id: { in: others }, companyId: request.companyId }, select: { id: true, unitNumber: true } });
+    for (const u of rows) numbers.set(u.id, u.unitNumber);
+  }
+  // Two Units of one number are named apart (`labelsForRepeatedNumbers`, already read once by
+  // `scheduleFromBasis` for the Units on the schedule): the sentence, the rows and the failures use it.
+  const unitLabel: UnitLabel = (id) => labels.get(id) ?? numbers.get(id) ?? id;
+  const failures = quotaScheduleFailures(computed.quotas, attachedOnDay, unitLabel);
+  const sum = computed.quotas.reduce((n, q) => n + q.basisPoints, 0);
+  const left = computed.remainder;
+  const took = left ? left.unitIds.map((unitId) => ({ unitId, unitNumber: numbers.get(unitId) ?? null, label: unitLabel(unitId) })) : [];
+  // THE SENTENCE names the count, the size and the rule, and AT MOST SIX Units, then "and N others":
+  // ninety-six names is not a sentence. Every Unit is in `remainder.units`, which is what a screen lists.
+  const NAMED = 6;
+  const names = took.slice(0, NAMED).map((u) => `Unit ${u.label}`).join(", ") + (took.length > NAMED ? ` and ${took.length - NAMED} ${took.length - NAMED === 1 ? "other" : "others"}` : "");
+  const sameNumber = labels.size ? "; Units with the same number, in order of their record id" : "";
+  return {
+    basis: computed.basis,
+    /** What `basisInputThousandths` counts thousandths OF: square metres for AREA, the person's own figure for VALUE, one share for EQUAL. */
+    basisInputUnit: computed.basis === "AREA" ? ("SQM" as const) : computed.basis === "VALUE" ? ("VALUE" as const) : ("EQUAL_SHARE" as const),
+    /** By unit number, ascending: the order the remainder rule breaks its ties in. */
+    quotas: computed.quotas.map((q) => ({
+      unitId: q.unitId,
+      unitNumber: numbers.get(q.unitId) ?? null,
+      /** The Unit's number; with its Building (or its record id) when another Unit on the schedule has the same number. */
+      label: unitLabel(q.unitId),
+      basisInputThousandths: q.basisInputThousandths,
+      basisPoints: q.basisPoints,
+      percent: formatBasisPointsPercent(q.basisPoints),
+      tookRemainder: q.tookRemainder,
+    })),
+    sum,
+    /**
+     * Null when the split was exact and nobody took anything. Otherwise the whole leftover (`points`,
+     * `percent`), EVERY Unit that took one point of it (`units`, by unit number ascending; as many as
+     * there are points), the rule as a code, and the rule in a sentence that names up to six of them
+     * and counts the rest.
+     */
+    remainder: left
+      ? {
+          points: left.points,
+          percent: formatBasisPointsPercent(left.points),
+          rule: QUOTA_REMAINDER_RULE,
+          units: took,
+          sentence:
+            took.length === 1
+              ? `Rounding left ${formatBasisPointsPercent(left.points)} over, and one Unit takes it: ${names}. ` +
+                `The leftover goes to the Unit with the largest fractional part; where fractional parts tie, to the first in order of unit number, ascending${sameNumber}.`
+              : `Rounding left ${formatBasisPointsPercent(left.points)} over. ${took.length} Units take ${formatBasisPointsPercent(1)} each: ${names}. ` +
+                `The leftover goes to the Units with the largest fractional parts; where those are equal, in order of unit number, ascending${sameNumber}.`,
+        }
+      : null,
+    /** True when a save with these inputs would pass the quota rule. */
+    balanced: failures.length === 0,
+    failures,
+  };
+}
+// ----- end the quota tool, stage one -----
 
 // ----- brief 16 P3-B -----
 /**
@@ -133,7 +447,7 @@ async function takeBankIntoBook(db: Db, companyId: string, associationId: string
  */
 export async function createAssociation(
   db: Db,
-  input: AssociationDetails & { companyId: string; effectiveFrom: Date; quotas: QuotaInput[]; byUserId?: string | null; id?: string },
+  input: AssociationDetails & { companyId: string; effectiveFrom: Date; quotas: QuotaInput[]; quotaBasis?: QuotaBasisRequest | null; byUserId?: string | null; id?: string },
 ): Promise<{ id: string }> {
   const name = input.name.trim();
   if (!name) throw new ValidationError("An Association needs a name");
@@ -157,8 +471,10 @@ export async function createAssociation(
     companyId: input.companyId,
     associationId: created.id,
     effectiveFrom: input.effectiveFrom,
-    attach: input.quotas.map((q) => q.unitId),
+    // A new Association attaches exactly the Units its schedule names, however the schedule is given.
+    attach: input.quotaBasis ? input.quotaBasis.units.map((u) => u.unitId) : input.quotas.map((q) => q.unitId),
     quotas: input.quotas,
+    quotaBasis: input.quotaBasis,
     byUserId: input.byUserId,
   });
   return created;
@@ -194,7 +510,7 @@ export async function amendAssociationDetails(db: Db, companyId: string, associa
  * Refuses (and writes nothing the caller's transaction keeps) unless, on that day, the quotas
  * cover exactly the attached Units and sum to exactly 10000.
  */
-export async function changeMembership(db: Db, change: MembershipChange): Promise<{ version: number }> {
+export async function changeMembership(db: Db, change: MembershipChange): Promise<{ version: number; remainder: ComputedQuotaSchedule["remainder"] }> {
   const association = await loadAssociation(db, change.companyId, change.associationId);
   const at = toUtcDay(change.effectiveFrom);
   const attach = [...new Set(change.attach ?? [])];
@@ -216,12 +532,17 @@ export async function changeMembership(db: Db, change: MembershipChange): Promis
   await assertUnitsInCompany(db, change.companyId, attach, association.propertyId ?? null);
   // The rule, checked before anything is written.
   const attachedOnDay = [...open.map((r) => r.unitId).filter((id) => !detach.includes(id)), ...attach];
-  const closing = change.closing === true && attach.length === 0 && attachedOnDay.length === 0 && change.quotas.length === 0;
-  let failures = closing ? [] : quotaScheduleFailures(change.quotas, attachedOnDay);
+  // The quota tool, stage one: a schedule given by its basis is computed HERE, into the same rows a
+  // person would have typed, and from this line on it is treated exactly as typed figures are.
+  if (change.quotaBasis && change.quotas.length) throw new ValidationError("Participation Quotas refused: give the schedule by a basis or as figures, not both.");
+  const computed = change.quotaBasis ? (await scheduleFromBasis(db, change.companyId, change.quotaBasis)).computed : null;
+  const schedule: Array<QuotaInput & { basisInputThousandths?: number; tookRemainder?: boolean }> = computed ? computed.quotas : change.quotas;
+  const closing = change.closing === true && attach.length === 0 && attachedOnDay.length === 0 && schedule.length === 0 && !change.quotaBasis;
+  let failures = closing ? [] : quotaScheduleFailures(schedule, attachedOnDay);
   if (failures.length) {
     // Only a refusal reads the Unit numbers, so a good write makes no extra query.
-    const unitLabel = await unitLabelsFor(db, [...new Set([...change.quotas.map((q) => q.unitId), ...attachedOnDay])]);
-    failures = quotaScheduleFailures(change.quotas, attachedOnDay, unitLabel);
+    const unitLabel = await unitLabelsFor(db, change.companyId, [...new Set([...schedule.map((q) => q.unitId), ...attachedOnDay])]);
+    failures = quotaScheduleFailures(schedule, attachedOnDay, unitLabel);
     throw new ValidationError(`Participation Quotas refused: ${failures.join(" ")}`);
   }
 
@@ -253,18 +574,46 @@ export async function changeMembership(db: Db, change: MembershipChange): Promis
   }
   const version = (latest?.version ?? 0) + 1;
   await db.participationQuota.updateMany({ where: { associationId: association.id, ...OPEN }, data: { effectiveTo: at } });
-  for (const q of change.quotas) {
+  // How the figure was reached is stored with it (basis, the number it came from, who took the
+  // remainder). A schedule typed as figures stores none of the three: basis null reads "entered by hand".
+  // The kept figure is a BigInt column (a 57,000,000-shilling flat is 57,000,000,000 thousandths, past 32 bits).
+  const reached = (q: (typeof schedule)[number]) =>
+    computed ? { basis: computed.basis, basisInputThousandths: q.basisInputThousandths == null ? null : BigInt(q.basisInputThousandths), tookRemainder: q.tookRemainder === true } : {};
+  for (const q of schedule) {
     await db.participationQuota.create({
-      data: { companyId: change.companyId, associationId: association.id, unitId: q.unitId, basisPoints: q.basisPoints, version, effectiveFrom: at, effectiveTo: null, createdById: change.byUserId ?? null },
+      data: { companyId: change.companyId, associationId: association.id, unitId: q.unitId, basisPoints: q.basisPoints, version, effectiveFrom: at, effectiveTo: null, createdById: change.byUserId ?? null, ...reached(q) },
       select: { id: true },
     });
   }
 
   // Re-read and prove the invariant from what is stored, not from what was meant.
-  const stored = await db.participationQuota.findMany({ where: { associationId: association.id }, select: { unitId: true, basisPoints: true, effectiveFrom: true, effectiveTo: true } });
+  const stored = await db.participationQuota.findMany({ where: { associationId: association.id }, select: { unitId: true, basisPoints: true, basisInputThousandths: true, tookRemainder: true, effectiveFrom: true, effectiveTo: true } });
   const sum = quotaSumOn(stored, at);
   if (!closing && sum !== 10_000) throw new Error(`Invariant broken after write: quotas in force on ${at.toISOString().slice(0, 10)} sum to ${sum}`);
-  return { version };
+  // The leftover is handed out one point to a Unit, and the screen names every Unit that took one: so
+  // the rows marked `tookRemainder` must be EXACTLY as many as the points rounding left over - no
+  // more (somebody named who took nothing) and no fewer (a point somebody holds with nobody named).
+  // The points are counted again here from the stored weights, not taken from what was computed. A
+  // schedule typed as figures was not rounded by anybody, so it leaves none and marks none.
+  //
+  // DO NOT OVER-TRUST THIS CHECK: it proves HOW MANY rows are marked, never WHICH. A stored schedule
+  // with the right count on the wrong Units passes it. That the RIGHT Units take the points - the
+  // largest fractional parts, ties by unit number ascending, the same on every save - is guaranteed
+  // only by the pure function (`computeQuotaSchedule`) and the order this file hands it, and is held
+  // by the tests ("determinism through all four doors", quota-basis.save.test.ts), not by any
+  // invariant of the stored rows.
+  const inForce = inForceOn(stored, at);
+  const holders = inForce.filter((r) => r.tookRemainder === true).length;
+  let leftover = 0;
+  if (computed) {
+    const unweighed = inForce.filter((r) => r.basisInputThousandths == null).length;
+    if (unweighed) throw new Error(`Invariant broken after write: ${unweighed} quota(s) in force on ${at.toISOString().slice(0, 10)} were computed from a basis and store no figure it was computed from`);
+    leftover = quotaLeftoverPoints(inForce.map((r) => BigInt(r.basisInputThousandths as bigint | number)));
+  }
+  if (holders !== leftover) {
+    throw new Error(`Invariant broken after write: ${holders} Unit(s) are recorded as taking a leftover point on ${at.toISOString().slice(0, 10)}, and rounding left ${leftover} point(s) over; the two must be equal`);
+  }
+  return { version, remainder: computed?.remainder ?? null };
 }
 
 // ------------------------------------------------------------------ reads
@@ -313,12 +662,17 @@ export async function readAssociation(db: Db, companyId: string, associationId: 
           buildingId: u?.buildingId ?? null,
           joinedOn: r.effectiveFrom,
           quotaBasisPoints: quotasNow.get(r.unitId)?.basisPoints ?? null,
+          // The quota tool: how the figure was reached. Null basis = entered by hand (every row before the tool).
+          quotaBasis: quotasNow.get(r.unitId)?.basis ?? null,
+          quotaBasisInputThousandths: keptForJson(quotasNow.get(r.unitId)),
+          tookRemainder: quotasNow.get(r.unitId)?.tookRemainder === true,
           owners: held
             .filter((o) => o.unitId === r.unitId)
             .map((o) => ({ ownershipId: o.id, personId: o.personId, ownerShare: o.ownerShare ?? 10_000, name: o.personId ? personById.get(o.personId)?.name ?? null : null, since: o.startDate })),
         };
       })
-      .sort((x, y) => String(x.unitNumber).localeCompare(String(y.unitNumber), undefined, { numeric: true })),
+      // The one order (`compareUnitNumberThenId`): the Units listed first are the Units that took the points.
+      .sort((x, y) => compareUnitNumberThenId({ unitNumber: x.unitNumber, id: x.unitId }, { unitNumber: y.unitNumber, id: y.unitId })),
     history: {
       units: roles.map((r) => ({ unitId: r.unitId, effectiveFrom: r.effectiveFrom, effectiveTo: r.effectiveTo })),
       quotaSchedules: [...new Set(quotas.map((q) => q.version))].map((version) => {
@@ -328,7 +682,8 @@ export async function readAssociation(db: Db, companyId: string, associationId: 
           effectiveFrom: rows[0].effectiveFrom,
           effectiveTo: rows[0].effectiveTo,
           sum: rows.reduce((s, q) => s + q.basisPoints, 0),
-          quotas: rows.map((q) => ({ unitId: q.unitId, basisPoints: q.basisPoints })),
+          basis: rows[0].basis ?? null,
+          quotas: rows.map((q) => ({ unitId: q.unitId, basisPoints: q.basisPoints, basisInputThousandths: keptForJson(q), tookRemainder: q.tookRemainder === true })),
         };
       }),
     },
@@ -370,7 +725,16 @@ export type UnitPeriodOwners = {
 export async function periodOwnersForAssociation(db: Db, companyId: string, associationId: string, period: OwnershipPeriod): Promise<UnitPeriodOwners[]> {
   const a = await loadAssociation(db, companyId, associationId);
   const first = toUtcDay(period.start);
-  const quotas = inForceOn(await db.participationQuota.findMany({ where: { associationId } }), first);
+  // Only what this function uses, as the levy run's own read does. It feeds the levy run and
+  // GET /:id/period-owners; a whole document carries `basisInputThousandths`, a BigInt, and one
+  // `...q` into the result would make every response here a 500 (JSON.stringify throws on a BigInt).
+  const quotas = inForceOn(await db.participationQuota.findMany({ where: { associationId }, select: { unitId: true, basisPoints: true, effectiveFrom: true, effectiveTo: true } }), first);
+  // BY UNIT ID, DELIBERATELY - the one ordering in this file that is not `compareUnitNumberThenId`.
+  // This result carries no unit number at all (`unitId`, `quotaBasisPoints`, `result`): it is joined
+  // by id by whoever reads it, and nobody is shown its order. The house order would cost a read of
+  // Unit to sort rows by a number the response does not contain, and would change the order of a
+  // response that is already served (GET /:id/period-owners) for no reader's benefit. If a unit
+  // number is ever added to these rows, order them by `compareUnitNumberThenId` in the same change.
   const unitIds = quotas.map((q) => q.unitId).sort();
   const ownerships = await db.ownership.findMany({
     where: { unitId: { in: unitIds }, companyId },

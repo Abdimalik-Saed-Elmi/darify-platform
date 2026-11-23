@@ -223,6 +223,15 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   // brief 15 C
   e("UnitLettingGuard", "pm", "round 10 R10-R3 (a): one document per Unit that every letting or holding transaction writes, so a reservation and a lease on one Unit cannot both commit", { collection: "pm_unit_letting_guards" }),
   // ----- end brief 14 D -----
+  e(
+    "ReservationLink",
+    "pm",
+    "the owner, 18 November 2026, 15:25 section 1: a named-link reservation offer, sent to a core Person for a core Unit. pm, because it is the beginning of a letting, beside Reservation. By pattern of platform's UserInvitation, not by import",
+    {
+      collection: "pm_reservation_links",
+      note: "No payment on it and it reserves nothing: the first deposit recorded wins and the expiry is the release. Only the SHA-256 of the token is stored. usedReservationId points at pm's own Reservation; createdById is an opaque login id.",
+    },
+  ),
 
   // ----- brief 8 section F -----
   e("RentalUnit", "pm", "brief 8 F; contracts section 3: the minimal pm role table (role-object pattern, CONTEXT.md Unit)", {
@@ -278,6 +287,10 @@ export const AREA_REGISTER: readonly AreaRegisterEntry[] = [
   }),
   e("AssocSharedPart", "assoc", "judgement: Brief 16 item 4: a shared part of the Building under one assoc building attachment, dated like a role row", { collection: "assoc_shared_parts" }),
   e("AssocCommitteeMember", "assoc", "judgement: Brief 16 item 4; ADR-003 (a committee member is a core Person): an office held over a term under one assoc building attachment", { collection: "assoc_committee_members" }),
+  e("PmBuildingOwner", "pm", "judgement: the owner's ruling of 18 November 2026, 21:10 section 5 (BUILDINGS-AND-OWNERS section 10.2 and 10.4): who owns the Building in Property Management, dated because it is the only owner money is computed from; the shape of PmBuildingAttachment, whose attachment IS the owner's kind", {
+    collection: "pm_building_owners",
+    note: "The owner is a core Person. A change closes the open row and opens a new one (ADR-025's shape); nothing is edited or deleted. NOT the attachment's own period, because ending an attachment refuses while a letting is open and detaches every RentalUnit, and a building changes hands with its tenants in place. No money path reads it in this cycle: the PM owner re-key is item D.",
+  }),
   // ----- end brief 16 -----
 ];
 

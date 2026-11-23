@@ -30,6 +30,36 @@ describe("standing Owner's Shares: largest remainder, ties to the recorded holde
     }
   });
 
+  it("THE DIVISOR IS EXACT PAST 2^53: parts whose sum no float holds are still split on the true sum, and nobody is marked for a point that was never left over", () => {
+    // Why this is pinned HERE and not only from the quota tool's tests: nothing bounds `parts` from
+    // above (the handover door takes any positive integer), so this function is the only thing that
+    // makes the sum exact, for every caller it has or will have.
+    //
+    // Eleven parts, each a safe integer; their sum is odd and past 2^53, so as floats they add up to
+    // one too many. The first is exactly 16 / 10000 of the true sum: 16 basis points, nothing over.
+    const parts = [15152513373643, 934345246553000, 974984318017000, 928747111558000, 934978033304000, 961318913698000, 972799583673000, 963335677385000, 907114130258000, 955237468779000, 922307861928232];
+    const exact = parts.reduce((n, p) => n + BigInt(p), 0n);
+    const asFloats = BigInt(parts.reduce((n, p) => n + p, 0));
+    expect(parts.every((p) => Number.isSafeInteger(p))).toBe(true);
+    expect(exact > BigInt(Number.MAX_SAFE_INTEGER)).toBe(true);
+    // The trap, shown: the float sum does not throw and is not the sum.
+    expect(asFloats - exact).toBe(1n);
+    expect((10_000n * BigInt(parts[0])) % exact).toBe(0n);
+
+    const set = parts.map((p, i) => ({ key: `k${String(i).padStart(2, "0")}`, parts: p }));
+    const shares = standingSharesWithDesignatedHolder(set, "k00");
+    // This test's own arithmetic, on the true sum.
+    const floors = parts.map((p) => Number((10_000n * BigInt(p)) / exact));
+    const left = 10_000 - floors.reduce((n, f) => n + f, 0);
+    expect(left).toBe(5);
+    expect(shares.reduce((n, s) => n + s.basisPoints, 0)).toBe(10_000);
+    expect(shares.map((s) => s.basisPoints - (s.residual ? 1 : 0))).toEqual(floors);
+    // WHO IS NAMED: exactly as many as points were left - five, where the float divisor named six -
+    // and never the holder of the exact share, though it is the designated holder.
+    expect(shares.filter((s) => s.residual)).toHaveLength(5);
+    expect(shares[0]).toMatchObject({ basisPoints: 16, residual: false });
+  });
+
   it("refuses a holder outside the set, bad parts and duplicates", () => {
     expect(() => bp([["a", 1], ["b", 1]], "z")).toThrow(StandingShareError);
     expect(() => bp([["a", 0], ["b", 1]], "a")).toThrow(/parts/);

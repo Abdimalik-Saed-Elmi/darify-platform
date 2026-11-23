@@ -7,6 +7,8 @@ import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { UnitNotFoundError, UnitRoleRuleError } from "@/areas/core/unit-role.service";
 import { assertBuilding, BuildingNotFoundError } from "@/areas/core/building-role.service";
 import { BuildingRoleRuleError } from "@/areas/core/building-roles";
+import { BuildingOwnerForbiddenError, BuildingOwnerRuleError } from "@/areas/core/building-owner";
+import { resolveBuildingOwner } from "@/areas/core/building-owner.service";
 import { attachSalesBuilding, endSalesBuilding, readSalesBuildingPeriods, SalesBuildingRuleError, updateSalesBuildingAttachment } from "@/areas/sales/building-attachment.service";
 import { attachInventoryItem, detachInventoryItem, InventoryItemRuleError, listInventoryItemPeriods } from "@/areas/sales/inventory-item.service";
 import { ListingRuleError } from "@/areas/sales/listing-rules";
@@ -46,6 +48,8 @@ const who = (req: Request): Who => ((req as Request & { user?: Who }).user ?? {}
 
 const ruleStatus = (e: unknown): number | null => {
   if (e instanceof UnitNotFoundError || e instanceof BuildingNotFoundError) return 404;
+  // The seller's own refusals keep their sentence and their code (403 for the actor, 409 for the rule).
+  if (e instanceof BuildingOwnerForbiddenError || e instanceof BuildingOwnerRuleError) return e.statusCode;
   if (e instanceof UnitRoleRuleError || e instanceof InventoryItemRuleError || e instanceof BuildingRoleRuleError || e instanceof SalesBuildingRuleError) return 409;
   if (e instanceof ListingRuleError) return e.code === "BAD_PRICE" || e.code === "BAD_INITIAL_STATE" ? 400 : 409;
   return null;
@@ -63,6 +67,33 @@ function fail(res: Response, e: unknown, what: string) {
 }
 
 const badRequest = (res: Response, error: unknown) => res.status(400).json({ success: false, error });
+
+/** Who is asking, in the shape the core owner rules take. */
+const actorOf = (req: Request, companyId: string) => {
+  const u = who(req);
+  return { userId: u.id ?? "", role: u.role ?? "", companyId, name: u.name ?? null };
+};
+
+/**
+ * The SELLER the body named, resolved before any transaction opens (the owner's ruling of 18 November
+ * 2026, 21:10 points 2 and 4). "This company owns it" may have to CREATE the Company's own Person,
+ * which must not happen inside a transaction (person.service.ts's note on `ensureCompanySelfPerson`);
+ * inside it the service's own check is then a read. The Company's name is read here because core may
+ * not read platform's Company (ADR-019).
+ */
+async function resolveSellerForBuilding(req: Request, companyId: string, buildingId: string, choice: { ownerPersonId?: string; companyOwnsIt?: true }) {
+  const company = await prisma.company.findFirst({ where: { id: companyId }, select: { name: true } });
+  const out = await resolveBuildingOwner(prisma, {
+    companyId,
+    buildingId,
+    kind: "SALES_BUILDING_ATTACHMENT",
+    actor: actorOf(req, companyId),
+    // The parsed body's, never `req.body` read again: the schema is what says an id looks like an id.
+    choice: { ownerPersonId: choice.ownerPersonId ?? null, companyOwnsIt: choice.companyOwnsIt === true },
+    companyName: company?.name ?? null,
+  });
+  return out.owner;
+}
 
 const view = (l: ListingView) => ({ ...l, askingPrice: formatMoney(l.askingPriceMinor / 100, l.currency) });
 
@@ -143,12 +174,22 @@ export function makeSalesController(deps: { readEncumbrance?: TenancyEncumbrance
       const parsed = buildingAttachSchema.safeParse(req.body ?? {});
       if (!parsed.success) return badRequest(res, parsed.error.flatten().fieldErrors);
       const company = await prisma.company.findFirst({ where: { id: companyId }, select: { currency: true } });
+      const seller = await resolveSellerForBuilding(req, companyId, req.params.buildingId, parsed.data);
       const result = await prisma.$transaction(
         // The currency is the Company's, as a Listing's is (ADR-010; ledger review F3): never the body's.
-        (tx) => attachSalesBuilding(tx, { companyId, buildingId: req.params.buildingId, ...parsed.data, currency: company?.currency ?? "USD", byUserId: who(req).id }),
+        (tx) =>
+          attachSalesBuilding(tx, {
+            companyId,
+            buildingId: req.params.buildingId,
+            ...parsed.data,
+            ownerPersonId: seller.ownerPersonId,
+            actor: actorOf(req, companyId),
+            currency: company?.currency ?? "USD",
+            byUserId: who(req).id,
+          }),
         BULK_TX,
       );
-      await audit(req, companyId, "CREATE", "SALES_BUILDING_ATTACHMENT", result.attachment.id, { ...result.attachment, attachedUnitIds: result.attachedUnitIds }, "Building added to sales");
+      await audit(req, companyId, "CREATE", "SALES_BUILDING_ATTACHMENT", result.attachment.id, { ...result.attachment, attachedUnitIds: result.attachedUnitIds, sellerName: seller.name }, `Building added to sales, sold for ${seller.name ?? "the person on record"}`);
       return res.status(201).json({ success: true, data: result });
     } catch (e) {
       return fail(res, e, "add the building to sales");
@@ -166,8 +207,14 @@ export function makeSalesController(deps: { readEncumbrance?: TenancyEncumbrance
       if (!companyId) return;
       const parsed = buildingAttachmentUpdateSchema.safeParse(req.body ?? {});
       if (!parsed.success) return badRequest(res, parsed.error.flatten());
-      const { before, attachment } = await prisma.$transaction((tx) => updateSalesBuildingAttachment(tx, { companyId, buildingId: req.params.buildingId, fields: parsed.data }));
-      await audit(req, companyId, "UPDATE", "SALES_BUILDING_ATTACHMENT", attachment.id, parsed.data, "Building's sales details updated", before);
+      // A changed seller is resolved first, for the same reason the attach does it: the one click may
+      // have to record the Company's own Person. Left out of the body, the seller is untouched.
+      const changesSeller = parsed.data.ownerPersonId !== undefined || parsed.data.companyOwnsIt === true;
+      const seller = changesSeller ? await resolveSellerForBuilding(req, companyId, req.params.buildingId, parsed.data) : null;
+      const fields = { ...parsed.data, ...(seller ? { ownerPersonId: seller.ownerPersonId } : {}) };
+      const { before, attachment } = await prisma.$transaction((tx) => updateSalesBuildingAttachment(tx, { companyId, buildingId: req.params.buildingId, fields, actor: actorOf(req, companyId) }));
+      // The before-image IS the seller's history: it is undated, so the audit row is where "who it was" lives.
+      await audit(req, companyId, "UPDATE", "SALES_BUILDING_ATTACHMENT", attachment.id, fields, seller ? `Building's seller changed to ${seller.name ?? "the person on record"}` : "Building's sales details updated", before);
       return res.status(200).json({ success: true, data: attachment });
     } catch (e) {
       return fail(res, e, "update the building's sales details");

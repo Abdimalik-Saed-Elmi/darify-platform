@@ -7,6 +7,7 @@ import { BuildingNotFoundError, BuildingRoleRuleError } from "@/areas/core/build
 import { UnitNotFoundError, UnitRoleRuleError } from "@/areas/core/unit-role.service";
 import {
   attachPmBuilding,
+  changePmBuildingOwner,
   changePmBuildingStart,
   changePmBuildingUnits,
   documentsStrandedByPmStartChange,
@@ -17,7 +18,9 @@ import {
   readPmBuildingPeriods,
 } from "@/areas/pm/building-attachment.service";
 import { POSTING_FAILURE_OPERATION, raisePostingFailure } from "@/services/books/posting-failure.service";
-import { OBJECT_ID, pmBuildingAttachSchema, pmBuildingEndSchema, pmBuildingStartSchema, pmBuildingUnitsSchema } from "@/areas/pm/building-attachment.validation";
+import { OBJECT_ID, pmBuildingAttachSchema, pmBuildingEndSchema, pmBuildingOwnerSchema, pmBuildingStartSchema, pmBuildingUnitsSchema } from "@/areas/pm/building-attachment.validation";
+import { BuildingOwnerForbiddenError, BuildingOwnerRuleError } from "@/areas/core/building-owner";
+import { resolveBuildingOwner } from "@/areas/core/building-owner.service";
 
 /**
  * HTTP handlers of Property Management's building attachment (Brief 16 item 4;
@@ -42,6 +45,10 @@ const TX = { maxWait: 10_000, timeout: 30_000 };
 
 function fail(res: Response, e: unknown, what: string) {
   if (e instanceof BuildingNotFoundError) return res.status(404).json({ success: false, error: e.message, code: "BUILDING_NOT_FOUND" });
+  // The owner's own refusals (the owner is required, not found, unchanged, back-dated): the service's
+  // sentence and code, unchanged, as the attachment's own refusals are.
+  if (e instanceof BuildingOwnerForbiddenError) return res.status(e.statusCode).json({ success: false, error: e.message, code: e.code });
+  if (e instanceof BuildingOwnerRuleError) return res.status(e.statusCode).json({ success: false, error: e.message, code: e.code, details: e.details });
   if (e instanceof UnitNotFoundError) return res.status(404).json({ success: false, error: e.message, code: "UNIT_NOT_FOUND" });
   if (e instanceof PmBuildingAttachmentError) return res.status(e.statusCode).json({ success: false, error: e.message, code: e.code, details: e.details });
   if (e instanceof BuildingRoleRuleError || e instanceof UnitRoleRuleError) return res.status(409).json({ success: false, error: e.message, code: e.code });
@@ -60,6 +67,32 @@ function buildingIdOrRespond(req: Request, res: Response): string | null {
   if (typeof id === "string" && OBJECT_ID.test(id)) return id;
   res.status(404).json({ success: false, error: "Building not found", code: "BUILDING_NOT_FOUND" });
   return null;
+}
+
+/** Who is asking, in the shape the core owner rules take (the same actor `changePmBuildingStart` uses). */
+const actorOf = (req: Request, companyId: string) => {
+  const u = who(req);
+  return { userId: u.id ?? "", role: u.role ?? "", companyId, name: u.name ?? null };
+};
+
+/**
+ * The owner the body named, resolved and checked before any transaction opens. The Company's name is
+ * read here and handed in, because core may not read platform's Company (ADR-019) and
+ * "This company owns it" needs it on the day the Company's own Person is first recorded.
+ */
+async function resolveOwnerForBuilding(req: Request, companyId: string, buildingId: string, choice: { ownerPersonId?: string; companyOwnsIt?: true }) {
+  const company = await prisma.company.findFirst({ where: { id: companyId }, select: { name: true } });
+  const out = await resolveBuildingOwner(prisma, {
+    companyId,
+    buildingId,
+    kind: "PM_BUILDING_ATTACHMENT",
+    actor: actorOf(req, companyId),
+    // The CHOICE IS THE PARSED BODY's, never `req.body` read again: the schema is what says an owner
+    // id looks like an id, and a handler that re-read the raw body would make that field decorative.
+    choice: { ownerPersonId: choice.ownerPersonId ?? null, companyOwnsIt: choice.companyOwnsIt === true },
+    companyName: company?.name ?? null,
+  });
+  return out.owner;
 }
 
 async function audit(req: Request, companyId: string, action: string, entityId: string, newData: unknown, description: string) {
@@ -89,8 +122,16 @@ export const attachPmBuildingHandler = async (req: Request, res: Response) => {
     if (!buildingId) return;
     const parsed = pmBuildingAttachSchema.safeParse(req.body ?? {});
     if (!parsed.success) return badRequest(res, parsed.error.flatten().fieldErrors);
-    const result = await prisma.$transaction((tx) => attachPmBuilding(tx, { companyId, buildingId, effectiveFrom: parsed.data.effectiveFrom, unitIds: parsed.data.unitIds, byUserId: who(req).id }), TX);
-    await audit(req, companyId, "CREATE", result.attachment.id, result, `Building brought into Property Management with ${result.unitCount} unit${result.unitCount === 1 ? "" : "s"}`);
+    // The owner BEFORE the transaction (the owner's point 2 and point 4): required, this Company's and
+    // live, and "This company owns it" may have to CREATE the Company's own Person - which must not
+    // happen inside a transaction (person.service.ts's note on `ensureCompanySelfPerson`). Inside the
+    // transaction it is then a read, and `attachPmBuilding` refuses again on the id it is handed.
+    const owner = await resolveOwnerForBuilding(req, companyId, buildingId, parsed.data);
+    const result = await prisma.$transaction(
+      (tx) => attachPmBuilding(tx, { companyId, buildingId, effectiveFrom: parsed.data.effectiveFrom, unitIds: parsed.data.unitIds, byUserId: who(req).id, owner: { ownerPersonId: owner.ownerPersonId, actor: actorOf(req, companyId) } }),
+      TX,
+    );
+    await audit(req, companyId, "CREATE", result.attachment.id, result, `Building brought into Property Management with ${result.unitCount} unit${result.unitCount === 1 ? "" : "s"}, owned by ${owner.name ?? "the person on record"}`);
     return res.status(201).json({ success: true, data: result });
   } catch (e) {
     return fail(res, e, "bring the building into Property Management");
@@ -126,11 +167,50 @@ export const endPmBuildingHandler = async (req: Request, res: Response) => {
     if (!buildingId) return;
     const parsed = pmBuildingEndSchema.safeParse(req.body ?? {});
     if (!parsed.success) return badRequest(res, parsed.error.flatten().fieldErrors);
-    const result = await prisma.$transaction((tx) => endPmBuilding(tx, { companyId, buildingId, effectiveTo: parsed.data.effectiveTo, byUserId: who(req).id }), TX);
+    const result = await prisma.$transaction((tx) => endPmBuilding(tx, { companyId, buildingId, effectiveTo: parsed.data.effectiveTo, byUserId: who(req).id, actor: actorOf(req, companyId) }), TX);
     await audit(req, companyId, "UPDATE", result.attachment.id, result, "Building's period in Property Management ended");
     return res.status(200).json({ success: true, data: result });
   } catch (e) {
     return fail(res, e, "end the building's period in Property Management");
+  }
+};
+
+/**
+ * POST /pm/buildings/:buildingId/attachment/owner (the owner's ruling of 18 November 2026, 21:10
+ * point 5): change who owns the building, from a day. The period on record closes on that day and a
+ * new one opens on it - nothing is edited and nothing is deleted, so who owned it last March is still
+ * answerable. The audit row carries the owner it was and the owner it is.
+ *
+ * It changes a RECORD, not a tenancy: no Lease, Mandate, Invoice or money row is touched. A Unit
+ * changing hands is the handover, which has its own rules and its own refusals.
+ */
+export const changePmBuildingOwnerHandler = async (req: Request, res: Response) => {
+  try {
+    const companyId = getCompanyIdOrRespond(req, res);
+    if (!companyId) return;
+    const buildingId = buildingIdOrRespond(req, res);
+    if (!buildingId) return;
+    const parsed = pmBuildingOwnerSchema.safeParse(req.body ?? {});
+    if (!parsed.success) return badRequest(res, parsed.error.flatten().fieldErrors);
+    const owner = await resolveOwnerForBuilding(req, companyId, buildingId, parsed.data);
+    const result = await prisma.$transaction(
+      (tx) => changePmBuildingOwner(tx, { companyId, buildingId, ownerPersonId: owner.ownerPersonId, effectiveFrom: parsed.data.effectiveFrom, actor: actorOf(req, companyId) }),
+      TX,
+    );
+    await audit(
+      req,
+      companyId,
+      "UPDATE",
+      result.opened.id,
+      { closed: result.closed, opened: result.opened, ownerName: owner.name },
+      `Building's owner in Property Management changed to ${owner.name ?? "the person on record"} from ${result.opened.effectiveFrom.toISOString().slice(0, 10)}`,
+    );
+    return res.status(200).json({ success: true, data: result });
+  } catch (e) {
+    if (isWriteConflict(e)) {
+      return res.status(409).json({ success: false, error: "Someone else changed this building's owner at the same moment. Nothing was changed. Reload and try again.", code: "CONCURRENT_CHANGE" });
+    }
+    return fail(res, e, "change the building's owner in Property Management");
   }
 };
 

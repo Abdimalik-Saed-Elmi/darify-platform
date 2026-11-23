@@ -15,6 +15,7 @@ import {
 } from "@/services/integration/whatsapp-web.service";
 import { buildWhatsAppHooks } from "@/services/integration/whatsapp-settings.helper";
 import { recordOutboundMessage } from "@/services/messaging/outbound-message-record";
+import { redactForLog, type LogRedaction } from "@/services/messaging/log-redaction";
 
 /**
  * Logged send paths for Messages that carry rich content (HTML email with
@@ -110,6 +111,11 @@ export async function sendWhatsAppLogged(
     body: string;
     /** When set, sends the PDF with `body` as caption. */
     document?: { base64: string; filename: string };
+    /**
+     * Secrets in `body` that the log must not keep (./log-redaction.ts). The session is still sent
+     * `body` as it is; the OutboundMessage row and the error keep the marker. Unset: nothing changes.
+     */
+    redactInLog?: LogRedaction[] | null;
   },
 ): Promise<LoggedSendResult> {
   const log = {
@@ -117,7 +123,7 @@ export async function sendWhatsAppLogged(
     sentById: input.sentById,
     channel: OutboundMessageChannel.WHATSAPP,
     to: input.to,
-    body: input.body,
+    body: redactForLog(input.body, input.redactInLog),
     relatedType: input.relatedType,
     relatedId: input.relatedId,
   };
@@ -140,7 +146,7 @@ export async function sendWhatsAppLogged(
     void recordOutboundMessage({ ...log, status: OutboundMessageStatus.SENT });
     return { success: true };
   } catch (err) {
-    const error = errorMessage(err);
+    const error = redactForLog(errorMessage(err), input.redactInLog);
     void recordOutboundMessage({
       ...log,
       status: OutboundMessageStatus.FAILED,

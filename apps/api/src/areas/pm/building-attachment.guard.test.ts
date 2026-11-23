@@ -16,11 +16,21 @@ import { attachPmBuilding, closePmBuildingAttachment, openPmBuildingAttachment }
  */
 
 const C = "c0000000000000000000000a";
+/**
+ * The building's owner, required with the tick since the owner's ruling of 18 November 2026,
+ * 21:10 (BUILDINGS-AND-OWNERS section 10): a core Person, and the administrator who recorded it.
+ * Seeded in the fixtures below, because the write checks the Person is this company's and live.
+ */
+const OWNER_ID = "d0000000000000000000000a";
+const PM_OWNER_ACTOR = { userId: "u1", role: "ADMIN", companyId: C };
+const PM_OWNER = { ownerPersonId: OWNER_ID, actor: PM_OWNER_ACTOR };
+
 const d = (s: string) => new Date(`${s}T00:00:00.000Z`);
 const base = { companyId: C };
 
 function setup() {
   const fake = new FakePrisma({ schema: true });
+  fake.seed("person", { id: OWNER_ID, companyId: C, kind: "INDIVIDUAL", origin: "RECORDED", isCompanySelf: false, name: "Hodan Yusuf", isDeleted: false });
   const building = fake.seed("building", { companyId: C, name: "Hodan Tower", isDeleted: false });
   const units = ["101", "102"].map((unitNumber) => fake.seed("unit", { companyId: C, buildingId: building.id, unitNumber, floorNumber: 1, isDeleted: false }).id as string);
   return { fake, buildingId: building.id as string, units, run: fake.runner.$transaction };
@@ -72,7 +82,7 @@ describe("pm building attachment: the open-slot guard (Brief 16 review F1)", () 
   it("a second tick whose read missed the first is refused ALREADY_ATTACHED by the index, before any per-unit write", async () => {
     const { fake, buildingId, units, run } = setup();
     await run((tx) => openPmBuildingAttachment(tx, { ...base, buildingId, effectiveFrom: d("2026-01-01") }));
-    const second = attachPmBuilding(staleReadOf(fake.direct, "pmBuildingAttachment"), { ...base, buildingId, effectiveFrom: d("2026-01-01"), unitIds: units });
+    const second = attachPmBuilding(staleReadOf(fake.direct, "pmBuildingAttachment"), { owner: PM_OWNER, ...base, buildingId, effectiveFrom: d("2026-01-01"), unitIds: units });
     expect(await refusal(second)).toBe("ALREADY_ATTACHED");
     expect(fake.all("pmBuildingAttachment")).toHaveLength(1);
     // Not in a transaction, so this is the order of the writes: the period row comes first.

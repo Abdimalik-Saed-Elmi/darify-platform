@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { buildingOwnerFields } from "@/areas/core/building-owner.validation";
 import { LISTING_STATES } from "@/areas/sales/listing-rules";
 
 /** Request bodies of the sales API (brief 8 F), in the zod pattern of src/validation/**. */
@@ -65,12 +66,18 @@ export const buildingAttachmentFields = {
 
 export const buildingAttachSchema = z.object({
   effectiveFrom: dayKey,
+  // The SELLER, core's own field, typed once for all three doors (building-owner.validation.ts):
+  // either the Person the form chose or `companyOwnsIt: true`. Which is required, and that both at
+  // once is refused, is the rule's (`resolveBuildingOwner`, then the service again).
+  ...buildingOwnerFields,
   ...buildingAttachmentFields,
   unitIds: z.array(objectId).min(1, "Name at least one unit, or leave unitIds out for every unit").max(1000).optional(),
 });
 
 export const buildingAttachmentUpdateSchema = z
-  .object(buildingAttachmentFields)
+  // The seller may be changed here. It is undated (section 10.4), so the change is an amend in place
+  // and the audit row's before-image is its history.
+  .object({ ...buildingAttachmentFields, ...buildingOwnerFields })
   .partial()
   .strict()
   .refine((d) => Object.values(d).some((v) => v !== undefined), { message: "At least one field is required" });
