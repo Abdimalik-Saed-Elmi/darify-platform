@@ -548,6 +548,57 @@ export async function sendCompanyOnboardingEmails(
 }
 
 /**
+ * CAN AN INVITATION BE SENT AT ALL, AND IF NOT, WHY? (the owner's decision 4, 23 November 2026
+ * 16:50: "Stop returning the invitation link in the response. When platform e-mail cannot send, the
+ * invitation fails loudly and says platform e-mail is not configured.")
+ *
+ * ASKED BEFORE THE INVITATION IS ISSUED, and that order is the whole reason this exists rather than
+ * the caller simply reading `sendInvitationEmail`'s `false`. **Issuing an invitation CLOSES the
+ * previous one.** So "issue, then discover there is no e-mail" destroys a link that may have been
+ * working and replaces it with one nobody can deliver - the holder ends up worse off than before
+ * anybody pressed the button. Asked first, nothing is issued and nothing is lost.
+ *
+ * It names WHICH half is missing, because "no Resend" and "no active CREDENTIALS template" need
+ * different people to do different things - and the owner owes us both: "the blocker is mine, not
+ * yours: I owe you Resend and the CREDENTIALS template."
+ */
+export async function platformInvitationReadiness(): Promise<
+  { ready: true } | { ready: false; reason: string }
+> {
+  try {
+    const config = await resolvePlatformResendConfig();
+    if (!config) {
+      return {
+        ready: false,
+        reason:
+          "Platform e-mail is not configured, so an invitation cannot be sent. An invitation link " +
+          "is a credential and is never handed back through this API, so nobody can be invited " +
+          "until platform e-mail (Resend) is set up.",
+      };
+    }
+    const template = await getActivePlatformEmailTemplate(PlatformEmailTemplateType.CREDENTIALS);
+    if (!template) {
+      return {
+        ready: false,
+        reason:
+          "Platform e-mail is configured but there is no active CREDENTIALS template, so an " +
+          "invitation cannot be sent. An invitation link is a credential and is never handed back " +
+          "through this API.",
+      };
+    }
+    return { ready: true };
+  } catch (error) {
+    logger.error("platformInvitationReadiness could not be determined", error);
+    return {
+      ready: false,
+      reason:
+        "Whether an invitation can be sent could not be determined, so none was issued. That is " +
+        "not the same answer as 'platform e-mail is not configured' and it is not reported as one.",
+    };
+  }
+}
+
+/**
  * Phase 6: the invitation e-mail. It is the CREDENTIALS template - "here is how you get in" - with
  * the invitation link where the password used to be, so there is one template and one meaning.
  * Returns whether it was sent; a platform with no e-mail configured gets `false`, never a throw,
