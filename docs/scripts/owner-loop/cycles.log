@@ -18,3 +18,5 @@
 2026-11-24 00:18:14  queue-has-next: 5 item(s) say next: Z (queued - after the stack lands; not money; may run beside the lane); I (queued, **its own run, its own gate**); D (queued (lane)); E (queued (lane, behind D)); K (queued (lane, behind E))
 2026-11-24 00:18:14  starting one cycle in C:\dev\sukaan property
 2026-11-24 00:36:13  the cycle exited 
+2026-11-24 01:18:14  queue-has-next: 26 item(s) say next: F1 (**next, first**); F2 (**next**); F3 (**next**, immediately after F2); F4 (**next**); F5 (**next**); F6 (**queued** (lane)); F7 (**queued**, its own run, its own gate, **alone**); F8 (**queued**); F9 (**queued**); G1 (**next, first**); G2 (**next**, after G1); G3 (**next**); G4 (**queued**, in that order); M1 (**next**); M2 (**next**); M3 (**next**, immediately after M2); M4 (**next**); M5 (**next**, one change); M6 (**next**, its own change, reviewed); M7 (**next**); M8 (**next**); Z (queued - after the stack lands; not money; may run beside the lane); I (queued, **its own run, its own gate**); D (queued (lane)); E (queued (lane, behind D)); K (queued (lane, behind E))
+2026-11-24 01:18:14  starting one cycle in C:\dev\sukaan property
