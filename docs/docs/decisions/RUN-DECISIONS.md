@@ -1014,3 +1014,43 @@ mechanism working, not a fault.
 `pass: true`, exit 0, `wholeSuiteTested: true`, 333/333 files, 3638 tests, 0 hollow, 9.9 minutes. The
 99 sheet-engine plants: **99 of 99 caught, every file restored byte-identical, exit 0.** Both halves,
 on a quiet machine, on the tree that carries `fd21032`.
+
+**L-48. THE API BRANCH IS GATE-GREEN AND FAST-FORWARDABLE, AND I DID NOT LAND IT.** `spike/b19-int` @
+`c657691`, six commits ahead of `origin/phase-0/boundaries`, which is a **direct ancestor** — so it
+would fast-forward. The whole suite on that exact tree:
+
+```
+pass: true   exit 0   wholeSuiteTested: true
+313/313 files   3356 tests   0 hollow   0 declared skips   0 partly skipped
+missing 0   duplicated 0   not-in-suite 0      8.5 minutes
+```
+
+**The verdict applies to the committed tree, not to something near it:** the worktree was clean when
+the gate ran, so `HEAD^{tree}` is `5d2134df` and that is the tree the gate measured. 313 files against
+this morning's 308, and 3356 tests against 3285, are the new files from decision 4, V and X, and AB.
+
+**Why it is not landed.** Landing is a push to a shared ref, and the one thing this project has never
+done on my own judgement is that. His order for the week listed the push of the web branch, the mongod
+run, the merge, AA and AB, then S, W, V/X, J, I and §10.5, then D — **it did not list landing the API
+work**, and L-17 records that the last landing happened on his explicit words and nothing less.
+"Everything is ruled" covers the items; it does not convert six unlanded commits into an instruction.
+
+**What I did instead:** pushed `spike/b19-int` to its own already-published upstream, which existed at
+`fd21032` and now reads `c657691`. That is a routine update of a work branch, not a landing — and it
+takes six commits of gate-cleared work off one disk, which is the reasoning he himself accepted for
+decision 3. Asked the remote directly afterwards: `origin/phase-0/boundaries` is still `fd21032`,
+untouched.
+
+**So the landing is one word, and the evidence for it is already measured.**
+
+**L-49. WHAT IS STILL RUNNING ON THIS MACHINE, named rather than left for someone to find.** A
+dedicated `mongod` on **127.0.0.1:27144**, replica set `rs0`, its own dbpath under this session's
+scratchpad, holding only throwaway test databases. It exists because his decision 2 asked for "one
+mongod to that run alone", and every gate run since has used it. **Not killed**, because the next gate
+run needs it and because killing a database nobody asked me to kill is not a tidy-up — the same
+reading as port 8080. It will disappear when the scratchpad is cleared, and nothing depends on its
+contents.
+
+Also still up from yesterday's demonstration: the API on 5055 and the web on 3000, from `b15-int` and
+`b13-land-web`. The API one has respawned onto today's committed code, so it is now enforcing the
+required head owner on the association door.

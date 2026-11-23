@@ -28,10 +28,23 @@ move.
 that run — port 27144, replica set `rs0`, its own dbpath, nothing else on it — because your
 one-mongod-per-agent finding asks for the exclusivity.
 
-**Done and pushed:** **S** (`5618306`), **W** (`56b6567`), **AB's web half** (`5bcd180`), the **V/X
-web join** (`660f419`). **Committed, not landed:** the skip rule (`6e1e18c`) and what it found
-(`696cf23`) on `spike/b19-int`. **Built and not committed:** AA, AB's API half (under review), V and
-X, and decision 4.
+**THE API BRANCH IS GATE-GREEN ON ITS EXACT COMMITTED TREE, AND ONE WORD FROM LANDING.**
+`spike/b19-int` @ `c657691`, **six commits ahead of `origin/phase-0/boundaries`, which is a direct
+ancestor — it would fast-forward.** The suite on that tree: `pass: true`, exit 0,
+**`wholeSuiteTested: true`, 313/313 files, 3356 tests, 0 hollow, 0 declared skips, 8.5 minutes.** The
+worktree was clean when it ran, so the measured tree is `HEAD^{tree}` = `5d2134df` and not something
+near it. The six: the skip rule and what it found, decision 4, V and X, a comment correction, and AB's
+API half.
+
+**I did not land it.** Landing is a push to a shared ref, and your order for the week listed the web
+push, the mongod run, the merge, AA and AB, then S, W, V/X, J, I and §10.5, then D — **it did not list
+landing the API work.** I pushed `spike/b19-int` to its own already-published upstream instead, so
+the work is off one disk; `origin/phase-0/boundaries` is still `fd21032`, asked of the remote
+directly. **The evidence is measured and the landing is one word.**
+
+**Done and pushed on the web branch:** **S** (`5618306`), **W** (`56b6567`), **AB's web half**
+(`5bcd180` + `06d490e`), the **V/X web join** (`660f419`), **decision 6** (`4f0d54b`). **Built and
+not committed: AA alone**, and only because of section 4.
 
 **`spike/b23-excel` has the merge (`de227fa`, a true merge, two parents, author-only), and Z's SUITE
 gate is green on it:** `pass: true`, exit 0, **`wholeSuiteTested: true`, 333/333 files, 3638 tests,
@@ -55,9 +68,9 @@ could not have been done without editing the guard.
 |---|---|---|
 | 1 | **AA** — four decisions in section 4 before it can be committed. One of them makes it unusable as built. | built; **not measured** to finish |
 | 2 | **AB** — the reviewer's verdict, then commit both halves together. | review in flight |
-| 3 | **V and X** — commit, then the API gate. The pdf **accent** is still effectively unprotected (decision 3). | built; one gate run |
-| 4 | **Z's gate** — the sheet-engine plants have **not run at all** yet; only the suite has. Then tickets 01–04. | **not measured** |
-| 5 | **Decision 6** — take the rent-ledger import out of Z entirely. **Not started.** | **not measured** |
+| 3 | **Land `spike/b19-int`** onto `phase-0/boundaries` — gate-green, fast-forwardable, waiting on your word. | **one push** |
+| 4 | **Tickets 01–04**, from the Buildings screen as the tickets say. Z's gate is green both halves. | **not measured** |
+| 5 | ~~Decision 6~~ **DONE** — three files, 1,314 lines, out. | done |
 | 6 | **I** — the Prisma skew, its own run and its own gate, the five driver behaviours re-measured first. **Not started.** | **not measured** |
 | 7 | **Then D**, and the money lane. **Not started.** | **not measured** |
 
@@ -272,6 +285,12 @@ database credentials, the e-mail footer, the Shop & Stock price, and **L**.
   delete work that is not mine, but FROM-OWNER is the canonical file and someone could edit the wrong
   one.
 - **U's cause is contained, not removed** — the ten scans are still ten.
+- **What else is running, named rather than left to be found.** A dedicated `mongod` on
+  **127.0.0.1:27144**, replica set `rs0`, its own throwaway dbpath — it exists because decision 2
+  asked for "one mongod to that run alone", and every gate run since has used it. Not killed: the next
+  gate needs it, and killing a database nobody asked me to kill is not a tidy-up. Also still up from
+  yesterday's demonstration, the API on 5055 and the web on 3000 — and **the API one has respawned
+  onto today's code, so it is already enforcing the required head owner on the association door.**
 
 ---
 
