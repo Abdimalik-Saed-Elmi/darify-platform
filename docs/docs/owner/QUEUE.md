@@ -11,67 +11,49 @@ half and D sit behind AA by his own lane order.
 
 ---
 
-# THE FIVE-HOUR RUN — 24 Nov 00:45
+# THE FIVE-HOUR RUN — 24 Nov 00:45 — closed out 01:20
 
-**Nothing here waits on me.** Five must finish; the lanes run as far as they go.
+His words when he wrote it: *"**Nothing here waits on me.** Five must finish; the lanes run as far as
+they go."* **That sentence has stopped being true, and it is the main thing to know.** All five are
+addressed — one (F4) by stopping, which was his own instruction — and in finishing them the run
+reached two places where only he can decide: the twelve lines, and Resend. **Two items are still live
+and wait on nobody: F7 and F10.** Everything else here is done, or his.
 
-| # | item | status | the ruling |
+| # | item | status | the ruling, and what happened |
 |---|---|---|---|
-| F1 | **Reclaim memory, then the gates one at a time** | **next, first** | kill PID 15752, stop orphaned mongods, one mongod, **no five-shard run** |
-| F2 | **Land `spike/b19-int`** on its green gate | **next** | — |
-| F3 | **The gate's own independent review** | **next**, immediately after F2 | — |
-| F4 | **AA's fourth review** | **next** | **if another defect appears in those same twelve lines, STOP and bring me the twelve lines.** AA lands on this verdict if it clears |
-| F5 | **AB — the association door captures the owner** | **next** | all three doors, no exception |
-| F6 | **Lane A after AB:** the buyer's rent disclosure code half, then **D** | **queued** (lane) | ADR-012 amended at `adc518f` |
-| F7 | **I — the Prisma skew** | **queued**, its own run, its own gate, **alone** | the five driver behaviours re-measured on the aligned pair **before** it lands |
-| F8 | **Z** — merge `fd21032` into `spike/b23-excel`, not rebase; Z's gate; tickets 01-04 | **queued** | — |
-| F9 | **V and X verified**, and the pdf accent on one recipe joined by the drift test | **queued** | verify against the 19 Nov rulings rather than assume |
+| F1 | **Reclaim memory, then the gates one at a time** | **DONE** | PID 15752 killed, 0.56 GB back, port 3000 freed. One mongod on 27144, gates one at a time, no five-shard run. **Re-measured 01:20: 4.84 GB free of 15.88 (30%)** — better, not comfortable |
+| F2 | **Land `spike/b19-int`** on its green gate | **DONE** | `fd21032..324c21c`, a clean 13-commit fast-forward: no merge commit, no force. **Verdict re-verified independently at 01:25 — see the note under this table** |
+| F3 | **The gate's own independent review** | **DONE** | came back **NOT FIT TO BE THE GATE.** Four defects, all verified, all fixed in `9179322`. **That fix is itself unreviewed — F10** |
+| F4 | **AA's fourth review** | **DONE — STOPPED AND ESCALATED** | it found two more defects in the same twelve lines, so the escalation of 00:35 §2 fired. `docs/questions/THE-TWELVE-LINES.md`. **AA does not land** |
+| F5 | **AB — the association door captures the owner** | **DONE** | verified across both halves and landed with the push. All three doors capture the owner |
+| F6 | **Lane A after AB:** the buyer's rent disclosure code half, then **D** | **BLOCKED** | behind AA by the owner's own lane order, and AA is escalated. **Lane A is halted at its head** until the twelve lines are ruled. `D`, `E` and `K` below are behind it |
+| F7 | **I — the Prisma skew** | **NOT STARTED** | **live, and blocked on nobody.** Deliberately not started in the five-hour run: it edits `package.json` and reinstalls under two worktrees, so it must run **alone and not beside a gate**, and nothing large starts in a run's last hour. The five driver behaviours are written down in `quota-basis.mongo.test.ts`'s header and must be **re-measured on the aligned pair before it lands** |
+| F8 | **Z** — merge `fd21032` into `spike/b23-excel`, not rebase; Z's gate; tickets 01-04 | **DONE as ruled** | gate green on the ruled tree, 333/333 files, 3638 tests, 0 hollow/partial. Tickets 01-04 are on the web branch. The *further* merge of the newly landed tip was not instructed and is **F11** |
+| F9 | **V and X verified**, and the pdf accent on one recipe joined by the drift test | **DONE** | verified rather than assumed, and it **found a real gap**: the drift test ran one way, so moving the web's 2% left every test on both sides green. Three cases close it; the plant confirms at 6% |
+| F10 | **The gate fix `9179322` reviewed before it lands** | **next** | it was handed to a reviewer and **no verdict was ever recorded** — there is no review artifact on disk. The gate decides what enters the shared branch, and nothing lands on its own author's verdict. **Running now, by an agent that did not write it** |
+| F11 | **Z's merge of the landed tip, resolved deliberately** | **BLOCKED** | `b23-excel` is 11 commits behind the landed tip, so its green gate says less than it looks. The merge conflicts in `UserInvitationController.ts` — **decision 4's security file** — and was aborted rather than resolved at speed. Resolving a security conflict is not a thing to do unattended |
 
-**If `reservation.service.mongo.test.ts` fails a second time in a full gate, it stops being intermittent and becomes item one.**
+**The landing verdict, verified independently of the author.** The gate that authorised F2 was the one
+F3 found unfit, so its verdict was re-read from the artifact rather than taken on anyone's word.
+`gate-A/verdict.json`, written 00:44:07: `pass: true`, `wholeSuiteTested: true`, `noMongo: false`,
+`expectedFiles: 316` / `ranFiles: 316`, 3384 tests — and **`hollowFiles: []`, `partlySkipped: []`,
+`declaredSkips: []`, `missing: []`, `duplicated: []`, `notInSuite: []`, `broken: []`.** The unfit gate's
+worst defect was that it computed `partlySkipped` and never judged it; **in this run there was nothing
+to judge, so the landing does not rest on the hole.** That is now a measured fact, not a hope.
 
-**End the run as you ended the last one:** land what clears, park the rest cleanly, nothing mid-edit, nothing large in the last hour.
+**One caveat, and the fix already closes it.** `gate-A`'s verdict carries **no commit provenance** — no
+`head`, no `ranAt`, no `argv` — so the artifact cannot prove which tree it ran on, and the match to
+`HEAD` was established by hand from the file and test counts. `9179322` adds exactly those three keys,
+and `gate-C`'s verdict carries `head: 9179322…`. **Provenance on every report**, one run late.
+
+**If `reservation.service.mongo.test.ts` fails a second time in a full gate, it stops being intermittent and becomes item one.** It **passed** in the full gate, so it has not.
+
+**His instruction for how the run ends, kept because it is a standing one:** *"End the run as you ended
+the last one: land what clears, park the rest cleanly, nothing mid-edit, nothing large in the last
+hour."* The five-hour run obeyed it — every branch pushed, every worktree clean, `I` deliberately not
+begun. **It is the reason F7 is still open, and that was the right trade.**
 
 ---
-
-# Answered 24 Nov 00:35 — go
-
-| # | item | status | the ruling |
-|---|---|---|---|
-| G1 | **Reclaim memory, then the gates** | **next, first** | **kill PID 15752, the stray Next dev server** — now named, so now killable, and **it is also what writes `.next/dev/types` and breaks the typecheck gate: one kill, two problems.** Then stop orphaned mongods. Then **one mongod and the two gates ONE AT A TIME**, not five shards |
-| G2 | **Land `spike/b19-int`** on its green gate | **next**, after G1 | then **the gate's own review immediately after** |
-| G3 | **AA's fourth review** | **next** | **escalation: if a fourth round finds another defect in those same twelve lines, STOP and bring me the twelve lines.** Three rounds of real defects in one place is the design asking a question nobody has put to me |
-| G4 | **AB · the buyer's rent disclosure code half · D · I · V/X** | **queued**, in that order | ADR-012 is amended at `adc518f`; the code half is not written |
-
-**On the intermittent `reservation.service.mongo.test.ts`:** right not to call it a flake and right not to call it fixed. Three reproduction attempts including a hostile one is enough. **The next full gate says. A second failure and it becomes item one.**
-
-**New standing rule: a verdict is never read through a pipe.** The exit code at the end of a pipeline belongs to the last command — usually the one that printed the file. Same family as reporter-versus-exit-code, which already says the two must agree.
-
-**The CREDENTIALS e-mail template is in `FROM-OWNER.md`'s 00:35 section.** Resend itself needs the owner's hand: account, verified sending domain, API key, secret store.
-
----
-
-# THE SEVEN-HOUR RUN — the eight that must finish, 24 Nov 00:30
-
-**`queue-has-next` reported Z, I, D, E, K and none of the eight. That is my fault, not the
-script's: I wrote the eight in `FROM-OWNER.md` and never gave them rows that say `next`.** A
-status nobody can check is worse than no status. Corrected here — **these eight come before
-Z, I, D, E and K.**
-
-| # | item | status | the ruling |
-|---|---|---|---|
-| M1 | **Enable the loop** — `Enable-ScheduledTask -TaskName "sukaan-owner-loop"` | **next** | confirm it reads `Ready`, not `Disabled`, in cycle 1. Without it this is one turn |
-| M2 | **Land `spike/b19-int`** once its gate is green | **next** | authorised 23 Nov 22:35 |
-| M3 | **The gate's own independent review** | **next**, immediately after M2 | it decides what enters the branch; three mechanical plants are not a second pair of eyes |
-| M4 | **Admin password reset narrowed by role** | **next** | `PROPERTY_OWNER` and any role whose money we hold: refused. Staff logins unchanged. **Needs no e-mail** |
-| M5 | **S — the typecheck gate and its false allowlist entry** | **next**, one change | a gate that cannot answer must say so and fail, never exit 2 read by hand |
-| M6 | **W — the guard's declared `deleted` list** | **next**, its own change, reviewed | authorised 19 Nov 06:30 |
-| M7 | **`repost-guard.mongo.test.ts` — deterministic collision** | **next** | keep the proof, remove the dice |
-| M8 | **AA's third review** | **next** | rejected twice, corrected twice. Nothing is built on it until a third pair of eyes clears it |
-
-**Then** the lanes of the 22:45 note, and then Z, I, D, E, K in the order they already have.
-
----
-
 # The seven-hour run of 23-24 November — where it stopped
 
 **Six of the eight finished. Items 2 (land `spike/b19-int`) and 3 (the gate's own review) did NOT**,
@@ -207,7 +189,7 @@ rules after reading it, before K reaches the lane; it blocks nothing today.
 
 | # | item | status | the ruling |
 |---|---|---|---|
-| Z | **Excel import/export everywhere, with downloadable templates** | queued — after the stack lands; not money; may run beside the lane | FROM-OWNER 06:50. **One engine**: template, export and validator generated from one column declaration per entity. **Import goes through the same service layer as the form — never raw to the database.** Dry-run first; rejected rows come back as an Excel with a Reason column. **No money through Excel in v1**: no payments, invoices, journal entries or leases. Export shows what the screen shows and never recomputes money. Off means gone covers templates too. Order: (a) one-hour inventory of existing sites, (b) buildings/units/tenants/owners, (c) unit types + plots + quota basis, (d) migrate the ad-hoc sites onto the engine |
+| Z | **Excel import/export everywhere, with downloadable templates** | **DONE as ruled — see F8; the remainder is BLOCKED at F11** | *(this cell read "queued — after the stack lands; not money; may run beside the lane" until 24 Nov 01:35; the words were moved here because `queue-has-next` reads the status cell and counted the quoted "queued" as live — a status cell holds a status and nothing else.)* FROM-OWNER 06:50. **One engine**: template, export and validator generated from one column declaration per entity. **Import goes through the same service layer as the form — never raw to the database.** Dry-run first; rejected rows come back as an Excel with a Reason column. **No money through Excel in v1**: no payments, invoices, journal entries or leases. Export shows what the screen shows and never recomputes money. Off means gone covers templates too. Order: (a) one-hour inventory of existing sites, (b) buildings/units/tenants/owners, (c) unit types + plots + quota basis, (d) migrate the ad-hoc sites onto the engine |
 
 # The queue after the theme split and the building owner — 18 November 2026, 21:10
 
@@ -241,11 +223,11 @@ is answered. **Nothing in this queue is waiting for the owner.**
 | C | the quota tool, stage one | **LANDED** `dd207bb`, on an independent reviewer's verdict | **largest-remainder**, one point at a time to the largest fractional parts. **Tie-break deterministic and named: unit number ascending**, said in the response and on the screen. `tookRemainder` = "took one of the leftover points"; several rows carry it; the screen names all of them. Use `standingSharesWithDesignatedHolder`. **Zero share is refused** — a non-owing unit is an exclusion from the basis, not a zero, and comes to me as its own item |
 | B | the reservation link | **LANDED 22 Nov, BOTH HALVES.** API `4087f9d` (in `f596ce6..fd21032`); **web `16388bb` on `spike/b21-ui`**, committed on his word of 22 Nov — answer 2 is now the line on the page. Web guard **OK**, suite **125/125, `success: true`**, tsc 0 in source. Its mongo suite still did not run, and `spike/b21-ui` is **local-only — no upstream** | **1. Redact the body** — token replaced by a marker in the message log. **2. The line goes on the page:** *"This is an offer, not a reservation; the unit may be taken until your deposit is recorded."* **3. Record the mismatch, do not refuse it** — copy the quoted figures onto the reservation's event facts |
 | H | the granter's name on the allowance line | **DONE** `33e23d2` | `createdById` exists; the API does not return it. Add it to the payload. Never invent a name |
-| I | **the Prisma alignment** — `^6.19.0` / `^6.12.0` made one | queued, **its own run, its own gate** | and **re-measure the five driver behaviours on the aligned pair before it lands**: the null filter, the silent coercion of a plain number into `BigInt`, the refusal of a fractional one, the legacy row needing no backfill. The suites' headers already record the versions |
+| I | **the Prisma alignment** — `^6.19.0` / `^6.12.0` made one | **this is F7 — counted there, not twice here** | and **re-measure the five driver behaviours on the aligned pair before it lands**: the null filter, the silent coercion of a plain number into `BigInt`, the refusal of a fractional one, the legacy row needing no backfill. The suites' headers already record the versions |
 | J | **the durable loop** — a real scheduled task that survives the session ending | **DONE 23 Nov** — registered, and the off switch proved before it was relied on | over the hour: stop, write the line, back to the queue. Same seven rules. **Rule 7 holds however durable it is: it is not continuity** |
-| D | owner money re-keyed off login ids onto `Person` | queued (lane) | unchanged |
-| E | the platform subscription invoice | queued (lane, behind D) | unchanged |
-| K | **the supplier's share of a kept utility payment booked as the client's income** | queued (lane, behind E) | a defect. Same family as "Owed to Sellers, $52,000 the company owes itself" — **a figure that reads as profit and is not** |
+| D | owner money re-keyed off login ids onto `Person` | **BLOCKED** — Lane A, behind AA, which is escalated to the owner | unchanged |
+| E | the platform subscription invoice | **BLOCKED** — Lane A, behind D | unchanged |
+| K | **the supplier's share of a kept utility payment booked as the client's income** | **BLOCKED** — Lane A, behind E | a defect. Same family as "Owed to Sellers, $52,000 the company owes itself" — **a figure that reads as profit and is not** |
 | L | the FIXED management fee's third answer | **DONE — the page is written**, `docs/questions/b23/THE-FIXED-FEE-THREE-ANSWERS.md` | today's code, ADR-046 and the third answer side by side, **with the figure each produces on the same building**. No fee is ruled from a description of a disagreement |
 | S | **A gate whose answer depends on the machine, not the code** | **DONE 23 Nov** — `5618306` on `spike/b21-ui`, pushed | Two found tonight, same family. **(a)** `tsconfig.json`'s `include` names `.next/dev/types/**/*.ts` explicitly, so excluding `.next` does not save it, and web `tsc` fails on an invalid file **the dev server writes** - Next edits that config itself, so the verdict turns on whether a dev server ran recently. **(b)** fixed already (`973a891`): the env guard blanked only keys a local `.env` happened to define, so a machine without one - i.e. CI - got no protection. **The rule to take from both: a gate must not be able to answer differently on two machines with the same code** |
 | T | **C's residuals, from the money review** | **DONE** — four fixed, the fifth left with a reason | **(a)** the save path's label is numbers-only, so a refusal raised without the preview still prints "Unit A-1" twice; **(b)** an N+1 **inside** the repeated-number branch is unpinned - the no-repeat case asserts zero reads, the two-Building case does not assert one; **(c)** "where those are equal" has no plural antecedent in the one-point sentence; **(d)** `compareUnitNumberThenId` is exported and imported nowhere; **(e)** `period-owners` still orders by raw id, now the only unit ordering in the file that is not the house order |
@@ -289,8 +271,73 @@ is answered. **Nothing in this queue is waiting for the owner.**
   It does not fall back to reading the whole file, and it never reports "nothing is next", because
   "I cannot tell" and "the work is finished" must not share an answer.
 
-  MOVE IT when an edition is finished: down past the table that is now history.
+  MOVE IT when an edition is finished: down past the table that is now history. On 24 Nov 01:18 that
+  was not done and the cost was immediate: a timer woke reporting 26 LIVE ITEMS when 2 were live,
+  because the 00:35 and 00:30 editions still sat above the marker with `next` in their status cells.
+  Seventeen of those 26 were superseded rows and seven were duplicates or blocked work. A finished
+  edition left above this line is a misreport with a delay fuse - it does not lie until the next
+  cycle reads it.
+
+  AND WHEN YOU REWRITE A STATUS CELL, PUT NOTHING IN IT BUT THE STATUS. Rewriting Z's cell to
+  "DONE as ruled (was: queued - after the stack lands)" kept it counted as live, because the cell
+  still contained the word "queued". The old wording belongs in the ruling cell. This is the same
+  fault as the prose match the marker was built to stop, one column over, and the script caught it
+  rather than the author.
 -->
+
+# Superseded editions, moved below the marker 24 Nov 01:30
+
+**Why they moved.** `queue-has-next` woke the 01:18 cycle reporting **26 live items.** Nine were real;
+the other seventeen were these two editions — the 00:35 note and the 00:30 note — which the 00:45 note
+restates in full and therefore supersedes. They were still above the marker with `next` in their status
+cells, so the script counted them, exactly as it is built to.
+
+**This is not the script's fault and it was not a prose match.** The marker's own instruction is *"MOVE
+IT when an edition is finished"*, and nobody moved anything when the 00:45 note landed in front of
+these two. The same lesson is written in the M-edition note below in its own words — *"a status nobody
+can check is worse than no status"* — and it had to be learned a third time to be believed. A finished
+edition left above the marker is a misreport with a delay fuse: it does not lie until the next timer
+reads it.
+
+# Answered 24 Nov 00:35 — go
+
+| # | item | status | the ruling |
+|---|---|---|---|
+| G1 | **Reclaim memory, then the gates** | **next, first** | **kill PID 15752, the stray Next dev server** — now named, so now killable, and **it is also what writes `.next/dev/types` and breaks the typecheck gate: one kill, two problems.** Then stop orphaned mongods. Then **one mongod and the two gates ONE AT A TIME**, not five shards |
+| G2 | **Land `spike/b19-int`** on its green gate | **next**, after G1 | then **the gate's own review immediately after** |
+| G3 | **AA's fourth review** | **next** | **escalation: if a fourth round finds another defect in those same twelve lines, STOP and bring me the twelve lines.** Three rounds of real defects in one place is the design asking a question nobody has put to me |
+| G4 | **AB · the buyer's rent disclosure code half · D · I · V/X** | **queued**, in that order | ADR-012 is amended at `adc518f`; the code half is not written |
+
+**On the intermittent `reservation.service.mongo.test.ts`:** right not to call it a flake and right not to call it fixed. Three reproduction attempts including a hostile one is enough. **The next full gate says. A second failure and it becomes item one.**
+
+**New standing rule: a verdict is never read through a pipe.** The exit code at the end of a pipeline belongs to the last command — usually the one that printed the file. Same family as reporter-versus-exit-code, which already says the two must agree.
+
+**The CREDENTIALS e-mail template is in `FROM-OWNER.md`'s 00:35 section.** Resend itself needs the owner's hand: account, verified sending domain, API key, secret store.
+
+---
+
+# THE SEVEN-HOUR RUN — the eight that must finish, 24 Nov 00:30
+
+**`queue-has-next` reported Z, I, D, E, K and none of the eight. That is my fault, not the
+script's: I wrote the eight in `FROM-OWNER.md` and never gave them rows that say `next`.** A
+status nobody can check is worse than no status. Corrected here — **these eight come before
+Z, I, D, E and K.**
+
+| # | item | status | the ruling |
+|---|---|---|---|
+| M1 | **Enable the loop** — `Enable-ScheduledTask -TaskName "sukaan-owner-loop"` | **next** | confirm it reads `Ready`, not `Disabled`, in cycle 1. Without it this is one turn |
+| M2 | **Land `spike/b19-int`** once its gate is green | **next** | authorised 23 Nov 22:35 |
+| M3 | **The gate's own independent review** | **next**, immediately after M2 | it decides what enters the branch; three mechanical plants are not a second pair of eyes |
+| M4 | **Admin password reset narrowed by role** | **next** | `PROPERTY_OWNER` and any role whose money we hold: refused. Staff logins unchanged. **Needs no e-mail** |
+| M5 | **S — the typecheck gate and its false allowlist entry** | **next**, one change | a gate that cannot answer must say so and fail, never exit 2 read by hand |
+| M6 | **W — the guard's declared `deleted` list** | **next**, its own change, reviewed | authorised 19 Nov 06:30 |
+| M7 | **`repost-guard.mongo.test.ts` — deterministic collision** | **next** | keep the proof, remove the dice |
+| M8 | **AA's third review** | **next** | rejected twice, corrected twice. Nothing is built on it until a third pair of eyes clears it |
+
+**Then** the lanes of the 22:45 note, and then Z, I, D, E, K in the order they already have.
+
+---
+
 
 # The finished editions are in `QUEUE-ARCHIVE.md`
 
