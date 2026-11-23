@@ -6,14 +6,14 @@ trimmed, reviewers stay on the strongest model.
 
 | order | what | the ruling |
 |---|---|---|
-| 1 | **Push `spike/b21-ui` to `origin`** | **authorised.** Do it first. Ninety commits on one disk; touches no shared ref |
-| 2 | **Mongod gate run** + **skip-is-not-a-pass** | set `TIER2_INDEX_TEST_URL`, one mongod to that run alone. Then: **the gate refuses by name when a mongo suite skips**, unless the run declares itself the no-mongo run. *A suite that skips is not a suite that passed* |
-| 3 | **MERGE `fd21032` into `spike/b23-excel` — do not rebase** | the branch is pushed; conflicts are identical either way. **A merge commit is noise; a forced shared ref is a morning.** Then Z's gate, then **tickets 01-04** (unmet, not descoped, from the Buildings screen) |
-| 4 | **S — the web typecheck gate and its false allowlist entry, one change** | `exclude` cannot keep out an imported file, so the declared remedy cannot work. **The declaration is the dangerous part.** Rule: **a gate that cannot answer must say so and fail, never exit 2 and be interpreted by hand** |
-| 5 | **W's guard change** | authorised 19 Nov 06:30, still unbuilt |
-| 6 | **V and X** | checked against the 19 Nov rulings rather than assumed |
-| 7 | **J** | register the loop; prove the off switch once and show the line |
-| 8 | **D — the money lane opens** | the condition is met and I am not adding another |
+| 1 | **Push `spike/b21-ui` to `origin`** | **DONE.** Pushed and verified against the remote; the screens baseline still `980bfa1`, unmoved |
+| 2 | **Mongod gate run** + **skip-is-not-a-pass** | **DONE.** Whole suite green with all 30 mongo suites running for the first time — 308/308 files, 3285 tests, 0 hollow, both channels. The refusal found four defects in suites that had never once run |
+| 3 | **MERGE `fd21032` into `spike/b23-excel` — do not rebase** | **DONE.** Merged (`de227fa`, a true merge); union re-derived independently, 229 = 229, nothing lost. Z's gate green BOTH halves: suite 333/333, 3638 tests, 0 hollow; plants 99 of 99 caught |
+| 4 | **S — the web typecheck gate and its false allowlist entry, one change** | **DONE** (`5618306`). A committed `tsconfig.gate.json`, because the framework rewrites `tsconfig.json` itself; the gate exits 0 or 1, never 2, and refuses a generated input or a shrunken check. The false declaration corrected in the same commit. 3 of 3 plants |
+| 5 | **W's guard change** | **DONE** (`56b6567`). The declared `deleted` list, a stale declaration failing, and `contexts/ThemeContext.tsx` finally removed with its two colour pins. 4 of 4 plants |
+| 6 | **V and X** | **DONE** (`5587116`). One door for five colour entry points, and the drift join now points both ways. Two questions for him in TO-OWNER |
+| 7 | **J** | **DONE.** Registered, and the off switch proved before it was relied on: Ready → Disabled → Ready. It fired twice and the second cycle stopped itself correctly |
+| 8 | **D — the money lane opens** | **NOT STARTED.** The condition is met; AA sits in front of it in the lane and is blocked on four answers |
 
 **Decided and closed:** **(4)** the invitation link is **never** returned to an administrator — when e-mail cannot send the invitation **fails loudly**; platform e-mail is mine to supply. **(5)** the no-password rule is about *after*, not at birth — **leave creation and HRM alone**. **(6)** the **rent-ledger import is removed from Z entirely** — money wearing an import's clothes.
 
