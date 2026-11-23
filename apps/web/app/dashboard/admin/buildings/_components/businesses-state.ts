@@ -203,13 +203,16 @@ export function useBusinessesStep({
    * The owner travels WITH the attachment, in one call and one transaction, so an attachment is never
    * written without the owner it requires (the API refuses one that names neither).
    *
-   * EXCEPT THE ASSOCIATION, AND THE REASON IS WRITTEN HERE RATHER THAN DISCOVERED: its attach schema
-   * is `.strict()` ("an unknown key is refused, never ignored: a mistyped field must not look saved"),
-   * and until the assoc side writes the head owner, sending it would turn an attach that works today
-   * into a 400. The other two doors accept it and record it. So this form does not ask for a head
-   * owner at all (OWNER_ON_FORM), rather than asking for one and dropping the answer - which is the
-   * same fault from the other side. The field, its rules and this line come back together when
-   * `src/areas/assoc/building-attachment.service.ts` writes `ownerPersonId`.
+   * ALL THREE DOORS NOW, INCLUDING THE ASSOCIATION (item AB, 23 November 2026). This comment used
+   * to say the assoc door was excepted, because its attach schema is `.strict()` ("an unknown key is
+   * refused, never ignored: a mistyped field must not look saved") and its service did not write a
+   * head owner - so sending the key would have turned a working attach into a 400, and asking without
+   * sending would have dropped the answer. It ended by naming the condition for coming back:
+   * "when `src/areas/assoc/building-attachment.service.ts` writes `ownerPersonId`". It does now.
+   *
+   * AND THE ASSOC SERVICE REQUIRES IT, so this is not merely permitted - it is demanded. Between the
+   * API half of AB and the map being flipped, every association attach from this form was refused
+   * `OWNER_REQUIRED`. The two halves travel together or the door is shut.
    */
   const ownerFor = (business: BusinessKey) => ownerBodyFor(business, owners[business]);
 

@@ -56,13 +56,14 @@ describe("the owner field on the building form (section 10)", () => {
   });
 
   it("the three halves move together: rendered, required, sent - all from the one map", () => {
-    // The association's attach schema is `.strict()` and its service does not write a head owner yet,
-    // so a key it cannot write would be a 400 on a flow that works today. The map is the single answer
-    // to "is it rendered?", "is it required?" and "is it sent?" - a reviewer found the last two
-    // disagreeing with the first, so that flipping the map would have demanded a field nothing drew.
+    // The map is the single answer to "is it rendered?", "is it required?" and "is it sent?" - a
+    // reviewer once found the last two disagreeing with the first, so flipping the map would have
+    // demanded a field nothing drew.
     //
     // This test cannot see the API: if a door's API side changes, nothing here goes red and somebody
-    // must change the map. What it holds is that this side cannot come apart from itself.
+    // must change the map. What it holds is that this side cannot come apart from itself. That is
+    // exactly what happened on 23 November 2026 - the assoc API half landed, this line was flipped,
+    // and the three halves moved together because they all read one map.
     const chosen = { ownerPersonId: "p0000000000000000000000a", ownerName: "Hodan Yusuf", companyOwnsIt: false };
     for (const business of ["pm", "assoc", "sales"] as const) {
       const asked = OWNER_ON_FORM[business];
@@ -71,11 +72,16 @@ describe("the owner field on the building form (section 10)", () => {
       expect(Object.keys(ownerBodyFor(business, chosen)).length > 0, `sent for ${business}`).toBe(asked);
     }
     // And the decision as it stands, which is a recorded fact about the API doors.
-    expect(OWNER_ON_FORM).toEqual({ pm: true, sales: true, assoc: false });
+    // ALL THREE DOORS ASK NOW (item AB, the owner's ruling of 23 November 2026 17:00 section 2).
+    // The association was the one exception and the ruling allows none.
+    expect(OWNER_ON_FORM).toEqual({ pm: true, sales: true, assoc: true });
     expect(ownerBodyFor("pm", chosen)).toEqual({ ownerPersonId: "p0000000000000000000000a" });
     expect(ownerBodyFor("sales", chosen)).toEqual({ ownerPersonId: "p0000000000000000000000a" });
-    expect(ownerBodyFor("assoc", chosen)).toEqual({});
-    expect(ownerBodyFor("assoc", { ownerPersonId: "", ownerName: "", companyOwnsIt: true })).toEqual({});
+    // The assoc door used to send NOTHING whatever was chosen. It carries the answer now.
+    expect(ownerBodyFor("assoc", chosen)).toEqual({ ownerPersonId: "p0000000000000000000000a" });
+    expect(ownerBodyFor("assoc", { ownerPersonId: "", ownerName: "", companyOwnsIt: true })).toEqual({
+      companyOwnsIt: true,
+    });
   });
 
   it("the owner on record reads as a name, as the company itself, or as nothing at all", () => {

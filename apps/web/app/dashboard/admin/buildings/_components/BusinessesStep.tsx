@@ -492,13 +492,14 @@ export function BusinessesStep({ controller: c, buildingName }: { controller: Bu
               {newAssoc && (
                 <div className="space-y-5">
                   {/*
-                    THE HEAD OWNER IS NOT ASKED HERE YET, and the reason is in building-owner-types.ts
-                    (OWNER_ON_FORM): the association's attach call refuses an unknown key by design, and
-                    its service does not write a head owner yet. A field that was asked for and then
-                    dropped is the fault this item exists to fix, so it is not asked.
-                    It is rendered FROM the map rather than left out of the file, so the day the assoc
-                    side writes the field, flipping OWNER_ON_FORM.assoc turns on all three halves at
-                    once - the field, the refusal and the body - instead of two of them.
+                    THE HEAD OWNER IS ASKED HERE NOW, as of 23 November 2026 (item AB; the owner,
+                    17:00 section 2 - the owner is named at registration through every door, with no
+                    exceptions, and this was the one exception).
+                    Nothing in this file changed to turn it on. It has always rendered FROM the map in
+                    building-owner-types.ts, and the comment that used to sit here said that the day
+                    the assoc side wrote the field, flipping OWNER_ON_FORM.assoc would turn on all
+                    three halves at once - the field, the refusal and the body - instead of two of
+                    them. That is what happened: one line in the map, and this screen followed.
                   */}
                   {ownerFieldShown("assoc") && <BuildingOwnerField business="assoc" owner={c.owners.assoc} onChange={(next) => c.patchOwner("assoc", next)} />}
                   <div className="grid grid-cols-1 gap-5 md:grid-cols-2">

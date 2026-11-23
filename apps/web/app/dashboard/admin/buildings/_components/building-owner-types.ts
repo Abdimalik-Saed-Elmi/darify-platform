@@ -20,12 +20,22 @@ export const OWNER_WORD: Record<BusinessKey, string> = {
 };
 
 /**
- * WHICH DOORS ASK FOR THE OWNER TODAY, and this is a fact about the API rather than a preference.
- * Property Management and Real Estate accept the owner on their attach call and record it. The
- * association's attach schema is `.strict()`, and its service does not write a head owner yet, so a
- * form that sent one would turn an attach that works today into a 400 - and a form that ASKED for one
- * without sending it would drop the answer, which is the fault this whole item exists to fix. So the
- * association does not ask. It comes back when the assoc side writes the field.
+ * WHICH DOORS ASK FOR THE OWNER, and this is a fact about the API rather than a preference.
+ *
+ * ALL THREE, as of 23 November 2026 (item AB; the owner, 17:00 section 2: "A building registered
+ * through the association door must capture its owner like every other door... The ruling says the
+ * owner is named at registration with no exceptions, and one of the three doors is currently an
+ * exception.")
+ *
+ * The association was `false` here until today for a reason that was true when it was written: its
+ * attach schema is `.strict()` and its service did not write a head owner, so sending the key would
+ * have turned a working attach into a 400, and asking for an answer without sending it would have
+ * dropped it. The API half of AB declares the fields on that schema and writes them, so the reason
+ * has expired - and the map is the one place that had to change.
+ *
+ * THE TWO HALVES MUST TRAVEL TOGETHER, and this is not a style point: the assoc service now REQUIRES
+ * the head owner, so between the API half and this line every association attach from this form was
+ * refused `OWNER_REQUIRED`. Flipping this map is what makes the form send what the API now demands.
  *
  * WHAT THE TEST BESIDE IT CAN AND CANNOT SEE. It holds the THREE HALVES OF THIS SIDE together - is the
  * field rendered, is it required, is it sent - so none of them can be changed without the others. It
@@ -34,7 +44,7 @@ export const OWNER_WORD: Record<BusinessKey, string> = {
  * earlier version of this comment claimed the test "fails the moment this map and the three API doors
  * disagree", which was not true of anything in this repository.
  */
-export const OWNER_ON_FORM: Record<BusinessKey, boolean> = { pm: true, sales: true, assoc: false };
+export const OWNER_ON_FORM: Record<BusinessKey, boolean> = { pm: true, sales: true, assoc: true };
 
 /**
  * The three halves, each from the one map, so they cannot come apart (the pair that did was "asked"
