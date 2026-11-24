@@ -31,8 +31,16 @@ import { PrismaClient } from "@prisma/client";
  * cases here pass on the aligned pair against a local replica-set mongod 8.2.5 - including case 2,
  * which is the pin on the driver: `{ usedAt: null }` still misses an absent field on 6.19.2's own
  * generator, so the `isSet: false` half is still load-bearing and not belt and braces. The same
- * eight were green on the skewed pair an hour earlier in the same session, so the alignment changed
- * no expectation in this file; it removed the reason the file's version line could not be trusted.
+ * eight were green on the skewed pair FIVE MINUTES EARLIER in the same session (03:23 and 03:28, from
+ * the reports' own startTime fields; the first draft of this note said "an hour" and was wrong), so the
+ * alignment changed no expectation in this file; it removed the reason the file's version line could not
+ * be trusted. The five cases of the 18 November paragraph are these eight: three were added by
+ * `4087f9d` on 21 November with the log and the redaction - counted, 5 then 8 - which is why the two
+ * counts differ.
+ *
+ * What neither run can show is the pair it ran on: the JSON report has no field for a client or engine
+ * version, so the versions above are a sentence and not a pin. Asserting `Prisma.prismaVersion` here
+ * would put them in the report.
  *
  * WHAT A RED CASE 2 MEANS DEPENDS ON WHICH ASSERTION WENT RED, and an earlier version of this note
  * said flatly "if it goes red the hazard has gone, not the code" over all of them. That was wrong and
