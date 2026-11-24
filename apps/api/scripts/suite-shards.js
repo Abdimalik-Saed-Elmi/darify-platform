@@ -244,6 +244,9 @@ function partition(expected) {
 function runShard(shard, n, of) {
   const json = path.join(OUT, `shard-${shard.slug}.json`);
   if (fs.existsSync(json)) fs.unlinkSync(json);
+  /* Ticket 02: the channel the JSON reporter has no field for. See scripts/unhandled-reporter.mjs. */
+  const unhandled = path.join(OUT, `shard-${shard.slug}.unhandled.json`);
+  if (fs.existsSync(unhandled)) fs.unlinkSync(unhandled);
   console.log(
     `\n=== shard ${n} of ${of}: ${shard.label}  (${shard.files.length} files) ===============`,
   );
@@ -257,8 +260,9 @@ function runShard(shard, n, of) {
       "--reporter=default",
       "--reporter=json",
       `--outputFile.json=${norm(json)}`,
+      "--reporter=./scripts/unhandled-reporter.mjs",
     ],
-    { cwd: ROOT, stdio: "inherit" },
+    { cwd: ROOT, stdio: "inherit", env: { ...process.env, VITEST_UNHANDLED_OUT: unhandled } },
   );
   const ms = Date.now() - began;
   const out = {
@@ -268,6 +272,7 @@ function runShard(shard, n, of) {
     exit: r.status,
     ms,
     json: norm(json),
+    unhandledFile: norm(unhandled),
   };
   if (!fs.existsSync(json)) {
     out.reason = "the shard wrote no JSON report";
@@ -280,6 +285,22 @@ function runShard(shard, n, of) {
     out.reason = `the shard JSON will not parse: ${e.message}`;
     return out;
   }
+  /*
+   * TICKET 02. Read the unhandled-error artifact, and keep "absent" distinct from "empty".
+   * An absent file means this shard's run never produced the channel, so an exit-1-with-green-JSON
+   * is UNEXPLAINED and the gate must say so rather than assume innocence.
+   */
+  if (!fs.existsSync(out.unhandledFile)) {
+    out.unhandled = null;
+  } else {
+    try {
+      const u = JSON.parse(fs.readFileSync(out.unhandledFile, "utf8"));
+      out.unhandled = Array.isArray(u.errors) ? u.errors : [];
+    } catch {
+      out.unhandled = null;
+    }
+  }
+
   out.success = j.success;
   out.totalTests = j.numTotalTests;
   out.failedTests = j.numFailedTests;
@@ -347,12 +368,37 @@ if (ONLY) {
 
 const runs = plan.map((s, i) => runShard(s, i + 1, plan.length));
 
+const {
+  classify,
+  FAILING_TEST,
+  STARVED_WORKER,
+  UNEXPLAINED,
+  CLEAN,
+} = require("./gate-classify.js");
+
 /* ---- 4. the two-way rule, per shard ---- */
 const broken = [];
 for (const r of runs) {
   const faults = [];
   if (r.reason) faults.push(r.reason);
-  if (r.exit !== 0) faults.push(`exit ${r.exit}`);
+  const cls = classify(r);
+  r.kind = cls.kind;
+  if (r.exit !== 0) {
+    /* Ticket 02: the exit code is still reported, and it is now reported WITH ITS CLASS. */
+    if (cls.kind === FAILING_TEST) {
+      faults.push(`exit ${r.exit} - A FAILING TEST`);
+    } else if (cls.kind === STARVED_WORKER) {
+      faults.push(
+        `exit ${r.exit} - A STARVED WORKER, NOT A FAILING TEST: every test this shard ran passed ` +
+          `(${r.totalTests} tests, 0 failed) and the run left ${cls.count} unhandled error(s) ` +
+          `behind it, which is what set the exit code. The JSON reporter has no field for this ` +
+          `class, so it still says success: true - the two channels are measuring different ` +
+          `things, not contradicting each other. The error(s): ${cls.why}`,
+      );
+    } else {
+      faults.push(`exit ${r.exit} - UNEXPLAINED. ${cls.why}`);
+    }
+  }
   if (r.success === false) faults.push("the JSON reporter says success: false");
   if (r.failedTests > 0) faults.push(`${r.failedTests} failed tests`);
   if (r.failedSuites > 0) faults.push(`${r.failedSuites} failed suites`);
