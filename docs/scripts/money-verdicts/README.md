@@ -2,7 +2,7 @@
 
 One verdict per money-bearing field in the Prisma schema, and a gate that keeps the list true.
 
-Built for ticket 07 (`.scratch/stack-migration/issues/07-money-verdict-list-169-fields.md`), which
+Built for ticket 07 (`docs/plans/migration/07-money-verdict-list-169-fields.md`), which
 the migration brief's §2.1 requires before any money migration is written. The categories come from
 ADR-056 (as amended); the deliverable is `docs/plans/MONEY-VERDICTS.md`, which is **generated** —
 change `verdicts.json` and re-render, never edit the document.

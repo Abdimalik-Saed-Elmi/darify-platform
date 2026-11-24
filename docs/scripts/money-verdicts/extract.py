@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Extract every Float field and every Json field from a Prisma schema, with their doc comments.
 
-Ticket 07 (.scratch/stack-migration/issues/07-money-verdict-list-169-fields.md) needs one verdict
+Ticket 07 (docs/plans/migration/07-money-verdict-list-169-fields.md) needs one verdict
 per field, and the standing rule is that a number in a report is copied from an artifact. This is
 that artifact's producer: it reads the schema at a named git ref so the list is reproducible, and
 it carries each field's own doc comments across, because a field's name decides nothing -

@@ -21,4 +21,15 @@
 - `cache: false` on every gate task was the alternative to forcing in CI, and is kept as the belt to the braces. Alone it relies on each future gate's author remembering a flag.
 - Re-basing the diff guard at P1 with an emptied allowlist was rejected: the paragraphs in that file are the record of why each web file was allowed to change.
 
+**Amendment (2026-11-24, the owner's decision A of 09:50). One gate is Python until ticket 34.**
+`scripts/money-verdicts/` — the money-verdict gate, its prover and its renderer — is Python, and
+every other gate here is TypeScript, `.mjs` or PowerShell. It is **not** rewritten now, because it
+works and its eighteen cases are green, and it **is** rewritten at ticket 34, because it has to be
+anyway: there it reads a PostgreSQL schema instead of a Mongo one. One rewrite, not two.
+
+Until then the rule above applies to it unchanged: **a gate that cannot run in CI is not a gate.**
+So **CI provisions Python with the version pinned**, in the same job step that runs these scripts —
+`3.14.7` is what produced the current list, read from the interpreter. An undeclared toolchain is
+the two-machines fault wearing a different hat.
+
 **What changed because of it.** The gate list is three places, not one sentence. `apps/api`: `scripts/golden-master/`, `scripts/suite-shards.js` with `prove-suite-shards.js`, `src/architecture/`. `apps/web`: `harness/plant.mjs`, `diff-guard.mjs`, `colour-layers.mjs`, `dom-snapshot.mjs` with its 337 recorded baselines, `typecheck-gate.mjs` with `prove-typecheck-gate.mjs`. `docs/`: `queue-has-next.ps1`. Two corrections fall out: **`land.sh` exists in no repository and never did** — the local gate is `npm test`, which is `node scripts/suite-shards.js && npm run -s test:business-day` — and CI must not check out with `fetch-depth: 2`, as the archive's does, or no comparison can reach its base.

@@ -1,7 +1,11 @@
 # Issue tracker
 
-**Local markdown.** Issues live as one file per ticket under `.scratch/<feature-slug>/issues/`,
-numbered from `01` in dependency order with blockers first, named `<NN>-<slug>.md`.
+**Local markdown, in git, beside the plan.** Issues live as one file per ticket under
+`docs/plans/<feature>/`, numbered from `01` in dependency order with blockers first, named
+`<NN>-<slug>.md`, with a `README.md` as the index.
+
+**Not `.scratch/`** (ruled 24 November, 08:55): a ticket set that is not in git is a plan nobody
+else can read. `.scratch/` is for work that has not been decided yet.
 
 Chosen 24 November 2026, when the stack-migration tickets were written. The work already runs
 through `docs/owner/QUEUE.md` and the two-file owner protocol, so tickets sit beside the plans they
@@ -13,7 +17,8 @@ Each ticket file carries:
 - `# <NN> — <title>`
 - **What to build** — the end-to-end behaviour, from the user's point of view
 - **Blocked by** — the numbers and titles that gate it, or "None - can start immediately"
-- **Status** — the triage label
+- **no status field** — `docs/owner/QUEUE.md` holds status, and status in two places is status in
+  neither (ruled 08:55)
 - Acceptance criteria as a checklist
 
 ## Triage labels
@@ -31,6 +36,6 @@ ruling to re-derive.
 
 ## Current feature sets
 
-- `.scratch/stack-migration/issues/` — 40 tickets, the Express/MongoDB → NestJS/PostgreSQL
+- `docs/plans/migration/` — 40 tickets, the Express/MongoDB → NestJS/PostgreSQL
   migration. Source: `docs/plans/MIGRATION-BRIEF.md`, ADR-051 to ADR-058, and the measurements in
   `docs/findings/MIGRATION-BRIEF-measured-against-the-tip.md`.
