@@ -90,10 +90,41 @@ served: the defects are fixed on their merits and nobody is hoping about the num
 
 ---
 
+## The gate, on the parked branch — and it is red for a reason that is not the change
+
+Run through the gate's own runner (`npm test` → `scripts/suite-shards.js`), exit code captured
+before anything else ran:
+
+```
+exit  JSON   files  tests  failed  skipped   shard
+   0   true      1     10       0        0   own  detached-promises
+   0   true     79    856       0       32   rest 1/4
+   0   true     79    921       0       36   rest 2/4
+   0   true     79    815       0       61   rest 3/4
+   0   true     79    772       0       71   rest 4/4
+NPM_TEST_EXIT=1
+```
+
+**All five shards green on both channels, 0 failed of 3,374 tests** — including `rest 3/4`, which
+carried the 8 failures the wider variant caused. The change breaks nothing.
+
+**The gate still says FAILED, and it is right to:** `SUITE SHARDS: FAILED — … RAN NOTHING … A suite
+that skips is not a suite that passed; declare --no-mongo to run without it`. **28 mongo suites ran
+nothing**, their env switch unmatched, and the run did not declare `--no-mongo`. That is the same in
+the earlier run of the wider variant, so it **predates this change and is not caused by it** — there
+is no `.env` in `Backend/` and no Sukaan database on the local `mongod` (see L5 above).
+
+So: **green where it could run, and the gate declines to call that a pass.** Whoever lands this
+branch runs it either with a configured mongo or with `--no-mongo` declared, and gets a verdict that
+says which of the two it is. I did not declare `--no-mongo` to turn the number green.
+
+---
+
 ## What is parked, and where
 
 **`spike/b25-lease-predicates`** (api), off `origin/phase-0/boundaries` `324c21cc`, one commit
-`3bb4cab`. Gates run; state in `docs/findings/L4-the-double-let-and-what-running-means.md`. **It
+`3bb4cab`, **pushed and verified from the remote**. Gates run — the table above; state in
+`docs/findings/L4-the-double-let-and-what-running-means.md`. **It
 wants the first of L4's three reviewers.** Nothing is mid-edit.
 
 **L3 and L7 are not started, deliberately.** AA's twelve lines are on
