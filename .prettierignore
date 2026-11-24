@@ -1,0 +1,22 @@
+node_modules
+.turbo
+dist
+build
+.next
+out
+coverage
+pnpm-lock.yaml
+
+# The docs repository's own corpus travels in as-is, and two of the gates live inside it.
+# Reformatting 488 markdown files would make the merge commit look like a content change, and
+# ticket 09 claims it is not one.
+docs/
+
+# Recorded oracles are byte-compared. A formatter must never touch one. These paths were read off
+# the source refs, not guessed: harness/baseline/<role>/ holds the web DOM baselines and
+# harness/r9-1-shots/ the screenshots; the api's characterisation expectations are checked-in JSON
+# under __characterisation__/ and the golden master's fixtures live beside its runner.
+apps/web/harness/baseline
+apps/web/harness/r9-1-shots
+apps/api/src/**/__characterisation__
+apps/api/scripts/golden-master

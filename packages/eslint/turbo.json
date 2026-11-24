@@ -1,0 +1,11 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    // A config-only package emits nothing; its build IS the validator. Declaring no outputs keeps
+    // turbo from warning that the root task's dist/** was never produced.
+    "build": {
+      "outputs": []
+    }
+  }
+}

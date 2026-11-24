@@ -1,0 +1,59 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "ui": "stream",
+  "globalEnv": ["NODE_ENV", "CI"],
+  "globalPassThroughEnv": ["DATABASE_URL", "POSTGRES_URL", "MONGO_URL", "MONGODB_URI"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
+    },
+
+    "//#prove:no-cached-gates": {
+      "cache": false
+    },
+
+    "lint": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
+    "type-check": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
+    "gate:golden-master": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
+    "gate:suite-shards": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
+    "gate:architecture": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
+    "gate:diff-guard": {
+      "cache": false
+    },
+    "gate:colour-layers": {
+      "cache": false
+    },
+    "gate:dom-snapshot": {
+      "cache": false
+    },
+    "gate:typecheck-gate": {
+      "cache": false
+    },
+    "gate:queue-has-next": {
+      "cache": false
+    },
+    "gate:money-verdicts": {
+      "cache": false
+    }
+  }
+}
