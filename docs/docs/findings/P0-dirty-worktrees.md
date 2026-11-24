@@ -93,3 +93,72 @@ and it is also on a detached HEAD.
   that ground, which is the rule working rather than a judgement of mine.
 - **The `b11-s4` index is still staged as it was found.** It is the one item on this list that
   wants an owner's decision, and it is a decision about discarding a staging area, not about data.
+
+---
+
+# P0's push, and the one setting that stops it
+
+**Measured 24 November 2026 with `git ls-remote`, never a local ref.**
+
+| | docs | api | web |
+|---|---|---|---|
+| local branches | 1 | 132 | 44 |
+| tips on the remote | **1** | **110** | **39** |
+| branch absent from the remote | 0 | **19** | **2** |
+| local commits that exist nowhere else | 0 | **9** | **5** |
+| `pre-migration/*` tags created | — | 132 | 44 |
+| …of those, on the remote | — | **7** | **1** |
+
+`sukaan-docs` is complete: `cd09aa7..6be1050`, carrying `75e345e` as the owner asked.
+
+## Every failure has one cause, and it is a checkbox
+
+```
+! [remote rejected] land-h -> land-h (push declined due to email privacy restrictions)
+remote: https://github.com/settings/emails
+```
+
+Measured across all branches: **482 commits carry `abdimaliksaedelmi@gmail.com`**, 8 carry
+`shiriyeid@gmail.com`, and 96 carry `Abdimalik-Saed-Elmi@users.noreply.github.com` — which is what
+both repositories are configured to use now (`git config user.email`). With **"Block command line
+pushes that expose my email"** enabled on the account, GitHub refuses any push that would publish a
+commit carrying a real address. It refuses **tag** pushes on the same ground, which is why 125 of
+132 api tags were rejected while their branches had already gone up.
+
+**This needs the owner and nothing else.** Unchecking that one box at
+`https://github.com/settings/emails` makes every remaining branch and tag push with no further
+work and no history touched. It is reversible in seconds.
+
+**The alternative was not taken.** Rewriting author emails would change every SHA in those
+branches, and this project's findings documents cite SHAs by hand — `75e345e`, `324c21cc`,
+`6977d46`, `fcf7f55`. A rewrite would turn every one of those citations into a dangling reference.
+Nothing was rewritten and nothing was force-pushed.
+
+## The 14 commits that exist in one place only
+
+Two api branches have **diverged** from their remotes — not merely fallen behind — so they cannot
+be pushed without force:
+
+| branch | local-only | remote-only |
+|---|---|---|
+| `spike/p0-step3-property` | **4** | 3 |
+| `spike/p0-step4-address` | **5** | 4 |
+
+All nine are Phase 0 step 3 and step 4 work of 6 November (the Property core record, the Address
+core record, and three golden-master harness commits). An attempt was made to put the local tips
+on **new** refs — `pre-migration/diverged/<branch>` — so that nothing would be overwritten and
+nothing lost. **That was refused by the same email restriction.**
+
+Two web branches are **ahead** of their remotes and were refused the same way:
+`spike/b13-demo-click` (2 commits) and `spike/b17-web-int` (3).
+
+`phase-0/boundaries` (api, 274 behind) and `phase-0/screens` (web, 28 behind) are strictly behind
+their remotes: nothing local, nothing at risk, correctly refused as non-fast-forward and never
+forced. Their `pre-migration/*` tags point at the **remote** tip, not the stale local one, because
+a tag on a 274-commit-stale local ref would record the wrong thing.
+
+## P0's done-when, honestly
+
+Not met. **149 of 176 branch tips are on their remote and 8 of 176 tags are.** The 13 dirty
+worktrees are resolved — two committed, eleven reported above. What remains is one checkbox and a
+re-run of `git push --all && git push --tags` in both code repositories.
