@@ -150,3 +150,35 @@ are both live candidates, and one run tells them apart.**
 
 **So: F7 does not land.** It is pushed at `6977d46`, the worktree is clean, nothing is mid-edit, and
 the decision — run the control, or rule on the gate's known hole (F12) first — is the owner's.
+
+## 8. The independent review, and the typecheck
+
+**Reviewed at 03:53 by an agent that wrote none of this: NOT FIT TO LAND —**
+**`docs/findings/F7-the-review-NOT-FIT.md`.** It verified the version facts by measurement (the
+engine DLL is byte-identical to `@prisma/engines`' and carries the `c2990dca` hash; the renamed-aside
+one does not), confirmed nothing skipped and all six behaviours ran, and **proved the
+skewed-versus-aligned distinction from outside this item's own claims** — `mongod.log`'s client
+metadata reads `mongo-rust-driver|Prisma 3.0.0` through the baseline window and **3.3.0** from
+03:28:25 on.
+
+**Then it found three things this write-up had wrong or missing, and they are the useful part:**
+
+1. **"an hour earlier" was false** in both headers — 03:23 and 03:28, five minutes, from the reports'
+   own `startTime` fields. **Fixed in `31b4b68`.**
+2. **The quota header was rewritten in place and "against mongod 8.2" went with it**, while the
+   sibling file in the same commit appended instead. **Fixed in `31b4b68`**, the old paragraph
+   restored verbatim. (Checking its wider point also caught a third error: the three extra reslink
+   cases are `4087f9d`, **21** November, not 23 — counted at both revisions, 5 then 8.)
+3. **A 2.4x slowdown on the aligned pair, in this item's own artifacts, unreported by me** — quota
+   3,358 ms → 8,005 ms, reslink 2,594 ms → 6,377 ms, **all 14 cases slower**. That is precisely the
+   mechanism `suite-shards.js` blames for the `onTaskUpdate` timeout, which makes the control run in
+   §7 the thing to do rather than a formality.
+
+Also open from it, and none of it a repository change: `C:devsukaan-wtpackage.json` declares
+`prisma ^6.12.0` **and `@prisma/client ^6.12.0`** with a `node_modules` beside it holding both at
+6.12.0, and two worktrees have no local prisma at all — so "no future install can re-open the gap"
+is true of the repository and not of this machine; the lockfile adds **22 dev packages** rooted at
+`@prisma/config`, unnamed until now; the golden master and `npm run build` were not run.
+
+**Answered after the review:** `npm run typecheck` (`tsc --noEmit`) on the branch — **exit 0, no
+output**, read from the exit code and not through a pipe.

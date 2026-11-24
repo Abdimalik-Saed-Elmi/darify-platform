@@ -14,7 +14,9 @@ aligned pair, on a mongod this session started itself. Then its whole-suite gate
 pair then aligned pair — 14 cases green each time, 0 skipped, read from the JSON reporter), `prisma
 generate` exit 0, and the whole-suite gate `scripts/suite-shards.js` (5 shards, mongo env set, 317
 of 317 files, 3392 tests) — which came back `pass: false` / exit 1 on two shards' exit codes with
-zero failing tests, so the item is parked and the loop ends.**
+zero failing tests · `npm run typecheck` exit 0 · and an independent review that wrote none of it:
+**NOT FIT TO LAND** (`docs/findings/F7-the-review-NOT-FIT.md`), two of whose defects were my own
+false sentences and are fixed in `31b4b68`. **Nothing landed; the item is parked and the loop ends.**
 
 ## 2. What was done, and the measurement
 
@@ -96,15 +98,75 @@ put in its place: that process keeps running on the engine it has mapped. The le
 
 ## 5. Where everything is
 
-- `origin/spike/b24-prisma-align` **`6977d46`** — F7, three commits on `origin/spike/b19-int`
-  (`b5cce93`). Worktree `b15-int` clean, nothing mid-edit. **package.json was committed before
-  `npm install` ran**, so the tree was never mid-edit while npm worked.
+- `origin/spike/b24-prisma-align` **`31b4b68`** — F7, four commits on `origin/spike/b19-int`
+  (`b5cce93`). The gate's verdict is stamped `head: 6977d46`, the third commit; the fourth is the
+  review's two corrections and is **comment text in two test files only**. Worktree `b15-int` clean,
+  nothing mid-edit. **package.json was committed before `npm install` ran**, so the tree was never
+  mid-edit while npm worked.
 - `origin/phase-0/boundaries` `324c21c` · `origin/spike/b19-int` `b5cce93` ·
   `origin/spike/b24-occupancy` `4fe81ae` (AA, escalated, parked) · `origin/spike/b23-excel` `d74df4e`.
 - **Still declaring the skew:** `b23-excel`, `b24-occ`, and the docs repo's `Backend/package.json`.
   They take the pin when they take this branch.
 
-## 6. Still yours, unchanged
+## 6. The independent review: NOT FIT TO LAND — and it was right about my own note
+
+Reviewed at 03:53 by an agent that wrote none of it, while the gate was still running: **`docs/findings/F7-the-review-NOT-FIT.md`**.
+
+It confirmed, by measurement rather than by reading my summary, that the skew was real, that the
+aligned pair is real (the engine DLL is byte-identical to `@prisma/engines`' and contains the
+`c2990dca` hash; the renamed-aside one does not), that nothing skipped in any of the four reports,
+and that all six behaviours ran and passed. **And it settled one thing from outside my claim
+entirely, which is the part worth copying:** `mongod.log`'s client metadata shows
+`mongo-rust-driver|Prisma 3.0.0` for every connection in the baseline window and **3.3.0** from
+03:28:25 onward — so the engine really did change between the two measurements, proved from the
+database's own log rather than from anything the runs reported.
+
+**Then it found two defects in the one thing that commit delivers, and both are mine:**
+
+- **"an hour earlier" was false.** The reports' own `startTime` fields say 03:23 and 03:28 — **five
+  minutes**, not an hour, and it was the only quantity in the new note.
+- **I rewrote the quota header in place and deleted "against mongod 8.2" with it** — the one database
+  version the 18 November measurement carried — while the sibling file in the same commit appended a
+  dated paragraph and left the old one standing, which is the house practice.
+
+**Both are fixed in `31b4b68`, pushed.** Checking its wider point also caught a third error of mine:
+the three extra cases were added by `4087f9d` on **21** November, not 23 — counted at both revisions,
+5 then 8.
+
+**The defect that matters most for your decision, and I missed it in my own evidence:** the artifacts
+hold a **2.4x slowdown on the aligned pair** — quota 3,358 ms → 8,005 ms, reslink 2,594 ms →
+6,377 ms, **every one of the 14 cases slower**, five minutes apart on the same mongod. That is
+exactly the mechanism the gate's own header blames for the `onTaskUpdate` timeout: cost concentration
+starving the main thread. **It does not prove the alignment caused the gate failure — but it makes the
+control run the thing to do, not a formality.**
+
+**Still open from the review, and none of it is a code change:** `C:\dev\sukaan-wt\package.json`
+declares `prisma ^6.12.0` **and `@prisma/client ^6.12.0`** with a `node_modules` beside it holding
+both at 6.12.0, and two worktrees (`b15-m14`, `b16-s`) have no local prisma at all, so Node's upward
+walk hands them that pair — my commit message's "no future install can re-open the gap" is true of
+the repository and **not of this machine**. The lockfile also adds **22 new dev packages**, all rooted
+at `@prisma/config` (including `giget`, `nypm`, `effect` → `fast-check`), which I had not named. The
+golden master and `npm run build` were not run.
+
+**Answered after the review:** `npm run typecheck` (`tsc --noEmit`) on the branch — **exit 0, no
+output**, read from the exit code, not through a pipe.
+
+## 7. My own tally, since it is the useful part
+
+**Three false claims this cycle, all in the same paragraph, none caught by me:** "an hour earlier"
+(five minutes), the deleted `mongod 8.2`, and "23 November" for a 21 November commit. Same pattern as
+the five before it — **a sentence slightly larger or tidier than what I measured** — and this time it
+was in the *provenance note itself*, which is the one place a wrong figure poisons everything beside
+it. The 2.4x slowdown is the other half: **it was in my own artifacts and I reported the pass counts
+and not the costs.** What I did do right is start the baseline run before touching the versions, which
+is the only reason the comparison exists at all.
+
+**One thing to note about the tip:** the gate's verdict is stamped `head: 6977d46`, and the branch tip
+is now `31b4b68` — the two correction commits are **comment text in two test files and nothing else**
+(`git diff 6977d46..31b4b68 -- src` is comments only). The gated head is the parent of the tip, and I
+am not calling that gated.
+
+## 8. Still yours, unchanged
 
 - **THE TWELVE LINES** — `docs/questions/THE-TWELVE-LINES.md`. AA does not land until you rule.
 - **Resend** — the account, the verified domain, the API key, the secret. Your template is waiting.
