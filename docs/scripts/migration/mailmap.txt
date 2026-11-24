@@ -8,10 +8,14 @@
 #   sukaan-web   (220 commits): 182 abdimaliksaedelmi@gmail.com,  6 shiriyeid@gmail.com,  32 noreply
 #   sukaan-docs  (588 commits): 416 abdimaliksaedelmi@gmail.com,  3 shiriyeid@gmail.com, 169 noreply
 #
-# OPEN OWNER DECISION. `shiriyeid@gmail.com` is a SECOND identity (17 commits in total). It is
-# deliberately NOT folded into Abdimalik's noreply address: that would misattribute 17 commits to
-# a person who did not write them. The address below preserves the distinct identity in the
-# noreply form, but the GitHub login was not measured - confirm it, or the 17 commits carry a
-# noreply address that belongs to no account.
+# ANSWERED BY THE OWNER, 24 Nov 2026 18:20. `shiriyeid@gmail.com` is the same person: "it is the
+# account that pays for this work and the GitHub account is Abdimalik-Saed-Elmi." So both addresses
+# fold into the one noreply form, and the 17 commits are not a second identity after all.
+#
+# The earlier reading was that folding them would misattribute 17 commits to someone who did not
+# write them. That was the right caution and the wrong conclusion, and only the owner could say so.
+#
+# Because this rewrites authorship, it does not go in silently: ticket 09 PRINTS this file and the
+# subjects of all 17 commits before anything is pushed, and the owner reads them.
 abdimalik <Abdimalik-Saed-Elmi@users.noreply.github.com> <abdimaliksaedelmi@gmail.com>
-shiriyeid <shiriyeid@users.noreply.github.com> <shiriyeid@gmail.com>
+abdimalik <Abdimalik-Saed-Elmi@users.noreply.github.com> <shiriyeid@gmail.com>

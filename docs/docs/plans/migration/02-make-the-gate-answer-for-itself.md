@@ -4,8 +4,22 @@
 
 **Blocked by:** None - can start immediately.
 
-- [ ] F7a: the two pinned suites re-run on the skewed pair, with the ~2.4x timing recorded, so the machine and the engine are distinguished
-- [ ] F7b: the control gate run on the base commit, and item I lands only if the base fails the same way and the branch is clean
-- [ ] F7c: the `package.json` one directory above the worktrees no longer changes the answer, and the new dev packages are named with a verdict on whether any runs at install
-- [ ] The gate's exit code and its JSON reporter agree, proven both ways
-- [ ] A planted failure still reddens it afterwards
+- [ ] **The gate can tell a starved worker from a failing test, and says which.** Four named classes, and **every one of them still fails**: naming a class is not forgiving it
+- [ ] The class comes from an **artifact**, not from parsing console output - vitest's JSON reporter has no field for an unhandled error, so a reporter that does write one supplies the missing channel
+- [ ] **An absent artifact is `UNEXPLAINED`, not innocence.** A gate that cannot answer says so and fails
+- [ ] The classifier is **one module the gate requires**, not a copy, so the prover exercises the code the gate runs
+- [ ] A plant on the side of each claim: an unhandled rejection beside passing tests → `STARVED_WORKER`; a failing test → `FAILING_TEST`; the artifact removed → `UNEXPLAINED`. Each asserts the plant landed before the result is believed
+- [ ] A planted failure still reddens the whole-suite gate afterwards
+
+## What X3 closed, and what survives
+
+The three F7 criteria this ticket carried - F7a's pinned-suite re-run, F7b's control gate, F7c's
+parent `package.json` - **are closed, not done.** The owner's 14:15 freeze put F7 / the Prisma skew
+in **Tier 3**: PostgreSQL deletes the problem, the finding is kept, the item closes (ticket 44). And
+F7c was settled on its own terms - the capture was the parent's `node_modules` and not its
+`package.json`, 13 worktrees and not two, and the whole thing was deleted and proved gone from the
+side of the claim (`docs/findings/L5-renewed-count-and-F7c-the-parent-package.md`).
+
+**What survives is the half the owner named at 18:20: the reporter/exit-code disagreement.** A green
+JSON report beside exit 1, which is what `docs/findings/U-exit-code-disagrees-with-the-reporter.md`
+explained and nobody had yet made the gate *say*.
