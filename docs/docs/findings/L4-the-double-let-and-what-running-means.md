@@ -93,3 +93,39 @@ the ruling itself: a rule's reach is a measurement, and this one reaches further
 The two remaining sites the ruling names — the vacancy read and `openLettingsOfUnits` dropping the
 PM role — are L4's second and third changes, each with its own reviewer, and are not in this
 change.
+
+---
+
+# N2 / T2 — answered: a DIFFERENT person. They are a latent double-let
+
+**Measured 24 November 2026 on `origin/phase-0/boundaries` `324c21cc`**, read out of
+`src/areas/pm/reservation/reservation-lease-hold.test.ts`'s own `setup()` rather than inferred.
+
+The owner's question: *"does the PENDING lease belong to the same person who is reserving?"*
+
+**No.**
+
+| | |
+|---|---|
+| the PENDING lease on the held unit | `lease(L_PENDING, HELD_UNIT, T2, "PENDING", "2026-11-15")` — tenant **`T2`** |
+| who `T2` is | the seed loop `[[P1, T1, "Ayaan Prospect"], [P2, T2, "Hodan Other"], [P3, T3, "Cali Third"]]` → **`P2`, "Hodan Other"** |
+| who is reserving | `hold()` → `createReservation({ …, personId: P1, … })` → **`P1`, "Ayaan Prospect"** |
+| and the file says it in words | line 60: *"and **Hodan's** PENDING lease on the held Unit, made before the hold."* |
+
+So **Hodan holds a PENDING lease on unit 305 running from 2026-11-15**, and the cases then create a
+second lease on unit 305 — `ownLeaseWithCoTenant`: Cali PRIMARY, Ayaan co-tenant, from 2026-11-20.
+Nothing ends Hodan's lease. **Both would activate: two tenants, one flat, with a delay.**
+
+By the owner's ruling of 13:30 §2 this is settled without a further decision: *"A different person —
+they are a latent double-let of exactly the family L4 is about, and they go red and get fixed."*
+
+**What this changes about the first commit.** `3bb4cab` left PENDING out of the guard precisely
+because these cases were reviewed and it would not change reviewed behaviour on its own author's
+verdict. That was the right reason and the wrong answer, and the measurement is why: the reviewed
+behaviour was itself the defect. The guard takes PENDING under N3's third predicate
+(`blocksLetting` = ACTIVE + RENEWED + PENDING), and these cases go red and are fixed rather than
+accommodated.
+
+**Not a judgement about the hold.** The reservation rules are not in question — a held unit is
+correctly lettable to the reserving person. What is wrong is that an unrelated person's PENDING
+lease on the same unit does not stop a second lease being written over it.
