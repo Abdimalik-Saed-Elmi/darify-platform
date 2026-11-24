@@ -98,3 +98,53 @@ hand-written lists that must agree with no link between them" defect, in a new p
 **Left for the owner**, with the recommendation: delete the parent's `node_modules` **and** its
 `package.json`, and let each of the 13 fail until installed. A worktree that cannot resolve its own
 Prisma client should say so.
+
+---
+
+# N4 / T3 — the parent's contents, on the record, before it was deleted
+
+The owner's condition: *"copy that `package.json`'s contents into the finding before deleting it,
+so what was there is on the record."* Recorded 24 November 2026, with hashes, so that what was
+removed can be reconstructed exactly.
+
+## `C:\dev\sukaan-wt\package.json` — verbatim, 112 bytes
+
+sha256 `4c777c8b6e6d1f16a08bcfc41e2074f93e76892a2aa2b9f0baa2e415e1676abb`
+
+```json
+{
+  "devDependencies": {
+    "prisma": "^6.12.0"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.12.0"
+  }
+}
+```
+
+## `C:\dev\sukaan-wt\package-lock.json` — 4,689 bytes, `lockfileVersion` 3
+
+sha256 `0bf4c7ac293c5bbcf4caa3267c95ed58b91b3f8929e4e43552a36ba6f97b03f5`. Ten entries, every one
+pinned by the lock to **6.12.0**:
+
+```
+@prisma/client           6.12.0
+@prisma/config           6.12.0
+@prisma/debug            6.12.0
+@prisma/engines          6.12.0
+@prisma/engines-version  6.12.0-15.8047c96bbd92db98a2abc7c9323ce77c02c89dbc
+@prisma/fetch-engine     6.12.0
+@prisma/get-platform     6.12.0
+jiti                     2.4.2
+prisma                   6.12.0
+```
+
+## `C:\dev\sukaan-wt\node_modules` — **228 MB**
+
+Four top-level entries: `prisma` 6.12.0, `@prisma/client` 6.12.0, `@prisma/engines` 6.12.0,
+`jiti` 2.4.2. **This is the directory that captured the 13 worktrees** — not the `package.json`
+above, which Node never read.
+
+Reconstructing it, if that is ever wanted, is `npm install` in that directory with the
+`package.json` above. Nothing in it was unique: it is an ordinary install of two published
+packages at a floating range.
