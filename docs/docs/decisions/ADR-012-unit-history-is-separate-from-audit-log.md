@@ -34,9 +34,18 @@ recorded rather than the exception alone:
 > not the protection — and it is what made a threshold look load-bearing. **Block the nothing;
 > disclose the rest.**"*
 
-**What this changes.** `readTenancyDisclosure` (`src/areas/pm/tenancy-encumbrance.ts`) carried
-`subjectToTenancy` and `tenancyEndsOn` and deliberately no rent, citing this ADR. It now also carries
-the rent on the lease the buyer would inherit.
+**What this changes, and what it has not yet changed.** `readTenancyDisclosure`
+(`src/areas/pm/tenancy-encumbrance.ts`) carries `subjectToTenancy` and `tenancyEndsOn` and
+deliberately no rent, citing this ADR. **The ruling is that it must also carry the rent on the lease
+the buyer would inherit. That is not built.**
+
+*Corrected 24 November 2026 (queue L6). This paragraph said "It now also carries the rent", in the
+present tense, as though the code had been changed. Measured on `origin/phase-0/boundaries`
+`324c21cc`: the function returns booleans and a date, and two of its own comments still say "no
+tenant, no amount, no rent, no arrears"; `RENT_FREE_LEASE_INHERITED` appears nowhere in the
+repository. An ADR that says a thing is done when it is not is worse than one that says nothing —
+somebody reads it and stops looking. The disclosure is built in the lease lane; until then this ADR
+records a ruling, not a change.*
 
 **What it does not change, and the line is exact.** The visibility rule above stands for everything
 else: Real Estate still sees only ownership events, never tenancy, arrears or eviction events, and

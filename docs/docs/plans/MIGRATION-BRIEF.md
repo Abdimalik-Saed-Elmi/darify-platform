@@ -241,8 +241,10 @@ because an unbuilt ruling cannot be lost by a migration, only forgotten.
   lease today reports VACANT and permits a **double-let**. *Queue L4, `next`, three changes and three
   reviewers, and P0.5 does not close without it.*
 - **Zero-rent handover: blocked at a deliberate zero, no floor named**, and **the buyer is told the
-  rent of a lease he inherits** (ADR-012 as amended 23 November). The threshold only looked
-  load-bearing because the disclosure was silent.
+  rent of a lease he inherits** (ADR-012 as amended 23 November) — *ruled, and the disclosure is not
+  built: at `324c21cc` `readTenancyDisclosure` still returns booleans and a date, and
+  `RENT_FREE_LEASE_INHERITED` is nowhere in the repository.* The threshold only looked load-bearing
+  because the disclosure was silent.
 
 **Buildings, owners, units**
 - **A building is a core record; a business attaches to it.** One `core.unit` with `RentalUnit`,
