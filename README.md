@@ -1,39 +1,59 @@
-# Sukaan
+# Darify
 
-One repository, three histories. `apps/api` is `sukaan-api`, `apps/web` is `sukaan-web`, and
-`docs/` is `sukaan-docs` — all three rewritten into their subdirectory and merged, so every commit
-is still reachable and `git log --follow` works through the move (ADR-052).
+**Multi-tenant property management platform.** One product, three business lines on one core:
+Property Management, Association Management and Real Estate. Sold per module; a building is
+counted once; core is never sold.
 
-```
-apps/api            the Express + Prisma API         (from origin/phase-0/boundaries)
-apps/web            the Next.js app                  (from origin/spike/b21-ui)
-docs/               the ADRs, plans and owner protocol, and two of the gates
-packages/tsconfig   the shared TypeScript bases
-packages/eslint     the shared ESLint 9 flat configs
-packages/config     environment reading that refuses rather than defaults
-packages/types      the money and Company-scope vocabulary
-packages/ui         cn, the three colour layers, and the shared components
-```
+This repository is the monorepo the platform is being migrated into. The product is live and
+its history is in three repositories being merged here — see `docs/plans/MIGRATION-BRIEF.md`.
 
-## Getting started
+## The stack
 
-Node 22 and pnpm 9 (`corepack` reads `packageManager` in `package.json`).
+| Layer | Choice |
+|---|---|
+| Monorepo | Turborepo 2, pnpm 9 workspaces, Node 22 |
+| API | NestJS 11 · Clean Architecture per module · class-validator DTOs |
+| Database | PostgreSQL 16 · Prisma · one database, one schema |
+| Money | integer minor units (ADR-010): money, rates, quantities, basis points — never a float |
+| Web | Next.js 16 App Router · React 19 · Tailwind 4 · Radix · TanStack Query · Zod |
+| Shared | `packages/{tsconfig,eslint,config,types,ui}` |
+| Tests | Vitest everywhere · Playwright for end-to-end |
+| CI | GitHub Actions against a real PostgreSQL, running the real migrations |
+| Documents | `@react-pdf/renderer` |
 
-```bash
-pnpm install --frozen-lockfile
-pnpm run build
-pnpm run gate          # lint, type-check and test, all forced
-```
+## Layout
 
-## The rules this repository is built on
+    apps/
+      api/        NestJS. presentation / application / domain / infrastructure per module
+      web/        Next.js. Server Components by default
+    packages/
+      types/      shared types — defined once, never redefined in an app
+      ui/         shared components
+      config/     shared runtime configuration
+      tsconfig/   eslint/
+    docs/
+      owner/      the owner protocol: FROM-OWNER, TO-OWNER, QUEUE
+      plans/      the migration brief, the plan, the ticket list
+      decisions/  ADRs — numbered, cited from the code
 
-- **A verdict is never read through a pipe.** The exit code belongs to the last command.
-- **A cache must never decide a verdict.** `lint`, `type-check`, `test` and every `gate:*` task
-  carry `cache: false`, CI runs them with `--force`, and `scripts/check-no-cached-gates.mjs` is the
-  gate over that rule with `scripts/prove-no-cached-gates.mjs` planting a cached task to prove it.
-- **A gate that cannot answer must say so and fail.** Exit 2 is "could not run", and it is never 0.
-- **A completeness claim is a measurement.** To claim "all N", plant an N+1th and prove the sweep
-  finds it — and plant on the side the claim is about.
-- **A suite that skips is not a suite that passed.** No `--passWithNoTests`, in any runner.
-- **Money is integer minor units** (ADR-010), percentages are integer basis points, and a rate is
-  an integer in a named sub-minor scale. `packages/types` is that vocabulary.
+## Tenancy
+
+**One database.** Every model either carries `company_id` or is on the named global list; there
+is no third state. A repository method cannot be called without its scope. Database-per-tenant
+was considered and rejected — `docs/plans/STACK-MIGRATION.md` §4.10 has the measured reasons.
+
+## How work is done here
+
+- **Nothing lands on its own author's verdict.** Money changes go one at a time, each reviewed
+  by somebody who did not write it.
+- **Every gate ships with a planted failure, on the side of the claim it makes.**
+- **A completeness claim is a measurement** — to claim "all N sites", plant an N+1th and prove
+  the sweep finds it.
+- **A number in a report is copied from an artifact, and a measurement names the ref it was
+  taken at.**
+- **A gate that cannot answer says so and fails.** It never exits 2 to be read by hand, and it
+  never answers differently on two machines with the same code.
+- **A verbatim record is evidence, not data.** Audit images and gateway responses are never
+  rewritten by a conversion.
+
+`docs/owner/QUEUE.md` is the live queue and the only place status lives.
