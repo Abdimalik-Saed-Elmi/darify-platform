@@ -1,0 +1,30 @@
+{
+  "name": "@sukaan/config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Environment reading, in one place, that refuses rather than defaults.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "type-check": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src",
+    "test": "node --test ./src/env.test.mjs"
+  },
+  "devDependencies": {
+    "@sukaan/eslint-config": "workspace:*",
+    "@sukaan/tsconfig": "workspace:*",
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2"
+  }
+}

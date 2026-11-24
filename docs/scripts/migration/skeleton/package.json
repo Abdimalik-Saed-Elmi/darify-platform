@@ -1,0 +1,32 @@
+{
+  "name": "sukaan",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Sukaan monorepo: apps/api, apps/web, docs, packages/*",
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=22.0.0 <23",
+    "pnpm": ">=9.0.0 <10"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "type-check": "turbo run type-check",
+    "test": "turbo run test",
+    "gate": "turbo run lint type-check test --force",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prove:no-cached-gates": "node scripts/prove-no-cached-gates.mjs"
+  },
+  "pnpm": {
+    "patchedDependencies": {}
+  },
+  "devDependencies": {
+    "@sukaan/eslint-config": "workspace:*",
+    "@sukaan/tsconfig": "workspace:*",
+    "eslint": "^9.17.0",
+    "prettier": "^3.4.2",
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.2"
+  }
+}

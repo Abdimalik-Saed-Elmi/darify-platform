@@ -1,0 +1,7 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+# NOTE: on pnpm 9 - the version this repository pins - `patchedDependencies` belongs in
+# package.json under the `pnpm` field, NOT here; pnpm only moved it into this file at version 10.
+# package.json carries an empty `pnpm.patchedDependencies` object for that reason, and ticket 10
+# fills it with whatsapp-web.js@1.34.7 when the api's patches/ directory arrives with the history.

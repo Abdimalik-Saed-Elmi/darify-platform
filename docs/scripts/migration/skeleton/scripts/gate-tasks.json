@@ -1,0 +1,19 @@
+{
+  "$comment": "The declared list of turbo tasks whose result is a VERDICT. ADR-053: a cache must never decide a verdict, so every task named here must carry \"cache\": false in turbo.json, and CI runs them with --force. scripts/prove-no-cached-gates.mjs is the gate over this list, and it plants a cached task to prove the sweep finds one.",
+  "gateTasks": [
+    "lint",
+    "type-check",
+    "test",
+    "//#prove:no-cached-gates",
+    "gate:golden-master",
+    "gate:suite-shards",
+    "gate:architecture",
+    "gate:diff-guard",
+    "gate:colour-layers",
+    "gate:dom-snapshot",
+    "gate:typecheck-gate",
+    "gate:queue-has-next",
+    "gate:money-verdicts"
+  ],
+  "gateTaskPrefixes": ["gate:"]
+}
