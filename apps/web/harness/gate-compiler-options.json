@@ -1,0 +1,42 @@
+{
+  "allowJs": true,
+  "allowSyntheticDefaultImports": true,
+  "alwaysStrict": true,
+  "esModuleInterop": true,
+  "incremental": false,
+  "isolatedModules": true,
+  "jsx": "react-jsx",
+  "lib": [
+    "dom",
+    "dom.iterable",
+    "esnext"
+  ],
+  "module": "esnext",
+  "moduleResolution": "bundler",
+  "noEmit": true,
+  "noImplicitAny": true,
+  "noImplicitThis": true,
+  "paths": {
+    "@/*": [
+      "./*"
+    ]
+  },
+  "plugins": [
+    {
+      "name": "next"
+    }
+  ],
+  "preserveConstEnums": true,
+  "resolveJsonModule": true,
+  "resolvePackageJsonExports": true,
+  "resolvePackageJsonImports": true,
+  "skipLibCheck": true,
+  "strict": true,
+  "strictBindCallApply": true,
+  "strictBuiltinIteratorReturn": true,
+  "strictFunctionTypes": true,
+  "strictNullChecks": true,
+  "strictPropertyInitialization": true,
+  "target": "es2017",
+  "useUnknownInCatchVariables": true
+}

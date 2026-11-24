@@ -1,0 +1,143 @@
+@media print {
+  /*
+   * margin: 0 suppresses Chrome/Edge default headers & footers
+   * (page URL, date, title). Use padding on content instead.
+   */
+  @page {
+    margin: 0;
+    size: A4;
+  }
+
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Reports & pages without an isolated print document */
+  body:not(:has([data-print-root])) {
+    padding: 10mm !important;
+  }
+
+  /* Hide app shell, toasts, and dialogs */
+  .sidebar-navbar,
+  .no-print,
+  [data-radix-popper-content-wrapper],
+  [role="dialog"],
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+
+  .sidebar-main-content {
+    padding: 0 !important;
+    padding-top: 0 !important;
+    background: white !important;
+    min-height: auto !important;
+  }
+
+  /*
+   * Isolated document mode — used for receipts, invoices, etc.
+   * Only the [data-print-root] subtree is shown.
+   */
+  body:has([data-print-root]) * {
+    visibility: hidden;
+  }
+
+  body:has([data-print-root]) [data-print-root],
+  body:has([data-print-root]) [data-print-root] * {
+    visibility: visible;
+  }
+
+  body:has([data-print-root]) [data-print-root] {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* Legacy boarding-pass support */
+  body:has(#boarding-pass):not(:has([data-print-root])) * {
+    visibility: hidden;
+  }
+
+  body:has(#boarding-pass):not(:has([data-print-root])) #boarding-pass,
+  body:has(#boarding-pass):not(:has([data-print-root])) #boarding-pass * {
+    visibility: visible;
+  }
+
+  body:has(#boarding-pass):not(:has([data-print-root])) #boarding-pass {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  body:has(#boarding-pass):not(:has([data-print-root])) #boarding-pass button {
+    display: none;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+
+  /* Keep logos inside their box — prevents full-page blow-up when printing */
+  [data-print-root] .pdf-logo-wrap {
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  [data-print-root] .pdf-logo-wrap img {
+    max-width: 100% !important;
+    max-height: 100% !important;
+    width: auto !important;
+    height: auto !important;
+    object-fit: contain !important;
+  }
+
+  #payment-receipt img {
+    max-height: 40px !important;
+    max-width: 120px !important;
+    width: auto !important;
+    height: auto !important;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Stop browsers from appending link URLs (e.g. mailto:, tel:, http://) when printing */
+  a[href]::after,
+  a[href]::before,
+  abbr[title]::after {
+    content: none !important;
+  }
+
+  [data-print-root] a {
+    pointer-events: none;
+  }
+
+  table {
+    page-break-inside: auto;
+  }
+
+  tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+}

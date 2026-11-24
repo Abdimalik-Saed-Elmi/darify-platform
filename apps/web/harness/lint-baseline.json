@@ -1,0 +1,794 @@
+{
+  "app/api/auth/[...nextauth]/AuthOptions.ts": {
+    "@typescript-eslint/no-explicit-any": 12
+  },
+  "app/api/notifications/booking-confirmation/route.ts": {
+    "@typescript-eslint/no-explicit-any": 4,
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/api/notifications/otp/route.ts": {
+    "@typescript-eslint/no-explicit-any": 2,
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/api/tickets/[id]/pdf/route.ts": {
+    "@typescript-eslint/no-explicit-any": 1,
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/auth/components/ForgotPasswordForm.tsx": {
+    "@typescript-eslint/no-unused-vars": 1,
+    "react/no-unescaped-entities": 1
+  },
+  "app/auth/components/ResetPasswordForm.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/auth/sign-in/page.tsx": {
+    "react-hooks/set-state-in-effect": 1,
+    "react-hooks/immutability": 1,
+    "@typescript-eslint/no-unused-vars": 3,
+    "@typescript-eslint/no-explicit-any": 2
+  },
+  "app/dashboard/_components/Setting.tsx": {
+    "@typescript-eslint/no-unused-vars": 3
+  },
+  "app/dashboard/_components/Settings.tsx": {
+    "@typescript-eslint/no-unused-vars": 18,
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/_components/WaafiPayPayDialog.tsx": {
+    "react-hooks/set-state-in-effect": 2
+  },
+  "app/dashboard/_components/settings/IntegrationSetupCards.tsx": {
+    "react-hooks/set-state-in-effect": 3
+  },
+  "app/dashboard/_components/settings/PasswordResetOtpPanel.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/_components/settings/WhatsAppWebPanel.tsx": {
+    "react-hooks/set-state-in-effect": 2
+  },
+  "app/dashboard/admin/_components/AdminDashboardView.tsx": {
+    "@typescript-eslint/no-unused-vars": 2
+  },
+  "app/dashboard/admin/accounting/_components/AccountHistory.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/accounting/_components/SplitProblemsAlert.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/accounting/_components/TenantReceivablePanel.tsx": {
+    "react-hooks/exhaustive-deps": 2,
+    "react-hooks/static-components": 3
+  },
+  "app/dashboard/admin/accounting/_components/report-kit.tsx": {
+    "@typescript-eslint/no-unused-vars": 2
+  },
+  "app/dashboard/admin/accounting/chart-of-accounts/_components/ChartOfAccounts.tsx": {
+    "@typescript-eslint/no-unused-vars": 2
+  },
+  "app/dashboard/admin/accounting/manual-journals/_components/ManualJournalList.tsx": {
+    "@typescript-eslint/no-unused-vars": 2,
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/accounting/system-start/page.tsx": {
+    "@typescript-eslint/no-unused-vars": 1,
+    "react-hooks/set-state-in-effect": 2
+  },
+  "app/dashboard/admin/associations/[id]/_components/CorrectLevyPaymentDialog.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/associations/[id]/_components/LevyPaymentDetailView.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/associations/[id]/_components/LevyPaymentList.tsx": {
+    "@typescript-eslint/no-unused-vars": 1,
+    "react/no-unescaped-entities": 2
+  },
+  "app/dashboard/admin/associations/[id]/_components/LevyReconciliationPanel.tsx": {
+    "@typescript-eslint/no-unused-vars": 2
+  },
+  "app/dashboard/admin/associations/_components/AssociationDetailView.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/associations/_components/List.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/associations/budgets/_components/BudgetColumns.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/associations/budgets/_components/BudgetList.tsx": {
+    "@typescript-eslint/no-unused-vars": 1,
+    "react/no-unescaped-entities": 2
+  },
+  "app/dashboard/admin/associations/levy-runs/_components/RunLevies.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/branch/[branchId]/page.tsx": {
+    "react-hooks/set-state-in-effect": 1,
+    "@typescript-eslint/no-explicit-any": 2
+  },
+  "app/dashboard/admin/branch/[branchId]/report/page.tsx": {
+    "react-hooks/static-components": 6
+  },
+  "app/dashboard/admin/branch/[branchId]/users/page.tsx": {
+    "@typescript-eslint/no-unused-vars": 1,
+    "@typescript-eslint/no-explicit-any": 3,
+    "react/no-unescaped-entities": 1
+  },
+  "app/dashboard/admin/branch/_components/Column.tsx": {
+    "@typescript-eslint/no-unused-vars": 2,
+    "@typescript-eslint/no-explicit-any": 2
+  },
+  "app/dashboard/admin/branch/new/page.tsx": {
+    "react-hooks/set-state-in-effect": 1,
+    "@typescript-eslint/no-explicit-any": 4
+  },
+  "app/dashboard/admin/buildings/_components/BuildingFormWizard.tsx": {
+    "react-hooks/set-state-in-effect": 2
+  },
+  "app/dashboard/admin/buildings/_components/ChangeStartDateDialog.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/buildings/_components/EndAttachmentDialog.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/buildings/_components/List.tsx": {
+    "react-hooks/purity": 1
+  },
+  "app/dashboard/admin/buildings/_components/types.ts": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/expense/_components/ExpensesTab.tsx": {
+    "react-hooks/exhaustive-deps": 1
+  },
+  "app/dashboard/admin/facilities/[id]/edit/page.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/facilities/_components/List.tsx": {
+    "react-hooks/exhaustive-deps": 1
+  },
+  "app/dashboard/admin/financial/_components/ReceiptSendDialog.tsx": {
+    "@typescript-eslint/no-unused-vars": 2,
+    "react-hooks/set-state-in-effect": 2
+  },
+  "app/dashboard/admin/financial/_components/ReminderDialog.tsx": {
+    "react-hooks/set-state-in-effect": 2
+  },
+  "app/dashboard/admin/financial/expenses/_components/List.tsx": {
+    "react-hooks/exhaustive-deps": 1
+  },
+  "app/dashboard/admin/financial/invoices/_components/ChargePeriodPicker.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/financial/invoices/_components/Column.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/financial/invoices/_components/CreateInvoiceForm.tsx": {
+    "react-hooks/set-state-in-effect": 4
+  },
+  "app/dashboard/admin/financial/invoices/_components/EditInvoiceForm.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/financial/invoices/_components/InvoiceStatCards.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/financial/invoices/_components/List.tsx": {
+    "@typescript-eslint/no-unused-vars": 5,
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/financial/invoices/auto-generate/_components/AutoGenerateInvoices.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/financial/owner-invoices/_components/GenerateOwnerInvoices.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/financial/owner-invoices/_components/NewOwnerInvoiceForm.tsx": {
+    "react-hooks/set-state-in-effect": 1,
+    "react-hooks/preserve-manual-memoization": 1
+  },
+  "app/dashboard/admin/financial/owner-invoices/_components/OwnerInvoiceDetailView.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/financial/owner-invoices/_components/OwnerInvoiceDialogs.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/financial/owner-invoices/_components/OwnerInvoiceList.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/financial/owner-invoices/_components/OwnerSendDialog.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/financial/payments/_components/RecordPaymentForm.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/financial/payments/bulk-record/_components/BulkRecordPayment.tsx": {
+    "react-hooks/refs": 2,
+    "react-hooks/set-state-in-effect": 2
+  },
+  "app/dashboard/admin/financial/payments/record/page.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/financial/utility-charges/_components/RecordReadingsSheet.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/financial/utility-charges/_components/UtilityChargesList.tsx": {
+    "@typescript-eslint/no-unused-vars": 2
+  },
+  "app/dashboard/admin/hrm/deductions/_components/Column.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/hrm/deductions/_components/List.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/hrm/payrolls/[payrollId]/[lineId]/edit/page.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/hrm/payrolls/[payrollId]/edit/page.tsx": {
+    "@typescript-eslint/no-unused-vars": 1,
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/hrm/payrolls/_components/PayrollBatchDetail.tsx": {
+    "react-hooks/exhaustive-deps": 5,
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/hrm/payslips/_components/List.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/hrm/salary-structures/_components/SalaryStructureForm.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/hrm/staff/_components/StaffForm.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/inventory/_components/CategoriesTab.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/inventory/_components/InventoryStockInForm.tsx": {
+    "react-hooks/set-state-in-effect": 2,
+    "react-hooks/exhaustive-deps": 1
+  },
+  "app/dashboard/admin/inventory/_components/RecordUsageForm.tsx": {
+    "react-hooks/set-state-in-effect": 3
+  },
+  "app/dashboard/admin/inventory/_components/StockAdjustmentDialog.tsx": {
+    "react-hooks/set-state-in-effect": 2
+  },
+  "app/dashboard/admin/inventory/_components/SupplyActions.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/inventory/_components/SupplyDetailDialog.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/leases/_components/ChangeUnitDialog.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/leases/_components/LeaseEditClient.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/leases/_components/LeaseForm.tsx": {
+    "react-hooks/set-state-in-effect": 7
+  },
+  "app/dashboard/admin/leases/_components/ScheduleTable.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/leases/_components/SwapUnitsDialog.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/leases/_components/TerminationWizard.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/maintenance/[id]/edit/page.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/maintenance/_components/List.tsx": {
+    "react-hooks/exhaustive-deps": 1
+  },
+  "app/dashboard/admin/maintenance/new/page.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/messages/_components/ComposeMessageDialog.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/messages/_components/List.tsx": {
+    "react-hooks/exhaustive-deps": 2
+  },
+  "app/dashboard/admin/module-access/_components/ModuleAccessPage.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/owners/[id]/_components/OwnerUnitsTab.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/owners/[id]/_components/ServiceChargeDialog.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/owners/[id]/edit/page.tsx": {
+    "react-hooks/set-state-in-effect": 4,
+    "(parse-error)": 1
+  },
+  "app/dashboard/admin/owners/[id]/page.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/owners/_components/BulkAssignUnitsDialog.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/owners/_components/FeeSettingsDialog.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/owners/new/page.tsx": {
+    "@typescript-eslint/no-unused-vars": 1,
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/page.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/pos/_components/PosTerminal.tsx": {
+    "react-hooks/set-state-in-effect": 2
+  },
+  "app/dashboard/admin/pos/_components/ReceivePaymentDialog.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/pos/_components/SaleCartPanel.tsx": {
+    "react-hooks/set-state-in-effect": 2
+  },
+  "app/dashboard/admin/pos/_components/SaleDetailDialog.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/pos/_components/SalesTab.tsx": {
+    "@typescript-eslint/no-unused-vars": 1,
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/pos/_components/TenantLedgerTab.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/pos/_components/sale-cart.ts": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/pos/products/_components/ProductDetail.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/pos/products/_components/ProductStockInForm.tsx": {
+    "react-hooks/set-state-in-effect": 2,
+    "react-hooks/exhaustive-deps": 1
+  },
+  "app/dashboard/admin/pos/products/_components/ProductsTab.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/real-estate/deals/_components/DealDetailView.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/real-estate/deals/_components/DealList.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/real-estate/holds/_components/HoldDetailView.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/real-estate/listings/_components/List.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/real-estate/listings/_components/ListingDetailView.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/real-estate/titles/[id]/page.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/real-estate/titles/_components/TitleDetailView.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/reports/_components/ReportFilters.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/reports/lease-analytics/page.tsx": {
+    "react-hooks/preserve-manual-memoization": 1
+  },
+  "app/dashboard/admin/reports/maintenance-summary/page.tsx": {
+    "react-hooks/preserve-manual-memoization": 1
+  },
+  "app/dashboard/admin/reports/rent-collection/_components/RentCollectionFilters.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/reports/rent-collection/page.tsx": {
+    "@typescript-eslint/no-unused-vars": 1,
+    "react-hooks/preserve-manual-memoization": 1
+  },
+  "app/dashboard/admin/reports/stock-valuation/page.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/settings/CompanySettingsPage.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/settings/_components/CompanyProfilePanel.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/settings/automation/page.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/settings/email-templates/_components/EmailTemplatesPage.tsx": {
+    "react-hooks/exhaustive-deps": 1,
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/settings/job-demo/_components/JobDemoPage.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/settings/pdf/_components/PdfSettingsPage.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/suppliers/[id]/page.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/suppliers/_components/SupplierDialogs.tsx": {
+    "react-hooks/set-state-in-effect": 4
+  },
+  "app/dashboard/admin/tenants/_components/ExcelImportDialog.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/tenants/_components/tenant-identity.ts": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/admin/unit-assignments/_components/AssignDialog.tsx": {
+    "react-hooks/set-state-in-effect": 2
+  },
+  "app/dashboard/admin/unit-assignments/_components/BulkAssignToOwnerDialog.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/unit-assignments/_components/List.tsx": {
+    "react-hooks/exhaustive-deps": 2,
+    "react-hooks/refs": 2
+  },
+  "app/dashboard/admin/unit-types/_components/AssignUnitTypeToUnitsDialog.tsx": {
+    "react-hooks/set-state-in-effect": 2
+  },
+  "app/dashboard/admin/unit-types/_components/UnitTypeFormDialog.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/unit-types/_components/UnitTypeGroupCreateDialog.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/units/_components/List.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/units/_components/UnitFormWizard.tsx": {
+    "react-hooks/set-state-in-effect": 2
+  },
+  "app/dashboard/admin/users/_components/List.tsx": {
+    "react-hooks/purity": 1
+  },
+  "app/dashboard/admin/users/_components/UserForm.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/utilities/_components/UtilityCompanyForm.tsx": {
+    "react-hooks/set-state-in-effect": 2
+  },
+  "app/dashboard/admin/utilities/bulk-bills/_components/BulkBillDetailDialog.tsx": {
+    "react-hooks/set-state-in-effect": 2
+  },
+  "app/dashboard/admin/utilities/bulk-bills/_components/BulkBillsPage.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/admin/utilities/bulk-bills/_components/NewBulkBillDialog.tsx": {
+    "react-hooks/set-state-in-effect": 4,
+    "react-hooks/preserve-manual-memoization": 1
+  },
+  "app/dashboard/building_manager/buildings/_components/List.tsx": {
+    "react-hooks/purity": 1
+  },
+  "app/dashboard/building_manager/buildings/_components/types.ts": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/building_manager/leases/_components/LeaseDetailView.tsx": {
+    "@typescript-eslint/no-unused-vars": 2
+  },
+  "app/dashboard/building_manager/maintenance/_components/List.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/building_manager/page.tsx": {
+    "@typescript-eslint/no-unused-vars": 2,
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/building_manager/units/_components/List.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/global/(pages)/admin/messages/page.tsx": {
+    "@typescript-eslint/no-unused-vars": 5,
+    "@typescript-eslint/no-explicit-any": 12,
+    "react-hooks/set-state-in-effect": 2
+  },
+  "app/dashboard/global/(pages)/audit-logs/[id]/page.tsx": {
+    "@typescript-eslint/no-unused-vars": 2,
+    "@typescript-eslint/no-explicit-any": 3,
+    "react/no-unescaped-entities": 2
+  },
+  "app/dashboard/global/(pages)/audit-logs/_components/Column.tsx": {
+    "@typescript-eslint/no-unused-vars": 1,
+    "@typescript-eslint/no-explicit-any": 3
+  },
+  "app/dashboard/global/(pages)/audit-logs/page.tsx": {
+    "@typescript-eslint/no-unused-vars": 7,
+    "@typescript-eslint/no-explicit-any": 6
+  },
+  "app/dashboard/global/(pages)/companies/(pages)/[id]/edit/page.tsx": {
+    "@typescript-eslint/no-unused-vars": 12,
+    "react-hooks/set-state-in-effect": 3,
+    "@typescript-eslint/no-explicit-any": 9,
+    "react-hooks/exhaustive-deps": 1,
+    "react/no-unescaped-entities": 2
+  },
+  "app/dashboard/global/(pages)/companies/(pages)/[id]/page.tsx": {
+    "@typescript-eslint/no-unused-vars": 4
+  },
+  "app/dashboard/global/(pages)/companies/(pages)/new/page.tsx": {
+    "@typescript-eslint/no-unused-vars": 19,
+    "react/no-unescaped-entities": 1
+  },
+  "app/dashboard/global/(pages)/companies/_components/Column.tsx": {
+    "@typescript-eslint/no-unused-vars": 11,
+    "@typescript-eslint/no-explicit-any": 5
+  },
+  "app/dashboard/global/(pages)/companies/_components/DocumentsSlider.tsx": {
+    "react-hooks/set-state-in-effect": 2
+  },
+  "app/dashboard/global/(pages)/companies/_components/List.tsx": {
+    "react-hooks/purity": 1
+  },
+  "app/dashboard/global/(pages)/companies/_components/OverridesPanel.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/global/(pages)/companies/analytics/page.tsx": {
+    "@typescript-eslint/no-unused-vars": 10,
+    "react-hooks/purity": 1,
+    "@typescript-eslint/no-explicit-any": 6
+  },
+  "app/dashboard/global/(pages)/modules/_components/ModuleReasonDialog.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/global/(pages)/modules/_components/ModuleSwitchPage.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/global/(pages)/reports/companies/page.tsx": {
+    "@typescript-eslint/no-unused-vars": 12,
+    "react-hooks/purity": 1,
+    "@typescript-eslint/no-explicit-any": 6
+  },
+  "app/dashboard/global/(pages)/setting/page.tsx": {
+    "@typescript-eslint/no-unused-vars": 21,
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "app/dashboard/global/(pages)/settings/email-templates/_components/EmailTemplatesPage.tsx": {
+    "react-hooks/exhaustive-deps": 1,
+    "react-hooks/set-state-in-effect": 2
+  },
+  "app/dashboard/global/(pages)/user/_components/Columns.tsx": {
+    "@typescript-eslint/no-explicit-any": 1,
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/global/(pages)/user/_components/List.tsx": {
+    "react-hooks/purity": 1
+  },
+  "app/dashboard/global/(pages)/user/new/page-clean.tsx": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "app/dashboard/global/(pages)/user/new/page.tsx": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "app/dashboard/global/_components/ChartWrapper.tsx": {
+    "@typescript-eslint/no-explicit-any": 2
+  },
+  "app/dashboard/global/page.tsx": {
+    "react-hooks/preserve-manual-memoization": 1
+  },
+  "app/dashboard/shadcn_components/nav-user.tsx": {
+    "@typescript-eslint/no-unused-vars": 6
+  },
+  "app/dashboard/shadcn_components/team-switcher.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/tenant/invoices/_components/List.tsx": {
+    "react-hooks/exhaustive-deps": 1
+  },
+  "app/dashboard/tenant/invoices/_components/TenantWaafiPaySection.tsx": {
+    "react-hooks/set-state-in-effect": 2
+  },
+  "app/dashboard/utility/_components/UtilityDashboardView.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "app/dashboard/utility/_components/bills/BillAutoDeliver.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/utility/_components/bills/BillEditForm.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/utility/_components/bills/List.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/utility/_components/bills/UnitSearchCombobox.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/utility/_components/bills/UtilityBillReminderDialog.tsx": {
+    "@typescript-eslint/no-unused-vars": 2,
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/utility/_components/units/UnitStatementReminderDialog.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/utility/_components/units/UnitsPendingBillsPage.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/utility/page.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/utility/settings/CompanySettingsPage.tsx": {
+    "@typescript-eslint/no-unused-vars": 1,
+    "react-hooks/exhaustive-deps": 1,
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/utility/settings/automation/page.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/utility/settings/integrations/_components/UtilityIntegrationsPage.tsx": {
+    "react-hooks/exhaustive-deps": 2,
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/dashboard/utility/settings/pdf/_components/PdfSettingsPage.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/not-found.tsx": {
+    "react-hooks/set-state-in-effect": 1,
+    "@typescript-eslint/no-explicit-any": 1,
+    "react-hooks/purity": 6,
+    "react/no-unescaped-entities": 1
+  },
+  "app/sidebar/_components/LayoutClientProvider.tsx": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "app/sidebar/_components/MessageCountBadge.tsx": {
+    "react-hooks/exhaustive-deps": 1
+  },
+  "app/sidebar/_components/NavbarUserAvatar.tsx": {
+    "@typescript-eslint/no-non-null-asserted-optional-chain": 4,
+    "react/no-unescaped-entities": 1
+  },
+  "app/sidebar/_components/PWAOfflineIndicator.tsx": {
+    "@typescript-eslint/no-unused-vars": 1,
+    "@typescript-eslint/no-explicit-any": 1,
+    "react/no-unescaped-entities": 1
+  },
+  "app/sidebar/_components/PWAReloadButton.tsx": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "app/sidebar/_components/SidebarDropdown.tsx": {
+    "react-hooks/set-state-in-effect": 2
+  },
+  "app/sidebar/_components/UserAvatar.tsx": {
+    "@typescript-eslint/no-non-null-asserted-optional-chain": 2,
+    "react/no-unescaped-entities": 1
+  },
+  "app/sidebar/_components/theme-mode.ts": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "app/sidebar/nav-user.tsx": {
+    "@typescript-eslint/no-unused-vars": 6
+  },
+  "app/sidebar/team-switcher.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "auth.ts": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "components/cancel-with-reason-dialog.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "components/companies/document-upload.tsx": {
+    "@typescript-eslint/no-unused-vars": 2
+  },
+  "components/hard-delete-confirm-dialog.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "components/manifast.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "components/pdf/financial/shared/PdfCompanyHeader.tsx": {
+    "jsx-a11y/alt-text": 1
+  },
+  "components/pdf/index.tsx": {
+    "@typescript-eslint/no-explicit-any": 3
+  },
+  "components/pdf/invoice/document.tsx": {
+    "@typescript-eslint/no-explicit-any": 2
+  },
+  "components/pdf/receipt/document.tsx": {
+    "@typescript-eslint/no-explicit-any": 3
+  },
+  "components/providers/company-currency-provider.tsx": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "components/templetes/boardingPass.tsx": {
+    "@next/next/no-img-element": 1
+  },
+  "components/ui/DeleteFlightDialog.tsx": {
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "components/ui/command.tsx": {
+    "@typescript-eslint/no-empty-object-type": 1
+  },
+  "components/ui/data-table-date-filter.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "components/ui/data-table-dropdown-filter.tsx": {
+    "@typescript-eslint/no-unused-vars": 9,
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "components/ui/data-table-radio-filter.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "components/ui/data-table.tsx": {
+    "react-hooks/incompatible-library": 1
+  },
+  "components/ui/date-input.tsx": {
+    "jsx-a11y/role-supports-aria-props": 1
+  },
+  "components/ui/date-time-picker.tsx": {
+    "@typescript-eslint/no-unused-vars": 3,
+    "react-hooks/set-state-in-effect": 1
+  },
+  "components/ui/insufficient-credits-dialog.tsx": {
+    "@typescript-eslint/no-unused-vars": 3,
+    "react/no-unescaped-entities": 1,
+    "@typescript-eslint/no-explicit-any": 2
+  },
+  "components/ui/radio-group.tsx": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "components/ui/seat-configuration-builder.tsx": {
+    "@typescript-eslint/no-unused-vars": 3,
+    "@typescript-eslint/no-explicit-any": 1,
+    "react/no-unescaped-entities": 2
+  },
+  "components/ui/seat-layout-visualizer.tsx": {
+    "@typescript-eslint/no-unused-vars": 3,
+    "@typescript-eslint/no-explicit-any": 1
+  },
+  "components/ui/sidebar.tsx": {
+    "react-hooks/purity": 1
+  },
+  "components/ui/use-toast.ts": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "harness/density-sweep.mjs": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "hooks/use-mobile.ts": {
+    "react-hooks/set-state-in-effect": 1
+  },
+  "hooks/use-toast.ts": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "lib/api-client.ts": {
+    "@typescript-eslint/no-explicit-any": 3
+  },
+  "lib/api.ts": {
+    "@typescript-eslint/no-explicit-any": 3
+  },
+  "lib/api/global/systemFeePayments.ts": {
+    "@typescript-eslint/no-unused-vars": 5
+  },
+  "lib/auth/edge-session-auth.ts": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "lib/safe-random-id.ts": {
+    "@typescript-eslint/no-explicit-any": 4
+  },
+  "lib/server/branch-actions.ts": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "lib/server/branch-service.ts": {
+    "@typescript-eslint/no-unused-vars": 1
+  },
+  "lib/unit-numbering.ts": {
+    "prefer-const": 1
+  },
+  "tailwind.config.js": {
+    "import/no-anonymous-default-export": 1
+  },
+  "template/pdf.tsx": {
+    "@typescript-eslint/no-unused-vars": 1,
+    "@next/next/no-img-element": 2
+  }
+}

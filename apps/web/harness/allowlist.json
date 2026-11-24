@@ -1,0 +1,842 @@
+{
+  "$comment": "Brief 13 diff guard (RUN-DECISIONS decision 5). Source of truth: docs/ui/PATTERN-CATALOGUE.md Appendix B (confirmed, docs repo 2a7833b). The guard fails when a branch modifies or deletes any file that exists on baseRef and is not listed here. New files are always allowed. Only the orchestrator edits this file.",
+  "baseRef": "origin/phase-0/screens",
+  "allow": [
+    {
+      "path": "app/api/auth/[...nextauth]/AuthOptions.ts",
+      "rule": "Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report. Item 5's tail: the session's company.type was businessType under another name. The API no longer sends anything for it, so it is always \"\" - and it stays declared because this file augments next-auth's own User type and narrowing it breaks the authorize callback for unrelated reasons. Written down rather than claimed as removed."
+    },
+    {
+      "path": "app/auth/invitation/[token]/page.tsx",
+      "rule": "Track 4 of the owner's eight (17:50): the sign-in page onto the design tokens - class strings only, no behaviour changed, dark mode by the mechanism the rest of the app uses. ALSO: The brand swap (the owner, 18 November 2026, 15:25, item 2: \"The token swap - do it whole, and rename in the same change\"): navy and gold become the green of docs/ui/platform-console.html, and the tokens are renamed for their jobs (--navy* -> --brand*, --gold* -> --highlight*, --ink-on-navy* -> --ink-on-rail*). Presentation only: no markup, copy, route, control or behaviour changed. Here: the two sign-in links read --brand. ALSO, 18 November 2026: the sentence \"nobody at Sukaan can see it\" names DARIFY. It is the platform that could see a password being set, not the client company - and per his section 9 the mark on our own surfaces is ours. Text only; nothing else on the page changed."
+    },
+    {
+      "path": "app/auth/sign-in/_components/AuthShell.tsx",
+      "rule": "Track 4 of the owner's eight (his note of 16 November 2026, 17:50): the sign-in card becomes a real --card surface with --ink text and --line borders so that it follows the dark theme, the photograph's veil reads the navy tokens instead of two hard-coded blues, and the orange accents become --gold; class strings only, the markup, the copy and the motion are unchanged. Track 4 of the owner's eight (17:50): the sign-in page onto the design tokens - class strings only, no behaviour changed, dark mode by the mechanism the rest of the app uses. ALSO: The brand swap (the owner, 18 November 2026, 15:25, item 2: \"The token swap - do it whole, and rename in the same change\"): navy and gold become the green of docs/ui/platform-console.html, and the tokens are renamed for their jobs (--navy* -> --brand*, --gold* -> --highlight*, --ink-on-navy* -> --ink-on-rail*). Presentation only: no markup, copy, route, control or behaviour changed. Here: the photograph's veil and its two glows read the renamed brand tokens, the accents read --highlight (mint), the text on the mint chip reads --on-highlight, and the panel's muted copy reads --ink-on-rail. ALSO: the public reservation-link page (the owner, 18 November 2026, 15:25, sections 1 and 9: a page the client sends their customer carries the client's logo, never ours). ADDS one optional prop to AuthShell, `client` (and its exported type AuthShellClient), and one private component, ClientMark. When the prop is passed, the shell leaves out our brand panel, our logo strip and our footer line, and shows the client Company's own logo and name in the strip instead (nothing at all while the client is not known). When the prop is left out - the sign-in and invitation pages, the only two other callers - the output is the markup it was, re-indented inside a condition. AuthCard is untouched. ALSO, 18 November 2026 - DARIFY'S MARK, AND A HYDRATION MISMATCH THAT PREDATED BOTH. (a) His section 9: \"Darify's mark: the sign-in page, the platform console, e-mails from us, the app icon and favicon, the website\" - and \"the app's navy and gold came from Sukaan's logo, and Sukaan is now one client among many\". The brand swap moved the palette and left the MARK, which is the half a person sees; he opened the page and said so. The brand panel's lockup, the mobile strip and both copyright lines are Darify's, from his own darify-horizontal-v2.svg. The name and \"Property Management\" tagline go with it: the lockup carries the wordmark, and naming one of three businesses under the platform's mark would be wrong. A white chip sits behind the mark because it is drawn in the brand green and #0B1420 ink, which would be invisible on the dark panel. A plain <img> because images.dangerouslyAllowSVG is not set and this file already uses that pattern. ClientMark is UNTOUCHED - a page the client sends their own customer carries the client's logo and never ours. (b) A hydration mismatch reported from his browser: every motion element read `initial={reduceMotion ? false : \"hidden\"}`, and useReducedMotion() returns null during SSR and the real preference after mount, so anyone with reduced motion enabled got opacity 0 from the server and opacity 1 on the client. Not from today's work - git log -S puts those lines in the initial web baseline. The markup is now identical on both sides and MotionConfig reducedMotion=\"user\" carries the accessibility intent inside the animation layer, where there is no server to disagree with. Declared here because this path's entry is a rule about the sign-in card's tokens and the guard matches by path."
+    },
+    {
+      "path": "app/auth/sign-in/_components/auth-ui.tsx",
+      "rule": "Track 4 of the owner's eight (his note of 16 November 2026, 17:50): the alert, field, input and primary-button class strings the sign-in and invitation pages share move onto the tokens (status tints, --ink, --line, the primary role and the app's own focus ring); the input string now also carries its own width, border and padding because the invitation page puts it on a bare input. No prop, export or behaviour changed. Track 4 of the owner's eight (17:50): the sign-in page onto the design tokens - class strings only, no behaviour changed, dark mode by the mechanism the rest of the app uses."
+    },
+    {
+      "path": "app/auth/sign-in/page.tsx",
+      "rule": "Track 4 of the owner's eight (his note of 16 November 2026, 17:50, \"put the sign-in page onto the design tokens\"): class strings only - the orange, emerald, amber, red and white-alpha colours become the kit's tokens, the radii become the kit's, and the show-password button, the resend button and the forgot-password link gain the app's focus ring; no field, validation, submit, redirect or error text is touched. Track 4 of the owner's eight (17:50): the sign-in page onto the design tokens, class strings only. And both post-sign-in redirects, plus the prefetch, now go through safeCallbackUrl. ALSO: The brand swap (the owner, 18 November 2026, 15:25, item 2: \"The token swap - do it whole, and rename in the same change\"): navy and gold become the green of docs/ui/platform-console.html, and the tokens are renamed for their jobs (--navy* -> --brand*, --gold* -> --highlight*, --ink-on-navy* -> --ink-on-rail*). Presentation only: no markup, copy, route, control or behaviour changed. Here: the links read --brand, the loading spinner on the dark panel reads --highlight (mint), and the shield on the light card reads --brand because mint is 1.74:1 on white."
+    },
+    {
+      "path": "app/dashboard/admin/_components/AdminDashboardView.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 4: the dashboard composition from docs/ui/dashboard-mockup.html — hero, control bar, stat cards, money cards, then the building cards, then the two charts, in that order because the buildings are what the business is. Presentation only: every control does exactly what it did, no endpoint added, no figure invented. The occupancy percentage is unchanged at today's value and the card, the ring and the donut centre now read one prop, so the owner's ruling changes one line. NOTE: app/dashboard/building_manager/page.tsx also renders this view, so the manager dashboard takes the new look without being separately designed"
+    },
+    {
+      "path": "app/dashboard/admin/_components/AdminDashboardView.tsx",
+      "rule": "Owner, 15 November 2026, 11:10 s4: the money row's second line becomes its own grid and takes the width it has cards for — three across with Services Collected, two across without it — so there is no blank third slot 'that looks like a figure failed to load'. Presentation only: no figure, prop or endpoint changed."
+    },
+    {
+      "path": "app/dashboard/admin/_components/AdminDashboardView.tsx",
+      "rule": "Backlog 12, approved 15 November 2026: ADDS the manager variant. Behind variant === 'manager' only: Outstanding and Pending maintenance lead the page, the four collected figures become one row, Net income and its Profitable / Review-needed badge are dropped (a manager has no books to audit them against), and Recent expenses is not rendered. The admin's dashboard renders exactly the same markup in exactly the same order as before; the maintenance card is moved into a const so both orders use one piece of markup. ALSO phase 6 (the first run): the Start here card, two steps - a first building and a first unit - rendered only when one of them is missing and only on an admin's dashboard, from counts the page already fetches. A company past its first run sees exactly what it saw before. ALSO: The brand swap (the owner, 18 November 2026, 15:25, item 2: \"The token swap - do it whole, and rename in the same change\"): navy and gold become the green of docs/ui/platform-console.html, and the tokens are renamed for their jobs (--navy* -> --brand*, --gold* -> --highlight*, --ink-on-navy* -> --ink-on-rail*). Presentation only: no markup, copy, route, control or behaviour changed. Here: every --navy reference reads --brand, the 'Start here' border reads --highlight, the navy tint #E9F1F8 becomes --brand-tint, one navy shadow rgba() becomes the green's, and the stat-card tone 'navy' is renamed 'brand'. ALSO: The owner, 18 November 2026, evening (\"add the setting every dashboard can change the color of their dashboard like the sidebar, and please back the previous design color of the company dashboard that was professional\"), under his ruling of the same day, section 9: Darify's mark on the sign-in page, the platform console and what we send; the client's own look on the client's screens. One shadow: rgba(15,107,95,0.28), the green written into the class by the brand swap, becomes color-mix(in srgb, var(--brand) 28%, transparent), so the button's shadow follows the token the button's fill already reads. Same offset, blur and strength."
+    },
+    {
+      "path": "app/dashboard/admin/_components/DashboardHero.tsx",
+      "rule": "Interface mandate, the owner's note of 23:10 section 3: the skyline fix, exactly the four values supplied - back row #0B5894 to #05294A, front row #1270B4 to #063A63, sky gradient end #0E66AB to #1A79BE, windows #8FC6EE at .62 to #9ED0F2 at .8. The silhouettes were lighter than the sky at the gradient's right end, so only the lit windows showed and the skyline read as confetti. The rule is in a comment beside them: the silhouette must be darker than every point of the sky behind it"
+    },
+    {
+      "path": "app/dashboard/admin/_components/DashboardHero.tsx",
+      "rule": "Backlog 12, approved 15 November 2026: ADDS one optional prop, heading, which replaces the company's name in the band when a page passes one. The admin passes none, so the band is unchanged."
+    },
+    {
+      "path": "app/dashboard/admin/_components/DashboardMoneyCard.tsx",
+      "rule": "Interface mandate: the sparkline's empty bars read --spark-empty, one of the four surfaces the dark kit had to name because in light they are simply white. The light value is identical to the old hard-coded one"
+    },
+    {
+      "path": "app/dashboard/admin/_components/UnitQuickSetupFields.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/associations/[id]/_components/LevyPaymentDetailView.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/associations/[id]/_components/LevyPaymentList.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/associations/[id]/_components/LevyReconciliationPanel.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/associations/_components/AssociationDetailView.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn. AND, 18 November 2026, the owner's item 4: THE BUILDING IS A COLUMN, NOT A GROUP HEADER - \"A plot must always show its building - grouping is navigation, the column is the fact.\" The roster was already grouped under the building, so the building was a property of WHERE a row sat rather than of the row, and a unit with no building said so only by landing in a group called \"Plots\". Each unit row now carries a Building column, reading \"No building\" where there is none, and the three colSpans that assumed three columns (the empty state, the group header, the footer total) are corrected with it. The table's min-width goes from 520px to 640px for the fourth column. Nothing else on the screen changed. Declared here because this path's existing entry is a rule about \"off means gone\" and would otherwise have accepted this change silently under a sentence that does not describe it."
+    },
+    {
+      "path": "app/dashboard/admin/associations/_components/List.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/associations/budgets/_components/BudgetColumns.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/associations/budgets/_components/BudgetList.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/associations/layout.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/associations/levy-runs/_components/RunLevies.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/buildings/_components/BusinessesStep.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/chat/page.tsx",
+      "rule": "The owner, 18 November 2026, evening (\"add the setting every dashboard can change the color of their dashboard like the sidebar, and please back the previous design color of the company dashboard that was professional\"), under his ruling of the same day, section 9: Darify's mark on the sign-in page, the platform console and what we send; the client's own look on the client's screens. The hero's gradient reads --brand, --brand-lift and --brand-deep instead of two colours handed to it by useCompanyTheme and a slate literal. The hook is now called once, from the layout wrapper (ClientChrome.tsx), and points those tokens at the company; this page was its only caller, and for a company that had set nothing it painted an orange from lib/brand-theme.ts. Markup, copy and behaviour unchanged."
+    },
+    {
+      "path": "app/dashboard/admin/financial/_components/StatCard.tsx",
+      "rule": "Backlog 11 (the owner, 15 November 2026): the stat card's sub-line was `truncate` and the sweep measured it cutting MONEY on three money pages (invoice detail, payments, service bills) — e.g. 'Rent $450.00 · Water $13.50 · Electricity $94.80 · Waste $5.40' losing its last figure by 163px. Now line-clamp-3 + break-words (at two lines the longest was still 15px short, measured) with the full string as the element's title. One class string; the card's structure, props, values and every consumer are untouched. Bounded growth: two lines, then an ellipsis."
+    },
+    {
+      "path": "app/dashboard/admin/financial/expenses/_components/Column.tsx",
+      "rule": "Owner, 15 November 2026, 11:10 s5: cut the Cash & Bank Account column from the expenses list — a books fact, on the expense itself and in the cash & bank statement. One column object removed with its now-unused imports; no other column, value, filter or sort changed."
+    },
+    {
+      "path": "app/dashboard/admin/financial/expenses/_components/List.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+    },
+    {
+      "path": "app/dashboard/admin/financial/expenses/_components/List.tsx",
+      "rule": "Owner, 15 November 2026, 11:10 s5: dateColumns={false} on this money table, which drops the injected Created and Updated COLUMNS while keeping the date range FILTER. One prop."
+    },
+    {
+      "path": "app/dashboard/admin/financial/invoices/_components/Column.tsx",
+      "rule": "The invoice row's Delete action is removed (the owner, 16 November 2026, 18:45: remove the Delete permanently button the API always refuses - same rule as the bell, a control that cannot work is worse than no control). It was one of THREE doors to a 409 the API raises every time (item M9: an invoice is never hard-deleted, it is cancelled). onDelete is dropped from InvoiceActionsProps, InvoiceActions, getInvoiceColumns and the columns export; cancelling is untouched and asks why."
+    },
+    {
+      "path": "app/dashboard/admin/financial/invoices/_components/EditInvoiceForm.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/financial/invoices/_components/InvoiceDetailView.tsx",
+      "rule": "Owner, 16 November 2026, 01:00 and 01:50: \"Both require a reason... it is a money path\". The cancel dialog asks why, will not confirm while it is empty, says the invoice stays on the record, and sends the reason to the API, which refuses without one."
+    },
+    {
+      "path": "app/dashboard/admin/financial/invoices/_components/List.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+    },
+    {
+      "path": "app/dashboard/admin/financial/invoices/_components/List.tsx",
+      "rule": "Owner, 15 November 2026, 11:10 s5: dateColumns={false} — Created and Updated cut on the money tables only. One prop; the date range filter is unchanged."
+    },
+    {
+      "path": "app/dashboard/admin/financial/owner-invoices/_components/OwnerInvoiceList.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+    },
+    {
+      "path": "app/dashboard/admin/financial/payments/_components/List.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+    },
+    {
+      "path": "app/dashboard/admin/financial/payments/_components/List.tsx",
+      "rule": "Owner, 15 November 2026, 11:10 s5: dateColumns={false} — Created and Updated cut on the money tables only. One prop; the date range filter is unchanged."
+    },
+    {
+      "path": "app/dashboard/admin/financial/payments/bulk-record/_components/BulkRecordPayment.tsx",
+      "rule": "Backlog 11: in the dense payment bar the month control showed 'November 202…' — the year clipped by 5px. Ten pixels come back from that one control's own padding (px-2 to px-1) and gap (1.5 to 0.5); six was still 3px short, measured. One className on one instance; the MonthPicker component and every other use of it are untouched. ALSO, 23 November 2026 (DECISION 6): the rent-ledger import comes out. This file loses the two ImportRentLedgerButton render sites, the applyLedgerMatches handler, the LedgerImportMatch type import and three helper imports that only that handler used - and the empty state stops offering \"Import an Excel payment sheet\" and says \"Click Add payment to pick open invoices\". Recording money by hand is untouched; only the spreadsheet door is gone. Appended rather than rewritten because the rule above is about a month control's padding and says nothing about this, and the guard matches by path."
+    },
+    {
+      "path": "app/dashboard/admin/financial/utility-charges/_components/UtilityChargesList.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+    },
+    {
+      "path": "app/dashboard/admin/financial/utility-charges/_components/UtilityChargesList.tsx",
+      "rule": "Owner, 15 November 2026, 11:10 s5: the worst table of the five (390px over). dateColumns={false} drops Created and Updated; the Tariff column (= Amount / Consumption, and set on the provider) and the Reading date column (a dash for every flat service, and the month the Period column already names) are removed. No value, filter or sort changed."
+    },
+    {
+      "path": "app/dashboard/admin/inventory/_components/StockBatchesSection.tsx",
+      "rule": "Interface mandate phase 3: the stock-batch table was wider than its container at the new scale; its min-width drops from 1040px to 960px and its padding from px-5 to px-4. Its only consumer is ProductDetail.tsx (SupplyDetailPanel imports just SetBatchCostDialog from it, unchanged); the table keeps its own overflow-x-auto, so the phone layout still scrolls"
+    },
+    {
+      "path": "app/dashboard/admin/layout.tsx",
+      "rule": "The owner, 18 November 2026, evening (\"add the setting every dashboard can change the color of their dashboard like the sidebar, and please back the previous design color of the company dashboard that was professional\"), under his ruling of the same day, section 9: Darify's mark on the sign-in page, the platform console and what we send; the client's own look on the client's screens. <Layout> becomes <Layout chrome=\"client\">. Nothing else."
+    },
+    {
+      "path": "app/dashboard/admin/leases/_components/ChangeUnitDialog.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/leases/_components/LeaseDetailView.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/leases/_components/LeaseForm.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/leases/_components/TerminationWizard.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/module-access/_components/ModuleAccessPage.tsx",
+      "rule": "PLATFORM.md section 4, measured 16 November 2026: \"a switch that turns off a third of someone's product and records no reason is not an audit.\" The company switch always demanded one (ADR-043); these per-user grant rows did not. The save now asks once for a reason covering every box changed in it, and the API refuses without one. Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/module-access/_components/ModuleGuard.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/module-access/_components/module-access-api.ts",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/owners/_components/List.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+    },
+    {
+      "path": "app/dashboard/admin/page.tsx",
+      "rule": "Interface mandate phase 4: passes the dashboard payload the new composition needs (buildingsOverview, the twelve-month collected series, the donut's three counts) from reads the page already made. No new request, no new endpoint, and the occupancy line is untouched"
+    },
+    {
+      "path": "app/dashboard/admin/real-estate/deals/_components/DealDetailView.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/real-estate/deals/_components/DealList.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/real-estate/holds/_components/HoldDetailView.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/real-estate/layout.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/real-estate/listings/_components/Column.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/real-estate/listings/_components/List.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already. Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/real-estate/listings/_components/ListingDetailView.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already. Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/real-estate/titles/[id]/page.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/real-estate/titles/_components/TitleDetailView.tsx",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "app/dashboard/admin/reports/_components/ReportFilters.tsx",
+      "rule": "Backlog 11: the Cash & Bank account select's PLACEHOLDER was clipped by 48px in its column, so the one thing it had to say could not be read. It repeated the Label directly above it, which is unchanged, so the placeholder is now 'Select account'. One string; no option, value, behaviour or layout changed."
+    },
+    {
+      "path": "app/dashboard/admin/reports/_components/useReportQuery.ts",
+      "rule": "Owner, 15 November 2026, 11:10 s4: useDateRangeFilters takes an optional startAllTime so ONE caller (the expenses report) can open with no range applied while its picker still holds the twelve-month default. Default behaviour for every other report is byte-identical."
+    },
+    {
+      "path": "app/dashboard/admin/reports/association-owner-statement/layout.tsx",
+      "rule": "The one place item 1's guard missed, found by a reviewer that had not written it: this report is association data living under Reports rather than Associations, so it sat outside the guard on the associations folder. The owner's ruling names reports explicitly - out of the sidebar, off the dashboard, out of search, out of reports."
+    },
+    {
+      "path": "app/dashboard/admin/reports/expenses/page.tsx",
+      "rule": "Owner, 15 November 2026, 11:10 s4: this report is where the dashboard's Total Expenses went, and that figure was All time — 'a number must not change meaning because of where you arrived from'. One argument."
+    },
+    {
+      "path": "app/dashboard/admin/reports/occupancy-vacancy/page.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/reports/rent-collection/_components/RentCollectionColumns.tsx",
+      "rule": "Owner, 15 November 2026, 11:10 s5: cut Method (a payments fact), Deposit (a different head, a dash on every row here) and the Actions column ('a report is a read'). Three column objects and their now-unused imports; what the Actions cell also held is reported to him rather than left silent."
+    },
+    {
+      "path": "app/dashboard/admin/reports/rent-collection/page.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+    },
+    {
+      "path": "app/dashboard/admin/settings/CompanySettingsPage.tsx",
+      "rule": "The owner, 18 November 2026, evening (\"add the setting every dashboard can change the color of their dashboard like the sidebar, and please back the previous design color of the company dashboard that was professional\"), under his ruling of the same day, section 9: Darify's mark on the sign-in page, the platform console and what we send; the client's own look on the client's screens. A seventh tab, Dashboard Colors, in the existing tab strip and in the existing tab shape, rendering the new DashboardColoursPanel.tsx. The strip's widest breakpoint goes from six columns to four, because seven tabs do not fit one row: four and three. No existing tab or panel changes."
+    },
+    {
+      "path": "app/dashboard/admin/settings/_components/CompanyProfilePanel.tsx",
+      "rule": "Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report. ALSO: The owner, 18 November 2026, evening (\"add the setting every dashboard can change the color of their dashboard like the sidebar, and please back the previous design color of the company dashboard that was professional\"), under his ruling of the same day, section 9: Darify's mark on the sign-in page, the platform console and what we send; the client's own look on the client's screens. The Primary color and Secondary color fields leave this form, and it no longer sends them. It sent #000000 and #FFFFFF back on every save and has no contrast check, so it would have been the way round the refusal. They are chosen in the new Dashboard Colors tab (DashboardColoursPanel.tsx), through the same PUT /api/v1/admin/settings/company-profile, which leaves a field it is not sent as it was. Every other field, the logo editor and the save are unchanged."
+    },
+    {
+      "path": "app/dashboard/admin/tenants/_components/List.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 3: fixing what the measured sweep found — this table clipped its Actions column at 1366 (docs/briefs/b21/phase2-sweep.md). It passes the two opt-in constants COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS through DataTable's existing tableClassName prop: tighter side padding, and Actions pinned to the scroller's right edge so horizontal scroll can no longer hide it. No column removed, nothing a column shows changed, no sort or filter touched"
+    },
+    {
+      "path": "app/dashboard/admin/tenants/_components/TenantDetailView.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/unit-types/_components/List.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/units/[id]/page.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/units/_components/BulkUnitCreateForm.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/units/_components/List.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already. ALSO, 23 November 2026 (ITEM Z, TICKET 04; the owner's decision 7): this screen mounts the same <SheetImportExport /> the Buildings screen mounts, with the units key, plus two imports. Nothing else moved - not the query, not the floors grouping, not the table, not its filter state, which this file already owned. APPENDED rather than left to ride on the rule above, because that rule is about every on-screen \"Apartment\" reading \"Unit\" and says nothing about an import control - and the guard matches by path, so the change would otherwise have been accepted under a sentence that does not describe it. Ticket 04's own substance (a person typing \"Block B\" and \"2 Bed Deluxe\" rather than ids, and a rejected row naming the near matches) is the SERVER's, covered by the engine's plants on spike/b23-excel - which is also why this screen is unexercised against a live engine: those five routes are not on phase-0/boundaries yet."
+    },
+    {
+      "path": "app/dashboard/admin/units/_components/UnitDetailView.tsx",
+      "rule": "Appendix B A2: the History section (data-module=\"history\" on its own Section; renders nothing while loading, on error, or when the unit has no association or sale role) and the R9-1 display guards; nothing else Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/units/_components/UnitFormWizard.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/admin/units/_components/UnitTableCreateForm.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/building_manager/layout.tsx",
+      "rule": "The owner, 18 November 2026, evening (\"add the setting every dashboard can change the color of their dashboard like the sidebar, and please back the previous design color of the company dashboard that was professional\"), under his ruling of the same day, section 9: Darify's mark on the sign-in page, the platform console and what we send; the client's own look on the client's screens. <Layout> becomes <Layout chrome=\"client\">. Nothing else."
+    },
+    {
+      "path": "app/dashboard/building_manager/leases/_components/LeaseDetailView.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/building_manager/page.tsx",
+      "rule": "Backlog 12, the design the owner approved on 15 November 2026: the manager page asks the shared view for the manager variant and gives the hero the buildings it manages, and it stops passing recentExpenses={[]} - the card it could only ever show empty. No figure, query or endpoint changed. ALSO the owner, 16 November 2026, 01:00: the quick action says Units, not Apartments - \"the thing is not always a flat. It is a shop, an office, a store, a floor.\""
+    },
+    {
+      "path": "app/dashboard/building_manager/units/_components/List.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/global/(pages)/companies/(pages)/[id]/edit/page.tsx",
+      "rule": "Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report. ALSO, 18 November 2026, the owner's item 2: THE BUILDING ALLOWANCE IS SHOWN, NOT TYPED. \"It is not a field on a company - it is the plan's included count plus overrides... Two doors to a price means the one that asks for a reason gets skipped.\" This form appended maxBuildings on EVERY submit, so once the API refused the field every company edit would have returned 400 - the static gate caught exactly that. The number input is replaced by a read-only line built from the API's single billing calculation (fetchOverrides), reading \"N included by <plan> - +N granted <date> - <reason> = N allowed, N in use\", and the form sends nothing. The granter's NAME is not shown because the API does not return it; the line says when and why, not by whom, rather than inventing a name. Declared here because this path's existing entry is a rule about removing businessType and the guard matches by path, so it would otherwise have accepted this silently."
+    },
+    {
+      "path": "app/dashboard/global/(pages)/companies/(pages)/[id]/page.tsx",
+      "rule": "Item 3 of the platform build, OVERRIDES (the owner, PLATFORM.md section 2): what we gave this one company on top of its plan - a discount or extra buildings - each a record with a reason and a date, granted and revoked, never edited. The figure it shows comes from the API's single calculation, so the sentence a client is told comes from one place. Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report."
+    },
+    {
+      "path": "app/dashboard/global/(pages)/companies/(pages)/new/page.tsx",
+      "rule": "Phase 6 (R10-F16, decided on its default): the onboarding sequence gains the step it was missing - the plan - and assigns it the moment the company exists, through POST /global/companies/:id/assign-plan, which already existed. The administrator step now tells the truth: no password is e-mailed, the person receives a link and sets their own. Choosing no plan is still allowed, as it is what happened to every company before this step. ALSO: nobody types a password any more - the account is created with a generated one that is never shown, sent or used, and the administrator sets their own from the invitation. If no e-mail could be sent, the page stops and shows the link to hand over, because leaving quietly would mean that administrator can never sign in. PLATFORM.md section 3: \"no screen ever prints a negative number as a limit. Unlimited is the word Unlimited\" - and section 2: units are never counted for money. The plan card printed -1 unit(s) and -1 staff login(s); it now reads buildings and staff logins in words, with no unit allowance. Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report. Item 5 of the platform build, the Plan step as the heart of the wizard (the owner, PLATFORM.md section 5): the plans as they exist in data with the buildings included and the price per extra building in words; an override agreed at the point of sale - a discount, extra buildings or a trial end date, each with its reason - granted through item 3's own route once the company exists; and a Review paragraph that says in plain language what the company will pay and what it gets, because that is the sentence repeated to the client and it should come from the system rather than from memory. The sentence is its own module, with its own cases."
+    },
+    {
+      "path": "app/dashboard/global/(pages)/companies/(pages)/new/sale-sentence.ts",
+      "rule": "Item 5 of the platform build, the Plan step as the heart of the wizard (the owner, PLATFORM.md section 5): the plans as they exist in data with the buildings included and the price per extra building in words; an override agreed at the point of sale - a discount, extra buildings or a trial end date, each with its reason - granted through item 3's own route once the company exists; and a Review paragraph that says in plain language what the company will pay and what it gets, because that is the sentence repeated to the client and it should come from the system rather than from memory. The sentence is its own module, with its own cases."
+    },
+    {
+      "path": "app/dashboard/global/(pages)/companies/_components/Column.tsx",
+      "rule": "Interface mandate phase 3: the platform companies table clipped its columns at the new scale; per-column minimums lowered (Users/Buildings/Units 100px to 64px, Email 180 to 150, Company 250 to 230, Business type/Status 120 to 104). Single consumer, checked by grep. No column removed and no value changed Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report."
+    },
+    {
+      "path": "app/dashboard/global/(pages)/companies/_components/List.tsx",
+      "rule": "Interface mandate phase 3: passes the compact table class to the companies table. Presentation only Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report."
+    },
+    {
+      "path": "app/dashboard/global/(pages)/companies/_components/OverridesPanel.tsx",
+      "rule": "Item 3 of the platform build, OVERRIDES (the owner, PLATFORM.md section 2): what we gave this one company on top of its plan - a discount or extra buildings - each a record with a reason and a date, granted and revoked, never edited. The figure it shows comes from the API's single calculation, so the sentence a client is told comes from one place."
+    },
+    {
+      "path": "app/dashboard/global/(pages)/companies/_components/overrides-api.ts",
+      "rule": "Item 3 of the platform build, OVERRIDES (the owner, PLATFORM.md section 2): what we gave this one company on top of its plan - a discount or extra buildings - each a record with a reason and a date, granted and revoked, never edited. The figure it shows comes from the API's single calculation, so the sentence a client is told comes from one place."
+    },
+    {
+      "path": "app/dashboard/global/(pages)/modules/_components/ModuleSwitchPage.tsx",
+      "rule": "Item 1's tail: switching a module OFF here used to save the status read_only, which the API now reads as ON - so off would have silently stopped working. Off is suspended, and the screen says what that means: the module leaves their sidebar and nothing of it is reachable."
+    },
+    {
+      "path": "app/dashboard/global/(pages)/modules/_components/modules-api.ts",
+      "rule": "Two states in the type, and off writes suspended (the owner, PLATFORM.md section 4)."
+    },
+    {
+      "path": "app/dashboard/global/(pages)/reports/companies/page.tsx",
+      "rule": "Item 5 of the platform build (the owner, PLATFORM.md section 5, and his note of 05:10: \"businessType: 61 places, 0 of which branch on it... It comes out with item 5, every one of the 61\"). The registration wizard is four steps - Company, Plan, Administrator, Review - with Branding & docs cut because a company has those screens on day one, and businessType gone from every screen that displayed it: the list's \"most common type\", the table column, the detail badge, the edit form's select and the company report."
+    },
+    {
+      "path": "app/dashboard/global/page.tsx",
+      "rule": "Item F of the owner's order of 18 November 2026, 15:25 - the platform console, built to docs/ui/platform-console.html under his ruling of 14:00 section 10: \"No hero. A console is a place of work, not a showcase\"; three columns (Needs attention, Opportunity, Health); the table staff live in; \"No celebratory badges\"; and no figure without a source. The route file becomes three lines that render app/dashboard/global/_components/PlatformConsole.tsx (a new file). The old page - rent collected, occupancy, top companies by rent, SMS traffic, read from /api/v1/global/dashboard/overview - is replaced whole: the console reads /api/v1/global/dashboard/platform through the fetcher the overview page already has. The old endpoint is not touched and the chart components the old page used are left in place. Added by the building agent because the guard cannot pass without it, and CONFIRMED by the orchestrator, which read the diff, re-ran tsc and the guard, and checked that the old page's content is still served at /dashboard/global/overview rather than lost."
+    },
+    {
+      "path": "app/dashboard/property_owner/layout.tsx",
+      "rule": "The owner, 18 November 2026, evening (\"add the setting every dashboard can change the color of their dashboard like the sidebar, and please back the previous design color of the company dashboard that was professional\"), under his ruling of the same day, section 9: Darify's mark on the sign-in page, the platform console and what we send; the client's own look on the client's screens. <Layout> becomes <Layout chrome=\"client\">. Nothing else."
+    },
+    {
+      "path": "app/dashboard/shadcn_components/app-sidebar.tsx",
+      "rule": "Owner, 16 November 2026, 01:00: \"the system says Unit, everywhere\". Screen words only - every on-screen \"Apartment(s)\" reads \"Unit(s)\". No API field, type or route is touched, and the record was `unit` already."
+    },
+    {
+      "path": "app/dashboard/tenant/layout.tsx",
+      "rule": "The owner, 18 November 2026, evening (\"add the setting every dashboard can change the color of their dashboard like the sidebar, and please back the previous design color of the company dashboard that was professional\"), under his ruling of the same day, section 9: Darify's mark on the sign-in page, the platform console and what we send; the client's own look on the client's screens. <Layout> becomes <Layout chrome=\"client\">. Nothing else."
+    },
+    {
+      "path": "app/dashboard/utility/_components/bills/BillAutoDeliver.tsx",
+      "rule": "A doc comment only, no behaviour: it records that nothing in the application sets the ?deliver=1 flag this component waits for, so it is unreachable, and that the way to make the renamed button true again is to navigate here with that flag after a save - with a test that a bill actually reaches a tenant. Kept rather than deleted because it is the mechanism, and the mechanism is wanted."
+    },
+    {
+      "path": "app/dashboard/utility/_components/bills/BillEditForm.tsx",
+      "rule": "The \"Save & send\" button is renamed \"Save\" (the owner, 17 November 2026, 01:20: \"make it true or take the words off the button. Your call which.\"). It never sent: BillAutoDeliver delivers only when the URL carries ?deliver=1, and that component is the only file in the web app that mentions the flag - nothing sets it, here or in the create flow. The words come off rather than the behaviour going in, because making it true means sending real messages to a tenant and no channel is configured to watch it happen. Sending still works on the bill's own page. Same rule as the Delete button: a control that cannot work is worse than no control."
+    },
+    {
+      "path": "app/dashboard/utility/_components/bills/Column.tsx",
+      "rule": "Record payment asks for the payment (the owner, 17 November 2026, 01:20: \"'Record payment' that records nothing goes into the money lane, high\"). The API now records an amount, a method and a reference and refuses an empty body, so the no-field confirm box here would have answered 400 on every click - the dead button moved from the record to the screen. The 22-line mutation and the AlertDialog are replaced by the shared RecordPaymentDialog, which both call sites use. An ordinary allowlist entry under his split of 05:30: a change to the protected rules declares itself, adding a file does not, because \"making it ceremonial is how ceremony stops being read\"."
+    },
+    {
+      "path": "app/dashboard/utility/layout.tsx",
+      "rule": "The owner, 18 November 2026, evening (\"add the setting every dashboard can change the color of their dashboard like the sidebar, and please back the previous design color of the company dashboard that was professional\"), under his ruling of the same day, section 9: Darify's mark on the sign-in page, the platform console and what we send; the client's own look on the client's screens. <Layout> becomes <Layout chrome=\"client\">. Nothing else."
+    },
+    {
+      "path": "app/globals.css",
+      "rule": "Interface mandate of 14 November 2026, phase 1: docs/ui/tokens.css lifted wholesale (the colour roles onto the app's existing shadcn names, Tailwind's own type scale onto the kit's steps, radius and border), plus the three additions the newer DESIGN-SPEC names (--navy-lift, --gold-soft, the 10px card radius the app already had). Presentation only: no behaviour, no data, no endpoint, no control. The .dark block is untouched because the kit has no dark values. Every judgement row is written down in docs/briefs/b21/phase1-tokens.md ALSO 14:10: adds --ink-on-navy-strong (#e9eff5), the near-white the module labels brighten to; measured 11.75:1 on --navy-deep, 13.15:1 on --navy-ink, 8.40:1 on --navy and 6.22:1 on --navy-lift."
+    },
+    {
+      "path": "app/globals.css",
+      "rule": "Owner, 15 November 2026, 11:10 s1: adds --ink-on-navy (#a8bac9), the muted text token for the navy sidebar, with his three measured ratios in the comment and the rule that it is never used on --navy-lift. One new token; nothing existing changed. ALSO: The brand swap (the owner, 18 November 2026, 15:25, item 2: \"The token swap - do it whole, and rename in the same change\"): navy and gold become the green of docs/ui/platform-console.html, and the tokens are renamed for their jobs (--navy* -> --brand*, --gold* -> --highlight*, --ink-on-navy* -> --ink-on-rail*). Presentation only: no markup, copy, route, control or behaviour changed. Here: all 25 declarations that held navy or gold (12 named, 13 literal) move to the green; the rail becomes one flat token (--rail) and --rail-top/--rail-bottom are deleted; --brand-tint, --on-highlight and --chart-vacant-to-let are added; every contrast ratio beside a moved token is re-measured; and the note that e-mail and PDF templates keep their own palette on purpose is written at the top of the token block. ALSO: The owner, 18 November 2026, evening (\"add the setting every dashboard can change the color of their dashboard like the sidebar, and please back the previous design color of the company dashboard that was professional\"), under his ruling of the same day, section 9: Darify's mark on the sign-in page, the platform console and what we send; the client's own look on the client's screens. A SCOPE, not a revert of the brand swap: :root and body.dark keep the green and no existing declaration changes value. Added: body:has([data-chrome=\"client\"]) and its dark twin, which re-declare the brand, highlight, rail and ink-on-rail tokens with the values this file held before the swap (read from git show c815aae^:app/globals.css), under the renamed names - --navy and --gold do not return; the rail's gradient returns inside the scope only (--rail-top, --rail-bottom, --rail-image, with --rail-image: none at :root so our own rail stays flat); --rail-wave-back and --rail-wave-front, which at :root equal the pill's two ends as before; and a second block, body:has([data-chrome=\"client\"][data-company-colours=\"custom\"]), that makes the family from the company's own two colours with the recipe lib/company-colours.ts measures (lib/company-colours.test.ts fails if the two differ). Declared on body through :has() rather than on the wrapper because menus, dialogs and tooltips are portalled to body."
+    },
+    {
+      "path": "app/layout.tsx",
+      "rule": "Interface mandate, the owner's note of 23:10 section 2 rule 1: the top bar's two segments are the only switch and light is the default on every machine. The prefers-color-scheme theme-color pair, and a colour scheme declared as dark light, handed native widgets to the OS instead; the scheme is now declared light and the theme module moves it with the switch. This file also carries the pre-paint theme script so a dark user gets no white flash"
+    },
+    {
+      "path": "app/sidebar/_components/ClientUserAvatar.tsx",
+      "rule": "Interface mandate. The 23:10 ruling moved the profile to one place; the owner WITHDREW it at 05:20 on 15 November - 'the profile stays in both places... people expect to see who they are signed in as in both places, and an interface that argues with its users is not cleaner, only stranger'. This file renders the sidebar footer identity again, reading the same signed-in user as the top right through one hook (useSignedInUser), with no menu and no sign-out: the actions live in the top right only"
+    },
+    {
+      "path": "app/sidebar/_components/Layout.tsx",
+      "rule": "Interface mandate phase 1: the LIVE sidebar's --sidebar-width from 15.625rem (250px, the owner's \"248\") to 216px. Every role layout imports this file, not the shadcn component the kit names, so changing only that component would have moved no page; recorded for the owner in TO-OWNER.md ALSO: The owner, 18 November 2026, evening (\"add the setting every dashboard can change the color of their dashboard like the sidebar, and please back the previous design color of the company dashboard that was professional\"), under his ruling of the same day, section 9: Darify's mark on the sign-in page, the platform console and what we send; the client's own look on the client's screens. A `chrome` prop, 'client' or 'product', default 'product'. With 'client' the wrapper div is rendered by the new ClientChrome.tsx, which is the same div carrying data-chrome=\"client\" (and data-company-colours=\"custom\" when the company has chosen colours that can be read). With 'product' the markup is byte-for-byte what it was, so /dashboard/global is untouched. No other change."
+    },
+    {
+      "path": "app/sidebar/_components/MainSidebar.tsx",
+      "rule": "Interface mandate of 14 November 2026, phase 5 (styling only, the grouping unchanged): the mockup's navy gradient and the wave layer. Also removes min-w-[250px], which at the owner's 216px spilled the sidebar about 34px over the main content; that is the phase-1 width finishing its job, and the mobile drawer is unaffected ALSO: The brand swap (the owner, 18 November 2026, 15:25, item 2: \"The token swap - do it whole, and rename in the same change\"): navy and gold become the green of docs/ui/platform-console.html, and the tokens are renamed for their jobs (--navy* -> --brand*, --gold* -> --highlight*, --ink-on-navy* -> --ink-on-rail*). Presentation only: no markup, copy, route, control or behaviour changed. Here: the three-stop navy gradient becomes the flat rail, bg-[var(--rail)] (#0B1420), as ruled. ALSO: The owner, 18 November 2026, evening (\"add the setting every dashboard can change the color of their dashboard like the sidebar, and please back the previous design color of the company dashboard that was professional\"), under his ruling of the same day, section 9: Darify's mark on the sign-in page, the platform console and what we send; the client's own look on the client's screens. One class added beside bg-[var(--rail)]: [background-image:var(--rail-image)]. --rail-image is `none` at :root, so our own rail is flat exactly as before, and it is the client's gradient inside the client scope."
+    },
+    {
+      "path": "app/sidebar/_components/Navbar.tsx",
+      "rule": "Interface mandate, the owner's note of 14 November 2026 23:10 (docs/ui/TOPBAR-AND-DARK.md): the top bar's four ruled elements - company chip, the light/dark segments, the bell built and hidden until ruling B's alarm screens land, and the profile kept in the top right ONLY. Presentation only: no route, no permission and no control's behaviour changed. This file composes the four elements in the ruled order, with empty space after the breadcrumb and no presence stack (ruled out: it needs a websocket, a session register and a heartbeat, the metaphor is wrong for a ledger, and it would promise a capability the system does not have)"
+    },
+    {
+      "path": "app/sidebar/_components/NavbarActions.tsx",
+      "rule": "Interface mandate, the owner's note of 14 November 2026 23:10 (docs/ui/TOPBAR-AND-DARK.md): the top bar's four ruled elements - company chip, the light/dark segments, the bell built and hidden until ruling B's alarm screens land, and the profile kept in the top right ONLY. Presentation only: no route, no permission and no control's behaviour changed. The right-hand group: chip, segments, hidden bell, profile"
+    },
+    {
+      "path": "app/sidebar/_components/NavbarLeft.tsx",
+      "rule": "Interface mandate, the owner's note of 14 November 2026 23:10 (docs/ui/TOPBAR-AND-DARK.md): the top bar's four ruled elements - company chip, the light/dark segments, the bell built and hidden until ruling B's alarm screens land, and the profile kept in the top right ONLY. Presentation only: no route, no permission and no control's behaviour changed. The menu button and the Home label restyled for the bar's lighter surface, which the updated mockup sets to --card with a --line border"
+    },
+    {
+      "path": "app/sidebar/_components/NavbarUserAvatar.tsx",
+      "rule": "Interface mandate, the owner's note of 14 November 2026 23:10 (docs/ui/TOPBAR-AND-DARK.md): the top bar's four ruled elements - company chip, the light/dark segments, the bell built and hidden until ruling B's alarm screens land, and the profile kept in the top right ONLY. Presentation only: no route, no permission and no control's behaviour changed. The profile becomes the mockup's pill (avatar, name, role, chevron) and now shows at every width, because the sidebar footer no longer carries sign out. Sign Out keeps its own confirm dialog ALSO: The brand swap (the owner, 18 November 2026, 15:25, item 2: \"The token swap - do it whole, and rename in the same change\"): navy and gold become the green of docs/ui/platform-console.html, and the tokens are renamed for their jobs (--navy* -> --brand*, --gold* -> --highlight*, --ink-on-navy* -> --ink-on-rail*). Presentation only: no markup, copy, route, control or behaviour changed. Here: the focus ring reads --brand, and the avatar fallback's gold gradient becomes the primary pair (brand green under its own foreground), as the mockup's top-bar avatar is."
+    },
+    {
+      "path": "app/sidebar/_components/SidebarDropdown.tsx",
+      "rule": "Owner, 15 November 2026, 14:10: the module label brightens from #DCE8F2 to --ink-on-navy-strong and goes to 13px, so a bright module reads against a muted heading. Nothing else in the row changed. ALSO: The brand swap (the owner, 18 November 2026, 15:25, item 2: \"The token swap - do it whole, and rename in the same change\"): navy and gold become the green of docs/ui/platform-console.html, and the tokens are renamed for their jobs (--navy* -> --brand*, --gold* -> --highlight*, --ink-on-navy* -> --ink-on-rail*). Presentation only: no markup, copy, route, control or behaviour changed. Here: token names only - the rail text reads --ink-on-rail-strong/-faint/-muted and the popovers read --brand-ink."
+    },
+    {
+      "path": "app/sidebar/_components/SidebarItem.tsx",
+      "rule": "Interface mandate phase 5: the denser row and the active pill, class strings only. No route, no label, no behaviour: hover, focus, collapse and the mobile drawer act exactly as before Owner, 15 November 2026, 14:10: the same two changes as SidebarDropdown - the label brightens to --ink-on-navy-strong and goes to 13px. ALSO: The brand swap (the owner, 18 November 2026, 15:25, item 2: \"The token swap - do it whole, and rename in the same change\"): navy and gold become the green of docs/ui/platform-console.html, and the tokens are renamed for their jobs (--navy* -> --brand*, --gold* -> --highlight*, --ink-on-navy* -> --ink-on-rail*). Presentation only: no markup, copy, route, control or behaviour changed. Here: token names only - the label reads --ink-on-rail-strong and the tooltip reads --brand-ink."
+    },
+    {
+      "path": "app/sidebar/_components/SidebarLayoutClient.tsx",
+      "rule": "Interface mandate phase 1: the same --sidebar-width change as app/sidebar/_components/Layout.tsx, which this client shell sets for the collapsed and expanded states"
+    },
+    {
+      "path": "app/sidebar/_components/SidebarRoutes.tsx",
+      "rule": "Appendix B A1: top-level sections only, appended by a pure function after the flag like withInHouseUtilityRoutes; adminRoutes, managerRoutes and tenantRoutes stay byte-identical; the one named extension is SectionType.dataModule?: string rendered as data-module on the section wrapper only when set (assoc | sales | platform-modules | module-access); no RouteType field ALSO, at 23:40, the owner UNDID his own 23:05 collapse: the three business headings are labels again - always open, no chevron, nothing to click - and the second accordion and its state are deleted. The module-level accordion is untouched throughout. The hairline above each heading is .04, not .07: \"felt rather than seen\". ALSO his 14:10 typography on every heading: a hairline above (none above the first), 16px above and 4px below, 10px/.14em/600."
+    },
+    {
+      "path": "app/sidebar/_components/SidebarRoutes.tsx",
+      "rule": "Interface mandate phase 5: the SectionDivider's class strings only (9px uppercase label, denser padding). Checked against this file's other allowlist entry: adminRoutes, managerRoutes and tenantRoutes are byte-identical and no label changed"
+    },
+    {
+      "path": "app/sidebar/_components/SidebarRoutes.tsx",
+      "rule": "The owner's final heading ruling of 15 November 2026, 11:10, replacing his own 08:00 table after the measurement. Seven headings, every module under one: OVERVIEW, PROPERTY MANAGEMENT, ASSOCIATION MANAGEMENT, REAL ESTATE, FINANCE, SERVICES & SUPPLY, COMPANY. TWO SECTIONS MOVE IN adminRoutes, and he moved them himself knowing he was changing his own structure law: Reports to just after Overview (it joins Dashboard under OVERVIEW), and Communication to just after Money & Books (it joins FINANCE). No label, href, icon or sub-item changed, and managerRoutes, propertyOwnerRoutes, utilityRoutes and tenantRoutes stay byte-identical. One named extension, SectionType.heading?: string, applied by a pure function after the flags as withInHouseUtilityRoutes and withBusinessLines are. A plain section contributes its own title as its heading, so a dropdown section carrying that title sits under it without drawing a second one. SectionDivider is slimmed as ruled - no top padding, no rule - and takes the new --ink-on-navy token. Headings remain labels that cannot open, close or navigate. Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn. Item 2: a Selling section in the platform sidebar, holding the new Plans screen. Items 2, 3 and 4: the platform sidebar's Selling section holds Plans and the new business dashboard. ALSO: The brand swap (the owner, 18 November 2026, 15:25, item 2: \"The token swap - do it whole, and rename in the same change\"): navy and gold become the green of docs/ui/platform-console.html, and the tokens are renamed for their jobs (--navy* -> --brand*, --gold* -> --highlight*, --ink-on-navy* -> --ink-on-rail*). Presentation only: no markup, copy, route, control or behaviour changed. Here: the heading reads --ink-on-rail, and the comment beside it carries the ratios re-measured on the new rail instead of the navy ones."
+    },
+    {
+      "path": "app/sidebar/_components/SidebarUserAvatar.tsx",
+      "rule": "Interface mandate phase 5: the user block reads through the sidebar gradient and the avatar fallback takes the mockup's gold. Presentation only"
+    },
+    {
+      "path": "app/sidebar/_components/SidebarUserAvatar.tsx",
+      "rule": "Interface mandate. Restored with the withdrawn one-place ruling (owner, 15 November 05:20). It is now a plain identity block - avatar, name, role - with no button, no menu and no sign-out dialog, reading the same user source as the top right ALSO: The brand swap (the owner, 18 November 2026, 15:25, item 2: \"The token swap - do it whole, and rename in the same change\"): navy and gold become the green of docs/ui/platform-console.html, and the tokens are renamed for their jobs (--navy* -> --brand*, --gold* -> --highlight*, --ink-on-navy* -> --ink-on-rail*). Presentation only: no markup, copy, route, control or behaviour changed. Here: the avatar fallback's gold gradient becomes mint (--highlight) with --on-highlight text, as the mockup's rail avatar is."
+    },
+    {
+      "path": "app/types/global.d.ts",
+      "rule": "Item 5's tail: the session's company.type was businessType under another name. The API no longer sends anything for it, so it is always \"\" - and it stays declared because this file augments next-auth's own User type and narrowing it breaks the authorize callback for unrelated reasons. Written down rather than claimed as removed."
+    },
+    {
+      "path": "components/alarms/AlarmFeed.tsx",
+      "rule": "Owner, 15 November 2026, 11:30: the alarm time formatter is exported so the bell's panel writes a time exactly as the page does, and the page's query key is namespaced under the shared prefix so one mark refreshes the panel and the page together. No change to what the page shows or does."
+    },
+    {
+      "path": "components/pdf-html/types.ts",
+      "rule": "The brand swap (the owner, 18 November 2026, 15:25, item 2): \"e-mail and PDF templates keeping their own palette is correct and deliberate... Our brand must not reach them. Write that where the next person will read it, so nobody 'finishes the job' by swapping those too.\" A COMMENT ONLY, at the top of the file: it says the swap stopped at this folder on purpose. No type, no value and no template changed."
+    },
+    {
+      "path": "components/ui/data-table-cells.tsx",
+      "rule": "Interface mandate phase 3: ADDS two opt-in constants, COMPACT_TABLE_CLASS and STICKY_LAST_COLUMN_CLASS, and changes nothing that exists. The shared DataTable (about 70 other importers) and ui/table.tsx are untouched, so only the nine pages that pass the constants can be affected — that is the proof against every consumer the mandate asks for. Known side effect: the sticky Actions cell is opaque white, so zebra striping and row hover do not show behind it"
+    },
+    {
+      "path": "components/ui/data-table.tsx",
+      "rule": "Owner, 15 November 2026, 11:10 s5: ADDS one optional prop, dateColumns (default true). When false the shared table does not inject the Created and Updated columns, while the date range filter it also owns is untouched. Default behaviour is unchanged for every one of the ~70 consumers; only the four tables that pass the prop are affected."
+    },
+    {
+      "path": "components/ui/input.tsx",
+      "rule": "Owner's backlog item 6 (15 November 05:20): shadcn inputs used text-base, which resolves to 14px in this app, and iOS zooms the page on focus below 16px. Now 16px on touch at every width, with the mouse sizes unchanged (14px below md, 13px at md and up) through a pointer-fine variant. No behaviour change"
+    },
+    {
+      "path": "components/ui/sidebar.tsx",
+      "rule": "Interface mandate phase 1: SIDEBAR_WIDTH from 16rem to 13.5rem (216px), the width the owner set. The mobile and icon widths are unchanged. Nothing else in the component changed"
+    },
+    {
+      "path": "components/ui/textarea.tsx",
+      "rule": "Owner's backlog item 6: the same 16px-on-touch rule as input.tsx, for the same reason"
+    },
+    {
+      "path": "eslint.config.mjs",
+      "rule": "ESLint could not run in this repository at all - it threw \"Converting circular structure to JSON\" from the eslintrc validator before reading a single file, because this config passed eslint-config-next 16 through FlatCompat, the shim for converting OLD eslintrc configs, and that package's entry points already export flat config arrays. They are now imported directly. This changes no gate verdict: the static gate runs tsc, next build and the diff guard, and has never run ESLint because it could not. An ordinary allowlist entry under his split of 05:30 - a change to the protected rules declares itself, adding a file does not."
+    },
+    {
+      "path": "hooks/useCompanyTheme.ts",
+      "rule": "The owner, 18 November 2026, evening (\"add the setting every dashboard can change the color of their dashboard like the sidebar, and please back the previous design color of the company dashboard that was professional\"), under his ruling of the same day, section 9: Darify's mark on the sign-in page, the platform console and what we send; the client's own look on the client's screens. The hook that applies a company's colours. It no longer writes an orange default from lib/brand-theme.ts over --brand-accent*: a company that has chosen nothing gets nothing from it and sees the client scope's navy. It reads the pair through chosenCompanyColours (the column defaults #000000/#FFFFFF mean nobody chose; a pair that fails contrast is not painted), sets --company-primary, --company-secondary and --company-on-secondary, and returns { choice, isCustom } instead of two strings. Its one former caller, the chat page, is changed in the same diff. The themeColorsUpdated event is kept and gains a helper, announceCompanyColours."
+    },
+    {
+      "path": "lib/module-off-means-gone.test.ts",
+      "rule": "Item 1 of the platform build, OFF MEANS GONE (the owner, PLATFORM.md section 4 and his note of 16 November 2026, 05:10): a business line the company has not been sold - or that this staff login has not been granted - is not in the sidebar at all, not shown with a padlock; a typed URL goes back to the dashboard; and no screen asks whether it is read-only, because that state is withdrawn."
+    },
+    {
+      "path": "lib/override-words.test.ts",
+      "rule": "Item 3 of the platform build, OVERRIDES (the owner, PLATFORM.md section 2): what we gave this one company on top of its plan - a discount or extra buildings - each a record with a reason and a date, granted and revoked, never edited. The figure it shows comes from the API's single calculation, so the sentence a client is told comes from one place."
+    },
+    {
+      "path": "lib/safe-callback-url.test.ts",
+      "rule": "The links that worked before the rule existed, as cases: another site however written, encoded forms, and the sign-in loop."
+    },
+    {
+      "path": "lib/safe-callback-url.ts",
+      "rule": "THE OPEN REDIRECT ON SIGN-IN, found 16 November 2026 by the agent converting that screen to the design tokens while reading the code for another reason. The page assigned callbackUrl straight from the query string to window.location.href, so a link could send a just-authenticated person to another site. A callback is now a path on this site or it is ignored."
+    },
+    {
+      "path": "lib/sale-sentence.test.ts",
+      "rule": "Item 5 of the platform build, the Plan step as the heart of the wizard (the owner, PLATFORM.md section 5): the plans as they exist in data with the buildings included and the price per extra building in words; an override agreed at the point of sale - a discount, extra buildings or a trial end date, each with its reason - granted through item 3's own route once the company exists; and a Review paragraph that says in plain language what the company will pay and what it gets, because that is the sentence repeated to the client and it should come from the system rather than from memory. The sentence is its own module, with its own cases."
+    },
+    {
+      "path": "next.config.ts",
+      "rule": "Interface mandate of 14 November 2026: an opt-in escape hatch, OFF unless SKIP_TS_BUILD_CHECK=1 is set on that one command, which skips the in-build TypeScript and lint passes. The TypeScript pass is 9.7 of this build's ~18 minutes, which put every build out of reach of a ten-minute foreground window and so in reach of the low-memory reaper that killed two of them. The check is MOVED, never dropped: `npx tsc --noEmit` is run separately and must be clean first. Default behaviour is unchanged"
+    },
+    {
+      "path": "tsconfig.json",
+      "rule": "CORRECTED 23 November 2026, and the correction is the point of the entry (item S; the owner: \"the dangerous part is the declaration asserting a remedy that cannot work... that is the W fault again: a false sentence sitting in the only place the guard trusts\").  WHAT THIS ENTRY USED TO CLAIM: that adding `.next` to `exclude` closed the hole, so a dev server could no longer break the type check. IT DID NOT CLOSE IT, and could not have. `exclude` only filters the `include` GLOBS; it cannot keep out a file that something IMPORTS. Next 16.2.1 regenerates the gitignored `next-env.d.ts` containing `import \"./.next/dev/types/routes.d.ts\"`, that import pulls the generated file into the program, and the pinned tsc cannot parse it - so `tsc --noEmit` exited 2 on a machine where a dev server had run and passed on one where it had not. Same code, two answers. `tsc --explainFiles` states it directly:   .next/dev/types/routes.d.ts <- Imported via \"./.next/dev/types/routes.d.ts\" from 'next-env.d.ts'  WHAT IS TRUE NOW. `tsconfig.json` is left as Next wants it, deliberately: NEXT EDITS THIS FILE ITSELF and re-adds its own include entries, so any fix written here is one the framework can undo. The `exclude` entry stays because it is harmless and does block the glob route - a plant proved that much, and proved that only the import route leaks.  CORRECTED AGAIN, 23 November 2026, and this correction retracts the last one. The previous version of this entry said \"The typecheck gate no longer reads this config\". THAT WAS FALSE, and an independent reviewer showed it with one command: `tsc -p tsconfig.gate.json --showConfig` returns target, lib, strict, jsx, moduleResolution, paths and plugins, every one of them inherited from THIS file, because `tsconfig.gate.json` line 16 is `\"extends\": \"./tsconfig.json\"`. Only `include`, `exclude`, `noEmit` and `incremental` are the gate's own. So I had replaced a false sentence with a different false sentence, in the place this entry itself calls \"the one place the guard trusts\" - the W fault, from me, inside the commit that corrected it. WHAT IS TRUE NOW. The gate DOES inherit its compiler options from this file, deliberately: restating them in `tsconfig.gate.json` would let them drift from the options the real build uses, so the gate would judge real code under unreal settings. Inheriting is right; inheriting SILENTLY was the fault. So the gate resolves its own effective options and REFUSES unless they match `harness/gate-compiler-options.json` exactly - the resolved set, so flipping `strict` moves ten pinned values and the gate names all ten. Planted and proved: with `\"strict\": false` here the gate exits 1 and names the drift; it used to pass. The gate's own inputs are committed files only, and it refuses - rather than exiting 2 for a human to interpret - on a generated input from `.next/`, on a committed source file missing from its program, and on a program input that is NOT committed (that third direction was also the reviewer's, from the gate's own output: 1170 checked against 1169 tracked). `harness/typecheck-gate.mjs`, `harness/prove-typecheck-gate.mjs`, `harness/gate-compiler-options.json` and `tsconfig.gate.json` are now in `protected.paths`, and `scripts.typecheck` is compared by name like `scripts.guard`, because the gate could previously be replaced with `process.exit(0)` and this guard would still have said OK. AND THE LIMIT OF THAT, MEASURED RATHER THAN ASSUMED, because half of it does not work yet. I planted all three attacks. Setting `\"typecheck\": \"true\"` is CAUGHT (guard exit 1). Gutting `harness/typecheck-gate.mjs` to `process.exit(0)`, and loosening `harness/gate-compiler-options.json`, are BOTH STILL ACCEPTED (guard exit 0) - because those two files are NEW on this branch, they do not exist at `origin/phase-0/screens`, and this guard allows a new file by design. `protected.paths` compares a path against the baseline, so it cannot protect a file the baseline has never seen; the four entries become real the moment this branch lands and they join the baseline, and not before. That is a limitation of a merge-base guard and not something a list entry fixes, so it is written here instead of being claimed away. The protection that holds TODAY is the script comparison, because `package.json` does exist at the baseline. The durable answer is the one `catch-up-labels.mjs` already uses - wire the gate so that a run which does not REPORT it fails as NOT REPORTED - and that wiring is not in this change."
+    },
+    {
+      "path": "scripts/generate-pwa-icons.mjs",
+      "rule": "18 November 2026, the owner's section 9: \"Darify's mark: the sign-in page, the platform console, e-mails from us, THE APP ICON AND FAVICON, the website.\" Sukaan is one client among many and its logo was the app icon of the whole product, so this script's source moves from public/sky-logo.png to public/darify-symbol.svg. The SYMBOL and not the horizontal lockup: the lockup is 286x92 and letterboxed into a square its wordmark is illegible at 16px. darify-symbol.svg is the FIRST PATH of the owner's own darify-horizontal-v2.svg - the mark alone, in a square viewBox - so nothing is redrawn and nothing is invented. sharp rasterises SVG, so every size now comes from one vector source rather than upscaling a small PNG. The script's closing message is corrected too: it still named sky-logo.png after it had stopped reading it."
+    },
+    {
+      "path": "hooks/useCompanyBranding.ts",
+      "rule": "Item P (the owner, 18 November 2026, 21:10 section 3): \"Cache key = companyId + the theme's updatedAt - a key that is only the company id is a key that never notices a change.\" This hook cached /api/v1/auth/profile under AUTH_PROFILE_BRANDING_QUERY_KEY, a CONSTANT, with a five-minute stale window: not even a key that is only the company id, so a colleague's tab held the old colour until that window happened to expire, and the fetched updatedAt was spent only on busting the logo URL. Three changes, nothing else: (1) the key becomes companyThemeQueryKey({ companyId, updatedAt }) from the session's company (lib/company-theme-key.ts, a new file), with the prefix kept first and unchanged so lib/admin-query-invalidation.ts's existing prefix invalidation still reaches it; (2) the exported constant goes, and nothing else imported it; (3) once the live profile has loaded it is the truth INCLUDING ITS SILENCES - the colour fallback to the sign-in session's themeColors is removed, because with it a company that had just reset to the default kept its old pair for the rest of every colleague's session, and the logo two lines above already had that treatment for that reason. No request, response, screen or label changes. Proved by lib/company-theme-key.test.ts, which runs the real key through a real QueryClient with the real stale window: a save is visible under the new key, the old entry is still served under the old key, and the constant key this replaced serves the old colour with no further call. Landed by the orchestrator: the section reported the path and the sentence and did not edit this file, because a section may not widen the thing that judges it."
+    },
+    {
+      "path": "app/dashboard/admin/buildings/_components/List.tsx",
+      "rule": "ITEM Z, TICKETS 01-04 (the owner's decision 7, 23 November 2026 16:50: \"tickets 01-04 are unmet, not descoped, and they follow the merge. You were right not to quietly drop them. Build them after decision 1 lands, FROM THE BUILDINGS SCREEN as the tickets say.\"). Decision 1 landed: the merge is in and Z's gate is green both halves. WHAT CHANGED HERE: three lines. An import of the new <SheetImportExport />, and the New Building link is wrapped in a flex row with it. NOTHING ELSE on this screen moved - not the query, not the table, not the stat cards, not a className on anything that existed. WHY IT SITS BEHIND `canCreateBuilding`, with that link: importing a sheet CREATES buildings, so a door that makes records must be shut to somebody who may not make them - and an export control that appeared for a reader while the importer did not would be two different answers to one permission. The feature itself is three NEW files (SheetImportExport.tsx, sheets-api.ts, lib/sheet-files.ts), which this guard allows without an entry; this entry exists only because the mount point is a baseline file."
+    },
+    {
+      "path": "app/dashboard/admin/associations/_components/OwnersList.tsx",
+      "rule": "Item §10.5, the owner 23 November 2026: \"the association list grouped by building - one change to a list component. No new route, no new screen - the structure is already in the data.\" It is: every AssociationUnit already carried buildingId, and useBuildingsById already turned those ids into names for the detail view, so nothing new is fetched. WHY THE REGISTER NEEDED IT: it listed an owner's holdings as \"Unit 5, Unit 12\" with no building anywhere on the row, and in an association spanning two buildings two units can carry the SAME number - the exact case ADR-050 had to add an id tie-break for - so \"Unit 5\" named no particular unit, on the one screen whose purpose is to say who owns what. THE BUILDING IS A COLUMN AND NOT ONLY AN ORDER, because the owner already ruled that for this family of screens (18 November 2026, item 4: \"grouping is navigation, the column is the fact\"): an order is a property of WHERE a row sits and is lost the moment the row is read alone, copied out, or re-sorted by another column, and this table is sortable. The column is dropped entirely for an association of plots, where every row would read \"No building\". The row building and ordering moved to lib/association-owner-rows.ts because the web test runner only reaches lib/** and components/** (vitest.config.ts), so logic left in this file could not be tested at all; 9 tests cover it. DISPLAY ONLY: it computes no money and ADR-050's largest-remainder tie-break (LARGEST_REMAINDER_TIES_BY_UNIT_NUMBER_ASCENDING) is the API's, is unchanged, and is deliberately not this order."
+    },
+    {
+      "path": "app/dashboard/admin/associations/_components/types.ts",
+      "rule": "Item §10.5 (the owner, 23 November 2026). OwnerRegisterRow.units gains buildingId, extracted into a named OwnerRegisterUnit so the register and its test share one type. The field is REQUIRED rather than optional on purpose: an owner register row whose unit does not say which building it is in is the defect this item exists to close - two units in different buildings can carry the same number (ADR-050's id tie-break case), so \"Unit 5\" alone names no particular unit. Type-only change; no behaviour lives here."
+    }
+  ],
+  "scriptsOnly": [
+    {
+      "path": "package.json",
+      "rule": "Appendix B A3: only the scripts block may change"
+    }
+  ],
+  "r91": {
+    "rule": "Appendix B section B (ruling 1, N1): one revertible commit; every unit with a building renders byte-identically, harness-proven",
+    "displayGuards": {
+      "rule": "Rule 1: a guard on a building read changes only a building-less unit, from a crash to a rendered page; the fallback is an omitted building name, never an invented label",
+      "paths": [
+        "app/dashboard/admin/units/_components/floor-utils.ts",
+        "app/dashboard/admin/units/_components/List.tsx",
+        "app/dashboard/admin/units/_components/FloorColumn.tsx",
+        "app/dashboard/admin/units/_components/FloorUnitsView.tsx",
+        "app/dashboard/admin/units/_components/Column.tsx",
+        "app/dashboard/admin/units/_components/UnitFormWizard.tsx",
+        "app/dashboard/admin/units/_components/types.ts",
+        "app/dashboard/admin/units/_components/UnitDetailView.tsx",
+        "app/dashboard/admin/unit-types/_components/AssignUnitTypeToUnitsDialog.tsx",
+        "app/dashboard/admin/unit-assignments/_components/Column.tsx",
+        "app/dashboard/admin/unit-assignments/_components/List.tsx",
+        "app/dashboard/admin/unit-assignments/[unitId]/page.tsx",
+        "app/dashboard/admin/owners/[id]/_components/OwnerUnitsTab.tsx",
+        "app/dashboard/admin/owners/[id]/_components/ServiceChargeDialog.tsx",
+        "app/dashboard/admin/owners/[id]/_components/OwnerLedgerTab.tsx",
+        "app/dashboard/property_owner/my-unit/[unitId]/page.tsx"
+      ]
+    },
+    "optionFilters": {
+      "rule": "Rule 2: a form or dialog that offers units for a lease or an assignment omits building-less units from its options (a plot cannot be leased or assigned from the web this run); display reads in the same files are guarded",
+      "paths": [
+        "app/dashboard/admin/leases/_components/LeaseForm.tsx",
+        "app/dashboard/admin/leases/_components/ChangeUnitDialog.tsx",
+        "app/dashboard/admin/unit-assignments/_components/AssignDialog.tsx",
+        "app/dashboard/admin/owners/_components/BulkAssignUnitsDialog.tsx",
+        "app/dashboard/admin/owners/new/page.tsx",
+        "app/dashboard/admin/owners/[id]/edit/page.tsx"
+      ]
+    }
+  },
+  "accepted": [
+    {
+      "name": "Brief 13 run 2: product name and logo, SkyProperty to Sukaan, visible text and images only",
+      "rule": "Accepted shared change (the owner's item 1, landed with the orchestrator's authority): the visible product name SkyProperty becomes Sukaan (titles, metadata, alt text, sign-in and loading screens, email and PDF templates, default test messages, the offline banner), and the two logo files plus every icon generated from them (scripts/generate-pwa-icons.mjs) are re-rendered from the owner's logo on the same canvases and file names, so no layout, size or src changes; public/sw.js changes only its cache version so installed clients drop the precached SkyProperty images. Identifiers are untouched: the localStorage key skyproperty.companyCurrency, the service-worker cache-name prefix, deploy paths, package name, env vars and every API contract. Proven by harness:compare --expect-rename \"SkyProperty=>Sukaan\" (plus the favicon content hash): every PM page identical under that declared substitution and the data-module masks, nothing else. ALSO, 18 November 2026 — THE SERVICE WORKER NO LONGER CACHES A PATH WHOSE URL IS THE SECRET. public/sw.js only: /reservation-link/<token> and /auth/invitation/<token> carry a one-time token in the PATH, and the navigation handler is network-first with cache.put(request, ...), where the request URL is the cache KEY. Opening such a link wrote the live token into Cache Storage on the holder's phone, where it outlived the page, the tab and the link's own expiry. Both prefixes now return early, beside /api/ and /_next/. Nothing is lost: those pages fetch their own data and the cached shell holds none, so the whole benefit was a faster second view of a page opened once. Found by the builder of the reservation-link page, which could not fix it from inside the page. Declared because this entry's own rule is about the SkyProperty-to-Sukaan rename and the guard matches by path, so the change would otherwise have been accepted under a sentence that does not describe it.",
+      "paths": [
+        "app/api/notifications/booking-confirmation/route.ts",
+        "app/api/notifications/otp/route.ts",
+        "app/apple-icon.png",
+        "app/auth/components/SignInHeroPanel.tsx",
+        "app/auth/sign-in/_components/AuthShell.tsx",
+        "app/dashboard/_components/settings/IntegrationSetupCards.tsx",
+        "app/dashboard/_components/settings/WhatsAppWebPanel.tsx",
+        "app/dashboard/admin/reports/meter-readings/_components/exportMeterReadingsExcel.ts",
+        "app/dashboard/global/(pages)/setting/page.tsx",
+        "app/dashboard/global/(pages)/settings/email-templates/_components/EmailTemplatesPage.tsx",
+        "app/dashboard/shadcn_components/app-sidebar.tsx",
+        "app/dashboard/shadcn_components/team-switcher.tsx",
+        "app/favicon.ico",
+        "app/icon.png",
+        "app/layout.tsx",
+        "app/loading.tsx",
+        "app/manifest.ts",
+        "app/not-found.tsx",
+        "app/sidebar/_components/PWAOfflineIndicator.tsx",
+        "app/sidebar/_components/SidebarLogo.tsx",
+        "app/sidebar/app-sidebar.tsx",
+        "app/sidebar/team-switcher.tsx",
+        "components/pdf/financial/InvoicePdf.tsx",
+        "components/pdf/financial/PaymentReceiptPdf.tsx",
+        "components/pdf/financial/shared/PdfFooter.tsx",
+        "components/pdf/invoice/document.tsx",
+        "components/pdf/receipt/document.tsx",
+        "components/pdf/test-document.tsx",
+        "components/templetes/boardingPass.tsx",
+        "public/apple-touch-icon.png",
+        "public/favicon-16x16.png",
+        "public/favicon-32x32.png",
+        "public/favicon.ico",
+        "public/favicon.png",
+        "public/icons/apple-touch-icon.png",
+        "public/icons/favicon-16x16.png",
+        "public/icons/favicon-32x32.png",
+        "public/icons/icon-128x128.png",
+        "public/icons/icon-144x144.png",
+        "public/icons/icon-152x152.png",
+        "public/icons/icon-192x192-maskable.png",
+        "public/icons/icon-192x192.png",
+        "public/icons/icon-384x384.png",
+        "public/icons/icon-512x512-maskable.png",
+        "public/icons/icon-512x512.png",
+        "public/icons/icon-72x72.png",
+        "public/icons/icon-96x96.png",
+        "public/logo.png",
+        "public/manifest.json",
+        "public/sky-logo.png",
+        "public/sw.js"
+      ]
+    },
+    {
+      "name": "Brief 13: the modules' own screens",
+      "rule": "Files Brief 13 itself created under app/dashboard/admin/associations/ and app/dashboard/admin/real-estate/ (each was added on phase-0/screens, not inherited from Property Management). A later Brief 13 change to them, here run 2's deal names (existing double-sale preview), the local-day dates and the cancel dialog's space, is not a PM change. Listed file by file, so a new edit to any other file still fails. Landed by the orchestrator. Brief 14 adds 7 more for R9-30 (the owner: hide write controls at read_only), each also created on the line.",
+      "paths": [
+        "app/dashboard/admin/associations/[id]/_components/CorrectLevyPaymentDialog.tsx",
+        "app/dashboard/admin/associations/[id]/_components/LevyPaymentDetailView.tsx",
+        "app/dashboard/admin/associations/[id]/_components/LevyPaymentList.tsx",
+        "app/dashboard/admin/associations/[id]/_components/LevyReconciliationPanel.tsx",
+        "app/dashboard/admin/associations/[id]/_components/RecordLevyPaymentForm.tsx",
+        "app/dashboard/admin/real-estate/deals/_components/DealDetailView.tsx",
+        "app/dashboard/admin/real-estate/deals/_components/DealList.tsx",
+        "app/dashboard/admin/real-estate/deals/_components/HandoverDialog.tsx",
+        "app/dashboard/admin/real-estate/deals/_components/deal-api.ts",
+        "app/dashboard/admin/real-estate/holds/_components/ResolveHoldDialog.tsx",
+        "app/dashboard/admin/associations/[id]/_components/LevyPaymentColumns.tsx",
+        "app/dashboard/admin/associations/budgets/_components/BudgetColumns.tsx",
+        "app/dashboard/admin/associations/budgets/_components/BudgetList.tsx",
+        "app/dashboard/admin/associations/levy-runs/_components/RunLevies.tsx",
+        "app/dashboard/admin/real-estate/holds/_components/HoldDetailView.tsx",
+        "app/dashboard/admin/real-estate/titles/[id]/page.tsx",
+        "app/dashboard/admin/real-estate/titles/_components/TitleDetailView.tsx"
+      ]
+    },
+    {
+      "name": "Brief 14: the owner's sidebar restructure and the Service rename",
+      "rule": "Accepted shared change (the owner's instruction, 2026-11-11, landed by the orchestrator): the company-administrator sidebar regrouped into the three business lines plus Money & Books, Reports, Services, Shop & Stock, Staff, Communication and System; create actions and duplicate entries removed from the navigation; Apartments becomes Units; locked lines shown locked with the existing module-access hooks; and every user-facing \"Utility\" label becomes \"Service\" (labels only: no route, URL, identifier, API field or collection changes). Proven by harness:compare: the admin sidebar and the declared rename are the only differences this branch makes. Listed file by file; docs/briefs/b14/nav-report.md gives each file its reason. Round 2 (the owner, grilled 2026-11-11): the seven lower sections become one-at-a-time dropdowns, line sub-groups start open (SidebarDropdown gains optional open/onOpenChange/isLabel/defaultOpen; without them it behaves as before), the manager menu gets the same layout and fixes, Utility Charges reads Service Bills, Transfers reads Bank Deposits. This group overrides Appendix B A.1 for SidebarRoutes, managerRoutes included. Brief 15 F: the property owner's menu and units page get the same label treatment (My Units, Your units).",
+      "paths": [
+        "app/dashboard/_components/settings/UtilityIntegrationDefaultsBar.tsx",
+        "app/dashboard/_components/settings/integration-api.ts",
+        "app/dashboard/admin/_components/AdminDashboardView.tsx",
+        "app/dashboard/admin/accounting/_components/SplitProblemsAlert.tsx",
+        "app/dashboard/admin/accounting/_components/TenantReceivablePanel.tsx",
+        "app/dashboard/admin/accounting/_components/accounting-api.ts",
+        "app/dashboard/admin/accounting/profit-and-loss/page.tsx",
+        "app/dashboard/admin/expense/_components/CategoriesTab.tsx",
+        "app/dashboard/admin/financial/expense-categories/_components/List.tsx",
+        "app/dashboard/admin/financial/invoices/_components/CreateInvoiceForm.tsx",
+        "app/dashboard/admin/financial/invoices/_components/EditInvoiceForm.tsx",
+        "app/dashboard/admin/financial/invoices/_components/InvoiceStatCards.tsx",
+        "app/dashboard/admin/financial/invoices/_components/PartialPaymentGuide.tsx",
+        "app/dashboard/admin/financial/invoices/auto-generate/_components/AutoGenerateInvoices.tsx",
+        "app/dashboard/admin/financial/payments/_components/List.tsx",
+        "app/dashboard/admin/financial/payments/bulk-record/_components/BulkRecordPayment.tsx",
+        "app/dashboard/admin/financial/utility-charges/_components/PlacementHelp.tsx",
+        "app/dashboard/admin/financial/utility-charges/_components/RecordReadingsSheet.tsx",
+        "app/dashboard/admin/financial/utility-charges/_components/UtilityChargesList.tsx",
+        "app/dashboard/admin/reports/_components/reportDefinitions.ts",
+        "app/dashboard/admin/reports/meter-readings/page.tsx",
+        "app/dashboard/admin/reports/rent-collection/_components/RentCollectionColumns.tsx",
+        "app/dashboard/admin/reports/rent-collection/_components/RentCollectionFilters.tsx",
+        "app/dashboard/admin/reports/utility-profit/page.tsx",
+        "app/dashboard/admin/suppliers/[id]/page.tsx",
+        "app/dashboard/admin/suppliers/_components/SupplierDialogs.tsx",
+        "app/dashboard/admin/utilities/[id]/page.tsx",
+        "app/dashboard/admin/utilities/_components/BuyingRatesSection.tsx",
+        "app/dashboard/admin/utilities/_components/Column.tsx",
+        "app/dashboard/admin/utilities/_components/List.tsx",
+        "app/dashboard/admin/utilities/_components/UtilityCompanyDetailView.tsx",
+        "app/dashboard/admin/utilities/_components/UtilityCompanyForm.tsx",
+        "app/dashboard/admin/utilities/_components/types.ts",
+        "app/dashboard/admin/utilities/_components/users/List.tsx",
+        "app/dashboard/admin/utilities/bulk-bills/_components/BulkBillDetailDialog.tsx",
+        "app/dashboard/admin/utilities/bulk-bills/_components/BulkBillsPage.tsx",
+        "app/dashboard/admin/utilities/bulk-bills/_components/NewBulkBillDialog.tsx",
+        "app/dashboard/tenant/_components/TenantDashboardView.tsx",
+        "app/dashboard/tenant/utility-bills/[billId]/page.tsx",
+        "app/dashboard/tenant/utility-bills/_components/List.tsx",
+        "app/dashboard/utility/_components/BillDetailView.tsx",
+        "app/dashboard/utility/_components/BillReceiptView.tsx",
+        "app/dashboard/utility/_components/UtilityDashboardView.tsx",
+        "app/dashboard/utility/_components/bills/BillForm.tsx",
+        "app/dashboard/utility/_components/bills/BillListToolbar.tsx",
+        "app/dashboard/utility/_components/bills/BulkBillTable.tsx",
+        "app/dashboard/utility/_components/bills/List.tsx",
+        "app/dashboard/utility/_components/units/UnitPendingBillsView.tsx",
+        "app/dashboard/utility/_components/units/UnitStatementReminderDialog.tsx",
+        "app/dashboard/utility/_components/units/UnitsPendingBillsPage.tsx",
+        "app/dashboard/utility/settings/CompanySettingsPage.tsx",
+        "app/dashboard/utility/settings/integrations/_components/UtilityIntegrationsPage.tsx",
+        "app/dashboard/utility/settings/pdf/_components/PdfSettingsPage.tsx",
+        "components/pdf-html/BillPdfTemplate.tsx",
+        "components/pdf-html/DownloadUnitUtilityStatementPdfButton.tsx",
+        "components/pdf-html/UnitUtilityStatementPdfTemplate.tsx",
+        "components/utility/UtilityUsageSection.tsx",
+        "lib/billing-period.ts",
+        "app/sidebar/_components/SidebarDropdown.tsx",
+        "app/dashboard/admin/financial/bank-deposits/_components/List.tsx",
+        "app/dashboard/property_owner/my-unit/page.tsx"
+      ]
+    },
+    {
+      "name": "Brief 16: one building, three businesses (the registration step, the building page, the association page), and the manager's Send SMS",
+      "rule": "Accepted shared change (the owner's Brief 16, items 5, 6 and 7, landed by the orchestrator). BuildingFormWizard gains one last step, Businesses (a tick per business; every existing step and field is unchanged; the step count text changes), with building-validation.ts naming the new step. BuildingDetailView gains one Section, Businesses, marked data-module=businesses and rendering nothing when the building is in no business. AssociationDetailView shows its building at the top, the roster grouped under its building with a Plots group, the three ownership sentences, the committee and the bylaws, all only when the association has a building attachment. Brief 14 H (web): the manager's Send SMS is hidden on the two notifications pages. Each file's reason is in docs/briefs/b16/w1-report.md, w2-report.md, w3-report.md and docs/briefs/b14/hweb-report.md. ALSO, from the owner's ruling of 18 November 2026, 21:10 section 5 (landed by the orchestrator): BusinessesStep renders the required owner field inside each business block it shows, and the owner on an attachment in force; BuildingFormWizard takes a door prop so one form serves three doors (section 10.1 - not three forms). Nothing else in either file changed, and the rules above still describe the rest of each file.",
+      "paths": [
+        "app/dashboard/admin/buildings/_components/BuildingFormWizard.tsx",
+        "app/dashboard/admin/buildings/_components/building-validation.ts",
+        "app/dashboard/admin/buildings/_components/BuildingDetailView.tsx",
+        "app/dashboard/admin/associations/_components/AssociationDetailView.tsx",
+        "app/dashboard/admin/notifications/page.tsx",
+        "app/dashboard/building_manager/notifications/send-sms/page.tsx"
+      ]
+    },
+    {
+      "name": "Brief 16 phase 3: the fields the Dayax walkthrough found missing",
+      "rule": "Accepted shared change (the owner's Brief 16, item 8: what cannot be driven by clicking is a defect; landed by the orchestrator). Sale screens gain a date (OfferForm, ReserveDepositForm, deal-types); a title owner can be ticked as the company itself (AddOwnerDialog, TitleEvidenceUpload, title-types); the association gets a Cash & Bank account field (EditAssociationDialog). Three files are shared with Property Management screens and change only by an OPTIONAL prop or field that existing callers do not pass: components/ui/searchable-select.tsx (onSearchChange), CashAndBankAccountSelect.tsx (filter, emptyText), and BulkAssignToOwnerDialog.tsx (an ownership start date, default today, as the API already took). Each file's reason is in docs/briefs/b16/p3w-report.md.",
+      "paths": [
+        "app/dashboard/admin/associations/_components/EditAssociationDialog.tsx",
+        "app/dashboard/admin/financial/_components/CashAndBankAccountSelect.tsx",
+        "app/dashboard/admin/real-estate/deals/_components/OfferForm.tsx",
+        "app/dashboard/admin/real-estate/deals/_components/ReserveDepositForm.tsx",
+        "app/dashboard/admin/real-estate/deals/_components/deal-types.ts",
+        "app/dashboard/admin/real-estate/titles/_components/AddOwnerDialog.tsx",
+        "app/dashboard/admin/real-estate/titles/_components/TitleEvidenceUpload.tsx",
+        "app/dashboard/admin/real-estate/titles/_components/title-types.ts",
+        "app/dashboard/admin/unit-assignments/_components/BulkAssignToOwnerDialog.tsx",
+        "components/ui/searchable-select.tsx"
+      ]
+    },
+    {
+      "name": "The owner's rulings of 13 November 2026: New person, no single owner, the map pin, the statement pickers",
+      "rule": "Accepted shared change (the owner's rulings of 13 November 2026, docs/questions/b16/RULINGS-2026-11-13.md; landed by the orchestrator). None of these files is a Property Management screen. PersonSelect gains an optional allowNew prop that opens the New person dialog (a Person only), switched on in OfferForm, OpenAttachmentEditors and BusinessesStep. BuildingBusinessesTable and AssociationBuildingBlock say that an association building has no single owner (R10-A10). types.ts carries the optional map pin and the location read (R10-C5). The per-owner association statement gets pickers, and LevyArrearsPanel links to it pre-filled. Each file's reason is in docs/briefs/b17/web-report.md and docs/briefs/b16/p3w2-report.md. ALSO, from the owner's ruling of 18 November 2026, 21:10 section 5 (landed by the orchestrator): BusinessesStep renders the required owner field inside each business block it shows, and the owner on an attachment in force; BuildingFormWizard takes a door prop so one form serves three doors (section 10.1 - not three forms). Nothing else in either file changed, and the rules above still describe the rest of each file.",
+      "paths": [
+        "app/dashboard/admin/associations/[id]/_components/LevyArrearsPanel.tsx",
+        "app/dashboard/admin/associations/_components/AssociationBuildingBlock.tsx",
+        "app/dashboard/admin/buildings/_components/BuildingBusinessesTable.tsx",
+        "app/dashboard/admin/buildings/_components/BusinessesStep.tsx",
+        "app/dashboard/admin/buildings/_components/OpenAttachmentEditors.tsx",
+        "app/dashboard/admin/buildings/_components/PersonSelect.tsx",
+        "app/dashboard/admin/buildings/_components/types.ts",
+        "app/dashboard/admin/reports/association-owner-statement/page.tsx"
+      ]
+    },
+    {
+      "rule": "Accepted shared change (the owner's ruling of 18 November 2026, 21:10 section 5; landed by the orchestrator). The building's owner (the owner's ruling of 18 November 2026, 21:10 section 5; docs/plans/BUILDINGS-AND-OWNERS.md section 10, which he ruled is not re-litigated): the owner field travels in the attach call, so an attachment is never written without the owner it requires; the step refuses a save that names neither a person nor the company; and the door (section 10.1) ticks the business the user came through, or the company's only business line. One owner record - the KIND IS THE ATTACHMENT, never a field on the person - and \"This company owns it\" attaches the company's own Person in one click, one row and no new concept (section 10.7). No existing field, call or refusal changed. The builder deliberately reverted its changes to businesses-types.ts, businesses-parts.tsx and buildings/new/page.tsx so that this one path is the whole of the amendment, and it did not edit this file itself - a section may not widen the thing that judges it.",
+      "paths": [
+        "app/dashboard/admin/buildings/_components/businesses-state.ts"
+      ]
+    }
+  ],
+  "exemptPrefixes": {
+    "rule": "RUN-DECISIONS decision 11 (catalogue review 15): harness, diff-guard and demo files are exempt by name",
+    "paths": [
+      "harness/",
+      "scripts/demo/",
+      "docs/demo/"
+    ]
+  },
+  "protected": {
+    "rule": "Inside the exempt prefixes these stay fixed: a section may not re-baseline or widen its own allowlist. And since 17 November 2026 the guard's own file: it was exempt under the `harness/` prefix, so a branch could rewrite the thing that judges it and the guard would accept the change. `isProtected` is asked before `isExempt`, so naming it here beats that prefix.",
+    "paths": [
+      "harness/allowlist.json",
+      "harness/baseline/",
+      "harness/diff-guard.mjs",
+      "harness/typecheck-gate.mjs",
+      "harness/prove-typecheck-gate.mjs",
+      "harness/gate-compiler-options.json",
+      "tsconfig.gate.json"
+    ]
+  },
+  "guardChange": {
+    "rule": "A GUARD IMPROVEMENT DECLARES ITSELF HERE (the owner, 17 November 2026, 01:20). harness/diff-guard.mjs and harness/allowlist.json are guard-protected, so the guard refuses its own modification - which is right, and which used to mean the guard failed on every branch that improved it, so nobody ran it. It is allowed now on one condition: this block CHANGES in the same diff and says what was done. Solved the way the money-writer register solves a new writer - the change is declared, deliberately - and the gate fails without it. Clearing `reason` does not help: an empty or short reason is refused, and a block identical to the merge base's is refused. KNOWN LIMIT, named rather than relied on: the declaration is per BRANCH, not per commit. Once a branch has declared a guard change, later edits to this file on the same branch - including ordinary `allow` additions, which are protected because the original rule forbids a section widening its own allowlist - ride on that one declaration. Tightening it means telling a routine `allow` addition apart from a change to the protected, exempt or baseRef rules, and that is a decision about how much ceremony an allowlist entry deserves, so it is the owner's rather than mine. It is in TO-OWNER as a question.",
+    "reason": "18 November 2026 - THE TWO CATCH-UP LABEL MAPS MUST AGREE. Found while adding the first new catch-up kind in months (SECURITY_DEPOSIT_REFUND, the first of the owner's five paths). The API owns CATCH_UP_KINDS and CATCH_UP_LABELS; this repository keeps its OWN CATCH_UP_LABEL in app/dashboard/admin/accounting/_components/accounting-api.ts and KindChips falls back to `?? kind`. So a kind added on one side and forgotten on the other is not a crash and not a test failure - it is a person on the System Start screen reading SECURITY_DEPOSIT_REFUND where every other chip reads words. Nothing caught it; I only saw it because I went looking. New: harness/catch-up-labels.mjs, which fails when a kind has no label and when a label names no kind. It compares MEMBERSHIP, not the label text, deliberately: the web says \"Supplier service bills\" where the API says \"utility bills\" because the screens dropped the word for customers, and pinning the words would turn a wording decision into a gate failure. Proved both ways in the runner the gate uses, and the sharpest of the three plants is the one where a kind loses its label AND an orphan is added: the counts stay 18 and 18 and it still fails, because membership is not a total - the same judgement as the lint ratchet's per file per rule. With no API worktree to read it says SKIPPED and exits 0 rather than claiming a pass it cannot establish. Wired in the same three places as the ratchet so a step cannot be added in one and forgotten in another: b16-static.sh runs it, its exit code reaches the judge's JSON, and STEPS in static-decision.js names it so a run that does not report it fails as NOT REPORTED. Declared here because harness/ is an exempt prefix and the guard would not have forced it: a change to what is checked declares itself anyway.\n\nALSO 18 November 2026, THE SIX-HOUR RUN - three allowlist edits, declared here because the block above only has to DIFFER from the merge base and this one already did, so every later edit today rode in on a declaration about catch-up labels. That is a limit of the guard, not a licence: a declaration that does not describe the change in front of it is the same defect as an allowlist entry matched by path alone.\n  (1) THE BRAND SWAP (his item 2 of 15:25): eleven existing paths had a sentence appended to the entry the guard reports for them, because each was already listed under a rule about something else - \"off means gone\", or removing businessType - and would have been accepted silently. One new entry for components/pdf-html/types.ts, comment only: the note saying the swap stops at the door of the e-mail and PDF templates deliberately, because those are the documents the client sends their own customers.\n  (2) THE COMPANY EDIT FORM (his item 2 of 14:00): the allowance is shown and no longer written. The static gate caught that the API refusal alone would have returned 400 on every company edit.\n  (3) THE PLATFORM CONSOLE (his item F): a new entry for app/dashboard/global/page.tsx, which existed on the baseline with no entry. The building agent added it because the guard cannot pass without it; the orchestrator has read the diff, confirmed the wording and owns it. The old platform dashboard - rent collected, occupancy, top companies by rent, SMS traffic - is NOT deleted: it stays on /dashboard/global/overview, reading the endpoint it always read, and the console links to it. Nothing was removed from the product; one route changed what it shows.\n\nALSO 18 November 2026, 21:10 - THE THREE COLOUR LAYERS ARE HELD APART BY THIS GUARD (the owner's items M and N: \"--brand* is forbidden inside a company surface. --company-* is forbidden inside a platform surface. The meaning colours are forbidden from both settings screens. Put those three in the web diff guard the same way the money-writer register is pinned.\"). WHAT WAS DONE. New file harness/colour-layers.mjs: SURFACES (platform = app/auth/, app/dashboard/global/; company = app/dashboard/admin/, building_manager/, property_owner/, tenant/, utility/ and app/reservation-link/; shared chrome = app/sidebar/, components/, app/dashboard/_components/, app/dashboard/shadcn_components/, which may name neither brand), SETTINGS_SCREENS, the token definitions, and PINNED - the register of references allowed on purpose, each with a basis, three entries today. A reference not on it fails; an entry with no reference fails; a file that names a layer token and belongs to no surface fails, so a new directory cannot arrive unclassified. harness/diff-guard.mjs CHANGED: it imports runColourLayers(), main() became async, the check's refusals are added to this guard's own violations, and a check that cannot run or whose self-test fails makes this guard exit 2. It judges on the returned object, not on printed text. The check reads the whole tree and not the diff, on purpose. COMMENTS ARE NOT SCANNED: scripts are parsed with the TypeScript compiler and only string literals, template literals and JSX text are read; CSS comments are removed first. Eighteen self-test cases run on every invocation - sixteen plants that must each be refused by rule, file and token, and two legitimate trees (one of them nothing but comments naming forbidden tokens) that must not be. NO allow ENTRY WAS ADDED OR WIDENED for this work, and protected, exemptPrefixes and baseRef are untouched.\n\nROUND TWO, THE SAME EVENING, AFTER AN INDEPENDENT REVIEW (its plants, not mine, found these). harness/colour-layers.mjs CHANGED AGAIN and this paragraph corrects the counts above. (a) THE TOKEN LAYER IS EXEMPT PER TOKEN, NOT PER FILE: hooks/useCompanyTheme.ts and lib/company-colours.ts were exempt whole, so setProperty of a meaning colour or of --brand in the hook, and a meaning colour as a row of the recipe, all passed. TOKEN_LAYER now lists what each file may name; a meaning token is refused in those scripts read or written; anything else unlisted is refused. (b) SETTINGS SCREENS ARE FOUND BY SHAPE - any directory named settings or setting at any depth, or a file whose name carries the word - because the hand-written list reached one company settings screen of five. (c) A meaning colour declared in any stylesheet other than app/globals.css is refused and does not count toward the six required. (d) PINNED has six entries: the three above, and the three retired --brand-accent names the hook removes and never sets. (e) The self-test is 29 cases, and now covers pinned-without-basis, which no case exercised. Nothing in allow, protected, exemptPrefixes or baseRef changed. THIRD AMENDMENT, 18 November 2026 (the orchestrator, not a section): one path added to accepted for the building's owner, and one sentence appended to each of the two accepted rules that already cover BusinessesStep.tsx and BuildingFormWizard.tsx, because those rules describe \"off means gone\" and Brief 16's step and say nothing about an owner field. NO allow ENTRY WAS ADDED OR WIDENED. The section that needed this did not make it: it reported the three paths and reverted three further files to get the list down to one, which is the behaviour this rule exists to produce.\n\nROUND THREE, 19 November 2026: one change to harness/colour-layers.mjs. The settings-screen shape tested a DIRECTORY for being named settings and a FILE for carrying the word, so FeeSettingsPanel.tsx was held and billing-settings/page.tsx was not. It is one test for every path segment now - the word as a word, bounded, so preferences/, config/ and typesetting/ are still not settings screens. The self-test is 30 cases: one plants the *-settings/ shape six ways, one holds the six paths that must NOT be caught. FOURTH AMENDMENT, 19 November 2026 (the orchestrator): one allow entry added for hooks/useCompanyBranding.ts, for item P's cache key. NOTHING WAS WIDENED - it is a new path with its own sentence, and no existing entry changed. NOTE, 19 November 2026: an entry for contexts/ThemeContext.tsx was added here and then REMOVED again in the same session, because the deletion it was for did not land. The guard has no way to declare a deletion - a D is always a violation and the refusal says \"on the allowlist for modification, not deletion\" - so removing a dead file this guard watches is not currently possible without changing the guard itself. That change was not taken unilaterally. The dead file stays, pinned, with the colour guard's own advice on it unfollowed and the reason recorded in TO-OWNER.\n\nITEM W, 23 November 2026 - THE GUARD CAN BE TOLD ABOUT A DELETION, AND THE TELLING EXPIRES.\nAuthorised by the owner on 19 November 2026 06:30 section 3; the stop that waited for it was\ncorrect (\"a guard edit is the owner's to approve, and you did not work around it\").\n\nTHE GAP, recorded in the paragraph above this one four days ago: a `D` on a watched path was always\na violation - \"on the allowlist for modification, not deletion\" - so a dead file this guard watches\ncould not be removed at all without editing the guard. It bit when a dead second writer of the\ncompany's theme tokens was deleted on the colour guard's OWN written advice and this guard refused\nit. The file stayed, pinned, with that advice unfollowed.\n\nWHAT CHANGED in harness/diff-guard.mjs: a new `deleted` block in this file, read into\n`declaredDeletions`, checked BEFORE the allowlist branch so a path watched for modification may\nstill be removed when somebody says so in writing in the same change. Three properties, and the\nthird is what keeps it from becoming a back door:\n  1. A DECLARATION ANSWERS ONLY A `D`. It says nothing about a modification, so it cannot smuggle\n     an edit past the allowlist - the entry is consulted only when the status is a deletion.\n  2. ITS REASON MUST BE A REAL SENTENCE - the same 60-character bar `guardChange` uses, because a\n     one-word reason is a rubber stamp.\n  3. A STALE DECLARATION FAILS THE GUARD. An entry that answered no `D` in this diff is a refusal,\n     whether the file is still present or was deleted in some earlier change. Without this the list\n     would quietly become a STANDING PERMISSION to delete those paths, which is the same lie in the\n     pin list he refused, one level up. A declaration is a statement about THIS change and it has\n     to expire by construction, not by anyone remembering to tidy it.\nThe refusal for an undeclared deletion now also says what to do, naming the block and the reason\nrequirement, because the old message named the problem and not the remedy.\n\nALSO in harness/colour-layers.mjs: the two PINNED entries for contexts/ThemeContext.tsx are removed\nwith the file. That check fails an entry with no reference, so the deletion and the pin removal\ncannot come apart - which is the property that made this safe to do at all.\n\nPROVED BOTH WAYS in harness/prove-deleted-declaration.mjs, four plants, every file restored\nbyte-identically: an undeclared deletion is refused; a declared one is accepted; a declared one\nwhose reason is too short is refused; and a declaration that deletes nothing is refused as stale.\nNOTHING in allow, protected, exemptPrefixes, accepted, r91 or baseRef changed.\n\nDECISION 6, 23 November 2026 - THE DECLARED DELETION'S SECOND USE, on the item it was not built\nfor. Two more entries in `deleted`:\n  app/dashboard/admin/financial/payments/bulk-record/_components/ImportRentLedgerButton.tsx\n  app/dashboard/admin/financial/payments/bulk-record/_components/matchRentLedgerImport.ts\nboth at the merge base, so both are real `D`s that this guard would otherwise refuse - which is\nthe whole reason item W had to be built before this could be done at all. The owner's words are\non each entry. Nothing in allow was widened: BulkRecordPayment.tsx already had an entry and\ngained a SENTENCE describing this change, because the rule it had is about a month control's\npadding and the guard matches by path.\n\nA NOTE FOR WHOEVER LANDS THIS BRANCH: all three `deleted` entries are live only while these\ndeletions are in the diff against origin/phase-0/screens. The moment the branch lands, they\nanswer no `D` and the guard will refuse them as STALE - by design. Remove the block then; that\nrefusal is the mechanism working, not a fault.\n\nITEM Z, TICKETS 01-04, 23 November 2026 - ONE allow ENTRY ADDED, for\napp/dashboard/admin/buildings/_components/List.tsx, which is the screen the tickets name and a\nbaseline file with no entry of its own. The change to it is three lines: an import, and the\nexisting New Building link wrapped in a flex row beside the new control. Nothing else on that\nscreen moved.\n\nNOTHING WAS WIDENED. No existing entry changed, and protected, exemptPrefixes, accepted, r91,\ndeleted and baseRef are untouched. The feature is three new files, which this guard allows\nwithout an entry at all; the entry exists only because the mount point already existed on the\nbaseline - which is the rule working as intended rather than an exception to it.\n\nSaid here because it belongs in the record and not only in a commit message: the five routes\nthese files call live on spike/b23-excel and are NOT on phase-0/boundaries, so until the sheet\nengine lands every one of them answers 404 against the API this app is pointed at. The server\nside is covered by the engine's own 99 plants; what is unexercised is this screen against a live\nengine, and the component says so in its own header.\n\nITEM Z, TICKET 04, 23 November 2026 - NO entry added and NOTHING widened. The units list was\nalready on the allowlist; its entry gained a SENTENCE, because the rule it had is about renaming\n\"Apartment\" to \"Unit\" on screen and says nothing about mounting an import control. The guard\nmatches by path, so the change would have been accepted under a sentence that does not describe\nit - which is the fault these rules keep naming, and the reason the sentence is appended rather\nthan the change riding in quietly. allow gained no new path; protected, exemptPrefixes, accepted,\nr91, deleted and baseRef are untouched."
+  },
+  "deleted": [
+    {
+      "path": "contexts/ThemeContext.tsx",
+      "reason": "ITEM W, THE DELETION THIS MECHANISM WAS BUILT FOR (the owner, 19 November 2026 06:30 section 3, authorising the guard change: \"The declared `deleted` list, answering only a `D`, with a stale declaration failing. Renaming the hook to keep a dead file forever would institutionalise a lie in the pin list.\"). WHAT THE FILE WAS: a ThemeProvider from before the design kit that wrote --company-primary and --company-secondary on the root element. WHY IT IS DEAD: it is mounted nowhere - hooks/useCompanyTheme.ts is the one writer - and a grep for ThemeContext across app/, components/, lib/, hooks/ and contexts/ returns only the file itself. WHY IT WAS DANGEROUS RATHER THAN MERELY DEAD, which is why it is deleted and not left: it also exported a hook named useCompanyTheme, THE SAME NAME as the real one, and it threw unless its provider was mounted. An editor's auto-import picking this path is one keystroke, and the natural fix for the error it then throws is to mount the provider - which would make a SECOND writer of the company's colour, the exact thing the colour guard exists to prevent. The colour guard's own pinned entry said \"Delete the file, or rename its hook, and remove these two entries\", and its advice could not be followed for four days because a D was always a violation. Its two PINNED entries are removed from harness/colour-layers.mjs in this same change, because that check fails an entry with no reference - so the deletion and the pin removal cannot come apart."
+    },
+    {
+      "path": "app/dashboard/admin/financial/payments/bulk-record/_components/ImportRentLedgerButton.tsx",
+      "reason": "DECISION 6, 23 November 2026 16:50: \"The rent-ledger import comes out of Z entirely. Remove it. Not pre-fill, not later in Z. Item Z's own rule says NO MONEY THROUGH EXCEL IN V1 - and a rent ledger is money wearing an import's clothes. Seven runs without moving is the plan telling us what it thinks of it. If it ever returns it is a money-lane item with a reviewer, not an import feature.\" WHAT IT WAS: the button and dialog on the bulk-record-payment screen that read an Excel sheet of Unit / Security / Rent columns, matched its rows against open invoices and pre-filled the payment lines for a human to press Record. 414 lines. It is deleted rather than hidden, because a control that is kept and not offered is the same lie as a dead file kept in the pin list - his own words about item W, one item earlier."
+    },
+    {
+      "path": "app/dashboard/admin/financial/payments/bulk-record/_components/matchRentLedgerImport.ts",
+      "reason": "DECISION 6, 23 November 2026 16:50: \"The rent-ledger import comes out of Z entirely. Remove it. Not pre-fill, not later in Z. Item Z's own rule says NO MONEY THROUGH EXCEL IN V1 - and a rent ledger is money wearing an import's clothes. Seven runs without moving is the plan telling us what it thinks of it. If it ever returns it is a money-lane item with a reviewer, not an import feature.\" WHAT IT WAS: the matcher behind that button - 555 lines that parsed the sheet and decided which open invoice each row paid, splitting an amount across rent, the security deposit and utility charges. It is deleted in the same change because the button was its only caller, and the type it exported was the only other thing BulkRecordPayment.tsx took from it. Leaving it would leave the whole apportionment of a spreadsheet's money sitting in the tree with nothing calling it, which is exactly the shape of the second writer item W deleted this morning."
+    },
+    {
+      "path": "app/dashboard/admin/financial/payments/bulk-record/_components/parseRentLedgerExcel.ts",
+      "reason": "DECISION 6, 23 November 2026 - THE THIRD FILE, and I nearly left it. The Excel PARSER behind the rent-ledger import: 344 lines that read the workbook, normalised its headers and turned cells into money, dates and year-months. Its only caller was matchRentLedgerImport.ts, deleted in this same change, so it is dead. WHY IT WAS NEARLY MISSED, recorded because the next person will make the same mistake: my search for the import was case-sensitive and spelled 'rentLedger', which matches neither 'parseRentLedgerExcel' nor 'RentLedger'. It surfaced only because the typecheck gate compares the index against the program and the count did not add up. 'Remove it entirely' means the parser too - a reader of money out of a spreadsheet, left in the tree with nothing calling it, is precisely what item Z's no-money-through-Excel rule is about."
+    }
+  ]
+}

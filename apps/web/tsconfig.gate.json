@@ -1,0 +1,42 @@
+{
+  "//": [
+    "THE TYPECHECK GATE'S CONFIG (item S). Separate from tsconfig.json ON PURPOSE, and the reason is",
+    "not tidiness: NEXT EDITS tsconfig.json ITSELF. It re-adds '.next/dev/types/**/*.ts' to include",
+    "whenever it feels the need, so any fix written into that file is a fix the framework can undo",
+    "without anyone noticing. tsconfig.json stays exactly as Next wants it; the gate reads this file,",
+    "which nothing generates and nothing rewrites.",
+    "",
+    "'include' is replaced wholesale rather than extended, because 'extends' merges compilerOptions",
+    "but does NOT merge include/exclude - listing the source directories here is what keeps the",
+    "generated next-env.d.ts, and the .next/dev/types/routes.d.ts it imports, out of the program.",
+    "Every entry below is a committed path. If a directory of source is ever added, it must be added",
+    "here too, and harness/typecheck-gate.mjs fails the gate when it finds a source file that no",
+    "entry covers - so a forgotten directory is a refusal, not a silently smaller check."
+  ],
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "incremental": false
+  },
+  "include": [
+    "harness/gate-env.d.ts",
+    "app/**/*.ts",
+    "app/**/*.tsx",
+    "components/**/*.ts",
+    "components/**/*.tsx",
+    "contexts/**/*.ts",
+    "contexts/**/*.tsx",
+    "hooks/**/*.ts",
+    "hooks/**/*.tsx",
+    "lib/**/*.ts",
+    "lib/**/*.tsx",
+    "template/**/*.ts",
+    "template/**/*.tsx",
+    "types/**/*.ts",
+    "types/**/*.tsx",
+    "auth.ts",
+    "next.config.ts",
+    "proxy.ts"
+  ],
+  "exclude": ["node_modules", ".next"]
+}
