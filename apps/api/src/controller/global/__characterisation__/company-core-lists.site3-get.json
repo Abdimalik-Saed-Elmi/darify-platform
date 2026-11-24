@@ -1,0 +1,344 @@
+{
+  "body": {
+    "data": [
+      {
+        "buildings": [
+          {
+            "address": "1 Road",
+            "amenities": [],
+            "buildingKind": "MIXED_USE",
+            "city": "Mogadishu",
+            "companyId": "id0031",
+            "createdAt": "2026-10-01T00:01:18.000Z",
+            "id": "id0036",
+            "isActive": true,
+            "isDeleted": false,
+            "isHeadOffice": false,
+            "name": "B Block 1",
+            "units": [
+              {
+                "id": "id0037"
+              },
+              {
+                "id": "id0038"
+              }
+            ]
+          }
+        ],
+        "city": "Muqdisho",
+        "country": "SO",
+        "createdAt": "2026-10-01T00:01:08.000Z",
+        "currency": "USD",
+        "documents": [
+          {
+            "buildingId": "id0036",
+            "companyId": "id0031",
+            "createdAt": "2026-10-01T00:01:32.000Z",
+            "fileName": "deed-1.pdf",
+            "fileSize": 10,
+            "fileType": "application/pdf",
+            "id": "id0042",
+            "isDeleted": false,
+            "isRequired": false,
+            "name": "B deed 1",
+            "status": "PENDING",
+            "type": "OTHER",
+            "uploadedAt": "2026-10-01T00:01:31.000Z",
+            "uploadedById": "id0032",
+            "url": "https://files.test/B/1"
+          },
+          {
+            "buildingId": "id0043",
+            "companyId": "id0031",
+            "createdAt": "2026-10-01T00:01:48.000Z",
+            "fileName": "deed-2.pdf",
+            "fileSize": 10,
+            "fileType": "application/pdf",
+            "id": "id0049",
+            "isDeleted": true,
+            "isRequired": false,
+            "name": "B deed 2",
+            "status": "PENDING",
+            "type": "OTHER",
+            "uploadedAt": "2026-10-01T00:01:47.000Z",
+            "uploadedById": "id0032",
+            "url": "https://files.test/B/2"
+          }
+        ],
+        "email": "b@company.test",
+        "id": "id0031",
+        "isActive": true,
+        "isDeleted": false,
+        "logo": null,
+        "logoUrl": null,
+        "maxBuildings": 5,
+        "name": "Company B",
+        "phone": "0611111111",
+        "primaryColor": "#000000",
+        "secondaryColor": "#FFFFFF",
+        "timezone": "Africa/Mogadishu",
+        "units": [
+          {
+            "id": "id0037"
+          },
+          {
+            "id": "id0038"
+          },
+          {
+            "id": "id0044"
+          },
+          {
+            "id": "id0045"
+          }
+        ],
+        "users": [
+          {
+            "companyId": "id0031",
+            "createdAt": "2026-10-01T00:01:10.000Z",
+            "email": "admin@B.test",
+            "id": "id0032",
+            "isActive": true,
+            "isDeleted": false,
+            "name": "Admin B",
+            "password": "x",
+            "role": "ADMIN",
+            "twoFactorEnabled": false,
+            "utilityCompanyIds": []
+          },
+          {
+            "companyId": "id0031",
+            "createdAt": "2026-10-01T00:01:12.000Z",
+            "email": "manager@B.test",
+            "id": "id0033",
+            "isActive": false,
+            "isDeleted": false,
+            "name": "Manager B",
+            "password": "x",
+            "role": "MANAGER",
+            "twoFactorEnabled": false,
+            "utilityCompanyIds": []
+          },
+          {
+            "companyId": "id0031",
+            "createdAt": "2026-10-01T00:01:14.000Z",
+            "email": "owner@B.test",
+            "id": "id0034",
+            "isActive": true,
+            "isDeleted": false,
+            "name": "Owner B",
+            "password": "x",
+            "role": "PROPERTY_OWNER",
+            "twoFactorEnabled": false,
+            "utilityCompanyIds": []
+          },
+          {
+            "companyId": "id0031",
+            "createdAt": "2026-10-01T00:01:16.000Z",
+            "email": "gone@B.test",
+            "id": "id0035",
+            "isActive": false,
+            "isDeleted": true,
+            "name": "Gone B",
+            "password": "x",
+            "role": "MANAGER",
+            "twoFactorEnabled": false,
+            "utilityCompanyIds": []
+          }
+        ]
+      },
+      {
+        "buildings": [
+          {
+            "address": "1 Road",
+            "amenities": [],
+            "buildingKind": "MIXED_USE",
+            "city": "Mogadishu",
+            "companyId": "id0003",
+            "createdAt": "2026-10-01T00:00:20.000Z",
+            "id": "id0010",
+            "isActive": true,
+            "isDeleted": false,
+            "isHeadOffice": false,
+            "name": "A Block 1",
+            "units": [
+              {
+                "id": "id0011"
+              },
+              {
+                "id": "id0012"
+              }
+            ]
+          },
+          {
+            "address": "2 Road",
+            "amenities": [],
+            "buildingKind": "MIXED_USE",
+            "city": "Mogadishu",
+            "companyId": "id0003",
+            "createdAt": "2026-10-01T00:00:36.000Z",
+            "id": "id0017",
+            "isActive": false,
+            "isDeleted": false,
+            "isHeadOffice": false,
+            "name": "A Block 2",
+            "units": [
+              {
+                "id": "id0018"
+              },
+              {
+                "id": "id0019"
+              }
+            ]
+          }
+        ],
+        "city": "Muqdisho",
+        "country": "SO",
+        "createdAt": "2026-10-01T00:00:06.000Z",
+        "currency": "USD",
+        "currentMembershipId": "id0004",
+        "currentPlanId": "id0002",
+        "documents": [
+          {
+            "buildingId": "id0010",
+            "companyId": "id0003",
+            "createdAt": "2026-10-01T00:00:34.000Z",
+            "fileName": "deed-1.pdf",
+            "fileSize": 10,
+            "fileType": "application/pdf",
+            "id": "id0016",
+            "isDeleted": false,
+            "isRequired": false,
+            "name": "A deed 1",
+            "status": "PENDING",
+            "type": "OTHER",
+            "uploadedAt": "2026-10-01T00:00:33.000Z",
+            "uploadedById": "id0006",
+            "url": "https://files.test/A/1"
+          },
+          {
+            "buildingId": "id0017",
+            "companyId": "id0003",
+            "createdAt": "2026-10-01T00:00:50.000Z",
+            "fileName": "deed-2.pdf",
+            "fileSize": 10,
+            "fileType": "application/pdf",
+            "id": "id0023",
+            "isDeleted": false,
+            "isRequired": false,
+            "name": "A deed 2",
+            "status": "PENDING",
+            "type": "OTHER",
+            "uploadedAt": "2026-10-01T00:00:49.000Z",
+            "uploadedById": "id0006",
+            "url": "https://files.test/A/2"
+          },
+          {
+            "buildingId": "id0024",
+            "companyId": "id0003",
+            "createdAt": "2026-10-01T00:01:06.000Z",
+            "fileName": "deed-3.pdf",
+            "fileSize": 10,
+            "fileType": "application/pdf",
+            "id": "id0030",
+            "isDeleted": true,
+            "isRequired": false,
+            "name": "A deed 3",
+            "status": "PENDING",
+            "type": "OTHER",
+            "uploadedAt": "2026-10-01T00:01:05.000Z",
+            "uploadedById": "id0006",
+            "url": "https://files.test/A/3"
+          }
+        ],
+        "email": "a@company.test",
+        "id": "id0003",
+        "isActive": true,
+        "isDeleted": false,
+        "logo": null,
+        "logoUrl": null,
+        "maxBuildings": 5,
+        "name": "Company A",
+        "phone": "0611111111",
+        "primaryColor": "#000000",
+        "secondaryColor": "#FFFFFF",
+        "timezone": "Africa/Mogadishu",
+        "units": [
+          {
+            "id": "id0011"
+          },
+          {
+            "id": "id0012"
+          },
+          {
+            "id": "id0018"
+          },
+          {
+            "id": "id0019"
+          },
+          {
+            "id": "id0025"
+          },
+          {
+            "id": "id0026"
+          }
+        ],
+        "users": [
+          {
+            "companyId": "id0003",
+            "createdAt": "2026-10-01T00:00:12.000Z",
+            "email": "admin@A.test",
+            "id": "id0006",
+            "isActive": true,
+            "isDeleted": false,
+            "name": "Admin A",
+            "password": "x",
+            "role": "ADMIN",
+            "twoFactorEnabled": false,
+            "utilityCompanyIds": []
+          },
+          {
+            "companyId": "id0003",
+            "createdAt": "2026-10-01T00:00:14.000Z",
+            "email": "manager@A.test",
+            "id": "id0007",
+            "isActive": true,
+            "isDeleted": false,
+            "name": "Manager A",
+            "password": "x",
+            "role": "MANAGER",
+            "twoFactorEnabled": false,
+            "utilityCompanyIds": []
+          },
+          {
+            "companyId": "id0003",
+            "createdAt": "2026-10-01T00:00:16.000Z",
+            "email": "owner@A.test",
+            "id": "id0008",
+            "isActive": true,
+            "isDeleted": false,
+            "name": "Owner A",
+            "password": "x",
+            "role": "PROPERTY_OWNER",
+            "twoFactorEnabled": false,
+            "utilityCompanyIds": []
+          },
+          {
+            "companyId": "id0003",
+            "createdAt": "2026-10-01T00:00:18.000Z",
+            "email": "gone@A.test",
+            "id": "id0009",
+            "isActive": false,
+            "isDeleted": true,
+            "name": "Gone A",
+            "password": "x",
+            "role": "MANAGER",
+            "twoFactorEnabled": false,
+            "utilityCompanyIds": []
+          }
+        ]
+      }
+    ],
+    "success": true
+  },
+  "status": 200
+}

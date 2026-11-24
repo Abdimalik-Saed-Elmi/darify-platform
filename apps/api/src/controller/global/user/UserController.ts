@@ -1,0 +1,494 @@
+import { Request as ExpressRequest, Response } from "express";
+import bcrypt from "bcryptjs";
+import prisma from "@/lib/prisma";
+import { z } from "zod";
+import { blacklistAllUserTokens } from "@/lib/token-blacklist";
+import { UserRole } from "@prisma/client";
+import { createAuditLog } from "../audit/AuditLogController";
+
+// Define custom interface for authenticated requests
+interface Request extends ExpressRequest {
+  user?: {
+    id: string;
+    email: string;
+    role: string;
+    companyId?: string;
+    name?: string;
+  };
+}
+
+// User validation schema
+export const userSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(8),
+  name: z.string().min(2),
+  role: z.nativeEnum(UserRole),
+  phone: z.string().optional(),
+  companyId: z.string().optional(),
+  isActive: z.boolean().default(true),
+});
+
+export const createUser = async (req: Request, res: Response) => {
+  if (!req.body || Object.keys(req.body).length === 0) {
+    return res
+      .status(400)
+      .json({ success: false, error: "User information required" });
+  }
+
+  const validation = userSchema.safeParse(req.body);
+  if (!validation.success) {
+    return res.status(400).json({
+      success: false,
+      errors: validation.error.format(),
+    });
+  }
+
+  const { password, ...userData } = validation.data;
+
+  try {
+    // Check if user already exists
+    const existingUser = await prisma.user.findUnique({
+      where: { email: userData.email },
+    });
+
+    if (existingUser) {
+      return res.status(400).json({
+        success: false,
+        error: "User with this email already exists",
+      });
+    }
+
+    // Hash password and create user
+    const hashedPassword = await bcrypt.hash(password, 10);
+    // Platform-only: global admins are created via this route (GLOBAL_ADMIN role).
+    // Company tenant users must use POST /api/v1/admin/users (ADMIN auth).
+    const newUser = await prisma.user.create({
+      data: {
+        ...userData,
+        password: hashedPassword,
+        role: UserRole.GLOBAL_ADMIN,
+      },
+    });
+
+    // Create audit log for user creation
+    await createAuditLog({
+      action: "CREATE",
+      entityType: "USER",
+      entityId: newUser.id,
+      newData: {
+        id: newUser.id,
+        name: newUser.name,
+        email: newUser.email,
+        role: newUser.role,
+        phone: newUser.phone,
+        companyId: newUser.companyId,
+        isActive: newUser.isActive,
+      },
+      description: `Created new global admin user: ${newUser.name} (${newUser.email})`,
+      ipAddress: req.ip,
+      userAgent: req.get("User-Agent"),
+      userId: req.user?.id,
+      userName: req.user?.name,
+      userEmail: req.user?.email,
+      userRole: req.user?.role,
+      companyId: req.user?.companyId,
+      metadata: {
+        createdUserName: newUser.name,
+        createdUserEmail: newUser.email,
+        createdUserRole: newUser.role,
+        isGlobalAdmin: true,
+      },
+    });
+
+    // Remove password from response
+    const { password: _, ...userResponse } = newUser;
+
+    return res.status(201).json({
+      success: true,
+      data: userResponse,
+      message: "User created successfully",
+    });
+  } catch (error) {
+    console.error("Error creating user:", error);
+    return res.status(500).json({
+      success: false,
+      error: "Failed to create user",
+    });
+  }
+};
+
+// Get all users
+export const getAllUsers = async (req: Request, res: Response) => {
+  try {
+    const users = await prisma.user.findMany({
+      where: {
+        role: { equals: UserRole.GLOBAL_ADMIN },
+      },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        phone: true,
+        isActive: true,
+        lastLogin: true,
+        companyId: true,
+        company: {
+          select: {
+            name: true,
+          },
+        },
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: users,
+    });
+  } catch (error) {
+    console.error("Error fetching users:", error);
+    return res.status(500).json({
+      success: false,
+      error: "Failed to fetch users",
+    });
+  }
+};
+
+// Get user by ID
+export const getUserById = async (req: Request, res: Response) => {
+  const { id } = req.params;
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        phone: true,
+        isActive: true,
+        lastLogin: true,
+        companyId: true,
+        company: {
+          select: {
+            name: true,
+          },
+        },
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        error: "User not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: user,
+    });
+  } catch (error) {
+    console.error("Error fetching user:", error);
+    return res.status(500).json({
+      success: false,
+      error: "Failed to fetch user",
+    });
+  }
+};
+
+// Update user
+export const updateUser = async (req: Request, res: Response) => {
+  const { id } = req.params;
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id },
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        error: "User not found",
+      });
+    }
+
+    // Validate request body
+    const validation = userSchema.partial().safeParse(req.body);
+    if (!validation.success) {
+      return res.status(400).json({
+        success: false,
+        errors: validation.error.format(),
+      });
+    }
+
+    const updateData = validation.data;
+
+    /*
+     * THE ADDRESS IS LOWER-CASED HERE, which it was not, and this route is where the mixed-case rows
+     * came from. `userSchema` carries `email`, the whole validated body is handed to Prisma as
+     * `data`, and `User.email` is a plain `@unique` column - so platform staff typing
+     * `Ahmed@WaterCo.test` stored exactly that, and `ahmed@waterco.test` could then exist beside it as
+     * a SECOND login. Found 23 November 2026 by a reviewer checking a claim I had made about which
+     * routes write an address; my own sweep missed this one because no literal `email` key appears
+     * here at all.
+     *
+     * NOT REFUSED, unlike the two company-facing routes. This is GLOBAL_ADMIN - platform staff, who
+     * can already do nearly anything, and who are the only actor able to press the invitation button
+     * this family of items is about. Whether platform staff should be able to move a login address at
+     * all is a question for the owner, and it is in his report rather than decided here.
+     */
+    if (updateData.email !== undefined) {
+      updateData.email = String(updateData.email).trim().toLowerCase();
+    }
+
+    // Check if password is being changed
+    const isPasswordChange = !!updateData.password;
+
+    // Hash password if provided
+    if (updateData.password) {
+      updateData.password = await bcrypt.hash(updateData.password, 10);
+    }
+
+    // Update user
+    const updatedUser = await prisma.user.update({
+      where: { id },
+      data: updateData,
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        phone: true,
+        isActive: true,
+        lastLogin: true,
+        companyId: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
+    // If password was changed, blacklist all user tokens
+    if (isPasswordChange) {
+      await blacklistAllUserTokens(id);
+    }
+
+    // Create audit log for user update
+    await createAuditLog({
+      action: "UPDATE",
+      entityType: "USER",
+      entityId: id,
+      oldData: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        phone: user.phone,
+        isActive: user.isActive,
+        companyId: user.companyId,
+      },
+      newData: updatedUser,
+      description: `Updated user: ${user.name} (${user.email})`,
+      ipAddress: req.ip,
+      userAgent: req.get("User-Agent"),
+      userId: req.user?.id,
+      userName: req.user?.name,
+      userEmail: req.user?.email,
+      userRole: req.user?.role,
+      companyId: req.user?.companyId,
+      metadata: {
+        updatedUserName: user.name,
+        updatedUserEmail: user.email,
+        changes: updateData,
+        updatedFields: Object.keys(updateData),
+      },
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: updatedUser,
+    });
+  } catch (error) {
+    console.error("Error updating user:", error);
+    return res.status(500).json({
+      success: false,
+      error: "Failed to update user",
+    });
+  }
+};
+
+// Delete user
+export const deleteUser = async (req: Request, res: Response) => {
+  const { id } = req.params;
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id },
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        error: "User not found",
+      });
+    }
+
+    // Kernel split K-S2 (ARCH-REVIEW-S5 D1): Document.uploadedBy's relation is gone, and with it the
+    // emulated Restrict that refused this delete for a login that uploaded Documents (P2014 -> 500).
+    // The refusal is kept explicitly, with the same status and body (ADR-018), deleted Documents included.
+    const uploadedDocuments = await prisma.document.count({ where: { uploadedById: id } });
+    if (uploadedDocuments > 0) {
+      // Phase 4 (the owner, 15 November 2026): "A refusal is an answer, not a crash." This was kept
+      // at 500 with the body of the Prisma error it replaced (ADR-018), so a deliberate refusal read
+      // as a server fault. It is now a refusal the person can act on. Pinned by user-delete.mongo.test.ts.
+      return res.status(409).json({
+        success: false,
+        error: `This login cannot be deleted: ${uploadedDocuments} document(s) it uploaded still name it as the uploader. Those documents keep the name of who uploaded them, so the login stays until they are removed.`,
+        code: "USER_HAS_UPLOADED_DOCUMENTS",
+        details: { uploadedDocuments },
+      });
+    }
+
+    await prisma.user.delete({
+      where: { id },
+    });
+
+    // Create audit log for user deletion
+    await createAuditLog({
+      action: "DELETE",
+      entityType: "USER",
+      entityId: id,
+      oldData: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        phone: user.phone,
+        isActive: user.isActive,
+        companyId: user.companyId,
+      },
+      newData: null,
+      description: `Deleted user: ${user.name} (${user.email})`,
+      ipAddress: req.ip,
+      userAgent: req.get("User-Agent"),
+      userId: req.user?.id,
+      userName: req.user?.name,
+      userEmail: req.user?.email,
+      userRole: req.user?.role,
+      companyId: req.user?.companyId,
+      metadata: {
+        deletedUserName: user.name,
+        deletedUserEmail: user.email,
+        deletedUserRole: user.role,
+      },
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "User deleted successfully",
+    });
+  } catch (error) {
+    console.error("Error deleting user:", error);
+    return res.status(500).json({
+      success: false,
+      error: "Failed to delete user",
+    });
+  }
+};
+
+// Toggle user active status
+export const toggleUserActiveStatus = async (req: Request, res: Response) => {
+  const { id } = req.params;
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id },
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        error: "User not found",
+      });
+    }
+
+    const updatedUser = await prisma.user.update({
+      where: { id },
+      data: {
+        isActive: !user.isActive,
+      },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        isActive: true,
+      },
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: updatedUser,
+    });
+  } catch (error) {
+    console.error("Error toggling user active status:", error);
+    return res.status(500).json({
+      success: false,
+      error: "Failed to toggle user active status",
+    });
+  }
+};
+
+// Change user role
+export const changeUserRole = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const { role } = req.body;
+
+  if (!role || !Object.values(UserRole).includes(role)) {
+    return res.status(400).json({
+      success: false,
+      error: "Valid role is required",
+    });
+  }
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id },
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        error: "User not found",
+      });
+    }
+
+    const updatedUser = await prisma.user.update({
+      where: { id },
+      data: { role },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        isActive: true,
+      },
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: updatedUser,
+    });
+  } catch (error) {
+    console.error("Error changing user role:", error);
+    return res.status(500).json({
+      success: false,
+      error: "Failed to change user role",
+    });
+  }
+};

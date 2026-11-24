@@ -1,0 +1,86 @@
+{
+  "response": {
+    "body": {
+      "data": {
+        "company": {
+          "city": "Mogadishu",
+          "code": "CC",
+          "country": "Somalia",
+          "createdAt": "2026-10-01T00:01:49.000Z",
+          "currency": "USD",
+          "email": "c@company.test",
+          "id": "id0050",
+          "isActive": false,
+          "isDeleted": false,
+          "logo": "https://files.test/logo/logo.png",
+          "maxBuildings": 5,
+          "name": "Company C",
+          "phone": "0612345678",
+          "primaryColor": null,
+          "secondaryColor": null,
+          "timezone": "Africa/Mogadishu",
+          "updatedAt": "2026-10-01T00:01:49.000Z"
+        },
+        "emails": {
+          "credentialsSent": false,
+          "welcomeSent": false
+        },
+        "superAdmin": {
+          "companyId": "id0050",
+          "createdAt": "2026-10-01T00:02:15.000Z",
+          "email": "admin@c.test",
+          "id": "id0063",
+          "isActive": true,
+          "isDeleted": false,
+          "name": "Admin",
+          "password": "hashed-password",
+          "role": "ADMIN",
+          "twoFactorEnabled": false,
+          "updatedAt": "2026-10-01T00:02:15.000Z",
+          "utilityCompanyIds": []
+        }
+      },
+      "message": "Company and super admin created successfully",
+      "success": true
+    },
+    "status": 201
+  },
+  "stored": [
+    {
+      "companyId": "id0050",
+      "createdAt": "2026-10-01T00:02:11.000Z",
+      "description": "OTHER document for Company C",
+      "fileName": "licence.pdf",
+      "fileSize": 7,
+      "fileType": "application/pdf",
+      "id": "id0061",
+      "isDeleted": false,
+      "isRequired": false,
+      "name": "Licence",
+      "status": "PENDING",
+      "type": "OTHER",
+      "updatedAt": "2026-10-01T00:02:11.000Z",
+      "uploadedAt": "2026-10-01T00:02:12.000Z",
+      "uploadedById": "id0001",
+      "url": "https://files.test/document_1/licence.pdf"
+    },
+    {
+      "companyId": "id0050",
+      "createdAt": "2026-10-01T00:02:13.000Z",
+      "description": "OTHER document for Company C",
+      "fileName": "tax.pdf",
+      "fileSize": 9,
+      "fileType": "application/pdf",
+      "id": "id0062",
+      "isDeleted": false,
+      "isRequired": false,
+      "name": "Tax certificate",
+      "status": "PENDING",
+      "type": "OTHER",
+      "updatedAt": "2026-10-01T00:02:13.000Z",
+      "uploadedAt": "2026-10-01T00:02:14.000Z",
+      "uploadedById": "id0001",
+      "url": "https://files.test/document_2/tax.pdf"
+    }
+  ]
+}

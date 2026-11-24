@@ -1,0 +1,414 @@
+import { z } from "zod";
+import {
+  BuildingKind,
+  MaintenancePriority,
+  MaintenanceStatus,
+} from "@prisma/client";
+import { toOccupancy } from "@/utils/occupancy";
+import { optionalNonNegRate } from "@/validation/admin/unit-type/UnitTypeValidation";
+
+/**
+ * Occupancy filter for unit lists (rented / owner-occupied / vacant, or
+ * OCCUPIED for either). Derived from the active Lease, never a stored status;
+ * legacy AVAILABLE is read as vacant and the retired MAINTENANCE is ignored.
+ */
+export const occupancyQueryParam = z
+  .union([z.string(), z.undefined()])
+  .optional()
+  .transform((v) => toOccupancy(v) ?? undefined);
+
+const optionalUnitType = z
+  .union([z.string(), z.null(), z.undefined()])
+  .optional()
+  .transform((v) => {
+    if (v === undefined || v === null) return undefined;
+    const s = String(v).trim();
+    return s === "" ? undefined : s.slice(0, 100);
+  });
+
+const optionalTrimmed = z
+  .union([z.string(), z.null(), z.undefined()])
+  .transform((v) => {
+    if (v === null || v === undefined) return undefined;
+    const s = String(v).trim();
+    return s === "" ? undefined : s;
+  });
+
+export const buildingListQuerySchema = z.object({
+  search: optionalTrimmed,
+  buildingKind: z.nativeEnum(BuildingKind).optional(),
+  isActive: z
+    .union([
+      z.boolean(),
+      z.enum(["true", "false"]).transform((v) => v === "true"),
+    ])
+    .optional(),
+  page: z.coerce.number().int().min(1).optional(),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+});
+
+const optionalEmail = z
+  .union([z.string(), z.undefined(), z.null()])
+  .transform((v) => {
+    if (v === null || v === undefined) return undefined;
+    const s = String(v).trim();
+    if (s === "") return undefined;
+    return s;
+  })
+  .pipe(z.union([z.string().email(), z.undefined()]));
+
+// ----- brief 17 -----
+// The building's map pin (R10-C5). A reading sets or replaces it, null clears it, absent changes
+// nothing. Both axes are required inside it; a numeric string is read as a number (a blank or null is not 0).
+const pinNumber = (min: number, max: number) =>
+  z.preprocess((v) => (typeof v === "string" && v.trim() !== "" ? Number(v) : v), z.number({ message: "must be a number" }).finite().min(min).max(max));
+export const buildingPinSchema = z
+  .object({
+    latitude: pinNumber(-90, 90),
+    longitude: pinNumber(-180, 180),
+    accuracyM: z.preprocess((v) => (typeof v === "string" && v.trim() !== "" ? Number(v) : v), z.number().finite().min(0).max(100000).nullable().optional()),
+    decimals: z.preprocess((v) => (typeof v === "string" && v.trim() !== "" ? Number(v) : v), z.number().int().min(0).max(8).nullable().optional()),
+  })
+  .nullable()
+  .optional();
+// ----- end brief 17 -----
+
+export const buildingCreateSchema = z.object({
+  name: z.string().trim().min(1, "Name is required"),
+  code: optionalTrimmed,
+  description: optionalTrimmed,
+  buildingKind: z.nativeEnum(BuildingKind).optional(),
+  location: optionalTrimmed,
+  address: optionalTrimmed,
+  streetAddress: optionalTrimmed,
+  city: optionalTrimmed,
+  state: optionalTrimmed,
+  postalCode: optionalTrimmed,
+  country: optionalTrimmed,
+  phone: optionalTrimmed,
+  email: optionalEmail.optional(),
+  floors: z.coerce.number().int().min(1).optional(),
+  totalUnits: z.coerce.number().int().min(1).optional(),
+  yearBuilt: z.coerce.number().int().min(1800).max(2100).optional(),
+  yearRenovated: z.coerce.number().int().min(1800).max(2100).optional(),
+  parkingSpaces: z.coerce.number().int().min(0).optional(),
+  propertyManager: optionalTrimmed,
+  managerPhone: optionalTrimmed,
+  managerEmail: optionalEmail.optional(),
+  notes: optionalTrimmed,
+  amenities: z.array(z.string().trim().min(1)).optional(),
+  isHeadOffice: z.boolean().optional(),
+  pin: buildingPinSchema,
+  autoGenerate: z
+    .object({
+      enabled: z.boolean().optional(),
+      unitPrefix: z.string().optional(),
+      numberingScheme: z
+        .enum(["sequential", "floor_based", "floor_letter"])
+        .optional(),
+      startNumber: z.coerce.number().int().min(1).optional(),
+      padLength: z.coerce.number().int().min(0).max(6).optional(),
+      unitsPerFloor: z.array(z.coerce.number().int().min(0)).optional(),
+      defaultFloor: z.coerce.number().int().min(1).optional(),
+      defaultSizeSqft: z.coerce.number().positive().optional(),
+      // A building's default rent seeds a lease's rent, so a negative here becomes a negative charge
+  // downstream. His ruling of 17 November 2026, 01:20: every money input gets a minimum.
+  defaultMonthlyRent: z.coerce.number().min(0, "A default rent cannot be negative").optional(),
+    })
+    .optional(),
+});
+
+export const buildingUpdateSchema = z
+  .object({
+    name: z.string().trim().min(1).optional(),
+    code: optionalTrimmed,
+    description: optionalTrimmed,
+    buildingKind: z.nativeEnum(BuildingKind).optional(),
+    location: optionalTrimmed,
+    address: optionalTrimmed,
+    streetAddress: optionalTrimmed,
+    city: optionalTrimmed,
+    state: optionalTrimmed,
+    postalCode: optionalTrimmed,
+    country: optionalTrimmed,
+    phone: optionalTrimmed,
+    email: optionalEmail.optional(),
+    floors: z.preprocess(
+      (val) =>
+        val === null || val === undefined || val === "" ? undefined : val,
+      z.coerce.number().int().min(1).optional(),
+    ),
+    totalUnits: z.preprocess(
+      (val) =>
+        val === null || val === undefined || val === "" ? undefined : val,
+      z.coerce.number().int().min(1).optional(),
+    ),
+    yearBuilt: z.preprocess(
+      (val) =>
+        val === null || val === undefined || val === "" ? undefined : val,
+      z.coerce.number().int().min(1800).max(2100).optional(),
+    ),
+    yearRenovated: z.preprocess(
+      (val) =>
+        val === null || val === undefined || val === "" ? undefined : val,
+      z.coerce.number().int().min(1800).max(2100).optional(),
+    ),
+    parkingSpaces: z.preprocess(
+      (val) =>
+        val === null || val === undefined || val === "" ? undefined : val,
+      z.coerce.number().int().min(0).optional(),
+    ),
+    propertyManager: optionalTrimmed,
+    managerPhone: optionalTrimmed,
+    managerEmail: optionalEmail.optional(),
+    notes: optionalTrimmed,
+    amenities: z.array(z.string().trim().min(1)).optional(),
+    imageUrl: optionalTrimmed,
+    isActive: z.boolean().optional(),
+    isHeadOffice: z.boolean().optional(),
+    pin: buildingPinSchema,
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "At least one field is required",
+  });
+
+export const unitListQuerySchema = z.object({
+  search: optionalTrimmed,
+  /** Occupancy filter (legacy name). */
+  status: occupancyQueryParam,
+  occupancy: occupancyQueryParam,
+  unitType: optionalUnitType,
+  unitTypeId: z.string().trim().optional(),
+  forLeaseAssignment: z
+    .enum(["true", "false"])
+    .optional()
+    .transform((v) => v === "true"),
+  /** With forLeaseAssignment: also return this unit (current lease unit). */
+  includeUnitId: z.string().trim().optional(),
+  page: z.coerce.number().int().min(1).optional(),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+});
+
+const optionalFacilityId = z
+  .union([z.string(), z.null(), z.undefined()])
+  .optional()
+  .transform((v) => {
+    if (v === undefined || v === null) return undefined;
+    const s = String(v).trim();
+    return s === "" ? undefined : s;
+  });
+
+const optionalUnitTypeId = z
+  .union([z.string(), z.null(), z.undefined()])
+  .optional()
+  .transform((v) => {
+    if (v === undefined || v === null) return undefined;
+    const s = String(v).trim();
+    return s === "" ? undefined : s;
+  });
+
+const nullableUsagePurpose = z
+  .union([z.string(), z.null(), z.undefined()])
+  .optional()
+  .transform((v) => {
+    if (v === undefined) return undefined;
+    if (v === null) return null;
+    const s = String(v).trim();
+    return s === "" ? null : s;
+  });
+
+export const unitCreateSchema = z.object({
+  unitNumber: z.string().trim().min(1, "Unit number is required"),
+  floorNumber: z.coerce.number().int().min(1, "Floor must be at least 1"),
+  unitType: optionalUnitType,
+  unitTypeId: optionalUnitTypeId,
+  sizeSqm: z.coerce.number().positive().optional().nullable(),
+  sizeSqft: z.coerce.number().min(0).optional().nullable(),
+  rooms: z.coerce.number().int().min(0).optional().nullable(),
+  bathrooms: z.coerce.number().int().min(0).optional().nullable(),
+  laundryRooms: z.coerce.number().int().min(0).optional().nullable(),
+  kitchens: z.coerce.number().int().min(0).optional().nullable(),
+  monthlyRent: z.coerce.number().min(0).optional().nullable(),
+  dailyRent: z.coerce.number().min(0).optional().nullable(),
+  weeklyRent: z.coerce.number().min(0).optional().nullable(),
+  biAnnualRent: z.coerce.number().min(0).optional().nullable(),
+  annualRent: z.coerce.number().min(0).optional().nullable(),
+  facilityId: optionalFacilityId,
+  usagePurpose: optionalTrimmed,
+  /** Owner Service Charge override for this Unit (empty clears). */
+  serviceChargeOverride: optionalNonNegRate,
+  electricityMeterSerial: optionalTrimmed,
+  waterMeterSerial: optionalTrimmed,
+});
+
+export const unitUpdateSchema = z
+  .object({
+    unitNumber: z.string().trim().min(1).optional(),
+    floorNumber: z.coerce.number().int().min(1).optional(),
+    unitType: optionalUnitType,
+    unitTypeId: z
+      .union([z.string(), z.null(), z.undefined()])
+      .optional()
+      .transform((v) => {
+        if (v === undefined) return undefined;
+        if (v === null) return null;
+        const s = String(v).trim();
+        return s === "" ? null : s;
+      }),
+    sizeSqm: z.coerce.number().positive().optional().nullable(),
+    sizeSqft: z.coerce.number().min(0).optional().nullable(),
+    rooms: z.coerce.number().int().min(0).optional().nullable(),
+    bathrooms: z.coerce.number().int().min(0).optional().nullable(),
+    laundryRooms: z.coerce.number().int().min(0).optional().nullable(),
+    kitchens: z.coerce.number().int().min(0).optional().nullable(),
+    monthlyRent: z.coerce.number().min(0).optional().nullable(),
+    dailyRent: z.coerce.number().min(0).optional().nullable(),
+    weeklyRent: z.coerce.number().min(0).optional().nullable(),
+    biAnnualRent: z.coerce.number().min(0).optional().nullable(),
+    annualRent: z.coerce.number().min(0).optional().nullable(),
+    facilityId: z
+      .union([z.string(), z.null(), z.undefined()])
+      .optional()
+      .transform((v) => {
+        if (v === undefined) return undefined;
+        if (v === null) return null;
+        const s = String(v).trim();
+        return s === "" ? null : s;
+      }),
+    usagePurpose: nullableUsagePurpose,
+    /** Owner Service Charge override for this Unit (empty clears). */
+    serviceChargeOverride: optionalNonNegRate,
+    /** Meter serial numbers (null clears). */
+    electricityMeterSerial: nullableUsagePurpose,
+    waterMeterSerial: nullableUsagePurpose,
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "At least one field is required",
+  });
+
+export const facilityCreateSchema = z.object({
+  name: z.string().trim().min(1, "Name is required"),
+  description: optionalTrimmed,
+});
+
+export const facilityUpdateSchema = z
+  .object({
+    name: z.string().trim().min(1).optional(),
+    description: optionalTrimmed,
+    isActive: z.boolean().optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "At least one field is required",
+  });
+
+/** Company-wide facility list (admin module) */
+export const facilityListQuerySchema = z.object({
+  search: optionalTrimmed,
+  page: z.coerce.number().int().min(1).optional(),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+});
+
+/** Alias — facilities are company-scoped only */
+export const facilityCompanyCreateSchema = facilityCreateSchema;
+
+const facilityBulkItemSchema = z.object({
+  name: z.string().trim().min(1, "Name is required"),
+  description: optionalTrimmed,
+});
+
+export const facilityBulkCreateSchema = z.object({
+  items: z.array(facilityBulkItemSchema).min(1).max(50),
+});
+
+const bulkUnitScalarDefaultsSchema = z.object({
+  floorNumber: z.coerce.number().int().optional(),
+  unitType: optionalUnitType,
+  unitTypeId: optionalUnitTypeId,
+  sizeSqm: z.coerce.number().positive().optional().nullable(),
+  sizeSqft: z.coerce.number().min(0).optional().nullable(),
+  rooms: z.coerce.number().int().min(0).optional().nullable(),
+  bathrooms: z.coerce.number().int().min(0).optional().nullable(),
+  laundryRooms: z.coerce.number().int().min(0).optional().nullable(),
+  kitchens: z.coerce.number().int().min(0).optional().nullable(),
+  monthlyRent: z.coerce.number().min(0).optional().nullable(),
+  dailyRent: z.coerce.number().min(0).optional().nullable(),
+  weeklyRent: z.coerce.number().min(0).optional().nullable(),
+  biAnnualRent: z.coerce.number().min(0).optional().nullable(),
+  annualRent: z.coerce.number().min(0).optional().nullable(),
+  facilityId: optionalFacilityId,
+  usagePurpose: optionalTrimmed,
+  /** Owner Service Charge override for this Unit (empty clears). */
+  serviceChargeOverride: optionalNonNegRate,
+  electricityMeterSerial: optionalTrimmed,
+  waterMeterSerial: optionalTrimmed,
+});
+
+const bulkUnitRowSchema = bulkUnitScalarDefaultsSchema.extend({
+  unitNumber: z.string().trim().min(1, "Unit number is required"),
+  floorNumber: z.coerce.number().int().optional(),
+});
+
+const bulkUnitPatternSchema = z.object({
+  prefix: z.string().optional(),
+  startNumber: z.coerce.number().int().default(1),
+  count: z.coerce.number().int().min(1).max(100),
+  padLength: z.coerce.number().int().min(0).max(6).optional().default(3),
+});
+
+export const bulkUnitCreateSchema = z
+  .object({
+    defaults: bulkUnitScalarDefaultsSchema.optional(),
+    pattern: bulkUnitPatternSchema.optional(),
+    units: z.array(bulkUnitRowSchema).max(100).optional(),
+    skipExisting: z.boolean().optional().default(false),
+  })
+  .refine(
+    (data) =>
+      Boolean(data.pattern) ||
+      Boolean(data.units && data.units.length > 0),
+    { message: "Provide either pattern or at least one unit" },
+  );
+
+export const maintenanceListQuerySchema = z.object({
+  status: z.nativeEnum(MaintenanceStatus).optional(),
+  priority: z.nativeEnum(MaintenancePriority).optional(),
+  unitId: z.string().trim().optional(),
+  page: z.coerce.number().int().min(1).optional(),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+});
+
+/** Company-wide maintenance list (admin module) */
+export const maintenanceCompanyListQuerySchema =
+  maintenanceListQuerySchema.merge(
+    z.object({
+      search: optionalTrimmed,
+      buildingId: z.string().trim().optional(),
+    })
+  );
+
+export const maintenanceCreateSchema = z.object({
+  title: z.string().trim().min(1, "Title is required"),
+  description: optionalTrimmed,
+  priority: z.nativeEnum(MaintenancePriority).optional(),
+  unitId: z.string().trim().optional(),
+  scheduledAt: z.coerce.date().optional().nullable(),
+});
+
+export const maintenanceCompanyCreateSchema = maintenanceCreateSchema.extend({
+  buildingId: z.string().trim().min(1, "Building is required"),
+});
+
+export const maintenanceUpdateSchema = z
+  .object({
+    title: z.string().trim().min(1).optional(),
+    description: optionalTrimmed,
+    status: z.nativeEnum(MaintenanceStatus).optional(),
+    priority: z.nativeEnum(MaintenancePriority).optional(),
+    unitId: z.string().trim().optional().nullable(),
+    assignedToId: z.string().trim().optional().nullable(),
+    scheduledAt: z.coerce.date().optional().nullable(),
+    completedAt: z.coerce.date().optional().nullable(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "At least one field is required",
+  });

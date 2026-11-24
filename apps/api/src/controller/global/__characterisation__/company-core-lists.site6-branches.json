@@ -1,0 +1,268 @@
+{
+  "body": {
+    "data": {
+      "branches": [
+        {
+          "address": "1 Road",
+          "amenities": [],
+          "buildingKind": "MIXED_USE",
+          "city": "Mogadishu",
+          "companyId": "id0003",
+          "createdAt": "2026-10-01T00:00:20.000Z",
+          "id": "id0010",
+          "isActive": true,
+          "isDeleted": false,
+          "isHeadOffice": false,
+          "metrics": {
+            "activeUsers": 2,
+            "propertyOwners": 1,
+            "totalUnits": 2,
+            "totalUsers": 2
+          },
+          "name": "A Block 1",
+          "staffAssignments": [
+            {
+              "user": {
+                "email": "manager@A.test",
+                "id": "id0007",
+                "isActive": true,
+                "name": "Manager A",
+                "role": "MANAGER"
+              }
+            },
+            {
+              "user": {
+                "email": "owner@A.test",
+                "id": "id0008",
+                "isActive": true,
+                "name": "Owner A",
+                "role": "PROPERTY_OWNER"
+              }
+            }
+          ],
+          "units": [
+            {
+              "id": "id0011"
+            },
+            {
+              "id": "id0012"
+            }
+          ]
+        },
+        {
+          "address": "2 Road",
+          "amenities": [],
+          "buildingKind": "MIXED_USE",
+          "city": "Mogadishu",
+          "companyId": "id0003",
+          "createdAt": "2026-10-01T00:00:36.000Z",
+          "id": "id0017",
+          "isActive": false,
+          "isDeleted": false,
+          "isHeadOffice": false,
+          "metrics": {
+            "activeUsers": 1,
+            "propertyOwners": 0,
+            "totalUnits": 2,
+            "totalUsers": 1
+          },
+          "name": "A Block 2",
+          "staffAssignments": [
+            {
+              "user": {
+                "email": "manager@A.test",
+                "id": "id0007",
+                "isActive": true,
+                "name": "Manager A",
+                "role": "MANAGER"
+              }
+            }
+          ],
+          "units": [
+            {
+              "id": "id0018"
+            },
+            {
+              "id": "id0019"
+            }
+          ]
+        },
+        {
+          "address": "3 Road",
+          "amenities": [],
+          "buildingKind": "MIXED_USE",
+          "city": "Mogadishu",
+          "companyId": "id0003",
+          "createdAt": "2026-10-01T00:00:52.000Z",
+          "id": "id0024",
+          "isActive": true,
+          "isDeleted": true,
+          "isHeadOffice": false,
+          "metrics": {
+            "activeUsers": 1,
+            "propertyOwners": 0,
+            "totalUnits": 2,
+            "totalUsers": 1
+          },
+          "name": "A Block 3",
+          "staffAssignments": [
+            {
+              "user": {
+                "email": "manager@A.test",
+                "id": "id0007",
+                "isActive": true,
+                "name": "Manager A",
+                "role": "MANAGER"
+              }
+            }
+          ],
+          "units": [
+            {
+              "id": "id0025"
+            },
+            {
+              "id": "id0026"
+            }
+          ]
+        }
+      ],
+      "buildings": [
+        {
+          "address": "1 Road",
+          "amenities": [],
+          "buildingKind": "MIXED_USE",
+          "city": "Mogadishu",
+          "companyId": "id0003",
+          "createdAt": "2026-10-01T00:00:20.000Z",
+          "id": "id0010",
+          "isActive": true,
+          "isDeleted": false,
+          "isHeadOffice": false,
+          "metrics": {
+            "activeUsers": 2,
+            "propertyOwners": 1,
+            "totalUnits": 2,
+            "totalUsers": 2
+          },
+          "name": "A Block 1",
+          "staffAssignments": [
+            {
+              "user": {
+                "email": "manager@A.test",
+                "id": "id0007",
+                "isActive": true,
+                "name": "Manager A",
+                "role": "MANAGER"
+              }
+            },
+            {
+              "user": {
+                "email": "owner@A.test",
+                "id": "id0008",
+                "isActive": true,
+                "name": "Owner A",
+                "role": "PROPERTY_OWNER"
+              }
+            }
+          ],
+          "units": [
+            {
+              "id": "id0011"
+            },
+            {
+              "id": "id0012"
+            }
+          ]
+        },
+        {
+          "address": "2 Road",
+          "amenities": [],
+          "buildingKind": "MIXED_USE",
+          "city": "Mogadishu",
+          "companyId": "id0003",
+          "createdAt": "2026-10-01T00:00:36.000Z",
+          "id": "id0017",
+          "isActive": false,
+          "isDeleted": false,
+          "isHeadOffice": false,
+          "metrics": {
+            "activeUsers": 1,
+            "propertyOwners": 0,
+            "totalUnits": 2,
+            "totalUsers": 1
+          },
+          "name": "A Block 2",
+          "staffAssignments": [
+            {
+              "user": {
+                "email": "manager@A.test",
+                "id": "id0007",
+                "isActive": true,
+                "name": "Manager A",
+                "role": "MANAGER"
+              }
+            }
+          ],
+          "units": [
+            {
+              "id": "id0018"
+            },
+            {
+              "id": "id0019"
+            }
+          ]
+        },
+        {
+          "address": "3 Road",
+          "amenities": [],
+          "buildingKind": "MIXED_USE",
+          "city": "Mogadishu",
+          "companyId": "id0003",
+          "createdAt": "2026-10-01T00:00:52.000Z",
+          "id": "id0024",
+          "isActive": true,
+          "isDeleted": true,
+          "isHeadOffice": false,
+          "metrics": {
+            "activeUsers": 1,
+            "propertyOwners": 0,
+            "totalUnits": 2,
+            "totalUsers": 1
+          },
+          "name": "A Block 3",
+          "staffAssignments": [
+            {
+              "user": {
+                "email": "manager@A.test",
+                "id": "id0007",
+                "isActive": true,
+                "name": "Manager A",
+                "role": "MANAGER"
+              }
+            }
+          ],
+          "units": [
+            {
+              "id": "id0025"
+            },
+            {
+              "id": "id0026"
+            }
+          ]
+        }
+      ],
+      "company": {
+        "id": "id0003",
+        "name": "Company A"
+      },
+      "summary": {
+        "activeBranches": 2,
+        "activeBuildings": 2,
+        "totalBranches": 3,
+        "totalBuildings": 3
+      }
+    },
+    "success": true
+  },
+  "status": 200
+}

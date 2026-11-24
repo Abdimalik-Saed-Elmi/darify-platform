@@ -1,0 +1,101 @@
+---
+description: Portable controllers, routes, and Zod validation patterns for any Express API
+globs: "**/controller/**/*.ts,**/routes/**/*.ts,**/validation/**/*.ts,**/services/**/*.ts"
+alwaysApply: false
+---
+
+# Controllers · Routes · Validation (portable)
+
+Mirror by **domain** (not fixed portals):
+
+```
+controller/user/User.Controller.ts
+routes/user/User.Routes.ts
+validation/user/UserValidation.ts
+```
+
+Use area folders (`admin/`, `public/`, …) only when the project actually splits APIs that way. Do not create `me` / `manager` / `tenant` / `global` trees by default.
+
+## Router mounting
+
+In `index.ts` or a parent router:
+
+```typescript
+app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/users", authenticate, userRoutes);
+// Protect a whole tree when needed:
+// app.use("/api/v1/admin", authenticate, authorize(SomeRole), adminRoutes);
+```
+
+Roles passed to `authorize` are **project-defined**. Mount specific paths before generic ones (`/:id/items` before `/:id`).
+
+## Feature routes — thin wiring
+
+```typescript
+const router = Router();
+router.get("/", listUsers);
+router.post("/", createUser);
+router.get("/:userId", getUserById);
+router.put("/:userId", updateUser);
+router.delete("/:userId", deleteUser);
+export default router;
+```
+
+## Validation — Zod only
+
+```typescript
+export const createUserSchema = z.object({
+  email: z.string().email().trim().toLowerCase(),
+  name: z.string().trim().min(1),
+  password: z.string().min(8).max(100),
+  role: z.string().optional(), // or z.enum([...projectRoles])
+});
+
+export const listQuerySchema = z.object({
+  search: z.string().trim().optional(),
+  page: z.coerce.number().int().min(1).optional(),
+  limit: z.coerce.number().int().min(1).max(500).optional(),
+});
+```
+
+## Controllers
+
+```typescript
+export const listUsers = async (req: Request, res: Response) => {
+  try {
+    const parsed = listQuerySchema.safeParse(req.query);
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        error: parsed.error.flatten().fieldErrors,
+      });
+    }
+
+    const rows = await prisma.user.findMany({
+      where: { isDeleted: false },
+      select: { id: true, email: true, name: true, role: true },
+    });
+
+    return res.status(200).json({ success: true, data: rows });
+  } catch (error) {
+    logger.error("listUsers failed", error);
+    return res.status(500).json({ success: false, error: "Internal server error" });
+  }
+};
+```
+
+### Rules
+
+- `safeParse` at the top of handlers
+- Scope by org/tenant **only if** the schema has that field
+- Never `select` password; soft-delete when the model has `isDeleted`
+- Heavy logic → `services/` or `utils/`
+
+## New feature checklist
+
+1. Prisma model (if needed)
+2. Validation schemas
+3. Controller handlers
+4. Routes file
+5. Mount in parent router / `index.ts`
+6. Authz only if the endpoint must be restricted

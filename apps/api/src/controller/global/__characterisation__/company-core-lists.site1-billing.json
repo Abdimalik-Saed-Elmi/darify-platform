@@ -1,0 +1,57 @@
+{
+  "body": {
+    "data": [
+      {
+        "_count": {
+          "buildings": 2,
+          "units": 6,
+          "users": 3
+        },
+        "buildingCount": 2,
+        "currentMembership": {
+          "endDate": "2026-12-31T00:00:00.000Z",
+          "id": "id0004",
+          "startDate": "2026-10-01T00:00:00.000Z",
+          "status": "ACTIVE"
+        },
+        "currentMembershipId": "id0004",
+        "currentPlan": {
+          "id": "id0002",
+          "maxBuildings": 5,
+          "maxStaffUsers": 10,
+          "maxUnits": 100,
+          "monthlyPrice": 50,
+          "name": "Standard"
+        },
+        "currentPlanId": "id0002",
+        "email": "a@company.test",
+        "id": "id0003",
+        "isActive": true,
+        "membershipStatus": "ACTIVE",
+        "name": "Company A",
+        "paymentStatus": "Paid",
+        "staffCount": 3,
+        "unitCount": 6
+      },
+      {
+        "_count": {
+          "buildings": 1,
+          "units": 4,
+          "users": 3
+        },
+        "buildingCount": 1,
+        "currentMembership": null,
+        "currentPlan": null,
+        "email": "b@company.test",
+        "id": "id0031",
+        "isActive": true,
+        "name": "Company B",
+        "paymentStatus": "None",
+        "staffCount": 3,
+        "unitCount": 4
+      }
+    ],
+    "success": true
+  },
+  "status": 200
+}

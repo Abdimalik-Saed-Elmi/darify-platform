@@ -1,0 +1,14 @@
+{
+  "dryRun": false,
+  "at": "2026-05-08T14:27:58.934Z",
+  "groups": 1,
+  "renames": 1,
+  "entries": [
+    {
+      "_id": "69f9be958a63a7d47b90f6ea",
+      "buildingId": "69f9b4885e9aa05cfb6f8fef",
+      "original": "101",
+      "renamed": "101-DUP-90f6ea"
+    }
+  ]
+}
