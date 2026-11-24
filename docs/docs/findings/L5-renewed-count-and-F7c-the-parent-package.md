@@ -148,3 +148,22 @@ above, which Node never read.
 Reconstructing it, if that is ever wanted, is `npm install` in that directory with the
 `package.json` above. Nothing in it was unique: it is an ordinary install of two published
 packages at a floating range.
+
+## Deleted, and proven on the side of the claim
+
+All three removed: `node_modules` (228 MB), `package.json`, and `package-lock.json`. The lockfile
+went with them because a lockfile for a deleted `package.json` is debris that invites an `npm ci`
+in that directory, which would recreate the capture exactly.
+
+**The claim is "the capture is gone", so the plant is a resolution attempt from a worktree that was
+captured** — not a check that the files are absent, which would prove only that `Remove-Item` works.
+
+| | |
+|---|---|
+| `b16-aa` (was resolving 6.12.0 through the parent) | **`MODULE_NOT_FOUND`** — fails loudly, which is the correct behaviour |
+| `b25-lease` (has its own install) | **6.19.2**, from its own `node_modules`, unaffected |
+| worktrees with no resolvable client now | **13** — exactly the set measured before the delete |
+
+Those 13 run nothing until each installs, and that is the point: a worktree that has not installed
+should say so rather than quietly resolve somebody else's Prisma. **No gate can now answer
+differently in two directories because of this parent.**
