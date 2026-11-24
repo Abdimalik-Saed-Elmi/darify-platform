@@ -125,6 +125,59 @@ import {
   UserRole,
 } from "@prisma/client";
 import prisma from "@/lib/prisma";
+
+/**
+ * HAS THIS LEASE ENDED?  Status only.
+ *
+ * The owner, 24 November 2026 (queue L1): "The date says WHEN, never WHETHER" - `moveOutDate` is
+ * writable on an ACTIVE lease, so a date is a thing somebody typed, and only
+ * `processLeaseTermination` ends a lease. Money reads this one, always.
+ *
+ * For the other question - IS THE TENANT STILL IN THE UNIT? - use `leaseLastDay`
+ * (`moveOutDate ?? endDate`), which holds, showings and keys read. Never this set.
+ */
+export const ENDED_LEASE_STATUSES: ReadonlySet<string> = new Set<string>([
+  LeaseStatus.TERMINATED,
+  LeaseStatus.CANCELLED,
+  LeaseStatus.EXPIRED,
+]);
+
+/**
+ * IS THIS LEASE RUNNING?  The complement of the set above, computed, never a second list.
+ *
+ * Queue L2: a hand-written running set is the "two lists that must agree with no link between them"
+ * defect, and it is how `status === "ACTIVE"` came to stand in for "running" when RENEWED is running
+ * too. Derived from the enum, so a status added to `LeaseStatus` next year lands in exactly one of
+ * the two sets and cannot land in neither - which `lease-running-statuses.test.ts` pins.
+ */
+export const RUNNING_LEASE_STATUSES: ReadonlySet<string> = new Set<string>(
+  Object.values(LeaseStatus).filter((s) => !ENDED_LEASE_STATUSES.has(s)),
+);
+
+/**
+ * DOES A LEASE IN THIS STATUS PUT A TENANT IN THE UNIT?  Running, minus PENDING.
+ *
+ * This is a THIRD question, and it is not "has it ended?". A PENDING lease has not started, so it
+ * does not put anybody in the unit - and whether it should nonetheless block a second lease is
+ * **not ruled**. The rulings of 05:45 and 09:55 name RENEWED and never mention PENDING, and the
+ * codebase already answers the PENDING question two ways on purpose: `openLettingsOfUnits` counts
+ * `["ACTIVE", "PENDING"]` and refuses by the name `ACTIVE_OR_PENDING_LEASE`, because a draft lease
+ * should stop a Unit leaving Property Management; lease creation has never been blocked by one.
+ *
+ * Counting the whole of `RUNNING_LEASE_STATUSES` here reddens 8 cases in
+ * `reservation-lease-hold.test.ts` under "ledger review F1" - already-reviewed behaviour in which
+ * the reserving person's own lease is created on a Unit that holds a PENDING lease. Changing that
+ * on this author's verdict is what the lane rule forbids, so PENDING keeps the treatment it had and
+ * the question is with the owner: `docs/findings/L4-the-double-let-and-what-running-means.md`.
+ *
+ * Derived, not typed: it is the running set less the one status whose treatment is unruled, so a
+ * status added to the enum joins it unless somebody rules otherwise, and the partition test pins
+ * all three sets.
+ */
+export const OCCUPYING_LEASE_STATUSES: ReadonlySet<string> = new Set<string>(
+  [...RUNNING_LEASE_STATUSES].filter((s) => s !== LeaseStatus.PENDING),
+);
+
 import { assertUnitInCompany } from "@/utils/unit-access";
 import { leaseCreateSchema } from "@/validation/admin/lease/LeaseValidation";
 import type { z } from "zod";
@@ -225,6 +278,22 @@ export async function assertLeaseInCompany(leaseId: string, companyId: string) {
   });
 }
 
+/**
+ * How many RUNNING leases the Unit has - the guard that stops a second lease going onto an occupied
+ * Unit.
+ *
+ * THE DEFECT THIS FIXES (the owner, 24 November 2026, queue L4): it counted `status === "ACTIVE"`
+ * alone, so a **RENEWED** lease - which is running - was invisible to it, and a second lease was
+ * permitted onto the same Unit. "A double-let is the worst defect found in this system: two tenants,
+ * one flat, both holding a contract the software issued."
+ *
+ * It reads `OCCUPYING_LEASE_STATUSES` - ACTIVE and RENEWED - so a status added to the enum is
+ * counted or not counted by the one ruling and never by this call site. PENDING is deliberately not
+ * in that set and the reason is on its declaration: that question is unruled, and it is the owner's.
+ *
+ * The name is kept: every caller means "may another lease be let here", and renaming it is a change
+ * of its own. What it counts is now what its callers always meant.
+ */
 export async function countActiveLeasesOnUnit(
   unitId: string,
   excludeLeaseId: string | undefined,
@@ -233,7 +302,7 @@ export async function countActiveLeasesOnUnit(
   return db.lease.count({
     where: {
       unitId,
-      status: LeaseStatus.ACTIVE,
+      status: { in: [...OCCUPYING_LEASE_STATUSES] as LeaseStatus[] },
       isDeleted: false,
       ...(excludeLeaseId ? { id: { not: excludeLeaseId } } : {}),
     },
@@ -768,7 +837,6 @@ async function leasePersonIdsOf(db: DbClient, companyId: string, leaseId: string
   return personIdsOfTenants(db, companyId, rows.map((r) => r.tenantId));
 }
 
-const ENDED_LEASE_STATUSES = new Set<string>([LeaseStatus.TERMINATED, LeaseStatus.CANCELLED, LeaseStatus.EXPIRED]);
 
 /**
  * Brief 18 (the owner's ruling of 13 November 2026, closing ledger re-check N1): "EDITING A LEASE'S
