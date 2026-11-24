@@ -162,3 +162,39 @@ a tag on a 274-commit-stale local ref would record the wrong thing.
 Not met. **149 of 176 branch tips are on their remote and 8 of 176 tags are.** The 13 dirty
 worktrees are resolved — two committed, eleven reported above. What remains is one checkbox and a
 re-run of `git push --all && git push --tags` in both code repositories.
+
+---
+
+# N5 / T4 — `b11-s4` reset, and it is clean
+
+**The check the owner asked for first: nothing was worth keeping.** Measured before touching it —
+**0 unstaged changes, 0 untracked files**, and HEAD `fcf7f55` is an ancestor of
+`origin/phase-0/boundaries`, so nothing in that worktree existed only there.
+
+**One thing the ruling did not anticipate, and it mattered.** The working tree *matched* its index,
+so the 203 files the index had deleted were physically absent from disk. `git reset` alone moved
+them from staged deletions to **unstaged** deletions — 317 entries — and left the worktree still
+dirty and still missing the characterisation fixtures. So it took two steps, each touching only
+tracked files recoverable from HEAD:
+
+1. `git reset` — index back to HEAD. Staged: 0. Unstaged: 317.
+2. `git checkout -- .` — tracked files restored from the index. All 8
+   `src/controller/global/__characterisation__/*.json` back on disk.
+
+**Then three untracked files appeared**, because they had been *tracked through the index* as its one
+addition and its two renames. Every blob is in history and recoverable by hash:
+
+| file | blob | where it lives in history |
+|---|---|---|
+| `src/services/books/stock-postings.service.test.ts` | `429462608e24` | `e3b710c`, `bb33179` |
+| `src/services/books/stock-postings.service.ts` | `34152b76d01d` | `e3b710c`, `bb33179` |
+| `src/utils/pdfGenerator.ts` | `12155be57ab7` | `7e96918`, `bb33179` |
+
+All three were deleted from disk. The two `stock-postings` files were **duplicates** — HEAD keeps
+that service at `src/services/stock/`, and the index's rename had put a second copy under
+`src/services/books/`. `pdfGenerator.ts` was deleted on purpose by `7e96918` ("a dead invoice
+generator (R5-A3-5)"), so leaving it would have undone a reviewed deletion.
+
+**`git status` in `b11-s4` is now empty.** HEAD is unchanged at `fcf7f55`, and the local
+`phase-0/boundaries` is still 274 commits behind `origin` — that is untouched and is not what this
+item was about.
