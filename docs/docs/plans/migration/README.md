@@ -1,7 +1,7 @@
 # The migration tickets
 
-**Forty tickets**, numbered in dependency order: every ticket's blockers have lower numbers than it
-does. Read them with `docs/plans/MIGRATION-BRIEF.md` (the instruction),
+**Forty-four tickets**, numbered in dependency order: every ticket's blockers have lower numbers than
+it does. Read them with `docs/plans/MIGRATION-BRIEF.md` (the instruction),
 `docs/plans/STACK-MIGRATION.md` (the review and the reasoning) and ADR-051 to ADR-058 (the
 decisions). The measurements behind the numbers are in
 `docs/findings/MIGRATION-BRIEF-measured-against-the-tip.md`.
@@ -9,14 +9,20 @@ decisions). The measurements behind the numbers are in
 **A ticket says WHAT. `docs/owner/QUEUE.md` says where it stands.** There is no status field in
 these files, by the ruling of 08:55 — status in two places is status in neither.
 
+**41 onward are the Tier 2 carry-across**, written 24 November 2026 by the owner's freeze of 14:15 —
+every defect that is not Tier 1 becomes a ticket here **with its findings attached** and is fixed
+once, in the new stack, with the oracle proving it. They supersede 03–06, which were written for the
+old stack; 03–06 are left in place because the ADRs and the findings cite them by number.
+
 **On the count:** the run brief says 33, which was the number before the eight port tickets were
 enumerated. Enumerating them turned ticket 26 ("the remaining route groups, one ticket each") into
-nine real tickets, 25–33, so the set is 40. Nothing was added beyond that expansion.
+nine real tickets, 25–33, so the set was 40. The freeze of 24 November added 41–44 and nothing else.
 
 ## Ready now — nothing blocks these
 
 **01** push and tag everything · **02** make the whole-suite gate answer for itself · **07** the
-169-field money verdict list · **08** the monorepo skeleton.
+169-field money verdict list · **08** the monorepo skeleton. And **44**, which is a closure note with
+no work in it.
 
 ## The order
 
@@ -87,6 +93,21 @@ nine real tickets, 25–33, so the set is 40. Nothing was added beyond that expa
 | | | blocked by |
 |---|---|---|
 | [40](40-company-scope-guard.md) | The Company-scope guard | 19, 23 |
+
+### The Tier 2 carry-across — the freeze of 24 Nov 14:15
+| | | blocked by |
+|---|---|---|
+| [41](41-the-three-lease-predicates.md) | The three lease predicates, built once on PostgreSQL | 27 |
+| [42](42-the-handover-zero-rent-lease-rewritten.md) | AA's twelve lines, rewritten on the predicates | 41 |
+| [43](43-every-lease-status-read-gets-a-verdict.md) | Every lease-status read gets a verdict | 41 |
+| [44](44-f7-the-prisma-skew-closed-tier-3.md) | F7 / the Prisma skew: closed as Tier 3 — a closure note | — |
+
+**41 replaces 03, 04 and 05; 42 replaces 06.** Those four were the old-stack form of the same
+defects, and the ruling of 14:15 moved them: `b25` came back with eleven findings on its first
+review and AA has had four, so polishing them on a stack being deleted is paying twice for one
+answer. 41 and 42 carry the reviewers' measured lists of what the first attempts missed, which is
+better specification than either would have been written cold. 43 exists because the sweep that
+found L4's reach was itself short — in two different ways at once.
 
 ## The three wide refactors
 
