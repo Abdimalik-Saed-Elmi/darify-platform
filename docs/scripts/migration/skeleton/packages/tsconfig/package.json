@@ -1,0 +1,15 @@
+{
+  "name": "@sukaan/tsconfig",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The shared TypeScript bases. base.json for anything, node.json for apps/api, next.json for apps/web.",
+  "files": [
+    "base.json",
+    "node.json",
+    "next.json"
+  ],
+  "scripts": {
+    "build": "node ./validate.mjs",
+    "type-check": "node ./validate.mjs"
+  }
+}

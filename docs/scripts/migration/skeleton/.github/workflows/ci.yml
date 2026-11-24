@@ -1,0 +1,218 @@
+name: CI
+
+# Ticket 12, ADR-053. A verdict that does not depend on whose machine it ran on.
+#
+# Four rules this file exists to obey, each of which has already cost this project a day:
+#   1. Lint, type-check, test and build are SEPARATE steps. Each owns its own exit code and none
+#      is read through a pipe.
+#   2. The checkout is NOT shallow. `fetch-depth: 2` puts the web diff guard's base ref out of
+#      reach, and a guard that cannot find its base cannot answer.
+#   3. No gate task answers from a Turborepo cache: every gate run carries `--force`, and
+#      turbo.json additionally marks each of them `cache: false`.
+#   4. Python is provisioned with its version PINNED, in the same job that runs the Python gate.
+#      An undeclared toolchain is the two-machines fault wearing a different hat.
+
+on:
+  push:
+    branches: ["**"]
+    paths-ignore:
+      # The documentation corpus of the sukaan-docs history, which lands at docs/docs/ .
+      # docs/scripts/** is deliberately NOT ignored: two gates live there.
+      - "docs/docs/**"
+      - "**/*.md"
+  pull_request:
+    paths-ignore:
+      - "docs/docs/**"
+      - "**/*.md"
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22"
+  PNPM_VERSION: "9.15.4"
+  # ADR-053's amendment: 3.14.7 is what produced the current money-verdict list, read from the
+  # interpreter. It is pinned, not a range.
+  PYTHON_VERSION: "3.14.7"
+  POSTGRES_URL: postgresql://sukaan:sukaan@localhost:5432/sukaan_ci
+  MONGO_URL: mongodb://localhost:27017/sukaan_ci?replicaSet=rs0
+  TURBO_TELEMETRY_DISABLED: "1"
+  DO_NOT_TRACK: "1"
+
+jobs:
+  gate:
+    name: Gates on real Postgres 16 and a mongod replica set
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sukaan
+          POSTGRES_PASSWORD: sukaan
+          POSTGRES_DB: sukaan_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sukaan -d sukaan_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      # ---------------------------------------------------------------- checkout and toolchains
+      - name: Check out the whole history
+        uses: actions/checkout@v4
+        with:
+          # NOT fetch-depth: 2. The web diff guard compares against phase-0/screens, and the
+          # golden master stamps `git rev-parse --short HEAD`; a shallow clone starves both.
+          fetch-depth: 0
+
+      - name: Install pnpm ${{ env.PNPM_VERSION }}
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          run_install: false
+
+      - name: Install Node ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install Python ${{ env.PYTHON_VERSION }} (pinned - one gate is Python until ticket 34)
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Record the toolchain versions this verdict was produced with
+        run: |
+          set -euo pipefail
+          node --version
+          pnpm --version
+          python --version
+          git --version
+          pwsh --version
+          echo "runner=${{ runner.os }} ${{ runner.arch }}"
+
+      - name: Install dependencies with a frozen lockfile
+        run: pnpm install --frozen-lockfile
+
+      # ------------------------------------------------------------------------- the databases
+      - name: Install the Postgres client
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-client
+
+      - name: Prove the Postgres service is really PostgreSQL 16, then run the real migrations
+        env:
+          DATABASE_URL: ${{ env.POSTGRES_URL }}
+        run: |
+          set -euo pipefail
+          version="$(psql "$DATABASE_URL" -tAc 'SHOW server_version')"
+          echo "server_version=$version"
+          case "$version" in
+            16.*) : ;;
+            *) echo "::error::the service is not PostgreSQL 16; the verdict would be about a different database"; exit 1 ;;
+          esac
+          if [ -d apps/api/prisma/migrations ] && [ -n "$(ls -A apps/api/prisma/migrations)" ]; then
+            echo "applying apps/api/prisma/migrations"
+            pnpm --filter ./apps/api exec prisma migrate deploy
+          else
+            # P3 creates the Postgres migrations; until then the schema provider is still mongodb.
+            # This is NOT a skip: real SQL runs against the real server and its failure fails the
+            # step, so the service and the client are proved on every run from today.
+            echo "::notice::no apps/api/prisma/migrations yet (P3 creates them); applying .github/sql/ci-smoke.sql instead"
+            psql -v ON_ERROR_STOP=1 "$DATABASE_URL" -f .github/sql/ci-smoke.sql
+          fi
+
+      - name: Start a mongod replica set
+        run: |
+          set -euo pipefail
+          # A `services:` container cannot be given `mongod --replSet`: the services block has no
+          # way to override the image command. So mongod runs as a step instead, and the replica
+          # set is initiated with localhost:27017 as its member, which is the address the runner
+          # also uses - a seed list that advertises any other host is unreachable from here.
+          docker run -d --name mongod -p 27017:27017 mongo:8.0 \
+            mongod --replSet rs0 --bind_ip_all
+          for i in $(seq 1 60); do
+            if docker exec mongod mongosh --quiet --eval 'db.runCommand({ ping: 1 })' >/dev/null 2>&1; then
+              break
+            fi
+            if [ "$i" = 60 ]; then echo "::error::mongod never answered a ping"; exit 1; fi
+            sleep 2
+          done
+          docker exec mongod mongosh --quiet --eval \
+            'rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "localhost:27017" }] })'
+          docker exec mongod mongosh --quiet --eval \
+            'for (let i = 0; i < 60; i++) { if (db.hello().isWritablePrimary) { quit(0); } sleep(1000); } quit(1);'
+          docker exec mongod mongosh --quiet --eval \
+            'if (!db.hello().setName) { quit(1); } print("replica set " + db.hello().setName + " primary");'
+
+      # ------------------------------------------------------- the four verdicts, one per step
+      # `--force` on every gate run: a green gate that replayed from a cache never ran (ADR-053).
+      - name: Lint
+        run: pnpm exec turbo run lint --force
+
+      - name: Type-check
+        run: pnpm exec turbo run type-check --force
+
+      - name: Test
+        env:
+          DATABASE_URL: ${{ env.POSTGRES_URL }}
+          MONGO_URL: ${{ env.MONGO_URL }}
+          MONGODB_URI: ${{ env.MONGO_URL }}
+        run: pnpm exec turbo run test --force
+
+      - name: Build
+        run: pnpm exec turbo run build
+
+      # -------------------------------------------------------------------- the standing gates
+      - name: Gate - no turbo task that decides a verdict is cached
+        run: node scripts/check-no-cached-gates.mjs
+
+      - name: Gate - and the plant proves that check would notice
+        run: node scripts/prove-no-cached-gates.mjs
+
+      - name: Gate - the money-verdict list covers the schema (Python, until ticket 34)
+        run: |
+          set -euo pipefail
+          # The scripts live in the sukaan-docs history, which lands at docs/ .
+          # `-I` on every invocation, because these scripts invoke each other that way.
+          # NOTE FOR TICKET 10: extract.py reads `<repo>:prisma/schema.prisma`. In the monorepo the
+          # schema is at apps/api/prisma/schema.prisma, so SCHEMA_PATH has to be repointed there.
+          # Until it is, this gate exits 2 - "could not run" - and the step is red. That is the
+          # intended behaviour: a gate that cannot answer must say so and fail.
+          python -I docs/scripts/money-verdicts/check.py --repo . --ref "${{ github.sha }}" \
+            --report money-verdicts-report.json
+
+      - name: Gate - and its prover
+        run: python -I docs/scripts/money-verdicts/prove-check.py --repo . --ref "${{ github.sha }}"
+
+      - name: Gate - the owner queue (PowerShell, in the docs history)
+        shell: pwsh
+        run: |
+          # queue-has-next.ps1 is read by its exit code and its one line, never by a grep over
+          # QUEUE.md - a grep also matches superseded sections and reports the wrong number.
+          ./docs/scripts/owner-loop/prove-queue-has-next.ps1
+
+      - name: Upload the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-reports
+          path: |
+            money-verdicts-report.json
+            **/gate-report*.json
+          if-no-files-found: ignore
+
+      - name: Stop mongod
+        if: always()
+        run: docker rm -f mongod

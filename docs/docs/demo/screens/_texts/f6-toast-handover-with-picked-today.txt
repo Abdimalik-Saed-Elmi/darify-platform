@@ -1,0 +1,2 @@
+Handover failed
+The transfer date is in the future. Record the handover on or after the day the Unit changes hands.

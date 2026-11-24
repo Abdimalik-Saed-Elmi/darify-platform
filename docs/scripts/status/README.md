@@ -1,0 +1,1 @@
+Status page: run `node scripts/status/generate.mjs` from the repo root to regenerate `docs/status/index.html` from the docs and the local git refs (plain Node, no dependencies; never edit the page by hand).

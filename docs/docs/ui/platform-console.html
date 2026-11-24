@@ -1,0 +1,233 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+:root{--g:#0F6B5F;--g2:#0C5A50;--gl:#E8F4F1;--mint:#6FD6C3;--ink:#0B1420;--ink2:#15222E;
+ --t1:#17242F;--t2:#52657A;--t3:#8496A6;--line:#E4EAEF;--soft:#F6F8FA;
+ --warn:#A9710C;--warnbg:#FDF4E5;--bad:#B4473A;--badbg:#FBEDEB;--ok:#1B7A5A;--okbg:#E9F5EF;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter Display','Inter',sans-serif;font-size:13px;color:var(--t1);background:var(--soft);
+ -webkit-font-smoothing:antialiased;display:flex;width:1440px;min-height:980px}
+.num{font-variant-numeric:tabular-nums}
+/* sidebar */
+aside{width:216px;background:var(--ink);flex:none;padding:16px 0 0;display:flex;flex-direction:column}
+.brand{padding:0 16px 18px;display:flex;align-items:center}
+.sh{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#64798C;font-weight:700;
+ padding:0 16px;margin:16px 0 6px}
+.nv{display:flex;align-items:center;gap:10px;padding:7px 16px;color:#D3DEE7;font-weight:500}
+.nv svg{opacity:.75}
+.nv.on{background:linear-gradient(90deg,var(--g),#157f70);color:#fff;border-radius:7px;margin:0 8px;
+ padding:7px 8px;font-weight:650}
+.nv.on svg{opacity:1}
+.nv .ct{margin-left:auto;font-size:10.5px;background:#1E2E3C;color:#9FB3C4;padding:1px 6px;border-radius:9px}
+.nv.on .ct{background:rgba(255,255,255,.2);color:#fff}
+.sfoot{margin-top:auto;border-top:1px solid #1C2A38;padding:12px 16px;display:flex;align-items:center;gap:9px}
+.av{width:28px;height:28px;border-radius:50%;background:var(--mint);color:#06261F;display:flex;
+ align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.sfoot b{display:block;font-size:12px;color:#E6EDF3;font-weight:600}
+.sfoot span{display:block;font-size:10px;color:#7E93A5}
+/* main */
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{height:58px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;
+ gap:14px;padding:0 22px}
+.crumb{font-size:14px;font-weight:650;letter-spacing:-.01em}
+.srch{margin-left:12px;flex:1;max-width:330px;height:32px;border:1px solid var(--line);border-radius:8px;
+ display:flex;align-items:center;gap:8px;padding:0 10px;color:var(--t3);font-size:12.5px;background:var(--soft)}
+.sp{flex:1}
+.bell{width:32px;height:32px;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;
+ justify-content:center;position:relative}
+.bell i{position:absolute;top:-5px;right:-5px;background:var(--bad);color:#fff;font-size:9.5px;font-weight:700;
+ min-width:16px;height:16px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-style:normal}
+.pf{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:20px;padding:3px 10px 3px 3px}
+.pf .a{width:26px;height:26px;border-radius:50%;background:var(--g);color:#fff;display:flex;align-items:center;
+ justify-content:center;font-size:11px;font-weight:700}
+.pf b{font-size:12px;font-weight:650;display:block;line-height:1.15}
+.pf span{font-size:9.5px;color:var(--t3)}
+.body{padding:20px 22px 26px;overflow:hidden}
+h1{font-size:19px;letter-spacing:-.02em;font-weight:700}
+.sub{font-size:12.5px;color:var(--t2);margin-top:3px}
+.seg{display:flex;background:#EDF1F5;border-radius:8px;padding:2px;gap:2px;margin-left:auto}
+.seg span{font-size:12px;font-weight:600;color:var(--t2);padding:5px 11px;border-radius:6px}
+.seg span.on{background:#fff;color:var(--t1);box-shadow:0 1px 2px rgba(11,20,32,.08)}
+.hrow{display:flex;align-items:center;margin-bottom:16px}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.st{background:#fff;border:1px solid var(--line);border-radius:11px;padding:14px 15px}
+.st u{display:block;text-decoration:none;font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+ color:var(--t3);font-weight:700}
+.st b{display:block;font-size:25px;letter-spacing:-.03em;margin-top:7px;line-height:1}
+.st .d{font-size:11.5px;color:var(--t2);margin-top:6px}
+.st .d em{font-style:normal;font-weight:650}
+.up{color:var(--ok)}.dn{color:var(--bad)}
+.spark{display:flex;gap:2.5px;align-items:flex-end;height:26px;margin-top:9px}
+.spark i{flex:1;background:var(--gl);border-radius:2px}
+.spark i.f{background:var(--g)}
+/* three columns */
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.ch{padding:11px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.ch b{font-size:13px;font-weight:650;letter-spacing:-.01em}
+.ch .n{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:9px}
+.ch a{margin-left:auto;font-size:11.5px;color:var(--g);font-weight:600;text-decoration:none}
+.it{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid #F0F4F7}
+.it:last-child{border-bottom:none}
+.it .ic{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex:none}
+.it b{display:block;font-size:12.5px;font-weight:600}
+.it span{display:block;font-size:11px;color:var(--t3);margin-top:1px}
+.it .r{margin-left:auto;text-align:right;font-size:11.5px;font-weight:650;white-space:nowrap}
+.it .r em{font-style:normal;display:block;font-size:10px;color:var(--t3);font-weight:500;margin-top:1px}
+/* table */
+.tbl{background:#fff;border:1px solid var(--line);border-radius:11px;margin-top:14px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);
+ font-weight:700;padding:9px 14px;background:var(--soft);border-bottom:1px solid var(--line)}
+td{padding:10px 14px;border-bottom:1px solid #F0F4F7;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+.co{display:flex;align-items:center;gap:9px}
+.co .m{width:26px;height:26px;border-radius:7px;background:var(--gl);color:var(--g2);display:flex;
+ align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.co b{font-size:12.5px;font-weight:650;display:block}
+.co span{font-size:10.5px;color:var(--t3)}
+.mod{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.04em;padding:2px 6px;
+ border-radius:5px;background:#EEF3F7;color:#50657A;margin-right:3px}
+.mod.p{background:var(--gl);color:var(--g2)}
+.pill{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:9px}
+.bar{height:5px;border-radius:3px;background:#EAEFF4;overflow:hidden;width:70px;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--g);border-radius:3px}
+.bar i.over{background:var(--warn)}
+.r{text-align:right}
+</style></head><body>
+
+<aside>
+  <div class="brand"><svg viewBox="26 18 285.9 92" height="26"><path fill="#6FD6C3" fill-rule="evenodd" d="M26 18 H64 C90 18 108 38 108 64 C108 90 90 110 64 110 H26 Z M43.5 44 h13 v13 h-13 Z M43.5 62 h13 v13 h-13 Z M61.5 44 h13 v13 h-13 Z M61.5 62 h13 v13 h-13 Z M79.5 44 h13 v13 h-13 Z M79.5 62 h13 v13 h-13 Z M60.5 82 h15 v18 h-15 Z"/><g transform="translate(132.0,89.8) scale(0.034577)"><path fill="#6FD6C3" d="M627.0 0C1083.0 0 1356.0 -286 1356.0 -747C1356.0 -1205 1081.0 -1490 638.0 -1490H124.0V0ZM388.0 -226V-1264H621.0C935.0 -1264 1089.0 -1075 1089.0 -747C1089.0 -416 937.0 -226 613.0 -226Z M1790.32 17C1962.32 17 2051.3199999999997 -55 2101.3199999999997 -149H2105.3199999999997V0H2353.3199999999997V-720C2353.3199999999997 -940 2190.3199999999997 -1077 1915.32 -1077C1639.32 -1077 1467.32 -938 1455.32 -728H1698.32C1705.32 -817 1787.32 -881 1910.32 -881C2031.32 -881 2103.3199999999997 -817 2103.3199999999997 -727V-719C2103.3199999999997 -647 2036.32 -644 1840.32 -622C1622.32 -599 1425.32 -540 1425.32 -300C1425.32 -89 1580.32 17 1790.32 17ZM1852.32 -170C1742.32 -170 1671.32 -219 1671.32 -302C1671.32 -398 1763.32 -437 1871.32 -453C1975.32 -469 2073.3199999999997 -485 2104.3199999999997 -505V-391C2104.3199999999997 -268 2017.32 -170 1852.32 -170Z M2504.64 0H2756.64V-598C2756.64 -763 2849.64 -846 2969.64 -846C3019.64 -846 3069.64 -841 3088.64 -838V-1062C3068.64 -1064 3040.64 -1066 3006.64 -1066C2870.64 -1066 2789.64 -1002 2750.64 -881H2747.64V-1056H2504.64Z"/><path fill="#FFFFFF" d="M3161.96 0H3413.96V-1056H3161.96ZM3287.96 -1213C3373.96 -1213 3438.96 -1275 3438.96 -1357C3438.96 -1438 3373.96 -1500 3287.96 -1500C3201.96 -1500 3136.96 -1438 3136.96 -1357C3136.96 -1275 3201.96 -1213 3287.96 -1213Z M4129.280000000001 -1056H3914.28V-1168C3914.28 -1254 3946.28 -1287 4032.28 -1287H4129.280000000001V-1490H3982.28C3773.28 -1490 3661.28 -1392 3661.28 -1210V-1056H3471.28V-853H3661.28V0H3914.28V-853H4129.280000000001Z M4228.6 418H4393.6C4546.6 418 4650.6 339 4713.6 174L5185.6 -1056H4921.6L4728.6 -506C4701.6 -428 4676.6 -350 4652.6 -272C4628.6 -350 4602.6 -428 4576.6 -506L4382.6 -1056H4115.6L4522.6 -6L4483.6 96C4453.6 179 4421.6 213 4353.6 213H4228.6Z"/></g></svg></div>
+  <div class="sh">Platform</div>
+  <a class="nv on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h7V3H3zM14 21h7v-9h-7zM14 9h7V3h-7zM3 21h7v-6H3z"/></svg>Dashboard</a>
+  <a class="nv"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V8l8-5 8 5v13M4 21h16M9 21v-6h6v6"/></svg>Companies<span class="ct">34</span></a>
+  <a class="nv"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0M17 11h4M19 9v4"/></svg>Users</a>
+  <a class="nv"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18v12H3zM3 11h18M8 15h4"/></svg>Plans &amp; billing</a>
+  <div class="sh">Analytics &amp; support</div>
+  <a class="nv"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports</a>
+  <a class="nv"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a7 7 0 0 0-7 7v4l-2 3h18l-2-3v-4a7 7 0 0 0-7-7zM10 20a2 2 0 0 0 4 0"/></svg>Alarms<span class="ct">7</span></a>
+  <a class="nv"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v13H4zM4 9h16M8 13h8"/></svg>Audit log</a>
+  <div class="sh">Configuration</div>
+  <a class="nv"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Settings</a>
+  <div class="sfoot"><div class="av">SP</div><div><b>Sukaan platform</b><span>Global admin</span></div></div>
+</aside>
+
+<main>
+  <div class="top">
+    <div class="crumb">Platform</div>
+    <div class="srch"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search companies, users, invoices…</div>
+    <div class="sp"></div>
+    <div class="bell"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#52657A" stroke-width="2"><path d="M12 3a7 7 0 0 0-7 7v4l-2 3h18l-2-3v-4a7 7 0 0 0-7-7zM10 20a2 2 0 0 0 4 0"/></svg><i>7</i></div>
+    <div class="pf"><div class="a">A</div><div><b>Ahmed</b><span>Global admin</span></div></div>
+  </div>
+
+  <div class="body">
+    <div class="hrow">
+      <div><h1>Good morning, Ahmed</h1>
+      <div class="sub">34 companies · 4 joined this month · 2 trials end this week</div></div>
+      <div class="seg"><span class="on">This month</span><span>Quarter</span><span>Year</span></div>
+    </div>
+
+    <div class="stats">
+      <div class="st"><u>Recurring revenue</u><b class="num">$4,250</b>
+        <div class="d"><em class="up">+$350</em> on last month</div>
+        <div class="spark"><i style="height:38%"></i><i style="height:45%"></i><i style="height:42%"></i><i style="height:56%"></i><i style="height:61%"></i><i style="height:58%"></i><i style="height:72%"></i><i style="height:69%"></i><i style="height:80%"></i><i style="height:86%"></i><i style="height:92%"></i><i class="f" style="height:100%"></i></div></div>
+      <div class="st"><u>Companies</u><b class="num">34</b>
+        <div class="d"><em class="up">+4</em> this month · <em>1</em> switched off</div>
+        <div class="spark"><i style="height:52%"></i><i style="height:55%"></i><i style="height:58%"></i><i style="height:58%"></i><i style="height:64%"></i><i style="height:67%"></i><i style="height:70%"></i><i style="height:74%"></i><i style="height:79%"></i><i style="height:85%"></i><i style="height:91%"></i><i class="f" style="height:100%"></i></div></div>
+      <div class="st"><u>In trial</u><b class="num">5</b>
+        <div class="d"><em class="dn">2</em> end within 7 days</div>
+        <div class="spark"><i style="height:30%"></i><i style="height:48%"></i><i style="height:36%"></i><i style="height:52%"></i><i style="height:44%"></i><i style="height:60%"></i><i style="height:48%"></i><i style="height:66%"></i><i style="height:55%"></i><i style="height:72%"></i><i style="height:60%"></i><i class="f" style="height:83%"></i></div></div>
+      <div class="st"><u>Past due</u><b class="num">3</b>
+        <div class="d"><em class="dn">$450</em> outstanding · oldest 21 days</div>
+        <div class="spark"><i style="height:22%"></i><i style="height:18%"></i><i style="height:30%"></i><i style="height:26%"></i><i style="height:34%"></i><i style="height:28%"></i><i style="height:40%"></i><i style="height:33%"></i><i style="height:46%"></i><i style="height:38%"></i><i style="height:52%"></i><i class="f" style="height:58%"></i></div></div>
+    </div>
+
+    <div class="cols">
+      <div class="card">
+        <div class="ch"><b>Needs attention</b><span class="n" style="background:var(--warnbg);color:var(--warn)">6</span><a>See all</a></div>
+        <div class="it"><div class="ic" style="background:var(--warnbg);color:var(--warn)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/></svg></div>
+          <div><b>Hamar Homes</b><span>Trial ends in 2 days</span></div><div class="r">Growth<em>no plan yet</em></div></div>
+        <div class="it"><div class="ic" style="background:var(--warnbg);color:var(--warn)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/></svg></div>
+          <div><b>Banadir Estates</b><span>Trial ends in 5 days</span></div><div class="r">Starter<em>no plan yet</em></div></div>
+        <div class="it"><div class="ic" style="background:var(--badbg);color:var(--bad)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v5M12 17h.01M10.3 3.9 2.6 17.3A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.7L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
+          <div><b>Dayax Holdings</b><span>Invoice 21 days past due</span></div><div class="r">$200<em>since 28 Oct</em></div></div>
+        <div class="it"><div class="ic" style="background:#EEF3F7;color:#50657A">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3a7 7 0 0 0-7 7v4l-2 3h18l-2-3v-4a7 7 0 0 0-7-7z"/></svg></div>
+          <div><b>Shabelle Property</b><span>Nobody signed in for 34 days</span></div><div class="r">$100<em>since Jun</em></div></div>
+      </div>
+
+      <div class="card">
+        <div class="ch"><b>Opportunity</b><span class="n" style="background:var(--okbg);color:var(--ok)">4</span><a>See all</a></div>
+        <div class="it"><div class="ic" style="background:var(--gl);color:var(--g2)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20V10M10 20V4M16 20v-7"/></svg></div>
+          <div><b>Dayax Holdings</b><span>9 buildings on a 5 allowance</span></div><div class="r">+$20<em>$200 → $220</em></div></div>
+        <div class="it"><div class="ic" style="background:var(--gl);color:var(--g2)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20V10M10 20V4M16 20v-7"/></svg></div>
+          <div><b>Jazeera Group</b><span>6 buildings on a 5 allowance</span></div><div class="r">+$5<em>$150 → $155</em></div></div>
+        <div class="it"><div class="ic" style="background:var(--gl);color:var(--g2)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></div>
+          <div><b>Hodan Realty</b><span>Real Estate only · asks about rent</span></div><div class="r">+$100<em>add PM</em></div></div>
+        <div class="it"><div class="ic" style="background:var(--gl);color:var(--g2)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></div>
+          <div><b>Marka Towers</b><span>5 of 5 buildings used</span></div><div class="r">watch<em>next month</em></div></div>
+      </div>
+
+      <div class="card">
+        <div class="ch"><b>Health</b><span class="n" style="background:var(--badbg);color:var(--bad)">7</span><a>See all</a></div>
+        <div class="it"><div class="ic" style="background:var(--badbg);color:var(--bad)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v5M12 17h.01M10.3 3.9 2.6 17.3A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.7L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
+          <div><b>Posting failure</b><span>Dayax Holdings · levy run</span></div><div class="r">09:07<em>not seen</em></div></div>
+        <div class="it"><div class="ic" style="background:var(--badbg);color:var(--bad)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v5M12 17h.01M10.3 3.9 2.6 17.3A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.7L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
+          <div><b>Scheduled job failed</b><span>auto-generate-invoices</span></div><div class="r">06:00<em>2 companies</em></div></div>
+        <div class="it"><div class="ic" style="background:var(--warnbg);color:var(--warn)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg></div>
+          <div><b>Payment gateway slow</b><span>WaafiPay · 4 retries</span></div><div class="r">11:42<em>recovered</em></div></div>
+        <div class="it"><div class="ic" style="background:#EEF3F7;color:#50657A">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m5 13 4 4L19 7"/></svg></div>
+          <div><b>All other services</b><span>No alarms in 24 hours</span></div><div class="r">—<em>&nbsp;</em></div></div>
+      </div>
+    </div>
+
+    <div class="tbl">
+      <table>
+        <tr><th style="width:230px">Company</th><th>Modules</th><th>Buildings</th><th>Status</th>
+        <th>Last active</th><th class="r">Monthly</th></tr>
+        <tr><td><div class="co"><div class="m">DH</div><div><b>Dayax Holdings</b><span>Mogadishu · since Jun 2026</span></div></div></td>
+          <td><span class="mod p">PM</span><span class="mod p">ASSOC</span><span class="mod">RE</span></td>
+          <td><span class="num">9</span> <span style="color:var(--t3)">/ 5</span><div class="bar"><i class="over" style="width:100%"></i></div></td>
+          <td><span class="pill" style="background:var(--badbg);color:var(--bad)">Past due</span></td>
+          <td style="color:var(--t2)" class="num">Today, 08:12</td>
+          <td class="r num" style="font-weight:650">$220</td></tr>
+        <tr><td><div class="co"><div class="m">HH</div><div><b>Hamar Homes</b><span>Mogadishu · since Nov 2026</span></div></div></td>
+          <td><span class="mod p">ASSOC</span></td>
+          <td><span class="num">2</span> <span style="color:var(--t3)">/ 5</span><div class="bar"><i style="width:40%"></i></div></td>
+          <td><span class="pill" style="background:var(--warnbg);color:var(--warn)">Trial · 2 days</span></td>
+          <td style="color:var(--t2)" class="num">Today, 07:40</td>
+          <td class="r num" style="font-weight:650">$50</td></tr>
+        <tr><td><div class="co"><div class="m">JG</div><div><b>Jazeera Group</b><span>Hargeisa · since Mar 2026</span></div></div></td>
+          <td><span class="mod p">PM</span><span class="mod p">RE</span></td>
+          <td><span class="num">6</span> <span style="color:var(--t3)">/ 5</span><div class="bar"><i class="over" style="width:100%"></i></div></td>
+          <td><span class="pill" style="background:var(--okbg);color:var(--ok)">Active</span></td>
+          <td style="color:var(--t2)" class="num">Yesterday</td>
+          <td class="r num" style="font-weight:650">$155</td></tr>
+        <tr><td><div class="co"><div class="m">HR</div><div><b>Hodan Realty</b><span>Mogadishu · since Sep 2026</span></div></div></td>
+          <td><span class="mod p">RE</span></td>
+          <td><span class="num">3</span> <span style="color:var(--t3)">/ 5</span><div class="bar"><i style="width:60%"></i></div></td>
+          <td><span class="pill" style="background:var(--okbg);color:var(--ok)">Active</span></td>
+          <td style="color:var(--t2)" class="num">Today, 09:55</td>
+          <td class="r num" style="font-weight:650">$50</td></tr>
+        <tr><td><div class="co"><div class="m">SP</div><div><b>Shabelle Property</b><span>Kismayo · since Jun 2026</span></div></div></td>
+          <td><span class="mod p">PM</span></td>
+          <td><span class="num">4</span> <span style="color:var(--t3)">/ 5</span><div class="bar"><i style="width:80%"></i></div></td>
+          <td><span class="pill" style="background:#EEF3F7;color:#50657A">Silent 34 days</span></td>
+          <td style="color:var(--t2)" class="num">15 Oct</td>
+          <td class="r num" style="font-weight:650">$100</td></tr>
+      </table>
+    </div>
+  </div>
+</main>
+</body></html>

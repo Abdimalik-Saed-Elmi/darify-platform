@@ -1,0 +1,10 @@
+Cancel payment LRC-2026-00008?
+
+$100.00 comes back out of the association's Cash & Bank Account and the levies it paid are reopened.
+
+The payment stays on record as Cancelled with your reason.
+
+Reason
+Keep
+Cancel payment
+Close

@@ -1,0 +1,29 @@
+{
+  "name": "@sukaan/eslint-config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ESLint 9 flat configs. base.mjs for anything, node.mjs for apps/api, next.mjs for apps/web.",
+  "exports": {
+    "./base.mjs": "./base.mjs",
+    "./node.mjs": "./node.mjs",
+    "./next.mjs": "./next.mjs"
+  },
+  "files": [
+    "base.mjs",
+    "node.mjs",
+    "next.mjs"
+  ],
+  "scripts": {
+    "build": "node ./validate.mjs",
+    "type-check": "node ./validate.mjs"
+  },
+  "dependencies": {
+    "@eslint/js": "^9.17.0",
+    "globals": "^15.14.0",
+    "typescript-eslint": "^8.18.2"
+  },
+  "peerDependencies": {
+    "eslint": "^9.17.0"
+  }
+}

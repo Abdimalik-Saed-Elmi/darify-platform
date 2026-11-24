@@ -1,0 +1,6 @@
+{
+  "$comment": "Root tsconfig. It compiles nothing - each package and app owns its own. It exists so an editor opening a loose file at the root resolves the same options the packages use.",
+  "extends": "@sukaan/tsconfig/base.json",
+  "files": [],
+  "include": []
+}

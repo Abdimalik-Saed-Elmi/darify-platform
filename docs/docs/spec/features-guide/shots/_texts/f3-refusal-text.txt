@@ -1,0 +1,2 @@
+Error
+Participation Quotas refused: Quotas sum to 7000 basis points; they must sum to exactly 10000.
