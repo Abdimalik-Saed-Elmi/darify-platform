@@ -131,22 +131,23 @@ A dated grant to a User of one role in one Module over one scope (Company, Prope
 _Avoid_: Staff assignment, user role (reserved for the platform-level login type)
 
 **Entitlement**:
-A Company's dated right to use a Module. It has a source (plan, add-on, trial, manual override or grandfathered) and a status (trial, active, past due, read-only, suspended or archived). Every change to it is kept, with who made it and why.
+A Company's dated right to use a Module. It has a source (plan, add-on, trial, manual override or grandfathered) and a status: five - trial, active, past due, suspended or archived. `read_only` is a sixth that can no longer be set. Every change to it is kept, with who made it and why.
 _Avoid_: Licence, subscription (a subscription is what pays for Entitlements)
 
 **Current Use**:
-What a Company can do with a Module right now: full, read-only or none. It follows from the Entitlement's status and dates, and can differ from what the Company is entitled to.
-_Avoid_: Access level, plan
+What a Company can do with a Module right now: **full or none**. It follows from the Entitlement's status and never from a date - no date reduces what a Company can do. A Module at none is absent everywhere and refuses every request, GET included. Read-only was withdrawn on 2026-11-16 (Brief 22 item 1, `697ba14`): a row that still holds it reads as full, under the reason word `READ_ONLY_WITHDRAWN`.
+_Avoid_: Access level, plan, read-only
 
 **Import Run**:
 One upload of a spreadsheet: which sheet, the file's name, how many rows it held, how many records were created, the outcome, and who did it. Create-only, so there is never an update to record. A dry run is not one - it changes nothing.
 _Avoid_: Import job, batch (nothing is queued; the upload is answered in the request)
 
-**Wind-down Period**:
-The time after a Module is switched off during which the Company may still settle existing money (collect, pay out, reverse) but not create new business. After it ends, the Module is read-only.
-_Avoid_: Grace period (ambiguous with invoice grace)
+**Settlement Precondition**:
+What must be true before a Module can be switched off: that it holds no unsettled money - no undrawn deposit, no outstanding Owner balance, no open Fund position. A switch-off that would strand money is refused, and the refusal names what is unsettled (ADR-058).
+_Avoid_: Wind-down Period (withdrawn - that was a state, this is a condition), grace period
 
 ## Flagged ambiguities
 
 - "Head office" is a label on a Building. It says nothing about who owns the Units in it.
 - "Service charge" has meant the Company's fee in the existing system. It must never be used for a Levy. Resolved: the fee is a **Management Charge** (see ADR-002).
+- **Tenant** is a party to a Lease, never a client organisation. The archive reviewed on 24 November uses `Tenant` for a client organisation and "tenancy" for company isolation; in this glossary that is a **Company**, and the P5 guard is a **Company-scope guard**.

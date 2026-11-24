@@ -1,0 +1,723 @@
+{
+  "$comment": "One verdict per Float field, for ticket 07 and ADR-056. Guarded by check.py: a field added to the schema without a verdict here reddens the gate. Scales: MONEY = integer minor units; RATE = integer micro-units (1e-6 of the currency unit, i.e. 1e-4 of a minor unit); BASIS_POINTS = integer, 10000 = 100%; QUANTITY = integer millionths of the named unit, because the live code rounds quantities to 1e-6 (roundQuantity, src/services/stock/stock-rules.ts:28) and treats 1e-6 as the is-it-empty tolerance (QUANTITY_EPSILON); GEO = integer hundred-millionths of a degree (1e-8), because pins are validated to 8 decimal places (MAX_COORDINATE_DECIMALS, src/areas/core/address/coordinates.ts:26) and coordinateDecimals records the precision they were typed to; SPLIT = two columns plus a CHECK, never one.",
+  "measured_ref": "origin/phase-0/boundaries",
+  "measured_sha": "324c21ccc1ad93e56ff89ffe5ef6a4f425d387d9",
+  "count": 169,
+  "verdicts": {
+    "Account.balance": {
+      "verdict": "MONEY"
+    },
+    "Account.openingBalance": {
+      "verdict": "MONEY"
+    },
+    "AccountTransaction.amount": {
+      "verdict": "MONEY"
+    },
+    "AccountTransaction.balanceAfter": {
+      "verdict": "MONEY"
+    },
+    "Address.coordinateAccuracyM": {
+      "verdict": "QUANTITY",
+      "reason": "A length in metres, not money and not a currency rate. Scaled as a quantity.",
+      "unit": "metres"
+    },
+    "Address.latitude": {
+      "verdict": "GEO"
+    },
+    "Address.longitude": {
+      "verdict": "GEO"
+    },
+    "Allowance.amount": {
+      "verdict": "MONEY",
+      "reason": "HrmAmountType admits exactly one value, FIXED_AMOUNT, so this is not polymorphic today. The enum is a seam for a percentage that was never added; if one is added, this becomes a SPLIT."
+    },
+    "BankDeposit.amount": {
+      "verdict": "MONEY"
+    },
+    "BulkUtilityBill.balance": {
+      "verdict": "MONEY"
+    },
+    "BulkUtilityBill.buyingRate": {
+      "verdict": "RATE",
+      "reason": "The buying rate snapshotted for the suggested total: suggestedTotal = usage x buyingRate.",
+      "unit": "currency per metered unit"
+    },
+    "BulkUtilityBill.paidAmount": {
+      "verdict": "MONEY"
+    },
+    "BulkUtilityBill.suggestedTotal": {
+      "verdict": "MONEY"
+    },
+    "BulkUtilityBill.totalAmount": {
+      "verdict": "MONEY"
+    },
+    "BulkUtilityBill.usage": {
+      "verdict": "QUANTITY",
+      "unit": "metered units (kWh, m3)"
+    },
+    "BulkUtilityBillPayment.amount": {
+      "verdict": "MONEY"
+    },
+    "BulkUtilityBillPayment.billBalanceAfter": {
+      "verdict": "MONEY"
+    },
+    "CompanyOverride.amount": {
+      "verdict": "MONEY"
+    },
+    "CompanyOverride.percent": {
+      "verdict": "BASIS_POINTS",
+      "reason": "The one percentage among the 169. CompanyOverride already carries amount and percent as separate columns - the shape the four SPLIT fields are being moved to."
+    },
+    "Deduction.amount": {
+      "verdict": "MONEY",
+      "reason": "HrmAmountType admits exactly one value, FIXED_AMOUNT. See Allowance.amount."
+    },
+    "Expense.amount": {
+      "verdict": "MONEY"
+    },
+    "FinancialPayment.allocatedDeposit": {
+      "verdict": "MONEY"
+    },
+    "FinancialPayment.allocatedElectricity": {
+      "verdict": "MONEY"
+    },
+    "FinancialPayment.allocatedRent": {
+      "verdict": "MONEY"
+    },
+    "FinancialPayment.allocatedWaste": {
+      "verdict": "MONEY"
+    },
+    "FinancialPayment.allocatedWater": {
+      "verdict": "MONEY"
+    },
+    "FinancialPayment.amount": {
+      "verdict": "MONEY"
+    },
+    "FinancialPayment.billedAmount": {
+      "verdict": "MONEY"
+    },
+    "FinancialPayment.discountValue": {
+      "verdict": "SPLIT",
+      "discriminator": "FinancialPayment.discountType",
+      "discriminator_type": "DiscountType (NONE | FIXED | PERCENTAGE)",
+      "reason": "Either a per cent or a fixed discount, and NONE is a third state meaning the column should not be read at all."
+    },
+    "InventoryItem.buyingUnitSize": {
+      "verdict": "QUANTITY",
+      "unit": "stock units (the item's own base unit; buyingUnitSize is a conversion factor)"
+    },
+    "InventoryItem.minimumStockLevel": {
+      "verdict": "QUANTITY",
+      "unit": "stock units (the item's own base unit; buyingUnitSize is a conversion factor)"
+    },
+    "InventoryItem.quantityOnHand": {
+      "verdict": "QUANTITY",
+      "unit": "stock units (the item's own base unit; buyingUnitSize is a conversion factor)"
+    },
+    "InventoryStockReceipt.balanceAfter": {
+      "verdict": "QUANTITY",
+      "reason": "Called a balance, and it is a stock balance in units, not money. Every other balanceAfter in the schema is money.",
+      "unit": "stock units (the item's own base unit; buyingUnitSize is a conversion factor)"
+    },
+    "InventoryStockReceipt.quantityReceived": {
+      "verdict": "QUANTITY",
+      "unit": "stock units (the item's own base unit; buyingUnitSize is a conversion factor)"
+    },
+    "InventoryUsage.balanceAfter": {
+      "verdict": "QUANTITY",
+      "reason": "A stock balance in units, not money.",
+      "unit": "stock units (the item's own base unit; buyingUnitSize is a conversion factor)"
+    },
+    "InventoryUsage.quantityUsed": {
+      "verdict": "QUANTITY",
+      "unit": "stock units (the item's own base unit; buyingUnitSize is a conversion factor)"
+    },
+    "InventoryUsage.totalCost": {
+      "verdict": "MONEY",
+      "reason": "Its own comment says '(money)'; the Stock Batch draws are the source of truth."
+    },
+    "InventoryUsage.unitCost": {
+      "verdict": "RATE",
+      "reason": "A cost per unit drawn, against a fractional quantity. Legacy: new usages draw from Stock Batches instead, but the column still holds values.",
+      "unit": "currency per stock unit"
+    },
+    "Invoice.balance": {
+      "verdict": "MONEY"
+    },
+    "Invoice.electricityAmount": {
+      "verdict": "MONEY"
+    },
+    "Invoice.paidAmount": {
+      "verdict": "MONEY"
+    },
+    "Invoice.rentAmount": {
+      "verdict": "MONEY"
+    },
+    "Invoice.securityDepositAmount": {
+      "verdict": "MONEY"
+    },
+    "Invoice.totalAmount": {
+      "verdict": "MONEY"
+    },
+    "Invoice.wasteAmount": {
+      "verdict": "MONEY"
+    },
+    "Invoice.waterAmount": {
+      "verdict": "MONEY"
+    },
+    "JournalEntry.totalAmount": {
+      "verdict": "MONEY"
+    },
+    "JournalLine.credit": {
+      "verdict": "MONEY"
+    },
+    "JournalLine.debit": {
+      "verdict": "MONEY"
+    },
+    "Lease.depositDeductionCleaning": {
+      "verdict": "MONEY"
+    },
+    "Lease.depositDeductionDamages": {
+      "verdict": "MONEY"
+    },
+    "Lease.depositDeductionOther": {
+      "verdict": "MONEY"
+    },
+    "Lease.depositDeductionUnpaidRent": {
+      "verdict": "MONEY"
+    },
+    "Lease.discountAmount": {
+      "verdict": "SPLIT",
+      "discriminator": "Lease.discountType",
+      "discriminator_type": "String? - NOT an enum; nothing constrains the values",
+      "reason": "The fourth polymorphic field, and the dangerous one: its name says Amount, so every call site reads it as money, and its discriminator is an unconstrained string rather than an enum. ADR-056 and the brief name only three; this one was found by building the list. The split must also give the discriminator a real enum."
+    },
+    "Lease.refundAmount": {
+      "verdict": "MONEY"
+    },
+    "Lease.rentAmount": {
+      "verdict": "MONEY"
+    },
+    "Lease.securityDeposit": {
+      "verdict": "MONEY"
+    },
+    "OwnerInvoice.balance": {
+      "verdict": "MONEY"
+    },
+    "OwnerInvoice.paidAmount": {
+      "verdict": "MONEY"
+    },
+    "OwnerInvoice.totalAmount": {
+      "verdict": "MONEY"
+    },
+    "OwnerInvoiceLine.amount": {
+      "verdict": "MONEY"
+    },
+    "OwnerInvoiceLine.rate": {
+      "verdict": "MONEY",
+      "reason": "Called a rate; its own comment says 'Monthly Owner Service Charge per Unit used for this line' - a money amount, snapshotted onto the line."
+    },
+    "OwnerInvoicePayment.amount": {
+      "verdict": "MONEY"
+    },
+    "OwnerInvoicePayment.invoiceBalanceAfter": {
+      "verdict": "MONEY"
+    },
+    "OwnerInvoicePayment.ownerBalanceAfter": {
+      "verdict": "MONEY"
+    },
+    "OwnerLedgerTransaction.amount": {
+      "verdict": "MONEY"
+    },
+    "OwnerLedgerTransaction.runningBalance": {
+      "verdict": "MONEY"
+    },
+    "PayrollLine.advanceDeduction": {
+      "verdict": "MONEY"
+    },
+    "PayrollLine.basicSalary": {
+      "verdict": "MONEY"
+    },
+    "PayrollLine.grossSalary": {
+      "verdict": "MONEY"
+    },
+    "PayrollLine.netSalary": {
+      "verdict": "MONEY"
+    },
+    "PayrollLine.totalAllowances": {
+      "verdict": "MONEY"
+    },
+    "PayrollLine.totalDeductions": {
+      "verdict": "MONEY"
+    },
+    "Payslip.advanceDeduction": {
+      "verdict": "MONEY"
+    },
+    "Payslip.basicSalary": {
+      "verdict": "MONEY"
+    },
+    "Payslip.grossSalary": {
+      "verdict": "MONEY"
+    },
+    "Payslip.netSalary": {
+      "verdict": "MONEY"
+    },
+    "Payslip.totalAllowances": {
+      "verdict": "MONEY"
+    },
+    "Payslip.totalDeductions": {
+      "verdict": "MONEY"
+    },
+    "PlatformPayment.amount": {
+      "verdict": "MONEY"
+    },
+    "PlatformPayment.discountAmount": {
+      "verdict": "MONEY"
+    },
+    "PlatformWaafiPayTransaction.amount": {
+      "verdict": "MONEY"
+    },
+    "PosSale.amountOwed": {
+      "verdict": "MONEY"
+    },
+    "PosSale.amountPaid": {
+      "verdict": "MONEY"
+    },
+    "PosSale.discountAmount": {
+      "verdict": "MONEY"
+    },
+    "PosSale.grandTotal": {
+      "verdict": "MONEY"
+    },
+    "PosSale.subtotal": {
+      "verdict": "MONEY"
+    },
+    "PosSaleLineItem.lineTotal": {
+      "verdict": "MONEY"
+    },
+    "PosSaleLineItem.quantity": {
+      "verdict": "QUANTITY",
+      "unit": "stock units (the item's own base unit; buyingUnitSize is a conversion factor)"
+    },
+    "PosSaleLineItem.totalCost": {
+      "verdict": "MONEY"
+    },
+    "PosSaleLineItem.unitPrice": {
+      "verdict": "RATE",
+      "reason": "Money per unit sold against a fractional quantity; the line total is their product.",
+      "unit": "currency per stock unit"
+    },
+    "PosTenantPayment.amount": {
+      "verdict": "MONEY"
+    },
+    "PosTenantPayment.balanceAfter": {
+      "verdict": "MONEY"
+    },
+    "PromoCode.discountValue": {
+      "verdict": "SPLIT",
+      "discriminator": "PromoCode.discountType",
+      "discriminator_type": "PromoDiscountType (PERCENTAGE | FIXED)",
+      "reason": "Either a per cent or a fixed discount, decided by its sibling enum."
+    },
+    "PromoCodeUsage.discountApplied": {
+      "verdict": "MONEY"
+    },
+    "RentSchedule.expectedAmount": {
+      "verdict": "MONEY"
+    },
+    "RentSchedule.paidAmount": {
+      "verdict": "MONEY"
+    },
+    "RentalProfile.annualRent": {
+      "verdict": "MONEY"
+    },
+    "RentalProfile.biAnnualRent": {
+      "verdict": "MONEY"
+    },
+    "RentalProfile.dailyRent": {
+      "verdict": "MONEY"
+    },
+    "RentalProfile.monthlyRent": {
+      "verdict": "MONEY"
+    },
+    "RentalProfile.serviceChargeOverride": {
+      "verdict": "MONEY"
+    },
+    "RentalProfile.weeklyRent": {
+      "verdict": "MONEY"
+    },
+    "SalaryAdvance.amount": {
+      "verdict": "MONEY"
+    },
+    "SalaryAdvance.recoveredAmount": {
+      "verdict": "MONEY"
+    },
+    "SalaryAdvance.remainingBalance": {
+      "verdict": "MONEY"
+    },
+    "SalaryStructure.basicSalary": {
+      "verdict": "MONEY"
+    },
+    "SalaryStructure.grossSalary": {
+      "verdict": "MONEY"
+    },
+    "SaleProduct.buyingUnitSize": {
+      "verdict": "QUANTITY",
+      "unit": "stock units (the item's own base unit; buyingUnitSize is a conversion factor)"
+    },
+    "SaleProduct.minimumStockLevel": {
+      "verdict": "QUANTITY",
+      "unit": "stock units (the item's own base unit; buyingUnitSize is a conversion factor)"
+    },
+    "SaleProduct.quantityOnHand": {
+      "verdict": "QUANTITY",
+      "unit": "stock units (the item's own base unit; buyingUnitSize is a conversion factor)"
+    },
+    "SaleProduct.sellingPrice": {
+      "verdict": "RATE",
+      "reason": "Money per unit sold, and PosSaleLineItem.quantity is fractional, so a line total is quantity x price. Treated as a rate because only a sub-minor scale makes that product exact.",
+      "unit": "currency per stock unit"
+    },
+    "SaleProduct.unitCost": {
+      "verdict": "RATE",
+      "reason": "Money per unit held. Same reasoning as sellingPrice.",
+      "unit": "currency per stock unit"
+    },
+    "SaleProductStockReceipt.balanceAfter": {
+      "verdict": "QUANTITY",
+      "reason": "A stock balance in units, not money.",
+      "unit": "stock units (the item's own base unit; buyingUnitSize is a conversion factor)"
+    },
+    "SaleProductStockReceipt.quantityReceived": {
+      "verdict": "QUANTITY",
+      "unit": "stock units (the item's own base unit; buyingUnitSize is a conversion factor)"
+    },
+    "StockAdjustment.costPerUnit": {
+      "verdict": "RATE",
+      "reason": "The batch's cost per unit before the adjustment - money per unit held, not a money total.",
+      "unit": "currency per stock unit"
+    },
+    "StockAdjustment.newCostPerUnit": {
+      "verdict": "RATE",
+      "reason": "The new, lower cost per unit on a write-down. Money per unit held.",
+      "unit": "currency per stock unit"
+    },
+    "StockAdjustment.quantity": {
+      "verdict": "QUANTITY",
+      "reason": "A quantity either way, so no split is needed - but its sibling `kind` changes what the number counts, not merely the cost effect: on QUANTITY_LOSS it is the quantity taken out, on COST_WRITE_DOWN it is the quantity left whose cost was lowered. Same scale, two meanings; valueLost is the money.",
+      "unit": "stock units (the item's own base unit; buyingUnitSize is a conversion factor)"
+    },
+    "StockAdjustment.valueLost": {
+      "verdict": "MONEY",
+      "reason": "Its own comment says '(money)': quantity x cost, or quantity x (cost - new cost)."
+    },
+    "StockBatch.costPerUnit": {
+      "verdict": "RATE",
+      "reason": "Currency per stock unit held in the batch; a draw's money value is quantity x costPerUnit, and stock-rules.ts rounds unit costs to 1e-4, finer than minor units.",
+      "unit": "currency per stock unit"
+    },
+    "StockBatch.enteredCostPerUnit": {
+      "verdict": "RATE",
+      "reason": "The cost per unit as typed, in the buying unit. Currency per stock unit.",
+      "unit": "currency per stock unit"
+    },
+    "StockBatch.enteredQuantity": {
+      "verdict": "QUANTITY",
+      "reason": "A quantity as typed, in the buying unit. Its comment names the cost beside it because the pair is entered together; enteredCostPerUnit is the money side.",
+      "unit": "stock units (the item's own base unit; buyingUnitSize is a conversion factor)"
+    },
+    "StockBatch.quantityLeft": {
+      "verdict": "QUANTITY",
+      "unit": "stock units (the item's own base unit; buyingUnitSize is a conversion factor)"
+    },
+    "StockBatch.quantityReceived": {
+      "verdict": "QUANTITY",
+      "unit": "stock units (the item's own base unit; buyingUnitSize is a conversion factor)"
+    },
+    "StockBatch.totalCost": {
+      "verdict": "MONEY"
+    },
+    "StockBatchDraw.costPerUnit": {
+      "verdict": "RATE",
+      "reason": "Currency per stock unit drawn; the draw's money value is quantity x costPerUnit.",
+      "unit": "currency per stock unit"
+    },
+    "StockBatchDraw.quantity": {
+      "verdict": "QUANTITY",
+      "unit": "stock units (the item's own base unit; buyingUnitSize is a conversion factor)"
+    },
+    "SubscriptionPlan.monthlyPrice": {
+      "verdict": "MONEY"
+    },
+    "SubscriptionPlan.pricePerExtraBuilding": {
+      "verdict": "MONEY",
+      "reason": "Money per building per month. A building is counted, never fractional, so this is money and not a rate."
+    },
+    "SubscriptionPlan.setupPrice": {
+      "verdict": "MONEY"
+    },
+    "SubscriptionPlanVersion.monthlyPrice": {
+      "verdict": "MONEY"
+    },
+    "SubscriptionPlanVersion.pricePerExtraBuilding": {
+      "verdict": "MONEY",
+      "reason": "See SubscriptionPlan.pricePerExtraBuilding."
+    },
+    "SubscriptionPlanVersion.setupPrice": {
+      "verdict": "MONEY"
+    },
+    "SupplierBill.balance": {
+      "verdict": "MONEY"
+    },
+    "SupplierBill.paidAmount": {
+      "verdict": "MONEY"
+    },
+    "SupplierBill.totalAmount": {
+      "verdict": "MONEY"
+    },
+    "SupplierPayment.amount": {
+      "verdict": "MONEY"
+    },
+    "SupplierPayment.billBalanceAfter": {
+      "verdict": "MONEY"
+    },
+    "TitleChain.coordinateAccuracyM": {
+      "verdict": "QUANTITY",
+      "reason": "A length in metres. See Address.coordinateAccuracyM.",
+      "unit": "metres"
+    },
+    "TitleChain.latitude": {
+      "verdict": "GEO"
+    },
+    "TitleChain.longitude": {
+      "verdict": "GEO"
+    },
+    "Unit.annualRent": {
+      "verdict": "MONEY"
+    },
+    "Unit.biAnnualRent": {
+      "verdict": "MONEY"
+    },
+    "Unit.dailyRent": {
+      "verdict": "MONEY"
+    },
+    "Unit.monthlyRent": {
+      "verdict": "MONEY"
+    },
+    "Unit.serviceChargeOverride": {
+      "verdict": "MONEY"
+    },
+    "Unit.sizeSqft": {
+      "verdict": "QUANTITY",
+      "unit": "square feet"
+    },
+    "Unit.sizeSqm": {
+      "verdict": "QUANTITY",
+      "unit": "square metres"
+    },
+    "Unit.weeklyRent": {
+      "verdict": "MONEY"
+    },
+    "UnitFeeSettings.serviceFeeValue": {
+      "verdict": "SPLIT",
+      "discriminator": "UnitFeeSettings.serviceFeeType",
+      "discriminator_type": "FeeAmountType (PERCENTAGE | FIXED)",
+      "reason": "One column holds either a per cent or a fixed Service Fee, decided by its sibling enum. A per-field verdict cannot decide it."
+    },
+    "UnitType.serviceChargeRate": {
+      "verdict": "MONEY",
+      "reason": "Called a rate; its own comment says 'Monthly Owner Service Charge for Units of this type', which is a money amount per period, not a price per unit of measure."
+    },
+    "UnitType.unitSizeSm": {
+      "verdict": "QUANTITY",
+      "unit": "square metres"
+    },
+    "UtilityBill.currentReading": {
+      "verdict": "QUANTITY",
+      "unit": "metered units (kWh, m3)"
+    },
+    "UtilityBill.paidAmount": {
+      "verdict": "MONEY"
+    },
+    "UtilityBill.previousBalance": {
+      "verdict": "MONEY"
+    },
+    "UtilityBill.previousReading": {
+      "verdict": "QUANTITY",
+      "unit": "metered units (kWh, m3)"
+    },
+    "UtilityBill.ratePerUnit": {
+      "verdict": "RATE",
+      "reason": "The rate snapshotted onto a bill: currency per metered unit, multiplied by unitsUsed. A rate, not a money total.",
+      "unit": "currency per metered unit"
+    },
+    "UtilityBill.totalAmount": {
+      "verdict": "MONEY"
+    },
+    "UtilityBill.unitsUsed": {
+      "verdict": "QUANTITY",
+      "unit": "metered units (kWh, m3)"
+    },
+    "UtilityBill.usageCost": {
+      "verdict": "MONEY"
+    },
+    "UtilityCharge.amount": {
+      "verdict": "MONEY"
+    },
+    "UtilityCharge.currentReading": {
+      "verdict": "QUANTITY",
+      "unit": "metered units (kWh, m3)"
+    },
+    "UtilityCharge.previousReading": {
+      "verdict": "QUANTITY",
+      "unit": "metered units (kWh, m3)"
+    },
+    "UtilityCharge.ratePerUnit": {
+      "verdict": "RATE",
+      "reason": "The rate snapshotted onto a charge: currency per metered unit, multiplied by unitsUsed.",
+      "unit": "currency per metered unit"
+    },
+    "UtilityCharge.unitsUsed": {
+      "verdict": "QUANTITY",
+      "unit": "metered units (kWh, m3)"
+    },
+    "UtilityCompany.buyingRate": {
+      "verdict": "RATE",
+      "reason": "What the Supplier charges the Company per metered unit. A charge, but a charge per unit - so a rate, for the same exactness reason as ratePerUnit.",
+      "unit": "currency per metered unit"
+    },
+    "UtilityCompany.fixedAmount": {
+      "verdict": "MONEY"
+    },
+    "UtilityCompany.ratePerUnit": {
+      "verdict": "RATE",
+      "reason": "Its comment says 'price per unit of measure', which is what makes it a rate and not money: the bill is units x rate. At minor units a rate of 0.0085 per unit would round to 0.01, an 18 per cent error on every metered bill.",
+      "unit": "currency per metered unit"
+    },
+    "WaafiPayTransaction.amount": {
+      "verdict": "MONEY"
+    }
+  },
+  "json_count": 26,
+  "json_verdicts": {
+    "AssocReconciliation.checks": {
+      "verdict": "NOT_MONEY",
+      "reason": "[{ check, ok, line }] - line is display text.",
+      "shape": "[{ check, ok, line }]"
+    },
+    "AuditLog.metadata": {
+      "verdict": "NOT_MONEY",
+      "reason": "Request metadata."
+    },
+    "AuditLog.newData": {
+      "verdict": "MONEY_KEPT_VERBATIM",
+      "reason": "A verbatim after-image of a row, money columns included. Must not be converted."
+    },
+    "AuditLog.oldData": {
+      "verdict": "MONEY_KEPT_VERBATIM",
+      "reason": "A verbatim before-image of a row, money columns included. Converting it would falsify the audit rather than correct it."
+    },
+    "DealEvent.facts": {
+      "verdict": "ALREADY_MINOR_UNITS",
+      "reason": "Its own comment says amounts in minor units.",
+      "shape": "{ deposit effect, amounts in minor units, ids }"
+    },
+    "DoubleSaleHold.matches": {
+      "verdict": "NOT_MONEY",
+      "reason": "Match keys, summaries and counterparts."
+    },
+    "DoubleSaleHold.record": {
+      "verdict": "NOT_MONEY",
+      "reason": "The printable record of both parties as it was when raised."
+    },
+    "Invoice.rentPeriods": {
+      "verdict": "MONEY_IN_JSON",
+      "reason": "StoredRentPeriod[] carries `amount: number`, written through round2() in services/financial/rent-periods.ts - money rounded by hand, outside the type system entirely.",
+      "shape": "[{ periodStart, periodEnd, amount }]"
+    },
+    "InvoiceReminder.channelResults": {
+      "verdict": "NOT_MONEY",
+      "reason": "Per-channel send outcomes."
+    },
+    "InvoiceReminder.messages": {
+      "verdict": "NOT_MONEY",
+      "reason": "The message bodies sent."
+    },
+    "LevyRun.exclusions": {
+      "verdict": "ALREADY_MINOR_UNITS",
+      "reason": "Holds amountMinor, which the first version of this list denied. Its own schema comment names the key, levy-run.service.ts builds each entry ending amountMinor and sums them into excludedMinor, and the schema states the invariant: sum of Levies + excludedMinor = totalMinor. Already compliant, not money-free.",
+      "shape": "[{ exclusionId, unitId, reason, excludedById, excludedAt, days: [{ fromDay, toDay }], amountMinor }]"
+    },
+    "LevyRun.plannedLevies": {
+      "verdict": "ALREADY_MINOR_UNITS",
+      "reason": "Already compliant: amountMinor, residualMinor and basisPoints (ADR-010, ADR-042). Nothing to convert.",
+      "shape": "[{ unitId, personId, amountMinor, residualMinor, basisPoints, ownerWeight }]"
+    },
+    "LevyRun.residualHistory": {
+      "verdict": "NOT_MONEY",
+      "reason": "Ids in award order - who took each residual cent, not an amount.",
+      "shape": "{ units: unitId[], owners: { [unitId]: personId[] } }"
+    },
+    "LevyRun.unitAllocations": {
+      "verdict": "ALREADY_MINOR_UNITS",
+      "reason": "Already compliant: amountMinor, residualMinor, basisPoints.",
+      "shape": "[{ unitId, basisPoints, amountMinor, residualMinor }]"
+    },
+    "ManagementMandate.closedFeeTerms": {
+      "verdict": "MONEY_IN_JSON",
+      "reason": "The fee terms as they stood when the Mandate closed: { serviceFeeType, serviceFeeValue, additionalFees }. The serviceFeeValue inside it is a percentage when serviceFeeType is PERCENTAGE - the same polymorphism as UnitFeeSettings.serviceFeeValue, snapshotted. Rewritten in the new shape in the same change, or a reader has to handle both.",
+      "shape": "{ serviceFeeType, serviceFeeValue, additionalFees }"
+    },
+    "PayrollLine.allowanceBreakdown": {
+      "verdict": "MONEY_IN_JSON",
+      "reason": "{ id, name, amount }[] - the allowance amounts behind PayrollLine.totalAllowances.",
+      "shape": "[{ id, name, amount }]"
+    },
+    "PayrollLine.deductionBreakdown": {
+      "verdict": "MONEY_IN_JSON",
+      "reason": "{ id, name, amount }[] - the deduction amounts behind PayrollLine.totalDeductions.",
+      "shape": "[{ id, name, amount }]"
+    },
+    "Payslip.allowanceBreakdown": {
+      "verdict": "MONEY_IN_JSON",
+      "reason": "{ id, name, amount }[], as on PayrollLine.",
+      "shape": "[{ id, name, amount }]"
+    },
+    "Payslip.deductionBreakdown": {
+      "verdict": "MONEY_IN_JSON",
+      "reason": "{ id, name, amount }[], as on PayrollLine.",
+      "shape": "[{ id, name, amount }]"
+    },
+    "PlatformWaafiPayTransaction.rawResponse": {
+      "verdict": "MONEY_KEPT_VERBATIM",
+      "reason": "Holds amounts and must keep them exactly: it is the payment gateway's own words. Rewriting a third party's record would destroy its value as evidence. The verdict is 'do not convert', not 'no money here' - which the first version of this list had no verdict for, so it said NOT_MONEY and the prose then repeated that as a fact."
+    },
+    "ReservationEvent.facts": {
+      "verdict": "ALREADY_MINOR_UNITS",
+      "reason": "Its own comment says amounts in minor units.",
+      "shape": "{ deposit effect, amounts in minor units, ids }"
+    },
+    "SmsMessage.dlrPayload": {
+      "verdict": "NOT_MONEY",
+      "reason": "A delivery-receipt payload."
+    },
+    "SmsMessage.providerResponse": {
+      "verdict": "NOT_MONEY",
+      "reason": "A provider's verbatim response."
+    },
+    "UnitEvent.summary": {
+      "verdict": "NOT_MONEY",
+      "reason": "A self-contained snapshot in business language, { text, names, facts }. Any figure in it is historical narrative that is never recomputed - ADR-012 requires it to read correctly even when the Module that wrote it is switched off, so it is deliberately not a value arithmetic touches.",
+      "shape": "{ text, names, facts }"
+    },
+    "UnitFeeSettings.additionalFees": {
+      "verdict": "MONEY_IN_JSON",
+      "reason": "[{ name, type: PERCENTAGE|FIXED, value }] - money, and polymorphic inside the blob. Lifted out into a real table with the same two-column split as the four SPLIT fields.",
+      "shape": "[{ name, type, value }]"
+    },
+    "WaafiPayTransaction.rawResponse": {
+      "verdict": "MONEY_KEPT_VERBATIM",
+      "reason": "As PlatformWaafiPayTransaction.rawResponse: holds amounts, kept verbatim on purpose."
+    }
+  }
+}
