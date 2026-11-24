@@ -1,176 +1,123 @@
-# To the owner — item I is built and measured twice, and its gate failed
+# To the owner — the five-hour run, 24 November 2026
 
-24 November 2026, the 03:18 cycle — **the first cycle in the loop's history briefed with the whole
-instruction**, and it spent that on the one live queue item. **F7 / item I, the Prisma skew, is built
-and measured exactly as you asked: the behaviours were run on the skewed pair first and then on the
-aligned pair, on a mongod this session started itself. Then its whole-suite gate came back
-`pass: false`, so it is pushed and it does not land, and the loop stops here.** No test failed —
-§3 has the whole of it.
+**Four of the six finished. P0 is blocked on one checkbox in your GitHub account. L4's first change
+is built and found a question your rulings do not settle, so it reads ACTIVE and RENEWED and leaves
+PENDING alone rather than change reviewed behaviour on my own verdict.**
 
-## 1. One line for the cycle
+Provenance: built by Claude Opus 5, this session. Reviewed: ticket 07 by a reviewer agent that had
+written none of it (`docs/findings/TICKET-07-review.md`). The lease change is **not** reviewed — it
+needs one of the three reviewers L4 asks for.
 
-**03:18 · F7 / item I, the Prisma skew · NOTHING LANDED; three commits pushed to
-`origin/spike/b24-prisma-align` (`6977d46`) · gates run: the two pinned mongo suites twice (skewed
-pair then aligned pair — 14 cases green each time, 0 skipped, read from the JSON reporter), `prisma
-generate` exit 0, and the whole-suite gate `scripts/suite-shards.js` (5 shards, mongo env set, 317
-of 317 files, 3392 tests) — which came back `pass: false` / exit 1 on two shards' exit codes with
-zero failing tests · `npm run typecheck` exit 0 · and an independent review that wrote none of it:
-**NOT FIT TO LAND** (`docs/findings/F7-the-review-NOT-FIT.md`), two of whose defects were my own
-false sentences and are fixed in `31b4b68`. **Nothing landed; the item is parked and the loop ends.**
+---
 
-## 2. What was done, and the measurement
+## What landed
 
-The skew was declared, not accidental: `prisma: ^6.12.0` beside `@prisma/client: ^6.19.0`, installed
-as CLI **6.12.0** against client **6.19.2** in every API tree. Both are now pinned **exactly** to
-`6.19.2` — the client does not move, only the CLI — so no future install can re-open the gap from the
-declaration alone. After `npm install` and `prisma generate`: CLI 6.19.2, client 6.19.2, **one engine
-hash `c2990dca` for generator and runtime**, generate exit 0.
+`sukaan-docs` `main` → **`fa5ccc1`**, pushed and verified with `git ls-remote`.
 
-**The behaviours were re-measured, not assumed to survive.** Both pinned suites were run on the
-**skewed** pair first, in this session on this machine, and then on the aligned pair:
+| | |
+|---|---|
+| **R2** · your planning documents in git | `ee71521`. `STACK-MIGRATION.md`, `_stack-migration-v2-0745.md`, eight `_add-*.md`. The ADRs that cite them now cite something |
+| **R3** · the tickets beside the plan | `6be1050`. `git mv` to `docs/plans/migration/`, so history follows. **Status field stripped from all 40.** `README.md` is the index. Every citation updated — the ADRs, `MONEY-VERDICTS.md` (generated, so changed in `render.py` and re-rendered), `issue-tracker.md`. **Forty, not 33:** that count predates enumerating the eight port tickets, which turned ticket 26 into nine |
+| **R4** · `darify-platform` | **private · 0 topics · no licence · one commit · README byte-identical to your 10:00 text**, all verified by reading it back from the remote, not from what I sent |
+| **ADR-053** · the Python line | your decision A, with the version pinned to `3.14.7` read from the interpreter. Ticket 12 provisions it; ticket 34 takes it back out with the TypeScript rewrite |
+| **L1 + L2 + L4's first change** | `3bb4cab` on `spike/b25-lease-predicates`. Red test first, 16 green, the 14 reviewed reservation cases green, `tsc` clean |
+| **L5** | measured — below |
+| **L6** | `fa5ccc1`. The false claim was **in ADR-012, not a code comment** |
+| **P0's worktrees** | 13 reported before anything was committed, 2 committed (`8ec61b3`, `e3020bb`) |
 
-- `quota-basis.mongo.test.ts` — **6 passed, 0 failed, 0 skipped** on both pairs.
-- `reservation-link.service.mongo.test.ts` — **8 passed, 0 failed, 0 skipped** on both pairs.
+---
 
-Both are `describe.skipIf`-guarded, so the **skip count is the load-bearing number**. Read out of the
-JSON reporter's artifacts, not off the screen. The six behaviours map to cases that ran: the null
-filter (`reservation-link` case 2 — still misses an absent field on 6.19.2's own generator, so the
-`isSet: false` half is still load-bearing), the coerced `number`, the refused fraction, the legacy row
-with no backfill, `JSON.stringify` survival, and 57,000,000 past 32 bits.
+## What needs you
 
-**Nothing changed, and that is the result.** No expectation was altered; the two headers now record
-which pair they were measured on, because the old text carried the skew as a parenthesis.
+**1. One checkbox, and it is the whole of P0.** Every push failure in both code repositories is
+`push declined due to email privacy restrictions`. **482 commits carry `abdimaliksaedelmi@gmail.com`**
+against 96 carrying the `noreply` form both repos are configured to use now, and GitHub applies the
+block to **tag** pushes too — which is why 125 of 132 api tags were refused while their branches had
+already gone up.
 
-Full write-up, with the numbers: **`docs/findings/F7-the-prisma-skew-aligned.md`**.
+Uncheck **"Block command line pushes that expose my email"** at `https://github.com/settings/emails`,
+then `git push origin --all && git push origin --tags` in both. Nothing else is needed.
 
-## 3. THE GATE FAILED, AND NO TEST DID — this is the one thing I need you on
+**149 of 176 branch tips are up. 8 of 176 tags.** And **14 commits exist in one place only** —
+`spike/p0-step3-property` (4) and `spike/p0-step4-address` (5) have **diverged**, not fallen behind;
+`spike/b13-demo-click` (2) and `spike/b17-web-int` (3) are ahead. I tried putting the diverged tips
+on new `pre-migration/diverged/*` refs, which would have overwritten nothing — refused the same way.
+**No author was rewritten and nothing was force-pushed**: a rewrite changes every SHA, and your
+findings cite SHAs by hand.
 
-```
-pass: false     reason: "rest 1/4: exit 1 | rest 3/4: exit 1"     (exit code 1 — both channels agree)
-head: 6977d46…  dirty: false  noMongo: false
-expectedFiles: 317   ranFiles: 317   totalTests: 3392   wallMs: 717514
-failedTests: 0   hollowFiles: []   partlySkipped: []   declaredSkips: []
-missing: []      duplicated: []    notInSuite: []
-```
+**2. Is a PENDING lease running?** Building L4 found that *"has not ended"* and *"puts a tenant in
+the unit"* are different sets. Counting the whole complement reddens **8 cases** in
+`reservation-lease-hold.test.ts` under *"ledger review F1"* — reviewed behaviour where the reserving
+person's own lease is created on a Unit holding a PENDING lease. And the codebase already answers it
+two ways on purpose: `openLettingsOfUnits` counts `["ACTIVE","PENDING"]` and refuses by the name
+`ACTIVE_OR_PENDING_LEASE`. Your rulings name RENEWED and never mention PENDING. If a PENDING lease
+*should* block, those 8 cases are a latent double-let of the same family — a draft can be activated
+later. `docs/findings/L4-the-double-let-and-what-running-means.md`.
 
-**Every shard reports `success: true` and zero failures, coverage is exact, and nothing skipped.** Two
-of the five shards **exited 1 with a green JSON report**, which this gate treats as a fault — rightly.
-The named error is the one the gate prints the human reporter for, five times, two in `rest 1/4` and
-three in `rest 3/4`:
+**3. F7c is not the file the ruling names, and its fix has a 13-worktree blast radius.** Node walks
+`node_modules` directories and never reads an ancestor's `package.json`, so **pinning that file
+changes nothing**. Proven: from `b16-aa`, `@prisma/client` resolves to
+`C:\dev\sukaan-wt\node_modules\@prisma\client` at **6.12.0** while the project's lockfile resolves
+**6.19.2**. **Thirteen** worktrees, not two. My recommendation: delete the parent's `node_modules`
+*and* its `package.json`, and let each fail until installed — pinning instead would be a second
+declaration of version truth. Not done: it cannot be undone cheaply.
+Also measured: **`giget` is not there.** That parent has three packages — `@prisma`, `jiti`,
+`prisma`. The install-time scripts are the three standard Prisma ones, which do fetch engines.
 
-```
-Error: [vitest-worker]: Timeout calling "onTaskUpdate"
- ❯ Object.onTimeoutError node_modules/vitest/dist/chunks/rpc.-pEldfrD.js:53:10
-```
+**4. F7d is identified but I cannot run it.** Killing processes is refused by this session's
+permission mode. The group is exact: **8 processes, all 21 Nov 19:51–19:52, 1,070 MB** — PIDs
+13520, 2000, 15696, 8896, 6208, 8196, 11536, 4104. The 23 Nov group of four is untouched.
 
-That is **the fault already attributed** in `docs/findings/U-exit-code-disagrees-with-the-reporter.md`
-and in `suite-shards.js`'s own header: vitest's worker-to-main RPC times out at a hardcoded 60s when
-the main thread cannot answer, outside any test, so the JSON stays green and only the exit code knows.
-It landed in the **two heaviest shards** — 178s and 141s of assertion time, the slow mongo suites.
-`detached-promises`, the file the own-shard exists for, exited 0.
+**5. `b11-s4` holds the local `phase-0/boundaries` with 203 deletions staged**, including all 8
+characterisation fixtures and much of the architecture suite. It is an abandoned operation, not work:
+HEAD there is `fcf7f55` (274 behind `origin`), the index stages `pdfGenerator.ts` as *added* and that
+file was deleted by `7e96918`, and no rebase or merge is in progress. `git -C C:/dev/sukaan-wt/b11-s4
+reset` discards only the staging. **I did not run it.**
 
-**What I did not do, and why.** I did not run the control that would say whether the alignment caused
-it — the same gate, same env, same machine, on the base `b5cce93`. A gate failure is one of the three
-things you told this loop to stop on rather than work around, so I stopped and brought it to you
-instead of running a second gate on my own authority. **For context and not as proof:** `gate-A` on
-the landed tree at 00:44 passed (316 files, 3384 tests), and two more sessions have gone live on this
-machine since. **A starvation fault on a loaded box and a seven-minor engine bump are both live
-candidates, and one run tells them apart.**
+---
 
-**The question:** may I run that one control gate on `b5cce93` next cycle — ~12 minutes, no edits, its
-own mongod — and land F7 only if the base fails the same way and the branch's gate then passes clean?
-*Recommended: yes.* If the base fails identically, the fault is the machine and F12 is the real
-blocker; if the base is green, the alignment is implicated and F7 should not land at all.
+## L5, measured — and the answer is sharper than zero
 
-## 4. Your mongod question, answered without needing you
+**There is no `Lease` collection on this machine at all.** The model carries no `@@map`, so the
+collection name is `Lease` — established first, because a count against the wrong name also returns
+zero. A `mongod` 8.2.5 is running with twelve databases; **none has a `Lease` collection** or
+anything matching `/lease/i`. `property_management_database` holds `PropertyUnit`, `Customer`,
+`Floor`, `CustomerCredit` — **the predecessor's schema, not Sukaan's**. `Backend/` has no `.env`.
 
-**I did not use the mongod we did not start.** 27017 (PID 5104) was left alone. On your 00:35 §1
-ruling — "one mongod" — this cycle started **its own**: `127.0.0.1:27146`, `--replSet rs0`, dbpath
-`C:\dev\sukaan-wt\.mongo-f7-prisma`, mongod **8.2.5**, writable primary, the exact `--dbpath` matched
-against the process's own command line before any run. So decision (a) from 03:08 is **no longer
-blocking anything** and you need not rule on it for F7's sake.
+So not "zero RENEWED leases" but "no leases, because there is no Sukaan data" — **ADR-049 confirmed
+from the data side rather than from the record.** The count reactivates at T-IMPORT. L5's purpose is
+served: the defects are fixed on their merits and nobody is hoping about the number.
 
-**And nothing was killed.** `prisma generate` could not replace the query engine because a dev server
-out of that worktree holds it open (PID 19052, `ts-node-dev … src/index.ts`, started 23 Nov 23:35).
-Rather than kill a process we did not start, the locked file was **renamed aside** and the new engine
-put in its place: that process keeps running on the engine it has mapped. The leftover
-`query_engine-windows.dll.node.held-6.12` is untracked and can go once that server restarts.
+---
 
-## 5. Where everything is
+## What is parked, and where
 
-- `origin/spike/b24-prisma-align` **`31b4b68`** — F7, four commits on `origin/spike/b19-int`
-  (`b5cce93`). The gate's verdict is stamped `head: 6977d46`, the third commit; the fourth is the
-  review's two corrections and is **comment text in two test files only**. Worktree `b15-int` clean,
-  nothing mid-edit. **package.json was committed before `npm install` ran**, so the tree was never
-  mid-edit while npm worked.
-- `origin/phase-0/boundaries` `324c21c` · `origin/spike/b19-int` `b5cce93` ·
-  `origin/spike/b24-occupancy` `4fe81ae` (AA, escalated, parked) · `origin/spike/b23-excel` `d74df4e`.
-- **Still declaring the skew:** `b23-excel`, `b24-occ`, and the docs repo's `Backend/package.json`.
-  They take the pin when they take this branch.
+**`spike/b25-lease-predicates`** (api), off `origin/phase-0/boundaries` `324c21cc`, one commit
+`3bb4cab`. Gates run; state in `docs/findings/L4-the-double-let-and-what-running-means.md`. **It
+wants the first of L4's three reviewers.** Nothing is mid-edit.
 
-## 6. The independent review: NOT FIT TO LAND — and it was right about my own note
+**L3 and L7 are not started, deliberately.** AA's twelve lines are on
+`origin/spike/b24-occupancy`, which is **diverged** from the tip (5 ahead, 7 behind) and whose own
+tip is *"AA's third review: the filter overshot in both directions at once"*. L3 means integrating
+that branch with the tip **and** with my predicates, under your standing escalation that a fourth
+round finding another defect in those twelve lines stops and brings you the twelve lines. That is
+not a thing to start in the last hour and leave half-done.
 
-Reviewed at 03:53 by an agent that wrote none of it, while the gate was still running: **`docs/findings/F7-the-review-NOT-FIT.md`**.
+**Ticket 02's diagnosis is not started.** F7a–F7c are measured above; F7b's control gate needs
+F7a's answer first.
 
-It confirmed, by measurement rather than by reading my summary, that the skew was real, that the
-aligned pair is real (the engine DLL is byte-identical to `@prisma/engines`' and contains the
-`c2990dca` hash; the renamed-aside one does not), that nothing skipped in any of the four reports,
-and that all six behaviours ran and passed. **And it settled one thing from outside my claim
-entirely, which is the part worth copying:** `mongod.log`'s client metadata shows
-`mongo-rust-driver|Prisma 3.0.0` for every connection in the baseline window and **3.3.0** from
-03:28:25 onward — so the engine really did change between the two measurements, proved from the
-database's own log rather than from anything the runs reported.
+---
 
-**Then it found two defects in the one thing that commit delivers, and both are mine:**
+## Two things I got wrong, both caught by your own rules
 
-- **"an hour earlier" was false.** The reports' own `startTime` fields say 03:23 and 03:28 — **five
-  minutes**, not an hour, and it was the only quantity in the new note.
-- **I rewrote the quota header in place and deleted "against mongod 8.2" with it** — the one database
-  version the 18 November measurement carried — while the sibling file in the same commit appended a
-  dated paragraph and left the old one standing, which is the house practice.
+**I read a verdict through a pipe — mine.** I ran `npm test > log; echo "exit=$?"`, so the harness
+reported the **echo's** exit code and I briefly read a failing suite as green. The gate was right on
+both channels the whole time: *"rest 3/4: exit 1; the JSON reporter says success: false; 8 failed
+tests; 6 failed suites"*. **No gate defect.** The exit code belongs to the last command, and I was
+the last command.
 
-**Both are fixed in `31b4b68`, pushed.** Checking its wider point also caught a third error of mine:
-the three extra cases were added by `4087f9d` on **21** November, not 23 — counted at both revisions,
-5 then 8.
-
-**The defect that matters most for your decision, and I missed it in my own evidence:** the artifacts
-hold a **2.4x slowdown on the aligned pair** — quota 3,358 ms → 8,005 ms, reslink 2,594 ms →
-6,377 ms, **every one of the 14 cases slower**, five minutes apart on the same mongod. That is
-exactly the mechanism the gate's own header blames for the `onTaskUpdate` timeout: cost concentration
-starving the main thread. **It does not prove the alignment caused the gate failure — but it makes the
-control run the thing to do, not a formality.**
-
-**Still open from the review, and none of it is a code change:** `C:\dev\sukaan-wt\package.json`
-declares `prisma ^6.12.0` **and `@prisma/client ^6.12.0`** with a `node_modules` beside it holding
-both at 6.12.0, and two worktrees (`b15-m14`, `b16-s`) have no local prisma at all, so Node's upward
-walk hands them that pair — my commit message's "no future install can re-open the gap" is true of
-the repository and **not of this machine**. The lockfile also adds **22 new dev packages**, all rooted
-at `@prisma/config` (including `giget`, `nypm`, `effect` → `fast-check`), which I had not named. The
-golden master and `npm run build` were not run.
-
-**Answered after the review:** `npm run typecheck` (`tsc --noEmit`) on the branch — **exit 0, no
-output**, read from the exit code, not through a pipe.
-
-## 7. My own tally, since it is the useful part
-
-**Three false claims this cycle, all in the same paragraph, none caught by me:** "an hour earlier"
-(five minutes), the deleted `mongod 8.2`, and "23 November" for a 21 November commit. Same pattern as
-the five before it — **a sentence slightly larger or tidier than what I measured** — and this time it
-was in the *provenance note itself*, which is the one place a wrong figure poisons everything beside
-it. The 2.4x slowdown is the other half: **it was in my own artifacts and I reported the pass counts
-and not the costs.** What I did do right is start the baseline run before touching the versions, which
-is the only reason the comparison exists at all.
-
-**One thing to note about the tip:** the gate's verdict is stamped `head: 6977d46`, and the branch tip
-is now `31b4b68` — the two correction commits are **comment text in two test files and nothing else**
-(`git diff 6977d46..31b4b68 -- src` is comments only). The gated head is the parent of the tip, and I
-am not calling that gated.
-
-## 8. Still yours, unchanged
-
-- **THE TWELVE LINES** — `docs/questions/THE-TWELVE-LINES.md`. AA does not land until you rule.
-- **Resend** — the account, the verified domain, the API key, the secret. Your template is waiting.
-- **F12**, the five changes that make the gate fit.
-- **(b) the eight abandoned `claude` processes from 21 November** — 8 processes, 1096 MB, started
-  19:51–19:52, matching no live session. Irreversible, so still yours. *Recommended: yes, that group
-  only.* The 23 November group is a live session; leave it.
+**And "a rule's reach is a measurement" applies to a ruling too.** L4 says *"a defect in all five
+places"*. Measured at `324c21cc`, excluding tests: **59 sites across 34 files** read `ACTIVE` as
+running, **13 of them in occupancy questions**. Not all 59 are defects — `LeaseController.ts:1184`'s
+`status !== ACTIVE` is a legitimate state check — but the sweep is wider than five, and the three
+changes L4 asks for cover the three it names.
