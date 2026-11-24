@@ -119,7 +119,17 @@ Every branch and every worktree in both code repositories and in `docs/`. **Tag 
 files and 3,392 tests passed — two shards exited 1 with green JSON. **The reporter and the exit code
 disagreeing is a failure, not a question.** So: F7a → F7b → F7c, then **L4's double-let** — three
 changes, three reviewers, not folded into AA — then L1–L3 and L5–L7.
-**Done when:** the gate is green on the runner the gate uses, and L4 has landed. **Note that the first
+**Done when — and this is the end condition P0.5 did not have (ruled 24 Nov 14:15):** the old stack
+takes **Tier 1 only** — what can corrupt or mis-state money *for the live client today*, measured.
+Everything else is a ticket in `docs/plans/migration/` with its findings attached, fixed once in the
+new stack. **The measurement that ended it:** there is no Sukaan production database — 0 deployments
+and 0 environments on both code repositories, one failed deploy run each, no `DATABASE_URL`, and the
+paying client is on the predecessor system, which has no `Lease` collection
+(`docs/findings/X1-the-renewed-count-and-why-it-is-not-a-number.md`). So the double-let cannot reach
+a live client, and `b25`/L1–L4, AA's twelve lines and F7 are Tier 2 or Tier 3. The count becomes a
+question again at the first deploy, not before.
+
+**Previously:** the gate is green on the runner the gate uses, and L4 has landed. **Note that the first
 draft's done-when ("no `next` row that is a new feature") is already satisfied with 11 rows
 outstanding — it measures the wrong thing.** Thereafter the old stack takes money-lane corrections
 only, and no new feature is built twice. The count of 11 is `queue-has-next.ps1`'s own output
@@ -331,6 +341,17 @@ because an unbuilt ruling cannot be lost by a migration, only forgotten.
   certified in CI and not here.
 - **A queue row claiming a review carries the path to the review document, or does not claim it.**
 - **Provenance on every report:** who built, who reviewed, which model.
+- **A freeze without an end condition is not a freeze, it is a queue with a polite name.** Every
+  freeze names the measurement that ends it. P0.5 said "land what is in flight, then freeze" as
+  though in-flight were a fixed set; AA took four reviews and `b25` returned eleven findings on its
+  first, each correct and each producing more work, so the old stack never stopped. The end
+  condition is now a single number (§7).
+- **A plant must be on the side of the claim.** Name the claim in one sentence; plant on the side
+  that sentence is about. Seven plants on a verdict file proved the converse of the sentence the
+  work rested on.
+- **A rule's reach is a measurement**, and it applies to a ruling too. "A defect in all five places"
+  measured as 59 sites across 34 files; and the sweep that found those 34 was itself blind to
+  `status: { in: [...] }`, so it missed the letting family entirely.
 - **Do not rewrite by hand what a translation can do.** The schema, the DTOs, the route table and the
   guard's model list are mechanical. **The money rules are not.**
 
