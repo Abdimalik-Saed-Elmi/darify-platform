@@ -26,6 +26,14 @@ import { PrismaClient } from "@prisma/client";
  * service's filter cut to `{ usedAt: null }`, three of the five go red here, the first with exactly
  * the untrue sentence above. Proved twice, by two agents, on two databases.
  *
+ * RE-MEASURED ON THE ALIGNED PAIR (24 November 2026, item I). The client was 6.19.2 but the CLI that
+ * generated it was 6.12.0; both are now pinned to 6.19.2 exactly, query engine c2990dca. All eight
+ * cases here pass on the aligned pair against a local replica-set mongod 8.2.5 - including case 2,
+ * which is the pin on the driver: `{ usedAt: null }` still misses an absent field on 6.19.2's own
+ * generator, so the `isSet: false` half is still load-bearing and not belt and braces. The same
+ * eight were green on the skewed pair an hour earlier in the same session, so the alignment changed
+ * no expectation in this file; it removed the reason the file's version line could not be trusted.
+ *
  * WHAT A RED CASE 2 MEANS DEPENDS ON WHICH ASSERTION WENT RED, and an earlier version of this note
  * said flatly "if it goes red the hazard has gone, not the code" over all of them. That was wrong and
  * dangerous in the one direction that matters: a reader after a Prisma upgrade could have seen case 2
