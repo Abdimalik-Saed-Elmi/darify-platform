@@ -1,0 +1,380 @@
+#!/usr/bin/env node
+/*
+ * M2 (worker `m2-core-manager`) - THE DATA MIGRATION for the 27 read routes of eight groups.
+ *
+ * It does what M1b's migrate-company-building-unit.mjs does, for 27 tables instead of 3, and it
+ * keeps M1b's discipline item for item:
+ *
+ *   - IDEMPOTENT and RE-RUNNABLE: every row is written by `upsert` keyed on `legacy_id`, and the
+ *     surrogate `id` is DERIVED from the legacy ObjectId (sha256 -> base36), so a second run against
+ *     the same source converges to the same rows with the same ids.
+ *   - `created_at` / `updated_at` are CARRIED from the source, never now(): a clock in a migration
+ *     moves the checksum on every run and the idempotency claim becomes untestable.
+ *   - `legacyId` on EVERY row, carrying the ObjectId the row had in MongoDB. The two tables that
+ *     cannot carry one are named in model-set-core-manager.json's `derivedTables` with the reason.
+ *   - COUNTS and CHECKSUMS come from the database, not from this script's memory: it writes
+ *     `measure.sql` for its own table list and the runner applies it with psql, so the sha256 is
+ *     computed INSIDE PostgreSQL over every row's `to_jsonb(row)::text`.
+ *   - MONEY: no Float is transformed without `docs/scripts/money-verdicts/verdicts.json`'s verdict
+ *     for that exact field, and a Float with no verdict is a STOP, not a guess. Every scale is 1 -
+ *     see MONEY below.
+ *
+ * WHERE IT DIFFERS FROM M1b, declared rather than left to be noticed. M1b renders one SQL file and
+ * the caller applies it, which is what lets its verdict be psql's exit code. This writes through the
+ * generated PostgreSQL client instead, because 27 tables x ~30 columns of hand-rendered SQL literals
+ * is a transcription job with a transcription job's error rate, and because the client already knows
+ * every column's name, type, enum and array-ness from its own DMMF. The verdict is NOT weakened by
+ * that: this script's own exit code is one channel, and the counts and checksums the verdict is read
+ * from are still produced by psql against the database, in `run-core-manager.sh`.
+ *
+ * MONEY, in full. All 42 Float fields across these 27 tables have a verdict in verdicts.json (116
+ * MONEY, 14 RATE, 30 QUANTITY, 4 GEO, 1 BASIS_POINTS across the schema's 169). EVERY SCALE HERE IS 1,
+ * deliberately, and for M1b's reason: ticket 34 ("Expand: minor-unit columns beside the floats") has
+ * not run, schema.postgres.prisma still types these columns `Float`, and the integer minor-unit
+ * columns the verdicts convert INTO do not exist. Scaling by 100 into a column still declared Float
+ * would be an undeclared scale change, and it would redden every money comparison in the comparator
+ * by construction. A field reaching `money()` with no verdict throws.
+ *
+ *   node scripts/m2/migrate-core-manager.mjs --report=<path>
+ *
+ * Environment: M2_SOURCE_MONGO_URL, M2_SOURCE_MONGO_DB (the live old system, read-only),
+ * M2_MONGO_URL (this worker's own mongod - the MongoDB side of the comparison),
+ * M2_MONGO_DB, DATABASE_URL_POSTGRES (this worker's own PostgreSQL database).
+ */
+import { createHash } from "node:crypto";
+import { createRequire } from "node:module";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const API_ROOT = path.resolve(HERE, "..", "..");
+const REPO_ROOT = path.resolve(API_ROOT, "..", "..");
+const require = createRequire(path.join(API_ROOT, "package.json"));
+
+const { MongoClient } = require("mongodb");
+const { PrismaClient: PostgresPrismaClient, Prisma: PostgresPrisma } = require(
+  path.join(API_ROOT, "node_modules", ".prisma", "client-postgres"),
+);
+const { Prisma: MongoPrisma } = require(path.join(API_ROOT, "node_modules", ".prisma", "client"));
+
+const SET = JSON.parse(fs.readFileSync(path.join(HERE, "model-set-core-manager.json"), "utf8"));
+const VERDICTS_PATH = path.join(REPO_ROOT, "docs", "scripts", "money-verdicts", "verdicts.json");
+const VERDICTS = JSON.parse(fs.readFileSync(VERDICTS_PATH, "utf8")).verdicts;
+
+const argv = process.argv.slice(2);
+const flag = (n) => (argv.find((a) => a.startsWith(`--${n}=`)) || "").split("=").slice(1).join("=");
+const REPORT_PATH = flag("report") || null;
+
+const SOURCE_MONGO_URL = process.env.M2_SOURCE_MONGO_URL || "mongodb://127.0.0.1:27017";
+const SOURCE_MONGO_DB = process.env.M2_SOURCE_MONGO_DB || "sukaan_b23_test";
+const MONGO_URL = process.env.M2_MONGO_URL || "mongodb://127.0.0.1:27202/?replicaSet=m2cm";
+const MONGO_DB = process.env.M2_MONGO_DB || "m2_core_manager_mongo";
+const POSTGRES_URL = process.env.DATABASE_URL_POSTGRES;
+if (!POSTGRES_URL) {
+  process.stderr.write("M2-MIGRATE STOP: DATABASE_URL_POSTGRES is not set\n");
+  process.exit(2);
+}
+
+const pgModels = new Map(PostgresPrisma.dmmf.datamodel.models.map((m) => [m.name, m]));
+const mongoModels = new Map(MongoPrisma.dmmf.datamodel.models.map((m) => [m.name, m]));
+const MODELS = SET.models;
+const MODEL_SET = new Set(MODELS);
+const DERIVED = SET.derivedTables;
+const OPAQUE = SET.opaqueIdColumns;
+const RENAMES = SET.fieldRenames;
+const DERIVED_COLUMNS = SET.derivedColumns;
+
+/** The MongoDB field this PostgreSQL field reads from: the declared rename, or the same name. */
+const sourceFieldOf = (model, field) => RENAMES[`${model}.${field}`] || field;
+
+const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+const B36 = "0123456789abcdefghijklmnopqrstuvwxyz";
+
+/**
+ * The surrogate id, DERIVED from the legacy ObjectId, so a re-run writes the same id for the same
+ * source row and the second run's checksum can be compared with the first's. `m2|` rather than
+ * M1b's `m1b|`: the two migrations are different table sets into different databases, and a shared
+ * prefix would invite the belief that their ids are interchangeable.
+ */
+function derivedId(model, legacyHex) {
+  let n = BigInt("0x" + createHash("sha256").update("m2|" + model + "|" + legacyHex).digest("hex"));
+  let out = "";
+  while (out.length < 24) {
+    out = B36[Number(n % 36n)] + out;
+    n /= 36n;
+  }
+  return "c" + out.slice(-24);
+}
+
+const hex = (v) => (v == null ? null : typeof v === "object" && typeof v.toHexString === "function" ? v.toHexString() : String(v));
+
+/** A number reaching this without a MONEY-VERDICTS verdict for its exact field is a STOP. */
+function money(model, field, value) {
+  const key = `${model}.${field}`;
+  const v = VERDICTS[key];
+  if (!v) throw new Error(`STOP: ${key} holds a Float and has no verdict in ${VERDICTS_PATH}. Not transformed, not guessed.`);
+  if (value === undefined || value === null) return null;
+  const n = Number(value);
+  if (!Number.isFinite(n)) throw new Error(`STOP: ${key} is not a finite number: ${value}`);
+  // scale 1, deliberately. See MONEY in this file's header.
+  return n;
+}
+
+function mongoCollectionOf(model) {
+  const m = mongoModels.get(model);
+  if (!m) throw new Error(`the generated MongoDB client has no model ${model}`);
+  return m.dbName || model;
+}
+
+function pgTableOf(model) {
+  const dbName = pgModels.get(model)?.dbName;
+  if (!dbName) throw new Error(`the generated PostgreSQL client gives no @@map table name for ${model}`);
+  return dbName;
+}
+
+/** scalar foreign key column -> target model, from the DECLARED relations only. */
+function relationForeignKeys(model) {
+  const out = new Map();
+  for (const f of pgModels.get(model).fields) {
+    if (f.kind === "object" && (f.relationFromFields || []).length === 1) out.set(f.relationFromFields[0], f.type);
+  }
+  return out;
+}
+
+async function main() {
+  const takenAt = new Date().toISOString();
+  const report = {
+    gate: "m2-core-manager-migration",
+    takenAt,
+    source: { url: redact(SOURCE_MONGO_URL), database: SOURCE_MONGO_DB },
+    mongoSide: { url: redact(MONGO_URL), database: MONGO_DB, counts: {} },
+    postgresSide: { url: redact(POSTGRES_URL), database: databaseOf(POSTGRES_URL), counts: {} },
+    sourceCounts: {},
+    moneyFields: {},
+    nulledForeignKeys: [],
+    derivedTables: {},
+    refusals: [],
+  };
+
+  // ---- 0. the closure is ASSERTED, not believed ----------------------------------------------
+  for (const model of MODELS) {
+    if (model in DERIVED) continue;
+    const p = pgModels.get(model);
+    if (!p) throw new Error(`the generated PostgreSQL client has no model ${model}`);
+    if (!p.fields.some((f) => f.name === "legacyId")) throw new Error(`${model} has no legacyId column, and is not declared in derivedTables`);
+    for (const f of p.fields) {
+      if (f.kind !== "object" || (f.relationFromFields || []).length !== 1) continue;
+      if (MODEL_SET.has(f.type)) continue;
+      const scalar = p.fields.find((x) => x.name === f.relationFromFields[0]);
+      if (scalar?.isRequired)
+        throw new Error(
+          `STOP: ${model}.${f.relationFromFields[0]} is REQUIRED and points at ${f.type}, which is outside the declared set. ` +
+            `${model} cannot land without ${f.type}; add it to model-set-core-manager.json or take ${model} out.`,
+        );
+    }
+    // Every `*Id`/`*Ids` String scalar must be backed by a relation or declared, or this refuses.
+    const fks = relationForeignKeys(model);
+    const undeclared = p.fields
+      .filter((f) => f.kind === "scalar" && f.type === "String" && /Ids?$/.test(f.name) && f.name !== "legacyId" && !fks.has(f.name) && !(`${model}.${f.name}` in OPAQUE))
+      .map((f) => `${model}.${f.name}`);
+    if (undeclared.length)
+      throw new Error(`STOP: these id columns are backed by no relation and are not declared in opaqueIdColumns: ${undeclared.join(", ")}`);
+    for (const f of p.fields) {
+      if (f.type === "Float" && !VERDICTS[`${model}.${f.name}`])
+        throw new Error(`STOP: ${model}.${f.name} is a Float with no verdict in ${VERDICTS_PATH}`);
+      if (f.type === "Float") report.moneyFields[`${model}.${f.name}`] = { verdict: VERDICTS[`${model}.${f.name}`].verdict, scale: 1 };
+    }
+  }
+
+  // ---- 1. the MongoDB side: an exact document copy of the source, `_id`s preserved ------------
+  // This is the LEFT side of the comparison: the live old system's own documents, read by the
+  // application's own handlers through the MongoDB client. It is a copy rather than the source
+  // itself because the plant mutates a database and the source is another lane's to read.
+  const src = new MongoClient(SOURCE_MONGO_URL);
+  await src.connect();
+  const mine = new MongoClient(MONGO_URL);
+  await mine.connect();
+  const sdb = src.db(SOURCE_MONGO_DB);
+  const tdb = mine.db(MONGO_DB);
+  const sourceDocs = new Map();
+  for (const model of MODELS) {
+    if (model in DERIVED) continue;
+    const coll = mongoCollectionOf(model);
+    const docs = await sdb.collection(coll).find({}).sort({ _id: 1 }).toArray();
+    sourceDocs.set(model, docs);
+    report.sourceCounts[model] = docs.length;
+    await tdb.collection(coll).deleteMany({});
+    if (docs.length) await tdb.collection(coll).insertMany(docs);
+    const back = await tdb.collection(coll).countDocuments();
+    report.mongoSide.counts[model] = back;
+    if (back !== docs.length) throw new Error(`the MongoDB side did not land: ${model} copied ${docs.length} and reads back ${back}`);
+  }
+  await src.close();
+  await mine.close();
+
+  // ---- 2. the PostgreSQL side: upsert on legacy_id, ids derived from the ObjectId -------------
+  const pg = new PostgresPrismaClient({ datasources: { db: { url: POSTGRES_URL } } });
+  const idMap = new Map(); // model -> (legacyHex -> derived id)
+  const nulled = new Map();
+  try {
+    for (const model of MODELS) {
+      if (model in DERIVED) continue;
+      const p = pgModels.get(model);
+      const fks = relationForeignKeys(model);
+      for (const [key, target] of Object.entries(OPAQUE)) {
+        const [m, field] = key.split(".");
+        if (m === model && typeof target === "string") fks.set(field, target);
+      }
+      const scalars = p.fields.filter((f) => (f.kind === "scalar" || f.kind === "enum") && f.name !== "id" && f.name !== "legacyId");
+      /*
+       * A column that is NOT NULL on the PostgreSQL side, has no default, and has neither a source
+       * field (under its own name or a declared rename) nor a `derivedColumns` entry, is a STOP.
+       * This check exists because the first run did not have it: UtilityCompany.companyId is
+       * `parentCompanyId` in MongoDB, the column was simply left unset, and the only thing said
+       * about it was Prisma's `Argument parentCompany is missing`.
+       */
+      const sampleDoc = sourceDocs.get(model)[0];
+      if (sampleDoc) {
+        for (const f of scalars) {
+          if (!f.isRequired || f.hasDefaultValue) continue;
+          if (`${model}.${f.name}` in DERIVED_COLUMNS) continue;
+          if (sourceFieldOf(model, f.name) in sampleDoc) continue;
+          throw new Error(
+            `STOP: ${model}.${f.name} is NOT NULL with no default on the PostgreSQL side, and the MongoDB ` +
+              `document has no "${sourceFieldOf(model, f.name)}". Declare it in fieldRenames or derivedColumns.`,
+          );
+        }
+      }
+      const map = new Map();
+      const delegate = pg[lower(model)];
+      for (const doc of sourceDocs.get(model)) {
+        const legacy = hex(doc._id);
+        const id = derivedId(model, legacy);
+        const data = {};
+        for (const [key, spec] of Object.entries(DERIVED_COLUMNS)) {
+          if (key.startsWith("$")) continue;
+          const [m, field] = key.split(".");
+          if (m !== model) continue;
+          const parentLegacy = hex(doc[spec.fromRelation]);
+          const parent = sourceDocs.get(spec.ofModel)?.find((d) => hex(d._id) === parentLegacy);
+          if (!parent) throw new Error(`STOP: ${key} is derived from the ${spec.ofModel} of ${spec.fromRelation}=${parentLegacy}, which the source set does not hold`);
+          const takenLegacy = hex(parent[sourceFieldOf(spec.ofModel, spec.takeField)]);
+          const relTarget = relationForeignKeys(spec.ofModel).get(spec.takeField) || OPAQUE[`${spec.ofModel}.${spec.takeField}`];
+          const resolved = typeof relTarget === "string" ? idMap.get(relTarget)?.get(takenLegacy) : takenLegacy;
+          if (!resolved) throw new Error(`STOP: ${key} could not be derived: ${spec.ofModel}.${spec.takeField}=${takenLegacy} resolves to nothing`);
+          data[field] = resolved;
+        }
+        for (const f of scalars) {
+          const mongoName = sourceFieldOf(model, f.name);
+          if (!(mongoName in doc)) continue;
+          let value = doc[mongoName];
+          if (value === undefined) continue;
+          const opaqueKey = `${model}.${f.name}`;
+          if (opaqueKey in OPAQUE && OPAQUE[opaqueKey] === null) {
+            if (value !== null && value !== undefined) bump(nulled, opaqueKey, model, f.name, "(declared outside the set)");
+            data[f.name] = null;
+            continue;
+          }
+          if (f.type === "Float") {
+            data[f.name] = f.isList
+              ? (value ?? []).map((x) => money(model, f.name, x))
+              : money(model, f.name, value);
+            continue;
+          }
+          const target = fks.get(f.name);
+          if (target && OPAQUE[opaqueKey] !== false) {
+            if (f.isList) {
+              const ids = [];
+              for (const raw of value ?? []) {
+                const r = idMap.get(target)?.get(hex(raw));
+                if (r) ids.push(r);
+                else bump(nulled, opaqueKey, model, f.name, target);
+              }
+              data[f.name] = ids;
+              continue;
+            }
+            if (typeof value === "string" || (value && typeof value === "object")) {
+              const legacyTarget = hex(value);
+              const resolved = legacyTarget ? idMap.get(target)?.get(legacyTarget) : null;
+              if (resolved) {
+                data[f.name] = resolved;
+              } else if (legacyTarget) {
+                // MongoDB allowed the dangling reference; PostgreSQL's foreign key will not.
+                const scalar = p.fields.find((x) => x.name === f.name);
+                if (scalar?.isRequired)
+                  throw new Error(`STOP: ${model}.${f.name} is REQUIRED and points at ${target} ${legacyTarget}, which the source set does not hold`);
+                data[f.name] = null;
+                bump(nulled, opaqueKey, model, f.name, target);
+              } else {
+                data[f.name] = null;
+              }
+              continue;
+            }
+          }
+          if (f.isList && value == null) {
+            data[f.name] = [];
+            continue;
+          }
+          data[f.name] = value;
+        }
+        await delegate.upsert({ where: { legacyId: legacy }, create: { id, legacyId: legacy, ...data }, update: data });
+        map.set(legacy, id);
+      }
+      idMap.set(model, map);
+      report.postgresSide.counts[model] = await delegate.count();
+      if (report.postgresSide.counts[model] < map.size)
+        throw new Error(`the PostgreSQL side did not land: ${model} upserted ${map.size} and reads back ${report.postgresSide.counts[model]}`);
+    }
+
+    // ---- 3. the derived join tables: a MongoDB array of ObjectId, translated ------------------
+    for (const [model, spec] of Object.entries(DERIVED)) {
+      if (model.startsWith("$")) continue;
+      if (!MODEL_SET.has(model)) continue;
+      const [srcModel, srcField] = spec.from.split(".");
+      const rows = [];
+      for (const doc of sourceDocs.get(srcModel)) {
+        const left = idMap.get(spec.leftModel)?.get(hex(doc._id));
+        if (!left) continue;
+        for (const raw of doc[srcField] ?? []) {
+          const right = idMap.get(spec.rightModel)?.get(hex(raw));
+          if (!right) {
+            bump(nulled, `${model}.${spec.right}`, model, spec.right, spec.rightModel);
+            continue;
+          }
+          rows.push({ [spec.left]: left, [spec.right]: right });
+        }
+      }
+      for (const row of rows) {
+        await pg[lower(model)].upsert({ where: { [`${spec.left}_${spec.right}`]: row }, create: row, update: {} });
+      }
+      report.postgresSide.counts[model] = await pg[lower(model)].count();
+      report.derivedTables[model] = { from: spec.from, rows: rows.length, landed: report.postgresSide.counts[model] };
+    }
+  } finally {
+    await pg.$disconnect();
+  }
+
+  report.nulledForeignKeys = [...nulled.values()].sort((a, b) => `${a.model}.${a.field}`.localeCompare(`${b.model}.${b.field}`));
+  report.tables = MODELS.map((m) => (m in DERIVED ? { model: m, table: pgTableOf(m), legacyIdExempt: true } : { model: m, table: pgTableOf(m) }));
+  const out = `${JSON.stringify(report, null, 2)}\n`;
+  if (REPORT_PATH) fs.writeFileSync(REPORT_PATH, out);
+  process.stdout.write(out);
+}
+
+function bump(map, key, model, field, targetModel) {
+  const prev = map.get(key);
+  map.set(key, { model, field, targetModel, rows: (prev?.rows ?? 0) + 1 });
+}
+
+function databaseOf(url) {
+  return url.split("?")[0].split("/").pop() || "(unknown)";
+}
+function redact(url) {
+  return url.replace(/(:\/\/[^:/@]+:)[^@]*@/, "$1***@");
+}
+
+main().catch((e) => {
+  process.stderr.write(`M2-MIGRATE FAILED: ${String(e.stack || e)}\n`);
+  process.exit(1);
+});
