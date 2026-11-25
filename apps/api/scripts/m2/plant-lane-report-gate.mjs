@@ -85,14 +85,20 @@ function plantCommit(files, message) {
  * harness itself, and arm 7 was WRONG the first time this ran because it looked for a camelCase
  * field name in a rendered table. The instrument was changed, not the assertion.
  */
-function runGate(extra) {
+/**
+ * `cwdRel` exists because the answer must not depend on which directory inside the repository the
+ * gate is invoked from. `run-comparator-<lane>.sh` invokes it from `apps/api`, and until 26 Nov
+ * 02:18 that produced ZERO claims, ZERO reports and `allClaimsBacked: true` - see the two arms at
+ * the bottom of this list.
+ */
+function runGate(extra, cwdRel = ".") {
   const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "m2-plant-out-")), "gate.json");
   const args = [GATE, ...extra, "--out", out];
   let code;
   let stdout = "";
   let stderr = "";
   try {
-    stdout = execFileSync(process.execPath, args, { cwd: REPO, encoding: "utf8", maxBuffer: 1 << 26 });
+    stdout = execFileSync(process.execPath, args, { cwd: path.join(REPO, cwdRel), encoding: "utf8", maxBuffer: 1 << 26 });
     code = 0;
   } catch (e) {
     code = e.status ?? null;
@@ -217,6 +223,46 @@ const arms = [
     want: 0,
     wantJson: (j) => j.verdict === "PASS" && j.allClaimsBacked === false && j.totals.claimsWithoutReport === 1 && j.totals.claimsWithoutReportExempted === 1 && j.exempted.length === 1 && typeof j.exempted[0].reason === "string" && j.exempted[0].reason.length > 80,
     run: () => runGate([]),
+  },
+  /*
+   * THE REGRESSION THE WIRING PLANT FOUND ON 26 NOV AT 02:18, and the two arms that hold it down.
+   *
+   * `git ls-tree -r --name-only <ref>` from a subdirectory strips that subdirectory's prefix, so
+   * CLAIM_RE - anchored at `^apps/api/scripts/m2/` - matched nothing when the gate was invoked
+   * from `apps/api`. Measured on that commit, from `apps/api`, with an empty exemptions file:
+   * `--require-all` reported verdict PASS, allClaimsBacked TRUE, 0 problems and EXIT 0. The
+   * strictest flag on the gate, whose stated purpose is that the done-when cannot be met by
+   * writing prose, went green over four unbacked lanes because of a working directory.
+   *
+   * `--prove` cannot reach this and never could: the fault is in `collect()`, and `--prove` puts
+   * synthetic facts through `judge()`. Only running the real process from the real directory sees
+   * it - which is why these arms invoke it from `apps/api`, where the lane runner does its `cd`.
+   */
+  {
+    name: "THE SUBDIRECTORY REGRESSION: --require-all from `apps/api` must still SEE the claim and go RED",
+    want: 1,
+    wantKind: "claim-without-report",
+    wantJson: (j) =>
+      j.totals.claims === 1 &&
+      j.totals.reports === 1 &&
+      j.allClaimsBacked === false &&
+      j.lanes.length === 1 &&
+      j.lanes[0].lane === "m2-core-manager" &&
+      j.lanes[0].claim === "apps/api/scripts/m2/expected-differences-core-manager.json" &&
+      j.inputs.topLevel.replace(/\\/g, "/") === REPO.replace(/\\/g, "/"),
+    run: () => runGate(["--require-all"], "apps/api"),
+  },
+  {
+    name: "CWD-INVARIANCE, asserted by comparing the two reports FIELD BY FIELD: root === apps/api",
+    want: 1,
+    wantKind: "claim-without-report",
+    wantJson: (j) => {
+      const root = runGate(["--require-all"], ".");
+      if (!root.json) return false;
+      const shape = (x) => JSON.stringify({ verdict: x.verdict, allClaimsBacked: x.allClaimsBacked, totals: x.totals, lanes: x.lanes, problems: x.problems.map((p) => p.kind).sort(), commit: x.inputs.commit });
+      return shape(root.json) === shape(j) && root.code === 1;
+    },
+    run: () => runGate(["--require-all"], "apps/api"),
   },
 ];
 

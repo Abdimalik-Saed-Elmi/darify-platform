@@ -1,0 +1,541 @@
+{
+  "plant": "m2-run-evidence-wiring",
+  "verdict": "PASS",
+  "arms": 8,
+  "asWanted": 8,
+  "allAsWanted": true,
+  "invariants": [
+    {
+      "what": "the real worktree's HEAD did not move",
+      "want": "9b81d2ef95a835039375f7973c23d3a34719dc04",
+      "got": "9b81d2ef95a835039375f7973c23d3a34719dc04",
+      "ok": true
+    },
+    {
+      "what": "the real worktree's branch did not change",
+      "want": "m2-coverage-lane3",
+      "got": "m2-coverage-lane3",
+      "ok": true
+    },
+    {
+      "what": "run-comparator-core-manager.sh is unaltered",
+      "want": "67a893b63f13582cbd974a65d4b235cbe2cd5cd9312225de23390f39f4ddc788",
+      "got": "67a893b63f13582cbd974a65d4b235cbe2cd5cd9312225de23390f39f4ddc788",
+      "ok": true
+    },
+    {
+      "what": "check-run-evidence.mjs is unaltered",
+      "want": "824bc6e3df69a74ed5728e95a08f8c7fcc75857aadd3c050d45d773199a0d223",
+      "got": "824bc6e3df69a74ed5728e95a08f8c7fcc75857aadd3c050d45d773199a0d223",
+      "ok": true
+    },
+    {
+      "what": "check-lane-report-committed.mjs is unaltered",
+      "want": "0e368ae06905a4b8c8980f190fa8af2f58bb4c5ab41f3a325905c6c37d91511b",
+      "got": "0e368ae06905a4b8c8980f190fa8af2f58bb4c5ab41f3a325905c6c37d91511b",
+      "ok": true
+    },
+    {
+      "what": "what ran was the runner under review, by hash",
+      "want": "67a893b63f13582cbd974a65d4b235cbe2cd5cd9312225de23390f39f4ddc788",
+      "got": "67a893b63f13582cbd974a65d4b235cbe2cd5cd9312225de23390f39f4ddc788",
+      "ok": true
+    },
+    {
+      "what": "what ran was the check under review, by hash",
+      "want": "824bc6e3df69a74ed5728e95a08f8c7fcc75857aadd3c050d45d773199a0d223",
+      "got": "824bc6e3df69a74ed5728e95a08f8c7fcc75857aadd3c050d45d773199a0d223",
+      "ok": true
+    },
+    {
+      "what": "the plant worktree was removed",
+      "want": "absent",
+      "got": "absent",
+      "ok": true
+    },
+    {
+      "what": "the plant branch was deleted",
+      "want": "absent",
+      "got": "absent",
+      "ok": true
+    }
+  ],
+  "hashes": {
+    "before": {
+      "runner": "67a893b63f13582cbd974a65d4b235cbe2cd5cd9312225de23390f39f4ddc788",
+      "check": "824bc6e3df69a74ed5728e95a08f8c7fcc75857aadd3c050d45d773199a0d223",
+      "gate": "0e368ae06905a4b8c8980f190fa8af2f58bb4c5ab41f3a325905c6c37d91511b"
+    },
+    "inTheTreeThatRan": {
+      "runner": "67a893b63f13582cbd974a65d4b235cbe2cd5cd9312225de23390f39f4ddc788",
+      "check": "824bc6e3df69a74ed5728e95a08f8c7fcc75857aadd3c050d45d773199a0d223",
+      "gate": "0e368ae06905a4b8c8980f190fa8af2f58bb4c5ab41f3a325905c6c37d91511b"
+    },
+    "after": {
+      "runner": "67a893b63f13582cbd974a65d4b235cbe2cd5cd9312225de23390f39f4ddc788",
+      "check": "824bc6e3df69a74ed5728e95a08f8c7fcc75857aadd3c050d45d773199a0d223",
+      "gate": "0e368ae06905a4b8c8980f190fa8af2f58bb4c5ab41f3a325905c6c37d91511b"
+    }
+  },
+  "realWorktree": {
+    "headBefore": "9b81d2ef95a835039375f7973c23d3a34719dc04",
+    "headAfter": "9b81d2ef95a835039375f7973c23d3a34719dc04",
+    "branch": "m2-coverage-lane3"
+  },
+  "plantWorktree": {
+    "path": "C:\\Users\\hp\\AppData\\Local\\Temp\\m2-plant-wiring-10988-1795649525387",
+    "branch": "m2-plant-wiring-10988-1795649525387",
+    "headWithCommittedReport": "47248efc6ab873fe6017797095e2ae545501f894",
+    "removed": true
+  },
+  "results": [
+    {
+      "key": "A-the-fault",
+      "name": "THE FAULT: the comparator passes, the report is written to disk exactly the way the four lost ones were, and NOTHING has committed it - the runner must exit 3",
+      "asWanted": true,
+      "checks": [
+        {
+          "what": "the runner's real exit code",
+          "want": 3,
+          "got": 3,
+          "ok": true
+        },
+        {
+          "what": "run-evidence.json exists and parses",
+          "want": true,
+          "got": true,
+          "ok": true,
+          "why": null
+        },
+        {
+          "what": "outcome, by field name",
+          "want": "pass-but-evidence-not-in-git",
+          "got": "pass-but-evidence-not-in-git",
+          "ok": true
+        },
+        {
+          "what": "exitCode, by field name",
+          "want": 3,
+          "got": 3,
+          "ok": true
+        },
+        {
+          "what": "the lane it judged",
+          "want": "m2-core-manager",
+          "got": "m2-core-manager",
+          "ok": true
+        },
+        {
+          "what": "the comparator's exit code reached it unchanged",
+          "want": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "what": "recording flag reached it",
+          "want": false,
+          "got": false,
+          "ok": true
+        },
+        {
+          "what": "evidenceInGit",
+          "want": false,
+          "got": false,
+          "ok": true
+        },
+        {
+          "what": "the report it read, by request count",
+          "want": 12,
+          "got": 12,
+          "ok": true
+        }
+      ],
+      "runnerExit": 3,
+      "outcome": "pass-but-evidence-not-in-git",
+      "stderrTail": "#\n# WHAT TO DO: git add the report named above, commit it, and run THIS SCRIPT ALONE again.\n# It needs no databases and no harness servers - the comparison does not have to be re-taken.\n# report: C:\\Users\\hp\\AppData\\Local\\Temp\\m2-plant-wiring-10988-1795649525387\\.plantout\\A-the-fault\\run-evidence.json\nVERDICT (comparator 0, evidence check 3): exit 3\n"
+    },
+    {
+      "key": "B-fail-passes-through",
+      "name": "a comparator FAIL is passed through as 1 and is NOT turned into an evidence complaint",
+      "asWanted": true,
+      "checks": [
+        {
+          "what": "the runner's real exit code",
+          "want": 1,
+          "got": 1,
+          "ok": true
+        },
+        {
+          "what": "run-evidence.json exists and parses",
+          "want": true,
+          "got": true,
+          "ok": true,
+          "why": null
+        },
+        {
+          "what": "outcome, by field name",
+          "want": "comparator-failed",
+          "got": "comparator-failed",
+          "ok": true
+        },
+        {
+          "what": "exitCode, by field name",
+          "want": 1,
+          "got": 1,
+          "ok": true
+        },
+        {
+          "what": "the lane it judged",
+          "want": "m2-core-manager",
+          "got": "m2-core-manager",
+          "ok": true
+        },
+        {
+          "what": "the comparator's exit code reached it unchanged",
+          "want": 1,
+          "got": 1,
+          "ok": true
+        },
+        {
+          "what": "recording flag reached it",
+          "want": false,
+          "got": false,
+          "ok": true
+        }
+      ],
+      "runnerExit": 1,
+      "outcome": "comparator-failed",
+      "stderrTail": "committed-report gate exit code: 0  (informational; not this script's verdict)\n# m2-run-evidence  lane m2-core-manager  comparator exit 1  OUTCOME comparator-failed  exit 1\n#   the comparator answered FAIL (exit 1). A FAIL is already the verdict and is passed through untouched - this check never turns a red run green, and never turns one red into a different red\n# report: C:\\Users\\hp\\AppData\\Local\\Temp\\m2-plant-wiring-10988-1795649525387\\.plantout\\B-fail-passes-through\\run-evidence.json\nVERDICT (comparator 1, evidence check 1): exit 1\n"
+    },
+    {
+      "key": "C-cannot-answer-passes-through",
+      "name": "a comparator that could not answer stays 2 and is never read as a pass",
+      "asWanted": true,
+      "checks": [
+        {
+          "what": "the runner's real exit code",
+          "want": 2,
+          "got": 2,
+          "ok": true
+        },
+        {
+          "what": "run-evidence.json exists and parses",
+          "want": true,
+          "got": true,
+          "ok": true,
+          "why": null
+        },
+        {
+          "what": "outcome, by field name",
+          "want": "comparator-cannot-answer",
+          "got": "comparator-cannot-answer",
+          "ok": true
+        },
+        {
+          "what": "exitCode, by field name",
+          "want": 2,
+          "got": 2,
+          "ok": true
+        },
+        {
+          "what": "the lane it judged",
+          "want": "m2-core-manager",
+          "got": "m2-core-manager",
+          "ok": true
+        },
+        {
+          "what": "the comparator's exit code reached it unchanged",
+          "want": 2,
+          "got": 2,
+          "ok": true
+        },
+        {
+          "what": "recording flag reached it",
+          "want": false,
+          "got": false,
+          "ok": true
+        }
+      ],
+      "runnerExit": 2,
+      "outcome": "comparator-cannot-answer",
+      "stderrTail": "committed-report gate exit code: 0  (informational; not this script's verdict)\n# m2-run-evidence  lane m2-core-manager  comparator exit 2  OUTCOME comparator-cannot-answer  exit 2\n#   the comparator could not answer (exit 2); there is no verdict to require evidence for\n# report: C:\\Users\\hp\\AppData\\Local\\Temp\\m2-plant-wiring-10988-1795649525387\\.plantout\\C-cannot-answer-passes-through\\run-evidence.json\nVERDICT (comparator 2, evidence check 2): exit 2\n"
+    },
+    {
+      "key": "D-record-is-not-a-verdict",
+      "name": "--record reaches the check as a flag through the real argument passing, and owes no evidence",
+      "asWanted": true,
+      "checks": [
+        {
+          "what": "the runner's real exit code",
+          "want": 2,
+          "got": 2,
+          "ok": true
+        },
+        {
+          "what": "run-evidence.json exists and parses",
+          "want": true,
+          "got": true,
+          "ok": true,
+          "why": null
+        },
+        {
+          "what": "outcome, by field name",
+          "want": "not-a-verdict",
+          "got": "not-a-verdict",
+          "ok": true
+        },
+        {
+          "what": "exitCode, by field name",
+          "want": 2,
+          "got": 2,
+          "ok": true
+        },
+        {
+          "what": "the lane it judged",
+          "want": "m2-core-manager",
+          "got": "m2-core-manager",
+          "ok": true
+        },
+        {
+          "what": "the comparator's exit code reached it unchanged",
+          "want": 2,
+          "got": 2,
+          "ok": true
+        },
+        {
+          "what": "recording flag reached it",
+          "want": true,
+          "got": true,
+          "ok": true
+        }
+      ],
+      "runnerExit": 2,
+      "outcome": "not-a-verdict",
+      "stderrTail": "committed-report gate exit code: 0  (informational; not this script's verdict)\n# m2-run-evidence  lane m2-core-manager  comparator exit 2  OUTCOME not-a-verdict  exit 2\n#   a recording run is not a verdict (the comparator exits 2 by its own rule), so no evidence is owed and the comparator's exit code is passed through unchanged\n# report: C:\\Users\\hp\\AppData\\Local\\Temp\\m2-plant-wiring-10988-1795649525387\\.plantout\\D-record-is-not-a-verdict\\run-evidence.json\nVERDICT (comparator 2, evidence check 2): exit 2\n"
+    },
+    {
+      "key": "E-pass-with-no-report",
+      "name": "the comparator exits 0 and writes NO report: a pass with nothing to commit is refused, not passed",
+      "asWanted": true,
+      "checks": [
+        {
+          "what": "the runner's real exit code",
+          "want": 3,
+          "got": 3,
+          "ok": true
+        },
+        {
+          "what": "run-evidence.json exists and parses",
+          "want": true,
+          "got": true,
+          "ok": true,
+          "why": null
+        },
+        {
+          "what": "outcome, by field name",
+          "want": "pass-but-the-report-is-not-evidence",
+          "got": "pass-but-the-report-is-not-evidence",
+          "ok": true
+        },
+        {
+          "what": "exitCode, by field name",
+          "want": 3,
+          "got": 3,
+          "ok": true
+        },
+        {
+          "what": "the lane it judged",
+          "want": "m2-core-manager",
+          "got": "m2-core-manager",
+          "ok": true
+        },
+        {
+          "what": "the comparator's exit code reached it unchanged",
+          "want": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "what": "recording flag reached it",
+          "want": false,
+          "got": false,
+          "ok": true
+        }
+      ],
+      "runnerExit": 3,
+      "outcome": "pass-but-the-report-is-not-evidence",
+      "stderrTail": "#\n# WHAT TO DO: git add the report named above, commit it, and run THIS SCRIPT ALONE again.\n# It needs no databases and no harness servers - the comparison does not have to be re-taken.\n# report: C:\\Users\\hp\\AppData\\Local\\Temp\\m2-plant-wiring-10988-1795649525387\\.plantout\\E-pass-with-no-report\\run-evidence.json\nVERDICT (comparator 0, evidence check 3): exit 3\n"
+    },
+    {
+      "key": "F-report-that-compared-nothing",
+      "name": "the comparator exits 0 and writes a report with an EMPTY perRequest - refused",
+      "asWanted": true,
+      "checks": [
+        {
+          "what": "the runner's real exit code",
+          "want": 3,
+          "got": 3,
+          "ok": true
+        },
+        {
+          "what": "run-evidence.json exists and parses",
+          "want": true,
+          "got": true,
+          "ok": true,
+          "why": null
+        },
+        {
+          "what": "outcome, by field name",
+          "want": "pass-but-the-report-is-not-evidence",
+          "got": "pass-but-the-report-is-not-evidence",
+          "ok": true
+        },
+        {
+          "what": "exitCode, by field name",
+          "want": 3,
+          "got": 3,
+          "ok": true
+        },
+        {
+          "what": "the lane it judged",
+          "want": "m2-core-manager",
+          "got": "m2-core-manager",
+          "ok": true
+        },
+        {
+          "what": "the comparator's exit code reached it unchanged",
+          "want": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "what": "recording flag reached it",
+          "want": false,
+          "got": false,
+          "ok": true
+        }
+      ],
+      "runnerExit": 3,
+      "outcome": "pass-but-the-report-is-not-evidence",
+      "stderrTail": "#\n# WHAT TO DO: git add the report named above, commit it, and run THIS SCRIPT ALONE again.\n# It needs no databases and no harness servers - the comparison does not have to be re-taken.\n# report: C:\\Users\\hp\\AppData\\Local\\Temp\\m2-plant-wiring-10988-1795649525387\\.plantout\\F-report-that-compared-nothing\\run-evidence.json\nVERDICT (comparator 0, evidence check 3): exit 3\n"
+    },
+    {
+      "key": "G-negative-control",
+      "name": "THE NEGATIVE CONTROL: the same passing run, with a PASS report for this lane COMMITTED in the tree the gate reads - exit 0",
+      "asWanted": true,
+      "checks": [
+        {
+          "what": "the runner's real exit code",
+          "want": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "what": "run-evidence.json exists and parses",
+          "want": true,
+          "got": true,
+          "ok": true,
+          "why": null
+        },
+        {
+          "what": "outcome, by field name",
+          "want": "pass-and-backed",
+          "got": "pass-and-backed",
+          "ok": true
+        },
+        {
+          "what": "exitCode, by field name",
+          "want": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "what": "the lane it judged",
+          "want": "m2-core-manager",
+          "got": "m2-core-manager",
+          "ok": true
+        },
+        {
+          "what": "the comparator's exit code reached it unchanged",
+          "want": 0,
+          "got": 0,
+          "ok": true
+        },
+        {
+          "what": "recording flag reached it",
+          "want": false,
+          "got": false,
+          "ok": true
+        },
+        {
+          "what": "evidenceInGit",
+          "want": true,
+          "got": true,
+          "ok": true
+        },
+        {
+          "what": "the report it read, by request count",
+          "want": 12,
+          "got": 12,
+          "ok": true
+        }
+      ],
+      "runnerExit": 0,
+      "outcome": "pass-and-backed",
+      "stderrTail": "committed-report gate exit code: 0  (informational; not this script's verdict)\n# m2-run-evidence  lane m2-core-manager  comparator exit 0  OUTCOME pass-and-backed  exit 0\n#   git holds a PASS comparator report with comparisons for lane m2-core-manager (docs/docs/findings/plant-wiring/comparator-report.json)\n# report: C:\\Users\\hp\\AppData\\Local\\Temp\\m2-plant-wiring-10988-1795649525387\\.plantout\\G-negative-control\\run-evidence.json\nVERDICT (comparator 0, evidence check 0): exit 0\n"
+    },
+    {
+      "key": "H-committed-report-does-not-rescue-a-fail",
+      "name": "with the report committed, a comparator FAIL is STILL a 1 - committed evidence never turns a red run green",
+      "asWanted": true,
+      "checks": [
+        {
+          "what": "the runner's real exit code",
+          "want": 1,
+          "got": 1,
+          "ok": true
+        },
+        {
+          "what": "run-evidence.json exists and parses",
+          "want": true,
+          "got": true,
+          "ok": true,
+          "why": null
+        },
+        {
+          "what": "outcome, by field name",
+          "want": "comparator-failed",
+          "got": "comparator-failed",
+          "ok": true
+        },
+        {
+          "what": "exitCode, by field name",
+          "want": 1,
+          "got": 1,
+          "ok": true
+        },
+        {
+          "what": "the lane it judged",
+          "want": "m2-core-manager",
+          "got": "m2-core-manager",
+          "ok": true
+        },
+        {
+          "what": "the comparator's exit code reached it unchanged",
+          "want": 1,
+          "got": 1,
+          "ok": true
+        },
+        {
+          "what": "recording flag reached it",
+          "want": false,
+          "got": false,
+          "ok": true
+        }
+      ],
+      "runnerExit": 1,
+      "outcome": "comparator-failed",
+      "stderrTail": "committed-report gate exit code: 0  (informational; not this script's verdict)\n# m2-run-evidence  lane m2-core-manager  comparator exit 1  OUTCOME comparator-failed  exit 1\n#   the comparator answered FAIL (exit 1). A FAIL is already the verdict and is passed through untouched - this check never turns a red run green, and never turns one red into a different red\n# report: C:\\Users\\hp\\AppData\\Local\\Temp\\m2-plant-wiring-10988-1795649525387\\.plantout\\H-committed-report-does-not-rescue-a-fail\\run-evidence.json\nVERDICT (comparator 1, evidence check 1): exit 1\n"
+    }
+  ]
+}

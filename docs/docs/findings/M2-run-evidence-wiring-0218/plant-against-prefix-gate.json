@@ -1,0 +1,173 @@
+{
+  "gate": "m2-lane-report-committed PLANT",
+  "verdict": "FAIL",
+  "arms": 9,
+  "asWanted": 7,
+  "takenAt": "2026-11-25T23:30:44.226Z",
+  "repo": "C:/dev/sukaan-wt/m2-coverage",
+  "head": "9b81d2ef95a835039375f7973c23d3a34719dc04",
+  "workingTreeDirtyAfter": [
+    "M apps/api/scripts/m2/plant-core-manager.sh",
+    " M apps/api/scripts/m2/plant-lane-report-gate.mjs",
+    " M apps/api/scripts/m2/run-comparator-core-manager.sh",
+    "?? .empty-exempt.json",
+    "?? .g-root.json",
+    "?? .g-sub-fixed.json",
+    "?? .g-vacuous.json",
+    "?? .g-vacuous2.json",
+    "?? .m2out/",
+    "?? apps/api/scripts/m2/check-run-evidence.mjs",
+    "?? apps/api/scripts/m2/plant-run-evidence-wiring.mjs"
+  ],
+  "sourceUnaltered": true,
+  "hashes": {
+    "before": {
+      "gate": "c666439ae95ae98ba1e8c754347b3de2dc6286e7",
+      "exemptions": "10151219ff4f86b82a4697f26b9d9d60caf2d42c"
+    },
+    "after": {
+      "gate": "c666439ae95ae98ba1e8c754347b3de2dc6286e7",
+      "exemptions": "10151219ff4f86b82a4697f26b9d9d60caf2d42c"
+    }
+  },
+  "results": [
+    {
+      "arm": "PLANT: a lane publishes a claim and git holds NO report - the gate must go RED",
+      "wantExit": 1,
+      "gotExit": 1,
+      "exitAsWanted": true,
+      "reportWritten": true,
+      "wantKind": "claim-without-report",
+      "problemKinds": [
+        "claim-without-report"
+      ],
+      "kindAsWanted": true,
+      "jsonAsWanted": true,
+      "jsonError": null,
+      "pass": true,
+      "note": null
+    },
+    {
+      "arm": "NEGATIVE CONTROL: the same claim WITH its report committed - the gate must go GREEN",
+      "wantExit": 0,
+      "gotExit": 0,
+      "exitAsWanted": true,
+      "reportWritten": true,
+      "wantKind": null,
+      "problemKinds": [],
+      "kindAsWanted": true,
+      "jsonAsWanted": true,
+      "jsonError": null,
+      "pass": true,
+      "note": null
+    },
+    {
+      "arm": "PLANT: a tracked file under the report's name that is NOT a report - RED",
+      "wantExit": 1,
+      "gotExit": 1,
+      "exitAsWanted": true,
+      "reportWritten": true,
+      "wantKind": "report-not-a-report",
+      "problemKinds": [
+        "report-not-a-report",
+        "claim-without-report"
+      ],
+      "kindAsWanted": true,
+      "jsonAsWanted": true,
+      "jsonError": null,
+      "pass": true,
+      "note": null
+    },
+    {
+      "arm": "PLANT: a committed report that compared NOTHING - RED",
+      "wantExit": 1,
+      "gotExit": 1,
+      "exitAsWanted": true,
+      "reportWritten": true,
+      "wantKind": "report-with-no-comparisons",
+      "problemKinds": [
+        "report-with-no-comparisons",
+        "claim-without-report"
+      ],
+      "kindAsWanted": true,
+      "jsonAsWanted": true,
+      "jsonError": null,
+      "pass": true,
+      "note": null
+    },
+    {
+      "arm": "THE ONE THAT MATTERS: the report is real, correct, and UNTRACKED - the gate must still go RED",
+      "wantExit": 1,
+      "gotExit": 1,
+      "exitAsWanted": true,
+      "reportWritten": true,
+      "wantKind": "claim-without-report",
+      "problemKinds": [
+        "claim-without-report"
+      ],
+      "kindAsWanted": true,
+      "jsonAsWanted": true,
+      "jsonError": null,
+      "pass": true,
+      "note": "a well-formed 174-request report existed at docs/docs/findings/M2-plant/m2-plantlane-comparator-report.json on disk for the length of this arm, and git did not hold it"
+    },
+    {
+      "arm": "--require-all over the REAL HEAD: an exemption with a reason is ignored - RED",
+      "wantExit": 1,
+      "gotExit": 1,
+      "exitAsWanted": true,
+      "reportWritten": true,
+      "wantKind": "claim-without-report",
+      "problemKinds": [
+        "claim-without-report"
+      ],
+      "kindAsWanted": true,
+      "jsonAsWanted": true,
+      "jsonError": null,
+      "pass": true,
+      "note": null
+    },
+    {
+      "arm": "the real HEAD with its exemptions honoured - GREEN, and the number is still printed",
+      "wantExit": 0,
+      "gotExit": 0,
+      "exitAsWanted": true,
+      "reportWritten": true,
+      "wantKind": null,
+      "problemKinds": [],
+      "kindAsWanted": true,
+      "jsonAsWanted": true,
+      "jsonError": null,
+      "pass": true,
+      "note": null
+    },
+    {
+      "arm": "THE SUBDIRECTORY REGRESSION: --require-all from `apps/api` must still SEE the claim and go RED",
+      "wantExit": 1,
+      "gotExit": 0,
+      "exitAsWanted": false,
+      "reportWritten": true,
+      "wantKind": "claim-without-report",
+      "problemKinds": [],
+      "kindAsWanted": false,
+      "jsonAsWanted": false,
+      "jsonError": null,
+      "pass": false,
+      "note": null
+    },
+    {
+      "arm": "CWD-INVARIANCE, asserted by comparing the two reports FIELD BY FIELD: root === apps/api",
+      "wantExit": 1,
+      "gotExit": 0,
+      "exitAsWanted": false,
+      "reportWritten": true,
+      "wantKind": "claim-without-report",
+      "problemKinds": [],
+      "kindAsWanted": false,
+      "jsonAsWanted": false,
+      "jsonError": null,
+      "pass": false,
+      "note": null
+    }
+  ]
+}

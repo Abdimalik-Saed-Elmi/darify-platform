@@ -222,7 +222,32 @@ function git(repo, args) {
 }
 
 function collect(repo, ref) {
-  const paths = git(repo, ["ls-tree", "-r", "--name-only", ref]).split("\n").filter(Boolean);
+  /*
+   * `--full-tree` IS LOAD-BEARING, and it was missing until 26 Nov 02:18.
+   *
+   * `git ls-tree -r --name-only <ref>` run from a SUBDIRECTORY lists that subdirectory's entries
+   * with the subdirectory prefix STRIPPED. Run from `apps/api` this gate saw
+   * `scripts/m2/expected-differences-core-manager.json`, which CLAIM_RE - anchored at
+   * `^apps/api/scripts/m2/` - rejects. So it reported ZERO published claims and ZERO tracked
+   * reports, and `allClaimsBacked` read TRUE because nothing was left unbacked.
+   *
+   * Measured on this commit. Same gate, same ref, two working directories:
+   *   from the repo root : verdict PASS, 1 published claim, 1 tracked report, exit 0
+   *   from `apps/api`    : verdict FAIL, 0 claims, 0 reports, allClaimsBacked YES, exit 1
+   *   from `apps/api`, with an empty exemptions file and `--require-all`:
+   *                        verdict PASS, allClaimsBacked TRUE, 0 problems, EXIT 0
+   *
+   * That last line is the whole of it. `--require-all` exists so the done-when cannot be met by
+   * writing prose, and from one directory down it went green over four unbacked lanes. And
+   * `apps/api` is exactly where `run-comparator-<lane>.sh` does its `cd`, which is how the wiring
+   * plant found this and `--prove` never could: the fault is in `collect()`, not in `judge()`, so
+   * no number of synthetic fact-sets through a pure judge can reach it.
+   *
+   * `--full-tree` makes `ls-tree` operate from the root of the tree whatever the cwd is. `git show
+   * <ref>:<path>` is already root-relative unless the path begins `./`, and the caller is handed
+   * the repository's top level now as well, so both sides agree twice over.
+   */
+  const paths = git(repo, ["ls-tree", "-r", "--full-tree", "--name-only", ref]).split("\n").filter(Boolean);
   const claims = [];
   for (const p of paths) {
     const m = CLAIM_RE.exec(p);
@@ -450,12 +475,22 @@ if (requireAll) {
   cannot(`no such file: ${exemptionsPath}`);
 }
 
-const resolvedRef = git(repo, ["rev-parse", ref]).trim();
-const { claims, reports } = collect(repo, resolvedRef);
+/*
+ * EVERY GIT CALL IS MADE FROM THE REPOSITORY'S TOP LEVEL, not from whatever `--repo` named. A
+ * caller is allowed to point this gate at a subdirectory - `run-comparator-<lane>.sh` passes
+ * `apps/api`, because that is where it works - and the answer must not depend on which directory
+ * inside the repository was named. See the note in collect(): until 02:18 it did.
+ */
+const topLevel = git(repo, ["rev-parse", "--show-toplevel"]).trim();
+if (!topLevel) cannot(`${path.resolve(repo)} is not inside a git repository`);
+const resolvedRef = git(topLevel, ["rev-parse", ref]).trim();
+const { claims, reports } = collect(topLevel, resolvedRef);
 const out = judge(claims, reports, exemptLanes);
 out.takenAt = new Date().toISOString();
 out.inputs = {
   repo: path.resolve(repo),
+  /** Recorded so a reader can see the answer was taken from the root and not from `repo`. */
+  topLevel,
   ref,
   commit: resolvedRef,
   exemptions: requireAll ? "IGNORED (--require-all)" : fs.existsSync(exemptionsPath) ? path.resolve(exemptionsPath) : null,
