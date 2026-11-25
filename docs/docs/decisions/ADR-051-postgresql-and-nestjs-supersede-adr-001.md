@@ -9,7 +9,15 @@
 
 **Answer.** No. The stack moves: Express → NestJS 11, MongoDB → PostgreSQL 16, two folders → one Turborepo monorepo, hand-rolled validation → class-validator DTOs, a local gate → GitHub Actions on real Postgres. **The product does not move.** Every product ruling in the migration brief's §4 survives unchanged. A stack migration that loses a product decision has failed even if every test passes.
 
-ADR-001 is void in both halves. Its premise — a working production system whose data access cannot be rewritten — was withdrawn by ADR-049. Its consequence — that guarantees the mandate expects from the database become guarantees from a build-time test — is no longer necessary: 278 relations become real foreign keys, 386 indexes become real indexes, and uniqueness among live rows becomes a partial unique index (ADR-055).
+ADR-001 is void in both halves. Its premise — a working production system whose data access cannot be rewritten — was withdrawn by ADR-049. Its consequence — that guarantees the mandate expects from the database become guarantees from a build-time test — is no longer necessary: 225 relations become real foreign keys, 386 indexes become real indexes, and uniqueness among live rows becomes a partial unique index (ADR-055).
+
+**Corrected 25 November 2026 (P7):** this ADR read *"278 relations become real foreign keys"*. The
+measured number is **225** of **277** `@relation` attributes — 52 are back-references and create no
+constraint — see ADR-055's correction note and
+`docs/findings/LANE-2-the-mechanical-schema-translation.md` (in the `sukaan-docs` repository until the P3 `docs/` reconciliation lands; see ADR-052) §1, measured at `darify-platform`
+**`b77c40f8`** (= `sukaan-api` **`324c21cc`**). The argument is unchanged: 225 foreign keys and 386
+real indexes are still guarantees ADR-001's build-time test was standing in for.
+
 
 **Considered options.**
 - Staying on MongoDB and hardening the architecture test further was rejected. Three of this month's defects — two hand-written lists that must agree with no link between them, a date in a field nothing constrained, a figure that reads as profit and is not — are a family a relational database removes by construction.
