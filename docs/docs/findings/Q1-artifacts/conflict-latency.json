@@ -1,0 +1,23 @@
+{
+  "question": "how long does ONE losing attempt take to be told it lost?",
+  "samples": 12,
+  "conflicts": 12,
+  "notConflicts": [],
+  "perAttemptMs": {
+    "min": 8.5,
+    "p50": 12.7,
+    "p90": 68.6,
+    "max": 248.4,
+    "mean": 40.2
+  },
+  "backoffBudgetMs": {
+    "expected": 100,
+    "max": 200
+  },
+  "realBudgetMs": {
+    "expected": 260.8,
+    "max": 360.8,
+    "note": "4 sleeps plus the 4 attempts they separate"
+  },
+  "reading": "an attempt costs ~40.2 ms before the conflict comes back, which is NOT in the backoff. The loser's last attempt therefore begins around 261 ms after the first conflict, not 100 ms - which is why a 400 ms hold still passes sometimes and why the 100 ms hold in the suite fails only occasionally. The hold and the budget are comparable in size, and the budget's own variance is what makes the outcome a coin with an unknown bias."
+}
