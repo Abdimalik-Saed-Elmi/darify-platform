@@ -48,6 +48,7 @@ const prefixes = Array.isArray(gates?.gateTaskPrefixes) ? gates.gateTaskPrefixes
 
 const failures = [];
 const checked = [];
+const checkedScoped = [];
 
 for (const name of declared) {
   const t = tasks[name];
@@ -72,6 +73,31 @@ for (const name of Object.keys(tasks)) {
   }
 }
 
+/*
+ * AND THE THIRD SIDE, added 25 November 2026 on finding the hole by walking into it.
+ *
+ * A PACKAGE-SCOPED OVERRIDE OF A GATE TASK IS A SEPARATE DEFINITION AND INHERITS NOTHING.
+ * `@sukaan/types#test` was added so that package builds before its own test, and neither loop above
+ * would have looked at it: its bare name is `test`, which does not start with the `gate:` prefix,
+ * and its full name is not in gateTasks. So it could have carried no `cache` key at all - cacheable
+ * - while `test` itself is correctly uncached, and this gate would have said PASS. One cached shard
+ * of a declared gate is a verdict replayed from a cache, which is the whole thing ADR-053 forbids.
+ */
+for (const [name, t] of Object.entries(tasks)) {
+  if (!name.includes("#")) continue; // the unscoped ones are the first loop
+  const bare = name.slice(name.indexOf("#") + 1);
+  if (!declared.includes(bare)) continue;
+  checkedScoped.push(name);
+  if (t?.cache !== false) {
+    failures.push({
+      task: name,
+      fault:
+        `a package-scoped override of the gate task "${bare}" must also carry "cache": false; ` +
+        `found ${JSON.stringify(t?.cache)}. A scoped task inherits nothing from the base task.`,
+    });
+  }
+}
+
 const pass = failures.length === 0;
 process.stdout.write(
   JSON.stringify(
@@ -83,6 +109,8 @@ process.stdout.write(
       gate_tasks_json: GATES,
       declared_gate_tasks: declared.length,
       checked_gate_tasks: checked.length,
+      checked_scoped_overrides: checkedScoped.length,
+      scoped_overrides: checkedScoped,
       failures,
     },
     null,
@@ -91,6 +119,6 @@ process.stdout.write(
 );
 for (const f of failures) process.stderr.write(`no-cached-gates: ${f.task}: ${f.fault}\n`);
 process.stderr.write(
-  `no-cached-gates: ${pass ? "PASS" : "FAIL"} - ${checked.length}/${declared.length} declared gate tasks present, ${failures.length} failure(s)\n`,
+  `no-cached-gates: ${pass ? "PASS" : "FAIL"} - ${checked.length}/${declared.length} declared gate tasks present and uncached, ${checkedScoped.length} package-scoped override(s) also checked, ${failures.length} failure(s)\n`,
 );
 process.exit(pass ? 0 : 1);

@@ -13,6 +13,9 @@
 // Exit 1 = a plant did not redden it, or the real file is red.
 // Exit 2 = the prover could not run.
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
+
+/** Whole-line // comments only - the exact rule check-no-cached-gates.mjs applies. */
+const stripJsonc = (text) => text.replace(/^\s*\/\/.*$/gm, "");
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { resolve, dirname, join } from "node:path";
@@ -33,7 +36,18 @@ function fail(code, why) {
 let turboText;
 try {
   turboText = readFileSync(TURBO, "utf8");
-  JSON.parse(turboText);
+  /*
+   * STRIPPED THE SAME WAY check-no-cached-gates.mjs STRIPS IT, and this was a live disagreement.
+   * turbo.json is JSONC in practice - turbo accepts // comments - and the check has stripped
+   * whole-line comments since it was written. This prover did a raw JSON.parse, so the FIRST
+   * comment added to turbo.json (25 November 2026, explaining a package-scoped task) made the
+   * prover exit 2, "cannot read the inputs", while the check went on reading the file happily.
+   *
+   * It refused rather than passing, which is the one mercy in it. But two halves of one gate
+   * disagreeing about whether their own input is JSON or JSONC means a comment can switch the
+   * prover off, and a gate whose prover is off is a gate nobody is checking.
+   */
+  JSON.parse(stripJsonc(turboText));
   JSON.parse(readFileSync(GATES, "utf8"));
 } catch (e) {
   fail(2, `cannot read the inputs: ${e.message}`);
@@ -101,7 +115,7 @@ const plants = [
 
 let allRed = true;
 for (const [desc, mutate] of plants) {
-  const obj = JSON.parse(turboText);
+  const obj = JSON.parse(stripJsonc(turboText));
   const planted = mutate(obj);
   const path = join(tmp, `turbo.${planted.replace(/[^a-z0-9-]/gi, "_")}.json`);
   writeFileSync(path, JSON.stringify(obj, null, 2));

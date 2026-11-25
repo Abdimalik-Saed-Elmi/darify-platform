@@ -25,6 +25,21 @@
       "dependsOn": ["^build"],
       "cache": false
     },
+    // `^build` is the build of a package's DEPENDENCIES, never its own - which is correct for the
+    // applications and wrong for @sukaan/types, whose own test imports its own dist/. CI run
+    // 45540... failed with
+    //   Cannot find module ".../packages/types/dist/index.js"
+    //     imported from ".../packages/types/src/money.test.mjs"
+    // Scoped to the one package that needs it rather than added to `test` for everything: with
+    // "build" on the base task, testing would build apps/web with `next build` first.
+    //
+    // "cache": false is NOT optional here. A package-scoped override of a gate task is a separate
+    // task definition and inherits nothing, so without this line @sukaan/types#test would be
+    // cacheable while `test` is not - a verdict replayed from a cache (ADR-053).
+    "@sukaan/types#test": {
+      "dependsOn": ["build"],
+      "cache": false
+    },
     "gate:golden-master": {
       "dependsOn": ["^build"],
       "cache": false
