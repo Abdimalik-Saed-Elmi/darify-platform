@@ -35,13 +35,18 @@ VERDICTS = os.path.join(HERE, "verdicts.json")
 ALLOWED = {"MONEY", "RATE", "BASIS_POINTS", "QUANTITY", "GEO", "SPLIT"}
 
 
-def run_gate(verdicts_path: str, repo: str, ref: str) -> tuple[int, dict | None]:
+def run_gate(verdicts_path: str, repo: str, ref: str,
+             schema_path: str | None = None) -> tuple[int, dict | None]:
     """Run the gate exactly as the gate is run. Returns (exit code, parsed report)."""
     with tempfile.TemporaryDirectory() as tmp:
         report = os.path.join(tmp, "report.json")
         proc = subprocess.run(
             [sys.executable, "-I", CHECK, "--repo", repo, "--ref", ref,
-             "--verdicts", verdicts_path, "--report", report],
+             "--verdicts", verdicts_path, "--report", report]
+            # Threaded through so the prover can be pointed at the monorepo, where the schema is at
+            # apps/api/prisma/schema.prisma. A prover that can only run against one layout proves
+            # the gate on one machine.
+            + (["--schema-path", schema_path] if schema_path else []),
             capture_output=True, text=True, encoding="utf-8",
         )
         parsed = None
@@ -60,11 +65,17 @@ def with_verdicts(base: dict, mutate) -> str:
     return path
 
 
-def make_schema_repo(src_repo: str, ref: str, appended: str) -> tuple[str, str]:
+def make_schema_repo(src_repo: str, ref: str, appended: str,
+                     src_schema_path: str | None = None) -> tuple[str, str]:
     """A throwaway git repo holding the real schema plus `appended`, so the gate can be run
-    against a schema this list has never seen. Returns (repo path, the schema text written)."""
+    against a schema this list has never seen. Returns (repo path, the schema text written).
+
+    It READS from wherever the source schema actually lives - apps/api/prisma/schema.prisma in the
+    monorepo - and always WRITES to prisma/schema.prisma, because the throwaway is its own
+    repository with its own layout. So the planted cases run against the gate's DEFAULT path, which
+    is what keeps them identical whichever tree the prover was pointed at."""
     text = subprocess.run(
-        ["git", "-C", src_repo, "show", f"{ref}:prisma/schema.prisma"],
+        ["git", "-C", src_repo, "show", f"{ref}:{src_schema_path or 'prisma/schema.prisma'}"],
         capture_output=True, text=True, encoding="utf-8", check=True,
     ).stdout
     tmp = tempfile.mkdtemp(prefix="mv-plant-")
@@ -84,6 +95,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", required=True)
     ap.add_argument("--ref", required=True)
+    ap.add_argument("--schema-path", default=None,
+                    help="apps/api/prisma/schema.prisma in the monorepo")
     args = ap.parse_args()
 
     if not os.path.exists(CHECK):
@@ -100,7 +113,7 @@ def main() -> int:
     cases_run = 0
 
     # ---- baseline: the real list is green, and both channels say so
-    code, report = run_gate(VERDICTS, args.repo, args.ref)
+    code, report = run_gate(VERDICTS, args.repo, args.ref, args.schema_path)
     cases_run += 1
     if report is None:
         failures.append("baseline: the gate wrote no JSON report")
@@ -121,7 +134,7 @@ def main() -> int:
         appended = f"\n{header}\n  id String @id @default(auto()) @map(\"_id\")\n  feeAmount Float\n  blob Json?\n}}\n"
         repo = None
         try:
-            repo, written = make_schema_repo(args.repo, args.ref, appended)
+            repo, written = make_schema_repo(args.repo, args.ref, appended, args.schema_path)
             cases_run += 1
             # assert the plant landed, in the repo the gate will read
             on_disk = subprocess.run(
@@ -235,7 +248,7 @@ def main() -> int:
             if not landed(planted):
                 failures.append(f"{name}: THE PLANT DID NOT LAND - the result proves nothing")
                 continue
-            code, report = run_gate(path, args.repo, args.ref)
+            code, report = run_gate(path, args.repo, args.ref, args.schema_path)
             if report is None:
                 failures.append(f"{name}: the gate wrote no JSON report")
                 continue
@@ -255,14 +268,24 @@ def main() -> int:
 
     # ================= the cannot-answer contract =================
     # A gate that cannot answer must say so and fail. Exit 2, never 0, and the report must say it.
-    for label, repo, ref, verdicts in (
-        ("a ref that does not exist", args.repo, "no/such/ref", VERDICTS),
-        ("a repo that does not exist", os.path.join(HERE, "no-such-repo"), "HEAD", VERDICTS),
+    # Each case carries its own schema path so that it fails for ITS OWN reason. Left at the
+    # default while the prover is pointed at the monorepo, every one of them would exit 2 because
+    # the schema path is wrong - still exit 2, still could_not_run, and the assertions would pass
+    # while measuring nothing about refs, repos or verdict files.
+    for label, repo, ref, verdicts, spath in (
+        ("a ref that does not exist", args.repo, "no/such/ref", VERDICTS, args.schema_path),
+        ("a repo that does not exist", os.path.join(HERE, "no-such-repo"), "HEAD", VERDICTS, None),
         ("a verdict file that does not exist", args.repo, args.ref,
-         os.path.join(HERE, "no-such-verdicts.json")),
+         os.path.join(HERE, "no-such-verdicts.json"), args.schema_path),
+        # The refusal this gate gained on 25 Nov: since the merge there are two places the schema
+        # could be, and a gate that cannot tell which must not answer. Without this case the new
+        # --schema-path argument would be untested on its failing side, and a wrong path would be
+        # free to read as "the schema has no Float fields" - a green from an empty read.
+        ("a schema path that does not exist", args.repo, args.ref, VERDICTS,
+         "no/such/prisma/schema.prisma"),
     ):
         cases_run += 1
-        code, report = run_gate(verdicts, repo, ref)
+        code, report = run_gate(verdicts, repo, ref, spath)
         if code != 2:
             failures.append(f"cannot answer: {label}: expected exit 2, got {code}")
         elif report is None:

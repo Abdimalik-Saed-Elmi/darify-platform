@@ -178,23 +178,49 @@ jobs:
       - name: Gate - no turbo task that decides a verdict is cached
         run: node scripts/check-no-cached-gates.mjs
 
-      - name: Gate - and the plant proves that check would notice
+      - name: Gate - and the plant proves the CACHE check would notice
         run: node scripts/prove-no-cached-gates.mjs
+
+      # The sibling fault, and it was live. A cache must never decide a verdict (ADR-053); neither
+      # may a SCRIPT THAT DOES NOT EXIST. Measured 25 Nov 2026 in this repository:
+      # `turbo run type-check --force` exited 0 with "7 successful, 7 total" and BOTH applications
+      # skipped, because turbo.json says `type-check` while each app declared `typecheck` - a green
+      # step over 1,015 api files and 1,596 web files that type-checked neither. Six of the nine
+      # gate:* tasks matched no package at all.
+      - name: Gate - no declared gate task is green because it ran nothing
+        run: node scripts/check-no-skipped-gates.mjs
+
+      - name: Gate - and the plant proves the SKIPPED check would notice
+        run: node scripts/prove-no-skipped-gates.mjs
 
       - name: Gate - the money-verdict list covers the schema (Python, until ticket 34)
         run: |
           set -euo pipefail
           # The scripts live in the sukaan-docs history, which lands at docs/ .
           # `-I` on every invocation, because these scripts invoke each other that way.
-          # NOTE FOR TICKET 10: extract.py reads `<repo>:prisma/schema.prisma`. In the monorepo the
-          # schema is at apps/api/prisma/schema.prisma, so SCHEMA_PATH has to be repointed there.
-          # Until it is, this gate exits 2 - "could not run" - and the step is red. That is the
-          # intended behaviour: a gate that cannot answer must say so and fail.
+          #
+          # `--schema-path` is NAMED, not discovered. Since the three-history merge there are two
+          # places the schema could be - prisma/schema.prisma in the old api repository and
+          # apps/api/prisma/schema.prisma here - and `git show <ref>:<path>` resolves from the
+          # REPOSITORY ROOT, so the old default silently points at nothing. The gate refuses rather
+          # than reading an absent file as "the schema has no Float fields": measured, the unnamed
+          # form exits 2 with `could_not_run: true` and zero fields, and the named form gives the
+          # SAME verdict as the old repository - 169 Float, 26 Json, 0 problems, tally
+          # 116/14/1/30/4/4 - at b77c40f8 as at 324c21cc. The report carries `schema_path`, so a
+          # reader can see which file the verdict is about.
           python -I docs/scripts/money-verdicts/check.py --repo . --ref "${{ github.sha }}" \
+            --schema-path apps/api/prisma/schema.prisma \
             --report money-verdicts-report.json
 
       - name: Gate - and its prover
-        run: python -I docs/scripts/money-verdicts/prove-check.py --repo . --ref "${{ github.sha }}"
+        run: |
+          set -euo pipefail
+          # 19 cases: the baseline, fifteen planted failures that must redden it, and four
+          # cannot-answer refusals. Each refusal carries its OWN schema path so that it fails for
+          # its own reason - left at the default, all four would exit 2 on the path alone and the
+          # case about a missing ref would be measuring nothing.
+          python -I docs/scripts/money-verdicts/prove-check.py --repo . --ref "${{ github.sha }}" \
+            --schema-path apps/api/prisma/schema.prisma
 
       - name: Gate - the owner queue (PowerShell, in the docs history)
         shell: pwsh

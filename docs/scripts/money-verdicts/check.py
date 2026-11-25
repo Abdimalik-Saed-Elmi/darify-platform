@@ -52,15 +52,19 @@ MONEY_WORDS = (
 JSON_AMOUNT_TOKENS = ("amountminor", "amount", "minor", "price", "cost", "total",
                       "balance", "debit", "credit")
 
-REPORT_KEYS = ("pass", "could_not_run", "detail", "ref", "sha", "schema_fields", "count",
-               "tally", "schema_json_fields", "json_count", "json_tally", "problems")
+# `schema_path` is in here because a verdict about "the schema" is a verdict about ONE FILE, and
+# since the merge there are two files it could be: prisma/schema.prisma in the old api repository and
+# apps/api/prisma/schema.prisma in the monorepo. A report that names its ref but not its path does
+# not say what it measured.
+REPORT_KEYS = ("pass", "could_not_run", "detail", "ref", "sha", "schema_path", "schema_fields",
+               "count", "tally", "schema_json_fields", "json_count", "json_tally", "problems")
 
 
 def blank_report() -> dict:
     """Every report has the same keys, so a CI step reading one never raises on another."""
     return {
         "pass": False, "could_not_run": False, "detail": None,
-        "ref": None, "sha": None,
+        "ref": None, "sha": None, "schema_path": None,
         "schema_fields": 0, "count": 0, "tally": {k: 0 for k in ALLOWED},
         "schema_json_fields": 0, "json_count": 0, "json_tally": {k: 0 for k in JSON_ALLOWED},
         "problems": [],
@@ -77,11 +81,12 @@ def emit(report_path: str | None, payload: dict) -> None:
         print(text)
 
 
-def die(report_path: str | None, detail: str) -> int:
+def die(report_path: str | None, detail: str, schema_path: str | None = None) -> int:
     """A gate that cannot answer says so and fails. Never exits 0, never exits silently."""
     payload = blank_report()
     payload["could_not_run"] = True
     payload["detail"] = detail
+    payload["schema_path"] = schema_path
     payload["problems"] = [{"kind": "could_not_run", "detail": detail}]
     emit(report_path, payload)
     print(f"GATE COULD NOT RUN: {detail}", file=sys.stderr)
@@ -105,6 +110,13 @@ def main() -> int:
     ap.add_argument("--ref", required=True)
     ap.add_argument("--verdicts", default=os.path.join(HERE, "verdicts.json"))
     ap.add_argument("--report")
+    # Threaded through to the extractor, not resolved here: one place decides where the schema is,
+    # and the report carries the answer so a reader can see WHICH schema the verdict is about.
+    ap.add_argument(
+        "--schema-path",
+        default=None,
+        help="the schema's path inside the repository; apps/api/prisma/schema.prisma in the monorepo",
+    )
     args = ap.parse_args()
 
     extract = os.path.join(HERE, "extract.py")
@@ -115,12 +127,21 @@ def main() -> int:
 
     try:
         raw = subprocess.run(
-            [sys.executable, "-I", extract, "--repo", args.repo, "--ref", args.ref],
+            [sys.executable, "-I", extract, "--repo", args.repo, "--ref", args.ref]
+            + (["--schema-path", args.schema_path] if args.schema_path else []),
             capture_output=True, text=True, encoding="utf-8", check=True,
         ).stdout
         extracted = json.loads(raw)
     except (subprocess.CalledProcessError, json.JSONDecodeError) as exc:
-        return die(args.report, f"could not read the schema at {args.ref}: {exc}")
+        detail = ""
+        if isinstance(exc, subprocess.CalledProcessError):
+            detail = (exc.stderr or "").strip().splitlines()
+            detail = f" - {detail[-1]}" if detail else ""
+        return die(
+            args.report,
+            f"could not read the schema at {args.ref}"
+            f"{' (' + args.schema_path + ')' if args.schema_path else ''}: {exc}{detail}",
+        )
 
     try:
         with open(args.verdicts, encoding="utf-8") as fh:
@@ -198,6 +219,9 @@ def main() -> int:
         "pass": ok,
         "ref": extracted["ref"],
         "sha": extracted["sha"],
+        # taken from the extractor, not from this script's own argument: the report names the path
+        # that was actually read, which is the only one worth reporting.
+        "schema_path": extracted.get("schema_path"),
         "schema_fields": len(fields),
         "count": len(verdicts),
         "tally": {k: tally[k] for k in ALLOWED},

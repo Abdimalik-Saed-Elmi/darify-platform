@@ -66,6 +66,36 @@ async function main() {
   const allowlist = JSON.parse(fs.readFileSync(allowlistPath, "utf8"));
   const base = args.base || allowlist.baseRef;
 
+  /*
+   * THE REPOSITORY PREFIX, asked for once rather than assumed (25 November 2026, carrying this
+   * guard into the monorepo).
+   *
+   * `repo` is this app's root. In the web repository that WAS the git top level, so the two path
+   * languages git speaks coincided and nothing had to say which one a call was in. They do not
+   * coincide in the monorepo, where this app is `apps/web/`:
+   *   - `git show <rev>:<path>` and `git diff --name-status` are rooted at the TOP LEVEL;
+   *   - `git ls-files --others` and this guard's allowlist keys are rooted at `repo`.
+   * So the top-level spellings are built from the prefix, and `--relative` on the diff below puts
+   * it on the same footing as `git ls-files` while scoping it to this app - the only app the
+   * allowlist describes. In a repository where `repo` is the top level the prefix is the empty
+   * string and `--relative` has nothing to strip, so the behaviour is identical by construction.
+   *
+   * AND IT IS ASKED FOR IN HERE, NOT AT MODULE SCOPE, which is where the first version of this fix
+   * put it. A `git` call at module scope throws during module evaluation, before `main()` is ever
+   * called - so `main().catch()` below cannot see it, node reports an uncaught error and exits
+   * ONE. In this file's vocabulary 1 means "violations", so the gate would have answered "the
+   * branch is dirty" when what actually happened is that it could not run. A gate that cannot
+   * answer has to say so: in here, the throw lands in the catch at the bottom and exits TWO.
+   */
+  let prefix;
+  try {
+    prefix = git(["rev-parse", "--show-prefix"]).trim();
+  } catch (err) {
+    console.error(`diff-guard: cannot read this tree's prefix inside its repository (${err.stderr || err.message})`);
+    process.exit(2);
+  }
+  const fromTop = (p) => `${prefix}${p}`;
+
   let mergeBase;
   try {
     mergeBase = git(["merge-base", base, "HEAD"]).trim();
@@ -128,7 +158,8 @@ async function main() {
 
   // Working tree (and index) against the merge base: catches committed and uncommitted changes.
   // --no-renames: a rename shows as D + A, so the deleted side is judged like any deletion.
-  const raw = git(["diff", "--name-status", "--no-renames", "-z", mergeBase]);
+  // --relative: emit paths rooted at `repo`, and judge only this app (see the prefix note above).
+  const raw = git(["diff", "--relative", "--name-status", "--no-renames", "-z", mergeBase]);
   const parts = raw.split("\0").filter((s) => s.length > 0);
   const changes = [];
   for (let i = 0; i < parts.length; i += 2) changes.push({ status: parts[i], path: parts[i + 1].replace(/\\/g, "/") });
@@ -167,7 +198,7 @@ async function main() {
     const nowBlock = allowlist.guardChange ?? null;
     let baseBlock = null;
     try {
-      baseBlock = JSON.parse(git(["show", `${mergeBase}:harness/allowlist.json`])).guardChange ?? null;
+      baseBlock = JSON.parse(git(["show", `${mergeBase}:${fromTop("harness/allowlist.json")}`])).guardChange ?? null;
     } catch {
       baseBlock = null;
     }
@@ -193,7 +224,7 @@ async function main() {
         violations.push({ ...c, why: `${p} may not be ${c.status === "D" ? "deleted" : "changed this way"} (${scriptsOnly.get(p)})` });
         continue;
       }
-      const before = git(["show", `${mergeBase}:${p}`]);
+      const before = git(["show", `${mergeBase}:${fromTop(p)}`]);
       const after = fs.readFileSync(path.join(repo, p), "utf8");
       let same;
       try {

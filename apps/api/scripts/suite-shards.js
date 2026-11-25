@@ -90,6 +90,12 @@ function flag(name, dflt) {
 const SHARDS = Number(flag("shards", process.env.SUITE_SHARDS || "4"));
 const OUT = flag("out", path.join(os.tmpdir(), "suite-shards"));
 
+/* Declared HERE, beside OUT, and not beside the removal below: `fail()` reads it, `fail()` is
+ * defined above the removal, and a `const` read before its declaration is a temporal dead zone,
+ * not an undefined. No call site reaches `fail()` that early today - every one is below - but the
+ * next one added would crash on the line that is meant to report the failure. */
+const VERDICT_AT = path.join(OUT, "verdict.json");
+
 /*
  * THE PROVING HATCH, AND WHY IT CAN NEVER PRODUCE A PASS. `--only=<text>` keeps just the test files
  * whose path contains <text>, so `scripts/prove-suite-shards.js` can plant a fault and get a verdict
@@ -141,7 +147,7 @@ let detailWritten = false;
 
 function fail(why) {
   console.error(`\nSUITE SHARDS: FAILED - ${why}`);
-  const at = path.join(OUT, "verdict.json");
+  const at = VERDICT_AT;
   try {
     const base = detailWritten ? JSON.parse(fs.readFileSync(at, "utf8")) : {};
     fs.writeFileSync(
@@ -326,6 +332,59 @@ function runShard(shard, n, of) {
 }
 
 fs.mkdirSync(OUT, { recursive: true });
+
+/*
+ * THE STALE VERDICT, and it is the owner's finding of 25 November 2026 05:10:
+ *
+ *   "`verdict.json` is deleted at the start of every run. A crash leaving the previous run's
+ *    verdict standing means the gate can answer `pass: true` about a run that never happened - and
+ *    Lane 1's whole claim is *every gate gives the same verdict*."
+ *
+ * `OUT` defaults to a directory in the system temp that SURVIVES between runs, and the verdict was
+ * only ever written at the END of a run (and by `fail()`). So every path that died before either -
+ * a crash, a kill, a machine that slept, Ctrl-C - left the PREVIOUS run's file in place, with its
+ * own `pass`, its own counts and its own wall time, and nothing in it saying which run it was
+ * about. A reader that found a verdict had no way to tell it from a verdict that was never
+ * produced.
+ *
+ * So it goes here: after the directory exists, and BEFORE the first thing that can fail (the
+ * `--shards` validation and the vitest check are both below). After this line, "no verdict file"
+ * means "this run did not reach a verdict", which is the fact a gate actually needs.
+ *
+ * And if it cannot be removed, that is not a thing to continue past - the file would be read as
+ * this run's answer. It is overwritten with a refusal instead, because a gate that cannot answer
+ * must say so and fail.
+ */
+try {
+  fs.rmSync(VERDICT_AT, { force: true });
+} catch {
+  /* fall through to the existence check below, which is the thing that actually matters */
+}
+if (fs.existsSync(VERDICT_AT)) {
+  try {
+    fs.writeFileSync(
+      VERDICT_AT,
+      JSON.stringify(
+        {
+          pass: false,
+          reason:
+            `the previous run's verdict.json could not be removed from ${norm(OUT)}, so this run ` +
+            "cannot own the verdict at that path. Nothing was tested.",
+        },
+        null,
+        2,
+      ),
+    );
+  } catch {
+    /* the exit code is the verdict that always survives */
+  }
+  console.error(
+    `
+SUITE SHARDS: FAILED - could not clear the previous verdict at ${norm(VERDICT_AT)}.`,
+  );
+  process.exit(1);
+}
+
 if (!Number.isInteger(SHARDS) || SHARDS < 1)
   fail(`--shards must be a positive whole number, got ${SHARDS}`);
 if (!fs.existsSync(VITEST)) fail(`vitest is not installed at ${VITEST}`);
@@ -472,7 +531,7 @@ for (const q of partialAll.slice(0, 10))
 
 const pass = !broken.length && !coverage.length && !ONLY;
 fs.writeFileSync(
-  path.join(OUT, "verdict.json"),
+  VERDICT_AT,
   JSON.stringify(
     {
       pass,

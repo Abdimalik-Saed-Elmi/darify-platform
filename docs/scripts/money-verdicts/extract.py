@@ -35,7 +35,16 @@ import re
 import subprocess
 import sys
 
-SCHEMA_PATH = "prisma/schema.prisma"
+# The schema's path INSIDE the repository, and it is a parameter because since the three-history
+# merge there are two right answers: `prisma/schema.prisma` in the old api repository, and
+# `apps/api/prisma/schema.prisma` in the monorepo. The default is the old one so that every existing
+# invocation and every finding citing an old SHA still resolves; the monorepo names it explicitly.
+#
+# It is NOT discovered by trying both. A gate that searches for its own input can find the wrong
+# input and report a verdict about a file nobody asked about - and `git show <ref>:<path>` resolves
+# from the REPOSITORY ROOT, so in the monorepo the default simply does not exist and the run refuses.
+# A refusal is the correct answer to "which schema did you mean"; a guess is not.
+DEFAULT_SCHEMA_PATH = "prisma/schema.prisma"
 
 # Tolerate any whitespace between `model`, the name and the brace: `model  Foo {` is valid Prisma.
 MODEL_RE = re.compile(r"^model[ \t]+(\w+)[ \t]*\{(.*?)^\}", re.S | re.M)
@@ -50,21 +59,36 @@ BLOCK_LINE_RE = re.compile(r"^[ \t]*\*(?!/)[ \t]?(.*)$")
 BLOCK_CLOSE_RE = re.compile(r"^[ \t]*\*?\*/[ \t]*(.*)$")
 
 
-def schema_from_ref(repo: str, ref: str) -> tuple[str, str]:
+class CouldNotRead(Exception):
+    """The schema could not be read. Distinct from "the schema says nothing"."""
+
+
+def schema_from_ref(repo: str, ref: str, schema_path: str) -> tuple[str, str]:
     """Return (schema text, resolved sha). Fails loudly rather than guessing.
 
     `encoding="utf-8"` on both calls, not the machine's locale: the schema is UTF-8 and the output
     of this script must be the same on every machine.
+
+    A missing path raises `CouldNotRead` naming the path, rather than a traceback: the caller turns
+    that into "could not run", and an empty field list must never be reachable by failing to read.
     """
     sha = subprocess.run(
         ["git", "-C", repo, "rev-parse", ref],
         capture_output=True, text=True, encoding="utf-8", check=True,
     ).stdout.strip()
-    text = subprocess.run(
-        ["git", "-C", repo, "show", f"{ref}:{SCHEMA_PATH}"],
-        capture_output=True, text=True, encoding="utf-8", check=True,
-    ).stdout
-    return text, sha
+    shown = subprocess.run(
+        ["git", "-C", repo, "show", f"{ref}:{schema_path}"],
+        capture_output=True, text=True, encoding="utf-8",
+    )
+    if shown.returncode != 0:
+        raise CouldNotRead(
+            f"{ref}:{schema_path} is not readable in {repo} "
+            f"(git said: {shown.stderr.strip().splitlines()[0] if shown.stderr.strip() else 'nothing'}). "
+            "In the monorepo the schema is at apps/api/prisma/schema.prisma - pass --schema-path."
+        )
+    if not shown.stdout.strip():
+        raise CouldNotRead(f"{ref}:{schema_path} read as empty, which is not a schema")
+    return shown.stdout, sha
 
 
 def extract(text: str, pattern: re.Pattern) -> list[dict]:
@@ -120,14 +144,24 @@ def main() -> int:
     ap.add_argument("--repo")
     ap.add_argument("--ref")
     ap.add_argument("--schema")
+    ap.add_argument(
+        "--schema-path",
+        default=DEFAULT_SCHEMA_PATH,
+        help="the schema's path inside the repository; apps/api/prisma/schema.prisma in the monorepo",
+    )
     args = ap.parse_args()
 
+    schema_path = args.schema_path
     if args.schema:
         with open(args.schema, encoding="utf-8") as fh:
             text = fh.read()
-        ref, sha = args.schema, ""
+        ref, sha, schema_path = args.schema, "", args.schema
     elif args.repo and args.ref:
-        text, sha = schema_from_ref(args.repo, args.ref)
+        try:
+            text, sha = schema_from_ref(args.repo, args.ref, schema_path)
+        except CouldNotRead as exc:
+            print(f"extract: could not read the schema: {exc}", file=sys.stderr)
+            return 2
         ref = args.ref
     else:
         print("give either --schema, or both --repo and --ref", file=sys.stderr)
@@ -136,7 +170,7 @@ def main() -> int:
     fields = extract(text, FLOAT_RE)
     json_fields = extract(text, JSON_RE)
     payload = {
-        "ref": ref, "sha": sha,
+        "ref": ref, "sha": sha, "schema_path": schema_path,
         "count": len(fields), "fields": fields,
         "json_count": len(json_fields), "json_fields": json_fields,
     }

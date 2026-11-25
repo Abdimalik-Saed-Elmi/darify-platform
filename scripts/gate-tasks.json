@@ -15,5 +15,46 @@
     "gate:queue-has-next",
     "gate:money-verdicts"
   ],
-  "gateTaskPrefixes": ["gate:"]
+  "gateTaskPrefixes": [
+    "gate:"
+  ],
+  "$comment2": "Gate tasks and the APPLICATIONS. scripts/check-no-skipped-gates.mjs requires that every workspace member under apps/* either really executes each gate task below, or appears in exemptApps with a written reason. The list of applications is DERIVED from pnpm-workspace.yaml, not written here, so an app added tomorrow without a test script is caught without anyone remembering to add a row - the same principle as deriving a guard's model list from the schema instead of carrying a hand-written one. It exists because turbo skips a package that lacks the script and the task still exits 0: measured 25 Nov 2026, `turbo run type-check --force` was green with BOTH applications skipped, because turbo.json says type-check and both apps said typecheck.",
+  "appGateTasks": [
+    "lint",
+    "type-check",
+    "test",
+    "build"
+  ],
+  "exemptApps": {
+    "lint": {
+      "skyproperty-backend": "apps/api has no ESLint configuration and never had one: the lint ratchet (apps/web/harness/lint-ratchet.mjs) is a web gate, and the root flat config explicitly covers only root-level scripts. Linting the api is NEW work, not a carry-across, and it needs the ratchet's shape - a per-file per-rule baseline that fails on anything new - or it is a wall of 1,015 files rather than a gate. Tracked as a ticket; until then this is an exemption with a reason rather than a task that silently runs nothing."
+    },
+    "gate:golden-master": {
+      "*": "Declared in turbo.json with cache: false, but NO package implements a script of this name, so `turbo run gate:golden-master` exits 0 having matched nothing. This is NOT the gate being absent - all nine oracle gates were carried into the monorepo on 25 Nov 2026 and each was proved to give the verdict it gives in the old repository, with a planted failure reddening it; see docs/findings/P2-oracle-carry-across/. What is missing is the turbo WIRING: apps/api's gates run through scripts/suite-shards.js and apps/web's through harness/*.mjs, under their own npm scripts, and CI invokes those directly rather than through turbo. Wiring them is tickets 10 and 11 (`apps/api` green in the monorepo, `apps/web` green in the monorepo). Until then this is an exemption with a reason, so that the vacuity is visible instead of reading as a pass."
+    },
+    "gate:suite-shards": {
+      "*": "Declared in turbo.json with cache: false, but NO package implements a script of this name, so `turbo run gate:suite-shards` exits 0 having matched nothing. This is NOT the gate being absent - all nine oracle gates were carried into the monorepo on 25 Nov 2026 and each was proved to give the verdict it gives in the old repository, with a planted failure reddening it; see docs/findings/P2-oracle-carry-across/. What is missing is the turbo WIRING: apps/api's gates run through scripts/suite-shards.js and apps/web's through harness/*.mjs, under their own npm scripts, and CI invokes those directly rather than through turbo. Wiring them is tickets 10 and 11 (`apps/api` green in the monorepo, `apps/web` green in the monorepo). Until then this is an exemption with a reason, so that the vacuity is visible instead of reading as a pass."
+    },
+    "gate:architecture": {
+      "*": "Declared in turbo.json with cache: false, but NO package implements a script of this name, so `turbo run gate:architecture` exits 0 having matched nothing. This is NOT the gate being absent - all nine oracle gates were carried into the monorepo on 25 Nov 2026 and each was proved to give the verdict it gives in the old repository, with a planted failure reddening it; see docs/findings/P2-oracle-carry-across/. What is missing is the turbo WIRING: apps/api's gates run through scripts/suite-shards.js and apps/web's through harness/*.mjs, under their own npm scripts, and CI invokes those directly rather than through turbo. Wiring them is tickets 10 and 11 (`apps/api` green in the monorepo, `apps/web` green in the monorepo). Until then this is an exemption with a reason, so that the vacuity is visible instead of reading as a pass."
+    },
+    "gate:diff-guard": {
+      "*": "Declared in turbo.json with cache: false, but NO package implements a script of this name, so `turbo run gate:diff-guard` exits 0 having matched nothing. This is NOT the gate being absent - all nine oracle gates were carried into the monorepo on 25 Nov 2026 and each was proved to give the verdict it gives in the old repository, with a planted failure reddening it; see docs/findings/P2-oracle-carry-across/. What is missing is the turbo WIRING: apps/api's gates run through scripts/suite-shards.js and apps/web's through harness/*.mjs, under their own npm scripts, and CI invokes those directly rather than through turbo. Wiring them is tickets 10 and 11 (`apps/api` green in the monorepo, `apps/web` green in the monorepo). Until then this is an exemption with a reason, so that the vacuity is visible instead of reading as a pass."
+    },
+    "gate:colour-layers": {
+      "*": "Declared in turbo.json with cache: false, but NO package implements a script of this name, so `turbo run gate:colour-layers` exits 0 having matched nothing. This is NOT the gate being absent - all nine oracle gates were carried into the monorepo on 25 Nov 2026 and each was proved to give the verdict it gives in the old repository, with a planted failure reddening it; see docs/findings/P2-oracle-carry-across/. What is missing is the turbo WIRING: apps/api's gates run through scripts/suite-shards.js and apps/web's through harness/*.mjs, under their own npm scripts, and CI invokes those directly rather than through turbo. Wiring them is tickets 10 and 11 (`apps/api` green in the monorepo, `apps/web` green in the monorepo). Until then this is an exemption with a reason, so that the vacuity is visible instead of reading as a pass."
+    },
+    "gate:dom-snapshot": {
+      "*": "Declared in turbo.json with cache: false, but NO package implements a script of this name, so `turbo run gate:dom-snapshot` exits 0 having matched nothing. This is NOT the gate being absent - all nine oracle gates were carried into the monorepo on 25 Nov 2026 and each was proved to give the verdict it gives in the old repository, with a planted failure reddening it; see docs/findings/P2-oracle-carry-across/. What is missing is the turbo WIRING: apps/api's gates run through scripts/suite-shards.js and apps/web's through harness/*.mjs, under their own npm scripts, and CI invokes those directly rather than through turbo. Wiring them is tickets 10 and 11 (`apps/api` green in the monorepo, `apps/web` green in the monorepo). Until then this is an exemption with a reason, so that the vacuity is visible instead of reading as a pass."
+    },
+    "gate:typecheck-gate": {
+      "*": "Declared in turbo.json with cache: false, but NO package implements a script of this name, so `turbo run gate:typecheck-gate` exits 0 having matched nothing. This is NOT the gate being absent - all nine oracle gates were carried into the monorepo on 25 Nov 2026 and each was proved to give the verdict it gives in the old repository, with a planted failure reddening it; see docs/findings/P2-oracle-carry-across/. What is missing is the turbo WIRING: apps/api's gates run through scripts/suite-shards.js and apps/web's through harness/*.mjs, under their own npm scripts, and CI invokes those directly rather than through turbo. Wiring them is tickets 10 and 11 (`apps/api` green in the monorepo, `apps/web` green in the monorepo). Until then this is an exemption with a reason, so that the vacuity is visible instead of reading as a pass."
+    },
+    "gate:queue-has-next": {
+      "*": "Declared in turbo.json with cache: false, but NO package implements a script of this name, so `turbo run gate:queue-has-next` exits 0 having matched nothing. This is NOT the gate being absent - all nine oracle gates were carried into the monorepo on 25 Nov 2026 and each was proved to give the verdict it gives in the old repository, with a planted failure reddening it; see docs/findings/P2-oracle-carry-across/. What is missing is the turbo WIRING: apps/api's gates run through scripts/suite-shards.js and apps/web's through harness/*.mjs, under their own npm scripts, and CI invokes those directly rather than through turbo. Wiring them is tickets 10 and 11 (`apps/api` green in the monorepo, `apps/web` green in the monorepo). Until then this is an exemption with a reason, so that the vacuity is visible instead of reading as a pass."
+    },
+    "gate:money-verdicts": {
+      "*": "Declared in turbo.json with cache: false, but NO package implements a script of this name, so `turbo run gate:money-verdicts` exits 0 having matched nothing. This is NOT the gate being absent - all nine oracle gates were carried into the monorepo on 25 Nov 2026 and each was proved to give the verdict it gives in the old repository, with a planted failure reddening it; see docs/findings/P2-oracle-carry-across/. What is missing is the turbo WIRING: apps/api's gates run through scripts/suite-shards.js and apps/web's through harness/*.mjs, under their own npm scripts, and CI invokes those directly rather than through turbo. Wiring them is tickets 10 and 11 (`apps/api` green in the monorepo, `apps/web` green in the monorepo). Until then this is an exemption with a reason, so that the vacuity is visible instead of reading as a pass."
+    }
+  }
 }
