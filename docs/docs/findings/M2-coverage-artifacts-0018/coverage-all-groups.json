@@ -1,0 +1,1980 @@
+{
+  "gate": "m2-coverage-all-groups",
+  "verdict": "PASS",
+  "problems": [],
+  "m2Done": false,
+  "inventory": {
+    "declaredReads": 452,
+    "declaredReadGroups": 100,
+    "enumeratedReads": 452,
+    "enumeratedGroups": 100
+  },
+  "reports": [
+    {
+      "lane": "m2-financial-manager",
+      "verdict": "PASS",
+      "takenAt": "2026-11-25T18:33:15.939Z",
+      "file": "C:\\dev\\sukaan-wt\\m2-coverage\\docs\\docs\\findings\\M2-coverage-artifacts-0018\\m2-financial-manager-comparator-report.json",
+      "readRoutes": 28,
+      "requests": 174
+    }
+  ],
+  "contested": [],
+  "foreign": [],
+  "totals": {
+    "groups": 100,
+    "groupsFinished": 1,
+    "groupsSampled": 0,
+    "groupsUntouched": 99,
+    "routes": 452,
+    "compared": 28,
+    "identicalReviewerFree": 10,
+    "identicalMatchedError": 5,
+    "declared": 13,
+    "unreached": 424,
+    "requests": 174,
+    "differences": 1371
+  },
+  "groups": [
+    {
+      "group": "admin/financial",
+      "routes": 28,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 28,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/financial/accounts",
+        "/api/v1/admin/financial/accounts/:accountId",
+        "/api/v1/admin/financial/bank-deposits",
+        "/api/v1/admin/financial/invoices",
+        "/api/v1/admin/financial/invoices/:invoiceId",
+        "/api/v1/admin/financial/invoices/:invoiceId/reminder-context",
+        "/api/v1/admin/financial/invoices/:invoiceId/waafi-status/:referenceId",
+        "/api/v1/admin/financial/invoices/bulk-generate/preview",
+        "/api/v1/admin/financial/invoices/kpis",
+        "/api/v1/admin/financial/owner-invoice-payments",
+        "/api/v1/admin/financial/owner-invoice-payments/:paymentId",
+        "/api/v1/admin/financial/owner-invoice-payments/:paymentId/message-context",
+        "/api/v1/admin/financial/owner-invoices",
+        "/api/v1/admin/financial/owner-invoices/:ownerInvoiceId",
+        "/api/v1/admin/financial/owner-invoices/:ownerInvoiceId/message-context",
+        "/api/v1/admin/financial/owner-invoices/draft",
+        "/api/v1/admin/financial/owner-invoices/generate/preview",
+        "/api/v1/admin/financial/owner-invoices/kpis",
+        "/api/v1/admin/financial/owner-payments",
+        "/api/v1/admin/financial/payment-methods",
+        "/api/v1/admin/financial/payments",
+        "/api/v1/admin/financial/payments/:paymentId",
+        "/api/v1/admin/financial/payments/:paymentId/receipt-context",
+        "/api/v1/admin/financial/tenants/:tenantId/payment-context",
+        "/api/v1/admin/financial/utility-charges",
+        "/api/v1/admin/financial/utility-charges/report",
+        "/api/v1/admin/financial/utility-charges/units",
+        "/api/v1/admin/financial/waafipay/availability"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "manager/financial",
+      "routes": 28,
+      "compared": 28,
+      "identicalReviewerFree": 10,
+      "identicalMatchedError": 5,
+      "declared": 13,
+      "unreached": 0,
+      "requests": 174,
+      "differences": 1371,
+      "lanes": [
+        "m2-financial-manager"
+      ],
+      "unreachedRoutes": [],
+      "state": "finished"
+    },
+    {
+      "group": "admin/reports",
+      "routes": 23,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 23,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/reports/account-statement",
+        "/api/v1/admin/reports/building-performance",
+        "/api/v1/admin/reports/communication/rent-reminder-effectiveness",
+        "/api/v1/admin/reports/communication/sms-by-building",
+        "/api/v1/admin/reports/communication/sms-delivery",
+        "/api/v1/admin/reports/communication/sms-export",
+        "/api/v1/admin/reports/communication/sms-failed",
+        "/api/v1/admin/reports/dashboard-financials",
+        "/api/v1/admin/reports/expense-analysis",
+        "/api/v1/admin/reports/expenses",
+        "/api/v1/admin/reports/lease-analytics",
+        "/api/v1/admin/reports/maintenance-costs",
+        "/api/v1/admin/reports/maintenance-summary",
+        "/api/v1/admin/reports/monthly-income",
+        "/api/v1/admin/reports/occupancy",
+        "/api/v1/admin/reports/occupancy-vacancy",
+        "/api/v1/admin/reports/outstanding",
+        "/api/v1/admin/reports/overdue",
+        "/api/v1/admin/reports/rent-collection",
+        "/api/v1/admin/reports/stock-valuation",
+        "/api/v1/admin/reports/tenant-history",
+        "/api/v1/admin/reports/tenant-statement",
+        "/api/v1/admin/reports/utility-profit"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "manager/reports",
+      "routes": 23,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 23,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/manager/reports/account-statement",
+        "/api/v1/manager/reports/building-performance",
+        "/api/v1/manager/reports/communication/rent-reminder-effectiveness",
+        "/api/v1/manager/reports/communication/sms-by-building",
+        "/api/v1/manager/reports/communication/sms-delivery",
+        "/api/v1/manager/reports/communication/sms-export",
+        "/api/v1/manager/reports/communication/sms-failed",
+        "/api/v1/manager/reports/dashboard-financials",
+        "/api/v1/manager/reports/expense-analysis",
+        "/api/v1/manager/reports/expenses",
+        "/api/v1/manager/reports/lease-analytics",
+        "/api/v1/manager/reports/maintenance-costs",
+        "/api/v1/manager/reports/maintenance-summary",
+        "/api/v1/manager/reports/monthly-income",
+        "/api/v1/manager/reports/occupancy",
+        "/api/v1/manager/reports/occupancy-vacancy",
+        "/api/v1/manager/reports/outstanding",
+        "/api/v1/manager/reports/overdue",
+        "/api/v1/manager/reports/rent-collection",
+        "/api/v1/manager/reports/stock-valuation",
+        "/api/v1/manager/reports/tenant-history",
+        "/api/v1/manager/reports/tenant-statement",
+        "/api/v1/manager/reports/utility-profit"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/accounting",
+      "routes": 17,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 17,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/accounting/chart",
+        "/api/v1/admin/accounting/journal-entries/:entryId",
+        "/api/v1/admin/accounting/ledger-accounts",
+        "/api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history",
+        "/api/v1/admin/accounting/manual-journals",
+        "/api/v1/admin/accounting/opening-balances",
+        "/api/v1/admin/accounting/reports/balance-sheet",
+        "/api/v1/admin/accounting/reports/expenses",
+        "/api/v1/admin/accounting/reports/health-check",
+        "/api/v1/admin/accounting/reports/profit-and-loss",
+        "/api/v1/admin/accounting/reports/trial-balance",
+        "/api/v1/admin/accounting/settings",
+        "/api/v1/admin/accounting/split-problems",
+        "/api/v1/admin/accounting/system-start/change-preview",
+        "/api/v1/admin/accounting/system-start/preview",
+        "/api/v1/admin/accounting/tenant-balances",
+        "/api/v1/admin/accounting/tenant-receivable"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/hrm",
+      "routes": 17,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 17,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/hrm/advances",
+        "/api/v1/admin/hrm/advances/:advanceId",
+        "/api/v1/admin/hrm/allowances",
+        "/api/v1/admin/hrm/allowances/:allowanceId",
+        "/api/v1/admin/hrm/deductions",
+        "/api/v1/admin/hrm/deductions/:deductionId",
+        "/api/v1/admin/hrm/designations",
+        "/api/v1/admin/hrm/designations/:designationId",
+        "/api/v1/admin/hrm/payrolls",
+        "/api/v1/admin/hrm/payrolls/:payrollId",
+        "/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId",
+        "/api/v1/admin/hrm/payslips",
+        "/api/v1/admin/hrm/payslips/:payslipId",
+        "/api/v1/admin/hrm/salary-structures",
+        "/api/v1/admin/hrm/salary-structures/:structureId",
+        "/api/v1/admin/hrm/staff",
+        "/api/v1/admin/hrm/staff/:employeeId"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/sales",
+      "routes": 14,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 14,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/sales/buildings/:buildingId/attachments",
+        "/api/v1/admin/sales/deals",
+        "/api/v1/admin/sales/deals/:dealId",
+        "/api/v1/admin/sales/listings",
+        "/api/v1/admin/sales/listings/:listingId",
+        "/api/v1/admin/sales/title/chains/:chainId",
+        "/api/v1/admin/sales/title/chains/:chainId/completeness",
+        "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+        "/api/v1/admin/sales/title/holds",
+        "/api/v1/admin/sales/title/holds/:holdId",
+        "/api/v1/admin/sales/title/holds/:holdId/print",
+        "/api/v1/admin/sales/title/rules",
+        "/api/v1/admin/sales/title/units/:unitId/chain",
+        "/api/v1/admin/sales/units/:unitId/inventory-items"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/settings",
+      "routes": 14,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 14,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/settings/automation",
+        "/api/v1/admin/settings/company-profile",
+        "/api/v1/admin/settings/company-profile/timezones",
+        "/api/v1/admin/settings/email",
+        "/api/v1/admin/settings/email-templates",
+        "/api/v1/admin/settings/email-templates/:id",
+        "/api/v1/admin/settings/job-demo",
+        "/api/v1/admin/settings/lease-terms",
+        "/api/v1/admin/settings/notifications",
+        "/api/v1/admin/settings/pdf",
+        "/api/v1/admin/settings/pdf/context",
+        "/api/v1/admin/settings/sms",
+        "/api/v1/admin/settings/waafipay",
+        "/api/v1/admin/settings/whatsapp"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/associations",
+      "routes": 12,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 12,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/associations",
+        "/api/v1/admin/associations/:associationId",
+        "/api/v1/admin/associations/:associationId/arrears",
+        "/api/v1/admin/associations/:associationId/building-attachments",
+        "/api/v1/admin/associations/:associationId/levy-payments",
+        "/api/v1/admin/associations/:associationId/levy-payments/:levyPaymentId/receipt",
+        "/api/v1/admin/associations/:associationId/owners/:personId/statement",
+        "/api/v1/admin/associations/:associationId/period-owners",
+        "/api/v1/admin/associations/:associationId/reconciliations",
+        "/api/v1/admin/associations/:associationId/reconciliations/unresolved",
+        "/api/v1/admin/associations/:associationId/statement",
+        "/api/v1/admin/associations/buildings/:buildingId/attachments"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/branches",
+      "routes": 11,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 11,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/branches",
+        "/api/v1/admin/branches/:branchId",
+        "/api/v1/admin/branches/:branchId/maintenance-requests",
+        "/api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
+        "/api/v1/admin/branches/:branchId/report",
+        "/api/v1/admin/branches/:branchId/reports",
+        "/api/v1/admin/branches/:branchId/reports/summary",
+        "/api/v1/admin/branches/:branchId/units",
+        "/api/v1/admin/branches/:branchId/units/:unitId",
+        "/api/v1/admin/branches/:branchId/users",
+        "/api/v1/admin/branches/:branchId/users/:userId"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/pos",
+      "routes": 11,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 11,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/pos/catalog",
+        "/api/v1/admin/pos/ledger",
+        "/api/v1/admin/pos/ledger/:tenantId",
+        "/api/v1/admin/pos/products",
+        "/api/v1/admin/pos/products/:productId",
+        "/api/v1/admin/pos/products/:productId/batches",
+        "/api/v1/admin/pos/products/:productId/history",
+        "/api/v1/admin/pos/products/categories",
+        "/api/v1/admin/pos/sales",
+        "/api/v1/admin/pos/sales/:saleId",
+        "/api/v1/admin/pos/tenant-units/:tenantId"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "manager/pos",
+      "routes": 11,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 11,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/manager/pos/catalog",
+        "/api/v1/manager/pos/ledger",
+        "/api/v1/manager/pos/ledger/:tenantId",
+        "/api/v1/manager/pos/products",
+        "/api/v1/manager/pos/products/:productId",
+        "/api/v1/manager/pos/products/:productId/batches",
+        "/api/v1/manager/pos/products/:productId/history",
+        "/api/v1/manager/pos/products/categories",
+        "/api/v1/manager/pos/sales",
+        "/api/v1/manager/pos/sales/:saleId",
+        "/api/v1/manager/pos/tenant-units/:tenantId"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/buildings",
+      "routes": 9,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 9,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/buildings",
+        "/api/v1/admin/buildings/:buildingId",
+        "/api/v1/admin/buildings/:buildingId/businesses",
+        "/api/v1/admin/buildings/:buildingId/location",
+        "/api/v1/admin/buildings/:buildingId/maintenance-requests",
+        "/api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId",
+        "/api/v1/admin/buildings/:buildingId/report",
+        "/api/v1/admin/buildings/:buildingId/units",
+        "/api/v1/admin/buildings/:buildingId/units/:unitId"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/inventory",
+      "routes": 9,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 9,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/inventory/categories",
+        "/api/v1/admin/inventory/categories/:categoryId",
+        "/api/v1/admin/inventory/items",
+        "/api/v1/admin/inventory/items/:itemId",
+        "/api/v1/admin/inventory/items/:itemId/batches",
+        "/api/v1/admin/inventory/items/:itemId/history",
+        "/api/v1/admin/inventory/items/:itemId/usages",
+        "/api/v1/admin/inventory/items/export",
+        "/api/v1/admin/inventory/items/low-stock"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/units",
+      "routes": 9,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 9,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/units",
+        "/api/v1/admin/units/:unitId",
+        "/api/v1/admin/units/:unitId/assignment",
+        "/api/v1/admin/units/:unitId/fee-settings",
+        "/api/v1/admin/units/:unitId/history",
+        "/api/v1/admin/units/:unitId/leases",
+        "/api/v1/admin/units/:unitId/ownerships",
+        "/api/v1/admin/units/:unitId/reservations",
+        "/api/v1/admin/units/:unitId/reservations/links"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "global/settings",
+      "routes": 9,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 9,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/global/settings/email-templates",
+        "/api/v1/global/settings/email-templates/:id",
+        "/api/v1/global/settings/export",
+        "/api/v1/global/settings/health",
+        "/api/v1/global/settings/integrations/email",
+        "/api/v1/global/settings/integrations/sms",
+        "/api/v1/global/settings/integrations/waafipay",
+        "/api/v1/global/settings/integrations/whatsapp",
+        "/api/v1/global/settings/system"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "manager/inventory",
+      "routes": 9,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 9,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/manager/inventory/categories",
+        "/api/v1/manager/inventory/categories/:categoryId",
+        "/api/v1/manager/inventory/items",
+        "/api/v1/manager/inventory/items/:itemId",
+        "/api/v1/manager/inventory/items/:itemId/batches",
+        "/api/v1/manager/inventory/items/:itemId/history",
+        "/api/v1/manager/inventory/items/:itemId/usages",
+        "/api/v1/manager/inventory/items/export",
+        "/api/v1/manager/inventory/items/low-stock"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "manager/buildings",
+      "routes": 8,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 8,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/manager/buildings",
+        "/api/v1/manager/buildings/:buildingId",
+        "/api/v1/manager/buildings/:buildingId/location",
+        "/api/v1/manager/buildings/:buildingId/maintenance-requests",
+        "/api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+        "/api/v1/manager/buildings/:buildingId/report",
+        "/api/v1/manager/buildings/:buildingId/units",
+        "/api/v1/manager/buildings/:buildingId/units/:unitId"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "global/company",
+      "routes": 7,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 7,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/global/company/analytics",
+        "/api/v1/global/company/analytics/:id",
+        "/api/v1/global/company/branches/:id",
+        "/api/v1/global/company/get",
+        "/api/v1/global/company/get-by-id/:id",
+        "/api/v1/global/company/report/:id",
+        "/api/v1/global/company/timezones"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "manager/units",
+      "routes": 6,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 6,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/manager/units",
+        "/api/v1/manager/units/:unitId",
+        "/api/v1/manager/units/:unitId/assignment",
+        "/api/v1/manager/units/:unitId/fee-settings",
+        "/api/v1/manager/units/:unitId/leases",
+        "/api/v1/manager/units/:unitId/ownerships"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "utility/settings",
+      "routes": 6,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 6,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/utility/settings",
+        "/api/v1/utility/settings/email",
+        "/api/v1/utility/settings/pdf",
+        "/api/v1/utility/settings/pdf/context",
+        "/api/v1/utility/settings/sms",
+        "/api/v1/utility/settings/whatsapp"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/expenses",
+      "routes": 5,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 5,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/expenses",
+        "/api/v1/admin/expenses/:expenseId",
+        "/api/v1/admin/expenses/categories",
+        "/api/v1/admin/expenses/categories/:categoryId",
+        "/api/v1/admin/expenses/summary-by-category"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/leases",
+      "routes": 5,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 5,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/leases",
+        "/api/v1/admin/leases/:leaseId",
+        "/api/v1/admin/leases/:leaseId/documents",
+        "/api/v1/admin/leases/:leaseId/lease-tenants",
+        "/api/v1/admin/leases/:leaseId/schedules"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/owners",
+      "routes": 5,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 5,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/owners",
+        "/api/v1/admin/owners/:ownerId",
+        "/api/v1/admin/owners/:ownerId/ledger",
+        "/api/v1/admin/owners/:ownerId/summary",
+        "/api/v1/admin/owners/:ownerId/units"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "global/audit-logs",
+      "routes": 5,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 5,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/global/audit-logs",
+        "/api/v1/global/audit-logs/:id",
+        "/api/v1/global/audit-logs/entity/:entityType/:entityId",
+        "/api/v1/global/audit-logs/stats",
+        "/api/v1/global/audit-logs/user/:userId"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "manager/expenses",
+      "routes": 5,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 5,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/manager/expenses",
+        "/api/v1/manager/expenses/:expenseId",
+        "/api/v1/manager/expenses/categories",
+        "/api/v1/manager/expenses/categories/:categoryId",
+        "/api/v1/manager/expenses/summary-by-category"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "manager/leases",
+      "routes": 5,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 5,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/manager/leases",
+        "/api/v1/manager/leases/:leaseId",
+        "/api/v1/manager/leases/:leaseId/documents",
+        "/api/v1/manager/leases/:leaseId/lease-tenants",
+        "/api/v1/manager/leases/:leaseId/schedules"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "manager/owners",
+      "routes": 5,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 5,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/manager/owners",
+        "/api/v1/manager/owners/:ownerId",
+        "/api/v1/manager/owners/:ownerId/ledger",
+        "/api/v1/manager/owners/:ownerId/summary",
+        "/api/v1/manager/owners/:ownerId/units"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/assoc",
+      "routes": 4,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 4,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/assoc/associations/:associationId/budgets",
+        "/api/v1/admin/assoc/associations/:associationId/levies",
+        "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+        "/api/v1/admin/assoc/associations/:associationId/levy-exclusions"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/sms",
+      "routes": 4,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 4,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/sms/analytics",
+        "/api/v1/admin/sms/batches",
+        "/api/v1/admin/sms/messages",
+        "/api/v1/admin/sms/recipients"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/tenants",
+      "routes": 4,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 4,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/tenants",
+        "/api/v1/admin/tenants/:tenantId",
+        "/api/v1/admin/tenants/:tenantId/documents",
+        "/api/v1/admin/tenants/:tenantId/leases"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/utility-companies",
+      "routes": 4,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 4,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/utility-companies",
+        "/api/v1/admin/utility-companies/:utilityCompanyId",
+        "/api/v1/admin/utility-companies/:utilityCompanyId/users",
+        "/api/v1/admin/utility-companies/assignable-users"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "global/plans",
+      "routes": 4,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 4,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/global/plans",
+        "/api/v1/global/plans/:id",
+        "/api/v1/global/plans/features",
+        "/api/v1/global/plans/for-sale"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "manager/sms",
+      "routes": 4,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 4,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/manager/sms/analytics",
+        "/api/v1/manager/sms/batches",
+        "/api/v1/manager/sms/messages",
+        "/api/v1/manager/sms/recipients"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "manager/tenants",
+      "routes": 4,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 4,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/manager/tenants",
+        "/api/v1/manager/tenants/:tenantId",
+        "/api/v1/manager/tenants/:tenantId/documents",
+        "/api/v1/manager/tenants/:tenantId/leases"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "tenant/leases",
+      "routes": 4,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 4,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/tenant/leases",
+        "/api/v1/tenant/leases/:leaseId",
+        "/api/v1/tenant/leases/:leaseId/payments",
+        "/api/v1/tenant/leases/:leaseId/schedules"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "utility/bills",
+      "routes": 4,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 4,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/utility/bills",
+        "/api/v1/utility/bills/:billId",
+        "/api/v1/utility/bills/:billId/reminder-context",
+        "/api/v1/utility/bills/:billId/send-context"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/bulk-utility-bills",
+      "routes": 3,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 3,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/bulk-utility-bills",
+        "/api/v1/admin/bulk-utility-bills/:billId",
+        "/api/v1/admin/bulk-utility-bills/context"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/maintenance-requests",
+      "routes": 3,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 3,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/maintenance-requests",
+        "/api/v1/admin/maintenance-requests/:maintenanceId",
+        "/api/v1/admin/maintenance-requests/:maintenanceId/costs"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "global/companies",
+      "routes": 3,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 3,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/global/companies/:id/memberships",
+        "/api/v1/global/companies/billing",
+        "/api/v1/global/companies/billing/settings"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "global/payments",
+      "routes": 3,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 3,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/global/payments",
+        "/api/v1/global/payments/:id",
+        "/api/v1/global/payments/export"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "manager/maintenance-requests",
+      "routes": 3,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 3,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/manager/maintenance-requests",
+        "/api/v1/manager/maintenance-requests/:maintenanceId",
+        "/api/v1/manager/maintenance-requests/:maintenanceId/costs"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "tenant/invoices",
+      "routes": 3,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 3,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/tenant/invoices",
+        "/api/v1/tenant/invoices/:invoiceId",
+        "/api/v1/tenant/invoices/:invoiceId/waafi-status/:referenceId"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "utility/units",
+      "routes": 3,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 3,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/utility/units/:unitId/billing-context",
+        "/api/v1/utility/units/:unitId/pending-bills",
+        "/api/v1/utility/units/:unitId/statement-reminder-context"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/audit-logs",
+      "routes": 2,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 2,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/audit-logs",
+        "/api/v1/admin/audit-logs/stats"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/communication",
+      "routes": 2,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 2,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/communication/alerts",
+        "/api/v1/admin/communication/monitor"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/facilities",
+      "routes": 2,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 2,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/facilities",
+        "/api/v1/admin/facilities/:facilityId"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/messages",
+      "routes": 2,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 2,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/messages",
+        "/api/v1/admin/messages/:id"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/persons",
+      "routes": 2,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 2,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/persons",
+        "/api/v1/admin/persons/:personId"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/reservations",
+      "routes": 2,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 2,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/reservations",
+        "/api/v1/admin/reservations/:reservationId"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/supplier-accounts",
+      "routes": 2,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 2,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/supplier-accounts",
+        "/api/v1/admin/supplier-accounts/:supplierId"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/unit-types",
+      "routes": 2,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 2,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/unit-types",
+        "/api/v1/admin/unit-types/:unitTypeId"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/users",
+      "routes": 2,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 2,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/users",
+        "/api/v1/admin/users/:userId"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "global/dashboard",
+      "routes": 2,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 2,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/global/dashboard/overview",
+        "/api/v1/global/dashboard/platform"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "global/notifications",
+      "routes": 2,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 2,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/global/notifications/messages",
+        "/api/v1/global/notifications/messages/:threadId"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "global/promo-codes",
+      "routes": 2,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 2,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/global/promo-codes",
+        "/api/v1/global/promo-codes/:id/usages"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "global/reports",
+      "routes": 2,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 2,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/global/reports/companies-financials",
+        "/api/v1/global/reports/platform-summary"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "global/selling",
+      "routes": 2,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 2,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/global/selling/:companyId/billing",
+        "/api/v1/global/selling/:companyId/overrides"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "global/user",
+      "routes": 2,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 2,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/global/user/get",
+        "/api/v1/global/user/get-by-id/:id"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "manager/facilities",
+      "routes": 2,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 2,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/manager/facilities",
+        "/api/v1/manager/facilities/:facilityId"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "manager/unit-types",
+      "routes": 2,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 2,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/manager/unit-types",
+        "/api/v1/manager/unit-types/:unitTypeId"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "manager/users",
+      "routes": 2,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 2,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/manager/users",
+        "/api/v1/manager/users/:userId"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "property-owner/maintenance-requests",
+      "routes": 2,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 2,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/property-owner/maintenance-requests",
+        "/api/v1/property-owner/maintenance-requests/:maintenanceId"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "property-owner/owner-invoice-payments",
+      "routes": 2,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 2,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/property-owner/owner-invoice-payments",
+        "/api/v1/property-owner/owner-invoice-payments/:paymentId"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "property-owner/owner-invoices",
+      "routes": 2,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 2,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/property-owner/owner-invoices",
+        "/api/v1/property-owner/owner-invoices/:ownerInvoiceId"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "property-owner/units",
+      "routes": 2,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 2,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/property-owner/units",
+        "/api/v1/property-owner/units/:unitId"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "tenant/utility-bills",
+      "routes": 2,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 2,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/tenant/utility-bills",
+        "/api/v1/tenant/utility-bills/:billId"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/alarms",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/alarms"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/automation",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/automation/jobs"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/dashboard",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/dashboard"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/module-access",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/module-access"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/pm",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/pm/buildings/:buildingId/attachments"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/suppliers",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/suppliers"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/unit-assignments",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/unit-assignments"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "admin/units-of-measure",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/admin/units-of-measure"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "auth/check",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/auth/check"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "auth/invitation",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/auth/invitation/:token"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "auth/profile",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/auth/profile"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "auth/reservation-link",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/auth/reservation-link/:token"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "global/alarms",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/global/alarms"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "global/entitlements",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/global/entitlements/companies/:companyId"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "manager/communication",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/manager/communication"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "manager/dashboard",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/manager/dashboard"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "manager/financials",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/manager/financials"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "manager/suppliers",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/manager/suppliers"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "manager/unit-assignments",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/manager/unit-assignments"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "manager/units-of-measure",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/manager/units-of-measure"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "property-owner/dashboard",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/property-owner/dashboard"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "property-owner/financials",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/property-owner/financials"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "property-owner/pdf-context",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/property-owner/pdf-context"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "tenant/dashboard",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/tenant/dashboard"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "tenant/maintenance-requests",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/tenant/maintenance-requests"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "tenant/payments",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/tenant/payments"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "utility/dashboard",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/utility/dashboard"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "utility/my-companies",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/utility/my-companies"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "utility/occupied-units",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/utility/occupied-units"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "utility/property",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/utility/property/buildings"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "webhooks-hormuud/dlr",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/webhooks/hormuud/dlr"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "webhooks-waafipay-platform/_root",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/webhooks/waafipay/platform"
+      ],
+      "state": "UNTOUCHED"
+    },
+    {
+      "group": "webhooks-waafipay/callback",
+      "routes": 1,
+      "compared": 0,
+      "identicalReviewerFree": 0,
+      "identicalMatchedError": 0,
+      "declared": 0,
+      "unreached": 1,
+      "requests": 0,
+      "differences": 0,
+      "lanes": [],
+      "unreachedRoutes": [
+        "/api/v1/webhooks/waafipay/callback"
+      ],
+      "state": "UNTOUCHED"
+    }
+  ],
+  "takenAt": "2026-11-25T21:29:40.589Z",
+  "inputs": {
+    "inventory": {
+      "file": "C:\\dev\\sukaan-wt\\m2-coverage\\apps\\api\\scripts\\m2\\route-inventory.json",
+      "sha256": "7fa51b02c7357d0a03e7d7c6bc7878ad7643f3180a75c7d47e5af20edd0b8779"
+    },
+    "reports": [
+      {
+        "lane": "m2-financial-manager",
+        "file": "C:\\dev\\sukaan-wt\\m2-coverage\\docs\\docs\\findings\\M2-coverage-artifacts-0018\\m2-financial-manager-comparator-report.json",
+        "sha256": "5adaf5c728958ddc16b676fc644cd31be93894e59817557ecdc10e2f1a26a64b"
+      }
+    ]
+  },
+  "requireComplete": false
+}
