@@ -22,6 +22,15 @@ API="$(cd "$HERE/../.." && pwd)"
 OUT="${1:?usage: prove-m1c-unmoved.sh <outdir>}"
 mkdir -p "$OUT"
 
+# THE TWO PORTS ARE ENV, with M1c's own 4601/4602 as the defaults. The machine now runs several M2
+# workers and EVERY ONE of them has to re-prove M1c against ITS OWN tree - the whole point of this
+# script is that THIS worktree's code has not moved M1c, so it must boot servers from THIS
+# worktree. With another worker's harness already listening on 4601, this script would bind
+# nothing, curl would answer from THAT worker's server, and the proof would be a proof about
+# somebody else's code. A worker therefore passes its own two harness ports.
+# (m2-financial-admin, 25 November 2026, which found 4601 and 4602 already in use.)
+M1C_MONGO_PORT="${M1C_MONGO_PORT:-4601}"
+M1C_POSTGRES_PORT="${M1C_POSTGRES_PORT:-4602}"
 M1C_MONGO_URL="${M1C_MONGO_URL:-mongodb://127.0.0.1:27017/sukaan_ab_mongo}"
 M1C_POSTGRES_URL="${M1C_POSTGRES_URL:-postgresql://sukaan:sukaan@localhost:5432/sukaan_pg_ab}"
 SECRET="${JWT_SECRET_KEY:-m1c-reproof-harness-jwt-secret-key-not-a-real-one}"
@@ -41,18 +50,38 @@ trap cleanup EXIT
 
 cd "$API" || cannot "$API is not a directory"
 
+# M1c's DEFAULT LANE MEANS NOTHING THIS WORKER INTRODUCED IS SET, and `absent from the command
+# line` is not the same as unset: this script is run from a shell that has AB_LANE, HARNESS_LANE
+# and the lane's AB_* urls exported, and an INHERITED AB_LANE would make the comparator compare a
+# lane M1c never had while this script reported on M1c. So they are unset here, by name.
+unset AB_LANE HARNESS_LANE AB_MONGO_URL AB_POSTGRES_URL AB_MONGO_BASE AB_POSTGRES_BASE M2_EXPECTED
+
+# -- 0. A PORT THAT ALREADY ANSWERS IS A REFUSAL, NOT A HEAD START. ------------------
+#
+# This cost a run, and the run LOOKED like a verdict about M1c. Both chosen ports were still held
+# by this worker's own harness; the servers started here died with EADDRINUSE; `curl` answered
+# happily from the OLD servers; and the comparator then reported `28 read route(s) with no
+# comparison, 6 plan(s) for a route not served` - M1c's six plans against another lane's 28
+# routes. Exit 1, which reads exactly like M1c having moved. So the ports are checked BEFORE
+# anything is started, and a port that answers is CANNOT ANSWER (2) with the port named.
+for port in "$M1C_MONGO_PORT" "$M1C_POSTGRES_PORT"; do
+  if curl -s --max-time 2 "http://127.0.0.1:$port/__harness/identity" > /dev/null 2>&1; then
+    cannot "something is ALREADY listening on $port and answering /__harness/identity. This proof must boot ITS OWN servers from THIS worktree, or it is a proof about somebody else's code. Stop that server, or pass M1C_MONGO_PORT / M1C_POSTGRES_PORT."
+  fi
+done
+
 # -- 1. M1c's own two servers, on M1c's own ports, with NOTHING this worker added ------
-SUKAAN_DB=mongo HARNESS_PORT=4601 JWT_SECRET_KEY="$SECRET" DATABASE_URL="$M1C_MONGO_URL" \
+SUKAAN_DB=mongo HARNESS_PORT="$M1C_MONGO_PORT" JWT_SECRET_KEY="$SECRET" DATABASE_URL="$M1C_MONGO_URL" \
   npx ts-node -r tsconfig-paths/register --transpile-only scripts/postgres-boot/serve-aggregate.ts \
   > "$OUT/m1c-mongo.log" 2>&1 &
 MONGO_PID=$!
-SUKAAN_DB=postgres HARNESS_PORT=4602 JWT_SECRET_KEY="$SECRET" \
+SUKAAN_DB=postgres HARNESS_PORT="$M1C_POSTGRES_PORT" JWT_SECRET_KEY="$SECRET" \
   DATABASE_URL_POSTGRES="$M1C_POSTGRES_URL" DATABASE_URL="$M1C_POSTGRES_URL" \
   npx ts-node -r tsconfig-paths/register --transpile-only scripts/postgres-boot/serve-aggregate.ts \
   > "$OUT/m1c-postgres.log" 2>&1 &
 PG_PID=$!
 
-for port in 4601 4602; do
+for port in "$M1C_MONGO_PORT" "$M1C_POSTGRES_PORT"; do
   tries=0
   until curl -s --max-time 2 "http://127.0.0.1:$port/__harness/identity" > /dev/null 2>&1; do
     tries=$((tries + 1))
@@ -62,8 +91,18 @@ for port in 4601 4602; do
   say "M1c harness on $port is answering"
 done
 
+# The server that answers must be THE ONE THIS SCRIPT STARTED: its own log says so. Without this,
+# a server that started between the check above and now would be believed.
+for pair in "mongo:$M1C_MONGO_PORT" "postgres:$M1C_POSTGRES_PORT"; do
+  label="${pair%%:*}"
+  port="${pair##*:}"
+  grep -q "LISTENING on http://127.0.0.1:$port" "$OUT/m1c-$label.log"
+  rc=$?
+  [ "$rc" -eq 0 ] || cannot "the $label server this script started never logged LISTENING on $port, so whatever is answering there is not it; see $OUT/m1c-$label.log"
+done
+
 # -- 2. the comparator, in its DEFAULT lane: nothing this worker introduced is set -----
-AB_MONGO_BASE=http://127.0.0.1:4601 AB_POSTGRES_BASE=http://127.0.0.1:4602 \
+AB_MONGO_BASE="http://127.0.0.1:$M1C_MONGO_PORT" AB_POSTGRES_BASE="http://127.0.0.1:$M1C_POSTGRES_PORT" \
   AB_MONGO_URL="$M1C_MONGO_URL" AB_POSTGRES_URL="$M1C_POSTGRES_URL" \
   DATABASE_URL="$M1C_MONGO_URL" JWT_SECRET_KEY="$SECRET" \
   npx ts-node -r tsconfig-paths/register --transpile-only scripts/ab-comparator/run.ts \

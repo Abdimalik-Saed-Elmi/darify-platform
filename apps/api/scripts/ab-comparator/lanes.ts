@@ -450,8 +450,25 @@ const m2CoreManager: Lane = {
 
 export const LANES: Record<string, Lane> = { m1c, "m2-core-manager": m2CoreManager };
 
+/*
+ * m2-financial-admin - THE MONEY LANE: the 28 read routes of admin/financial. Its plan, its rules
+ * and its money pointers live in two modules of their own beside this file
+ * (lane-m2-financial-admin.ts and rules-financial-admin.ts), as the m2-core-admin lane established,
+ * so that adding a lane cannot edit M1c's or m2-core-manager's declarations by accident. It is
+ * required LAZILY, inside the lookup below, for the same reason stated in serve-aggregate.ts: a run
+ * in the `m1c` lane should not even load another lane's module, and M1c's pass is the thing this
+ * file must not move.
+ */
+const LAZY_LANES: Record<string, () => Lane> = {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  "m2-financial-admin": () => (require("./lane-m2-financial-admin") as { m2FinancialAdmin: Lane }).m2FinancialAdmin,
+};
+
 export function laneOrDie(name: string): Lane {
-  const lane = LANES[name];
-  if (!lane) throw new Error(`unknown comparator lane ${JSON.stringify(name)}; the lanes are ${Object.keys(LANES).join(", ")}`);
+  const lane = LANES[name] ?? LAZY_LANES[name]?.();
+  if (!lane)
+    throw new Error(
+      `unknown comparator lane ${JSON.stringify(name)}; the lanes are ${[...Object.keys(LANES), ...Object.keys(LAZY_LANES)].join(", ")}`,
+    );
   return lane;
 }

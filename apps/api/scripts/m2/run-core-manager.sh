@@ -23,15 +23,22 @@ mkdir -p "$OUT"
 PG_CONTAINER="${M2_PG_CONTAINER:-sukaan-pg}"
 PG_USER="${M2_PG_USER:-sukaan}"
 PG_DB="${M2_PG_DB:-m2_core_manager_pg}"
+# THE DECLARED TABLE SET, and the LABEL this script answers under. Both default to
+# core-manager's, so that worker's command line and every string it printed are unchanged. M2 runs
+# one worker per group of read routes and every group's closure is a different set of tables; the
+# migration itself is the same migration, so the set is an argument rather than a second runner.
+# (m2-financial-admin, 25 November 2026, which passes M2_MODEL_SET=model-set-financial-admin.json.)
+MODEL_SET="${M2_MODEL_SET:-$HERE/model-set-core-manager.json}"
+LABEL="${M2_LANE_LABEL:-M2-CORE-MANAGER}"
 export DATABASE_URL_POSTGRES="${DATABASE_URL_POSTGRES:-postgresql://sukaan:sukaan@localhost:5432/$PG_DB}"
 
 say() { printf '%s\n' "$*" >&2; }
 winpath() { if command -v cygpath > /dev/null 2>&1; then cygpath -w "$1"; else printf '%s' "$1"; fi; }
-fail() { say "M2-CORE-MANAGER-FAIL: $*"; exit 1; }
-cannot() { say "M2-CORE-MANAGER-CANNOT-ANSWER: $*"; exit 2; }
+fail() { say "${LABEL}-FAIL: $*"; exit 1; }
+cannot() { say "${LABEL}-CANNOT-ANSWER: $*"; exit 2; }
 
 # -- 1. the measurement SQL, rendered from the declared set ---------------------------
-node "$(winpath "$HERE/render-measure.mjs")" > "$OUT/measure-core-manager.sql" 2> "$OUT/00-render.log"
+node "$(winpath "$HERE/render-measure.mjs")" "--set=$(winpath "$MODEL_SET")" > "$OUT/measure-core-manager.sql" 2> "$OUT/00-render.log"
 rc=$?
 [ "$rc" -eq 0 ] || cannot "rendering measure-core-manager.sql failed (exit $rc); see $OUT/00-render.log"
 
@@ -41,7 +48,7 @@ rc=$?
 
 # -- 2. run the migration twice, measuring after each ---------------------------------
 for N in 1 2; do
-  node "$(winpath "$HERE/migrate-core-manager.mjs")" --report="$OUT/migrate-run$N.json" \
+  node "$(winpath "$HERE/migrate-core-manager.mjs")" "--set=$(winpath "$MODEL_SET")" --report="$OUT/migrate-run$N.json" \
     > "$OUT/03-run$N.log" 2>&1
   rc=$?
   [ "$rc" -eq 0 ] || fail "migration run $N failed (exit $rc); see $OUT/03-run$N.log"
@@ -81,12 +88,12 @@ for (const model of set.models) {
   if (row.rows < src) { console.error("COVERAGE: " + table + " holds " + row.rows + " rows and the source holds " + src); bad++; }
 }
 process.exit(bad === 0 ? 0 : 1);
-' "$(winpath "$HERE/model-set-core-manager.json")" "$(winpath "$OUT/migrate-run2.json")" "$(winpath "$OUT/05-measure2.txt")" \
+' "$(winpath "$MODEL_SET")" "$(winpath "$OUT/migrate-run2.json")" "$(winpath "$OUT/05-measure2.txt")" \
   > "$OUT/06-coverage.log" 2>&1
 rc=$?
 [ "$rc" -eq 0 ] || fail "legacy_id coverage does not match the source; see $OUT/06-coverage.log"
 
 say ""
-say "M2-CORE-MANAGER-PASS: run 1 and run 2 agree, and legacy_id covers every source document."
+say "${LABEL}-PASS: run 1 and run 2 agree, and legacy_id covers every source document."
 cat "$OUT/05-measure2.txt" >&2
 exit 0

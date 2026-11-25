@@ -33,6 +33,33 @@
  *      APPLICATION'S OWN HANDLER FUNCTIONS, by import, at THE APPLICATION'S OWN PATHS, with the
  *      application's own `checkRole`. No handler, validation or service is re-implemented; what is
  *      harness is the subset, and the subset is these eight groups.
+ *
+ *   m2-financial-admin - M2 worker `m2-financial-admin`: THE MONEY LANE. The 28 read routes of
+ *                      admin/financial, at the two paths src/routes/admin/index.ts:224-225 mounts
+ *                      them, IN THAT ORDER (`/financial/owner-payments` before `/financial`,
+ *                      because express matches in registration order and the specific mount has to
+ *                      come first).
+ *
+ * WHAT IS HARNESS IN THE m2-financial-admin LANE, and it is LESS than in either lane above:
+ *
+ *   1. `authenticate` is replaced, exactly as in M1c and m2-core-manager.
+ *   2. NOTHING ELSE. `financialRoutes` is mounted WHOLE - the application's own router object, not
+ *      a subset composed here - because every one of its 27 GET registrations is one of this
+ *      group's own routes, so mounting it whole adds no foreign read route for the coverage claim
+ *      to be unmeetable against. `ownerPaymentsRouter` carries exactly one GET
+ *      (UnitAssignment.Routes.ts:12) and is the 28th. `requireWritableCompany` and
+ *      `authorize(UserRole.ADMIN)` are the application's own middleware in the application's own
+ *      order (admin/index.ts:100-104); both are pass-throughs on a GET, so on a GET-only lane they
+ *      are the real ones doing the real nothing.
+ *
+ *      THE WRITES ARE REGISTERED AND NEVER REQUESTED, and that is said here rather than left to be
+ *      noticed. `financialRoutes` holds 35 writes beside its 27 reads, and mounting the real router
+ *      brings their REGISTRATIONS into the route table. The comparator issues GET only, by
+ *      construction - `readRoutesOfAggregate` filters to GET and every request plan is a GET - so
+ *      no write is ever put to either side. The alternative was composing a reads-only router here,
+ *      which for this group would have meant re-registering 27 handlers by hand and thereby serving
+ *      something the application does not serve: for THIS group, mounting the real router is the
+ *      more faithful of the two, and for a money group faithfulness is the whole point.
  */
 import { Router, type Express } from "express";
 import { UserRole } from "@prisma/client";
@@ -69,7 +96,12 @@ import {
 } from "@/controller/utility/UtilityPortalController";
 import { getUnitStatementReminderContextHandler } from "@/controller/utility/UnitStatementReminderController";
 
-export const LANES = ["m1c", "m2-core-manager"] as const;
+// ---- m2-financial-admin ----------------------------------------------------------------------
+import { authorize } from "@/middlewares/auth";
+import financialRoutes from "@/routes/admin/financial/Financial.Routes";
+import { ownerPaymentsRouter } from "@/routes/admin/owner/UnitAssignment.Routes";
+
+export const LANES = ["m1c", "m2-core-manager", "m2-financial-admin"] as const;
 export type Lane = (typeof LANES)[number];
 
 export function mountLane(app: Express, lane: string): void {
@@ -117,6 +149,18 @@ export function mountLane(app: Express, lane: string): void {
     utility.get("/units/:unitId/statement-reminder-context", getUnitStatementReminderContextHandler);
     utility.get("/units/:unitId/billing-context", getUnitBillingContext);
     app.use("/api/v1/utility", utility);
+    return;
+  }
+
+  if (lane === "m2-financial-admin") {
+    // THE MONEY LANE: the application's own two mounts, in admin/index.ts's own order, under
+    // admin/index.ts's own two middlewares (:100-104; `authenticate` is the harness's).
+    const admin = Router();
+    admin.use(requireWritableCompany);
+    admin.use(authorize(UserRole.ADMIN));
+    admin.use("/financial/owner-payments", ownerPaymentsRouter); // admin/index.ts:224
+    admin.use("/financial", financialRoutes); // admin/index.ts:225
+    app.use("/api/v1/admin", admin);
     return;
   }
 

@@ -216,6 +216,15 @@ class Comparison {
         // Sorted by the RESOLVED identity, so sorting cannot paper over a wrong member.
         const keyOf = (side: "left" | "right") => (el: unknown) => {
           const raw = el && typeof el === "object" ? (el as Record<string, unknown>)[rule.by] : el;
+          /*
+           * `byValue`: the sort key is a NON-id column, so the value itself is the key on both
+           * sides. See normalisation.ts's note on the flag - the case is an array the handler
+           * orders by an ENUM the two engines order differently, whose elements carry no id to
+           * resolve. Without it every right-side key would be `UNRESOLVED:<value>`, the members
+           * would not line up, and the ruled money Floats inside them would each be compared
+           * against the wrong element.
+           */
+          if (rule.byValue) return String(raw);
           if (side === "right") return this.ids.byPostgresId.get(String(raw))?.mongoId ?? `UNRESOLVED:${String(raw)}`;
           return String(raw);
         };

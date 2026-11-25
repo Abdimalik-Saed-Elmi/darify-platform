@@ -36,7 +36,21 @@ export type NormalisationRule =
    * by RESOLVED identity, which then has to be declared like any other difference. Omitted, the rule
    * behaves exactly as it did for M1c, whose 142 are therefore unmoved.
    */
-  | { kind: "sort-array"; route: string; pointer: string; by: string; reason: string; reportOrder?: true }
+  /*
+   * `m2-financial-admin` added `byValue`, and an enum column is why. `by` is normally an ID, and the
+   * sort key is then the RESOLVED identity, so sorting cannot paper over a wrong member - an
+   * unresolvable value deliberately sorts as `UNRESOLVED:<value>`. But an array the handler orders by
+   * a NON-id column has no identity to resolve: `invoiceInclude.utilityCharges`
+   * (InvoiceController.ts:97-108) is `orderBy: { type: "asc" }` with a `select` that does NOT include
+   * `id`, and the two engines order that enum DIFFERENTLY - MongoDB by the stored STRING
+   * ("WASTE" < "WATER"), PostgreSQL by the ENUM TYPE'S DECLARED LABEL ORDER (WATER before WASTE).
+   * With `byValue` the sort key is the value itself on BOTH sides, so the members line up and the
+   * five ruled money Floats inside each element are compared against THE SAME CHARGE instead of
+   * against the next one along - while `reportOrder` still reports the order difference once per
+   * request, which is the actual finding. Omitted, the rule behaves exactly as it did, so M1c's two
+   * sort-array rules and m2-core-manager's are unmoved.
+   */
+  | { kind: "sort-array"; route: string; pointer: string; by: string; reason: string; reportOrder?: true; byValue?: true }
   | { kind: "ordered-array"; route: string; pointer: string; reason: string };
 
 /*

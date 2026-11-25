@@ -58,13 +58,21 @@ const { PrismaClient: PostgresPrismaClient, Prisma: PostgresPrisma } = require(
 );
 const { Prisma: MongoPrisma } = require(path.join(API_ROOT, "node_modules", ".prisma", "client"));
 
-const SET = JSON.parse(fs.readFileSync(path.join(HERE, "model-set-core-manager.json"), "utf8"));
-const VERDICTS_PATH = path.join(REPO_ROOT, "docs", "scripts", "money-verdicts", "verdicts.json");
-const VERDICTS = JSON.parse(fs.readFileSync(VERDICTS_PATH, "utf8")).verdicts;
-
 const argv = process.argv.slice(2);
 const flag = (n) => (argv.find((a) => a.startsWith(`--${n}=`)) || "").split("=").slice(1).join("=");
 const REPORT_PATH = flag("report") || null;
+/*
+ * `--set=<file>` NAMES THE DECLARED TABLE SET, and the default is core-manager's own file, so that
+ * worker's command line is unchanged and its run is byte-for-byte the run it made. M2 runs one
+ * worker per group of read routes and every group's closure is a different set of tables; the
+ * migration ITSELF is the same migration, so the set is an argument rather than a second script.
+ * Added by `m2-financial-admin` (25 November 2026), which passes
+ * `--set=scripts/m2/model-set-financial-admin.json` and changes nothing else here.
+ */
+const SET_PATH = flag("set") || path.join(HERE, "model-set-core-manager.json");
+const SET = JSON.parse(fs.readFileSync(SET_PATH, "utf8"));
+const VERDICTS_PATH = path.join(REPO_ROOT, "docs", "scripts", "money-verdicts", "verdicts.json");
+const VERDICTS = JSON.parse(fs.readFileSync(VERDICTS_PATH, "utf8")).verdicts;
 
 const SOURCE_MONGO_URL = process.env.M2_SOURCE_MONGO_URL || "mongodb://127.0.0.1:27017";
 const SOURCE_MONGO_DB = process.env.M2_SOURCE_MONGO_DB || "sukaan_b23_test";
@@ -84,6 +92,21 @@ const DERIVED = SET.derivedTables;
 const OPAQUE = SET.opaqueIdColumns;
 const RENAMES = SET.fieldRenames;
 const DERIVED_COLUMNS = SET.derivedColumns;
+/*
+ * POLYMORPHIC ID COLUMNS - a reference column whose TARGET MODEL IS DECIDED BY A SIBLING COLUMN.
+ * Added by `m2-financial-admin` (25 November 2026) because the comparator found a MONEY join broken
+ * without it, and the finding is worth more than the feature: `getOwnerAccountsForPayments`
+ * (services/owner-ledger.service.ts:424) joins `OwnerLedgerTransaction.referenceId` to
+ * `FinancialPayment.id`. Carried across untouched - the only thing a non-polymorphic migration can
+ * do with it - that column still holds the MongoDB ObjectId, the `in` never matches a cuid, and
+ * EVERY payment on the PostgreSQL side answered `ownerAccount: null` where MongoDB named the owner
+ * and the amount credited to him. 84 of 90 payments, silently, on a read a human reads as money.
+ *
+ * So a lane may declare such a column by its discriminator and a target PER DISCRIMINATOR VALUE.
+ * A discriminator value the declaration does not mention is a STOP, never a guess: a polymorphic
+ * column is exactly where a guess would translate a row into the wrong table's id.
+ */
+const POLY = SET.polymorphicIdColumns ?? {};
 
 /** The MongoDB field this PostgreSQL field reads from: the declared rename, or the same name. */
 const sourceFieldOf = (model, field) => RENAMES[`${model}.${field}`] || field;
@@ -133,11 +156,41 @@ function pgTableOf(model) {
   return dbName;
 }
 
-/** scalar foreign key column -> target model, from the DECLARED relations only. */
+/**
+ * scalar foreign key column -> target model, from the DECLARED relations only, AND ONLY WHERE THE
+ * RELATION POINTS AT THE TARGET'S `id`.
+ *
+ * A FOREIGN KEY ONTO A NATURAL KEY IS NOT A SURROGATE ID, and this translation would get it exactly
+ * wrong. Found by `m2-financial-admin`: `SubscriptionPlanFeature.featureKey` is a real relation to
+ * `SubscriptionFeatureDefinition` whose `relationToFields` is `["featureKey"]`, not `["id"]` - it
+ * carries `properties_buildings`, a stable natural key that is the SAME on both sides. Translated
+ * through `legacy_id` like a surrogate id, it resolves to nothing; this script's first run on this
+ * lane therefore stopped with `points at SubscriptionFeatureDefinition properties_buildings, which
+ * the source set does not hold`, which is true but says the wrong thing about why.
+ *
+ * Worse is the quiet case: a natural key that happened to look like an ObjectId would have been
+ * nulled (optional) or mis-resolved rather than carried, and nothing would have said so. So such a
+ * relation is NOT treated as an id here, and `assertNaturalKeyRelationsDeclared` below refuses to
+ * run until each one is declared in `opaqueIdColumns` as `false` - carry it across untouched.
+ */
 function relationForeignKeys(model) {
   const out = new Map();
   for (const f of pgModels.get(model).fields) {
-    if (f.kind === "object" && (f.relationFromFields || []).length === 1) out.set(f.relationFromFields[0], f.type);
+    if (f.kind !== "object" || (f.relationFromFields || []).length !== 1) continue;
+    const to = f.relationToFields || [];
+    if (to.length === 1 && to[0] !== "id") continue; // a natural-key relation: see the note above
+    out.set(f.relationFromFields[0], f.type);
+  }
+  return out;
+}
+
+/** Every one-column relation that points at something other than `id`, by column. */
+function naturalKeyRelations(model) {
+  const out = [];
+  for (const f of pgModels.get(model).fields) {
+    if (f.kind !== "object" || (f.relationFromFields || []).length !== 1) continue;
+    const to = f.relationToFields || [];
+    if (to.length === 1 && to[0] !== "id") out.push({ column: f.relationFromFields[0], target: f.type, toField: to[0] });
   }
   return out;
 }
@@ -145,7 +198,10 @@ function relationForeignKeys(model) {
 async function main() {
   const takenAt = new Date().toISOString();
   const report = {
-    gate: "m2-core-manager-migration",
+    // The lane is read out of the SET, so a report says which table set produced it. The default
+    // set carries `"lane": "m2-core-manager"`, so core-manager's own report reads exactly as before.
+    gate: `${SET.lane ?? "m2-core-manager"}-migration`,
+    modelSet: SET_PATH,
     takenAt,
     source: { url: redact(SOURCE_MONGO_URL), database: SOURCE_MONGO_DB },
     mongoSide: { url: redact(MONGO_URL), database: MONGO_DB, counts: {} },
@@ -170,16 +226,57 @@ async function main() {
       if (scalar?.isRequired)
         throw new Error(
           `STOP: ${model}.${f.relationFromFields[0]} is REQUIRED and points at ${f.type}, which is outside the declared set. ` +
-            `${model} cannot land without ${f.type}; add it to model-set-core-manager.json or take ${model} out.`,
+            `${model} cannot land without ${f.type}; add it to ${SET_PATH} or take ${model} out.`,
         );
     }
     // Every `*Id`/`*Ids` String scalar must be backed by a relation or declared, or this refuses.
     const fks = relationForeignKeys(model);
     const undeclared = p.fields
-      .filter((f) => f.kind === "scalar" && f.type === "String" && /Ids?$/.test(f.name) && f.name !== "legacyId" && !fks.has(f.name) && !(`${model}.${f.name}` in OPAQUE))
+      .filter(
+        (f) =>
+          f.kind === "scalar" &&
+          f.type === "String" &&
+          /Ids?$/.test(f.name) &&
+          f.name !== "legacyId" &&
+          !fks.has(f.name) &&
+          !(`${model}.${f.name}` in OPAQUE) &&
+          !(`${model}.${f.name}` in POLY),
+      )
       .map((f) => `${model}.${f.name}`);
     if (undeclared.length)
       throw new Error(`STOP: these id columns are backed by no relation and are not declared in opaqueIdColumns: ${undeclared.join(", ")}`);
+    /*
+     * A FOREIGN KEY ONTO A NATURAL KEY must be declared `false` - carry it across untouched - and
+     * saying nothing about it is a STOP rather than a default. See relationForeignKeys's note: the
+     * one in this schema is `SubscriptionPlanFeature.featureKey`, whose value (`properties_buildings`)
+     * is the same string on both sides, and translating it through `legacy_id` resolves to nothing.
+     * The check is here so the NEXT such relation is refused rather than quietly nulled.
+     */
+    /*
+     * A POLYMORPHIC declaration is only honest while its discriminator exists and its targets are
+     * models of this set or an explicit `null`. Both are asserted here rather than discovered when
+     * a row fails to write.
+     */
+    for (const [key, spec] of Object.entries(POLY)) {
+      const [m, field] = key.split(".");
+      if (m !== model) continue;
+      if (!p.fields.some((f) => f.name === field)) throw new Error(`STOP: ${key} is declared polymorphic and ${model} has no column ${field}`);
+      if (!p.fields.some((f) => f.name === spec.discriminator))
+        throw new Error(`STOP: ${key} is declared polymorphic on ${model}.${spec.discriminator}, which is not a column of ${model}`);
+      for (const [value, target] of Object.entries(spec.targets)) {
+        if (target === null) continue;
+        if (!MODEL_SET.has(target))
+          throw new Error(`STOP: ${key} declares ${spec.discriminator}=${value} as a ${target}, which is not in the declared set. Add it, or declare the value as null.`);
+      }
+    }
+    for (const nk of naturalKeyRelations(model)) {
+      if (OPAQUE[`${model}.${nk.column}`] === false) continue;
+      throw new Error(
+        `STOP: ${model}.${nk.column} is a relation to ${nk.target}.${nk.toField} - a NATURAL KEY, not an id - so it cannot be ` +
+          `translated through legacy_id. Declare "${model}.${nk.column}": false in ${SET_PATH}'s opaqueIdColumns to carry it ` +
+          `across untouched, which is what a natural key needs, or take ${model} out of the set.`,
+      );
+    }
     for (const f of p.fields) {
       if (f.type === "Float" && !VERDICTS[`${model}.${f.name}`])
         throw new Error(`STOP: ${model}.${f.name} is a Float with no verdict in ${VERDICTS_PATH}`);
@@ -280,6 +377,41 @@ async function main() {
             data[f.name] = f.isList
               ? (value ?? []).map((x) => money(model, f.name, x))
               : money(model, f.name, value);
+            continue;
+          }
+          /*
+           * A POLYMORPHIC reference: the target model is this document's own discriminator value.
+           * See POLY above for the money join this exists for. A discriminator value the lane did
+           * not declare is a STOP; a declared `null` target is nulled AND COUNTED under the
+           * discriminator's own name, so the report says which kinds of reference were dropped
+           * rather than only how many.
+           */
+          const poly = POLY[opaqueKey];
+          if (poly) {
+            if (value === null || value === undefined) {
+              data[f.name] = null;
+              continue;
+            }
+            const discriminator = doc[sourceFieldOf(model, poly.discriminator)];
+            const key = String(discriminator);
+            if (!(key in poly.targets))
+              throw new Error(
+                `STOP: ${opaqueKey} is polymorphic on ${poly.discriminator} and this document carries ` +
+                  `${poly.discriminator}=${JSON.stringify(discriminator)}, which ${SET_PATH} does not declare a target for. ` +
+                  `A polymorphic column is exactly where a guess would translate a row into the wrong table's id.`,
+              );
+            const polyTarget = poly.targets[key];
+            if (polyTarget === null) {
+              bump(nulled, `${opaqueKey} [${key}]`, model, f.name, `(${poly.discriminator}=${key}, declared outside the set)`);
+              data[f.name] = null;
+              continue;
+            }
+            const resolvedPoly = idMap.get(polyTarget)?.get(hex(value));
+            if (resolvedPoly) data[f.name] = resolvedPoly;
+            else {
+              bump(nulled, `${opaqueKey} [${key}]`, model, f.name, `${polyTarget} (${poly.discriminator}=${key}, not loaded yet or absent)`);
+              data[f.name] = null;
+            }
             continue;
           }
           const target = fks.get(f.name);

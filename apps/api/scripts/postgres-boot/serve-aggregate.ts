@@ -33,6 +33,8 @@
 import express, { type NextFunction, type Request, type Response } from "express";
 import prisma from "@/lib/prisma";
 import { buildingCoreRoutes, managerBuildingCoreRoutes } from "@/routes/admin/building/Building.Routes";
+// The coverage plant's target in the `m2-financial-admin` lane: a router THAT lane mounts.
+import financialRoutes from "@/routes/admin/financial/Financial.Routes";
 import { identityLine, readLiveDatabaseIdentity, type LiveDatabaseIdentity } from "./live-database-identity";
 import { mountLane } from "./lane-mounts";
 import { enumerateRouteTable } from "../ab-comparator/route-table";
@@ -135,8 +137,14 @@ async function main() {
      * instance and the enumeration never sees it - a coverage plant that cannot redden. `/buildings`
      * is a mount of both lanes, under a different prefix and a different Router object each.
      */
-    const target = LANE === "m1c" ? buildingCoreRoutes : managerBuildingCoreRoutes;
-    const prefix = LANE === "m1c" ? "/api/v1/admin/buildings" : "/api/v1/manager/buildings";
+    const target =
+      LANE === "m1c" ? buildingCoreRoutes : LANE === "m2-financial-admin" ? financialRoutes : managerBuildingCoreRoutes;
+    const prefix =
+      LANE === "m1c"
+        ? "/api/v1/admin/buildings"
+        : LANE === "m2-financial-admin"
+          ? "/api/v1/admin/financial"
+          : "/api/v1/manager/buildings";
     target.get("/:buildingId/planted-n-plus-one", async (req: Request, res: Response) => {
       const count = await prisma.unit.count({ where: { buildingId: req.params.buildingId, isDeleted: false } });
       res.status(200).json({ success: true, data: { plantedRoute: true, units: count } });

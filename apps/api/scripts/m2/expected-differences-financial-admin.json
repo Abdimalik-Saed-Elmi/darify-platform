@@ -1,0 +1,522 @@
+{
+  "note": "M2 worker `m2-financial-admin` - THE MONEY LANE. 86 declared CLASSES over 1576 differences, every one recorded by run.ts --record from this lane's own run and then given a reason BY HAND. Each class carries its membersSha, so a class whose membership or content moves fails the run rather than passing quietly. SIX CAUSES, and not one of them is a tolerance: (1) the migration's own `legacy_id` column reaching API responses; (2) three routes that 500 on PostgreSQL because a MongoDB-only `isSet` filter reaches the query; (3) one route that 500s because the application asks for a column the translated schema renamed; (4) four routes that 400 because a 24-hex-ObjectId validator refuses a cuid; (5) an enum column the two engines order differently; (6) one money aggregate that differs in its thirteenth digit because a Float sum is added in a different row order. EVERY ONE OF THESE GOES TO A REVIEWER: a declared difference is not a PASS.",
+  "differences": {},
+  "classes": {
+    "GET /api/v1/admin/financial/accounts /(http status)": {
+      "reason": "A MongoDB-ONLY FILTER OPERATOR, SO THE ROUTE 500s ON PostgreSQL. `prisma.account.findMany` at AccountController.ts:32 is built with `{ isSet: false }` (services/books/books.service.ts:63, COMPANY_BOOK), which exists only in Prisma's MongoDB connector; the PostgreSQL client refuses the query with `Unknown argument \\`isSet\\`` and the handler's catch turns that into a 500. The four classes of this route - the status, the absent `data`, the `error` string and `success` - are one fact. THIS IS NOT A TOLERABLE DIFFERENCE: it is a read route of the money lane that does not work at all after the port, and it is declared here so the run can state the rest of its findings rather than stopping at the first one. The fix is the filter, not this declaration.",
+      "keyPattern": "GET /api/v1/admin/financial/accounts | * | /(http status)",
+      "membersSha": "da777bb72003adb90ec61b1d71d42092cef1d44bac40798378c0a6b4d1921469",
+      "members": 1
+    },
+    "GET /api/v1/admin/financial/accounts /data": {
+      "reason": "A MongoDB-ONLY FILTER OPERATOR, SO THE ROUTE 500s ON PostgreSQL. `prisma.account.findMany` at AccountController.ts:32 is built with `{ isSet: false }` (services/books/books.service.ts:63, COMPANY_BOOK), which exists only in Prisma's MongoDB connector; the PostgreSQL client refuses the query with `Unknown argument \\`isSet\\`` and the handler's catch turns that into a 500. The four classes of this route - the status, the absent `data`, the `error` string and `success` - are one fact. THIS IS NOT A TOLERABLE DIFFERENCE: it is a read route of the money lane that does not work at all after the port, and it is declared here so the run can state the rest of its findings rather than stopping at the first one. The fix is the filter, not this declaration.",
+      "keyPattern": "GET /api/v1/admin/financial/accounts | * | /data",
+      "membersSha": "c6f72054c1223ff8169196bb2696d7a3fdd275fa93405e8f4770c5507181791e",
+      "members": 1
+    },
+    "GET /api/v1/admin/financial/accounts /error": {
+      "reason": "A MongoDB-ONLY FILTER OPERATOR, SO THE ROUTE 500s ON PostgreSQL. `prisma.account.findMany` at AccountController.ts:32 is built with `{ isSet: false }` (services/books/books.service.ts:63, COMPANY_BOOK), which exists only in Prisma's MongoDB connector; the PostgreSQL client refuses the query with `Unknown argument \\`isSet\\`` and the handler's catch turns that into a 500. The four classes of this route - the status, the absent `data`, the `error` string and `success` - are one fact. THIS IS NOT A TOLERABLE DIFFERENCE: it is a read route of the money lane that does not work at all after the port, and it is declared here so the run can state the rest of its findings rather than stopping at the first one. The fix is the filter, not this declaration.",
+      "keyPattern": "GET /api/v1/admin/financial/accounts | * | /error",
+      "membersSha": "b5c3f5028c34ba24bbe5b691f462757a4f897c0c80e498f5b47e332aaeb35921",
+      "members": 1
+    },
+    "GET /api/v1/admin/financial/accounts /success": {
+      "reason": "A MongoDB-ONLY FILTER OPERATOR, SO THE ROUTE 500s ON PostgreSQL. `prisma.account.findMany` at AccountController.ts:32 is built with `{ isSet: false }` (services/books/books.service.ts:63, COMPANY_BOOK), which exists only in Prisma's MongoDB connector; the PostgreSQL client refuses the query with `Unknown argument \\`isSet\\`` and the handler's catch turns that into a 500. The four classes of this route - the status, the absent `data`, the `error` string and `success` - are one fact. THIS IS NOT A TOLERABLE DIFFERENCE: it is a read route of the money lane that does not work at all after the port, and it is declared here so the run can state the rest of its findings rather than stopping at the first one. The fix is the filter, not this declaration.",
+      "keyPattern": "GET /api/v1/admin/financial/accounts | * | /success",
+      "membersSha": "42d0aa28c57425da010cb345707fe0fa9fa5f0063b0d0beb80eb65823f222ad8",
+      "members": 1
+    },
+    "GET /api/v1/admin/financial/accounts/:accountId /data/legacyId": {
+      "reason": "THE MIGRATION'S OWN COLUMN, RETURNED TO THE CLIENT. `legacy_id` is the column every migrated row carries so that the comparator can establish WHICH record a cuid is (ticket 21), and these handlers select whole rows rather than naming fields - so the PostgreSQL side answers with a field the MongoDB side has never had. It is declared rather than normalised away because it is a real difference in the response and somebody has to decide about it: either the column is excluded from the API's selects before this ships, or the API publicly carries the id of a database it is migrating off. m2-core-manager declared the same class for the same reason.",
+      "keyPattern": "GET /api/v1/admin/financial/accounts/:accountId | * | /data/legacyId",
+      "membersSha": "e03d2496996f1cab5974e9bedc683bf71a384c6aebb19826bb64b6aa01e46523",
+      "members": 4
+    },
+    "GET /api/v1/admin/financial/accounts/:accountId /data/transactions/[]/legacyId": {
+      "reason": "THE MIGRATION'S OWN COLUMN, RETURNED TO THE CLIENT. `legacy_id` is the column every migrated row carries so that the comparator can establish WHICH record a cuid is (ticket 21), and these handlers select whole rows rather than naming fields - so the PostgreSQL side answers with a field the MongoDB side has never had. It is declared rather than normalised away because it is a real difference in the response and somebody has to decide about it: either the column is excluded from the API's selects before this ships, or the API publicly carries the id of a database it is migrating off. m2-core-manager declared the same class for the same reason.",
+      "keyPattern": "GET /api/v1/admin/financial/accounts/:accountId | * | /data/transactions/#/legacyId",
+      "membersSha": "4bff904d3f58510cb07dead0573505578aeede5b913fed48237155e382f00f8a",
+      "members": 162
+    },
+    "GET /api/v1/admin/financial/bank-deposits /data/[]/legacyId": {
+      "reason": "THE MIGRATION'S OWN COLUMN, RETURNED TO THE CLIENT. `legacy_id` is the column every migrated row carries so that the comparator can establish WHICH record a cuid is (ticket 21), and these handlers select whole rows rather than naming fields - so the PostgreSQL side answers with a field the MongoDB side has never had. It is declared rather than normalised away because it is a real difference in the response and somebody has to decide about it: either the column is excluded from the API's selects before this ships, or the API publicly carries the id of a database it is migrating off. m2-core-manager declared the same class for the same reason.",
+      "keyPattern": "GET /api/v1/admin/financial/bank-deposits | * | /data/#/legacyId",
+      "membersSha": "a3392fe9e4a6c3f7595de718fa1594a99ef98d32ce6b6f0e78a33578c7936507",
+      "members": 3
+    },
+    "GET /api/v1/admin/financial/invoices /data/(order)": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/(order)",
+      "membersSha": "d9540e0b86dcb761f7ee835fccd2bd6c2f9c3d1d11ff27bd21ca78e45b058616",
+      "members": 3
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/balance": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/balance",
+      "membersSha": "178079793bb65cbb39cecbce99172d084bffec5cba34e9a66452428c3c3876f9",
+      "members": 5
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/buildingId": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/buildingId",
+      "membersSha": "9b96dc454091f0d8572359f255e219b4a738b594ff4477fe65b3c85a7695b226",
+      "members": 10
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/charges/ELECTRICITY": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/charges/ELECTRICITY",
+      "membersSha": "0771f8c59ad91e61ced78955ad202efd211b6394bc7e70b4c27a52c2530846a8",
+      "members": 18
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/charges/RENT": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/charges/RENT",
+      "membersSha": "78038b95819f262f71d48ee96a7337d17ace7d0a74d8172c8c66aa422d977555",
+      "members": 21
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/charges/WATER": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/charges/WATER",
+      "membersSha": "8bf773272667f7008bf3b178863ff695a22c8d8101da5a9d18b0b0e682f080df",
+      "members": 20
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/collected/ELECTRICITY": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/collected/ELECTRICITY",
+      "membersSha": "f068058cbbd2ebd30f608cf376bd028c256bb5eec7535a45845f029062f5a701",
+      "members": 17
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/collected/RENT": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/collected/RENT",
+      "membersSha": "8715fdefe960e384035fc687612f29e79304323f1f75342fc5de7e656bafbb16",
+      "members": 21
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/collected/WASTE": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/collected/WASTE",
+      "membersSha": "40a7d8180149a6167c240fb2f8e6512fb4814ae50eec6a70a6f02377f4c012c4",
+      "members": 3
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/collected/WATER": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/collected/WATER",
+      "membersSha": "15e9f33a170cf92d955dbdba4cc41be82868104cfae8821a05d97c8ffaee86e3",
+      "members": 18
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/collectedRent": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/collectedRent",
+      "membersSha": "9d39bca3f15da5d774412034b70ff0431b898513e8656e70fb5625e9fea933e3",
+      "members": 21
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/createdAt": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/createdAt",
+      "membersSha": "2de90695ff8f521c449bb8942142d94078bd8d62495e0d44b3d9962bd3e7376c",
+      "members": 22
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/electricityAmount": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/electricityAmount",
+      "membersSha": "0dbb5ec699508a296016c90fb8be2394bac432db88d06a6d9ceac8c7a558d5d3",
+      "members": 18
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/id": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/id",
+      "membersSha": "2738e8de7a38795100af8449d1d5d4ce4bab5bc3305b41a4a3d28e3b2d293c23",
+      "members": 22
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/invoiceNumber": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/invoiceNumber",
+      "membersSha": "2420531efdad906d9d6fcb7e28191c7db75fdd607ae917f8f5219f62b657e7f6",
+      "members": 22
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/lease/contractNumber": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/lease/contractNumber",
+      "membersSha": "ed4ee82f6ae044031edb630a290e8541164b867fabfe56122c0b11e0a1197a1e",
+      "members": 22
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/lease/id": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/lease/id",
+      "membersSha": "65727b516e674ccf852a1c97744c50f2b2eb183dc39549bdb76037fec0ab6b42",
+      "members": 22
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/leaseId": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/leaseId",
+      "membersSha": "ed70baf443e90747913253659646abc3c4415b35d1663f3d6239be8c253521c2",
+      "members": 22
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/legacyId": {
+      "reason": "THE MIGRATION'S OWN COLUMN, RETURNED TO THE CLIENT. `legacy_id` is the column every migrated row carries so that the comparator can establish WHICH record a cuid is (ticket 21), and these handlers select whole rows rather than naming fields - so the PostgreSQL side answers with a field the MongoDB side has never had. It is declared rather than normalised away because it is a real difference in the response and somebody has to decide about it: either the column is excluded from the API's selects before this ships, or the API publicly carries the id of a database it is migrating off. m2-core-manager declared the same class for the same reason.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/legacyId",
+      "membersSha": "68511d0e68b46f3fdad18c157fc34c4a2d4354fb763a8ebb5d9e796f4d3f5e40",
+      "members": 60
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/paidAmount": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/paidAmount",
+      "membersSha": "eab557ff27802a4bca9c9118ec481b172e2f17c0b03502dc31860e06c0489de7",
+      "members": 21
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/rentAmount": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/rentAmount",
+      "membersSha": "f940d5ff8e66654ebd6dcb7ff85573cff72f966ec8393b2a73be8db747d9a03c",
+      "members": 21
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/status": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/status",
+      "membersSha": "c6e5aac7d3c34a1b6e266d80a5d68aea3b9b7c9073e4db51d76aba1800bc320e",
+      "members": 4
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/tenant/contactEmail": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/tenant/contactEmail",
+      "membersSha": "7cd4dd7b3ff98f80b7c980ef1d4cbf2c8e53aa0f5e2f8e5c9f14fac7ab1384ca",
+      "members": 6
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/tenant/displayName": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/tenant/displayName",
+      "membersSha": "c2c18dce3dbab11eb024a3f5abd3e722b0abee477859ce367ac513c63f908f74",
+      "members": 22
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/tenant/id": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/tenant/id",
+      "membersSha": "ec740c152d7808e4826a797fc3cceb9aab33e2dba9dd7a054df8fb09fae65b06",
+      "members": 22
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/tenantId": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/tenantId",
+      "membersSha": "5023b790ed323b8be87f8c7df995dc50a063cab9645f7c6239315f3578393390",
+      "members": 22
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/totalAmount": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/totalAmount",
+      "membersSha": "0ed517819a29b2f356303f128771831162d6688d76f39bc60df3e7d560d3d8a6",
+      "members": 22
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/unit/building/id": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/unit/building/id",
+      "membersSha": "fe6268ef6aa205d1b9b88629d9d308a1989134d436eff6e40793ce922738ff23",
+      "members": 10
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/unit/building/name": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/unit/building/name",
+      "membersSha": "3ec1185e99b97c22eb6e9fb401d09a8aa29a4a92bd5cc812f3a10930aedd5dd0",
+      "members": 10
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/unit/id": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/unit/id",
+      "membersSha": "fc81cd8bc0282003da246805334eb7379f38fe4cd149d19d49f7ed0b4879c365",
+      "members": 22
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/unit/unitNumber": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/unit/unitNumber",
+      "membersSha": "84290dd7bc5eb09b08c574627987227790b0d42dc1ae9dd0c5acfdd0219d886a",
+      "members": 22
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/unitId": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/unitId",
+      "membersSha": "a77e8a111b8b1d6d62766d20e353af2242d54a25e1a7442bbda2fc76d8ce27a5",
+      "members": 22
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/updatedAt": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/updatedAt",
+      "membersSha": "1b8b99bc1902d5558825ddefd43f365d26b5f4926aabff1ab378f9d55d4665bb",
+      "members": 22
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/utilityCharges/(order)": {
+      "reason": "THE TWO ENGINES ORDER AN ENUM COLUMN DIFFERENTLY, and this class is that fact reported once per request. `invoiceInclude.utilityCharges` is `orderBy: { type: \"asc\" }` (InvoiceController.ts:99): MongoDB orders by the STORED STRING, so ELECTRICITY, WASTE, WATER; PostgreSQL orders by the ENUM TYPE'S DECLARED LABEL ORDER, so ELECTRICITY, WATER, WASTE. The members are the same charges - the lane's `sort-array ... byValue` rule lines them up by `type` so that the five ruled money Floats in each charge are compared against THE SAME CHARGE rather than against the next one along, and this `(order)` difference is what is left. A screen that prints the charges in order prints them in a different order after the port. Whether that matters is a product decision; that it happens is measured.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/utilityCharges/(order)",
+      "membersSha": "525457e3540d3d76117692bfdb708763ab8025198cf8cbe4d0080cbcdea34aff",
+      "members": 55
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/utilityCharges/[]": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/utilityCharges/#",
+      "membersSha": "9a509cd55ebc3ea7e8f986c6efa453eddaf3dd64f27b7cfb26b0ed56b2c613af",
+      "members": 8
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/utilityCharges/[]/amount": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/utilityCharges/#/amount",
+      "membersSha": "4460d5c90581e69c9c362a1f3187f1bdefa9c51372f12c95cf3f927f8b102581",
+      "members": 30
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/utilityCharges/[]/currentReading": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/utilityCharges/#/currentReading",
+      "membersSha": "2e440ff86305300ecefb841fbef28974d70c53caf2a0a2e203095c332cb59f88",
+      "members": 30
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/utilityCharges/[]/previousReading": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/utilityCharges/#/previousReading",
+      "membersSha": "4158cfff69dcf6d38f27d343ca25e7bae42db9ca02eb6834bbfebf1f3f4159b9",
+      "members": 11
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/utilityCharges/[]/unitsUsed": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/utilityCharges/#/unitsUsed",
+      "membersSha": "ca121f9c0d47007778fedfa7f36cc5aa5588e3e976e87afbaef44f047408af71",
+      "members": 30
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/utilityCharges/length": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/utilityCharges/length",
+      "membersSha": "44b2e7c41659bb48ad4c922aafeab620feb1e2b70c828a273945dcf0ed6aec6f",
+      "members": 8
+    },
+    "GET /api/v1/admin/financial/invoices /data/[]/waterAmount": {
+      "reason": "THE LIST RETURNS A DIFFERENT PAGE, AND THIS IS THE FINDING THIS GROUP WAS ASKED TO SIZE. `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with `skip`/`take` (InvoiceController.ts:258-260) and NO tiebreak, and `invoiceDate` is a CALENDAR DAY - so an invoice date shared by several invoices is a tie, each engine breaks it its own way, and a page boundary that falls inside a tie puts DIFFERENT INVOICES on page 2 rather than the same invoices in another order. The lane's `sort-array by id, reportOrder` rule sorts the rows by RESOLVED identity first, so this class is not an ordering artefact: it is the comparator saying the two sides' pages hold different records, and every field of those records then differs - the invoice number, the tenant, the unit, the money. The money values in this class are NOT a money defect; they are the money of a different invoice, which is worse, because a screen showing it is showing somebody else's figures. 6 of this group's 28 reads page, and NONE of the six orders by a total key.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices | * | /data/#/waterAmount",
+      "membersSha": "7e4b20f2e80273d289cce6f25656fa9ec7da10337c3ba6a7d3c6df5680f263b7",
+      "members": 20
+    },
+    "GET /api/v1/admin/financial/invoices/:invoiceId /data/legacyId": {
+      "reason": "THE MIGRATION'S OWN COLUMN, RETURNED TO THE CLIENT. `legacy_id` is the column every migrated row carries so that the comparator can establish WHICH record a cuid is (ticket 21), and these handlers select whole rows rather than naming fields - so the PostgreSQL side answers with a field the MongoDB side has never had. It is declared rather than normalised away because it is a real difference in the response and somebody has to decide about it: either the column is excluded from the API's selects before this ships, or the API publicly carries the id of a database it is migrating off. m2-core-manager declared the same class for the same reason.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices/:invoiceId | * | /data/legacyId",
+      "membersSha": "ca1703933960901f8f9b462de6a5a44d30d4ab000d3dfe3fdd61dccc13a0ac9b",
+      "members": 93
+    },
+    "GET /api/v1/admin/financial/invoices/:invoiceId /data/payments/[]/legacyId": {
+      "reason": "THE MIGRATION'S OWN COLUMN, RETURNED TO THE CLIENT. `legacy_id` is the column every migrated row carries so that the comparator can establish WHICH record a cuid is (ticket 21), and these handlers select whole rows rather than naming fields - so the PostgreSQL side answers with a field the MongoDB side has never had. It is declared rather than normalised away because it is a real difference in the response and somebody has to decide about it: either the column is excluded from the API's selects before this ships, or the API publicly carries the id of a database it is migrating off. m2-core-manager declared the same class for the same reason.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices/:invoiceId | * | /data/payments/#/legacyId",
+      "membersSha": "dba9dd58f427c572caf1eef8244200461a19db9677a3606e0d827773948168d0",
+      "members": 90
+    },
+    "GET /api/v1/admin/financial/invoices/:invoiceId /data/utilityCharges/(order)": {
+      "reason": "THE TWO ENGINES ORDER AN ENUM COLUMN DIFFERENTLY, and this class is that fact reported once per request. `invoiceInclude.utilityCharges` is `orderBy: { type: \"asc\" }` (InvoiceController.ts:99): MongoDB orders by the STORED STRING, so ELECTRICITY, WASTE, WATER; PostgreSQL orders by the ENUM TYPE'S DECLARED LABEL ORDER, so ELECTRICITY, WATER, WASTE. The members are the same charges - the lane's `sort-array ... byValue` rule lines them up by `type` so that the five ruled money Floats in each charge are compared against THE SAME CHARGE rather than against the next one along, and this `(order)` difference is what is left. A screen that prints the charges in order prints them in a different order after the port. Whether that matters is a product decision; that it happens is measured.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices/:invoiceId | * | /data/utilityCharges/(order)",
+      "membersSha": "c5d9b5cd7cb90b499f2224dfe4d06c72f2810d47d515c2903856129723e573fe",
+      "members": 53
+    },
+    "GET /api/v1/admin/financial/invoices/bulk-generate/preview /(http status)": {
+      "reason": "A MongoDB-ONLY FILTER OPERATOR, SO THE ROUTE 500s ON PostgreSQL. `prisma.invoice.findMany` at services/financial/invoice.service.ts:34 is built with `{ isSet: false }` (utils/mongo-filters.ts:9, notTrue(\"isUtilityOnly\")), which exists only in Prisma's MongoDB connector; the PostgreSQL client refuses the query with `Unknown argument \\`isSet\\`` and the handler's catch turns that into a 500. The four classes of this route - the status, the absent `data`, the `error` string and `success` - are one fact. THIS IS NOT A TOLERABLE DIFFERENCE: it is a read route of the money lane that does not work at all after the port, and it is declared here so the run can state the rest of its findings rather than stopping at the first one. The fix is the filter, not this declaration.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices/bulk-generate/preview | * | /(http status)",
+      "membersSha": "2dde474e41bcc5ff3d2ce198d61b1de641706ac717ae865463d3c8135f335692",
+      "members": 2
+    },
+    "GET /api/v1/admin/financial/invoices/bulk-generate/preview /data": {
+      "reason": "A MongoDB-ONLY FILTER OPERATOR, SO THE ROUTE 500s ON PostgreSQL. `prisma.invoice.findMany` at services/financial/invoice.service.ts:34 is built with `{ isSet: false }` (utils/mongo-filters.ts:9, notTrue(\"isUtilityOnly\")), which exists only in Prisma's MongoDB connector; the PostgreSQL client refuses the query with `Unknown argument \\`isSet\\`` and the handler's catch turns that into a 500. The four classes of this route - the status, the absent `data`, the `error` string and `success` - are one fact. THIS IS NOT A TOLERABLE DIFFERENCE: it is a read route of the money lane that does not work at all after the port, and it is declared here so the run can state the rest of its findings rather than stopping at the first one. The fix is the filter, not this declaration.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices/bulk-generate/preview | * | /data",
+      "membersSha": "a82b8687b1c5119098d643c60782bae610dff8df369ac1f2c2ed7c286701bd65",
+      "members": 2
+    },
+    "GET /api/v1/admin/financial/invoices/bulk-generate/preview /error": {
+      "reason": "A MongoDB-ONLY FILTER OPERATOR, SO THE ROUTE 500s ON PostgreSQL. `prisma.invoice.findMany` at services/financial/invoice.service.ts:34 is built with `{ isSet: false }` (utils/mongo-filters.ts:9, notTrue(\"isUtilityOnly\")), which exists only in Prisma's MongoDB connector; the PostgreSQL client refuses the query with `Unknown argument \\`isSet\\`` and the handler's catch turns that into a 500. The four classes of this route - the status, the absent `data`, the `error` string and `success` - are one fact. THIS IS NOT A TOLERABLE DIFFERENCE: it is a read route of the money lane that does not work at all after the port, and it is declared here so the run can state the rest of its findings rather than stopping at the first one. The fix is the filter, not this declaration.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices/bulk-generate/preview | * | /error",
+      "membersSha": "3cd76aa87447fb049c96b1dca0a4d10fc3a1888e027ff7ef05e5f621cc682eb0",
+      "members": 2
+    },
+    "GET /api/v1/admin/financial/invoices/bulk-generate/preview /success": {
+      "reason": "A MongoDB-ONLY FILTER OPERATOR, SO THE ROUTE 500s ON PostgreSQL. `prisma.invoice.findMany` at services/financial/invoice.service.ts:34 is built with `{ isSet: false }` (utils/mongo-filters.ts:9, notTrue(\"isUtilityOnly\")), which exists only in Prisma's MongoDB connector; the PostgreSQL client refuses the query with `Unknown argument \\`isSet\\`` and the handler's catch turns that into a 500. The four classes of this route - the status, the absent `data`, the `error` string and `success` - are one fact. THIS IS NOT A TOLERABLE DIFFERENCE: it is a read route of the money lane that does not work at all after the port, and it is declared here so the run can state the rest of its findings rather than stopping at the first one. The fix is the filter, not this declaration.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices/bulk-generate/preview | * | /success",
+      "membersSha": "370d32d7b276c12aaac191ba1db45008befc6ecbf975d70c930133013fda7efe",
+      "members": 2
+    },
+    "GET /api/v1/admin/financial/invoices/kpis /data/amountOutstanding": {
+      "reason": "A MONEY AGGREGATE THAT DIFFERS IN THE THIRTEENTH DIGIT: 4812.3 on MongoDB and 4812.299999999999 on PostgreSQL. `getInvoiceKpis` sums `balance` over every invoice in JavaScript, binary floating-point addition is not associative, and the two engines return the rows in a different order - so the same 93 numbers added in a different sequence give a different double. It is declared as a MONEY difference and NOT as a rounding tolerance, because money is compared exactly here and there is no epsilon anywhere in this comparator: the honest statement is that this total is not reproducible across the port, and the reason it is not is that it is held in a Float. It is the strongest argument this lane can offer for ticket 34's integer minor-unit columns, and it is why every scale in this lane's migration is still 1 and declared.",
+      "keyPattern": "GET /api/v1/admin/financial/invoices/kpis | * | /data/amountOutstanding",
+      "membersSha": "7c1870e7aba65ff15581f0f605640262ca285dcf77786f7088508083e93fb830",
+      "members": 1
+    },
+    "GET /api/v1/admin/financial/owner-invoice-payments /(http status)": {
+      "reason": "A 24-CHARACTER-HEX VALIDATOR ON A QUERY PARAMETER REFUSES A cuid, so the PostgreSQL side answers 400 where MongoDB answers 200. `ownerId` is validated by `z.string().trim().regex(/^[a-f\\d]{24}$/i, \"Invalid id\")` (validation/admin/financial/OwnerInvoiceValidation.ts:9) and a PostgreSQL id is a 25-character cuid, so every request this lane makes with a resolved `ownerId` is rejected before the handler runs - the body is literally `{\"ownerId\":[\"Invalid id\"]}`. The request is the one a ported front end would make, which is why it is in the plan rather than avoided. DECLARED, NOT ACCEPTED: four of this group's 28 routes cannot be called with an owner filter at all after the port, and the owner filter is how a managing agent reads one owner's money.",
+      "keyPattern": "GET /api/v1/admin/financial/owner-invoice-payments | * | /(http status)",
+      "membersSha": "7420531c2b95ba268cb7a4424e76d1bb2ed8e5d1d0b58b7779730089b6d1974f",
+      "members": 7
+    },
+    "GET /api/v1/admin/financial/owner-invoice-payments /data": {
+      "reason": "A 24-CHARACTER-HEX VALIDATOR ON A QUERY PARAMETER REFUSES A cuid, so the PostgreSQL side answers 400 where MongoDB answers 200. `ownerId` is validated by `z.string().trim().regex(/^[a-f\\d]{24}$/i, \"Invalid id\")` (validation/admin/financial/OwnerInvoiceValidation.ts:9) and a PostgreSQL id is a 25-character cuid, so every request this lane makes with a resolved `ownerId` is rejected before the handler runs - the body is literally `{\"ownerId\":[\"Invalid id\"]}`. The request is the one a ported front end would make, which is why it is in the plan rather than avoided. DECLARED, NOT ACCEPTED: four of this group's 28 routes cannot be called with an owner filter at all after the port, and the owner filter is how a managing agent reads one owner's money.",
+      "keyPattern": "GET /api/v1/admin/financial/owner-invoice-payments | * | /data",
+      "membersSha": "3b3d321b3495d5593af8601fe88bf772088b1ece940fc8471ccd4c0bd38ae47b",
+      "members": 7
+    },
+    "GET /api/v1/admin/financial/owner-invoice-payments /error": {
+      "reason": "A 24-CHARACTER-HEX VALIDATOR ON A QUERY PARAMETER REFUSES A cuid, so the PostgreSQL side answers 400 where MongoDB answers 200. `ownerId` is validated by `z.string().trim().regex(/^[a-f\\d]{24}$/i, \"Invalid id\")` (validation/admin/financial/OwnerInvoiceValidation.ts:9) and a PostgreSQL id is a 25-character cuid, so every request this lane makes with a resolved `ownerId` is rejected before the handler runs - the body is literally `{\"ownerId\":[\"Invalid id\"]}`. The request is the one a ported front end would make, which is why it is in the plan rather than avoided. DECLARED, NOT ACCEPTED: four of this group's 28 routes cannot be called with an owner filter at all after the port, and the owner filter is how a managing agent reads one owner's money.",
+      "keyPattern": "GET /api/v1/admin/financial/owner-invoice-payments | * | /error",
+      "membersSha": "ca169debf2d02b7509a13f51097ede8604981e1297e82b46a05cdae81509e76a",
+      "members": 7
+    },
+    "GET /api/v1/admin/financial/owner-invoice-payments /pagination": {
+      "reason": "A 24-CHARACTER-HEX VALIDATOR ON A QUERY PARAMETER REFUSES A cuid, so the PostgreSQL side answers 400 where MongoDB answers 200. `ownerId` is validated by `z.string().trim().regex(/^[a-f\\d]{24}$/i, \"Invalid id\")` (validation/admin/financial/OwnerInvoiceValidation.ts:9) and a PostgreSQL id is a 25-character cuid, so every request this lane makes with a resolved `ownerId` is rejected before the handler runs - the body is literally `{\"ownerId\":[\"Invalid id\"]}`. The request is the one a ported front end would make, which is why it is in the plan rather than avoided. DECLARED, NOT ACCEPTED: four of this group's 28 routes cannot be called with an owner filter at all after the port, and the owner filter is how a managing agent reads one owner's money.",
+      "keyPattern": "GET /api/v1/admin/financial/owner-invoice-payments | * | /pagination",
+      "membersSha": "eed44e1b95c06e763e7713e07198b0642686b5bc75d08b2f4f32ec976c3d90d1",
+      "members": 7
+    },
+    "GET /api/v1/admin/financial/owner-invoice-payments /success": {
+      "reason": "A 24-CHARACTER-HEX VALIDATOR ON A QUERY PARAMETER REFUSES A cuid, so the PostgreSQL side answers 400 where MongoDB answers 200. `ownerId` is validated by `z.string().trim().regex(/^[a-f\\d]{24}$/i, \"Invalid id\")` (validation/admin/financial/OwnerInvoiceValidation.ts:9) and a PostgreSQL id is a 25-character cuid, so every request this lane makes with a resolved `ownerId` is rejected before the handler runs - the body is literally `{\"ownerId\":[\"Invalid id\"]}`. The request is the one a ported front end would make, which is why it is in the plan rather than avoided. DECLARED, NOT ACCEPTED: four of this group's 28 routes cannot be called with an owner filter at all after the port, and the owner filter is how a managing agent reads one owner's money.",
+      "keyPattern": "GET /api/v1/admin/financial/owner-invoice-payments | * | /success",
+      "membersSha": "30a70fb9fee0740729396bfbe82b9772adfed5e3d8a79d988487e340f332b34f",
+      "members": 7
+    },
+    "GET /api/v1/admin/financial/owner-invoices /(http status)": {
+      "reason": "A 24-CHARACTER-HEX VALIDATOR ON A QUERY PARAMETER REFUSES A cuid, so the PostgreSQL side answers 400 where MongoDB answers 200. `ownerId` is validated by `z.string().trim().regex(/^[a-f\\d]{24}$/i, \"Invalid id\")` (validation/admin/financial/OwnerInvoiceValidation.ts:9) and a PostgreSQL id is a 25-character cuid, so every request this lane makes with a resolved `ownerId` is rejected before the handler runs - the body is literally `{\"ownerId\":[\"Invalid id\"]}`. The request is the one a ported front end would make, which is why it is in the plan rather than avoided. DECLARED, NOT ACCEPTED: four of this group's 28 routes cannot be called with an owner filter at all after the port, and the owner filter is how a managing agent reads one owner's money.",
+      "keyPattern": "GET /api/v1/admin/financial/owner-invoices | * | /(http status)",
+      "membersSha": "5bcf12023ecec354ffc1895e654e5667a64b420d297e0af0f5926e0eb5c163a0",
+      "members": 7
+    },
+    "GET /api/v1/admin/financial/owner-invoices /data": {
+      "reason": "A 24-CHARACTER-HEX VALIDATOR ON A QUERY PARAMETER REFUSES A cuid, so the PostgreSQL side answers 400 where MongoDB answers 200. `ownerId` is validated by `z.string().trim().regex(/^[a-f\\d]{24}$/i, \"Invalid id\")` (validation/admin/financial/OwnerInvoiceValidation.ts:9) and a PostgreSQL id is a 25-character cuid, so every request this lane makes with a resolved `ownerId` is rejected before the handler runs - the body is literally `{\"ownerId\":[\"Invalid id\"]}`. The request is the one a ported front end would make, which is why it is in the plan rather than avoided. DECLARED, NOT ACCEPTED: four of this group's 28 routes cannot be called with an owner filter at all after the port, and the owner filter is how a managing agent reads one owner's money.",
+      "keyPattern": "GET /api/v1/admin/financial/owner-invoices | * | /data",
+      "membersSha": "dd44406a72643dbe1abef357a72298cc3aec8ffbf5dee9ae1ac0b138d6f03355",
+      "members": 7
+    },
+    "GET /api/v1/admin/financial/owner-invoices /error": {
+      "reason": "A 24-CHARACTER-HEX VALIDATOR ON A QUERY PARAMETER REFUSES A cuid, so the PostgreSQL side answers 400 where MongoDB answers 200. `ownerId` is validated by `z.string().trim().regex(/^[a-f\\d]{24}$/i, \"Invalid id\")` (validation/admin/financial/OwnerInvoiceValidation.ts:9) and a PostgreSQL id is a 25-character cuid, so every request this lane makes with a resolved `ownerId` is rejected before the handler runs - the body is literally `{\"ownerId\":[\"Invalid id\"]}`. The request is the one a ported front end would make, which is why it is in the plan rather than avoided. DECLARED, NOT ACCEPTED: four of this group's 28 routes cannot be called with an owner filter at all after the port, and the owner filter is how a managing agent reads one owner's money.",
+      "keyPattern": "GET /api/v1/admin/financial/owner-invoices | * | /error",
+      "membersSha": "abeeb74d9b6ead385bbb1aa93ae31117a2928cce76b491229f25fe3b309e8173",
+      "members": 7
+    },
+    "GET /api/v1/admin/financial/owner-invoices /pagination": {
+      "reason": "A 24-CHARACTER-HEX VALIDATOR ON A QUERY PARAMETER REFUSES A cuid, so the PostgreSQL side answers 400 where MongoDB answers 200. `ownerId` is validated by `z.string().trim().regex(/^[a-f\\d]{24}$/i, \"Invalid id\")` (validation/admin/financial/OwnerInvoiceValidation.ts:9) and a PostgreSQL id is a 25-character cuid, so every request this lane makes with a resolved `ownerId` is rejected before the handler runs - the body is literally `{\"ownerId\":[\"Invalid id\"]}`. The request is the one a ported front end would make, which is why it is in the plan rather than avoided. DECLARED, NOT ACCEPTED: four of this group's 28 routes cannot be called with an owner filter at all after the port, and the owner filter is how a managing agent reads one owner's money.",
+      "keyPattern": "GET /api/v1/admin/financial/owner-invoices | * | /pagination",
+      "membersSha": "9dc39139db87b9e78056d785c470800008f96dccacceac1a3d77df9f700635cb",
+      "members": 7
+    },
+    "GET /api/v1/admin/financial/owner-invoices /success": {
+      "reason": "A 24-CHARACTER-HEX VALIDATOR ON A QUERY PARAMETER REFUSES A cuid, so the PostgreSQL side answers 400 where MongoDB answers 200. `ownerId` is validated by `z.string().trim().regex(/^[a-f\\d]{24}$/i, \"Invalid id\")` (validation/admin/financial/OwnerInvoiceValidation.ts:9) and a PostgreSQL id is a 25-character cuid, so every request this lane makes with a resolved `ownerId` is rejected before the handler runs - the body is literally `{\"ownerId\":[\"Invalid id\"]}`. The request is the one a ported front end would make, which is why it is in the plan rather than avoided. DECLARED, NOT ACCEPTED: four of this group's 28 routes cannot be called with an owner filter at all after the port, and the owner filter is how a managing agent reads one owner's money.",
+      "keyPattern": "GET /api/v1/admin/financial/owner-invoices | * | /success",
+      "membersSha": "36cbb1d10f4d0d643a77cca4690f335845b0b6c627900ee6a3dc8fd7ec2ad78d",
+      "members": 7
+    },
+    "GET /api/v1/admin/financial/owner-invoices/draft /(http status)": {
+      "reason": "A 24-CHARACTER-HEX VALIDATOR ON A QUERY PARAMETER REFUSES A cuid, so the PostgreSQL side answers 400 where MongoDB answers 200. `ownerId` is validated by `z.string().trim().regex(/^[a-f\\d]{24}$/i, \"Invalid id\")` (validation/admin/financial/OwnerInvoiceValidation.ts:9) and a PostgreSQL id is a 25-character cuid, so every request this lane makes with a resolved `ownerId` is rejected before the handler runs - the body is literally `{\"ownerId\":[\"Invalid id\"]}`. The request is the one a ported front end would make, which is why it is in the plan rather than avoided. DECLARED, NOT ACCEPTED: four of this group's 28 routes cannot be called with an owner filter at all after the port, and the owner filter is how a managing agent reads one owner's money.",
+      "keyPattern": "GET /api/v1/admin/financial/owner-invoices/draft | * | /(http status)",
+      "membersSha": "1d15060d9b5569f6326ede119332756a7218ac705d8db08c35782ca6a6bf43a9",
+      "members": 7
+    },
+    "GET /api/v1/admin/financial/owner-invoices/draft /data": {
+      "reason": "A 24-CHARACTER-HEX VALIDATOR ON A QUERY PARAMETER REFUSES A cuid, so the PostgreSQL side answers 400 where MongoDB answers 200. `ownerId` is validated by `z.string().trim().regex(/^[a-f\\d]{24}$/i, \"Invalid id\")` (validation/admin/financial/OwnerInvoiceValidation.ts:9) and a PostgreSQL id is a 25-character cuid, so every request this lane makes with a resolved `ownerId` is rejected before the handler runs - the body is literally `{\"ownerId\":[\"Invalid id\"]}`. The request is the one a ported front end would make, which is why it is in the plan rather than avoided. DECLARED, NOT ACCEPTED: four of this group's 28 routes cannot be called with an owner filter at all after the port, and the owner filter is how a managing agent reads one owner's money.",
+      "keyPattern": "GET /api/v1/admin/financial/owner-invoices/draft | * | /data",
+      "membersSha": "92449c90a25958953d695ad33b068663a53f52801a32fddf966398d0e974a6bf",
+      "members": 7
+    },
+    "GET /api/v1/admin/financial/owner-invoices/draft /error": {
+      "reason": "A 24-CHARACTER-HEX VALIDATOR ON A QUERY PARAMETER REFUSES A cuid, so the PostgreSQL side answers 400 where MongoDB answers 200. `ownerId` is validated by `z.string().trim().regex(/^[a-f\\d]{24}$/i, \"Invalid id\")` (validation/admin/financial/OwnerInvoiceValidation.ts:9) and a PostgreSQL id is a 25-character cuid, so every request this lane makes with a resolved `ownerId` is rejected before the handler runs - the body is literally `{\"ownerId\":[\"Invalid id\"]}`. The request is the one a ported front end would make, which is why it is in the plan rather than avoided. DECLARED, NOT ACCEPTED: four of this group's 28 routes cannot be called with an owner filter at all after the port, and the owner filter is how a managing agent reads one owner's money.",
+      "keyPattern": "GET /api/v1/admin/financial/owner-invoices/draft | * | /error",
+      "membersSha": "aaf111081c159f49f031a54e83b082c05c152a14f3548a477545ae269c01de88",
+      "members": 7
+    },
+    "GET /api/v1/admin/financial/owner-invoices/draft /success": {
+      "reason": "A 24-CHARACTER-HEX VALIDATOR ON A QUERY PARAMETER REFUSES A cuid, so the PostgreSQL side answers 400 where MongoDB answers 200. `ownerId` is validated by `z.string().trim().regex(/^[a-f\\d]{24}$/i, \"Invalid id\")` (validation/admin/financial/OwnerInvoiceValidation.ts:9) and a PostgreSQL id is a 25-character cuid, so every request this lane makes with a resolved `ownerId` is rejected before the handler runs - the body is literally `{\"ownerId\":[\"Invalid id\"]}`. The request is the one a ported front end would make, which is why it is in the plan rather than avoided. DECLARED, NOT ACCEPTED: four of this group's 28 routes cannot be called with an owner filter at all after the port, and the owner filter is how a managing agent reads one owner's money.",
+      "keyPattern": "GET /api/v1/admin/financial/owner-invoices/draft | * | /success",
+      "membersSha": "730826c2dfff3f97a70773c16fa4d9d05abedaa5aedc3bdec5bf8559a8ef64d4",
+      "members": 7
+    },
+    "GET /api/v1/admin/financial/owner-invoices/kpis /(http status)": {
+      "reason": "A 24-CHARACTER-HEX VALIDATOR ON A QUERY PARAMETER REFUSES A cuid, so the PostgreSQL side answers 400 where MongoDB answers 200. `ownerId` is validated by `z.string().trim().regex(/^[a-f\\d]{24}$/i, \"Invalid id\")` (validation/admin/financial/OwnerInvoiceValidation.ts:9) and a PostgreSQL id is a 25-character cuid, so every request this lane makes with a resolved `ownerId` is rejected before the handler runs - the body is literally `{\"ownerId\":[\"Invalid id\"]}`. The request is the one a ported front end would make, which is why it is in the plan rather than avoided. DECLARED, NOT ACCEPTED: four of this group's 28 routes cannot be called with an owner filter at all after the port, and the owner filter is how a managing agent reads one owner's money.",
+      "keyPattern": "GET /api/v1/admin/financial/owner-invoices/kpis | * | /(http status)",
+      "membersSha": "96acfe64387c6a077da161bcc2fcc4028a0a9434c8cd28a27adc9fde9422e966",
+      "members": 7
+    },
+    "GET /api/v1/admin/financial/owner-invoices/kpis /data": {
+      "reason": "A 24-CHARACTER-HEX VALIDATOR ON A QUERY PARAMETER REFUSES A cuid, so the PostgreSQL side answers 400 where MongoDB answers 200. `ownerId` is validated by `z.string().trim().regex(/^[a-f\\d]{24}$/i, \"Invalid id\")` (validation/admin/financial/OwnerInvoiceValidation.ts:9) and a PostgreSQL id is a 25-character cuid, so every request this lane makes with a resolved `ownerId` is rejected before the handler runs - the body is literally `{\"ownerId\":[\"Invalid id\"]}`. The request is the one a ported front end would make, which is why it is in the plan rather than avoided. DECLARED, NOT ACCEPTED: four of this group's 28 routes cannot be called with an owner filter at all after the port, and the owner filter is how a managing agent reads one owner's money.",
+      "keyPattern": "GET /api/v1/admin/financial/owner-invoices/kpis | * | /data",
+      "membersSha": "f14070a21fcd3834af593b16353243684f23e64748cac3274c19a307961fd667",
+      "members": 7
+    },
+    "GET /api/v1/admin/financial/owner-invoices/kpis /error": {
+      "reason": "A 24-CHARACTER-HEX VALIDATOR ON A QUERY PARAMETER REFUSES A cuid, so the PostgreSQL side answers 400 where MongoDB answers 200. `ownerId` is validated by `z.string().trim().regex(/^[a-f\\d]{24}$/i, \"Invalid id\")` (validation/admin/financial/OwnerInvoiceValidation.ts:9) and a PostgreSQL id is a 25-character cuid, so every request this lane makes with a resolved `ownerId` is rejected before the handler runs - the body is literally `{\"ownerId\":[\"Invalid id\"]}`. The request is the one a ported front end would make, which is why it is in the plan rather than avoided. DECLARED, NOT ACCEPTED: four of this group's 28 routes cannot be called with an owner filter at all after the port, and the owner filter is how a managing agent reads one owner's money.",
+      "keyPattern": "GET /api/v1/admin/financial/owner-invoices/kpis | * | /error",
+      "membersSha": "524631ab70ccedcb584af32b9894440c8182053ea3c3e4776c13b0b24b5bf687",
+      "members": 7
+    },
+    "GET /api/v1/admin/financial/owner-invoices/kpis /success": {
+      "reason": "A 24-CHARACTER-HEX VALIDATOR ON A QUERY PARAMETER REFUSES A cuid, so the PostgreSQL side answers 400 where MongoDB answers 200. `ownerId` is validated by `z.string().trim().regex(/^[a-f\\d]{24}$/i, \"Invalid id\")` (validation/admin/financial/OwnerInvoiceValidation.ts:9) and a PostgreSQL id is a 25-character cuid, so every request this lane makes with a resolved `ownerId` is rejected before the handler runs - the body is literally `{\"ownerId\":[\"Invalid id\"]}`. The request is the one a ported front end would make, which is why it is in the plan rather than avoided. DECLARED, NOT ACCEPTED: four of this group's 28 routes cannot be called with an owner filter at all after the port, and the owner filter is how a managing agent reads one owner's money.",
+      "keyPattern": "GET /api/v1/admin/financial/owner-invoices/kpis | * | /success",
+      "membersSha": "5c9b5cd15a6734466f42a975d152dd0f896882e0dfca75d9b2854f7f0189a173",
+      "members": 7
+    },
+    "GET /api/v1/admin/financial/payment-methods /data/[]/legacyId": {
+      "reason": "THE MIGRATION'S OWN COLUMN, RETURNED TO THE CLIENT. `legacy_id` is the column every migrated row carries so that the comparator can establish WHICH record a cuid is (ticket 21), and these handlers select whole rows rather than naming fields - so the PostgreSQL side answers with a field the MongoDB side has never had. It is declared rather than normalised away because it is a real difference in the response and somebody has to decide about it: either the column is excluded from the API's selects before this ships, or the API publicly carries the id of a database it is migrating off. m2-core-manager declared the same class for the same reason.",
+      "keyPattern": "GET /api/v1/admin/financial/payment-methods | * | /data/#/legacyId",
+      "membersSha": "674f5319c56095beb350a5be9df91dcfb815caf0159cee02869a48ebf5f025a5",
+      "members": 3
+    },
+    "GET /api/v1/admin/financial/payments /data/[]/legacyId": {
+      "reason": "THE MIGRATION'S OWN COLUMN, RETURNED TO THE CLIENT. `legacy_id` is the column every migrated row carries so that the comparator can establish WHICH record a cuid is (ticket 21), and these handlers select whole rows rather than naming fields - so the PostgreSQL side answers with a field the MongoDB side has never had. It is declared rather than normalised away because it is a real difference in the response and somebody has to decide about it: either the column is excluded from the API's selects before this ships, or the API publicly carries the id of a database it is migrating off. m2-core-manager declared the same class for the same reason.",
+      "keyPattern": "GET /api/v1/admin/financial/payments | * | /data/#/legacyId",
+      "membersSha": "db089795a0e6c1c486cbda4523010e9c1f52930c35de9518a8090e92f6afbd65",
+      "members": 60
+    },
+    "GET /api/v1/admin/financial/payments/:paymentId /data/legacyId": {
+      "reason": "THE MIGRATION'S OWN COLUMN, RETURNED TO THE CLIENT. `legacy_id` is the column every migrated row carries so that the comparator can establish WHICH record a cuid is (ticket 21), and these handlers select whole rows rather than naming fields - so the PostgreSQL side answers with a field the MongoDB side has never had. It is declared rather than normalised away because it is a real difference in the response and somebody has to decide about it: either the column is excluded from the API's selects before this ships, or the API publicly carries the id of a database it is migrating off. m2-core-manager declared the same class for the same reason.",
+      "keyPattern": "GET /api/v1/admin/financial/payments/:paymentId | * | /data/legacyId",
+      "membersSha": "8adc6c4546d5bca54c5f462020cf3bc85be704fed73837c4c0b4032deb17c1ea",
+      "members": 90
+    },
+    "GET /api/v1/admin/financial/utility-charges /data/[]/legacyId": {
+      "reason": "THE MIGRATION'S OWN COLUMN, RETURNED TO THE CLIENT. `legacy_id` is the column every migrated row carries so that the comparator can establish WHICH record a cuid is (ticket 21), and these handlers select whole rows rather than naming fields - so the PostgreSQL side answers with a field the MongoDB side has never had. It is declared rather than normalised away because it is a real difference in the response and somebody has to decide about it: either the column is excluded from the API's selects before this ships, or the API publicly carries the id of a database it is migrating off. m2-core-manager declared the same class for the same reason.",
+      "keyPattern": "GET /api/v1/admin/financial/utility-charges | * | /data/#/legacyId",
+      "membersSha": "802375949ac8c1bc44a3e3a94c4d597e38cc838081ce1351d76f82e48c8c16a2",
+      "members": 60
+    },
+    "GET /api/v1/admin/financial/utility-charges/report /(http status)": {
+      "reason": "THE APPLICATION QUERIES A FIELD THE TRANSLATED SCHEMA RENAMED, so the route 500s on PostgreSQL. `getMeterReport` asks for `prisma.utilityCompany.findFirst({ where: { parentCompanyId ... } })` (UtilityChargeController.ts:451) and the PostgreSQL schema calls that column `companyId` - the client answers `Unknown argument \\`parentCompanyId\\`. Did you mean \\`parentCompany\\`?` and the handler's catch turns it into a 500. It is the SAME rename this lane's migration had to declare for UtilityCompany, UtilityCustomer and UtilityBill (model-set-financial-admin.json fieldRenames), and it bites twice: once in the data and once in the code. Nothing in either schema records the pair. Declared, not tolerated: the route is unavailable after the port.",
+      "keyPattern": "GET /api/v1/admin/financial/utility-charges/report | * | /(http status)",
+      "membersSha": "b0d617d97a37965ec9bd86627889d82e67e4c92eedaf15b458aafe1d5d39b22e",
+      "members": 2
+    },
+    "GET /api/v1/admin/financial/utility-charges/report /data": {
+      "reason": "THE APPLICATION QUERIES A FIELD THE TRANSLATED SCHEMA RENAMED, so the route 500s on PostgreSQL. `getMeterReport` asks for `prisma.utilityCompany.findFirst({ where: { parentCompanyId ... } })` (UtilityChargeController.ts:451) and the PostgreSQL schema calls that column `companyId` - the client answers `Unknown argument \\`parentCompanyId\\`. Did you mean \\`parentCompany\\`?` and the handler's catch turns it into a 500. It is the SAME rename this lane's migration had to declare for UtilityCompany, UtilityCustomer and UtilityBill (model-set-financial-admin.json fieldRenames), and it bites twice: once in the data and once in the code. Nothing in either schema records the pair. Declared, not tolerated: the route is unavailable after the port.",
+      "keyPattern": "GET /api/v1/admin/financial/utility-charges/report | * | /data",
+      "membersSha": "ce3f022dd224fc9adef737552f1273d5264f214df92819df054ab6599179c9c2",
+      "members": 2
+    },
+    "GET /api/v1/admin/financial/utility-charges/report /error": {
+      "reason": "THE APPLICATION QUERIES A FIELD THE TRANSLATED SCHEMA RENAMED, so the route 500s on PostgreSQL. `getMeterReport` asks for `prisma.utilityCompany.findFirst({ where: { parentCompanyId ... } })` (UtilityChargeController.ts:451) and the PostgreSQL schema calls that column `companyId` - the client answers `Unknown argument \\`parentCompanyId\\`. Did you mean \\`parentCompany\\`?` and the handler's catch turns it into a 500. It is the SAME rename this lane's migration had to declare for UtilityCompany, UtilityCustomer and UtilityBill (model-set-financial-admin.json fieldRenames), and it bites twice: once in the data and once in the code. Nothing in either schema records the pair. Declared, not tolerated: the route is unavailable after the port.",
+      "keyPattern": "GET /api/v1/admin/financial/utility-charges/report | * | /error",
+      "membersSha": "28da2f6f87cfc4206f2b0946ab7f3bbded08fa70d435aaf3f1a13039b6b3c25d",
+      "members": 2
+    },
+    "GET /api/v1/admin/financial/utility-charges/report /success": {
+      "reason": "THE APPLICATION QUERIES A FIELD THE TRANSLATED SCHEMA RENAMED, so the route 500s on PostgreSQL. `getMeterReport` asks for `prisma.utilityCompany.findFirst({ where: { parentCompanyId ... } })` (UtilityChargeController.ts:451) and the PostgreSQL schema calls that column `companyId` - the client answers `Unknown argument \\`parentCompanyId\\`. Did you mean \\`parentCompany\\`?` and the handler's catch turns it into a 500. It is the SAME rename this lane's migration had to declare for UtilityCompany, UtilityCustomer and UtilityBill (model-set-financial-admin.json fieldRenames), and it bites twice: once in the data and once in the code. Nothing in either schema records the pair. Declared, not tolerated: the route is unavailable after the port.",
+      "keyPattern": "GET /api/v1/admin/financial/utility-charges/report | * | /success",
+      "membersSha": "9677c2f1a73e763762a31a478905c66988ebfbcc30118004f9bec11b0513af33",
+      "members": 2
+    },
+    "GET /api/v1/admin/financial/utility-charges/units /(http status)": {
+      "reason": "A MongoDB-ONLY FILTER OPERATOR, SO THE ROUTE 500s ON PostgreSQL. `prisma.utilityCharge.groupBy` at UtilityChargeController.ts:125 is built with `{ isSet: false }` (utils/mongo-filters.ts:14, nullOrUnset(\"invoiceId\")), which exists only in Prisma's MongoDB connector; the PostgreSQL client refuses the query with `Unknown argument \\`isSet\\`` and the handler's catch turns that into a 500. The four classes of this route - the status, the absent `data`, the `error` string and `success` - are one fact. THIS IS NOT A TOLERABLE DIFFERENCE: it is a read route of the money lane that does not work at all after the port, and it is declared here so the run can state the rest of its findings rather than stopping at the first one. The fix is the filter, not this declaration.",
+      "keyPattern": "GET /api/v1/admin/financial/utility-charges/units | * | /(http status)",
+      "membersSha": "ab1f3601d8ffe9bbd3f5fa1b12874e18487e57392378a8ffcfba27a0c8882cf4",
+      "members": 1
+    },
+    "GET /api/v1/admin/financial/utility-charges/units /data": {
+      "reason": "A MongoDB-ONLY FILTER OPERATOR, SO THE ROUTE 500s ON PostgreSQL. `prisma.utilityCharge.groupBy` at UtilityChargeController.ts:125 is built with `{ isSet: false }` (utils/mongo-filters.ts:14, nullOrUnset(\"invoiceId\")), which exists only in Prisma's MongoDB connector; the PostgreSQL client refuses the query with `Unknown argument \\`isSet\\`` and the handler's catch turns that into a 500. The four classes of this route - the status, the absent `data`, the `error` string and `success` - are one fact. THIS IS NOT A TOLERABLE DIFFERENCE: it is a read route of the money lane that does not work at all after the port, and it is declared here so the run can state the rest of its findings rather than stopping at the first one. The fix is the filter, not this declaration.",
+      "keyPattern": "GET /api/v1/admin/financial/utility-charges/units | * | /data",
+      "membersSha": "f376f4b515ac1bb32db22cbcc4940135d2db5d62f4b66cf54f16710e44a141ed",
+      "members": 1
+    },
+    "GET /api/v1/admin/financial/utility-charges/units /error": {
+      "reason": "A MongoDB-ONLY FILTER OPERATOR, SO THE ROUTE 500s ON PostgreSQL. `prisma.utilityCharge.groupBy` at UtilityChargeController.ts:125 is built with `{ isSet: false }` (utils/mongo-filters.ts:14, nullOrUnset(\"invoiceId\")), which exists only in Prisma's MongoDB connector; the PostgreSQL client refuses the query with `Unknown argument \\`isSet\\`` and the handler's catch turns that into a 500. The four classes of this route - the status, the absent `data`, the `error` string and `success` - are one fact. THIS IS NOT A TOLERABLE DIFFERENCE: it is a read route of the money lane that does not work at all after the port, and it is declared here so the run can state the rest of its findings rather than stopping at the first one. The fix is the filter, not this declaration.",
+      "keyPattern": "GET /api/v1/admin/financial/utility-charges/units | * | /error",
+      "membersSha": "75cfd283eef671b59371684fc9f7e7a069322a50155b7b680ae55bdaf4868fab",
+      "members": 1
+    },
+    "GET /api/v1/admin/financial/utility-charges/units /success": {
+      "reason": "A MongoDB-ONLY FILTER OPERATOR, SO THE ROUTE 500s ON PostgreSQL. `prisma.utilityCharge.groupBy` at UtilityChargeController.ts:125 is built with `{ isSet: false }` (utils/mongo-filters.ts:14, nullOrUnset(\"invoiceId\")), which exists only in Prisma's MongoDB connector; the PostgreSQL client refuses the query with `Unknown argument \\`isSet\\`` and the handler's catch turns that into a 500. The four classes of this route - the status, the absent `data`, the `error` string and `success` - are one fact. THIS IS NOT A TOLERABLE DIFFERENCE: it is a read route of the money lane that does not work at all after the port, and it is declared here so the run can state the rest of its findings rather than stopping at the first one. The fix is the filter, not this declaration.",
+      "keyPattern": "GET /api/v1/admin/financial/utility-charges/units | * | /success",
+      "membersSha": "66189e9a32f13d9fb567aed86b1b5264e5cfe5b726e6407ec0d6f650922b8710",
+      "members": 1
+    }
+  }
+}
