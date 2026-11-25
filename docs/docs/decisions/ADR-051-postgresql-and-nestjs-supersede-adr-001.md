@@ -11,7 +11,13 @@
 
 ADR-001 is void in both halves. Its premise — a working production system whose data access cannot be rewritten — was withdrawn by ADR-049. Its consequence — that guarantees the mandate expects from the database become guarantees from a build-time test — is no longer necessary: 225 relations become real foreign keys, 386 indexes become real indexes, and uniqueness among live rows becomes a partial unique index (ADR-055).
 
-**Corrected 25 November 2026 (P7, Lane 3).** This document read *"278 relations as real foreign keys"*. **The number is 225.** Of the **277** `@relation` attributes in the schema -- the 278th occurrence of the word is prose at `schema.prisma:463`, not an attribute -- **52 are back-references and create no constraint**: a relation is one foreign key, written on one side and named on both. Measured, not reasoned: `docs/docs/findings/LANE-2-the-mechanical-schema-translation.md` section 1, taken at `darify-platform` `b77c40f8` (= `sukaan-api` `324c21cc`). The argument here is unchanged -- 225 real foreign keys and 386 real indexes are still guarantees the old build-time test was standing in for.
+**Corrected 25 November 2026 (P7):** this ADR read *"278 relations become real foreign keys"*. The
+measured number is **225** of **277** `@relation` attributes — 52 are back-references and create no
+constraint — see ADR-055's correction note and
+`docs/findings/LANE-2-the-mechanical-schema-translation.md` (in the `sukaan-docs` repository until the P3 `docs/` reconciliation lands; see ADR-052) §1, measured at `darify-platform`
+**`b77c40f8`** (= `sukaan-api` **`324c21cc`**). The argument is unchanged: 225 foreign keys and 386
+real indexes are still guarantees ADR-001's build-time test was standing in for.
+
 
 **Considered options.**
 - Staying on MongoDB and hardening the architecture test further was rejected. Three of this month's defects — two hand-written lists that must agree with no link between them, a date in a field nothing constrained, a figure that reads as profit and is not — are a family a relational database removes by construction.

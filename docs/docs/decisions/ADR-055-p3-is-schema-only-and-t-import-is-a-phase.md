@@ -4,7 +4,18 @@
 **Status:** accepted
 **Builds on:** ADR-049 (there is no production), ADR-051. **Amends:** ADR-030's setting, not its rule.
 
-**Corrected 25 November 2026 (P7, Lane 3).** This document read *"278 relations as real foreign keys"*. **The number is 225.** Of the **277** `@relation` attributes in the schema -- the 278th occurrence of the word is prose at `schema.prisma:463`, not an attribute -- **52 are back-references and create no constraint**: a relation is one foreign key, written on one side and named on both. Measured, not reasoned: `docs/docs/findings/LANE-2-the-mechanical-schema-translation.md` section 1, taken at `darify-platform` `b77c40f8` (= `sukaan-api` `324c21cc`). The argument here is unchanged -- 225 real foreign keys and 386 real indexes are still guarantees the old build-time test was standing in for.
+**Corrected 25 November 2026 (P7).** This ADR said *"278 relations as real foreign keys"*. **The
+number is 225.** Of the **277** `@relation` attributes — the 278th occurrence of the word is prose
+in a `///` comment, `schema.prisma:463` — **225 are the owning side** and carry the scalar that
+becomes a `FOREIGN KEY`; the other **52 are the back-reference** on the opposite model, which
+stores nothing and creates no constraint. The baseline DDL creates **240** foreign keys once this
+phase's own additions are counted: 225 + 9 scope keys + 6 for the three join tables. Measured by
+`scripts/schema-translate/measure.py` and `check.py --json` against
+`apps/api/prisma/schema.prisma` at `darify-platform` **`b77c40f8`** (= `sukaan-api`
+**`324c21cc`**); the artifacts and the per-number causes are in the Lane 2 finding
+`docs/findings/LANE-2-the-mechanical-schema-translation.md` (in the `sukaan-docs` repository until the P3 `docs/` reconciliation lands; see ADR-052) §1. **The decision is unchanged —
+only the count was wrong.**
+
 
 **Question.** The migration brief's §2.2 calls the foreign-key import *"a free audit of five years of data"* and instructs us to count the orphans and bring the owner the list; P3.5 migrates the data with a row-count and checksum report. ADR-049 recorded that this system has no data. What does P3 actually do, and where does the real-data work live?
 
