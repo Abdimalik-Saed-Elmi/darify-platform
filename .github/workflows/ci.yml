@@ -199,7 +199,22 @@ jobs:
 
       - name: Test
         env:
-          DATABASE_URL: ${{ env.POSTGRES_URL }}
+          # DATABASE_URL IS THE MONGO URL, AND IT HAS TO BE UNTIL P3.
+          #
+          # apps/api/prisma/schema.prisma is `provider = "mongodb"`, `url = env("DATABASE_URL")`.
+          # This step used to pass POSTGRES_URL here, so a postgresql:// string was handed to a
+          # mongodb-provider Prisma client. CI run f021a42e is the cost: 44 tests failed with
+          # `AssertionError: expected 400 to be 200` across manager-pm-scope.b17,
+          # deposit-refund-route.b23 and others - every one of them the client refusing to connect,
+          # and not one of them a defect in the code. An environment fault wearing a test failure's
+          # clothes is worse than a red step, because it sends the reader to the wrong file.
+          #
+          # The Postgres service is NOT decorative while this points at Mongo: the step above
+          # proves it really is PostgreSQL 16 and runs real SQL against it, which is its stated
+          # job until P3 creates the migrations. When ticket 17 flips the provider, this flips with
+          # it, and the line below that names POSTGRES_URL is how to find it.
+          DATABASE_URL: ${{ env.MONGO_URL }}
+          POSTGRES_URL: ${{ env.POSTGRES_URL }}
           MONGO_URL: ${{ env.MONGO_URL }}
           MONGODB_URI: ${{ env.MONGO_URL }}
         run: pnpm exec turbo run test --force
