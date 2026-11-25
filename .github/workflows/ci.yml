@@ -278,6 +278,21 @@ jobs:
       - name: Gate - and the plant proves the SKIPPED check would notice
         run: node scripts/prove-no-skipped-gates.mjs
 
+      # The third of the family, and the owner's words are the specification: "'Three turbo entries
+      # are a list somebody has to remember' is not a list - it is a guard waiting to be written. A
+      # package testing its own `dist` without declaring its build reddens." The three scoped
+      # overrides - @sukaan/config#test, @sukaan/types#test, @sukaan/ui#test, each dependsOn
+      # ["build"] with cache: false - are now DERIVED from the files rather than remembered: the
+      # check resolves every string literal in every test file against that file's directory and
+      # counts the ones landing inside the package's own dist/, so `await import("../dist/index.js")`
+      # is seen. A pattern requiring `from` or `require(` returns ZERO on all three, which is how
+      # the sweep that was meant to close this class returned nothing on 25 November.
+      - name: Gate - a package testing its own dist declares its build
+        run: node scripts/check-no-dist-tests-undeclared.mjs
+
+      - name: Gate - and the plant proves the DIST check would notice
+        run: node scripts/prove-no-dist-tests-undeclared.mjs
+
       - name: Gate - the money-verdict list covers the schema (Python, until ticket 34)
         run: |
           set -euo pipefail
