@@ -1,0 +1,15 @@
+# M1b only. Scoped to this directory on purpose.
+#
+# The repository root `.gitattributes` declares no `text`/`eol` rule, and says why:
+# every clone here was made with `core.autocrlf=true`, so a repo-wide rule would
+# renormalise long-lived files and turn each into a retroactive whole-file diff. That
+# remains the owner's call and this file does not touch it.
+#
+# But `run-m1b.sh` is MEASURED to break as CRLF: the trailing \r lands inside the
+# `docker cp` destination path and the gate dies at
+#   M1B-FAIL: could not copy 0001 into the container (exit 1)
+# which is a gate that fails for the wrong reason - the worst shape a gate has. These
+# three files are new in this commit, so pinning them has no diff to renormalise.
+*.sh  text eol=lf
+*.mjs text eol=lf
+*.sql text eol=lf
