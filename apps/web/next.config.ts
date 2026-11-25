@@ -1,8 +1,43 @@
 import type { NextConfig } from "next";
 import path from "path";
+import fs from "fs";
 
-// Resolve app root when running commands from this package directory (avoids wrong lockfile detection).
-const turbopackRoot = path.resolve(process.cwd());
+/*
+ * THE WORKSPACE ROOT IS THE MONOREPO ROOT, NOT THIS PACKAGE - measured, 25 November 2026.
+ *
+ * This was `path.resolve(process.cwd())`, with a comment saying it avoided wrong lockfile
+ * detection. It was right in the standalone web repository and wrong here, and CI run 45594327674
+ * is the first run that ever reached the Build step to say so:
+ *
+ *   Error: Could not find the Next.js package (next/package.json)
+ *   - In a monorepo, the Next.js package may only exist in a directory above the closest
+ *     directory containing a package manager lockfile.
+ *
+ * turbo runs this task with cwd = apps/web, so the root was apps/web. Under pnpm,
+ * apps/web/node_modules/next is a SYMLINK whose real path is
+ *   <monorepo root>/node_modules/.pnpm/next@16.4.6_.../node_modules/next
+ * - above apps/web. Turbopack resolves the link, lands outside its root, and refuses. Under npm's
+ * flat node_modules that path was a real directory inside apps/web, which is why this never showed
+ * until the install became pnpm.
+ *
+ * The root is FOUND, not assumed: walk up for pnpm-workspace.yaml, and fall back to the cwd so a
+ * standalone checkout of this package still builds. apps/web/package-lock.json stays exactly where
+ * it is - it is the npm resolution the oracle was certified against, and Lane 3 read
+ * express-validator and zod out of it to clear 44 CI failures. The lockfile is evidence; the root
+ * is a setting, and it is the setting that was wrong.
+ */
+function findWorkspaceRoot(start: string): string {
+  let dir = start;
+  for (let i = 0; i < 8; i += 1) {
+    if (fs.existsSync(path.join(dir, "pnpm-workspace.yaml"))) return dir;
+    const up = path.dirname(dir);
+    if (up === dir) break;
+    dir = up;
+  }
+  return start;
+}
+
+const turbopackRoot = findWorkspaceRoot(path.resolve(process.cwd()));
 
 const nextConfig: NextConfig = {
   // #region agent log
