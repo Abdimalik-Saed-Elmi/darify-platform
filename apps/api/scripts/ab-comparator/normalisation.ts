@@ -53,7 +53,7 @@ export const ROUTES_WITH_NO_NORMALISATION = [
   "/api/v1/admin/buildings/:buildingId/report",
 ];
 
-export const NORMALISATION_RULES: NormalisationRule[] = [
+const NORMALISATION_RULES_M1C: NormalisationRule[] = [
   // ---- GET /api/v1/admin/buildings ------------------------------------------------------------
   {
     kind: "resolve-id",
@@ -158,6 +158,31 @@ export const NORMALISATION_RULES: NormalisationRule[] = [
 ];
 
 /*
+ * ONE LANE'S RULES ARE NOT ANOTHER'S, and the reason is this file's own hardest rule: a rule that
+ * matched nothing in a whole run FAILS the run. M2 runs one worker per group of read routes, and a
+ * worker that served only its own group's routes would redden on every rule belonging to another
+ * group - correctly, by this file's own standard. So the rules are selected by lane, AB_LANE, and
+ * the default is M1c's list, unchanged and in the same order.
+ *
+ * A lane's rules live in their own module beside this one, so that adding a group cannot edit
+ * M1c's declarations by accident.
+ */
+const LANE = (process.env.AB_LANE || "m1c").toLowerCase();
+
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const laneModule = (name: string) => require(`./${name}`) as { RULES: NormalisationRule[]; MONEY: Record<string, string> };
+
+const LANES: Record<string, () => { rules: NormalisationRule[]; money: Record<string, string> }> = {
+  m1c: () => ({ rules: NORMALISATION_RULES_M1C, money: MONEY_POINTERS_M1C }),
+  "m2-core-admin": () => {
+    const m = laneModule("lane-m2-core-admin");
+    return { rules: m.RULES, money: { ...MONEY_POINTERS_M1C, ...m.MONEY } };
+  },
+};
+
+if (!LANES[LANE]) throw new Error(`AB_LANE=${LANE} names no lane. The known lanes are ${Object.keys(LANES).join(", ")}.`);
+
+/*
  * MONEY IS NEVER NORMALISED AND NEVER COMPARED WITHIN AN EPSILON.
  *
  * These pointers are the money-verdict fields that reach the aggregate's read responses, each with
@@ -171,7 +196,7 @@ export const NORMALISATION_RULES: NormalisationRule[] = [
  * unscaled deliberately for exactly this reason. Scaling into a column still typed `Float` would
  * redden every money comparison here by construction.
  */
-export const MONEY_POINTERS: Record<string, string> = {
+const MONEY_POINTERS_M1C: Record<string, string> = {
   "/data/[]/monthlyRent": "Unit.monthlyRent — MONEY (MONEY-VERDICTS.md)",
   "/data/monthlyRent": "Unit.monthlyRent — MONEY",
   "/data/[]/annualRent": "Unit.annualRent — MONEY",
@@ -181,6 +206,14 @@ export const MONEY_POINTERS: Record<string, string> = {
   "/data/[]/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80: 'called a rate; it is a money amount per period, not a price per unit of measure')",
   "/data/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80)",
 };
+
+/*
+ * THE SELECTED LANE'S RULES AND MONEY POINTERS, which is what the comparator reads. With AB_LANE
+ * unset these are exactly M1c's two lists, the same objects in the same order.
+ */
+const selected = LANES[LANE]();
+export const NORMALISATION_RULES: NormalisationRule[] = selected.rules;
+export const MONEY_POINTERS: Record<string, string> = selected.money;
 
 /** A pointer with every array index replaced by `[]`, which is how the rules are keyed. */
 export function normalisePointer(pointer: string): string {

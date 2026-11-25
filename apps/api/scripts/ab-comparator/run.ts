@@ -35,7 +35,7 @@ import {
   type ExpectedDifferencesFile,
   type FoundDifference,
 } from "./expected-differences-judge";
-import { FIXTURE_MODELS } from "./fixture";
+import { FIXTURE_MODELS, mongoCollectionOf } from "./fixture";
 import { readRoutesOfAggregate, type RouteRegistration } from "./route-table";
 
 const API_ROOT = path.resolve(__dirname, "..", "..");
@@ -74,12 +74,26 @@ const ruleKey = (r: NormalisationRule) => `${r.kind} ${r.route} ${r.pointer}`;
 type IdResolution = {
   /** postgres id -> the Mongo _id its legacy_id carries. */
   byPostgresId: Map<string, { model: string; mongoId: string }>;
-  /** Mongo _id -> the postgres id, for building each side's request URLs. */
+  /**
+   * MODEL AND Mongo _id -> the postgres id, for building each side's request URLs.
+   *
+   * KEYED BY THE MODEL TOO, and M2 paid for the lesson: an ObjectId is NOT unique across
+   * collections. `UnitLettingGuard` (pm_unit_letting_guards) is a one-row-per-Unit guard whose own
+   * `_id` IS the Unit's `_id`, so 34 of this lane's 597 legacy_id values belong to two tables. With
+   * the map keyed by the legacy_id alone, the guard loaded after the Unit and overwrote it, and the
+   * comparator refused to run with "Unit 6afd5936cb73743928a01e31 has no id on the PostgreSQL side"
+   * while every one of the 48 units carried a legacy_id. Measured by
+   * scripts/m2/probe-legacy-id-collisions.mjs. M1c's four models have no such pair, so its map is
+   * the same map.
+   */
   byMongoId: Map<string, { model: string; postgresId: string }>;
   /** A row whose legacy_id is NULL and which the comparison did not create: a difference. */
   nullLegacyIds: Array<{ model: string; postgresId: string }>;
   counts: Record<string, number>;
 };
+
+/** The key of the Mongo-id map: the model AND the ObjectId, because an ObjectId is not unique. */
+const mongoKey = (model: string, mongoId: string) => `${model}\u0000${mongoId}`;
 
 async function readIdResolution(): Promise<IdResolution> {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -102,7 +116,7 @@ async function readIdResolution(): Promise<IdResolution> {
           continue;
         }
         byPostgresId.set(row.id, { model, mongoId: row.legacyId });
-        byMongoId.set(row.legacyId, { model, postgresId: row.id });
+        byMongoId.set(mongoKey(model, row.legacyId), { model, postgresId: row.id });
       }
     }
   } finally {
@@ -119,7 +133,10 @@ async function readMongoCounts(): Promise<Record<string, number>> {
   try {
     const db = client.db();
     const counts: Record<string, number> = {};
-    for (const model of FIXTURE_MODELS) counts[model] = await db.collection(model).countDocuments();
+    // The collection a model is stored in, from the MongoDB client's own DMMF: `Address` is stored
+    // in `core_addresses`, and a `find()` on a collection that does not exist answers zero rather
+    // than erroring, so taking the name from the model would have compared an empty side quietly.
+    for (const model of FIXTURE_MODELS) counts[model] = await db.collection(mongoCollectionOf(model)).countDocuments();
     return counts;
   } finally {
     await client.close();
@@ -358,13 +375,39 @@ async function main() {
   if (companies.length !== 1)
     return cannotAnswer(`the fixture holds ${companies.length} companies; every request is scoped to one, so the plan cannot be built`);
   const mongoCompanyId = String(companies[0]._id);
-  const postgresCompanyId = ids.byMongoId.get(mongoCompanyId)?.postgresId;
+  const postgresCompanyId = ids.byMongoId.get(mongoKey("Company", mongoCompanyId))?.postgresId;
   if (!postgresCompanyId) return cannotAnswer(`the PostgreSQL side has no row whose legacy_id is the fixture's company ${mongoCompanyId}`);
 
-  const requests = buildRequests(
-    buildings.map((b) => ({ id: String(b._id), name: String(b.name) })),
-    units.map((u) => ({ id: String(u._id), unitNumber: String(u.unitNumber), buildingId: u.buildingId ? String(u.buildingId) : null })),
-  );
+  /*
+   * WHICH LANE'S REQUEST PLANS. AB_LANE unset is M1c's, unchanged: the same buildRequests above,
+   * the same arguments, in the same order. M2 runs one worker per GROUP of read routes and each
+   * group brings its own plan module, because this comparator fails a run in which a served route
+   * was reached by no plan - and a worker serves only its own group's routes.
+   */
+  const LANE = (process.env.AB_LANE || "m1c").toLowerCase();
+  let requests: LogicalRequest[];
+  if (LANE === "m1c") {
+    requests = buildRequests(
+      buildings.map((b) => ({ id: String(b._id), name: String(b.name) })),
+      units.map((u) => ({ id: String(u._id), unitNumber: String(u.unitNumber), buildingId: u.buildingId ? String(u.buildingId) : null })),
+    );
+  } else if (LANE === "m2-core-admin") {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const lane = require("./lane-m2-core-admin") as {
+      readPlanInputs: (url: string) => Promise<{ subResourceUnits: Array<{ unitNumber: string; why: string }> }>;
+      buildCoreAdminRequests: (input: unknown) => LogicalRequest[];
+    };
+    const inputs = await lane.readPlanInputs(MONGO_URL);
+    console.log(
+      `lane m2-core-admin: the six sub-resource reads of admin/units are put to ${inputs.subResourceUnits.length} of the ${units.length} ` +
+        `units - a declared reduction in RECORDS, never in routes:`,
+    );
+    for (const u of inputs.subResourceUnits) console.log(`  unit ${u.unitNumber} - ${u.why}`);
+    console.log("");
+    requests = lane.buildCoreAdminRequests(inputs);
+  } else {
+    return cannotAnswer(`AB_LANE=${LANE} names no lane of request plans. The known lanes are m1c and m2-core-admin.`);
+  }
 
   const coverage = judgeCoverage(
     readRoutes.map((r) => r.path),
@@ -381,7 +424,7 @@ async function main() {
       base: POSTGRES_BASE,
       companyId: postgresCompanyId,
       resolve: (model, mongoId) => {
-        const hit = ids.byMongoId.get(mongoId);
+        const hit = ids.byMongoId.get(mongoKey(model, mongoId));
         return hit && hit.model === model ? hit.postgresId : null;
       },
     },
@@ -478,7 +521,26 @@ async function main() {
             name,
             {
               reason: "TO BE WRITTEN BY HAND",
-              keyPattern: `${method} ${route} | * | ${normalisePointer(members[0].pointer).split("[]").join("*")}`,
+              /*
+               * `#`, not the WIDE wildcard: an array index is ONE PATH SEGMENT. See keyMatches in
+               * expected-differences-judge.ts - written with the wide wildcard, the pattern for
+               * `/data/<index>/legacyId` also claimed `/data/0/users/3/legacyId`, so one class
+               * swallowed three depths of the same field name and the judge reported ten classes
+               * MOVED when nothing at all had moved.
+               *
+               * `#` IS m2-core-manager's SPELLING, TAKEN RATHER THAN RE-INVENTED. That worker hit
+               * the same defect in the same shared function (6 recorded members claiming 96, 29
+               * classes MOVED on unchanged data) and fixed it first; two characters for one fix in
+               * one function is exactly the thing not to leave behind. Its `keyMatches` is in this
+               * tree verbatim.
+               *
+               * The wide wildcard is NAMED here rather than written out, because a JSON pointer
+               * holding one also holds the two characters that END a block comment - which is how
+               * this very comment broke the build once, and silently: ts-node failed to compile,
+               * the runner said "comparator exit code: 1", and that reads exactly like a FAIL
+               * verdict from a run that never happened.
+               */
+              keyPattern: `${method} ${route} | * | ${normalisePointer(members[0].pointer).split("[]").join("#")}`,
               membersSha: sha256OfLines(members.map((m) => `${m.key}|${m.contentSha}`)),
               members: members.length,
             },
@@ -543,6 +605,14 @@ THESE DECLARED CLASSES CLAIM NOTHING, so they are stale and come out by hand:`);
   const ok = judgement.ok && coverage.ok && staleRules.length === 0;
   const report = {
     verdict: ok ? "PASS" : "FAIL",
+    /*
+     * WHICH LANE PRODUCED THIS REPORT. M2 runs several workers over one comparator, so a report
+     * that does not say which lane it is cannot be checked against what that lane certified -
+     * and m2-core-manager's prove-m1c-unmoved.sh reads exactly this field to assert that a
+     * re-proof of M1c really ran in M1c's DEFAULT lane and not in somebody's extension of it.
+     * Added here so that script works unchanged against this tree.
+     */
+    lane: LANE,
     takenAt: new Date().toISOString(),
     sides: identities,
     startingPoint: { mongo: mongoCounts, postgres: ids.counts },

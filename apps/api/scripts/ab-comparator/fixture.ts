@@ -36,9 +36,10 @@
  *     a difference the comparator must have declared.
  */
 import crypto from "crypto";
+import fs from "fs";
 import path from "path";
 import { MongoClient } from "mongodb";
-import { PrismaClient as MongoPrismaClient } from "@prisma/client";
+import { PrismaClient as MongoPrismaClient, Prisma as MongoPrisma } from "@prisma/client";
 
 const API_ROOT = path.resolve(__dirname, "..", "..");
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -57,8 +58,48 @@ type DmmfField = {
 };
 type DmmfModel = { name: string; dbName?: string | null; fields: DmmfField[] };
 
-/** The fixture, in load order: a parent before anything that points at it. */
-export const FIXTURE_MODELS = ["Company", "Building", "UnitType", "Unit"] as const;
+/*
+ * THE FIXTURE, IN LOAD ORDER: a parent before anything that points at it.
+ *
+ * M1c's starting point is the four models below and that is still the DEFAULT, unchanged: with no
+ * environment set, this list, the opaque-id declarations and the surrogate ids are exactly what
+ * M1c recorded its 142 declared differences against.
+ *
+ * M2 (25 November 2026) extends the same loader to other groups of read routes rather than writing
+ * a second one, so three things are now overridable BY ENVIRONMENT, each defaulting to M1c's
+ * behaviour so that M1c's run is byte-for-byte the run it was:
+ *
+ *   AB_FIXTURE_MODELS       a comma-separated model list IN LOAD ORDER, replacing the four below.
+ *   AB_OPAQUE_ID_COLUMNS    a JSON file merged over OPAQUE_ID_COLUMNS, so a lane declares the
+ *                           opaque id columns of ITS models without editing M1c's declarations.
+ *   AB_FIXTURE_DERIVED_IDS  "1" makes the surrogate id a DERIVED function of the model and the
+ *                           legacy ObjectId instead of cuid(). Then two loads of one source
+ *                           produce byte-identical rows, which is what lets a checksum computed
+ *                           inside PostgreSQL over to_jsonb(row) prove re-runnability (M1b's
+ *                           discipline) rather than only prove that two runs inserted the same
+ *                           number of rows.
+ */
+const DEFAULT_FIXTURE_MODELS = ["Company", "Building", "UnitType", "Unit"];
+export const FIXTURE_MODELS: readonly string[] = (process.env.AB_FIXTURE_MODELS || "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean)
+  .length
+  ? (process.env.AB_FIXTURE_MODELS as string).split(",").map((s) => s.trim()).filter(Boolean)
+  : DEFAULT_FIXTURE_MODELS;
+
+/** The surrogate id, derived so that a re-run renders the same row. M1b's derivation, same shape. */
+const DERIVED_IDS = process.env.AB_FIXTURE_DERIVED_IDS === "1";
+const B36 = "0123456789abcdefghijklmnopqrstuvwxyz";
+function derivedId(model: string, legacyId: string): string {
+  let n = BigInt(`0x${crypto.createHash("sha256").update(`ab-fixture|${model}|${legacyId}`).digest("hex")}`);
+  let out = "";
+  while (out.length < 24) {
+    out = B36[Number(n % 36n)] + out;
+    n /= 36n;
+  }
+  return `c${out.slice(0, 24)}`;
+}
 
 /*
  * THE OPAQUE ID COLUMNS, AND THE FINDING THAT MADE THIS LIST EXIST (25 November 2026, M1c).
@@ -81,7 +122,7 @@ export const FIXTURE_MODELS = ["Company", "Building", "UnitType", "Unit"] as con
  * name, or the loader refuses to load the model. `null` means "its target is outside the fixture,
  * so the column is nulled and counted". Nothing is guessed from a name.
  */
-export const OPAQUE_ID_COLUMNS: Record<string, string | null> = {
+const OPAQUE_ID_COLUMNS_M1C: Record<string, string | null> = {
   "Building.companyId": "Company",
   // Phase 0's own additions (ADR-006 Property, ADR-029 Address), also opaque: no relation declares
   // them either. Neither table is in the fixture and neither column is set in the source data, so
@@ -92,6 +133,58 @@ export const OPAQUE_ID_COLUMNS: Record<string, string | null> = {
   "Unit.companyId": "Company",
   "UnitType.companyId": "Company",
 };
+
+/*
+ * A LANE'S OWN DECLARATIONS, merged OVER M1c's and never replacing this file's. The file named by
+ * AB_OPAQUE_ID_COLUMNS is read once, at load, and a lane that declares nothing changes nothing:
+ * with the variable unset this is M1c's map, identical.
+ */
+const OPAQUE_ID_COLUMNS_EXTRA: Record<string, string | null> = process.env.AB_OPAQUE_ID_COLUMNS
+  ? (JSON.parse(fs.readFileSync(process.env.AB_OPAQUE_ID_COLUMNS, "utf8")) as { columns: Record<string, string | null> }).columns
+  : {};
+
+export const OPAQUE_ID_COLUMNS: Record<string, string | null> = { ...OPAQUE_ID_COLUMNS_M1C, ...OPAQUE_ID_COLUMNS_EXTRA };
+
+/*
+ * THE THIRD ANSWER THE QUESTION NEEDED, found by M2 on `Tenant.nationalId` and `Person.nationalId`.
+ *
+ * The loader refuses any `*Id` String scalar that no relation backs, and the two answers it took
+ * were "it points at THIS model" and `null`, "its target is outside the fixture, so null it". A
+ * national identity number is neither: it ends in `Id` and it is not a reference to a row at all.
+ * Declared as `null` it would have been WIPED - a real value destroyed on the PostgreSQL side and
+ * then reported as a difference on every tenant - and declared as a model it would have been
+ * nulled for the same reason, silently. So a column may now be declared as this sentinel, which
+ * means "carry it across unchanged, it is not a reference", and the declaration is still a
+ * declaration: the column is named by hand and nothing is guessed from its name.
+ */
+export const NOT_A_REFERENCE = "(not a reference to a row)";
+
+/*
+ * A REQUIRED PostgreSQL COLUMN THAT NO MongoDB DOCUMENT CARRIES, derived from its parent BY
+ * DECLARATION (found by M2, 25 November 2026, on `LeaseTenant.companyId`).
+ *
+ * schema.postgres.prisma adds `companyId String @map("company_id")` to LeaseTenant - ADR-054 /
+ * ticket 19, "the Company scope, denormalised so the guard is one rule over one column" - and it
+ * is REQUIRED. The MongoDB document has no such field: measured over all 33 LeaseTenant documents
+ * of this lane's source by scripts/m2/probe-required-columns.mjs, every one of them lacks it. So
+ * there is nothing to carry and the row cannot be inserted at all; Prisma reports it as a missing
+ * `lease` RELATION argument, which points at the wrong column entirely.
+ *
+ * It is DERIVED rather than guessed: `{ "LeaseTenant.companyId": { "viaField": "leaseId",
+ * "parentModel": "Lease", "parentColumn": "companyId" } }` means "take the Company this row's Lease
+ * is scoped to". The value used is the ALREADY-TRANSLATED one the parent row was inserted with, so
+ * the derived column holds a PostgreSQL id and not an ObjectId, and a derivation that cannot be
+ * resolved throws rather than inserting a row scoped to nothing.
+ *
+ * THIS IS A FINDING FOR WHOEVER LANDS THE IMPORT, not only a loader detail: every denormalised
+ * company scope the translated schema adds has to be filled from somewhere, and for LeaseTenant
+ * the only honest source is its Lease. A real import needs that rule written down per column.
+ */
+type DerivedColumn = { viaField: string; parentModel: string; parentColumn: string };
+const DERIVED_COLUMNS: Record<string, DerivedColumn> = process.env.AB_OPAQUE_ID_COLUMNS
+  ? ((JSON.parse(fs.readFileSync(process.env.AB_OPAQUE_ID_COLUMNS, "utf8")) as { derived?: Record<string, DerivedColumn> }).derived ?? {})
+  : {};
+const DERIVATION_PARENTS = new Set(Object.values(DERIVED_COLUMNS).map((d) => d.parentModel));
 
 export type FixtureReport = {
   source: { mongoUrl: string; database: string; takenAt: string };
@@ -106,10 +199,50 @@ export type FixtureReport = {
 
 const dmmfByName = new Map<string, DmmfModel>(PostgresPrisma.dmmf.datamodel.models.map((m) => [m.name, m]));
 
+/*
+ * THE MongoDB COLLECTION A MODEL IS STORED IN, read out of the MongoDB client's own DMMF.
+ *
+ * The first version of this loader used the MODEL NAME as the collection name, which is true for
+ * every legacy model - `Company` is stored in `Company` - and false for every Phase 0 one:
+ * `Address` is stored in `core_addresses`, `ReservationLink` in `pm_reservation_links`. Taking the
+ * name from the schema that owns it is the only form that is right for both, and getting it wrong
+ * is invisible: a `find()` on a collection that does not exist answers zero documents rather than
+ * erroring, so the fixture would have loaded an empty side and compared it happily against an
+ * empty one. For M1c's four models this returns exactly the names it used before.
+ */
+const mongoCollectionByModel = new Map<string, string>(
+  (MongoPrisma.dmmf.datamodel.models as Array<{ name: string; dbName?: string | null }>).map((m) => [m.name, m.dbName || m.name]),
+);
+export function mongoCollectionOf(model: string): string {
+  const name = mongoCollectionByModel.get(model);
+  if (!name) throw new Error(`the generated MongoDB client has no model ${model}, so its collection name cannot be read`);
+  return name;
+}
+
+/*
+ * THE SCALAR FOREIGN KEYS WHOSE VALUE IS AN id, AND ONLY THOSE (found by M2, 25 November 2026).
+ *
+ * This loader translates a foreign key by looking its value up in the id map, which is keyed by the
+ * parent's MongoDB `_id`. That is only correct when the relation references the parent's `id`. Not
+ * every one does: `SubscriptionPlanFeature.featureKey` references
+ * `SubscriptionFeatureDefinition.featureKey`, a NATURAL KEY, and its value is the string
+ * `properties_buildings`. Treated as an id it is not in the map, and because the column is REQUIRED
+ * the loader stopped with "properties_buildings ... is outside the fixture" - a correct refusal to
+ * guess, pointing at the wrong thing.
+ *
+ * So `relationToFields` is read rather than assumed: a relation that references anything other than
+ * `id` carries its value across UNCHANGED, because a natural key means the same thing in both
+ * databases and translating it would corrupt it. M1c's four models are unaffected - every relation
+ * among Company, Building, UnitType and Unit references `id`.
+ */
 function scalarForeignKeys(model: DmmfModel): Map<string, string> {
   const out = new Map<string, string>();
   for (const f of model.fields) {
-    if (f.kind === "object" && f.relationFromFields?.length === 1) out.set(f.relationFromFields[0], f.type);
+    if (f.kind === "object" && f.relationFromFields?.length === 1) {
+      const to = f.relationToFields ?? [];
+      if (to.length === 1 && to[0] !== "id") continue;
+      out.set(f.relationFromFields[0], f.type);
+    }
   }
   return out;
 }
@@ -129,10 +262,11 @@ export async function loadFixture(options: {
   const target = mongo.db(options.targetMongoDb);
   const mongoCounts: Record<string, number> = {};
   for (const model of FIXTURE_MODELS) {
-    const docs = await source.collection(model).find({}).toArray();
-    await target.collection(model).deleteMany({});
-    if (docs.length) await target.collection(model).insertMany(docs);
-    mongoCounts[model] = await target.collection(model).countDocuments();
+    const collection = mongoCollectionOf(model);
+    const docs = await source.collection(collection).find({}).toArray();
+    await target.collection(collection).deleteMany({});
+    if (docs.length) await target.collection(collection).insertMany(docs);
+    mongoCounts[model] = await target.collection(collection).countDocuments();
     if (mongoCounts[model] !== docs.length)
       throw new Error(`the Mongo side's reset did not land: ${model} copied ${docs.length} and reads back ${mongoCounts[model]}`);
   }
@@ -154,6 +288,9 @@ export async function loadFixture(options: {
   }
 
   const idMap = new Map<string, Map<string, string>>(); // model -> mongoId -> postgresId
+  // model -> postgresId -> the data it was inserted with. Kept ONLY for models a declared
+  // derivation names as a parent, so nothing is held in memory that nothing reads.
+  const insertedByModel = new Map<string, Map<string, Record<string, unknown>>>();
   const nulled = new Map<string, { model: string; field: string; targetModel: string; rows: number }>();
   const pgCounts: Record<string, number> = {};
 
@@ -181,7 +318,7 @@ export async function loadFixture(options: {
       );
     for (const [key, target] of Object.entries(OPAQUE_ID_COLUMNS)) {
       const [m, field] = key.split(".");
-      if (m === model && target) fks.set(field, target);
+      if (m === model && target && target !== NOT_A_REFERENCE) fks.set(field, target);
     }
 
     const rows = (await (readBack as unknown as Record<string, { findMany: (a?: unknown) => Promise<Array<Record<string, unknown>>> }>)[
@@ -227,7 +364,27 @@ export async function loadFixture(options: {
         }
         data[f.name] = value;
       }
+      // A required column no document carries, derived from its parent by declaration.
+      for (const [key, d] of Object.entries(DERIVED_COLUMNS)) {
+        const [m, column] = key.split(".");
+        if (m !== model) continue;
+        const parentId = data[d.viaField];
+        const parentData = typeof parentId === "string" ? insertedByModel.get(d.parentModel)?.get(parentId) : undefined;
+        const value = parentData?.[d.parentColumn];
+        if (value === undefined || value === null)
+          throw new Error(
+            `${key} is declared as derived from ${d.parentModel}.${d.parentColumn} through ${model}.${d.viaField}, ` +
+              `and it cannot be resolved for the row whose legacy_id is ${String(data.legacyId)} ` +
+              `(${d.viaField}=${String(parentId)}). A row scoped to nothing is not inserted.`,
+          );
+        data[column] = value;
+      }
+      if (DERIVED_IDS) data.id = derivedId(model, String(row.id));
       const created = await pg[lower(model)].create({ data });
+      if (DERIVATION_PARENTS.has(model)) {
+        if (!insertedByModel.has(model)) insertedByModel.set(model, new Map());
+        insertedByModel.get(model)!.set(created.id, data);
+      }
       map.set(String(row.id), created.id);
     }
     idMap.set(model, map);

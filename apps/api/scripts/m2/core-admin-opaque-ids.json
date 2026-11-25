@@ -1,0 +1,81 @@
+{
+  "note": "M2 (m2-core-admin) — the opaque id columns of THIS LANE'S models, declared by hand and merged over scripts/ab-comparator/fixture.ts's own map (AB_OPAQUE_ID_COLUMNS). The loader refuses to load a model with a String scalar ending in `Id` that no declared relation backs, because schema.postgres.prisma deliberately leaves the denormalised ids relation-free (brief 6, ADR-019: 'core depends on nothing'), so nothing in the schema says they are ids at all. Three answers are possible and each is a declaration: a MODEL NAME (translate through that model's legacy_id), `null` (its target is outside this fixture, so the column is nulled and the rows counted in the loader's report), and `(not a reference to a row)` (it is not an id of a row, so it is carried across unchanged). Nothing here is inferred from a column's name.",
+  "columns": {
+    "SubscriptionPlanVersion.createdById": "User",
+
+    "Building.propertyId": "Property",
+    "Building.addressId": "Address",
+    "Unit.propertyId": "Property",
+
+    "Facility.companyId": "Company",
+    "Address.companyId": "Company",
+    "Property.companyId": "Company",
+
+    "Person.companyId": "Company",
+    "Person.userId": "User",
+    "Person.nationalId": "(not a reference to a row)",
+
+    "Tenant.personId": "Person",
+    "Tenant.nationalId": "(not a reference to a row)",
+
+    "UnitEvent.companyId": "Company",
+    "UnitEvent.unitId": "Unit",
+    "UnitEvent.authorisedByPersonId": "Person",
+
+    "Ownership.companyId": "Company",
+    "Ownership.personId": "Person",
+
+    "Document.companyId": "Company",
+    "Document.uploadedById": "User",
+
+    "ManagementMandate.companyId": "Company",
+    "ManagementMandate.unitId": "Unit",
+    "ManagementMandate.ownershipId": "Ownership",
+    "ManagementMandate.representativeOwnerUserId": "User",
+    "ManagementMandate.representativePersonId": "Person",
+
+    "RentalProfile.companyId": "Company",
+    "RentalProfile.unitId": "Unit",
+
+    "RentalUnit.companyId": "Company",
+    "RentalUnit.unitId": "Unit",
+    "RentalUnit.attachedByUserId": "User",
+    "RentalUnit.detachedByUserId": "User",
+
+    "Reservation.companyId": "Company",
+    "Reservation.unitId": "Unit",
+    "Reservation.personId": "Person",
+    "Reservation.convertedLeaseId": "Lease",
+    "Reservation.createdById": "User",
+    "Reservation.depositAccountId": null,
+    "Reservation.depositPaymentMethodId": null,
+    "Reservation.depositSettledAccountId": null,
+
+    "ReservationLink.companyId": "Company",
+    "ReservationLink.unitId": "Unit",
+    "ReservationLink.personId": "Person",
+    "ReservationLink.usedReservationId": "Reservation",
+    "ReservationLink.createdById": "User",
+
+    "UnitLettingGuard.companyId": "Company",
+
+    "PmBuildingAttachment.companyId": "Company",
+    "PmBuildingAttachment.buildingId": "Building",
+    "PmBuildingAttachment.attachedByUserId": "User",
+    "PmBuildingAttachment.detachedByUserId": "User",
+
+    "PmBuildingOwner.companyId": "Company",
+    "PmBuildingOwner.buildingId": "Building",
+    "PmBuildingOwner.ownerPersonId": "Person",
+    "PmBuildingOwner.recordedByUserId": "User",
+    "PmBuildingOwner.endedByUserId": "User"
+  },
+  "derived": {
+    "LeaseTenant.companyId": {
+      "viaField": "leaseId",
+      "parentModel": "Lease",
+      "parentColumn": "companyId",
+      "reason": "schema.postgres.prisma makes `LeaseTenant.companyId` REQUIRED - ADR-054 / ticket 19, the Company scope denormalised so the guard is one rule over one column - and NO MongoDB LeaseTenant document carries it: measured over all 33 documents of this lane's source by scripts/m2/probe-required-columns.mjs, every one lacks the field. The only honest source for it is the Lease the row belongs to, which carries the same scope, so it is taken from there rather than from the fixture's single Company (which would be wrong the moment a fixture holds two). A FINDING FOR THE IMPORT: every denormalised company scope the translated schema adds needs a rule like this one written down per column, and Prisma does not point at the right column when it is missing - it reports the `lease` RELATION as absent."
+    }
+  }
+}
