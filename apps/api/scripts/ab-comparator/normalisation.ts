@@ -25,7 +25,18 @@
 
 export type NormalisationRule =
   | { kind: "resolve-id"; route: string; pointer: string; model: string; reason: string }
-  | { kind: "sort-array"; route: string; pointer: string; by: string; reason: string }
+  /*
+   * M2 added `reportOrder`, and the distinction it draws is the point of it. Sorting an array by
+   * resolved identity answers "are these the same records?" and loses "are they in the same order?".
+   * For an array the handler returns with NO `orderBy`, order was never promised and losing it costs
+   * nothing - which is what M1c's own two rules say in their own reasons. For an array the handler
+   * orders EXPLICITLY, the order IS part of the answer ADR-018 freezes, and sorting it away would
+   * hide a real change. `reportOrder: true` keeps both: members are compared element-for-element
+   * after sorting, AND one difference is emitted at `<pointer>/(order)` carrying both sides' orders
+   * by RESOLVED identity, which then has to be declared like any other difference. Omitted, the rule
+   * behaves exactly as it did for M1c, whose 142 are therefore unmoved.
+   */
+  | { kind: "sort-array"; route: string; pointer: string; by: string; reason: string; reportOrder?: true }
   | { kind: "ordered-array"; route: string; pointer: string; reason: string };
 
 /*

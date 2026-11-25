@@ -219,6 +219,19 @@ class Comparison {
           if (side === "right") return this.ids.byPostgresId.get(String(raw))?.mongoId ?? `UNRESOLVED:${String(raw)}`;
           return String(raw);
         };
+        /*
+         * M2: with `reportOrder`, the ORDER is reported before it is sorted away - once, as both
+         * sides' sequences of RESOLVED identities. See normalisation.ts's note on the rule: an array
+         * the handler orders explicitly has an order ADR-018 freezes, and a sort that hid it would
+         * turn a real change into silence. M1c's two sort-array rules do not set it, so M1c's run is
+         * unmoved.
+         */
+        if (rule.reportOrder) {
+          const leftOrder = left.map(keyOf("left"));
+          const rightOrder = right.map(keyOf("right"));
+          if (JSON.stringify(leftOrder) !== JSON.stringify(rightOrder))
+            this.add(`${pointer}/(order)`, leftOrder, rightOrder, "ARRAY ORDER, by resolved identity");
+        }
         L = [...left].sort((a, b) => keyOf("left")(a).localeCompare(keyOf("left")(b)));
         R = [...right].sort((a, b) => keyOf("right")(a).localeCompare(keyOf("right")(b)));
       }
@@ -474,7 +487,9 @@ async function main() {
             name,
             {
               reason: "TO BE WRITTEN BY HAND",
-              keyPattern: `${method} ${route} | * | ${normalisePointer(members[0].pointer).split("[]").join("*")}`,
+              // `#` for an array index, not `*`: `*` spans `/`, so `/data/*/id` claimed every nested
+              // `id` as well as its own six and pinned the wrong membersSha. See keyMatches.
+              keyPattern: `${method} ${route} | * | ${normalisePointer(members[0].pointer).split("[]").join("#")}`,
               membersSha: sha256OfLines(members.map((m) => `${m.key}|${m.contentSha}`)),
               members: members.length,
             },

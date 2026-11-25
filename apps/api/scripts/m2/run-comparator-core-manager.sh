@@ -30,8 +30,12 @@ export AB_POSTGRES_URL="${AB_POSTGRES_URL:-postgresql://sukaan:sukaan@localhost:
 export DATABASE_URL="${DATABASE_URL:-$AB_MONGO_URL}"
 export JWT_SECRET_KEY="${JWT_SECRET_KEY:-m2-core-manager-harness-jwt-secret-key-not-a-real-one}"
 
-EXPECTED="$HERE/expected-differences-core-manager.json"
-REPORT="$OUT/comparator-report.json"
+# Node is given NATIVE paths. `$HERE` is a POSIX path under MSYS (`/c/dev/...`) and Node reads it
+# literally, which is how the first recording run ended at `C:\c\dev\...` with everything already
+# compared and nothing written.
+winpath() { if command -v cygpath > /dev/null 2>&1; then cygpath -w "$1"; else printf '%s' "$1"; fi; }
+EXPECTED="$(winpath "$HERE/expected-differences-core-manager.json")"
+REPORT="$(winpath "$OUT/comparator-report.json")"
 
 cd "$API" || { printf '%s\n' "M2-COMPARATOR-CANNOT-ANSWER: $API is not a directory" >&2; exit 2; }
 

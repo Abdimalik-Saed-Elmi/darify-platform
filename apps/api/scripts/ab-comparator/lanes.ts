@@ -27,6 +27,7 @@
  * recorded for the opaque `company_id`.
  */
 import { MONEY_POINTERS, NORMALISATION_RULES, type NormalisationRule } from "./normalisation";
+import { CORE_MANAGER_RULES } from "./rules-core-manager";
 
 /** The principal a request is made as, in MONGODB ids. run.ts resolves each per side. */
 export type Principal = {
@@ -179,10 +180,10 @@ const m2CoreManager: Lane = {
   ],
   // Phase 0's own tables carry a `@@map`, so their collection name is not their model name.
   mongoCollections: { PmBuildingAttachment: "pm_building_attachments", RentalUnit: "pm_rental_units" },
-  // Empty by construction on the first run, then filled ONLY with pointers this lane's own run
-  // actually produced - a rule written before the difference is seen is a guess, and a rule that
-  // matches nothing fails the run.
-  rules: [],
+  // rules-core-manager.ts. Empty on the first run by construction, then filled ONLY with pointers
+  // this lane's own run actually produced, with every `model` read back out of the database: a rule
+  // written before the difference is seen is a guess, and a rule that matches nothing fails the run.
+  rules: CORE_MANAGER_RULES,
   moneyPointers: MONEY_POINTERS,
   plan: async (ctx) => {
     const out: LogicalRequest[] = [];
