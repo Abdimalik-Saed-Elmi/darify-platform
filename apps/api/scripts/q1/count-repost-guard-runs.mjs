@@ -62,6 +62,14 @@ mkdirSync(OUT, { recursive: true });
  *    statement about what money posting promises under sustained contention.
  *  - INVARIANT: the probe or the guard version is wrong. The only shape that is a money defect,
  *    and the only one the case's own title claims.
+ *
+ * AND THE LIMIT OF THIS CLASSIFICATION, WHICH MATTERS MORE THAN THE CLASSIFICATION. A BUDGET
+ * failure throws inside the transaction body, so the case's three `expect`s never execute: that run
+ * says NOTHING about whether the invariant held. BUDGET therefore does not mean "the invariant was
+ * fine", it means "the invariant was not checked" - and reading it the other way is exactly how a
+ * money defect would be under-reported here. Whether a losing attempt can commit is measured
+ * separately and directly by `measure-conflict-latency.ts`, which records a loser that commits as
+ * its own finding; do not infer it from a BUDGET count.
  */
 const classify = (messages) => {
   const text = messages.join("\n");

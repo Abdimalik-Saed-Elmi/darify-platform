@@ -32,9 +32,23 @@ touched). Every verdict read out of vitest's **JSON reporter**, never out of hum
 and `Q1-artifacts/idle20.log`. It exits **1** when the case failed at least once and **2** when the
 measurement itself cannot be trusted; this run exited 1.
 
-**The money invariant was never violated.** In all twenty runs the probe document moved exactly
-once per committed transaction and the guard version was exactly 2. What failed, twice, is the
-*runner*: after its retries ran out, `claimBooksRepost` let a
+**The money invariant held wherever it was asserted — and in the two failing runs it was not
+asserted at all. That has to be said plainly, because the first draft of this page said it was.**
+In the 18 passing runs the probe document moved exactly once per committed transaction and the
+guard version was exactly 2. In runs 3 and 5 the test threw at
+`repost-guard.mongo.test.ts:211` — inside the transaction body, surfaced through `Promise.all` —
+**before any of its three `expect`s executed**, so the test checked nothing about the database in
+the runs that matter most. Read from the JSON reports, not inferred: neither failure message
+mentions `versionOf` or `toBe(2)`.
+
+What stands in its place is a *direct* measurement of the same property under the same contention,
+and it is stronger than the test's own assertion: the latency probe (§3) puts a loser against a
+holding winner 12 times, and **12 of 12 were refused — none committed.** The probe is written to
+record "the loser COMMITTED while the winner was holding" as its own finding if it ever happens;
+its `notConflicts` list is empty. So nothing observed here shows an uncommitted attempt's work
+reaching the database. **But the claim rests on that probe, not on the two failing runs.**
+
+What failed, twice, is the *runner*: after its retries ran out, `claimBooksRepost` let a
 `PrismaClientKnownRequestError: Transaction failed due to a write conflict or a deadlock` out to the
 caller (`repost-guard.ts:111`). The case's title is still true. The case's *runner* is what the
 flake is about.
