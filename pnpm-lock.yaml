@@ -79,8 +79,8 @@ importers:
         specifier: ^7.1.5
         version: 7.5.1(express@4.22.3)
       express-validator:
-        specifier: ^7.0.1
-        version: 7.3.2
+        specifier: 7.3.1
+        version: 7.3.1
       helmet:
         specifier: ^7.1.0
         version: 7.2.0
@@ -136,8 +136,8 @@ importers:
         specifier: 1.34.7
         version: 1.34.7(bare-buffer@3.7.3)(typescript@5.9.3)
       zod:
-        specifier: ^4.0.17
-        version: 4.6.7
+        specifier: 4.3.6
+        version: 4.3.6
     devDependencies:
       '@prisma/client':
         specifier: 6.12.0
@@ -3832,8 +3832,8 @@ packages:
     peerDependencies:
       express: '>= 4.11'
 
-  express-validator@7.3.2:
-    resolution: {integrity: sha512-ctLw1Vl6dXVH62dIQMDdTAQkrh480mkFuG6/SGXOaVlwPNukhRAe7EgJIMJ2TSAni8iwHBRp530zAZE5ZPF2IA==}
+  express-validator@7.3.1:
+    resolution: {integrity: sha512-IGenaSf+DnWc69lKuqlRE9/i/2t5/16VpH5bXoqdxWz1aCpRvEdrBuu1y95i/iL5QP8ZYVATiwLFhwk3EDl5vg==}
     engines: {node: '>= 8.0.0'}
 
   express@4.22.3:
@@ -6365,6 +6365,9 @@ packages:
 
   zod@3.25.76:
     resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
+
+  zod@4.3.6:
+    resolution: {integrity: sha512-rftlrkhHZOcjDwkGlnUtZZkvaPHCsDATp4pGpuOOMDaTdDDXF91wuVDJoWoPsKX/3YPQ5fHuF3STjcYyKr+Qhg==}
 
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
@@ -9777,8 +9780,8 @@ snapshots:
       '@babel/parser': 7.29.15
       eslint: 9.39.5(jiti@2.7.0)
       hermes-parser: 0.25.1
-      zod: 4.6.7
-      zod-validation-error: 4.0.2(zod@4.6.7)
+      zod: 4.3.6
+      zod-validation-error: 4.0.2(zod@4.3.6)
     transitivePeerDependencies:
       - supports-color
 
@@ -9913,7 +9916,7 @@ snapshots:
     dependencies:
       express: 4.22.3
 
-  express-validator@7.3.2:
+  express-validator@7.3.1:
     dependencies:
       lodash: 4.18.1
       validator: 13.15.35
@@ -12822,10 +12825,12 @@ snapshots:
       readable-stream: 4.8.0
     optional: true
 
-  zod-validation-error@4.0.2(zod@4.6.7):
+  zod-validation-error@4.0.2(zod@4.3.6):
     dependencies:
-      zod: 4.6.7
+      zod: 4.3.6
 
   zod@3.25.76: {}
+
+  zod@4.3.6: {}
 
   zod@4.6.7: {}
