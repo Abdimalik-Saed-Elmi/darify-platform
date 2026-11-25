@@ -196,11 +196,110 @@ async function main() {
   let guardChangeProblem = "No guardChange block has changed in this branch.";
   {
     const nowBlock = allowlist.guardChange ?? null;
+    /*
+     * THE BARE `catch` THAT MADE THIS GUARD FAIL OPEN, AND SILENTLY (the owner, 25 November 2026,
+     * 12:15 item 5: "a wrong path accepting every guard-protected file WHILE THE EXIT CODE DOES NOT
+     * MOVE is the worst shape a guard has: it fails open and silently. This is exactly what the
+     * declared-`deleted` machinery was built for - use it.").
+     *
+     * WHAT IT WAS:
+     *
+     *     try  { baseBlock = JSON.parse(git(["show", `${mergeBase}:${fromTop(...)}`])).guardChange }
+     *     catch { baseBlock = null }
+     *
+     * Every reason that read could fail - a wrong prefix, a path spelled differently at the base
+     * ref, an unreadable object, unparseable JSON - landed on the same `null`. And `null` is the
+     * ONE value that makes `changed` true for any branch that has a `guardChange` block at all,
+     * which every branch does. So one wrong path turned the question "did THIS branch declare its
+     * guard change?" into "does this branch have an allowlist?", every guard-protected file was
+     * accepted under `declared guard change:`, and THE EXIT CODE DID NOT MOVE - only the verdict
+     * line, which nothing reads.
+     *
+     * THE FIX IS THIS REPOSITORY'S OWN RULE: A GATE THAT CANNOT ANSWER MUST SAY SO AND FAIL.
+     *
+     *   1. The base path is no longer built by string arithmetic. `git ls-files --full-name` is
+     *      asked where the allowlist this guard just read actually lives inside the repository, so
+     *      a wrong spelling cannot be produced here at all. It must agree with `fromTop`, and a
+     *      disagreement means the prefix arithmetic the rest of this file depends on is wrong, so
+     *      it is a refusal and not a shrug.
+     *   2. ABSENT AT THE MERGE BASE IS A REFUSAL, NOT A `null`. With no base block there is
+     *      nothing for this branch's block to have DIFFERED FROM, so the guard cannot tell a
+     *      declaration from the mere presence of an allowlist - which is the fail-open in its
+     *      purest form. It exits 2 and says which ref and which path.
+     *   3. Present but unreadable, or present but not JSON, are refusals for the same reason.
+     *
+     * Every one of those exits TWO, which in this file's vocabulary means "the guard itself could
+     * not run" - never 0, and never 1, because 1 would say "the branch is dirty" about a question
+     * the guard never managed to ask.
+     *
+     * Proved in harness/prove-guard-change-declaration.mjs, five plants. The fifth is this
+     * paragraph's own case and it is measured, not argued: at base 534053cd - a real ancestor of
+     * HEAD, from before harness/allowlist.json existed - the old form printed
+     * "declared guard change:" over a protected path and exited 0.
+     */
+    const basePathFromPrefix = fromTop("harness/allowlist.json");
+    let basePath;
+    {
+      let listed;
+      try {
+        listed = git(["ls-files", "--full-name", "-z", "--", allowlistPath]).split("\0").filter(Boolean);
+      } catch (err) {
+        console.error(`diff-guard: cannot ask git where ${allowlistPath} lives in this repository (${err.stderr || err.message})`);
+        process.exit(2);
+      }
+      if (listed.length !== 1) {
+        console.error(
+          `diff-guard: git lists ${listed.length} tracked path(s) for the allowlist it just read (${allowlistPath}); ` +
+            "it needs exactly one to compare this branch's guardChange block against the base ref, so it cannot answer.",
+        );
+        process.exit(2);
+      }
+      basePath = listed[0];
+      if (basePath !== basePathFromPrefix) {
+        console.error(
+          `diff-guard: the allowlist is tracked at "${basePath}" but this guard's prefix arithmetic spells it ` +
+            `"${basePathFromPrefix}". Every other git call in here is built the same way, so the guard cannot answer.`,
+        );
+        process.exit(2);
+      }
+    }
     let baseBlock = null;
-    try {
-      baseBlock = JSON.parse(git(["show", `${mergeBase}:${fromTop("harness/allowlist.json")}`])).guardChange ?? null;
-    } catch {
-      baseBlock = null;
+    {
+      let listedAtBase;
+      try {
+        listedAtBase = git(["ls-tree", "--full-tree", "--name-only", "-z", mergeBase, "--", basePath]).split("\0").filter(Boolean);
+      } catch (err) {
+        console.error(`diff-guard: cannot ask ${mergeBase.slice(0, 12)} whether ${basePath} exists (${err.stderr || err.message})`);
+        process.exit(2);
+      }
+      if (listedAtBase.length === 0) {
+        console.error(
+          `diff-guard: ${basePath} does not exist at the merge base ${mergeBase.slice(0, 12)}, so there is no ` +
+            "guardChange block for this branch's to have changed from. A declaration is a CHANGE to that block, " +
+            "and with no base copy this guard cannot tell a declared guard change from an undeclared one. " +
+            `Run it against a base ref that has the allowlist (the allowlist's own baseRef is ${allowlist.baseRef}).`,
+        );
+        process.exit(2);
+      }
+      let baseText;
+      try {
+        baseText = git(["show", `${mergeBase}:${basePath}`]);
+      } catch (err) {
+        console.error(
+          `diff-guard: ${basePath} is listed at ${mergeBase.slice(0, 12)} but could not be read ` +
+            `(${err.stderr || err.message}), so this guard cannot tell a declared guard change from an undeclared one.`,
+        );
+        process.exit(2);
+      }
+      try {
+        baseBlock = JSON.parse(baseText).guardChange ?? null;
+      } catch (err) {
+        console.error(
+          `diff-guard: ${basePath} at ${mergeBase.slice(0, 12)} is not valid JSON (${err.message}), so this guard ` +
+            "cannot tell a declared guard change from an undeclared one.",
+        );
+        process.exit(2);
+      }
     }
     const reason = typeof nowBlock?.reason === "string" ? nowBlock.reason.trim() : "";
     const changed = JSON.stringify(nowBlock ?? null) !== JSON.stringify(baseBlock ?? null);
