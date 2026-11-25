@@ -19,7 +19,11 @@
     "prove:no-cached-gates": "node scripts/prove-no-cached-gates.mjs"
   },
   "pnpm": {
-    "patchedDependencies": {}
+    "patchedDependencies": {},
+    "overrides": {
+      "@types/react": "19.2.10",
+      "@types/react-dom": "19.2.3"
+    }
   },
   "devDependencies": {
     "@sukaan/eslint-config": "workspace:*",
