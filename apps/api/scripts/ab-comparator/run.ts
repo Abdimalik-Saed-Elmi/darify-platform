@@ -26,7 +26,7 @@
 import crypto from "crypto";
 import fs from "fs";
 import path from "path";
-import { MONEY_POINTERS, NORMALISATION_RULES, normalisePointer, type NormalisationRule } from "./normalisation";
+import { normalisePointer, type NormalisationRule } from "./normalisation";
 import {
   judgeCoverage,
   judgeExpectedDifferences,
@@ -35,10 +35,21 @@ import {
   type ExpectedDifferencesFile,
   type FoundDifference,
 } from "./expected-differences-judge";
-import { FIXTURE_MODELS } from "./fixture";
+import { laneOrDie, type LogicalRequest } from "./lanes";
 import { readRoutesOfAggregate, type RouteRegistration } from "./route-table";
 
 const API_ROOT = path.resolve(__dirname, "..", "..");
+
+/*
+ * M2: WHICH LANE this run compares (lanes.ts). `m1c` is the default and is M1c's own four constants
+ * - its fixture models, its normalisation rules, its money pointers and its request plans - so a run
+ * that sets nothing is the run M1c has always made. Everything below reads these three names exactly
+ * as it did when they were imports.
+ */
+const LANE = laneOrDie(process.env.AB_LANE || "m1c");
+const FIXTURE_MODELS = LANE.fixtureModels;
+const NORMALISATION_RULES = LANE.rules;
+const MONEY_POINTERS = LANE.moneyPointers;
 const argv = process.argv.slice(2);
 const flag = (name: string) => (argv.find((a) => a.startsWith(`--${name}=`)) || "").split("=").slice(1).join("=");
 const EXPECTED_PATH = flag("expected") || path.join(__dirname, "expected-differences.json");
@@ -119,7 +130,14 @@ async function readMongoCounts(): Promise<Record<string, number>> {
   try {
     const db = client.db();
     const counts: Record<string, number> = {};
-    for (const model of FIXTURE_MODELS) counts[model] = await db.collection(model).countDocuments();
+    /*
+     * M2: the collection name is NOT the model name for every model. Phase 0's own tables are mapped
+     * (`PmBuildingAttachment` is `pm_building_attachments`, `RentalUnit` is `pm_rental_units`), so a
+     * lane states the exceptions and a count taken under the wrong name would read 0 and fail the
+     * starting-point assertion with a number that was never about the data.
+     */
+    for (const model of FIXTURE_MODELS)
+      counts[model] = await db.collection(LANE.mongoCollections?.[model] ?? model).countDocuments();
     return counts;
   } finally {
     await client.close();
@@ -127,75 +145,11 @@ async function readMongoCounts(): Promise<Record<string, number>> {
 }
 
 // ---------------------------------------------------------------------------------------------
-// The request plans. Declared per route, and built from the fixture's own rows so that the plan
-// covers every building and every unit rather than a chosen sample.
+// The request plans are declared per route and built from the fixture's own rows, so that the plan
+// covers every building and every unit rather than a chosen sample. WHICH plans is the lane's
+// (lanes.ts); this file resolves them, puts them to both sides and judges the answers.
 // ---------------------------------------------------------------------------------------------
-type LogicalRequest = {
-  /** The enumerated route path this request exercises, exactly as the harness registers it. */
-  route: string;
-  /** A name a person can read, used as the difference key. */
-  name: string;
-  /** Path, with `{Model:mongoId}` placeholders resolved per side. */
-  template: string;
-  reason: string;
-};
-
 type Side = { label: string; base: string; resolve: (model: string, mongoId: string) => string | null; companyId: string };
-
-function buildRequests(
-  buildings: Array<{ id: string; name: string }>,
-  units: Array<{ id: string; unitNumber: string; buildingId: string | null }>,
-): LogicalRequest[] {
-  const out: LogicalRequest[] = [];
-  out.push({
-    route: "/api/v1/admin/buildings",
-    name: "the company's buildings, default paging",
-    template: "/api/v1/admin/buildings",
-    reason: "The list read on the aggregate's root: Company scope, Building rows, and each Building's Unit ids.",
-  });
-  out.push({
-    route: "/api/v1/admin/buildings",
-    name: "the company's buildings, page 1 limit 2",
-    template: "/api/v1/admin/buildings?page=1&limit=2",
-    reason: "The same read with paging, because skip/take are translated by the database and are exactly the kind of thing that moves in a swap.",
-  });
-  for (const b of buildings) {
-    out.push({
-      route: "/api/v1/admin/buildings/:buildingId",
-      name: `building ${b.name}`,
-      template: `/api/v1/admin/buildings/{Building:${b.id}}`,
-      reason: "The single-record read, for every building in the fixture rather than one.",
-    });
-    out.push({
-      route: "/api/v1/admin/buildings/:buildingId/units",
-      name: `units of ${b.name}`,
-      template: `/api/v1/admin/buildings/{Building:${b.id}}/units`,
-      reason: "The aggregate's leaf list, ordered by floorNumber then unitNumber: the order is the answer.",
-    });
-    out.push({
-      route: "/api/v1/admin/buildings/:buildingId/location",
-      name: `location of ${b.name}`,
-      template: `/api/v1/admin/buildings/{Building:${b.id}}/location`,
-      reason: "The map-pin read (brief 17, R10-C5). No Address row exists on either side under this fixture, so this compares the not-found answer, which is still an answer both sides must agree on.",
-    });
-    out.push({
-      route: "/api/v1/admin/buildings/:buildingId/report",
-      name: `report of ${b.name}`,
-      template: `/api/v1/admin/buildings/{Building:${b.id}}/report`,
-      reason: "The heaviest read on the aggregate: it aggregates across leases, invoices and payments, all empty on both sides under this fixture. Included because a route that 500s on both sides must be SEEN to, not left out.",
-    });
-  }
-  for (const u of units) {
-    if (!u.buildingId) continue;
-    out.push({
-      route: "/api/v1/admin/buildings/:buildingId/units/:unitId",
-      name: `unit ${u.unitNumber} of building ${u.buildingId}`,
-      template: `/api/v1/admin/buildings/{Building:${u.buildingId}}/units/{Unit:${u.id}}`,
-      reason: "Every unit in the fixture, one request each: the leaf single-record read with its unitTypeCatalog and derived occupancy.",
-    });
-  }
-  return out;
-}
 
 function resolveTemplate(template: string, side: Side): string | { unresolved: string } {
   let unresolved: string | null = null;
@@ -265,6 +219,19 @@ class Comparison {
           if (side === "right") return this.ids.byPostgresId.get(String(raw))?.mongoId ?? `UNRESOLVED:${String(raw)}`;
           return String(raw);
         };
+        /*
+         * M2: with `reportOrder`, the ORDER is reported before it is sorted away - once, as both
+         * sides' sequences of RESOLVED identities. See normalisation.ts's note on the rule: an array
+         * the handler orders explicitly has an order ADR-018 freezes, and a sort that hid it would
+         * turn a real change into silence. M1c's two sort-array rules do not set it, so M1c's run is
+         * unmoved.
+         */
+        if (rule.reportOrder) {
+          const leftOrder = left.map(keyOf("left"));
+          const rightOrder = right.map(keyOf("right"));
+          if (JSON.stringify(leftOrder) !== JSON.stringify(rightOrder))
+            this.add(`${pointer}/(order)`, leftOrder, rightOrder, "ARRAY ORDER, by resolved identity");
+        }
         L = [...left].sort((a, b) => keyOf("left")(a).localeCompare(keyOf("left")(b)));
         R = [...right].sort((a, b) => keyOf("right")(a).localeCompare(keyOf("right")(b)));
       }
@@ -354,17 +321,21 @@ async function main() {
   const companies = await mongoDb.collection("Company").find({}).toArray();
   const buildings = await mongoDb.collection("Building").find({}).sort({ name: 1 }).toArray();
   const units = await mongoDb.collection("Unit").find({}).sort({ unitNumber: 1 }).toArray();
-  await mongoClient.close();
   if (companies.length !== 1)
     return cannotAnswer(`the fixture holds ${companies.length} companies; every request is scoped to one, so the plan cannot be built`);
   const mongoCompanyId = String(companies[0]._id);
   const postgresCompanyId = ids.byMongoId.get(mongoCompanyId)?.postgresId;
   if (!postgresCompanyId) return cannotAnswer(`the PostgreSQL side has no row whose legacy_id is the fixture's company ${mongoCompanyId}`);
 
-  const requests = buildRequests(
-    buildings.map((b) => ({ id: String(b._id), name: String(b.name) })),
-    units.map((u) => ({ id: String(u._id), unitNumber: String(u.unitNumber), buildingId: u.buildingId ? String(u.buildingId) : null })),
-  );
+  // The lane builds its plans from the MongoDB side's own rows. The connection stays open until it
+  // has, because a lane scoped by a manager's assignments or an owner's ownerships needs those rows.
+  let requests: LogicalRequest[];
+  try {
+    requests = await LANE.plan({ db: mongoDb, companies, buildings, units });
+  } finally {
+    await mongoClient.close();
+  }
+  console.log(`lane: ${LANE.name}, ${requests.length} request plan(s) built from the MongoDB side's own rows\n`);
 
   const coverage = judgeCoverage(
     readRoutes.map((r) => r.path),
@@ -399,8 +370,46 @@ async function main() {
       const why = typeof leftUrl !== "string" ? leftUrl.unresolved : (rightUrl as { unresolved: string }).unresolved;
       return cannotAnswer(`a request plan could not be resolved to a URL on both sides: ${request.name} - ${why}`);
     }
-    const fetchSide = async (side: Side, url: string) => {
-      const res = await fetch(`${side.base}${url}`, { headers: { "x-harness-company-id": side.companyId } });
+    /*
+     * M2: THE PRINCIPAL, RESOLVED PER SIDE. A manager's scope is his StaffAssignments' Buildings and
+     * an owner's is his Ownerships' Units, and every one of those rows has a DIFFERENT id on the two
+     * sides. So the plan declares its principal in MongoDB ids and each side's headers carry its own
+     * resolved ids - exactly as a `{Model:mongoId}` placeholder in the path is resolved. An
+     * unresolvable principal is a CANNOT ANSWER, never a request sent as somebody else: sending the
+     * MongoDB id to the PostgreSQL side would scope that side to nothing and answer `200 []`, which
+     * compares identical to an empty answer on the other side and proves nothing.
+     */
+    let principalError: string | null = null;
+    const headersFor = (side: Side): Record<string, string> => {
+      const h: Record<string, string> = { "x-harness-company-id": side.companyId };
+      const as = request.as;
+      if (!as) return h;
+      const userId = side.resolve("User", as.userMongoId);
+      if (!userId) {
+        principalError = `the principal User ${as.userMongoId} has no id on the ${side.label} side`;
+        return h;
+      }
+      h["x-harness-user-id"] = userId;
+      h["x-harness-user-role"] = as.role;
+      if (as.buildingMongoIds) {
+        const resolved: string[] = [];
+        for (const b of as.buildingMongoIds) {
+          const got = side.resolve("Building", b);
+          if (!got) {
+            principalError = `the principal's assigned Building ${b} has no id on the ${side.label} side`;
+            return h;
+          }
+          resolved.push(got);
+        }
+        h["x-harness-building-ids"] = resolved.join(",");
+      }
+      return h;
+    };
+    const leftHeaders = headersFor(sides.left);
+    const rightHeaders = headersFor(sides.right);
+    if (principalError) return cannotAnswer(`a request plan's principal could not be resolved on both sides: ${request.name} - ${principalError}`);
+    const fetchSide = async (side: Side, url: string, headers: Record<string, string>) => {
+      const res = await fetch(`${side.base}${url}`, { headers });
       const text = await res.text();
       let body: unknown;
       try {
@@ -410,7 +419,7 @@ async function main() {
       }
       return { status: res.status, body };
     };
-    const [l, r] = await Promise.all([fetchSide(sides.left, leftUrl), fetchSide(sides.right, rightUrl)]);
+    const [l, r] = await Promise.all([fetchSide(sides.left, leftUrl, leftHeaders), fetchSide(sides.right, rightUrl, rightHeaders)]);
 
     const comparison = new Comparison(ids, request.route);
     if (l.status !== r.status) comparison.differences.push({ pointer: "/(http status)", left: l.status, right: r.status, kind: "HTTP status" });
@@ -478,7 +487,9 @@ async function main() {
             name,
             {
               reason: "TO BE WRITTEN BY HAND",
-              keyPattern: `${method} ${route} | * | ${normalisePointer(members[0].pointer).split("[]").join("*")}`,
+              // `#` for an array index, not `*`: `*` spans `/`, so `/data/*/id` claimed every nested
+              // `id` as well as its own six and pinned the wrong membersSha. See keyMatches.
+              keyPattern: `${method} ${route} | * | ${normalisePointer(members[0].pointer).split("[]").join("#")}`,
               membersSha: sha256OfLines(members.map((m) => `${m.key}|${m.contentSha}`)),
               members: members.length,
             },
@@ -544,6 +555,7 @@ THESE DECLARED CLASSES CLAIM NOTHING, so they are stale and come out by hand:`);
   const report = {
     verdict: ok ? "PASS" : "FAIL",
     takenAt: new Date().toISOString(),
+    lane: LANE.name,
     sides: identities,
     startingPoint: { mongo: mongoCounts, postgres: ids.counts },
     routeTable: { registrations: tables.postgres.length, readRoutes: readRoutes.map((r) => r.path) },

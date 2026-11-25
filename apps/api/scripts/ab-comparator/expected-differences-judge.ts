@@ -86,10 +86,31 @@ export type Judgement = {
   lines: string[];
 };
 
-/** `*` matches any run of characters; nothing else is special. */
+/*
+ * `*` matches any run of characters. `#` matches any run of characters CONTAINING NO `/`, which is
+ * one JSON-pointer segment; nothing else is special.
+ *
+ * WHY `#` EXISTS (M2, 25 November 2026) - a defect this cost a run to find. `--record` wrote an
+ * array index as the WIDE wildcard, so the class for the six Building ids of
+ * `GET /api/v1/manager/buildings` - pointer `/data/<wide>/id` - also claimed
+ * `/data/0/units/5/id` and `/data/0/staffAssignments/0/user/id`, because the wide wildcard
+ * spans `/`. It recorded 6 members and then claimed 96, and the judge reported 29 classes as MOVED
+ * on the very next run of the same unchanged data. A class that claims differences belonging to
+ * another class pins the wrong membersSha, which is the one thing membersSha exists to prevent.
+ *
+ * `*` is left exactly as it was rather than narrowed, because M1c's committed
+ * expected-differences.json is written in `*` and narrowing it would move a certified file's meaning
+ * without anybody deciding to. `--record` now writes `#` for an array index.
+ */
 export function keyMatches(pattern: string, key: string): boolean {
-  const quoted = pattern.split("*").map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  const rx = new RegExp(`^${quoted.join(".*")}$`);
+  const escape = (p: string) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // Split on `*` first, then on `#` inside each piece, so each token keeps its own meaning.
+  const rx = new RegExp(
+    `^${pattern
+      .split("*")
+      .map((wide) => wide.split("#").map(escape).join("[^/]*"))
+      .join(".*")}$`,
+  );
   return rx.test(key);
 }
 

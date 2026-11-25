@@ -32,13 +32,29 @@
  */
 import express, { type NextFunction, type Request, type Response } from "express";
 import prisma from "@/lib/prisma";
-import { buildingCoreRoutes, buildingUnitsRoutes } from "@/routes/admin/building/Building.Routes";
+import { buildingCoreRoutes, managerBuildingCoreRoutes } from "@/routes/admin/building/Building.Routes";
 import { identityLine, readLiveDatabaseIdentity, type LiveDatabaseIdentity } from "./live-database-identity";
+import { mountLane } from "./lane-mounts";
 import { enumerateRouteTable } from "../ab-comparator/route-table";
 
 const PORT = Number(process.env.HARNESS_PORT || 4601);
 const ASKED_FOR = (process.env.SUKAAN_DB || "mongo").toLowerCase() === "postgres" ? "postgresql" : "mongodb";
 const COMPANY_ID = process.env.HARNESS_COMPANY_ID || "";
+/*
+ * M2: WHICH ROUTERS THIS SERVER MOUNTS (lane-mounts.ts). `m1c` is the default and is M1a/M1c's two
+ * admin routers, unchanged, so a run that sets nothing is the run M1c has always made.
+ */
+const LANE = process.env.HARNESS_LANE || "m1c";
+/*
+ * M2: the rest of req.user, because a manager, an owner and a utility admin are scoped by more than
+ * their company - a manager by his StaffAssignments, an owner by his Ownerships, a utility admin by
+ * his membership. The real `authenticate` hydrates these from the database; here they come in on
+ * headers so the comparator can hand each side ITS OWN resolved ids. THE DEFAULTS REPRODUCE M1c's
+ * req.user EXACTLY ("harness-user", ADMIN, no buildingIds), and M1c's comparator sends none of these
+ * headers, so the m1c lane is unmoved.
+ */
+const USER_ID = process.env.HARNESS_USER_ID || "harness-user";
+const USER_ROLE = process.env.HARNESS_USER_ROLE || "ADMIN";
 
 const log = (line: string) => console.log(`[harness:${ASKED_FOR}] ${line}`);
 
@@ -66,12 +82,22 @@ async function main() {
   // ---- harness authentication (declared harness) --------------------------------------------
   app.use((req: Request, _res: Response, next: NextFunction) => {
     const companyId = (req.header("x-harness-company-id") || COMPANY_ID) || undefined;
+    /*
+     * `x-harness-building-ids` is the manager's assigned Buildings, which the real `authenticate`
+     * reads out of StaffAssignment (middlewares/auth.ts:154). Absent - which is every M1c request -
+     * `buildingIds` is left off req.user entirely, exactly as before.
+     */
+    const rawBuildingIds = req.header("x-harness-building-ids");
+    const buildingIds = rawBuildingIds
+      ? rawBuildingIds.split(",").map((s) => s.trim()).filter(Boolean)
+      : undefined;
     (req as Request & { user?: unknown }).user = {
-      id: "harness-user",
+      id: req.header("x-harness-user-id") || USER_ID,
       email: "harness@example.invalid",
       name: "Harness",
-      role: "ADMIN",
+      role: req.header("x-harness-user-role") || USER_ROLE,
       companyId,
+      ...(buildingIds ? { buildingIds } : {}),
     };
     next();
   });
@@ -92,8 +118,8 @@ async function main() {
   });
 
   // ---- the application's own routers, at the application's own paths -------------------------
-  app.use("/api/v1/admin/buildings", buildingCoreRoutes);
-  app.use("/api/v1/admin/buildings/:buildingId/units", buildingUnitsRoutes);
+  mountLane(app, LANE);
+  log(`lane: ${LANE}`);
 
   /*
    * THE COVERAGE PLANT (HARNESS_PLANT_ROUTE=1). A completeness claim is a measurement, so the
@@ -104,11 +130,18 @@ async function main() {
    * the kind of route the sweep is supposed to catch.
    */
   if (process.env.HARNESS_PLANT_ROUTE === "1") {
-    buildingCoreRoutes.get("/:buildingId/planted-n-plus-one", async (req: Request, res: Response) => {
+    /*
+     * M2: the plant has to go on a router THIS LANE MOUNTS, or it registers on an unmounted Router
+     * instance and the enumeration never sees it - a coverage plant that cannot redden. `/buildings`
+     * is a mount of both lanes, under a different prefix and a different Router object each.
+     */
+    const target = LANE === "m1c" ? buildingCoreRoutes : managerBuildingCoreRoutes;
+    const prefix = LANE === "m1c" ? "/api/v1/admin/buildings" : "/api/v1/manager/buildings";
+    target.get("/:buildingId/planted-n-plus-one", async (req: Request, res: Response) => {
       const count = await prisma.unit.count({ where: { buildingId: req.params.buildingId, isDeleted: false } });
       res.status(200).json({ success: true, data: { plantedRoute: true, units: count } });
     });
-    log("COVERAGE PLANT ACTIVE: GET /api/v1/admin/buildings/:buildingId/planted-n-plus-one is registered");
+    log(`COVERAGE PLANT ACTIVE: GET ${prefix}/:buildingId/planted-n-plus-one is registered`);
   }
 
   // ---- the harness's own endpoints, excluded from the compared route table -------------------
