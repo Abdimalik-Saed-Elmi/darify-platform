@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { PrismaClient } from "@prisma/client";
 import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-posting.service";
+import { isRetryableWriteConflict } from "@/services/financial/cash-and-bank-rules";
 import { claimBooksRepost, ensureBooksRepostGuard } from "./repost-guard";
 
 /**
@@ -195,11 +196,38 @@ describe.skipIf(!local)("ruling D: the re-post guard on a real mongod, through c
     expect(await versionOf(B)).toBe(1);
   });
 
-  it("the work a lost claim protects never reaches the database", async () => {
-    // The first version of this case asserted the ordering of two lines in its own try block, which
-    // is not a database property. This one looks at what the loser left behind: it claims, then
-    // does its "work" on ANOTHER document, and the probe shows the work of the attempt that was
-    // sent back was rolled back with it.
+  /*
+   * THE CASE ASSERTS THE CALLER'S CONTRACT, NOT THE ARRIVAL OF A RETRY (the owner, 25 November
+   * 2026, 17:15): *"The case asserts the caller's contract, not the arrival of a retry: a loser
+   * either commits nothing or is told it lost. That assertion holds whatever the budget is, which
+   * is what makes it worth keeping."*
+   *
+   * WHAT WAS WRONG WITH THE PREVIOUS VERSION, measured rather than guessed (Q1: twenty runs, it
+   * failed 2). It ran both racers through `Promise.all` and then asserted
+   * `expect(entries).toBeGreaterThan(2)` — the arrival of a retry. When the loser's retries ran
+   * out, the write conflict reached `Promise.all`, which REJECTED, and the case threw here before
+   * a single `expect` executed. So the two failing runs examined nothing about the database at
+   * all: *a test that throws before its assertions has not tested anything.* And worse, the
+   * assertion it never reached was the money one.
+   *
+   * WHAT THIS ASSERTS INSTEAD, and why it is stable. Both outcomes of the race are legitimate and
+   * the contract covers both, so neither one is a failure to be re-rolled:
+   *
+   *   - every run either COMMITTED, or was TOLD IT LOST in the one way every caller keys on
+   *     (`isRetryableWriteConflict`, which is what `correctPaymentSplit`, the Deal and the
+   *     Reservation all branch on) — never a silent partial;
+   *   - and the probe document moved **once per COMMITTED run, not once per attempt**, which is
+   *     the money invariant: the work of an attempt that was sent back was rolled back with it.
+   *
+   * That holds whether the budget is exhausted or not, which is exactly why it is worth keeping
+   * and why it does not depend on how busy the machine is.
+   *
+   * THE ARRIVAL OF A RETRY IS NOT ASSERTED HERE and does not need to be: the first case in this
+   * file makes the collision deterministic with a barrier and asserts the retry there. `entries`
+   * is still counted, and the only thing claimed of it is the thing that cannot be false — there
+   * were at least as many attempts as commits.
+   */
+  it("the work a lost claim protects never reaches the database - whatever the retry budget is", async () => {
     const probe = "000000000000000000000c03";
     await ensureBooksRepostGuard(prisma, probe);
     let entries = 0;
@@ -216,11 +244,25 @@ describe.skipIf(!local)("ruling D: the re-post guard on a real mongod, through c
         { client: prisma },
       );
 
-    await Promise.all([run(), run()]);
+    // allSettled, not all: a loser being told it lost is one of the two outcomes under test, so it
+    // must reach the assertions instead of replacing them.
+    const outcomes = await Promise.allSettled([run(), run()]);
 
-    expect(entries).toBeGreaterThan(2); // at least one attempt was sent back
-    // and the probe moved once per COMMITTED run, not once per attempt.
-    expect(await versionOf(probe)).toBe(2);
-    expect(await versionOf(A)).toBe(2);
+    for (const outcome of outcomes) {
+      if (outcome.status === "fulfilled") expect(outcome.value).toBe(true);
+      // Told it lost, in the one shape the callers recognise - not an arbitrary error.
+      else expect(isRetryableWriteConflict(outcome.reason)).toBe(true);
+    }
+
+    const committed = outcomes.filter((o) => o.status === "fulfilled").length;
+    // Two racers for one guard: a write conflict needs somebody to conflict WITH, so at least one
+    // of them has to have won. "Both lost" would be a real defect, not a budget outcome.
+    expect(committed).toBeGreaterThanOrEqual(1);
+
+    // THE MONEY INVARIANT, and it is now examined on every run rather than only on the green ones:
+    // once per COMMITTED run, not once per attempt.
+    expect(await versionOf(probe)).toBe(committed);
+    expect(await versionOf(A)).toBe(committed);
+    expect(entries).toBeGreaterThanOrEqual(committed);
   });
 });

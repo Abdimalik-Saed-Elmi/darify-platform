@@ -1,0 +1,24 @@
+{
+  "claim": "the non-determinism is the winner's hold racing the loser's retry budget (max 200 ms)",
+  "results": {
+    "hold_20ms": {
+      "runs": 5,
+      "passed": 5,
+      "failed": 0,
+      "voided": 0,
+      "prediction": "0 failures",
+      "messages": []
+    },
+    "hold_400ms": {
+      "runs": 5,
+      "passed": 3,
+      "failed": 2,
+      "voided": 0,
+      "prediction": "all failures",
+      "messages": [
+        "PrismaClientKnownRequestError: \nInvalid `tx.booksRepostGuard.updateMany()` invocation in\nC:\\dev\\sukaan-wt\\q1-loop\\apps\\api\\src\\services\\books\\repost-guard.ts:111:44\n\n  108  * interleaving with it.\n  109  */\n  110 export async function claimBooksRepost(tx: Db, companyId: string): Promise<void> {\n→ 11"
+      ]
+    }
+  },
+  "verdict": "NOT CONFIRMED - the hold does not move the outcome as the claim requires; the explanation is wrong"
+}

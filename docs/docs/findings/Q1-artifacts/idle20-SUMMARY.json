@@ -1,0 +1,191 @@
+{
+  "question": "Q1: is `the work a lost claim protects never reaches the database` flaky, and why",
+  "ruling": "a flaky test is a failing test until its non-determinism is explained (owner, 25 Nov 14:25)",
+  "testFile": "src/services/books/repost-guard.mongo.test.ts",
+  "theCase": "the work a lost claim protects never reaches the database",
+  "mongoUrl": "mongodb://127.0.0.1:27191/?replicaSet=rs0&directConnection=true",
+  "runs": 20,
+  "voidRuns": 0,
+  "voidReasons": [],
+  "theCasePassed": 18,
+  "theCaseFailed": 2,
+  "failureShapes": {
+    "BUDGET": 2
+  },
+  "failingRuns": [
+    {
+      "run": 3,
+      "why": "BUDGET",
+      "message": "PrismaClientKnownRequestError:  | Invalid `tx.booksRepostGuard.updateMany()` invocation in | C:\\dev\\sukaan-wt\\q1-loop\\apps\\api\\src\\services\\books\\repost-guard.ts:111:44 |  |   108  * interleaving with it. |   109  */ |   110 export async function claimBooksRepost(tx: Db, companyId: string): Promise<void> { | → 111   const bumped = await tx.booksRepostGuard.updateMany("
+    },
+    {
+      "run": 5,
+      "why": "BUDGET",
+      "message": "PrismaClientKnownRequestError:  | Invalid `tx.booksRepostGuard.updateMany()` invocation in | C:\\dev\\sukaan-wt\\q1-loop\\apps\\api\\src\\services\\books\\repost-guard.ts:111:44 |  |   108  * interleaving with it. |   109  */ |   110 export async function claimBooksRepost(tx: Db, companyId: string): Promise<void> { | → 111   const bumped = await tx.booksRepostGuard.updateMany("
+    }
+  ],
+  "otherCaseFailures": [],
+  "verdict": "FAILING - it failed 2 of 20 runs, so by the owner's rule it is a failing test",
+  "perRun": [
+    {
+      "n": 1,
+      "exit": 0,
+      "theCase": "passed",
+      "why": null,
+      "ms": 4093,
+      "void": null
+    },
+    {
+      "n": 2,
+      "exit": 0,
+      "theCase": "passed",
+      "why": null,
+      "ms": 4025,
+      "void": null
+    },
+    {
+      "n": 3,
+      "exit": 1,
+      "theCase": "failed",
+      "why": "BUDGET",
+      "ms": 4242,
+      "void": null
+    },
+    {
+      "n": 4,
+      "exit": 0,
+      "theCase": "passed",
+      "why": null,
+      "ms": 4267,
+      "void": null
+    },
+    {
+      "n": 5,
+      "exit": 1,
+      "theCase": "failed",
+      "why": "BUDGET",
+      "ms": 4476,
+      "void": null
+    },
+    {
+      "n": 6,
+      "exit": 0,
+      "theCase": "passed",
+      "why": null,
+      "ms": 3647,
+      "void": null
+    },
+    {
+      "n": 7,
+      "exit": 0,
+      "theCase": "passed",
+      "why": null,
+      "ms": 4535,
+      "void": null
+    },
+    {
+      "n": 8,
+      "exit": 0,
+      "theCase": "passed",
+      "why": null,
+      "ms": 6045,
+      "void": null
+    },
+    {
+      "n": 9,
+      "exit": 0,
+      "theCase": "passed",
+      "why": null,
+      "ms": 6341,
+      "void": null
+    },
+    {
+      "n": 10,
+      "exit": 0,
+      "theCase": "passed",
+      "why": null,
+      "ms": 5457,
+      "void": null
+    },
+    {
+      "n": 11,
+      "exit": 0,
+      "theCase": "passed",
+      "why": null,
+      "ms": 4487,
+      "void": null
+    },
+    {
+      "n": 12,
+      "exit": 0,
+      "theCase": "passed",
+      "why": null,
+      "ms": 4145,
+      "void": null
+    },
+    {
+      "n": 13,
+      "exit": 0,
+      "theCase": "passed",
+      "why": null,
+      "ms": 6061,
+      "void": null
+    },
+    {
+      "n": 14,
+      "exit": 0,
+      "theCase": "passed",
+      "why": null,
+      "ms": 4429,
+      "void": null
+    },
+    {
+      "n": 15,
+      "exit": 0,
+      "theCase": "passed",
+      "why": null,
+      "ms": 4551,
+      "void": null
+    },
+    {
+      "n": 16,
+      "exit": 0,
+      "theCase": "passed",
+      "why": null,
+      "ms": 4067,
+      "void": null
+    },
+    {
+      "n": 17,
+      "exit": 0,
+      "theCase": "passed",
+      "why": null,
+      "ms": 4182,
+      "void": null
+    },
+    {
+      "n": 18,
+      "exit": 0,
+      "theCase": "passed",
+      "why": null,
+      "ms": 4357,
+      "void": null
+    },
+    {
+      "n": 19,
+      "exit": 0,
+      "theCase": "passed",
+      "why": null,
+      "ms": 3760,
+      "void": null
+    },
+    {
+      "n": 20,
+      "exit": 0,
+      "theCase": "passed",
+      "why": null,
+      "ms": 4209,
+      "void": null
+    }
+  ]
+}

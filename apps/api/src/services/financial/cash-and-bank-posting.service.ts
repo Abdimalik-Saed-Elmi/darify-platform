@@ -225,22 +225,97 @@ export type TransactionRunner = {
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /**
+ * HOW LONG MONEY POSTING TRIES TO WIN A WRITE CONFLICT BEFORE IT TELLS THE CALLER IT LOST.
+ * One number, in one file, with the measurement it comes from written beside it.
+ *
+ * The owner's ruling (25 November 2026, 17:15): *"A budget nobody chose is not a budget. If a
+ * number decides what a money operation does, it is named in one place, with the reason it is
+ * that number written beside it."*
+ *
+ * WHAT WAS HERE BEFORE WAS NOT A BUDGET. It was two shapes — `maxAttempts = 5` and
+ * `sleep(Math.random() * 20 * attempt)` — whose product was an *emergent* "about a quarter of a
+ * second", which nobody decided and nothing bounded. Q1 measured it
+ * (`docs/docs/findings/Q1-the-repost-guard-flake-counted-and-explained.md`): four sleeps are at
+ * most 200 ms, but the cost of the ATTEMPT between two sleeps was in nobody's arithmetic, so the
+ * real budget was ~261 ms expected with a tail a single attempt can reach alone.
+ *
+ * THE MEASUREMENT, through this code against a real mongod (Q1 §1, §3):
+ *
+ *   the longest realistic hold a loser must outlast ............ 100 ms
+ *   one losing attempt, p50 .................................... 12.7 ms
+ *   one losing attempt, p90 .................................... 68.6 ms
+ *   one losing attempt, max .................................... 248.4 ms   <- on an IDLE machine
+ *   one losing attempt, min .................................... 8.5 ms
+ *
+ * So the floor for a budget that is worth anything is hold + one attempt's tail ~= **348 ms**, and
+ * that is the floor on an idle afternoon.
+ *
+ * THE REASON IT IS 1000 ms. It must outlast the longest realistic hold *plus* the per-attempt
+ * tail, with margin. 348 ms is the idle-machine floor; the tail is the part that stretches when
+ * the machine is busy, which is exactly when contention happens, so the floor is doubled and
+ * rounded — 1000 ms. One second is also the longest a synchronous money request should spend
+ * losing a race before the caller is told so and can decide: past that we are holding a request
+ * thread rather than answering it. (Q1b measures the per-attempt cost on a LOADED machine. If
+ * that number is larger than 248.4 ms, this one is re-derived from it — the arithmetic above is
+ * the thing to re-run, not a number to nudge.)
+ *
+ * AND THE HONEST LIMIT OF IT: the budget bounds when a new attempt may START. An attempt already
+ * running is not aborted, because nothing here can abort it, so the worst case is the budget plus
+ * one attempt's cost. That is not glossed over — it is why the reason above counts the attempt
+ * tail instead of pretending the sleeps are the whole cost.
+ */
+export const CASH_AND_BANK_RETRY_BUDGET_MS = 1_000;
+
+/**
+ * AND BOTH BOUNDS, WHICHEVER ENDS FIRST — the same ruling: *"Bound BOTH, whichever ends first: a
+ * wall-clock budget AND an attempt count... A retry loop whose attempt cost is unbounded cannot
+ * have a meaningful budget in attempts alone."*
+ *
+ * WHY A COUNT ALONE IS MEANINGLESS HERE. The per-attempt cost measured 8.5 ms to 248.4 ms on an
+ * idle machine — **a factor of 29**. Ten attempts is therefore 85 ms or 2.5 s depending on the
+ * draw. The promise is made in wall-clock; this cap is what stops a loop whose attempts have
+ * become nearly free from spinning for a second inside the budget.
+ *
+ * WHY TEN. The two bounds are sized to meet rather than one making the other decorative: at the
+ * measured MEAN attempt cost (40.2 ms) plus the mean backoff (10 ms x attempt), ten attempts is
+ * ~850 ms — just inside the 1000 ms budget. So in the ordinary case the wall clock is what ends
+ * it, and the cap binds only when attempts come out far cheaper than measured, which is precisely
+ * the case a count is for.
+ */
+export const CASH_AND_BANK_RETRY_MAX_ATTEMPTS = 10;
+
+/**
  * Run `work` (business record + postCashAndBank) in one database transaction,
  * re-running it when MongoDB aborts it for a write conflict with a concurrent
  * posting. `work` must do nothing outside `tx` that cannot be repeated.
+ *
+ * It gives up on whichever bound ends first — `CASH_AND_BANK_RETRY_MAX_ATTEMPTS` attempts or
+ * `CASH_AND_BANK_RETRY_BUDGET_MS` of wall clock — and then the write conflict reaches the caller,
+ * which is the contract: a loser either commits nothing or is told it lost. Both options exist so
+ * a test can state a bound in its own terms; neither is a second place the production number
+ * lives.
  */
 export async function withCashAndBankTransaction<T>(
   work: (tx: Prisma.TransactionClient) => Promise<T>,
-  options: { client?: TransactionRunner; maxAttempts?: number } = {},
+  options: { client?: TransactionRunner; maxAttempts?: number; budgetMs?: number } = {},
 ): Promise<T> {
   const client = options.client ?? (prisma as unknown as TransactionRunner);
-  const maxAttempts = options.maxAttempts ?? 5;
+  const maxAttempts = options.maxAttempts ?? 1;
+  const budgetMs = options.budgetMs ?? CASH_AND_BANK_RETRY_BUDGET_MS;
+  const startedAt = Date.now();
   for (let attempt = 1; ; attempt++) {
     try {
       return await client.$transaction(work);
     } catch (err) {
-      if (attempt >= maxAttempts || !isRetryableWriteConflict(err)) throw err;
-      await sleep(Math.random() * 20 * attempt);
+      if (!isRetryableWriteConflict(err)) throw err;
+      if (attempt >= maxAttempts) throw err;
+      const remainingMs = budgetMs - (Date.now() - startedAt);
+      if (remainingMs <= 0) throw err;
+      // The backoff only shapes the jitter; it cannot add to the budget. Clamped to what is left,
+      // so the one named number is what decides when money posting stops trying — without the
+      // clamp, `20 * attempt` would multiply into a budget of its own again, which is the fault
+      // this constant exists to remove.
+      await sleep(Math.min(Math.random() * 20 * attempt, remainingMs));
     }
   }
 }

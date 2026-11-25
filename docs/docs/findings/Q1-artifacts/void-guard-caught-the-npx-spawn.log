@@ -1,0 +1,30 @@
+run 01/20  exit null  VOID: the JSON reporter wrote no file - there is no machine verdict for this run  THE CASE: not found  4ms
+run 02/20  exit null  VOID: the JSON reporter wrote no file - there is no machine verdict for this run  THE CASE: not found  1ms
+run 03/20  exit null  VOID: the JSON reporter wrote no file - there is no machine verdict for this run  THE CASE: not found  2ms
+run 04/20  exit null  VOID: the JSON reporter wrote no file - there is no machine verdict for this run  THE CASE: not found  1ms
+run 05/20  exit null  VOID: the JSON reporter wrote no file - there is no machine verdict for this run  THE CASE: not found  1ms
+run 06/20  exit null  VOID: the JSON reporter wrote no file - there is no machine verdict for this run  THE CASE: not found  1ms
+run 07/20  exit null  VOID: the JSON reporter wrote no file - there is no machine verdict for this run  THE CASE: not found  2ms
+run 08/20  exit null  VOID: the JSON reporter wrote no file - there is no machine verdict for this run  THE CASE: not found  1ms
+run 09/20  exit null  VOID: the JSON reporter wrote no file - there is no machine verdict for this run  THE CASE: not found  1ms
+run 10/20  exit null  VOID: the JSON reporter wrote no file - there is no machine verdict for this run  THE CASE: not found  2ms
+run 11/20  exit null  VOID: the JSON reporter wrote no file - there is no machine verdict for this run  THE CASE: not found  1ms
+run 12/20  exit null  VOID: the JSON reporter wrote no file - there is no machine verdict for this run  THE CASE: not found  1ms
+run 13/20  exit null  VOID: the JSON reporter wrote no file - there is no machine verdict for this run  THE CASE: not found  1ms
+run 14/20  exit null  VOID: the JSON reporter wrote no file - there is no machine verdict for this run  THE CASE: not found  1ms
+run 15/20  exit null  VOID: the JSON reporter wrote no file - there is no machine verdict for this run  THE CASE: not found  2ms
+run 16/20  exit null  VOID: the JSON reporter wrote no file - there is no machine verdict for this run  THE CASE: not found  3ms
+run 17/20  exit null  VOID: the JSON reporter wrote no file - there is no machine verdict for this run  THE CASE: not found  2ms
+run 18/20  exit null  VOID: the JSON reporter wrote no file - there is no machine verdict for this run  THE CASE: not found  1ms
+run 19/20  exit null  VOID: the JSON reporter wrote no file - there is no machine verdict for this run  THE CASE: not found  1ms
+run 20/20  exit null  VOID: the JSON reporter wrote no file - there is no machine verdict for this run  THE CASE: not found  2ms
+
+{
+  "voidRuns": 20,
+  "theCasePassed": 0,
+  "theCaseFailed": 0,
+  "failureShapes": {},
+  "otherCaseFailures": 0,
+  "verdict": "VOID - 20 run(s) produced no trustworthy machine verdict; the count must not be quoted"
+}
+HARNESS_EXIT=2

@@ -4,6 +4,8 @@ import type { Prisma } from "@prisma/client";
 vi.mock("@/lib/prisma", () => ({ default: {} }));
 
 import {
+  CASH_AND_BANK_RETRY_BUDGET_MS,
+  CASH_AND_BANK_RETRY_MAX_ATTEMPTS,
   onCashAndBankPosted,
   postCashAndBank,
   postOpeningBalance,
@@ -360,6 +362,94 @@ describe("withCashAndBankTransaction", () => {
       withCashAndBankTransaction(work, { client: db.runner, maxAttempts: 3 }),
     ).rejects.toBe(conflict);
     expect(work).toHaveBeenCalledTimes(3);
+  });
+
+  /*
+   * BOTH BOUNDS, WHICHEVER ENDS FIRST (the owner, 25 November 2026, 17:15). The three cases below
+   * are one per half of the promise plus the one that keeps the halves from becoming three:
+   * the count ends it, the clock ends it, and the backoff cannot spend what the clock has not got.
+   */
+
+  it("the named budget outlasts the measurement it was derived from", () => {
+    /*
+     * The owner declined to name the millisecond value and said why: *"name it, write the reason,
+     * and the reviewer checks the reason rather than the number."* This is that reason, made
+     * executable, so a later "let us lower it a bit" has to argue with the measurement instead of
+     * with a preference.
+     *
+     * Q1, measured through this code against a real mongod: the longest realistic hold a loser
+     * must outlast is 100ms, and one losing attempt's own observed MAX is 248.4ms on an IDLE
+     * machine. A budget below their sum cannot do the job whatever number is written in it,
+     * because a single unlucky attempt spends the whole of it.
+     */
+    const LONGEST_REALISTIC_HOLD_MS = 100;
+    const SLOWEST_OBSERVED_ATTEMPT_MS = 248.4;
+    expect(CASH_AND_BANK_RETRY_BUDGET_MS).toBeGreaterThan(
+      LONGEST_REALISTIC_HOLD_MS + SLOWEST_OBSERVED_ATTEMPT_MS,
+    );
+  });
+
+  it("the attempt count ends it, and the count is the one named constant - not a second number here", async () => {
+    // The clock is put far out of reach on purpose, so what is being measured is the count alone.
+    // No `maxAttempts` is passed: if a default other than the named constant ever appears in the
+    // runner, this reads it back and fails.
+    const conflict = Object.assign(new Error("write conflict"), { code: "P2034" });
+    const work = vi.fn(async () => {
+      throw conflict;
+    });
+    await expect(
+      withCashAndBankTransaction(work, { client: db.runner, budgetMs: 10_000 }),
+    ).rejects.toBe(conflict);
+    expect(work).toHaveBeenCalledTimes(CASH_AND_BANK_RETRY_MAX_ATTEMPTS);
+  });
+
+  it("the wall clock ends it when the attempts are expensive, long before the count would", async () => {
+    // Q1 measured one losing attempt at 8.5ms to 248.4ms - a factor of 29 - which is why a budget
+    // in attempts alone promises nothing. Here each attempt costs 60ms and the cap is 50, so a
+    // count-only bound would try for three seconds. The clock has to be what stops it.
+    const conflict = Object.assign(new Error("write conflict"), { code: "P2034" });
+    const work = vi.fn(async () => {
+      await new Promise((r) => setTimeout(r, 60));
+      throw conflict;
+    });
+    await expect(
+      withCashAndBankTransaction(work, { client: db.runner, maxAttempts: 50, budgetMs: 200 }),
+    ).rejects.toBe(conflict);
+    expect(work.mock.calls.length).toBeGreaterThanOrEqual(2); // it did retry
+    expect(work.mock.calls.length).toBeLessThan(10); // and the clock, not the cap, is what ended it
+  });
+
+  it("no attempt starts after the budget has elapsed: the backoff cannot spend what the clock has not got", async () => {
+    /*
+     * This is the clamp's whole contract, and it is the reason the budget is ONE number rather
+     * than a number plus whatever `20 * attempt` adds. The backoff shapes the jitter; it is slept
+     * only up to what is left, so the named budget decides when money posting stops trying.
+     *
+     * What this cannot promise, and does not pretend to: an attempt already in flight is not
+     * aborted, because nothing here can abort it. So the bound is on when an attempt may START,
+     * and the worst case overall is the budget plus one attempt's cost - which is why the
+     * constant's reason counts the per-attempt tail instead of pretending the sleeps are the
+     * whole cost.
+     */
+    const BUDGET_MS = 150;
+    // setTimeout fires no earlier than its delay and never exactly on it, so a start offset is
+    // allowed this much slack - on the timer, not on the budget.
+    const TIMER_SLACK_MS = 50;
+    const conflict = Object.assign(new Error("write conflict"), { code: "P2034" });
+    const startedAt = Date.now();
+    const offsets: number[] = [];
+    const work = vi.fn(async () => {
+      offsets.push(Date.now() - startedAt);
+      await new Promise((r) => setTimeout(r, 40));
+      throw conflict;
+    });
+
+    await expect(
+      withCashAndBankTransaction(work, { client: db.runner, maxAttempts: 50, budgetMs: BUDGET_MS }),
+    ).rejects.toBe(conflict);
+
+    expect(offsets.length).toBeGreaterThanOrEqual(2);
+    expect(Math.max(...offsets)).toBeLessThanOrEqual(BUDGET_MS + TIMER_SLACK_MS);
   });
 
   it("an overdraft is refused and rolled back when funds are required", async () => {
