@@ -134,9 +134,28 @@ CREATE UNIQUE INDEX "sale_product_category_name_company_id_live_key" ON "sale_pr
 DROP INDEX "staff_assignment_user_id_building_id_role_key";
 CREATE UNIQUE INDEX "staff_assignment_user_id_building_id_role_live_key" ON "staff_assignment" ("user_id", "building_id", "role") WHERE "is_deleted" = false;
 
--- SubscriptionFeatureDefinition.featureKey @unique
-DROP INDEX "subscription_feature_definition_feature_key_key";
-CREATE UNIQUE INDEX "subscription_feature_definition_feature_key_live_key" ON "subscription_feature_definition" ("feature_key") WHERE "is_deleted" = false;
+-- SubscriptionFeatureDefinition.featureKey @unique -- DELIBERATELY NOT REWRITTEN. 17 partial, 1 total.
+--
+-- THE OWNER'S RULING, 25 November 2026 (Q3): this one @unique STAYS TOTAL.
+--
+--   "featureKey is a CATALOGUE KEY, and a deleted feature keeping its key reserved is CORRECT,
+--    not a cost - re-using a retired key silently re-points historical plan rows at a different
+--    meaning."
+--
+-- The conflict that forced the question: `subscription_plan_feature_feature_key_fkey`
+-- (0001_prisma_baseline.sql:5709) references this column, and PostgreSQL requires a NON-PARTIAL
+-- unique index on a referenced column. So the soft-delete rewrite and the foreign key cannot both
+-- have their way here. Three ways out were measured; the owner took the first: keep the total
+-- unique. **225 stays 225** - no foreign key is given up - and the count of partial unique indexes
+-- is 17, not 18.
+--
+-- NEITHER STATEMENT IS EMITTED. Before this ruling the drop was skipped as a declared exception
+-- while the CREATE still ran, which left BOTH indexes present - stricter than anything intended,
+-- and stricter by accident rather than by decision. One index, on purpose, is the correct state.
+--
+-- If you are here to "fix" this: the reason above is why it is not a bug. Re-using a retired
+-- catalogue key would re-point historical SubscriptionPlanFeature rows at a different meaning, and
+-- that is a money-shaped error that no test would catch.
 
 -- SubscriptionPlan.name @unique
 DROP INDEX "subscription_plan_name_key";
