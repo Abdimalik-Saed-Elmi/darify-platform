@@ -36,7 +36,15 @@
     // "cache": false is NOT optional here. A package-scoped override of a gate task is a separate
     // task definition and inherits nothing, so without this line @sukaan/types#test would be
     // cacheable while `test` is not - a verdict replayed from a cache (ADR-053).
+    "@sukaan/config#test": {
+      "dependsOn": ["build"],
+      "cache": false
+    },
     "@sukaan/types#test": {
+      "dependsOn": ["build"],
+      "cache": false
+    },
+    "@sukaan/ui#test": {
       "dependsOn": ["build"],
       "cache": false
     },
