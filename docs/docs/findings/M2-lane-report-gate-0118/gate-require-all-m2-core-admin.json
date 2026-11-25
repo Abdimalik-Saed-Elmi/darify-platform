@@ -1,0 +1,44 @@
+{
+  "gate": "m2-lane-report-committed",
+  "verdict": "FAIL",
+  "problems": [
+    {
+      "kind": "claim-without-report",
+      "detail": "lane m2-core-admin published a coverage claim (apps/api/scripts/m2/expected-differences-core-admin.json, 106 declared class(es) over 24 route(s)) and git holds NO comparator report for it. A declared-differences file names only the routes that DIFFERED: it cannot say how many were compared, how many were identical or how many were unreached. Commit the report, or add a row to lane-report-exemptions.json with the reason"
+    }
+  ],
+  "allClaimsBacked": false,
+  "totals": {
+    "claims": 1,
+    "claimsBacked": 0,
+    "claimsWithoutReport": 1,
+    "claimsWithoutReportExempted": 0,
+    "claimsWithoutReportRefused": 1,
+    "reports": 0,
+    "reportsWellFormed": 0
+  },
+  "lanes": [
+    {
+      "lane": "m2-core-admin",
+      "claim": "apps/api/scripts/m2/expected-differences-core-admin.json",
+      "declaredRoutes": 24,
+      "declaredClasses": 106,
+      "declaredDifferences": 0,
+      "reports": [],
+      "backed": false,
+      "exempt": false,
+      "reason": null
+    }
+  ],
+  "exempted": [],
+  "orphanReports": [],
+  "takenAt": "2026-11-25T22:28:54.056Z",
+  "inputs": {
+    "repo": "C:\\dev\\sukaan-wt\\m2-coverage",
+    "ref": "m2-core-admin",
+    "commit": "56cb99439697178be051ea615868a88c350d68c2",
+    "exemptions": "IGNORED (--require-all)",
+    "reports": []
+  },
+  "requireAll": true
+}
