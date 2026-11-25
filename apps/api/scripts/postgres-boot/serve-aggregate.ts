@@ -33,6 +33,8 @@
 import express, { type NextFunction, type Request, type Response } from "express";
 import prisma from "@/lib/prisma";
 import { buildingCoreRoutes, managerBuildingCoreRoutes } from "@/routes/admin/building/Building.Routes";
+// m2-financial-manager's coverage-plant target: the router that lane mounts whole.
+import financialRoutes from "@/routes/admin/financial/Financial.Routes";
 import { identityLine, readLiveDatabaseIdentity, type LiveDatabaseIdentity } from "./live-database-identity";
 import { mountLane } from "./lane-mounts";
 import { enumerateRouteTable } from "../ab-comparator/route-table";
@@ -135,13 +137,32 @@ async function main() {
      * instance and the enumeration never sees it - a coverage plant that cannot redden. `/buildings`
      * is a mount of both lanes, under a different prefix and a different Router object each.
      */
-    const target = LANE === "m1c" ? buildingCoreRoutes : managerBuildingCoreRoutes;
-    const prefix = LANE === "m1c" ? "/api/v1/admin/buildings" : "/api/v1/manager/buildings";
-    target.get("/:buildingId/planted-n-plus-one", async (req: Request, res: Response) => {
+    /*
+     * M2 worker `m2-financial-manager`: the ternary above said "m1c or else the manager BUILDING
+     * router", which was true while there were two lanes. This lane does not mount
+     * `managerBuildingCoreRoutes` at all, so the plant would have registered on an UNMOUNTED Router
+     * object: the enumeration would never see it, the coverage judgement would pass, and a coverage
+     * plant that cannot redden proves the converse of the sentence it exists for. The target is
+     * therefore chosen per lane, by name, and an unknown lane refuses rather than planting nowhere.
+     */
+    const PLANT_TARGETS: Record<string, { router: typeof buildingCoreRoutes; prefix: string; path: string }> = {
+      // M1c's and m2-core-manager's targets and paths are UNCHANGED, character for character.
+      m1c: { router: buildingCoreRoutes, prefix: "/api/v1/admin/buildings", path: "/:buildingId/planted-n-plus-one" },
+      "m2-core-manager": { router: managerBuildingCoreRoutes, prefix: "/api/v1/manager/buildings", path: "/:buildingId/planted-n-plus-one" },
+      // This lane mounts `financialRoutes` whole, so the plant goes on that router: a GET of the
+      // same group, which is the kind of route the sweep is supposed to catch.
+      "m2-financial-manager": { router: financialRoutes, prefix: "/api/v1/manager/financial", path: "/accounts/:accountId/planted-n-plus-one" },
+    };
+    const plant = PLANT_TARGETS[LANE];
+    if (!plant) {
+      log(`REFUSING TO SERVE: HARNESS_PLANT_ROUTE=1 but lane ${LANE} declares no plant target, so the plant would register on an unmounted router and could not redden.`);
+      process.exit(2);
+    }
+    plant.router.get(plant.path, async (req: Request, res: Response) => {
       const count = await prisma.unit.count({ where: { buildingId: req.params.buildingId, isDeleted: false } });
       res.status(200).json({ success: true, data: { plantedRoute: true, units: count } });
     });
-    log(`COVERAGE PLANT ACTIVE: GET ${prefix}/:buildingId/planted-n-plus-one is registered`);
+    log(`COVERAGE PLANT ACTIVE: GET ${plant.prefix}${plant.path} is registered`);
   }
 
   // ---- the harness's own endpoints, excluded from the compared route table -------------------

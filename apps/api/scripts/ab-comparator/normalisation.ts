@@ -37,6 +37,24 @@ export type NormalisationRule =
    * behaves exactly as it did for M1c, whose 142 are therefore unmoved.
    */
   | { kind: "sort-array"; route: string; pointer: string; by: string; reason: string; reportOrder?: true }
+  /*
+   * M2 worker `m2-financial-manager` added `naturalKey`, and the array that forced it is
+   * `GET /financial/invoices` -> `/data/[]/utilityCharges`. `by` is resolved through `legacy_id`,
+   * which is the whole point of sorting by identity - but that array's own `select` RETURNS NO
+   * `id`: its elements are `{type, periodStart, periodEnd, previousReading, currentReading,
+   * unitsUsed, amount}`. So `by: "id"` read `undefined` on both sides, every element compared equal
+   * as a sort key, the sort was a no-op, and 1,096 differences were reported across five money and
+   * quantity pointers for ONE fact: the two engines return an unordered `include` in a different
+   * order. Matched on (type, periodEnd), the 81 charges of one such request agree EXACTLY on every
+   * field - which is what establishes that the differences were order and nothing else.
+   *
+   * `naturalKey` names fields to sort by AS THEIR OWN VALUES, on both sides, with no resolution. It
+   * is honest only because those fields are STILL COMPARED element for element afterwards: a wrong
+   * member is still a difference, and two elements sharing the key sort ambiguously and show up as
+   * one. It is NOT a licence to sort by a key that could hide a wrong row - where the elements carry
+   * an id, `by` is the right rule and this one must not be used.
+   */
+  | { kind: "sort-array"; route: string; pointer: string; naturalKey: readonly string[]; reason: string; reportOrder?: true }
   | { kind: "ordered-array"; route: string; pointer: string; reason: string };
 
 /*

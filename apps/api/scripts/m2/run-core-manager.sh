@@ -12,6 +12,15 @@
 # line immediately after the command that produced it.
 #
 # Usage: bash apps/api/scripts/m2/run-core-manager.sh <outdir>
+#
+# M2 worker `m2-financial-manager` made the LANE a variable rather than copying this file. Set
+# nothing and every default below is `m2-core-manager`'s, so the run is unmoved:
+#
+#   M2_LANE        the name in this script's own verdict lines      (default m2-core-manager)
+#   M2_MODEL_SET   the declared table set JSON                      (default model-set-core-manager.json)
+#   M2_PG_DB       this worker's own PostgreSQL database            (default m2_core_manager_pg)
+#   M2_MEASURE_TAG the basename of the rendered SQL and its /tmp copy inside the container, so two
+#                  lanes measuring at once cannot overwrite each other's file (default core-manager)
 set -u
 export MSYS_NO_PATHCONV=1
 
@@ -20,6 +29,9 @@ API="$(cd "$HERE/../.." && pwd)"
 OUT="${1:?usage: run-core-manager.sh <outdir>}"
 mkdir -p "$OUT"
 
+LANE_NAME="${M2_LANE:-m2-core-manager}"
+LANE_TAG="$(printf '%s' "$LANE_NAME" | tr 'a-z' 'A-Z')"
+MEASURE_TAG="${M2_MEASURE_TAG:-core-manager}"
 PG_CONTAINER="${M2_PG_CONTAINER:-sukaan-pg}"
 PG_USER="${M2_PG_USER:-sukaan}"
 PG_DB="${M2_PG_DB:-m2_core_manager_pg}"
@@ -27,26 +39,29 @@ export DATABASE_URL_POSTGRES="${DATABASE_URL_POSTGRES:-postgresql://sukaan:sukaa
 
 say() { printf '%s\n' "$*" >&2; }
 winpath() { if command -v cygpath > /dev/null 2>&1; then cygpath -w "$1"; else printf '%s' "$1"; fi; }
-fail() { say "M2-CORE-MANAGER-FAIL: $*"; exit 1; }
-cannot() { say "M2-CORE-MANAGER-CANNOT-ANSWER: $*"; exit 2; }
+fail() { say "$LANE_TAG-FAIL: $*"; exit 1; }
+cannot() { say "$LANE_TAG-CANNOT-ANSWER: $*"; exit 2; }
+
+MODEL_SET="$(winpath "${M2_MODEL_SET:-$HERE/model-set-core-manager.json}")"
+[ -f "${M2_MODEL_SET:-$HERE/model-set-core-manager.json}" ] || cannot "the declared model set does not exist: $MODEL_SET"
 
 # -- 1. the measurement SQL, rendered from the declared set ---------------------------
-node "$(winpath "$HERE/render-measure.mjs")" > "$OUT/measure-core-manager.sql" 2> "$OUT/00-render.log"
+node "$(winpath "$HERE/render-measure.mjs")" "--set=$MODEL_SET" > "$OUT/measure-$MEASURE_TAG.sql" 2> "$OUT/00-render.log"
 rc=$?
-[ "$rc" -eq 0 ] || cannot "rendering measure-core-manager.sql failed (exit $rc); see $OUT/00-render.log"
+[ "$rc" -eq 0 ] || cannot "rendering measure-$MEASURE_TAG.sql failed (exit $rc); see $OUT/00-render.log"
 
-docker cp "$(winpath "$OUT/measure-core-manager.sql")" "$PG_CONTAINER:/tmp/m2cm-measure.sql" > /dev/null 2>&1
+docker cp "$(winpath "$OUT/measure-$MEASURE_TAG.sql")" "$PG_CONTAINER:/tmp/m2-$MEASURE_TAG-measure.sql" > /dev/null 2>&1
 rc=$?
 [ "$rc" -eq 0 ] || cannot "could not copy the measurement SQL into $PG_CONTAINER (exit $rc)"
 
 # -- 2. run the migration twice, measuring after each ---------------------------------
 for N in 1 2; do
-  node "$(winpath "$HERE/migrate-core-manager.mjs")" --report="$OUT/migrate-run$N.json" \
+  node "$(winpath "$HERE/migrate-core-manager.mjs")" "--set=$MODEL_SET" --report="$OUT/migrate-run$N.json" \
     > "$OUT/03-run$N.log" 2>&1
   rc=$?
   [ "$rc" -eq 0 ] || fail "migration run $N failed (exit $rc); see $OUT/03-run$N.log"
 
-  docker exec "$PG_CONTAINER" psql -U "$PG_USER" -d "$PG_DB" -t -A -F'|' -f /tmp/m2cm-measure.sql \
+  docker exec "$PG_CONTAINER" psql -U "$PG_USER" -d "$PG_DB" -t -A -F'|' -f /tmp/m2-$MEASURE_TAG-measure.sql \
     > "$OUT/05-measure$N.txt" 2> "$OUT/05-measure$N.err"
   rc=$?
   [ "$rc" -eq 0 ] || fail "measuring after run $N failed (exit $rc); see $OUT/05-measure$N.err"
@@ -81,12 +96,12 @@ for (const model of set.models) {
   if (row.rows < src) { console.error("COVERAGE: " + table + " holds " + row.rows + " rows and the source holds " + src); bad++; }
 }
 process.exit(bad === 0 ? 0 : 1);
-' "$(winpath "$HERE/model-set-core-manager.json")" "$(winpath "$OUT/migrate-run2.json")" "$(winpath "$OUT/05-measure2.txt")" \
+' "$MODEL_SET" "$(winpath "$OUT/migrate-run2.json")" "$(winpath "$OUT/05-measure2.txt")" \
   > "$OUT/06-coverage.log" 2>&1
 rc=$?
 [ "$rc" -eq 0 ] || fail "legacy_id coverage does not match the source; see $OUT/06-coverage.log"
 
 say ""
-say "M2-CORE-MANAGER-PASS: run 1 and run 2 agree, and legacy_id covers every source document."
+say "$LANE_TAG-PASS: run 1 and run 2 agree, and legacy_id covers every source document."
 cat "$OUT/05-measure2.txt" >&2
 exit 0
