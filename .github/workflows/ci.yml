@@ -104,6 +104,39 @@ jobs:
       - name: Install dependencies with a frozen lockfile
         run: pnpm install --frozen-lockfile
 
+      # EXPLICITLY, AND NEVER IN A postinstall. The migration brief's do-not-copy list names
+      # "a postinstall that silently regenerates Prisma clients", so this is a step with a name,
+      # in the log, where a reader can see it ran.
+      #
+      # CI run 45538277926 is why it exists. Type-check had never executed either application -
+      # turbo.json said `type-check` while both apps said `typecheck`, so both were skipped and the
+      # step was green. The moment it really ran, apps/api failed with 26 errors, every one of them
+      # a member that only exists in a GENERATED client: UserRole, LeaseStatus, PaymentFrequency,
+      # MembershipStatus, BuildingKind, Prisma.LeaseWhereInput, Prisma.TenantSelect. Nothing was
+      # wrong with the code; the client had never been generated. The same fault produced 808
+      # phantom test failures on a developer machine earlier the same night.
+      #
+      # AND THE GENERATION IS ASSERTED, because the failure mode that fooled us is a client that
+      # exists but carries nothing. `prisma generate` exiting 0 is not the claim; the claim is that
+      # the client the compiler will import really has the schema's enums in it.
+      - name: Generate the Prisma client, and prove it carries the schema
+        run: |
+          set -euo pipefail
+          pnpm --filter ./apps/api exec prisma generate
+          node -e "
+            const { createRequire } = require('node:module');
+            const path = require('node:path');
+            const req = createRequire(path.resolve('apps/api/package.json'));
+            const client = req('@prisma/client');
+            const want = ['UserRole','LeaseStatus','PaymentFrequency','MembershipStatus','BuildingKind'];
+            const missing = want.filter((k) => !(k in client));
+            if (missing.length) {
+              console.error('::error::prisma generate produced a client without: ' + missing.join(', '));
+              process.exit(1);
+            }
+            console.log('prisma client ' + req('@prisma/client/package.json').version + ' carries: ' + want.join(', '));
+          "
+
       # ------------------------------------------------------------------------- the databases
       - name: Install the Postgres client
         run: |
