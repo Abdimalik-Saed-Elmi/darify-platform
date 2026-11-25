@@ -1,0 +1,40 @@
+{
+  "arm": "idle-before",
+  "question": "how long does ONE losing attempt take to be told it lost?",
+  "startedAt": "2026-11-25T20:29:01.171Z",
+  "endedAt": "2026-11-25T20:30:02.054Z",
+  "samples": 20,
+  "conflicts": 20,
+  "notConflicts": [],
+  "void": false,
+  "voidReason": null,
+  "perAttemptMs": {
+    "min": 8.5,
+    "p50": 10,
+    "p90": 14.6,
+    "max": 186.9,
+    "mean": 19.2
+  },
+  "everySampleMs": [
+    186.9,
+    10.3,
+    9.1,
+    8.8,
+    14.6,
+    8.5,
+    13.4,
+    11.3,
+    11,
+    10,
+    8.7,
+    8.5,
+    12.2,
+    9,
+    14.3,
+    9.5,
+    10,
+    9.1,
+    9.7,
+    9.1
+  ]
+}

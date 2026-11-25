@@ -1,0 +1,27 @@
+[q1b] 20:28:50 probe mongod up on 27233
+[q1b] 20:28:55 load mongod up on 27235
+[q1b] 20:29:00 arm idle-before: 20 samples
+[q1b] 20:30:02 idle-before p50 10 ms; idle node processes at most 16
+[q1b] 20:30:02 starting the load: node scripts/suite-shards.js --shards=4 --out=C:\Users\hp\AppData\Local\Temp\q1b-attempt-cost\suite-shards
+[q1b] 20:30:06 load observed; arm loaded: 20 samples
+[q1b] 20:31:09 loaded p50 15.7 ms; node processes 19-21, load gone on 0 of 31 polls
+[q1b] 20:31:22 arm idle-after: 20 samples
+[q1b] 20:32:24 idle-after p50 11 ms
+[q1b] 20:32:24 arm plant: 5 samples with 500 ms inserted inside the attempt (sampler now 8b5a55d3)
+
+[q1b] verdict at C:\Users\hp\AppData\Local\Temp\q1b-attempt-cost\Q1B-ATTEMPT-COST.json
+{
+  "pass": true,
+  "reasons": [],
+  "idleBefore": 10,
+  "loaded": {
+    "min": 8.9,
+    "p50": 15.7,
+    "p90": 71.9,
+    "max": 104,
+    "mean": 25.6
+  },
+  "idleAfter": 11,
+  "plantDelta": 512.5
+}
+Q1B EXIT=0

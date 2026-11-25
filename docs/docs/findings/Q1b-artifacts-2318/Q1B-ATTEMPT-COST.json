@@ -1,0 +1,195 @@
+{
+  "question": "what does ONE losing money attempt cost - idle, and under the load the owner named?",
+  "ticket": "Q1b",
+  "theLoad": "node scripts/suite-shards.js --shards=4 - the gate's own five-shard whole-suite run, named by the owner at 18:15 so the number is one somebody else can recreate",
+  "startedAt": "2026-11-25T20:28:50.620Z",
+  "endedAt": "2026-11-25T20:32:43.370Z",
+  "notes": [
+    "the load was observed above the idle process baseline after 4s",
+    "probe mongod down exit 0; load mongod down exit 0"
+  ],
+  "arms": {
+    "idle-before": {
+      "arm": "idle-before",
+      "question": "how long does ONE losing attempt take to be told it lost?",
+      "startedAt": "2026-11-25T20:29:01.171Z",
+      "endedAt": "2026-11-25T20:30:02.054Z",
+      "samples": 20,
+      "conflicts": 20,
+      "notConflicts": [],
+      "void": false,
+      "voidReason": null,
+      "perAttemptMs": {
+        "min": 8.5,
+        "p50": 10,
+        "p90": 14.6,
+        "max": 186.9,
+        "mean": 19.2
+      },
+      "everySampleMs": [
+        186.9,
+        10.3,
+        9.1,
+        8.8,
+        14.6,
+        8.5,
+        13.4,
+        11.3,
+        11,
+        10,
+        8.7,
+        8.5,
+        12.2,
+        9,
+        14.3,
+        9.5,
+        10,
+        9.1,
+        9.7,
+        9.1
+      ]
+    },
+    "loaded": {
+      "arm": "loaded",
+      "question": "how long does ONE losing attempt take to be told it lost?",
+      "startedAt": "2026-11-25T20:30:07.711Z",
+      "endedAt": "2026-11-25T20:31:09.075Z",
+      "samples": 20,
+      "conflicts": 20,
+      "notConflicts": [],
+      "void": false,
+      "voidReason": null,
+      "perAttemptMs": {
+        "min": 8.9,
+        "p50": 15.7,
+        "p90": 71.9,
+        "max": 104,
+        "mean": 25.6
+      },
+      "everySampleMs": [
+        71.9,
+        11,
+        10.9,
+        8.9,
+        17.4,
+        18,
+        15.7,
+        41,
+        12.8,
+        13.7,
+        14.7,
+        13.9,
+        32.2,
+        12.1,
+        14.8,
+        17.9,
+        15.5,
+        104,
+        28.8,
+        37.2
+      ]
+    },
+    "idle-after": {
+      "arm": "idle-after",
+      "question": "how long does ONE losing attempt take to be told it lost?",
+      "startedAt": "2026-11-25T20:31:23.503Z",
+      "endedAt": "2026-11-25T20:32:24.224Z",
+      "samples": 20,
+      "conflicts": 20,
+      "notConflicts": [],
+      "void": false,
+      "voidReason": null,
+      "perAttemptMs": {
+        "min": 8.4,
+        "p50": 11,
+        "p90": 49.2,
+        "max": 75.7,
+        "mean": 17.2
+      },
+      "everySampleMs": [
+        49.2,
+        75.7,
+        8.6,
+        8.5,
+        14.7,
+        8.4,
+        8.4,
+        11,
+        42.4,
+        12.6,
+        11,
+        10,
+        12.5,
+        12.2,
+        10.4,
+        11.4,
+        8.8,
+        9.1,
+        8.6,
+        9.4
+      ]
+    },
+    "plant": {
+      "arm": "plant",
+      "question": "how long does ONE losing attempt take to be told it lost?",
+      "startedAt": "2026-11-25T20:32:25.360Z",
+      "endedAt": "2026-11-25T20:32:40.547Z",
+      "samples": 5,
+      "conflicts": 5,
+      "notConflicts": [],
+      "void": false,
+      "voidReason": null,
+      "perAttemptMs": {
+        "min": 515.4,
+        "p50": 523.5,
+        "p90": 551.5,
+        "max": 551.5,
+        "mean": 527
+      },
+      "everySampleMs": [
+        551.5,
+        523.5,
+        523.9,
+        515.4,
+        520.7
+      ]
+    }
+  },
+  "loadEvidence": {
+    "polls": 31,
+    "pollsWithLoadGone": 0,
+    "minNodeProcesses": 19,
+    "idleBaselineNodeProcesses": 16,
+    "maxNodeProcesses": 21
+  },
+  "loadRun": {
+    "command": "node scripts/suite-shards.js --shards=4 --out=C:\\Users\\hp\\AppData\\Local\\Temp\\q1b-attempt-cost\\suite-shards",
+    "startedAt": "2026-11-25T20:30:02.068Z",
+    "stoppedAfterTheArm": false,
+    "exit": 1,
+    "ownVerdictTaken": false,
+    "ownVerdict": "not taken: the load was stopped once the arm had its samples, so this run is a LOAD and not a gate verdict",
+    "tail": "run of one budget cannot both commit\u001b[2m > \u001b[22m\u001b[2mthe run holds its claiming transaction open (LevyRun inserted, months written, uncommitted) while the budget is cancelled: the run commits, the cancellation is refused\n\u001b[22m\u001b[39m[20:31:07] ⚠ Company.timezone null is not on the time zone list; using Africa/Mogadishu\n\n\u001b[90mstdout\u001b[2m | src/areas/assoc/levy-run-cancel-race.mongo.test.ts\u001b[2m > \u001b[22m\u001b[2mledger D2 on a real mongod: a cancellation and a levy run of one budget cannot both commit\u001b[2m > \u001b[22m\u001b[2mthe run holds its claiming transaction open (LevyRun inserted, months written, uncommitted) while the budget is cancelled: the run commits, the cancellation is refused\n\u001b[22m\u001b[39mD2 race (run held): the cancellation took 2 attempt(s)\n\n \u001b[32m✓\u001b[39m src/areas/assoc/levy-run-cancel-race.mongo.test.ts \u001b[2m(\u001b[22m\u001b[2m2 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[33m 5786\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m ledger D2 on a real mongod: a cancellation and a levy run of one budget cannot both commit\u001b[2m > \u001b[22mthe cancellation holds its transaction open (months deleted, uncommitted) while the run claims: the cancellation commits, the run refuses and posts nothing \u001b[33m 1703\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m ledger D2 on a real mongod: a cancellation and a levy run of one budget cannot both commit\u001b[2m > \u001b[22mthe run holds its claiming transaction open (LevyRun inserted, months written, uncommitted) while the budget is cancelled: the run commits, the cancellation is refused \u001b[33m 1827\u001b[2mms\u001b[22m\u001b[39m\n"
+  },
+  "plant": {
+    "insertedMs": 500,
+    "requiredDeltaMs": 400,
+    "baselineP50": 11,
+    "plantedP50": 523.5,
+    "deltaMs": 512.5,
+    "samplerHashWhilePlanted": "8b5a55d333c57941e08af30ae5c6ac3a89370544",
+    "samplerRestored": true,
+    "samplerHashBefore": "c0ee06164ccd1d5bd4dbc09c4cfd8b138c9fb002",
+    "samplerHashAfter": "c0ee06164ccd1d5bd4dbc09c4cfd8b138c9fb002"
+  },
+  "drift": {
+    "beforeP50": 10,
+    "afterP50": 11,
+    "allowed": 35,
+    "exceeded": false,
+    "why": "if the box is not the same box after the load as before it, the loaded number cannot be attributed to the load"
+  },
+  "decidesNothingAbout": "Q1's budget number, which is open with the owner. maxAttempts is 1 here, so no retry and no backoff is inside the measured window",
+  "pass": true,
+  "reasons": []
+}

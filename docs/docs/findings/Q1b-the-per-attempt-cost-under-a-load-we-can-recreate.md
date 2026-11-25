@@ -1,7 +1,13 @@
 # Q1b — the per-attempt cost of a money posting, measured under a load we can recreate
 
-**Status:** open ticket, written 25 November 2026 18:xx. Nothing in it has been measured yet; the
-whole point of the ticket is which load it is measured beside.
+**Status:** **MEASURED, 25 November 2026 23:28–23:32.** Four arms, 65 samples, **0 VOID**, the
+verdict from its own JSON reporter and its own exit code — `scripts/q1b/attempt-cost-under-load.mjs`,
+**exit 0**, artifacts in `Q1b-artifacts-2318/`. **The numbers, what they do and do not settle, and
+the one way the run fell short of this ticket's own command are in "THE MEASUREMENT" at the
+bottom — including two corrections to this page, the first of which is in the command it names.**
+
+Written 25 November 2026 18:xx as an open ticket. **Everything between here and "THE MEASUREMENT"
+is as it was written then and has not been edited to agree with what came back.**
 
 **Who it is for:** whoever takes Q1b. It is self-contained on purpose — the numbers, the command,
 the acceptance test and the thing it would change are all here.
@@ -150,3 +156,137 @@ question, it is whether an invoice gets a number.
   ticket re-runs.
 - `apps/api/scripts/suite-shards.js` — the named load, and why its cost is concentrated in one
   file rather than spread.
+
+---
+
+# THE MEASUREMENT — 25 November 2026, 23:28–23:32
+
+**Four arms, one sampler file, 65 samples, 0 VOID, exit 0.** Every figure below is read out of
+`Q1b-artifacts-2318/Q1B-ATTEMPT-COST.json`; the per-sample lists are in it, in the order they were
+taken.
+
+| arm | min | p50 | p90 | max | mean | samples |
+|---|---|---|---|---|---|---|
+| **idle-before** | 8.5 | **10.0** | 14.6 | 186.9 | 19.2 | 20 of 20 conflicts |
+| **loaded** — beside the named load | 8.9 | **15.7** | **71.9** | **104.0** | 25.6 | 20 of 20 |
+| **idle-after** — the control on the box | 8.4 | **11.0** | 49.2 | 75.7 | 17.1 | 20 of 20 |
+| **plant** — 500 ms inserted in the attempt | 515.4 | 523.5 | 551.5 | 551.5 | 527.0 | 5 of 5 |
+
+**What the load did:** the median **×1.57** (10.0 → 15.7 ms) and the p90 **×4.9** (14.6 → 71.9 ms).
+**And the box came back**: idle 10.0 ms before, 11.0 ms after, against an allowed drift of 35 ms —
+so the loaded number is the load's and not the evening's. That control is here because the owner's
+third explanation for Q1's 2-of-20 was the machine, and it would have been this measurement's
+third explanation too.
+
+## CORRECTION 1 — the command this page names is a SIX-shard run
+
+This page says `--shards=5`. **In `suite-shards.js`, `--shards=n` is the number of cost-balanced
+BUCKETS, and the files in `OWN_SHARD` each get a run on top.** `OWN_SHARD` has exactly one entry
+(`src/architecture/detached-promises.test.ts`) and `SHARDS` defaults to 4, so:
+
+- **the gate's own five-shard run is `--shards=4`** — four buckets plus that one file — **and it is
+  the default, which is why the gate's own line reads `5 of 5 shards`**;
+- `--shards=5`, as written here, is **six** shards and is not the run the owner named.
+
+**The measurement used `--shards=4`.** A load named one shard wrong is the same defect as a budget
+nobody chose, one level further down, which is the whole reason this ticket names its load.
+
+## CORRECTION 2 — the 248.4 ms the floor is built on is a FIRST-SAMPLE cost, and it did not reproduce
+
+**In three of the four arms the first sample taken is that arm's largest or second largest:**
+186.9 · 71.9 · 49.2 · 551.5. Dropping only the first sample of each arm:
+
+| arm | max, all samples | max, without the first | mean, all | mean, without the first |
+|---|---|---|---|---|
+| idle-before | **186.9** | **14.6** | 19.2 | 10.4 |
+| loaded | 104.0 | **104.0** | 25.6 | 23.2 |
+| idle-after | 75.7 | 75.7 | 17.1 | 15.5 |
+
+**On an idle box the entire tail is the first conflict a fresh process sees.** Nineteen of
+idle-before's twenty samples fall between 8.5 and 14.6 ms; the twentieth — the first one taken — is
+186.9 ms. **The largest attempt seen anywhere in 65 samples this evening is that 186.9 ms, and
+`248.4` did not reproduce at all.**
+
+**Under load the tail is NOT only warm-up, and this is the number that matters.** With its first
+sample dropped the loaded arm still holds 104.0, 41.0, 37.2 and 32.2 ms — p90 41.0, max 104.0.
+**That is a contention tail, measured beside a load anybody can recreate.**
+
+So the floor's second term — *"the worst single attempt, 248.4 ms"* — is an **idle fresh-process
+cost**, and the contention cost under the named load is **104 ms, worst of twenty.**
+
+## What this settles for the open decision — and what it does not
+
+**Acceptance test 1 of this ticket:** floor = `100 + loaded max` = `100 + 104` = **204 ms**.
+
+- **Both candidate constants are above it**: 1000 ms (`cbb95618`) is **4.9×** the measured floor,
+  2000 ms (`8ae45e45`) is **9.8×**. **The loaded measurement therefore does not discriminate
+  between them.** Decision A is exactly as open as it was, and **this measurement cannot be cited
+  for either side of it.**
+- The unmeasured word *"doubled"* can now be replaced by a measurement — and **the measurement
+  makes the floor smaller than the idle arithmetic claimed, not bigger.** Changing the constant or
+  its comment is a money change and **is not made here.**
+
+**Acceptance test 2 — do the two bounds still meet?** At the loaded mean (23.2–25.6 ms per attempt)
+ten attempts plus the backoff they separate is about `250 + 450` ≈ **700 ms**. So at 1000 ms the
+two bounds still meet with the budget ending first only just; **at 2000 ms the attempt cap binds
+first and the wall clock becomes the looser bound.** Which of those is wanted is part of decision
+A, not a finding of this ticket.
+
+**Acceptance test 3 — the unit case.** It asserts `CASH_AND_BANK_RETRY_BUDGET_MS > 100 + 248.4`.
+**Replacing 248.4 with today's figures would make that assertion weaker, not stronger**, which is a
+reason to be careful rather than quick. **Not touched.**
+
+**Acceptance test 4 — a reviewer who did not write it.** **Nobody has reviewed any of this.**
+Nothing landed on `main`; the measurement and its harness are on `q1-build-lane3` beside the
+ticket.
+
+## THE LIMITATION, named rather than smoothed
+
+**The five-shard run did not complete.** It exited **1** about 67 seconds in, during the first
+bucket shard, and left only the own-shard's report
+(`the-load-shard-own-detached-promises.json` — 10 of 10 passed, `success: true`). **Its own verdict
+is not taken, and the artifact says so in those words rather than letting a part-run read as a
+completed gate.**
+
+- **What the loaded arm claims is unaffected and is proved.** The load was alive on **31 of 31
+  polls** across the arm's 62 seconds, with **19–21 node processes against a 16-process idle
+  baseline measured in arm 1.** Every one of the twenty samples was taken beside a running load.
+- **What it does not have is the whole span.** The samples sit beside the load's **first 67
+  seconds** — the own-shard's two-minute file and the start of the first bucket.
+- **Why it stopped, as the likeliest reading and not as a fact:** the load's mongo suites were
+  pointed at a fresh empty mongod with no `prisma db push`, so a shard failing there would end the
+  run. **The next step of this ticket is the arm re-taken beside a load whose database is prepared
+  the way CI prepares it, sampled across the run's whole length.** That is not done.
+
+## The gate, and it is proved both ways
+
+- **`--prove`**: nine synthetic reports through the **same `judge()` the real run uses** — PASS on a
+  clean one and FAIL on each of: a VOID arm · a missing arm · the load gone on one poll · the load
+  never visible above baseline · too few polls · a plant that did not move the window · no plant at
+  all · the box drifting between the idle arms. **9 of 9 as wanted, exit 0**
+  (`prove-the-verdict-both-ways.log`).
+- **The plant, on the side of the claim.** The claim is *"this window is the attempt's cost"*, so
+  the plant goes **inside the attempt body**: 500 ms inserted there moved the measured p50 by
+  **512.5 ms** (11.0 → 523.5). The sampler was restored and **the hashes prove it**: `c0ee0616…`
+  before, `8b5a55d3…` while planted, `c0ee0616…` after.
+- **An arm where a sample sees no conflict is VOID, not slower** — Q1's own standing rule. **0 VOID
+  in 65 samples**, and `notConflicts` is empty in all four arm reports.
+- **Where it was measured.** `C:/dev/sukaan-wt/q1-loop`, whose `cash-and-bank-posting.service.ts`
+  (`d0b193d1`), `repost-guard.ts` (`6d5d9228`) and `schema.prisma` (`b5b83116`) are **byte-identical
+  to `main`'s blobs**, proved with `git hash-object` against `git rev-parse main:<path>` rather than
+  from a status line or a timestamp. **With `maxAttempts: 1` there is no retry and no budget inside
+  the window**, so the figure is a property of the system and not of either candidate constant.
+- **Its own two mongods**, 27233 (probe) and 27235 (the load's), started for this run and **shut
+  down, both `down` exits 0.** The unowned service on 27017 and the other session's mongods on
+  27195/27212/27213 were not touched.
+
+## How to re-take it
+
+```
+# in apps/api, on a box of your own
+node scripts/q1b/attempt-cost-under-load.mjs --prove     # the verdict function, both ways
+node scripts/q1b/attempt-cost-under-load.mjs             # the measurement; writes Q1B-ATTEMPT-COST.json
+```
+
+It starts and stops its own two mongods, writes only to its own throwaway database, and names
+every arm's samples in its report.

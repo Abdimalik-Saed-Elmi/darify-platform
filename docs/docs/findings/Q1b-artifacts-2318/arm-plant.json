@@ -1,0 +1,25 @@
+{
+  "arm": "plant",
+  "question": "how long does ONE losing attempt take to be told it lost?",
+  "startedAt": "2026-11-25T20:32:25.360Z",
+  "endedAt": "2026-11-25T20:32:40.547Z",
+  "samples": 5,
+  "conflicts": 5,
+  "notConflicts": [],
+  "void": false,
+  "voidReason": null,
+  "perAttemptMs": {
+    "min": 515.4,
+    "p50": 523.5,
+    "p90": 551.5,
+    "max": 551.5,
+    "mean": 527
+  },
+  "everySampleMs": [
+    551.5,
+    523.5,
+    523.9,
+    515.4,
+    520.7
+  ]
+}

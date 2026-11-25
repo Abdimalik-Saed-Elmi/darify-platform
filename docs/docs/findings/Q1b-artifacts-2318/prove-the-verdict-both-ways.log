@@ -1,0 +1,15 @@
+OK   a clean report: wanted PASS, got PASS
+OK   a VOID arm: wanted FAIL, got FAIL - arm loaded is VOID: 3 of 20 produced no conflict
+OK   a missing arm: wanted FAIL, got FAIL - arm loaded produced no report at all
+OK   the load gone on one poll: wanted FAIL, got FAIL - the load was gone on 1 of 30 polls: the loaded arm measured an unknown load
+OK   the load never visible: wanted FAIL, got FAIL - the machine never showed more node processes under load (min 4) than idle (4): the load is not proved
+OK   too few polls: wanted FAIL, got FAIL - the loaded arm was not polled enough times to prove the load was there
+OK   a plant that did not move the window: wanted FAIL, got FAIL - the plant moved the measured p50 by only 3.1 ms against an inserted 500 ms: the window does not measure the attempt
+OK   no plant at all: wanted FAIL, got FAIL - the plant produced no delta: the window was never proved to measure the attempt
+OK   the box drifting between the idle arms: wanted FAIL, got FAIL - the two idle arms disagree (12.7 ms then 14 ms, allowed 38.1 ms): the box drifted, so the loaded number cannot be attributed to the load
+{
+  "prove": "judge()",
+  "cases": 9,
+  "wrong": 0,
+  "pass": true
+}
