@@ -157,7 +157,33 @@ their remotes: nothing local, nothing at risk, correctly refused as non-fast-for
 forced. Their `pre-migration/*` tags point at the **remote** tip, not the stale local one, because
 a tag on a 274-commit-stale local ref would record the wrong thing.
 
-## P0's done-when, honestly
+## P0's done-when, honestly — SUPERSEDED 25 Nov 2026 05:4x. P0 IS MET
+
+> **This section was true when it was written and is not true now, and it is kept rather than
+> deleted because the reason it changed is the record.** It was written while
+> *"Block command line pushes that expose my email"* was still on; the owner unchecked it at 13:30,
+> the pushes ran, and the 14:15 note recorded P0 as done. **A superseded claim left standing in a
+> findings file reads as current to anyone who greps it** — Lane 3 quoted the numbers below on
+> 25 November and built *"the remainder of 01"* into the ticket frontier on them. That is the same
+> fault that once made this project report eleven live queue rows when the gate said nine. Hence
+> this marker, and hence the rule: **a finding that has been overtaken says so in its own heading.**
+
+**Re-measured 25 Nov 2026, with `git fetch` first and reachability rather than name matching** —
+the question P0 asks is *"does any commit exist in only one place"*:
+
+| | api (`sukaan-api`) | web (`sukaan-web`) |
+|---|---|---|
+| local branch tips whose commit is reachable from **some** remote ref | **134 of 134** | **44 of 44** |
+| local tips on no remote | **none** | **none** |
+| local tags present on the remote | **132 of 132** | **44 of 44** |
+| local tags missing from the remote | **none** | **none** |
+
+Method: `git for-each-ref --contains <tip> refs/remotes/origin` per tip, and one
+`git ls-remote --tags` per repository compared with `comm -23`. **The 176 denominator below is
+neither repository's ref count** — api carries 134 heads and 132 tags, web 44 and 44. 176 is the
+monorepo's tag count, which is a different measurement of a different thing.
+
+### What the section said at the time
 
 Not met. **149 of 176 branch tips are on their remote and 8 of 176 tags are.** The 13 dirty
 worktrees are resolved — two committed, eleven reported above. What remains is one checkbox and a
