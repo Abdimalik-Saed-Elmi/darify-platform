@@ -42,7 +42,19 @@
 $here   = Split-Path -Parent $MyInvocation.MyCommand.Path
 $runner = Join-Path $here "run-cycle.ps1"
 $queueScript = Join-Path $here "queue-has-next.ps1"
-$root = Join-Path $env:TEMP ("cycle-prompt-proof-" + [guid]::NewGuid().ToString("N"))
+# A TEMP DIRECTORY THAT EXISTS ON BOTH PLATFORMS, and CI run 45623449463 is why.
+#
+# This read `$env:TEMP`, which Windows PowerShell sets and PowerShell on Linux does NOT. On the
+# ubuntu-24.04 runner it is null, so `Join-Path` refused with "Cannot bind argument to parameter
+# 'Path' because it is null" and the gate exited 1 - a gate that could not run, reported as a
+# failure of the thing it was meant to check.
+#
+# It had never shown because this step had never RUN: Test or Build failed ahead of it in every
+# earlier CI run, so it was skipped. Third time this week that a step reached for the first time
+# found a fault older than the migration.
+#
+# [System.IO.Path]::GetTempPath() is the .NET call and it answers on both platforms.
+$root = Join-Path ([System.IO.Path]::GetTempPath()) ("cycle-prompt-proof-" + [guid]::NewGuid().ToString("N"))
 
 # The prompt as THE REPOSITORY's runner defines it. Parsed, not transcribed.
 $runnerText = [IO.File]::ReadAllText($runner)
