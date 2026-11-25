@@ -1,0 +1,39 @@
+run 01/6  escape+abort-AFTER    THE CASE: FAILED  2951ms
+run 01/6  escape+abort-BEFORE   THE CASE: PASSED  2900ms
+run 02/6  escape+abort-AFTER    THE CASE: FAILED  2998ms
+run 02/6  escape+abort-BEFORE   THE CASE: PASSED  2875ms
+run 03/6  escape+abort-AFTER    THE CASE: FAILED  3084ms
+run 03/6  escape+abort-BEFORE   THE CASE: PASSED  2966ms
+run 04/6  escape+abort-AFTER    THE CASE: FAILED  3162ms
+run 04/6  escape+abort-BEFORE   THE CASE: PASSED  2873ms
+run 05/6  escape+abort-AFTER    THE CASE: FAILED  3101ms
+run 05/6  escape+abort-BEFORE   THE CASE: PASSED  3152ms
+run 06/6  escape+abort-AFTER    THE CASE: FAILED  2923ms
+run 06/6  escape+abort-BEFORE   THE CASE: PASSED  3075ms
+
+{
+  "arms": {
+    "escape+abort-AFTER": {
+      "prediction": "RED on every run - the positive control: an uncommitted attempt's work reached the database",
+      "requirement": "all-red",
+      "runs": 6,
+      "red": 6,
+      "green": 0,
+      "void": 0,
+      "predictionHeld": true,
+      "firstRedMessage": "AssertionError: expected 4 to be 2 // Object.is equality |     at C:\\dev\\sukaan-wt\\q1-build\\apps\\api\\src\\services\\books\\repost-guard.mongo.test.ts:269:36 |     at file:///C:/dev/sukaan-wt/q1-build/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+    },
+    "escape+abort-BEFORE": {
+      "prediction": "GREEN on every run - the aborted attempt never executed the escaped write, so nothing escaped",
+      "requirement": "all-green",
+      "runs": 6,
+      "red": 0,
+      "green": 6,
+      "void": 0,
+      "predictionHeld": true,
+      "firstRedMessage": null
+    }
+  },
+  "testFileRestored": true,
+  "verdict": "HYPOTHESIS CONFIRMED - the redness depends on where the abort falls relative to the escaped write, so the unforced arm's silence is the case's statement order and not a missing assertion"
+}

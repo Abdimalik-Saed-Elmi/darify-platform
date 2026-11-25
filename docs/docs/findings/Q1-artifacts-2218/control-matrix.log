@@ -1,0 +1,197 @@
+run 01/20  old+oldtest     exit    0  4/4  THE CASE: passed  2631ms
+run 01/20  q1+newtest      exit    1  2/4  THE CASE: passed  2782ms
+run 01/20  fixed+oldtest   exit    0  4/4  THE CASE: passed  2677ms
+run 01/20  fixed+newtest   exit    0  4/4  THE CASE: passed  2747ms
+run 01/20  q1+oldtest      exit    1  1/4  THE CASE: failed (BUDGET)  2885ms
+run 01/20  old+newtest     exit    0  4/4  THE CASE: passed  2896ms
+run 02/20  old+oldtest     exit    0  4/4  THE CASE: passed  2657ms
+run 02/20  q1+newtest      exit    1  2/4  THE CASE: passed  2433ms
+run 02/20  fixed+oldtest   exit    0  4/4  THE CASE: passed  2763ms
+run 02/20  fixed+newtest   exit    0  4/4  THE CASE: passed  2895ms
+run 02/20  q1+oldtest      exit    1  1/4  THE CASE: failed (BUDGET)  2465ms
+run 02/20  old+newtest     exit    0  4/4  THE CASE: passed  2690ms
+run 03/20  old+oldtest     exit    1  3/4  THE CASE: failed (BUDGET)  3025ms
+run 03/20  q1+newtest      exit    1  2/4  THE CASE: passed  2556ms
+run 03/20  fixed+oldtest   exit    0  4/4  THE CASE: passed  2651ms
+run 03/20  fixed+newtest   exit    0  4/4  THE CASE: passed  2727ms
+run 03/20  q1+oldtest      exit    1  1/4  THE CASE: failed (BUDGET)  2795ms
+run 03/20  old+newtest     exit    0  4/4  THE CASE: passed  2855ms
+run 04/20  old+oldtest     exit    0  4/4  THE CASE: passed  4730ms
+run 04/20  q1+newtest      exit    1  2/4  THE CASE: passed  2595ms
+run 04/20  fixed+oldtest   exit    0  4/4  THE CASE: passed  2626ms
+run 04/20  fixed+newtest   exit    0  4/4  THE CASE: passed  2663ms
+run 04/20  q1+oldtest      exit    1  1/4  THE CASE: failed (BUDGET)  2543ms
+run 04/20  old+newtest     exit    0  4/4  THE CASE: passed  3487ms
+run 05/20  old+oldtest     exit    0  4/4  THE CASE: passed  2876ms
+run 05/20  q1+newtest      exit    1  2/4  THE CASE: passed  2497ms
+run 05/20  fixed+oldtest   exit    0  4/4  THE CASE: passed  3036ms
+run 05/20  fixed+newtest   exit    0  4/4  THE CASE: passed  2670ms
+run 05/20  q1+oldtest      exit    1  1/4  THE CASE: failed (BUDGET)  2449ms
+run 05/20  old+newtest     exit    0  4/4  THE CASE: passed  2724ms
+run 06/20  old+oldtest     exit    0  4/4  THE CASE: passed  2898ms
+run 06/20  q1+newtest      exit    1  2/4  THE CASE: passed  2438ms
+run 06/20  fixed+oldtest   exit    0  4/4  THE CASE: passed  2965ms
+run 06/20  fixed+newtest   exit    0  4/4  THE CASE: passed  2917ms
+run 06/20  q1+oldtest      exit    1  1/4  THE CASE: failed (BUDGET)  2650ms
+run 06/20  old+newtest     exit    0  4/4  THE CASE: passed  2659ms
+run 07/20  old+oldtest     exit    0  4/4  THE CASE: passed  2761ms
+run 07/20  q1+newtest      exit    1  2/4  THE CASE: passed  2725ms
+run 07/20  fixed+oldtest   exit    0  4/4  THE CASE: passed  2767ms
+run 07/20  fixed+newtest   exit    0  4/4  THE CASE: passed  2779ms
+run 07/20  q1+oldtest      exit    1  1/4  THE CASE: failed (BUDGET)  2620ms
+run 07/20  old+newtest     exit    0  4/4  THE CASE: passed  2889ms
+run 08/20  old+oldtest     exit    0  4/4  THE CASE: passed  2703ms
+run 08/20  q1+newtest      exit    1  2/4  THE CASE: passed  2708ms
+run 08/20  fixed+oldtest   exit    0  4/4  THE CASE: passed  3615ms
+run 08/20  fixed+newtest   exit    0  4/4  THE CASE: passed  3206ms
+run 08/20  q1+oldtest      exit    1  1/4  THE CASE: failed (BUDGET)  2675ms
+run 08/20  old+newtest     exit    0  4/4  THE CASE: passed  3235ms
+run 09/20  old+oldtest     exit    0  4/4  THE CASE: passed  2822ms
+run 09/20  q1+newtest      exit    1  2/4  THE CASE: passed  2561ms
+run 09/20  fixed+oldtest   exit    0  4/4  THE CASE: passed  2858ms
+run 09/20  fixed+newtest   exit    0  4/4  THE CASE: passed  2972ms
+run 09/20  q1+oldtest      exit    1  1/4  THE CASE: failed (BUDGET)  2470ms
+run 09/20  old+newtest     exit    0  4/4  THE CASE: passed  3028ms
+run 10/20  old+oldtest     exit    0  4/4  THE CASE: passed  3001ms
+run 10/20  q1+newtest      exit    1  2/4  THE CASE: passed  2755ms
+run 10/20  fixed+oldtest   exit    0  4/4  THE CASE: passed  3010ms
+run 10/20  fixed+newtest   exit    0  4/4  THE CASE: passed  2801ms
+run 10/20  q1+oldtest      exit    1  1/4  THE CASE: failed (BUDGET)  2641ms
+run 10/20  old+newtest     exit    0  4/4  THE CASE: passed  2809ms
+run 11/20  old+oldtest     exit    0  4/4  THE CASE: passed  2859ms
+run 11/20  q1+newtest      exit    1  2/4  THE CASE: passed  2759ms
+run 11/20  fixed+oldtest   exit    0  4/4  THE CASE: passed  2842ms
+run 11/20  fixed+newtest   exit    0  4/4  THE CASE: passed  3106ms
+run 11/20  q1+oldtest      exit    1  1/4  THE CASE: failed (BUDGET)  2711ms
+run 11/20  old+newtest     exit    0  4/4  THE CASE: passed  3050ms
+run 12/20  old+oldtest     exit    0  4/4  THE CASE: passed  2855ms
+run 12/20  q1+newtest      exit    1  2/4  THE CASE: passed  2537ms
+run 12/20  fixed+oldtest   exit    0  4/4  THE CASE: passed  2985ms
+run 12/20  fixed+newtest   exit    0  4/4  THE CASE: passed  2802ms
+run 12/20  q1+oldtest      exit    1  1/4  THE CASE: failed (BUDGET)  2592ms
+run 12/20  old+newtest     exit    0  4/4  THE CASE: passed  3996ms
+run 13/20  old+oldtest     exit    0  4/4  THE CASE: passed  3006ms
+run 13/20  q1+newtest      exit    1  2/4  THE CASE: passed  2660ms
+run 13/20  fixed+oldtest   exit    0  4/4  THE CASE: passed  2717ms
+run 13/20  fixed+newtest   exit    0  4/4  THE CASE: passed  3116ms
+run 13/20  q1+oldtest      exit    1  1/4  THE CASE: failed (BUDGET)  2698ms
+run 13/20  old+newtest     exit    0  4/4  THE CASE: passed  3010ms
+run 14/20  old+oldtest     exit    0  4/4  THE CASE: passed  2728ms
+run 14/20  q1+newtest      exit    1  2/4  THE CASE: passed  2571ms
+run 14/20  fixed+oldtest   exit    0  4/4  THE CASE: passed  3094ms
+run 14/20  fixed+newtest   exit    0  4/4  THE CASE: passed  2858ms
+run 14/20  q1+oldtest      exit    1  1/4  THE CASE: failed (BUDGET)  2683ms
+run 14/20  old+newtest     exit    0  4/4  THE CASE: passed  2532ms
+run 15/20  old+oldtest     exit    0  4/4  THE CASE: passed  2999ms
+run 15/20  q1+newtest      exit    1  2/4  THE CASE: passed  2737ms
+run 15/20  fixed+oldtest   exit    0  4/4  THE CASE: passed  3150ms
+run 15/20  fixed+newtest   exit    0  4/4  THE CASE: passed  2878ms
+run 15/20  q1+oldtest      exit    1  1/4  THE CASE: failed (BUDGET)  2629ms
+run 15/20  old+newtest     exit    0  4/4  THE CASE: passed  2893ms
+run 16/20  old+oldtest     exit    0  4/4  THE CASE: passed  3402ms
+run 16/20  q1+newtest      exit    1  2/4  THE CASE: passed  2549ms
+run 16/20  fixed+oldtest   exit    0  4/4  THE CASE: passed  2785ms
+run 16/20  fixed+newtest   exit    0  4/4  THE CASE: passed  2832ms
+run 16/20  q1+oldtest      exit    1  1/4  THE CASE: failed (BUDGET)  2521ms
+run 16/20  old+newtest     exit    0  4/4  THE CASE: passed  2678ms
+run 17/20  old+oldtest     exit    0  4/4  THE CASE: passed  3174ms
+run 17/20  q1+newtest      exit    1  2/4  THE CASE: passed  2572ms
+run 17/20  fixed+oldtest   exit    0  4/4  THE CASE: passed  2854ms
+run 17/20  fixed+newtest   exit    0  4/4  THE CASE: passed  2729ms
+run 17/20  q1+oldtest      exit    1  1/4  THE CASE: failed (BUDGET)  2936ms
+run 17/20  old+newtest     exit    0  4/4  THE CASE: passed  2929ms
+run 18/20  old+oldtest     exit    0  4/4  THE CASE: passed  2736ms
+run 18/20  q1+newtest      exit    1  2/4  THE CASE: passed  2647ms
+run 18/20  fixed+oldtest   exit    0  4/4  THE CASE: passed  2826ms
+run 18/20  fixed+newtest   exit    0  4/4  THE CASE: passed  2750ms
+run 18/20  q1+oldtest      exit    1  1/4  THE CASE: failed (BUDGET)  2513ms
+run 18/20  old+newtest     exit    0  4/4  THE CASE: passed  2921ms
+run 19/20  old+oldtest     exit    0  4/4  THE CASE: passed  2777ms
+run 19/20  q1+newtest      exit    1  2/4  THE CASE: passed  2500ms
+run 19/20  fixed+oldtest   exit    0  4/4  THE CASE: passed  2787ms
+run 19/20  fixed+newtest   exit    0  4/4  THE CASE: passed  2899ms
+run 19/20  q1+oldtest      exit    1  1/4  THE CASE: failed (BUDGET)  2655ms
+run 19/20  old+newtest     exit    0  4/4  THE CASE: passed  2728ms
+run 20/20  old+oldtest     exit    0  4/4  THE CASE: passed  2853ms
+run 20/20  q1+newtest      exit    1  2/4  THE CASE: passed  2684ms
+run 20/20  fixed+oldtest   exit    0  4/4  THE CASE: passed  2755ms
+run 20/20  fixed+newtest   exit    0  4/4  THE CASE: passed  2672ms
+run 20/20  q1+oldtest      exit    1  1/4  THE CASE: failed (BUDGET)  2720ms
+run 20/20  old+newtest     exit    0  4/4  THE CASE: passed  2780ms
+
+{
+  "arms": {
+    "old+oldtest": {
+      "note": "the 14:18 measurement, repeated today - the owner's control",
+      "runs": 20,
+      "void": 0,
+      "casePassed": 19,
+      "caseFailed": 1,
+      "failureShapes": {
+        "BUDGET": 1
+      },
+      "otherCaseFailures": 0,
+      "meanMs": 2975,
+      "firstFailureMessage": "PrismaClientKnownRequestError:  | Invalid `tx.booksRepostGuard.updateMany()` invocation in | C:\\dev\\sukaan-wt\\q1-build\\apps\\api\\src\\services\\books\\repost-guard.ts:111:44 |  |   108  * interleaving with it. |   109  */"
+    },
+    "q1+newtest": {
+      "note": "the 17:18 20-of-20, repeated today",
+      "runs": 20,
+      "void": 0,
+      "casePassed": 20,
+      "caseFailed": 0,
+      "failureShapes": {},
+      "otherCaseFailures": 40,
+      "meanMs": 2613,
+      "firstFailureMessage": null
+    },
+    "fixed+oldtest": {
+      "note": "the owner's second run: new code against the OLD assertion",
+      "runs": 20,
+      "void": 0,
+      "casePassed": 20,
+      "caseFailed": 0,
+      "failureShapes": {},
+      "otherCaseFailures": 0,
+      "meanMs": 2888,
+      "firstFailureMessage": null
+    },
+    "fixed+newtest": {
+      "note": "what is actually proposed to land",
+      "runs": 20,
+      "void": 0,
+      "casePassed": 20,
+      "caseFailed": 0,
+      "failureShapes": {},
+      "otherCaseFailures": 0,
+      "meanMs": 2851,
+      "firstFailureMessage": null
+    },
+    "q1+oldtest": {
+      "note": "the as-committed default (no retry) against the old assertion",
+      "runs": 20,
+      "void": 0,
+      "casePassed": 0,
+      "caseFailed": 20,
+      "failureShapes": {
+        "BUDGET": 20
+      },
+      "otherCaseFailures": 40,
+      "meanMs": 2643,
+      "firstFailureMessage": "PrismaClientKnownRequestError:  | Invalid `tx.booksRepostGuard.updateMany()` invocation in | C:\\dev\\sukaan-wt\\q1-build\\apps\\api\\src\\services\\books\\repost-guard.ts:111:44 |  |   108  * interleaving with it. |   109  */"
+    },
+    "old+newtest": {
+      "note": "the old constant against the new assertion",
+      "runs": 20,
+      "void": 0,
+      "casePassed": 20,
+      "caseFailed": 0,
+      "failureShapes": {},
+      "otherCaseFailures": 0,
+      "meanMs": 2939,
+      "firstFailureMessage": null
+    }
+  },
+  "voidRuns": 0,
+  "workingTreeRestored": true
+}

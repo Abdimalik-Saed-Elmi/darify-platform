@@ -1,0 +1,379 @@
+{
+  "question": "Does the rewritten case still have teeth? Plant the defect in the INVARIANT - let an uncommitted attempt's work reach the database (owner, 18:15)",
+  "theDefect": "inside the raced transaction, await tx.booksRepostGuard.updateMany({ where: { id: probe }, data: { version: { increment: 1 } } }); becomes await prisma.booksRepostGuard.updateMany({ where: { id: probe }, data: { version: { increment: 1 } } });",
+  "whyThreeArms": "the defect is only observable when an attempt was aborted; 'abort' is the negative control that proves the redness comes from the escaped write and not from forcing the abort",
+  "runnerUnderTest": {
+    "file": "apps/api/src/services/financial/cash-and-bank-posting.service.ts",
+    "blobHash": "ff20c137f6289ebffe1fae327efb534f56321abd"
+  },
+  "mongoUrl": "mongodb://127.0.0.1:27197/?replicaSet=rs0&directConnection=true",
+  "runsPerArm": 10,
+  "arms": {
+    "escape": {
+      "prediction": "RED on the runs where a real conflict happened - the defect alone, not forced",
+      "requirement": "some-red",
+      "runs": 10,
+      "red": 0,
+      "green": 10,
+      "void": 0,
+      "predictionHeld": false,
+      "firstRedMessage": null
+    },
+    "escape+abort": {
+      "prediction": "RED on EVERY run - an uncommitted attempt's work is certain to have reached the database",
+      "requirement": "all-red",
+      "runs": 10,
+      "red": 10,
+      "green": 0,
+      "void": 0,
+      "predictionHeld": true,
+      "firstRedMessage": "AssertionError: expected 4 to be 2 // Object.is equality |     at C:\\dev\\sukaan-wt\\q1-build\\apps\\api\\src\\services\\books\\repost-guard.mongo.test.ts:269:36 |     at file:///C:/dev/sukaan-wt/q1-build/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+    },
+    "abort": {
+      "prediction": "GREEN on every run - the negative control: an aborted attempt whose work was rolled back with it",
+      "requirement": "all-green",
+      "runs": 10,
+      "red": 0,
+      "green": 10,
+      "void": 0,
+      "predictionHeld": true,
+      "firstRedMessage": null
+    }
+  },
+  "testFileRestored": true,
+  "hashBefore": "58f2e816c41882d3667727084a09adf0963e524b",
+  "hashAfter": "58f2e816c41882d3667727084a09adf0963e524b",
+  "verdict": "REFUTED - at least one prediction did not hold; read the arms",
+  "perRun": [
+    {
+      "arm": "escape",
+      "n": 1,
+      "exit": 0,
+      "ms": 3860,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "passed",
+      "message": null
+    },
+    {
+      "arm": "escape+abort",
+      "n": 1,
+      "exit": 1,
+      "ms": 3895,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "failed",
+      "message": "AssertionError: expected 4 to be 2 // Object.is equality |     at C:\\dev\\sukaan-wt\\q1-build\\apps\\api\\src\\services\\books\\repost-guard.mongo.test.ts:269:36 |     at file:///C:/dev/sukaan-wt/q1-build/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+    },
+    {
+      "arm": "abort",
+      "n": 1,
+      "exit": 0,
+      "ms": 4020,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "passed",
+      "message": null
+    },
+    {
+      "arm": "escape",
+      "n": 2,
+      "exit": 0,
+      "ms": 4422,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "passed",
+      "message": null
+    },
+    {
+      "arm": "escape+abort",
+      "n": 2,
+      "exit": 1,
+      "ms": 3793,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "failed",
+      "message": "AssertionError: expected 4 to be 2 // Object.is equality |     at C:\\dev\\sukaan-wt\\q1-build\\apps\\api\\src\\services\\books\\repost-guard.mongo.test.ts:269:36 |     at file:///C:/dev/sukaan-wt/q1-build/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+    },
+    {
+      "arm": "abort",
+      "n": 2,
+      "exit": 0,
+      "ms": 4199,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "passed",
+      "message": null
+    },
+    {
+      "arm": "escape",
+      "n": 3,
+      "exit": 0,
+      "ms": 4410,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "passed",
+      "message": null
+    },
+    {
+      "arm": "escape+abort",
+      "n": 3,
+      "exit": 1,
+      "ms": 5202,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "failed",
+      "message": "AssertionError: expected 4 to be 2 // Object.is equality |     at C:\\dev\\sukaan-wt\\q1-build\\apps\\api\\src\\services\\books\\repost-guard.mongo.test.ts:269:36 |     at file:///C:/dev/sukaan-wt/q1-build/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+    },
+    {
+      "arm": "abort",
+      "n": 3,
+      "exit": 0,
+      "ms": 8471,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "passed",
+      "message": null
+    },
+    {
+      "arm": "escape",
+      "n": 4,
+      "exit": 0,
+      "ms": 4747,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "passed",
+      "message": null
+    },
+    {
+      "arm": "escape+abort",
+      "n": 4,
+      "exit": 1,
+      "ms": 4289,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "failed",
+      "message": "AssertionError: expected 4 to be 2 // Object.is equality |     at C:\\dev\\sukaan-wt\\q1-build\\apps\\api\\src\\services\\books\\repost-guard.mongo.test.ts:269:36 |     at file:///C:/dev/sukaan-wt/q1-build/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+    },
+    {
+      "arm": "abort",
+      "n": 4,
+      "exit": 0,
+      "ms": 3515,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "passed",
+      "message": null
+    },
+    {
+      "arm": "escape",
+      "n": 5,
+      "exit": 0,
+      "ms": 6874,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "passed",
+      "message": null
+    },
+    {
+      "arm": "escape+abort",
+      "n": 5,
+      "exit": 1,
+      "ms": 5534,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "failed",
+      "message": "AssertionError: expected 4 to be 2 // Object.is equality |     at C:\\dev\\sukaan-wt\\q1-build\\apps\\api\\src\\services\\books\\repost-guard.mongo.test.ts:269:36 |     at file:///C:/dev/sukaan-wt/q1-build/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+    },
+    {
+      "arm": "abort",
+      "n": 5,
+      "exit": 0,
+      "ms": 5123,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "passed",
+      "message": null
+    },
+    {
+      "arm": "escape",
+      "n": 6,
+      "exit": 0,
+      "ms": 4042,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "passed",
+      "message": null
+    },
+    {
+      "arm": "escape+abort",
+      "n": 6,
+      "exit": 1,
+      "ms": 4409,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "failed",
+      "message": "AssertionError: expected 4 to be 2 // Object.is equality |     at C:\\dev\\sukaan-wt\\q1-build\\apps\\api\\src\\services\\books\\repost-guard.mongo.test.ts:269:36 |     at file:///C:/dev/sukaan-wt/q1-build/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+    },
+    {
+      "arm": "abort",
+      "n": 6,
+      "exit": 0,
+      "ms": 4577,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "passed",
+      "message": null
+    },
+    {
+      "arm": "escape",
+      "n": 7,
+      "exit": 0,
+      "ms": 3399,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "passed",
+      "message": null
+    },
+    {
+      "arm": "escape+abort",
+      "n": 7,
+      "exit": 1,
+      "ms": 3273,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "failed",
+      "message": "AssertionError: expected 4 to be 2 // Object.is equality |     at C:\\dev\\sukaan-wt\\q1-build\\apps\\api\\src\\services\\books\\repost-guard.mongo.test.ts:269:36 |     at file:///C:/dev/sukaan-wt/q1-build/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+    },
+    {
+      "arm": "abort",
+      "n": 7,
+      "exit": 0,
+      "ms": 5160,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "passed",
+      "message": null
+    },
+    {
+      "arm": "escape",
+      "n": 8,
+      "exit": 0,
+      "ms": 4360,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "passed",
+      "message": null
+    },
+    {
+      "arm": "escape+abort",
+      "n": 8,
+      "exit": 1,
+      "ms": 3917,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "failed",
+      "message": "AssertionError: expected 4 to be 2 // Object.is equality |     at C:\\dev\\sukaan-wt\\q1-build\\apps\\api\\src\\services\\books\\repost-guard.mongo.test.ts:269:36 |     at file:///C:/dev/sukaan-wt/q1-build/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+    },
+    {
+      "arm": "abort",
+      "n": 8,
+      "exit": 0,
+      "ms": 3869,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "passed",
+      "message": null
+    },
+    {
+      "arm": "escape",
+      "n": 9,
+      "exit": 0,
+      "ms": 4388,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "passed",
+      "message": null
+    },
+    {
+      "arm": "escape+abort",
+      "n": 9,
+      "exit": 1,
+      "ms": 4319,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "failed",
+      "message": "AssertionError: expected 4 to be 2 // Object.is equality |     at C:\\dev\\sukaan-wt\\q1-build\\apps\\api\\src\\services\\books\\repost-guard.mongo.test.ts:269:36 |     at file:///C:/dev/sukaan-wt/q1-build/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+    },
+    {
+      "arm": "abort",
+      "n": 9,
+      "exit": 0,
+      "ms": 4046,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "passed",
+      "message": null
+    },
+    {
+      "arm": "escape",
+      "n": 10,
+      "exit": 0,
+      "ms": 2889,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "passed",
+      "message": null
+    },
+    {
+      "arm": "escape+abort",
+      "n": 10,
+      "exit": 1,
+      "ms": 3027,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "failed",
+      "message": "AssertionError: expected 4 to be 2 // Object.is equality |     at C:\\dev\\sukaan-wt\\q1-build\\apps\\api\\src\\services\\books\\repost-guard.mongo.test.ts:269:36 |     at file:///C:/dev/sukaan-wt/q1-build/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+    },
+    {
+      "arm": "abort",
+      "n": 10,
+      "exit": 0,
+      "ms": 2837,
+      "void": null,
+      "total": 4,
+      "pending": 0,
+      "theCase": "passed",
+      "message": null
+    }
+  ]
+}

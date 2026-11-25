@@ -300,7 +300,16 @@ export async function withCashAndBankTransaction<T>(
   options: { client?: TransactionRunner; maxAttempts?: number; budgetMs?: number } = {},
 ): Promise<T> {
   const client = options.client ?? (prisma as unknown as TransactionRunner);
-  const maxAttempts = options.maxAttempts ?? 1;
+  /*
+   * THE DEFAULT IS THE NAMED CONSTANT. It said `?? 1` in the 17:18 build, which meant the runner
+   * made NO retry at all unless a caller asked for one by hand - the opposite of what the constant
+   * beside it promises, and the whole of the 59-test money failure that refused that build:
+   * `takeNextNumber` raises P2034 on a first attempt BY DESIGN and relies on this re-run to issue
+   * every invoice, receipt and journal number. The budget was never reached and never involved;
+   * those tests run in 16-67ms against a 1000ms clock. One number, in one place - and the place
+   * that reads it is this line.
+   */
+  const maxAttempts = options.maxAttempts ?? CASH_AND_BANK_RETRY_MAX_ATTEMPTS;
   const budgetMs = options.budgetMs ?? CASH_AND_BANK_RETRY_BUDGET_MS;
   const startedAt = Date.now();
   for (let attempt = 1; ; attempt++) {

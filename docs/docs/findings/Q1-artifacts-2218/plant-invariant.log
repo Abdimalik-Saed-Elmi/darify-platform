@@ -1,0 +1,67 @@
+run 01/10  escape         THE CASE: PASSED  3860ms
+run 01/10  escape+abort   THE CASE: FAILED  3895ms
+run 01/10  abort          THE CASE: PASSED  4020ms
+run 02/10  escape         THE CASE: PASSED  4422ms
+run 02/10  escape+abort   THE CASE: FAILED  3793ms
+run 02/10  abort          THE CASE: PASSED  4199ms
+run 03/10  escape         THE CASE: PASSED  4410ms
+run 03/10  escape+abort   THE CASE: FAILED  5202ms
+run 03/10  abort          THE CASE: PASSED  8471ms
+run 04/10  escape         THE CASE: PASSED  4747ms
+run 04/10  escape+abort   THE CASE: FAILED  4289ms
+run 04/10  abort          THE CASE: PASSED  3515ms
+run 05/10  escape         THE CASE: PASSED  6874ms
+run 05/10  escape+abort   THE CASE: FAILED  5534ms
+run 05/10  abort          THE CASE: PASSED  5123ms
+run 06/10  escape         THE CASE: PASSED  4042ms
+run 06/10  escape+abort   THE CASE: FAILED  4409ms
+run 06/10  abort          THE CASE: PASSED  4577ms
+run 07/10  escape         THE CASE: PASSED  3399ms
+run 07/10  escape+abort   THE CASE: FAILED  3273ms
+run 07/10  abort          THE CASE: PASSED  5160ms
+run 08/10  escape         THE CASE: PASSED  4360ms
+run 08/10  escape+abort   THE CASE: FAILED  3917ms
+run 08/10  abort          THE CASE: PASSED  3869ms
+run 09/10  escape         THE CASE: PASSED  4388ms
+run 09/10  escape+abort   THE CASE: FAILED  4319ms
+run 09/10  abort          THE CASE: PASSED  4046ms
+run 10/10  escape         THE CASE: PASSED  2889ms
+run 10/10  escape+abort   THE CASE: FAILED  3027ms
+run 10/10  abort          THE CASE: PASSED  2837ms
+
+{
+  "arms": {
+    "escape": {
+      "prediction": "RED on the runs where a real conflict happened - the defect alone, not forced",
+      "requirement": "some-red",
+      "runs": 10,
+      "red": 0,
+      "green": 10,
+      "void": 0,
+      "predictionHeld": false,
+      "firstRedMessage": null
+    },
+    "escape+abort": {
+      "prediction": "RED on EVERY run - an uncommitted attempt's work is certain to have reached the database",
+      "requirement": "all-red",
+      "runs": 10,
+      "red": 10,
+      "green": 0,
+      "void": 0,
+      "predictionHeld": true,
+      "firstRedMessage": "AssertionError: expected 4 to be 2 // Object.is equality |     at C:\\dev\\sukaan-wt\\q1-build\\apps\\api\\src\\services\\books\\repost-guard.mongo.test.ts:269:36 |     at file:///C:/dev/sukaan-wt/q1-build/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20"
+    },
+    "abort": {
+      "prediction": "GREEN on every run - the negative control: an aborted attempt whose work was rolled back with it",
+      "requirement": "all-green",
+      "runs": 10,
+      "red": 0,
+      "green": 10,
+      "void": 0,
+      "predictionHeld": true,
+      "firstRedMessage": null
+    }
+  },
+  "testFileRestored": true,
+  "verdict": "REFUTED - at least one prediction did not hold; read the arms"
+}
