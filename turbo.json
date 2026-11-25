@@ -2,7 +2,20 @@
   "$schema": "https://turbo.build/schema.json",
   "ui": "stream",
   "globalEnv": ["NODE_ENV", "CI"],
-  "globalPassThroughEnv": ["DATABASE_URL", "POSTGRES_URL", "MONGO_URL", "MONGODB_URI"],
+  // Turbo 2 runs in strict env mode: a variable not declared here does not reach a task, so
+  // setting one in the workflow step is not enough. The four per-suite mongo switches are
+  // passThrough and not `globalEnv` on purpose - `globalEnv` would make their values part of
+  // every task's cache key, and a gate task must not be cacheable at all (ADR-053).
+  "globalPassThroughEnv": [
+    "DATABASE_URL",
+    "POSTGRES_URL",
+    "MONGO_URL",
+    "MONGODB_URI",
+    "TIER2_INDEX_TEST_URL",
+    "ASSOC_MONGO_TEST_URL",
+    "TITLE_TEST_URL",
+    "RESERVATION_LINK_TEST_DB"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

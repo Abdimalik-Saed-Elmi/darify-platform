@@ -217,6 +217,43 @@ jobs:
           POSTGRES_URL: ${{ env.POSTGRES_URL }}
           MONGO_URL: ${{ env.MONGO_URL }}
           MONGODB_URI: ${{ env.MONGO_URL }}
+          #
+          # TICKET 12 - THE 28 MONGO SUITES GET THEIR OWN SWITCHES, DECLARED (25 November 2026).
+          #
+          # Run 45585001302 reported "28 mongo suite(s) RAN NOTHING and this run did not declare
+          # --no-mongo", plus two partly skipped. `--no-mongo` would have turned that step green in
+          # one word. It has been refused three times now - at 13:30, in link 4, and here - because
+          # a suite that skips is not a suite that passed.
+          #
+          # MEASURED, not copied from the brief: 30 files match src/**/*.mongo.test.ts in apps/api
+          # at 54918df9, and every one of them is gated on exactly one of these switches -
+          # TIER2_INDEX_TEST_URL 26, ASSOC_MONGO_TEST_URL 3, TITLE_TEST_URL 1. (The brief said 27
+          # TIER2 and counted reservation-link twice; RESERVATION_LINK_TEST_DB is not a gate at all,
+          # it is a database-NAME override on one of the 26, with a default.)
+          #
+          # THE URL SHAPES ARE THE SUITES' OWN AND THEY ARE NOT THE SAME. Each suite guards itself
+          # with a regular expression so it can never touch anything but a local throwaway, and the
+          # regexes differ:
+          #   TIER2_INDEX_TEST_URL  /^mongodb:\/\/127\.0\.0\.1:\d+\//                 - no database in the path;
+          #                                                                        each suite names its own
+          #                                                                        (bill-index.mongo.test.ts:19)
+          #   TITLE_TEST_URL        the same shape                              (double-sale.mongo.test.ts:12)
+          #   ASSOC_MONGO_TEST_URL  /^mongodb:\/\/127\.0\.0\.1:\d+\/[a-z0-9_]+_test\?/  - a database name is
+          #                                                                        REQUIRED and must end _test,
+          #                                                                        and a "?" must follow
+          #                                                                        (association.mongo.test.ts:15)
+          #
+          # 127.0.0.1 AND NOT localhost, DELIBERATELY: those regexes require the literal four
+          # octets. MONGO_URL above says localhost and would match none of them - which is exactly
+          # how 28 suites ran nothing while a mongod was up and answering on the same port. The
+          # replica set is initiated with host "localhost:27017" (see the step above), so
+          # directConnection=true is what lets a 127.0.0.1 client reach a member advertised under
+          # another name - and it is the spelling every one of these suites documents in its own
+          # header comment.
+          TIER2_INDEX_TEST_URL: mongodb://127.0.0.1:27017/?replicaSet=rs0&directConnection=true
+          TITLE_TEST_URL: mongodb://127.0.0.1:27017/?replicaSet=rs0&directConnection=true
+          ASSOC_MONGO_TEST_URL: mongodb://127.0.0.1:27017/assoc_ci_test?replicaSet=rs0&directConnection=true
+          RESERVATION_LINK_TEST_DB: b19_pm_reservation_link_ci_test
         run: pnpm exec turbo run test --force
 
       - name: Build
