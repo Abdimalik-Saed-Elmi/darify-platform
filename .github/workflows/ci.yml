@@ -293,6 +293,19 @@ jobs:
       - name: Gate - and the plant proves the DIST check would notice
         run: node scripts/prove-no-dist-tests-undeclared.mjs
 
+      # `psql -f <file>` WITHOUT ON_ERROR_STOP=1 EXITS 0 WHILE PRINTING `ROLLBACK` - measured on a
+      # real PostgreSQL 16.16 on 25 November 2026: one statement of a 230-line single-transaction
+      # file failed, the transaction rolled back, and psql reported success on a total no-op. Both
+      # psql calls in this workflow are correct today; this keeps the next one correct. The check
+      # reads every `run:` block of every workflow file and refuses a psql call that can execute
+      # more than one statement (-f, a -c holding `;`, SQL on stdin) without the flag. Its reach is
+      # the run blocks only: a psql call inside a script a step invokes is NOT seen.
+      - name: Gate - a psql call that can roll back stops on the first error
+        run: node scripts/check-psql-stops-on-error.mjs
+
+      - name: Gate - and the plant proves the PSQL check would notice
+        run: node scripts/prove-psql-stops-on-error.mjs
+
       - name: Gate - the money-verdict list covers the schema (Python, until ticket 34)
         run: |
           set -euo pipefail
