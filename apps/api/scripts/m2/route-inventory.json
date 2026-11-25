@@ -1,0 +1,1603 @@
+{
+  "gate": "m2-route-inventory",
+  "ran": true,
+  "takenAt": "2026-11-25T11:31:35.885Z",
+  "totals": {
+    "registrations": 980,
+    "byMethod": {
+      "GET": 452,
+      "POST": 323,
+      "PUT": 102,
+      "DELETE": 76,
+      "PATCH": 27
+    },
+    "reads": 452,
+    "writes": 528,
+    "readGroups": 100
+  },
+  "mountsThatFailedToLoad": [],
+  "groups": [
+    {
+      "group": "admin/financial",
+      "reads": 28,
+      "paths": [
+        "GET /api/v1/admin/financial/accounts",
+        "GET /api/v1/admin/financial/accounts/:accountId",
+        "GET /api/v1/admin/financial/bank-deposits",
+        "GET /api/v1/admin/financial/invoices",
+        "GET /api/v1/admin/financial/invoices/:invoiceId",
+        "GET /api/v1/admin/financial/invoices/:invoiceId/reminder-context",
+        "GET /api/v1/admin/financial/invoices/:invoiceId/waafi-status/:referenceId",
+        "GET /api/v1/admin/financial/invoices/bulk-generate/preview",
+        "GET /api/v1/admin/financial/invoices/kpis",
+        "GET /api/v1/admin/financial/owner-invoice-payments",
+        "GET /api/v1/admin/financial/owner-invoice-payments/:paymentId",
+        "GET /api/v1/admin/financial/owner-invoice-payments/:paymentId/message-context",
+        "GET /api/v1/admin/financial/owner-invoices",
+        "GET /api/v1/admin/financial/owner-invoices/:ownerInvoiceId",
+        "GET /api/v1/admin/financial/owner-invoices/:ownerInvoiceId/message-context",
+        "GET /api/v1/admin/financial/owner-invoices/draft",
+        "GET /api/v1/admin/financial/owner-invoices/generate/preview",
+        "GET /api/v1/admin/financial/owner-invoices/kpis",
+        "GET /api/v1/admin/financial/owner-payments",
+        "GET /api/v1/admin/financial/payment-methods",
+        "GET /api/v1/admin/financial/payments",
+        "GET /api/v1/admin/financial/payments/:paymentId",
+        "GET /api/v1/admin/financial/payments/:paymentId/receipt-context",
+        "GET /api/v1/admin/financial/tenants/:tenantId/payment-context",
+        "GET /api/v1/admin/financial/utility-charges",
+        "GET /api/v1/admin/financial/utility-charges/report",
+        "GET /api/v1/admin/financial/utility-charges/units",
+        "GET /api/v1/admin/financial/waafipay/availability"
+      ]
+    },
+    {
+      "group": "manager/financial",
+      "reads": 28,
+      "paths": [
+        "GET /api/v1/manager/financial/accounts",
+        "GET /api/v1/manager/financial/accounts/:accountId",
+        "GET /api/v1/manager/financial/bank-deposits",
+        "GET /api/v1/manager/financial/invoices",
+        "GET /api/v1/manager/financial/invoices/:invoiceId",
+        "GET /api/v1/manager/financial/invoices/:invoiceId/reminder-context",
+        "GET /api/v1/manager/financial/invoices/:invoiceId/waafi-status/:referenceId",
+        "GET /api/v1/manager/financial/invoices/bulk-generate/preview",
+        "GET /api/v1/manager/financial/invoices/kpis",
+        "GET /api/v1/manager/financial/owner-invoice-payments",
+        "GET /api/v1/manager/financial/owner-invoice-payments/:paymentId",
+        "GET /api/v1/manager/financial/owner-invoice-payments/:paymentId/message-context",
+        "GET /api/v1/manager/financial/owner-invoices",
+        "GET /api/v1/manager/financial/owner-invoices/:ownerInvoiceId",
+        "GET /api/v1/manager/financial/owner-invoices/:ownerInvoiceId/message-context",
+        "GET /api/v1/manager/financial/owner-invoices/draft",
+        "GET /api/v1/manager/financial/owner-invoices/generate/preview",
+        "GET /api/v1/manager/financial/owner-invoices/kpis",
+        "GET /api/v1/manager/financial/owner-payments",
+        "GET /api/v1/manager/financial/payment-methods",
+        "GET /api/v1/manager/financial/payments",
+        "GET /api/v1/manager/financial/payments/:paymentId",
+        "GET /api/v1/manager/financial/payments/:paymentId/receipt-context",
+        "GET /api/v1/manager/financial/tenants/:tenantId/payment-context",
+        "GET /api/v1/manager/financial/utility-charges",
+        "GET /api/v1/manager/financial/utility-charges/report",
+        "GET /api/v1/manager/financial/utility-charges/units",
+        "GET /api/v1/manager/financial/waafipay/availability"
+      ]
+    },
+    {
+      "group": "admin/reports",
+      "reads": 23,
+      "paths": [
+        "GET /api/v1/admin/reports/account-statement",
+        "GET /api/v1/admin/reports/building-performance",
+        "GET /api/v1/admin/reports/communication/rent-reminder-effectiveness",
+        "GET /api/v1/admin/reports/communication/sms-by-building",
+        "GET /api/v1/admin/reports/communication/sms-delivery",
+        "GET /api/v1/admin/reports/communication/sms-export",
+        "GET /api/v1/admin/reports/communication/sms-failed",
+        "GET /api/v1/admin/reports/dashboard-financials",
+        "GET /api/v1/admin/reports/expense-analysis",
+        "GET /api/v1/admin/reports/expenses",
+        "GET /api/v1/admin/reports/lease-analytics",
+        "GET /api/v1/admin/reports/maintenance-costs",
+        "GET /api/v1/admin/reports/maintenance-summary",
+        "GET /api/v1/admin/reports/monthly-income",
+        "GET /api/v1/admin/reports/occupancy",
+        "GET /api/v1/admin/reports/occupancy-vacancy",
+        "GET /api/v1/admin/reports/outstanding",
+        "GET /api/v1/admin/reports/overdue",
+        "GET /api/v1/admin/reports/rent-collection",
+        "GET /api/v1/admin/reports/stock-valuation",
+        "GET /api/v1/admin/reports/tenant-history",
+        "GET /api/v1/admin/reports/tenant-statement",
+        "GET /api/v1/admin/reports/utility-profit"
+      ]
+    },
+    {
+      "group": "manager/reports",
+      "reads": 23,
+      "paths": [
+        "GET /api/v1/manager/reports/account-statement",
+        "GET /api/v1/manager/reports/building-performance",
+        "GET /api/v1/manager/reports/communication/rent-reminder-effectiveness",
+        "GET /api/v1/manager/reports/communication/sms-by-building",
+        "GET /api/v1/manager/reports/communication/sms-delivery",
+        "GET /api/v1/manager/reports/communication/sms-export",
+        "GET /api/v1/manager/reports/communication/sms-failed",
+        "GET /api/v1/manager/reports/dashboard-financials",
+        "GET /api/v1/manager/reports/expense-analysis",
+        "GET /api/v1/manager/reports/expenses",
+        "GET /api/v1/manager/reports/lease-analytics",
+        "GET /api/v1/manager/reports/maintenance-costs",
+        "GET /api/v1/manager/reports/maintenance-summary",
+        "GET /api/v1/manager/reports/monthly-income",
+        "GET /api/v1/manager/reports/occupancy",
+        "GET /api/v1/manager/reports/occupancy-vacancy",
+        "GET /api/v1/manager/reports/outstanding",
+        "GET /api/v1/manager/reports/overdue",
+        "GET /api/v1/manager/reports/rent-collection",
+        "GET /api/v1/manager/reports/stock-valuation",
+        "GET /api/v1/manager/reports/tenant-history",
+        "GET /api/v1/manager/reports/tenant-statement",
+        "GET /api/v1/manager/reports/utility-profit"
+      ]
+    },
+    {
+      "group": "admin/accounting",
+      "reads": 17,
+      "paths": [
+        "GET /api/v1/admin/accounting/chart",
+        "GET /api/v1/admin/accounting/journal-entries/:entryId",
+        "GET /api/v1/admin/accounting/ledger-accounts",
+        "GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history",
+        "GET /api/v1/admin/accounting/manual-journals",
+        "GET /api/v1/admin/accounting/opening-balances",
+        "GET /api/v1/admin/accounting/reports/balance-sheet",
+        "GET /api/v1/admin/accounting/reports/expenses",
+        "GET /api/v1/admin/accounting/reports/health-check",
+        "GET /api/v1/admin/accounting/reports/profit-and-loss",
+        "GET /api/v1/admin/accounting/reports/trial-balance",
+        "GET /api/v1/admin/accounting/settings",
+        "GET /api/v1/admin/accounting/split-problems",
+        "GET /api/v1/admin/accounting/system-start/change-preview",
+        "GET /api/v1/admin/accounting/system-start/preview",
+        "GET /api/v1/admin/accounting/tenant-balances",
+        "GET /api/v1/admin/accounting/tenant-receivable"
+      ]
+    },
+    {
+      "group": "admin/hrm",
+      "reads": 17,
+      "paths": [
+        "GET /api/v1/admin/hrm/advances",
+        "GET /api/v1/admin/hrm/advances/:advanceId",
+        "GET /api/v1/admin/hrm/allowances",
+        "GET /api/v1/admin/hrm/allowances/:allowanceId",
+        "GET /api/v1/admin/hrm/deductions",
+        "GET /api/v1/admin/hrm/deductions/:deductionId",
+        "GET /api/v1/admin/hrm/designations",
+        "GET /api/v1/admin/hrm/designations/:designationId",
+        "GET /api/v1/admin/hrm/payrolls",
+        "GET /api/v1/admin/hrm/payrolls/:payrollId",
+        "GET /api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId",
+        "GET /api/v1/admin/hrm/payslips",
+        "GET /api/v1/admin/hrm/payslips/:payslipId",
+        "GET /api/v1/admin/hrm/salary-structures",
+        "GET /api/v1/admin/hrm/salary-structures/:structureId",
+        "GET /api/v1/admin/hrm/staff",
+        "GET /api/v1/admin/hrm/staff/:employeeId"
+      ]
+    },
+    {
+      "group": "admin/sales",
+      "reads": 14,
+      "paths": [
+        "GET /api/v1/admin/sales/buildings/:buildingId/attachments",
+        "GET /api/v1/admin/sales/deals",
+        "GET /api/v1/admin/sales/deals/:dealId",
+        "GET /api/v1/admin/sales/listings",
+        "GET /api/v1/admin/sales/listings/:listingId",
+        "GET /api/v1/admin/sales/title/chains/:chainId",
+        "GET /api/v1/admin/sales/title/chains/:chainId/completeness",
+        "GET /api/v1/admin/sales/title/deals/:dealId/double-sale",
+        "GET /api/v1/admin/sales/title/holds",
+        "GET /api/v1/admin/sales/title/holds/:holdId",
+        "GET /api/v1/admin/sales/title/holds/:holdId/print",
+        "GET /api/v1/admin/sales/title/rules",
+        "GET /api/v1/admin/sales/title/units/:unitId/chain",
+        "GET /api/v1/admin/sales/units/:unitId/inventory-items"
+      ]
+    },
+    {
+      "group": "admin/settings",
+      "reads": 14,
+      "paths": [
+        "GET /api/v1/admin/settings/automation",
+        "GET /api/v1/admin/settings/company-profile",
+        "GET /api/v1/admin/settings/company-profile/timezones",
+        "GET /api/v1/admin/settings/email",
+        "GET /api/v1/admin/settings/email-templates",
+        "GET /api/v1/admin/settings/email-templates/:id",
+        "GET /api/v1/admin/settings/job-demo",
+        "GET /api/v1/admin/settings/lease-terms",
+        "GET /api/v1/admin/settings/notifications",
+        "GET /api/v1/admin/settings/pdf",
+        "GET /api/v1/admin/settings/pdf/context",
+        "GET /api/v1/admin/settings/sms",
+        "GET /api/v1/admin/settings/waafipay",
+        "GET /api/v1/admin/settings/whatsapp"
+      ]
+    },
+    {
+      "group": "admin/associations",
+      "reads": 12,
+      "paths": [
+        "GET /api/v1/admin/associations",
+        "GET /api/v1/admin/associations/:associationId",
+        "GET /api/v1/admin/associations/:associationId/arrears",
+        "GET /api/v1/admin/associations/:associationId/building-attachments",
+        "GET /api/v1/admin/associations/:associationId/levy-payments",
+        "GET /api/v1/admin/associations/:associationId/levy-payments/:levyPaymentId/receipt",
+        "GET /api/v1/admin/associations/:associationId/owners/:personId/statement",
+        "GET /api/v1/admin/associations/:associationId/period-owners",
+        "GET /api/v1/admin/associations/:associationId/reconciliations",
+        "GET /api/v1/admin/associations/:associationId/reconciliations/unresolved",
+        "GET /api/v1/admin/associations/:associationId/statement",
+        "GET /api/v1/admin/associations/buildings/:buildingId/attachments"
+      ]
+    },
+    {
+      "group": "admin/branches",
+      "reads": 11,
+      "paths": [
+        "GET /api/v1/admin/branches",
+        "GET /api/v1/admin/branches/:branchId",
+        "GET /api/v1/admin/branches/:branchId/maintenance-requests",
+        "GET /api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
+        "GET /api/v1/admin/branches/:branchId/report",
+        "GET /api/v1/admin/branches/:branchId/reports",
+        "GET /api/v1/admin/branches/:branchId/reports/summary",
+        "GET /api/v1/admin/branches/:branchId/units",
+        "GET /api/v1/admin/branches/:branchId/units/:unitId",
+        "GET /api/v1/admin/branches/:branchId/users",
+        "GET /api/v1/admin/branches/:branchId/users/:userId"
+      ]
+    },
+    {
+      "group": "admin/pos",
+      "reads": 11,
+      "paths": [
+        "GET /api/v1/admin/pos/catalog",
+        "GET /api/v1/admin/pos/ledger",
+        "GET /api/v1/admin/pos/ledger/:tenantId",
+        "GET /api/v1/admin/pos/products",
+        "GET /api/v1/admin/pos/products/:productId",
+        "GET /api/v1/admin/pos/products/:productId/batches",
+        "GET /api/v1/admin/pos/products/:productId/history",
+        "GET /api/v1/admin/pos/products/categories",
+        "GET /api/v1/admin/pos/sales",
+        "GET /api/v1/admin/pos/sales/:saleId",
+        "GET /api/v1/admin/pos/tenant-units/:tenantId"
+      ]
+    },
+    {
+      "group": "manager/pos",
+      "reads": 11,
+      "paths": [
+        "GET /api/v1/manager/pos/catalog",
+        "GET /api/v1/manager/pos/ledger",
+        "GET /api/v1/manager/pos/ledger/:tenantId",
+        "GET /api/v1/manager/pos/products",
+        "GET /api/v1/manager/pos/products/:productId",
+        "GET /api/v1/manager/pos/products/:productId/batches",
+        "GET /api/v1/manager/pos/products/:productId/history",
+        "GET /api/v1/manager/pos/products/categories",
+        "GET /api/v1/manager/pos/sales",
+        "GET /api/v1/manager/pos/sales/:saleId",
+        "GET /api/v1/manager/pos/tenant-units/:tenantId"
+      ]
+    },
+    {
+      "group": "admin/buildings",
+      "reads": 9,
+      "paths": [
+        "GET /api/v1/admin/buildings",
+        "GET /api/v1/admin/buildings/:buildingId",
+        "GET /api/v1/admin/buildings/:buildingId/businesses",
+        "GET /api/v1/admin/buildings/:buildingId/location",
+        "GET /api/v1/admin/buildings/:buildingId/maintenance-requests",
+        "GET /api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId",
+        "GET /api/v1/admin/buildings/:buildingId/report",
+        "GET /api/v1/admin/buildings/:buildingId/units",
+        "GET /api/v1/admin/buildings/:buildingId/units/:unitId"
+      ]
+    },
+    {
+      "group": "admin/inventory",
+      "reads": 9,
+      "paths": [
+        "GET /api/v1/admin/inventory/categories",
+        "GET /api/v1/admin/inventory/categories/:categoryId",
+        "GET /api/v1/admin/inventory/items",
+        "GET /api/v1/admin/inventory/items/:itemId",
+        "GET /api/v1/admin/inventory/items/:itemId/batches",
+        "GET /api/v1/admin/inventory/items/:itemId/history",
+        "GET /api/v1/admin/inventory/items/:itemId/usages",
+        "GET /api/v1/admin/inventory/items/export",
+        "GET /api/v1/admin/inventory/items/low-stock"
+      ]
+    },
+    {
+      "group": "admin/units",
+      "reads": 9,
+      "paths": [
+        "GET /api/v1/admin/units",
+        "GET /api/v1/admin/units/:unitId",
+        "GET /api/v1/admin/units/:unitId/assignment",
+        "GET /api/v1/admin/units/:unitId/fee-settings",
+        "GET /api/v1/admin/units/:unitId/history",
+        "GET /api/v1/admin/units/:unitId/leases",
+        "GET /api/v1/admin/units/:unitId/ownerships",
+        "GET /api/v1/admin/units/:unitId/reservations",
+        "GET /api/v1/admin/units/:unitId/reservations/links"
+      ]
+    },
+    {
+      "group": "global/settings",
+      "reads": 9,
+      "paths": [
+        "GET /api/v1/global/settings/email-templates",
+        "GET /api/v1/global/settings/email-templates/:id",
+        "GET /api/v1/global/settings/export",
+        "GET /api/v1/global/settings/health",
+        "GET /api/v1/global/settings/integrations/email",
+        "GET /api/v1/global/settings/integrations/sms",
+        "GET /api/v1/global/settings/integrations/waafipay",
+        "GET /api/v1/global/settings/integrations/whatsapp",
+        "GET /api/v1/global/settings/system"
+      ]
+    },
+    {
+      "group": "manager/inventory",
+      "reads": 9,
+      "paths": [
+        "GET /api/v1/manager/inventory/categories",
+        "GET /api/v1/manager/inventory/categories/:categoryId",
+        "GET /api/v1/manager/inventory/items",
+        "GET /api/v1/manager/inventory/items/:itemId",
+        "GET /api/v1/manager/inventory/items/:itemId/batches",
+        "GET /api/v1/manager/inventory/items/:itemId/history",
+        "GET /api/v1/manager/inventory/items/:itemId/usages",
+        "GET /api/v1/manager/inventory/items/export",
+        "GET /api/v1/manager/inventory/items/low-stock"
+      ]
+    },
+    {
+      "group": "manager/buildings",
+      "reads": 8,
+      "paths": [
+        "GET /api/v1/manager/buildings",
+        "GET /api/v1/manager/buildings/:buildingId",
+        "GET /api/v1/manager/buildings/:buildingId/location",
+        "GET /api/v1/manager/buildings/:buildingId/maintenance-requests",
+        "GET /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+        "GET /api/v1/manager/buildings/:buildingId/report",
+        "GET /api/v1/manager/buildings/:buildingId/units",
+        "GET /api/v1/manager/buildings/:buildingId/units/:unitId"
+      ]
+    },
+    {
+      "group": "global/company",
+      "reads": 7,
+      "paths": [
+        "GET /api/v1/global/company/analytics",
+        "GET /api/v1/global/company/analytics/:id",
+        "GET /api/v1/global/company/branches/:id",
+        "GET /api/v1/global/company/get",
+        "GET /api/v1/global/company/get-by-id/:id",
+        "GET /api/v1/global/company/report/:id",
+        "GET /api/v1/global/company/timezones"
+      ]
+    },
+    {
+      "group": "manager/units",
+      "reads": 6,
+      "paths": [
+        "GET /api/v1/manager/units",
+        "GET /api/v1/manager/units/:unitId",
+        "GET /api/v1/manager/units/:unitId/assignment",
+        "GET /api/v1/manager/units/:unitId/fee-settings",
+        "GET /api/v1/manager/units/:unitId/leases",
+        "GET /api/v1/manager/units/:unitId/ownerships"
+      ]
+    },
+    {
+      "group": "utility/settings",
+      "reads": 6,
+      "paths": [
+        "GET /api/v1/utility/settings",
+        "GET /api/v1/utility/settings/email",
+        "GET /api/v1/utility/settings/pdf",
+        "GET /api/v1/utility/settings/pdf/context",
+        "GET /api/v1/utility/settings/sms",
+        "GET /api/v1/utility/settings/whatsapp"
+      ]
+    },
+    {
+      "group": "admin/expenses",
+      "reads": 5,
+      "paths": [
+        "GET /api/v1/admin/expenses",
+        "GET /api/v1/admin/expenses/:expenseId",
+        "GET /api/v1/admin/expenses/categories",
+        "GET /api/v1/admin/expenses/categories/:categoryId",
+        "GET /api/v1/admin/expenses/summary-by-category"
+      ]
+    },
+    {
+      "group": "admin/leases",
+      "reads": 5,
+      "paths": [
+        "GET /api/v1/admin/leases",
+        "GET /api/v1/admin/leases/:leaseId",
+        "GET /api/v1/admin/leases/:leaseId/documents",
+        "GET /api/v1/admin/leases/:leaseId/lease-tenants",
+        "GET /api/v1/admin/leases/:leaseId/schedules"
+      ]
+    },
+    {
+      "group": "admin/owners",
+      "reads": 5,
+      "paths": [
+        "GET /api/v1/admin/owners",
+        "GET /api/v1/admin/owners/:ownerId",
+        "GET /api/v1/admin/owners/:ownerId/ledger",
+        "GET /api/v1/admin/owners/:ownerId/summary",
+        "GET /api/v1/admin/owners/:ownerId/units"
+      ]
+    },
+    {
+      "group": "global/audit-logs",
+      "reads": 5,
+      "paths": [
+        "GET /api/v1/global/audit-logs",
+        "GET /api/v1/global/audit-logs/:id",
+        "GET /api/v1/global/audit-logs/entity/:entityType/:entityId",
+        "GET /api/v1/global/audit-logs/stats",
+        "GET /api/v1/global/audit-logs/user/:userId"
+      ]
+    },
+    {
+      "group": "manager/expenses",
+      "reads": 5,
+      "paths": [
+        "GET /api/v1/manager/expenses",
+        "GET /api/v1/manager/expenses/:expenseId",
+        "GET /api/v1/manager/expenses/categories",
+        "GET /api/v1/manager/expenses/categories/:categoryId",
+        "GET /api/v1/manager/expenses/summary-by-category"
+      ]
+    },
+    {
+      "group": "manager/leases",
+      "reads": 5,
+      "paths": [
+        "GET /api/v1/manager/leases",
+        "GET /api/v1/manager/leases/:leaseId",
+        "GET /api/v1/manager/leases/:leaseId/documents",
+        "GET /api/v1/manager/leases/:leaseId/lease-tenants",
+        "GET /api/v1/manager/leases/:leaseId/schedules"
+      ]
+    },
+    {
+      "group": "manager/owners",
+      "reads": 5,
+      "paths": [
+        "GET /api/v1/manager/owners",
+        "GET /api/v1/manager/owners/:ownerId",
+        "GET /api/v1/manager/owners/:ownerId/ledger",
+        "GET /api/v1/manager/owners/:ownerId/summary",
+        "GET /api/v1/manager/owners/:ownerId/units"
+      ]
+    },
+    {
+      "group": "admin/assoc",
+      "reads": 4,
+      "paths": [
+        "GET /api/v1/admin/assoc/associations/:associationId/budgets",
+        "GET /api/v1/admin/assoc/associations/:associationId/levies",
+        "GET /api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+        "GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions"
+      ]
+    },
+    {
+      "group": "admin/sms",
+      "reads": 4,
+      "paths": [
+        "GET /api/v1/admin/sms/analytics",
+        "GET /api/v1/admin/sms/batches",
+        "GET /api/v1/admin/sms/messages",
+        "GET /api/v1/admin/sms/recipients"
+      ]
+    },
+    {
+      "group": "admin/tenants",
+      "reads": 4,
+      "paths": [
+        "GET /api/v1/admin/tenants",
+        "GET /api/v1/admin/tenants/:tenantId",
+        "GET /api/v1/admin/tenants/:tenantId/documents",
+        "GET /api/v1/admin/tenants/:tenantId/leases"
+      ]
+    },
+    {
+      "group": "admin/utility-companies",
+      "reads": 4,
+      "paths": [
+        "GET /api/v1/admin/utility-companies",
+        "GET /api/v1/admin/utility-companies/:utilityCompanyId",
+        "GET /api/v1/admin/utility-companies/:utilityCompanyId/users",
+        "GET /api/v1/admin/utility-companies/assignable-users"
+      ]
+    },
+    {
+      "group": "global/plans",
+      "reads": 4,
+      "paths": [
+        "GET /api/v1/global/plans",
+        "GET /api/v1/global/plans/:id",
+        "GET /api/v1/global/plans/features",
+        "GET /api/v1/global/plans/for-sale"
+      ]
+    },
+    {
+      "group": "manager/sms",
+      "reads": 4,
+      "paths": [
+        "GET /api/v1/manager/sms/analytics",
+        "GET /api/v1/manager/sms/batches",
+        "GET /api/v1/manager/sms/messages",
+        "GET /api/v1/manager/sms/recipients"
+      ]
+    },
+    {
+      "group": "manager/tenants",
+      "reads": 4,
+      "paths": [
+        "GET /api/v1/manager/tenants",
+        "GET /api/v1/manager/tenants/:tenantId",
+        "GET /api/v1/manager/tenants/:tenantId/documents",
+        "GET /api/v1/manager/tenants/:tenantId/leases"
+      ]
+    },
+    {
+      "group": "tenant/leases",
+      "reads": 4,
+      "paths": [
+        "GET /api/v1/tenant/leases",
+        "GET /api/v1/tenant/leases/:leaseId",
+        "GET /api/v1/tenant/leases/:leaseId/payments",
+        "GET /api/v1/tenant/leases/:leaseId/schedules"
+      ]
+    },
+    {
+      "group": "utility/bills",
+      "reads": 4,
+      "paths": [
+        "GET /api/v1/utility/bills",
+        "GET /api/v1/utility/bills/:billId",
+        "GET /api/v1/utility/bills/:billId/reminder-context",
+        "GET /api/v1/utility/bills/:billId/send-context"
+      ]
+    },
+    {
+      "group": "admin/bulk-utility-bills",
+      "reads": 3,
+      "paths": [
+        "GET /api/v1/admin/bulk-utility-bills",
+        "GET /api/v1/admin/bulk-utility-bills/:billId",
+        "GET /api/v1/admin/bulk-utility-bills/context"
+      ]
+    },
+    {
+      "group": "admin/maintenance-requests",
+      "reads": 3,
+      "paths": [
+        "GET /api/v1/admin/maintenance-requests",
+        "GET /api/v1/admin/maintenance-requests/:maintenanceId",
+        "GET /api/v1/admin/maintenance-requests/:maintenanceId/costs"
+      ]
+    },
+    {
+      "group": "global/companies",
+      "reads": 3,
+      "paths": [
+        "GET /api/v1/global/companies/:id/memberships",
+        "GET /api/v1/global/companies/billing",
+        "GET /api/v1/global/companies/billing/settings"
+      ]
+    },
+    {
+      "group": "global/payments",
+      "reads": 3,
+      "paths": [
+        "GET /api/v1/global/payments",
+        "GET /api/v1/global/payments/:id",
+        "GET /api/v1/global/payments/export"
+      ]
+    },
+    {
+      "group": "manager/maintenance-requests",
+      "reads": 3,
+      "paths": [
+        "GET /api/v1/manager/maintenance-requests",
+        "GET /api/v1/manager/maintenance-requests/:maintenanceId",
+        "GET /api/v1/manager/maintenance-requests/:maintenanceId/costs"
+      ]
+    },
+    {
+      "group": "tenant/invoices",
+      "reads": 3,
+      "paths": [
+        "GET /api/v1/tenant/invoices",
+        "GET /api/v1/tenant/invoices/:invoiceId",
+        "GET /api/v1/tenant/invoices/:invoiceId/waafi-status/:referenceId"
+      ]
+    },
+    {
+      "group": "utility/units",
+      "reads": 3,
+      "paths": [
+        "GET /api/v1/utility/units/:unitId/billing-context",
+        "GET /api/v1/utility/units/:unitId/pending-bills",
+        "GET /api/v1/utility/units/:unitId/statement-reminder-context"
+      ]
+    },
+    {
+      "group": "admin/audit-logs",
+      "reads": 2,
+      "paths": [
+        "GET /api/v1/admin/audit-logs",
+        "GET /api/v1/admin/audit-logs/stats"
+      ]
+    },
+    {
+      "group": "admin/communication",
+      "reads": 2,
+      "paths": [
+        "GET /api/v1/admin/communication/alerts",
+        "GET /api/v1/admin/communication/monitor"
+      ]
+    },
+    {
+      "group": "admin/facilities",
+      "reads": 2,
+      "paths": [
+        "GET /api/v1/admin/facilities",
+        "GET /api/v1/admin/facilities/:facilityId"
+      ]
+    },
+    {
+      "group": "admin/messages",
+      "reads": 2,
+      "paths": [
+        "GET /api/v1/admin/messages",
+        "GET /api/v1/admin/messages/:id"
+      ]
+    },
+    {
+      "group": "admin/persons",
+      "reads": 2,
+      "paths": [
+        "GET /api/v1/admin/persons",
+        "GET /api/v1/admin/persons/:personId"
+      ]
+    },
+    {
+      "group": "admin/reservations",
+      "reads": 2,
+      "paths": [
+        "GET /api/v1/admin/reservations",
+        "GET /api/v1/admin/reservations/:reservationId"
+      ]
+    },
+    {
+      "group": "admin/supplier-accounts",
+      "reads": 2,
+      "paths": [
+        "GET /api/v1/admin/supplier-accounts",
+        "GET /api/v1/admin/supplier-accounts/:supplierId"
+      ]
+    },
+    {
+      "group": "admin/unit-types",
+      "reads": 2,
+      "paths": [
+        "GET /api/v1/admin/unit-types",
+        "GET /api/v1/admin/unit-types/:unitTypeId"
+      ]
+    },
+    {
+      "group": "admin/users",
+      "reads": 2,
+      "paths": [
+        "GET /api/v1/admin/users",
+        "GET /api/v1/admin/users/:userId"
+      ]
+    },
+    {
+      "group": "global/dashboard",
+      "reads": 2,
+      "paths": [
+        "GET /api/v1/global/dashboard/overview",
+        "GET /api/v1/global/dashboard/platform"
+      ]
+    },
+    {
+      "group": "global/notifications",
+      "reads": 2,
+      "paths": [
+        "GET /api/v1/global/notifications/messages",
+        "GET /api/v1/global/notifications/messages/:threadId"
+      ]
+    },
+    {
+      "group": "global/promo-codes",
+      "reads": 2,
+      "paths": [
+        "GET /api/v1/global/promo-codes",
+        "GET /api/v1/global/promo-codes/:id/usages"
+      ]
+    },
+    {
+      "group": "global/reports",
+      "reads": 2,
+      "paths": [
+        "GET /api/v1/global/reports/companies-financials",
+        "GET /api/v1/global/reports/platform-summary"
+      ]
+    },
+    {
+      "group": "global/selling",
+      "reads": 2,
+      "paths": [
+        "GET /api/v1/global/selling/:companyId/billing",
+        "GET /api/v1/global/selling/:companyId/overrides"
+      ]
+    },
+    {
+      "group": "global/user",
+      "reads": 2,
+      "paths": [
+        "GET /api/v1/global/user/get",
+        "GET /api/v1/global/user/get-by-id/:id"
+      ]
+    },
+    {
+      "group": "manager/facilities",
+      "reads": 2,
+      "paths": [
+        "GET /api/v1/manager/facilities",
+        "GET /api/v1/manager/facilities/:facilityId"
+      ]
+    },
+    {
+      "group": "manager/unit-types",
+      "reads": 2,
+      "paths": [
+        "GET /api/v1/manager/unit-types",
+        "GET /api/v1/manager/unit-types/:unitTypeId"
+      ]
+    },
+    {
+      "group": "manager/users",
+      "reads": 2,
+      "paths": [
+        "GET /api/v1/manager/users",
+        "GET /api/v1/manager/users/:userId"
+      ]
+    },
+    {
+      "group": "property-owner/maintenance-requests",
+      "reads": 2,
+      "paths": [
+        "GET /api/v1/property-owner/maintenance-requests",
+        "GET /api/v1/property-owner/maintenance-requests/:maintenanceId"
+      ]
+    },
+    {
+      "group": "property-owner/owner-invoice-payments",
+      "reads": 2,
+      "paths": [
+        "GET /api/v1/property-owner/owner-invoice-payments",
+        "GET /api/v1/property-owner/owner-invoice-payments/:paymentId"
+      ]
+    },
+    {
+      "group": "property-owner/owner-invoices",
+      "reads": 2,
+      "paths": [
+        "GET /api/v1/property-owner/owner-invoices",
+        "GET /api/v1/property-owner/owner-invoices/:ownerInvoiceId"
+      ]
+    },
+    {
+      "group": "property-owner/units",
+      "reads": 2,
+      "paths": [
+        "GET /api/v1/property-owner/units",
+        "GET /api/v1/property-owner/units/:unitId"
+      ]
+    },
+    {
+      "group": "tenant/utility-bills",
+      "reads": 2,
+      "paths": [
+        "GET /api/v1/tenant/utility-bills",
+        "GET /api/v1/tenant/utility-bills/:billId"
+      ]
+    },
+    {
+      "group": "admin/alarms",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/admin/alarms"
+      ]
+    },
+    {
+      "group": "admin/automation",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/admin/automation/jobs"
+      ]
+    },
+    {
+      "group": "admin/dashboard",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/admin/dashboard"
+      ]
+    },
+    {
+      "group": "admin/module-access",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/admin/module-access"
+      ]
+    },
+    {
+      "group": "admin/pm",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/admin/pm/buildings/:buildingId/attachments"
+      ]
+    },
+    {
+      "group": "admin/suppliers",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/admin/suppliers"
+      ]
+    },
+    {
+      "group": "admin/unit-assignments",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/admin/unit-assignments"
+      ]
+    },
+    {
+      "group": "admin/units-of-measure",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/admin/units-of-measure"
+      ]
+    },
+    {
+      "group": "auth/check",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/auth/check"
+      ]
+    },
+    {
+      "group": "auth/invitation",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/auth/invitation/:token"
+      ]
+    },
+    {
+      "group": "auth/profile",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/auth/profile"
+      ]
+    },
+    {
+      "group": "auth/reservation-link",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/auth/reservation-link/:token"
+      ]
+    },
+    {
+      "group": "global/alarms",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/global/alarms"
+      ]
+    },
+    {
+      "group": "global/entitlements",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/global/entitlements/companies/:companyId"
+      ]
+    },
+    {
+      "group": "manager/communication",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/manager/communication"
+      ]
+    },
+    {
+      "group": "manager/dashboard",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/manager/dashboard"
+      ]
+    },
+    {
+      "group": "manager/financials",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/manager/financials"
+      ]
+    },
+    {
+      "group": "manager/suppliers",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/manager/suppliers"
+      ]
+    },
+    {
+      "group": "manager/unit-assignments",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/manager/unit-assignments"
+      ]
+    },
+    {
+      "group": "manager/units-of-measure",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/manager/units-of-measure"
+      ]
+    },
+    {
+      "group": "property-owner/dashboard",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/property-owner/dashboard"
+      ]
+    },
+    {
+      "group": "property-owner/financials",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/property-owner/financials"
+      ]
+    },
+    {
+      "group": "property-owner/pdf-context",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/property-owner/pdf-context"
+      ]
+    },
+    {
+      "group": "tenant/dashboard",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/tenant/dashboard"
+      ]
+    },
+    {
+      "group": "tenant/maintenance-requests",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/tenant/maintenance-requests"
+      ]
+    },
+    {
+      "group": "tenant/payments",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/tenant/payments"
+      ]
+    },
+    {
+      "group": "utility/dashboard",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/utility/dashboard"
+      ]
+    },
+    {
+      "group": "utility/my-companies",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/utility/my-companies"
+      ]
+    },
+    {
+      "group": "utility/occupied-units",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/utility/occupied-units"
+      ]
+    },
+    {
+      "group": "utility/property",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/utility/property/buildings"
+      ]
+    },
+    {
+      "group": "webhooks-hormuud/dlr",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/webhooks/hormuud/dlr"
+      ]
+    },
+    {
+      "group": "webhooks-waafipay-platform/_root",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/webhooks/waafipay/platform"
+      ]
+    },
+    {
+      "group": "webhooks-waafipay/callback",
+      "reads": 1,
+      "paths": [
+        "GET /api/v1/webhooks/waafipay/callback"
+      ]
+    }
+  ],
+  "writesExcluded": [
+    "DELETE /api/v1/admin/branches/:branchId",
+    "DELETE /api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
+    "DELETE /api/v1/admin/branches/:branchId/units/:unitId",
+    "DELETE /api/v1/admin/branches/:branchId/users/:userId",
+    "DELETE /api/v1/admin/buildings/:buildingId",
+    "DELETE /api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId",
+    "DELETE /api/v1/admin/buildings/:buildingId/units/:unitId",
+    "DELETE /api/v1/admin/expenses/:expenseId",
+    "DELETE /api/v1/admin/expenses/:expenseId/permanent",
+    "DELETE /api/v1/admin/expenses/categories/:categoryId",
+    "DELETE /api/v1/admin/facilities/:facilityId",
+    "DELETE /api/v1/admin/financial/accounts/:accountId",
+    "DELETE /api/v1/admin/financial/bank-deposits/:depositId",
+    "DELETE /api/v1/admin/financial/invoices/:invoiceId",
+    "DELETE /api/v1/admin/financial/payment-methods/:methodId",
+    "DELETE /api/v1/admin/financial/payments/:paymentId",
+    "DELETE /api/v1/admin/financial/utility-charges/:chargeId",
+    "DELETE /api/v1/admin/hrm/advances/:advanceId",
+    "DELETE /api/v1/admin/hrm/allowances/:allowanceId",
+    "DELETE /api/v1/admin/hrm/deductions/:deductionId",
+    "DELETE /api/v1/admin/hrm/designations/:designationId",
+    "DELETE /api/v1/admin/hrm/payrolls/:payrollId",
+    "DELETE /api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId",
+    "DELETE /api/v1/admin/hrm/salary-structures/:structureId",
+    "DELETE /api/v1/admin/hrm/staff/:employeeId",
+    "DELETE /api/v1/admin/inventory/categories/:categoryId",
+    "DELETE /api/v1/admin/inventory/items/:itemId",
+    "DELETE /api/v1/admin/lease-tenants/:leaseTenantId",
+    "DELETE /api/v1/admin/leases/:leaseId",
+    "DELETE /api/v1/admin/maintenance-requests/:maintenanceId",
+    "DELETE /api/v1/admin/owners/:ownerId",
+    "DELETE /api/v1/admin/ownerships/:ownershipId",
+    "DELETE /api/v1/admin/pos/products/:productId",
+    "DELETE /api/v1/admin/pos/products/categories/:categoryId",
+    "DELETE /api/v1/admin/pos/sales/:saleId",
+    "DELETE /api/v1/admin/rent-schedules/:scheduleId",
+    "DELETE /api/v1/admin/settings/email-templates/:id",
+    "DELETE /api/v1/admin/tenants/:tenantId",
+    "DELETE /api/v1/admin/unit-types/:unitTypeId",
+    "DELETE /api/v1/admin/users/:userId",
+    "DELETE /api/v1/admin/utility-companies/:utilityCompanyId",
+    "DELETE /api/v1/admin/utility-companies/:utilityCompanyId/users/:userId",
+    "DELETE /api/v1/global/audit-logs/:id",
+    "DELETE /api/v1/global/company/delete/:id",
+    "DELETE /api/v1/global/plans/features/:key",
+    "DELETE /api/v1/global/promo-codes/:id",
+    "DELETE /api/v1/global/settings/email-templates/:id",
+    "DELETE /api/v1/global/user/delete/:id",
+    "DELETE /api/v1/manager/buildings/:buildingId",
+    "DELETE /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+    "DELETE /api/v1/manager/buildings/:buildingId/units/:unitId",
+    "DELETE /api/v1/manager/expenses/:expenseId",
+    "DELETE /api/v1/manager/expenses/:expenseId/permanent",
+    "DELETE /api/v1/manager/expenses/categories/:categoryId",
+    "DELETE /api/v1/manager/facilities/:facilityId",
+    "DELETE /api/v1/manager/financial/accounts/:accountId",
+    "DELETE /api/v1/manager/financial/bank-deposits/:depositId",
+    "DELETE /api/v1/manager/financial/invoices/:invoiceId",
+    "DELETE /api/v1/manager/financial/payment-methods/:methodId",
+    "DELETE /api/v1/manager/financial/payments/:paymentId",
+    "DELETE /api/v1/manager/financial/utility-charges/:chargeId",
+    "DELETE /api/v1/manager/inventory/categories/:categoryId",
+    "DELETE /api/v1/manager/inventory/items/:itemId",
+    "DELETE /api/v1/manager/lease-tenants/:leaseTenantId",
+    "DELETE /api/v1/manager/leases/:leaseId",
+    "DELETE /api/v1/manager/maintenance-requests/:maintenanceId",
+    "DELETE /api/v1/manager/owners/:ownerId",
+    "DELETE /api/v1/manager/ownerships/:ownershipId",
+    "DELETE /api/v1/manager/pos/products/:productId",
+    "DELETE /api/v1/manager/pos/products/categories/:categoryId",
+    "DELETE /api/v1/manager/pos/sales/:saleId",
+    "DELETE /api/v1/manager/rent-schedules/:scheduleId",
+    "DELETE /api/v1/manager/tenants/:tenantId",
+    "DELETE /api/v1/manager/unit-types/:unitTypeId",
+    "DELETE /api/v1/manager/users/:userId",
+    "DELETE /api/v1/utility/bills/:billId",
+    "PATCH /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId",
+    "PATCH /api/v1/admin/associations/:associationId",
+    "PATCH /api/v1/admin/associations/buildings/:buildingId/attachment",
+    "PATCH /api/v1/admin/branches/:branchId/toggle-status",
+    "PATCH /api/v1/admin/buildings/:buildingId/toggle-status",
+    "PATCH /api/v1/admin/inventory/items/:itemId/batches/:batchId/cost",
+    "PATCH /api/v1/admin/leases/:leaseId/archive",
+    "PATCH /api/v1/admin/leases/:leaseId/unarchive",
+    "PATCH /api/v1/admin/pos/products/:productId/batches/:batchId/cost",
+    "PATCH /api/v1/admin/sales/buildings/:buildingId/attachment",
+    "PATCH /api/v1/admin/sales/listings/:listingId",
+    "PATCH /api/v1/admin/sales/title/chains/:chainId",
+    "PATCH /api/v1/admin/suppliers/:supplierId",
+    "PATCH /api/v1/admin/units-of-measure/:unitId",
+    "PATCH /api/v1/admin/users/:userId/status",
+    "PATCH /api/v1/admin/users/:userId/two-factor",
+    "PATCH /api/v1/global/company/toggle-status/:id",
+    "PATCH /api/v1/global/notifications/messages/:threadId/read",
+    "PATCH /api/v1/manager/buildings/:buildingId/toggle-status",
+    "PATCH /api/v1/manager/inventory/items/:itemId/batches/:batchId/cost",
+    "PATCH /api/v1/manager/leases/:leaseId/archive",
+    "PATCH /api/v1/manager/leases/:leaseId/unarchive",
+    "PATCH /api/v1/manager/pos/products/:productId/batches/:batchId/cost",
+    "PATCH /api/v1/manager/suppliers/:supplierId",
+    "PATCH /api/v1/manager/units-of-measure/:unitId",
+    "PATCH /api/v1/manager/users/:userId/status",
+    "PATCH /api/v1/manager/users/:userId/two-factor",
+    "POST /api/v1/admin/accounting/catch-up",
+    "POST /api/v1/admin/accounting/ledger-accounts",
+    "POST /api/v1/admin/accounting/manual-journals",
+    "POST /api/v1/admin/accounting/manual-journals/:entryId/reverse",
+    "POST /api/v1/admin/accounting/opening-balances/confirm",
+    "POST /api/v1/admin/accounting/opening-balances/reopen",
+    "POST /api/v1/admin/accounting/payments/:paymentId/split",
+    "POST /api/v1/admin/accounting/system-start/change",
+    "POST /api/v1/admin/alarms/:id/seen",
+    "POST /api/v1/admin/assoc/associations/:associationId/budgets",
+    "POST /api/v1/admin/assoc/associations/:associationId/budgets/:budgetId/cancel",
+    "POST /api/v1/admin/assoc/associations/:associationId/levy-exclusions",
+    "POST /api/v1/admin/assoc/associations/:associationId/levy-runs",
+    "POST /api/v1/admin/associations",
+    "POST /api/v1/admin/associations/:associationId/arrears/send-reminders",
+    "POST /api/v1/admin/associations/:associationId/levy-payments",
+    "POST /api/v1/admin/associations/:associationId/levy-payments/:levyPaymentId/correct",
+    "POST /api/v1/admin/associations/:associationId/membership",
+    "POST /api/v1/admin/associations/:associationId/reconciliations",
+    "POST /api/v1/admin/associations/:associationId/reconciliations/:reconciliationId/resolve",
+    "POST /api/v1/admin/associations/buildings/:buildingId/attachment",
+    "POST /api/v1/admin/associations/buildings/:buildingId/attachment/committee",
+    "POST /api/v1/admin/associations/buildings/:buildingId/attachment/end",
+    "POST /api/v1/admin/associations/buildings/:buildingId/attachment/shared-parts",
+    "POST /api/v1/admin/associations/quota-preview",
+    "POST /api/v1/admin/automation/run/:jobName",
+    "POST /api/v1/admin/branches",
+    "POST /api/v1/admin/branches/:branchId/maintenance-requests",
+    "POST /api/v1/admin/branches/:branchId/units",
+    "POST /api/v1/admin/branches/:branchId/units/bulk",
+    "POST /api/v1/admin/branches/:branchId/users",
+    "POST /api/v1/admin/branches/upload/:buildingId/gallery",
+    "POST /api/v1/admin/branches/upload/:buildingId/image",
+    "POST /api/v1/admin/buildings",
+    "POST /api/v1/admin/buildings/:buildingId/maintenance-requests",
+    "POST /api/v1/admin/buildings/:buildingId/units",
+    "POST /api/v1/admin/buildings/:buildingId/units/bulk",
+    "POST /api/v1/admin/buildings/upload/:buildingId/gallery",
+    "POST /api/v1/admin/buildings/upload/:buildingId/image",
+    "POST /api/v1/admin/bulk-utility-bills",
+    "POST /api/v1/admin/bulk-utility-bills/:billId/cancel",
+    "POST /api/v1/admin/bulk-utility-bills/:billId/payments",
+    "POST /api/v1/admin/bulk-utility-bills/payments/:paymentId/cancel",
+    "POST /api/v1/admin/chat/query",
+    "POST /api/v1/admin/expenses",
+    "POST /api/v1/admin/expenses/:expenseId/cancel",
+    "POST /api/v1/admin/expenses/categories",
+    "POST /api/v1/admin/facilities",
+    "POST /api/v1/admin/facilities/bulk",
+    "POST /api/v1/admin/financial/accounts",
+    "POST /api/v1/admin/financial/accounts/:accountId/opening-balance",
+    "POST /api/v1/admin/financial/bank-deposits",
+    "POST /api/v1/admin/financial/invoices",
+    "POST /api/v1/admin/financial/invoices/:invoiceId/cancel",
+    "POST /api/v1/admin/financial/invoices/:invoiceId/pay-waafi",
+    "POST /api/v1/admin/financial/invoices/:invoiceId/send-reminder",
+    "POST /api/v1/admin/financial/invoices/:invoiceId/waafi-cancel/:referenceId",
+    "POST /api/v1/admin/financial/invoices/auto-generate",
+    "POST /api/v1/admin/financial/invoices/bulk-generate",
+    "POST /api/v1/admin/financial/owner-invoice-payments/:paymentId/cancel",
+    "POST /api/v1/admin/financial/owner-invoice-payments/:paymentId/send",
+    "POST /api/v1/admin/financial/owner-invoices",
+    "POST /api/v1/admin/financial/owner-invoices/:ownerInvoiceId/cancel",
+    "POST /api/v1/admin/financial/owner-invoices/:ownerInvoiceId/payments",
+    "POST /api/v1/admin/financial/owner-invoices/:ownerInvoiceId/send",
+    "POST /api/v1/admin/financial/owner-invoices/generate",
+    "POST /api/v1/admin/financial/payment-methods",
+    "POST /api/v1/admin/financial/payments",
+    "POST /api/v1/admin/financial/payments/:paymentId/cancel",
+    "POST /api/v1/admin/financial/payments/:paymentId/refund-waafi",
+    "POST /api/v1/admin/financial/payments/:paymentId/send-receipt",
+    "POST /api/v1/admin/financial/payments/bulk",
+    "POST /api/v1/admin/financial/utility-charges",
+    "POST /api/v1/admin/financial/utility-charges/bulk",
+    "POST /api/v1/admin/financial/utility-charges/invoice-pending",
+    "POST /api/v1/admin/hrm/advances",
+    "POST /api/v1/admin/hrm/allowances",
+    "POST /api/v1/admin/hrm/deductions",
+    "POST /api/v1/admin/hrm/designations",
+    "POST /api/v1/admin/hrm/payrolls",
+    "POST /api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId/pay-salary",
+    "POST /api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId/process",
+    "POST /api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId/recalculate",
+    "POST /api/v1/admin/hrm/payrolls/:payrollId/pay-salary",
+    "POST /api/v1/admin/hrm/payrolls/:payrollId/process",
+    "POST /api/v1/admin/hrm/salary-structures",
+    "POST /api/v1/admin/hrm/staff",
+    "POST /api/v1/admin/inventory/categories",
+    "POST /api/v1/admin/inventory/items",
+    "POST /api/v1/admin/inventory/items/:itemId/adjustments",
+    "POST /api/v1/admin/inventory/items/:itemId/stock-in",
+    "POST /api/v1/admin/inventory/items/:itemId/usages",
+    "POST /api/v1/admin/inventory/items/:itemId/usages/preview",
+    "POST /api/v1/admin/leases/:leaseId/documents",
+    "POST /api/v1/admin/leases/:leaseId/lease-tenants",
+    "POST /api/v1/admin/leases/:leaseId/schedules",
+    "POST /api/v1/admin/leases/:leaseId/schedules/regenerate",
+    "POST /api/v1/admin/leases/:leaseId/terminate",
+    "POST /api/v1/admin/leases/swap-units",
+    "POST /api/v1/admin/maintenance-requests",
+    "POST /api/v1/admin/messages",
+    "POST /api/v1/admin/owners",
+    "POST /api/v1/admin/owners/:ownerId/deposit",
+    "POST /api/v1/admin/owners/:ownerId/ownerships/bulk",
+    "POST /api/v1/admin/owners/:ownerId/payout",
+    "POST /api/v1/admin/owners/:ownerId/top-up",
+    "POST /api/v1/admin/owners/:ownerId/withdraw",
+    "POST /api/v1/admin/persons",
+    "POST /api/v1/admin/persons/:personId/owner-login",
+    "POST /api/v1/admin/pm/buildings/:buildingId/attachment",
+    "POST /api/v1/admin/pm/buildings/:buildingId/attachment/end",
+    "POST /api/v1/admin/pm/buildings/:buildingId/attachment/owner",
+    "POST /api/v1/admin/pm/buildings/:buildingId/attachment/start",
+    "POST /api/v1/admin/pm/buildings/:buildingId/attachment/units",
+    "POST /api/v1/admin/pos/ledger/:tenantId/payments",
+    "POST /api/v1/admin/pos/products",
+    "POST /api/v1/admin/pos/products/:productId/adjustments",
+    "POST /api/v1/admin/pos/products/:productId/stock-in",
+    "POST /api/v1/admin/pos/products/categories",
+    "POST /api/v1/admin/pos/sales",
+    "POST /api/v1/admin/pos/sales/:saleId/void",
+    "POST /api/v1/admin/reservations/:reservationId/convert",
+    "POST /api/v1/admin/reservations/:reservationId/forfeit",
+    "POST /api/v1/admin/reservations/:reservationId/refund",
+    "POST /api/v1/admin/reservations/links/:linkId/revoke",
+    "POST /api/v1/admin/sales/buildings/:buildingId/attachment",
+    "POST /api/v1/admin/sales/buildings/:buildingId/attachment/end",
+    "POST /api/v1/admin/sales/buildings/:buildingId/title-chain",
+    "POST /api/v1/admin/sales/buildings/:buildingId/title-chain/evidence",
+    "POST /api/v1/admin/sales/deals",
+    "POST /api/v1/admin/sales/deals/:dealId/close",
+    "POST /api/v1/admin/sales/deals/:dealId/deposit-correction",
+    "POST /api/v1/admin/sales/deals/:dealId/documents",
+    "POST /api/v1/admin/sales/deals/:dealId/fall-through",
+    "POST /api/v1/admin/sales/deals/:dealId/forfeit",
+    "POST /api/v1/admin/sales/deals/:dealId/reserve",
+    "POST /api/v1/admin/sales/deals/:dealId/start-closing",
+    "POST /api/v1/admin/sales/deals/:dealId/withdraw",
+    "POST /api/v1/admin/sales/listings",
+    "POST /api/v1/admin/sales/listings/:listingId/state",
+    "POST /api/v1/admin/sales/title/chains/:chainId/evidence",
+    "POST /api/v1/admin/sales/title/chains/:chainId/links",
+    "POST /api/v1/admin/sales/title/deals/:dealId/double-sale",
+    "POST /api/v1/admin/sales/title/holds/:holdId/resolve",
+    "POST /api/v1/admin/sales/title/units/:unitId/chain",
+    "POST /api/v1/admin/sales/units/:unitId/inventory-item",
+    "POST /api/v1/admin/sales/units/:unitId/inventory-item/detach",
+    "POST /api/v1/admin/settings/company-profile/logo",
+    "POST /api/v1/admin/settings/email-templates",
+    "POST /api/v1/admin/settings/email-templates/:id/activate",
+    "POST /api/v1/admin/settings/email-templates/:id/restore-default",
+    "POST /api/v1/admin/settings/email-templates/preview",
+    "POST /api/v1/admin/settings/email/test",
+    "POST /api/v1/admin/settings/job-demo",
+    "POST /api/v1/admin/settings/sms/send-test",
+    "POST /api/v1/admin/settings/sms/test",
+    "POST /api/v1/admin/settings/waafipay/test",
+    "POST /api/v1/admin/settings/whatsapp/send-test",
+    "POST /api/v1/admin/settings/whatsapp/web/connect",
+    "POST /api/v1/admin/settings/whatsapp/web/disconnect",
+    "POST /api/v1/admin/sms/bulk",
+    "POST /api/v1/admin/supplier-accounts/:supplierId/bills",
+    "POST /api/v1/admin/supplier-accounts/:supplierId/payouts",
+    "POST /api/v1/admin/supplier-accounts/bills/:billId/cancel",
+    "POST /api/v1/admin/supplier-accounts/bills/:billId/payments",
+    "POST /api/v1/admin/supplier-accounts/payments/:paymentId/cancel",
+    "POST /api/v1/admin/suppliers",
+    "POST /api/v1/admin/tenants",
+    "POST /api/v1/admin/tenants/:tenantId/create-user",
+    "POST /api/v1/admin/tenants/:tenantId/documents",
+    "POST /api/v1/admin/tenants/import",
+    "POST /api/v1/admin/unit-types",
+    "POST /api/v1/admin/unit-types/bulk",
+    "POST /api/v1/admin/units-of-measure",
+    "POST /api/v1/admin/units/:unitId/handover",
+    "POST /api/v1/admin/units/:unitId/leases",
+    "POST /api/v1/admin/units/:unitId/owners/bootstrap",
+    "POST /api/v1/admin/units/:unitId/ownerships",
+    "POST /api/v1/admin/units/:unitId/reservations",
+    "POST /api/v1/admin/units/:unitId/reservations/links",
+    "POST /api/v1/admin/units/bulk-assign-type",
+    "POST /api/v1/admin/units/upload/:unitId/gallery",
+    "POST /api/v1/admin/units/upload/:unitId/image",
+    "POST /api/v1/admin/users",
+    "POST /api/v1/admin/utility-companies",
+    "POST /api/v1/admin/utility-companies/:utilityCompanyId/users",
+    "POST /api/v1/auth/invitation/:token/accept",
+    "POST /api/v1/auth/login",
+    "POST /api/v1/auth/logout",
+    "POST /api/v1/auth/refresh",
+    "POST /api/v1/auth/verify-otp",
+    "POST /api/v1/global/alarms/:id/seen",
+    "POST /api/v1/global/companies/:id/assign-plan",
+    "POST /api/v1/global/companies/:id/extend-membership",
+    "POST /api/v1/global/companies/:id/one-time-payment",
+    "POST /api/v1/global/companies/:id/pay-subscription-waafi",
+    "POST /api/v1/global/companies/:id/payments/:paymentId/mark-paid",
+    "POST /api/v1/global/companies/:id/subscription-payment",
+    "POST /api/v1/global/company/setup",
+    "POST /api/v1/global/company/upload/:id/document",
+    "POST /api/v1/global/company/upload/:id/logo",
+    "POST /api/v1/global/notifications/messages",
+    "POST /api/v1/global/notifications/messages/:threadId/reply",
+    "POST /api/v1/global/plans",
+    "POST /api/v1/global/plans/:id/retire",
+    "POST /api/v1/global/plans/:id/unretire",
+    "POST /api/v1/global/plans/features",
+    "POST /api/v1/global/promo-codes",
+    "POST /api/v1/global/promo-codes/:id/apply",
+    "POST /api/v1/global/selling/:companyId/overrides",
+    "POST /api/v1/global/selling/overrides/:overrideId/revoke",
+    "POST /api/v1/global/settings/email-templates",
+    "POST /api/v1/global/settings/email-templates/:id/activate",
+    "POST /api/v1/global/settings/email-templates/:id/restore-default",
+    "POST /api/v1/global/settings/email-templates/preview",
+    "POST /api/v1/global/settings/email-templates/test",
+    "POST /api/v1/global/settings/integrations/email/test",
+    "POST /api/v1/global/settings/integrations/sms/send-test",
+    "POST /api/v1/global/settings/integrations/sms/test",
+    "POST /api/v1/global/settings/integrations/waafipay/test",
+    "POST /api/v1/global/settings/integrations/whatsapp/send-test",
+    "POST /api/v1/global/settings/integrations/whatsapp/web/connect",
+    "POST /api/v1/global/settings/integrations/whatsapp/web/disconnect",
+    "POST /api/v1/global/user/invite/:id",
+    "POST /api/v1/global/user/setup",
+    "POST /api/v1/manager/buildings",
+    "POST /api/v1/manager/buildings/:buildingId/maintenance-requests",
+    "POST /api/v1/manager/buildings/:buildingId/units",
+    "POST /api/v1/manager/buildings/:buildingId/units/bulk",
+    "POST /api/v1/manager/buildings/upload/:buildingId/gallery",
+    "POST /api/v1/manager/buildings/upload/:buildingId/image",
+    "POST /api/v1/manager/expenses",
+    "POST /api/v1/manager/expenses/:expenseId/cancel",
+    "POST /api/v1/manager/expenses/categories",
+    "POST /api/v1/manager/facilities",
+    "POST /api/v1/manager/facilities/bulk",
+    "POST /api/v1/manager/financial/accounts",
+    "POST /api/v1/manager/financial/accounts/:accountId/opening-balance",
+    "POST /api/v1/manager/financial/bank-deposits",
+    "POST /api/v1/manager/financial/invoices",
+    "POST /api/v1/manager/financial/invoices/:invoiceId/cancel",
+    "POST /api/v1/manager/financial/invoices/:invoiceId/pay-waafi",
+    "POST /api/v1/manager/financial/invoices/:invoiceId/send-reminder",
+    "POST /api/v1/manager/financial/invoices/:invoiceId/waafi-cancel/:referenceId",
+    "POST /api/v1/manager/financial/invoices/auto-generate",
+    "POST /api/v1/manager/financial/invoices/bulk-generate",
+    "POST /api/v1/manager/financial/owner-invoice-payments/:paymentId/cancel",
+    "POST /api/v1/manager/financial/owner-invoice-payments/:paymentId/send",
+    "POST /api/v1/manager/financial/owner-invoices",
+    "POST /api/v1/manager/financial/owner-invoices/:ownerInvoiceId/cancel",
+    "POST /api/v1/manager/financial/owner-invoices/:ownerInvoiceId/payments",
+    "POST /api/v1/manager/financial/owner-invoices/:ownerInvoiceId/send",
+    "POST /api/v1/manager/financial/owner-invoices/generate",
+    "POST /api/v1/manager/financial/payment-methods",
+    "POST /api/v1/manager/financial/payments",
+    "POST /api/v1/manager/financial/payments/:paymentId/cancel",
+    "POST /api/v1/manager/financial/payments/:paymentId/refund-waafi",
+    "POST /api/v1/manager/financial/payments/:paymentId/send-receipt",
+    "POST /api/v1/manager/financial/payments/bulk",
+    "POST /api/v1/manager/financial/utility-charges",
+    "POST /api/v1/manager/financial/utility-charges/bulk",
+    "POST /api/v1/manager/financial/utility-charges/invoice-pending",
+    "POST /api/v1/manager/inventory/categories",
+    "POST /api/v1/manager/inventory/items",
+    "POST /api/v1/manager/inventory/items/:itemId/adjustments",
+    "POST /api/v1/manager/inventory/items/:itemId/stock-in",
+    "POST /api/v1/manager/inventory/items/:itemId/usages",
+    "POST /api/v1/manager/inventory/items/:itemId/usages/preview",
+    "POST /api/v1/manager/leases/:leaseId/documents",
+    "POST /api/v1/manager/leases/:leaseId/lease-tenants",
+    "POST /api/v1/manager/leases/:leaseId/schedules",
+    "POST /api/v1/manager/leases/:leaseId/schedules/regenerate",
+    "POST /api/v1/manager/leases/:leaseId/terminate",
+    "POST /api/v1/manager/leases/swap-units",
+    "POST /api/v1/manager/maintenance-requests",
+    "POST /api/v1/manager/owners",
+    "POST /api/v1/manager/owners/:ownerId/deposit",
+    "POST /api/v1/manager/owners/:ownerId/ownerships/bulk",
+    "POST /api/v1/manager/owners/:ownerId/payout",
+    "POST /api/v1/manager/owners/:ownerId/top-up",
+    "POST /api/v1/manager/owners/:ownerId/withdraw",
+    "POST /api/v1/manager/pos/ledger/:tenantId/payments",
+    "POST /api/v1/manager/pos/products",
+    "POST /api/v1/manager/pos/products/:productId/adjustments",
+    "POST /api/v1/manager/pos/products/:productId/stock-in",
+    "POST /api/v1/manager/pos/products/categories",
+    "POST /api/v1/manager/pos/sales",
+    "POST /api/v1/manager/pos/sales/:saleId/void",
+    "POST /api/v1/manager/suppliers",
+    "POST /api/v1/manager/tenants",
+    "POST /api/v1/manager/tenants/:tenantId/create-user",
+    "POST /api/v1/manager/tenants/:tenantId/documents",
+    "POST /api/v1/manager/tenants/import",
+    "POST /api/v1/manager/unit-types",
+    "POST /api/v1/manager/unit-types/bulk",
+    "POST /api/v1/manager/units-of-measure",
+    "POST /api/v1/manager/units/:unitId/leases",
+    "POST /api/v1/manager/units/:unitId/owners/bootstrap",
+    "POST /api/v1/manager/units/:unitId/ownerships",
+    "POST /api/v1/manager/units/bulk-assign-type",
+    "POST /api/v1/manager/units/upload/:unitId/gallery",
+    "POST /api/v1/manager/units/upload/:unitId/image",
+    "POST /api/v1/manager/users",
+    "POST /api/v1/settings/password/confirm",
+    "POST /api/v1/settings/password/request-otp",
+    "POST /api/v1/settings/reset-password",
+    "POST /api/v1/tenant/invoices/:invoiceId/pay-waafi",
+    "POST /api/v1/tenant/invoices/:invoiceId/waafi-cancel/:referenceId",
+    "POST /api/v1/utility/bills",
+    "POST /api/v1/utility/bills/:billId/mark-paid",
+    "POST /api/v1/utility/bills/:billId/send",
+    "POST /api/v1/utility/bills/:billId/send-reminder",
+    "POST /api/v1/utility/bills/bulk",
+    "POST /api/v1/utility/settings/email/test",
+    "POST /api/v1/utility/settings/sms/send-test",
+    "POST /api/v1/utility/settings/sms/test",
+    "POST /api/v1/utility/settings/whatsapp/send-test",
+    "POST /api/v1/utility/settings/whatsapp/web/connect",
+    "POST /api/v1/utility/settings/whatsapp/web/disconnect",
+    "POST /api/v1/utility/units/:unitId/send-pending-statement",
+    "POST /api/v1/webhooks/hormuud/dlr",
+    "POST /api/v1/webhooks/waafipay/callback",
+    "POST /api/v1/webhooks/waafipay/platform",
+    "PUT /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/opening",
+    "PUT /api/v1/admin/accounting/settings",
+    "PUT /api/v1/admin/branches/:branchId",
+    "PUT /api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
+    "PUT /api/v1/admin/branches/:branchId/units/:unitId",
+    "PUT /api/v1/admin/branches/:branchId/users/:userId",
+    "PUT /api/v1/admin/buildings/:buildingId",
+    "PUT /api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId",
+    "PUT /api/v1/admin/buildings/:buildingId/units/:unitId",
+    "PUT /api/v1/admin/expenses/:expenseId",
+    "PUT /api/v1/admin/expenses/categories/:categoryId",
+    "PUT /api/v1/admin/facilities/:facilityId",
+    "PUT /api/v1/admin/financial/accounts/:accountId",
+    "PUT /api/v1/admin/financial/invoices/:invoiceId",
+    "PUT /api/v1/admin/financial/payment-methods/:methodId",
+    "PUT /api/v1/admin/hrm/allowances/:allowanceId",
+    "PUT /api/v1/admin/hrm/deductions/:deductionId",
+    "PUT /api/v1/admin/hrm/designations/:designationId",
+    "PUT /api/v1/admin/hrm/payrolls/:payrollId",
+    "PUT /api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId",
+    "PUT /api/v1/admin/hrm/salary-structures/:structureId",
+    "PUT /api/v1/admin/hrm/staff/:employeeId",
+    "PUT /api/v1/admin/inventory/categories/:categoryId",
+    "PUT /api/v1/admin/inventory/items/:itemId",
+    "PUT /api/v1/admin/lease-tenants/:leaseTenantId",
+    "PUT /api/v1/admin/leases/:leaseId",
+    "PUT /api/v1/admin/leases/:leaseId/unit",
+    "PUT /api/v1/admin/maintenance-requests/:maintenanceId",
+    "PUT /api/v1/admin/module-access/users/:userId/:capability",
+    "PUT /api/v1/admin/owners/:ownerId",
+    "PUT /api/v1/admin/owners/:ownerId/units/:unitId/service-charge",
+    "PUT /api/v1/admin/ownerships/:ownershipId",
+    "PUT /api/v1/admin/pos/products/:productId",
+    "PUT /api/v1/admin/pos/products/categories/:categoryId",
+    "PUT /api/v1/admin/rent-schedules/:scheduleId",
+    "PUT /api/v1/admin/settings/automation",
+    "PUT /api/v1/admin/settings/company-profile",
+    "PUT /api/v1/admin/settings/email",
+    "PUT /api/v1/admin/settings/email-templates/:id",
+    "PUT /api/v1/admin/settings/lease-terms",
+    "PUT /api/v1/admin/settings/notifications",
+    "PUT /api/v1/admin/settings/pdf",
+    "PUT /api/v1/admin/settings/sms",
+    "PUT /api/v1/admin/settings/waafipay",
+    "PUT /api/v1/admin/settings/whatsapp",
+    "PUT /api/v1/admin/tenants/:tenantId",
+    "PUT /api/v1/admin/unit-types/:unitTypeId",
+    "PUT /api/v1/admin/units/:unitId/assignment",
+    "PUT /api/v1/admin/units/:unitId/fee-settings",
+    "PUT /api/v1/admin/users/:userId",
+    "PUT /api/v1/admin/utility-companies/:utilityCompanyId",
+    "PUT /api/v1/admin/utility-companies/:utilityCompanyId/users/:userId",
+    "PUT /api/v1/global/companies/billing/settings",
+    "PUT /api/v1/global/company/branches/:id",
+    "PUT /api/v1/global/company/update/:id",
+    "PUT /api/v1/global/entitlements/companies/:companyId/:capability",
+    "PUT /api/v1/global/plans/:id",
+    "PUT /api/v1/global/plans/:id/features",
+    "PUT /api/v1/global/plans/:id/pricing",
+    "PUT /api/v1/global/plans/features/:key",
+    "PUT /api/v1/global/plans/memberships/:membershipId/version",
+    "PUT /api/v1/global/promo-codes/:id",
+    "PUT /api/v1/global/settings/email-templates/:id",
+    "PUT /api/v1/global/settings/integrations/email",
+    "PUT /api/v1/global/settings/integrations/sms",
+    "PUT /api/v1/global/settings/integrations/waafipay",
+    "PUT /api/v1/global/settings/integrations/whatsapp",
+    "PUT /api/v1/global/settings/system",
+    "PUT /api/v1/global/user/update/:id",
+    "PUT /api/v1/manager/buildings/:buildingId",
+    "PUT /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+    "PUT /api/v1/manager/buildings/:buildingId/units/:unitId",
+    "PUT /api/v1/manager/expenses/:expenseId",
+    "PUT /api/v1/manager/expenses/categories/:categoryId",
+    "PUT /api/v1/manager/facilities/:facilityId",
+    "PUT /api/v1/manager/financial/accounts/:accountId",
+    "PUT /api/v1/manager/financial/invoices/:invoiceId",
+    "PUT /api/v1/manager/financial/payment-methods/:methodId",
+    "PUT /api/v1/manager/inventory/categories/:categoryId",
+    "PUT /api/v1/manager/inventory/items/:itemId",
+    "PUT /api/v1/manager/lease-tenants/:leaseTenantId",
+    "PUT /api/v1/manager/leases/:leaseId",
+    "PUT /api/v1/manager/leases/:leaseId/unit",
+    "PUT /api/v1/manager/maintenance-requests/:maintenanceId",
+    "PUT /api/v1/manager/owners/:ownerId",
+    "PUT /api/v1/manager/owners/:ownerId/units/:unitId/service-charge",
+    "PUT /api/v1/manager/ownerships/:ownershipId",
+    "PUT /api/v1/manager/pos/products/:productId",
+    "PUT /api/v1/manager/pos/products/categories/:categoryId",
+    "PUT /api/v1/manager/rent-schedules/:scheduleId",
+    "PUT /api/v1/manager/tenants/:tenantId",
+    "PUT /api/v1/manager/unit-types/:unitTypeId",
+    "PUT /api/v1/manager/units/:unitId/assignment",
+    "PUT /api/v1/manager/units/:unitId/fee-settings",
+    "PUT /api/v1/manager/users/:userId",
+    "PUT /api/v1/utility/active-company",
+    "PUT /api/v1/utility/bills/:billId",
+    "PUT /api/v1/utility/settings",
+    "PUT /api/v1/utility/settings/email",
+    "PUT /api/v1/utility/settings/pdf",
+    "PUT /api/v1/utility/settings/sms",
+    "PUT /api/v1/utility/settings/whatsapp"
+  ]
+}
