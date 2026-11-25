@@ -1,0 +1,37 @@
+# Darify — repository attributes.
+#
+# SCOPE: this file carries linguist hints ONLY. It deliberately declares no
+# `text`, `text=auto` or `eol=` rule.
+#
+# Why that line is drawn here: this repository has no `.gitattributes` history
+# and every clone has been made with `core.autocrlf=true`, so a fresh clone
+# checks the agent-authored harness and script files out CRLF while the
+# long-lived worktrees on this machine hold them LF. Adding an `eol`/`text`
+# rule would renormalise them and turn every one of those files into a
+# retroactive whole-file diff. That is the owner's call, not a side effect of
+# a language-bar fix.
+#
+# ---------------------------------------------------------------------------
+# The DOM-snapshot gate's recorded baseline.
+#
+# `apps/web/harness/baseline/<role>/<route>.html` is written by
+# `apps/web/harness/dom-snapshot.mjs capture` and read back by its `compare`
+# mode (`harness/baseline` is the default for both — dom-snapshot.mjs:77 and
+# :111). Measured at 06a6b4b9: 337 files, 26.93 MB of the repository's 27.06 MB
+# of tracked HTML, which makes HTML the largest tracked *language* and is why
+# GitHub's language bar reads this repository as HTML-heavy.
+#
+# They are generated, but they are an ORACLE ARTIFACT: deleting them destroys
+# a gate's baseline. So they are marked, not removed.
+#
+# `linguist-generated` takes them out of the language statistics and collapses
+# them in GitHub diffs. `-diff` is NOT set: a baseline change is exactly the
+# thing a reviewer needs to read line by line, and `-diff` would render it
+# locally as "Binary files differ".
+apps/web/harness/baseline/**/*.html linguist-generated=true
+
+# NOT marked, on purpose: the five HTML files under `docs/docs/` —
+# `spec/features-guide/template.html`, `spec/user-guide/template.html`,
+# `status/index.html`, `ui/dashboard-mockup.html`, `ui/platform-console.html`.
+# They are hand-written source (0.13 MB in total), and marking them would make
+# the language bar lie in the other direction.
