@@ -2,7 +2,7 @@
 
 **What to build:** One repository holding all 643 commits, with `git log --follow` working through the move. The two code repositories and the docs repository are each rewritten into their subdirectory and the three unrelated histories merged. The API comes from `origin/phase-0/boundaries` and the web from `origin/spike/b21-ui`; `main` travels too, because it is the characterisation baseline and not the product. See ADR-052.
 
-**Blocked by:** 01 - Push and tag everything; 08 - The monorepo skeleton.
+**Blocked by:** 08 - The monorepo skeleton. The old edge on 01 was deleted on 25 November 2026: **a merge reads local history.** Pushing and tagging protects that history from being lost, which is worth doing and is not an input this merge consumes - none of `git merge`, `git read-tree` or the subtree graft reads a remote. (01 is since complete, so the edge is moot either way; what makes it *not a dependency* is the sentence above, not 01's state.) See `DEPENDENCIES.md`.
 
 - [ ] `git filter-repo --to-subdirectory-filter` applied per repository: api to `apps/api`, web to `apps/web`, docs to `docs/`
 - [ ] The three histories are merged into one root and every pre-existing branch is reachable

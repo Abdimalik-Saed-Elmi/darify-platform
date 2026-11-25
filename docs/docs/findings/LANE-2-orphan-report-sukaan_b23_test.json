@@ -1,0 +1,3454 @@
+{
+  "measured_ref": "sukaan-api origin/phase-0/boundaries 324c21cc (== darify-platform main b77c40f8, apps/api)",
+  "mongo_db": "sukaan_b23_test",
+  "taken_at": "2026-11-25T02:49:53.509Z",
+  "relations_checked": 228,
+  "relations_with_orphans": 0,
+  "total_orphan_rows": 0,
+  "total_references_considered": 7707,
+  "relations_with_no_references_at_all": 71,
+  "not_checkable": {
+    "count": 271,
+    "why": "Opaque ids with no declared relation (ADR-012/ADR-019/ADR-020). No foreign key, and the schema does not name the target collection.",
+    "fields": [
+      "AccountTransaction.referenceId",
+      "Address.companyId",
+      "AlarmSeen.alarmId",
+      "AlarmSeen.companyId",
+      "AlarmSeen.seenById",
+      "AssocBudget.associationId",
+      "AssocBudget.companyId",
+      "AssocBudget.createdById",
+      "AssocBudgetCancellation.associationId",
+      "AssocBudgetCancellation.budgetId",
+      "AssocBudgetCancellation.cancelledById",
+      "AssocBudgetCancellation.companyId",
+      "AssocBudgetMonth.associationId",
+      "AssocBudgetMonth.budgetId",
+      "AssocBudgetMonth.companyId",
+      "AssocBudgetMonth.levyRunId",
+      "AssocBuildingAttachment.associationId",
+      "AssocBuildingAttachment.attachedById",
+      "AssocBuildingAttachment.buildingId",
+      "AssocBuildingAttachment.bylawsDocumentId",
+      "AssocBuildingAttachment.companyId",
+      "AssocBuildingAttachment.detachedById",
+      "AssocBuildingAttachment.ownerPersonId",
+      "AssocCommitteeMember.associationId",
+      "AssocCommitteeMember.attachedById",
+      "AssocCommitteeMember.attachmentId",
+      "AssocCommitteeMember.companyId",
+      "AssocCommitteeMember.detachedById",
+      "AssocCommitteeMember.personId",
+      "AssocLevyExclusion.associationId",
+      "AssocLevyExclusion.companyId",
+      "AssocLevyExclusion.excludedById",
+      "AssocLevyExclusion.unitId",
+      "AssocReconciliation.associationId",
+      "AssocReconciliation.companyId",
+      "AssocReconciliationResolution.associationId",
+      "AssocReconciliationResolution.companyId",
+      "AssocReconciliationResolution.matchedReconciliationId",
+      "AssocReconciliationResolution.reconciliationId",
+      "AssocReconciliationResolution.resolvedById",
+      "AssocSharedPart.associationId",
+      "AssocSharedPart.attachedById",
+      "AssocSharedPart.attachmentId",
+      "AssocSharedPart.buildingId",
+      "AssocSharedPart.companyId",
+      "AssocSharedPart.detachedById",
+      "AssocUnit.associationId",
+      "AssocUnit.attachedById",
+      "AssocUnit.companyId",
+      "AssocUnit.detachedById",
+      "AssocUnit.unitId",
+      "Association.companyId",
+      "Association.moneyAccountId",
+      "Association.propertyId",
+      "AuditLog.companyId",
+      "AuditLog.userId",
+      "BooksSettings.companyId",
+      "Building.addressId",
+      "Building.companyId",
+      "Building.propertyId",
+      "BulkUtilityBill.cancelledById",
+      "BulkUtilityBill.createdById",
+      "BulkUtilityBillPayment.cancelledById",
+      "BulkUtilityBillPayment.cashAndBankTransactionId",
+      "BulkUtilityBillPayment.recordedById",
+      "CompanyOverride.createdById",
+      "CompanyOverride.revokedById",
+      "CompanyWaafiPaySettings.defaultAccountId",
+      "CompanyWaafiPaySettings.updatedByUserId",
+      "Deal.buyerPersonId",
+      "Deal.companyId",
+      "Deal.createdById",
+      "Deal.depositAccountId",
+      "Deal.depositPaymentMethodId",
+      "Deal.depositSettledAccountId",
+      "Deal.listingId",
+      "Deal.sellerPersonId",
+      "Deal.unitId",
+      "DealDocument.byUserId",
+      "DealDocument.companyId",
+      "DealDocument.dealId",
+      "DealDocument.documentId",
+      "DealEvent.byUserId",
+      "DealEvent.companyId",
+      "DealEvent.dealId",
+      "Document.companyId",
+      "Document.uploadedById",
+      "DocumentNumberCounter.companyId",
+      "DoubleSaleHold.companyId",
+      "DoubleSaleHold.dealId",
+      "DoubleSaleHold.raisedByUserId",
+      "DoubleSaleHold.resolvedByPersonId",
+      "DoubleSaleHold.resolvedByUserId",
+      "DoubleSaleHold.titleChainId",
+      "DoubleSaleHold.unitId",
+      "Entitlement.companyId",
+      "EntitlementChange.actorUserId",
+      "EntitlementChange.companyId",
+      "EntitlementChange.entitlementId",
+      "Expense.cancelledById",
+      "Facility.companyId",
+      "FinancialPayment.cancelledById",
+      "InventoryStockReceipt.stockBatchId",
+      "InventoryUsage.batchId",
+      "InventoryUsage.ownerId",
+      "InventoryUsage.ownerLedgerTransactionId",
+      "JournalEntry.companyId",
+      "JournalEntry.createdById",
+      "JournalEntry.reversalOfId",
+      "JournalEntry.reversedById",
+      "JournalLine.buildingId",
+      "JournalLine.companyId",
+      "JournalLine.ownerId",
+      "JournalLine.supplierId",
+      "JournalLine.unitId",
+      "LedgerAccount.cashAndBankAccountId",
+      "LedgerAccount.companyId",
+      "Levy.associationId",
+      "Levy.companyId",
+      "Levy.levyRunId",
+      "Levy.personId",
+      "Levy.unitId",
+      "LevyAllocation.companyId",
+      "LevyAllocation.levyId",
+      "LevyAllocation.levyPaymentId",
+      "LevyPayment.accountId",
+      "LevyPayment.associationId",
+      "LevyPayment.cancelledById",
+      "LevyPayment.companyId",
+      "LevyPayment.paymentMethodId",
+      "LevyPayment.personId",
+      "LevyPayment.recordedById",
+      "LevyPayment.replacesLevyPaymentId",
+      "LevyReopening.associationId",
+      "LevyReopening.companyId",
+      "LevyReopening.levyId",
+      "LevyReopening.levyPaymentId",
+      "LevyRun.associationId",
+      "LevyRun.budgetId",
+      "LevyRun.companyId",
+      "LevyRun.createdById",
+      "Listing.companyId",
+      "Listing.createdByUserId",
+      "Listing.salesInventoryItemId",
+      "Listing.unitId",
+      "ManagementMandate.companyId",
+      "ManagementMandate.ownershipId",
+      "ManagementMandate.representativeOwnerUserId",
+      "ManagementMandate.representativePersonId",
+      "ManagementMandate.unitId",
+      "Notification.relatedEntityId",
+      "NotificationDelivery.notificationId",
+      "OwnerInvoice.cancelledById",
+      "OwnerInvoice.createdById",
+      "OwnerInvoiceLine.buildingId",
+      "OwnerInvoiceLine.unitTypeId",
+      "OwnerInvoicePayment.cancelledById",
+      "OwnerInvoicePayment.ownerLedgerTransactionId",
+      "OwnerLedgerTransaction.referenceId",
+      "Ownership.companyId",
+      "Ownership.personId",
+      "Ownership.residualShareHolder",
+      "ParticipationQuota.associationId",
+      "ParticipationQuota.companyId",
+      "ParticipationQuota.createdById",
+      "ParticipationQuota.unitId",
+      "Payslip.companyId",
+      "Person.companyId",
+      "Person.userId",
+      "PmBuildingAttachment.attachedByUserId",
+      "PmBuildingAttachment.buildingId",
+      "PmBuildingAttachment.companyId",
+      "PmBuildingAttachment.detachedByUserId",
+      "PmBuildingOwner.buildingId",
+      "PmBuildingOwner.companyId",
+      "PmBuildingOwner.endedByUserId",
+      "PmBuildingOwner.ownerPersonId",
+      "PmBuildingOwner.recordedByUserId",
+      "PosSale.cashAndBankTransactionId",
+      "PosSale.voidCashAndBankTransactionId",
+      "PosSaleCounter.companyId",
+      "PosTenantPayment.cashAndBankTransactionId",
+      "PostingFailure.companyId",
+      "Property.companyId",
+      "RentalProfile.companyId",
+      "RentalProfile.unitId",
+      "RentalUnit.attachedByUserId",
+      "RentalUnit.companyId",
+      "RentalUnit.detachedByUserId",
+      "RentalUnit.unitId",
+      "Reservation.companyId",
+      "Reservation.convertedLeaseId",
+      "Reservation.createdById",
+      "Reservation.depositAccountId",
+      "Reservation.depositPaymentMethodId",
+      "Reservation.depositSettledAccountId",
+      "Reservation.personId",
+      "Reservation.unitId",
+      "ReservationEvent.byUserId",
+      "ReservationEvent.companyId",
+      "ReservationEvent.reservationId",
+      "ReservationLink.companyId",
+      "ReservationLink.createdById",
+      "ReservationLink.personId",
+      "ReservationLink.unitId",
+      "ReservationLink.usedReservationId",
+      "SalaryAdvance.recoveredByPayrollLineId",
+      "SaleProductStockReceipt.stockBatchId",
+      "SalesBuildingAttachment.attachedByUserId",
+      "SalesBuildingAttachment.buildingId",
+      "SalesBuildingAttachment.companyId",
+      "SalesBuildingAttachment.detachedByUserId",
+      "SalesBuildingAttachment.ownerPersonId",
+      "SalesInventoryItem.attachedByUserId",
+      "SalesInventoryItem.companyId",
+      "SalesInventoryItem.detachedByUserId",
+      "SalesInventoryItem.unitId",
+      "ScheduledDemoMessage.createdById",
+      "StockAdjustment.itemId",
+      "StockBatch.cashAndBankTransactionId",
+      "StockBatch.itemId",
+      "StockBatch.paidFromAccountId",
+      "StockBatchDraw.itemId",
+      "StockBatchDraw.sourceId",
+      "SubscriptionPlanVersion.createdById",
+      "SupplierBill.cancelledById",
+      "SupplierBill.createdById",
+      "SupplierBill.unitId",
+      "SupplierPayment.cancelledById",
+      "SupplierPayment.recordedById",
+      "Tenant.personId",
+      "TitleChain.addressId",
+      "TitleChain.companyId",
+      "TitleChain.createdByUserId",
+      "TitleChain.propertyId",
+      "TitleChain.unitId",
+      "TitleEvidence.companyId",
+      "TitleEvidence.documentId",
+      "TitleEvidence.personId",
+      "TitleEvidence.recordedByUserId",
+      "TitleEvidence.titleChainId",
+      "TitleEvidence.titleLinkId",
+      "TitleLink.companyId",
+      "TitleLink.ownerPersonId",
+      "TitleLink.recordedByUserId",
+      "TitleLink.titleChainId",
+      "Unit.companyId",
+      "Unit.propertyId",
+      "UnitEvent.authorisedByPersonId",
+      "UnitEvent.companyId",
+      "UnitEvent.personIds",
+      "UnitEvent.unitId",
+      "UnitLettingGuard.companyId",
+      "UnitType.companyId",
+      "UserInvitation.companyId",
+      "UserInvitation.createdById",
+      "UserInvitation.userId",
+      "UserModuleAccess.changedByUserId",
+      "UserModuleAccess.companyId",
+      "UserModuleAccess.userId",
+      "UtilityCharge.companyId",
+      "UtilityCharge.createdById",
+      "UtilityCharge.leaseId",
+      "UtilityCharge.tenantId",
+      "UtilityCharge.unitId",
+      "UtilityCharge.utilityCompanyId",
+      "WaafiPayTransaction.financialPaymentId",
+      "WaafiPayTransaction.initiatedByUserId",
+      "WaafiPayTransaction.invoiceId",
+      "WaafiPayTransaction.tenantId",
+      "WaafiPayWebhookEvent.companyId"
+    ]
+  },
+  "errors": 0,
+  "legacy_id_baseline": {
+    "why": "After the import, count(*) WHERE legacy_id IS NOT NULL on each PostgreSQL table must equal `documents` here. A shortfall is a migrated row whose provenance was lost (ticket 17). A row created after the import legitimately has a NULL legacy_id, which is why the check is a count against this baseline and not a per-row rule.",
+    "collections": 146,
+    "documents_total": 3921,
+    "empty_collections": 61,
+    "per_collection": [
+      {
+        "model": "Account",
+        "collection": "Account",
+        "postgres_table": "account",
+        "documents": 4
+      },
+      {
+        "model": "AccountTransaction",
+        "collection": "AccountTransaction",
+        "postgres_table": "account_transaction",
+        "documents": 173
+      },
+      {
+        "model": "Allowance",
+        "collection": "Allowance",
+        "postgres_table": "allowance",
+        "documents": 1
+      },
+      {
+        "model": "AuditLog",
+        "collection": "AuditLog",
+        "postgres_table": "audit_log",
+        "documents": 60
+      },
+      {
+        "model": "BankDeposit",
+        "collection": "BankDeposit",
+        "postgres_table": "bank_deposit",
+        "documents": 3
+      },
+      {
+        "model": "BooksSettings",
+        "collection": "BooksSettings",
+        "postgres_table": "books_settings",
+        "documents": 1
+      },
+      {
+        "model": "Building",
+        "collection": "Building",
+        "postgres_table": "building",
+        "documents": 4
+      },
+      {
+        "model": "BulkUtilityBill",
+        "collection": "BulkUtilityBill",
+        "postgres_table": "bulk_utility_bill",
+        "documents": 18
+      },
+      {
+        "model": "BulkUtilityBillPayment",
+        "collection": "BulkUtilityBillPayment",
+        "postgres_table": "bulk_utility_bill_payment",
+        "documents": 12
+      },
+      {
+        "model": "Company",
+        "collection": "Company",
+        "postgres_table": "company",
+        "documents": 1
+      },
+      {
+        "model": "CompanyMembership",
+        "collection": "CompanyMembership",
+        "postgres_table": "company_membership",
+        "documents": 1
+      },
+      {
+        "model": "CompanyOverride",
+        "collection": "CompanyOverride",
+        "postgres_table": "company_override",
+        "documents": 0
+      },
+      {
+        "model": "CompanyPdfSettings",
+        "collection": "CompanyPdfSettings",
+        "postgres_table": "company_pdf_settings",
+        "documents": 0
+      },
+      {
+        "model": "CompanySettings",
+        "collection": "CompanySettings",
+        "postgres_table": "company_settings",
+        "documents": 1
+      },
+      {
+        "model": "CompanySmsSettings",
+        "collection": "CompanySmsSettings",
+        "postgres_table": "company_sms_settings",
+        "documents": 1
+      },
+      {
+        "model": "CompanyWhatsAppSettings",
+        "collection": "CompanyWhatsAppSettings",
+        "postgres_table": "company_whats_app_settings",
+        "documents": 0
+      },
+      {
+        "model": "Deduction",
+        "collection": "Deduction",
+        "postgres_table": "deduction",
+        "documents": 0
+      },
+      {
+        "model": "Designation",
+        "collection": "Designation",
+        "postgres_table": "designation",
+        "documents": 0
+      },
+      {
+        "model": "Document",
+        "collection": "Document",
+        "postgres_table": "document",
+        "documents": 3
+      },
+      {
+        "model": "DocumentNumberCounter",
+        "collection": "DocumentNumberCounter",
+        "postgres_table": "document_number_counter",
+        "documents": 2
+      },
+      {
+        "model": "Employee",
+        "collection": "Employee",
+        "postgres_table": "employee",
+        "documents": 5
+      },
+      {
+        "model": "Expense",
+        "collection": "Expense",
+        "postgres_table": "expense",
+        "documents": 20
+      },
+      {
+        "model": "ExpenseCategory",
+        "collection": "ExpenseCategory",
+        "postgres_table": "expense_category",
+        "documents": 6
+      },
+      {
+        "model": "Facility",
+        "collection": "Facility",
+        "postgres_table": "facility",
+        "documents": 0
+      },
+      {
+        "model": "FinancialPayment",
+        "collection": "FinancialPayment",
+        "postgres_table": "financial_payment",
+        "documents": 90
+      },
+      {
+        "model": "InventoryCategory",
+        "collection": "InventoryCategory",
+        "postgres_table": "inventory_category",
+        "documents": 3
+      },
+      {
+        "model": "InventoryItem",
+        "collection": "InventoryItem",
+        "postgres_table": "inventory_item",
+        "documents": 3
+      },
+      {
+        "model": "InventoryStockReceipt",
+        "collection": "InventoryStockReceipt",
+        "postgres_table": "inventory_stock_receipt",
+        "documents": 3
+      },
+      {
+        "model": "InventoryUsage",
+        "collection": "InventoryUsage",
+        "postgres_table": "inventory_usage",
+        "documents": 4
+      },
+      {
+        "model": "Invoice",
+        "collection": "Invoice",
+        "postgres_table": "invoice",
+        "documents": 93
+      },
+      {
+        "model": "InvoiceReminder",
+        "collection": "InvoiceReminder",
+        "postgres_table": "invoice_reminder",
+        "documents": 0
+      },
+      {
+        "model": "JournalEntry",
+        "collection": "JournalEntry",
+        "postgres_table": "journal_entry",
+        "documents": 311
+      },
+      {
+        "model": "JournalLine",
+        "collection": "JournalLine",
+        "postgres_table": "journal_line",
+        "documents": 1399
+      },
+      {
+        "model": "Lease",
+        "collection": "Lease",
+        "postgres_table": "lease",
+        "documents": 33
+      },
+      {
+        "model": "LeaseTenant",
+        "collection": "LeaseTenant",
+        "postgres_table": "lease_tenant",
+        "documents": 33
+      },
+      {
+        "model": "LedgerAccount",
+        "collection": "LedgerAccount",
+        "postgres_table": "ledger_account",
+        "documents": 36
+      },
+      {
+        "model": "MaintenanceRequest",
+        "collection": "MaintenanceRequest",
+        "postgres_table": "maintenance_request",
+        "documents": 4
+      },
+      {
+        "model": "Notification",
+        "collection": "Notification",
+        "postgres_table": "notification",
+        "documents": 0
+      },
+      {
+        "model": "NotificationDelivery",
+        "collection": "NotificationDelivery",
+        "postgres_table": "notification_delivery",
+        "documents": 0
+      },
+      {
+        "model": "OutboundMessage",
+        "collection": "OutboundMessage",
+        "postgres_table": "outbound_message",
+        "documents": 1
+      },
+      {
+        "model": "OwnerInvoice",
+        "collection": "OwnerInvoice",
+        "postgres_table": "owner_invoice",
+        "documents": 19
+      },
+      {
+        "model": "OwnerInvoiceLine",
+        "collection": "OwnerInvoiceLine",
+        "postgres_table": "owner_invoice_line",
+        "documents": 118
+      },
+      {
+        "model": "OwnerInvoicePayment",
+        "collection": "OwnerInvoicePayment",
+        "postgres_table": "owner_invoice_payment",
+        "documents": 8
+      },
+      {
+        "model": "OwnerLedgerTransaction",
+        "collection": "OwnerLedgerTransaction",
+        "postgres_table": "owner_ledger_transaction",
+        "documents": 178
+      },
+      {
+        "model": "Ownership",
+        "collection": "Ownership",
+        "postgres_table": "ownership",
+        "documents": 48
+      },
+      {
+        "model": "PaymentMethod",
+        "collection": "PaymentMethod",
+        "postgres_table": "payment_method",
+        "documents": 3
+      },
+      {
+        "model": "Payroll",
+        "collection": "Payroll",
+        "postgres_table": "payroll",
+        "documents": 3
+      },
+      {
+        "model": "PayrollLine",
+        "collection": "PayrollLine",
+        "postgres_table": "payroll_line",
+        "documents": 15
+      },
+      {
+        "model": "Payslip",
+        "collection": "Payslip",
+        "postgres_table": "payslip",
+        "documents": 15
+      },
+      {
+        "model": "PlatformIntegrationSettings",
+        "collection": "PlatformIntegrationSettings",
+        "postgres_table": "platform_integration_settings",
+        "documents": 1
+      },
+      {
+        "model": "PlatformPayment",
+        "collection": "PlatformPayment",
+        "postgres_table": "platform_payment",
+        "documents": 0
+      },
+      {
+        "model": "PosSale",
+        "collection": "PosSale",
+        "postgres_table": "pos_sale",
+        "documents": 10
+      },
+      {
+        "model": "PosSaleCounter",
+        "collection": "PosSaleCounter",
+        "postgres_table": "pos_sale_counter",
+        "documents": 1
+      },
+      {
+        "model": "PosSaleLineItem",
+        "collection": "PosSaleLineItem",
+        "postgres_table": "pos_sale_line_item",
+        "documents": 19
+      },
+      {
+        "model": "PosTenantPayment",
+        "collection": "PosTenantPayment",
+        "postgres_table": "pos_tenant_payment",
+        "documents": 2
+      },
+      {
+        "model": "PostingFailure",
+        "collection": "PostingFailure",
+        "postgres_table": "posting_failure",
+        "documents": 0
+      },
+      {
+        "model": "PromoCode",
+        "collection": "PromoCode",
+        "postgres_table": "promo_code",
+        "documents": 0
+      },
+      {
+        "model": "PromoCodeUsage",
+        "collection": "PromoCodeUsage",
+        "postgres_table": "promo_code_usage",
+        "documents": 0
+      },
+      {
+        "model": "RentSchedule",
+        "collection": "RentSchedule",
+        "postgres_table": "rent_schedule",
+        "documents": 397
+      },
+      {
+        "model": "SalaryAdvance",
+        "collection": "SalaryAdvance",
+        "postgres_table": "salary_advance",
+        "documents": 1
+      },
+      {
+        "model": "SalaryStructure",
+        "collection": "SalaryStructure",
+        "postgres_table": "salary_structure",
+        "documents": 5
+      },
+      {
+        "model": "SalaryStructureAllowance",
+        "collection": "SalaryStructureAllowance",
+        "postgres_table": "salary_structure_allowance",
+        "documents": 3
+      },
+      {
+        "model": "SalaryStructureDeduction",
+        "collection": "SalaryStructureDeduction",
+        "postgres_table": "salary_structure_deduction",
+        "documents": 0
+      },
+      {
+        "model": "SaleProduct",
+        "collection": "SaleProduct",
+        "postgres_table": "sale_product",
+        "documents": 4
+      },
+      {
+        "model": "SaleProductCategory",
+        "collection": "SaleProductCategory",
+        "postgres_table": "sale_product_category",
+        "documents": 2
+      },
+      {
+        "model": "SaleProductStockReceipt",
+        "collection": "SaleProductStockReceipt",
+        "postgres_table": "sale_product_stock_receipt",
+        "documents": 0
+      },
+      {
+        "model": "ScheduledDemoMessage",
+        "collection": "ScheduledDemoMessage",
+        "postgres_table": "scheduled_demo_message",
+        "documents": 0
+      },
+      {
+        "model": "SmsBatch",
+        "collection": "SmsBatch",
+        "postgres_table": "sms_batch",
+        "documents": 0
+      },
+      {
+        "model": "SmsMessage",
+        "collection": "SmsMessage",
+        "postgres_table": "sms_message",
+        "documents": 1
+      },
+      {
+        "model": "StaffAssignment",
+        "collection": "StaffAssignment",
+        "postgres_table": "staff_assignment",
+        "documents": 3
+      },
+      {
+        "model": "StockAdjustment",
+        "collection": "StockAdjustment",
+        "postgres_table": "stock_adjustment",
+        "documents": 2
+      },
+      {
+        "model": "StockBatch",
+        "collection": "StockBatch",
+        "postgres_table": "stock_batch",
+        "documents": 12
+      },
+      {
+        "model": "StockBatchDraw",
+        "collection": "StockBatchDraw",
+        "postgres_table": "stock_batch_draw",
+        "documents": 25
+      },
+      {
+        "model": "SubscriptionFeatureDefinition",
+        "collection": "SubscriptionFeatureDefinition",
+        "postgres_table": "subscription_feature_definition",
+        "documents": 15
+      },
+      {
+        "model": "SubscriptionPlan",
+        "collection": "SubscriptionPlan",
+        "postgres_table": "subscription_plan",
+        "documents": 4
+      },
+      {
+        "model": "SubscriptionPlanFeature",
+        "collection": "SubscriptionPlanFeature",
+        "postgres_table": "subscription_plan_feature",
+        "documents": 45
+      },
+      {
+        "model": "SubscriptionPlanVersion",
+        "collection": "SubscriptionPlanVersion",
+        "postgres_table": "subscription_plan_version",
+        "documents": 4
+      },
+      {
+        "model": "Supplier",
+        "collection": "Supplier",
+        "postgres_table": "supplier",
+        "documents": 5
+      },
+      {
+        "model": "SupplierBill",
+        "collection": "SupplierBill",
+        "postgres_table": "supplier_bill",
+        "documents": 0
+      },
+      {
+        "model": "SupplierPayment",
+        "collection": "SupplierPayment",
+        "postgres_table": "supplier_payment",
+        "documents": 0
+      },
+      {
+        "model": "Tenant",
+        "collection": "Tenant",
+        "postgres_table": "tenant",
+        "documents": 32
+      },
+      {
+        "model": "Unit",
+        "collection": "Unit",
+        "postgres_table": "unit",
+        "documents": 48
+      },
+      {
+        "model": "UnitFeeSettings",
+        "collection": "UnitFeeSettings",
+        "postgres_table": "unit_fee_settings",
+        "documents": 41
+      },
+      {
+        "model": "UnitOfMeasure",
+        "collection": "UnitOfMeasure",
+        "postgres_table": "unit_of_measure",
+        "documents": 10
+      },
+      {
+        "model": "UnitType",
+        "collection": "UnitType",
+        "postgres_table": "unit_type",
+        "documents": 4
+      },
+      {
+        "model": "User",
+        "collection": "User",
+        "postgres_table": "user",
+        "documents": 14
+      },
+      {
+        "model": "UtilityBill",
+        "collection": "UtilityBill",
+        "postgres_table": "utility_bill",
+        "documents": 0
+      },
+      {
+        "model": "UtilityCharge",
+        "collection": "UtilityCharge",
+        "postgres_table": "utility_charge",
+        "documents": 175
+      },
+      {
+        "model": "UtilityCompany",
+        "collection": "UtilityCompany",
+        "postgres_table": "utility_company",
+        "documents": 3
+      },
+      {
+        "model": "UtilityCompanyIntegrationSettings",
+        "collection": "UtilityCompanyIntegrationSettings",
+        "postgres_table": "utility_company_integration_settings",
+        "documents": 0
+      },
+      {
+        "model": "UtilityCompanyPdfSettings",
+        "collection": "UtilityCompanyPdfSettings",
+        "postgres_table": "utility_company_pdf_settings",
+        "documents": 0
+      },
+      {
+        "model": "UtilityCompanySmsSettings",
+        "collection": "UtilityCompanySmsSettings",
+        "postgres_table": "utility_company_sms_settings",
+        "documents": 0
+      },
+      {
+        "model": "UtilityCompanyWhatsAppSettings",
+        "collection": "UtilityCompanyWhatsAppSettings",
+        "postgres_table": "utility_company_whats_app_settings",
+        "documents": 0
+      },
+      {
+        "model": "UtilityCustomer",
+        "collection": "UtilityCustomer",
+        "postgres_table": "utility_customer",
+        "documents": 0
+      },
+      {
+        "model": "Association",
+        "collection": "assoc_associations",
+        "postgres_table": "assoc_associations",
+        "documents": 0
+      },
+      {
+        "model": "AssocBudgetCancellation",
+        "collection": "assoc_budget_cancellations",
+        "postgres_table": "assoc_budget_cancellations",
+        "documents": 0
+      },
+      {
+        "model": "AssocBudgetMonth",
+        "collection": "assoc_budget_months",
+        "postgres_table": "assoc_budget_months",
+        "documents": 0
+      },
+      {
+        "model": "AssocBudget",
+        "collection": "assoc_budgets",
+        "postgres_table": "assoc_budgets",
+        "documents": 0
+      },
+      {
+        "model": "AssocBuildingAttachment",
+        "collection": "assoc_building_attachments",
+        "postgres_table": "assoc_building_attachments",
+        "documents": 0
+      },
+      {
+        "model": "AssocCommitteeMember",
+        "collection": "assoc_committee_members",
+        "postgres_table": "assoc_committee_members",
+        "documents": 0
+      },
+      {
+        "model": "Levy",
+        "collection": "assoc_levies",
+        "postgres_table": "assoc_levies",
+        "documents": 0
+      },
+      {
+        "model": "LevyAllocation",
+        "collection": "assoc_levy_allocations",
+        "postgres_table": "assoc_levy_allocations",
+        "documents": 0
+      },
+      {
+        "model": "AssocLevyExclusion",
+        "collection": "assoc_levy_exclusions",
+        "postgres_table": "assoc_levy_exclusions",
+        "documents": 0
+      },
+      {
+        "model": "LevyPayment",
+        "collection": "assoc_levy_payments",
+        "postgres_table": "assoc_levy_payments",
+        "documents": 0
+      },
+      {
+        "model": "LevyReopening",
+        "collection": "assoc_levy_reopenings",
+        "postgres_table": "assoc_levy_reopenings",
+        "documents": 0
+      },
+      {
+        "model": "LevyRun",
+        "collection": "assoc_levy_runs",
+        "postgres_table": "assoc_levy_runs",
+        "documents": 0
+      },
+      {
+        "model": "ParticipationQuota",
+        "collection": "assoc_quotas",
+        "postgres_table": "assoc_quotas",
+        "documents": 0
+      },
+      {
+        "model": "AssocReconciliationResolution",
+        "collection": "assoc_reconciliation_resolutions",
+        "postgres_table": "assoc_reconciliation_resolutions",
+        "documents": 0
+      },
+      {
+        "model": "AssocReconciliation",
+        "collection": "assoc_reconciliations",
+        "postgres_table": "assoc_reconciliations",
+        "documents": 0
+      },
+      {
+        "model": "AssocSharedPart",
+        "collection": "assoc_shared_parts",
+        "postgres_table": "assoc_shared_parts",
+        "documents": 0
+      },
+      {
+        "model": "AssocUnit",
+        "collection": "assoc_units",
+        "postgres_table": "assoc_units",
+        "documents": 0
+      },
+      {
+        "model": "AlarmSeen",
+        "collection": "books_alarm_seen",
+        "postgres_table": "books_alarm_seen",
+        "documents": 0
+      },
+      {
+        "model": "BooksRepostGuard",
+        "collection": "books_repost_guards",
+        "postgres_table": "books_repost_guards",
+        "documents": 1
+      },
+      {
+        "model": "CompanyWaafiPaySettings",
+        "collection": "company_waafipay_settings",
+        "postgres_table": "company_waafipay_settings",
+        "documents": 0
+      },
+      {
+        "model": "Address",
+        "collection": "core_addresses",
+        "postgres_table": "core_addresses",
+        "documents": 1
+      },
+      {
+        "model": "Person",
+        "collection": "core_persons",
+        "postgres_table": "core_persons",
+        "documents": 8
+      },
+      {
+        "model": "Property",
+        "collection": "core_properties",
+        "postgres_table": "core_properties",
+        "documents": 1
+      },
+      {
+        "model": "UnitEvent",
+        "collection": "core_unit_events",
+        "postgres_table": "core_unit_events",
+        "documents": 109
+      },
+      {
+        "model": "EmailTemplate",
+        "collection": "email_templates",
+        "postgres_table": "email_templates",
+        "documents": 3
+      },
+      {
+        "model": "PlatformEmailTemplate",
+        "collection": "platform_email_templates",
+        "postgres_table": "platform_email_templates",
+        "documents": 2
+      },
+      {
+        "model": "EntitlementChange",
+        "collection": "platform_entitlement_changes",
+        "postgres_table": "platform_entitlement_changes",
+        "documents": 5
+      },
+      {
+        "model": "Entitlement",
+        "collection": "platform_entitlements",
+        "postgres_table": "platform_entitlements",
+        "documents": 3
+      },
+      {
+        "model": "UserInvitation",
+        "collection": "platform_user_invitations",
+        "postgres_table": "platform_user_invitations",
+        "documents": 0
+      },
+      {
+        "model": "UserModuleAccess",
+        "collection": "platform_user_module_access",
+        "postgres_table": "platform_user_module_access",
+        "documents": 0
+      },
+      {
+        "model": "PlatformWaafiPayTransaction",
+        "collection": "platform_waafipay_transactions",
+        "postgres_table": "platform_waafipay_transactions",
+        "documents": 0
+      },
+      {
+        "model": "PmBuildingAttachment",
+        "collection": "pm_building_attachments",
+        "postgres_table": "pm_building_attachments",
+        "documents": 2
+      },
+      {
+        "model": "PmBuildingOwner",
+        "collection": "pm_building_owners",
+        "postgres_table": "pm_building_owners",
+        "documents": 3
+      },
+      {
+        "model": "ManagementMandate",
+        "collection": "pm_management_mandates",
+        "postgres_table": "pm_management_mandates",
+        "documents": 54
+      },
+      {
+        "model": "RentalProfile",
+        "collection": "pm_rental_profiles",
+        "postgres_table": "pm_rental_profiles",
+        "documents": 48
+      },
+      {
+        "model": "RentalUnit",
+        "collection": "pm_rental_units",
+        "postgres_table": "pm_rental_units",
+        "documents": 22
+      },
+      {
+        "model": "ReservationEvent",
+        "collection": "pm_reservation_events",
+        "postgres_table": "pm_reservation_events",
+        "documents": 0
+      },
+      {
+        "model": "ReservationLink",
+        "collection": "pm_reservation_links",
+        "postgres_table": "pm_reservation_links",
+        "documents": 1
+      },
+      {
+        "model": "Reservation",
+        "collection": "pm_reservations",
+        "postgres_table": "pm_reservations",
+        "documents": 0
+      },
+      {
+        "model": "UnitLettingGuard",
+        "collection": "pm_unit_letting_guards",
+        "postgres_table": "pm_unit_letting_guards",
+        "documents": 34
+      },
+      {
+        "model": "SalesBuildingAttachment",
+        "collection": "sales_building_attachments",
+        "postgres_table": "sales_building_attachments",
+        "documents": 0
+      },
+      {
+        "model": "DealDocument",
+        "collection": "sales_deal_documents",
+        "postgres_table": "sales_deal_documents",
+        "documents": 0
+      },
+      {
+        "model": "DealEvent",
+        "collection": "sales_deal_events",
+        "postgres_table": "sales_deal_events",
+        "documents": 0
+      },
+      {
+        "model": "Deal",
+        "collection": "sales_deals",
+        "postgres_table": "sales_deals",
+        "documents": 0
+      },
+      {
+        "model": "SalesInventoryItem",
+        "collection": "sales_inventory_items",
+        "postgres_table": "sales_inventory_items",
+        "documents": 0
+      },
+      {
+        "model": "Listing",
+        "collection": "sales_listings",
+        "postgres_table": "sales_listings",
+        "documents": 0
+      },
+      {
+        "model": "TitleChain",
+        "collection": "sales_title_chains",
+        "postgres_table": "sales_title_chains",
+        "documents": 0
+      },
+      {
+        "model": "TitleEvidence",
+        "collection": "sales_title_evidence",
+        "postgres_table": "sales_title_evidence",
+        "documents": 0
+      },
+      {
+        "model": "DoubleSaleHold",
+        "collection": "sales_title_holds",
+        "postgres_table": "sales_title_holds",
+        "documents": 0
+      },
+      {
+        "model": "TitleLink",
+        "collection": "sales_title_links",
+        "postgres_table": "sales_title_links",
+        "documents": 0
+      },
+      {
+        "model": "WaafiPayTransaction",
+        "collection": "waafipay_transactions",
+        "postgres_table": "waafipay_transactions",
+        "documents": 0
+      },
+      {
+        "model": "WaafiPayWebhookEvent",
+        "collection": "waafipay_webhook_events",
+        "postgres_table": "waafipay_webhook_events",
+        "documents": 0
+      }
+    ]
+  },
+  "relations": [
+    {
+      "relation": "Account.company",
+      "kind": "foreign_key",
+      "child": "Account.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 4,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "AccountTransaction.account",
+      "kind": "foreign_key",
+      "child": "AccountTransaction.accountId",
+      "parent": "Account._id",
+      "optional": false,
+      "references_considered": 173,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "AccountTransaction.company",
+      "kind": "foreign_key",
+      "child": "AccountTransaction.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 173,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Allowance.company",
+      "kind": "foreign_key",
+      "child": "Allowance.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 1,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "BankDeposit.company",
+      "kind": "foreign_key",
+      "child": "BankDeposit.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 3,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "BankDeposit.fromAccount",
+      "kind": "foreign_key",
+      "child": "BankDeposit.fromAccountId",
+      "parent": "Account._id",
+      "optional": true,
+      "references_considered": 3,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "BankDeposit.toAccount",
+      "kind": "foreign_key",
+      "child": "BankDeposit.toAccountId",
+      "parent": "Account._id",
+      "optional": false,
+      "references_considered": 3,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "BulkUtilityBill.building",
+      "kind": "foreign_key",
+      "child": "BulkUtilityBill.buildingId",
+      "parent": "Building._id",
+      "optional": false,
+      "references_considered": 18,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "BulkUtilityBill.company",
+      "kind": "foreign_key",
+      "child": "BulkUtilityBill.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 18,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "BulkUtilityBill.supplier",
+      "kind": "foreign_key",
+      "child": "BulkUtilityBill.supplierId",
+      "parent": "Supplier._id",
+      "optional": true,
+      "references_considered": 18,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "BulkUtilityBill.utilityCompany",
+      "kind": "foreign_key",
+      "child": "BulkUtilityBill.utilityCompanyId",
+      "parent": "UtilityCompany._id",
+      "optional": false,
+      "references_considered": 18,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "BulkUtilityBillPayment.account",
+      "kind": "foreign_key",
+      "child": "BulkUtilityBillPayment.accountId",
+      "parent": "Account._id",
+      "optional": false,
+      "references_considered": 12,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "BulkUtilityBillPayment.bulkUtilityBill",
+      "kind": "foreign_key",
+      "child": "BulkUtilityBillPayment.bulkUtilityBillId",
+      "parent": "BulkUtilityBill._id",
+      "optional": false,
+      "references_considered": 12,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "BulkUtilityBillPayment.company",
+      "kind": "foreign_key",
+      "child": "BulkUtilityBillPayment.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 12,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "BulkUtilityBillPayment.paymentMethod",
+      "kind": "foreign_key",
+      "child": "BulkUtilityBillPayment.paymentMethodId",
+      "parent": "PaymentMethod._id",
+      "optional": true,
+      "references_considered": 12,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Company.currentMembership",
+      "kind": "foreign_key",
+      "child": "Company.currentMembershipId",
+      "parent": "CompanyMembership._id",
+      "optional": true,
+      "references_considered": 1,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Company.currentPlan",
+      "kind": "foreign_key",
+      "child": "Company.currentPlanId",
+      "parent": "SubscriptionPlan._id",
+      "optional": true,
+      "references_considered": 1,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "CompanyMembership.company",
+      "kind": "foreign_key",
+      "child": "CompanyMembership.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 1,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "CompanyMembership.plan",
+      "kind": "foreign_key",
+      "child": "CompanyMembership.planId",
+      "parent": "SubscriptionPlan._id",
+      "optional": false,
+      "references_considered": 1,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "CompanyMembership.planVersion",
+      "kind": "foreign_key",
+      "child": "CompanyMembership.planVersionId",
+      "parent": "SubscriptionPlanVersion._id",
+      "optional": true,
+      "references_considered": 1,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "CompanyOverride.company",
+      "kind": "foreign_key",
+      "child": "CompanyOverride.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "CompanyPdfSettings.company",
+      "kind": "foreign_key",
+      "child": "CompanyPdfSettings.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "CompanySettings.company",
+      "kind": "foreign_key",
+      "child": "CompanySettings.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 1,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "CompanySmsSettings.company",
+      "kind": "foreign_key",
+      "child": "CompanySmsSettings.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 1,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "CompanyWhatsAppSettings.company",
+      "kind": "foreign_key",
+      "child": "CompanyWhatsAppSettings.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Deduction.company",
+      "kind": "foreign_key",
+      "child": "Deduction.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Designation.company",
+      "kind": "foreign_key",
+      "child": "Designation.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Document.building",
+      "kind": "foreign_key",
+      "child": "Document.buildingId",
+      "parent": "Building._id",
+      "optional": true,
+      "references_considered": 3,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Document.lease",
+      "kind": "foreign_key",
+      "child": "Document.leaseId",
+      "parent": "Lease._id",
+      "optional": true,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Document.tenant",
+      "kind": "foreign_key",
+      "child": "Document.tenantId",
+      "parent": "Tenant._id",
+      "optional": true,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Document.unit",
+      "kind": "foreign_key",
+      "child": "Document.unitId",
+      "parent": "Unit._id",
+      "optional": true,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Employee.company",
+      "kind": "foreign_key",
+      "child": "Employee.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 5,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Employee.designation",
+      "kind": "foreign_key",
+      "child": "Employee.designationId",
+      "parent": "Designation._id",
+      "optional": true,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Employee.user",
+      "kind": "foreign_key",
+      "child": "Employee.userId",
+      "parent": "User._id",
+      "optional": true,
+      "references_considered": 2,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Expense.account",
+      "kind": "foreign_key",
+      "child": "Expense.accountId",
+      "parent": "Account._id",
+      "optional": true,
+      "references_considered": 20,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Expense.building",
+      "kind": "foreign_key",
+      "child": "Expense.buildingId",
+      "parent": "Building._id",
+      "optional": true,
+      "references_considered": 20,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Expense.category",
+      "kind": "foreign_key",
+      "child": "Expense.categoryId",
+      "parent": "ExpenseCategory._id",
+      "optional": false,
+      "references_considered": 20,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Expense.company",
+      "kind": "foreign_key",
+      "child": "Expense.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 20,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Expense.maintenanceRequest",
+      "kind": "foreign_key",
+      "child": "Expense.maintenanceRequestId",
+      "parent": "MaintenanceRequest._id",
+      "optional": true,
+      "references_considered": 1,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Expense.supplier",
+      "kind": "foreign_key",
+      "child": "Expense.supplierId",
+      "parent": "Supplier._id",
+      "optional": true,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Expense.unit",
+      "kind": "foreign_key",
+      "child": "Expense.unitId",
+      "parent": "Unit._id",
+      "optional": true,
+      "references_considered": 1,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "ExpenseCategory.company",
+      "kind": "foreign_key",
+      "child": "ExpenseCategory.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 6,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "ExpenseCategory.ledgerAccount",
+      "kind": "foreign_key",
+      "child": "ExpenseCategory.ledgerAccountId",
+      "parent": "LedgerAccount._id",
+      "optional": true,
+      "references_considered": 6,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "FinancialPayment.account",
+      "kind": "foreign_key",
+      "child": "FinancialPayment.accountId",
+      "parent": "Account._id",
+      "optional": false,
+      "references_considered": 90,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "FinancialPayment.company",
+      "kind": "foreign_key",
+      "child": "FinancialPayment.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 90,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "FinancialPayment.invoice",
+      "kind": "foreign_key",
+      "child": "FinancialPayment.invoiceId",
+      "parent": "Invoice._id",
+      "optional": true,
+      "references_considered": 90,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "FinancialPayment.lease",
+      "kind": "foreign_key",
+      "child": "FinancialPayment.leaseId",
+      "parent": "Lease._id",
+      "optional": true,
+      "references_considered": 90,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "FinancialPayment.paymentMethod",
+      "kind": "foreign_key",
+      "child": "FinancialPayment.paymentMethodId",
+      "parent": "PaymentMethod._id",
+      "optional": false,
+      "references_considered": 90,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "FinancialPayment.recordedBy",
+      "kind": "foreign_key",
+      "child": "FinancialPayment.recordedById",
+      "parent": "User._id",
+      "optional": true,
+      "references_considered": 90,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "FinancialPayment.tenant",
+      "kind": "foreign_key",
+      "child": "FinancialPayment.tenantId",
+      "parent": "Tenant._id",
+      "optional": false,
+      "references_considered": 90,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "FinancialPayment.unit",
+      "kind": "foreign_key",
+      "child": "FinancialPayment.unitId",
+      "parent": "Unit._id",
+      "optional": true,
+      "references_considered": 90,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "InventoryCategory.company",
+      "kind": "foreign_key",
+      "child": "InventoryCategory.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 3,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "InventoryItem.baseUnit",
+      "kind": "foreign_key",
+      "child": "InventoryItem.baseUnitId",
+      "parent": "UnitOfMeasure._id",
+      "optional": true,
+      "references_considered": 3,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "InventoryItem.buyingUnit",
+      "kind": "foreign_key",
+      "child": "InventoryItem.buyingUnitId",
+      "parent": "UnitOfMeasure._id",
+      "optional": true,
+      "references_considered": 1,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "InventoryItem.category",
+      "kind": "foreign_key",
+      "child": "InventoryItem.categoryId",
+      "parent": "InventoryCategory._id",
+      "optional": false,
+      "references_considered": 3,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "InventoryItem.company",
+      "kind": "foreign_key",
+      "child": "InventoryItem.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 3,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "InventoryStockReceipt.company",
+      "kind": "foreign_key",
+      "child": "InventoryStockReceipt.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 3,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "InventoryStockReceipt.item",
+      "kind": "foreign_key",
+      "child": "InventoryStockReceipt.itemId",
+      "parent": "InventoryItem._id",
+      "optional": false,
+      "references_considered": 3,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "InventoryStockReceipt.recordedBy",
+      "kind": "foreign_key",
+      "child": "InventoryStockReceipt.recordedById",
+      "parent": "User._id",
+      "optional": false,
+      "references_considered": 3,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "InventoryUsage.company",
+      "kind": "foreign_key",
+      "child": "InventoryUsage.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 4,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "InventoryUsage.item",
+      "kind": "foreign_key",
+      "child": "InventoryUsage.itemId",
+      "parent": "InventoryItem._id",
+      "optional": false,
+      "references_considered": 4,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "InventoryUsage.maintenanceRequest",
+      "kind": "foreign_key",
+      "child": "InventoryUsage.maintenanceRequestId",
+      "parent": "MaintenanceRequest._id",
+      "optional": true,
+      "references_considered": 1,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "InventoryUsage.recordedBy",
+      "kind": "foreign_key",
+      "child": "InventoryUsage.recordedById",
+      "parent": "User._id",
+      "optional": false,
+      "references_considered": 4,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "InventoryUsage.unit",
+      "kind": "foreign_key",
+      "child": "InventoryUsage.unitId",
+      "parent": "Unit._id",
+      "optional": true,
+      "references_considered": 2,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Invoice.building",
+      "kind": "foreign_key",
+      "child": "Invoice.buildingId",
+      "parent": "Building._id",
+      "optional": true,
+      "references_considered": 93,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Invoice.company",
+      "kind": "foreign_key",
+      "child": "Invoice.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 93,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Invoice.lease",
+      "kind": "foreign_key",
+      "child": "Invoice.leaseId",
+      "parent": "Lease._id",
+      "optional": true,
+      "references_considered": 93,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Invoice.tenant",
+      "kind": "foreign_key",
+      "child": "Invoice.tenantId",
+      "parent": "Tenant._id",
+      "optional": false,
+      "references_considered": 93,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Invoice.unit",
+      "kind": "foreign_key",
+      "child": "Invoice.unitId",
+      "parent": "Unit._id",
+      "optional": false,
+      "references_considered": 93,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "InvoiceReminder.company",
+      "kind": "foreign_key",
+      "child": "InvoiceReminder.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "InvoiceReminder.invoice",
+      "kind": "foreign_key",
+      "child": "InvoiceReminder.invoiceId",
+      "parent": "Invoice._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "InvoiceReminder.sentBy",
+      "kind": "foreign_key",
+      "child": "InvoiceReminder.sentById",
+      "parent": "User._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "InvoiceReminder.tenant",
+      "kind": "foreign_key",
+      "child": "InvoiceReminder.tenantId",
+      "parent": "Tenant._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "JournalLine.journalEntry",
+      "kind": "foreign_key",
+      "child": "JournalLine.journalEntryId",
+      "parent": "JournalEntry._id",
+      "optional": false,
+      "references_considered": 1399,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "JournalLine.ledgerAccount",
+      "kind": "foreign_key",
+      "child": "JournalLine.ledgerAccountId",
+      "parent": "LedgerAccount._id",
+      "optional": false,
+      "references_considered": 1399,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Lease.company",
+      "kind": "foreign_key",
+      "child": "Lease.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 33,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Lease.unit",
+      "kind": "foreign_key",
+      "child": "Lease.unitId",
+      "parent": "Unit._id",
+      "optional": false,
+      "references_considered": 33,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "LeaseTenant.lease",
+      "kind": "foreign_key",
+      "child": "LeaseTenant.leaseId",
+      "parent": "Lease._id",
+      "optional": false,
+      "references_considered": 33,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "LeaseTenant.tenant",
+      "kind": "foreign_key",
+      "child": "LeaseTenant.tenantId",
+      "parent": "Tenant._id",
+      "optional": false,
+      "references_considered": 33,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "MaintenanceRequest.assignedTo",
+      "kind": "foreign_key",
+      "child": "MaintenanceRequest.assignedToId",
+      "parent": "User._id",
+      "optional": true,
+      "references_considered": 2,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "MaintenanceRequest.building",
+      "kind": "foreign_key",
+      "child": "MaintenanceRequest.buildingId",
+      "parent": "Building._id",
+      "optional": false,
+      "references_considered": 4,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "MaintenanceRequest.company",
+      "kind": "foreign_key",
+      "child": "MaintenanceRequest.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 4,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "MaintenanceRequest.reportedBy",
+      "kind": "foreign_key",
+      "child": "MaintenanceRequest.reportedById",
+      "parent": "User._id",
+      "optional": false,
+      "references_considered": 4,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "MaintenanceRequest.unit",
+      "kind": "foreign_key",
+      "child": "MaintenanceRequest.unitId",
+      "parent": "Unit._id",
+      "optional": true,
+      "references_considered": 3,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Notification.company",
+      "kind": "foreign_key",
+      "child": "Notification.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Notification.user",
+      "kind": "foreign_key",
+      "child": "Notification.userId",
+      "parent": "User._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "NotificationDelivery.company",
+      "kind": "foreign_key",
+      "child": "NotificationDelivery.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "NotificationDelivery.user",
+      "kind": "foreign_key",
+      "child": "NotificationDelivery.userId",
+      "parent": "User._id",
+      "optional": true,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "OutboundMessage.company",
+      "kind": "foreign_key",
+      "child": "OutboundMessage.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 1,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "OutboundMessage.sentBy",
+      "kind": "foreign_key",
+      "child": "OutboundMessage.sentById",
+      "parent": "User._id",
+      "optional": true,
+      "references_considered": 1,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "OwnerInvoice.company",
+      "kind": "foreign_key",
+      "child": "OwnerInvoice.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 19,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "OwnerInvoice.owner",
+      "kind": "foreign_key",
+      "child": "OwnerInvoice.ownerId",
+      "parent": "User._id",
+      "optional": false,
+      "references_considered": 19,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "OwnerInvoiceLine.company",
+      "kind": "foreign_key",
+      "child": "OwnerInvoiceLine.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 118,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "OwnerInvoiceLine.ownerInvoice",
+      "kind": "foreign_key",
+      "child": "OwnerInvoiceLine.ownerInvoiceId",
+      "parent": "OwnerInvoice._id",
+      "optional": false,
+      "references_considered": 118,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "OwnerInvoiceLine.unit",
+      "kind": "foreign_key",
+      "child": "OwnerInvoiceLine.unitId",
+      "parent": "Unit._id",
+      "optional": false,
+      "references_considered": 118,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "OwnerInvoicePayment.account",
+      "kind": "foreign_key",
+      "child": "OwnerInvoicePayment.accountId",
+      "parent": "Account._id",
+      "optional": true,
+      "references_considered": 6,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "OwnerInvoicePayment.company",
+      "kind": "foreign_key",
+      "child": "OwnerInvoicePayment.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 8,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "OwnerInvoicePayment.owner",
+      "kind": "foreign_key",
+      "child": "OwnerInvoicePayment.ownerId",
+      "parent": "User._id",
+      "optional": false,
+      "references_considered": 8,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "OwnerInvoicePayment.ownerInvoice",
+      "kind": "foreign_key",
+      "child": "OwnerInvoicePayment.ownerInvoiceId",
+      "parent": "OwnerInvoice._id",
+      "optional": false,
+      "references_considered": 8,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "OwnerInvoicePayment.paymentMethod",
+      "kind": "foreign_key",
+      "child": "OwnerInvoicePayment.paymentMethodId",
+      "parent": "PaymentMethod._id",
+      "optional": true,
+      "references_considered": 6,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "OwnerInvoicePayment.recordedBy",
+      "kind": "foreign_key",
+      "child": "OwnerInvoicePayment.recordedById",
+      "parent": "User._id",
+      "optional": true,
+      "references_considered": 8,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "OwnerLedgerTransaction.company",
+      "kind": "foreign_key",
+      "child": "OwnerLedgerTransaction.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 178,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "OwnerLedgerTransaction.owner",
+      "kind": "foreign_key",
+      "child": "OwnerLedgerTransaction.ownerId",
+      "parent": "User._id",
+      "optional": false,
+      "references_considered": 178,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "OwnerLedgerTransaction.recordedBy",
+      "kind": "foreign_key",
+      "child": "OwnerLedgerTransaction.recordedById",
+      "parent": "User._id",
+      "optional": true,
+      "references_considered": 178,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "OwnerLedgerTransaction.unit",
+      "kind": "foreign_key",
+      "child": "OwnerLedgerTransaction.unitId",
+      "parent": "Unit._id",
+      "optional": true,
+      "references_considered": 170,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Ownership.owner",
+      "kind": "foreign_key",
+      "child": "Ownership.ownerId",
+      "parent": "User._id",
+      "optional": false,
+      "references_considered": 48,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Ownership.unit",
+      "kind": "foreign_key",
+      "child": "Ownership.unitId",
+      "parent": "Unit._id",
+      "optional": false,
+      "references_considered": 48,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PaymentMethod.company",
+      "kind": "foreign_key",
+      "child": "PaymentMethod.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 3,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Payroll.company",
+      "kind": "foreign_key",
+      "child": "Payroll.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 3,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PayrollLine.account",
+      "kind": "foreign_key",
+      "child": "PayrollLine.accountId",
+      "parent": "Account._id",
+      "optional": true,
+      "references_considered": 15,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PayrollLine.employee",
+      "kind": "foreign_key",
+      "child": "PayrollLine.employeeId",
+      "parent": "Employee._id",
+      "optional": false,
+      "references_considered": 15,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PayrollLine.payroll",
+      "kind": "foreign_key",
+      "child": "PayrollLine.payrollId",
+      "parent": "Payroll._id",
+      "optional": false,
+      "references_considered": 15,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PayrollLine.salaryStructure",
+      "kind": "foreign_key",
+      "child": "PayrollLine.salaryStructureId",
+      "parent": "SalaryStructure._id",
+      "optional": true,
+      "references_considered": 15,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Payslip.employee",
+      "kind": "foreign_key",
+      "child": "Payslip.employeeId",
+      "parent": "Employee._id",
+      "optional": false,
+      "references_considered": 15,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Payslip.payroll",
+      "kind": "foreign_key",
+      "child": "Payslip.payrollId",
+      "parent": "Payroll._id",
+      "optional": false,
+      "references_considered": 15,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Payslip.payrollLine",
+      "kind": "foreign_key",
+      "child": "Payslip.payrollLineId",
+      "parent": "PayrollLine._id",
+      "optional": false,
+      "references_considered": 15,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PlatformPayment.company",
+      "kind": "foreign_key",
+      "child": "PlatformPayment.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PlatformPayment.membership",
+      "kind": "foreign_key",
+      "child": "PlatformPayment.membershipId",
+      "parent": "CompanyMembership._id",
+      "optional": true,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PlatformPayment.promoCode",
+      "kind": "foreign_key",
+      "child": "PlatformPayment.promoCodeId",
+      "parent": "PromoCode._id",
+      "optional": true,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PosSale.cashier",
+      "kind": "foreign_key",
+      "child": "PosSale.cashierId",
+      "parent": "User._id",
+      "optional": false,
+      "references_considered": 10,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PosSale.company",
+      "kind": "foreign_key",
+      "child": "PosSale.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 10,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PosSale.paidIntoAccount",
+      "kind": "foreign_key",
+      "child": "PosSale.paidIntoAccountId",
+      "parent": "Account._id",
+      "optional": true,
+      "references_considered": 6,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PosSale.paymentMethod",
+      "kind": "foreign_key",
+      "child": "PosSale.paymentMethodId",
+      "parent": "PaymentMethod._id",
+      "optional": true,
+      "references_considered": 6,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PosSale.tenant",
+      "kind": "foreign_key",
+      "child": "PosSale.tenantId",
+      "parent": "Tenant._id",
+      "optional": false,
+      "references_considered": 10,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PosSale.unit",
+      "kind": "foreign_key",
+      "child": "PosSale.unitId",
+      "parent": "Unit._id",
+      "optional": false,
+      "references_considered": 10,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PosSale.voidedBy",
+      "kind": "foreign_key",
+      "child": "PosSale.voidedById",
+      "parent": "User._id",
+      "optional": true,
+      "references_considered": 1,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PosSaleLineItem.company",
+      "kind": "foreign_key",
+      "child": "PosSaleLineItem.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 19,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PosSaleLineItem.product",
+      "kind": "foreign_key",
+      "child": "PosSaleLineItem.productId",
+      "parent": "SaleProduct._id",
+      "optional": false,
+      "references_considered": 19,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PosSaleLineItem.sale",
+      "kind": "foreign_key",
+      "child": "PosSaleLineItem.saleId",
+      "parent": "PosSale._id",
+      "optional": false,
+      "references_considered": 19,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PosTenantPayment.company",
+      "kind": "foreign_key",
+      "child": "PosTenantPayment.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 2,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PosTenantPayment.paidIntoAccount",
+      "kind": "foreign_key",
+      "child": "PosTenantPayment.paidIntoAccountId",
+      "parent": "Account._id",
+      "optional": true,
+      "references_considered": 2,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PosTenantPayment.paymentMethod",
+      "kind": "foreign_key",
+      "child": "PosTenantPayment.paymentMethodId",
+      "parent": "PaymentMethod._id",
+      "optional": true,
+      "references_considered": 2,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PosTenantPayment.recordedBy",
+      "kind": "foreign_key",
+      "child": "PosTenantPayment.recordedById",
+      "parent": "User._id",
+      "optional": false,
+      "references_considered": 2,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PosTenantPayment.tenant",
+      "kind": "foreign_key",
+      "child": "PosTenantPayment.tenantId",
+      "parent": "Tenant._id",
+      "optional": false,
+      "references_considered": 2,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PosTenantPayment.unit",
+      "kind": "foreign_key",
+      "child": "PosTenantPayment.unitId",
+      "parent": "Unit._id",
+      "optional": true,
+      "references_considered": 2,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PromoCodeUsage.company",
+      "kind": "foreign_key",
+      "child": "PromoCodeUsage.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PromoCodeUsage.payment",
+      "kind": "foreign_key",
+      "child": "PromoCodeUsage.paymentId",
+      "parent": "PlatformPayment._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PromoCodeUsage.promoCode",
+      "kind": "foreign_key",
+      "child": "PromoCodeUsage.promoCodeId",
+      "parent": "PromoCode._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "RentSchedule.company",
+      "kind": "foreign_key",
+      "child": "RentSchedule.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 397,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "RentSchedule.lease",
+      "kind": "foreign_key",
+      "child": "RentSchedule.leaseId",
+      "parent": "Lease._id",
+      "optional": false,
+      "references_considered": 397,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SalaryAdvance.account",
+      "kind": "foreign_key",
+      "child": "SalaryAdvance.accountId",
+      "parent": "Account._id",
+      "optional": false,
+      "references_considered": 1,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SalaryAdvance.company",
+      "kind": "foreign_key",
+      "child": "SalaryAdvance.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 1,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SalaryAdvance.employee",
+      "kind": "foreign_key",
+      "child": "SalaryAdvance.employeeId",
+      "parent": "Employee._id",
+      "optional": false,
+      "references_considered": 1,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SalaryStructure.company",
+      "kind": "foreign_key",
+      "child": "SalaryStructure.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 5,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SalaryStructure.employee",
+      "kind": "foreign_key",
+      "child": "SalaryStructure.employeeId",
+      "parent": "Employee._id",
+      "optional": false,
+      "references_considered": 5,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SalaryStructureAllowance.allowance",
+      "kind": "foreign_key",
+      "child": "SalaryStructureAllowance.allowanceId",
+      "parent": "Allowance._id",
+      "optional": false,
+      "references_considered": 3,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SalaryStructureAllowance.salaryStructure",
+      "kind": "foreign_key",
+      "child": "SalaryStructureAllowance.salaryStructureId",
+      "parent": "SalaryStructure._id",
+      "optional": false,
+      "references_considered": 3,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SalaryStructureDeduction.deduction",
+      "kind": "foreign_key",
+      "child": "SalaryStructureDeduction.deductionId",
+      "parent": "Deduction._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SalaryStructureDeduction.salaryStructure",
+      "kind": "foreign_key",
+      "child": "SalaryStructureDeduction.salaryStructureId",
+      "parent": "SalaryStructure._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SaleProduct.baseUnit",
+      "kind": "foreign_key",
+      "child": "SaleProduct.baseUnitId",
+      "parent": "UnitOfMeasure._id",
+      "optional": true,
+      "references_considered": 4,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SaleProduct.buyingUnit",
+      "kind": "foreign_key",
+      "child": "SaleProduct.buyingUnitId",
+      "parent": "UnitOfMeasure._id",
+      "optional": true,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SaleProduct.category",
+      "kind": "foreign_key",
+      "child": "SaleProduct.categoryId",
+      "parent": "SaleProductCategory._id",
+      "optional": false,
+      "references_considered": 4,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SaleProduct.company",
+      "kind": "foreign_key",
+      "child": "SaleProduct.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 4,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SaleProductCategory.company",
+      "kind": "foreign_key",
+      "child": "SaleProductCategory.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 2,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SaleProductStockReceipt.company",
+      "kind": "foreign_key",
+      "child": "SaleProductStockReceipt.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SaleProductStockReceipt.product",
+      "kind": "foreign_key",
+      "child": "SaleProductStockReceipt.productId",
+      "parent": "SaleProduct._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SaleProductStockReceipt.recordedBy",
+      "kind": "foreign_key",
+      "child": "SaleProductStockReceipt.recordedById",
+      "parent": "User._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "ScheduledDemoMessage.company",
+      "kind": "foreign_key",
+      "child": "ScheduledDemoMessage.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SmsBatch.building",
+      "kind": "foreign_key",
+      "child": "SmsBatch.buildingId",
+      "parent": "Building._id",
+      "optional": true,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SmsBatch.company",
+      "kind": "foreign_key",
+      "child": "SmsBatch.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SmsBatch.createdBy",
+      "kind": "foreign_key",
+      "child": "SmsBatch.createdById",
+      "parent": "User._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SmsMessage.batch",
+      "kind": "foreign_key",
+      "child": "SmsMessage.batchId",
+      "parent": "SmsBatch._id",
+      "optional": true,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SmsMessage.building",
+      "kind": "foreign_key",
+      "child": "SmsMessage.buildingId",
+      "parent": "Building._id",
+      "optional": true,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SmsMessage.company",
+      "kind": "foreign_key",
+      "child": "SmsMessage.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 1,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SmsMessage.createdBy",
+      "kind": "foreign_key",
+      "child": "SmsMessage.createdById",
+      "parent": "User._id",
+      "optional": false,
+      "references_considered": 1,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SmsMessage.notification",
+      "kind": "foreign_key",
+      "child": "SmsMessage.notificationId",
+      "parent": "Notification._id",
+      "optional": true,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SmsMessage.user",
+      "kind": "foreign_key",
+      "child": "SmsMessage.userId",
+      "parent": "User._id",
+      "optional": true,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "StaffAssignment.building",
+      "kind": "foreign_key",
+      "child": "StaffAssignment.buildingId",
+      "parent": "Building._id",
+      "optional": false,
+      "references_considered": 3,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "StaffAssignment.company",
+      "kind": "foreign_key",
+      "child": "StaffAssignment.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 3,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "StaffAssignment.user",
+      "kind": "foreign_key",
+      "child": "StaffAssignment.userId",
+      "parent": "User._id",
+      "optional": false,
+      "references_considered": 3,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "StockAdjustment.batch",
+      "kind": "foreign_key",
+      "child": "StockAdjustment.batchId",
+      "parent": "StockBatch._id",
+      "optional": false,
+      "references_considered": 2,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "StockAdjustment.company",
+      "kind": "foreign_key",
+      "child": "StockAdjustment.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 2,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "StockAdjustment.recordedBy",
+      "kind": "foreign_key",
+      "child": "StockAdjustment.recordedById",
+      "parent": "User._id",
+      "optional": false,
+      "references_considered": 2,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "StockBatch.company",
+      "kind": "foreign_key",
+      "child": "StockBatch.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 12,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "StockBatch.recordedBy",
+      "kind": "foreign_key",
+      "child": "StockBatch.recordedById",
+      "parent": "User._id",
+      "optional": true,
+      "references_considered": 12,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "StockBatch.supplier",
+      "kind": "foreign_key",
+      "child": "StockBatch.supplierId",
+      "parent": "Supplier._id",
+      "optional": true,
+      "references_considered": 5,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "StockBatchDraw.batch",
+      "kind": "foreign_key",
+      "child": "StockBatchDraw.batchId",
+      "parent": "StockBatch._id",
+      "optional": false,
+      "references_considered": 25,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "StockBatchDraw.company",
+      "kind": "foreign_key",
+      "child": "StockBatchDraw.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 25,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SubscriptionPlanFeature.feature",
+      "kind": "foreign_key",
+      "child": "SubscriptionPlanFeature.featureKey",
+      "parent": "SubscriptionFeatureDefinition.featureKey",
+      "optional": false,
+      "references_considered": 45,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SubscriptionPlanFeature.plan",
+      "kind": "foreign_key",
+      "child": "SubscriptionPlanFeature.planId",
+      "parent": "SubscriptionPlan._id",
+      "optional": false,
+      "references_considered": 45,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SubscriptionPlanVersion.plan",
+      "kind": "foreign_key",
+      "child": "SubscriptionPlanVersion.planId",
+      "parent": "SubscriptionPlan._id",
+      "optional": false,
+      "references_considered": 4,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Supplier.company",
+      "kind": "foreign_key",
+      "child": "Supplier.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 5,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SupplierBill.building",
+      "kind": "foreign_key",
+      "child": "SupplierBill.buildingId",
+      "parent": "Building._id",
+      "optional": true,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SupplierBill.category",
+      "kind": "foreign_key",
+      "child": "SupplierBill.categoryId",
+      "parent": "ExpenseCategory._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SupplierBill.company",
+      "kind": "foreign_key",
+      "child": "SupplierBill.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SupplierBill.supplier",
+      "kind": "foreign_key",
+      "child": "SupplierBill.supplierId",
+      "parent": "Supplier._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SupplierPayment.account",
+      "kind": "foreign_key",
+      "child": "SupplierPayment.accountId",
+      "parent": "Account._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SupplierPayment.company",
+      "kind": "foreign_key",
+      "child": "SupplierPayment.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SupplierPayment.paymentMethod",
+      "kind": "foreign_key",
+      "child": "SupplierPayment.paymentMethodId",
+      "parent": "PaymentMethod._id",
+      "optional": true,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SupplierPayment.supplierBill",
+      "kind": "foreign_key",
+      "child": "SupplierPayment.supplierBillId",
+      "parent": "SupplierBill._id",
+      "optional": true,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "SupplierPayment.supplier",
+      "kind": "foreign_key",
+      "child": "SupplierPayment.supplierId",
+      "parent": "Supplier._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Tenant.company",
+      "kind": "foreign_key",
+      "child": "Tenant.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 32,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Tenant.user",
+      "kind": "foreign_key",
+      "child": "Tenant.userId",
+      "parent": "User._id",
+      "optional": true,
+      "references_considered": 3,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Unit.building",
+      "kind": "foreign_key",
+      "child": "Unit.buildingId",
+      "parent": "Building._id",
+      "optional": true,
+      "references_considered": 48,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Unit.facility",
+      "kind": "foreign_key",
+      "child": "Unit.facilityId",
+      "parent": "Facility._id",
+      "optional": true,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "Unit.unitTypeCatalog",
+      "kind": "foreign_key",
+      "child": "Unit.unitTypeId",
+      "parent": "UnitType._id",
+      "optional": true,
+      "references_considered": 41,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "UnitFeeSettings.company",
+      "kind": "foreign_key",
+      "child": "UnitFeeSettings.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 41,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "UnitFeeSettings.mandate",
+      "kind": "foreign_key",
+      "child": "UnitFeeSettings.mandateId",
+      "parent": "pm_management_mandates._id",
+      "optional": true,
+      "references_considered": 41,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "UnitFeeSettings.unit",
+      "kind": "foreign_key",
+      "child": "UnitFeeSettings.unitId",
+      "parent": "Unit._id",
+      "optional": false,
+      "references_considered": 41,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "UnitOfMeasure.company",
+      "kind": "foreign_key",
+      "child": "UnitOfMeasure.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 10,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "User.company",
+      "kind": "foreign_key",
+      "child": "User.companyId",
+      "parent": "Company._id",
+      "optional": true,
+      "references_considered": 13,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "User.utilityCompany",
+      "kind": "foreign_key",
+      "child": "User.utilityCompanyId",
+      "parent": "UtilityCompany._id",
+      "optional": true,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "UtilityBill.createdBy",
+      "kind": "foreign_key",
+      "child": "UtilityBill.createdById",
+      "parent": "User._id",
+      "optional": true,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "UtilityBill.parentCompany",
+      "kind": "foreign_key",
+      "child": "UtilityBill.parentCompanyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "UtilityBill.tenant",
+      "kind": "foreign_key",
+      "child": "UtilityBill.tenantId",
+      "parent": "Tenant._id",
+      "optional": true,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "UtilityBill.unit",
+      "kind": "foreign_key",
+      "child": "UtilityBill.unitId",
+      "parent": "Unit._id",
+      "optional": true,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "UtilityBill.utilityCompany",
+      "kind": "foreign_key",
+      "child": "UtilityBill.utilityCompanyId",
+      "parent": "UtilityCompany._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "UtilityBill.utilityCustomer",
+      "kind": "foreign_key",
+      "child": "UtilityBill.utilityCustomerId",
+      "parent": "UtilityCustomer._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "UtilityCharge.invoice",
+      "kind": "foreign_key",
+      "child": "UtilityCharge.invoiceId",
+      "parent": "Invoice._id",
+      "optional": true,
+      "references_considered": 175,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "UtilityCompany.parentCompany",
+      "kind": "foreign_key",
+      "child": "UtilityCompany.parentCompanyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 3,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "UtilityCompany.supplier",
+      "kind": "foreign_key",
+      "child": "UtilityCompany.supplierId",
+      "parent": "Supplier._id",
+      "optional": true,
+      "references_considered": 3,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "UtilityCompanyIntegrationSettings.utilityCompany",
+      "kind": "foreign_key",
+      "child": "UtilityCompanyIntegrationSettings.utilityCompanyId",
+      "parent": "UtilityCompany._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "UtilityCompanyPdfSettings.utilityCompany",
+      "kind": "foreign_key",
+      "child": "UtilityCompanyPdfSettings.utilityCompanyId",
+      "parent": "UtilityCompany._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "UtilityCompanySmsSettings.utilityCompany",
+      "kind": "foreign_key",
+      "child": "UtilityCompanySmsSettings.utilityCompanyId",
+      "parent": "UtilityCompany._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "UtilityCompanyWhatsAppSettings.utilityCompany",
+      "kind": "foreign_key",
+      "child": "UtilityCompanyWhatsAppSettings.utilityCompanyId",
+      "parent": "UtilityCompany._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "UtilityCustomer.building",
+      "kind": "foreign_key",
+      "child": "UtilityCustomer.buildingId",
+      "parent": "Building._id",
+      "optional": true,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "UtilityCustomer.parentCompany",
+      "kind": "foreign_key",
+      "child": "UtilityCustomer.parentCompanyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "UtilityCustomer.tenant",
+      "kind": "foreign_key",
+      "child": "UtilityCustomer.tenantId",
+      "parent": "Tenant._id",
+      "optional": true,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "UtilityCustomer.unit",
+      "kind": "foreign_key",
+      "child": "UtilityCustomer.unitId",
+      "parent": "Unit._id",
+      "optional": true,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "UtilityCustomer.utilityCompany",
+      "kind": "foreign_key",
+      "child": "UtilityCustomer.utilityCompanyId",
+      "parent": "UtilityCompany._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "CompanyWaafiPaySettings.company",
+      "kind": "foreign_key",
+      "child": "company_waafipay_settings.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "EmailTemplate.company",
+      "kind": "foreign_key",
+      "child": "email_templates.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 3,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PlatformWaafiPayTransaction.company",
+      "kind": "foreign_key",
+      "child": "platform_waafipay_transactions.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PlatformWaafiPayTransaction.payment",
+      "kind": "foreign_key",
+      "child": "platform_waafipay_transactions.paymentId",
+      "parent": "PlatformPayment._id",
+      "optional": true,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "WaafiPayTransaction.company",
+      "kind": "foreign_key",
+      "child": "waafipay_transactions.companyId",
+      "parent": "Company._id",
+      "optional": false,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "PromoCode.companyIds",
+      "kind": "array_link",
+      "child": "PromoCode.companyIds",
+      "parent": "Company._id",
+      "optional": null,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "User.utilityCompanyIds",
+      "kind": "array_link",
+      "child": "User.utilityCompanyIds",
+      "parent": "UtilityCompany._id",
+      "optional": null,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    },
+    {
+      "relation": "UtilityCompany.assignedBuildingIds",
+      "kind": "array_link",
+      "child": "UtilityCompany.assignedBuildingIds",
+      "parent": "Building._id",
+      "optional": null,
+      "references_considered": 0,
+      "orphans": 0,
+      "examples": []
+    }
+  ]
+}

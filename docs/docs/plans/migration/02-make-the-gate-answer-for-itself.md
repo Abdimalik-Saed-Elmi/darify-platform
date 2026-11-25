@@ -2,7 +2,7 @@
 
 **What to build:** The whole-suite gate stops returning a verdict nobody can act on. Today item I is built and pushed at `origin/spike/b24-prisma-align` `6977d46` and cannot land: the gate returned `pass: false` with exit 1 while 317 of 317 files and 3,392 tests passed, two shards exiting 1 with green JSON on `[vitest-worker]: Timeout calling "onTaskUpdate"`. The reporter and the exit code disagreeing is a failure, not a question, and this is the first stop condition in the plan.
 
-**Blocked by:** None - can start immediately.
+**Blocked by:** Nothing - **SUPERSEDED BY 45**, and this ticket is not built. The owner's ruling of 25 November 2026, 05:10: *"Ticket 02 -> Tier 2. It leaves the critical path now. Its three defects become the ticket's specification, as with 41-44. It is old-stack gate work and link 4 replaces that gate."* The attempt is at `spike/b26-gate-says-which` `a3f4b44`, refused by an independent reviewer that wrote none of it (`eb06033`), and those three defects are ticket 45's specification. **The one piece carved out of it already landed** and is not in 45: `verdict.json` is deleted at the start of every run, in `darify-platform` `apps/api/scripts/suite-shards.js` with the prover `apps/api/scripts/prove-verdict-is-this-runs.mjs`. Kept in place because the ADRs and the findings cite it by number.
 
 - [ ] **The gate can tell a starved worker from a failing test, and says which.** Four named classes, and **every one of them still fails**: naming a class is not forgiving it
 - [ ] The class comes from an **artifact**, not from parsing console output - vitest's JSON reporter has no field for an unhandled error, so a reporter that does write one supplies the missing channel
