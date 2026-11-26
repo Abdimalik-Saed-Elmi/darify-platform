@@ -201,8 +201,43 @@ export const CORE_MANAGER_RULES: NormalisationRule[] = [
   { kind: "sort-array", route: "/api/v1/manager/buildings/:buildingId/units", pointer: "/data", by: "id", reportOrder: true, reason: "Compared by RESOLVED identity, so a wrong member cannot hide behind the sort; and `reportOrder` keeps the order itself, because this handler orders this list EXPLICITLY and ADR-018 freezes the body it comes back in." },
   { kind: "sort-array", route: "/api/v1/manager/buildings", pointer: "/data", by: "id", reportOrder: true, reason: "Compared by RESOLVED identity, so a wrong member cannot hide behind the sort; and `reportOrder` keeps the order itself, because this handler orders this list EXPLICITLY and ADR-018 freezes the body it comes back in." },
   { kind: "sort-array", route: "/api/v1/manager/buildings", pointer: "/data/[]/units", by: "id", reason: "Compared by RESOLVED identity, so a wrong member cannot hide behind the sort. The `units` include has NO `orderBy` (BuildingController.ts:281-284) and reportOrder is therefore NOT set; see the note on the same include under GET /manager/buildings/:buildingId, which the plant reddened and which is the reason this rule is opt-in." },
-  { kind: "sort-array", route: "/api/v1/manager/owners/:ownerId", pointer: "/data/ownerships", by: "id", reportOrder: true, reason: "Compared by RESOLVED identity, so a wrong member cannot hide behind the sort; and `reportOrder` keeps the order itself, because this handler orders this list EXPLICITLY and ADR-018 freezes the body it comes back in." },
-  { kind: "sort-array", route: "/api/v1/manager/owners/:ownerId/ledger", pointer: "/data/ownerships", by: "id", reportOrder: true, reason: "Compared by RESOLVED identity, so a wrong member cannot hide behind the sort; and `reportOrder` keeps the order itself, because this handler orders this list EXPLICITLY and ADR-018 freezes the body it comes back in." },
+  /*
+   * OWNER RULING I, 26 November 2026 - THE ORDER OF THESE THREE LISTS IS NO LONGER COMPARED.
+   *
+   * The three rules marked `RULING I` below - the `ownerships` of `manager/owners/:ownerId` and of
+   * `manager/owners/:ownerId/ledger`, and the `data` of `property-owner/units` - had
+   * `reportOrder: true` and no longer do. Their handlers order by `{ startDate: 'desc' }` ALONE,
+   * both owners in the fixture hold ownerships that tie on startDate (abdirahman.owner sixteen, all
+   * on one date; khadija.owner six and two), and each engine breaks the tie its own way. "If the old
+   * system's order was arbitrary, comparing it is comparing noise - and an oracle that fails on noise
+   * teaches people to ignore it." The members are still compared, element for element, by resolved
+   * identity: a wrong, missing or extra ownership still fails.
+   *
+   * THE MEASUREMENT THAT MAKES THIS A NARROWING AND NOT A DELETION: scripts/m2/prove-order-is-a-tie.mjs,
+   * run against the last report that still carried the order
+   * (docs/docs/findings/M2-core-manager-hygiene-1126/prove-order-is-a-tie.json): all 10 members held
+   * the same rows on both sides and BOTH sides were non-increasing in startDate, so the two differed
+   * only inside runs of equal startDates. Its negative control fails, exit 1.
+   *
+   * WHAT THIS COMPARATOR CAN NO LONGER SEE ON THESE THREE LISTS, stated so nobody has to find it:
+   *   - a side that stops honouring `ORDER BY startDate desc` AT ALL. The probe checked that once, on
+   *     26 November; nothing checks it now. To re-measure, put `reportOrder: true` back on these
+   *     three rules, run the comparator, and run the probe on that report.
+   *   - any change in the order of tied rows, in either direction.
+   *
+   * WHAT IS STILL UNEXPLAINED, AND NARROWING THE COMPARISON IS NOT AN ANSWER TO IT: on the
+   * 25 November recording abdirahman.owner's sixteen fully-tied rows came back in the SAME order on
+   * both sides; in every PostgreSQL database built from empty since (26 Nov 05:18, 06:18, 14:xx) they
+   * did not. The plan did not grow and the source did not move (the 06:18 control). NOBODY HAS
+   * EXPLAINED WHY THE BEHAVIOUR CHANGED BETWEEN RUNS. The order is not compared any more; the
+   * question is still open.
+   *
+   * AND THE TICKET IS NOT OPTIONAL (the same ruling): one of the three is the OWNER LEDGER. A human
+   * reads a ledger in an order, so the tie-break is a product question that must be answered before
+   * the owner ledger ships on PostgreSQL. This narrowing does not answer it.
+   */
+  /* RULING I: order not compared */ { kind: "sort-array", route: "/api/v1/manager/owners/:ownerId", pointer: "/data/ownerships", by: "id", reason: "Compared by RESOLVED identity, so a wrong member cannot hide behind the sort; and `reportOrder` keeps the order itself, because this handler orders this list EXPLICITLY and ADR-018 freezes the body it comes back in." },
+  /* RULING I: order not compared */ { kind: "sort-array", route: "/api/v1/manager/owners/:ownerId/ledger", pointer: "/data/ownerships", by: "id", reason: "Compared by RESOLVED identity, so a wrong member cannot hide behind the sort; and `reportOrder` keeps the order itself, because this handler orders this list EXPLICITLY and ADR-018 freezes the body it comes back in." },
   { kind: "sort-array", route: "/api/v1/manager/owners/:ownerId/ledger", pointer: "/data/transactions", by: "id", reportOrder: true, reason: "Compared by RESOLVED identity, so a wrong member cannot hide behind the sort; and `reportOrder` keeps the order itself, because this handler orders this list EXPLICITLY and ADR-018 freezes the body it comes back in." },
   { kind: "sort-array", route: "/api/v1/manager/owners/:ownerId/summary", pointer: "/data/buildings", by: "id", reportOrder: true, reason: "Compared by RESOLVED identity, so a wrong member cannot hide behind the sort; and `reportOrder` keeps the order itself, because this handler orders this list EXPLICITLY and ADR-018 freezes the body it comes back in." },
   { kind: "sort-array", route: "/api/v1/manager/owners", pointer: "/data", by: "id", reportOrder: true, reason: "Compared by RESOLVED identity, so a wrong member cannot hide behind the sort; and `reportOrder` keeps the order itself, because this handler orders this list EXPLICITLY and ADR-018 freezes the body it comes back in." },
@@ -217,5 +252,5 @@ export const CORE_MANAGER_RULES: NormalisationRule[] = [
   { kind: "sort-array", route: "/api/v1/manager/units/:unitId/leases", pointer: "/data/[]/tenants", by: "id", reportOrder: true, reason: "Compared by RESOLVED identity, so a wrong member cannot hide behind the sort; and `reportOrder` keeps the order itself, because this handler orders this list EXPLICITLY and ADR-018 freezes the body it comes back in." },
   { kind: "sort-array", route: "/api/v1/manager/units/:unitId/ownerships", pointer: "/data", by: "id", reportOrder: true, reason: "Compared by RESOLVED identity, so a wrong member cannot hide behind the sort; and `reportOrder` keeps the order itself, because this handler orders this list EXPLICITLY and ADR-018 freezes the body it comes back in." },
   { kind: "sort-array", route: "/api/v1/manager/units", pointer: "/data", by: "id", reportOrder: true, reason: "Compared by RESOLVED identity, so a wrong member cannot hide behind the sort; and `reportOrder` keeps the order itself, because this handler orders this list EXPLICITLY and ADR-018 freezes the body it comes back in." },
-  { kind: "sort-array", route: "/api/v1/property-owner/units", pointer: "/data", by: "id", reportOrder: true, reason: "Compared by RESOLVED identity, so a wrong member cannot hide behind the sort; and `reportOrder` keeps the order itself, because this handler orders this list EXPLICITLY and ADR-018 freezes the body it comes back in." },
+  /* RULING I: order not compared */ { kind: "sort-array", route: "/api/v1/property-owner/units", pointer: "/data", by: "id", reason: "Compared by RESOLVED identity, so a wrong member cannot hide behind the sort; and `reportOrder` keeps the order itself, because this handler orders this list EXPLICITLY and ADR-018 freezes the body it comes back in." },
 ];
