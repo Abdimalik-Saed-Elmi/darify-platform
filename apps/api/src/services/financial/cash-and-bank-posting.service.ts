@@ -252,50 +252,84 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
  * number moves with its reason.
  *   one losing attempt under the named load, p50 ............... 15.7 ms
  *   one losing attempt under the named load, p90 ............... 41.0 ms
- *   one losing attempt under the named load, max ............... 104.0 ms <- the contention tail
- *   worst single attempt seen anywhere in 65 samples ........... 186.9 ms <- an idle COLD START
+ *   one losing attempt under the named load, p90 .............. 71.9 ms  (41.0 first-sample-dropped)
+ *   one losing attempt under the named load, max .............. 104.0 ms <- the contention tail
+ *   worst attempt in Q1b's 65 samples ......................... 186.9 ms <- an idle COLD START
+ *
+ * EVERY FIGURE ABOVE IS FROM 127.0.0.1, hold and tail alike, and that is this measurement's
+ * largest caveat. This tree's own src/lib/prisma-client-options.ts:66 says "Atlas round-trips
+ * are slow; the 5s default expires multi-step transactions" - in-tree evidence that production
+ * holds have exceeded FIVE SECONDS. An Atlas attempt cost above ~55 ms is also the one regime in
+ * which this budget binds at all (see WHICH BOUND ACTUALLY ENDS THE LOOP). And Q1b records that
+ * the shard run it measured beside exited 1 after 67 seconds against an unprepared database, so
+ * "under the named load" means beside a PARTIAL run of that load.
  *
  * TWO CORRECTIONS TO THE ARITHMETIC THAT WAS HERE, both from reconciling the two Q1 branches:
  *
- * (a) THE SECOND TERM WAS A NUMBER THAT DOES NOT EXIST. This block used to read "one losing
- *     attempt, max 248.4 ms" and build a 348 ms floor on it. Q1b measured 65 samples and 248.4
- *     DID NOT REPRODUCE AT ALL. On an idle box the whole tail is the first conflict a fresh
- *     process sees: 19 of 20 idle samples fall between 8.5 and 14.6 ms and the 20th - the first
- *     taken - is 186.9 ms. Under the named load the tail is NOT only warm-up: with its first
- *     sample dropped the loaded arm still holds 104.0, 41.0, 37.2 and 32.2 ms. So the honest
- *     second term is 104 ms, worst of twenty under contention.
+ * (a) THE SECOND TERM WAS MEASURED ONCE AND DID NOT REPRODUCE. This block used to read "one
+ *     losing attempt, max 248.4 ms" and build a 348 ms floor on it. That 248.4 ms IS REAL - it
+ *     is in docs/docs/findings/Q1-artifacts/conflict-latency.json, 12 of 12 conflicts - and it
+ *     did not reproduce in Q1b's 65 samples, which is a different statement from not existing.
+ *     A draft of this comment said "a number that does not exist" and that was overstated.
+ *     It fits a first-sample cold start: on an idle box 19 of 20 samples fall between 8.5 and
+ *     14.6 ms and the 20th - taken first - is 186.9 ms. Under the named load the tail is NOT
+ *     only warm-up: with its first sample dropped the loaded arm still holds 104.0, 41.0, 37.2
+ *     and 32.2 ms. So the floor's second term is 104 ms, worst of twenty under contention, and a
+ *     cold start is left out of it because it happens once per process and overlaps the holds.
+ *     Even the most pessimistic reading, 300 + 2 x 248.4 = 796.8 ms, is under this budget.
  *
- * (b) THE FLOOR COUNTED ONE ATTEMPT AND THERE ARE TWO. A loser pays the attempt that LOSES and
- *     then the attempt that WINS, and the holds of the contenders ahead of it serialise. So for
- *     N contenders the floor is
+ * (b) THE FLOOR COUNTED ONE HOLD AND THERE ARE N - 1. The holds of the contenders ahead of a
+ *     loser serialise, so for N contenders the floor is
  *
- *         (N - 1) x hold  +  2 x tail
+ *         (N - 1) x hold  +  1 x tail       = 404 ms at N = 4
  *
- *     not hold + one tail. With the reproducing numbers: at N = 2 that is 100 + 208 = 308 ms, and
- *     AT THE N THE ATTEMPT CAP IS SIZED FOR, N = 4, it is 300 + 208 = 508 ms. Against the worst
- *     cold start ever seen (186.9 ms) N = 4 gives 300 + 373.8 = 673.8 ms.
- *
- * The two corrections pull in opposite directions and the smaller number wins: the floor is 508 ms
- * at N = 4 under the load, not 348 ms, and not the 796.8 ms the discredited 248.4 would have given.
+ *     A draft of this comment wrote 2 x tail, reasoning that a loser pays the attempt that loses
+ *     and then the attempt that wins. THAT IS WRONG BY THIS COMMENT'S OWN HONEST LIMIT: the
+ *     budget gates when an attempt may START, so the winning attempt is never charged to it. If
+ *     it were charged, it would cost a HOLD rather than a losing tail, giving 504 ms. So 508 ms
+ *     sits just above both correct readings (404 and 504 ms) and is kept as the figure the unit
+ *     test asserts - but it is CONSERVATIVE, not derived, and the sentence that justified it was
+ *     false.
  *
  * THE REASON IT IS 1000 ms, AND WHY THIS IS THE RECONCILED NUMBER RATHER THAN EITHER BRANCH'S.
  *
  * Two sessions built Q1 independently and chose DIFFERENT budgets - 1000 ms here and 2000 ms on
  * `q1-retry-budget` - with behaviourally identical runners. Either landing alone would have
  * silently overwritten the other session's money decision, which is why they were reconciled
- * before either was trusted. **1000 ms wins on the measurement.** The 2000 ms was derived as
- * ~3.3x a 596.8 ms floor computed from the 248.4 ms attempt, and that attempt did not reproduce;
- * against the figure that DID reproduce, 1000 ms is 3.25x the floor at N = 2 and 1.97x at N = 4.
- * Both clear, and 1.97x is the honest one to quote because N = 4 is what the attempt cap is
- * sized for.
+ * before either was trusted.
+ *
+ * AND THE RECONCILIATION'S PREMISE WAS LARGELY MOOT, which is the most useful thing its money
+ * review found: AT EVERY MEASURED ATTEMPT COST THE TWO BRANCHES BEHAVE IDENTICALLY, because the
+ * ATTEMPT CAP ends the loop and this budget never does - see WHICH BOUND ACTUALLY ENDS THE LOOP.
+ * So 1000 ms is kept because nothing supports 2000 ms either and the smaller number holds a
+ * request thread for less time. It is NOT kept because it was measured to matter, and the
+ * earlier claim that it clears a floor by 1.97x described a bound that does not fire.
  *
  * One second is also the longest a synchronous money request should spend losing a race before
  * the caller is told so and can decide: past that we are holding a request thread rather than
  * answering it.
  *
- * WHEN TO RE-DERIVE, and it is an arithmetic to re-run rather than a number to nudge: if a
- * measured contention tail exceeds 104 ms, or the hold below is measured above 100 ms, recompute
- * (N-1) x hold + 2 x tail at N = 4 and check this number still clears it.
+ * WHEN TO RE-DERIVE, and it is an arithmetic to re-run rather than a number to nudge. If a
+ * measured contention tail exceeds 104 ms, or the hold is measured above 100 ms, recompute BOTH:
+ *
+ *     the floor        (N - 1) x hold + 1 x tail    at N = 4, and check this budget clears it;
+ *     the CAP's reach  10 x attempt + 450 ms        and check IT clears the same floor.
+ *
+ * Checking only the budget gives false assurance: at a 200 ms hold and N = 4 the floor is 808 ms
+ * and this budget still "clears" it, while the cap's ~700 ms reach does not.
+ *
+ * AND THE CEILING THAT ACTUALLY BINDS, which the reconciliation dropped and is restored here:
+ *
+ *     transactionOptions: { maxWait: 10_000, timeout: 20_000 }   (src/lib/prisma-client-options.ts:67)
+ *
+ * ONE ATTEMPT IS BOUNDED BY THAT 20 s, NOT BY THIS BUDGET. So the worst case for a caller is
+ * this budget PLUS one attempt - about 1 s + up to 20 s, and up to 10 s more of maxWait waiting
+ * for a connection - NOT the ~1.2 s a reader would infer from the table above, whose worst
+ * attempt is 104-187 ms. DO NOT SIZE AN UPSTREAM GATEWAY OR PROXY TIMEOUT FROM THIS NUMBER: at
+ * 3 s a contended money posting can hold its request thread far longer, the proxy cuts the
+ * connection mid-attempt, and the caller is told nothing while the transaction may still commit.
+ * No request deadline is declared anywhere in apps/api, which is worth knowing before anyone
+ * raises this budget.
  *
  * AND THE HONEST LIMIT OF IT: the budget bounds when a new attempt may START. An attempt already
  * running is not aborted, because nothing here can abort it, so the worst case is the budget plus
@@ -308,12 +342,19 @@ export const CASH_AND_BANK_RETRY_BUDGET_MS = 1_000;
  * WHAT THIS NUMBER GOVERNS, measured in this tree rather than recalled, because it is one
  * constant and it is not a local decision:
  *
- *   grep -rn 'withCashAndBankTransaction(' src --include=*.ts | grep -v '\.test\.ts'
- *   grep -rn 'withStockTransaction('       src --include=*.ts | grep -v '\.test\.ts'
+ *   # the trailing [(] keeps these two lines from matching THEMSELVES, which is how an earlier
+ *   # draft of this comment came to claim 67 and 21 instead of 66 and 16:
+ *   grep -rn 'withCashAndBankTransaction[(]' src --include=*.ts | grep -v '\.test\.ts' \
+ *     | grep -vE ':[0-9]+:[[:space:]]*([*]|//)'
+ *   grep -rn 'withStockTransaction[(]'       src --include=*.ts | grep -v '\.test\.ts' \
+ *     | grep -vE ':[0-9]+:[[:space:]]*([*]|//)'
  *
- *   67 direct call sites across 32 files, plus 21 across 9 more through withStockTransaction,
- *   which is a pass-through to this runner (services/stock/stock.service.ts:83-88) - 88 non-test
- *   call sites, and NOT ONE OF THEM PASSES maxAttempts OR budgetMs. So these defaults are the
+ *   66 direct lines across 31 files - ONE of which is withStockTransaction's own pass-through
+ *   (services/stock/stock.service.ts:83-88) rather than a caller - plus 16 lines across 5 more
+ *   files that go through that pass-through. 81 DISTINCT CALL SITES, and NOT ONE OF THEM PASSES
+ *   maxAttempts OR budgetMs. The second grep filter is why the number moved: a JSDoc example is
+ *   not a call site, and this comment's own command lines were being counted as five of them.
+ *   So these defaults are the
  *   retry semantics of every money posting in the system - rent, invoices, payments, payroll,
  *   stock - and not of the re-post guard that motivated them.
  *
@@ -341,11 +382,34 @@ export const CASH_AND_BANK_RETRY_BUDGET_MS = 1_000;
  * draw. The promise is made in wall-clock; this cap is what stops a loop whose attempts have
  * become nearly free from spinning for a second inside the budget.
  *
- * WHY TEN. The two bounds are sized to meet rather than one making the other decorative: at the
- * measured MEAN attempt cost (40.2 ms) plus the mean backoff (10 ms x attempt), ten attempts is
- * ~850 ms — just inside the 1000 ms budget. So in the ordinary case the wall clock is what ends
- * it, and the cap binds only when attempts come out far cheaper than measured, which is precisely
- * the case a count is for.
+ * WHICH BOUND ACTUALLY ENDS THE LOOP: THE CAP, AT EVERY COST WE HAVE MEASURED.
+ *
+ * An earlier version of this paragraph said the two bounds were "sized to meet" - that ten
+ * attempts is ~850 ms at a 40.2 ms mean, "just inside" the budget, "so in the ordinary case the
+ * wall clock is what ends it". THAT CONCLUSION CONTRADICTS ITS OWN PREMISE: if ten attempts fit
+ * inside the budget, THE CAP ENDS IT. It also quoted the 40.2 ms idle mean and "8.5 to 248.4 ms,
+ * a factor of 29" sixty lines below the paragraph that discredits 248.4.
+ *
+ * Ten attempts cost 10 x attempt + 450 ms (nine sleeps averaging 10 x k). So:
+ *
+ *     mean attempt cost         ten attempts take
+ *     40.2 ms (idle mean)       852 ms
+ *     25.6 ms (loaded, all)     706 ms
+ *     23.2 ms (loaded, -1st)    682 ms
+ *     15.7 ms (loaded p50)      607 ms
+ *
+ * THE CLOCK ONLY BINDS ABOVE ~55 ms PER ATTEMPT, which is 2.1x the loaded mean. Resampling Q1b's
+ * twenty loaded samples through this loop over 200,000 pure-loss trials: THE CAP ENDED IT 100.0%
+ * OF THE TIME AND THE CLOCK 0.0%. Mean reach 706 ms, p5 511 ms, p1 439 ms. So the loop's real
+ * reach is ~700 ms, and in roughly 5% of pure-loss loops it gives up AT OR BEFORE the 508 ms
+ * floor above.
+ *
+ * WHY IT IS NEVERTHELESS LEFT AT TEN HERE, and this is a decision rather than a finding:
+ * resizing it is a SECOND money number and must not land on the review that proposed it. That
+ * review's own recommendation is 13 (13 x 25.6 + 780 ~= 1113 ms, simulating 59% cap / 41%
+ * clock). TICKET 46a carries the resize, beside ticket 46's measurement of the hold, because
+ * they are one question: a hold above ~130 ms breaks the cap at N = 4 before it ever troubles
+ * this budget.
  */
 export const CASH_AND_BANK_RETRY_MAX_ATTEMPTS = 10;
 

@@ -377,16 +377,19 @@ describe("withCashAndBankTransaction", () => {
      * executable, so a later "let us lower it a bit" has to argue with the measurement instead of
      * with a preference.
      *
-     * Q1, measured through this code against a real mongod: the longest realistic hold a loser
-     * must outlast is 100ms, and one losing attempt's own observed MAX is 248.4ms on an IDLE
-     * machine. A budget below their sum cannot do the job whatever number is written in it,
-     * because a single unlucky attempt spends the whole of it.
+     * THE FLOOR THIS ASSERTS CHANGED, and the old one is recorded here because it was wrong in
+     * two ways at once. It read 100ms + 248.4ms, where 248.4ms was a single Q1 measurement that
+     * did NOT reproduce in Q1b's 65 samples (it fits a first-sample cold start), and where the
+     * hold was counted ONCE although the holds of the contenders ahead of a loser SERIALISE.
+     *
+     * The floor is (N - 1) x hold + 1 x tail. With the hold at 100ms and the contention tail at
+     * 104ms - worst of twenty under the load Q1b named - that is 404ms at N = 4, and 504ms if
+     * the winning attempt is charged a hold as well. 508 is asserted because it sits just above
+     * both readings and is the figure the constant's own comment quotes: CONSERVATIVE rather
+     * than derived, and the comment says so.
      */
-    const LONGEST_REALISTIC_HOLD_MS = 100;
-    const SLOWEST_OBSERVED_ATTEMPT_MS = 248.4;
-    expect(CASH_AND_BANK_RETRY_BUDGET_MS).toBeGreaterThan(
-      LONGEST_REALISTIC_HOLD_MS + SLOWEST_OBSERVED_ATTEMPT_MS,
-    );
+    const FLOOR_AT_FOUR_CONTENDERS_MS = 508;
+    expect(CASH_AND_BANK_RETRY_BUDGET_MS).toBeGreaterThan(FLOOR_AT_FOUR_CONTENDERS_MS);
   });
 
   it("the attempt count ends it, and the count is the one named constant - not a second number here", async () => {
@@ -404,7 +407,8 @@ describe("withCashAndBankTransaction", () => {
   });
 
   it("the wall clock ends it when the attempts are expensive, long before the count would", async () => {
-    // Q1 measured one losing attempt at 8.5ms to 248.4ms - a factor of 29 - which is why a budget
+    // Q1b measured one losing attempt at 8.9ms to 104.0ms under the load it named, and 8.5ms to
+    // 186.9ms idle where the 186.9 is a first-sample cold start - which is why a budget
     // in attempts alone promises nothing. Here each attempt costs 60ms and the cap is 50, so a
     // count-only bound would try for three seconds. The clock has to be what stops it.
     const conflict = Object.assign(new Error("write conflict"), { code: "P2034" });

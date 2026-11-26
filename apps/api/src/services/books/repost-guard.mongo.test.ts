@@ -292,6 +292,25 @@ describe.skipIf(!local)("ruling D: the re-post guard on a real mongod, through c
     }
 
     const committed = outcomes.filter((o) => o.status === "fulfilled").length;
+    /*
+     * THE BARRIER'S PURPOSE, CHECKED RATHER THAN ARGUED. Without this line the case asserts
+     * only entries >= committed, which is true whether or not anybody collided - so it would
+     * pass on a machine where the two bodies never met, which is exactly the hole the barrier
+     * exists to close. With read-barrier-claim a collision is structural, so some body was
+     * entered more times than it committed: a loser that exhausted gives 2+ entries against 1
+     * commit, and a loser that was retried and won gives 3+ against 2.
+     *
+     * AND THE CONTROL FOR IT FAILED TO DISCRIMINATE, which is recorded because it bears on how
+     * much this line is worth: with the barrier removed from this case, this assertion still
+     * passed 6 of 6 runs. On this box the two bodies collide anyway. So the line closes the hole
+     * in principle - a run where nobody collided now FAILS where it used to pass - and no
+     * measurement here shows it firing. The machine that would show it is the one in ticket 46a.
+     */
+    expect(
+      entries,
+      `the barrier should have forced a collision, so the bodies must have been entered more ` +
+        `times than they committed - got ${entries} entries against ${committed} commit(s)`,
+    ).toBeGreaterThan(committed);
     // Two racers for one guard: a write conflict needs somebody to conflict WITH, so at least one
     // of them has to have won. "Both lost" would be a real defect, not a budget outcome.
     expect(committed).toBeGreaterThanOrEqual(1);
