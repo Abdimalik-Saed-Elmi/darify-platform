@@ -19,12 +19,20 @@ const ONLY_WRITER = "src/areas/core/ownership.service.ts";
  *   updatedAt is not touched (they are the migration, not application code).
  * - The step 9 cached-count check reads Ownership.occupancyType with the driver to compare it with its
  *   real value; it writes nothing (ADR-040 H10: disagreements are reported, not corrected).
+ * - The A/B comparator's lane plan reads the collection to build the owner register it compares
+ *   across the two databases; it writes nothing. Added 26 Nov 2026, when M2's tooling made `main`
+ *   red on every commit for a day and nobody had named which assertion it was.
  */
 const EXCEPTIONS: Record<string, string> = {
   "src/prisma/purge-company-data.ts": "database purge tool (deleteMany of everything)",
   "scripts/phase0-step6-ownership-up.ts": "step 6 backfill (raw $set of ownerShare and personId)",
   "scripts/phase0-step6-ownership-down.ts": "step 6 down (raw $unset of ownerShare and personId)",
   "scripts/phase0-step9-cached-counts.ts": "step 9 cached-count check (ADR-040 H10): read-only find() on the collection, never a write",
+  "scripts/ab-comparator/lanes.ts":
+    "A/B comparator lane plan (M2): read-only find() on the collection to build the owner register " +
+    "a manager sees, so the two databases can be compared. It never writes. The fourth pattern is " +
+    "deliberately broad - a raw driver handle cannot be told read from write without following the " +
+    "expression - so a read is admitted by name, as the step 9 check already is.",
 };
 
 const WRITE = String.raw`(create|createMany|createManyAndReturn|update|updateMany|updateManyAndReturn|upsert|delete|deleteMany)`;
