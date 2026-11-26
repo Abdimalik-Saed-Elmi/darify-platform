@@ -65,8 +65,8 @@ if (!verdictByField.size) {
 }
 
 const BASES = {
-  mongo: { base: process.env.AB_MONGO_BASE || 'http://127.0.0.1:4651', company: process.env.M2_PROBE_MONGO_COMPANY_ID },
-  postgres: { base: process.env.AB_POSTGRES_BASE || 'http://127.0.0.1:4652', company: process.env.M2_PROBE_POSTGRES_COMPANY_ID },
+  mongo: { base: process.env.AB_MONGO_BASE || 'http://127.0.0.1:4651', company: process.env.M2_PROBE_MONGO_COMPANY_ID, user: process.env.M2_PROBE_MONGO_USER_ID },
+  postgres: { base: process.env.AB_POSTGRES_BASE || 'http://127.0.0.1:4652', company: process.env.M2_PROBE_POSTGRES_COMPANY_ID, user: process.env.M2_PROBE_POSTGRES_USER_ID },
 };
 for (const [side, cfg] of Object.entries(BASES)) {
   if (!cfg.company) {
@@ -107,7 +107,7 @@ for (const [route, plan] of [...firstPerRoute.entries()].sort()) {
   for (const [side, cfg] of Object.entries(BASES)) {
     const url = side === 'mongo' ? plan.left : plan.right;
     try {
-      const res = await fetch(`${cfg.base}${url}`, { headers: { 'x-harness-company-id': cfg.company } });
+      const res = await fetch(`${cfg.base}${url}`, { headers: { 'x-harness-company-id': cfg.company, ...(cfg.user ? { 'x-harness-user-id': cfg.user, 'x-harness-user-role': process.env.M2_PROBE_USER_ROLE || 'ADMIN' } : {}) } });
       const text = await res.text();
       walk(JSON.parse(text), '', route, side);
     } catch {

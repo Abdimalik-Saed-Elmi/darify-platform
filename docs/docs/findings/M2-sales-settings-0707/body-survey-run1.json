@@ -1,0 +1,3530 @@
+{
+ "gate": "m2-sales-settings-body-survey",
+ "verdict": "PASS",
+ "report": "comparator-report.json",
+ "reportVerdict": "PASS",
+ "requests": 121,
+ "routes": 28,
+ "split": {
+  "declared": 13,
+  "answered": 15,
+  "empty": 0,
+  "matchedError": 0
+ },
+ "requestSplit": {
+  "declared": 88,
+  "answered": 21,
+  "empty": 4,
+  "matchedError": 8
+ },
+ "statusesThatMovedSinceTheJudgedPass": [],
+ "numeric": {
+  "distinctPointers": 129,
+  "money": 15,
+  "notMoney": 114,
+  "unclassified": [],
+  "onOneSideOnly": []
+ },
+ "moneyAsText": {
+  "distinctPointers": 12,
+  "unclassified": []
+ },
+ "perRoute": [
+  {
+   "route": "/api/v1/admin/sales/buildings/:buildingId/attachments",
+   "requests": 4,
+   "DECLARED": 0,
+   "ANSWERED": 1,
+   "EMPTY": 3,
+   "MATCHED ERROR": 0,
+   "verdict": "ANSWERED"
+  },
+  {
+   "route": "/api/v1/admin/sales/deals",
+   "requests": 19,
+   "DECLARED": 19,
+   "ANSWERED": 0,
+   "EMPTY": 0,
+   "MATCHED ERROR": 0,
+   "verdict": "DECLARED"
+  },
+  {
+   "route": "/api/v1/admin/sales/deals/:dealId",
+   "requests": 7,
+   "DECLARED": 6,
+   "ANSWERED": 0,
+   "EMPTY": 0,
+   "MATCHED ERROR": 1,
+   "verdict": "DECLARED"
+  },
+  {
+   "route": "/api/v1/admin/sales/listings",
+   "requests": 18,
+   "DECLARED": 18,
+   "ANSWERED": 0,
+   "EMPTY": 0,
+   "MATCHED ERROR": 0,
+   "verdict": "DECLARED"
+  },
+  {
+   "route": "/api/v1/admin/sales/listings/:listingId",
+   "requests": 9,
+   "DECLARED": 8,
+   "ANSWERED": 0,
+   "EMPTY": 0,
+   "MATCHED ERROR": 1,
+   "verdict": "DECLARED"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/chains/:chainId",
+   "requests": 5,
+   "DECLARED": 4,
+   "ANSWERED": 0,
+   "EMPTY": 0,
+   "MATCHED ERROR": 1,
+   "verdict": "DECLARED"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/chains/:chainId/completeness",
+   "requests": 5,
+   "DECLARED": 0,
+   "ANSWERED": 4,
+   "EMPTY": 0,
+   "MATCHED ERROR": 1,
+   "verdict": "ANSWERED"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "requests": 6,
+   "DECLARED": 6,
+   "ANSWERED": 0,
+   "EMPTY": 0,
+   "MATCHED ERROR": 0,
+   "verdict": "DECLARED"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "requests": 7,
+   "DECLARED": 7,
+   "ANSWERED": 0,
+   "EMPTY": 0,
+   "MATCHED ERROR": 0,
+   "verdict": "DECLARED"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId",
+   "requests": 3,
+   "DECLARED": 2,
+   "ANSWERED": 0,
+   "EMPTY": 0,
+   "MATCHED ERROR": 1,
+   "verdict": "DECLARED"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+   "requests": 5,
+   "DECLARED": 4,
+   "ANSWERED": 0,
+   "EMPTY": 0,
+   "MATCHED ERROR": 1,
+   "verdict": "DECLARED"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/rules",
+   "requests": 1,
+   "DECLARED": 0,
+   "ANSWERED": 1,
+   "EMPTY": 0,
+   "MATCHED ERROR": 0,
+   "verdict": "ANSWERED"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/units/:unitId/chain",
+   "requests": 5,
+   "DECLARED": 4,
+   "ANSWERED": 0,
+   "EMPTY": 0,
+   "MATCHED ERROR": 1,
+   "verdict": "DECLARED"
+  },
+  {
+   "route": "/api/v1/admin/sales/units/:unitId/inventory-items",
+   "requests": 9,
+   "DECLARED": 8,
+   "ANSWERED": 0,
+   "EMPTY": 1,
+   "MATCHED ERROR": 0,
+   "verdict": "DECLARED"
+  },
+  {
+   "route": "/api/v1/admin/settings/automation",
+   "requests": 1,
+   "DECLARED": 0,
+   "ANSWERED": 1,
+   "EMPTY": 0,
+   "MATCHED ERROR": 0,
+   "verdict": "ANSWERED"
+  },
+  {
+   "route": "/api/v1/admin/settings/company-profile",
+   "requests": 1,
+   "DECLARED": 0,
+   "ANSWERED": 1,
+   "EMPTY": 0,
+   "MATCHED ERROR": 0,
+   "verdict": "ANSWERED"
+  },
+  {
+   "route": "/api/v1/admin/settings/company-profile/timezones",
+   "requests": 1,
+   "DECLARED": 0,
+   "ANSWERED": 1,
+   "EMPTY": 0,
+   "MATCHED ERROR": 0,
+   "verdict": "ANSWERED"
+  },
+  {
+   "route": "/api/v1/admin/settings/email",
+   "requests": 1,
+   "DECLARED": 0,
+   "ANSWERED": 1,
+   "EMPTY": 0,
+   "MATCHED ERROR": 0,
+   "verdict": "ANSWERED"
+  },
+  {
+   "route": "/api/v1/admin/settings/email-templates",
+   "requests": 1,
+   "DECLARED": 1,
+   "ANSWERED": 0,
+   "EMPTY": 0,
+   "MATCHED ERROR": 0,
+   "verdict": "DECLARED"
+  },
+  {
+   "route": "/api/v1/admin/settings/email-templates/:id",
+   "requests": 5,
+   "DECLARED": 0,
+   "ANSWERED": 4,
+   "EMPTY": 0,
+   "MATCHED ERROR": 1,
+   "verdict": "ANSWERED"
+  },
+  {
+   "route": "/api/v1/admin/settings/job-demo",
+   "requests": 1,
+   "DECLARED": 0,
+   "ANSWERED": 1,
+   "EMPTY": 0,
+   "MATCHED ERROR": 0,
+   "verdict": "ANSWERED"
+  },
+  {
+   "route": "/api/v1/admin/settings/lease-terms",
+   "requests": 1,
+   "DECLARED": 0,
+   "ANSWERED": 1,
+   "EMPTY": 0,
+   "MATCHED ERROR": 0,
+   "verdict": "ANSWERED"
+  },
+  {
+   "route": "/api/v1/admin/settings/notifications",
+   "requests": 1,
+   "DECLARED": 0,
+   "ANSWERED": 1,
+   "EMPTY": 0,
+   "MATCHED ERROR": 0,
+   "verdict": "ANSWERED"
+  },
+  {
+   "route": "/api/v1/admin/settings/pdf",
+   "requests": 1,
+   "DECLARED": 1,
+   "ANSWERED": 0,
+   "EMPTY": 0,
+   "MATCHED ERROR": 0,
+   "verdict": "DECLARED"
+  },
+  {
+   "route": "/api/v1/admin/settings/pdf/context",
+   "requests": 1,
+   "DECLARED": 0,
+   "ANSWERED": 1,
+   "EMPTY": 0,
+   "MATCHED ERROR": 0,
+   "verdict": "ANSWERED"
+  },
+  {
+   "route": "/api/v1/admin/settings/sms",
+   "requests": 1,
+   "DECLARED": 0,
+   "ANSWERED": 1,
+   "EMPTY": 0,
+   "MATCHED ERROR": 0,
+   "verdict": "ANSWERED"
+  },
+  {
+   "route": "/api/v1/admin/settings/waafipay",
+   "requests": 1,
+   "DECLARED": 0,
+   "ANSWERED": 1,
+   "EMPTY": 0,
+   "MATCHED ERROR": 0,
+   "verdict": "ANSWERED"
+  },
+  {
+   "route": "/api/v1/admin/settings/whatsapp",
+   "requests": 1,
+   "DECLARED": 0,
+   "ANSWERED": 1,
+   "EMPTY": 0,
+   "MATCHED ERROR": 0,
+   "verdict": "ANSWERED"
+  }
+ ],
+ "perRequest": [
+  {
+   "route": "/api/v1/admin/sales/listings",
+   "name": "listings, default",
+   "differences": 8,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 4547,
+    "records": 8
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 4891,
+    "records": 8
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/listings",
+   "name": "listings in state DRAFT",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 614,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 657,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/listings",
+   "name": "listings in state LISTED",
+   "differences": 4,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 2282,
+    "records": 4
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 2454,
+    "records": 4
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/listings",
+   "name": "listings in state UNDER_OFFER",
+   "differences": 2,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 1228,
+    "records": 2
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 1314,
+    "records": 2
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/listings",
+   "name": "listings in state WITHDRAWN",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 633,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 676,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/listings",
+   "name": "listings, open=true",
+   "differences": 7,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 3984,
+    "records": 7
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 4285,
+    "records": 7
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/listings",
+   "name": "listings, open=false",
+   "differences": 8,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 4547,
+    "records": 8
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 4891,
+    "records": 8
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/listings",
+   "name": "listings, page 1 limit 3",
+   "differences": 3,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 1744,
+    "records": 3
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 1873,
+    "records": 3
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/listings",
+   "name": "listings, page 2 limit 3",
+   "differences": 3,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 1719,
+    "records": 3
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 1848,
+    "records": 3
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/listings",
+   "name": "listings, page 3 limit 3",
+   "differences": 2,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 1221,
+    "records": 2
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 1307,
+    "records": 2
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/listings",
+   "name": "listings of Waberi Heights 203",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 656,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 699,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/listings",
+   "name": "listings of Waberi Heights 204",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 636,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 679,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/listings",
+   "name": "listings of Waberi Heights 303",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 634,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 677,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/listings",
+   "name": "listings of Waberi Heights 304",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 612,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 655,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/listings",
+   "name": "listings of Waberi Heights 305",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 614,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 657,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/listings",
+   "name": "listings of Waberi Heights 306",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 633,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 676,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/listings",
+   "name": "listings of Bakara Plaza 104",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 642,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 685,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/listings",
+   "name": "listings of Bakara Plaza 204",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 610,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 653,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/listings/:listingId",
+   "name": "listing of Waberi Heights 203 (UNDER_OFFER) bf5d30",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 609,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 652,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/listings/:listingId",
+   "name": "listing of Waberi Heights 204 (LISTED) bf5d32",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 589,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 632,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/listings/:listingId",
+   "name": "listing of Waberi Heights 303 (LISTED) bf5d34",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 587,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 630,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/listings/:listingId",
+   "name": "listing of Waberi Heights 304 (LISTED) bf5d36",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 565,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 608,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/listings/:listingId",
+   "name": "listing of Waberi Heights 305 (DRAFT) bf5d38",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 567,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 610,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/listings/:listingId",
+   "name": "listing of Waberi Heights 306 (WITHDRAWN) bf5d3a",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 586,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 629,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/listings/:listingId",
+   "name": "listing of Bakara Plaza 104 (UNDER_OFFER) bf5d3c",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 595,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 638,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/listings/:listingId",
+   "name": "listing of Bakara Plaza 204 (LISTED) bf5d3e",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 563,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 606,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/listings/:listingId",
+   "name": "a listing that does not exist",
+   "differences": 0,
+   "kind": "MATCHED ERROR",
+   "mongo": {
+    "status": 404,
+    "bytes": 45,
+    "records": 1
+   },
+   "postgres": {
+    "status": 404,
+    "bytes": 45,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/units/:unitId/inventory-items",
+   "name": "inventory periods of Waberi Heights 203",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 344,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 386,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/units/:unitId/inventory-items",
+   "name": "inventory periods of Waberi Heights 204",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 344,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 386,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/units/:unitId/inventory-items",
+   "name": "inventory periods of Waberi Heights 303",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 344,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 386,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/units/:unitId/inventory-items",
+   "name": "inventory periods of Waberi Heights 304",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 344,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 386,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/units/:unitId/inventory-items",
+   "name": "inventory periods of Waberi Heights 305",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 344,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 386,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/units/:unitId/inventory-items",
+   "name": "inventory periods of Waberi Heights 306",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 344,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 386,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/units/:unitId/inventory-items",
+   "name": "inventory periods of Bakara Plaza 104",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 344,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 386,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/units/:unitId/inventory-items",
+   "name": "inventory periods of Bakara Plaza 204",
+   "differences": 2,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 707,
+    "records": 2
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 792,
+    "records": 2
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/units/:unitId/inventory-items",
+   "name": "inventory periods of Hodan Towers 101 (never in sales)",
+   "differences": 0,
+   "kind": "EMPTY",
+   "mongo": {
+    "status": 200,
+    "bytes": 26,
+    "records": 0
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 26,
+    "records": 0
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/buildings/:buildingId/attachments",
+   "name": "sales attachments of Afgooye Homes",
+   "differences": 0,
+   "kind": "EMPTY",
+   "mongo": {
+    "status": 200,
+    "bytes": 38,
+    "records": 0
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 38,
+    "records": 0
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/buildings/:buildingId/attachments",
+   "name": "sales attachments of Bakara Plaza",
+   "differences": 0,
+   "kind": "EMPTY",
+   "mongo": {
+    "status": 200,
+    "bytes": 38,
+    "records": 0
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 38,
+    "records": 0
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/buildings/:buildingId/attachments",
+   "name": "sales attachments of Hodan Towers",
+   "differences": 0,
+   "kind": "EMPTY",
+   "mongo": {
+    "status": 200,
+    "bytes": 38,
+    "records": 0
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 38,
+    "records": 0
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/buildings/:buildingId/attachments",
+   "name": "sales attachments of Waberi Heights",
+   "differences": 0,
+   "kind": "ANSWERED",
+   "mongo": {
+    "status": 200,
+    "bytes": 605,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 607,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/deals",
+   "name": "deals, default",
+   "differences": 6,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 4550,
+    "records": 6
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 4832,
+    "records": 6
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/deals",
+   "name": "deals in state CLOSING",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 767,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 814,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/deals",
+   "name": "deals in state FALLEN_THROUGH",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 826,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 874,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/deals",
+   "name": "deals in state FORFEITED",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 798,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 845,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/deals",
+   "name": "deals in state OFFER",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 692,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 737,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/deals",
+   "name": "deals in state RESERVATION",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 771,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 818,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/deals",
+   "name": "deals in state WITHDRAWN",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 821,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 869,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/deals",
+   "name": "deals on the listing of Waberi Heights 304 bf5d66",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 692,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 737,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/deals",
+   "name": "deals on unit Waberi Heights 304 bf5d66",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 692,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 737,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/deals/:dealId",
+   "name": "deal on Waberi Heights 304 (OFFER) bf5d66",
+   "differences": 2,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 1119,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 1206,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "name": "double-sale preview of the deal on Waberi Heights 304 bf5d66",
+   "differences": 2,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 1081,
+    "records": 2
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 1088,
+    "records": 2
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/deals",
+   "name": "deals on the listing of Waberi Heights 203 bf5d68",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 771,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 818,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/deals",
+   "name": "deals on unit Waberi Heights 203 bf5d68",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 771,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 818,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/deals/:dealId",
+   "name": "deal on Waberi Heights 203 (RESERVATION) bf5d68",
+   "differences": 3,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 1748,
+    "records": 2
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 1879,
+    "records": 2
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "name": "double-sale preview of the deal on Waberi Heights 203 bf5d68",
+   "differences": 7,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 16428,
+    "records": 63
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 16533,
+    "records": 63
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/deals",
+   "name": "deals on the listing of Waberi Heights 204 bf5d71",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 821,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 869,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/deals",
+   "name": "deals on unit Waberi Heights 204 bf5d71",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 821,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 869,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/deals/:dealId",
+   "name": "deal on Waberi Heights 204 (WITHDRAWN) bf5d71",
+   "differences": 4,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 2302,
+    "records": 3
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 2476,
+    "records": 3
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "name": "double-sale preview of the deal on Waberi Heights 204 bf5d71",
+   "differences": 6,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 7491,
+    "records": 25
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 7554,
+    "records": 25
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/deals",
+   "name": "deals on the listing of Waberi Heights 303 bf5d7d",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 826,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 874,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/deals",
+   "name": "deals on unit Waberi Heights 303 bf5d7d",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 826,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 874,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/deals/:dealId",
+   "name": "deal on Waberi Heights 303 (FALLEN_THROUGH) bf5d7d",
+   "differences": 4,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 2300,
+    "records": 3
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 2474,
+    "records": 3
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "name": "double-sale preview of the deal on Waberi Heights 303 bf5d7d",
+   "differences": 2,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 1464,
+    "records": 2
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 1477,
+    "records": 2
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/deals",
+   "name": "deals on the listing of Bakara Plaza 204 bf5d89",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 798,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 845,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/deals",
+   "name": "deals on unit Bakara Plaza 204 bf5d89",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 798,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 845,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/deals/:dealId",
+   "name": "deal on Bakara Plaza 204 (FORFEITED) bf5d89",
+   "differences": 4,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 2220,
+    "records": 3
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 2393,
+    "records": 3
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "name": "double-sale preview of the deal on Bakara Plaza 204 bf5d89",
+   "differences": 2,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 1089,
+    "records": 2
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 1096,
+    "records": 2
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/deals",
+   "name": "deals on the listing of Bakara Plaza 104 bf5d94",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 767,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 814,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/deals",
+   "name": "deals on unit Bakara Plaza 104 bf5d94",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 767,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 814,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/deals/:dealId",
+   "name": "deal on Bakara Plaza 104 (CLOSING) bf5d94",
+   "differences": 4,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 2059,
+    "records": 3
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 2232,
+    "records": 3
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "name": "double-sale preview of the deal on Bakara Plaza 104 bf5d94",
+   "differences": 3,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 5652,
+    "records": 12
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 5721,
+    "records": 12
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/deals/:dealId",
+   "name": "a deal that does not exist",
+   "differences": 0,
+   "kind": "MATCHED ERROR",
+   "mongo": {
+    "status": 404,
+    "bytes": 42,
+    "records": 1
+   },
+   "postgres": {
+    "status": 404,
+    "bytes": 42,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/rules",
+   "name": "title rules",
+   "differences": 0,
+   "kind": "ANSWERED",
+   "mongo": {
+    "status": 200,
+    "bytes": 511,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 511,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/units/:unitId/chain",
+   "name": "title chain of Waberi Heights 203",
+   "differences": 9,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 7766,
+    "records": 25
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 8158,
+    "records": 25
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/chains/:chainId",
+   "name": "title chain Waberi Heights 203 by id",
+   "differences": 9,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 7766,
+    "records": 25
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 8158,
+    "records": 25
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/chains/:chainId/completeness",
+   "name": "completeness of the chain of Waberi Heights 203",
+   "differences": 0,
+   "kind": "ANSWERED",
+   "mongo": {
+    "status": 200,
+    "bytes": 2776,
+    "records": 18
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 2778,
+    "records": 18
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/units/:unitId/chain",
+   "name": "title chain of Waberi Heights 204",
+   "differences": 4,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 4889,
+    "records": 21
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 5064,
+    "records": 21
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/chains/:chainId",
+   "name": "title chain Waberi Heights 204 by id",
+   "differences": 4,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 4889,
+    "records": 21
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 5064,
+    "records": 21
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/chains/:chainId/completeness",
+   "name": "completeness of the chain of Waberi Heights 204",
+   "differences": 0,
+   "kind": "ANSWERED",
+   "mongo": {
+    "status": 200,
+    "bytes": 2700,
+    "records": 18
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 2702,
+    "records": 18
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/units/:unitId/chain",
+   "name": "title chain of Waberi Heights 303",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 3516,
+    "records": 23
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 3560,
+    "records": 23
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/chains/:chainId",
+   "name": "title chain Waberi Heights 303 by id",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 3516,
+    "records": 23
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 3560,
+    "records": 23
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/chains/:chainId/completeness",
+   "name": "completeness of the chain of Waberi Heights 303",
+   "differences": 0,
+   "kind": "ANSWERED",
+   "mongo": {
+    "status": 200,
+    "bytes": 2956,
+    "records": 23
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 2958,
+    "records": 23
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/units/:unitId/chain",
+   "name": "title chain of Bakara Plaza 104",
+   "differences": 3,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 4464,
+    "records": 21
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 4597,
+    "records": 21
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/chains/:chainId",
+   "name": "title chain Bakara Plaza 104 by id",
+   "differences": 3,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 4464,
+    "records": 21
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 4597,
+    "records": 21
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/chains/:chainId/completeness",
+   "name": "completeness of the chain of Bakara Plaza 104",
+   "differences": 0,
+   "kind": "ANSWERED",
+   "mongo": {
+    "status": 200,
+    "bytes": 2752,
+    "records": 19
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 2754,
+    "records": 19
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/units/:unitId/chain",
+   "name": "title chain of Hodan Towers 101 (none recorded)",
+   "differences": 0,
+   "kind": "MATCHED ERROR",
+   "mongo": {
+    "status": 404,
+    "bytes": 3014,
+    "records": 24
+   },
+   "postgres": {
+    "status": 404,
+    "bytes": 3014,
+    "records": 24
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/chains/:chainId",
+   "name": "a title chain that does not exist",
+   "differences": 0,
+   "kind": "MATCHED ERROR",
+   "mongo": {
+    "status": 404,
+    "bytes": 49,
+    "records": 1
+   },
+   "postgres": {
+    "status": 404,
+    "bytes": 49,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/chains/:chainId/completeness",
+   "name": "completeness of a chain that does not exist",
+   "differences": 0,
+   "kind": "MATCHED ERROR",
+   "mongo": {
+    "status": 404,
+    "bytes": 49,
+    "records": 1
+   },
+   "postgres": {
+    "status": 404,
+    "bytes": 49,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "name": "holds, default",
+   "differences": 2,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 11642,
+    "records": 2
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 11731,
+    "records": 2
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "name": "holds with status OPEN",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 3091,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 3135,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "name": "holds with status RESOLVED",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 8576,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 8621,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "name": "holds on unit of Waberi Heights 203 (RESOLVED) bf5d9c",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 8576,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 8621,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "name": "holds on deal of Waberi Heights 203 (RESOLVED) bf5d9c",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 8576,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 8621,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId",
+   "name": "hold Waberi Heights 203 (RESOLVED) bf5d9c",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 8574,
+    "records": 32
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 8619,
+    "records": 32
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+   "name": "hold Waberi Heights 203 (RESOLVED) bf5d9c, printed",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 2559,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 2561,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+   "name": "hold Waberi Heights 203 (RESOLVED) bf5d9c, printed as json",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 8288,
+    "records": 23
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 8290,
+    "records": 23
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "name": "holds on unit of Bakara Plaza 104 (OPEN) bf5da0",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 3091,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 3135,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "name": "holds on deal of Bakara Plaza 104 (OPEN) bf5da0",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 3091,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 3135,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId",
+   "name": "hold Bakara Plaza 104 (OPEN) bf5da0",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 3089,
+    "records": 6
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 3133,
+    "records": 6
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+   "name": "hold Bakara Plaza 104 (OPEN) bf5da0, printed",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 1230,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 1231,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+   "name": "hold Bakara Plaza 104 (OPEN) bf5da0, printed as json",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 3245,
+    "records": 4
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 3246,
+    "records": 4
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId",
+   "name": "a hold that does not exist",
+   "differences": 0,
+   "kind": "MATCHED ERROR",
+   "mongo": {
+    "status": 404,
+    "bytes": 42,
+    "records": 1
+   },
+   "postgres": {
+    "status": 404,
+    "bytes": 42,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+   "name": "printing a hold that does not exist",
+   "differences": 0,
+   "kind": "MATCHED ERROR",
+   "mongo": {
+    "status": 404,
+    "bytes": 42,
+    "records": 1
+   },
+   "postgres": {
+    "status": 404,
+    "bytes": 42,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/settings/company-profile",
+   "name": "company profile",
+   "differences": 0,
+   "kind": "ANSWERED",
+   "mongo": {
+    "status": 200,
+    "bytes": 447,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 448,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/settings/company-profile/timezones",
+   "name": "time zone options",
+   "differences": 0,
+   "kind": "ANSWERED",
+   "mongo": {
+    "status": 200,
+    "bytes": 4524,
+    "records": 258
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 4524,
+    "records": 258
+   }
+  },
+  {
+   "route": "/api/v1/admin/settings/notifications",
+   "name": "notification settings",
+   "differences": 0,
+   "kind": "ANSWERED",
+   "mongo": {
+    "status": 200,
+    "bytes": 90,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 91,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/settings/email",
+   "name": "email settings",
+   "differences": 0,
+   "kind": "ANSWERED",
+   "mongo": {
+    "status": 200,
+    "bytes": 276,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 277,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/settings/email-templates",
+   "name": "email templates",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 19003,
+    "records": 21
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 19011,
+    "records": 21
+   }
+  },
+  {
+   "route": "/api/v1/admin/settings/automation",
+   "name": "automation settings",
+   "differences": 0,
+   "kind": "ANSWERED",
+   "mongo": {
+    "status": 200,
+    "bytes": 354,
+    "records": 6
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 354,
+    "records": 6
+   }
+  },
+  {
+   "route": "/api/v1/admin/settings/lease-terms",
+   "name": "lease terms settings",
+   "differences": 0,
+   "kind": "ANSWERED",
+   "mongo": {
+    "status": 200,
+    "bytes": 153,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 153,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/settings/sms",
+   "name": "sms settings",
+   "differences": 0,
+   "kind": "ANSWERED",
+   "mongo": {
+    "status": 200,
+    "bytes": 234,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 234,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/settings/whatsapp",
+   "name": "whatsapp settings",
+   "differences": 0,
+   "kind": "ANSWERED",
+   "mongo": {
+    "status": 200,
+    "bytes": 151,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 151,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/settings/pdf",
+   "name": "pdf settings",
+   "differences": 1,
+   "kind": "DECLARED",
+   "mongo": {
+    "status": 200,
+    "bytes": 1530,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 1570,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/settings/pdf/context",
+   "name": "pdf context",
+   "differences": 0,
+   "kind": "ANSWERED",
+   "mongo": {
+    "status": 200,
+    "bytes": 682,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 682,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/settings/waafipay",
+   "name": "waafipay settings",
+   "differences": 0,
+   "kind": "ANSWERED",
+   "mongo": {
+    "status": 200,
+    "bytes": 399,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 399,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/settings/job-demo",
+   "name": "job demo list",
+   "differences": 0,
+   "kind": "ANSWERED",
+   "mongo": {
+    "status": 200,
+    "bytes": 779,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 782,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/settings/email-templates/:id",
+   "name": "email template Professional Invoice Reminder fb7893",
+   "differences": 0,
+   "kind": "ANSWERED",
+   "mongo": {
+    "status": 200,
+    "bytes": 6965,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 6967,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/settings/email-templates/:id",
+   "name": "email template Professional Payment Receipt fb7894",
+   "differences": 0,
+   "kind": "ANSWERED",
+   "mongo": {
+    "status": 200,
+    "bytes": 6444,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 6446,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/settings/email-templates/:id",
+   "name": "email template Professional General Notice fb7895",
+   "differences": 0,
+   "kind": "ANSWERED",
+   "mongo": {
+    "status": 200,
+    "bytes": 4987,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 4989,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/settings/email-templates/:id",
+   "name": "email template Deposit received bf5da4",
+   "differences": 0,
+   "kind": "ANSWERED",
+   "mongo": {
+    "status": 200,
+    "bytes": 424,
+    "records": 1
+   },
+   "postgres": {
+    "status": 200,
+    "bytes": 426,
+    "records": 1
+   }
+  },
+  {
+   "route": "/api/v1/admin/settings/email-templates/:id",
+   "name": "an email template that does not exist",
+   "differences": 0,
+   "kind": "MATCHED ERROR",
+   "mongo": {
+    "status": 404,
+    "bytes": 46,
+    "records": 1
+   },
+   "postgres": {
+    "status": 404,
+    "bytes": 46,
+    "records": 1
+   }
+  }
+ ],
+ "numericPointers": [
+  {
+   "route": "/api/v1/admin/sales/buildings/:buildingId/attachments",
+   "pointer": "/data/periods/[]/askingPriceMinor",
+   "sides": "mongo+postgres",
+   "sample": 60999999,
+   "state": "MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/buildings/:buildingId/attachments",
+   "pointer": "/data/periods/[]/costMinor",
+   "sides": "mongo+postgres",
+   "sample": 45000000,
+   "state": "MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/buildings/:buildingId/attachments",
+   "pointer": "/data/periods/[]/soldCount",
+   "sides": "mongo+postgres",
+   "sample": 0,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/buildings/:buildingId/attachments",
+   "pointer": "/data/periods/[]/soldTotalMinor",
+   "sides": "mongo+postgres",
+   "sample": 0,
+   "state": "MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/buildings/:buildingId/attachments",
+   "pointer": "/data/periods/[]/unitCount",
+   "sides": "mongo+postgres",
+   "sample": 6,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/deals",
+   "pointer": "/data/[]/agreedPriceMinor",
+   "sides": "mongo+postgres",
+   "sample": 7399980,
+   "state": "MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/deals",
+   "pointer": "/data/[]/depositMinor",
+   "sides": "mongo+postgres",
+   "sample": 740033,
+   "state": "MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/deals",
+   "pointer": "/data/[]/offerPriceMinor",
+   "sides": "mongo+postgres",
+   "sample": 7400000,
+   "state": "MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/deals",
+   "pointer": "/data/[]/version",
+   "sides": "mongo+postgres",
+   "sample": 2,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/deals/:dealId",
+   "pointer": "/data/agreedPriceMinor",
+   "sides": "mongo+postgres",
+   "sample": 9750050,
+   "state": "MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/deals/:dealId",
+   "pointer": "/data/depositMinor",
+   "sides": "mongo+postgres",
+   "sample": 0,
+   "state": "MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/deals/:dealId",
+   "pointer": "/data/events/[]/facts/agreedPriceMinor",
+   "sides": "mongo+postgres",
+   "sample": 9750050,
+   "state": "MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/deals/:dealId",
+   "pointer": "/data/events/[]/facts/amountMinor",
+   "sides": "mongo+postgres",
+   "sample": 970025,
+   "state": "MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/deals/:dealId",
+   "pointer": "/data/events/[]/facts/askingPriceMinor",
+   "sides": "mongo+postgres",
+   "sample": 11499999,
+   "state": "MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/deals/:dealId",
+   "pointer": "/data/events/[]/facts/offerPriceMinor",
+   "sides": "mongo+postgres",
+   "sample": 11000000,
+   "state": "MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/deals/:dealId",
+   "pointer": "/data/offerPriceMinor",
+   "sides": "mongo+postgres",
+   "sample": 11000000,
+   "state": "MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/deals/:dealId",
+   "pointer": "/data/version",
+   "sides": "mongo+postgres",
+   "sample": 0,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/listings",
+   "pointer": "/data/[]/askingPriceMinor",
+   "sides": "mongo+postgres",
+   "sample": 7999990,
+   "state": "MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/listings",
+   "pointer": "/pagination/limit",
+   "sides": "mongo+postgres",
+   "sample": 50,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/listings",
+   "pointer": "/pagination/page",
+   "sides": "mongo+postgres",
+   "sample": 1,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/listings",
+   "pointer": "/pagination/total",
+   "sides": "mongo+postgres",
+   "sample": 8,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/listings/:listingId",
+   "pointer": "/data/askingPriceMinor",
+   "sides": "mongo+postgres",
+   "sample": 9850075,
+   "state": "MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/chains/:chainId",
+   "pointer": "/data/chain/coordinateAccuracyM",
+   "sides": "mongo+postgres",
+   "sample": 8.5,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/chains/:chainId",
+   "pointer": "/data/chain/coordinateDecimals",
+   "sides": "mongo+postgres",
+   "sample": 5,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/chains/:chainId",
+   "pointer": "/data/chain/latitude",
+   "sides": "mongo+postgres",
+   "sample": 2.03711,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/chains/:chainId",
+   "pointer": "/data/chain/longitude",
+   "sides": "mongo+postgres",
+   "sample": 45.33412,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/chains/:chainId",
+   "pointer": "/data/completeness/checks/[]/earned",
+   "sides": "mongo+postgres",
+   "sample": 10,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/chains/:chainId",
+   "pointer": "/data/completeness/checks/[]/weight",
+   "sides": "mongo+postgres",
+   "sample": 10,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/chains/:chainId",
+   "pointer": "/data/completeness/outOf",
+   "sides": "mongo+postgres",
+   "sample": 100,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/chains/:chainId",
+   "pointer": "/data/completeness/score",
+   "sides": "mongo+postgres",
+   "sample": 45,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/chains/:chainId",
+   "pointer": "/data/links/[]/sequence",
+   "sides": "mongo+postgres",
+   "sample": 1,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/chains/:chainId/completeness",
+   "pointer": "/data/checks/[]/earned",
+   "sides": "mongo+postgres",
+   "sample": 10,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/chains/:chainId/completeness",
+   "pointer": "/data/checks/[]/weight",
+   "sides": "mongo+postgres",
+   "sample": 10,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/chains/:chainId/completeness",
+   "pointer": "/data/outOf",
+   "sides": "mongo+postgres",
+   "sample": 100,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/chains/:chainId/completeness",
+   "pointer": "/data/score",
+   "sides": "mongo+postgres",
+   "sample": 45,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/holds/[]/matches/[]/detail/closeDates/[]/days",
+   "sides": "mongo+postgres",
+   "sample": 20,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/holds/[]/matches/[]/detail/closeDates/[]/windowDays",
+   "sides": "mongo+postgres",
+   "sample": 30,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/holds/[]/matches/[]/detail/currentOwner/sequence",
+   "sides": "mongo+postgres",
+   "sample": 3,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/holds/[]/matches/[]/detail/mine/sequence",
+   "sides": "mongo+postgres",
+   "sample": 2,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/holds/[]/matches/[]/detail/theirs/sequence",
+   "sides": "mongo+postgres",
+   "sample": 1,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/holds/[]/record/counterparts/[]/chain/completenessScore",
+   "sides": "mongo+postgres",
+   "sample": 45,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/holds/[]/record/counterparts/[]/chain/coordinates/accuracyM",
+   "sides": "mongo+postgres",
+   "sample": 8.5,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/holds/[]/record/counterparts/[]/chain/coordinates/latitude",
+   "sides": "mongo+postgres",
+   "sample": 2.03711,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/holds/[]/record/counterparts/[]/chain/coordinates/longitude",
+   "sides": "mongo+postgres",
+   "sample": 45.33412,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/holds/[]/record/counterparts/[]/chain/owners/[]/sequence",
+   "sides": "mongo+postgres",
+   "sample": 1,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/holds/[]/record/matches/[]/detail/closeDates/[]/days",
+   "sides": "mongo+postgres",
+   "sample": 20,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/holds/[]/record/matches/[]/detail/closeDates/[]/windowDays",
+   "sides": "mongo+postgres",
+   "sample": 30,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/holds/[]/record/matches/[]/detail/currentOwner/sequence",
+   "sides": "mongo+postgres",
+   "sample": 3,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/holds/[]/record/matches/[]/detail/mine/sequence",
+   "sides": "mongo+postgres",
+   "sample": 2,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/holds/[]/record/matches/[]/detail/theirs/sequence",
+   "sides": "mongo+postgres",
+   "sample": 1,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/holds/[]/record/thisSale/chain/completenessScore",
+   "sides": "mongo+postgres",
+   "sample": 45,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/holds/[]/record/thisSale/chain/coordinates/accuracyM",
+   "sides": "mongo+postgres",
+   "sample": 8.5,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/holds/[]/record/thisSale/chain/coordinates/latitude",
+   "sides": "mongo+postgres",
+   "sample": 2.03711,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/holds/[]/record/thisSale/chain/coordinates/longitude",
+   "sides": "mongo+postgres",
+   "sample": 45.33412,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/holds/[]/record/thisSale/chain/owners/[]/sequence",
+   "sides": "mongo+postgres",
+   "sample": 1,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/matches/[]/detail/closeDates/[]/days",
+   "sides": "mongo+postgres",
+   "sample": 20,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/matches/[]/detail/closeDates/[]/windowDays",
+   "sides": "mongo+postgres",
+   "sample": 30,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/matches/[]/detail/currentOwner/sequence",
+   "sides": "mongo+postgres",
+   "sample": 3,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/matches/[]/detail/mine/sequence",
+   "sides": "mongo+postgres",
+   "sample": 2,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/matches/[]/detail/theirs/sequence",
+   "sides": "mongo+postgres",
+   "sample": 1,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/record/counterparts/[]/chain/completenessScore",
+   "sides": "mongo+postgres",
+   "sample": 45,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/record/counterparts/[]/chain/coordinates/accuracyM",
+   "sides": "mongo+postgres",
+   "sample": 8.5,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/record/counterparts/[]/chain/coordinates/latitude",
+   "sides": "mongo+postgres",
+   "sample": 2.03711,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/record/counterparts/[]/chain/coordinates/longitude",
+   "sides": "mongo+postgres",
+   "sample": 45.33412,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/record/counterparts/[]/chain/owners/[]/sequence",
+   "sides": "mongo+postgres",
+   "sample": 1,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/record/matches/[]/detail/closeDates/[]/days",
+   "sides": "mongo+postgres",
+   "sample": 20,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/record/matches/[]/detail/closeDates/[]/windowDays",
+   "sides": "mongo+postgres",
+   "sample": 30,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/record/matches/[]/detail/currentOwner/sequence",
+   "sides": "mongo+postgres",
+   "sample": 3,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/record/matches/[]/detail/mine/sequence",
+   "sides": "mongo+postgres",
+   "sample": 2,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/record/matches/[]/detail/theirs/sequence",
+   "sides": "mongo+postgres",
+   "sample": 1,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/record/thisSale/chain/completenessScore",
+   "sides": "mongo+postgres",
+   "sample": 45,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/record/thisSale/chain/coordinates/accuracyM",
+   "sides": "mongo+postgres",
+   "sample": 8.5,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/record/thisSale/chain/coordinates/latitude",
+   "sides": "mongo+postgres",
+   "sample": 2.03711,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/record/thisSale/chain/coordinates/longitude",
+   "sides": "mongo+postgres",
+   "sample": 45.33412,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+   "pointer": "/data/record/thisSale/chain/owners/[]/sequence",
+   "sides": "mongo+postgres",
+   "sample": 1,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "pointer": "/data/[]/matches/[]/detail/closeDates/[]/days",
+   "sides": "mongo+postgres",
+   "sample": 20,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "pointer": "/data/[]/matches/[]/detail/closeDates/[]/windowDays",
+   "sides": "mongo+postgres",
+   "sample": 30,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "pointer": "/data/[]/matches/[]/detail/currentOwner/sequence",
+   "sides": "mongo+postgres",
+   "sample": 1,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "pointer": "/data/[]/matches/[]/detail/mine/sequence",
+   "sides": "mongo+postgres",
+   "sample": 2,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "pointer": "/data/[]/matches/[]/detail/theirs/sequence",
+   "sides": "mongo+postgres",
+   "sample": 1,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "pointer": "/data/[]/record/counterparts/[]/chain/completenessScore",
+   "sides": "mongo+postgres",
+   "sample": 40,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "pointer": "/data/[]/record/counterparts/[]/chain/coordinates/accuracyM",
+   "sides": "mongo+postgres",
+   "sample": 5.25,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "pointer": "/data/[]/record/counterparts/[]/chain/coordinates/latitude",
+   "sides": "mongo+postgres",
+   "sample": 2.04388,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "pointer": "/data/[]/record/counterparts/[]/chain/coordinates/longitude",
+   "sides": "mongo+postgres",
+   "sample": 45.31807,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "pointer": "/data/[]/record/counterparts/[]/chain/owners/[]/sequence",
+   "sides": "mongo+postgres",
+   "sample": 1,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "pointer": "/data/[]/record/matches/[]/detail/closeDates/[]/days",
+   "sides": "mongo+postgres",
+   "sample": 20,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "pointer": "/data/[]/record/matches/[]/detail/closeDates/[]/windowDays",
+   "sides": "mongo+postgres",
+   "sample": 30,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "pointer": "/data/[]/record/matches/[]/detail/currentOwner/sequence",
+   "sides": "mongo+postgres",
+   "sample": 1,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "pointer": "/data/[]/record/matches/[]/detail/mine/sequence",
+   "sides": "mongo+postgres",
+   "sample": 2,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "pointer": "/data/[]/record/matches/[]/detail/theirs/sequence",
+   "sides": "mongo+postgres",
+   "sample": 1,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "pointer": "/data/[]/record/thisSale/chain/completenessScore",
+   "sides": "mongo+postgres",
+   "sample": 40,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "pointer": "/data/[]/record/thisSale/chain/coordinates/accuracyM",
+   "sides": "mongo+postgres",
+   "sample": 5.25,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "pointer": "/data/[]/record/thisSale/chain/coordinates/latitude",
+   "sides": "mongo+postgres",
+   "sample": 2.04388,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "pointer": "/data/[]/record/thisSale/chain/coordinates/longitude",
+   "sides": "mongo+postgres",
+   "sample": 45.31807,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds",
+   "pointer": "/data/[]/record/thisSale/chain/owners/[]/sequence",
+   "sides": "mongo+postgres",
+   "sample": 1,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId",
+   "pointer": "/data/matches/[]/detail/closeDates/[]/days",
+   "sides": "mongo+postgres",
+   "sample": 20,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId",
+   "pointer": "/data/matches/[]/detail/closeDates/[]/windowDays",
+   "sides": "mongo+postgres",
+   "sample": 30,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId",
+   "pointer": "/data/matches/[]/detail/currentOwner/sequence",
+   "sides": "mongo+postgres",
+   "sample": 3,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId",
+   "pointer": "/data/matches/[]/detail/mine/sequence",
+   "sides": "mongo+postgres",
+   "sample": 2,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId",
+   "pointer": "/data/matches/[]/detail/theirs/sequence",
+   "sides": "mongo+postgres",
+   "sample": 1,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId",
+   "pointer": "/data/record/counterparts/[]/chain/completenessScore",
+   "sides": "mongo+postgres",
+   "sample": 45,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId",
+   "pointer": "/data/record/counterparts/[]/chain/coordinates/accuracyM",
+   "sides": "mongo+postgres",
+   "sample": 8.5,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId",
+   "pointer": "/data/record/counterparts/[]/chain/coordinates/latitude",
+   "sides": "mongo+postgres",
+   "sample": 2.03711,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId",
+   "pointer": "/data/record/counterparts/[]/chain/coordinates/longitude",
+   "sides": "mongo+postgres",
+   "sample": 45.33412,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId",
+   "pointer": "/data/record/counterparts/[]/chain/owners/[]/sequence",
+   "sides": "mongo+postgres",
+   "sample": 1,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId",
+   "pointer": "/data/record/matches/[]/detail/closeDates/[]/days",
+   "sides": "mongo+postgres",
+   "sample": 20,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId",
+   "pointer": "/data/record/matches/[]/detail/closeDates/[]/windowDays",
+   "sides": "mongo+postgres",
+   "sample": 30,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId",
+   "pointer": "/data/record/matches/[]/detail/currentOwner/sequence",
+   "sides": "mongo+postgres",
+   "sample": 3,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId",
+   "pointer": "/data/record/matches/[]/detail/mine/sequence",
+   "sides": "mongo+postgres",
+   "sample": 2,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId",
+   "pointer": "/data/record/matches/[]/detail/theirs/sequence",
+   "sides": "mongo+postgres",
+   "sample": 1,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId",
+   "pointer": "/data/record/thisSale/chain/completenessScore",
+   "sides": "mongo+postgres",
+   "sample": 45,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId",
+   "pointer": "/data/record/thisSale/chain/coordinates/accuracyM",
+   "sides": "mongo+postgres",
+   "sample": 8.5,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId",
+   "pointer": "/data/record/thisSale/chain/coordinates/latitude",
+   "sides": "mongo+postgres",
+   "sample": 2.03711,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId",
+   "pointer": "/data/record/thisSale/chain/coordinates/longitude",
+   "sides": "mongo+postgres",
+   "sample": 45.33412,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId",
+   "pointer": "/data/record/thisSale/chain/owners/[]/sequence",
+   "sides": "mongo+postgres",
+   "sample": 1,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+   "pointer": "/data/record/counterparts/[]/chain/completenessScore",
+   "sides": "mongo+postgres",
+   "sample": 45,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+   "pointer": "/data/record/counterparts/[]/chain/coordinates/accuracyM",
+   "sides": "mongo+postgres",
+   "sample": 8.5,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+   "pointer": "/data/record/counterparts/[]/chain/coordinates/latitude",
+   "sides": "mongo+postgres",
+   "sample": 2.03711,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+   "pointer": "/data/record/counterparts/[]/chain/coordinates/longitude",
+   "sides": "mongo+postgres",
+   "sample": 45.33412,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+   "pointer": "/data/record/counterparts/[]/chain/owners/[]/sequence",
+   "sides": "mongo+postgres",
+   "sample": 1,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+   "pointer": "/data/record/matches/[]/detail/closeDates/[]/days",
+   "sides": "mongo+postgres",
+   "sample": 20,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+   "pointer": "/data/record/matches/[]/detail/closeDates/[]/windowDays",
+   "sides": "mongo+postgres",
+   "sample": 30,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+   "pointer": "/data/record/matches/[]/detail/currentOwner/sequence",
+   "sides": "mongo+postgres",
+   "sample": 3,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+   "pointer": "/data/record/matches/[]/detail/mine/sequence",
+   "sides": "mongo+postgres",
+   "sample": 2,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+   "pointer": "/data/record/matches/[]/detail/theirs/sequence",
+   "sides": "mongo+postgres",
+   "sample": 1,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+   "pointer": "/data/record/thisSale/chain/completenessScore",
+   "sides": "mongo+postgres",
+   "sample": 45,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+   "pointer": "/data/record/thisSale/chain/coordinates/accuracyM",
+   "sides": "mongo+postgres",
+   "sample": 8.5,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+   "pointer": "/data/record/thisSale/chain/coordinates/latitude",
+   "sides": "mongo+postgres",
+   "sample": 2.03711,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+   "pointer": "/data/record/thisSale/chain/coordinates/longitude",
+   "sides": "mongo+postgres",
+   "sample": 45.33412,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+   "pointer": "/data/record/thisSale/chain/owners/[]/sequence",
+   "sides": "mongo+postgres",
+   "sample": 1,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/rules",
+   "pointer": "/data/completenessWeights/COORDINATES",
+   "sides": "mongo+postgres",
+   "sample": 5,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/rules",
+   "pointer": "/data/completenessWeights/CURRENT_OWNER",
+   "sides": "mongo+postgres",
+   "sample": 10,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/rules",
+   "pointer": "/data/completenessWeights/ELDERS_APPROVAL",
+   "sides": "mongo+postgres",
+   "sample": 10,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/rules",
+   "pointer": "/data/completenessWeights/LINKS_CONTINUOUS",
+   "sides": "mongo+postgres",
+   "sample": 5,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/rules",
+   "pointer": "/data/completenessWeights/LINKS_DATED",
+   "sides": "mongo+postgres",
+   "sample": 10,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/rules",
+   "pointer": "/data/completenessWeights/MUNICIPAL_APPROVAL",
+   "sides": "mongo+postgres",
+   "sample": 10,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/rules",
+   "pointer": "/data/completenessWeights/OWNERS_IDENTIFIED",
+   "sides": "mongo+postgres",
+   "sample": 10,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/rules",
+   "pointer": "/data/completenessWeights/PLOT_IDENTIFIED",
+   "sides": "mongo+postgres",
+   "sample": 5,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/rules",
+   "pointer": "/data/completenessWeights/PRIOR_OWNER",
+   "sides": "mongo+postgres",
+   "sample": 10,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/rules",
+   "pointer": "/data/completenessWeights/TAX_RECEIPT",
+   "sides": "mongo+postgres",
+   "sample": 5,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/rules",
+   "pointer": "/data/completenessWeights/TRANSFER_DOCUMENTS",
+   "sides": "mongo+postgres",
+   "sample": 10,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/rules",
+   "pointer": "/data/completenessWeights/WITNESSES",
+   "sides": "mongo+postgres",
+   "sample": 10,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/rules",
+   "pointer": "/data/matchThresholds/descriptionWordOverlap",
+   "sides": "mongo+postgres",
+   "sample": 0.5,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/rules",
+   "pointer": "/data/matchThresholds/identicalLocationM",
+   "sides": "mongo+postgres",
+   "sample": 1,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/rules",
+   "pointer": "/data/matchThresholds/minCoordinateDecimals",
+   "sides": "mongo+postgres",
+   "sample": 4,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/rules",
+   "pointer": "/data/matchThresholds/minIdentityLength",
+   "sides": "mongo+postgres",
+   "sample": 4,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/rules",
+   "pointer": "/data/matchThresholds/precisionSlackDays/DAY",
+   "sides": "mongo+postgres",
+   "sample": 0,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/rules",
+   "pointer": "/data/matchThresholds/precisionSlackDays/MONTH",
+   "sides": "mongo+postgres",
+   "sample": 31,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/rules",
+   "pointer": "/data/matchThresholds/precisionSlackDays/YEAR",
+   "sides": "mongo+postgres",
+   "sample": 366,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/rules",
+   "pointer": "/data/matchThresholds/sameLocationRadiusM",
+   "sides": "mongo+postgres",
+   "sample": 15,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/rules",
+   "pointer": "/data/matchThresholds/sharedOwnerDateWindowDays",
+   "sides": "mongo+postgres",
+   "sample": 30,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/units/:unitId/chain",
+   "pointer": "/data/chain/coordinateAccuracyM",
+   "sides": "mongo+postgres",
+   "sample": 8.5,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/units/:unitId/chain",
+   "pointer": "/data/chain/coordinateDecimals",
+   "sides": "mongo+postgres",
+   "sample": 5,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/units/:unitId/chain",
+   "pointer": "/data/chain/latitude",
+   "sides": "mongo+postgres",
+   "sample": 2.03711,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/units/:unitId/chain",
+   "pointer": "/data/chain/longitude",
+   "sides": "mongo+postgres",
+   "sample": 45.33412,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/units/:unitId/chain",
+   "pointer": "/data/completeness/checks/[]/earned",
+   "sides": "mongo+postgres",
+   "sample": 10,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/units/:unitId/chain",
+   "pointer": "/data/completeness/checks/[]/weight",
+   "sides": "mongo+postgres",
+   "sample": 10,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/units/:unitId/chain",
+   "pointer": "/data/completeness/outOf",
+   "sides": "mongo+postgres",
+   "sample": 100,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/units/:unitId/chain",
+   "pointer": "/data/completeness/score",
+   "sides": "mongo+postgres",
+   "sample": 45,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/units/:unitId/chain",
+   "pointer": "/data/links/[]/sequence",
+   "sides": "mongo+postgres",
+   "sample": 1,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/settings/automation",
+   "pointer": "/data/autoInvoiceDayOfMonth",
+   "sides": "mongo+postgres",
+   "sample": 1,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/settings/automation",
+   "pointer": "/data/autoInvoiceHour",
+   "sides": "mongo+postgres",
+   "sample": 2,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/settings/automation",
+   "pointer": "/data/invoiceDueDay",
+   "sides": "mongo+postgres",
+   "sample": 7,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/settings/automation",
+   "pointer": "/data/leaseExpiryReminderDays/[]",
+   "sides": "mongo+postgres",
+   "sample": 60,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/settings/automation",
+   "pointer": "/data/maintenanceIdleHours",
+   "sides": "mongo+postgres",
+   "sample": 36,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/settings/automation",
+   "pointer": "/data/rentReminderDays/[]",
+   "sides": "mongo+postgres",
+   "sample": 10,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/settings/lease-terms",
+   "pointer": "/data/minimumLeaseLength",
+   "sides": "mongo+postgres",
+   "sample": 3,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/settings/pdf",
+   "pointer": "/data/effective/logoHeight",
+   "sides": "mongo+postgres",
+   "sample": 56,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/settings/pdf",
+   "pointer": "/data/effective/logoWidth",
+   "sides": "mongo+postgres",
+   "sample": 56,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/settings/pdf",
+   "pointer": "/data/settings/pdfLogoHeight",
+   "sides": "mongo+postgres",
+   "sample": 56,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/settings/pdf",
+   "pointer": "/data/settings/pdfLogoWidth",
+   "sides": "mongo+postgres",
+   "sample": 56,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/settings/pdf/context",
+   "pointer": "/data/logoHeight",
+   "sides": "mongo+postgres",
+   "sample": 56,
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/settings/pdf/context",
+   "pointer": "/data/logoWidth",
+   "sides": "mongo+postgres",
+   "sample": 56,
+   "state": "NOT MONEY"
+  }
+ ],
+ "moneyTextPointers": [
+  {
+   "route": "/api/v1/admin/sales/deals/:dealId",
+   "pointer": "/data/events/[]/note",
+   "sides": "mongo+postgres",
+   "sample": "Full asking, less 500.20",
+   "state": "MONEY AS TEXT"
+  },
+  {
+   "route": "/api/v1/admin/sales/listings",
+   "pointer": "/data/[]/askingPrice",
+   "sides": "mongo+postgres",
+   "sample": "$79,999.90",
+   "state": "MONEY AS TEXT"
+  },
+  {
+   "route": "/api/v1/admin/sales/listings/:listingId",
+   "pointer": "/data/askingPrice",
+   "sides": "mongo+postgres",
+   "sample": "$98,500.75",
+   "state": "MONEY AS TEXT"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/chains/:chainId",
+   "pointer": "/data/evidence/[]/note",
+   "sides": "mongo+postgres",
+   "sample": "Transfer tax paid: USD 1,275.50",
+   "state": "MONEY AS TEXT"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+   "pointer": "/(text body)",
+   "sides": "mongo+postgres",
+   "sample": "POSSIBLE DOUBLE SALE: SALE HELD\n\nHold: 6b07b6950691122c93bf5da0\nRaised: 2026-11-26T04:33:25.591Z\nStatus: OPEN\n\nTHIS SALE\n  Deal 6b07b6940691122c93bf5d94 (CLOSIN",
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+   "pointer": "/data/text",
+   "sides": "mongo+postgres",
+   "sample": "POSSIBLE DOUBLE SALE: SALE HELD\n\nHold: 6b07b6950691122c93bf5da0\nRaised: 2026-11-26T04:33:25.591Z\nStatus: OPEN\n\nTHIS SALE\n  Deal 6b07b6940691122c93bf5d94 (CLOSIN",
+   "state": "NOT MONEY"
+  },
+  {
+   "route": "/api/v1/admin/sales/title/units/:unitId/chain",
+   "pointer": "/data/evidence/[]/note",
+   "sides": "mongo+postgres",
+   "sample": "Transfer tax paid: USD 1,275.50",
+   "state": "MONEY AS TEXT"
+  },
+  {
+   "route": "/api/v1/admin/settings/email-templates",
+   "pointer": "/data/templates/[]/htmlBody",
+   "sides": "mongo+postgres",
+   "sample": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"/></head>\n<body style=\"margin:0;",
+   "state": "MONEY AS TEXT"
+  },
+  {
+   "route": "/api/v1/admin/settings/email-templates/:id",
+   "pointer": "/data/htmlBody",
+   "sides": "mongo+postgres",
+   "sample": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"/></head>\n<body style=\"margin:0;",
+   "state": "MONEY AS TEXT"
+  },
+  {
+   "route": "/api/v1/admin/settings/job-demo",
+   "pointer": "/data/jobs/[]/message",
+   "sides": "mongo+postgres",
+   "sample": "Rent of $450.00 is due on the 5th",
+   "state": "MONEY AS TEXT"
+  },
+  {
+   "route": "/api/v1/admin/settings/pdf",
+   "pointer": "/data/effective/bankDetails",
+   "sides": "mongo+postgres",
+   "sample": "Salaam Bank, A/C 0012-334455-01, USD. Late fee after the 5th: $25.00",
+   "state": "MONEY AS TEXT"
+  },
+  {
+   "route": "/api/v1/admin/settings/pdf",
+   "pointer": "/data/settings/pdfBankDetails",
+   "sides": "mongo+postgres",
+   "sample": "Salaam Bank, A/C 0012-334455-01, USD. Late fee after the 5th: $25.00",
+   "state": "MONEY AS TEXT"
+  },
+  {
+   "route": "/api/v1/admin/settings/pdf/context",
+   "pointer": "/data/bankDetails",
+   "sides": "mongo+postgres",
+   "sample": "Salaam Bank, A/C 0012-334455-01, USD. Late fee after the 5th: $25.00",
+   "state": "MONEY AS TEXT"
+  }
+ ]
+}

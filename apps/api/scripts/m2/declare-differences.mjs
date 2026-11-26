@@ -97,7 +97,19 @@ if (unmatched.length || stale.length) {
 }
 
 const total = Object.values(expected.classes).reduce((a, c) => a + c.members, 0);
-expected.note =
+/*
+ * THE NOTE NAMES THE LANE IT WAS RECORDED FOR (m2-sales-settings, 26 Nov 2026). The text below was
+ * written for the accounting lane and names that lane's databases; a second lane running this tool
+ * would have published a declaration headed with another lane's provenance. A reasons file may now
+ * carry its own `declarationNote` (with `{classes}`, `{differences}` and `{causes}` filled in);
+ * absent, the text is the one it always was.
+ */
+expected.note = reasons.declarationNote
+  ? String(reasons.declarationNote)
+      .replace('{classes}', String(Object.keys(expected.classes).length))
+      .replace('{differences}', String(total))
+      .replace('{causes}', String(reasons.rules.length))
+  :
   `THE A/B COMPARATOR'S DECLARED DIFFERENCES — M2 lane m2-accounting, 25 November 2026. ${Object.keys(expected.classes).length} ` +
   `class(es), ${total} difference(s), from ${reasons.rules.length} CAUSES, each with a reason written by hand and each pinned by ` +
   `membersSha (the sha256 of its members' sorted key|contentSha lines). A class that gains a member, loses one, or whose content ` +

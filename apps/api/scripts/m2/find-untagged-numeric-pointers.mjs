@@ -68,7 +68,7 @@ function walk(node, pointer, route) {
 
 for (const [route, plan] of [...firstPerRoute.entries()].sort()) {
   try {
-    const res = await fetch(`${BASE}${plan.left}`, { headers: { 'x-harness-company-id': COMPANY } });
+    const res = await fetch(`${BASE}${plan.left}`, { headers: { 'x-harness-company-id': COMPANY, ...(process.env.M2_PROBE_MONGO_USER_ID ? { 'x-harness-user-id': process.env.M2_PROBE_MONGO_USER_ID, 'x-harness-user-role': process.env.M2_PROBE_USER_ROLE || 'ADMIN' } : {}) } });
     walk(JSON.parse(await res.text()), '', route);
   } catch {
     // A route this probe cannot read shows up by its absence, not by a throw.

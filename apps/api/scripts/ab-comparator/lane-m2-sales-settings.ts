@@ -64,6 +64,8 @@ export const m2SalesSettings: Lane = {
     "EmailTemplate",
     "CompanySettings",
     "CompanySmsSettings",
+    "CompanyPdfSettings",
+    "ScheduledDemoMessage",
   ],
   // A model whose MongoDB collection is not its model name (`@@map`).
   mongoCollections: {

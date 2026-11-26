@@ -1,0 +1,27 @@
+{
+ "probe": "three reads of the SAME (MongoDB) side of GET /sales/title/deals/:dealId/double-sale",
+ "deal": "6b07b6940691122c93bf5d94",
+ "reads": [
+  {
+   "status": 200,
+   "bytes": 5652,
+   "sha": "01d99f6efe6c",
+   "raisedAt": "2026-11-26T04:41:53.573Z",
+   "shaMasked": "0af96b4487eb"
+  },
+  {
+   "status": 200,
+   "bytes": 5652,
+   "sha": "f653b1221986",
+   "raisedAt": "2026-11-26T04:41:53.703Z",
+   "shaMasked": "0af96b4487eb"
+  },
+  {
+   "status": 200,
+   "bytes": 5652,
+   "sha": "a699a28d8340",
+   "raisedAt": "2026-11-26T04:41:53.797Z",
+   "shaMasked": "0af96b4487eb"
+  }
+ ]
+}

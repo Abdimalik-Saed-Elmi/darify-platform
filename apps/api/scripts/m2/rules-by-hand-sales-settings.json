@@ -1,0 +1,20 @@
+{
+  "note": "THE RULES OF THIS LANE THAT A GENERATOR CANNOT WRITE: the volatile mask and the array rules. Each carries the measurement that justifies it. scripts/m2/build-rules-sales-settings.mjs merges these with the generated resolve-id rules.",
+  "dropResolveId": [],
+  "rules": [
+    {
+      "kind": "mask-volatile",
+      "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+      "pointer": "/data/record/raisedAt",
+      "reason": "The moment the PREVIEW was computed, from the server's own clock: `findDoubleSaleHits` builds the record a hold WOULD carry and stamps it `raisedAt: new Date()` although nothing is raised. MEASURED VOLATILE, not assumed (docs/docs/findings/M2-sales-settings-0707/volatile-raisedAt.json): three reads of the SAME (MongoDB) side, 5,652 bytes each, three different digests, and one digest once this single pointer is masked. It is a difference between two clocks, never between two databases. The STORED hold's `raisedAt` (GET /holds, /holds/:holdId) is a column, is NOT masked, and is compared as a value."
+    },
+    {
+      "kind": "sort-array",
+      "route": "/api/v1/admin/settings/email-templates",
+      "pointer": "/data/templates",
+      "by": "id",
+      "reportOrder": true,
+      "reason": "The templates are returned in the handler own explicit order - listEmailTemplates orders by [type asc, isActive desc, createdAt asc] - so the ORDER IS PART OF THE ANSWER and is NOT sorted away: `reportOrder: true` compares the members element-for-element by resolved identity AND emits one difference at `/data/templates/(order)` carrying both sides orders, which is then declared like any other difference. It is here because without it one order difference is printed as eight field differences on every row that moved (name, subject, htmlBody, type, isActive, isDefault, createdAt, updatedAt), which reads as eight things being wrong when one is."
+    }
+  ]
+}

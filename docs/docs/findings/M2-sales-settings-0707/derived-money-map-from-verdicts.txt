@@ -1,0 +1,17 @@
+# 11 pointer(s) carrying a money-verdict field, across 28 route(s)
+pointer|sides|verdict(s)|route(s)
+/data/[]/record/counterparts/[]/chain/coordinates/latitude|mongo+postgres|Address.latitude - GEO / TitleChain.latitude - GEO|/api/v1/admin/sales/title/holds
+/data/[]/record/counterparts/[]/chain/coordinates/longitude|mongo+postgres|Address.longitude - GEO / TitleChain.longitude - GEO|/api/v1/admin/sales/title/holds
+/data/[]/record/thisSale/chain/coordinates/latitude|mongo+postgres|Address.latitude - GEO / TitleChain.latitude - GEO|/api/v1/admin/sales/title/holds
+/data/[]/record/thisSale/chain/coordinates/longitude|mongo+postgres|Address.longitude - GEO / TitleChain.longitude - GEO|/api/v1/admin/sales/title/holds
+/data/chain/coordinateAccuracyM|mongo+postgres|Address.coordinateAccuracyM - QUANTITY / TitleChain.coordinateAccuracyM - QUANTITY|/api/v1/admin/sales/title/chains/:chainId /api/v1/admin/sales/title/units/:unitId/chain
+/data/chain/latitude|mongo+postgres|Address.latitude - GEO / TitleChain.latitude - GEO|/api/v1/admin/sales/title/chains/:chainId /api/v1/admin/sales/title/units/:unitId/chain
+/data/chain/longitude|mongo+postgres|Address.longitude - GEO / TitleChain.longitude - GEO|/api/v1/admin/sales/title/chains/:chainId /api/v1/admin/sales/title/units/:unitId/chain
+/data/record/counterparts/[]/chain/coordinates/latitude|mongo+postgres|Address.latitude - GEO / TitleChain.latitude - GEO|/api/v1/admin/sales/title/holds/:holdId
+/data/record/counterparts/[]/chain/coordinates/longitude|mongo+postgres|Address.longitude - GEO / TitleChain.longitude - GEO|/api/v1/admin/sales/title/holds/:holdId
+/data/record/thisSale/chain/coordinates/latitude|mongo+postgres|Address.latitude - GEO / TitleChain.latitude - GEO|/api/v1/admin/sales/title/holds/:holdId
+/data/record/thisSale/chain/coordinates/longitude|mongo+postgres|Address.longitude - GEO / TitleChain.longitude - GEO|/api/v1/admin/sales/title/holds/:holdId
+#
+# A pointer present on ONE SIDE ONLY is a finding in itself - a ruled money field that
+# the port stopped returning, or started:
+# 0 one-sided money pointer(s)

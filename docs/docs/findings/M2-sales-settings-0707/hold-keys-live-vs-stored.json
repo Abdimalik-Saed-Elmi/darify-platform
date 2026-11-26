@@ -1,0 +1,53 @@
+{
+ "probe": "For every Deal that has a stored double-sale hold: are the match keys the check computes NOW (data.matches[].key) the keys the stored hold carries (data.holds[].matches[].key)? assertNoDoubleSale decides whether a CLEARED hold still covers a match by exactly this equality (areas/sales/double-sale.ts: `cleared.has(m.key)`), and finds an existing hold by a fingerprint of these keys.",
+ "rows": [
+  {
+   "request": "double-sale preview of the deal on Waberi Heights 203 bf5d68",
+   "side": "mongo",
+   "holdStatus": "RESOLVED",
+   "resolution": "UPHELD",
+   "liveKeys": 2,
+   "storedKeys": 2,
+   "liveKeysFoundInStoredHold": 2,
+   "sampleLive": "SELLER_NOT_TITLE_HOLDER:6afd5939cb73743928a01efc:6b07b6920691122c93bf5d51",
+   "sampleStored": "SELLER_NOT_TITLE_HOLDER:6afd5939cb73743928a01efc:6b07b6920691122c93bf5d51"
+  },
+  {
+   "request": "double-sale preview of the deal on Waberi Heights 203 bf5d68",
+   "side": "postgres",
+   "holdStatus": "RESOLVED",
+   "resolution": "UPHELD",
+   "liveKeys": 2,
+   "storedKeys": 2,
+   "liveKeysFoundInStoredHold": 0,
+   "sampleLive": "SELLER_NOT_TITLE_HOLDER:cgvfi6cloge04tv3zcf9p3u6w:caerqyzf532p5gz76e93caco0",
+   "sampleStored": "SELLER_NOT_TITLE_HOLDER:6afd5939cb73743928a01efc:6b07b6920691122c93bf5d51"
+  },
+  {
+   "request": "double-sale preview of the deal on Bakara Plaza 104 bf5d94",
+   "side": "mongo",
+   "holdStatus": "OPEN",
+   "resolution": null,
+   "liveKeys": 1,
+   "storedKeys": 1,
+   "liveKeysFoundInStoredHold": 1,
+   "sampleLive": "SELLER_NOT_TITLE_HOLDER:6afd5938cb73743928a01ea6:6b07b6920691122c93bf5d57",
+   "sampleStored": "SELLER_NOT_TITLE_HOLDER:6afd5938cb73743928a01ea6:6b07b6920691122c93bf5d57"
+  },
+  {
+   "request": "double-sale preview of the deal on Bakara Plaza 104 bf5d94",
+   "side": "postgres",
+   "holdStatus": "OPEN",
+   "resolution": null,
+   "liveKeys": 1,
+   "storedKeys": 1,
+   "liveKeysFoundInStoredHold": 0,
+   "sampleLive": "SELLER_NOT_TITLE_HOLDER:c85tw14mixzi40rrhk1ii2vbb:c4uhdwpqt7vuloucq48qwh5kg",
+   "sampleStored": "SELLER_NOT_TITLE_HOLDER:6afd5938cb73743928a01ea6:6b07b6920691122c93bf5d57"
+  }
+ ],
+ "summary": {
+  "mongo": "2/2, 1/1",
+  "postgres": "0/2, 0/1"
+ }
+}

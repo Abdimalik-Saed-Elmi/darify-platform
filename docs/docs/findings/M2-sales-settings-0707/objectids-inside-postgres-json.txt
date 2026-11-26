@@ -1,0 +1,8 @@
+audit_log.metadata|15|16
+audit_log.new_data|31|190
+audit_log.old_data|7|47
+core_unit_events.summary|112|115
+sales_deal_events.facts|8|22
+sales_title_holds.matches|2|18
+sales_title_holds.record|2|51
+# 26 Json column(s) examined in m2_sales_settings_pg; 177 row(s) hold 459 quoted 24-hex string(s)
