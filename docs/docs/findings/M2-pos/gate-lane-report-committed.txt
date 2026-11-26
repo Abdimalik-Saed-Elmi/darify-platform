@@ -1,0 +1,10 @@
+# gate m2-lane-report-committed  verdict FAIL  every claim backed: NO
+# 3 published claim(s) - 1 with a committed report - 2 WITHOUT (0 exempt with a reason, 2 refused)
+# 3 tracked comparator report(s), 3 well-formed
+lane|claim|declared classes|over routes|report|verdict|requests|read routes|backed
+m2-core-manager|apps/api/scripts/m2/expected-differences-core-manager.json|47|23|- NONE -|-|-|-|NO
+m2-hrm-branches|apps/api/scripts/m2/expected-differences-hrm-branches.json|43|20|- NONE -|-|-|-|NO
+m2-pos|apps/api/scripts/m2/expected-differences-pos.json|54|16|docs/docs/findings/M2-pos/m2-pos-after-the-plants-comparator-report.json|PASS|142|22|yes
+# PROBLEM claim-without-report: lane m2-core-manager published a coverage claim (apps/api/scripts/m2/expected-differences-core-manager.json, 47 declared class(es) over 23 route(s)) and git holds NO comparator report for it. A declared-differences file names only the routes that DIFFERED: it cannot say how many were compared, how many were identical or how many were unreached. Commit the report, or add a row to lane-report-exemptions.json with the reason
+# PROBLEM claim-without-report: lane m2-hrm-branches published a coverage claim (apps/api/scripts/m2/expected-differences-hrm-branches.json, 43 declared class(es) over 20 route(s)) and git holds NO comparator report for it. A declared-differences file names only the routes that DIFFERED: it cannot say how many were compared, how many were identical or how many were unreached. Commit the report, or add a row to lane-report-exemptions.json with the reason
+gate exit 1
