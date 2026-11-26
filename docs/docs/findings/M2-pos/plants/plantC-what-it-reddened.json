@@ -1,0 +1,16 @@
+{
+  "gate": "m2-plant-summary",
+  "reportVerdict": "PASS",
+  "takenAt": "2026-11-26T10:39:52.069Z",
+  "undeclaredDifferences": 0,
+  "taggedMoney": 0,
+  "untagged": 0,
+  "routesReddened": [],
+  "otherJudgement": {
+    "stale": 0,
+    "changed": 0,
+    "classesChanged": 0,
+    "classesStale": 0
+  },
+  "rows": []
+}

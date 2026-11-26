@@ -1,0 +1,6 @@
+PLANT LANDED, asserted twice:
+  by value:    stock_batch.cost_per_unit legacy_id=6afd593acb73743928a01f48  0.4 -> 0.41
+  by checksum: stock_batch 9ef7e33b9a9a2e40d86577816a2b04303a14f02f4466e7f1539344a09e01547a -> 075b0c94848cb9cf7702aca7638fea3688d3591cf5aa027bac9fa2e85fb35c02 (MOVED)
+REVERT LANDED, asserted twice:
+  by value:    stock_batch.cost_per_unit legacy_id=6afd593acb73743928a01f48 = 0.4
+  by checksum: stock_batch 9ef7e33b9a9a2e40d86577816a2b04303a14f02f4466e7f1539344a09e01547a, which is EXACTLY the clean run's digest

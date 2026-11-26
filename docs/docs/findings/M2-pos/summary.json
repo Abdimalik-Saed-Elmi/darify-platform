@@ -1,0 +1,111 @@
+{
+  "lane": "m2-pos",
+  "takenAt": "2026-11-26T10:41:25.557Z",
+  "report": "docs/docs/findings/M2-pos/m2-pos-run2-comparator-report.json",
+  "declarations": "apps/api/scripts/m2/expected-differences-pos.json",
+  "verdict": "PASS",
+  "comparisons": 142,
+  "headline": {
+    "routesCompared": 22,
+    "unreached": 0,
+    "identical": {
+      "answeredOnNonEmpty200sBothSides_everyPlan": 2,
+      "answeredOnNonEmpty200sForEveryRealRecord_plusOneMatched404Plan": 4,
+      "matchedErrorOnly": 0,
+      "emptyOnBothOnly": 0
+    },
+    "declaredToAReviewer": 16
+  },
+  "identicalRoutes": {
+    "strict": [
+      "admin/pos/catalog",
+      "manager/pos/catalog"
+    ],
+    "mixed": [
+      "admin/pos/tenant-units/:tenantId",
+      "manager/pos/tenant-units/:tenantId",
+      "admin/pos/products/:productId/history",
+      "manager/pos/products/:productId/history"
+    ]
+  },
+  "declaredCauses": {
+    "isset-makes-the-postgresql-side-500": {
+      "routesPerMount": [
+        "/ledger",
+        "/ledger/:tenantId",
+        "/products",
+        "/products/:productId",
+        "/sales (1 of 14 plans)"
+      ],
+      "classes": 40
+    },
+    "the-postgresql-side-returns-legacy-id": {
+      "routesPerMount": [
+        "/sales",
+        "/sales/:saleId",
+        "/products/:productId/batches",
+        "/products/categories"
+      ],
+      "classes": 12
+    },
+    "order-on-a-money-sort-with-ties-is-noise": {
+      "routesPerMount": [
+        "/sales (2 of 14 plans)"
+      ],
+      "classes": 2
+    }
+  },
+  "moneyMap": {
+    "numericPointersPerMount": 82,
+    "tally": {
+      "QUANTITY / derived": 17,
+      "RATE / derived": 12,
+      "COMPUTED_MONEY / by hand": 12,
+      "NOT_MONEY / by hand": 14,
+      "MONEY / derived": 21,
+      "MONEY / by hand": 1,
+      "COMPUTED_QUANTITY / by hand": 5
+    },
+    "taggedMoneyOrStock": 68,
+    "taggedByDerivationAlone": 50,
+    "classifiedOnlyByHand": 32,
+    "unclassified": 0,
+    "moneyAsTextPointers": 0,
+    "seenOnMongoSideOnly_becausePostgres500s": 46
+  },
+  "plants": {
+    "A_stock_batch_cost_per_unit": {
+      "reportVerdict": "FAIL",
+      "undeclared": 6,
+      "taggedMoney": 6,
+      "untagged": 0,
+      "routes": [
+        "/api/v1/admin/pos/products/:productId/batches",
+        "/api/v1/admin/pos/products/:productId/history",
+        "/api/v1/manager/pos/products/:productId/batches",
+        "/api/v1/manager/pos/products/:productId/history"
+      ]
+    },
+    "B_pos_sale_amount_owed": {
+      "reportVerdict": "FAIL",
+      "undeclared": 10,
+      "taggedMoney": 10,
+      "untagged": 0,
+      "routes": [
+        "/api/v1/admin/pos/sales",
+        "/api/v1/admin/pos/sales/:saleId",
+        "/api/v1/manager/pos/sales",
+        "/api/v1/manager/pos/sales/:saleId"
+      ]
+    },
+    "C_pos_sale_line_item_total_cost": {
+      "reportVerdict": "PASS",
+      "undeclared": 0,
+      "taggedMoney": 0,
+      "untagged": 0,
+      "routes": []
+    }
+  },
+  "getsWrite": "no: 81 PostgreSQL tables and 71 MongoDB collections byte-identical before and after three measurements (do-the-gets-write/verdict.txt)",
+  "migration": "81 tables, two runs byte-identical, legacy_id covers every source document, dbHash 71 of 71, unresolvedDiscriminated [] (migration/verdict.txt)"
+}

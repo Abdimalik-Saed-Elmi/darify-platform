@@ -1,0 +1,3 @@
+after-run1: postgres (81 tables: rows, legacy_id count, sha256 inside PostgreSQL) and mongo (71 collections: count, dbHash) byte-identical to before
+after-plants: postgres (81 tables: rows, legacy_id count, sha256 inside PostgreSQL) and mongo (71 collections: count, dbHash) byte-identical to before
+after-run2: postgres (81 tables: rows, legacy_id count, sha256 inside PostgreSQL) and mongo (71 collections: count, dbHash) byte-identical to before

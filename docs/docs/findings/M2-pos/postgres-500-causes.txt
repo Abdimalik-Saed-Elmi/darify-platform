@@ -1,0 +1,14 @@
+PostgreSQL-side Prisma errors in one judged pass (harness-postgres.log of run2), by message and call site:
+Unknown argument isSet: 42
+Invalid-invocation lines in total: 84
+      2 src\controller\admin\pos\PosController.ts:409
+     20 src\services\shop\shop-account.service.ts:47
+      4 src\services\shop\shop-account.service.ts:67
+     16 src\services\stock\units-of-measure.service.ts:95
+HTTP statuses, PostgreSQL side:
+     94  -> 200 
+     10  -> 404 
+     42  -> 500 
+HTTP statuses, MongoDB side:
+    133  -> 200 
+     12  -> 404 

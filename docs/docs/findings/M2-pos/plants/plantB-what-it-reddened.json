@@ -1,0 +1,112 @@
+{
+  "gate": "m2-plant-summary",
+  "reportVerdict": "FAIL",
+  "takenAt": "2026-11-26T10:39:31.996Z",
+  "undeclaredDifferences": 10,
+  "taggedMoney": 10,
+  "untagged": 0,
+  "routesReddened": [
+    "/api/v1/admin/pos/sales",
+    "/api/v1/admin/pos/sales/:saleId",
+    "/api/v1/manager/pos/sales",
+    "/api/v1/manager/pos/sales/:saleId"
+  ],
+  "otherJudgement": {
+    "stale": 0,
+    "changed": 0,
+    "classesChanged": 2,
+    "classesStale": 0
+  },
+  "rows": [
+    {
+      "route": "/api/v1/admin/pos/sales",
+      "plan": "admin: sales, default",
+      "pointer": "/data/sales/9/amountOwed",
+      "left": 13.5,
+      "right": 13.51,
+      "money": "MONEY (MONEY, derived): PosSale.amountOwed - MONEY",
+      "kind": "value"
+    },
+    {
+      "route": "/api/v1/admin/pos/sales",
+      "plan": "admin: sales, paymentStatus=CUSTOMER_ACCOUNT",
+      "pointer": "/data/sales/3/amountOwed",
+      "left": 13.5,
+      "right": 13.51,
+      "money": "MONEY (MONEY, derived): PosSale.amountOwed - MONEY",
+      "kind": "value"
+    },
+    {
+      "route": "/api/v1/admin/pos/sales",
+      "plan": "admin: sales, sortBy=amountOwed asc",
+      "pointer": "/data/sales/9/amountOwed",
+      "left": 13.5,
+      "right": 13.51,
+      "money": "MONEY (MONEY, derived): PosSale.amountOwed - MONEY",
+      "kind": "value"
+    },
+    {
+      "route": "/api/v1/admin/pos/sales",
+      "plan": "admin: sales, sortBy=grandTotal asc",
+      "pointer": "/data/sales/9/amountOwed",
+      "left": 13.5,
+      "right": 13.51,
+      "money": "MONEY (MONEY, derived): PosSale.amountOwed - MONEY",
+      "kind": "value"
+    },
+    {
+      "route": "/api/v1/admin/pos/sales/:saleId",
+      "plan": "admin: sale POS-00010",
+      "pointer": "/data/amountOwed",
+      "left": 13.5,
+      "right": 13.51,
+      "money": "MONEY (MONEY, derived): PosSale.amountOwed - MONEY",
+      "kind": "value"
+    },
+    {
+      "route": "/api/v1/manager/pos/sales",
+      "plan": "manager hassan.manager@hamarhomes.test: sales, default",
+      "pointer": "/data/sales/9/amountOwed",
+      "left": 13.5,
+      "right": 13.51,
+      "money": "MONEY (MONEY, derived): PosSale.amountOwed - MONEY",
+      "kind": "value"
+    },
+    {
+      "route": "/api/v1/manager/pos/sales",
+      "plan": "manager hassan.manager@hamarhomes.test: sales, paymentStatus=CUSTOMER_ACCOUNT",
+      "pointer": "/data/sales/3/amountOwed",
+      "left": 13.5,
+      "right": 13.51,
+      "money": "MONEY (MONEY, derived): PosSale.amountOwed - MONEY",
+      "kind": "value"
+    },
+    {
+      "route": "/api/v1/manager/pos/sales",
+      "plan": "manager hassan.manager@hamarhomes.test: sales, sortBy=amountOwed asc",
+      "pointer": "/data/sales/9/amountOwed",
+      "left": 13.5,
+      "right": 13.51,
+      "money": "MONEY (MONEY, derived): PosSale.amountOwed - MONEY",
+      "kind": "value"
+    },
+    {
+      "route": "/api/v1/manager/pos/sales",
+      "plan": "manager hassan.manager@hamarhomes.test: sales, sortBy=grandTotal asc",
+      "pointer": "/data/sales/9/amountOwed",
+      "left": 13.5,
+      "right": 13.51,
+      "money": "MONEY (MONEY, derived): PosSale.amountOwed - MONEY",
+      "kind": "value"
+    },
+    {
+      "route": "/api/v1/manager/pos/sales/:saleId",
+      "plan": "manager hassan.manager@hamarhomes.test: sale POS-00010",
+      "pointer": "/data/amountOwed",
+      "left": 13.5,
+      "right": 13.51,
+      "money": "MONEY (MONEY, derived): PosSale.amountOwed - MONEY",
+      "kind": "value"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+PLANT LANDED, asserted twice:
+  by value:    pos_sale.amount_owed legacy_id=6afd598ef58987cef2a92d03  13.5 -> 13.51
+  by checksum: pos_sale 5c37b900864785b26b6b31635ab4ac55c43f925980fb620241cb1bad274579bc -> ddb2525b97f0c51ae773d78d0a6d7e13d1e37bdc270a62b89ab896b1e0b9d9d8 (MOVED)
+REVERT LANDED, asserted twice:
+  by value:    pos_sale.amount_owed legacy_id=6afd598ef58987cef2a92d03 = 13.5
+  by checksum: pos_sale 5c37b900864785b26b6b31635ab4ac55c43f925980fb620241cb1bad274579bc, which is EXACTLY the clean run's digest

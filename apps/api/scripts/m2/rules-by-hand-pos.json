@@ -64,6 +64,20 @@
       "by": "id",
       "reportOrder": true,
       "reason": "NARROWED TO MEMBERSHIP UNDER THE OWNER'S RULING ('stop comparing order on a list whose ORDER BY does not totally order it'), AND THE ORDER IS STILL REPORTED so the narrowing costs nothing where the order is real. listPosSales orders by ONE key with no id tiebreak. MEASURED on the 10 source sales: soldAt has 10 distinct values (total on this data); grandTotal has 13.5 three times and 16.5 twice; amountOwed has 0 five times and 13.5 twice. So the default order is determined and compared - any order difference is emitted at /data/sales/(order) - and the two plans sorted by a money Float are compared as membership, their (order) difference declared as noise."
+    },
+    {
+      "kind": "sort-array",
+      "route": "/sales",
+      "pointer": "/data/sales/[]/lineItems",
+      "by": "id",
+      "reason": "NARROWED TO MEMBERSHIP UNDER THE OWNER'S RULING, AND FOUND BY A PLANT RATHER THAN BY READING. saleInclude orders a sale's lines by `createdAt asc` (PosController.ts:46) and recordShopSale writes them with ONE createMany (shop-sale.service.ts:189), so every line of a sale carries the same createdAt: MEASURED, 8 of the 8 multi-line sales in the source have exactly one distinct createdAt across their lines. The ORDER BY orders nothing. The two sides agreed on the clean database only because PostgreSQL returned the rows in the order the migration inserted them; an UPDATE of ONE line (plant C, total_cost + 0.01, a column no Sale response even returns) moved that row in the heap and 1,348 differences appeared on 2 routes per mount - and they would have stayed after the revert, with every table checksum back to its clean value. The members are compared element for element, by resolved id; the order is not, because neither system determines it."
+    },
+    {
+      "kind": "sort-array",
+      "route": "/sales/:saleId",
+      "pointer": "/data/lineItems",
+      "by": "id",
+      "reason": "NARROWED TO MEMBERSHIP UNDER THE OWNER'S RULING, AND FOUND BY A PLANT RATHER THAN BY READING. saleInclude orders a sale's lines by `createdAt asc` (PosController.ts:46) and recordShopSale writes them with ONE createMany (shop-sale.service.ts:189), so every line of a sale carries the same createdAt: MEASURED, 8 of the 8 multi-line sales in the source have exactly one distinct createdAt across their lines. The ORDER BY orders nothing. The two sides agreed on the clean database only because PostgreSQL returned the rows in the order the migration inserted them; an UPDATE of ONE line (plant C, total_cost + 0.01, a column no Sale response even returns) moved that row in the heap and 1,348 differences appeared on 2 routes per mount - and they would have stayed after the revert, with every table checksum back to its clean value. The members are compared element for element, by resolved id; the order is not, because neither system determines it."
     }
   ]
 }

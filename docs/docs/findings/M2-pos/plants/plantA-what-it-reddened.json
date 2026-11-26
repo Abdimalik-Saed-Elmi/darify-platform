@@ -1,0 +1,76 @@
+{
+  "gate": "m2-plant-summary",
+  "reportVerdict": "FAIL",
+  "takenAt": "2026-11-26T10:39:11.872Z",
+  "undeclaredDifferences": 6,
+  "taggedMoney": 6,
+  "untagged": 0,
+  "routesReddened": [
+    "/api/v1/admin/pos/products/:productId/batches",
+    "/api/v1/admin/pos/products/:productId/history",
+    "/api/v1/manager/pos/products/:productId/batches",
+    "/api/v1/manager/pos/products/:productId/history"
+  ],
+  "otherJudgement": {
+    "stale": 0,
+    "changed": 0,
+    "classesChanged": 0,
+    "classesStale": 0
+  },
+  "rows": [
+    {
+      "route": "/api/v1/admin/pos/products/:productId/batches",
+      "plan": "admin: batches of Drinking water 1.5 L",
+      "pointer": "/data/batches/0/costPerUnit",
+      "left": 0.4,
+      "right": 0.41,
+      "money": "MONEY (RATE, derived): StockAdjustment.costPerUnit - RATE / StockBatch.costPerUnit - RATE / StockBatchDraw.costPerUnit - RATE",
+      "kind": "value"
+    },
+    {
+      "route": "/api/v1/admin/pos/products/:productId/batches",
+      "plan": "admin: batches of Drinking water 1.5 L",
+      "pointer": "/data/value",
+      "left": 102.4,
+      "right": 103.06,
+      "money": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. Stock value = sum over batches of quantityLeft x costPerUnit (on the product and on /batches); a history row's value = sum of its draws' quantity x costPerUnit, and each draw's cost = quantity x costPerUnit. This is the figure the plant on stock_batch.cost_per_unit is aimed at.",
+      "kind": "value"
+    },
+    {
+      "route": "/api/v1/admin/pos/products/:productId/history",
+      "plan": "admin: history of Drinking water 1.5 L",
+      "pointer": "/data/rows/6/value",
+      "left": 48,
+      "right": 49.2,
+      "money": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. Stock value = sum over batches of quantityLeft x costPerUnit (on the product and on /batches); a history row's value = sum of its draws' quantity x costPerUnit, and each draw's cost = quantity x costPerUnit. This is the figure the plant on stock_batch.cost_per_unit is aimed at.",
+      "kind": "value"
+    },
+    {
+      "route": "/api/v1/manager/pos/products/:productId/batches",
+      "plan": "manager hassan.manager@hamarhomes.test: batches of Drinking water 1.5 L",
+      "pointer": "/data/batches/0/costPerUnit",
+      "left": 0.4,
+      "right": 0.41,
+      "money": "MONEY (RATE, derived): StockAdjustment.costPerUnit - RATE / StockBatch.costPerUnit - RATE / StockBatchDraw.costPerUnit - RATE",
+      "kind": "value"
+    },
+    {
+      "route": "/api/v1/manager/pos/products/:productId/batches",
+      "plan": "manager hassan.manager@hamarhomes.test: batches of Drinking water 1.5 L",
+      "pointer": "/data/value",
+      "left": 102.4,
+      "right": 103.06,
+      "money": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. Stock value = sum over batches of quantityLeft x costPerUnit (on the product and on /batches); a history row's value = sum of its draws' quantity x costPerUnit, and each draw's cost = quantity x costPerUnit. This is the figure the plant on stock_batch.cost_per_unit is aimed at.",
+      "kind": "value"
+    },
+    {
+      "route": "/api/v1/manager/pos/products/:productId/history",
+      "plan": "manager hassan.manager@hamarhomes.test: history of Drinking water 1.5 L",
+      "pointer": "/data/rows/6/value",
+      "left": 48,
+      "right": 49.2,
+      "money": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. Stock value = sum over batches of quantityLeft x costPerUnit (on the product and on /batches); a history row's value = sum of its draws' quantity x costPerUnit, and each draw's cost = quantity x costPerUnit. This is the figure the plant on stock_batch.cost_per_unit is aimed at.",
+      "kind": "value"
+    }
+  ]
+}
