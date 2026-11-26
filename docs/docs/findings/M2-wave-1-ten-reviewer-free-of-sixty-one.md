@@ -1,5 +1,11 @@
 # M2 wave 1 — 61 read routes compared, **10 reviewer-free**, 47 for a reviewer
 
+> **NOT A CLAIM — withdrawn under the owner's ruling J, 26 November 2026.** The reports behind
+> these 61 routes were written to an untracked `.m2out/` and are not in git, so the counts cannot
+> be recomputed or disputed. The declaration files are committed on the lane branches; the reports
+> are not. The findings below stand on their own evidence where they cite a file and a line; the
+> route counts are withdrawn until the lanes are re-run with their reports committed.
+
 **25 November 2026.** Two workers, 61 of the 452 read routes, **0 unreached**. The headline the
 comparator prints is PASS; **the headline that matters under the owner's own unlock is 10.**
 

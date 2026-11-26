@@ -163,7 +163,7 @@ async function depositAccountId(
       companyId,
       leaseId,
       isDeleted: false,
-      AND: [notTrue("fromSecurityDeposit")],
+      AND: [notTrue("fromSecurityDeposit", "FinancialPayment")],
       invoice: { includesSecurityDeposit: true },
     },
     orderBy: { paidAt: "desc" },
