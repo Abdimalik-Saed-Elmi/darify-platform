@@ -1,8 +1,8 @@
 # gate m2-lane-report-committed  verdict PASS  every claim backed: NO
 # 2 published claim(s) - 1 with a committed report - 1 WITHOUT (1 exempt with a reason, 0 refused)
-# 2 tracked comparator report(s), 2 well-formed
+# 3 tracked comparator report(s), 3 well-formed
 lane|claim|declared classes|over routes|report|verdict|requests|read routes|backed
 m2-admin-reports|apps/api/scripts/m2/expected-differences-admin-reports.json|48|10|docs/docs/findings/M2-admin-reports/comparator/m2-admin-reports-run1-comparator-report.json|PASS|224|23|yes
 m2-core-manager|apps/api/scripts/m2/expected-differences-core-manager.json|47|23|- NONE -|-|-|-|NO (exempt)
 # EXEMPT m2-core-manager: Ran 25 Nov 2026 and its commit 1f2dd4de claims 27 of 27 compared, PASS, 0 unreached.
-# report C:\dev\m2-reports-admin-out\gates\lane-report-gate-at-HEAD.json
+# report C:\dev\sukaan-wt\m2-reports-admin\docs\docs\findings\M2-admin-reports\gates\lane-report-gate-at-HEAD.json

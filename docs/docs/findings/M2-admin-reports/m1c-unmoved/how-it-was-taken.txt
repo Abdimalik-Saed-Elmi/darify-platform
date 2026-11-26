@@ -1,0 +1,3 @@
+M1c re-proved with this branch's run.ts, lanes.ts and serve-aggregate.ts, on ports 4701/4702 (this lane's own; prove-m1c-unmoved.sh boots on 4601/4602, which are not), against M1c's own two databases sukaan_ab_mongo and sukaan_pg_ab, with no HARNESS_LANE and no AB_LANE set.
+comparator exit code: 0
+{"verdict":"PASS","lane":"m1c","takenAt":"2026-11-26T05:08:00.679Z","readRoutes":6,"uncompared":0,"differences":142,"undeclared":0}

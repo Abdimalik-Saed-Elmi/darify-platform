@@ -14,8 +14,8 @@
     "claimsWithoutReport": 1,
     "claimsWithoutReportExempted": 0,
     "claimsWithoutReportRefused": 1,
-    "reports": 2,
-    "reportsWellFormed": 2
+    "reports": 3,
+    "reportsWellFormed": 3
   },
   "lanes": [
     {
@@ -38,6 +38,13 @@
           "takenAt": "2026-11-26T04:56:08.131Z",
           "requests": 224,
           "readRoutes": 23
+        },
+        {
+          "file": "docs/docs/findings/M2-admin-reports/comparator/m2-admin-reports-run3-after-the-plants-comparator-report.json",
+          "verdict": "PASS",
+          "takenAt": "2026-11-26T05:02:58.927Z",
+          "requests": 224,
+          "readRoutes": 23
         }
       ],
       "backed": true,
@@ -58,12 +65,12 @@
   ],
   "exempted": [],
   "orphanReports": [],
-  "takenAt": "2026-11-26T05:04:51.459Z",
+  "takenAt": "2026-11-26T05:09:45.661Z",
   "inputs": {
     "repo": "C:\\dev\\sukaan-wt\\m2-reports-admin",
     "topLevel": "C:/dev/sukaan-wt/m2-reports-admin",
     "ref": "HEAD",
-    "commit": "409bef24d3b2103a5fcbb936606a6f6d07a063c3",
+    "commit": "f1bec62ba78ebdb0ba464f0d7ab1b4f9cbc0e6df",
     "exemptions": "IGNORED (--require-all)",
     "reports": [
       {
@@ -75,6 +82,11 @@
         "file": "docs/docs/findings/M2-admin-reports/comparator/m2-admin-reports-run2-comparator-report.json",
         "lane": "m2-admin-reports",
         "sha256": "fcbf4de2d3d3f1313ea48bc325f164add4a77d08a93aa10e8277074599a753e9"
+      },
+      {
+        "file": "docs/docs/findings/M2-admin-reports/comparator/m2-admin-reports-run3-after-the-plants-comparator-report.json",
+        "lane": "m2-admin-reports",
+        "sha256": "947da600d4817df1e3fc510c474e81c1b184329cf0612226eed55e1e685ea706"
       }
     ]
   },
