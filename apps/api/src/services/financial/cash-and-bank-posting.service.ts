@@ -241,23 +241,61 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
  *
  * THE MEASUREMENT, through this code against a real mongod (Q1 §1, §3):
  *
- *   the longest realistic hold a loser must outlast ............ 100 ms
- *   one losing attempt, p50 .................................... 12.7 ms
- *   one losing attempt, p90 .................................... 68.6 ms
- *   one losing attempt, max .................................... 248.4 ms   <- on an IDLE machine
- *   one losing attempt, min .................................... 8.5 ms
+ *   the longest realistic hold a loser must outlast ............ 100 ms  <- SEE THE CAVEAT BELOW
  *
- * So the floor for a budget that is worth anything is hold + one attempt's tail ~= **348 ms**, and
- * that is the floor on an idle afternoon.
+ * THE CAVEAT: 100 ms IS THE ONE INPUT NOBODY MEASURED, and it is the largest term in the floor at
+ * N = 4. It is the hold the guard's live-mongod TEST FIXTURE exercises - one write plus wait(100).
+ * The production body is services/financial/supplier-utility-repost.service.ts:124: claim,
+ * invoice.findFirst, invoicePostedRentSide, invoiceOwnerForPosting, invoiceSupplierSharesFor,
+ * syncJournalEntry - six-plus sequential round-trips, PLAUSIBLY LONGER THAN 100 ms rather than
+ * shorter. Measuring it is ticket 46's scope, and if it comes back materially above 100 ms this
+ * number moves with its reason.
+ *   one losing attempt under the named load, p50 ............... 15.7 ms
+ *   one losing attempt under the named load, p90 ............... 41.0 ms
+ *   one losing attempt under the named load, max ............... 104.0 ms <- the contention tail
+ *   worst single attempt seen anywhere in 65 samples ........... 186.9 ms <- an idle COLD START
  *
- * THE REASON IT IS 1000 ms. It must outlast the longest realistic hold *plus* the per-attempt
- * tail, with margin. 348 ms is the idle-machine floor; the tail is the part that stretches when
- * the machine is busy, which is exactly when contention happens, so the floor is doubled and
- * rounded — 1000 ms. One second is also the longest a synchronous money request should spend
- * losing a race before the caller is told so and can decide: past that we are holding a request
- * thread rather than answering it. (Q1b measures the per-attempt cost on a LOADED machine. If
- * that number is larger than 248.4 ms, this one is re-derived from it — the arithmetic above is
- * the thing to re-run, not a number to nudge.)
+ * TWO CORRECTIONS TO THE ARITHMETIC THAT WAS HERE, both from reconciling the two Q1 branches:
+ *
+ * (a) THE SECOND TERM WAS A NUMBER THAT DOES NOT EXIST. This block used to read "one losing
+ *     attempt, max 248.4 ms" and build a 348 ms floor on it. Q1b measured 65 samples and 248.4
+ *     DID NOT REPRODUCE AT ALL. On an idle box the whole tail is the first conflict a fresh
+ *     process sees: 19 of 20 idle samples fall between 8.5 and 14.6 ms and the 20th - the first
+ *     taken - is 186.9 ms. Under the named load the tail is NOT only warm-up: with its first
+ *     sample dropped the loaded arm still holds 104.0, 41.0, 37.2 and 32.2 ms. So the honest
+ *     second term is 104 ms, worst of twenty under contention.
+ *
+ * (b) THE FLOOR COUNTED ONE ATTEMPT AND THERE ARE TWO. A loser pays the attempt that LOSES and
+ *     then the attempt that WINS, and the holds of the contenders ahead of it serialise. So for
+ *     N contenders the floor is
+ *
+ *         (N - 1) x hold  +  2 x tail
+ *
+ *     not hold + one tail. With the reproducing numbers: at N = 2 that is 100 + 208 = 308 ms, and
+ *     AT THE N THE ATTEMPT CAP IS SIZED FOR, N = 4, it is 300 + 208 = 508 ms. Against the worst
+ *     cold start ever seen (186.9 ms) N = 4 gives 300 + 373.8 = 673.8 ms.
+ *
+ * The two corrections pull in opposite directions and the smaller number wins: the floor is 508 ms
+ * at N = 4 under the load, not 348 ms, and not the 796.8 ms the discredited 248.4 would have given.
+ *
+ * THE REASON IT IS 1000 ms, AND WHY THIS IS THE RECONCILED NUMBER RATHER THAN EITHER BRANCH'S.
+ *
+ * Two sessions built Q1 independently and chose DIFFERENT budgets - 1000 ms here and 2000 ms on
+ * `q1-retry-budget` - with behaviourally identical runners. Either landing alone would have
+ * silently overwritten the other session's money decision, which is why they were reconciled
+ * before either was trusted. **1000 ms wins on the measurement.** The 2000 ms was derived as
+ * ~3.3x a 596.8 ms floor computed from the 248.4 ms attempt, and that attempt did not reproduce;
+ * against the figure that DID reproduce, 1000 ms is 3.25x the floor at N = 2 and 1.97x at N = 4.
+ * Both clear, and 1.97x is the honest one to quote because N = 4 is what the attempt cap is
+ * sized for.
+ *
+ * One second is also the longest a synchronous money request should spend losing a race before
+ * the caller is told so and can decide: past that we are holding a request thread rather than
+ * answering it.
+ *
+ * WHEN TO RE-DERIVE, and it is an arithmetic to re-run rather than a number to nudge: if a
+ * measured contention tail exceeds 104 ms, or the hold below is measured above 100 ms, recompute
+ * (N-1) x hold + 2 x tail at N = 4 and check this number still clears it.
  *
  * AND THE HONEST LIMIT OF IT: the budget bounds when a new attempt may START. An attempt already
  * running is not aborted, because nothing here can abort it, so the worst case is the budget plus
@@ -267,6 +305,33 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 export const CASH_AND_BANK_RETRY_BUDGET_MS = 1_000;
 
 /**
+ * WHAT THIS NUMBER GOVERNS, measured in this tree rather than recalled, because it is one
+ * constant and it is not a local decision:
+ *
+ *   grep -rn 'withCashAndBankTransaction(' src --include=*.ts | grep -v '\.test\.ts'
+ *   grep -rn 'withStockTransaction('       src --include=*.ts | grep -v '\.test\.ts'
+ *
+ *   67 direct call sites across 32 files, plus 21 across 9 more through withStockTransaction,
+ *   which is a pass-through to this runner (services/stock/stock.service.ts:83-88) - 88 non-test
+ *   call sites, and NOT ONE OF THEM PASSES maxAttempts OR budgetMs. So these defaults are the
+ *   retry semantics of every money posting in the system - rent, invoices, payments, payroll,
+ *   stock - and not of the re-post guard that motivated them.
+ *
+ * AND ONE CALLER DEPENDS ON THE RETRY EXISTING rather than tolerating it:
+ * services/books/document-numbering.ts:70 THROWS A SYNTHETIC P2034 when it finds the number
+ * counter was created outside its transaction, deliberately manufacturing a write conflict so
+ * this runner re-runs the body on a fresh snapshot. Starve the retry and document numbering does
+ * not take a slower path - it fails.
+ *
+ * AND ONE MONEY PATH THESE NUMBERS DO NOT GOVERN AT ALL:
+ * services/owner-invoice/owner-invoice.service.ts:507 runs its own
+ *   for (let attempt = 0; attempt < 5; attempt++)
+ * around a raw prisma.$transaction. It does not call this runner, so it has no budget, no chosen
+ * bound and no reason recorded beside it - it is exactly the unchosen loop this work replaced,
+ * still live on owner invoices. Out of scope here and NOT fixed by this commit; it needs its own
+ * ticket, and anybody reading these constants as "the system's retry semantics" should know there
+ * is one money path where they are not.
+ *
  * AND BOTH BOUNDS, WHICHEVER ENDS FIRST — the same ruling: *"Bound BOTH, whichever ends first: a
  * wall-clock budget AND an attempt count... A retry loop whose attempt cost is unbounded cannot
  * have a meaningful budget in attempts alone."*

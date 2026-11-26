@@ -4,6 +4,50 @@ import { withCashAndBankTransaction } from "@/services/financial/cash-and-bank-p
 import { isRetryableWriteConflict } from "@/services/financial/cash-and-bank-rules";
 import { claimBooksRepost, ensureBooksRepostGuard } from "./repost-guard";
 
+/*
+ * A BARRIER SHARED BY EVERY CASE THAT NEEDS A COLLISION TO BE A PROPERTY OF THE CODE.
+ *
+ * Lifted out of the first case unchanged in behaviour so the fourth case could use it instead of
+ * growing a second copy. Each body announces it has arrived and waits until all of them have, so
+ * none can commit while another is still outside its transaction. AND IT FAILS LOUDLY RATHER THAN
+ * HANGING: if a body never arrives, a bare barrier would wait for the transaction timeout and
+ * report something unrelated, so it races a timer that THROWS, and "the race never happened" is
+ * reported as itself rather than as a failed assertion about the guard.
+ */
+const BARRIER_MS = 15_000;
+function makeBarrier(n: number) {
+  let arrived = 0;
+  let release: () => void;
+  const all = new Promise<void>((r) => {
+    release = r;
+  });
+  return async () => {
+    arrived += 1;
+    if (arrived >= n) release!();
+    let timer: NodeJS.Timeout | undefined;
+    try {
+      await Promise.race([
+        all,
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(
+            () =>
+              reject(
+                new Error(
+                  `only ${arrived} of ${n} transactions reached the barrier in ${BARRIER_MS}ms - the ` +
+                    "collision this test is about never happened, which is a fault in the test's own " +
+                    "setup and is reported as one rather than as a failed assertion about the guard.",
+                ),
+              ),
+            BARRIER_MS,
+          );
+        }),
+      ]);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  };
+}
+
 /**
  * Ruling D (the owner, 14 November 2026), against a REAL local mongod, THROUGH THIS CODE.
  *
@@ -72,37 +116,7 @@ describe.skipIf(!local)("ruling D: the re-post guard on a real mongod, through c
   it("two runs claiming ONE company's guard: one is made to wait, and both end up correct", async () => {
     let entries = 0;
 
-    let claimed = 0;
-    let release: () => void;
-    const bothClaimed = new Promise<void>((r) => {
-      release = r;
-    });
-    const BARRIER_MS = 15_000;
-    const barrier = async () => {
-      claimed += 1;
-      if (claimed >= 2) release!();
-      let timer: NodeJS.Timeout | undefined;
-      try {
-        await Promise.race([
-          bothClaimed,
-          new Promise<never>((_, reject) => {
-            timer = setTimeout(
-              () =>
-                reject(
-                  new Error(
-                    `only ${claimed} of 2 transactions reached the barrier in ${BARRIER_MS}ms - the ` +
-                      "collision this test is about never happened, which is a fault in the test's own " +
-                      "setup and is reported as one rather than as a failed assertion about the guard.",
-                  ),
-                ),
-              BARRIER_MS,
-            );
-          }),
-        ]);
-      } finally {
-        if (timer) clearTimeout(timer);
-      }
-    };
+    const barrier = makeBarrier(2);
 
     const claimAndWork = async () =>
       withCashAndBankTransaction(
@@ -232,10 +246,33 @@ describe.skipIf(!local)("ruling D: the re-post guard on a real mongod, through c
     await ensureBooksRepostGuard(prisma, probe);
     let entries = 0;
 
+    /*
+     * THE COLLISION IS A PROPERTY OF THE CODE, NOT OF THE CLOCK.
+     *
+     * This case relied on `wait(100)` inside each body overlapping the other's claim - the dice
+     * the owner ruled out of the first case on 23 November, still here. On a busy machine the
+     * first body can claim, hold, commit and return before the second begins, and then NOTHING
+     * COLLIDES: the invariant below still holds, because there was no loser, so the case passes
+     * while testing nothing.
+     *
+     * Read first to open this transaction's snapshot (a snapshot opens at the FIRST OPERATION, so
+     * a barrier before any database work proves nothing), then meet at the barrier, then claim.
+     * `wait(100)` STAYS, after the claim: it is the hold the fixture exercises and the budget's
+     * reason cites it.
+     *
+     * HONESTLY MEASURED AND NOT PROVED: with the barrier the collision happened 10 of 10 runs -
+     * and WITHOUT it, on this idle 4-core box, also 10 of 10. So the barrier removes a dependency
+     * on scheduling as an argument from the code, and no measurement here separates the two. The
+     * discrimination needs the gate's own five-shard load; see
+     * docs/docs/findings/Q1-fix3-the-barrier-is-not-proved-on-this-machine.md.
+     */
+    const barrier = makeBarrier(2);
     const run = () =>
       withCashAndBankTransaction(
         async (tx) => {
           entries += 1;
+          await tx.booksRepostGuard.findFirst({ where: { id: A } });
+          await barrier();
           await claimBooksRepost(tx, A);
           await wait(100);
           await tx.booksRepostGuard.updateMany({ where: { id: probe }, data: { version: { increment: 1 } } });
