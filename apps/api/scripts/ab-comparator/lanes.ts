@@ -465,6 +465,9 @@ const m2CoreManager: Lane = {
 //      it independently, seconds apart, so it agrees - but a report compared only at today's date
 //      is a report compared at one arbitrary point. The explicit-date requests are the comparison;
 //      the default-parameter ones exist so the clock path is exercised rather than avoided.
+//      (26 Nov 2026, ruling G: the default-parameter requests are now sent with the dates the
+//      default chose that day, PINNED - see the note at the four reports below for why, and for
+//      when to put the no-dates requests back.)
 //   2. THE ACCOUNT HISTORY IS ASKED FOR ON ALL 36 LEDGER ACCOUNTS, not a sample. The history is
 //      where a journal line reaches a response with its debit and its credit, and the trial balance
 //      is the same lines summed: if the two disagree, one of them is wrong, and asking all 36 is
@@ -633,18 +636,34 @@ const m2Accounting: Lane = {
     });
 
     // ---- the four reports, each with explicit dates AND with the handler's own default ----
-    for (const [path, name, explicit, why] of [
-      [`${A}/reports/balance-sheet`, "balance sheet", `?asOf=${ASOF}`, "Assets = Liabilities + Equity, summed from 1,399 journal lines. A cent of difference here is a wrong balance sheet."],
-      [`${A}/reports/trial-balance`, "trial balance", `?asOf=${ASOF}`, "Every account's debit and credit total, and they must equal each other. The one report where a difference of 0.01 on ONE line is both arithmetically fatal and visually invisible."],
-      [`${A}/reports/profit-and-loss`, "profit and loss", `?from=${FROM}&to=${TO}`, "Revenue less expense over a period: a sum restricted by a date range, so it compares the range boundary as well as the arithmetic."],
-      [`${A}/reports/expenses`, "expenses report", `?from=${FROM}&to=${TO}`, "The expense breakdown by category over the same period, which must agree with the P&L's expense total and with summary-by-category."],
+    // RULING G, 26 November 2026: a declaration that expires by the clock fails for a reason that
+    // has nothing to do with the code. The second request of each pair below used to be sent with
+    // NO dates, so the handler defaulted to today - and while the PostgreSQL side 500s on `isSet`,
+    // the declared difference at `/data` is the WHOLE MongoDB body, which carried `asOfDay`/`toDay`
+    // = the day it was recorded. The declaration's content hash therefore expired every midnight
+    // (the lane's FAIL of 26 Nov 04:18, judged EXPIRED_BY_DAY by judge-stale-declarations.mjs).
+    //
+    // It is now sent with the dates that default produced on 26 Nov 2026 in the Company's time
+    // zone: `asOf` = that day; `from` = the first of that month and `to` = that day.
+    //
+    // WHAT THIS GIVES UP, stated so nobody has to find it: THE CLOCK PATH IS NO LONGER EXERCISED.
+    // Once the isSet translation lands and both sides answer 200, a no-dates request compares two
+    // live bodies and needs no declaration at all - PUT IT BACK THEN. Until then it cannot be
+    // declared by content without the declaration carrying the day.
+    const PINNED_DAY = "2026-11-26";
+    const PINNED_MONTH_START = "2026-11-01";
+    for (const [path, name, explicit, pinned, why] of [
+      [`${A}/reports/balance-sheet`, "balance sheet", `?asOf=${ASOF}`, `?asOf=${PINNED_DAY}`, "Assets = Liabilities + Equity, summed from 1,399 journal lines. A cent of difference here is a wrong balance sheet."],
+      [`${A}/reports/trial-balance`, "trial balance", `?asOf=${ASOF}`, `?asOf=${PINNED_DAY}`, "Every account's debit and credit total, and they must equal each other. The one report where a difference of 0.01 on ONE line is both arithmetically fatal and visually invisible."],
+      [`${A}/reports/profit-and-loss`, "profit and loss", `?from=${FROM}&to=${TO}`, `?from=${PINNED_MONTH_START}&to=${PINNED_DAY}`, "Revenue less expense over a period: a sum restricted by a date range, so it compares the range boundary as well as the arithmetic."],
+      [`${A}/reports/expenses`, "expenses report", `?from=${FROM}&to=${TO}`, `?from=${PINNED_MONTH_START}&to=${PINNED_DAY}`, "The expense breakdown by category over the same period, which must agree with the P&L's expense total and with summary-by-category."],
     ] as const) {
       out.push({ route: path, name: `${name}, dates given (${explicit})`, template: `${path}${explicit}`, reason: why });
       out.push({
         route: path,
-        name: `${name}, no dates (the handler's own default: TODAY)`,
-        template: path,
-        reason: "The handler defaults its dates to today in the Company's time zone. Asked for so the clock path is exercised on both sides rather than avoided; both sides compute it independently, seconds apart.",
+        name: `${name}, the handler's default dates as of 26 Nov 2026, pinned (${pinned})`,
+        template: `${path}${pinned}`,
+        reason: "The dates the handler's own default chose on 26 November 2026 in the Company's time zone, sent explicitly. It was a no-dates request until ruling G: a declared difference whose content carries the day it was recorded expires at midnight. The clock path itself is NOT exercised by this request.",
       });
     }
     out.push({

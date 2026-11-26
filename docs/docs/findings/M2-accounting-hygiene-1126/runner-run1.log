@@ -1,0 +1,9 @@
+harness on 4761 is answering
+harness on 4762 is answering
+# route-inventory.json (m2-route-inventory, taken 2026-11-25T11:31:35.885Z) gives 27 read routes for admin/accounting + admin/expenses + manager/expenses
+# the harness enumerates 27 non-harness GET route(s)
+# ROUTE-TABLE-PASS: exactly the inventory's 27 read routes, none missing and none extra.
+comparator exit code: 0
+comparator: report verdict PASS and exit code 0 - the two channels agree
+
+M2-ACCT-COMPARATOR-PASS: 27 routes compared, report verdict PASS, exit code 0.

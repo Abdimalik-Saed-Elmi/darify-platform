@@ -1,0 +1,13 @@
+# 4 identical route(s), re-probed one request each against both sides
+kind|route|mongoStatus|mongoRecords|postgresStatus|postgresRecords|sampleRequest
+ANSWERED|/api/v1/admin/accounting/tenant-balances|200|1|200|1|tenant balances
+ANSWERED|/api/v1/admin/accounting/tenant-receivable|200|10|200|10|tenant receivable per tenant, aged
+EMPTY|/api/v1/admin/accounting/manual-journals|200|0|200|0|manual journals, default paging
+EMPTY|/api/v1/admin/accounting/split-problems|200|0|200|0|payment split problems
+#
+# ANSWERED      2  <- reviewer-free: identical, 200, and records on both sides
+# EMPTY         2  <- identical but nothing compared beyond the envelope
+# MATCHED ERROR 0  <- identical only because both sides failed the same way
+# Two of this worker's read routes write: /accounting/opening-balances and
+# /accounting/reports/health-check. NEITHER is in the identical set above, so this
+# probe perturbs nothing it reports on.

@@ -1,0 +1,48 @@
+{
+ "verdict": "PASS",
+ "takenAt": "2026-11-26T11:00:46.918Z",
+ "mongo": "m2_accounting_mongo_hyg@127.0.0.1:27233",
+ "pg": "m2_accounting_pg_hyg1126",
+ "routes": 27,
+ "comparisons": 210,
+ "coverageOk": true,
+ "unplanned": 0,
+ "foreign": 0,
+ "differences": 564,
+ "unexpected": 0,
+ "stale": 0,
+ "changed": 0,
+ "unhashed": 0,
+ "classesChanged": 0,
+ "classesStale": 0,
+ "staleRules": 0,
+ "money": {
+  "comparedExactly": true,
+  "epsilonUsed": false
+ },
+ "identical": 4,
+ "declared": 23,
+ "unreached": 0,
+ "mongo200_pg500": 15
+}
+IDENTICAL:
+  /api/v1/admin/accounting/manual-journals  [200/200]
+  /api/v1/admin/accounting/split-problems  [200/200]
+  /api/v1/admin/accounting/tenant-balances  [200/200]
+  /api/v1/admin/accounting/tenant-receivable  [200/200]
+200-on-mongo / 5xx-on-pg:
+  /api/v1/admin/accounting/chart  [200/500]
+  /api/v1/admin/accounting/ledger-accounts  [200/500]
+  /api/v1/admin/accounting/opening-balances  [200/500]
+  /api/v1/admin/accounting/reports/balance-sheet  [200/500]
+  /api/v1/admin/accounting/reports/expenses  [200/500]
+  /api/v1/admin/accounting/reports/health-check  [200/500]
+  /api/v1/admin/accounting/reports/profit-and-loss  [200/500]
+  /api/v1/admin/accounting/reports/trial-balance  [200/500]
+  /api/v1/admin/accounting/settings  [200/500]
+  /api/v1/admin/accounting/system-start/change-preview  [200/500]
+  /api/v1/admin/accounting/system-start/preview  [400/400 200/500]
+  /api/v1/admin/expenses  [200/500 200/200]
+  /api/v1/admin/expenses/summary-by-category  [200/500]
+  /api/v1/manager/expenses  [200/500 200/200 403/403]
+  /api/v1/manager/expenses/summary-by-category  [200/500]
