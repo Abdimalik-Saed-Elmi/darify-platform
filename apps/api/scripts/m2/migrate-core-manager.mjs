@@ -35,7 +35,16 @@
  * would be an undeclared scale change, and it would redden every money comparison in the comparator
  * by construction. A field reaching `money()` with no verdict throws.
  *
- *   node scripts/m2/migrate-core-manager.mjs --report=<path>
+ *   node scripts/m2/migrate-core-manager.mjs --report=<path> [--set=<model-set.json>] [--gate=<name>]
+ *
+ * `--set` and `--gate` were added by M2 worker `m2-accounting` (25 Nov 2026) and default to
+ * model-set-core-manager.json and `m2-core-manager-migration`, so that lane's run is byte-for-byte
+ * the run it was. NOTHING ELSE in this file changed. The whole migration is already driven by that
+ * JSON's `models`, `opaqueIdColumns`, `fieldRenames`, `derivedColumns` and `derivedTables`, so a
+ * second lane needs a second DECLARATION, not a second migrator. The file keeps its name because
+ * `run-core-manager.sh` and that lane's finding both cite this path: the name is a wart rather than
+ * a description, declared here instead of fixed by a rename that would move another worker's
+ * artifact under it.
  *
  * Environment: M2_SOURCE_MONGO_URL, M2_SOURCE_MONGO_DB (the live old system, read-only),
  * M2_MONGO_URL (this worker's own mongod - the MongoDB side of the comparison),
@@ -58,13 +67,15 @@ const { PrismaClient: PostgresPrismaClient, Prisma: PostgresPrisma } = require(
 );
 const { Prisma: MongoPrisma } = require(path.join(API_ROOT, "node_modules", ".prisma", "client"));
 
-const SET = JSON.parse(fs.readFileSync(path.join(HERE, "model-set-core-manager.json"), "utf8"));
-const VERDICTS_PATH = path.join(REPO_ROOT, "docs", "scripts", "money-verdicts", "verdicts.json");
-const VERDICTS = JSON.parse(fs.readFileSync(VERDICTS_PATH, "utf8")).verdicts;
-
 const argv = process.argv.slice(2);
 const flag = (n) => (argv.find((a) => a.startsWith(`--${n}=`)) || "").split("=").slice(1).join("=");
 const REPORT_PATH = flag("report") || null;
+const SET_PATH = flag("set") ? path.resolve(flag("set")) : path.join(HERE, "model-set-core-manager.json");
+const GATE = flag("gate") || "m2-core-manager-migration";
+
+const SET = JSON.parse(fs.readFileSync(SET_PATH, "utf8"));
+const VERDICTS_PATH = path.join(REPO_ROOT, "docs", "scripts", "money-verdicts", "verdicts.json");
+const VERDICTS = JSON.parse(fs.readFileSync(VERDICTS_PATH, "utf8")).verdicts;
 
 const SOURCE_MONGO_URL = process.env.M2_SOURCE_MONGO_URL || "mongodb://127.0.0.1:27017";
 const SOURCE_MONGO_DB = process.env.M2_SOURCE_MONGO_DB || "sukaan_b23_test";
@@ -84,8 +95,37 @@ const DERIVED = SET.derivedTables;
 const OPAQUE = SET.opaqueIdColumns;
 const RENAMES = SET.fieldRenames;
 const DERIVED_COLUMNS = SET.derivedColumns;
+/*
+ * A POLYMORPHIC ID COLUMN, whose target TABLE is decided by a sibling column (m2-accounting,
+ * 25 Nov 2026). Default `{}`, so `m2-core-manager` is unmoved.
+ *
+ * THE FINDING THAT MADE THIS NECESSARY, and it is the silent-empty-answer fault once more.
+ * `JournalEntry.sourceId` is the record a journal entry was posted FROM, and WHICH TABLE that is
+ * depends on `sourceType` - an Invoice for INVOICE, a FinancialPayment for PAYMENT, and seventeen
+ * more. There is no relation, so nothing in the schema says it is an id at all, and the first
+ * declaration of this lane therefore wrote it `false`: carry it across untouched. The result was
+ * NOT an error. It was 1,016 journal lines whose `tenant` came back `null` on the PostgreSQL side
+ * and a parties list that went from 32 tenants to one fallback row, because `describeSources` looks
+ * the source record up BY THAT ID and a MongoDB ObjectId matches no PostgreSQL row. Declaring that
+ * as a difference in the port would have been declaring a defect in this migration.
+ *
+ * So the column is declared with its discriminator and a map from each discriminator value to the
+ * model that value's id lives in, and a value whose model is OUTSIDE the declared set is carried
+ * verbatim AND COUNTED under `unresolvedDiscriminated`, by discriminator value - never nulled,
+ * because the row is real and nulling it would lose it, and never silent.
+ */
+const DISCRIMINATED = SET.discriminatedIdColumns ?? {};
 
 /** The MongoDB field this PostgreSQL field reads from: the declared rename, or the same name. */
+/*
+ * AN ID INSIDE A JSON COLUMN (m2-hrm-branches, 26 Nov 2026). `PayrollLine.allowanceBreakdown` is a
+ * Json array of `{ id, name, amount }` and that `id` is an Allowance's id - a foreign key no schema
+ * can see, because it lives inside a Json value. Carried verbatim it leaves a MongoDB ObjectId in a
+ * PostgreSQL row, which is the polymorphic-id fault in its quietest form. So it is DECLARED, per
+ * column and per target model, and an element whose id resolves to nothing is a STOP, not a guess.
+ * Absent from a model set, this does nothing: no other lane declares it.
+ */
+const JSON_EMBEDDED_IDS = SET.jsonEmbeddedIds ?? {};
 const sourceFieldOf = (model, field) => RENAMES[`${model}.${field}`] || field;
 
 const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -145,7 +185,8 @@ function relationForeignKeys(model) {
 async function main() {
   const takenAt = new Date().toISOString();
   const report = {
-    gate: "m2-core-manager-migration",
+    gate: GATE,
+    modelSet: SET_PATH,
     takenAt,
     source: { url: redact(SOURCE_MONGO_URL), database: SOURCE_MONGO_DB },
     mongoSide: { url: redact(MONGO_URL), database: MONGO_DB, counts: {} },
@@ -176,7 +217,7 @@ async function main() {
     // Every `*Id`/`*Ids` String scalar must be backed by a relation or declared, or this refuses.
     const fks = relationForeignKeys(model);
     const undeclared = p.fields
-      .filter((f) => f.kind === "scalar" && f.type === "String" && /Ids?$/.test(f.name) && f.name !== "legacyId" && !fks.has(f.name) && !(`${model}.${f.name}` in OPAQUE))
+      .filter((f) => f.kind === "scalar" && f.type === "String" && /Ids?$/.test(f.name) && f.name !== "legacyId" && !fks.has(f.name) && !(`${model}.${f.name}` in OPAQUE) && !(`${model}.${f.name}` in DISCRIMINATED))
       .map((f) => `${model}.${f.name}`);
     if (undeclared.length)
       throw new Error(`STOP: these id columns are backed by no relation and are not declared in opaqueIdColumns: ${undeclared.join(", ")}`);
@@ -217,6 +258,8 @@ async function main() {
   const pg = new PostgresPrismaClient({ datasources: { db: { url: POSTGRES_URL } } });
   const idMap = new Map(); // model -> (legacyHex -> derived id)
   const nulled = new Map();
+  const unresolvedDisc = new Map();
+  const jsonResolved = new Map();
   try {
     for (const model of MODELS) {
       if (model in DERIVED) continue;
@@ -271,9 +314,59 @@ async function main() {
           let value = doc[mongoName];
           if (value === undefined) continue;
           const opaqueKey = `${model}.${f.name}`;
+          // A POLYMORPHIC ID COLUMN: the target table is the sibling discriminator's. See
+          // DISCRIMINATED at the top of this file.
+          if (opaqueKey in DISCRIMINATED) {
+            const spec = DISCRIMINATED[opaqueKey];
+            const kind = String(doc[spec.by] ?? "(absent)");
+            const target = spec.map[kind];
+            const legacyTarget = hex(value);
+            if (!legacyTarget) {
+              data[f.name] = null;
+            } else if (!(kind in spec.map)) {
+              throw new Error(
+                `STOP: ${opaqueKey} is discriminated by ${spec.by} and the value ${JSON.stringify(kind)} is not in its map. ` +
+                  `A discriminator value nobody declared is a guess, not a migration.`,
+              );
+            } else if (typeof target === "string" && MODEL_SET.has(target)) {
+              const r = idMap.get(target)?.get(legacyTarget);
+              if (r) {
+                data[f.name] = r;
+              } else {
+                // The target model IS in the set but this id is not in it: a dangling reference the
+                // source allowed. Carried verbatim and counted, never nulled - the row is real.
+                data[f.name] = value;
+                bump(unresolvedDisc, `${opaqueKey}:${kind}`, model, f.name, `${target} (id not in the loaded rows)`);
+              }
+            } else {
+              data[f.name] = value;
+              bump(unresolvedDisc, `${opaqueKey}:${kind}`, model, f.name, target === null ? "(declared to have no table)" : `${target} (outside the declared set)`);
+            }
+            continue;
+          }
           if (opaqueKey in OPAQUE && OPAQUE[opaqueKey] === null) {
             if (value !== null && value !== undefined) bump(nulled, opaqueKey, model, f.name, "(declared outside the set)");
             data[f.name] = null;
+            continue;
+          }
+          if (opaqueKey in JSON_EMBEDDED_IDS) {
+            const spec = JSON_EMBEDDED_IDS[opaqueKey];
+            if (value === null) {
+              data[f.name] = PostgresPrisma.JsonNull;
+              continue;
+            }
+            if (!Array.isArray(value))
+              throw new Error(`STOP: ${opaqueKey} is declared a Json ARRAY carrying ${spec.model} ids and this document holds ${typeof value}`);
+            data[f.name] = value.map((el) => {
+              if (el === null || typeof el !== "object" || el[spec.key] == null) return el;
+              const r = idMap.get(spec.model)?.get(hex(el[spec.key]));
+              if (!r)
+                throw new Error(
+                  `STOP: ${opaqueKey}[].${spec.key}=${hex(el[spec.key])} is declared an id of ${spec.model} and resolves to no loaded row`,
+                );
+              bump(jsonResolved, opaqueKey, model, f.name, spec.model);
+              return { ...el, [spec.key]: r };
+            });
             continue;
           }
           if (f.type === "Float") {
@@ -296,7 +389,31 @@ async function main() {
             }
             if (typeof value === "string" || (value && typeof value === "object")) {
               const legacyTarget = hex(value);
-              const resolved = legacyTarget ? idMap.get(target)?.get(legacyTarget) : null;
+              /*
+               * A SELF REFERENCE (M2 worker `m2-accounting`, 25 Nov 2026). `idMap.set(model, map)`
+               * runs AFTER the model's whole loop, so during that loop `idMap.get(model)` is
+               * undefined and a column pointing at the model's OWN table resolved to nothing. The
+               * migrator then nulled it as "target outside the set" and COUNTED the nulling - so it
+               * was visible rather than silent, but it was still wrong data: this lane's
+               * `JournalEntry.reversalOfId` and `.reversedById` are the reversal link between two
+               * journal entries, and losing it on the PostgreSQL side would have been declared as a
+               * difference in the port when it was a defect in the loader.
+               *
+               * `derivedId` is a pure function of (model, legacy hex), so a self reference needs no
+               * map at all - only the assurance that the row it names is in this source set, which
+               * is what `sourceDocs` is asked. `m2-core-manager`'s set has NO self reference in a
+               * declared relation or a declared opaque column (measured), so its rows and its
+               * checksums are unmoved by this.
+               *
+               * NOT covered: a self-referencing LIST. Neither lane's set has one; the branch above
+               * would null its members and count them, which is the behaviour this comment leaves.
+               */
+              const resolved = legacyTarget
+                ? idMap.get(target)?.get(legacyTarget) ??
+                  (target === model && sourceDocs.get(model).some((d) => hex(d._id) === legacyTarget)
+                    ? derivedId(model, legacyTarget)
+                    : undefined)
+                : null;
               if (resolved) {
                 data[f.name] = resolved;
               } else if (legacyTarget) {
@@ -355,6 +472,8 @@ async function main() {
     await pg.$disconnect();
   }
 
+  report.unresolvedDiscriminated = [...unresolvedDisc.entries()].map(([key, v]) => ({ key, ...v })).sort((x, y) => x.key.localeCompare(y.key));
+  report.jsonEmbeddedIdsResolved = [...jsonResolved.entries()].map(([key, v]) => ({ key, ...v })).sort((x, y) => x.key.localeCompare(y.key));
   report.nulledForeignKeys = [...nulled.values()].sort((a, b) => `${a.model}.${a.field}`.localeCompare(`${b.model}.${b.field}`));
   report.tables = MODELS.map((m) => (m in DERIVED ? { model: m, table: pgTableOf(m), legacyIdExempt: true } : { model: m, table: pgTableOf(m) }));
   const out = `${JSON.stringify(report, null, 2)}\n`;

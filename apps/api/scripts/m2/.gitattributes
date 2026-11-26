@@ -1,0 +1,35 @@
+# M2 worker `m2-accounting` only, and SCOPED BY EXACT FILENAME on purpose.
+#
+# The repository root `.gitattributes` declares no `text`/`eol` rule and says why: every clone here
+# was made with `core.autocrlf=true`, so a repo-wide rule would renormalise long-lived files and
+# turn each into a retroactive whole-file diff. That remains the owner's call and this file does not
+# touch it. `scripts/m1b/.gitattributes` pins `*.sh`, `*.mjs` and `*.sql` for that directory,
+# because `run-m1b.sh` was MEASURED to break as CRLF: the trailing \r lands inside the `docker cp`
+# destination path and the gate dies at "could not copy 0001 into the container", which is a gate
+# failing for the wrong reason - the worst shape a gate has.
+#
+# This directory already holds `m2-core-manager`'s files, checked out CRLF, and a `*.sh` rule here
+# would renormalise them - a whole-file diff on another worker's artifacts, which is not this
+# worker's to make. So only the files this worker ADDS are pinned, by name. They are new in this
+# commit, so pinning them has no diff to renormalise.
+run-accounting.sh                     text eol=lf
+run-comparator-accounting.sh          text eol=lf
+plant-accounting.sh                   text eol=lf
+compare-row-counts.mjs                text eol=lf
+coverage-table.mjs                    text eol=lf
+declare-differences.mjs               text eol=lf
+find-id-ordered-reads.mjs             text eol=lf
+find-money-pointers.mjs               text eol=lf
+find-untagged-numeric-pointers.mjs    text eol=lf
+generate-resolve-id-rules.mjs         text eol=lf
+init-lane-replica-set.mjs             text eol=lf
+plan-fixture-models.mjs               text eol=lf
+probe-identical-bodies.mjs            text eol=lf
+prove-load-order.mjs                  text eol=lf
+prove-route-table-is-the-inventory.mjs text eol=lf
+run-hrm-branches.sh                   text eol=lf
+run-comparator-hrm-branches.sh        text eol=lf
+plant-hrm-branches.sh                 text eol=lf
+serve-both.sh                         text eol=lf
+stop-harness-port.sh                  text eol=lf
+measure-mongo-side.mjs                text eol=lf
