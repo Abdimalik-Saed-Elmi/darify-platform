@@ -1,0 +1,45 @@
+      recorded 10 member(s), membersSha 3ec1185e99b97c22eb6e9fb401d09a8aa29a4a92bd5cc812f3a10930aedd5dd0
+      found    11 member(s), membersSha 424283ba33cb1a0b7ecf3665af6c7ea3f1d01723e0df625f5248842b001390f4
+  GET /api/v1/admin/financial/invoices /data/[]/unit/id
+      recorded 22 member(s), membersSha fc81cd8bc0282003da246805334eb7379f38fe4cd149d19d49f7ed0b4879c365
+      found    22 member(s), membersSha 22e0252032f40e4c32b93dd8a5824b9712962551d8b77f27ceb4d2da457d4486
+  GET /api/v1/admin/financial/invoices /data/[]/unit/unitNumber
+      recorded 22 member(s), membersSha 84290dd7bc5eb09b08c574627987227790b0d42dc1ae9dd0c5acfdd0219d886a
+      found    22 member(s), membersSha 2e023724a2dffd9f64eb7bfc6957c36958dda4e263990a784b41d6a0e830c331
+  GET /api/v1/admin/financial/invoices /data/[]/unitId
+      recorded 22 member(s), membersSha a77e8a111b8b1d6d62766d20e353af2242d54a25e1a7442bbda2fc76d8ce27a5
+      found    22 member(s), membersSha ea0b1ad155e8132bbcaf12a3441ddd5035a5919cbd6a104ff9e5c3451dc5f94f
+  GET /api/v1/admin/financial/invoices /data/[]/updatedAt
+      recorded 22 member(s), membersSha 1b8b99bc1902d5558825ddefd43f365d26b5f4926aabff1ab378f9d55d4665bb
+      found    22 member(s), membersSha 9ca3807d7a5a5f165d7b4b491548e32a005750e143bd9612c5c8fd65ba2943a1
+  GET /api/v1/admin/financial/invoices /data/[]/utilityCharges/(order)
+      recorded 55 member(s), membersSha 525457e3540d3d76117692bfdb708763ab8025198cf8cbe4d0080cbcdea34aff
+      found    56 member(s), membersSha 7734e3875da38d71a8184c3b4734f3557e937528d34ef1a243ad72aaf49525df
+  GET /api/v1/admin/financial/invoices /data/[]/utilityCharges/[]
+      recorded 8 member(s), membersSha 9a509cd55ebc3ea7e8f986c6efa453eddaf3dd64f27b7cfb26b0ed56b2c613af
+      found    9 member(s), membersSha bf68662936afc3b01b676f76c4fb8120fddfaa117cbc98a573956c49604f21ad
+  GET /api/v1/admin/financial/invoices /data/[]/utilityCharges/[]/amount
+      recorded 30 member(s), membersSha 4460d5c90581e69c9c362a1f3187f1bdefa9c51372f12c95cf3f927f8b102581
+      found    31 member(s), membersSha ec7e6184f6e033917adaee35ce1dabe9bfeaf9ee36143c92c0e3fd5bb161a0f0
+  GET /api/v1/admin/financial/invoices /data/[]/utilityCharges/[]/currentReading
+      recorded 30 member(s), membersSha 2e440ff86305300ecefb841fbef28974d70c53caf2a0a2e203095c332cb59f88
+      found    31 member(s), membersSha ae23efa2992ac68de8f4293922e9110740068ac00008954a6d558f94bb007dc2
+  GET /api/v1/admin/financial/invoices /data/[]/utilityCharges/[]/previousReading
+      recorded 11 member(s), membersSha 4158cfff69dcf6d38f27d343ca25e7bae42db9ca02eb6834bbfebf1f3f4159b9
+      found    8 member(s), membersSha 75971da595cd57bd66dc62c9a1e9bae6b36e10a518f0fb43d692ef3c489abf6d
+  GET /api/v1/admin/financial/invoices /data/[]/utilityCharges/[]/unitsUsed
+      recorded 30 member(s), membersSha ca121f9c0d47007778fedfa7f36cc5aa5588e3e976e87afbaef44f047408af71
+      found    31 member(s), membersSha aa42ee824c28f3decaf0444c8a6a336970790a6338e68ec55ada90d3d9322d4d
+  GET /api/v1/admin/financial/invoices /data/[]/utilityCharges/length
+      recorded 8 member(s), membersSha 44b2e7c41659bb48ad4c922aafeab620feb1e2b70c828a273945dcf0ed6aec6f
+      found    9 member(s), membersSha 2f40cf1e09e5c560e1e6fe4636f0123cbc4fa4f94c22f5fa7e5c45dd622651c5
+  GET /api/v1/admin/financial/invoices /data/[]/waterAmount
+      recorded 20 member(s), membersSha 7e4b20f2e80273d289cce6f25656fa9ec7da10337c3ba6a7d3c6df5680f263b7
+      found    21 member(s), membersSha 995de4371b28fa747c7ac8b7152cc256587d01521579d64cbda7b70e8e111242
+
+THESE DECLARED CLASSES CLAIM NOTHING, so they are stale and come out by hand:
+  GET /api/v1/admin/financial/invoices/kpis /data/amountOutstanding
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (0 undeclared, 0 stale, 0 changed, 0 unhashed, 40 class(es) moved, 1 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)

@@ -1,0 +1,7 @@
+ref | path | blob | sha256 of the bytes | verdict | lane | readRoutes
+land-0800 | docs/docs/findings/M2-coverage-artifacts-0018/m2-financial-manager-comparator-report.json | 06b6a31c344ef01f5571b230917ad19b40af1557 | 5adaf5c728958ddc16b676fc644cd31be93894e59817557ecdc10e2f1a26a64b | 
+m2-core-admin-retake-0735 | docs/docs/findings/M2-core-admin-retake-0735/m2-core-admin-comparator-report.json | a2b5e1276d3137b67a1a716d72ba046ca826ab8e | fbf454842aa15b8df7069c1722200bb0a8db96ed4c07ed927184c357afc0d527 | 
+m2-hrm-branches | docs/docs/findings/M2-hrm-branches/m2-hrm-branches-after-the-plants-comparator-report.json | 0eb6aa90141b3cc87fcb48771585c20eee869781 | 5ca8e2b4f5651fef9cdd4392931024d867fffe8a38db57ba704577e7ae84df8b | 
+m2-reports-admin | docs/docs/findings/M2-admin-reports/comparator/m2-admin-reports-run3-after-the-plants-comparator-report.json | bfecc40ed034fcb388b9bc2ac5ddb297ae7fe057 | 947da600d4817df1e3fc510c474e81c1b184329cf0612226eed55e1e685ea706 | 
+m2-reports-manager | apps/api/scripts/m2/evidence-reports-manager/verdict/comparator-report.json | 95cc675e73e6b5ad21472494e4c986701fa73770 | 7f7124659ad090350c235da110e87099cc2ede3def49d9cfe46ae63db419235e | 
+m2-sales-settings | docs/docs/findings/M2-sales-settings-0707/m2-sales-settings-final-comparator-report.json | cc702a45e494b72db2d397255b1b7abc6aeba3f4 | dfb71c290d1c132d20a53ea908948ee7a291c084c780f85bd67615b7c9b649cb | 
