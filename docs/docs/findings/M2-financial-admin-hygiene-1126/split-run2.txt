@@ -1,0 +1,45 @@
+{
+ "verdict": "PASS",
+ "takenAt": "2026-11-26T11:22:49.457Z",
+ "mongo": "m2_financial_admin_mongo_hyg@127.0.0.1:27233",
+ "pg": "m2_financial_admin_pg_hyg1126",
+ "routes": 28,
+ "comparisons": 345,
+ "coverageOk": true,
+ "unplanned": 0,
+ "foreign": 0,
+ "differences": 1594,
+ "unexpected": 0,
+ "stale": 0,
+ "changed": 0,
+ "unhashed": 0,
+ "classesChanged": 0,
+ "classesStale": 0,
+ "staleRules": 0,
+ "money": {
+  "comparedExactly": true,
+  "epsilonUsed": false
+ },
+ "identical": 12,
+ "declared": 16,
+ "unreached": 0,
+ "mongo200_pg500": 4
+}
+IDENTICAL:
+  /api/v1/admin/financial/invoices/:invoiceId/reminder-context  [200/200]
+  /api/v1/admin/financial/invoices/:invoiceId/waafi-status/:referenceId  [404/404]
+  /api/v1/admin/financial/invoices/kpis  [200/200]
+  /api/v1/admin/financial/owner-invoice-payments/:paymentId  [200/200]
+  /api/v1/admin/financial/owner-invoice-payments/:paymentId/message-context  [200/200]
+  /api/v1/admin/financial/owner-invoices/:ownerInvoiceId  [200/200]
+  /api/v1/admin/financial/owner-invoices/:ownerInvoiceId/message-context  [200/200]
+  /api/v1/admin/financial/owner-invoices/generate/preview  [200/200]
+  /api/v1/admin/financial/owner-payments  [200/200]
+  /api/v1/admin/financial/payments/:paymentId/receipt-context  [200/200]
+  /api/v1/admin/financial/tenants/:tenantId/payment-context  [200/200]
+  /api/v1/admin/financial/waafipay/availability  [200/200]
+200-on-mongo / 5xx-on-pg:
+  /api/v1/admin/financial/accounts  [200/500]
+  /api/v1/admin/financial/invoices/bulk-generate/preview  [200/500]
+  /api/v1/admin/financial/utility-charges/report  [200/500 400/400]
+  /api/v1/admin/financial/utility-charges/units  [200/500]

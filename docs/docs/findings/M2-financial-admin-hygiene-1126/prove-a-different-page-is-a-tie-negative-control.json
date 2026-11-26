@@ -1,0 +1,109 @@
+{
+  "probe": "prove-a-different-page-is-a-tie",
+  "verdict": "FAIL",
+  "takenAt": "2026-11-26T11:22:21.208Z",
+  "report": "C:/dev/hyg-out/fa/negative-control-report.json",
+  "cause": "a-page-boundary-inside-a-tie-returns-a-different-page",
+  "classes": 39,
+  "A": {
+    "members": 710,
+    "onMisalignedRows": 672,
+    "pageOrderMembers": 3,
+    "misalignedRows": 21,
+    "notExplained": [
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/balance",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/charges/ELECTRICITY",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/charges/WATER",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/collected/ELECTRICITY",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/collected/RENT",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/collected/WASTE",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/collected/WATER",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/collectedRent",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/createdAt",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/electricityAmount",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/id",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/invoiceNumber",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/lease/contractNumber",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/lease/id",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/leaseId",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/paidAmount",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/status",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/tenant/contactEmail",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/tenant/displayName",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/tenant/id",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/tenantId",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/totalAmount",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/unit/id",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/unit/unitNumber",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/unitId",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/updatedAt",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/utilityCharges/0/amount",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/utilityCharges/2/amount",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/utilityCharges/0/currentReading",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/utilityCharges/2/currentReading",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/utilityCharges/0/previousReading",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/utilityCharges/2/previousReading",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/utilityCharges/0/unitsUsed",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/utilityCharges/2/unitsUsed",
+      "GET /api/v1/admin/financial/invoices | /api/v1/admin/financial/invoices page 1 limit 5 | /data/0/waterAmount"
+    ],
+    "membersTheComparatorFound": 710
+  },
+  "B": [
+    {
+      "request": "/api/v1/admin/financial/invoices default paging",
+      "left": 50,
+      "right": 50,
+      "onBothPages": 46,
+      "invoiceDatesLeft": {
+        "2026-11-22": 1,
+        "2026-10-01": 32,
+        "2026-09-01": 17
+      },
+      "invoiceDatesRight": {
+        "2026-11-22": 1,
+        "2026-10-01": 32,
+        "2026-09-01": 17
+      },
+      "sameInvoiceDates": true
+    },
+    {
+      "request": "/api/v1/admin/financial/invoices page 2 limit 5",
+      "left": 5,
+      "right": 5,
+      "onBothPages": 3,
+      "invoiceDatesLeft": {
+        "2026-10-01": 5
+      },
+      "invoiceDatesRight": {
+        "2026-10-01": 5
+      },
+      "sameInvoiceDates": true
+    },
+    {
+      "request": "/api/v1/admin/financial/invoices page 1 limit 5",
+      "left": 5,
+      "right": 5,
+      "onBothPages": 4,
+      "invoiceDatesLeft": {
+        "2026-11-22": 1,
+        "2026-10-01": 4
+      },
+      "invoiceDatesRight": {
+        "2026-11-22": 1,
+        "2026-10-01": 4
+      },
+      "sameInvoiceDates": true
+    }
+  ],
+  "C": {
+    "invoicesInTheSource": 93,
+    "invoicesAskedById": 93,
+    "bothSides200": 93,
+    "moneyPointersKnown": 98,
+    "moneyDifferencesOnTheSameInvoice": []
+  },
+  "fails": [
+    "A: 35 member(s) sit on a row where both sides hold the SAME invoice"
+  ]
+}

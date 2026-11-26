@@ -1,0 +1,7 @@
+re-take m2-financial-admin: mongod 27233/m2hyg dbpath C:/dev/m2-hyg-mongo - mongo db m2_financial_admin_mongo_hyg - pg m2_financial_admin_pg_hyg1126 - harness 4761/4762
+steps: compare
+comparator exit code: 0
+comparator: report verdict PASS and exit code 0 - the two channels agree
+
+RETAKE-PASS[m2-financial-admin]: compare
+run2 rc=0

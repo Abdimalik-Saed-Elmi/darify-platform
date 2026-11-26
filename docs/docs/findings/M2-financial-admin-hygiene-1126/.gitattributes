@@ -1,0 +1,4 @@
+# The artifacts in this directory are EVIDENCE, and a line-ending rewrite would change the sha256
+# a report's own page quotes. `* -text` keeps the blob git holds byte-identical to the file the run
+# wrote, so `sha256sum` on a checkout answers what the page says it answers.
+* -text

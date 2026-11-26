@@ -1,0 +1,71 @@
+{
+  "probe": "prove-a-different-page-is-a-tie",
+  "verdict": "PASS",
+  "takenAt": "2026-11-26T11:23:11.458Z",
+  "report": "C:/dev/hyg-out/fa/run2/comparator-report.json",
+  "cause": "a-page-boundary-inside-a-tie-returns-a-different-page",
+  "classes": 39,
+  "A": {
+    "members": 710,
+    "onMisalignedRows": 707,
+    "pageOrderMembers": 3,
+    "misalignedRows": 22,
+    "notExplained": [],
+    "membersTheComparatorFound": 710
+  },
+  "B": [
+    {
+      "request": "/api/v1/admin/financial/invoices default paging",
+      "left": 50,
+      "right": 50,
+      "onBothPages": 46,
+      "invoiceDatesLeft": {
+        "2026-11-22": 1,
+        "2026-10-01": 32,
+        "2026-09-01": 17
+      },
+      "invoiceDatesRight": {
+        "2026-11-22": 1,
+        "2026-10-01": 32,
+        "2026-09-01": 17
+      },
+      "sameInvoiceDates": true
+    },
+    {
+      "request": "/api/v1/admin/financial/invoices page 2 limit 5",
+      "left": 5,
+      "right": 5,
+      "onBothPages": 3,
+      "invoiceDatesLeft": {
+        "2026-10-01": 5
+      },
+      "invoiceDatesRight": {
+        "2026-10-01": 5
+      },
+      "sameInvoiceDates": true
+    },
+    {
+      "request": "/api/v1/admin/financial/invoices page 1 limit 5",
+      "left": 5,
+      "right": 5,
+      "onBothPages": 4,
+      "invoiceDatesLeft": {
+        "2026-11-22": 1,
+        "2026-10-01": 4
+      },
+      "invoiceDatesRight": {
+        "2026-11-22": 1,
+        "2026-10-01": 4
+      },
+      "sameInvoiceDates": true
+    }
+  ],
+  "C": {
+    "invoicesInTheSource": 93,
+    "invoicesAskedById": 93,
+    "bothSides200": 93,
+    "moneyPointersKnown": 98,
+    "moneyDifferencesOnTheSameInvoice": []
+  },
+  "fails": []
+}

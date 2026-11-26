@@ -1,0 +1,19 @@
+# 12 identical route(s), re-probed one request each against both sides
+kind|route|mongoStatus|mongoRecords|postgresStatus|postgresRecords|sampleRequest
+ANSWERED|/api/v1/admin/financial/invoices/:invoiceId/reminder-context|200|11|200|11|reminder context of invoice INV-26-000006 [6 request(s): 6 answered, 0 empty, 0 matched-error]
+ANSWERED|/api/v1/admin/financial/invoices/kpis|200|6|200|6|the tenant invoice KPIs [1 request(s): 1 answered, 0 empty, 0 matched-error]
+ANSWERED|/api/v1/admin/financial/owner-invoice-payments/:paymentId|200|20|200|20|owner invoice payment OSR-2026-0008 [8 request(s): 8 answered, 0 empty, 0 matched-error]
+ANSWERED|/api/v1/admin/financial/owner-invoice-payments/:paymentId/message-context|200|10|200|10|receipt message context of owner payment OSR-2026-0008 [8 request(s): 8 answered, 0 empty, 0 matched-error]
+ANSWERED|/api/v1/admin/financial/owner-invoices/:ownerInvoiceId|200|24|200|24|owner invoice OSC-2026-0019 [19 request(s): 19 answered, 0 empty, 0 matched-error]
+ANSWERED|/api/v1/admin/financial/owner-invoices/:ownerInvoiceId/message-context|200|10|200|10|message context of owner invoice OSC-2026-0019 [19 request(s): 19 answered, 0 empty, 0 matched-error]
+ANSWERED|/api/v1/admin/financial/owner-invoices/generate/preview|200|3|200|3|owner invoice generation preview for 2026-11 [1 request(s): 1 answered, 0 empty, 0 matched-error]
+ANSWERED|/api/v1/admin/financial/owner-payments|200|5|200|5|/api/v1/admin/financial/owner-payments page 1 limit 5 [3 request(s): 3 answered, 0 empty, 0 matched-error]
+ANSWERED|/api/v1/admin/financial/payments/:paymentId/receipt-context|200|12|200|12|receipt context of payment RCP-2026-00006 [6 request(s): 6 answered, 0 empty, 0 matched-error]
+ANSWERED|/api/v1/admin/financial/tenants/:tenantId/payment-context|200|4|200|4|payment context of tenant Ilyas Mohamed Nur [32 request(s): 32 answered, 0 empty, 0 matched-error]
+ANSWERED|/api/v1/admin/financial/waafipay/availability|200|1|200|1|whether WaafiPay is configured [1 request(s): 1 answered, 0 empty, 0 matched-error]
+MATCHED ERROR|/api/v1/admin/financial/invoices/:invoiceId/waafi-status/:referenceId|404|2|404|2|waafi status of a reference the system does not hold [1 request(s): 0 answered, 0 empty, 1 matched-error]
+#
+# ANSWERED      11  <- reviewer-free: identical, 200, and records on both sides
+# EMPTY         0  <- identical but nothing compared beyond the envelope
+# MATCHED ERROR 1  <- identical only because both sides failed the same way
+# Run scripts/m2/compare-row-counts.mjs before and after this probe: seven of these 28 reads CAN write.
