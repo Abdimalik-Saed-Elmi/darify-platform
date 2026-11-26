@@ -54,15 +54,24 @@
  *                                  lane to run, which is this gate's own failure mode.
  *
  * EXEMPTIONS change the VERDICT and nothing else. `claimsWithoutReport` is counted and printed
- * either way, `exempted` names every row that was honoured, and `--require-all` ignores the file
- * completely - so the number can never be made to disappear by adding a row. Same shape, and the
- * same reason, as scripts/gate-tasks.json's `exemptApps`: the vacuity stays visible.
+ * either way and `exempted` names every row that was honoured - so the number can never be made to
+ * disappear by adding a row. Same shape, and the same reason, as scripts/gate-tasks.json's
+ * `exemptApps`: the vacuity stays visible.
  *
- *   node scripts/m2/check-lane-report-committed.mjs [--ref HEAD] [--out f.json] [--require-all]
+ * STRICT BY DEFAULT, ruling D, 26 November 2026, 07:00. Until this change the default path READ
+ * `lane-report-exemptions.json` and honoured every row in it, so a reader who ran the gate with no
+ * flags was told PASS while git held no report for the exempted lane. The default now honours
+ * NOTHING. An exemption is asked for by name - `--honour-exemption m2-core-manager` - and the named
+ * lane must carry a written reason in the file or the gate exits 2 rather than passing.
+ *
+ *   node scripts/m2/check-lane-report-committed.mjs [--ref HEAD] [--out f.json]
+ *   node scripts/m2/check-lane-report-committed.mjs --honour-exemption <lane>[,<lane>]
+ *   node scripts/m2/check-lane-report-committed.mjs --require-all      (asserts the default)
  *   node scripts/m2/check-lane-report-committed.mjs --prove
  *
- * Exit: 0 verdict PASS - 1 verdict FAIL, or PASS with --require-all and a claim unbacked - 2 the
- * script could not answer (not a git repository, a bad ref, a bad argument). 2 is NEVER a verdict.
+ * Exit: 0 verdict PASS - 1 verdict FAIL, or PASS with an unbacked claim that was not honoured by
+ * name - 2 the script could not answer (not a git repository, a bad ref, a bad argument, or an
+ * exemption asked for by name with no reason behind it). 2 is NEVER a verdict.
  *
  * NOT WIRED INTO TURBO. apps/api's gates run through scripts/suite-shards.js and CI invokes them
  * directly; the turbo wiring for every gate is tickets 10 and 11 and is not done. This gate is
@@ -449,6 +458,20 @@ let ref = "HEAD";
 let repo = process.cwd();
 let exemptionsPath = DEFAULT_EXEMPTIONS;
 let outPath = null;
+/*
+ * THE OWNER, 26 November 2026, 07:00, RULING D — AND IT IS WHY THE DEFAULT IS NOW STRICT:
+ *
+ *   "YES, the default path refuses an exempted lane. 'A reader who runs the gate without
+ *    --require-all is told everything is fine' while zero reports exist in git. A GATE WHOSE
+ *    DEFAULT ANSWER IS REASSURING ABOUT NOTHING is the whole family we have spent two weeks
+ *    closing. STRICT BY DEFAULT; the exemption is asked for explicitly, BY NAME, with a reason."
+ *
+ * So the exemptions file is no longer read merely by existing. It is read only for lanes a caller
+ * NAMES on the command line, and a named lane must carry a reason in the file or the gate refuses
+ * to answer at all. `--require-all` is kept because call sites pass it, and it now ASSERTS the
+ * default rather than changing it.
+ */
+const honouredLanes = [];
 let requireAll = false;
 for (let i = 0; i < argv.length; i += 1) {
   const a = argv[i];
@@ -457,22 +480,39 @@ for (let i = 0; i < argv.length; i += 1) {
   else if (a === "--exemptions") exemptionsPath = argv[(i += 1)];
   else if (a === "--out") outPath = argv[(i += 1)];
   else if (a === "--require-all") requireAll = true;
-  else cannot(`unknown argument ${JSON.stringify(a)}`);
+  else if (a === "--honour-exemption") {
+    const named = argv[(i += 1)];
+    if (!named) cannot("--honour-exemption needs the name of a lane");
+    for (const one of named.split(",").map((s) => s.trim()).filter(Boolean)) honouredLanes.push(one);
+  } else cannot(`unknown argument ${JSON.stringify(a)}`);
 }
 if (!ref) cannot("--ref needs a value");
+if (requireAll && honouredLanes.length) {
+  cannot(`--require-all honours nothing and --honour-exemption ${honouredLanes.join(",")} asks for one; a single run cannot mean both`);
+}
 
+/*
+ * STRICT IS THE DEFAULT: nothing is exempt unless its lane was named. A file full of reasons with
+ * no `--honour-exemption` beside it now reads as the FAIL it is.
+ */
 let exemptLanes = {};
-if (requireAll) {
-  // --require-all ignores the file completely: the done-when cannot be met by writing a reason.
-  exemptLanes = {};
-} else if (fs.existsSync(exemptionsPath)) {
+if (honouredLanes.length) {
+  if (!fs.existsSync(exemptionsPath)) {
+    cannot(`--honour-exemption named ${honouredLanes.join(",")} and there is no exemptions file at ${exemptionsPath}: an exemption with no written reason is not an exemption`);
+  }
+  let fileLanes = {};
   try {
-    exemptLanes = JSON.parse(fs.readFileSync(exemptionsPath, "utf8")).exemptLanes ?? {};
+    fileLanes = JSON.parse(fs.readFileSync(exemptionsPath, "utf8")).exemptLanes ?? {};
   } catch (e) {
     cannot(`${exemptionsPath}: ${e.message}`);
   }
-} else if (exemptionsPath !== DEFAULT_EXEMPTIONS) {
-  cannot(`no such file: ${exemptionsPath}`);
+  for (const lane of honouredLanes) {
+    const reason = Object.prototype.hasOwnProperty.call(fileLanes, lane) ? fileLanes[lane] : null;
+    if (typeof reason !== "string" || reason.trim().length < 20) {
+      cannot(`--honour-exemption named ${lane} and ${exemptionsPath} carries no reason for it (found ${JSON.stringify(reason)}). The exemption is asked for BY NAME, WITH A REASON, or it is not asked for`);
+    }
+    exemptLanes[lane] = reason;
+  }
 }
 
 /*
@@ -493,10 +533,20 @@ out.inputs = {
   topLevel,
   ref,
   commit: resolvedRef,
-  exemptions: requireAll ? "IGNORED (--require-all)" : fs.existsSync(exemptionsPath) ? path.resolve(exemptionsPath) : null,
+  /*
+   * D: strict is the default, so what is recorded is WHICH lanes were named, not whether a file
+   * happened to sit on disk. "NONE HONOURED (strict by default)" is the line a reader sees unless
+   * somebody asked for an exemption by name.
+   */
+  exemptions: honouredLanes.length
+    ? { file: path.resolve(exemptionsPath), honouredByName: [...honouredLanes] }
+    : "NONE HONOURED (strict by default, ruling D)",
   reports: reports.map((r) => ({ file: r.file, lane: r.lane, sha256: r.sha256 })),
 };
 out.requireAll = requireAll;
+/** D: the gate's own statement of which lanes an exemption was ASKED FOR by name. */
+out.honouredByName = [...honouredLanes];
+out.strictByDefault = honouredLanes.length === 0;
 
 console.log(render(out));
 if (outPath) {
