@@ -14,7 +14,7 @@
  * WORKING TREE IS WRITTEN - which is checked at the end with `git hash-object` against
  * `git rev-parse HEAD:<path>`, because a timestamp proves nothing in either direction.
  *
- * THE SIX ARMS. Every verdict is an exit code from the gate's own process, never grepped prose:
+ * THE ARMS. Every verdict is an exit code from the gate's own process, never grepped prose:
  *
  *   1. PLANT              a claim for a lane nobody has a report for          must exit 1
  *   2. NEGATIVE CONTROL   the same claim WITH its report committed            must exit 0
@@ -25,6 +25,10 @@
  *      reports were, and the planted commit does not hold it                   must exit 1
  *   6. --require-all over the real HEAD: an exemption with a reason is
  *      ignored, so the done-when cannot be met by writing prose                must exit 1
+ *   7. RULING D: the DEFAULT path over the real HEAD honours nothing           must exit 1
+ *      (before D this very run answered PASS, exit 0, with no report in git)
+ *   8. RULING D: the exemption asked for BY NAME - green, number still shown   must exit 0
+ *   9. RULING D: a lane named with no written reason behind it                 must exit 2
  *
  * Arm 5 is the whole reason this gate exists. The four lanes' reports were on disk when their
  * commits were written; they were never in git, and then they were gone. A gate that looked at the
@@ -171,7 +175,14 @@ const arms = [
     },
     run: () => {
       const c = plantCommit({ [PLANT_CLAIM_REL]: PLANT_CLAIM, [PLANT_REPORT_REL]: goodReport(12) }, "control: a claim with its report");
-      return runGate(["--ref", c]);
+      /*
+       * `--honour-exemption m2-core-manager` IS LOAD-BEARING HERE, and it is ruling D's doing. The
+       * planted commit sits on top of the real HEAD, which carries core-manager's claim with no
+       * report. Strict by default, that one claim alone makes every run red - so without naming it
+       * this arm would be asserting something about core-manager rather than about the plant. The
+       * exemption narrows the run to the planted lane and nothing else.
+       */
+      return runGate(["--ref", c, "--honour-exemption", "m2-core-manager"]);
     },
   },
   {
@@ -215,14 +226,41 @@ const arms = [
     name: "--require-all over the REAL HEAD: an exemption with a reason is ignored - RED",
     want: 1,
     wantKind: "claim-without-report",
-    wantJson: (j) => j.requireAll === true && j.inputs.exemptions === "IGNORED (--require-all)" && j.totals.claimsWithoutReportExempted === 0,
+    wantJson: (j) => j.requireAll === true && j.inputs.exemptions === "NONE HONOURED (strict by default, ruling D)" && j.totals.claimsWithoutReportExempted === 0 && j.strictByDefault === true,
     run: () => runGate(["--require-all"]),
   },
+  /*
+   * RULING D, 26 November 2026, 07:00 - "strict by default; the exemption is asked for explicitly,
+   * BY NAME, with a reason." These three arms are D, and the first of them is the one that would
+   * have caught the defect: until D, `runGate([])` over this very ref answered PASS, exit 0, with
+   * zero committed reports behind the claim. The control run is in
+   * docs/findings/D-strict-by-default-0800/control-gate-BEFORE-D-no-flags.txt.
+   */
   {
-    name: "the real HEAD with its exemptions honoured - GREEN, and the number is still printed",
-    want: 0,
-    wantJson: (j) => j.verdict === "PASS" && j.allClaimsBacked === false && j.totals.claimsWithoutReport === 1 && j.totals.claimsWithoutReportExempted === 1 && j.exempted.length === 1 && typeof j.exempted[0].reason === "string" && j.exempted[0].reason.length > 80,
+    name: "D: the DEFAULT path over the REAL HEAD honours nothing - RED, where it used to be green",
+    want: 1,
+    wantKind: "claim-without-report",
+    wantJson: (j) => j.verdict === "FAIL" && j.strictByDefault === true && j.honouredByName.length === 0 && j.totals.claimsWithoutReportExempted === 0 && j.totals.claimsWithoutReportRefused === 1,
     run: () => runGate([]),
+  },
+  {
+    name: "D: the exemption asked for BY NAME - GREEN, and the number is still printed",
+    want: 0,
+    wantJson: (j) => j.verdict === "PASS" && j.allClaimsBacked === false && j.totals.claimsWithoutReport === 1 && j.totals.claimsWithoutReportExempted === 1 && j.exempted.length === 1 && typeof j.exempted[0].reason === "string" && j.exempted[0].reason.length > 80 && j.honouredByName.join(",") === "m2-core-manager",
+    run: () => runGate(["--honour-exemption", "m2-core-manager"]),
+  },
+  {
+    /*
+     * THE ONE ARM THAT ASSERTS AN ABSENCE, and it needs `wantCannotAnswer` because this harness's
+     * own rule - "an arm whose report is missing FAILS; a background exit code is not a verdict on
+     * its own" - is right and this arm would otherwise break it. Here the MISSING REPORT IS THE
+     * CLAIM: a gate that could not answer must not publish a verdict, so the two facts checked are
+     * exit 2 AND no report written, with the refusal naming the lane as a third.
+     */
+    name: "D: a lane named with NO written reason behind it CANNOT ANSWER (2), and 2 is never a pass",
+    want: 2,
+    wantCannotAnswer: (r) => r.json === null && /m2-no-such-lane/.test(r.stdout + r.stderr) && /BY NAME, WITH A REASON/.test(r.stdout + r.stderr),
+    run: () => runGate(["--honour-exemption", "m2-no-such-lane"]),
   },
   /*
    * THE REGRESSION THE WIRING PLANT FOUND ON 26 NOV AT 02:18, and the two arms that hold it down.
@@ -299,7 +337,12 @@ for (const a of arms) {
       jsonErr = e.message;
     }
   }
-  const reportThere = r.json !== null;
+  /*
+   * An arm that asserts the gate COULD NOT ANSWER is the one place where a missing report is the
+   * finding rather than a hole in it, and it says so with `wantCannotAnswer` rather than by
+   * weakening the rule for every other arm.
+   */
+  const reportThere = a.wantCannotAnswer ? a.wantCannotAnswer(r) === true : r.json !== null;
   const pass = codeOk && kindOk && jsonOk && reportThere;
   if (pass) asWanted += 1;
   results.push({
@@ -307,7 +350,8 @@ for (const a of arms) {
     wantExit: a.want,
     gotExit: r.code,
     exitAsWanted: codeOk,
-    reportWritten: reportThere,
+    reportWritten: r.json !== null,
+    cannotAnswerAsWanted: a.wantCannotAnswer ? reportThere : null,
     wantKind: a.wantKind ?? null,
     problemKinds: kinds,
     kindAsWanted: kindOk,

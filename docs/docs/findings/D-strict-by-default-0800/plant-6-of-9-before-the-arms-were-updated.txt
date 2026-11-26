@@ -1,0 +1,13 @@
+as wanted  exit  1 (wanted 1)  PLANT: a lane publishes a claim and git holds NO report - the gate must go RED
+WRONG     exit  1 (wanted 0)  NEGATIVE CONTROL: the same claim WITH its report committed - the gate must go GREEN
+as wanted  exit  1 (wanted 1)  PLANT: a tracked file under the report's name that is NOT a report - RED
+as wanted  exit  1 (wanted 1)  PLANT: a committed report that compared NOTHING - RED
+as wanted  exit  1 (wanted 1)  THE ONE THAT MATTERS: the report is real, correct, and UNTRACKED - the gate must still go RED
+WRONG     exit  1 (wanted 1)  --require-all over the REAL HEAD: an exemption with a reason is ignored - RED
+WRONG     exit  1 (wanted 0)  the real HEAD with its exemptions honoured - GREEN, and the number is still printed
+as wanted  exit  1 (wanted 1)  THE SUBDIRECTORY REGRESSION: --require-all from `apps/api` must still SEE the claim and go RED
+as wanted  exit  1 (wanted 1)  CWD-INVARIANCE, asserted by comparing the two reports FIELD BY FIELD: root === apps/api
+
+# source unaltered by hash: YES  gate 0f4dfb59 -> 0f4dfb59
+# 6 of 9 arms as wanted  verdict FAIL
+# report C:\Users\hp\AppData\Local\Temp\m2-lane-report-committed-plant.json

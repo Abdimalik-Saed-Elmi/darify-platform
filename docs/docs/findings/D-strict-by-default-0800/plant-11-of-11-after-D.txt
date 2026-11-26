@@ -1,0 +1,16 @@
+as wanted  exit  1 (wanted 1)  PLANT: a lane publishes a claim and git holds NO report - the gate must go RED
+as wanted  exit  0 (wanted 0)  NEGATIVE CONTROL: the same claim WITH its report committed - the gate must go GREEN
+as wanted  exit  1 (wanted 1)  PLANT: a tracked file under the report's name that is NOT a report - RED
+as wanted  exit  1 (wanted 1)  PLANT: a committed report that compared NOTHING - RED
+as wanted  exit  1 (wanted 1)  THE ONE THAT MATTERS: the report is real, correct, and UNTRACKED - the gate must still go RED
+as wanted  exit  1 (wanted 1)  --require-all over the REAL HEAD: an exemption with a reason is ignored - RED
+as wanted  exit  1 (wanted 1)  D: the DEFAULT path over the REAL HEAD honours nothing - RED, where it used to be green
+as wanted  exit  0 (wanted 0)  D: the exemption asked for BY NAME - GREEN, and the number is still printed
+CANNOT ANSWER (2): --honour-exemption named m2-no-such-lane and C:\dev\sukaan-wt\land-0800\apps\api\scripts\m2\lane-report-exemptions.json carries no reason for it (found null). The exemption is asked for BY NAME, WITH A REASON, or it is not asked for
+as wanted  exit  2 (wanted 2)  D: a lane named with NO written reason behind it CANNOT ANSWER (2), and 2 is never a pass
+as wanted  exit  1 (wanted 1)  THE SUBDIRECTORY REGRESSION: --require-all from `apps/api` must still SEE the claim and go RED
+as wanted  exit  1 (wanted 1)  CWD-INVARIANCE, asserted by comparing the two reports FIELD BY FIELD: root === apps/api
+
+# source unaltered by hash: YES  gate 0f4dfb59 -> 0f4dfb59
+# 11 of 11 arms as wanted  verdict PASS
+# report C:\Users\hp\AppData\Local\Temp\m2-lane-report-committed-plant.json
