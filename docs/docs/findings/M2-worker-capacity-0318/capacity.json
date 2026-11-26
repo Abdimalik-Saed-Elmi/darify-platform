@@ -1,0 +1,714 @@
+{
+  "tool": "measure-worker-capacity",
+  "generatedAt": "2026-11-26T00:30:21.384Z",
+  "node": "v22.13.0",
+  "cwd": "C:\\dev\\sukaan-wt\\m2-coverage",
+  "inputs": {
+    "report": "C:/dev/sukaan-wt/m2-coverage/.capout/capacity.json",
+    "prove": false,
+    "requireWorkers": null,
+    "reserveBytes": 1073741824,
+    "worktree": "C:/dev/sukaan-wt/m2-core-manager",
+    "dbpath": "C:/dev/m2-accounting-mongo",
+    "outdir": "C:/dev/sukaan-wt/m2-financial-manager/.m2out",
+    "pgBytes": null,
+    "pgContainer": "sukaan-pg",
+    "portLo": 27300,
+    "portHi": 27349,
+    "scanAbandoned": true,
+    "abandonedRoots": [
+      "C:/dev",
+      "C:/dev/sukaan-wt"
+    ]
+  },
+  "facts": {
+    "disk": {
+      "drive": "C:",
+      "freeBytes": 5478342656,
+      "totalBytes": 383161200640,
+      "reserveBytes": 1073741824,
+      "reserveReason": "left unspent so a lane run that grows its dbpath mid-run cannot fill the volume"
+    },
+    "terms": [
+      {
+        "name": "worktreeCheckout",
+        "bytes": 197566376,
+        "measuredFrom": "C:/dev/sukaan-wt/m2-core-manager",
+        "files": 4228,
+        "reparsePointsSkipped": 1
+      },
+      {
+        "name": "mongoDbpath",
+        "bytes": 246790979,
+        "measuredFrom": "C:/dev/m2-accounting-mongo",
+        "files": 160,
+        "reparsePointsSkipped": 0
+      },
+      {
+        "name": "laneOutdir",
+        "bytes": 48541940,
+        "measuredFrom": "C:/dev/sukaan-wt/m2-financial-manager/.m2out",
+        "files": 1341,
+        "reparsePointsSkipped": 0
+      },
+      {
+        "name": "pgDatabase",
+        "bytes": 33037335,
+        "measuredFrom": "sukaan-pg:m2_financial_manager_pg",
+        "all": [
+          {
+            "datname": "m2_financial_manager_pg",
+            "bytes": 33037335
+          },
+          {
+            "datname": "m2_core_manager_pg",
+            "bytes": 31996951
+          },
+          {
+            "datname": "m2_core_admin_pg",
+            "bytes": 26893335
+          },
+          {
+            "datname": "m2_accounting_pg",
+            "bytes": 26770455
+          },
+          {
+            "datname": "m2_financial_admin_pg",
+            "bytes": 26033175
+          }
+        ]
+      }
+    ],
+    "ports": {
+      "range": [
+        27300,
+        27349
+      ],
+      "probed": 50,
+      "free": 50,
+      "taken": []
+    },
+    "abandoned": {
+      "dbpaths": [
+        {
+          "path": "C:\\dev\\m2-accounting-mongo",
+          "bytes": 246790979,
+          "files": 160,
+          "listening": true
+        },
+        {
+          "path": "C:\\dev\\m2-financial-manager-mongo",
+          "bytes": 259894544,
+          "files": 130,
+          "listening": true
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b11-arch",
+          "bytes": 210863983,
+          "files": 58,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b11-ledger",
+          "bytes": 228351180,
+          "files": 724,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b11-ledger-r7b",
+          "bytes": 213998582,
+          "files": 203,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b11-ledger-s6",
+          "bytes": 278666164,
+          "files": 2187,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b11-ledger-s7",
+          "bytes": 227622338,
+          "files": 616,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b11-ledger-s8",
+          "bytes": 244576569,
+          "files": 1284,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b11-s11",
+          "bytes": 307121931,
+          "files": 3105,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b11-s11b",
+          "bytes": 295529349,
+          "files": 3313,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b11-s4",
+          "bytes": 311974410,
+          "files": 3183,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b11-s5",
+          "bytes": 258945220,
+          "files": 1335,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b11-s6",
+          "bytes": 270282074,
+          "files": 1312,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b11-s7",
+          "bytes": 276126449,
+          "files": 1799,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b11-s8",
+          "bytes": 260169112,
+          "files": 701,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b11-s9",
+          "bytes": 309160630,
+          "files": 2477,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b12-demo",
+          "bytes": 250759671,
+          "files": 1415,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b12-int",
+          "bytes": 339489422,
+          "files": 4880,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b13-click",
+          "bytes": 233594337,
+          "files": 739,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b13-click2",
+          "bytes": 236373193,
+          "files": 737,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b13-fix",
+          "bytes": 233648761,
+          "files": 737,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b13-flows",
+          "bytes": 242268077,
+          "files": 740,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b13-harness",
+          "bytes": 255698118,
+          "files": 744,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b13-mr",
+          "bytes": 231678090,
+          "files": 737,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b13-p21",
+          "bytes": 315217807,
+          "files": 1722,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b13-p21-neg",
+          "bytes": 289597841,
+          "files": 1038,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b13-s2",
+          "bytes": 237129708,
+          "files": 742,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b13-s3",
+          "bytes": 236865773,
+          "files": 743,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b13-s4",
+          "bytes": 242103919,
+          "files": 743,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b13-s5",
+          "bytes": 232337031,
+          "files": 739,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b13-s6",
+          "bytes": 241284303,
+          "files": 739,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b13-s7",
+          "bytes": 236945833,
+          "files": 738,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b13-s9",
+          "bytes": 232279869,
+          "files": 738,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b14-d",
+          "bytes": 350486285,
+          "files": 5607,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b14-g8",
+          "bytes": 296719031,
+          "files": 1987,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b14-h",
+          "bytes": 378826901,
+          "files": 4111,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b15-int",
+          "bytes": 1626803403,
+          "files": 7359,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b15-m14",
+          "bytes": 228046485,
+          "files": 1420,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b15-tz",
+          "bytes": 327105972,
+          "files": 5715,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b16-cmp",
+          "bytes": 244362381,
+          "files": 778,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b8-a",
+          "bytes": 245395833,
+          "files": 613,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b8-a-p6",
+          "bytes": 231524356,
+          "files": 604,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b8-archrev",
+          "bytes": 228899436,
+          "files": 673,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b8-b",
+          "bytes": 245479104,
+          "files": 631,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b8-c",
+          "bytes": 243577703,
+          "files": 636,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b8-d",
+          "bytes": 262501486,
+          "files": 1256,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b8-e",
+          "bytes": 263046214,
+          "files": 1199,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b8-f",
+          "bytes": 246250528,
+          "files": 766,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b8-g",
+          "bytes": 253297085,
+          "files": 630,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b8-h",
+          "bytes": 329579982,
+          "files": 3499,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b8-i",
+          "bytes": 274046632,
+          "files": 1820,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b8-int",
+          "bytes": 227743169,
+          "files": 696,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b8-j",
+          "bytes": 236322585,
+          "files": 613,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b8-ledger",
+          "bytes": 218766883,
+          "files": 287,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b8-ledger-d",
+          "bytes": 253003078,
+          "files": 1772,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b8-orch",
+          "bytes": 251669806,
+          "files": 1168,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b9-ac",
+          "bytes": 228056318,
+          "files": 695,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b9-as",
+          "bytes": 296156419,
+          "files": 2331,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b9-b1",
+          "bytes": 293624921,
+          "files": 2623,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b9-gu-27173",
+          "bytes": 247652331,
+          "files": 1341,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b9-gu-27178",
+          "bytes": 227234592,
+          "files": 610,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b9-int",
+          "bytes": 288462589,
+          "files": 3220,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b9-ledger-b1",
+          "bytes": 231036484,
+          "files": 763,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b9-ledger-sa",
+          "bytes": 237891221,
+          "files": 1337,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b9-rev-c",
+          "bytes": 229966801,
+          "files": 556,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b9-rev-e",
+          "bytes": 259568587,
+          "files": 1863,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b9-rev-h",
+          "bytes": 228812162,
+          "files": 696,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b9-rev-h2",
+          "bytes": 233974030,
+          "files": 1974,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b9-sa",
+          "bytes": 319535382,
+          "files": 3565,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-b9-sw",
+          "bytes": 230809161,
+          "files": 711,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-c5",
+          "bytes": 286315147,
+          "files": 2193,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-f7-prisma",
+          "bytes": 272616873,
+          "files": 1193,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-flip",
+          "bytes": 252915551,
+          "files": 1770,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-harness",
+          "bytes": 391974260,
+          "files": 1558,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-ledger",
+          "bytes": 265133391,
+          "files": 2187,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-ledger2",
+          "bytes": 242677542,
+          "files": 1125,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-ledger3",
+          "bytes": 242010398,
+          "files": 1122,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-ledger4",
+          "bytes": 228924037,
+          "files": 591,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-ledger5",
+          "bytes": 237573258,
+          "files": 1125,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-ledger6",
+          "bytes": 282128539,
+          "files": 2724,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-orch",
+          "bytes": 266881936,
+          "files": 1930,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-owner-demo",
+          "bytes": 384776792,
+          "files": 811,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-port",
+          "bytes": 235575682,
+          "files": 604,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-port2",
+          "bytes": 226510269,
+          "files": 604,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-q1-2218",
+          "bytes": 225340200,
+          "files": 903,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-q1-27221",
+          "bytes": 223168889,
+          "files": 903,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-q1-ctl",
+          "bytes": 222201496,
+          "files": 60,
+          "listening": true
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-q1-loop",
+          "bytes": 211541994,
+          "files": 64,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-rc4",
+          "bytes": 250552785,
+          "files": 1125,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-rc5",
+          "bytes": 304960812,
+          "files": 2209,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-reh2",
+          "bytes": 239927606,
+          "files": 1155,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-rehearsal",
+          "bytes": 279854629,
+          "files": 1702,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-rel",
+          "bytes": 250616229,
+          "files": 1127,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-rel2",
+          "bytes": 251143802,
+          "files": 1125,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-review",
+          "bytes": 248135687,
+          "files": 1149,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-steps34",
+          "bytes": 288127934,
+          "files": 1666,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-steps57",
+          "bytes": 271948514,
+          "files": 1670,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-tier2",
+          "bytes": 444850049,
+          "files": 4325,
+          "listening": false
+        },
+        {
+          "path": "C:\\dev\\sukaan-wt\\.mongo-tier2-rc",
+          "bytes": 275977841,
+          "files": 2226,
+          "listening": false
+        }
+      ],
+      "totalBytes": 27307942745,
+      "liveMongodDbpaths": [
+        "c:\\dev\\m2-financial-manager-mongo",
+        "c:\\dev\\m2-accounting-mongo",
+        "c:\\dev\\sukaan-wt\\.mongo-q1-ctl"
+      ],
+      "scanned": true
+    },
+    "requireWorkers": null
+  },
+  "verdict": {
+    "verdict": "PASS",
+    "exitCode": 0,
+    "perWorkerBytes": 525936630,
+    "workersThatFit": 8,
+    "diskBound": 8,
+    "portBound": 50,
+    "bound": "disk",
+    "reclaimableBytes": 26579055726,
+    "reclaimableDbpaths": 96,
+    "dbpathsInUseNotReclaimable": 3,
+    "workersAfterReclaim": 50,
+    "requireWorkers": null,
+    "requireWorkersMet": null,
+    "problems": []
+  }
+}
