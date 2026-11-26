@@ -1,5 +1,20 @@
 # M2, five lanes — 144 read routes compared, **0 unreached**, **32 reviewer-free**
 
+> **NOT A CLAIM — withdrawn under the owner's ruling J, 26 November 2026.**
+>
+> **The reports behind these 144 routes are not in git.** Each lane wrote its
+> `comparator-report.json` into an untracked `.m2out/`, and one of those directories was then
+> deleted during a disk reclaim by the same session that wrote it. The lanes' declaration files
+> (`apps/api/scripts/m2/expected-differences-*.json`) **are** committed, on branches
+> `m2-core-admin`, `m2-core-manager`, `m2-financial-admin`, `m2-accounting` and
+> `m2-financial-manager` — so half the evidence exists and half does not.
+>
+> **So the numbers in the table below cannot be recomputed, checked or disputed by anybody**, which
+> makes them a story rather than a measurement. *A coverage claim is a declaration file and a
+> committed report, or it is not a claim.* The findings beneath this line are still worth reading -
+> each was reproduced at the time and several were independently verified - but the route counts
+> are withdrawn until the lanes are re-run with their reports committed.
+
 **25–26 November 2026.** Five workers, five named worktrees, one mongod and one PostgreSQL database
 each. Every lane reports PASS with its exit code and its report's own `verdict` field agreeing.
 **Under the owner's unlock, PASS is not the number. 32 is.**
