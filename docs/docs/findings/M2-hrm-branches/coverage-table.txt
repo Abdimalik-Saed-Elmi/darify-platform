@@ -1,0 +1,30 @@
+# report .m2out/run2/comparator-report.json
+# verdict=PASS takenAt=2026-11-26T04:44:07.094Z
+# left mongodb m2_hrm_branches_mongo | right postgresql m2_hrm_branches_pg
+group|routes|compared|identical|declared|UNREACHED
+admin/hrm|17|17|6|11|0
+admin/branches|11|11|2|9|0
+TOTAL|28|28|8|20|0
+# 166 request(s) compared, 470 difference(s)
+#
+# IDENTICAL AND 200 - 3 route(s). THESE are the reviewer-free ones:
+#   /api/v1/admin/hrm/deductions  status(es) 200/200
+#   /api/v1/admin/hrm/designations  status(es) 200/200
+#   /api/v1/admin/hrm/staff  status(es) 200/200
+# IDENTICAL BUT A MATCHED ERROR - 5 route(s): the port did not change
+# the failure, but no data was compared, so these are NOT a reviewer-free pass:
+#   /api/v1/admin/hrm/deductions/:deductionId  status(es) 404/404
+#   /api/v1/admin/hrm/designations/:designationId  status(es) 404/404
+#   /api/v1/admin/hrm/staff/:employeeId  status(es) 200/200,404/404
+#   /api/v1/admin/branches/:branchId/users  status(es) 200/200,404/404
+#   /api/v1/admin/branches/:branchId/users/:userId  status(es) 200/200,404/404
+#
+# identical, by name, with the status pair the agreement rests on:
+#   /api/v1/admin/hrm/deductions
+#   /api/v1/admin/hrm/deductions/:deductionId
+#   /api/v1/admin/hrm/designations
+#   /api/v1/admin/hrm/designations/:designationId
+#   /api/v1/admin/hrm/staff
+#   /api/v1/admin/hrm/staff/:employeeId
+#   /api/v1/admin/branches/:branchId/users
+#   /api/v1/admin/branches/:branchId/users/:userId

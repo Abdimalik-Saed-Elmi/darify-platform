@@ -1,3 +1,5 @@
-run-hrm-branches.sh exit code: 0
+run-hrm-branches.sh exit code: 0 (second full run, with the type-faithful MongoDB copy)
 M2-HRM-BRANCHES-PASS: run 1 and run 2 agree, and legacy_id covers every source document.
 measure-run1.txt and measure-run2.txt are byte-identical (cmp exit 0): 68 tables, counts and sha256 checksums computed inside PostgreSQL.
+They are also byte-identical to the two runs of the first full migration (commit 076366f0): four migration runs, one measurement.
+mongo copy: 59 lane collections, 59 hash equal to the source (dbHash). Before the copy fix: 21 of 59 (mongo-lane-dbhash-BEFORE-THE-COPY-FIX.txt).

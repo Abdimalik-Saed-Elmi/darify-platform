@@ -1,0 +1,7 @@
+Both databases measured before the first judged pass and after each of two (166 GET requests per side per pass).
+postgres before vs after-run1: cmp exit 0
+postgres before vs after-run2: cmp exit 0
+mongo    before vs after-run1: cmp exit 0
+mongo    before vs after-run2: cmp exit 0
+PostgreSQL: 68 tables, rows and sha256 per table computed inside PostgreSQL. MongoDB: 59 collections, documents and md5 per collection computed inside MongoDB (dbHash).
+NONE OF THESE 28 GET ROUTES WRITES, on either side.

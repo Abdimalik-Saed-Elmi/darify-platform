@@ -33,3 +33,5 @@ plant-hrm-branches.sh                 text eol=lf
 serve-both.sh                         text eol=lf
 stop-harness-port.sh                  text eol=lf
 measure-mongo-side.mjs                text eol=lf
+plant-hrm-branches.sh                 text eol=lf
+measure-both-sides-hrm-branches.sh    text eol=lf

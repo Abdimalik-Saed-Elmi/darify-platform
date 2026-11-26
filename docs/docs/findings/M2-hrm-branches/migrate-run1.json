@@ -1,7 +1,7 @@
 {
   "gate": "m2-hrm-branches-migration",
   "modelSet": "C:\\dev\\sukaan-wt\\m2-hrm-branches\\apps\\api\\scripts\\m2\\model-set-hrm-branches.json",
-  "takenAt": "2026-11-26T04:21:11.271Z",
+  "takenAt": "2026-11-26T04:37:53.774Z",
   "source": {
     "url": "mongodb://127.0.0.1:27017",
     "database": "sukaan_b23_test"

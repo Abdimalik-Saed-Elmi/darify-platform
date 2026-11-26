@@ -1,0 +1,9 @@
+{
+  "gate": "m2-find-money-as-text",
+  "lane": "m2-hrm-branches",
+  "plans": 166,
+  "bodiesRead": 332,
+  "stringLeavesRead": 9710,
+  "stringPointersThatLookLikeAnAmount": 0,
+  "rows": []
+}

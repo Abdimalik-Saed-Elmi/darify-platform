@@ -1,0 +1,7 @@
+load order: every resolved edge points at an earlier model (exit 0)
+run 1 applied and measured
+run 2 applied and measured
+mongo copy: 59 lane collection(s), 59 hash equal to the source (dbHash, computed inside MongoDB)
+
+M2-HRM-BRANCHES-PASS: run 1 and run 2 agree, and legacy_id covers every source document.
+rc=0

@@ -1,0 +1,230 @@
+{
+  "gate": "m2-split-identical-plans",
+  "summary": {
+    "lane": "m2-hrm-branches",
+    "reportVerdict": "PASS",
+    "reportTakenAt": "2026-11-26T04:44:07.094Z",
+    "readRoutesServed": 28,
+    "compared": 28,
+    "identicalAnsweredOnNonEmpty200s_reviewerFree": 4,
+    "identicalOnlyAsAMatchedError": 2,
+    "identicalOnlyBecauseBothSidesEmpty": 2,
+    "declaredToAReviewer": 20,
+    "unreached": 0,
+    "requestPlans": 166
+  },
+  "unreachedRoutes": [],
+  "routes": [
+    {
+      "route": "/api/v1/admin/branches",
+      "class": "DECLARED",
+      "plans": 2,
+      "differences": 6
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId",
+      "class": "DECLARED",
+      "plans": 5,
+      "differences": 4
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/maintenance-requests",
+      "class": "DECLARED",
+      "plans": 4,
+      "differences": 4
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
+      "class": "DECLARED",
+      "plans": 4,
+      "differences": 4
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/report",
+      "class": "DECLARED",
+      "plans": 4,
+      "differences": 16
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/reports",
+      "class": "DECLARED",
+      "plans": 4,
+      "differences": 16
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/reports/summary",
+      "class": "DECLARED",
+      "plans": 4,
+      "differences": 16
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units",
+      "class": "DECLARED",
+      "plans": 4,
+      "differences": 48
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "class": "DECLARED",
+      "plans": 48,
+      "differences": 48
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/users",
+      "class": "ANSWERED",
+      "plans": 5,
+      "answered": 3,
+      "matchedError": 1,
+      "empty": 1,
+      "statuses": {
+        "200/200": 4,
+        "404/404": 1
+      }
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/users/:userId",
+      "class": "ANSWERED",
+      "plans": 7,
+      "answered": 3,
+      "matchedError": 4,
+      "empty": 0,
+      "statuses": {
+        "404/404": 4,
+        "200/200": 3
+      }
+    },
+    {
+      "route": "/api/v1/admin/hrm/advances",
+      "class": "DECLARED",
+      "plans": 1,
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/hrm/advances/:advanceId",
+      "class": "DECLARED",
+      "plans": 2,
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/hrm/allowances",
+      "class": "DECLARED",
+      "plans": 2,
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/hrm/allowances/:allowanceId",
+      "class": "DECLARED",
+      "plans": 2,
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/hrm/deductions",
+      "class": "EMPTY",
+      "plans": 2,
+      "answered": 0,
+      "matchedError": 0,
+      "empty": 2,
+      "statuses": {
+        "200/200": 2
+      }
+    },
+    {
+      "route": "/api/v1/admin/hrm/deductions/:deductionId",
+      "class": "MATCHED-ERROR",
+      "plans": 1,
+      "answered": 0,
+      "matchedError": 1,
+      "empty": 0,
+      "statuses": {
+        "404/404": 1
+      }
+    },
+    {
+      "route": "/api/v1/admin/hrm/designations",
+      "class": "EMPTY",
+      "plans": 2,
+      "answered": 0,
+      "matchedError": 0,
+      "empty": 2,
+      "statuses": {
+        "200/200": 2
+      }
+    },
+    {
+      "route": "/api/v1/admin/hrm/designations/:designationId",
+      "class": "MATCHED-ERROR",
+      "plans": 1,
+      "answered": 0,
+      "matchedError": 1,
+      "empty": 0,
+      "statuses": {
+        "404/404": 1
+      }
+    },
+    {
+      "route": "/api/v1/admin/hrm/payrolls",
+      "class": "DECLARED",
+      "plans": 1,
+      "differences": 3
+    },
+    {
+      "route": "/api/v1/admin/hrm/payrolls/:payrollId",
+      "class": "DECLARED",
+      "plans": 4,
+      "differences": 33
+    },
+    {
+      "route": "/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId",
+      "class": "DECLARED",
+      "plans": 16,
+      "differences": 45
+    },
+    {
+      "route": "/api/v1/admin/hrm/payslips",
+      "class": "DECLARED",
+      "plans": 9,
+      "differences": 135
+    },
+    {
+      "route": "/api/v1/admin/hrm/payslips/:payslipId",
+      "class": "DECLARED",
+      "plans": 16,
+      "differences": 45
+    },
+    {
+      "route": "/api/v1/admin/hrm/salary-structures",
+      "class": "DECLARED",
+      "plans": 2,
+      "differences": 28
+    },
+    {
+      "route": "/api/v1/admin/hrm/salary-structures/:structureId",
+      "class": "DECLARED",
+      "plans": 6,
+      "differences": 14
+    },
+    {
+      "route": "/api/v1/admin/hrm/staff",
+      "class": "ANSWERED",
+      "plans": 2,
+      "answered": 2,
+      "matchedError": 0,
+      "empty": 0,
+      "statuses": {
+        "200/200": 2
+      }
+    },
+    {
+      "route": "/api/v1/admin/hrm/staff/:employeeId",
+      "class": "ANSWERED",
+      "plans": 6,
+      "answered": 5,
+      "matchedError": 1,
+      "empty": 0,
+      "statuses": {
+        "200/200": 5,
+        "404/404": 1
+      }
+    }
+  ]
+}

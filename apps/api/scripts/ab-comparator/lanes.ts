@@ -842,10 +842,20 @@ const m2Accounting: Lane = {
 //     side so it is well-formed on both), so the not-found branch is compared on every route and
 //     not only on the two that have nothing else.
 //
-// ORDER. Six of the list reads order by a column that is not unique (`name`, `fullName`,
-// `effectiveFrom`, `requestDate`, `createdAt`). Per the owner's ruling of 26 November those are
-// narrowed to membership in rules-hrm-branches.ts, each with its measured justification; nothing
-// is narrowed here in the plan.
+// ORDER, MEASURED ON THE SOURCE RATHER THAN ASSUMED (26 November). Not one list read of these 28
+// carries an id tiebreak (find-id-ordered-reads.mjs: 0 primary, 0 tiebreak), so every orderBy
+// here is total only if its key happens to be unique in the data:
+//     salary-structures   effectiveFrom desc      5 rows, 1 distinct value   NOT TOTAL -> narrowed
+//     staff               fullName asc            5 rows, 5 distinct         total on this data
+//     payslips            createdAt desc          15 rows, 15 distinct       total on this data
+//     payrolls            year desc, month desc   3 rows, 3 distinct         total on this data
+//     branch users        createdAt desc          14 users, 14 distinct      total on this data
+//     branches (PAGED)    createdAt desc          4 rows, 4 distinct         total on this data
+//     allowances, advances                        1 row each                 trivially total
+// Under the owner's ruling the ONE list whose ORDER BY does not order it (salary-structures) is
+// narrowed to membership in rules-hrm-branches.ts. The others are compared IN ORDER, because on
+// this data their order is determined - and each is one equal key away from not being. The
+// branches list is the one that also PAGES (skip/take) with no id tiebreak.
 // =============================================================================================
 const m2HrmBranches: Lane = {
   name: "m2-hrm-branches",
@@ -940,7 +950,7 @@ const m2HrmBranches: Lane = {
       const other = payrolls.find((p) => id(p._id) !== id(lines[0].payrollId)) ?? payrolls[0];
       out.push({ route: `${H}/payrolls/:payrollId/lines/:lineId`, name: "payroll line asked for under the WRONG payroll", template: `${H}/payrolls/{Payroll:${id(other._id)}}/lines/{PayrollLine:${id(lines[0]._id)}}`, reason: "A real line under a real payroll that is not its own: compares the parent check, which is a second id in the where clause." });
     }
-    out.push({ route: `${H}/payslips`, name: "payslips, no filter", template: `${H}/payslips`, reason: "All 15 payslips, ordered createdAt desc." });
+    out.push({ route: `${H}/payslips`, name: "payslips, no filter", template: `${H}/payslips`, reason: "All 15 payslips, ordered createdAt desc with no id tiebreak: 15 distinct createdAt values on this data, so the order is determined and is compared." });
     for (const e of employees) {
       out.push({ route: `${H}/payslips`, name: `payslips of employee ${String(e.employeeCode ?? tail(e._id))}`, template: `${H}/payslips?employeeId={Employee:${id(e._id)}}`, reason: "The payslip list filtered by employee." });
     }
