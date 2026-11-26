@@ -1,0 +1,10 @@
+{
+  "gate": "route-claims-have-reports",
+  "ran": true,
+  "ref": "HEAD",
+  "verdict": "pass",
+  "why": "every route-count claim in HEAD names a report that exists in HEAD",
+  "claimsFound": 11,
+  "claimsBacked": 11,
+  "documentsScanned": 611
+}

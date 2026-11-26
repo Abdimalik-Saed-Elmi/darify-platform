@@ -55,3 +55,54 @@ prove arms green while the real process went green from one directory down.
 
 It is kept, because call sites pass it, and it now **asserts the default** rather than changing it.
 Asking for both at once (`--require-all --honour-exemption x`) exits 2: one run cannot mean both.
+
+---
+
+## The gate set, run on the ref that is landing
+
+Every verdict below is an exit code from the tool's own process or a field in its JSON report.
+
+| gate | exit |
+|---|---|
+| `coverage-all-groups.mjs --prove` | **0** — 9 of 9 |
+| `check-lane-report-committed.mjs --prove` | **0** — 14 of 14 |
+| `check-run-evidence.mjs --prove` | **0** — 16 of 16 |
+| `plant-lane-report-gate.mjs` | **0** — **11 of 11**, source hash unmoved |
+| `plant-run-evidence-wiring.mjs` | **0** — 8 of 8 arms, 9 of 9 invariants |
+| `measure-worker-capacity.mjs --prove` | **0** |
+| `prove-route-claims-gate.mjs` (J) | **0** — 6 of 6 |
+| `check-route-claims-have-reports.mjs --ref HEAD` (J) | **0** — every claim names a report in the ref |
+| `check-psql-stops-on-error --prove` | **0** |
+| `check-no-cached-gates --prove` | **0** |
+| `check-no-dist-tests-undeclared --prove` | **0** |
+| **`check-lane-report-committed.mjs --ref HEAD`, DEFAULT** | **1 — RED, and that is D working** |
+| `prove-no-skipped-gates.mjs` | **1, but every case says CANNOT ANSWER** — see below |
+
+### The red one is the ruling, not a regression
+
+`m2-core-manager` has a tracked `expected-differences-core-manager.json` on `main` — a published
+coverage claim — and **git holds no comparator report for it.** Before D the default honoured the
+written exemption and answered PASS, exit 0. **It now answers FAIL, exit 1, and names the lane.**
+
+**The one thing that makes it green honestly is re-taking that lane with its report committed**,
+which is the sibling of what this cycle just did for `m2-core-admin` in about 25 minutes. Until
+then a caller who wants the narrowed run asks for it by name:
+`--honour-exemption m2-core-manager`.
+
+**The call site is unaffected.** `run-comparator-<lane>.sh` already treats this gate's exit code as
+informational and takes its verdict from `check-run-evidence.mjs`, which answers for one lane only
+— and `plant-run-evidence-wiring.mjs` is 8 of 8 arms and 9 of 9 invariants on this ref.
+
+### `prove-no-skipped-gates` could not run here, and it says so case by case
+
+All nine of its cases report `'turbo' is not recognized` — `pnpm exec turbo run lint --dry=json`.
+**No worktree root on this machine has `turbo` installed**, checked at `darify-platform`,
+`m2-core-admin`, `m2-coverage` and `p5-p7`. So this is the machine, not the ref: **this landing
+touches no `turbo.json`, no `package.json` and no `gate-tasks.json`** — only
+`apps/api/scripts/m2/*` and documents, 58 paths, listed by `git diff --name-only origin/main HEAD`.
+
+**And one thing about that prover worth writing down rather than fixing mid-cycle: it exited 1.**
+Its own baseline case reads *"expected green before any plant, got exit 2"* — it knew it could not
+establish a baseline — and the process still answered **FAIL** rather than **CANNOT ANSWER**.
+A prover that cannot run reporting a failure is the same family as a gate that passes vacuously,
+one sign over. Recorded here; not changed in this cycle, because it is not what the cycle was for.

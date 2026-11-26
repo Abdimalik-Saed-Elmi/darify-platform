@@ -1,0 +1,38 @@
+  FAIL baseline: the tree is green before any plant
+  FAIL apps/api loses its type-check script (the 25 Nov bug itself)
+  FAIL the lint exemption is kept but its reason is emptied
+  FAIL a NEW application appears under apps/ with no scripts at all
+  FAIL frontend#lint's own fault: a lint script of `next lint` that exits 0 at once
+  FAIL a wrapper script that returns on its first line is not evidence of itself
+  FAIL the same application with a lint task that really reads its files is GREEN
+  FAIL a lint task with no Node process in it cannot be evaluated: exit 2, never 0 or 1
+  FAIL every planted file is restored byte-for-byte, and the check is green again
+
+THE CASES (9, from 8 runs of the check):
+   1. FAIL baseline: the tree is green before any plant
+   2. FAIL apps/api loses its type-check script (the 25 Nov bug itself)
+   3. FAIL the lint exemption is kept but its reason is emptied
+   4. FAIL a NEW application appears under apps/ with no scripts at all
+   5. FAIL frontend#lint's own fault: a lint script of `next lint` that exits 0 at once
+   6. FAIL a wrapper script that returns on its first line is not evidence of itself
+   7. FAIL the same application with a lint task that really reads its files is GREEN
+   8. FAIL a lint task with no Node process in it cannot be evaluated: exit 2, never 0 or 1
+   9. FAIL every planted file is restored byte-for-byte, and the check is green again
+
+FAIL  baseline: the tree is green before any plant: expected green before any plant, got exit 2 / pass=false. Every plant below would then be measuring a tree that was already red.
+FAIL  apps/api loses its type-check script (the 25 Nov bug itself): expected exit 1 (a violation), got 2
+FAIL  the lint exemption is kept but its reason is emptied: expected exit 1 (a violation), got 2
+FAIL  a NEW application appears under apps/ with no scripts at all: expected exit 1 (a violation), got 2
+FAIL  frontend#lint's own fault: a lint script of `next lint` that exits 0 at once: expected exit 1 (a violation), got 2: `turbo run lint --dry=json` failed: Command failed: pnpm exec turbo run lint --dry=json
+'turbo' is not recognized as an internal or external command,
+operable program or batch file.
+
+FAIL  a wrapper script that returns on its first line is not evidence of itself: expected exit 1 (a violation), got 2: `turbo run lint --dry=json` failed: Command failed: pnpm exec turbo run lint --dry=json
+'turbo' is not recognized as an internal or external command,
+operable program or batch file.
+
+FAIL  the same application with a lint task that really reads its files is GREEN: expected exit 0, got 2: problems=[] could-not-tell=[]
+FAIL  a lint task with no Node process in it cannot be evaluated: exit 2, never 0 or 1: expected could-not-tell to name exactly plant-app#lint, saw []
+FAIL  every planted file is restored byte-for-byte, and the check is green again: after the restore the check is not green again (exit 2)
+
+9 of 9 case(s) failed
