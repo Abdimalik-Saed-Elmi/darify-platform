@@ -1,0 +1,51 @@
+{
+  "gate": "m2-judge-stale-declarations",
+  "ran": true,
+  "lane": "m2-accounting",
+  "today": "2026-11-26",
+  "theLanesOwnVerdict": "FAIL",
+  "takenAt": "2026-11-26T01:26:44.445Z",
+  "takenAtSecondRun": "2026-11-26T01:28:05.667Z",
+  "comparedRoutes": 27,
+  "comparisons": 210,
+  "coverageOk": true,
+  "undeclaredDifferences": 0,
+  "staleDeclarations": 0,
+  "verdict": "EXPIRED_BY_DAY",
+  "exit": 0,
+  "why": "all 4 moved class(es) carry today's date (2026-11-26) in their own content, so the declaration expired rather than the system moving",
+  "classes": [
+    {
+      "name": "GET /api/v1/admin/accounting/reports/balance-sheet /data",
+      "state": "EXPIRED_BY_DAY",
+      "why": "a hash over content containing 2026-11-26 cannot match a hash recorded on any other day",
+      "carriers": [
+        "balance sheet, no dates (the handler's own default: TODAY)"
+      ]
+    },
+    {
+      "name": "GET /api/v1/admin/accounting/reports/expenses /data",
+      "state": "EXPIRED_BY_DAY",
+      "why": "a hash over content containing 2026-11-26 cannot match a hash recorded on any other day",
+      "carriers": [
+        "expenses report, no dates (the handler's own default: TODAY)"
+      ]
+    },
+    {
+      "name": "GET /api/v1/admin/accounting/reports/profit-and-loss /data",
+      "state": "EXPIRED_BY_DAY",
+      "why": "a hash over content containing 2026-11-26 cannot match a hash recorded on any other day",
+      "carriers": [
+        "profit and loss, no dates (the handler's own default: TODAY)"
+      ]
+    },
+    {
+      "name": "GET /api/v1/admin/accounting/reports/trial-balance /data",
+      "state": "EXPIRED_BY_DAY",
+      "why": "a hash over content containing 2026-11-26 cannot match a hash recorded on any other day",
+      "carriers": [
+        "trial balance, no dates (the handler's own default: TODAY)"
+      ]
+    }
+  ]
+}

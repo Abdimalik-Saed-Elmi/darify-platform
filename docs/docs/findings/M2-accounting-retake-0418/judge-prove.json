@@ -1,0 +1,135 @@
+{
+  "gate": "m2-judge-stale-declarations-prove",
+  "arms": [
+    {
+      "arm": "a moved class whose member carries TODAY is the declaration expiring",
+      "wanted": "EXPIRED_BY_DAY/0",
+      "got": "EXPIRED_BY_DAY/0",
+      "ok": true,
+      "why": "all 1 moved class(es) carry today's date (2026-11-26) in their own content, so the declaration expired rather than the system moving"
+    },
+    {
+      "arm": "NEGATIVE CONTROL: a member carrying only YESTERDAY's date explains nothing",
+      "wanted": "NOT_EXPLAINED_BY_THE_DAY/1",
+      "got": "NOT_EXPLAINED_BY_THE_DAY/1",
+      "ok": true,
+      "why": "1 of 1 moved class(es) are not explained by the day: GET /x /data [UNEXPLAINED]"
+    },
+    {
+      "arm": "a class whose two runs disagree is NONDETERMINISTIC, not expiring",
+      "wanted": "NOT_EXPLAINED_BY_THE_DAY/1",
+      "got": "NOT_EXPLAINED_BY_THE_DAY/1",
+      "ok": true,
+      "why": "1 of 1 moved class(es) are not explained by the day: GET /x /data [NONDETERMINISTIC]"
+    },
+    {
+      "arm": "a class with no date in any member is a behaviour change",
+      "wanted": "NOT_EXPLAINED_BY_THE_DAY/1",
+      "got": "NOT_EXPLAINED_BY_THE_DAY/1",
+      "ok": true,
+      "why": "1 of 1 moved class(es) are not explained by the day: GET /x /data [UNEXPLAINED]"
+    },
+    {
+      "arm": "one undeclared difference outranks every aging declaration",
+      "wanted": "NOT_THE_DECLARATION/1",
+      "got": "NOT_THE_DECLARATION/1",
+      "ok": true,
+      "why": "1 UNDECLARED difference(s): the FAIL is not about declarations aging"
+    },
+    {
+      "arm": "no second run means stable-today cannot be separated from nondeterministic",
+      "wanted": "CANNOT_ANSWER/2",
+      "got": "CANNOT_ANSWER/2",
+      "ok": true,
+      "why": "1 class(es) state nothing: no second run against the same databases, so stable-today cannot be separated from nondeterministic"
+    },
+    {
+      "arm": "a class with no recorded hash states nothing",
+      "wanted": "CANNOT_ANSWER/2",
+      "got": "CANNOT_ANSWER/2",
+      "ok": true,
+      "why": "1 class(es) state nothing: a class with no recorded or found hash states nothing"
+    },
+    {
+      "arm": "no --today is refused: a judge must not read the clock to date an expiry",
+      "wanted": "CANNOT_ANSWER/2",
+      "got": "CANNOT_ANSWER/2",
+      "ok": true,
+      "why": "--today was not given as YYYY-MM-DD; a judge that reads the clock to decide whether a hash expired is the defect it is judging"
+    },
+    {
+      "arm": "a judge given no unexpected/stale counts cannot separate aging from undeclared",
+      "wanted": "CANNOT_ANSWER/2",
+      "got": "CANNOT_ANSWER/2",
+      "ok": true,
+      "why": "the report does not state judgement.unexpected and judgement.stale, so a moved declaration cannot be separated from an undeclared difference"
+    },
+    {
+      "arm": "nothing moved is not the same answer as expired",
+      "wanted": "NOTHING_MOVED/0",
+      "got": "NOTHING_MOVED/0",
+      "ok": true,
+      "why": "no declared class moved"
+    },
+    {
+      "arm": "TODAY must be a date and not a word",
+      "wanted": "CANNOT_ANSWER/2",
+      "got": "CANNOT_ANSWER/2",
+      "ok": true,
+      "why": "--today was not given as YYYY-MM-DD; a judge that reads the clock to decide whether a hash expired is the defect it is judging"
+    },
+    {
+      "arm": "four moved classes, every one carrying today, is one answer and not four",
+      "wanted": "EXPIRED_BY_DAY/0",
+      "got": "EXPIRED_BY_DAY/0",
+      "ok": true,
+      "why": "all 4 moved class(es) carry today's date (2026-11-26) in their own content, so the declaration expired rather than the system moving"
+    },
+    {
+      "arm": "one of four unexplained reddens the whole answer",
+      "wanted": "NOT_EXPLAINED_BY_THE_DAY/1",
+      "got": "NOT_EXPLAINED_BY_THE_DAY/1",
+      "ok": true,
+      "why": "1 of 4 moved class(es) are not explained by the day: d [UNEXPLAINED]"
+    },
+    {
+      "arm": "no classes and no movement is NOTHING_MOVED",
+      "wanted": "NOTHING_MOVED/0",
+      "got": "NOTHING_MOVED/0",
+      "ok": true,
+      "why": "no declared class moved"
+    },
+    {
+      "arm": "collect(): a report that is not on disk is CANNOT-ANSWER and never a verdict",
+      "wanted": "error",
+      "got": "error",
+      "ok": true,
+      "why": "the comparator report does not exist at C:\\Users\\hp\\AppData\\Local\\Temp\\judge-stale-S0wT5s\\nope.json - a report that is not there is not a verdict"
+    },
+    {
+      "arm": "collect(): prose where a report should be is CANNOT-ANSWER",
+      "wanted": "error",
+      "got": "error",
+      "ok": true,
+      "why": "the comparator report at C:\\Users\\hp\\AppData\\Local\\Temp\\judge-stale-S0wT5s\\bad.json is not JSON (Unexpected token 'M', \"M2-ACCT-CO\"... is not valid JSON), so it states no verdict"
+    },
+    {
+      "arm": "collect(): two DIFFERENT lanes are not two runs of one thing",
+      "wanted": "error",
+      "got": "error",
+      "ok": true,
+      "why": "the two reports are different lanes (m2-accounting vs m2-core-admin), so they cannot be two runs of one thing"
+    },
+    {
+      "arm": "collect(): the date is read out of the member's CONTENT, by field name",
+      "wanted": "2026-11-26",
+      "got": "2026-11-26",
+      "ok": true,
+      "why": "left/right of the difference, not the log"
+    }
+  ],
+  "armsTotal": 18,
+  "armsAsWanted": 18,
+  "verdict": "PASS",
+  "exit": 0
+}
