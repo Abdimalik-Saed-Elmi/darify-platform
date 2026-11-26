@@ -1,0 +1,92 @@
+{
+  "gate": "m2-lane-report-committed --prove",
+  "verdict": "PASS",
+  "cases": 14,
+  "asWanted": 14,
+  "results": [
+    {
+      "name": "THE FAULT: a lane publishes a claim and git holds no report - REFUSED",
+      "pass": true,
+      "verdict": "FAIL",
+      "error": null
+    },
+    {
+      "name": "the negative control: the same claim WITH its report committed - passes",
+      "pass": true,
+      "verdict": "PASS",
+      "error": null
+    },
+    {
+      "name": "a report naming itself by the bare slug backs the claim too",
+      "pass": true,
+      "verdict": "PASS",
+      "error": null
+    },
+    {
+      "name": "a report for ANOTHER lane does not back this one",
+      "pass": true,
+      "verdict": "FAIL",
+      "error": null
+    },
+    {
+      "name": "an UNPARSEABLE file under a report name cannot satisfy the existence check",
+      "pass": true,
+      "verdict": "FAIL",
+      "error": null
+    },
+    {
+      "name": "a report that compared NOTHING cannot back a coverage claim",
+      "pass": true,
+      "verdict": "FAIL",
+      "error": null
+    },
+    {
+      "name": "a report whose own verdict is not PASS cannot back the claim",
+      "pass": true,
+      "verdict": "FAIL",
+      "error": null
+    },
+    {
+      "name": "an exemption with a reason moves the VERDICT and never the number",
+      "pass": true,
+      "verdict": "PASS",
+      "error": null
+    },
+    {
+      "name": "an exemption does NOT cover a different lane in the same run",
+      "pass": true,
+      "verdict": "FAIL",
+      "error": null
+    },
+    {
+      "name": "a STALE exemption, for a lane that has published nothing, is itself refused",
+      "pass": true,
+      "verdict": "FAIL",
+      "error": null
+    },
+    {
+      "name": "a claim declaring NOTHING is still a claim: a group that differed nowhere still has to prove it put the requests",
+      "pass": true,
+      "verdict": "FAIL",
+      "error": null
+    },
+    {
+      "name": "a claim whose file will not parse reports null, and null never reads as zero",
+      "pass": true,
+      "verdict": "FAIL",
+      "error": null
+    },
+    {
+      "name": "no claims at all is a legal run: there is nothing to back, so it passes",
+      "pass": true,
+      "verdict": "PASS",
+      "error": null
+    },
+    {
+      "name": "five lanes, one backed: the refusal names the four and the number is four",
+      "pass": true,
+      "verdict": "FAIL",
+      "error": null
+    }
+  ]
+}
