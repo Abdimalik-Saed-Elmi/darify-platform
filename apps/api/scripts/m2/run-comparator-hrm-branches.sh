@@ -64,14 +64,29 @@ cd "$API" || cannot "$API is not a directory"
 
 # A PORT THAT ALREADY ANSWERS IS NOT THIS RUN'S SERVER. One lane's comparator once answered from
 # another lane's surviving server; refuse rather than compare against whatever is there.
-for port in "$MONGO_PORT" "$PG_PORT"; do
-  if curl -s --max-time 2 "http://127.0.0.1:$port/__harness/identity" > /dev/null 2>&1; then
-    trap - EXIT
-    cannot "port $port ALREADY ANSWERS before this run started its servers; stop it with stop-harness-port.sh"
-  fi
-done
+#
+# M2_REUSE_SERVERS=1 is the one exception, for a second pass against servers THIS lane left up with
+# M2_KEEP_SERVERS=1 - and it is granted only when BOTH ports state this lane's own database in
+# their identity. A port that answers with any other database is still a refusal.
+REUSE=0
+if [ "${M2_REUSE_SERVERS:-0}" = "1" ]; then
+  mid="$(curl -s --max-time 5 "http://127.0.0.1:$MONGO_PORT/__harness/identity")"
+  pid_="$(curl -s --max-time 5 "http://127.0.0.1:$PG_PORT/__harness/identity")"
+  case "$mid" in *'"provider":"mongodb"'*'"database":"m2_hrm_branches_mongo"'*) ;; *) trap - EXIT; cannot "M2_REUSE_SERVERS=1 but $MONGO_PORT does not state m2_hrm_branches_mongo: $mid" ;; esac
+  case "$pid_" in *'"provider":"postgresql"'*'"database":"m2_hrm_branches_pg"'*) ;; *) trap - EXIT; cannot "M2_REUSE_SERVERS=1 but $PG_PORT does not state m2_hrm_branches_pg: $pid_" ;; esac
+  REUSE=1
+  say "M2_REUSE_SERVERS=1: both ports state this lane's own databases; not starting servers"
+else
+  for port in "$MONGO_PORT" "$PG_PORT"; do
+    if curl -s --max-time 2 "http://127.0.0.1:$port/__harness/identity" > /dev/null 2>&1; then
+      trap - EXIT
+      cannot "port $port ALREADY ANSWERS before this run started its servers; stop it with stop-harness-port.sh"
+    fi
+  done
+fi
 
 # -- 1. the two harness servers, this lane's ports, this lane's two databases ----------
+if [ "$REUSE" -eq 0 ]; then
 SUKAAN_DB=mongo HARNESS_PORT="$MONGO_PORT" HARNESS_LANE=m2-hrm-branches DATABASE_URL="$AB_MONGO_URL" \
   npx ts-node -r tsconfig-paths/register --transpile-only scripts/postgres-boot/serve-aggregate.ts \
   > "$OUT/harness-mongo.log" 2>&1 &
@@ -81,6 +96,7 @@ SUKAAN_DB=postgres HARNESS_PORT="$PG_PORT" HARNESS_LANE=m2-hrm-branches \
   npx ts-node -r tsconfig-paths/register --transpile-only scripts/postgres-boot/serve-aggregate.ts \
   > "$OUT/harness-postgres.log" 2>&1 &
 PG_PID=$!
+fi
 
 for port in "$MONGO_PORT" "$PG_PORT"; do
   tries=0

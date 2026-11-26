@@ -107,6 +107,15 @@ expected.note =
   `scripts/ab-comparator/fixture.ts from 33 collections of m2_core_admin_src (631 rows), the lane's own copy of sukaan_b23_test; ` +
   `monorepo main 0a0ee64d. See scripts/m2/difference-reasons.json for the reasons as a person wrote them.`;
 
+// A lane's reasons file may carry its OWN note (`declarationNote`, with {classes}, {differences}
+// and {causes} filled in here). Without one, the note above is written exactly as before.
+if (typeof reasons.declarationNote === "string") {
+  expected.note = reasons.declarationNote
+    .replace("{classes}", String(Object.keys(expected.classes).length))
+    .replace("{differences}", String(total))
+    .replace("{causes}", String(reasons.rules.length));
+}
+
 if (checkOnly) {
   console.log('\n# --check: every class has a reason and every reason was used; nothing written.');
   process.exit(0);

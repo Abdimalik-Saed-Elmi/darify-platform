@@ -1,0 +1,684 @@
+{
+  "gate": "m2-classify-numeric-pointers",
+  "verdict": "PASS",
+  "summary": {
+    "numericPointers": 95,
+    "derivedMoney": 43,
+    "computedMoney": 4,
+    "notMoney": 48,
+    "unclassified": 0,
+    "derivedMoneyPointersNotNumericOnAnyRow": 0,
+    "derivedShareOfNumeric": "43 of 95 (45.3%)",
+    "moneyShareOfNumeric": "47 of 95",
+    "staleRules": []
+  },
+  "unclassified": [],
+  "derivedOnly": [],
+  "classified": [
+    {
+      "pointer": "/data/[]/_count/lines",
+      "class": "not-money",
+      "sample": "5",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/hrm/payrolls"
+    },
+    {
+      "pointer": "/data/[]/_count/payslips",
+      "class": "not-money",
+      "sample": "5",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/hrm/payrolls"
+    },
+    {
+      "pointer": "/data/[]/advanceDeduction",
+      "class": "derived-money",
+      "sample": "0",
+      "why": "PayrollLine.advanceDeduction - MONEY / Payslip.advanceDeduction - MONEY",
+      "routes": "/api/v1/admin/hrm/payslips"
+    },
+    {
+      "pointer": "/data/[]/allowanceBreakdown/[]/amount",
+      "class": "derived-money",
+      "sample": "50",
+      "why": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY",
+      "routes": "/api/v1/admin/hrm/payslips"
+    },
+    {
+      "pointer": "/data/[]/allowances/[]/allowance/amount",
+      "class": "derived-money",
+      "sample": "50",
+      "why": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY",
+      "routes": "/api/v1/admin/hrm/salary-structures"
+    },
+    {
+      "pointer": "/data/[]/amount",
+      "class": "derived-money",
+      "sample": "100",
+      "why": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY",
+      "routes": "/api/v1/admin/hrm/advances /api/v1/admin/hrm/allowances"
+    },
+    {
+      "pointer": "/data/[]/basicSalary",
+      "class": "derived-money",
+      "sample": "180",
+      "why": "PayrollLine.basicSalary - MONEY / Payslip.basicSalary - MONEY / SalaryStructure.basicSalary - MONEY",
+      "routes": "/api/v1/admin/hrm/payslips /api/v1/admin/hrm/salary-structures"
+    },
+    {
+      "pointer": "/data/[]/floorNumber",
+      "class": "not-money",
+      "sample": "1",
+      "why": "A physical attribute of a building or unit: which floor, how many floors, how many parking spaces, the year built. Integers that are not amounts.",
+      "routes": "/api/v1/admin/branches/:branchId/units"
+    },
+    {
+      "pointer": "/data/[]/floors",
+      "class": "not-money",
+      "sample": "3",
+      "why": "A physical attribute of a building or unit: which floor, how many floors, how many parking spaces, the year built. Integers that are not amounts.",
+      "routes": "/api/v1/admin/branches"
+    },
+    {
+      "pointer": "/data/[]/grossSalary",
+      "class": "derived-money",
+      "sample": "180",
+      "why": "PayrollLine.grossSalary - MONEY / Payslip.grossSalary - MONEY / SalaryStructure.grossSalary - MONEY",
+      "routes": "/api/v1/admin/hrm/payslips /api/v1/admin/hrm/salary-structures"
+    },
+    {
+      "pointer": "/data/[]/metrics/activeUsers",
+      "class": "not-money",
+      "sample": "0",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/branches"
+    },
+    {
+      "pointer": "/data/[]/metrics/propertyOwners",
+      "class": "not-money",
+      "sample": "1",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/branches"
+    },
+    {
+      "pointer": "/data/[]/metrics/totalUnits",
+      "class": "not-money",
+      "sample": "6",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/branches"
+    },
+    {
+      "pointer": "/data/[]/metrics/totalUsers",
+      "class": "not-money",
+      "sample": "0",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/branches"
+    },
+    {
+      "pointer": "/data/[]/metrics/totalWarehouses",
+      "class": "not-money",
+      "sample": "0",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/branches"
+    },
+    {
+      "pointer": "/data/[]/month",
+      "class": "not-money",
+      "sample": "10",
+      "why": "The calendar period of a payroll run: Payroll.month (1-12) and Payroll.year. Int columns, not amounts.",
+      "routes": "/api/v1/admin/hrm/payrolls"
+    },
+    {
+      "pointer": "/data/[]/netSalary",
+      "class": "derived-money",
+      "sample": "180",
+      "why": "PayrollLine.netSalary - MONEY / Payslip.netSalary - MONEY",
+      "routes": "/api/v1/admin/hrm/payslips"
+    },
+    {
+      "pointer": "/data/[]/parkingSpaces",
+      "class": "not-money",
+      "sample": "10",
+      "why": "A physical attribute of a building or unit: which floor, how many floors, how many parking spaces, the year built. Integers that are not amounts.",
+      "routes": "/api/v1/admin/branches"
+    },
+    {
+      "pointer": "/data/[]/payroll/month",
+      "class": "not-money",
+      "sample": "8",
+      "why": "The calendar period of a payroll run: Payroll.month (1-12) and Payroll.year. Int columns, not amounts.",
+      "routes": "/api/v1/admin/hrm/payslips"
+    },
+    {
+      "pointer": "/data/[]/payroll/year",
+      "class": "not-money",
+      "sample": "2026",
+      "why": "The calendar period of a payroll run: Payroll.month (1-12) and Payroll.year. Int columns, not amounts.",
+      "routes": "/api/v1/admin/hrm/payslips"
+    },
+    {
+      "pointer": "/data/[]/payrollLine/advanceDeduction",
+      "class": "derived-money",
+      "sample": "0",
+      "why": "PayrollLine.advanceDeduction - MONEY / Payslip.advanceDeduction - MONEY",
+      "routes": "/api/v1/admin/hrm/payslips"
+    },
+    {
+      "pointer": "/data/[]/payrollLine/allowanceBreakdown/[]/amount",
+      "class": "derived-money",
+      "sample": "50",
+      "why": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY",
+      "routes": "/api/v1/admin/hrm/payslips"
+    },
+    {
+      "pointer": "/data/[]/payrollLine/basicSalary",
+      "class": "derived-money",
+      "sample": "180",
+      "why": "PayrollLine.basicSalary - MONEY / Payslip.basicSalary - MONEY / SalaryStructure.basicSalary - MONEY",
+      "routes": "/api/v1/admin/hrm/payslips"
+    },
+    {
+      "pointer": "/data/[]/payrollLine/grossSalary",
+      "class": "derived-money",
+      "sample": "180",
+      "why": "PayrollLine.grossSalary - MONEY / Payslip.grossSalary - MONEY / SalaryStructure.grossSalary - MONEY",
+      "routes": "/api/v1/admin/hrm/payslips"
+    },
+    {
+      "pointer": "/data/[]/payrollLine/netSalary",
+      "class": "derived-money",
+      "sample": "180",
+      "why": "PayrollLine.netSalary - MONEY / Payslip.netSalary - MONEY",
+      "routes": "/api/v1/admin/hrm/payslips"
+    },
+    {
+      "pointer": "/data/[]/payrollLine/totalAllowances",
+      "class": "derived-money",
+      "sample": "0",
+      "why": "PayrollLine.totalAllowances - MONEY / Payslip.totalAllowances - MONEY",
+      "routes": "/api/v1/admin/hrm/payslips"
+    },
+    {
+      "pointer": "/data/[]/payrollLine/totalDeductions",
+      "class": "derived-money",
+      "sample": "0",
+      "why": "PayrollLine.totalDeductions - MONEY / Payslip.totalDeductions - MONEY",
+      "routes": "/api/v1/admin/hrm/payslips"
+    },
+    {
+      "pointer": "/data/[]/remainingBalance",
+      "class": "derived-money",
+      "sample": "0",
+      "why": "SalaryAdvance.remainingBalance - MONEY",
+      "routes": "/api/v1/admin/hrm/advances"
+    },
+    {
+      "pointer": "/data/[]/serviceChargeOverride",
+      "class": "derived-money",
+      "sample": "10",
+      "why": "RentalProfile.serviceChargeOverride - MONEY / Unit.serviceChargeOverride - MONEY",
+      "routes": "/api/v1/admin/branches/:branchId/units"
+    },
+    {
+      "pointer": "/data/[]/totalAllowances",
+      "class": "derived-money",
+      "sample": "0",
+      "why": "PayrollLine.totalAllowances - MONEY / Payslip.totalAllowances - MONEY",
+      "routes": "/api/v1/admin/hrm/payslips"
+    },
+    {
+      "pointer": "/data/[]/totalDeductions",
+      "class": "derived-money",
+      "sample": "0",
+      "why": "PayrollLine.totalDeductions - MONEY / Payslip.totalDeductions - MONEY",
+      "routes": "/api/v1/admin/hrm/payslips"
+    },
+    {
+      "pointer": "/data/[]/totalUnits",
+      "class": "not-money",
+      "sample": "6",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/branches"
+    },
+    {
+      "pointer": "/data/[]/year",
+      "class": "not-money",
+      "sample": "2026",
+      "why": "The calendar period of a payroll run: Payroll.month (1-12) and Payroll.year. Int columns, not amounts.",
+      "routes": "/api/v1/admin/hrm/payrolls"
+    },
+    {
+      "pointer": "/data/[]/yearBuilt",
+      "class": "not-money",
+      "sample": "2024",
+      "why": "A physical attribute of a building or unit: which floor, how many floors, how many parking spaces, the year built. Integers that are not amounts.",
+      "routes": "/api/v1/admin/branches"
+    },
+    {
+      "pointer": "/data/advanceDeduction",
+      "class": "derived-money",
+      "sample": "0",
+      "why": "PayrollLine.advanceDeduction - MONEY / Payslip.advanceDeduction - MONEY",
+      "routes": "/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId /api/v1/admin/hrm/payslips/:payslipId"
+    },
+    {
+      "pointer": "/data/allowanceBreakdown/[]/amount",
+      "class": "derived-money",
+      "sample": "50",
+      "why": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY",
+      "routes": "/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId /api/v1/admin/hrm/payslips/:payslipId"
+    },
+    {
+      "pointer": "/data/allowances/[]/allowance/amount",
+      "class": "derived-money",
+      "sample": "50",
+      "why": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY",
+      "routes": "/api/v1/admin/hrm/salary-structures/:structureId"
+    },
+    {
+      "pointer": "/data/amount",
+      "class": "derived-money",
+      "sample": "100",
+      "why": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY",
+      "routes": "/api/v1/admin/hrm/advances/:advanceId /api/v1/admin/hrm/allowances/:allowanceId"
+    },
+    {
+      "pointer": "/data/basicSalary",
+      "class": "derived-money",
+      "sample": "450",
+      "why": "PayrollLine.basicSalary - MONEY / Payslip.basicSalary - MONEY / SalaryStructure.basicSalary - MONEY",
+      "routes": "/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId /api/v1/admin/hrm/payslips/:payslipId /api/v1/admin/hrm/salary-structures/:structureId"
+    },
+    {
+      "pointer": "/data/branch/floors",
+      "class": "not-money",
+      "sample": "3",
+      "why": "A physical attribute of a building or unit: which floor, how many floors, how many parking spaces, the year built. Integers that are not amounts.",
+      "routes": "/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary"
+    },
+    {
+      "pointer": "/data/building/floors",
+      "class": "not-money",
+      "sample": "3",
+      "why": "A physical attribute of a building or unit: which floor, how many floors, how many parking spaces, the year built. Integers that are not amounts.",
+      "routes": "/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary"
+    },
+    {
+      "pointer": "/data/documents/[]/fileSize",
+      "class": "not-money",
+      "sample": "138901",
+      "why": "Document.fileSize: the size of an uploaded file in bytes.",
+      "routes": "/api/v1/admin/branches/:branchId"
+    },
+    {
+      "pointer": "/data/floorNumber",
+      "class": "not-money",
+      "sample": "1",
+      "why": "A physical attribute of a building or unit: which floor, how many floors, how many parking spaces, the year built. Integers that are not amounts.",
+      "routes": "/api/v1/admin/branches/:branchId/units/:unitId"
+    },
+    {
+      "pointer": "/data/floors",
+      "class": "not-money",
+      "sample": "3",
+      "why": "A physical attribute of a building or unit: which floor, how many floors, how many parking spaces, the year built. Integers that are not amounts.",
+      "routes": "/api/v1/admin/branches/:branchId"
+    },
+    {
+      "pointer": "/data/grossSalary",
+      "class": "derived-money",
+      "sample": "500",
+      "why": "PayrollLine.grossSalary - MONEY / Payslip.grossSalary - MONEY / SalaryStructure.grossSalary - MONEY",
+      "routes": "/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId /api/v1/admin/hrm/payslips/:payslipId /api/v1/admin/hrm/salary-structures/:structureId"
+    },
+    {
+      "pointer": "/data/lines/[]/advanceDeduction",
+      "class": "derived-money",
+      "sample": "0",
+      "why": "PayrollLine.advanceDeduction - MONEY / Payslip.advanceDeduction - MONEY",
+      "routes": "/api/v1/admin/hrm/payrolls/:payrollId"
+    },
+    {
+      "pointer": "/data/lines/[]/allowanceBreakdown/[]/amount",
+      "class": "derived-money",
+      "sample": "50",
+      "why": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY",
+      "routes": "/api/v1/admin/hrm/payrolls/:payrollId"
+    },
+    {
+      "pointer": "/data/lines/[]/basicSalary",
+      "class": "derived-money",
+      "sample": "450",
+      "why": "PayrollLine.basicSalary - MONEY / Payslip.basicSalary - MONEY / SalaryStructure.basicSalary - MONEY",
+      "routes": "/api/v1/admin/hrm/payrolls/:payrollId"
+    },
+    {
+      "pointer": "/data/lines/[]/grossSalary",
+      "class": "derived-money",
+      "sample": "500",
+      "why": "PayrollLine.grossSalary - MONEY / Payslip.grossSalary - MONEY / SalaryStructure.grossSalary - MONEY",
+      "routes": "/api/v1/admin/hrm/payrolls/:payrollId"
+    },
+    {
+      "pointer": "/data/lines/[]/netSalary",
+      "class": "derived-money",
+      "sample": "500",
+      "why": "PayrollLine.netSalary - MONEY / Payslip.netSalary - MONEY",
+      "routes": "/api/v1/admin/hrm/payrolls/:payrollId"
+    },
+    {
+      "pointer": "/data/lines/[]/totalAllowances",
+      "class": "derived-money",
+      "sample": "50",
+      "why": "PayrollLine.totalAllowances - MONEY / Payslip.totalAllowances - MONEY",
+      "routes": "/api/v1/admin/hrm/payrolls/:payrollId"
+    },
+    {
+      "pointer": "/data/lines/[]/totalDeductions",
+      "class": "derived-money",
+      "sample": "0",
+      "why": "PayrollLine.totalDeductions - MONEY / Payslip.totalDeductions - MONEY",
+      "routes": "/api/v1/admin/hrm/payrolls/:payrollId"
+    },
+    {
+      "pointer": "/data/metrics/activeUsers",
+      "class": "not-money",
+      "sample": "0",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary"
+    },
+    {
+      "pointer": "/data/metrics/collectionRateMTD",
+      "class": "not-money",
+      "sample": "1",
+      "why": "A RATIO, not an amount: collectionRateMTD is rentCollectedMTD / rentExpectedMTD and occupancyRate is occupied units / total units. Not money - but collectionRateMTD is COMPUTED FROM money, so it moves when money moves and a difference in it is a money difference one division away. Compared exactly like every other value; on this run not compared at all, because the PostgreSQL side 500s on the report routes.",
+      "routes": "/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary"
+    },
+    {
+      "pointer": "/data/metrics/leasesActive",
+      "class": "not-money",
+      "sample": "1",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary"
+    },
+    {
+      "pointer": "/data/metrics/maintenanceOpen",
+      "class": "not-money",
+      "sample": "0",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary"
+    },
+    {
+      "pointer": "/data/metrics/maintenanceTotal",
+      "class": "not-money",
+      "sample": "0",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary"
+    },
+    {
+      "pointer": "/data/metrics/occupancyRate",
+      "class": "not-money",
+      "sample": "0.167",
+      "why": "A RATIO, not an amount: collectionRateMTD is rentCollectedMTD / rentExpectedMTD and occupancyRate is occupied units / total units. Not money - but collectionRateMTD is COMPUTED FROM money, so it moves when money moves and a difference in it is a money difference one division away. Compared exactly like every other value; on this run not compared at all, because the PostgreSQL side 500s on the report routes.",
+      "routes": "/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary"
+    },
+    {
+      "pointer": "/data/metrics/outstanding",
+      "class": "computed-money",
+      "sample": "0",
+      "why": "The building report's four money totals (getBuildingReport -> services/report/dashboard-financials.service.ts): rent collected and expected month-to-date, outstanding, overdue. Each is a SUM over FinancialPayment / Invoice / RentSchedule rows computed in the handler, so no column and no verdict of its own. AND IT IS NOT COMPARED ON THIS RUN AT ALL: the PostgreSQL side answers 500 on all three report routes (the MongoDB-only `isSet` filter), so these four values exist on the MongoDB side only. Tagged so that the day the 500 is fixed, a difference here is reported as money.",
+      "routes": "/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary"
+    },
+    {
+      "pointer": "/data/metrics/overdueAmount",
+      "class": "computed-money",
+      "sample": "0",
+      "why": "The building report's four money totals (getBuildingReport -> services/report/dashboard-financials.service.ts): rent collected and expected month-to-date, outstanding, overdue. Each is a SUM over FinancialPayment / Invoice / RentSchedule rows computed in the handler, so no column and no verdict of its own. AND IT IS NOT COMPARED ON THIS RUN AT ALL: the PostgreSQL side answers 500 on all three report routes (the MongoDB-only `isSet` filter), so these four values exist on the MongoDB side only. Tagged so that the day the 500 is fixed, a difference here is reported as money.",
+      "routes": "/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary"
+    },
+    {
+      "pointer": "/data/metrics/overdueCount",
+      "class": "not-money",
+      "sample": "0",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary"
+    },
+    {
+      "pointer": "/data/metrics/rentCollectedMTD",
+      "class": "computed-money",
+      "sample": "2605",
+      "why": "The building report's four money totals (getBuildingReport -> services/report/dashboard-financials.service.ts): rent collected and expected month-to-date, outstanding, overdue. Each is a SUM over FinancialPayment / Invoice / RentSchedule rows computed in the handler, so no column and no verdict of its own. AND IT IS NOT COMPARED ON THIS RUN AT ALL: the PostgreSQL side answers 500 on all three report routes (the MongoDB-only `isSet` filter), so these four values exist on the MongoDB side only. Tagged so that the day the 500 is fixed, a difference here is reported as money.",
+      "routes": "/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary"
+    },
+    {
+      "pointer": "/data/metrics/rentExpectedMTD",
+      "class": "computed-money",
+      "sample": "2605",
+      "why": "The building report's four money totals (getBuildingReport -> services/report/dashboard-financials.service.ts): rent collected and expected month-to-date, outstanding, overdue. Each is a SUM over FinancialPayment / Invoice / RentSchedule rows computed in the handler, so no column and no verdict of its own. AND IT IS NOT COMPARED ON THIS RUN AT ALL: the PostgreSQL side answers 500 on all three report routes (the MongoDB-only `isSet` filter), so these four values exist on the MongoDB side only. Tagged so that the day the 500 is fixed, a difference here is reported as money.",
+      "routes": "/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary"
+    },
+    {
+      "pointer": "/data/metrics/totalUnits",
+      "class": "not-money",
+      "sample": "6",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary"
+    },
+    {
+      "pointer": "/data/metrics/totalUsers",
+      "class": "not-money",
+      "sample": "0",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary"
+    },
+    {
+      "pointer": "/data/metrics/unitsByOccupancy/ownerOccupied",
+      "class": "not-money",
+      "sample": "0",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary"
+    },
+    {
+      "pointer": "/data/metrics/unitsByOccupancy/rented",
+      "class": "not-money",
+      "sample": "1",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary"
+    },
+    {
+      "pointer": "/data/metrics/unitsByOccupancy/vacant",
+      "class": "not-money",
+      "sample": "5",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary"
+    },
+    {
+      "pointer": "/data/metrics/unitsByStatus/AVAILABLE",
+      "class": "not-money",
+      "sample": "5",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary"
+    },
+    {
+      "pointer": "/data/metrics/unitsByStatus/OCCUPIED",
+      "class": "not-money",
+      "sample": "1",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary"
+    },
+    {
+      "pointer": "/data/metrics/usersByRole/ADMIN",
+      "class": "not-money",
+      "sample": "0",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary"
+    },
+    {
+      "pointer": "/data/metrics/usersByRole/GLOBAL_ADMIN",
+      "class": "not-money",
+      "sample": "0",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary"
+    },
+    {
+      "pointer": "/data/metrics/usersByRole/MANAGER",
+      "class": "not-money",
+      "sample": "0",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary"
+    },
+    {
+      "pointer": "/data/metrics/usersByRole/PROPERTY_OWNER",
+      "class": "not-money",
+      "sample": "0",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary"
+    },
+    {
+      "pointer": "/data/metrics/usersByRole/TENANT",
+      "class": "not-money",
+      "sample": "0",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary"
+    },
+    {
+      "pointer": "/data/month",
+      "class": "not-money",
+      "sample": "8",
+      "why": "The calendar period of a payroll run: Payroll.month (1-12) and Payroll.year. Int columns, not amounts.",
+      "routes": "/api/v1/admin/hrm/payrolls/:payrollId"
+    },
+    {
+      "pointer": "/data/netSalary",
+      "class": "derived-money",
+      "sample": "500",
+      "why": "PayrollLine.netSalary - MONEY / Payslip.netSalary - MONEY",
+      "routes": "/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId /api/v1/admin/hrm/payslips/:payslipId"
+    },
+    {
+      "pointer": "/data/payroll/month",
+      "class": "not-money",
+      "sample": "8",
+      "why": "The calendar period of a payroll run: Payroll.month (1-12) and Payroll.year. Int columns, not amounts.",
+      "routes": "/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId /api/v1/admin/hrm/payslips/:payslipId"
+    },
+    {
+      "pointer": "/data/payroll/year",
+      "class": "not-money",
+      "sample": "2026",
+      "why": "The calendar period of a payroll run: Payroll.month (1-12) and Payroll.year. Int columns, not amounts.",
+      "routes": "/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId /api/v1/admin/hrm/payslips/:payslipId"
+    },
+    {
+      "pointer": "/data/payrollLine/advanceDeduction",
+      "class": "derived-money",
+      "sample": "0",
+      "why": "PayrollLine.advanceDeduction - MONEY / Payslip.advanceDeduction - MONEY",
+      "routes": "/api/v1/admin/hrm/payslips/:payslipId"
+    },
+    {
+      "pointer": "/data/payrollLine/allowanceBreakdown/[]/amount",
+      "class": "derived-money",
+      "sample": "50",
+      "why": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY",
+      "routes": "/api/v1/admin/hrm/payslips/:payslipId"
+    },
+    {
+      "pointer": "/data/payrollLine/basicSalary",
+      "class": "derived-money",
+      "sample": "450",
+      "why": "PayrollLine.basicSalary - MONEY / Payslip.basicSalary - MONEY / SalaryStructure.basicSalary - MONEY",
+      "routes": "/api/v1/admin/hrm/payslips/:payslipId"
+    },
+    {
+      "pointer": "/data/payrollLine/grossSalary",
+      "class": "derived-money",
+      "sample": "500",
+      "why": "PayrollLine.grossSalary - MONEY / Payslip.grossSalary - MONEY / SalaryStructure.grossSalary - MONEY",
+      "routes": "/api/v1/admin/hrm/payslips/:payslipId"
+    },
+    {
+      "pointer": "/data/payrollLine/netSalary",
+      "class": "derived-money",
+      "sample": "500",
+      "why": "PayrollLine.netSalary - MONEY / Payslip.netSalary - MONEY",
+      "routes": "/api/v1/admin/hrm/payslips/:payslipId"
+    },
+    {
+      "pointer": "/data/payrollLine/totalAllowances",
+      "class": "derived-money",
+      "sample": "50",
+      "why": "PayrollLine.totalAllowances - MONEY / Payslip.totalAllowances - MONEY",
+      "routes": "/api/v1/admin/hrm/payslips/:payslipId"
+    },
+    {
+      "pointer": "/data/payrollLine/totalDeductions",
+      "class": "derived-money",
+      "sample": "0",
+      "why": "PayrollLine.totalDeductions - MONEY / Payslip.totalDeductions - MONEY",
+      "routes": "/api/v1/admin/hrm/payslips/:payslipId"
+    },
+    {
+      "pointer": "/data/remainingBalance",
+      "class": "derived-money",
+      "sample": "0",
+      "why": "SalaryAdvance.remainingBalance - MONEY",
+      "routes": "/api/v1/admin/hrm/advances/:advanceId"
+    },
+    {
+      "pointer": "/data/serviceChargeOverride",
+      "class": "derived-money",
+      "sample": "10",
+      "why": "RentalProfile.serviceChargeOverride - MONEY / Unit.serviceChargeOverride - MONEY",
+      "routes": "/api/v1/admin/branches/:branchId/units/:unitId"
+    },
+    {
+      "pointer": "/data/summary/active",
+      "class": "not-money",
+      "sample": "0",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/branches/:branchId/users"
+    },
+    {
+      "pointer": "/data/summary/total",
+      "class": "not-money",
+      "sample": "0",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/branches/:branchId/users"
+    },
+    {
+      "pointer": "/data/totalAllowances",
+      "class": "derived-money",
+      "sample": "50",
+      "why": "PayrollLine.totalAllowances - MONEY / Payslip.totalAllowances - MONEY",
+      "routes": "/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId /api/v1/admin/hrm/payslips/:payslipId"
+    },
+    {
+      "pointer": "/data/totalDeductions",
+      "class": "derived-money",
+      "sample": "0",
+      "why": "PayrollLine.totalDeductions - MONEY / Payslip.totalDeductions - MONEY",
+      "routes": "/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId /api/v1/admin/hrm/payslips/:payslipId"
+    },
+    {
+      "pointer": "/data/totalUnits",
+      "class": "not-money",
+      "sample": "6",
+      "why": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount.",
+      "routes": "/api/v1/admin/branches/:branchId"
+    },
+    {
+      "pointer": "/data/year",
+      "class": "not-money",
+      "sample": "2026",
+      "why": "The calendar period of a payroll run: Payroll.month (1-12) and Payroll.year. Int columns, not amounts.",
+      "routes": "/api/v1/admin/hrm/payrolls/:payrollId"
+    },
+    {
+      "pointer": "/data/yearBuilt",
+      "class": "not-money",
+      "sample": "2024",
+      "why": "A physical attribute of a building or unit: which floor, how many floors, how many parking spaces, the year built. Integers that are not amounts.",
+      "routes": "/api/v1/admin/branches/:branchId"
+    }
+  ]
+}

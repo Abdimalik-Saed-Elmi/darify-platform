@@ -246,7 +246,29 @@ async function main() {
     sourceDocs.set(model, docs);
     report.sourceCounts[model] = docs.length;
     await tdb.collection(coll).deleteMany({});
-    if (docs.length) await tdb.collection(coll).insertMany(docs);
+    /*
+     * THE COPY KEEPS ITS BSON TYPES (m2-hrm-branches, 26 Nov 2026 - measured, and it was wrong in
+     * every lane that took this migrator). Reading with the driver's defaults turns a BSON double
+     * into a JS number and a BSON long into a JS number, and writing a whole-valued JS number back
+     * stores a BSON int32. So `Allowance.amount: 50.0` (double) landed in the lane's MongoDB as
+     * `50` (int), and `Payroll.year: Long(2026)` as int - on every money Float holding a whole
+     * amount. MongoDB's own `dbHash` said so: 38 of this lane's 59 collections hashed differently
+     * from the source they were "copied" from, with equal document counts. Nothing a Prisma read
+     * returns changes, which is why no comparator saw it; but "the MongoDB side is the source" was
+     * not true, and it is the side every money comparison is measured against.
+     *
+     * So the documents that are WRITTEN are read a second time with `promoteValues: false`, which
+     * hands back Double / Int32 / Long wrappers that serialise to exactly the type they came from.
+     * `docs` (promoted) is still what the PostgreSQL transform reads. run-hrm-branches.sh asserts
+     * the result with dbHash: every copied collection must hash equal to its source.
+     */
+    const typed = await sdb
+      .collection(coll)
+      .find({}, { promoteValues: false, promoteLongs: false, promoteBuffers: false })
+      .sort({ _id: 1 })
+      .toArray();
+    if (typed.length !== docs.length) throw new Error(`the source moved under the copy: ${model} read ${docs.length} then ${typed.length}`);
+    if (typed.length) await tdb.collection(coll).insertMany(typed);
     const back = await tdb.collection(coll).countDocuments();
     report.mongoSide.counts[model] = back;
     if (back !== docs.length) throw new Error(`the MongoDB side did not land: ${model} copied ${docs.length} and reads back ${back}`);

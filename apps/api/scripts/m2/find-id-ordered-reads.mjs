@@ -42,7 +42,7 @@ if (!fs.existsSync(SRC)) {
  * The handler and service files behind this lane's 27 read routes, NAMED rather than globbed, so a
  * file that moves shows up as a missing line here instead of as a quietly smaller survey.
  */
-const FILES = [
+const DEFAULT_FILES = [
   'controller/admin/accounting/AccountingController.ts',
   'controller/admin/expense/ExpenseController.ts',
   'services/books/accounting.service.ts',
@@ -53,6 +53,9 @@ const FILES = [
   'services/financial/payment-split.service.ts',
   'services/books/ports/subledger-port.ts',
 ];
+// M2_ID_ORDER_FILES (comma-separated, relative to src/) names another lane's files; unset, this is
+// the accounting lane's survey exactly as it was.
+const FILES = process.env.M2_ID_ORDER_FILES ? process.env.M2_ID_ORDER_FILES.split(',').map((x) => x.trim()).filter(Boolean) : DEFAULT_FILES;
 
 /*
  * The text of the `orderBy` value starting at `from`, balanced across {} and [].

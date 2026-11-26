@@ -74,6 +74,31 @@ for N in 1 2; do
   say "run $N applied and measured"
 done
 
+# -- 2b. THE MONGODB SIDE IS THE SOURCE, BYTE FOR BYTE, asserted by MongoDB's own dbHash --------
+# Every collection this lane copied must hash equal to the same collection in the source. A copy
+# that changed a BSON type (double -> int32) keeps its counts and fails here.
+AB_MONGO_URL="${M2_SOURCE_MONGO_URL%/}/$M2_SOURCE_MONGO_DB" node "$(winpath "$HERE/measure-mongo-side.mjs")" > "$OUT/07-mongo-source.txt" 2> "$OUT/07-mongo-source.err"
+rc=$?
+[ "$rc" -eq 0 ] || cannot "could not measure the source MongoDB (exit $rc); see $OUT/07-mongo-source.err"
+AB_MONGO_URL="${M2_LANE_MONGO_DB_URL:-mongodb://127.0.0.1:27223/$M2_MONGO_DB?replicaSet=m2hb&directConnection=true}" node "$(winpath "$HERE/measure-mongo-side.mjs")" > "$OUT/07-mongo-lane.txt" 2> "$OUT/07-mongo-lane.err"
+rc=$?
+[ "$rc" -eq 0 ] || cannot "could not measure the lane MongoDB (exit $rc); see $OUT/07-mongo-lane.err"
+node -e '
+const fs = require("fs");
+const rd = (f) => new Map(fs.readFileSync(f, "utf8").split(/\r?\n/).filter((l) => l && l[0] !== "#").map((l) => { const p = l.split("|"); return [p[0], p[1] + "|" + p[2]]; }));
+const src = rd(process.argv[1]), lane = rd(process.argv[2]);
+let bad = 0;
+if (!lane.size) { console.error("MONGO-COPY: the lane database holds no collections"); process.exit(1); }
+for (const [name, v] of lane) {
+  if (src.get(name) !== v) { console.error("MONGO-COPY: " + name + " lane=" + v + " source=" + src.get(name)); bad++; }
+}
+console.log(lane.size + " lane collection(s), " + (lane.size - bad) + " hash equal to the source (dbHash, computed inside MongoDB)");
+process.exit(bad === 0 ? 0 : 1);
+' "$(winpath "$OUT/07-mongo-source.txt")" "$(winpath "$OUT/07-mongo-lane.txt")" > "$OUT/07-mongo-copy.txt" 2>&1
+rc=$?
+[ "$rc" -eq 0 ] || fail "the lane's MongoDB side is not a byte copy of the source; see $OUT/07-mongo-copy.txt"
+say "mongo copy: $(tail -1 "$OUT/07-mongo-copy.txt")"
+
 # -- 3. the verdict -------------------------------------------------------------------
 cmp -s "$OUT/05-measure1.txt" "$OUT/05-measure2.txt"
 rc=$?

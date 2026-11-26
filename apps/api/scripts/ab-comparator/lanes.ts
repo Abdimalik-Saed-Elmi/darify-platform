@@ -863,6 +863,8 @@ const m2HrmBranches: Lane = {
     "MaintenanceRequest",
     "StaffAssignment",
     "Facility",
+    // Named by a resolve-id rule (/data/documents/[]/id on the single-branch read), not by a template.
+    "Document",
     "Designation",
     "Allowance",
     "Deduction",

@@ -1,0 +1,102 @@
+# 95 numeric pointer(s) across 28 route(s); 2 TAGGED money, 93 untagged
+state|pointer|sample|route(s)
+untagged|/data/[]/_count/lines|5|/api/v1/admin/hrm/payrolls
+untagged|/data/[]/_count/payslips|5|/api/v1/admin/hrm/payrolls
+untagged|/data/[]/advanceDeduction|0|/api/v1/admin/hrm/payslips
+untagged|/data/[]/allowanceBreakdown/[]/amount|50|/api/v1/admin/hrm/payslips
+untagged|/data/[]/allowances/[]/allowance/amount|50|/api/v1/admin/hrm/salary-structures
+untagged|/data/[]/amount|100|/api/v1/admin/hrm/advances /api/v1/admin/hrm/allowances
+untagged|/data/[]/basicSalary|180|/api/v1/admin/hrm/payslips /api/v1/admin/hrm/salary-structures
+untagged|/data/[]/floorNumber|1|/api/v1/admin/branches/:branchId/units
+untagged|/data/[]/floors|3|/api/v1/admin/branches
+untagged|/data/[]/grossSalary|180|/api/v1/admin/hrm/payslips /api/v1/admin/hrm/salary-structures
+untagged|/data/[]/metrics/activeUsers|0|/api/v1/admin/branches
+untagged|/data/[]/metrics/propertyOwners|1|/api/v1/admin/branches
+untagged|/data/[]/metrics/totalUnits|6|/api/v1/admin/branches
+untagged|/data/[]/metrics/totalUsers|0|/api/v1/admin/branches
+untagged|/data/[]/metrics/totalWarehouses|0|/api/v1/admin/branches
+untagged|/data/[]/month|10|/api/v1/admin/hrm/payrolls
+untagged|/data/[]/netSalary|180|/api/v1/admin/hrm/payslips
+untagged|/data/[]/parkingSpaces|10|/api/v1/admin/branches
+untagged|/data/[]/payroll/month|8|/api/v1/admin/hrm/payslips
+untagged|/data/[]/payroll/year|2026|/api/v1/admin/hrm/payslips
+untagged|/data/[]/payrollLine/advanceDeduction|0|/api/v1/admin/hrm/payslips
+untagged|/data/[]/payrollLine/allowanceBreakdown/[]/amount|50|/api/v1/admin/hrm/payslips
+untagged|/data/[]/payrollLine/basicSalary|180|/api/v1/admin/hrm/payslips
+untagged|/data/[]/payrollLine/grossSalary|180|/api/v1/admin/hrm/payslips
+untagged|/data/[]/payrollLine/netSalary|180|/api/v1/admin/hrm/payslips
+untagged|/data/[]/payrollLine/totalAllowances|0|/api/v1/admin/hrm/payslips
+untagged|/data/[]/payrollLine/totalDeductions|0|/api/v1/admin/hrm/payslips
+untagged|/data/[]/remainingBalance|0|/api/v1/admin/hrm/advances
+MONEY|/data/[]/serviceChargeOverride|10|/api/v1/admin/branches/:branchId/units
+untagged|/data/[]/totalAllowances|0|/api/v1/admin/hrm/payslips
+untagged|/data/[]/totalDeductions|0|/api/v1/admin/hrm/payslips
+untagged|/data/[]/totalUnits|6|/api/v1/admin/branches
+untagged|/data/[]/year|2026|/api/v1/admin/hrm/payrolls
+untagged|/data/[]/yearBuilt|2024|/api/v1/admin/branches
+untagged|/data/advanceDeduction|0|/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId /api/v1/admin/hrm/payslips/:payslipId
+untagged|/data/allowanceBreakdown/[]/amount|50|/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId /api/v1/admin/hrm/payslips/:payslipId
+untagged|/data/allowances/[]/allowance/amount|50|/api/v1/admin/hrm/salary-structures/:structureId
+untagged|/data/amount|100|/api/v1/admin/hrm/advances/:advanceId /api/v1/admin/hrm/allowances/:allowanceId
+untagged|/data/basicSalary|450|/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId /api/v1/admin/hrm/payslips/:payslipId /api/v1/admin/hrm/salary-structures/:structureId
+untagged|/data/branch/floors|3|/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary
+untagged|/data/building/floors|3|/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary
+untagged|/data/documents/[]/fileSize|138901|/api/v1/admin/branches/:branchId
+untagged|/data/floorNumber|1|/api/v1/admin/branches/:branchId/units/:unitId
+untagged|/data/floors|3|/api/v1/admin/branches/:branchId
+untagged|/data/grossSalary|500|/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId /api/v1/admin/hrm/payslips/:payslipId /api/v1/admin/hrm/salary-structures/:structureId
+untagged|/data/lines/[]/advanceDeduction|0|/api/v1/admin/hrm/payrolls/:payrollId
+untagged|/data/lines/[]/allowanceBreakdown/[]/amount|50|/api/v1/admin/hrm/payrolls/:payrollId
+untagged|/data/lines/[]/basicSalary|450|/api/v1/admin/hrm/payrolls/:payrollId
+untagged|/data/lines/[]/grossSalary|500|/api/v1/admin/hrm/payrolls/:payrollId
+untagged|/data/lines/[]/netSalary|500|/api/v1/admin/hrm/payrolls/:payrollId
+untagged|/data/lines/[]/totalAllowances|50|/api/v1/admin/hrm/payrolls/:payrollId
+untagged|/data/lines/[]/totalDeductions|0|/api/v1/admin/hrm/payrolls/:payrollId
+untagged|/data/metrics/activeUsers|0|/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary
+untagged|/data/metrics/collectionRateMTD|1|/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary
+untagged|/data/metrics/leasesActive|1|/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary
+untagged|/data/metrics/maintenanceOpen|0|/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary
+untagged|/data/metrics/maintenanceTotal|0|/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary
+untagged|/data/metrics/occupancyRate|0.167|/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary
+untagged|/data/metrics/outstanding|0|/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary
+untagged|/data/metrics/overdueAmount|0|/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary
+untagged|/data/metrics/overdueCount|0|/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary
+untagged|/data/metrics/rentCollectedMTD|2605|/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary
+untagged|/data/metrics/rentExpectedMTD|2605|/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary
+untagged|/data/metrics/totalUnits|6|/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary
+untagged|/data/metrics/totalUsers|0|/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary
+untagged|/data/metrics/unitsByOccupancy/ownerOccupied|0|/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary
+untagged|/data/metrics/unitsByOccupancy/rented|1|/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary
+untagged|/data/metrics/unitsByOccupancy/vacant|5|/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary
+untagged|/data/metrics/unitsByStatus/AVAILABLE|5|/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary
+untagged|/data/metrics/unitsByStatus/OCCUPIED|1|/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary
+untagged|/data/metrics/usersByRole/ADMIN|0|/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary
+untagged|/data/metrics/usersByRole/GLOBAL_ADMIN|0|/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary
+untagged|/data/metrics/usersByRole/MANAGER|0|/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary
+untagged|/data/metrics/usersByRole/PROPERTY_OWNER|0|/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary
+untagged|/data/metrics/usersByRole/TENANT|0|/api/v1/admin/branches/:branchId/report /api/v1/admin/branches/:branchId/reports /api/v1/admin/branches/:branchId/reports/summary
+untagged|/data/month|8|/api/v1/admin/hrm/payrolls/:payrollId
+untagged|/data/netSalary|500|/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId /api/v1/admin/hrm/payslips/:payslipId
+untagged|/data/payroll/month|8|/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId /api/v1/admin/hrm/payslips/:payslipId
+untagged|/data/payroll/year|2026|/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId /api/v1/admin/hrm/payslips/:payslipId
+untagged|/data/payrollLine/advanceDeduction|0|/api/v1/admin/hrm/payslips/:payslipId
+untagged|/data/payrollLine/allowanceBreakdown/[]/amount|50|/api/v1/admin/hrm/payslips/:payslipId
+untagged|/data/payrollLine/basicSalary|450|/api/v1/admin/hrm/payslips/:payslipId
+untagged|/data/payrollLine/grossSalary|500|/api/v1/admin/hrm/payslips/:payslipId
+untagged|/data/payrollLine/netSalary|500|/api/v1/admin/hrm/payslips/:payslipId
+untagged|/data/payrollLine/totalAllowances|50|/api/v1/admin/hrm/payslips/:payslipId
+untagged|/data/payrollLine/totalDeductions|0|/api/v1/admin/hrm/payslips/:payslipId
+untagged|/data/remainingBalance|0|/api/v1/admin/hrm/advances/:advanceId
+MONEY|/data/serviceChargeOverride|10|/api/v1/admin/branches/:branchId/units/:unitId
+untagged|/data/summary/active|0|/api/v1/admin/branches/:branchId/users
+untagged|/data/summary/total|0|/api/v1/admin/branches/:branchId/users
+untagged|/data/totalAllowances|50|/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId /api/v1/admin/hrm/payslips/:payslipId
+untagged|/data/totalDeductions|0|/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId /api/v1/admin/hrm/payslips/:payslipId
+untagged|/data/totalUnits|6|/api/v1/admin/branches/:branchId
+untagged|/data/year|2026|/api/v1/admin/hrm/payrolls/:payrollId
+untagged|/data/yearBuilt|2024|/api/v1/admin/branches/:branchId
+#
+# An untagged pointer is a NUMBER. Only a reader can say whether it is MONEY: a count, a
+# page, a day count and a version are numbers too. Each one that IS money belongs in
+# ACCOUNTING_MONEY_POINTERS with the reason it has no verdict of its own - which, for a
+# computed total, is that it exists in no column.
