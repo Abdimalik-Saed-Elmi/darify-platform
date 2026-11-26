@@ -1,0 +1,85 @@
+{
+  "gate": "judge-moved-classes --prove",
+  "cases": 13,
+  "asWanted": 13,
+  "results": [
+    {
+      "what": "an index-keyed class reproduced in both runs is INDEX_KEYED",
+      "want": "INDEX_KEYED",
+      "got": "INDEX_KEYED",
+      "ok": true
+    },
+    {
+      "what": "a different foundSha in run 2 is NONDETERMINISTIC and never INDEX_KEYED",
+      "want": "NONDETERMINISTIC",
+      "got": "NONDETERMINISTIC",
+      "ok": true
+    },
+    {
+      "what": "a class missing from run 2 is NONDETERMINISTIC, not a pass",
+      "want": "NONDETERMINISTIC",
+      "got": "NONDETERMINISTIC",
+      "ok": true
+    },
+    {
+      "what": "ONE undeclared difference outranks every moved class",
+      "want": "NOT_THE_DECLARATION",
+      "got": "NOT_THE_DECLARATION",
+      "ok": true
+    },
+    {
+      "what": "an uncompared read route outranks it too",
+      "want": "NOT_THE_DECLARATION",
+      "got": "NOT_THE_DECLARATION",
+      "ok": true
+    },
+    {
+      "what": "a plan for a route not served outranks it too",
+      "want": "NOT_THE_DECLARATION",
+      "got": "NOT_THE_DECLARATION",
+      "ok": true
+    },
+    {
+      "what": "a member key with NO index is UNEXPLAINED - the negative control",
+      "want": "UNEXPLAINED",
+      "got": "UNEXPLAINED",
+      "ok": true
+    },
+    {
+      "what": "one of two classes not index-keyed is UNEXPLAINED, not a majority vote",
+      "want": "UNEXPLAINED",
+      "got": "UNEXPLAINED",
+      "ok": true
+    },
+    {
+      "what": "a class with NO recorded members is UNEXPLAINED: an empty list satisfies 'every' vacuously",
+      "want": "UNEXPLAINED",
+      "got": "UNEXPLAINED",
+      "ok": true
+    },
+    {
+      "what": "no class moved at all is UNEXPLAINED and never INDEX_KEYED",
+      "want": "UNEXPLAINED",
+      "got": "UNEXPLAINED",
+      "ok": true
+    },
+    {
+      "what": "two different lanes CANNOT ANSWER",
+      "want": "CANNOT ANSWER",
+      "got": "CANNOT ANSWER",
+      "ok": true
+    },
+    {
+      "what": "a report with no judgement CANNOT ANSWER",
+      "want": "CANNOT ANSWER",
+      "got": "CANNOT ANSWER",
+      "ok": true
+    },
+    {
+      "what": "classesChanged that is not an array CANNOT ANSWER",
+      "want": "CANNOT ANSWER",
+      "got": "CANNOT ANSWER",
+      "ok": true
+    }
+  ]
+}

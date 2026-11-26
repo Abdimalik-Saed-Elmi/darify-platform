@@ -1,0 +1,45 @@
+      recorded 19 member(s), membersSha 0981ec20cac3113739393f78f91d87c0f62ddf3b2e767a047eb125da8e08eaad
+      found    18 member(s), membersSha cfe724351242018ba733b761feaaf3190abbc5950d03e88a176c130b69047ee3
+  GET /api/v1/manager/financial/invoices /data/[]/tenantId
+      recorded 19 member(s), membersSha 8ea17f88d958c1fa1fd13a52c96bd1182ab903a125ba407797f04be489ff2f4e
+      found    18 member(s), membersSha 87b78a781cfb9e89b5f2b39e2f426189d6c5394bff637f18f4385b246643efd6
+  GET /api/v1/manager/financial/invoices /data/[]/totalAmount
+      recorded 18 member(s), membersSha 7797d493b7d4f263d3886414f994b694df1bbaca896b0b0ad5fa85e97ad87f11
+      found    18 member(s), membersSha ed132087f3112a95928e4c32f2a6d0abca6d4cf1b0ef197fc71863fac83d1635
+  GET /api/v1/manager/financial/invoices /data/[]/unit/id
+      recorded 19 member(s), membersSha 78d0b88e375f94ec3aa4c7b2574c73b99ddc7f37ee850d3b46d836fe8e4e3232
+      found    18 member(s), membersSha 45b309f611ab8af3eac912a41bbbf053ddc15d1302709a0382ad269f2a094ad6
+  GET /api/v1/manager/financial/invoices /data/[]/unit/unitNumber
+      recorded 19 member(s), membersSha 3add70ce9dd8461255404cd699ec4a495cd51d1150c0021a900eaf618b47b697
+      found    18 member(s), membersSha 8ca51af8fcd61f29ffc53832d371dd47b82c20aa883c509a381fe931465e690d
+  GET /api/v1/manager/financial/invoices /data/[]/unitId
+      recorded 19 member(s), membersSha 0d9563da5b7ad0f3f1235e60c5bea2eef4619b2e047556c89b072363dae4c62a
+      found    18 member(s), membersSha c1b46e1cf9ad124b9f3639cb45df76ad2e3a13c3e503f126f70a1c3457b25642
+  GET /api/v1/manager/financial/invoices /data/[]/updatedAt
+      recorded 19 member(s), membersSha 43abbf89142efea8b0cf8fe51fe5a233c40d05e48851c93015266acef14d222b
+      found    18 member(s), membersSha 209b7d7afa93a81c70b16ed793f9d2cbb42652ffde9c7f4e4e6e7ce348c875e5
+  GET /api/v1/manager/financial/invoices /data/[]/utilityCharges/[]
+      recorded 3 member(s), membersSha 8909dcf66f9ce8cef1efc7bb4301244c6a4df6ae9a9e21632077fba88e94e617
+      found    4 member(s), membersSha 523cdd0dcbca3fea19a6dec2841bdfadaa95b35f877c97df2de46b98fdfd45db
+  GET /api/v1/manager/financial/invoices /data/[]/utilityCharges/[]/amount
+      recorded 20 member(s), membersSha e35b57de59b1edad7d6d5bec94dcce9c72d949a5327db53966d6dd66653add7c
+      found    19 member(s), membersSha 2a5c1b83553f853b6735cf170ad207a00107042efd6a24c52a09549a26a0c58f
+  GET /api/v1/manager/financial/invoices /data/[]/utilityCharges/[]/currentReading
+      recorded 20 member(s), membersSha 23d71b973f582753c482f734ecb1844fdbc5ede06cc2f9cc45a3f75cc56c61a4
+      found    19 member(s), membersSha 32d396fef0ab138414d4696912ae2d4760bdc91ad853f5f48921c55cd682127f
+  GET /api/v1/manager/financial/invoices /data/[]/utilityCharges/[]/previousReading
+      recorded 20 member(s), membersSha e21a6f487d2872543c577b4ced428efbb3b9f72f9a966ef8bff02dd0c52eb43a
+      found    19 member(s), membersSha 5323762ae125a0e84d99e0a3dc83c67a985c7ff6d8b856db016183c1fd1388c2
+  GET /api/v1/manager/financial/invoices /data/[]/utilityCharges/[]/unitsUsed
+      recorded 20 member(s), membersSha de8109aa6f3a16ecf609e90c5a78c3c7a5b864b87da3e61be61dafa03489fd00
+      found    19 member(s), membersSha 940f029be1c83789b6891bff424a71ecacac635e5adede33811ce7a5d17c1856
+  GET /api/v1/manager/financial/invoices /data/[]/utilityCharges/length
+      recorded 3 member(s), membersSha 78c8ecdc1f5d52f6961831009c033d88d5353e5317901c72e2a62709d1c065ff
+      found    4 member(s), membersSha 6a09b26abbe60401915864ad0f64bd8f71caab494f4ac74d323e2f9ab3067264
+  GET /api/v1/manager/financial/invoices /data/[]/waterAmount
+      recorded 10 member(s), membersSha 4667f9bd08585934bef60d74e13894cee36e279f2ef5cddb0015f5ba08ae0503
+      found    11 member(s), membersSha 050aedf80f3016a0a68ab5619ca65ae4d5eb8271f49476204483b41385b569e5
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (0 undeclared, 0 stale, 0 changed, 0 unhashed, 40 class(es) moved, 0 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)

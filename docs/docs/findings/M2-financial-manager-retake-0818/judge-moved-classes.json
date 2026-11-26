@@ -1,0 +1,21 @@
+{
+  "verdict": "UNEXPLAINED",
+  "lane": "m2-financial-manager",
+  "movedClasses": 40,
+  "movedClassesRun2": 40,
+  "undeclared": 0,
+  "unplanned": 0,
+  "foreign": 0,
+  "reproducedAcrossRuns": 40,
+  "notReproduced": [],
+  "indexKeyed": 39,
+  "notIndexKeyed": [
+    "GET /api/v1/manager/financial/invoices /data/(order)"
+  ],
+  "routes": {
+    "/api/v1/manager/financial/invoices": 40
+  },
+  "grew": 12,
+  "shrank": 24,
+  "sameCountDifferentContent": 4
+}
