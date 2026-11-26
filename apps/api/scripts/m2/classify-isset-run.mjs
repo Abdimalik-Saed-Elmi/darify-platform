@@ -112,7 +112,9 @@ for (const p of report.perRequest) {
       if (!eq(lrest, rrest)) why.push(`${r.invoiceNumber} differs in a field other than id`);
       if (legacyOf.get(rid) !== lid) why.push(`${r.invoiceNumber}: PostgreSQL id ${rid} is not the row imported from ${lid}`);
     }
-    if (why.length === 0) R.differences["ROW-ORDER-AMONG-TIES"] += diffs.length;
+    // Same rows in the SAME order: what is left is the ids, not an order.
+    const sameOrder = eq(L.rows.map((r) => r.invoiceNumber), Rt.rows.map((r) => r.invoiceNumber));
+    if (why.length === 0) R.differences[sameOrder ? "SAME-RECORD-ID" : "ROW-ORDER-AMONG-TIES"] += diffs.length;
     else {
       bad = diffs.length;
       R.unclassified.push({ request: p.name, why: why.slice(0, 10) });
@@ -131,11 +133,23 @@ for (const p of report.perRequest) {
   unclassified += bad;
 }
 
+// Routes OUTSIDE the eight whose two sides did not answer the same status. Not classified here; listed
+// so a summary of the eight cannot be read as a summary of the run.
+const outsideTheEight = {};
+for (const p of report.perRequest) {
+  const name = p.route.replace(PREFIX, "");
+  if (EIGHT.includes(name) || p.status[0] === p.status[1]) continue;
+  const o = (outsideTheEight[name] = outsideTheEight[name] || { requestsWithDifferentStatus: 0, statuses: {} });
+  o.requestsWithDifferentStatus += 1;
+  o.statuses[p.status.join("/")] = (o.statuses[p.status.join("/")] || 0) + 1;
+}
+
 const out = {
   note: "COMPUTED by scripts/m2/classify-isset-run.mjs from the comparator report and bodies named in `from`. A DESCRIPTION FOR A REVIEWER, NOT A VERDICT: the comparator's own verdict on this run is in `comparatorVerdict` and these differences are undeclared.",
   from: { report: path.basename(REPORT), comparatorVerdict: report.verdict, takenAt: report.takenAt, moneyComparedExactly: report.money?.comparedExactly, epsilonUsed: report.money?.epsilonUsed },
   postgresRowsWithALegacyId: legacyOf.size,
   routes,
+  outsideTheEightWithDifferentStatus: outsideTheEight,
   unclassifiedDifferences: unclassified,
   verdict: unclassified === 0 ? "EVERY-DIFFERENCE-CLASSIFIED" : "UNCLASSIFIED-DIFFERENCES",
 };

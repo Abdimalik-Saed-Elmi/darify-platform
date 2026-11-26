@@ -35,8 +35,8 @@
       "requestsDifferingOnlyByClassifiedDifferences": 12,
       "still500": 0,
       "differences": {
-        "SAME-RECORD-ID": 0,
-        "ROW-ORDER-AMONG-TIES": 6422,
+        "SAME-RECORD-ID": 1,
+        "ROW-ORDER-AMONG-TIES": 6421,
         "STILL-500": 0,
         "UNCLASSIFIED": 0
       },
@@ -139,6 +139,20 @@
         "UNCLASSIFIED": 0
       },
       "unclassified": []
+    }
+  },
+  "outsideTheEightWithDifferentStatus": {
+    "utility-profit": {
+      "requestsWithDifferentStatus": 8,
+      "statuses": {
+        "200/500": 8
+      }
+    },
+    "communication/sms-by-building": {
+      "requestsWithDifferentStatus": 1,
+      "statuses": {
+        "500/200": 1
+      }
     }
   },
   "unclassifiedDifferences": 0,
