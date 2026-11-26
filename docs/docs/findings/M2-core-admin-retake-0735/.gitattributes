@@ -1,0 +1,6 @@
+# Preserved evidence: kept byte-for-byte so the sha256 in the finding is the sha256 of the
+# blob git holds. A line-ending conversion would move the hash and the claim with it.
+* -text
+# linguist: this directory is preserved tool output, not source.
+*.json linguist-generated=true
+*.txt linguist-generated=true

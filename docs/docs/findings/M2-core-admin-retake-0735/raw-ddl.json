@@ -1,0 +1,24 @@
+{
+  "verdict": "PASS",
+  "ddl": "C:\\dev\\sukaan-wt\\m2-core-admin\\apps\\api\\prisma\\migrations-postgres\\0002_raw_ddl_prisma_cannot_express.sql",
+  "ddlSha256": "d8d5021d6ccec2afec121be7a9edcf42aeddeca6bb008b25675facb10899f5a9",
+  "exceptionsFile": "C:\\dev\\sukaan-wt\\m2-core-admin\\apps\\api\\scripts\\postgres-boot\\raw-ddl-exceptions.json",
+  "dryRun": false,
+  "counts": {
+    "statements": 54,
+    "applied": 53,
+    "declaredSkip": 1,
+    "failed": 0,
+    "staleExceptions": 0
+  },
+  "declaredSkips": [
+    {
+      "name": "DROP INDEX \"subscription_feature_definition_feature_key_key\"",
+      "sha256": "53b0df4fb43470faf8e96ac77b0e6939ac5e9483c7ee7aa52f85c2255392baf1",
+      "reason": "PostgreSQL refuses it: `2BP01 cannot drop index subscription_feature_definition_feature_key_key because other objects depend on it; DETAIL: constraint subscription_plan_feature_feature_key_fkey on table subscription_plan_feature depends on index subscription_feature_definition_feature_key_key`. The index is the UNIQUE index a foreign key references, and PostgreSQL requires a NON-PARTIAL unique index on a referenced column. So this one of the 18 partial-unique rewrites cannot be done the way the other 17 are, and it is skipped rather than forced with CASCADE, which would silently delete a real foreign key.",
+      "finding": "A FINDING ABOUT THE GENERATED SQL, for ticket 20 and the translator. 0002 rewrites 18 `@unique` constraints into partial unique indexes over live rows (`WHERE is_deleted = false`) by dropping the full unique index first. One of the 18 is the TARGET of a relation: SubscriptionPlanFeature.featureKey -> SubscriptionFeatureDefinition.featureKey, which 0001 emits as `subscription_plan_feature_feature_key_fkey` (0001_prisma_baseline.sql:5709) referencing the unique index at 0001_prisma_baseline.sql:4347. A partial unique index cannot support a foreign key reference, so the two requirements are in genuine conflict and a generator cannot resolve it alone. The state the database is left in: BOTH indexes present - the full `subscription_feature_definition_feature_key_key` (kept, because the FK needs it) and the partial `subscription_feature_definition_feature_key_live_key` (the second statement of the pair applied). That is stricter than intended, not looser: a soft-deleted SubscriptionFeatureDefinition still occupies its featureKey, so the undelete case ticket 20 exists for does not work for this one key. Three ways out, for whoever owns ticket 20: (a) accept the full unique constraint here and record that this featureKey is never soft-deleted; (b) make the FK reference the definition's `id` rather than its `featureKey`, which removes the conflict at its root; (c) drop the FK and enforce the reference in application code, which is worse than both."
+    }
+  ],
+  "failures": [],
+  "staleExceptions": []
+}
