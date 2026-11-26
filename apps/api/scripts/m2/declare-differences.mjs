@@ -97,7 +97,22 @@ if (unmatched.length || stale.length) {
 }
 
 const total = Object.values(expected.classes).reduce((a, c) => a + c.members, 0);
-expected.note =
+/*
+ * M2 worker `m2-reports-manager`: the note below named `m2-accounting`'s lane, date and databases
+ * as literals, so a second lane using this tool would have stamped another lane's provenance onto
+ * its own declaration. A reasons file may now carry `recordedAgainst` (the lane's own sentence about
+ * where the declaration was recorded); when it does, the note is built from it. Without it the note
+ * is the m2-accounting sentence this tool was taken with.
+ */
+expected.note = reasons.recordedAgainst
+  ? `THE A/B COMPARATOR'S DECLARED DIFFERENCES - ${reasons.recordedAgainst.lane}. ${Object.keys(expected.classes).length} ` +
+    `class(es), ${total} difference(s), from ${new Set(reasons.rules.map((r) => r.name)).size} CAUSE(S) written as ${reasons.rules.length} ` +
+    `per-route reason(s), each written by hand and each class pinned by ` +
+    `membersSha (the sha256 of its members' sorted key|contentSha lines). A class that gains a member, loses one, or whose content ` +
+    `changes anywhere fails the run and the report names both hashes. EVERY CLASS HERE NEEDS A REVIEWER: a declared difference is not ` +
+    `a PASS - somebody decided the difference was acceptable, and that is a human verdict again. RECORDED AGAINST: ` +
+    `${reasons.recordedAgainst.where}`
+  :
   `THE A/B COMPARATOR'S DECLARED DIFFERENCES — M2 lane m2-accounting, 25 November 2026. ${Object.keys(expected.classes).length} ` +
   `class(es), ${total} difference(s), from ${reasons.rules.length} CAUSES, each with a reason written by hand and each pinned by ` +
   `membersSha (the sha256 of its members' sorted key|contentSha lines). A class that gains a member, loses one, or whose content ` +

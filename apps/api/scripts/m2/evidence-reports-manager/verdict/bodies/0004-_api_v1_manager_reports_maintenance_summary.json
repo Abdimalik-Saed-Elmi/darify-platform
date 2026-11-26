@@ -1,0 +1,80 @@
+{
+ "route": "/api/v1/manager/reports/maintenance-summary",
+ "name": "manager hassan.manager@hamarhomes.test: maintenance-summary",
+ "left": {
+  "url": "/api/v1/manager/reports/maintenance-summary?from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "total": 3,
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    },
+    "byStatus": {
+     "OPEN": 1,
+     "IN_PROGRESS": 1,
+     "COMPLETED": 1,
+     "CANCELLED": 0
+    },
+    "topBuildings": [
+     {
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "name": "Hodan Towers",
+      "count": 2
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e30",
+      "name": "Waberi Heights",
+      "count": 1
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/maintenance-summary?from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "total": 3,
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    },
+    "byStatus": {
+     "OPEN": 1,
+     "IN_PROGRESS": 1,
+     "COMPLETED": 1,
+     "CANCELLED": 0
+    },
+    "topBuildings": [
+     {
+      "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+      "name": "Hodan Towers",
+      "count": 2
+     },
+     {
+      "buildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+      "name": "Waberi Heights",
+      "count": 1
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

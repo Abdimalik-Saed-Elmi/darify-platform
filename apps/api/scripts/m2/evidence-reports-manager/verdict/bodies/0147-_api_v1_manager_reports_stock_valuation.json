@@ -1,0 +1,257 @@
+{
+ "route": "/api/v1/manager/reports/stock-valuation",
+ "name": "manager sahra.manager@hamarhomes.test: stock-valuation ALL as of 2026-11-25",
+ "left": {
+  "url": "/api/v1/manager/reports/stock-valuation?asOf=2026-11-25&kind=ALL",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "asOf": "2026-11-25T21:00:00.996Z",
+    "items": [
+     {
+      "kind": "SUPPLY",
+      "itemId": "6afd593acb73743928a01f43",
+      "name": "Floor cleaner 5 L",
+      "unitName": "piece",
+      "categoryName": "Cleaning",
+      "quantity": 19,
+      "value": 113,
+      "costMissingQuantity": 0,
+      "batches": [
+       {
+        "batchId": "6afd593acb73743928a01f44",
+        "source": "OPENING",
+        "receivedAt": "2026-07-28T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": null,
+        "quantityLeft": 7,
+        "costPerUnit": 5,
+        "costMissing": false,
+        "value": 35
+       },
+       {
+        "batchId": "6afd598df58987cef2a92cf2",
+        "source": "STOCK_IN",
+        "receivedAt": "2026-10-05T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": "Bakaara Hardware Store",
+        "quantityLeft": 12,
+        "costPerUnit": 6.5,
+        "costMissing": false,
+        "value": 78
+       }
+      ]
+     },
+     {
+      "kind": "SUPPLY",
+      "itemId": "6afd5939cb73743928a01f3f",
+      "name": "LED bulb 12W",
+      "unitName": "piece",
+      "categoryName": "Electrical",
+      "quantity": 57,
+      "value": 85.5,
+      "costMissingQuantity": 0,
+      "batches": [
+       {
+        "batchId": "6afd5939cb73743928a01f40",
+        "source": "OPENING",
+        "receivedAt": "2026-07-28T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": null,
+        "quantityLeft": 27,
+        "costPerUnit": 1.5,
+        "costMissing": false,
+        "value": 40.5
+       },
+       {
+        "batchId": "6afd5948f58987cef2a92cdd",
+        "source": "STOCK_IN",
+        "receivedAt": "2026-08-10T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": "Bakaara Hardware Store",
+        "quantityLeft": 30,
+        "costPerUnit": 1.5,
+        "costMissing": false,
+        "value": 45
+       }
+      ]
+     },
+     {
+      "kind": "SUPPLY",
+      "itemId": "6afd5939cb73743928a01f41",
+      "name": "PVC pipe 1/2 inch (3 m)",
+      "unitName": "piece",
+      "categoryName": "Plumbing",
+      "quantity": 48,
+      "value": 150,
+      "costMissingQuantity": 0,
+      "batches": [
+       {
+        "batchId": "6afd5939cb73743928a01f42",
+        "source": "OPENING",
+        "receivedAt": "2026-07-28T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": null,
+        "quantityLeft": 18,
+        "costPerUnit": 3,
+        "costMissing": false,
+        "value": 54
+       },
+       {
+        "batchId": "6afd5969f58987cef2a92ce5",
+        "source": "STOCK_IN",
+        "receivedAt": "2026-09-08T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": "Bakaara Hardware Store",
+        "quantityLeft": 30,
+        "costPerUnit": 3.2,
+        "costMissing": false,
+        "value": 96
+       }
+      ]
+     },
+     {
+      "kind": "SHOP_PRODUCT",
+      "itemId": "6afd593acb73743928a01f4b",
+      "name": "Cooking oil 3 L",
+      "unitName": "piece",
+      "categoryName": "Groceries",
+      "quantity": 9,
+      "value": 45,
+      "costMissingQuantity": 0,
+      "batches": [
+       {
+        "batchId": "6afd593acb73743928a01f4c",
+        "source": "OPENING",
+        "receivedAt": "2026-07-28T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": null,
+        "quantityLeft": 9,
+        "costPerUnit": 5,
+        "costMissing": false,
+        "value": 45
+       }
+      ]
+     },
+     {
+      "kind": "SHOP_PRODUCT",
+      "itemId": "6afd593acb73743928a01f47",
+      "name": "Drinking water 1.5 L",
+      "unitName": "piece",
+      "categoryName": "Drinks",
+      "quantity": 266,
+      "value": 102.4,
+      "costMissingQuantity": 0,
+      "batches": [
+       {
+        "batchId": "6afd593acb73743928a01f48",
+        "source": "OPENING",
+        "receivedAt": "2026-07-28T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": null,
+        "quantityLeft": 66,
+        "costPerUnit": 0.4,
+        "costMissing": false,
+        "value": 26.4
+       },
+       {
+        "batchId": "6afd5969f58987cef2a92ce9",
+        "source": "STOCK_IN",
+        "receivedAt": "2026-09-05T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": "Xamar Wholesale Foods",
+        "quantityLeft": 200,
+        "costPerUnit": 0.38,
+        "costMissing": false,
+        "value": 76
+       }
+      ]
+     },
+     {
+      "kind": "SHOP_PRODUCT",
+      "itemId": "6afd593acb73743928a01f49",
+      "name": "Rice 5 kg",
+      "unitName": "piece",
+      "categoryName": "Groceries",
+      "quantity": 35,
+      "value": 233.5,
+      "costMissingQuantity": 0,
+      "batches": [
+       {
+        "batchId": "6afd593acb73743928a01f4a",
+        "source": "OPENING",
+        "receivedAt": "2026-07-28T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": null,
+        "quantityLeft": 15,
+        "costPerUnit": 6.5,
+        "costMissing": false,
+        "value": 97.5
+       },
+       {
+        "batchId": "6afd598df58987cef2a92cf5",
+        "source": "STOCK_IN",
+        "receivedAt": "2026-10-04T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": "Xamar Wholesale Foods",
+        "quantityLeft": 20,
+        "costPerUnit": 6.8,
+        "costMissing": false,
+        "value": 136
+       }
+      ]
+     },
+     {
+      "kind": "SHOP_PRODUCT",
+      "itemId": "6afd593acb73743928a01f4d",
+      "name": "Sugar 2 kg",
+      "unitName": "piece",
+      "categoryName": "Groceries",
+      "quantity": 22,
+      "value": 44,
+      "costMissingQuantity": 0,
+      "batches": [
+       {
+        "batchId": "6afd593acb73743928a01f4e",
+        "source": "OPENING",
+        "receivedAt": "2026-07-28T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": null,
+        "quantityLeft": 22,
+        "costPerUnit": 2,
+        "costMissing": false,
+        "value": 44
+       }
+      ]
+     }
+    ],
+    "totals": {
+     "value": 773.4,
+     "itemCount": 7,
+     "batchCount": 12,
+     "costMissingQuantity": 0,
+     "byKind": {
+      "SUPPLY": 348.5,
+      "SHOP_PRODUCT": 424.9
+     }
+    }
+   },
+   "meta": {
+    "asOf": "2026-11-25T21:00:00.996Z",
+    "kinds": [
+     "SUPPLY",
+     "SHOP_PRODUCT"
+    ]
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/stock-valuation?asOf=2026-11-25&kind=ALL",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

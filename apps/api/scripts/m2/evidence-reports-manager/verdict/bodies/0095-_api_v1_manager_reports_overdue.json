@@ -1,0 +1,400 @@
+{
+ "route": "/api/v1/manager/reports/overdue",
+ "name": "manager sahra.manager@hamarhomes.test: overdue, narrowed to one of his own buildings",
+ "left": {
+  "url": "/api/v1/manager/reports/overdue?to=2026-11-25&buildingId=6afd5936cb73743928a01e2f",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rows": [
+     {
+      "scheduleId": "6afd5951cb73743928a02459",
+      "leaseId": "6afd593bcb73743928a0206c",
+      "dueDate": "2026-09-05T09:00:00.000Z",
+      "expectedAmount": 664.2,
+      "paidAmount": 332,
+      "outstanding": 332.2,
+      "status": "OVERDUE",
+      "agingBucket": "61-90",
+      "daysPastDue": 81,
+      "unitNumber": "G04",
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "primaryTenantName": "Abdikadir Osman Ali"
+     },
+     {
+      "scheduleId": "6afd596fcb73743928a027f3",
+      "leaseId": "6afd593acb73743928a01fbc",
+      "dueDate": "2026-10-05T09:00:00.000Z",
+      "expectedAmount": 602.6,
+      "paidAmount": 0,
+      "outstanding": 602.6,
+      "status": "OVERDUE",
+      "agingBucket": "31-60",
+      "daysPastDue": 51,
+      "unitNumber": "G02",
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "primaryTenantName": "Hawa Abdullahi Hussein"
+     },
+     {
+      "scheduleId": "6afd5972cb73743928a0285d",
+      "leaseId": "6afd593bcb73743928a0206c",
+      "dueDate": "2026-10-05T09:00:00.000Z",
+      "expectedAmount": 667,
+      "paidAmount": 0,
+      "outstanding": 667,
+      "status": "OVERDUE",
+      "agingBucket": "31-60",
+      "daysPastDue": 51,
+      "unitNumber": "G04",
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "primaryTenantName": "Abdikadir Osman Ali"
+     },
+     {
+      "scheduleId": "6afd5973cb73743928a0286f",
+      "leaseId": "6afd593ccb73743928a0208c",
+      "dueDate": "2026-10-05T09:00:00.000Z",
+      "expectedAmount": 575.1,
+      "paidAmount": 287,
+      "outstanding": 288.1,
+      "status": "OVERDUE",
+      "agingBucket": "31-60",
+      "daysPastDue": 51,
+      "unitNumber": "103",
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "primaryTenantName": "Said Mohamed Abdille"
+     },
+     {
+      "scheduleId": "6afd5976cb73743928a028c9",
+      "leaseId": "6afd594bcb73743928a02376",
+      "dueDate": "2026-10-05T09:00:00.000Z",
+      "expectedAmount": 540.1,
+      "paidAmount": 216,
+      "outstanding": 324.1,
+      "status": "OVERDUE",
+      "agingBucket": "31-60",
+      "daysPastDue": 51,
+      "unitNumber": "201",
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "primaryTenantName": "Ifrah Osman Dahir"
+     },
+     {
+      "scheduleId": "6afd593acb73743928a01fb1",
+      "leaseId": "6afd593acb73743928a01fac",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 500,
+      "paidAmount": 0,
+      "outstanding": 500,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "G01",
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "primaryTenantName": "Bashir Mohamed Yusuf"
+     },
+     {
+      "scheduleId": "6afd593bcb73743928a01fd1",
+      "leaseId": "6afd593bcb73743928a01fcc",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 420,
+      "paidAmount": 0,
+      "outstanding": 420,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "101",
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "primaryTenantName": "Liban Ahmed Egal"
+     },
+     {
+      "scheduleId": "6afd593bcb73743928a02061",
+      "leaseId": "6afd593bcb73743928a0205c",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 550,
+      "paidAmount": 0,
+      "outstanding": 550,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "G03",
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "primaryTenantName": "Ayaan Abdi Mohamud"
+     },
+     {
+      "scheduleId": "6afd593ccb73743928a02081",
+      "leaseId": "6afd593ccb73743928a0207c",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 420,
+      "paidAmount": 0,
+      "outstanding": 420,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "102",
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "primaryTenantName": "Hamdi Farah Yusuf"
+     },
+     {
+      "scheduleId": "6afd593ccb73743928a020a1",
+      "leaseId": "6afd593ccb73743928a0209c",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 460,
+      "paidAmount": 0,
+      "outstanding": 460,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "203",
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "primaryTenantName": "Abdinasir Ahmed Elmi"
+     },
+     {
+      "scheduleId": "6afd594ccb73743928a0239a",
+      "leaseId": "6afd594ccb73743928a02396",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 460,
+      "paidAmount": 0,
+      "outstanding": 460,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "202",
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "primaryTenantName": "Muna Hassan Ali"
+     }
+    ],
+    "bucketTotals": {
+     "1-30": {
+      "count": 6,
+      "amount": 2810
+     },
+     "31-60": {
+      "count": 4,
+      "amount": 1881.8
+     },
+     "61-90": {
+      "count": 1,
+      "amount": 332.2
+     },
+     "90+": {
+      "count": 0,
+      "amount": 0
+     }
+    },
+    "totalOutstanding": 5024
+   },
+   "meta": {
+    "asOf": "2026-11-25T23:59:59.999Z"
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/overdue?to=2026-11-25&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rows": [
+     {
+      "scheduleId": "ctypv8795jju2hhazjl6nt9fs",
+      "leaseId": "ckcsy96mqlnajtfifjuchppnm",
+      "dueDate": "2026-09-05T09:00:00.000Z",
+      "expectedAmount": 664.2,
+      "paidAmount": 332,
+      "outstanding": 332.2,
+      "status": "OVERDUE",
+      "agingBucket": "61-90",
+      "daysPastDue": 81,
+      "unitNumber": "G04",
+      "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "buildingName": "Bakara Plaza",
+      "primaryTenantName": "Abdikadir Osman Ali"
+     },
+     {
+      "scheduleId": "ckszbtjsxc77l89p5dxef44gn",
+      "leaseId": "ca8y04osk45ktr4apk3kaanrx",
+      "dueDate": "2026-10-05T09:00:00.000Z",
+      "expectedAmount": 602.6,
+      "paidAmount": 0,
+      "outstanding": 602.6,
+      "status": "OVERDUE",
+      "agingBucket": "31-60",
+      "daysPastDue": 51,
+      "unitNumber": "G02",
+      "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "buildingName": "Bakara Plaza",
+      "primaryTenantName": "Hawa Abdullahi Hussein"
+     },
+     {
+      "scheduleId": "csk9zv6vw8agwul6rygf87ub5",
+      "leaseId": "ckcsy96mqlnajtfifjuchppnm",
+      "dueDate": "2026-10-05T09:00:00.000Z",
+      "expectedAmount": 667,
+      "paidAmount": 0,
+      "outstanding": 667,
+      "status": "OVERDUE",
+      "agingBucket": "31-60",
+      "daysPastDue": 51,
+      "unitNumber": "G04",
+      "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "buildingName": "Bakara Plaza",
+      "primaryTenantName": "Abdikadir Osman Ali"
+     },
+     {
+      "scheduleId": "cdqcdekn884ms9a3ibf6c65g7",
+      "leaseId": "crz4fh96rfjz3xo2ofwb7l8bj",
+      "dueDate": "2026-10-05T09:00:00.000Z",
+      "expectedAmount": 575.1,
+      "paidAmount": 287,
+      "outstanding": 288.1,
+      "status": "OVERDUE",
+      "agingBucket": "31-60",
+      "daysPastDue": 51,
+      "unitNumber": "103",
+      "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "buildingName": "Bakara Plaza",
+      "primaryTenantName": "Said Mohamed Abdille"
+     },
+     {
+      "scheduleId": "c118czhroibqr4aukbtdnajce",
+      "leaseId": "cttcc9wz9hz5oaqbtbp403bsk",
+      "dueDate": "2026-10-05T09:00:00.000Z",
+      "expectedAmount": 540.1,
+      "paidAmount": 216,
+      "outstanding": 324.1,
+      "status": "OVERDUE",
+      "agingBucket": "31-60",
+      "daysPastDue": 51,
+      "unitNumber": "201",
+      "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "buildingName": "Bakara Plaza",
+      "primaryTenantName": "Ifrah Osman Dahir"
+     },
+     {
+      "scheduleId": "c10b15e82ysr8sbgz4p6hgzmf",
+      "leaseId": "cj5x6ao9otp59najv3uj5ec09",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 460,
+      "paidAmount": 0,
+      "outstanding": 460,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "203",
+      "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "buildingName": "Bakara Plaza",
+      "primaryTenantName": "Abdinasir Ahmed Elmi"
+     },
+     {
+      "scheduleId": "cl00vpwnljgk3ciijjxcf78qu",
+      "leaseId": "cv8axlqagd44j10odqlbwls5r",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 420,
+      "paidAmount": 0,
+      "outstanding": 420,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "102",
+      "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "buildingName": "Bakara Plaza",
+      "primaryTenantName": "Hamdi Farah Yusuf"
+     },
+     {
+      "scheduleId": "c84ttvzexu89s3mwri9zq71xv",
+      "leaseId": "ceip4is70wvg2vounsz7znjra",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 500,
+      "paidAmount": 0,
+      "outstanding": 500,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "G01",
+      "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "buildingName": "Bakara Plaza",
+      "primaryTenantName": "Bashir Mohamed Yusuf"
+     },
+     {
+      "scheduleId": "cduwl2er3d3aex4zw2ef7u89s",
+      "leaseId": "ckhxcsanqmzv8huuwj7kw6j83",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 460,
+      "paidAmount": 0,
+      "outstanding": 460,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "202",
+      "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "buildingName": "Bakara Plaza",
+      "primaryTenantName": "Muna Hassan Ali"
+     },
+     {
+      "scheduleId": "c24v4wtulsw0b1ocka8aj70ui",
+      "leaseId": "cw986s33djsfpqkzmi9bs8rf2",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 420,
+      "paidAmount": 0,
+      "outstanding": 420,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "101",
+      "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "buildingName": "Bakara Plaza",
+      "primaryTenantName": "Liban Ahmed Egal"
+     },
+     {
+      "scheduleId": "cinge0yzmb3gakyz13nmuiteb",
+      "leaseId": "cyqa305e6rscoryo3gehw3bem",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 550,
+      "paidAmount": 0,
+      "outstanding": 550,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "G03",
+      "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "buildingName": "Bakara Plaza",
+      "primaryTenantName": "Ayaan Abdi Mohamud"
+     }
+    ],
+    "bucketTotals": {
+     "1-30": {
+      "count": 6,
+      "amount": 2810
+     },
+     "31-60": {
+      "count": 4,
+      "amount": 1881.8
+     },
+     "61-90": {
+      "count": 1,
+      "amount": 332.2
+     },
+     "90+": {
+      "count": 0,
+      "amount": 0
+     }
+    },
+    "totalOutstanding": 5024
+   },
+   "meta": {
+    "asOf": "2026-11-25T23:59:59.999Z"
+   }
+  }
+ }
+}

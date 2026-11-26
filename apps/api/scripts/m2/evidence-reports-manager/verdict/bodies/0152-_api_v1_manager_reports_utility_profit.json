@@ -1,0 +1,83 @@
+{
+ "route": "/api/v1/manager/reports/utility-profit",
+ "name": "manager sahra.manager@hamarhomes.test: utility-profit with the unassigned building (Afgooye Homes)",
+ "left": {
+  "url": "/api/v1/manager/reports/utility-profit?fromMonth=2026-07&toMonth=2026-11&buildingId=6b0323b5616ad62493fb7857",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rows": [
+     {
+      "buildingId": "6b0323b5616ad62493fb7857",
+      "buildingName": "Afgooye Homes",
+      "month": "2026-10",
+      "utilityType": "ELECTRICITY",
+      "metered": true,
+      "unitLabel": "kWh",
+      "bought": 0,
+      "billed": 1000,
+      "lost": null,
+      "lostPct": null,
+      "cost": 0,
+      "income": 400,
+      "profit": 400,
+      "billCount": 0,
+      "chargeCount": 1
+     },
+     {
+      "buildingId": "6b0323b5616ad62493fb7857",
+      "buildingName": "Afgooye Homes",
+      "month": "2026-10",
+      "utilityType": "WATER",
+      "metered": true,
+      "unitLabel": "m³",
+      "bought": 0,
+      "billed": 1000,
+      "lost": null,
+      "lostPct": null,
+      "cost": 0,
+      "income": 1500,
+      "profit": 1500,
+      "billCount": 0,
+      "chargeCount": 1
+     },
+     {
+      "buildingId": "6b0323b5616ad62493fb7857",
+      "buildingName": "Afgooye Homes",
+      "month": "2026-10",
+      "utilityType": "WASTE",
+      "metered": false,
+      "unitLabel": null,
+      "bought": null,
+      "billed": null,
+      "lost": null,
+      "lostPct": null,
+      "cost": 0,
+      "income": 5,
+      "profit": 5,
+      "billCount": 0,
+      "chargeCount": 1
+     }
+    ],
+    "totals": {
+     "cost": 0,
+     "income": 1905,
+     "profit": 1905
+    },
+    "range": {
+     "fromMonth": "2026-07",
+     "toMonth": "2026-11"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/utility-profit?fromMonth=2026-07&toMonth=2026-11&buildingId=cetgmdvv6s2hi923ngz6oefky",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "route": "/api/v1/manager/reports/dashboard-financials",
+ "name": "manager hassan.manager@hamarhomes.test: dashboard-financials, no period (all time)",
+ "left": {
+  "url": "/api/v1/manager/reports/dashboard-financials",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rentCollectedMTD": 40387.8,
+    "rentPortionCollected": 26597,
+    "depositPortionCollected": 9810,
+    "waterPortionCollected": 516,
+    "electricityPortionCollected": 3284.8,
+    "wastePortionCollected": 180,
+    "utilityUsage": [],
+    "expensesInPeriod": 1395,
+    "rentExpectedMTD": 42986.1,
+    "collectionRateMTD": 0.9396,
+    "outstanding": 2598.3,
+    "overdueCount": 22,
+    "overdueAmount": 9628.3,
+    "incomeLast12Months": [
+     {
+      "month": "2025-12",
+      "total": 0
+     },
+     {
+      "month": "2026-01",
+      "total": 0
+     },
+     {
+      "month": "2026-02",
+      "total": 0
+     },
+     {
+      "month": "2026-03",
+      "total": 0
+     },
+     {
+      "month": "2026-04",
+      "total": 0
+     },
+     {
+      "month": "2026-05",
+      "total": 0
+     },
+     {
+      "month": "2026-06",
+      "total": 0
+     },
+     {
+      "month": "2026-07",
+      "total": 0
+     },
+     {
+      "month": "2026-08",
+      "total": 17860
+     },
+     {
+      "month": "2026-09",
+      "total": 12809.3
+     },
+     {
+      "month": "2026-10",
+      "total": 9718.5
+     },
+     {
+      "month": "2026-11",
+      "total": 0
+     }
+    ],
+    "incomeLast12Total": 40387.8
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/dashboard-financials",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

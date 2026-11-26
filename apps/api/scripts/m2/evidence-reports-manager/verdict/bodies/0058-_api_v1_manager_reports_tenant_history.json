@@ -1,0 +1,56 @@
+{
+ "route": "/api/v1/manager/reports/tenant-history",
+ "name": "manager hassan.manager@hamarhomes.test: tenant-history with the unassigned building (Afgooye Homes)",
+ "left": {
+  "url": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01f59&from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593acb73743928a01f59",
+     "displayName": "Hodan Abdi Farah",
+     "contactEmail": "hodan.tenant@hamarhomes.test",
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 0,
+    "totalPaid": 0,
+    "leases": [],
+    "recentPayments": []
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/tenant-history?tenantId=crd5qx4h0931vmbxtkpcbk4km&from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "crd5qx4h0931vmbxtkpcbk4km",
+     "displayName": "Hodan Abdi Farah",
+     "contactEmail": "hodan.tenant@hamarhomes.test",
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 0,
+    "totalPaid": 0,
+    "leases": [],
+    "recentPayments": []
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

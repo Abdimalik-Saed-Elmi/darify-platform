@@ -1,0 +1,53 @@
+{
+ "route": "/api/v1/manager/reports/maintenance-costs",
+ "name": "manager sahra.manager@hamarhomes.test: maintenance-costs",
+ "left": {
+  "url": "/api/v1/manager/reports/maintenance-costs?from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "grandTotal": 0,
+    "byBuilding": [],
+    "byCategory": [],
+    "byDate": [
+     {
+      "month": "2026-07",
+      "total": 0
+     },
+     {
+      "month": "2026-08",
+      "total": 0
+     },
+     {
+      "month": "2026-09",
+      "total": 0
+     },
+     {
+      "month": "2026-10",
+      "total": 0
+     },
+     {
+      "month": "2026-11",
+      "total": 0
+     }
+    ],
+    "rows": []
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/maintenance-costs?from=2026-07-01&to=2026-11-25",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

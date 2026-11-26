@@ -1,0 +1,44 @@
+{
+ "route": "/api/v1/manager/reports/communication/rent-reminder-effectiveness",
+ "name": "manager hassan.manager@hamarhomes.test: communication/rent-reminder-effectiveness",
+ "left": {
+  "url": "/api/v1/manager/reports/communication/rent-reminder-effectiveness?from=2026-07-01&to=2026-11-25&windowDays=7",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "remindersSent": 0,
+    "recoveredWithinWindow": 0,
+    "windowDays": 7,
+    "recoveryRatePct": null
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    },
+    "windowDays": 7
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/communication/rent-reminder-effectiveness?from=2026-07-01&to=2026-11-25&windowDays=7",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "remindersSent": 0,
+    "recoveredWithinWindow": 0,
+    "windowDays": 7,
+    "recoveryRatePct": null
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    },
+    "windowDays": 7
+   }
+  }
+ }
+}

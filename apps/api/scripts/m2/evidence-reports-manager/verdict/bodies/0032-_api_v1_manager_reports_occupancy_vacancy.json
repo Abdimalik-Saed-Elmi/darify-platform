@@ -1,0 +1,352 @@
+{
+ "route": "/api/v1/manager/reports/occupancy-vacancy",
+ "name": "manager hassan.manager@hamarhomes.test: occupancy-vacancy, narrowed to one of his own buildings",
+ "left": {
+  "url": "/api/v1/manager/reports/occupancy-vacancy?buildingId=6afd5936cb73743928a01e2e",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "kpis": {
+     "totalApartments": 16,
+     "occupied": {
+      "count": 14,
+      "percentage": 87.5
+     },
+     "rented": {
+      "count": 14,
+      "percentage": 87.5
+     },
+     "ownerOccupied": {
+      "count": 0,
+      "percentage": 0
+     },
+     "vacant": {
+      "count": 2,
+      "percentage": 12.5
+     }
+    },
+    "rows": [
+     {
+      "id": "6afd5936cb73743928a01e31",
+      "unitNumber": "101",
+      "building": "Hodan Towers",
+      "tenantName": "Hodan Abdi Farah",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 350
+     },
+     {
+      "id": "6afd5936cb73743928a01e38",
+      "unitNumber": "102",
+      "building": "Hodan Towers",
+      "tenantName": "Yusuf Omar Mohamud",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 350
+     },
+     {
+      "id": "6afd5936cb73743928a01e3e",
+      "unitNumber": "103",
+      "building": "Hodan Towers",
+      "tenantName": "Mustafe Abdi Nur",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 360
+     },
+     {
+      "id": "6afd5937cb73743928a01e44",
+      "unitNumber": "104",
+      "building": "Hodan Towers",
+      "tenantName": "Fartun Ali Mohamed",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 360
+     },
+     {
+      "id": "6afd5937cb73743928a01e4a",
+      "unitNumber": "201",
+      "building": "Hodan Towers",
+      "tenantName": "Asha Ahmed Jama",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 450
+     },
+     {
+      "id": "6afd5937cb73743928a01e50",
+      "unitNumber": "202",
+      "building": "Hodan Towers",
+      "tenantName": "Abdullahi Ismail Aden",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 450
+     },
+     {
+      "id": "6afd5937cb73743928a01e56",
+      "unitNumber": "203",
+      "building": "Hodan Towers",
+      "tenantName": "Abdiweli Hassan Farah",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 460
+     },
+     {
+      "id": "6afd5937cb73743928a01e5c",
+      "unitNumber": "204",
+      "building": "Hodan Towers",
+      "tenantName": "Najma Yusuf Ahmed",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 460
+     },
+     {
+      "id": "6afd5937cb73743928a01e62",
+      "unitNumber": "301",
+      "building": "Hodan Towers",
+      "tenantName": "Sahra Mohamed Osman",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 480
+     },
+     {
+      "id": "6afd5937cb73743928a01e68",
+      "unitNumber": "302",
+      "building": "Hodan Towers",
+      "tenantName": "Abdirashid Omar Warsame",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 480
+     },
+     {
+      "id": "6afd5937cb73743928a01e6e",
+      "unitNumber": "303",
+      "building": "Hodan Towers",
+      "tenantName": "Sagal Ibrahim Ali",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 480
+     },
+     {
+      "id": "6afd5937cb73743928a01e74",
+      "unitNumber": "304",
+      "building": "Hodan Towers",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 480
+     },
+     {
+      "id": "6afd5937cb73743928a01e7a",
+      "unitNumber": "401",
+      "building": "Hodan Towers",
+      "tenantName": "Mahad Abdullahi Jama",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 650
+     },
+     {
+      "id": "6afd5937cb73743928a01e81",
+      "unitNumber": "402",
+      "building": "Hodan Towers",
+      "tenantName": "Ubah Mohamed Hirsi",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 650
+     },
+     {
+      "id": "6afd5937cb73743928a01e87",
+      "unitNumber": "403",
+      "building": "Hodan Towers",
+      "tenantName": "Guled Ahmed Hussein",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 650
+     },
+     {
+      "id": "6afd5938cb73743928a01e8d",
+      "unitNumber": "404",
+      "building": "Hodan Towers",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 650
+     }
+    ]
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/occupancy-vacancy?buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "kpis": {
+     "totalApartments": 16,
+     "occupied": {
+      "count": 14,
+      "percentage": 87.5
+     },
+     "rented": {
+      "count": 14,
+      "percentage": 87.5
+     },
+     "ownerOccupied": {
+      "count": 0,
+      "percentage": 0
+     },
+     "vacant": {
+      "count": 2,
+      "percentage": 12.5
+     }
+    },
+    "rows": [
+     {
+      "id": "cc2cc5pqbbrase35i3b7jpdp5",
+      "unitNumber": "101",
+      "building": "Hodan Towers",
+      "tenantName": "Hodan Abdi Farah",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 350
+     },
+     {
+      "id": "clbuvqa6a5qa8ndv3287a8xow",
+      "unitNumber": "102",
+      "building": "Hodan Towers",
+      "tenantName": "Yusuf Omar Mohamud",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 350
+     },
+     {
+      "id": "c0d85juihrq1hh4ejgbwfihtu",
+      "unitNumber": "103",
+      "building": "Hodan Towers",
+      "tenantName": "Mustafe Abdi Nur",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 360
+     },
+     {
+      "id": "c7kh0c5fjpo2mq42fzw2tqkdq",
+      "unitNumber": "104",
+      "building": "Hodan Towers",
+      "tenantName": "Fartun Ali Mohamed",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 360
+     },
+     {
+      "id": "cqzzrr7c81nex1crxozvv5ruq",
+      "unitNumber": "201",
+      "building": "Hodan Towers",
+      "tenantName": "Asha Ahmed Jama",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 450
+     },
+     {
+      "id": "cxftdo9yk92kl6u1g00ah0k6r",
+      "unitNumber": "202",
+      "building": "Hodan Towers",
+      "tenantName": "Abdullahi Ismail Aden",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 450
+     },
+     {
+      "id": "cm6fhe5k5393src36jey8kuj3",
+      "unitNumber": "203",
+      "building": "Hodan Towers",
+      "tenantName": "Abdiweli Hassan Farah",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 460
+     },
+     {
+      "id": "cryu7j22257dyu7jv1zrpldc4",
+      "unitNumber": "204",
+      "building": "Hodan Towers",
+      "tenantName": "Najma Yusuf Ahmed",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 460
+     },
+     {
+      "id": "cowrhmq2apozofgh8ktf0fipl",
+      "unitNumber": "301",
+      "building": "Hodan Towers",
+      "tenantName": "Sahra Mohamed Osman",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 480
+     },
+     {
+      "id": "ci522ed721fyxyyay8uyjj8i9",
+      "unitNumber": "302",
+      "building": "Hodan Towers",
+      "tenantName": "Abdirashid Omar Warsame",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 480
+     },
+     {
+      "id": "ce937avc11t4jxecq7vioy2ch",
+      "unitNumber": "303",
+      "building": "Hodan Towers",
+      "tenantName": "Sagal Ibrahim Ali",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 480
+     },
+     {
+      "id": "cm3hkp7eakbnk6l9tx3eysksc",
+      "unitNumber": "304",
+      "building": "Hodan Towers",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 480
+     },
+     {
+      "id": "cw5f7oe6t5ulhd230avk7k9fl",
+      "unitNumber": "401",
+      "building": "Hodan Towers",
+      "tenantName": "Mahad Abdullahi Jama",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 650
+     },
+     {
+      "id": "cvqmtjr6t8x0qywmwqgaa4qgb",
+      "unitNumber": "402",
+      "building": "Hodan Towers",
+      "tenantName": "Ubah Mohamed Hirsi",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 650
+     },
+     {
+      "id": "c54zo9wqqw1r40zogp4mz6bu8",
+      "unitNumber": "403",
+      "building": "Hodan Towers",
+      "tenantName": "Guled Ahmed Hussein",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 650
+     },
+     {
+      "id": "cdzg02bgsxrs24eypo3i8m2zd",
+      "unitNumber": "404",
+      "building": "Hodan Towers",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 650
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,248 @@
+lane m2-reports-manager, verdict PASS, 162 comparison(s) over 23 read route(s), taken 2026-11-26T04:35:43.722Z
+
+IDENTICAL, every comparison a 200 with substance on BOTH sides: 2
+  /api/v1/manager/reports/account-statement  {"ANSWERED":10}
+  /api/v1/manager/reports/tenant-statement  {"ANSWERED":10}
+
+IDENTICAL, every data comparison a 200 with substance on both sides, PLUS matched refusals (the plan's own negative controls): 6
+  /api/v1/manager/reports/lease-analytics  {"ANSWERED":4,"MATCHED-ERROR":2}
+  /api/v1/manager/reports/maintenance-summary  {"ANSWERED":4,"MATCHED-ERROR":2}
+  /api/v1/manager/reports/occupancy  {"ANSWERED":6,"MATCHED-ERROR":2}
+  /api/v1/manager/reports/occupancy-vacancy  {"ANSWERED":4,"MATCHED-ERROR":2}
+  /api/v1/manager/reports/outstanding  {"ANSWERED":4,"MATCHED-ERROR":2}
+  /api/v1/manager/reports/overdue  {"ANSWERED":4,"MATCHED-ERROR":2}
+
+IDENTICAL, but SOME comparisons are empty on both sides - answered only in part: 3
+  /api/v1/manager/reports/communication/sms-delivery  {"ANSWERED":2,"EMPTY":2}
+  /api/v1/manager/reports/communication/sms-export  {"ANSWERED":2,"EMPTY":2}
+  /api/v1/manager/reports/tenant-history  {"ANSWERED":12,"EMPTY":2}
+
+IDENTICAL ONLY BECAUSE BOTH SIDES ARE EMPTY - proves nothing about the data: 2
+  /api/v1/manager/reports/communication/rent-reminder-effectiveness  {"EMPTY":4}
+  /api/v1/manager/reports/communication/sms-failed  {"EMPTY":4}
+
+IDENTICAL ONLY AS A MATCHED ERROR - proves nothing about the data: 0
+
+CARRIES A DECLARED DIFFERENCE - not a pass, goes to a reviewer: 10
+  /api/v1/manager/reports/building-performance  {"STATUS-DIFFERS":4,"MATCHED-ERROR":2}
+  /api/v1/manager/reports/communication/sms-by-building  {"STATUS-DIFFERS":2,"EMPTY":2}
+  /api/v1/manager/reports/dashboard-financials  {"STATUS-DIFFERS":8,"MATCHED-ERROR":2}
+  /api/v1/manager/reports/expense-analysis  {"STATUS-DIFFERS":4,"MATCHED-ERROR":2}
+  /api/v1/manager/reports/expenses  {"STATUS-DIFFERS":8,"MATCHED-ERROR":2}
+  /api/v1/manager/reports/maintenance-costs  {"STATUS-DIFFERS":4,"MATCHED-ERROR":2}
+  /api/v1/manager/reports/monthly-income  {"STATUS-DIFFERS":4,"MATCHED-ERROR":2}
+  /api/v1/manager/reports/rent-collection  {"STATUS-DIFFERS":8,"MATCHED-ERROR":2}
+  /api/v1/manager/reports/stock-valuation  {"STATUS-DIFFERS":8}
+  /api/v1/manager/reports/utility-profit  {"STATUS-DIFFERS":8}
+
+answered 2 | answered+refusals 6 | partly-empty 3 | empty-only 2 | error-only 0 | declared 10 | total 23
+
+---- every comparison ----
+
+  /api/v1/manager/reports/account-statement
+      ANSWERED       200/200  substance  126/126  differences 0  manager hassan.manager@hamarhomes.test: account-statement of Salaam Bank
+      ANSWERED       200/200  substance   62/62   differences 0  manager hassan.manager@hamarhomes.test: account-statement of Premier Bank
+      ANSWERED       200/200  substance   86/86   differences 0  manager hassan.manager@hamarhomes.test: account-statement of Cash box
+      ANSWERED       200/200  substance   88/88   differences 0  manager hassan.manager@hamarhomes.test: account-statement of EVC Plus
+      ANSWERED       200/200  substance    3/3    differences 0  manager hassan.manager@hamarhomes.test: account-statement of Salaam Bank, September only
+      ANSWERED       200/200  substance  126/126  differences 0  manager sahra.manager@hamarhomes.test: account-statement of Salaam Bank
+      ANSWERED       200/200  substance   62/62   differences 0  manager sahra.manager@hamarhomes.test: account-statement of Premier Bank
+      ANSWERED       200/200  substance   86/86   differences 0  manager sahra.manager@hamarhomes.test: account-statement of Cash box
+      ANSWERED       200/200  substance   88/88   differences 0  manager sahra.manager@hamarhomes.test: account-statement of EVC Plus
+      ANSWERED       200/200  substance    3/3    differences 0  manager sahra.manager@hamarhomes.test: account-statement of Salaam Bank, September only
+
+  /api/v1/manager/reports/building-performance
+      STATUS-DIFFERS 200/500  substance    8/0    differences 5  manager hassan.manager@hamarhomes.test: building-performance
+      STATUS-DIFFERS 200/500  substance    4/0    differences 5  manager hassan.manager@hamarhomes.test: building-performance, narrowed to one of his own buildings
+      MATCHED-ERROR  403/403  substance    0/0    differences 0  manager hassan.manager@hamarhomes.test: building-performance REFUSED for a building he is not assigned (Afgooye Homes)
+      STATUS-DIFFERS 200/500  substance    4/0    differences 5  manager sahra.manager@hamarhomes.test: building-performance
+      STATUS-DIFFERS 200/500  substance    4/0    differences 5  manager sahra.manager@hamarhomes.test: building-performance, narrowed to one of his own buildings
+      MATCHED-ERROR  403/403  substance    0/0    differences 0  manager sahra.manager@hamarhomes.test: building-performance REFUSED for a building he is not assigned (Afgooye Homes)
+
+  /api/v1/manager/reports/communication/rent-reminder-effectiveness
+      EMPTY          200/200  substance    0/0    differences 0  manager hassan.manager@hamarhomes.test: communication/rent-reminder-effectiveness
+      EMPTY          200/200  substance    0/0    differences 0  manager hassan.manager@hamarhomes.test: communication/rent-reminder-effectiveness with the unassigned building (Afgooye Homes)
+      EMPTY          200/200  substance    0/0    differences 0  manager sahra.manager@hamarhomes.test: communication/rent-reminder-effectiveness
+      EMPTY          200/200  substance    0/0    differences 0  manager sahra.manager@hamarhomes.test: communication/rent-reminder-effectiveness with the unassigned building (Afgooye Homes)
+
+  /api/v1/manager/reports/communication/sms-by-building
+      STATUS-DIFFERS 500/200  substance    0/2    differences 5  manager hassan.manager@hamarhomes.test: communication/sms-by-building
+      EMPTY          200/200  substance    0/0    differences 0  manager hassan.manager@hamarhomes.test: communication/sms-by-building with the unassigned building (Afgooye Homes)
+      STATUS-DIFFERS 500/200  substance    0/2    differences 5  manager sahra.manager@hamarhomes.test: communication/sms-by-building
+      EMPTY          200/200  substance    0/0    differences 0  manager sahra.manager@hamarhomes.test: communication/sms-by-building with the unassigned building (Afgooye Homes)
+
+  /api/v1/manager/reports/communication/sms-delivery
+      ANSWERED       200/200  substance    4/4    differences 0  manager hassan.manager@hamarhomes.test: communication/sms-delivery
+      EMPTY          200/200  substance    0/0    differences 0  manager hassan.manager@hamarhomes.test: communication/sms-delivery with the unassigned building (Afgooye Homes)
+      ANSWERED       200/200  substance    4/4    differences 0  manager sahra.manager@hamarhomes.test: communication/sms-delivery
+      EMPTY          200/200  substance    0/0    differences 0  manager sahra.manager@hamarhomes.test: communication/sms-delivery with the unassigned building (Afgooye Homes)
+
+  /api/v1/manager/reports/communication/sms-export
+      ANSWERED       200/200  substance    1/1    differences 0  manager hassan.manager@hamarhomes.test: communication/sms-export
+      EMPTY          200/200  substance    0/0    differences 0  manager hassan.manager@hamarhomes.test: communication/sms-export with the unassigned building (Afgooye Homes)
+      ANSWERED       200/200  substance    1/1    differences 0  manager sahra.manager@hamarhomes.test: communication/sms-export
+      EMPTY          200/200  substance    0/0    differences 0  manager sahra.manager@hamarhomes.test: communication/sms-export with the unassigned building (Afgooye Homes)
+
+  /api/v1/manager/reports/communication/sms-failed
+      EMPTY          200/200  substance    0/0    differences 0  manager hassan.manager@hamarhomes.test: communication/sms-failed
+      EMPTY          200/200  substance    0/0    differences 0  manager hassan.manager@hamarhomes.test: communication/sms-failed with the unassigned building (Afgooye Homes)
+      EMPTY          200/200  substance    0/0    differences 0  manager sahra.manager@hamarhomes.test: communication/sms-failed
+      EMPTY          200/200  substance    0/0    differences 0  manager sahra.manager@hamarhomes.test: communication/sms-failed with the unassigned building (Afgooye Homes)
+
+  /api/v1/manager/reports/dashboard-financials
+      STATUS-DIFFERS 200/500  substance   16/0    differences 4  manager hassan.manager@hamarhomes.test: dashboard-financials
+      STATUS-DIFFERS 200/500  substance   16/0    differences 4  manager hassan.manager@hamarhomes.test: dashboard-financials, narrowed to one of his own buildings
+      MATCHED-ERROR  403/403  substance    0/0    differences 0  manager hassan.manager@hamarhomes.test: dashboard-financials REFUSED for a building he is not assigned (Afgooye Homes)
+      STATUS-DIFFERS 200/500  substance   16/0    differences 4  manager hassan.manager@hamarhomes.test: dashboard-financials, no period (all time)
+      STATUS-DIFFERS 200/500  substance   14/0    differences 4  manager hassan.manager@hamarhomes.test: dashboard-financials, month 2026-10
+      STATUS-DIFFERS 200/500  substance   16/0    differences 4  manager sahra.manager@hamarhomes.test: dashboard-financials
+      STATUS-DIFFERS 200/500  substance   16/0    differences 4  manager sahra.manager@hamarhomes.test: dashboard-financials, narrowed to one of his own buildings
+      MATCHED-ERROR  403/403  substance    0/0    differences 0  manager sahra.manager@hamarhomes.test: dashboard-financials REFUSED for a building he is not assigned (Afgooye Homes)
+      STATUS-DIFFERS 200/500  substance   16/0    differences 4  manager sahra.manager@hamarhomes.test: dashboard-financials, no period (all time)
+      STATUS-DIFFERS 200/500  substance   14/0    differences 4  manager sahra.manager@hamarhomes.test: dashboard-financials, month 2026-10
+
+  /api/v1/manager/reports/expense-analysis
+      STATUS-DIFFERS 200/500  substance    8/0    differences 5  manager hassan.manager@hamarhomes.test: expense-analysis
+      STATUS-DIFFERS 200/500  substance    7/0    differences 5  manager hassan.manager@hamarhomes.test: expense-analysis, narrowed to one of his own buildings
+      MATCHED-ERROR  403/403  substance    0/0    differences 0  manager hassan.manager@hamarhomes.test: expense-analysis REFUSED for a building he is not assigned (Afgooye Homes)
+      STATUS-DIFFERS 200/500  substance    5/0    differences 5  manager sahra.manager@hamarhomes.test: expense-analysis
+      STATUS-DIFFERS 200/500  substance    5/0    differences 5  manager sahra.manager@hamarhomes.test: expense-analysis, narrowed to one of his own buildings
+      MATCHED-ERROR  403/403  substance    0/0    differences 0  manager sahra.manager@hamarhomes.test: expense-analysis REFUSED for a building he is not assigned (Afgooye Homes)
+
+  /api/v1/manager/reports/expenses
+      STATUS-DIFFERS 200/500  substance   20/0    differences 5  manager hassan.manager@hamarhomes.test: expenses
+      STATUS-DIFFERS 200/500  substance   14/0    differences 5  manager hassan.manager@hamarhomes.test: expenses, narrowed to one of his own buildings
+      MATCHED-ERROR  403/403  substance    0/0    differences 0  manager hassan.manager@hamarhomes.test: expenses REFUSED for a building he is not assigned (Afgooye Homes)
+      STATUS-DIFFERS 200/500  substance    4/0    differences 5  manager hassan.manager@hamarhomes.test: expenses in category Repairs & Maintenance
+      STATUS-DIFFERS 200/500  substance    4/0    differences 5  manager hassan.manager@hamarhomes.test: expenses in category Office
+      STATUS-DIFFERS 200/500  substance   10/0    differences 5  manager sahra.manager@hamarhomes.test: expenses
+      STATUS-DIFFERS 200/500  substance   10/0    differences 5  manager sahra.manager@hamarhomes.test: expenses, narrowed to one of his own buildings
+      MATCHED-ERROR  403/403  substance    0/0    differences 0  manager sahra.manager@hamarhomes.test: expenses REFUSED for a building he is not assigned (Afgooye Homes)
+      STATUS-DIFFERS 200/500  substance    0/0    differences 5  manager sahra.manager@hamarhomes.test: expenses in category Repairs & Maintenance
+      STATUS-DIFFERS 200/500  substance    0/0    differences 5  manager sahra.manager@hamarhomes.test: expenses in category Office
+
+  /api/v1/manager/reports/lease-analytics
+      ANSWERED       200/200  substance    3/3    differences 0  manager hassan.manager@hamarhomes.test: lease-analytics
+      ANSWERED       200/200  substance    3/3    differences 0  manager hassan.manager@hamarhomes.test: lease-analytics, narrowed to one of his own buildings
+      MATCHED-ERROR  403/403  substance    0/0    differences 0  manager hassan.manager@hamarhomes.test: lease-analytics REFUSED for a building he is not assigned (Afgooye Homes)
+      ANSWERED       200/200  substance    3/3    differences 0  manager sahra.manager@hamarhomes.test: lease-analytics
+      ANSWERED       200/200  substance    3/3    differences 0  manager sahra.manager@hamarhomes.test: lease-analytics, narrowed to one of his own buildings
+      MATCHED-ERROR  403/403  substance    0/0    differences 0  manager sahra.manager@hamarhomes.test: lease-analytics REFUSED for a building he is not assigned (Afgooye Homes)
+
+  /api/v1/manager/reports/maintenance-costs
+      STATUS-DIFFERS 200/500  substance    5/0    differences 5  manager hassan.manager@hamarhomes.test: maintenance-costs
+      STATUS-DIFFERS 200/500  substance    5/0    differences 5  manager hassan.manager@hamarhomes.test: maintenance-costs, narrowed to one of his own buildings
+      MATCHED-ERROR  403/403  substance    0/0    differences 0  manager hassan.manager@hamarhomes.test: maintenance-costs REFUSED for a building he is not assigned (Afgooye Homes)
+      STATUS-DIFFERS 200/500  substance    0/0    differences 5  manager sahra.manager@hamarhomes.test: maintenance-costs
+      STATUS-DIFFERS 200/500  substance    0/0    differences 5  manager sahra.manager@hamarhomes.test: maintenance-costs, narrowed to one of his own buildings
+      MATCHED-ERROR  403/403  substance    0/0    differences 0  manager sahra.manager@hamarhomes.test: maintenance-costs REFUSED for a building he is not assigned (Afgooye Homes)
+
+  /api/v1/manager/reports/maintenance-summary
+      ANSWERED       200/200  substance    6/6    differences 0  manager hassan.manager@hamarhomes.test: maintenance-summary
+      ANSWERED       200/200  substance    4/4    differences 0  manager hassan.manager@hamarhomes.test: maintenance-summary, narrowed to one of his own buildings
+      MATCHED-ERROR  403/403  substance    0/0    differences 0  manager hassan.manager@hamarhomes.test: maintenance-summary REFUSED for a building he is not assigned (Afgooye Homes)
+      ANSWERED       200/200  substance    3/3    differences 0  manager sahra.manager@hamarhomes.test: maintenance-summary
+      ANSWERED       200/200  substance    3/3    differences 0  manager sahra.manager@hamarhomes.test: maintenance-summary, narrowed to one of his own buildings
+      MATCHED-ERROR  403/403  substance    0/0    differences 0  manager sahra.manager@hamarhomes.test: maintenance-summary REFUSED for a building he is not assigned (Afgooye Homes)
+
+  /api/v1/manager/reports/monthly-income
+      STATUS-DIFFERS 200/500  substance    4/0    differences 5  manager hassan.manager@hamarhomes.test: monthly-income
+      STATUS-DIFFERS 200/500  substance    4/0    differences 5  manager hassan.manager@hamarhomes.test: monthly-income, narrowed to one of his own buildings
+      MATCHED-ERROR  403/403  substance    0/0    differences 0  manager hassan.manager@hamarhomes.test: monthly-income REFUSED for a building he is not assigned (Afgooye Homes)
+      STATUS-DIFFERS 200/500  substance    4/0    differences 5  manager sahra.manager@hamarhomes.test: monthly-income
+      STATUS-DIFFERS 200/500  substance    4/0    differences 5  manager sahra.manager@hamarhomes.test: monthly-income, narrowed to one of his own buildings
+      MATCHED-ERROR  403/403  substance    0/0    differences 0  manager sahra.manager@hamarhomes.test: monthly-income REFUSED for a building he is not assigned (Afgooye Homes)
+
+  /api/v1/manager/reports/occupancy
+      ANSWERED       200/200  substance   22/22   differences 0  manager hassan.manager@hamarhomes.test: occupancy
+      ANSWERED       200/200  substance   18/18   differences 0  manager hassan.manager@hamarhomes.test: occupancy, narrowed to one of his own buildings
+      MATCHED-ERROR  403/403  substance    0/0    differences 0  manager hassan.manager@hamarhomes.test: occupancy REFUSED for a building he is not assigned (Afgooye Homes)
+      ANSWERED       200/200  substance   22/22   differences 0  manager hassan.manager@hamarhomes.test: occupancy, quarterly
+      ANSWERED       200/200  substance   18/18   differences 0  manager sahra.manager@hamarhomes.test: occupancy
+      ANSWERED       200/200  substance   18/18   differences 0  manager sahra.manager@hamarhomes.test: occupancy, narrowed to one of his own buildings
+      MATCHED-ERROR  403/403  substance    0/0    differences 0  manager sahra.manager@hamarhomes.test: occupancy REFUSED for a building he is not assigned (Afgooye Homes)
+      ANSWERED       200/200  substance   18/18   differences 0  manager sahra.manager@hamarhomes.test: occupancy, quarterly
+
+  /api/v1/manager/reports/occupancy-vacancy
+      ANSWERED       200/200  substance   37/37   differences 0  manager hassan.manager@hamarhomes.test: occupancy-vacancy
+      ANSWERED       200/200  substance   23/23   differences 0  manager hassan.manager@hamarhomes.test: occupancy-vacancy, narrowed to one of his own buildings
+      MATCHED-ERROR  403/403  substance    0/0    differences 0  manager hassan.manager@hamarhomes.test: occupancy-vacancy REFUSED for a building he is not assigned (Afgooye Homes)
+      ANSWERED       200/200  substance   19/19   differences 0  manager sahra.manager@hamarhomes.test: occupancy-vacancy
+      ANSWERED       200/200  substance   19/19   differences 0  manager sahra.manager@hamarhomes.test: occupancy-vacancy, narrowed to one of his own buildings
+      MATCHED-ERROR  403/403  substance    0/0    differences 0  manager sahra.manager@hamarhomes.test: occupancy-vacancy REFUSED for a building he is not assigned (Afgooye Homes)
+
+  /api/v1/manager/reports/outstanding
+      ANSWERED       200/200  substance   17/17   differences 0  manager hassan.manager@hamarhomes.test: outstanding
+      ANSWERED       200/200  substance   11/11   differences 0  manager hassan.manager@hamarhomes.test: outstanding, narrowed to one of his own buildings
+      MATCHED-ERROR  403/403  substance    0/0    differences 0  manager hassan.manager@hamarhomes.test: outstanding REFUSED for a building he is not assigned (Afgooye Homes)
+      ANSWERED       200/200  substance   11/11   differences 0  manager sahra.manager@hamarhomes.test: outstanding
+      ANSWERED       200/200  substance   11/11   differences 0  manager sahra.manager@hamarhomes.test: outstanding, narrowed to one of his own buildings
+      MATCHED-ERROR  403/403  substance    0/0    differences 0  manager sahra.manager@hamarhomes.test: outstanding REFUSED for a building he is not assigned (Afgooye Homes)
+
+  /api/v1/manager/reports/overdue
+      ANSWERED       200/200  substance   74/74   differences 0  manager hassan.manager@hamarhomes.test: overdue
+      ANSWERED       200/200  substance   49/49   differences 0  manager hassan.manager@hamarhomes.test: overdue, narrowed to one of his own buildings
+      MATCHED-ERROR  403/403  substance    0/0    differences 0  manager hassan.manager@hamarhomes.test: overdue REFUSED for a building he is not assigned (Afgooye Homes)
+      ANSWERED       200/200  substance   43/43   differences 0  manager sahra.manager@hamarhomes.test: overdue
+      ANSWERED       200/200  substance   43/43   differences 0  manager sahra.manager@hamarhomes.test: overdue, narrowed to one of his own buildings
+      MATCHED-ERROR  403/403  substance    0/0    differences 0  manager sahra.manager@hamarhomes.test: overdue REFUSED for a building he is not assigned (Afgooye Homes)
+
+  /api/v1/manager/reports/rent-collection
+      STATUS-DIFFERS 200/500  substance  718/0    differences 5  manager hassan.manager@hamarhomes.test: rent-collection
+      STATUS-DIFFERS 200/500  substance  465/0    differences 5  manager hassan.manager@hamarhomes.test: rent-collection, narrowed to one of his own buildings
+      MATCHED-ERROR  403/403  substance    0/0    differences 0  manager hassan.manager@hamarhomes.test: rent-collection REFUSED for a building he is not assigned (Afgooye Homes)
+      STATUS-DIFFERS 200/500  substance  256/0    differences 5  manager hassan.manager@hamarhomes.test: rent-collection, month 2026-10
+      STATUS-DIFFERS 200/500  substance   32/0    differences 5  manager hassan.manager@hamarhomes.test: rent-collection, month 2026-10, unpaid only
+      STATUS-DIFFERS 200/500  substance  302/0    differences 5  manager sahra.manager@hamarhomes.test: rent-collection
+      STATUS-DIFFERS 200/500  substance  302/0    differences 5  manager sahra.manager@hamarhomes.test: rent-collection, narrowed to one of his own buildings
+      MATCHED-ERROR  403/403  substance    0/0    differences 0  manager sahra.manager@hamarhomes.test: rent-collection REFUSED for a building he is not assigned (Afgooye Homes)
+      STATUS-DIFFERS 200/500  substance  113/0    differences 5  manager sahra.manager@hamarhomes.test: rent-collection, month 2026-10
+      STATUS-DIFFERS 200/500  substance   23/0    differences 5  manager sahra.manager@hamarhomes.test: rent-collection, month 2026-10, unpaid only
+
+  /api/v1/manager/reports/stock-valuation
+      STATUS-DIFFERS 200/500  substance   28/0    differences 5  manager hassan.manager@hamarhomes.test: stock-valuation SUPPLY as of 2026-11-25
+      STATUS-DIFFERS 200/500  substance   30/0    differences 5  manager hassan.manager@hamarhomes.test: stock-valuation SHOP_PRODUCT as of 2026-11-25
+      STATUS-DIFFERS 200/500  substance   55/0    differences 5  manager hassan.manager@hamarhomes.test: stock-valuation ALL as of 2026-11-25
+      STATUS-DIFFERS 200/500  substance   49/0    differences 5  manager hassan.manager@hamarhomes.test: stock-valuation ALL as of 2026-09-30
+      STATUS-DIFFERS 200/500  substance   28/0    differences 5  manager sahra.manager@hamarhomes.test: stock-valuation SUPPLY as of 2026-11-25
+      STATUS-DIFFERS 200/500  substance   30/0    differences 5  manager sahra.manager@hamarhomes.test: stock-valuation SHOP_PRODUCT as of 2026-11-25
+      STATUS-DIFFERS 200/500  substance   55/0    differences 5  manager sahra.manager@hamarhomes.test: stock-valuation ALL as of 2026-11-25
+      STATUS-DIFFERS 200/500  substance   49/0    differences 5  manager sahra.manager@hamarhomes.test: stock-valuation ALL as of 2026-09-30
+
+  /api/v1/manager/reports/tenant-history
+      ANSWERED       200/200  substance    6/6    differences 0  manager hassan.manager@hamarhomes.test: tenant-history of Hodan Abdi Farah
+      ANSWERED       200/200  substance    7/7    differences 0  manager hassan.manager@hamarhomes.test: tenant-history of Yusuf Omar Mohamud
+      ANSWERED       200/200  substance    6/6    differences 0  manager hassan.manager@hamarhomes.test: tenant-history of Asha Ahmed Jama
+      ANSWERED       200/200  substance    6/6    differences 0  manager hassan.manager@hamarhomes.test: tenant-history of Abdullahi Ismail Aden
+      ANSWERED       200/200  substance    6/6    differences 0  manager hassan.manager@hamarhomes.test: tenant-history of Hodan Abdi Farah, narrowed to one of his own buildings
+      ANSWERED       200/200  substance    6/6    differences 0  manager hassan.manager@hamarhomes.test: tenant-history of a tenant OUTSIDE his buildings (Bashir Mohamed Yusuf)
+      EMPTY          200/200  substance    0/0    differences 0  manager hassan.manager@hamarhomes.test: tenant-history with the unassigned building (Afgooye Homes)
+      ANSWERED       200/200  substance    6/6    differences 0  manager sahra.manager@hamarhomes.test: tenant-history of Bashir Mohamed Yusuf
+      ANSWERED       200/200  substance    6/6    differences 0  manager sahra.manager@hamarhomes.test: tenant-history of Hawa Abdullahi Hussein
+      ANSWERED       200/200  substance    6/6    differences 0  manager sahra.manager@hamarhomes.test: tenant-history of Liban Ahmed Egal
+      ANSWERED       200/200  substance    6/6    differences 0  manager sahra.manager@hamarhomes.test: tenant-history of Ayaan Abdi Mohamud
+      ANSWERED       200/200  substance    6/6    differences 0  manager sahra.manager@hamarhomes.test: tenant-history of Bashir Mohamed Yusuf, narrowed to one of his own buildings
+      ANSWERED       200/200  substance    6/6    differences 0  manager sahra.manager@hamarhomes.test: tenant-history of a tenant OUTSIDE his buildings (Hodan Abdi Farah)
+      EMPTY          200/200  substance    0/0    differences 0  manager sahra.manager@hamarhomes.test: tenant-history with the unassigned building (Afgooye Homes)
+
+  /api/v1/manager/reports/tenant-statement
+      ANSWERED       200/200  substance   11/11   differences 0  manager hassan.manager@hamarhomes.test: tenant-statement of Hodan Abdi Farah
+      ANSWERED       200/200  substance   13/13   differences 0  manager hassan.manager@hamarhomes.test: tenant-statement of Yusuf Omar Mohamud
+      ANSWERED       200/200  substance   11/11   differences 0  manager hassan.manager@hamarhomes.test: tenant-statement of Asha Ahmed Jama
+      ANSWERED       200/200  substance   11/11   differences 0  manager hassan.manager@hamarhomes.test: tenant-statement of Abdullahi Ismail Aden
+      ANSWERED       200/200  substance   11/11   differences 0  manager hassan.manager@hamarhomes.test: tenant-statement of a tenant OUTSIDE his buildings (Bashir Mohamed Yusuf)
+      ANSWERED       200/200  substance   11/11   differences 0  manager sahra.manager@hamarhomes.test: tenant-statement of Bashir Mohamed Yusuf
+      ANSWERED       200/200  substance   11/11   differences 0  manager sahra.manager@hamarhomes.test: tenant-statement of Hawa Abdullahi Hussein
+      ANSWERED       200/200  substance   11/11   differences 0  manager sahra.manager@hamarhomes.test: tenant-statement of Liban Ahmed Egal
+      ANSWERED       200/200  substance   11/11   differences 0  manager sahra.manager@hamarhomes.test: tenant-statement of Ayaan Abdi Mohamud
+      ANSWERED       200/200  substance   11/11   differences 0  manager sahra.manager@hamarhomes.test: tenant-statement of a tenant OUTSIDE his buildings (Hodan Abdi Farah)
+
+  /api/v1/manager/reports/utility-profit
+      STATUS-DIFFERS 200/500  substance  150/0    differences 4  manager hassan.manager@hamarhomes.test: utility-profit 2026-07..2026-11
+      STATUS-DIFFERS 200/500  substance   61/0    differences 4  manager hassan.manager@hamarhomes.test: utility-profit, water only
+      STATUS-DIFFERS 200/500  substance   49/0    differences 4  manager hassan.manager@hamarhomes.test: utility-profit, narrowed to one of his own buildings
+      STATUS-DIFFERS 200/500  substance   13/0    differences 4  manager hassan.manager@hamarhomes.test: utility-profit with the unassigned building (Afgooye Homes)
+      STATUS-DIFFERS 200/500  substance  150/0    differences 4  manager sahra.manager@hamarhomes.test: utility-profit 2026-07..2026-11
+      STATUS-DIFFERS 200/500  substance   61/0    differences 4  manager sahra.manager@hamarhomes.test: utility-profit, water only
+      STATUS-DIFFERS 200/500  substance   48/0    differences 4  manager sahra.manager@hamarhomes.test: utility-profit, narrowed to one of his own buildings
+      STATUS-DIFFERS 200/500  substance   13/0    differences 4  manager sahra.manager@hamarhomes.test: utility-profit with the unassigned building (Afgooye Homes)

@@ -1,0 +1,151 @@
+{
+ "route": "/api/v1/manager/reports/utility-profit",
+ "name": "manager sahra.manager@hamarhomes.test: utility-profit, water only",
+ "left": {
+  "url": "/api/v1/manager/reports/utility-profit?fromMonth=2026-07&toMonth=2026-11&utilityType=WATER",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rows": [
+     {
+      "buildingId": "6b0323b5616ad62493fb7857",
+      "buildingName": "Afgooye Homes",
+      "month": "2026-10",
+      "utilityType": "WATER",
+      "metered": true,
+      "unitLabel": "m³",
+      "bought": 0,
+      "billed": 1000,
+      "lost": null,
+      "lostPct": null,
+      "cost": 0,
+      "income": 1500,
+      "profit": 1500,
+      "billCount": 0,
+      "chargeCount": 1
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "month": "2026-09",
+      "utilityType": "WATER",
+      "metered": true,
+      "unitLabel": "m³",
+      "bought": 64,
+      "billed": 60,
+      "lost": 4,
+      "lostPct": 6.25,
+      "cost": 64,
+      "income": 90,
+      "profit": 26,
+      "billCount": 1,
+      "chargeCount": 6
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "month": "2026-09",
+      "utilityType": "WATER",
+      "metered": true,
+      "unitLabel": "m³",
+      "bought": 153,
+      "billed": 144,
+      "lost": 9,
+      "lostPct": 5.88,
+      "cost": 153,
+      "income": 216,
+      "profit": 63,
+      "billCount": 1,
+      "chargeCount": 14
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "month": "2026-09",
+      "utilityType": "WATER",
+      "metered": true,
+      "unitLabel": "m³",
+      "bought": 85,
+      "billed": 80,
+      "lost": 5,
+      "lostPct": 5.88,
+      "cost": 85,
+      "income": 120,
+      "profit": 35,
+      "billCount": 1,
+      "chargeCount": 8
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "month": "2026-08",
+      "utilityType": "WATER",
+      "metered": true,
+      "unitLabel": "m³",
+      "bought": 39,
+      "billed": 37,
+      "lost": 2,
+      "lostPct": 5.13,
+      "cost": 39,
+      "income": 55.5,
+      "profit": 16.5,
+      "billCount": 1,
+      "chargeCount": 4
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "month": "2026-08",
+      "utilityType": "WATER",
+      "metered": true,
+      "unitLabel": "m³",
+      "bought": 127,
+      "billed": 120,
+      "lost": 7,
+      "lostPct": 5.51,
+      "cost": 127,
+      "income": 180,
+      "profit": 53,
+      "billCount": 1,
+      "chargeCount": 13
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "month": "2026-08",
+      "utilityType": "WATER",
+      "metered": true,
+      "unitLabel": "m³",
+      "bought": 67,
+      "billed": 63,
+      "lost": 4,
+      "lostPct": 5.97,
+      "cost": 67,
+      "income": 94.5,
+      "profit": 27.5,
+      "billCount": 1,
+      "chargeCount": 7
+     }
+    ],
+    "totals": {
+     "cost": 535,
+     "income": 2256,
+     "profit": 1721
+    },
+    "range": {
+     "fromMonth": "2026-07",
+     "toMonth": "2026-11"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/utility-profit?fromMonth=2026-07&toMonth=2026-11&utilityType=WATER",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

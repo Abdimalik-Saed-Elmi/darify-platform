@@ -16,3 +16,4 @@ prove-route-table-is-the-inventory.mjs  text eol=lf
 # Evidence is compared byte for byte (run 1 against run 2, before against after), so it is never
 # line-ending converted in either direction.
 evidence-reports-manager/**             -text
+classify-identical-from-dump.mjs        text eol=lf

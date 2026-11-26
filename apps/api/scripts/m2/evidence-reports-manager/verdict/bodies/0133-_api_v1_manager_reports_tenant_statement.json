@@ -1,0 +1,150 @@
+{
+ "route": "/api/v1/manager/reports/tenant-statement",
+ "name": "manager sahra.manager@hamarhomes.test: tenant-statement of Liban Ahmed Egal",
+ "left": {
+  "url": "/api/v1/manager/reports/tenant-statement?tenantId=6afd593acb73743928a01fcb&from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593acb73743928a01fcb",
+     "displayName": "Liban Ahmed Egal"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 1951.1,
+    "totalCredit": 1951.1,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000008",
+      "debit": 840,
+      "credit": 0,
+      "balance": 840
+     },
+     {
+      "date": "2026-08-04T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00008",
+      "debit": 0,
+      "credit": 840,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000036",
+      "debit": 553.4,
+      "credit": 0,
+      "balance": 553.4
+     },
+     {
+      "date": "2026-09-04T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00036",
+      "debit": 0,
+      "credit": 553.4,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000068",
+      "debit": 557.7,
+      "credit": 0,
+      "balance": 557.7
+     },
+     {
+      "date": "2026-10-04T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00066",
+      "debit": 0,
+      "credit": 557.7,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/tenant-statement?tenantId=cqlgulyhv8gcsseujikv5bwyw&from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "cqlgulyhv8gcsseujikv5bwyw",
+     "displayName": "Liban Ahmed Egal"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 1951.1,
+    "totalCredit": 1951.1,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000008",
+      "debit": 840,
+      "credit": 0,
+      "balance": 840
+     },
+     {
+      "date": "2026-08-04T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00008",
+      "debit": 0,
+      "credit": 840,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000036",
+      "debit": 553.4,
+      "credit": 0,
+      "balance": 553.4
+     },
+     {
+      "date": "2026-09-04T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00036",
+      "debit": 0,
+      "credit": 553.4,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000068",
+      "debit": 557.7,
+      "credit": 0,
+      "balance": 557.7
+     },
+     {
+      "date": "2026-10-04T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00066",
+      "debit": 0,
+      "credit": 557.7,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

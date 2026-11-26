@@ -1,0 +1,235 @@
+{
+ "route": "/api/v1/manager/reports/stock-valuation",
+ "name": "manager hassan.manager@hamarhomes.test: stock-valuation ALL as of 2026-09-30",
+ "left": {
+  "url": "/api/v1/manager/reports/stock-valuation?asOf=2026-09-30&kind=ALL",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "asOf": "2026-09-30T21:00:00.996Z",
+    "items": [
+     {
+      "kind": "SUPPLY",
+      "itemId": "6afd593acb73743928a01f43",
+      "name": "Floor cleaner 5 L",
+      "unitName": "piece",
+      "categoryName": "Cleaning",
+      "quantity": 10,
+      "value": 60,
+      "costMissingQuantity": 0,
+      "batches": [
+       {
+        "batchId": "6afd593acb73743928a01f44",
+        "source": "OPENING",
+        "receivedAt": "2026-07-28T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": null,
+        "quantityLeft": 10,
+        "costPerUnit": 6,
+        "costMissing": false,
+        "value": 60
+       }
+      ]
+     },
+     {
+      "kind": "SUPPLY",
+      "itemId": "6afd5939cb73743928a01f3f",
+      "name": "LED bulb 12W",
+      "unitName": "piece",
+      "categoryName": "Electrical",
+      "quantity": 57,
+      "value": 85.5,
+      "costMissingQuantity": 0,
+      "batches": [
+       {
+        "batchId": "6afd5939cb73743928a01f40",
+        "source": "OPENING",
+        "receivedAt": "2026-07-28T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": null,
+        "quantityLeft": 27,
+        "costPerUnit": 1.5,
+        "costMissing": false,
+        "value": 40.5
+       },
+       {
+        "batchId": "6afd5948f58987cef2a92cdd",
+        "source": "STOCK_IN",
+        "receivedAt": "2026-08-10T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": "Bakaara Hardware Store",
+        "quantityLeft": 30,
+        "costPerUnit": 1.5,
+        "costMissing": false,
+        "value": 45
+       }
+      ]
+     },
+     {
+      "kind": "SUPPLY",
+      "itemId": "6afd5939cb73743928a01f41",
+      "name": "PVC pipe 1/2 inch (3 m)",
+      "unitName": "piece",
+      "categoryName": "Plumbing",
+      "quantity": 48,
+      "value": 150,
+      "costMissingQuantity": 0,
+      "batches": [
+       {
+        "batchId": "6afd5939cb73743928a01f42",
+        "source": "OPENING",
+        "receivedAt": "2026-07-28T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": null,
+        "quantityLeft": 18,
+        "costPerUnit": 3,
+        "costMissing": false,
+        "value": 54
+       },
+       {
+        "batchId": "6afd5969f58987cef2a92ce5",
+        "source": "STOCK_IN",
+        "receivedAt": "2026-09-08T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": "Bakaara Hardware Store",
+        "quantityLeft": 30,
+        "costPerUnit": 3.2,
+        "costMissing": false,
+        "value": 96
+       }
+      ]
+     },
+     {
+      "kind": "SHOP_PRODUCT",
+      "itemId": "6afd593acb73743928a01f4b",
+      "name": "Cooking oil 3 L",
+      "unitName": "piece",
+      "categoryName": "Groceries",
+      "quantity": 12,
+      "value": 60,
+      "costMissingQuantity": 0,
+      "batches": [
+       {
+        "batchId": "6afd593acb73743928a01f4c",
+        "source": "OPENING",
+        "receivedAt": "2026-07-28T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": null,
+        "quantityLeft": 12,
+        "costPerUnit": 5,
+        "costMissing": false,
+        "value": 60
+       }
+      ]
+     },
+     {
+      "kind": "SHOP_PRODUCT",
+      "itemId": "6afd593acb73743928a01f47",
+      "name": "Drinking water 1.5 L",
+      "unitName": "piece",
+      "categoryName": "Drinks",
+      "quantity": 290,
+      "value": 112,
+      "costMissingQuantity": 0,
+      "batches": [
+       {
+        "batchId": "6afd593acb73743928a01f48",
+        "source": "OPENING",
+        "receivedAt": "2026-07-28T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": null,
+        "quantityLeft": 90,
+        "costPerUnit": 0.4,
+        "costMissing": false,
+        "value": 36
+       },
+       {
+        "batchId": "6afd5969f58987cef2a92ce9",
+        "source": "STOCK_IN",
+        "receivedAt": "2026-09-05T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": "Xamar Wholesale Foods",
+        "quantityLeft": 200,
+        "costPerUnit": 0.38,
+        "costMissing": false,
+        "value": 76
+       }
+      ]
+     },
+     {
+      "kind": "SHOP_PRODUCT",
+      "itemId": "6afd593acb73743928a01f49",
+      "name": "Rice 5 kg",
+      "unitName": "piece",
+      "categoryName": "Groceries",
+      "quantity": 18,
+      "value": 117,
+      "costMissingQuantity": 0,
+      "batches": [
+       {
+        "batchId": "6afd593acb73743928a01f4a",
+        "source": "OPENING",
+        "receivedAt": "2026-07-28T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": null,
+        "quantityLeft": 18,
+        "costPerUnit": 6.5,
+        "costMissing": false,
+        "value": 117
+       }
+      ]
+     },
+     {
+      "kind": "SHOP_PRODUCT",
+      "itemId": "6afd593acb73743928a01f4d",
+      "name": "Sugar 2 kg",
+      "unitName": "piece",
+      "categoryName": "Groceries",
+      "quantity": 28,
+      "value": 56,
+      "costMissingQuantity": 0,
+      "batches": [
+       {
+        "batchId": "6afd593acb73743928a01f4e",
+        "source": "OPENING",
+        "receivedAt": "2026-07-28T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": null,
+        "quantityLeft": 28,
+        "costPerUnit": 2,
+        "costMissing": false,
+        "value": 56
+       }
+      ]
+     }
+    ],
+    "totals": {
+     "value": 640.5,
+     "itemCount": 7,
+     "batchCount": 10,
+     "costMissingQuantity": 0,
+     "byKind": {
+      "SUPPLY": 295.5,
+      "SHOP_PRODUCT": 345
+     }
+    }
+   },
+   "meta": {
+    "asOf": "2026-09-30T21:00:00.996Z",
+    "kinds": [
+     "SUPPLY",
+     "SHOP_PRODUCT"
+    ]
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/stock-valuation?asOf=2026-09-30&kind=ALL",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

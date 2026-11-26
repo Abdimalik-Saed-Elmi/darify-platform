@@ -1,0 +1,128 @@
+{
+ "route": "/api/v1/manager/reports/tenant-history",
+ "name": "manager sahra.manager@hamarhomes.test: tenant-history of Bashir Mohamed Yusuf",
+ "left": {
+  "url": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01fab&from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593acb73743928a01fab",
+     "displayName": "Bashir Mohamed Yusuf",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 2188,
+    "totalPaid": 2188,
+    "leases": [
+     {
+      "id": "6afd593acb73743928a01fac",
+      "contractNumber": "HH-2026-006",
+      "unit": "G01",
+      "building": "Bakara Plaza",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 500,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "6afd597acb73743928a02933",
+      "amount": 595.4,
+      "paidAt": "2026-10-08T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00065",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd5958cb73743928a0251b",
+      "amount": 592.6,
+      "paidAt": "2026-09-08T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00034",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd5940cb73743928a021db",
+      "amount": 1000,
+      "paidAt": "2026-08-08T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00006",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/tenant-history?tenantId=cryvp40qqcwx14rh87v3gqh15&from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "cryvp40qqcwx14rh87v3gqh15",
+     "displayName": "Bashir Mohamed Yusuf",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 2188,
+    "totalPaid": 2188,
+    "leases": [
+     {
+      "id": "ceip4is70wvg2vounsz7znjra",
+      "contractNumber": "HH-2026-006",
+      "unit": "G01",
+      "building": "Bakara Plaza",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 500,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "c8wing7ec0tv1p296cogrchk7",
+      "amount": 595.4,
+      "paidAt": "2026-10-08T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00065",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "ckbossu8jedwk6i6v15b7ra59",
+      "amount": 592.6,
+      "paidAt": "2026-09-08T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00034",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "cwthrgdxyl29s0egl8a8gko78",
+      "amount": 1000,
+      "paidAt": "2026-08-08T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00006",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

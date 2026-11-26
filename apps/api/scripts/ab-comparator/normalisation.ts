@@ -24,7 +24,20 @@
  */
 
 export type NormalisationRule =
-  | { kind: "resolve-id"; route: string; pointer: string; model: string; reason: string }
+  /*
+   * M2 worker `m2-reports-manager` added `models`, and the field that forced it is
+   * `GET /reports/overdue` -> `/data/rows/[]/scheduleId`. That one response field carries the id of
+   * an INVOICE on a row built from an overdue invoice and the id of a RENT SCHEDULE on a row built
+   * from an overdue schedule (services/report/overdue.service.ts:144 and :172), and `leaseId` beside
+   * it is `inv.leaseId ?? inv.id` - a Lease, or an Invoice when the invoice has no lease. A rule that
+   * can name one model cannot describe a field that holds two kinds of row, and naming either one
+   * reports the other kind as "resolves to a RentSchedule, declared to be an Invoice". `models` is
+   * "ONE OF THESE", and nothing else changes: the id is still resolved through `legacy_id` and must
+   * still denote THE SAME RECORD as the MongoDB side's id. A rule without `models` behaves exactly as
+   * it always has, so every other lane is unmoved. (This is the column-carrying-two-kinds fault in a
+   * response body, and it is reported as a finding as well as accommodated.)
+   */
+  | { kind: "resolve-id"; route: string; pointer: string; model: string; models?: readonly string[]; reason: string }
   /*
    * M2 added `reportOrder`, and the distinction it draws is the point of it. Sorting an array by
    * resolved identity answers "are these the same records?" and loses "are they in the same order?".

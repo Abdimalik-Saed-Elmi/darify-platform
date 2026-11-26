@@ -1,0 +1,36 @@
+lane m2-reports-manager, verdict PASS, 162 comparison(s) over 23 read route(s), 0 uncompared
+
+IDENTICAL over NON-EMPTY 200s on BOTH sides - REVIEWER-FREE: 7
+  /api/v1/manager/reports/account-statement  (10 comparison(s), statuses 200/200)
+  /api/v1/manager/reports/communication/rent-reminder-effectiveness  (4 comparison(s), statuses 200/200)
+  /api/v1/manager/reports/communication/sms-delivery  (4 comparison(s), statuses 200/200)
+  /api/v1/manager/reports/communication/sms-export  (4 comparison(s), statuses 200/200)
+  /api/v1/manager/reports/communication/sms-failed  (4 comparison(s), statuses 200/200)
+  /api/v1/manager/reports/tenant-history  (14 comparison(s), statuses 200/200)
+  /api/v1/manager/reports/tenant-statement  (10 comparison(s), statuses 200/200)
+
+IDENTICAL only because BOTH SIDES RETURN THE SAME ERROR - proves nothing about the data: 0
+
+IDENTICAL only because BOTH SIDES ARE EMPTY - proves nothing: 0
+
+IDENTICAL but MIXED across its comparisons - NOT counted reviewer-free: 6
+  /api/v1/manager/reports/lease-analytics  (6 comparison(s), statuses 200/200 403/403)  4 of 6 comparison(s) non-empty on both sides, the rest empty or errored
+  /api/v1/manager/reports/maintenance-summary  (6 comparison(s), statuses 200/200 403/403)  4 of 6 comparison(s) non-empty on both sides, the rest empty or errored
+  /api/v1/manager/reports/occupancy  (8 comparison(s), statuses 200/200 403/403)  6 of 8 comparison(s) non-empty on both sides, the rest empty or errored
+  /api/v1/manager/reports/occupancy-vacancy  (6 comparison(s), statuses 200/200 403/403)  4 of 6 comparison(s) non-empty on both sides, the rest empty or errored
+  /api/v1/manager/reports/outstanding  (6 comparison(s), statuses 200/200 403/403)  4 of 6 comparison(s) non-empty on both sides, the rest empty or errored
+  /api/v1/manager/reports/overdue  (6 comparison(s), statuses 200/200 403/403)  4 of 6 comparison(s) non-empty on both sides, the rest empty or errored
+
+CARRIES A DECLARED DIFFERENCE - not a pass, goes to a reviewer: 10
+  /api/v1/manager/reports/building-performance  (6 comparison(s), statuses 200/500 403/403)  20 declared difference(s)
+  /api/v1/manager/reports/communication/sms-by-building  (4 comparison(s), statuses 200/200 500/200)  10 declared difference(s)
+  /api/v1/manager/reports/dashboard-financials  (10 comparison(s), statuses 200/500 403/403)  32 declared difference(s)
+  /api/v1/manager/reports/expense-analysis  (6 comparison(s), statuses 200/500 403/403)  20 declared difference(s)
+  /api/v1/manager/reports/expenses  (10 comparison(s), statuses 200/500 403/403)  40 declared difference(s)
+  /api/v1/manager/reports/maintenance-costs  (6 comparison(s), statuses 200/500 403/403)  20 declared difference(s)
+  /api/v1/manager/reports/monthly-income  (6 comparison(s), statuses 200/500 403/403)  20 declared difference(s)
+  /api/v1/manager/reports/rent-collection  (10 comparison(s), statuses 200/500 403/403)  40 declared difference(s)
+  /api/v1/manager/reports/stock-valuation  (8 comparison(s), statuses 200/500)  40 declared difference(s)
+  /api/v1/manager/reports/utility-profit  (8 comparison(s), statuses 200/500)  32 declared difference(s)
+
+reviewer-free 7 | same-error 0 | both-empty 0 | mixed 6 | declared 10 | total 23

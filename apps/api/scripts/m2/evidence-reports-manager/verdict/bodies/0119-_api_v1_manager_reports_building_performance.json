@@ -1,0 +1,35 @@
+{
+ "route": "/api/v1/manager/reports/building-performance",
+ "name": "manager sahra.manager@hamarhomes.test: building-performance, narrowed to one of his own buildings",
+ "left": {
+  "url": "/api/v1/manager/reports/building-performance?from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2f",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [
+    {
+     "buildingId": "6afd5936cb73743928a01e2f",
+     "buildingName": "Bakara Plaza",
+     "income": 17889.5,
+     "expenses": 770,
+     "noi": 17119.5,
+     "occupancyRate": 0.8333
+    }
+   ],
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/building-performance?from=2026-07-01&to=2026-11-25&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

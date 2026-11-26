@@ -1,0 +1,120 @@
+{
+ "route": "/api/v1/manager/reports/rent-collection",
+ "name": "manager sahra.manager@hamarhomes.test: rent-collection, month 2026-10, unpaid only",
+ "left": {
+  "url": "/api/v1/manager/reports/rent-collection?periodMode=month&month=2026-10&status=UNPAID",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "kpis": {
+     "totalRent": 3313,
+     "totalSecurityDeposit": 0,
+     "collectedByCharge": {
+      "SECURITY_DEPOSIT": 0,
+      "RENT": 3313,
+      "WATER": 60,
+      "ELECTRICITY": 585.6,
+      "WASTE": 30
+     },
+     "totalPaid": 3988.6,
+     "totalUnpaid": 1881.8,
+     "totalOverdue": 1881.8,
+     "counts": {
+      "total": 2,
+      "unpaid": 2,
+      "partiallyPaid": 0,
+      "paid": 0,
+      "overdue": 2
+     }
+    },
+    "rows": [
+     {
+      "id": "6afd596fcb73743928a027f3",
+      "source": "invoice",
+      "invoiceNumber": "INV-26-000067",
+      "tenant": "Hawa Abdullahi Hussein",
+      "apartment": "Bakara Plaza / G02",
+      "buildingName": "Bakara Plaza",
+      "unitNumber": "G02",
+      "month": "2026-10",
+      "rentAmount": 500,
+      "securityDepositAmount": 0,
+      "collectedRent": 0,
+      "collectedSecurityDeposit": 0,
+      "charges": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 500,
+       "WATER": 0,
+       "ELECTRICITY": 97.6,
+       "WASTE": 5
+      },
+      "collected": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 0,
+       "WATER": 0,
+       "ELECTRICITY": 0,
+       "WASTE": 0
+      },
+      "totalAmount": 602.6,
+      "paidAmount": 0,
+      "unpaidAmount": 602.6,
+      "paymentMethod": "—",
+      "status": "OVERDUE",
+      "date": "2026-10-05T09:00:00.000Z",
+      "invoiceDate": "2026-10-01T09:00:00.000Z"
+     },
+     {
+      "id": "6afd5972cb73743928a0285d",
+      "source": "invoice",
+      "invoiceNumber": "INV-26-000078",
+      "tenant": "Abdikadir Osman Ali",
+      "apartment": "Bakara Plaza / G04",
+      "buildingName": "Bakara Plaza",
+      "unitNumber": "G04",
+      "month": "2026-10",
+      "rentAmount": 550,
+      "securityDepositAmount": 0,
+      "collectedRent": 0,
+      "collectedSecurityDeposit": 0,
+      "charges": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 550,
+       "WATER": 0,
+       "ELECTRICITY": 112,
+       "WASTE": 5
+      },
+      "collected": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 0,
+       "WATER": 0,
+       "ELECTRICITY": 0,
+       "WASTE": 0
+      },
+      "totalAmount": 667,
+      "paidAmount": 0,
+      "unpaidAmount": 667,
+      "paymentMethod": "—",
+      "status": "OVERDUE",
+      "date": "2026-10-05T09:00:00.000Z",
+      "invoiceDate": "2026-10-01T09:00:00.000Z"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-09-30T21:00:00.000Z",
+     "to": "2026-10-31T20:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/rent-collection?periodMode=month&month=2026-10&status=UNPAID",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

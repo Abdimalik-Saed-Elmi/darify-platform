@@ -1,0 +1,70 @@
+{
+ "route": "/api/v1/manager/reports/maintenance-summary",
+ "name": "manager sahra.manager@hamarhomes.test: maintenance-summary",
+ "left": {
+  "url": "/api/v1/manager/reports/maintenance-summary?from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "total": 1,
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    },
+    "byStatus": {
+     "OPEN": 1,
+     "IN_PROGRESS": 0,
+     "COMPLETED": 0,
+     "CANCELLED": 0
+    },
+    "topBuildings": [
+     {
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "name": "Bakara Plaza",
+      "count": 1
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/maintenance-summary?from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "total": 1,
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    },
+    "byStatus": {
+     "OPEN": 1,
+     "IN_PROGRESS": 0,
+     "COMPLETED": 0,
+     "CANCELLED": 0
+    },
+    "topBuildings": [
+     {
+      "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "name": "Bakara Plaza",
+      "count": 1
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

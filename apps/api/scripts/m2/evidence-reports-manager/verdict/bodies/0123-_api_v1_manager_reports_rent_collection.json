@@ -1,0 +1,400 @@
+{
+ "route": "/api/v1/manager/reports/rent-collection",
+ "name": "manager sahra.manager@hamarhomes.test: rent-collection, month 2026-10",
+ "left": {
+  "url": "/api/v1/manager/reports/rent-collection?periodMode=month&month=2026-10",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "kpis": {
+     "totalRent": 3313,
+     "totalSecurityDeposit": 0,
+     "collectedByCharge": {
+      "SECURITY_DEPOSIT": 0,
+      "RENT": 3313,
+      "WATER": 60,
+      "ELECTRICITY": 585.6,
+      "WASTE": 30
+     },
+     "totalPaid": 3988.6,
+     "totalUnpaid": 1881.8,
+     "totalOverdue": 1881.8,
+     "counts": {
+      "total": 10,
+      "unpaid": 2,
+      "partiallyPaid": 2,
+      "paid": 6,
+      "overdue": 4
+     }
+    },
+    "rows": [
+     {
+      "id": "6afd596fcb73743928a027eb",
+      "source": "invoice",
+      "invoiceNumber": "INV-26-000066",
+      "tenant": "Bashir Mohamed Yusuf",
+      "apartment": "Bakara Plaza / G01",
+      "buildingName": "Bakara Plaza",
+      "unitNumber": "G01",
+      "month": "2026-10",
+      "rentAmount": 500,
+      "securityDepositAmount": 0,
+      "collectedRent": 500,
+      "collectedSecurityDeposit": 0,
+      "charges": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 500,
+       "WATER": 0,
+       "ELECTRICITY": 90.4,
+       "WASTE": 5
+      },
+      "collected": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 500,
+       "WATER": 0,
+       "ELECTRICITY": 90.4,
+       "WASTE": 5
+      },
+      "totalAmount": 595.4,
+      "paidAmount": 595.4,
+      "unpaidAmount": 0,
+      "paymentMethod": "Bank transfer",
+      "status": "PAID",
+      "date": "2026-10-05T09:00:00.000Z",
+      "invoiceDate": "2026-10-01T09:00:00.000Z"
+     },
+     {
+      "id": "6afd596fcb73743928a027f3",
+      "source": "invoice",
+      "invoiceNumber": "INV-26-000067",
+      "tenant": "Hawa Abdullahi Hussein",
+      "apartment": "Bakara Plaza / G02",
+      "buildingName": "Bakara Plaza",
+      "unitNumber": "G02",
+      "month": "2026-10",
+      "rentAmount": 500,
+      "securityDepositAmount": 0,
+      "collectedRent": 0,
+      "collectedSecurityDeposit": 0,
+      "charges": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 500,
+       "WATER": 0,
+       "ELECTRICITY": 97.6,
+       "WASTE": 5
+      },
+      "collected": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 0,
+       "WATER": 0,
+       "ELECTRICITY": 0,
+       "WASTE": 0
+      },
+      "totalAmount": 602.6,
+      "paidAmount": 0,
+      "unpaidAmount": 602.6,
+      "paymentMethod": "—",
+      "status": "OVERDUE",
+      "date": "2026-10-05T09:00:00.000Z",
+      "invoiceDate": "2026-10-01T09:00:00.000Z"
+     },
+     {
+      "id": "6afd5970cb73743928a027fb",
+      "source": "invoice",
+      "invoiceNumber": "INV-26-000068",
+      "tenant": "Liban Ahmed Egal",
+      "apartment": "Bakara Plaza / 101",
+      "buildingName": "Bakara Plaza",
+      "unitNumber": "101",
+      "month": "2026-10",
+      "rentAmount": 420,
+      "securityDepositAmount": 0,
+      "collectedRent": 420,
+      "collectedSecurityDeposit": 0,
+      "charges": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 420,
+       "WATER": 13.5,
+       "ELECTRICITY": 119.2,
+       "WASTE": 5
+      },
+      "collected": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 420,
+       "WATER": 13.5,
+       "ELECTRICITY": 119.2,
+       "WASTE": 5
+      },
+      "totalAmount": 557.7,
+      "paidAmount": 557.7,
+      "unpaidAmount": 0,
+      "paymentMethod": "EVC Plus",
+      "status": "PAID",
+      "date": "2026-10-05T09:00:00.000Z",
+      "invoiceDate": "2026-10-01T09:00:00.000Z"
+     },
+     {
+      "id": "6afd5972cb73743928a02855",
+      "source": "invoice",
+      "invoiceNumber": "INV-26-000077",
+      "tenant": "Ayaan Abdi Mohamud",
+      "apartment": "Bakara Plaza / G03",
+      "buildingName": "Bakara Plaza",
+      "unitNumber": "G03",
+      "month": "2026-10",
+      "rentAmount": 550,
+      "securityDepositAmount": 0,
+      "collectedRent": 550,
+      "collectedSecurityDeposit": 0,
+      "charges": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 550,
+       "WATER": 0,
+       "ELECTRICITY": 104.8,
+       "WASTE": 5
+      },
+      "collected": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 550,
+       "WATER": 0,
+       "ELECTRICITY": 104.8,
+       "WASTE": 5
+      },
+      "totalAmount": 659.8,
+      "paidAmount": 659.8,
+      "unpaidAmount": 0,
+      "paymentMethod": "Cash",
+      "status": "PAID",
+      "date": "2026-10-05T09:00:00.000Z",
+      "invoiceDate": "2026-10-01T09:00:00.000Z"
+     },
+     {
+      "id": "6afd5972cb73743928a0285d",
+      "source": "invoice",
+      "invoiceNumber": "INV-26-000078",
+      "tenant": "Abdikadir Osman Ali",
+      "apartment": "Bakara Plaza / G04",
+      "buildingName": "Bakara Plaza",
+      "unitNumber": "G04",
+      "month": "2026-10",
+      "rentAmount": 550,
+      "securityDepositAmount": 0,
+      "collectedRent": 0,
+      "collectedSecurityDeposit": 0,
+      "charges": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 550,
+       "WATER": 0,
+       "ELECTRICITY": 112,
+       "WASTE": 5
+      },
+      "collected": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 0,
+       "WATER": 0,
+       "ELECTRICITY": 0,
+       "WASTE": 0
+      },
+      "totalAmount": 667,
+      "paidAmount": 0,
+      "unpaidAmount": 667,
+      "paymentMethod": "—",
+      "status": "OVERDUE",
+      "date": "2026-10-05T09:00:00.000Z",
+      "invoiceDate": "2026-10-01T09:00:00.000Z"
+     },
+     {
+      "id": "6afd5973cb73743928a02865",
+      "source": "invoice",
+      "invoiceNumber": "INV-26-000079",
+      "tenant": "Hamdi Farah Yusuf",
+      "apartment": "Bakara Plaza / 102",
+      "buildingName": "Bakara Plaza",
+      "unitNumber": "102",
+      "month": "2026-10",
+      "rentAmount": 420,
+      "securityDepositAmount": 0,
+      "collectedRent": 420,
+      "collectedSecurityDeposit": 0,
+      "charges": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 420,
+       "WATER": 15,
+       "ELECTRICITY": 126.4,
+       "WASTE": 5
+      },
+      "collected": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 420,
+       "WATER": 15,
+       "ELECTRICITY": 126.4,
+       "WASTE": 5
+      },
+      "totalAmount": 566.4,
+      "paidAmount": 566.4,
+      "unpaidAmount": 0,
+      "paymentMethod": "EVC Plus",
+      "status": "PAID",
+      "date": "2026-10-05T09:00:00.000Z",
+      "invoiceDate": "2026-10-01T09:00:00.000Z"
+     },
+     {
+      "id": "6afd5973cb73743928a0286f",
+      "source": "invoice",
+      "invoiceNumber": "INV-26-000080",
+      "tenant": "Said Mohamed Abdille",
+      "apartment": "Bakara Plaza / 103",
+      "buildingName": "Bakara Plaza",
+      "unitNumber": "103",
+      "month": "2026-10",
+      "rentAmount": 420,
+      "securityDepositAmount": 0,
+      "collectedRent": 287,
+      "collectedSecurityDeposit": 0,
+      "charges": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 420,
+       "WATER": 16.5,
+       "ELECTRICITY": 133.6,
+       "WASTE": 5
+      },
+      "collected": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 287,
+       "WATER": 0,
+       "ELECTRICITY": 0,
+       "WASTE": 0
+      },
+      "totalAmount": 575.1,
+      "paidAmount": 287,
+      "unpaidAmount": 288.1,
+      "paymentMethod": "Cash",
+      "status": "PARTIALLY_PAID",
+      "date": "2026-10-05T09:00:00.000Z",
+      "invoiceDate": "2026-10-01T09:00:00.000Z"
+     },
+     {
+      "id": "6afd5973cb73743928a02879",
+      "source": "invoice",
+      "invoiceNumber": "INV-26-000081",
+      "tenant": "Abdinasir Ahmed Elmi",
+      "apartment": "Bakara Plaza / 203",
+      "buildingName": "Bakara Plaza",
+      "unitNumber": "203",
+      "month": "2026-10",
+      "rentAmount": 460,
+      "securityDepositAmount": 0,
+      "collectedRent": 460,
+      "collectedSecurityDeposit": 0,
+      "charges": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 460,
+       "WATER": 16.5,
+       "ELECTRICITY": 76,
+       "WASTE": 5
+      },
+      "collected": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 460,
+       "WATER": 16.5,
+       "ELECTRICITY": 76,
+       "WASTE": 5
+      },
+      "totalAmount": 557.5,
+      "paidAmount": 557.5,
+      "unpaidAmount": 0,
+      "paymentMethod": "Bank transfer",
+      "status": "PAID",
+      "date": "2026-10-05T09:00:00.000Z",
+      "invoiceDate": "2026-10-01T09:00:00.000Z"
+     },
+     {
+      "id": "6afd5976cb73743928a028c9",
+      "source": "invoice",
+      "invoiceNumber": "INV-26-000089",
+      "tenant": "Ifrah Osman Dahir",
+      "apartment": "Bakara Plaza / 201",
+      "buildingName": "Bakara Plaza",
+      "unitNumber": "201",
+      "month": "2026-10",
+      "rentAmount": 460,
+      "securityDepositAmount": 0,
+      "collectedRent": 216,
+      "collectedSecurityDeposit": 0,
+      "charges": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 460,
+       "WATER": 13.5,
+       "ELECTRICITY": 61.6,
+       "WASTE": 5
+      },
+      "collected": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 216,
+       "WATER": 0,
+       "ELECTRICITY": 0,
+       "WASTE": 0
+      },
+      "totalAmount": 540.1,
+      "paidAmount": 216,
+      "unpaidAmount": 324.1,
+      "paymentMethod": "Cash",
+      "status": "PARTIALLY_PAID",
+      "date": "2026-10-05T09:00:00.000Z",
+      "invoiceDate": "2026-10-01T09:00:00.000Z"
+     },
+     {
+      "id": "6afd5976cb73743928a028dd",
+      "source": "invoice",
+      "invoiceNumber": "INV-26-000091",
+      "tenant": "Muna Hassan Ali",
+      "apartment": "Bakara Plaza / 202",
+      "buildingName": "Bakara Plaza",
+      "unitNumber": "202",
+      "month": "2026-10",
+      "rentAmount": 460,
+      "securityDepositAmount": 0,
+      "collectedRent": 460,
+      "collectedSecurityDeposit": 0,
+      "charges": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 460,
+       "WATER": 15,
+       "ELECTRICITY": 68.8,
+       "WASTE": 5
+      },
+      "collected": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 460,
+       "WATER": 15,
+       "ELECTRICITY": 68.8,
+       "WASTE": 5
+      },
+      "totalAmount": 548.8,
+      "paidAmount": 548.8,
+      "unpaidAmount": 0,
+      "paymentMethod": "EVC Plus",
+      "status": "PAID",
+      "date": "2026-10-05T09:00:00.000Z",
+      "invoiceDate": "2026-10-01T09:00:00.000Z"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-09-30T21:00:00.000Z",
+     "to": "2026-10-31T20:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/rent-collection?periodMode=month&month=2026-10",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

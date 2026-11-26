@@ -1,0 +1,46 @@
+{
+ "route": "/api/v1/manager/reports/communication/sms-failed",
+ "name": "manager sahra.manager@hamarhomes.test: communication/sms-failed",
+ "left": {
+  "url": "/api/v1/manager/reports/communication/sms-failed?from=2026-07-01&to=2026-11-25&page=1&limit=25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rows": [],
+    "pagination": {
+     "page": 1,
+     "limit": 25,
+     "total": 0
+    }
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/communication/sms-failed?from=2026-07-01&to=2026-11-25&page=1&limit=25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rows": [],
+    "pagination": {
+     "page": 1,
+     "limit": 25,
+     "total": 0
+    }
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

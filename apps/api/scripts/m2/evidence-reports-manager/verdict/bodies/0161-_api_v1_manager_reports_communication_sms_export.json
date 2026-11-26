@@ -1,0 +1,42 @@
+{
+ "route": "/api/v1/manager/reports/communication/sms-export",
+ "name": "manager sahra.manager@hamarhomes.test: communication/sms-export",
+ "left": {
+  "url": "/api/v1/manager/reports/communication/sms-export?from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "(csv)": [
+    {
+     "id": "6b02f29a616ad62493fb7851",
+     "createdAt": "2026-11-22T13:48:10.135Z",
+     "toPhone": "252616666886",
+     "status": "SENT",
+     "failureReason": "",
+     "buildingId": "",
+     "batchId": "",
+     "source": "MANUAL_NOTIFICATION",
+     "notificationType": ""
+    }
+   ]
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/communication/sms-export?from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "(csv)": [
+    {
+     "id": "cm82soturi1cbrfm245d7tj0l",
+     "createdAt": "2026-11-22T13:48:10.135Z",
+     "toPhone": "252616666886",
+     "status": "SENT",
+     "failureReason": "",
+     "buildingId": "",
+     "batchId": "",
+     "source": "MANUAL_NOTIFICATION",
+     "notificationType": ""
+    }
+   ]
+  }
+ }
+}

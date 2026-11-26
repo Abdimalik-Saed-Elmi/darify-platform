@@ -1,0 +1,18 @@
+{
+ "route": "/api/v1/manager/reports/communication/sms-export",
+ "name": "manager hassan.manager@hamarhomes.test: communication/sms-export with the unassigned building (Afgooye Homes)",
+ "left": {
+  "url": "/api/v1/manager/reports/communication/sms-export?from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+  "status": 200,
+  "body": {
+   "(csv)": []
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/communication/sms-export?from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+  "status": 200,
+  "body": {
+   "(csv)": []
+  }
+ }
+}

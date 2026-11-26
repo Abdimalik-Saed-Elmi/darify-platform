@@ -1,0 +1,716 @@
+{
+ "route": "/api/v1/manager/reports/account-statement",
+ "name": "manager hassan.manager@hamarhomes.test: account-statement of Cash box",
+ "left": {
+  "url": "/api/v1/manager/reports/account-statement?accountId=6afd5936cb73743928a01e13&from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "account": {
+     "id": "6afd5936cb73743928a01e13",
+     "name": "Cash box",
+     "type": "CASH",
+     "openingBalance": 1500,
+     "openingDate": "2026-07-28T09:00:00.000Z"
+    },
+    "openingBalance": 0,
+    "closingBalance": 12506.3,
+    "totalDebits": 2398,
+    "totalCredits": 14904.3,
+    "rows": [
+     {
+      "date": "2026-07-28T09:00:00.000Z",
+      "description": "Opening Balance",
+      "reference": "—",
+      "debit": 0,
+      "credit": 1500,
+      "balance": 1500
+     },
+     {
+      "date": "2026-11-18T07:52:31.799Z",
+      "description": "Payment RCP-2026-00004",
+      "reference": "6afd593fcb73743928a021c7",
+      "debit": 0,
+      "credit": 900,
+      "balance": 2400
+     },
+     {
+      "date": "2026-11-18T07:52:33.503Z",
+      "description": "Payment RCP-2026-00013",
+      "reference": "6afd5941cb73743928a02221",
+      "debit": 0,
+      "credit": 960,
+      "balance": 3360
+     },
+     {
+      "date": "2026-11-18T07:52:34.179Z",
+      "description": "Payment RCP-2026-00017",
+      "reference": "6afd5942cb73743928a02249",
+      "debit": 0,
+      "credit": 1100,
+      "balance": 4460
+     },
+     {
+      "date": "2026-11-18T07:52:34.618Z",
+      "description": "Payment RCP-2026-00020",
+      "reference": "6afd5942cb73743928a0225d",
+      "debit": 0,
+      "credit": 840,
+      "balance": 5300
+     },
+     {
+      "date": "2026-11-18T07:52:35.466Z",
+      "description": "Payment RCP-2026-00025",
+      "reference": "6afd5943cb73743928a0228f",
+      "debit": 0,
+      "credit": 640,
+      "balance": 5940
+     },
+     {
+      "date": "2026-11-18T07:52:35.634Z",
+      "description": "Payment RCP-2026-00026",
+      "reference": "6afd5943cb73743928a02299",
+      "debit": 0,
+      "credit": 800,
+      "balance": 6740
+     },
+     {
+      "date": "2026-11-18T07:52:39.991Z",
+      "description": "Expense: Compound cleaning — Waberi Heights",
+      "reference": "6afd5947cb73743928a02324",
+      "debit": 50,
+      "credit": 0,
+      "balance": 6690
+     },
+     {
+      "date": "2026-11-18T07:52:40.063Z",
+      "description": "Expense: Stairwell cleaning",
+      "reference": "6afd5948cb73743928a02329",
+      "debit": 60,
+      "credit": 0,
+      "balance": 6630
+     },
+     {
+      "date": "2026-11-18T07:52:40.392Z",
+      "description": "Expense: Office stationery and printer paper",
+      "reference": "6afd5948cb73743928a0232e",
+      "debit": 45,
+      "credit": 0,
+      "balance": 6585
+     },
+     {
+      "date": "2026-11-18T07:52:40.581Z",
+      "description": "Stock In: LED bulb 12W (HW-1043)",
+      "reference": "6afd5948f58987cef2a92cdd",
+      "debit": 45,
+      "credit": 0,
+      "balance": 6540
+     },
+     {
+      "date": "2026-11-18T07:52:41.843Z",
+      "description": "Transfer DEP-0001",
+      "reference": "6afd5949cb73743928a02350",
+      "debit": 1000,
+      "credit": 0,
+      "balance": 5540
+     },
+     {
+      "date": "2026-11-18T07:52:55.485Z",
+      "description": "Payment RCP-2026-00032",
+      "reference": "6afd5957cb73743928a02503",
+      "debit": 0,
+      "credit": 563.3,
+      "balance": 6103.3
+     },
+     {
+      "date": "2026-11-18T07:53:00.851Z",
+      "description": "Payment RCP-2026-00044",
+      "reference": "6afd595ccb73743928a025a3",
+      "debit": 0,
+      "credit": 657,
+      "balance": 6760.3
+     },
+     {
+      "date": "2026-11-18T07:53:02.345Z",
+      "description": "Payment RCP-2026-00047",
+      "reference": "6afd595ecb73743928a025bd",
+      "debit": 0,
+      "credit": 570.8,
+      "balance": 7331.1
+     },
+     {
+      "date": "2026-11-18T07:53:04.612Z",
+      "description": "Payment RCP-2026-00052",
+      "reference": "6afd5960cb73743928a02603",
+      "debit": 0,
+      "credit": 450.7,
+      "balance": 7781.8
+     },
+     {
+      "date": "2026-11-18T07:53:05.195Z",
+      "description": "Payment RCP-2026-00053",
+      "reference": "6afd5961cb73743928a02611",
+      "debit": 0,
+      "credit": 266,
+      "balance": 8047.8
+     },
+     {
+      "date": "2026-11-18T07:53:06.933Z",
+      "description": "Payment RCP-2026-00056",
+      "reference": "6afd5962cb73743928a02637",
+      "debit": 0,
+      "credit": 920,
+      "balance": 8967.8
+     },
+     {
+      "date": "2026-11-18T07:53:12.985Z",
+      "description": "Expense: Compound cleaning — Waberi Heights",
+      "reference": "6afd5968cb73743928a02724",
+      "debit": 50,
+      "credit": 0,
+      "balance": 8917.8
+     },
+     {
+      "date": "2026-11-18T07:53:13.036Z",
+      "description": "Expense: Stairwell cleaning",
+      "reference": "6afd5969cb73743928a02729",
+      "debit": 60,
+      "credit": 0,
+      "balance": 8857.8
+     },
+     {
+      "date": "2026-11-18T07:53:13.554Z",
+      "description": "Shop sale POS-00003",
+      "reference": "6afd5969f58987cef2a92cea",
+      "debit": 0,
+      "credit": 10,
+      "balance": 8867.8
+     },
+     {
+      "date": "2026-11-18T07:53:13.695Z",
+      "description": "Shop sale POS-00004",
+      "reference": "6afd5969f58987cef2a92ced",
+      "debit": 0,
+      "credit": 16,
+      "balance": 8883.8
+     },
+     {
+      "date": "2026-11-18T07:53:13.925Z",
+      "description": "Shop Account payment",
+      "reference": "6afd5969f58987cef2a92cf1",
+      "debit": 0,
+      "credit": 16.5,
+      "balance": 8900.3
+     },
+     {
+      "date": "2026-11-18T07:53:13.987Z",
+      "description": "Owner Top-up: Mohamed Hassan Abdi",
+      "reference": "6afd5969cb73743928a02769",
+      "debit": 0,
+      "credit": 200,
+      "balance": 9100.3
+     },
+     {
+      "date": "2026-11-18T07:53:14.167Z",
+      "description": "Owner invoice payment OSR-2026-0002 (OSC-2026-0002)",
+      "reference": "6afd596acb73743928a02773",
+      "debit": 0,
+      "credit": 220,
+      "balance": 9320.3
+     },
+     {
+      "date": "2026-11-18T07:53:14.926Z",
+      "description": "Salary advance: Ali Farah Jama",
+      "reference": "6afd596acb73743928a0278c",
+      "debit": 100,
+      "credit": 0,
+      "balance": 9220.3
+     },
+     {
+      "date": "2026-11-18T07:53:28.608Z",
+      "description": "Payment RCP-2026-00062",
+      "reference": "6afd5978cb73743928a02909",
+      "debit": 0,
+      "credit": 567.6,
+      "balance": 9787.9
+     },
+     {
+      "date": "2026-11-18T07:53:33.706Z",
+      "description": "Payment RCP-2026-00071",
+      "reference": "6afd597dcb73743928a02981",
+      "debit": 0,
+      "credit": 622.1,
+      "balance": 10410
+     },
+     {
+      "date": "2026-11-18T07:53:34.292Z",
+      "description": "Payment RCP-2026-00072",
+      "reference": "6afd597ecb73743928a0298f",
+      "debit": 0,
+      "credit": 626.4,
+      "balance": 11036.4
+     },
+     {
+      "date": "2026-11-18T07:53:35.982Z",
+      "description": "Payment RCP-2026-00075",
+      "reference": "6afd597fcb73743928a029b9",
+      "debit": 0,
+      "credit": 659.8,
+      "balance": 11696.2
+     },
+     {
+      "date": "2026-11-18T07:53:37.313Z",
+      "description": "Payment RCP-2026-00077",
+      "reference": "6afd5981cb73743928a029ce",
+      "debit": 0,
+      "credit": 287,
+      "balance": 11983.2
+     },
+     {
+      "date": "2026-11-18T07:53:41.212Z",
+      "description": "Payment RCP-2026-00082",
+      "reference": "6afd5985cb73743928a02a0c",
+      "debit": 0,
+      "credit": 455,
+      "balance": 12438.2
+     },
+     {
+      "date": "2026-11-18T07:53:41.809Z",
+      "description": "Payment RCP-2026-00083",
+      "reference": "6afd5985cb73743928a02a1a",
+      "debit": 0,
+      "credit": 267.4,
+      "balance": 12705.6
+     },
+     {
+      "date": "2026-11-18T07:53:42.196Z",
+      "description": "Payment RCP-2026-00084",
+      "reference": "6afd5986cb73743928a02a28",
+      "debit": 0,
+      "credit": 537.7,
+      "balance": 13243.3
+     },
+     {
+      "date": "2026-11-18T07:53:43.290Z",
+      "description": "Payment RCP-2026-00086",
+      "reference": "6afd5987cb73743928a02a44",
+      "debit": 0,
+      "credit": 216,
+      "balance": 13459.3
+     },
+     {
+      "date": "2026-11-18T07:53:49.574Z",
+      "description": "Expense: Compound cleaning — Waberi Heights",
+      "reference": "6afd598dcb73743928a02b1b",
+      "debit": 50,
+      "credit": 0,
+      "balance": 13409.3
+     },
+     {
+      "date": "2026-11-18T07:53:49.619Z",
+      "description": "Expense: Stairwell cleaning",
+      "reference": "6afd598dcb73743928a02b20",
+      "debit": 60,
+      "credit": 0,
+      "balance": 13349.3
+     },
+     {
+      "date": "2026-11-18T07:53:49.717Z",
+      "description": "Stock In: Floor cleaner 5 L (HW-1188)",
+      "reference": "6afd598df58987cef2a92cf2",
+      "debit": 78,
+      "credit": 0,
+      "balance": 13271.3
+     },
+     {
+      "date": "2026-11-18T07:53:50.213Z",
+      "description": "Shop sale POS-00009",
+      "reference": "6afd598ef58987cef2a92cff",
+      "debit": 0,
+      "credit": 30,
+      "balance": 13301.3
+     },
+     {
+      "date": "2026-11-18T07:53:50.353Z",
+      "description": "Shop Account payment",
+      "reference": "6afd598ef58987cef2a92d06",
+      "debit": 0,
+      "credit": 5,
+      "balance": 13306.3
+     },
+     {
+      "date": "2026-11-18T07:53:51.204Z",
+      "description": "Transfer DEP-0003",
+      "reference": "6afd598fcb73743928a02b88",
+      "debit": 800,
+      "credit": 0,
+      "balance": 12506.3
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/account-statement?accountId=cnv07blmsb5o1sz9tg0uh6wg6&from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "account": {
+     "id": "cnv07blmsb5o1sz9tg0uh6wg6",
+     "name": "Cash box",
+     "type": "CASH",
+     "openingBalance": 1500,
+     "openingDate": "2026-07-28T09:00:00.000Z"
+    },
+    "openingBalance": 0,
+    "closingBalance": 12506.3,
+    "totalDebits": 2398,
+    "totalCredits": 14904.3,
+    "rows": [
+     {
+      "date": "2026-07-28T09:00:00.000Z",
+      "description": "Opening Balance",
+      "reference": "—",
+      "debit": 0,
+      "credit": 1500,
+      "balance": 1500
+     },
+     {
+      "date": "2026-11-18T07:52:31.799Z",
+      "description": "Payment RCP-2026-00004",
+      "reference": "6afd593fcb73743928a021c7",
+      "debit": 0,
+      "credit": 900,
+      "balance": 2400
+     },
+     {
+      "date": "2026-11-18T07:52:33.503Z",
+      "description": "Payment RCP-2026-00013",
+      "reference": "6afd5941cb73743928a02221",
+      "debit": 0,
+      "credit": 960,
+      "balance": 3360
+     },
+     {
+      "date": "2026-11-18T07:52:34.179Z",
+      "description": "Payment RCP-2026-00017",
+      "reference": "6afd5942cb73743928a02249",
+      "debit": 0,
+      "credit": 1100,
+      "balance": 4460
+     },
+     {
+      "date": "2026-11-18T07:52:34.618Z",
+      "description": "Payment RCP-2026-00020",
+      "reference": "6afd5942cb73743928a0225d",
+      "debit": 0,
+      "credit": 840,
+      "balance": 5300
+     },
+     {
+      "date": "2026-11-18T07:52:35.466Z",
+      "description": "Payment RCP-2026-00025",
+      "reference": "6afd5943cb73743928a0228f",
+      "debit": 0,
+      "credit": 640,
+      "balance": 5940
+     },
+     {
+      "date": "2026-11-18T07:52:35.634Z",
+      "description": "Payment RCP-2026-00026",
+      "reference": "6afd5943cb73743928a02299",
+      "debit": 0,
+      "credit": 800,
+      "balance": 6740
+     },
+     {
+      "date": "2026-11-18T07:52:39.991Z",
+      "description": "Expense: Compound cleaning — Waberi Heights",
+      "reference": "6afd5947cb73743928a02324",
+      "debit": 50,
+      "credit": 0,
+      "balance": 6690
+     },
+     {
+      "date": "2026-11-18T07:52:40.063Z",
+      "description": "Expense: Stairwell cleaning",
+      "reference": "6afd5948cb73743928a02329",
+      "debit": 60,
+      "credit": 0,
+      "balance": 6630
+     },
+     {
+      "date": "2026-11-18T07:52:40.392Z",
+      "description": "Expense: Office stationery and printer paper",
+      "reference": "6afd5948cb73743928a0232e",
+      "debit": 45,
+      "credit": 0,
+      "balance": 6585
+     },
+     {
+      "date": "2026-11-18T07:52:40.581Z",
+      "description": "Stock In: LED bulb 12W (HW-1043)",
+      "reference": "6afd5948f58987cef2a92cdd",
+      "debit": 45,
+      "credit": 0,
+      "balance": 6540
+     },
+     {
+      "date": "2026-11-18T07:52:41.843Z",
+      "description": "Transfer DEP-0001",
+      "reference": "6afd5949cb73743928a02350",
+      "debit": 1000,
+      "credit": 0,
+      "balance": 5540
+     },
+     {
+      "date": "2026-11-18T07:52:55.485Z",
+      "description": "Payment RCP-2026-00032",
+      "reference": "6afd5957cb73743928a02503",
+      "debit": 0,
+      "credit": 563.3,
+      "balance": 6103.3
+     },
+     {
+      "date": "2026-11-18T07:53:00.851Z",
+      "description": "Payment RCP-2026-00044",
+      "reference": "6afd595ccb73743928a025a3",
+      "debit": 0,
+      "credit": 657,
+      "balance": 6760.3
+     },
+     {
+      "date": "2026-11-18T07:53:02.345Z",
+      "description": "Payment RCP-2026-00047",
+      "reference": "6afd595ecb73743928a025bd",
+      "debit": 0,
+      "credit": 570.8,
+      "balance": 7331.1
+     },
+     {
+      "date": "2026-11-18T07:53:04.612Z",
+      "description": "Payment RCP-2026-00052",
+      "reference": "6afd5960cb73743928a02603",
+      "debit": 0,
+      "credit": 450.7,
+      "balance": 7781.8
+     },
+     {
+      "date": "2026-11-18T07:53:05.195Z",
+      "description": "Payment RCP-2026-00053",
+      "reference": "6afd5961cb73743928a02611",
+      "debit": 0,
+      "credit": 266,
+      "balance": 8047.8
+     },
+     {
+      "date": "2026-11-18T07:53:06.933Z",
+      "description": "Payment RCP-2026-00056",
+      "reference": "6afd5962cb73743928a02637",
+      "debit": 0,
+      "credit": 920,
+      "balance": 8967.8
+     },
+     {
+      "date": "2026-11-18T07:53:12.985Z",
+      "description": "Expense: Compound cleaning — Waberi Heights",
+      "reference": "6afd5968cb73743928a02724",
+      "debit": 50,
+      "credit": 0,
+      "balance": 8917.8
+     },
+     {
+      "date": "2026-11-18T07:53:13.036Z",
+      "description": "Expense: Stairwell cleaning",
+      "reference": "6afd5969cb73743928a02729",
+      "debit": 60,
+      "credit": 0,
+      "balance": 8857.8
+     },
+     {
+      "date": "2026-11-18T07:53:13.554Z",
+      "description": "Shop sale POS-00003",
+      "reference": "6afd5969f58987cef2a92cea",
+      "debit": 0,
+      "credit": 10,
+      "balance": 8867.8
+     },
+     {
+      "date": "2026-11-18T07:53:13.695Z",
+      "description": "Shop sale POS-00004",
+      "reference": "6afd5969f58987cef2a92ced",
+      "debit": 0,
+      "credit": 16,
+      "balance": 8883.8
+     },
+     {
+      "date": "2026-11-18T07:53:13.925Z",
+      "description": "Shop Account payment",
+      "reference": "6afd5969f58987cef2a92cf1",
+      "debit": 0,
+      "credit": 16.5,
+      "balance": 8900.3
+     },
+     {
+      "date": "2026-11-18T07:53:13.987Z",
+      "description": "Owner Top-up: Mohamed Hassan Abdi",
+      "reference": "6afd5969cb73743928a02769",
+      "debit": 0,
+      "credit": 200,
+      "balance": 9100.3
+     },
+     {
+      "date": "2026-11-18T07:53:14.167Z",
+      "description": "Owner invoice payment OSR-2026-0002 (OSC-2026-0002)",
+      "reference": "6afd596acb73743928a02773",
+      "debit": 0,
+      "credit": 220,
+      "balance": 9320.3
+     },
+     {
+      "date": "2026-11-18T07:53:14.926Z",
+      "description": "Salary advance: Ali Farah Jama",
+      "reference": "6afd596acb73743928a0278c",
+      "debit": 100,
+      "credit": 0,
+      "balance": 9220.3
+     },
+     {
+      "date": "2026-11-18T07:53:28.608Z",
+      "description": "Payment RCP-2026-00062",
+      "reference": "6afd5978cb73743928a02909",
+      "debit": 0,
+      "credit": 567.6,
+      "balance": 9787.9
+     },
+     {
+      "date": "2026-11-18T07:53:33.706Z",
+      "description": "Payment RCP-2026-00071",
+      "reference": "6afd597dcb73743928a02981",
+      "debit": 0,
+      "credit": 622.1,
+      "balance": 10410
+     },
+     {
+      "date": "2026-11-18T07:53:34.292Z",
+      "description": "Payment RCP-2026-00072",
+      "reference": "6afd597ecb73743928a0298f",
+      "debit": 0,
+      "credit": 626.4,
+      "balance": 11036.4
+     },
+     {
+      "date": "2026-11-18T07:53:35.982Z",
+      "description": "Payment RCP-2026-00075",
+      "reference": "6afd597fcb73743928a029b9",
+      "debit": 0,
+      "credit": 659.8,
+      "balance": 11696.2
+     },
+     {
+      "date": "2026-11-18T07:53:37.313Z",
+      "description": "Payment RCP-2026-00077",
+      "reference": "6afd5981cb73743928a029ce",
+      "debit": 0,
+      "credit": 287,
+      "balance": 11983.2
+     },
+     {
+      "date": "2026-11-18T07:53:41.212Z",
+      "description": "Payment RCP-2026-00082",
+      "reference": "6afd5985cb73743928a02a0c",
+      "debit": 0,
+      "credit": 455,
+      "balance": 12438.2
+     },
+     {
+      "date": "2026-11-18T07:53:41.809Z",
+      "description": "Payment RCP-2026-00083",
+      "reference": "6afd5985cb73743928a02a1a",
+      "debit": 0,
+      "credit": 267.4,
+      "balance": 12705.6
+     },
+     {
+      "date": "2026-11-18T07:53:42.196Z",
+      "description": "Payment RCP-2026-00084",
+      "reference": "6afd5986cb73743928a02a28",
+      "debit": 0,
+      "credit": 537.7,
+      "balance": 13243.3
+     },
+     {
+      "date": "2026-11-18T07:53:43.290Z",
+      "description": "Payment RCP-2026-00086",
+      "reference": "6afd5987cb73743928a02a44",
+      "debit": 0,
+      "credit": 216,
+      "balance": 13459.3
+     },
+     {
+      "date": "2026-11-18T07:53:49.574Z",
+      "description": "Expense: Compound cleaning — Waberi Heights",
+      "reference": "6afd598dcb73743928a02b1b",
+      "debit": 50,
+      "credit": 0,
+      "balance": 13409.3
+     },
+     {
+      "date": "2026-11-18T07:53:49.619Z",
+      "description": "Expense: Stairwell cleaning",
+      "reference": "6afd598dcb73743928a02b20",
+      "debit": 60,
+      "credit": 0,
+      "balance": 13349.3
+     },
+     {
+      "date": "2026-11-18T07:53:49.717Z",
+      "description": "Stock In: Floor cleaner 5 L (HW-1188)",
+      "reference": "6afd598df58987cef2a92cf2",
+      "debit": 78,
+      "credit": 0,
+      "balance": 13271.3
+     },
+     {
+      "date": "2026-11-18T07:53:50.213Z",
+      "description": "Shop sale POS-00009",
+      "reference": "6afd598ef58987cef2a92cff",
+      "debit": 0,
+      "credit": 30,
+      "balance": 13301.3
+     },
+     {
+      "date": "2026-11-18T07:53:50.353Z",
+      "description": "Shop Account payment",
+      "reference": "6afd598ef58987cef2a92d06",
+      "debit": 0,
+      "credit": 5,
+      "balance": 13306.3
+     },
+     {
+      "date": "2026-11-18T07:53:51.204Z",
+      "description": "Transfer DEP-0003",
+      "reference": "6afd598fcb73743928a02b88",
+      "debit": 800,
+      "credit": 0,
+      "balance": 12506.3
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

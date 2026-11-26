@@ -1,0 +1,8 @@
+ONE-SIDED MONEY POINTER (a finding in itself): /data/rows/[]/securityDepositAmount on mongo only
+ONE-SIDED MONEY POINTER (a finding in itself): /data/rows/[]/totalAmount on mongo only
+ONE-SIDED MONEY POINTER (a finding in itself): /data/grandTotal on mongo only
+ONE-SIDED MONEY POINTER (a finding in itself): /data/rows/[]/amount on mongo only
+ONE-SIDED MONEY POINTER (a finding in itself): /data/items/[]/quantity on mongo only
+ONE-SIDED MONEY POINTER (a finding in itself): /data/items/[]/batches/[]/quantityLeft on mongo only
+ONE-SIDED MONEY POINTER (a finding in itself): /data/items/[]/batches/[]/costPerUnit on mongo only
+99 money pointer(s) derived from 162 comparison(s); 7 one-sided

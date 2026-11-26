@@ -1,0 +1,732 @@
+{
+ "route": "/api/v1/manager/reports/account-statement",
+ "name": "manager sahra.manager@hamarhomes.test: account-statement of EVC Plus",
+ "left": {
+  "url": "/api/v1/manager/reports/account-statement?accountId=6afd5936cb73743928a01e16&from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "account": {
+     "id": "6afd5936cb73743928a01e16",
+     "name": "EVC Plus",
+     "type": "MOBILE_MONEY",
+     "openingBalance": 2000,
+     "openingDate": "2026-07-28T09:00:00.000Z"
+    },
+    "openingBalance": 0,
+    "closingBalance": 21382.9,
+    "totalDebits": 1716,
+    "totalCredits": 23098.9,
+    "rows": [
+     {
+      "date": "2026-07-28T09:00:00.000Z",
+      "description": "Opening Balance",
+      "reference": "—",
+      "debit": 0,
+      "credit": 2000,
+      "balance": 2000
+     },
+     {
+      "date": "2026-11-18T07:52:31.284Z",
+      "description": "Payment RCP-2026-00001",
+      "reference": "6afd593fcb73743928a021a9",
+      "debit": 0,
+      "credit": 700,
+      "balance": 2700
+     },
+     {
+      "date": "2026-11-18T07:52:31.463Z",
+      "description": "Payment RCP-2026-00002",
+      "reference": "6afd593fcb73743928a021b3",
+      "debit": 0,
+      "credit": 700,
+      "balance": 3400
+     },
+     {
+      "date": "2026-11-18T07:52:32.499Z",
+      "description": "Payment RCP-2026-00008",
+      "reference": "6afd5940cb73743928a021ef",
+      "debit": 0,
+      "credit": 840,
+      "balance": 4240
+     },
+     {
+      "date": "2026-11-18T07:52:32.827Z",
+      "description": "Payment RCP-2026-00009",
+      "reference": "6afd5940cb73743928a021f9",
+      "debit": 0,
+      "credit": 720,
+      "balance": 4960
+     },
+     {
+      "date": "2026-11-18T07:52:33.337Z",
+      "description": "Payment RCP-2026-00012",
+      "reference": "6afd5941cb73743928a02217",
+      "debit": 0,
+      "credit": 920,
+      "balance": 5880
+     },
+     {
+      "date": "2026-11-18T07:52:34.002Z",
+      "description": "Payment RCP-2026-00016",
+      "reference": "6afd5941cb73743928a0223f",
+      "debit": 0,
+      "credit": 1300,
+      "balance": 7180
+     },
+     {
+      "date": "2026-11-18T07:52:34.453Z",
+      "description": "Payment RCP-2026-00019",
+      "reference": "6afd5942cb73743928a02253",
+      "debit": 0,
+      "credit": 840,
+      "balance": 8020
+     },
+     {
+      "date": "2026-11-18T07:52:34.953Z",
+      "description": "Payment RCP-2026-00022",
+      "reference": "6afd5942cb73743928a02271",
+      "debit": 0,
+      "credit": 640,
+      "balance": 8660
+     },
+     {
+      "date": "2026-11-18T07:52:35.301Z",
+      "description": "Payment RCP-2026-00024",
+      "reference": "6afd5943cb73743928a02285",
+      "debit": 0,
+      "credit": 640,
+      "balance": 9300
+     },
+     {
+      "date": "2026-11-18T07:52:35.796Z",
+      "description": "Payment RCP-2026-00027",
+      "reference": "6afd5943cb73743928a022a3",
+      "debit": 0,
+      "credit": 1100,
+      "balance": 10400
+     },
+     {
+      "date": "2026-11-18T07:52:40.945Z",
+      "description": "Shop sale POS-00001",
+      "reference": "6afd5948f58987cef2a92cdf",
+      "debit": 0,
+      "credit": 13.5,
+      "balance": 10413.5
+     },
+     {
+      "date": "2026-11-18T07:52:54.100Z",
+      "description": "Payment RCP-2026-00029",
+      "reference": "6afd5956cb73743928a024d9",
+      "debit": 0,
+      "credit": 425.8,
+      "balance": 10839.3
+     },
+     {
+      "date": "2026-11-18T07:52:54.564Z",
+      "description": "Payment RCP-2026-00030",
+      "reference": "6afd5956cb73743928a024e7",
+      "debit": 0,
+      "credit": 434.5,
+      "balance": 11273.8
+     },
+     {
+      "date": "2026-11-18T07:52:57.151Z",
+      "description": "Payment RCP-2026-00036",
+      "reference": "6afd5959cb73743928a02533",
+      "debit": 0,
+      "credit": 553.4,
+      "balance": 11827.2
+     },
+     {
+      "date": "2026-11-18T07:52:57.652Z",
+      "description": "Payment RCP-2026-00037",
+      "reference": "6afd5959cb73743928a02541",
+      "debit": 0,
+      "credit": 453.2,
+      "balance": 12280.4
+     },
+     {
+      "date": "2026-11-18T07:52:59.045Z",
+      "description": "Payment RCP-2026-00040",
+      "reference": "6afd595bcb73743928a0256b",
+      "debit": 0,
+      "credit": 590.7,
+      "balance": 12871.1
+     },
+     {
+      "date": "2026-11-18T07:53:00.354Z",
+      "description": "Payment RCP-2026-00043",
+      "reference": "6afd595ccb73743928a02595",
+      "debit": 0,
+      "credit": 743.2,
+      "balance": 13614.3
+     },
+     {
+      "date": "2026-11-18T07:53:01.844Z",
+      "description": "Payment RCP-2026-00046",
+      "reference": "6afd595dcb73743928a025af",
+      "debit": 0,
+      "credit": 562.1,
+      "balance": 14176.4
+     },
+     {
+      "date": "2026-11-18T07:53:03.255Z",
+      "description": "Payment RCP-2026-00049",
+      "reference": "6afd595fcb73743928a025d9",
+      "debit": 0,
+      "credit": 424.6,
+      "balance": 14601
+     },
+     {
+      "date": "2026-11-18T07:53:04.049Z",
+      "description": "Payment RCP-2026-00051",
+      "reference": "6afd5960cb73743928a025f5",
+      "debit": 0,
+      "credit": 442,
+      "balance": 15043
+     },
+     {
+      "date": "2026-11-18T07:53:05.521Z",
+      "description": "Payment RCP-2026-00054",
+      "reference": "6afd5961cb73743928a0261b",
+      "debit": 0,
+      "credit": 625.8,
+      "balance": 15668.8
+     },
+     {
+      "date": "2026-11-18T07:53:07.164Z",
+      "description": "Payment RCP-2026-00057",
+      "reference": "6afd5963cb73743928a02641",
+      "debit": 0,
+      "credit": 960,
+      "balance": 16628.8
+     },
+     {
+      "date": "2026-11-18T07:53:07.432Z",
+      "description": "Payment RCP-2026-00058",
+      "reference": "6afd5963cb73743928a0264b",
+      "debit": 0,
+      "credit": 920,
+      "balance": 17548.8
+     },
+     {
+      "date": "2026-11-18T07:53:12.761Z",
+      "description": "Expense: Plumber — bathroom pipe repair, Unit 201",
+      "reference": "6afd5968cb73743928a0270f",
+      "debit": 120,
+      "credit": 0,
+      "balance": 17428.8
+     },
+     {
+      "date": "2026-11-18T07:53:13.142Z",
+      "description": "Stock In: PVC pipe 1/2 inch (3 m) (HW-1102)",
+      "reference": "6afd5969f58987cef2a92ce5",
+      "debit": 96,
+      "credit": 0,
+      "balance": 17332.8
+     },
+     {
+      "date": "2026-11-18T07:53:14.432Z",
+      "description": "Owner invoice payment OSR-2026-0004 (OSC-2026-0004)",
+      "reference": "6afd596acb73743928a0277d",
+      "debit": 0,
+      "credit": 220,
+      "balance": 17552.8
+     },
+     {
+      "date": "2026-11-18T07:53:15.129Z",
+      "description": "Transfer DEP-0002",
+      "reference": "6afd596bcb73743928a02791",
+      "debit": 1500,
+      "credit": 0,
+      "balance": 16052.8
+     },
+     {
+      "date": "2026-11-18T07:53:27.539Z",
+      "description": "Payment RCP-2026-00060",
+      "reference": "6afd5977cb73743928a028f1",
+      "debit": 0,
+      "credit": 430.1,
+      "balance": 16482.9
+     },
+     {
+      "date": "2026-11-18T07:53:28.232Z",
+      "description": "Payment RCP-2026-00061",
+      "reference": "6afd5978cb73743928a028ff",
+      "debit": 0,
+      "credit": 263,
+      "balance": 16745.9
+     },
+     {
+      "date": "2026-11-18T07:53:31.037Z",
+      "description": "Payment RCP-2026-00066",
+      "reference": "6afd597bcb73743928a0293f",
+      "debit": 0,
+      "credit": 557.7,
+      "balance": 17303.6
+     },
+     {
+      "date": "2026-11-18T07:53:31.619Z",
+      "description": "Payment RCP-2026-00067",
+      "reference": "6afd597bcb73743928a0294d",
+      "debit": 0,
+      "credit": 457.5,
+      "balance": 17761.1
+     },
+     {
+      "date": "2026-11-18T07:53:33.164Z",
+      "description": "Payment RCP-2026-00070",
+      "reference": "6afd597dcb73743928a02977",
+      "debit": 0,
+      "credit": 297,
+      "balance": 18058.1
+     },
+     {
+      "date": "2026-11-18T07:53:36.656Z",
+      "description": "Payment RCP-2026-00076",
+      "reference": "6afd5980cb73743928a029c0",
+      "debit": 0,
+      "credit": 566.4,
+      "balance": 18624.5
+     },
+     {
+      "date": "2026-11-18T07:53:38.567Z",
+      "description": "Payment RCP-2026-00079",
+      "reference": "6afd5982cb73743928a029e6",
+      "debit": 0,
+      "credit": 428.9,
+      "balance": 19053.4
+     },
+     {
+      "date": "2026-11-18T07:53:40.610Z",
+      "description": "Payment RCP-2026-00081",
+      "reference": "6afd5984cb73743928a02a02",
+      "debit": 0,
+      "credit": 267,
+      "balance": 19320.4
+     },
+     {
+      "date": "2026-11-18T07:53:42.872Z",
+      "description": "Payment RCP-2026-00085",
+      "reference": "6afd5986cb73743928a02a36",
+      "debit": 0,
+      "credit": 630.1,
+      "balance": 19950.5
+     },
+     {
+      "date": "2026-11-18T07:53:44.241Z",
+      "description": "Payment RCP-2026-00087",
+      "reference": "6afd5988cb73743928a02a4e",
+      "debit": 0,
+      "credit": 635.1,
+      "balance": 20585.6
+     },
+     {
+      "date": "2026-11-18T07:53:44.490Z",
+      "description": "Payment RCP-2026-00088",
+      "reference": "6afd5988cb73743928a02a5c",
+      "debit": 0,
+      "credit": 548.8,
+      "balance": 21134.4
+     },
+     {
+      "date": "2026-11-18T07:53:50.024Z",
+      "description": "Shop sale POS-00007",
+      "reference": "6afd598df58987cef2a92cf9",
+      "debit": 0,
+      "credit": 16.5,
+      "balance": 21150.9
+     },
+     {
+      "date": "2026-11-18T07:53:50.110Z",
+      "description": "Shop sale POS-00008",
+      "reference": "6afd598ef58987cef2a92cfc",
+      "debit": 0,
+      "credit": 12,
+      "balance": 21162.9
+     },
+     {
+      "date": "2026-11-18T07:53:50.467Z",
+      "description": "Owner invoice payment OSR-2026-0007 (OSC-2026-0008)",
+      "reference": "6afd598ecb73743928a02b6a",
+      "debit": 0,
+      "credit": 220,
+      "balance": 21382.9
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/account-statement?accountId=cfqe1i55rucjf5tcu5m6l5cbz&from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "account": {
+     "id": "cfqe1i55rucjf5tcu5m6l5cbz",
+     "name": "EVC Plus",
+     "type": "MOBILE_MONEY",
+     "openingBalance": 2000,
+     "openingDate": "2026-07-28T09:00:00.000Z"
+    },
+    "openingBalance": 0,
+    "closingBalance": 21382.9,
+    "totalDebits": 1716,
+    "totalCredits": 23098.9,
+    "rows": [
+     {
+      "date": "2026-07-28T09:00:00.000Z",
+      "description": "Opening Balance",
+      "reference": "—",
+      "debit": 0,
+      "credit": 2000,
+      "balance": 2000
+     },
+     {
+      "date": "2026-11-18T07:52:31.284Z",
+      "description": "Payment RCP-2026-00001",
+      "reference": "6afd593fcb73743928a021a9",
+      "debit": 0,
+      "credit": 700,
+      "balance": 2700
+     },
+     {
+      "date": "2026-11-18T07:52:31.463Z",
+      "description": "Payment RCP-2026-00002",
+      "reference": "6afd593fcb73743928a021b3",
+      "debit": 0,
+      "credit": 700,
+      "balance": 3400
+     },
+     {
+      "date": "2026-11-18T07:52:32.499Z",
+      "description": "Payment RCP-2026-00008",
+      "reference": "6afd5940cb73743928a021ef",
+      "debit": 0,
+      "credit": 840,
+      "balance": 4240
+     },
+     {
+      "date": "2026-11-18T07:52:32.827Z",
+      "description": "Payment RCP-2026-00009",
+      "reference": "6afd5940cb73743928a021f9",
+      "debit": 0,
+      "credit": 720,
+      "balance": 4960
+     },
+     {
+      "date": "2026-11-18T07:52:33.337Z",
+      "description": "Payment RCP-2026-00012",
+      "reference": "6afd5941cb73743928a02217",
+      "debit": 0,
+      "credit": 920,
+      "balance": 5880
+     },
+     {
+      "date": "2026-11-18T07:52:34.002Z",
+      "description": "Payment RCP-2026-00016",
+      "reference": "6afd5941cb73743928a0223f",
+      "debit": 0,
+      "credit": 1300,
+      "balance": 7180
+     },
+     {
+      "date": "2026-11-18T07:52:34.453Z",
+      "description": "Payment RCP-2026-00019",
+      "reference": "6afd5942cb73743928a02253",
+      "debit": 0,
+      "credit": 840,
+      "balance": 8020
+     },
+     {
+      "date": "2026-11-18T07:52:34.953Z",
+      "description": "Payment RCP-2026-00022",
+      "reference": "6afd5942cb73743928a02271",
+      "debit": 0,
+      "credit": 640,
+      "balance": 8660
+     },
+     {
+      "date": "2026-11-18T07:52:35.301Z",
+      "description": "Payment RCP-2026-00024",
+      "reference": "6afd5943cb73743928a02285",
+      "debit": 0,
+      "credit": 640,
+      "balance": 9300
+     },
+     {
+      "date": "2026-11-18T07:52:35.796Z",
+      "description": "Payment RCP-2026-00027",
+      "reference": "6afd5943cb73743928a022a3",
+      "debit": 0,
+      "credit": 1100,
+      "balance": 10400
+     },
+     {
+      "date": "2026-11-18T07:52:40.945Z",
+      "description": "Shop sale POS-00001",
+      "reference": "6afd5948f58987cef2a92cdf",
+      "debit": 0,
+      "credit": 13.5,
+      "balance": 10413.5
+     },
+     {
+      "date": "2026-11-18T07:52:54.100Z",
+      "description": "Payment RCP-2026-00029",
+      "reference": "6afd5956cb73743928a024d9",
+      "debit": 0,
+      "credit": 425.8,
+      "balance": 10839.3
+     },
+     {
+      "date": "2026-11-18T07:52:54.564Z",
+      "description": "Payment RCP-2026-00030",
+      "reference": "6afd5956cb73743928a024e7",
+      "debit": 0,
+      "credit": 434.5,
+      "balance": 11273.8
+     },
+     {
+      "date": "2026-11-18T07:52:57.151Z",
+      "description": "Payment RCP-2026-00036",
+      "reference": "6afd5959cb73743928a02533",
+      "debit": 0,
+      "credit": 553.4,
+      "balance": 11827.2
+     },
+     {
+      "date": "2026-11-18T07:52:57.652Z",
+      "description": "Payment RCP-2026-00037",
+      "reference": "6afd5959cb73743928a02541",
+      "debit": 0,
+      "credit": 453.2,
+      "balance": 12280.4
+     },
+     {
+      "date": "2026-11-18T07:52:59.045Z",
+      "description": "Payment RCP-2026-00040",
+      "reference": "6afd595bcb73743928a0256b",
+      "debit": 0,
+      "credit": 590.7,
+      "balance": 12871.1
+     },
+     {
+      "date": "2026-11-18T07:53:00.354Z",
+      "description": "Payment RCP-2026-00043",
+      "reference": "6afd595ccb73743928a02595",
+      "debit": 0,
+      "credit": 743.2,
+      "balance": 13614.3
+     },
+     {
+      "date": "2026-11-18T07:53:01.844Z",
+      "description": "Payment RCP-2026-00046",
+      "reference": "6afd595dcb73743928a025af",
+      "debit": 0,
+      "credit": 562.1,
+      "balance": 14176.4
+     },
+     {
+      "date": "2026-11-18T07:53:03.255Z",
+      "description": "Payment RCP-2026-00049",
+      "reference": "6afd595fcb73743928a025d9",
+      "debit": 0,
+      "credit": 424.6,
+      "balance": 14601
+     },
+     {
+      "date": "2026-11-18T07:53:04.049Z",
+      "description": "Payment RCP-2026-00051",
+      "reference": "6afd5960cb73743928a025f5",
+      "debit": 0,
+      "credit": 442,
+      "balance": 15043
+     },
+     {
+      "date": "2026-11-18T07:53:05.521Z",
+      "description": "Payment RCP-2026-00054",
+      "reference": "6afd5961cb73743928a0261b",
+      "debit": 0,
+      "credit": 625.8,
+      "balance": 15668.8
+     },
+     {
+      "date": "2026-11-18T07:53:07.164Z",
+      "description": "Payment RCP-2026-00057",
+      "reference": "6afd5963cb73743928a02641",
+      "debit": 0,
+      "credit": 960,
+      "balance": 16628.8
+     },
+     {
+      "date": "2026-11-18T07:53:07.432Z",
+      "description": "Payment RCP-2026-00058",
+      "reference": "6afd5963cb73743928a0264b",
+      "debit": 0,
+      "credit": 920,
+      "balance": 17548.8
+     },
+     {
+      "date": "2026-11-18T07:53:12.761Z",
+      "description": "Expense: Plumber — bathroom pipe repair, Unit 201",
+      "reference": "6afd5968cb73743928a0270f",
+      "debit": 120,
+      "credit": 0,
+      "balance": 17428.8
+     },
+     {
+      "date": "2026-11-18T07:53:13.142Z",
+      "description": "Stock In: PVC pipe 1/2 inch (3 m) (HW-1102)",
+      "reference": "6afd5969f58987cef2a92ce5",
+      "debit": 96,
+      "credit": 0,
+      "balance": 17332.8
+     },
+     {
+      "date": "2026-11-18T07:53:14.432Z",
+      "description": "Owner invoice payment OSR-2026-0004 (OSC-2026-0004)",
+      "reference": "6afd596acb73743928a0277d",
+      "debit": 0,
+      "credit": 220,
+      "balance": 17552.8
+     },
+     {
+      "date": "2026-11-18T07:53:15.129Z",
+      "description": "Transfer DEP-0002",
+      "reference": "6afd596bcb73743928a02791",
+      "debit": 1500,
+      "credit": 0,
+      "balance": 16052.8
+     },
+     {
+      "date": "2026-11-18T07:53:27.539Z",
+      "description": "Payment RCP-2026-00060",
+      "reference": "6afd5977cb73743928a028f1",
+      "debit": 0,
+      "credit": 430.1,
+      "balance": 16482.9
+     },
+     {
+      "date": "2026-11-18T07:53:28.232Z",
+      "description": "Payment RCP-2026-00061",
+      "reference": "6afd5978cb73743928a028ff",
+      "debit": 0,
+      "credit": 263,
+      "balance": 16745.9
+     },
+     {
+      "date": "2026-11-18T07:53:31.037Z",
+      "description": "Payment RCP-2026-00066",
+      "reference": "6afd597bcb73743928a0293f",
+      "debit": 0,
+      "credit": 557.7,
+      "balance": 17303.6
+     },
+     {
+      "date": "2026-11-18T07:53:31.619Z",
+      "description": "Payment RCP-2026-00067",
+      "reference": "6afd597bcb73743928a0294d",
+      "debit": 0,
+      "credit": 457.5,
+      "balance": 17761.1
+     },
+     {
+      "date": "2026-11-18T07:53:33.164Z",
+      "description": "Payment RCP-2026-00070",
+      "reference": "6afd597dcb73743928a02977",
+      "debit": 0,
+      "credit": 297,
+      "balance": 18058.1
+     },
+     {
+      "date": "2026-11-18T07:53:36.656Z",
+      "description": "Payment RCP-2026-00076",
+      "reference": "6afd5980cb73743928a029c0",
+      "debit": 0,
+      "credit": 566.4,
+      "balance": 18624.5
+     },
+     {
+      "date": "2026-11-18T07:53:38.567Z",
+      "description": "Payment RCP-2026-00079",
+      "reference": "6afd5982cb73743928a029e6",
+      "debit": 0,
+      "credit": 428.9,
+      "balance": 19053.4
+     },
+     {
+      "date": "2026-11-18T07:53:40.610Z",
+      "description": "Payment RCP-2026-00081",
+      "reference": "6afd5984cb73743928a02a02",
+      "debit": 0,
+      "credit": 267,
+      "balance": 19320.4
+     },
+     {
+      "date": "2026-11-18T07:53:42.872Z",
+      "description": "Payment RCP-2026-00085",
+      "reference": "6afd5986cb73743928a02a36",
+      "debit": 0,
+      "credit": 630.1,
+      "balance": 19950.5
+     },
+     {
+      "date": "2026-11-18T07:53:44.241Z",
+      "description": "Payment RCP-2026-00087",
+      "reference": "6afd5988cb73743928a02a4e",
+      "debit": 0,
+      "credit": 635.1,
+      "balance": 20585.6
+     },
+     {
+      "date": "2026-11-18T07:53:44.490Z",
+      "description": "Payment RCP-2026-00088",
+      "reference": "6afd5988cb73743928a02a5c",
+      "debit": 0,
+      "credit": 548.8,
+      "balance": 21134.4
+     },
+     {
+      "date": "2026-11-18T07:53:50.024Z",
+      "description": "Shop sale POS-00007",
+      "reference": "6afd598df58987cef2a92cf9",
+      "debit": 0,
+      "credit": 16.5,
+      "balance": 21150.9
+     },
+     {
+      "date": "2026-11-18T07:53:50.110Z",
+      "description": "Shop sale POS-00008",
+      "reference": "6afd598ef58987cef2a92cfc",
+      "debit": 0,
+      "credit": 12,
+      "balance": 21162.9
+     },
+     {
+      "date": "2026-11-18T07:53:50.467Z",
+      "description": "Owner invoice payment OSR-2026-0007 (OSC-2026-0008)",
+      "reference": "6afd598ecb73743928a02b6a",
+      "debit": 0,
+      "credit": 220,
+      "balance": 21382.9
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

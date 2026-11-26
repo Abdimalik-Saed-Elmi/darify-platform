@@ -1,0 +1,67 @@
+{
+ "route": "/api/v1/manager/reports/expenses",
+ "name": "manager hassan.manager@hamarhomes.test: expenses in category Office",
+ "left": {
+  "url": "/api/v1/manager/reports/expenses?from=2026-07-01&to=2026-11-25&categoryId=6afd5936cb73743928a01e0b",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "grandTotal": 45,
+    "byCategory": [
+     {
+      "categoryId": "6afd5936cb73743928a01e0b",
+      "categoryName": "Office",
+      "total": 45
+     }
+    ],
+    "byDate": [
+     {
+      "month": "2026-07",
+      "total": 0
+     },
+     {
+      "month": "2026-08",
+      "total": 0
+     },
+     {
+      "month": "2026-09",
+      "total": 0
+     },
+     {
+      "month": "2026-10",
+      "total": 0
+     },
+     {
+      "month": "2026-11",
+      "total": 45
+     }
+    ],
+    "rows": [
+     {
+      "id": "6afd5948cb73743928a0232e",
+      "title": "Office stationery and printer paper",
+      "category": "Office",
+      "building": "Hodan Towers",
+      "amount": 45,
+      "date": "2026-11-18T07:52:40.375Z"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/expenses?from=2026-07-01&to=2026-11-25&categoryId=czdu4tuh657mnmsgyqg4wu20u",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

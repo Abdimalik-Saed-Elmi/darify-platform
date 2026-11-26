@@ -1,0 +1,68 @@
+{
+ "route": "/api/v1/manager/reports/lease-analytics",
+ "name": "manager hassan.manager@hamarhomes.test: lease-analytics",
+ "left": {
+  "url": "/api/v1/manager/reports/lease-analytics?from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "byStatus": {
+     "PENDING": 0,
+     "ACTIVE": 22,
+     "EXPIRED": 0,
+     "TERMINATED": 0,
+     "RENEWED": 0,
+     "CANCELLED": 0
+    },
+    "expiringInDays": {
+     "d30": 0,
+     "d60": 0,
+     "d90": 0
+    },
+    "terminationsInRange": 0,
+    "renewalsInRange": 0,
+    "averageRent": 445.91,
+    "averageLeaseLengthDays": 364
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/lease-analytics?from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "byStatus": {
+     "PENDING": 0,
+     "ACTIVE": 22,
+     "EXPIRED": 0,
+     "TERMINATED": 0,
+     "RENEWED": 0,
+     "CANCELLED": 0
+    },
+    "expiringInDays": {
+     "d30": 0,
+     "d60": 0,
+     "d90": 0
+    },
+    "terminationsInRange": 0,
+    "renewalsInRange": 0,
+    "averageRent": 445.91,
+    "averageLeaseLengthDays": 364
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

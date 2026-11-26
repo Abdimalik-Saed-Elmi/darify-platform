@@ -1,0 +1,134 @@
+{
+ "route": "/api/v1/manager/reports/tenant-statement",
+ "name": "manager sahra.manager@hamarhomes.test: tenant-statement of Hawa Abdullahi Hussein",
+ "left": {
+  "url": "/api/v1/manager/reports/tenant-statement?tenantId=6afd593acb73743928a01fbb&from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593acb73743928a01fbb",
+     "displayName": "Hawa Abdullahi Hussein"
+    },
+    "openingBalance": 0,
+    "closingBalance": 602.6,
+    "totalDebit": 2202.4,
+    "totalCredit": 1599.8,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000007",
+      "debit": 1000,
+      "credit": 0,
+      "balance": 1000
+     },
+     {
+      "date": "2026-08-03T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00007",
+      "debit": 0,
+      "credit": 1000,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000035",
+      "debit": 599.8,
+      "credit": 0,
+      "balance": 599.8
+     },
+     {
+      "date": "2026-09-03T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00035",
+      "debit": 0,
+      "credit": 599.8,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000067",
+      "debit": 602.6,
+      "credit": 0,
+      "balance": 602.6
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/tenant-statement?tenantId=chd9mzrfezxg51206ka4qqhtt&from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "chd9mzrfezxg51206ka4qqhtt",
+     "displayName": "Hawa Abdullahi Hussein"
+    },
+    "openingBalance": 0,
+    "closingBalance": 602.6,
+    "totalDebit": 2202.4,
+    "totalCredit": 1599.8,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000007",
+      "debit": 1000,
+      "credit": 0,
+      "balance": 1000
+     },
+     {
+      "date": "2026-08-03T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00007",
+      "debit": 0,
+      "credit": 1000,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000035",
+      "debit": 599.8,
+      "credit": 0,
+      "balance": 599.8
+     },
+     {
+      "date": "2026-09-03T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00035",
+      "debit": 0,
+      "credit": 599.8,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000067",
+      "debit": 602.6,
+      "credit": 0,
+      "balance": 602.6
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

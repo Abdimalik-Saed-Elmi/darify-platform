@@ -1,0 +1,84 @@
+{
+ "route": "/api/v1/manager/reports/expense-analysis",
+ "name": "manager hassan.manager@hamarhomes.test: expense-analysis",
+ "left": {
+  "url": "/api/v1/manager/reports/expense-analysis?from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "byCategory": [
+     {
+      "categoryId": "6afd5936cb73743928a01e24",
+      "categoryName": "Security",
+      "total": 900
+     },
+     {
+      "categoryId": "6afd5936cb73743928a01e26",
+      "categoryName": "Cleaning",
+      "total": 330
+     },
+     {
+      "categoryId": "6afd5936cb73743928a01e0a",
+      "categoryName": "Repairs & Maintenance",
+      "total": 120
+     },
+     {
+      "categoryId": "6afd5936cb73743928a01e0b",
+      "categoryName": "Office",
+      "total": 45
+     }
+    ],
+    "byMonth": [
+     {
+      "month": "2026-07",
+      "total": 0
+     },
+     {
+      "month": "2026-08",
+      "total": 0
+     },
+     {
+      "month": "2026-09",
+      "total": 0
+     },
+     {
+      "month": "2026-10",
+      "total": 0
+     },
+     {
+      "month": "2026-11",
+      "total": 1395
+     }
+    ],
+    "byBuilding": [
+     {
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "total": 795
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "total": 600
+     }
+    ],
+    "grandTotal": 1395
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/expense-analysis?from=2026-07-01&to=2026-11-25",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

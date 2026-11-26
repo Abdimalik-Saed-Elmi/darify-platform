@@ -1,0 +1,150 @@
+{
+ "route": "/api/v1/manager/reports/tenant-statement",
+ "name": "manager sahra.manager@hamarhomes.test: tenant-statement of Ayaan Abdi Mohamud",
+ "left": {
+  "url": "/api/v1/manager/reports/tenant-statement?tenantId=6afd593bcb73743928a0205b&from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593bcb73743928a0205b",
+     "displayName": "Ayaan Abdi Mohamud"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 2416.8,
+    "totalCredit": 2416.8,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000017",
+      "debit": 1100,
+      "credit": 0,
+      "balance": 1100
+     },
+     {
+      "date": "2026-08-07T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00017",
+      "debit": 0,
+      "credit": 1100,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000045",
+      "debit": 657,
+      "credit": 0,
+      "balance": 657
+     },
+     {
+      "date": "2026-09-07T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00044",
+      "debit": 0,
+      "credit": 657,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000077",
+      "debit": 659.8,
+      "credit": 0,
+      "balance": 659.8
+     },
+     {
+      "date": "2026-10-07T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00075",
+      "debit": 0,
+      "credit": 659.8,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/tenant-statement?tenantId=cwjqtlzefok7hfyu3mnzewrmr&from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "cwjqtlzefok7hfyu3mnzewrmr",
+     "displayName": "Ayaan Abdi Mohamud"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 2416.8,
+    "totalCredit": 2416.8,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000017",
+      "debit": 1100,
+      "credit": 0,
+      "balance": 1100
+     },
+     {
+      "date": "2026-08-07T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00017",
+      "debit": 0,
+      "credit": 1100,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000045",
+      "debit": 657,
+      "credit": 0,
+      "balance": 657
+     },
+     {
+      "date": "2026-09-07T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00044",
+      "debit": 0,
+      "credit": 657,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000077",
+      "debit": 659.8,
+      "credit": 0,
+      "balance": 659.8
+     },
+     {
+      "date": "2026-10-07T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00075",
+      "debit": 0,
+      "credit": 659.8,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

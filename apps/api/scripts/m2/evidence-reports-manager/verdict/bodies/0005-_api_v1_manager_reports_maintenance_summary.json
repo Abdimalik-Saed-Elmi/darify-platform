@@ -1,0 +1,70 @@
+{
+ "route": "/api/v1/manager/reports/maintenance-summary",
+ "name": "manager hassan.manager@hamarhomes.test: maintenance-summary, narrowed to one of his own buildings",
+ "left": {
+  "url": "/api/v1/manager/reports/maintenance-summary?from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2e",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "total": 2,
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    },
+    "byStatus": {
+     "OPEN": 1,
+     "IN_PROGRESS": 0,
+     "COMPLETED": 1,
+     "CANCELLED": 0
+    },
+    "topBuildings": [
+     {
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "name": "Hodan Towers",
+      "count": 2
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/maintenance-summary?from=2026-07-01&to=2026-11-25&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "total": 2,
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    },
+    "byStatus": {
+     "OPEN": 1,
+     "IN_PROGRESS": 0,
+     "COMPLETED": 1,
+     "CANCELLED": 0
+    },
+    "topBuildings": [
+     {
+      "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+      "name": "Hodan Towers",
+      "count": 2
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

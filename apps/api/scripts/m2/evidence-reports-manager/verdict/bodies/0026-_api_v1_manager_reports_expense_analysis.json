@@ -1,0 +1,79 @@
+{
+ "route": "/api/v1/manager/reports/expense-analysis",
+ "name": "manager hassan.manager@hamarhomes.test: expense-analysis, narrowed to one of his own buildings",
+ "left": {
+  "url": "/api/v1/manager/reports/expense-analysis?from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2e",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "byCategory": [
+     {
+      "categoryId": "6afd5936cb73743928a01e24",
+      "categoryName": "Security",
+      "total": 450
+     },
+     {
+      "categoryId": "6afd5936cb73743928a01e26",
+      "categoryName": "Cleaning",
+      "total": 180
+     },
+     {
+      "categoryId": "6afd5936cb73743928a01e0a",
+      "categoryName": "Repairs & Maintenance",
+      "total": 120
+     },
+     {
+      "categoryId": "6afd5936cb73743928a01e0b",
+      "categoryName": "Office",
+      "total": 45
+     }
+    ],
+    "byMonth": [
+     {
+      "month": "2026-07",
+      "total": 0
+     },
+     {
+      "month": "2026-08",
+      "total": 0
+     },
+     {
+      "month": "2026-09",
+      "total": 0
+     },
+     {
+      "month": "2026-10",
+      "total": 0
+     },
+     {
+      "month": "2026-11",
+      "total": 795
+     }
+    ],
+    "byBuilding": [
+     {
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "total": 795
+     }
+    ],
+    "grandTotal": 795
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/expense-analysis?from=2026-07-01&to=2026-11-25&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

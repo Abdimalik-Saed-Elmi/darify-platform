@@ -1,0 +1,490 @@
+{
+ "route": "/api/v1/manager/reports/overdue",
+ "name": "manager hassan.manager@hamarhomes.test: overdue, narrowed to one of his own buildings",
+ "left": {
+  "url": "/api/v1/manager/reports/overdue?to=2026-11-25&buildingId=6afd5936cb73743928a01e2e",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rows": [
+     {
+      "scheduleId": "6afd596dcb73743928a027c3",
+      "leaseId": "6afd593acb73743928a01f6b",
+      "dueDate": "2026-10-05T09:00:00.000Z",
+      "expectedAmount": 438.8,
+      "paidAmount": 263,
+      "outstanding": 175.8,
+      "status": "OVERDUE",
+      "agingBucket": "31-60",
+      "daysPastDue": 51,
+      "unitNumber": "102",
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Yusuf Omar Mohamud"
+     },
+     {
+      "scheduleId": "6afd596dcb73743928a027cd",
+      "leaseId": "6afd593acb73743928a01f7c",
+      "dueDate": "2026-10-05T09:00:00.000Z",
+      "expectedAmount": 558.9,
+      "paidAmount": 0,
+      "outstanding": 558.9,
+      "status": "OVERDUE",
+      "agingBucket": "31-60",
+      "daysPastDue": 51,
+      "unitNumber": "201",
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Asha Ahmed Jama"
+     },
+     {
+      "scheduleId": "6afd5971cb73743928a02823",
+      "leaseId": "6afd593bcb73743928a0200c",
+      "dueDate": "2026-10-05T09:00:00.000Z",
+      "expectedAmount": 595,
+      "paidAmount": 297,
+      "outstanding": 298,
+      "status": "OVERDUE",
+      "agingBucket": "31-60",
+      "daysPastDue": 51,
+      "unitNumber": "204",
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Najma Yusuf Ahmed"
+     },
+     {
+      "scheduleId": "6afd5972cb73743928a0284b",
+      "leaseId": "6afd593bcb73743928a0204c",
+      "dueDate": "2026-10-05T09:00:00.000Z",
+      "expectedAmount": 747.5,
+      "paidAmount": 0,
+      "outstanding": 747.5,
+      "status": "OVERDUE",
+      "agingBucket": "31-60",
+      "daysPastDue": 51,
+      "unitNumber": "403",
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Guled Ahmed Hussein"
+     },
+     {
+      "scheduleId": "6afd593acb73743928a01f5f",
+      "leaseId": "6afd593acb73743928a01f5a",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 350,
+      "paidAmount": 0,
+      "outstanding": 350,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "101",
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Hodan Abdi Farah"
+     },
+     {
+      "scheduleId": "6afd593acb73743928a01f91",
+      "leaseId": "6afd593acb73743928a01f8c",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 450,
+      "paidAmount": 0,
+      "outstanding": 450,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "202",
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Abdullahi Ismail Aden"
+     },
+     {
+      "scheduleId": "6afd593acb73743928a01fa1",
+      "leaseId": "6afd593acb73743928a01f9c",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 480,
+      "paidAmount": 0,
+      "outstanding": 480,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "301",
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Sahra Mohamed Osman"
+     },
+     {
+      "scheduleId": "6afd593bcb73743928a01fe1",
+      "leaseId": "6afd593bcb73743928a01fdc",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 360,
+      "paidAmount": 0,
+      "outstanding": 360,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "103",
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Mustafe Abdi Nur"
+     },
+     {
+      "scheduleId": "6afd593bcb73743928a01ff1",
+      "leaseId": "6afd593bcb73743928a01fec",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 360,
+      "paidAmount": 0,
+      "outstanding": 360,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "104",
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Fartun Ali Mohamed"
+     },
+     {
+      "scheduleId": "6afd593bcb73743928a02001",
+      "leaseId": "6afd593bcb73743928a01ffc",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 460,
+      "paidAmount": 0,
+      "outstanding": 460,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "203",
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Abdiweli Hassan Farah"
+     },
+     {
+      "scheduleId": "6afd593bcb73743928a02021",
+      "leaseId": "6afd593bcb73743928a0201c",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 480,
+      "paidAmount": 0,
+      "outstanding": 480,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "302",
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Abdirashid Omar Warsame"
+     },
+     {
+      "scheduleId": "6afd593bcb73743928a02031",
+      "leaseId": "6afd593bcb73743928a0202c",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 650,
+      "paidAmount": 0,
+      "outstanding": 650,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "401",
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Mahad Abdullahi Jama"
+     },
+     {
+      "scheduleId": "6afd593bcb73743928a02041",
+      "leaseId": "6afd593bcb73743928a0203c",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 650,
+      "paidAmount": 0,
+      "outstanding": 650,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "402",
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Ubah Mohamed Hirsi"
+     },
+     {
+      "scheduleId": "6afd594ccb73743928a0238a",
+      "leaseId": "6afd594ccb73743928a02386",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 480,
+      "paidAmount": 0,
+      "outstanding": 480,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "303",
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Sagal Ibrahim Ali"
+     }
+    ],
+    "bucketTotals": {
+     "1-30": {
+      "count": 10,
+      "amount": 4720
+     },
+     "31-60": {
+      "count": 4,
+      "amount": 1780.2
+     },
+     "61-90": {
+      "count": 0,
+      "amount": 0
+     },
+     "90+": {
+      "count": 0,
+      "amount": 0
+     }
+    },
+    "totalOutstanding": 6500.2
+   },
+   "meta": {
+    "asOf": "2026-11-25T23:59:59.999Z"
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/overdue?to=2026-11-25&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rows": [
+     {
+      "scheduleId": "chhhtfuf2tihjblu45fevpqm5",
+      "leaseId": "ckgzfewsc53c33zeiwwoixc89",
+      "dueDate": "2026-10-05T09:00:00.000Z",
+      "expectedAmount": 438.8,
+      "paidAmount": 263,
+      "outstanding": 175.8,
+      "status": "OVERDUE",
+      "agingBucket": "31-60",
+      "daysPastDue": 51,
+      "unitNumber": "102",
+      "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Yusuf Omar Mohamud"
+     },
+     {
+      "scheduleId": "c54skwtepnwri1upj9c2aohao",
+      "leaseId": "cil4wrli1pud9e45g8sudfjf8",
+      "dueDate": "2026-10-05T09:00:00.000Z",
+      "expectedAmount": 595,
+      "paidAmount": 297,
+      "outstanding": 298,
+      "status": "OVERDUE",
+      "agingBucket": "31-60",
+      "daysPastDue": 51,
+      "unitNumber": "204",
+      "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Najma Yusuf Ahmed"
+     },
+     {
+      "scheduleId": "cv5ebozaz542gc6skeinlme5a",
+      "leaseId": "c90wztykax2awwszf0zlqi3a1",
+      "dueDate": "2026-10-05T09:00:00.000Z",
+      "expectedAmount": 747.5,
+      "paidAmount": 0,
+      "outstanding": 747.5,
+      "status": "OVERDUE",
+      "agingBucket": "31-60",
+      "daysPastDue": 51,
+      "unitNumber": "403",
+      "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Guled Ahmed Hussein"
+     },
+     {
+      "scheduleId": "ckw4h8avhzei2bd5du51xmrdq",
+      "leaseId": "ckc3zt635k7jnh8r3xy0g4x8g",
+      "dueDate": "2026-10-05T09:00:00.000Z",
+      "expectedAmount": 558.9,
+      "paidAmount": 0,
+      "outstanding": 558.9,
+      "status": "OVERDUE",
+      "agingBucket": "31-60",
+      "daysPastDue": 51,
+      "unitNumber": "201",
+      "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Asha Ahmed Jama"
+     },
+     {
+      "scheduleId": "c1knn2x699m2hbabm938w72a4",
+      "leaseId": "cqc2uqrprmottwdc6uetxoe45",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 480,
+      "paidAmount": 0,
+      "outstanding": 480,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "301",
+      "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Sahra Mohamed Osman"
+     },
+     {
+      "scheduleId": "cxd5yrvlejpxj5jsuygqwbj9m",
+      "leaseId": "ckulnd6o6998q4a36utjdbzij",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 360,
+      "paidAmount": 0,
+      "outstanding": 360,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "103",
+      "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Mustafe Abdi Nur"
+     },
+     {
+      "scheduleId": "cie03qzjupz2gbc7b2izovty8",
+      "leaseId": "cyr81vp22u7kz00f27bpvbmm1",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 360,
+      "paidAmount": 0,
+      "outstanding": 360,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "104",
+      "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Fartun Ali Mohamed"
+     },
+     {
+      "scheduleId": "c8jzyweu3iboy5getkbnia4sv",
+      "leaseId": "cvwkmwdrwyvzksjiie51w8uhq",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 460,
+      "paidAmount": 0,
+      "outstanding": 460,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "203",
+      "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Abdiweli Hassan Farah"
+     },
+     {
+      "scheduleId": "ca5235wq7y30cpp9ivxk4povb",
+      "leaseId": "cjk5x1ujbw1nv8j2iajnyo7p9",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 480,
+      "paidAmount": 0,
+      "outstanding": 480,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "302",
+      "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Abdirashid Omar Warsame"
+     },
+     {
+      "scheduleId": "cvaumr2s5p27rydf96q88tat0",
+      "leaseId": "cicrm0zfgblpukx4oyzqbs9nb",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 650,
+      "paidAmount": 0,
+      "outstanding": 650,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "401",
+      "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Mahad Abdullahi Jama"
+     },
+     {
+      "scheduleId": "ch60061nzqn0tihags8h99czq",
+      "leaseId": "ctvedgfyn5t16lgx573r9bub9",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 650,
+      "paidAmount": 0,
+      "outstanding": 650,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "402",
+      "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Ubah Mohamed Hirsi"
+     },
+     {
+      "scheduleId": "cm64i5mg4r9vras1vjehklprs",
+      "leaseId": "czo3n0emlsuxp9gkmati69tau",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 350,
+      "paidAmount": 0,
+      "outstanding": 350,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "101",
+      "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Hodan Abdi Farah"
+     },
+     {
+      "scheduleId": "caqe2un92wwh2c5br4yi6p3qf",
+      "leaseId": "ctd4vei2lsjzl1oqx12a68eoe",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 480,
+      "paidAmount": 0,
+      "outstanding": 480,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "303",
+      "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Sagal Ibrahim Ali"
+     },
+     {
+      "scheduleId": "cv17n8pruxisu8bffn8twhmdi",
+      "leaseId": "chnud99j80qatva94hhfg7n18",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 450,
+      "paidAmount": 0,
+      "outstanding": 450,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 24,
+      "unitNumber": "202",
+      "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+      "buildingName": "Hodan Towers",
+      "primaryTenantName": "Abdullahi Ismail Aden"
+     }
+    ],
+    "bucketTotals": {
+     "1-30": {
+      "count": 10,
+      "amount": 4720
+     },
+     "31-60": {
+      "count": 4,
+      "amount": 1780.2
+     },
+     "61-90": {
+      "count": 0,
+      "amount": 0
+     },
+     "90+": {
+      "count": 0,
+      "amount": 0
+     }
+    },
+    "totalOutstanding": 6500.2
+   },
+   "meta": {
+    "asOf": "2026-11-25T23:59:59.999Z"
+   }
+  }
+ }
+}

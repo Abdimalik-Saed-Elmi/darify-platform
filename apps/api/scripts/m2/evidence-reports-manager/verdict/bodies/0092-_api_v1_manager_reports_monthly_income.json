@@ -1,0 +1,51 @@
+{
+ "route": "/api/v1/manager/reports/monthly-income",
+ "name": "manager sahra.manager@hamarhomes.test: monthly-income, narrowed to one of his own buildings",
+ "left": {
+  "url": "/api/v1/manager/reports/monthly-income?from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2f",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "series": [
+     {
+      "month": "2026-07",
+      "total": 0
+     },
+     {
+      "month": "2026-08",
+      "total": 7640
+     },
+     {
+      "month": "2026-09",
+      "total": 6260.9
+     },
+     {
+      "month": "2026-10",
+      "total": 3988.6
+     },
+     {
+      "month": "2026-11",
+      "total": 0
+     }
+    ],
+    "total": 17889.5,
+    "previousPeriodTotal": 0
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/monthly-income?from=2026-07-01&to=2026-11-25&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

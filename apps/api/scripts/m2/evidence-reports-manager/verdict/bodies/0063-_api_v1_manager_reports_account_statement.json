@@ -1,0 +1,58 @@
+{
+ "route": "/api/v1/manager/reports/account-statement",
+ "name": "manager hassan.manager@hamarhomes.test: account-statement of Salaam Bank, September only",
+ "left": {
+  "url": "/api/v1/manager/reports/account-statement?accountId=6afd5936cb73743928a01e0d&from=2026-09-01&to=2026-09-30",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "account": {
+     "id": "6afd5936cb73743928a01e0d",
+     "name": "Salaam Bank",
+     "type": "BANK",
+     "openingBalance": 15000,
+     "openingDate": "2026-07-28T09:00:00.000Z"
+    },
+    "openingBalance": 15000,
+    "closingBalance": 15000,
+    "totalDebits": 0,
+    "totalCredits": 0,
+    "rows": []
+   },
+   "meta": {
+    "range": {
+     "from": "2026-09-01T00:00:00.000Z",
+     "to": "2026-09-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/account-statement?accountId=cddvbl36uidyv6dafln3cixs7&from=2026-09-01&to=2026-09-30",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "account": {
+     "id": "cddvbl36uidyv6dafln3cixs7",
+     "name": "Salaam Bank",
+     "type": "BANK",
+     "openingBalance": 15000,
+     "openingDate": "2026-07-28T09:00:00.000Z"
+    },
+    "openingBalance": 15000,
+    "closingBalance": 15000,
+    "totalDebits": 0,
+    "totalCredits": 0,
+    "rows": []
+   },
+   "meta": {
+    "range": {
+     "from": "2026-09-01T00:00:00.000Z",
+     "to": "2026-09-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

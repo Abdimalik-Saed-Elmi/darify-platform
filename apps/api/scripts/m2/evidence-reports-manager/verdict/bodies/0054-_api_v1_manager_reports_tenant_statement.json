@@ -1,0 +1,150 @@
+{
+ "route": "/api/v1/manager/reports/tenant-statement",
+ "name": "manager hassan.manager@hamarhomes.test: tenant-statement of Abdullahi Ismail Aden",
+ "left": {
+  "url": "/api/v1/manager/reports/tenant-statement?tenantId=6afd593acb73743928a01f8b&from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593acb73743928a01f8b",
+     "displayName": "Abdullahi Ismail Aden"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 2030.9,
+    "totalCredit": 2030.9,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000004",
+      "debit": 900,
+      "credit": 0,
+      "balance": 900
+     },
+     {
+      "date": "2026-08-06T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00004",
+      "debit": 0,
+      "credit": 900,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000032",
+      "debit": 563.3,
+      "credit": 0,
+      "balance": 563.3
+     },
+     {
+      "date": "2026-09-06T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00032",
+      "debit": 0,
+      "credit": 563.3,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000064",
+      "debit": 567.6,
+      "credit": 0,
+      "balance": 567.6
+     },
+     {
+      "date": "2026-10-06T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00062",
+      "debit": 0,
+      "credit": 567.6,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/tenant-statement?tenantId=curqg8izw3iifda7iic81kw3e&from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "curqg8izw3iifda7iic81kw3e",
+     "displayName": "Abdullahi Ismail Aden"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 2030.9,
+    "totalCredit": 2030.9,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000004",
+      "debit": 900,
+      "credit": 0,
+      "balance": 900
+     },
+     {
+      "date": "2026-08-06T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00004",
+      "debit": 0,
+      "credit": 900,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000032",
+      "debit": 563.3,
+      "credit": 0,
+      "balance": 563.3
+     },
+     {
+      "date": "2026-09-06T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00032",
+      "debit": 0,
+      "credit": 563.3,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000064",
+      "debit": 567.6,
+      "credit": 0,
+      "balance": 567.6
+     },
+     {
+      "date": "2026-10-06T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00062",
+      "debit": 0,
+      "credit": 567.6,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

@@ -222,7 +222,7 @@ class Comparison {
         this.add(pointer, left, right, `UNRESOLVED: the PostgreSQL id ${String(right)} has no legacy_id in the fixture, so WHICH record it is cannot be established`);
         return;
       }
-      if (resolved.model !== rule.model)
+      if (!(rule.models ?? [rule.model]).includes(resolved.model))
         this.add(pointer, left, right, `the PostgreSQL id resolves to a ${resolved.model}, and this field is declared to be a ${rule.model}`);
       else if (resolved.mongoId !== String(left))
         this.add(pointer, left, `${String(right)} (legacy_id ${resolved.mongoId})`, "THE TWO IDS DENOTE DIFFERENT RECORDS");
@@ -291,6 +291,47 @@ class Comparison {
     if (typeof left === "number" && typeof right === "number" && Number.isNaN(left) && Number.isNaN(right)) return;
     this.add(pointer, left, right, typeof left === typeof right ? "value" : `type (${typeof left} vs ${typeof right})`);
   }
+}
+
+/**
+ * RFC 4180, minimally: quoted fields, doubled quotes, CRLF or LF. The first record is the header
+ * and every later record becomes `{header: value}`; a record with more fields than the header keeps
+ * the surplus under `(column N)` so that nothing is dropped silently.
+ */
+function parseCsv(text: string): Array<Record<string, string>> {
+  const records: string[][] = [];
+  let field = "";
+  let record: string[] = [];
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (c === '"') quoted = false;
+      else field += c;
+      continue;
+    }
+    if (c === '"') quoted = true;
+    else if (c === ",") {
+      record.push(field);
+      field = "";
+    } else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      record.push(field);
+      field = "";
+      records.push(record);
+      record = [];
+    } else field += c;
+  }
+  if (field !== "" || record.length) {
+    record.push(field);
+    records.push(record);
+  }
+  const [header, ...rows] = records;
+  if (!header) return [];
+  return rows.map((r) => Object.fromEntries(r.map((v, i) => [header[i] ?? `(column ${i + 1})`, v])));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -448,7 +489,18 @@ async function main() {
       try {
         body = JSON.parse(text);
       } catch {
-        body = { "(unparseable body)": text.slice(0, 2000) };
+        /*
+         * M2 worker `m2-reports-manager`: A CSV BODY IS READ AS ITS ROWS, not as one string.
+         * `GET /reports/communication/sms-export` answers `text/csv`, and its first column is the
+         * row's id - so compared as one string the whole body differs by construction, the id
+         * cannot be resolved, and a wrong row would be indistinguishable from a right one. Read as
+         * `{ "(csv)": [{header: value}] }` it is compared field by field under the same rules as
+         * any JSON body: the id by resolution, everything else exactly. Only a response that SAYS
+         * it is CSV is read this way; any other non-JSON body is still the opaque string it was, so
+         * no other lane is moved.
+         */
+        const type = res.headers.get("content-type") || "";
+        body = /^text\/csv\b/i.test(type) ? { "(csv)": parseCsv(text) } : { "(unparseable body)": text.slice(0, 2000) };
       }
       return { status: res.status, body };
     };

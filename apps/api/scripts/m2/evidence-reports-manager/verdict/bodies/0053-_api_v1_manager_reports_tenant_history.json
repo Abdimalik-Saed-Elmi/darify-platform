@@ -1,0 +1,128 @@
+{
+ "route": "/api/v1/manager/reports/tenant-history",
+ "name": "manager hassan.manager@hamarhomes.test: tenant-history of Abdullahi Ismail Aden",
+ "left": {
+  "url": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01f8b&from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593acb73743928a01f8b",
+     "displayName": "Abdullahi Ismail Aden",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 2030.9,
+    "totalPaid": 2030.9,
+    "leases": [
+     {
+      "id": "6afd593acb73743928a01f8c",
+      "contractNumber": "HH-2026-004",
+      "unit": "202",
+      "building": "Hodan Towers",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 450,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "6afd5978cb73743928a02909",
+      "amount": 567.6,
+      "paidAt": "2026-10-06T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00062",
+      "paymentMethod": "Cash",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd5957cb73743928a02503",
+      "amount": 563.3,
+      "paidAt": "2026-09-06T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00032",
+      "paymentMethod": "Cash",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd593fcb73743928a021c7",
+      "amount": 900,
+      "paidAt": "2026-08-06T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00004",
+      "paymentMethod": "Cash",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/tenant-history?tenantId=curqg8izw3iifda7iic81kw3e&from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "curqg8izw3iifda7iic81kw3e",
+     "displayName": "Abdullahi Ismail Aden",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 2030.9,
+    "totalPaid": 2030.9,
+    "leases": [
+     {
+      "id": "chnud99j80qatva94hhfg7n18",
+      "contractNumber": "HH-2026-004",
+      "unit": "202",
+      "building": "Hodan Towers",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 450,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "clay31iru37qqsyg4ras2rg8d",
+      "amount": 567.6,
+      "paidAt": "2026-10-06T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00062",
+      "paymentMethod": "Cash",
+      "status": "PAID"
+     },
+     {
+      "id": "cawrop7qlazfkzxpnx0cwb7bd",
+      "amount": 563.3,
+      "paidAt": "2026-09-06T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00032",
+      "paymentMethod": "Cash",
+      "status": "PAID"
+     },
+     {
+      "id": "cmm8g4g6m7f6vp2cx11ydzzk7",
+      "amount": 900,
+      "paidAt": "2026-08-06T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00004",
+      "paymentMethod": "Cash",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

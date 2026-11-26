@@ -1,0 +1,524 @@
+{
+ "route": "/api/v1/manager/reports/account-statement",
+ "name": "manager hassan.manager@hamarhomes.test: account-statement of Premier Bank",
+ "left": {
+  "url": "/api/v1/manager/reports/account-statement?accountId=6afd5936cb73743928a01e10&from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "account": {
+     "id": "6afd5936cb73743928a01e10",
+     "name": "Premier Bank",
+     "type": "BANK",
+     "openingBalance": 8000,
+     "openingDate": "2026-07-28T09:00:00.000Z"
+    },
+    "openingBalance": 0,
+    "closingBalance": 20757.4,
+    "totalDebits": 1432,
+    "totalCredits": 22189.4,
+    "rows": [
+     {
+      "date": "2026-07-28T09:00:00.000Z",
+      "description": "Opening Balance",
+      "reference": "—",
+      "debit": 0,
+      "credit": 8000,
+      "balance": 8000
+     },
+     {
+      "date": "2026-11-18T07:52:32.150Z",
+      "description": "Payment RCP-2026-00006",
+      "reference": "6afd5940cb73743928a021db",
+      "debit": 0,
+      "credit": 1000,
+      "balance": 9000
+     },
+     {
+      "date": "2026-11-18T07:52:32.330Z",
+      "description": "Payment RCP-2026-00007",
+      "reference": "6afd5940cb73743928a021e5",
+      "debit": 0,
+      "credit": 1000,
+      "balance": 10000
+     },
+     {
+      "date": "2026-11-18T07:52:33.167Z",
+      "description": "Payment RCP-2026-00011",
+      "reference": "6afd5941cb73743928a0220d",
+      "debit": 0,
+      "credit": 920,
+      "balance": 10920
+     },
+     {
+      "date": "2026-11-18T07:52:33.669Z",
+      "description": "Payment RCP-2026-00014",
+      "reference": "6afd5941cb73743928a0222b",
+      "debit": 0,
+      "credit": 1300,
+      "balance": 12220
+     },
+     {
+      "date": "2026-11-18T07:52:34.318Z",
+      "description": "Payment RCP-2026-00018",
+      "reference": "6afd5942cb73743928a0224e",
+      "debit": 0,
+      "credit": 1100,
+      "balance": 13320
+     },
+     {
+      "date": "2026-11-18T07:52:35.130Z",
+      "description": "Payment RCP-2026-00023",
+      "reference": "6afd5943cb73743928a0227b",
+      "debit": 0,
+      "credit": 640,
+      "balance": 13960
+     },
+     {
+      "date": "2026-11-18T07:52:35.966Z",
+      "description": "Payment RCP-2026-00028",
+      "reference": "6afd5943cb73743928a022ad",
+      "debit": 0,
+      "credit": 1100,
+      "balance": 15060
+     },
+     {
+      "date": "2026-11-18T07:52:40.508Z",
+      "description": "Expense: Generator fuel",
+      "reference": "6afd5948cb73743928a02333",
+      "debit": 100,
+      "credit": 0,
+      "balance": 14960
+     },
+     {
+      "date": "2026-11-18T07:52:56.223Z",
+      "description": "Payment RCP-2026-00034",
+      "reference": "6afd5958cb73743928a0251b",
+      "debit": 0,
+      "credit": 592.6,
+      "balance": 15552.6
+     },
+     {
+      "date": "2026-11-18T07:52:56.676Z",
+      "description": "Payment RCP-2026-00035",
+      "reference": "6afd5958cb73743928a02527",
+      "debit": 0,
+      "credit": 599.8,
+      "balance": 16152.4
+     },
+     {
+      "date": "2026-11-18T07:52:58.570Z",
+      "description": "Payment RCP-2026-00039",
+      "reference": "6afd595acb73743928a0255d",
+      "debit": 0,
+      "credit": 582,
+      "balance": 16734.4
+     },
+     {
+      "date": "2026-11-18T07:52:59.553Z",
+      "description": "Payment RCP-2026-00041",
+      "reference": "6afd595bcb73743928a02579",
+      "debit": 0,
+      "credit": 725.8,
+      "balance": 17460.2
+     },
+     {
+      "date": "2026-11-18T07:53:01.349Z",
+      "description": "Payment RCP-2026-00045",
+      "reference": "6afd595dcb73743928a025aa",
+      "debit": 0,
+      "credit": 332,
+      "balance": 17792.2
+     },
+     {
+      "date": "2026-11-18T07:53:03.746Z",
+      "description": "Payment RCP-2026-00050",
+      "reference": "6afd595fcb73743928a025e7",
+      "debit": 0,
+      "credit": 433.3,
+      "balance": 18225.5
+     },
+     {
+      "date": "2026-11-18T07:53:05.744Z",
+      "description": "Payment RCP-2026-00055",
+      "reference": "6afd5961cb73743928a02629",
+      "debit": 0,
+      "credit": 634.5,
+      "balance": 18860
+     },
+     {
+      "date": "2026-11-18T07:53:13.084Z",
+      "description": "Expense: Generator fuel",
+      "reference": "6afd5969cb73743928a0272e",
+      "debit": 100,
+      "credit": 0,
+      "balance": 18760
+     },
+     {
+      "date": "2026-11-18T07:53:13.444Z",
+      "description": "Stock In: Drinking water 1.5 L (XW-5521)",
+      "reference": "6afd5969f58987cef2a92ce9",
+      "debit": 76,
+      "credit": 0,
+      "balance": 18684
+     },
+     {
+      "date": "2026-11-18T07:53:14.250Z",
+      "description": "Owner invoice payment OSR-2026-0003 (OSC-2026-0003)",
+      "reference": "6afd596acb73743928a02778",
+      "debit": 0,
+      "credit": 80,
+      "balance": 18764
+     },
+     {
+      "date": "2026-11-18T07:53:30.421Z",
+      "description": "Payment RCP-2026-00065",
+      "reference": "6afd597acb73743928a02933",
+      "debit": 0,
+      "credit": 595.4,
+      "balance": 19359.4
+     },
+     {
+      "date": "2026-11-18T07:53:32.669Z",
+      "description": "Payment RCP-2026-00069",
+      "reference": "6afd597ccb73743928a02969",
+      "debit": 0,
+      "credit": 586.3,
+      "balance": 19945.7
+     },
+     {
+      "date": "2026-11-18T07:53:34.760Z",
+      "description": "Payment RCP-2026-00073",
+      "reference": "6afd597ecb73743928a0299d",
+      "debit": 0,
+      "credit": 730.1,
+      "balance": 20675.8
+     },
+     {
+      "date": "2026-11-18T07:53:39.486Z",
+      "description": "Payment RCP-2026-00080",
+      "reference": "6afd5983cb73743928a029f4",
+      "debit": 0,
+      "credit": 437.6,
+      "balance": 21113.4
+     },
+     {
+      "date": "2026-11-18T07:53:49.360Z",
+      "description": "Bulk Utility Bill payment: Hamar Homes Electricity, Bakara Plaza (2026-09-01 to 2026-09-30)",
+      "reference": "6afd598dcb73743928a02b04",
+      "debit": 200,
+      "credit": 0,
+      "balance": 20913.4
+     },
+     {
+      "date": "2026-11-18T07:53:49.669Z",
+      "description": "Expense: Generator fuel",
+      "reference": "6afd598dcb73743928a02b25",
+      "debit": 120,
+      "credit": 0,
+      "balance": 20793.4
+     },
+     {
+      "date": "2026-11-18T07:53:49.862Z",
+      "description": "Stock In: Rice 5 kg (XW-5604)",
+      "reference": "6afd598df58987cef2a92cf5",
+      "debit": 136,
+      "credit": 0,
+      "balance": 20657.4
+     },
+     {
+      "date": "2026-11-18T07:53:50.619Z",
+      "description": "Owner Payout: Fadumo Ali Nur",
+      "reference": "6afd598ecb73743928a02b79",
+      "debit": 300,
+      "credit": 0,
+      "balance": 20357.4
+     },
+     {
+      "date": "2026-11-18T07:53:50.832Z",
+      "description": "Owner Payout: Abdikarim Yusuf Hersi",
+      "reference": "6afd598ecb73743928a02b83",
+      "debit": 400,
+      "credit": 0,
+      "balance": 19957.4
+     },
+     {
+      "date": "2026-11-18T07:53:51.194Z",
+      "description": "Transfer DEP-0003",
+      "reference": "6afd598fcb73743928a02b88",
+      "debit": 0,
+      "credit": 800,
+      "balance": 20757.4
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/account-statement?accountId=cvb8fdd8i7b0qz2sni4xuond1&from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "account": {
+     "id": "cvb8fdd8i7b0qz2sni4xuond1",
+     "name": "Premier Bank",
+     "type": "BANK",
+     "openingBalance": 8000,
+     "openingDate": "2026-07-28T09:00:00.000Z"
+    },
+    "openingBalance": 0,
+    "closingBalance": 20757.4,
+    "totalDebits": 1432,
+    "totalCredits": 22189.4,
+    "rows": [
+     {
+      "date": "2026-07-28T09:00:00.000Z",
+      "description": "Opening Balance",
+      "reference": "—",
+      "debit": 0,
+      "credit": 8000,
+      "balance": 8000
+     },
+     {
+      "date": "2026-11-18T07:52:32.150Z",
+      "description": "Payment RCP-2026-00006",
+      "reference": "6afd5940cb73743928a021db",
+      "debit": 0,
+      "credit": 1000,
+      "balance": 9000
+     },
+     {
+      "date": "2026-11-18T07:52:32.330Z",
+      "description": "Payment RCP-2026-00007",
+      "reference": "6afd5940cb73743928a021e5",
+      "debit": 0,
+      "credit": 1000,
+      "balance": 10000
+     },
+     {
+      "date": "2026-11-18T07:52:33.167Z",
+      "description": "Payment RCP-2026-00011",
+      "reference": "6afd5941cb73743928a0220d",
+      "debit": 0,
+      "credit": 920,
+      "balance": 10920
+     },
+     {
+      "date": "2026-11-18T07:52:33.669Z",
+      "description": "Payment RCP-2026-00014",
+      "reference": "6afd5941cb73743928a0222b",
+      "debit": 0,
+      "credit": 1300,
+      "balance": 12220
+     },
+     {
+      "date": "2026-11-18T07:52:34.318Z",
+      "description": "Payment RCP-2026-00018",
+      "reference": "6afd5942cb73743928a0224e",
+      "debit": 0,
+      "credit": 1100,
+      "balance": 13320
+     },
+     {
+      "date": "2026-11-18T07:52:35.130Z",
+      "description": "Payment RCP-2026-00023",
+      "reference": "6afd5943cb73743928a0227b",
+      "debit": 0,
+      "credit": 640,
+      "balance": 13960
+     },
+     {
+      "date": "2026-11-18T07:52:35.966Z",
+      "description": "Payment RCP-2026-00028",
+      "reference": "6afd5943cb73743928a022ad",
+      "debit": 0,
+      "credit": 1100,
+      "balance": 15060
+     },
+     {
+      "date": "2026-11-18T07:52:40.508Z",
+      "description": "Expense: Generator fuel",
+      "reference": "6afd5948cb73743928a02333",
+      "debit": 100,
+      "credit": 0,
+      "balance": 14960
+     },
+     {
+      "date": "2026-11-18T07:52:56.223Z",
+      "description": "Payment RCP-2026-00034",
+      "reference": "6afd5958cb73743928a0251b",
+      "debit": 0,
+      "credit": 592.6,
+      "balance": 15552.6
+     },
+     {
+      "date": "2026-11-18T07:52:56.676Z",
+      "description": "Payment RCP-2026-00035",
+      "reference": "6afd5958cb73743928a02527",
+      "debit": 0,
+      "credit": 599.8,
+      "balance": 16152.4
+     },
+     {
+      "date": "2026-11-18T07:52:58.570Z",
+      "description": "Payment RCP-2026-00039",
+      "reference": "6afd595acb73743928a0255d",
+      "debit": 0,
+      "credit": 582,
+      "balance": 16734.4
+     },
+     {
+      "date": "2026-11-18T07:52:59.553Z",
+      "description": "Payment RCP-2026-00041",
+      "reference": "6afd595bcb73743928a02579",
+      "debit": 0,
+      "credit": 725.8,
+      "balance": 17460.2
+     },
+     {
+      "date": "2026-11-18T07:53:01.349Z",
+      "description": "Payment RCP-2026-00045",
+      "reference": "6afd595dcb73743928a025aa",
+      "debit": 0,
+      "credit": 332,
+      "balance": 17792.2
+     },
+     {
+      "date": "2026-11-18T07:53:03.746Z",
+      "description": "Payment RCP-2026-00050",
+      "reference": "6afd595fcb73743928a025e7",
+      "debit": 0,
+      "credit": 433.3,
+      "balance": 18225.5
+     },
+     {
+      "date": "2026-11-18T07:53:05.744Z",
+      "description": "Payment RCP-2026-00055",
+      "reference": "6afd5961cb73743928a02629",
+      "debit": 0,
+      "credit": 634.5,
+      "balance": 18860
+     },
+     {
+      "date": "2026-11-18T07:53:13.084Z",
+      "description": "Expense: Generator fuel",
+      "reference": "6afd5969cb73743928a0272e",
+      "debit": 100,
+      "credit": 0,
+      "balance": 18760
+     },
+     {
+      "date": "2026-11-18T07:53:13.444Z",
+      "description": "Stock In: Drinking water 1.5 L (XW-5521)",
+      "reference": "6afd5969f58987cef2a92ce9",
+      "debit": 76,
+      "credit": 0,
+      "balance": 18684
+     },
+     {
+      "date": "2026-11-18T07:53:14.250Z",
+      "description": "Owner invoice payment OSR-2026-0003 (OSC-2026-0003)",
+      "reference": "6afd596acb73743928a02778",
+      "debit": 0,
+      "credit": 80,
+      "balance": 18764
+     },
+     {
+      "date": "2026-11-18T07:53:30.421Z",
+      "description": "Payment RCP-2026-00065",
+      "reference": "6afd597acb73743928a02933",
+      "debit": 0,
+      "credit": 595.4,
+      "balance": 19359.4
+     },
+     {
+      "date": "2026-11-18T07:53:32.669Z",
+      "description": "Payment RCP-2026-00069",
+      "reference": "6afd597ccb73743928a02969",
+      "debit": 0,
+      "credit": 586.3,
+      "balance": 19945.7
+     },
+     {
+      "date": "2026-11-18T07:53:34.760Z",
+      "description": "Payment RCP-2026-00073",
+      "reference": "6afd597ecb73743928a0299d",
+      "debit": 0,
+      "credit": 730.1,
+      "balance": 20675.8
+     },
+     {
+      "date": "2026-11-18T07:53:39.486Z",
+      "description": "Payment RCP-2026-00080",
+      "reference": "6afd5983cb73743928a029f4",
+      "debit": 0,
+      "credit": 437.6,
+      "balance": 21113.4
+     },
+     {
+      "date": "2026-11-18T07:53:49.360Z",
+      "description": "Bulk Utility Bill payment: Hamar Homes Electricity, Bakara Plaza (2026-09-01 to 2026-09-30)",
+      "reference": "6afd598dcb73743928a02b04",
+      "debit": 200,
+      "credit": 0,
+      "balance": 20913.4
+     },
+     {
+      "date": "2026-11-18T07:53:49.669Z",
+      "description": "Expense: Generator fuel",
+      "reference": "6afd598dcb73743928a02b25",
+      "debit": 120,
+      "credit": 0,
+      "balance": 20793.4
+     },
+     {
+      "date": "2026-11-18T07:53:49.862Z",
+      "description": "Stock In: Rice 5 kg (XW-5604)",
+      "reference": "6afd598df58987cef2a92cf5",
+      "debit": 136,
+      "credit": 0,
+      "balance": 20657.4
+     },
+     {
+      "date": "2026-11-18T07:53:50.619Z",
+      "description": "Owner Payout: Fadumo Ali Nur",
+      "reference": "6afd598ecb73743928a02b79",
+      "debit": 300,
+      "credit": 0,
+      "balance": 20357.4
+     },
+     {
+      "date": "2026-11-18T07:53:50.832Z",
+      "description": "Owner Payout: Abdikarim Yusuf Hersi",
+      "reference": "6afd598ecb73743928a02b83",
+      "debit": 400,
+      "credit": 0,
+      "balance": 19957.4
+     },
+     {
+      "date": "2026-11-18T07:53:51.194Z",
+      "description": "Transfer DEP-0003",
+      "reference": "6afd598fcb73743928a02b88",
+      "debit": 0,
+      "credit": 800,
+      "balance": 20757.4
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "route": "/api/v1/manager/reports/building-performance",
+ "name": "manager hassan.manager@hamarhomes.test: building-performance, narrowed to one of his own buildings",
+ "left": {
+  "url": "/api/v1/manager/reports/building-performance?from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2e",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [
+    {
+     "buildingId": "6afd5936cb73743928a01e2e",
+     "buildingName": "Hodan Towers",
+     "income": 27180.8,
+     "expenses": 795,
+     "noi": 26385.8,
+     "occupancyRate": 0.875
+    }
+   ],
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/building-performance?from=2026-07-01&to=2026-11-25&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

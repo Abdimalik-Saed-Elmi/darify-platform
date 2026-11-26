@@ -1,0 +1,150 @@
+{
+ "route": "/api/v1/manager/reports/tenant-statement",
+ "name": "manager sahra.manager@hamarhomes.test: tenant-statement of a tenant OUTSIDE his buildings (Hodan Abdi Farah)",
+ "left": {
+  "url": "/api/v1/manager/reports/tenant-statement?tenantId=6afd593acb73743928a01f59&from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593acb73743928a01f59",
+     "displayName": "Hodan Abdi Farah"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 1555.9,
+    "totalCredit": 1555.9,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000001",
+      "debit": 700,
+      "credit": 0,
+      "balance": 700
+     },
+     {
+      "date": "2026-08-03T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00001",
+      "debit": 0,
+      "credit": 700,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000029",
+      "debit": 425.8,
+      "credit": 0,
+      "balance": 425.8
+     },
+     {
+      "date": "2026-09-03T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00029",
+      "debit": 0,
+      "credit": 425.8,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000061",
+      "debit": 430.1,
+      "credit": 0,
+      "balance": 430.1
+     },
+     {
+      "date": "2026-10-03T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00060",
+      "debit": 0,
+      "credit": 430.1,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/tenant-statement?tenantId=crd5qx4h0931vmbxtkpcbk4km&from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "crd5qx4h0931vmbxtkpcbk4km",
+     "displayName": "Hodan Abdi Farah"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 1555.9,
+    "totalCredit": 1555.9,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000001",
+      "debit": 700,
+      "credit": 0,
+      "balance": 700
+     },
+     {
+      "date": "2026-08-03T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00001",
+      "debit": 0,
+      "credit": 700,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000029",
+      "debit": 425.8,
+      "credit": 0,
+      "balance": 425.8
+     },
+     {
+      "date": "2026-09-03T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00029",
+      "debit": 0,
+      "credit": 425.8,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000061",
+      "debit": 430.1,
+      "credit": 0,
+      "balance": 430.1
+     },
+     {
+      "date": "2026-10-03T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00060",
+      "debit": 0,
+      "credit": 430.1,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,112 @@
+{
+ "route": "/api/v1/manager/reports/tenant-history",
+ "name": "manager hassan.manager@hamarhomes.test: tenant-history of Asha Ahmed Jama",
+ "left": {
+  "url": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01f7b&from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593acb73743928a01f7b",
+     "displayName": "Asha Ahmed Jama",
+     "contactEmail": "asha.tenant@hamarhomes.test",
+     "contactPhone": "+252616666886"
+    },
+    "balance": 558.9,
+    "totalInvoiced": 2013.5,
+    "totalPaid": 1454.6,
+    "leases": [
+     {
+      "id": "6afd593acb73743928a01f7c",
+      "contractNumber": "HH-2026-003",
+      "unit": "201",
+      "building": "Hodan Towers",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 450,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "6afd5957cb73743928a024f5",
+      "amount": 554.6,
+      "paidAt": "2026-09-05T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00031",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd593fcb73743928a021bd",
+      "amount": 900,
+      "paidAt": "2026-08-05T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00003",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/tenant-history?tenantId=cmu50brtta9r8020s6tjvq4e4&from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "cmu50brtta9r8020s6tjvq4e4",
+     "displayName": "Asha Ahmed Jama",
+     "contactEmail": "asha.tenant@hamarhomes.test",
+     "contactPhone": "+252616666886"
+    },
+    "balance": 558.9,
+    "totalInvoiced": 2013.5,
+    "totalPaid": 1454.6,
+    "leases": [
+     {
+      "id": "ckc3zt635k7jnh8r3xy0g4x8g",
+      "contractNumber": "HH-2026-003",
+      "unit": "201",
+      "building": "Hodan Towers",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 450,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "c2fnzeh3xbgxrbzc8m1kwy6ta",
+      "amount": 554.6,
+      "paidAt": "2026-09-05T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00031",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "cu4tpr43ftoizfbmbzegbauw2",
+      "amount": 900,
+      "paidAt": "2026-08-05T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00003",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

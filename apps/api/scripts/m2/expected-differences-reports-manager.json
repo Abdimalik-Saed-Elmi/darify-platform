@@ -1,0 +1,390 @@
+{
+  "note": "THE A/B COMPARATOR'S DECLARED DIFFERENCES - M2 lane m2-reports-manager, 26 November 2026. 48 class(es), 274 difference(s), from 3 CAUSE(S) written as 10 per-route reason(s), each written by hand and each class pinned by membersSha (the sha256 of its members' sorted key|contentSha lines). A class that gains a member, loses one, or whose content changes anywhere fails the run and the report names both hashes. EVERY CLASS HERE NEEDS A REVIEWER: a declared difference is not a PASS - somebody decided the difference was acceptable, and that is a human verdict again. RECORDED AGAINST: MongoDB 8.2.5 database m2_reports_manager_mongo (replica set m2rm, port 27222) and PostgreSQL 16.16 database m2_reports_manager_pg, both loaded by scripts/m2/migrate-core-manager.mjs from the 59 collections of sukaan_b23_test named in model-set-reports-manager.json (3,488 documents); monorepo branch m2-reports-manager from main 3a710496. See scripts/m2/difference-reasons-reports-manager.json for the reasons as a person wrote them.",
+  "differences": {},
+  "classes": {
+    "GET /api/v1/manager/reports/building-performance /(http status)": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The sites: services/report/building-performance.service.ts:41 (`prisma.financialPayment.aggregate`) and :49 (`prisma.expense.aggregate`). Declared, not fixed. Same reviewer question as on dashboard-financials.",
+      "keyPattern": "GET /api/v1/manager/reports/building-performance | * | /(http status)",
+      "membersSha": "a86bcbcc2c633a7df6de868f50077f445b81d4527967d1e689673b2c56f6b366",
+      "members": 4,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/building-performance /data": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The sites: services/report/building-performance.service.ts:41 (`prisma.financialPayment.aggregate`) and :49 (`prisma.expense.aggregate`). Declared, not fixed. Same reviewer question as on dashboard-financials.",
+      "keyPattern": "GET /api/v1/manager/reports/building-performance | * | /data",
+      "membersSha": "054c582463d6e92d46a57ad0e95bdc564b74ce04bd46373de3e7e72c87743f6b",
+      "members": 4,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/building-performance /message": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The sites: services/report/building-performance.service.ts:41 (`prisma.financialPayment.aggregate`) and :49 (`prisma.expense.aggregate`). Declared, not fixed. Same reviewer question as on dashboard-financials.",
+      "keyPattern": "GET /api/v1/manager/reports/building-performance | * | /message",
+      "membersSha": "5e1b1f77ed082a92ec3fc9f90ff2d241535dd8bdf07c8c83c471c5d1ad469235",
+      "members": 4,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/building-performance /meta": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The sites: services/report/building-performance.service.ts:41 (`prisma.financialPayment.aggregate`) and :49 (`prisma.expense.aggregate`). Declared, not fixed. Same reviewer question as on dashboard-financials.",
+      "keyPattern": "GET /api/v1/manager/reports/building-performance | * | /meta",
+      "membersSha": "4947c529a5376a7439067ee783c5bfaf9aff06f9cf93e65b60802659935750f5",
+      "members": 4,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/building-performance /success": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The sites: services/report/building-performance.service.ts:41 (`prisma.financialPayment.aggregate`) and :49 (`prisma.expense.aggregate`). Declared, not fixed. Same reviewer question as on dashboard-financials.",
+      "keyPattern": "GET /api/v1/manager/reports/building-performance | * | /success",
+      "membersSha": "ff62cc519887743b7763e964eddca6e488435121973a76d7af625d3dd0c77705",
+      "members": 4,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/communication/sms-by-building /(http status)": {
+      "reason": "THE REVERSE OF EVERY OTHER DIFFERENCE HERE: THE MONGODB SIDE ANSWERS 500 AND THE POSTGRESQL SIDE ANSWERS 200. `prisma.smsMessage.groupBy({ by: [\"buildingId\", \"status\"] })` (services/communication/communication-report.service.ts:175) makes the MongoDB query engine PANIC - `PrismaClientRustPanicError: called Option::unwrap() on a None value` - because the live source's one SmsMessage has NO `buildingId` field at all (it was never written, which on MongoDB is not the same as null). PostgreSQL has a NULL there and answers `{\"rows\":[{\"buildingId\":null,\"label\":\"Unassigned / company-wide\",\"total\":1,...}]}`. This is not a harness artifact: the document is the live source's own, copied byte for byte, and the same request narrowed to a building answers 200 on both sides because the filter excludes the document before the group runs. THE QUESTION FOR THE REVIEWER: the port FIXES a crash the old system has today for any company holding an SMS with no building - is the PostgreSQL answer the intended one, and should the old system be patched before cutover or left to be replaced?",
+      "keyPattern": "GET /api/v1/manager/reports/communication/sms-by-building | * | /(http status)",
+      "membersSha": "481575800a5b70400e4e4e91063e4b4ac5588f03c25f3ecfebbff2fed25ee3da",
+      "members": 2,
+      "cause": "the-old-system-500s-on-a-field-absent-from-the-document-and-the-port-answers",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/communication/sms-by-building /data": {
+      "reason": "THE REVERSE OF EVERY OTHER DIFFERENCE HERE: THE MONGODB SIDE ANSWERS 500 AND THE POSTGRESQL SIDE ANSWERS 200. `prisma.smsMessage.groupBy({ by: [\"buildingId\", \"status\"] })` (services/communication/communication-report.service.ts:175) makes the MongoDB query engine PANIC - `PrismaClientRustPanicError: called Option::unwrap() on a None value` - because the live source's one SmsMessage has NO `buildingId` field at all (it was never written, which on MongoDB is not the same as null). PostgreSQL has a NULL there and answers `{\"rows\":[{\"buildingId\":null,\"label\":\"Unassigned / company-wide\",\"total\":1,...}]}`. This is not a harness artifact: the document is the live source's own, copied byte for byte, and the same request narrowed to a building answers 200 on both sides because the filter excludes the document before the group runs. THE QUESTION FOR THE REVIEWER: the port FIXES a crash the old system has today for any company holding an SMS with no building - is the PostgreSQL answer the intended one, and should the old system be patched before cutover or left to be replaced?",
+      "keyPattern": "GET /api/v1/manager/reports/communication/sms-by-building | * | /data",
+      "membersSha": "ce86de177497feb745cf5bcfba73c73a01f4cc51539638b037ddfefeba57feb9",
+      "members": 2,
+      "cause": "the-old-system-500s-on-a-field-absent-from-the-document-and-the-port-answers",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/communication/sms-by-building /message": {
+      "reason": "THE REVERSE OF EVERY OTHER DIFFERENCE HERE: THE MONGODB SIDE ANSWERS 500 AND THE POSTGRESQL SIDE ANSWERS 200. `prisma.smsMessage.groupBy({ by: [\"buildingId\", \"status\"] })` (services/communication/communication-report.service.ts:175) makes the MongoDB query engine PANIC - `PrismaClientRustPanicError: called Option::unwrap() on a None value` - because the live source's one SmsMessage has NO `buildingId` field at all (it was never written, which on MongoDB is not the same as null). PostgreSQL has a NULL there and answers `{\"rows\":[{\"buildingId\":null,\"label\":\"Unassigned / company-wide\",\"total\":1,...}]}`. This is not a harness artifact: the document is the live source's own, copied byte for byte, and the same request narrowed to a building answers 200 on both sides because the filter excludes the document before the group runs. THE QUESTION FOR THE REVIEWER: the port FIXES a crash the old system has today for any company holding an SMS with no building - is the PostgreSQL answer the intended one, and should the old system be patched before cutover or left to be replaced?",
+      "keyPattern": "GET /api/v1/manager/reports/communication/sms-by-building | * | /message",
+      "membersSha": "a47e2faba46c0869c5453ad614c18073fb01fb50570e57e85e72a7a5b88437fa",
+      "members": 2,
+      "cause": "the-old-system-500s-on-a-field-absent-from-the-document-and-the-port-answers",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/communication/sms-by-building /meta": {
+      "reason": "THE REVERSE OF EVERY OTHER DIFFERENCE HERE: THE MONGODB SIDE ANSWERS 500 AND THE POSTGRESQL SIDE ANSWERS 200. `prisma.smsMessage.groupBy({ by: [\"buildingId\", \"status\"] })` (services/communication/communication-report.service.ts:175) makes the MongoDB query engine PANIC - `PrismaClientRustPanicError: called Option::unwrap() on a None value` - because the live source's one SmsMessage has NO `buildingId` field at all (it was never written, which on MongoDB is not the same as null). PostgreSQL has a NULL there and answers `{\"rows\":[{\"buildingId\":null,\"label\":\"Unassigned / company-wide\",\"total\":1,...}]}`. This is not a harness artifact: the document is the live source's own, copied byte for byte, and the same request narrowed to a building answers 200 on both sides because the filter excludes the document before the group runs. THE QUESTION FOR THE REVIEWER: the port FIXES a crash the old system has today for any company holding an SMS with no building - is the PostgreSQL answer the intended one, and should the old system be patched before cutover or left to be replaced?",
+      "keyPattern": "GET /api/v1/manager/reports/communication/sms-by-building | * | /meta",
+      "membersSha": "53ef8b78d601890e354e1ce9629b449b5b03e92dc51f89af1aa1a23dfbcaa11e",
+      "members": 2,
+      "cause": "the-old-system-500s-on-a-field-absent-from-the-document-and-the-port-answers",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/communication/sms-by-building /success": {
+      "reason": "THE REVERSE OF EVERY OTHER DIFFERENCE HERE: THE MONGODB SIDE ANSWERS 500 AND THE POSTGRESQL SIDE ANSWERS 200. `prisma.smsMessage.groupBy({ by: [\"buildingId\", \"status\"] })` (services/communication/communication-report.service.ts:175) makes the MongoDB query engine PANIC - `PrismaClientRustPanicError: called Option::unwrap() on a None value` - because the live source's one SmsMessage has NO `buildingId` field at all (it was never written, which on MongoDB is not the same as null). PostgreSQL has a NULL there and answers `{\"rows\":[{\"buildingId\":null,\"label\":\"Unassigned / company-wide\",\"total\":1,...}]}`. This is not a harness artifact: the document is the live source's own, copied byte for byte, and the same request narrowed to a building answers 200 on both sides because the filter excludes the document before the group runs. THE QUESTION FOR THE REVIEWER: the port FIXES a crash the old system has today for any company holding an SMS with no building - is the PostgreSQL answer the intended one, and should the old system be patched before cutover or left to be replaced?",
+      "keyPattern": "GET /api/v1/manager/reports/communication/sms-by-building | * | /success",
+      "membersSha": "a09684908d6b638adff1dd36e91707341db7449a959b0a1c4a3c24e9d6bd7e68",
+      "members": 2,
+      "cause": "the-old-system-500s-on-a-field-absent-from-the-document-and-the-port-answers",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/dashboard-financials /(http status)": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE. MongoDB answers 200 with the report; PostgreSQL answers 500 `{\"success\":false,\"message\":\"Internal server error\"}`, and the harness log names the cause: `PrismaClientValidationError: Unknown argument isSet`. `isSet` is a MONGODB-ONLY Prisma filter; `utils/mongo-filters.ts` emits it from `notTrue`, `nullOrUnset` and `notCancelled`, because on MongoDB `field: null` does not match a document where the field was never written. The site on THIS route, read out of the PostgreSQL side's own stack: services/report/collected-income.service.ts:123 and :150 (`prisma.financialPayment.findMany`) and services/report/dashboard-financials.service.ts:137 (`prisma.expense.aggregate`). DECLARED, NOT FIXED: it is a money path and needs its own reviewer. THE QUESTION FOR THE REVIEWER: on PostgreSQL a never-written column IS null, so is the right port `field: null` (or `NOT field = true`) at every one of these sites - and is that true for EVERY row the migration loads, i.e. does the migration write NULL or false where MongoDB had no field?",
+      "keyPattern": "GET /api/v1/manager/reports/dashboard-financials | * | /(http status)",
+      "membersSha": "ce740dacb7e0796b3461d43afacf3ca8c0e696f5f74cf26e6cee97c8e01034a9",
+      "members": 8,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/dashboard-financials /data": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE. MongoDB answers 200 with the report; PostgreSQL answers 500 `{\"success\":false,\"message\":\"Internal server error\"}`, and the harness log names the cause: `PrismaClientValidationError: Unknown argument isSet`. `isSet` is a MONGODB-ONLY Prisma filter; `utils/mongo-filters.ts` emits it from `notTrue`, `nullOrUnset` and `notCancelled`, because on MongoDB `field: null` does not match a document where the field was never written. The site on THIS route, read out of the PostgreSQL side's own stack: services/report/collected-income.service.ts:123 and :150 (`prisma.financialPayment.findMany`) and services/report/dashboard-financials.service.ts:137 (`prisma.expense.aggregate`). DECLARED, NOT FIXED: it is a money path and needs its own reviewer. THE QUESTION FOR THE REVIEWER: on PostgreSQL a never-written column IS null, so is the right port `field: null` (or `NOT field = true`) at every one of these sites - and is that true for EVERY row the migration loads, i.e. does the migration write NULL or false where MongoDB had no field?",
+      "keyPattern": "GET /api/v1/manager/reports/dashboard-financials | * | /data",
+      "membersSha": "4ebdeb789f9270fed35fae45a1d194712b892de842e21293f8195246ce104a59",
+      "members": 8,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/dashboard-financials /message": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE. MongoDB answers 200 with the report; PostgreSQL answers 500 `{\"success\":false,\"message\":\"Internal server error\"}`, and the harness log names the cause: `PrismaClientValidationError: Unknown argument isSet`. `isSet` is a MONGODB-ONLY Prisma filter; `utils/mongo-filters.ts` emits it from `notTrue`, `nullOrUnset` and `notCancelled`, because on MongoDB `field: null` does not match a document where the field was never written. The site on THIS route, read out of the PostgreSQL side's own stack: services/report/collected-income.service.ts:123 and :150 (`prisma.financialPayment.findMany`) and services/report/dashboard-financials.service.ts:137 (`prisma.expense.aggregate`). DECLARED, NOT FIXED: it is a money path and needs its own reviewer. THE QUESTION FOR THE REVIEWER: on PostgreSQL a never-written column IS null, so is the right port `field: null` (or `NOT field = true`) at every one of these sites - and is that true for EVERY row the migration loads, i.e. does the migration write NULL or false where MongoDB had no field?",
+      "keyPattern": "GET /api/v1/manager/reports/dashboard-financials | * | /message",
+      "membersSha": "03694d9f2a61eed3415c1003557dfb155d10b151cee85896465e96ab5434e005",
+      "members": 8,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/dashboard-financials /success": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE. MongoDB answers 200 with the report; PostgreSQL answers 500 `{\"success\":false,\"message\":\"Internal server error\"}`, and the harness log names the cause: `PrismaClientValidationError: Unknown argument isSet`. `isSet` is a MONGODB-ONLY Prisma filter; `utils/mongo-filters.ts` emits it from `notTrue`, `nullOrUnset` and `notCancelled`, because on MongoDB `field: null` does not match a document where the field was never written. The site on THIS route, read out of the PostgreSQL side's own stack: services/report/collected-income.service.ts:123 and :150 (`prisma.financialPayment.findMany`) and services/report/dashboard-financials.service.ts:137 (`prisma.expense.aggregate`). DECLARED, NOT FIXED: it is a money path and needs its own reviewer. THE QUESTION FOR THE REVIEWER: on PostgreSQL a never-written column IS null, so is the right port `field: null` (or `NOT field = true`) at every one of these sites - and is that true for EVERY row the migration loads, i.e. does the migration write NULL or false where MongoDB had no field?",
+      "keyPattern": "GET /api/v1/manager/reports/dashboard-financials | * | /success",
+      "membersSha": "091485cde593195e4eab953bf3f9212acc29c4137c263154ecb2a54348fe2830",
+      "members": 8,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/expense-analysis /(http status)": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/expense-analysis.service.ts:36 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.",
+      "keyPattern": "GET /api/v1/manager/reports/expense-analysis | * | /(http status)",
+      "membersSha": "67bb3d5710331983ade22673518c6631a08fd3c47f016cf243e255df7155ca17",
+      "members": 4,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/expense-analysis /data": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/expense-analysis.service.ts:36 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.",
+      "keyPattern": "GET /api/v1/manager/reports/expense-analysis | * | /data",
+      "membersSha": "1ccabd9659b954e6726a9da0ba0922f8378127f906228c81cdb383f6e30b588a",
+      "members": 4,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/expense-analysis /message": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/expense-analysis.service.ts:36 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.",
+      "keyPattern": "GET /api/v1/manager/reports/expense-analysis | * | /message",
+      "membersSha": "c8b76b36ebee995cd804995b7768feedaab10fc1cf6530e2cecb42803b342e98",
+      "members": 4,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/expense-analysis /meta": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/expense-analysis.service.ts:36 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.",
+      "keyPattern": "GET /api/v1/manager/reports/expense-analysis | * | /meta",
+      "membersSha": "4e40598ac7cfc7bd95a79b0fb3300f6b5b3cc7f34434d7a523ceedcc763dbf9d",
+      "members": 4,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/expense-analysis /success": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/expense-analysis.service.ts:36 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.",
+      "keyPattern": "GET /api/v1/manager/reports/expense-analysis | * | /success",
+      "membersSha": "221517b67f6ccc033572b3506bc7a95f2a2777bfc296912c062560a19c949056",
+      "members": 4,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/expenses /(http status)": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/expenses-report.service.ts:27 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.",
+      "keyPattern": "GET /api/v1/manager/reports/expenses | * | /(http status)",
+      "membersSha": "e12797020f84c461ff01716eed12d3d846c42f13bf636fa5df3b4fc46be1afe3",
+      "members": 8,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/expenses /data": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/expenses-report.service.ts:27 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.",
+      "keyPattern": "GET /api/v1/manager/reports/expenses | * | /data",
+      "membersSha": "bd047c2b5df13134cc610b1d5e358298353d4286190f9b38b02b386add8980e1",
+      "members": 8,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/expenses /message": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/expenses-report.service.ts:27 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.",
+      "keyPattern": "GET /api/v1/manager/reports/expenses | * | /message",
+      "membersSha": "fbc2a56256a661669321119714a5f8ea9e3127e97cbf38d29d10bdf7f419da38",
+      "members": 8,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/expenses /meta": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/expenses-report.service.ts:27 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.",
+      "keyPattern": "GET /api/v1/manager/reports/expenses | * | /meta",
+      "membersSha": "a3ccab2a749083fbdf7c4a307141d7b097abf6b587275d63b11a16b2a8207c89",
+      "members": 8,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/expenses /success": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/expenses-report.service.ts:27 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.",
+      "keyPattern": "GET /api/v1/manager/reports/expenses | * | /success",
+      "membersSha": "a39c476191ab7c7d180f47fbaefc76aa5a7241da087716c1faaaa54c0ee6ba18",
+      "members": 8,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/maintenance-costs /(http status)": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/maintenance-costs.service.ts:40 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.",
+      "keyPattern": "GET /api/v1/manager/reports/maintenance-costs | * | /(http status)",
+      "membersSha": "68b4e04f44902d270505948b552322ee5402d0eb682b24091557164b8e96cc81",
+      "members": 4,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/maintenance-costs /data": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/maintenance-costs.service.ts:40 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.",
+      "keyPattern": "GET /api/v1/manager/reports/maintenance-costs | * | /data",
+      "membersSha": "58c7fa9b3d1486622acc1149868bbf2570a827a8a2a6ad2ff92b5ce17b733038",
+      "members": 4,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/maintenance-costs /message": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/maintenance-costs.service.ts:40 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.",
+      "keyPattern": "GET /api/v1/manager/reports/maintenance-costs | * | /message",
+      "membersSha": "e7ff4d9e4a7b066aaae4759c435b21b8ab57cc22301e6f30f8b1a9f4177fe061",
+      "members": 4,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/maintenance-costs /meta": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/maintenance-costs.service.ts:40 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.",
+      "keyPattern": "GET /api/v1/manager/reports/maintenance-costs | * | /meta",
+      "membersSha": "f6dd09941266382264e6324768e51d829589d954a2228745695cf6767910e9f2",
+      "members": 4,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/maintenance-costs /success": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/maintenance-costs.service.ts:40 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.",
+      "keyPattern": "GET /api/v1/manager/reports/maintenance-costs | * | /success",
+      "membersSha": "62d40261c7a61e6ab858d606172fb55f584d1c1b68d7648cdfe6e82ee1396c8e",
+      "members": 4,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/monthly-income /(http status)": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/monthly-income.service.ts:31 (`prisma.financialPayment.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.",
+      "keyPattern": "GET /api/v1/manager/reports/monthly-income | * | /(http status)",
+      "membersSha": "b381ee61846830ed50d222d5d1417fdad9182ba8e09ca972c4f8c4d080897cd0",
+      "members": 4,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/monthly-income /data": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/monthly-income.service.ts:31 (`prisma.financialPayment.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.",
+      "keyPattern": "GET /api/v1/manager/reports/monthly-income | * | /data",
+      "membersSha": "5533e7732848e2ebd35e784c854c9632559aa41c9b46ecbc26ece7ac5055d054",
+      "members": 4,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/monthly-income /message": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/monthly-income.service.ts:31 (`prisma.financialPayment.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.",
+      "keyPattern": "GET /api/v1/manager/reports/monthly-income | * | /message",
+      "membersSha": "5878831865cccc41069fcc152f8d293e458be67b260ac442d5aa77e8f5ed31e1",
+      "members": 4,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/monthly-income /meta": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/monthly-income.service.ts:31 (`prisma.financialPayment.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.",
+      "keyPattern": "GET /api/v1/manager/reports/monthly-income | * | /meta",
+      "membersSha": "bd0f7c9cc5f78e6542b340bd4757a2636e86f57f0fe8736e028a28a37da53dbe",
+      "members": 4,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/monthly-income /success": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/monthly-income.service.ts:31 (`prisma.financialPayment.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.",
+      "keyPattern": "GET /api/v1/manager/reports/monthly-income | * | /success",
+      "membersSha": "5c4e1e8b67f429ebfe4fac3dce7ea011a9ebfdbf90155ea70ab9bde627d7790c",
+      "members": 4,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/rent-collection /(http status)": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet` (a MongoDB-only Prisma filter emitted by utils/mongo-filters.ts). The site, from the PostgreSQL side's own stack: services/report/rent-collection-report.service.ts:143 (`prisma.financialPayment.findMany`). Declared, not fixed - a money path that needs its own reviewer. Same question as on dashboard-financials: what is the PostgreSQL form of `notTrue` / `nullOrUnset` / `notCancelled`, and does the migrated data make it equivalent?",
+      "keyPattern": "GET /api/v1/manager/reports/rent-collection | * | /(http status)",
+      "membersSha": "bcbdffb478ced8ff361cbc9cf0295f76441af8f4651d0f0bbcff41376c9b73ef",
+      "members": 8,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/rent-collection /data": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet` (a MongoDB-only Prisma filter emitted by utils/mongo-filters.ts). The site, from the PostgreSQL side's own stack: services/report/rent-collection-report.service.ts:143 (`prisma.financialPayment.findMany`). Declared, not fixed - a money path that needs its own reviewer. Same question as on dashboard-financials: what is the PostgreSQL form of `notTrue` / `nullOrUnset` / `notCancelled`, and does the migrated data make it equivalent?",
+      "keyPattern": "GET /api/v1/manager/reports/rent-collection | * | /data",
+      "membersSha": "9af1839b5e833a677d8c4cb3d4876705edf0c6bb588466bea68250f867be9a9d",
+      "members": 8,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/rent-collection /message": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet` (a MongoDB-only Prisma filter emitted by utils/mongo-filters.ts). The site, from the PostgreSQL side's own stack: services/report/rent-collection-report.service.ts:143 (`prisma.financialPayment.findMany`). Declared, not fixed - a money path that needs its own reviewer. Same question as on dashboard-financials: what is the PostgreSQL form of `notTrue` / `nullOrUnset` / `notCancelled`, and does the migrated data make it equivalent?",
+      "keyPattern": "GET /api/v1/manager/reports/rent-collection | * | /message",
+      "membersSha": "55b311b052922cae8016ab3986cb9a92c47f315b90c896270bded6effb463741",
+      "members": 8,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/rent-collection /meta": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet` (a MongoDB-only Prisma filter emitted by utils/mongo-filters.ts). The site, from the PostgreSQL side's own stack: services/report/rent-collection-report.service.ts:143 (`prisma.financialPayment.findMany`). Declared, not fixed - a money path that needs its own reviewer. Same question as on dashboard-financials: what is the PostgreSQL form of `notTrue` / `nullOrUnset` / `notCancelled`, and does the migrated data make it equivalent?",
+      "keyPattern": "GET /api/v1/manager/reports/rent-collection | * | /meta",
+      "membersSha": "6b361dce0c6945444f5e989da38ca260cc7d7d3a079cbbdad6da9aa49cc1296a",
+      "members": 8,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/rent-collection /success": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet` (a MongoDB-only Prisma filter emitted by utils/mongo-filters.ts). The site, from the PostgreSQL side's own stack: services/report/rent-collection-report.service.ts:143 (`prisma.financialPayment.findMany`). Declared, not fixed - a money path that needs its own reviewer. Same question as on dashboard-financials: what is the PostgreSQL form of `notTrue` / `nullOrUnset` / `notCancelled`, and does the migrated data make it equivalent?",
+      "keyPattern": "GET /api/v1/manager/reports/rent-collection | * | /success",
+      "membersSha": "9f916e6463dc05420cad7b65e3da001ba1c0172d3b0f20872ee27ffe0ffe2cea",
+      "members": 8,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/stock-valuation /(http status)": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The sites are NOT in a report service: services/stock/stock.service.ts:164 (`db.inventoryItem.findMany`) and :165 (`db.saleProduct.findMany`), inside `unopenedStockItemIds`, whose where clause is `OR: [{ stockOpenedAt: null }, { stockOpenedAt: { isSet: false } }]` typed out by hand rather than through utils/mongo-filters.ts. Declared, not fixed. Same reviewer question as on dashboard-financials - AND A SECOND ONE THAT IS THIS ROUTE'S ALONE: that query is the first step of `openLegacyStockItems` (stock-valuation.service.ts:44-62), which a GET calls and which then WRITES an opening Stock Batch, inside a transaction, for every item it finds. This fixture holds 0 such items (3 InventoryItems and 4 SaleProducts, all with stockOpenedAt set), so the MongoDB side wrote nothing on this run; on PostgreSQL the route never got that far. So: THIS IS A GET THAT WRITES BY DESIGN, its write path is unexercised on both sides here, and whether it writes the same rows on PostgreSQL is unmeasured.",
+      "keyPattern": "GET /api/v1/manager/reports/stock-valuation | * | /(http status)",
+      "membersSha": "6d0bbabdebf8e2e5ec84d28c9bb324fda25158c464af623d1e94a763d578b699",
+      "members": 8,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/stock-valuation /data": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The sites are NOT in a report service: services/stock/stock.service.ts:164 (`db.inventoryItem.findMany`) and :165 (`db.saleProduct.findMany`), inside `unopenedStockItemIds`, whose where clause is `OR: [{ stockOpenedAt: null }, { stockOpenedAt: { isSet: false } }]` typed out by hand rather than through utils/mongo-filters.ts. Declared, not fixed. Same reviewer question as on dashboard-financials - AND A SECOND ONE THAT IS THIS ROUTE'S ALONE: that query is the first step of `openLegacyStockItems` (stock-valuation.service.ts:44-62), which a GET calls and which then WRITES an opening Stock Batch, inside a transaction, for every item it finds. This fixture holds 0 such items (3 InventoryItems and 4 SaleProducts, all with stockOpenedAt set), so the MongoDB side wrote nothing on this run; on PostgreSQL the route never got that far. So: THIS IS A GET THAT WRITES BY DESIGN, its write path is unexercised on both sides here, and whether it writes the same rows on PostgreSQL is unmeasured.",
+      "keyPattern": "GET /api/v1/manager/reports/stock-valuation | * | /data",
+      "membersSha": "004a5175bb337569e169ff8b7e609d86fe268b4b06917e918de6bb63ae77d56f",
+      "members": 8,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/stock-valuation /message": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The sites are NOT in a report service: services/stock/stock.service.ts:164 (`db.inventoryItem.findMany`) and :165 (`db.saleProduct.findMany`), inside `unopenedStockItemIds`, whose where clause is `OR: [{ stockOpenedAt: null }, { stockOpenedAt: { isSet: false } }]` typed out by hand rather than through utils/mongo-filters.ts. Declared, not fixed. Same reviewer question as on dashboard-financials - AND A SECOND ONE THAT IS THIS ROUTE'S ALONE: that query is the first step of `openLegacyStockItems` (stock-valuation.service.ts:44-62), which a GET calls and which then WRITES an opening Stock Batch, inside a transaction, for every item it finds. This fixture holds 0 such items (3 InventoryItems and 4 SaleProducts, all with stockOpenedAt set), so the MongoDB side wrote nothing on this run; on PostgreSQL the route never got that far. So: THIS IS A GET THAT WRITES BY DESIGN, its write path is unexercised on both sides here, and whether it writes the same rows on PostgreSQL is unmeasured.",
+      "keyPattern": "GET /api/v1/manager/reports/stock-valuation | * | /message",
+      "membersSha": "a2ebf777647b95d8418fb2c6722e5e94faf85328b6f0d073f651af3d801c9d82",
+      "members": 8,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/stock-valuation /meta": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The sites are NOT in a report service: services/stock/stock.service.ts:164 (`db.inventoryItem.findMany`) and :165 (`db.saleProduct.findMany`), inside `unopenedStockItemIds`, whose where clause is `OR: [{ stockOpenedAt: null }, { stockOpenedAt: { isSet: false } }]` typed out by hand rather than through utils/mongo-filters.ts. Declared, not fixed. Same reviewer question as on dashboard-financials - AND A SECOND ONE THAT IS THIS ROUTE'S ALONE: that query is the first step of `openLegacyStockItems` (stock-valuation.service.ts:44-62), which a GET calls and which then WRITES an opening Stock Batch, inside a transaction, for every item it finds. This fixture holds 0 such items (3 InventoryItems and 4 SaleProducts, all with stockOpenedAt set), so the MongoDB side wrote nothing on this run; on PostgreSQL the route never got that far. So: THIS IS A GET THAT WRITES BY DESIGN, its write path is unexercised on both sides here, and whether it writes the same rows on PostgreSQL is unmeasured.",
+      "keyPattern": "GET /api/v1/manager/reports/stock-valuation | * | /meta",
+      "membersSha": "382319f580581b12d30b469b288d9440ed34605f4589331354477e2a894c3f78",
+      "members": 8,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/stock-valuation /success": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The sites are NOT in a report service: services/stock/stock.service.ts:164 (`db.inventoryItem.findMany`) and :165 (`db.saleProduct.findMany`), inside `unopenedStockItemIds`, whose where clause is `OR: [{ stockOpenedAt: null }, { stockOpenedAt: { isSet: false } }]` typed out by hand rather than through utils/mongo-filters.ts. Declared, not fixed. Same reviewer question as on dashboard-financials - AND A SECOND ONE THAT IS THIS ROUTE'S ALONE: that query is the first step of `openLegacyStockItems` (stock-valuation.service.ts:44-62), which a GET calls and which then WRITES an opening Stock Batch, inside a transaction, for every item it finds. This fixture holds 0 such items (3 InventoryItems and 4 SaleProducts, all with stockOpenedAt set), so the MongoDB side wrote nothing on this run; on PostgreSQL the route never got that far. So: THIS IS A GET THAT WRITES BY DESIGN, its write path is unexercised on both sides here, and whether it writes the same rows on PostgreSQL is unmeasured.",
+      "keyPattern": "GET /api/v1/manager/reports/stock-valuation | * | /success",
+      "membersSha": "c1ed731fb7ac60da865eeba091ad376fe3a65f559a96f10ce7bfe1bc4a16f73e",
+      "members": 8,
+      "cause": "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/utility-profit /(http status)": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE, for a different reason from the isSet routes: 200 on MongoDB, 500 on PostgreSQL with `Invalid prisma.utilityCompany.findMany() invocation: Unknown argument parentCompanyId. Did you mean parentCompany?` at services/report/utility-profit.service.ts:24. MongoDB's UtilityCompany calls the column `parentCompanyId`; schema.postgres.prisma renamed it to `companyId`, and nothing in either schema records the pair - this lane's migration had to be told it by hand in model-set-reports-manager.json `fieldRenames`. This is the same cause the m2-financial-manager lane declared on GET /financial/utility-charges/report (its cause E; 208 occurrences of `parentCompanyId` across 30 non-test files). THE QUESTION FOR THE REVIEWER, unchanged from that lane: rename the column back or change the call sites - and what records the pair, so the next translated rename is found by a gate and not by a 500?",
+      "keyPattern": "GET /api/v1/manager/reports/utility-profit | * | /(http status)",
+      "membersSha": "d22045c9545e79ca566e15fbd322df3682e63b7a8ffbe7ece00b88a2b7cdb901",
+      "members": 8,
+      "cause": "the-translated-schema-renamed-a-field-the-application-still-queries",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/utility-profit /data": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE, for a different reason from the isSet routes: 200 on MongoDB, 500 on PostgreSQL with `Invalid prisma.utilityCompany.findMany() invocation: Unknown argument parentCompanyId. Did you mean parentCompany?` at services/report/utility-profit.service.ts:24. MongoDB's UtilityCompany calls the column `parentCompanyId`; schema.postgres.prisma renamed it to `companyId`, and nothing in either schema records the pair - this lane's migration had to be told it by hand in model-set-reports-manager.json `fieldRenames`. This is the same cause the m2-financial-manager lane declared on GET /financial/utility-charges/report (its cause E; 208 occurrences of `parentCompanyId` across 30 non-test files). THE QUESTION FOR THE REVIEWER, unchanged from that lane: rename the column back or change the call sites - and what records the pair, so the next translated rename is found by a gate and not by a 500?",
+      "keyPattern": "GET /api/v1/manager/reports/utility-profit | * | /data",
+      "membersSha": "749152778a9bdba05dac640f20054142b23fe7b572b4ccf2d2f75007c316401a",
+      "members": 8,
+      "cause": "the-translated-schema-renamed-a-field-the-application-still-queries",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/utility-profit /message": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE, for a different reason from the isSet routes: 200 on MongoDB, 500 on PostgreSQL with `Invalid prisma.utilityCompany.findMany() invocation: Unknown argument parentCompanyId. Did you mean parentCompany?` at services/report/utility-profit.service.ts:24. MongoDB's UtilityCompany calls the column `parentCompanyId`; schema.postgres.prisma renamed it to `companyId`, and nothing in either schema records the pair - this lane's migration had to be told it by hand in model-set-reports-manager.json `fieldRenames`. This is the same cause the m2-financial-manager lane declared on GET /financial/utility-charges/report (its cause E; 208 occurrences of `parentCompanyId` across 30 non-test files). THE QUESTION FOR THE REVIEWER, unchanged from that lane: rename the column back or change the call sites - and what records the pair, so the next translated rename is found by a gate and not by a 500?",
+      "keyPattern": "GET /api/v1/manager/reports/utility-profit | * | /message",
+      "membersSha": "e38695646791dc099a478830adb1eaea71864aa38583c57e4c6ae479cba6118a",
+      "members": 8,
+      "cause": "the-translated-schema-renamed-a-field-the-application-still-queries",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/reports/utility-profit /success": {
+      "reason": "THE PORT IS BROKEN ON THIS ROUTE, for a different reason from the isSet routes: 200 on MongoDB, 500 on PostgreSQL with `Invalid prisma.utilityCompany.findMany() invocation: Unknown argument parentCompanyId. Did you mean parentCompany?` at services/report/utility-profit.service.ts:24. MongoDB's UtilityCompany calls the column `parentCompanyId`; schema.postgres.prisma renamed it to `companyId`, and nothing in either schema records the pair - this lane's migration had to be told it by hand in model-set-reports-manager.json `fieldRenames`. This is the same cause the m2-financial-manager lane declared on GET /financial/utility-charges/report (its cause E; 208 occurrences of `parentCompanyId` across 30 non-test files). THE QUESTION FOR THE REVIEWER, unchanged from that lane: rename the column back or change the call sites - and what records the pair, so the next translated rename is found by a gate and not by a 500?",
+      "keyPattern": "GET /api/v1/manager/reports/utility-profit | * | /success",
+      "membersSha": "21108cb504ec11557e1fc9498e7dfbde2462b744b763584879fb0dd6ca4b57c2",
+      "members": 8,
+      "cause": "the-translated-schema-renamed-a-field-the-application-still-queries",
+      "needsReviewer": true
+    }
+  }
+}

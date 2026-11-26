@@ -1,0 +1,22 @@
+{
+ "route": "/api/v1/manager/reports/outstanding",
+ "name": "manager hassan.manager@hamarhomes.test: outstanding REFUSED for a building he is not assigned (Afgooye Homes)",
+ "left": {
+  "url": "/api/v1/manager/reports/outstanding?buildingId=6b0323b5616ad62493fb7857",
+  "status": 403,
+  "body": {
+   "success": false,
+   "error": "Building not in your assignments",
+   "code": "BUILDING_ACCESS_DENIED"
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/outstanding?buildingId=cetgmdvv6s2hi923ngz6oefky",
+  "status": 403,
+  "body": {
+   "success": false,
+   "error": "Building not in your assignments",
+   "code": "BUILDING_ACCESS_DENIED"
+  }
+ }
+}

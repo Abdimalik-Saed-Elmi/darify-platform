@@ -1,0 +1,128 @@
+{
+ "route": "/api/v1/manager/reports/tenant-history",
+ "name": "manager sahra.manager@hamarhomes.test: tenant-history of Liban Ahmed Egal",
+ "left": {
+  "url": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01fcb&from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593acb73743928a01fcb",
+     "displayName": "Liban Ahmed Egal",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 1951.1,
+    "totalPaid": 1951.1,
+    "leases": [
+     {
+      "id": "6afd593bcb73743928a01fcc",
+      "contractNumber": "HH-2026-008",
+      "unit": "101",
+      "building": "Bakara Plaza",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 420,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "6afd597bcb73743928a0293f",
+      "amount": 557.7,
+      "paidAt": "2026-10-04T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00066",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd5959cb73743928a02533",
+      "amount": 553.4,
+      "paidAt": "2026-09-04T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00036",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd5940cb73743928a021ef",
+      "amount": 840,
+      "paidAt": "2026-08-04T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00008",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/tenant-history?tenantId=cqlgulyhv8gcsseujikv5bwyw&from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "cqlgulyhv8gcsseujikv5bwyw",
+     "displayName": "Liban Ahmed Egal",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 1951.1,
+    "totalPaid": 1951.1,
+    "leases": [
+     {
+      "id": "cw986s33djsfpqkzmi9bs8rf2",
+      "contractNumber": "HH-2026-008",
+      "unit": "101",
+      "building": "Bakara Plaza",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 420,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "c9wjmvfb954qmsggh77kfnvs4",
+      "amount": 557.7,
+      "paidAt": "2026-10-04T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00066",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     },
+     {
+      "id": "ceslxve8x5ctmdg48abri4zkv",
+      "amount": 553.4,
+      "paidAt": "2026-09-04T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00036",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     },
+     {
+      "id": "cqtkuyd2ry7be5k26hg1ui385",
+      "amount": 840,
+      "paidAt": "2026-08-04T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00008",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}
