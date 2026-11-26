@@ -35,6 +35,7 @@ import prisma from "@/lib/prisma";
 import { buildingCoreRoutes, managerBuildingCoreRoutes } from "@/routes/admin/building/Building.Routes";
 // m2-financial-manager's coverage-plant target: the router that lane mounts whole.
 import financialRoutes from "@/routes/admin/financial/Financial.Routes";
+import reportRoutes from "@/routes/admin/report/Report.Routes";
 /*
  * M2 worker `m2-financial-manager`: THE HARNESS NOW BOOTS LIKE THE APPLICATION DOES.
  *
@@ -173,6 +174,8 @@ async function main() {
       // This lane mounts `financialRoutes` whole, so the plant goes on that router: a GET of the
       // same group, which is the kind of route the sweep is supposed to catch.
       "m2-financial-manager": { router: financialRoutes, prefix: "/api/v1/manager/financial", path: "/accounts/:accountId/planted-n-plus-one" },
+      // m2-reports-manager mounts `reportRoutes` whole, so its plant is an N+1th GET on that router.
+      "m2-reports-manager": { router: reportRoutes, prefix: "/api/v1/manager/reports", path: "/:buildingId/planted-n-plus-one" },
     };
     const plant = PLANT_TARGETS[LANE];
     if (!plant) {

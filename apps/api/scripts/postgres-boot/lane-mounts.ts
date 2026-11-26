@@ -73,7 +73,10 @@ import { getUnitStatementReminderContextHandler } from "@/controller/utility/Uni
 import financialRoutes from "@/routes/admin/financial/Financial.Routes";
 import { ownerPaymentsRouter } from "@/routes/admin/owner/UnitAssignment.Routes";
 
-export const LANES = ["m1c", "m2-core-manager", "m2-financial-manager"] as const;
+// ---- m2-reports-manager ----------------------------------------------------------------------
+import reportRoutes from "@/routes/admin/report/Report.Routes";
+
+export const LANES = ["m1c", "m2-core-manager", "m2-financial-manager", "m2-reports-manager"] as const;
 export type Lane = (typeof LANES)[number];
 
 export function mountLane(app: Express, lane: string): void {
@@ -160,6 +163,32 @@ export function mountLane(app: Express, lane: string): void {
     manager.use(requireManagerScope);
     manager.use("/financial/owner-payments", ownerPaymentsRouter);
     manager.use("/financial", financialRoutes);
+    app.use("/api/v1/manager", manager);
+    return;
+  }
+
+  if (lane === "m2-reports-manager") {
+    /*
+     * M2 worker `m2-reports-manager`: THE REPORTS, SEEN THROUGH THE MANAGER'S SCOPE - the 23 read
+     * routes of the group `manager/reports` (apps/api/scripts/m2/route-inventory.json).
+     *
+     * `reportRoutes` (routes/admin/report/Report.Routes.ts) carries 23 GET registrations and NO
+     * write route at all, and those 23 ARE this group's 23, so the router is mounted WHOLE: nothing
+     * is subsetted, nothing is re-registered, and the route table the comparator enumerates is the
+     * application's own.
+     *
+     * THE MIDDLEWARE IS THE APPLICATION'S OWN, in routes/manager/Manager.Routes.ts:60-62's order:
+     * `requireWritableCompany`, `checkRole([MANAGER])`, `requireManagerScope`. The last is what
+     * makes a report a different report for a manager: it puts his live Buildings on
+     * `req.managerScope`, and every handler then calls `managerReportScope(req, res, companyId,
+     * buildingId)` (utils/manager-scope.ts:288), which narrows a report to his buildings and REFUSES
+     * a building that is not his. Mounted at `/reports`, exactly as Manager.Routes.ts:109 mounts it.
+     */
+    const manager = Router();
+    manager.use(requireWritableCompany);
+    manager.use(checkRole([UserRole.MANAGER]));
+    manager.use(requireManagerScope);
+    manager.use("/reports", reportRoutes);
     app.use("/api/v1/manager", manager);
     return;
   }

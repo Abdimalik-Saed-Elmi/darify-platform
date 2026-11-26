@@ -1,0 +1,48 @@
+# apps/api/src — the 26 handler/service file(s) behind this lane's read routes
+#
+# PRIMARY — the FIRST orderBy key is an id, so THE WHOLE LIST REORDERS under cuid():
+# 0 primary-id-ordered read(s)
+#
+# TIEBREAK — an id follows a real key, so only TIES reorder (the right way to make an
+# order total, and still a difference wherever the leading key ties):
+#   services/report/account-statement.service.ts:65  keys: createdAt -> id
+#   services/report/account-statement.service.ts:79  keys: createdAt -> id
+#   services/report/collected-income.service.ts:156  keys: paidAt -> id
+#   services/report/rent-collection-report.service.ts:127  keys: paidAt -> id
+#   services/communication/communication-report.service.ts:384  keys: createdAt -> id
+# 5 id-tie-broken read(s)
+#
+# INDIRECT - the orderBy is a named constant, so this survey does not guess its keys:
+# 0 indirect orderBy clause(s) - each needs the constant read by hand
+#
+# PAGED — files that also take skip:, where a changed order means a CHANGED PAGE:
+#   services/communication/communication-report.service.ts: skip at line(s) 128, 388
+# 1 file(s) with skip:
+#
+# NO TIEBREAK - the orderBy names no id at all, so it is a total order only if its keys
+# happen to be unique. A DAY column is the opposite of unique, and the two engines then
+# break the ties differently:
+#   services/report/collected-income.service.ts:192  keys: paidAt
+#   services/report/expenses-report.service.ts:41  keys: createdAt
+#   services/report/maintenance-costs.service.ts:54  keys: createdAt
+#   services/report/occupancy-vacancy.service.ts:62  keys: startDate
+#   services/report/occupancy-vacancy.service.ts:73  keys: building -> name -> unitNumber
+#   services/report/overdue.service.ts:81  keys: dueDate
+#   services/report/overdue.service.ts:119  keys: dueDate
+#   services/report/rent-collection-report.service.ts:141  keys: periodStartDate
+#   services/report/rent-collection-report.service.ts:156  keys: paidAt
+#   services/report/tenant-history.service.ts:95  keys: startDate
+#   services/report/tenant-history.service.ts:118  keys: createdAt
+#   services/report/tenant-statement.service.ts:71  keys: invoiceDate
+#   services/report/tenant-statement.service.ts:87  keys: paidAt
+#   services/communication/communication-report.service.ts:81  keys: createdAt
+#   services/communication/communication-report.service.ts:127  keys: createdAt
+# 15 read(s) with no id tiebreak
+#
+# THE SEVERE INTERSECTION — primary-id-ordered AND paged, i.e. a different PAGE:
+# 0 file(s) in the intersection
+#
+# THE INTERSECTION THAT BIT - paged AND no id tiebreak, i.e. ALSO a different PAGE:
+#   services/communication/communication-report.service.ts:81  keys: createdAt
+#   services/communication/communication-report.service.ts:127  keys: createdAt
+# 2 paged read(s) with no id tiebreak

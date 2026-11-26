@@ -1,0 +1,18 @@
+# M2 worker `m2-reports-manager`, SCOPED BY EXACT FILENAME on purpose, for the reason `m2-accounting`
+# recorded on its own copy of this file: every clone here has `core.autocrlf=true`, this directory
+# already holds other workers' files checked out CRLF, and a `*.sh` or `*.mjs` rule would renormalise
+# them into whole-file diffs that are not this worker's to make. So only files NEW on this branch are
+# pinned, by name - there is no earlier content of them to renormalise.
+env-reports-manager.sh                  text eol=lf
+plant-reports-manager.sh                text eol=lf
+measure-all-tables.mjs                  text eol=lf
+compare-row-counts.mjs                  text eol=lf
+coverage-table.mjs                      text eol=lf
+declare-differences.mjs                 text eol=lf
+plan-fixture-models.mjs                 text eol=lf
+probe-identical-bodies.mjs              text eol=lf
+prove-load-order.mjs                    text eol=lf
+prove-route-table-is-the-inventory.mjs  text eol=lf
+# Evidence is compared byte for byte (run 1 against run 2, before against after), so it is never
+# line-ending converted in either direction.
+evidence-reports-manager/**             -text

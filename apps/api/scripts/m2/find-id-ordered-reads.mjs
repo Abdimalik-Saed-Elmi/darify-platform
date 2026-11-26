@@ -40,7 +40,7 @@ if (!fs.existsSync(SRC)) {
  * The handler and service files behind this lane's read routes, NAMED rather than globbed, so a
  * file that moves shows up as a missing line here instead of as a quietly smaller survey.
  */
-const FILES = [
+const DEFAULT_FILES = [
   // The eleven controllers behind the 28 GET routes of `manager/financial`...
   'controller/admin/financial/AccountController.ts',
   'controller/admin/financial/BankDepositController.ts',
@@ -66,6 +66,13 @@ const FILES = [
   'services/utility/meter-report.ts',
   'services/utility/utility-charge.service.ts',
 ];
+
+/*
+ * M2 worker `m2-reports-manager`: the file list is a lane's, so a second lane passes ITS OWN list as
+ * a JSON file (`{ "files": [...] }`) rather than editing the one above. With no argument the survey
+ * is the `m2-financial-manager` survey it has always been.
+ */
+const FILES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], 'utf8')).files : DEFAULT_FILES;
 
 /*
  * The text of the `orderBy` value starting at `from`, balanced across {} and [].

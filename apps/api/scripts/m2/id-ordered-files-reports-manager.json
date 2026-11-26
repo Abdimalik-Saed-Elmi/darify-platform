@@ -1,0 +1,31 @@
+{
+  "note": "The handler and service files behind the 23 read routes of `manager/reports`, NAMED rather than globbed: the two controllers Report.Routes.ts registers, and every service they import that itself queries.",
+  "files": [
+    "controller/admin/report/AdminReportController.ts",
+    "controller/admin/report/AdminCommunicationReportController.ts",
+    "services/report/account-statement.service.ts",
+    "services/report/building-performance.service.ts",
+    "services/report/collected-income.service.ts",
+    "services/report/dashboard-financials.service.ts",
+    "services/report/expense-analysis.service.ts",
+    "services/report/expenses-report.service.ts",
+    "services/report/lease-analytics.service.ts",
+    "services/report/maintenance-costs.service.ts",
+    "services/report/maintenance-summary.service.ts",
+    "services/report/monthly-income.service.ts",
+    "services/report/occupancy.service.ts",
+    "services/report/occupancy-vacancy.service.ts",
+    "services/report/outstanding.service.ts",
+    "services/report/overdue.service.ts",
+    "services/report/rent-collection.service.ts",
+    "services/report/rent-collection-report.service.ts",
+    "services/report/stock-valuation.service.ts",
+    "services/report/tenant-history.service.ts",
+    "services/report/tenant-statement.service.ts",
+    "services/report/utility-profit.service.ts",
+    "services/communication/communication-report.service.ts",
+    "utils/manager-scope.ts",
+    "utils/unit-place.ts",
+    "areas/pm/rental-profile/rental-profile.service.ts"
+  ]
+}
