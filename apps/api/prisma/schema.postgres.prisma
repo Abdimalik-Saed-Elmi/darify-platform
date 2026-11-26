@@ -3090,6 +3090,12 @@ model SubscriptionFeatureDefinition {
   /// ADR-055: the ObjectId this row had in MongoDB. Written once by the import
   /// (T-IMPORT) and never looked up by application code; ticket 17's check proves that.
   legacyId     String?                   @unique @map("legacy_id")
+  /// Q3, the owner, 25 Nov 2026: THIS @unique STAYS TOTAL - it is the one of 18 that is not
+  /// rewritten into a partial index over live rows. "featureKey is a catalogue key, and a deleted
+  /// feature keeping its key reserved is CORRECT, not a cost - re-using a retired key silently
+  /// re-points historical plan rows at a different meaning."
+  /// It is also forced: subscription_plan_feature_feature_key_fkey references this column and
+  /// PostgreSQL requires a NON-PARTIAL unique index on a referenced column. 225 stays 225.
   featureKey   String                    @unique @map("feature_key")
   label        String
   sortOrder    Int                       @default(0) @map("sort_order")

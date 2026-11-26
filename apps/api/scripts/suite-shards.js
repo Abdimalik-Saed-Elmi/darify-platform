@@ -3,7 +3,12 @@
  * THE WHOLE-SUITE GATE, SHARDED. Item U, decided by the owner on 21 November 2026: "shard it", and
  * then, once the measurement below came in: "give detached-promises its own shard."
  *
- * WHY THIS SCRIPT EXISTS. `vitest run` over all 314 test files returned, repeatedly, 0 test failures
+ * THE FILE COUNT IS NOT A CONSTANT AND IS NOT CARRIED IN THIS COMMENT. It is whatever
+ * `npx vitest list --filesOnly --json` reports at the ref being run - this script computes it that
+ * way at line 160 and never trusts a remembered figure. The header said 314 in three places and
+ * the suite holds 316 at main 569ead84; CI's own verdict line reads `316 files run of 316`. Nobody
+ * was wrong, the comment simply aged, which is why the number now names its ref or is not written.
+ * * WHY THIS SCRIPT EXISTS. `vitest run` over the whole suite (316 files as enumerated at main 569ead84; see the note below) returned, repeatedly, 0 test failures
  * and `success: true` in its JSON reporter while exiting 1. The cause is proved by construction
  * (docs/findings/U-exit-code-disagrees-with-the-reporter.md): an unhandled error during the run sets
  * the process exit code to 1, and the JSON reporter HAS NO FIELD IN WHICH TO SAY SO - its top-level
@@ -44,13 +49,13 @@
  * the golden-master test under `scripts/` that matched no glob, ran nowhere and reported nothing (see
  * vitest.config.ts) - "a glob that matched nothing". So the shards are never trusted to cover the
  * suite. The script asks vitest itself what the suite is (`vitest list --filesOnly --json`, under a
- * second, 314 files) and then requires the files the shards REPORT HAVING RUN to equal that set
+ * second, the count `vitest list` reports at the ref being run) and then requires the files the shards REPORT HAVING RUN to equal that set
  * EXACTLY: nothing missing, nothing run twice, nothing run that is not in the suite. A coverage hole
  * fails the gate as loudly as a failing test. Now that the partition is this script's own work rather
  * than vitest's, that check is not a formality - it is the thing that proves the partition.
  *
  * MEASURED, SO THAT NONE OF IT RESTS ON ARGUMENT. `vitest list` IGNORES `--shard`: all four "shards"
- * list all 314 files. That is a trap - a per-shard expectation cannot be computed from `list` - and it
+ * list every file in the suite. That is a trap - a per-shard expectation cannot be computed from `list` - and it
  * is why coverage is read back from what the shards themselves reported.
  *
  * THE VERDICT IS AVAILABLE BOTH WAYS, as the house rule requires: this script exits 0 or 1, and

@@ -26,7 +26,7 @@ export async function getExpenseAnalysis(
 ): Promise<ExpenseAnalysisResult> {
   const expenseWhere = {
     companyId: scope.companyId,
-    AND: [notCancelled()],
+    AND: [notCancelled("Expense")],
     createdAt: { gte: range.from, lte: range.to },
     ...(scope.buildingIds?.length && !scope.unitIds?.length
       ? { buildingId: { in: scope.buildingIds } }

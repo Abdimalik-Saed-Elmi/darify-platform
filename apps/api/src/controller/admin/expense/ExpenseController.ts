@@ -4,7 +4,7 @@ import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { notCancelled } from "@/utils/mongo-filters";
 
-const ACTIVE_EXPENSE = notCancelled();
+const ACTIVE_EXPENSE = notCancelled("Expense");
 import logger from "@/utils/logger";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import {

@@ -3,9 +3,29 @@
 **25 November 2026.** Ticket 12's env switches made 30 mongo suites execute for the first time. **The
 first thing they found is this**, and it is the owner's to rule on. **Nothing was changed.**
 
-**It is NOT a money-correctness defect.** The safety invariant holds: MongoDB aborts the losing
-transaction, so the work the lost claim protects never reaches the database — which is exactly what
-the failing test asserts, and it is true in every run. **What is undecided is what money posting
+**CORRECTED 25 November 2026, against myself.** This paragraph first read: *"It is NOT a
+money-correctness defect. The safety invariant holds … and it is true in every run."* **The last
+clause was wrong, and a 20-run count refuted it.**
+
+**In the 2 failing runs of 20 the invariant was not checked at all.** The test throws inside the
+transaction body — at `claimBooksRepost` — **before any of its three `expect`s run**. So those two
+runs say nothing whatever about the database. I read a thrown budget-exhaustion as evidence that the
+invariant held, and it is evidence of nothing: **a failure that throws early proves nothing, because
+the assertions it never reached say nothing.** Reading it the other way is precisely how a money
+defect would be missed here.
+
+**What actually stands, measured with its own probe rather than inferred from a passing test:** a
+latency probe put a loser against a holding winner **twelve times and all twelve were refused — none
+committed**, and that probe is written to report a committing loser as its own finding. **So the
+invariant rests on that probe, not on the 18 passing runs.** In those 18 it was checked and held; in
+the 2 it was not examined.
+
+**The status, by the owner's own rule: 2 of 20 is a failing test**, and it fails about one run in ten
+on an idle machine. It is step 15, so it gates `Build`.
+
+**So the original sentence, corrected:** this is not a *demonstrated* money-correctness defect, and
+no observation shows an uncommitted attempt's work reaching the database. That is a narrower claim
+than the one I made, and it is the one the measurements support. **What is undecided is what money posting
 PROMISES under sustained contention.**
 
 ---

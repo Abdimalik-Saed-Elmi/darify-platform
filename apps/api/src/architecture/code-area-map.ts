@@ -29,6 +29,11 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
   ...r("kernel",
     "src/lib/prisma.ts",
     "src/lib/prisma-client-options.ts",
+    // The one place SUKAAN_DB is read (money review of m2-isset-translation): kernel, beside
+    // prisma.ts, because prisma.ts and mongo-filters.ts both import it and kernel may not read
+    // platform. Declared here rather than allowlisted - an undeclared kernel file is a map gap,
+    // not a tolerated violation.
+    "src/lib/db-provider.ts",
     "src/lib/logger.ts",
     "src/utils/logger.ts",
     "src/utils/errors.ts",

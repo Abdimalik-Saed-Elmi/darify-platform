@@ -1,0 +1,178 @@
+import fs from "fs";
+import path from "path";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+/*
+ * The suite runs with SUKAAN_DB unset, so without this file no test executes a PostgreSQL arm.
+ * The provider is read once at module load (lib/db-provider.ts), so each arm loads the module
+ * fresh under the environment it is about.
+ */
+type Filters = typeof import("./mongo-filters");
+async function load(sukaanDb: string | undefined): Promise<Filters> {
+  vi.resetModules();
+  vi.stubEnv("SUKAAN_DB", sukaanDb === undefined ? "" : sukaanDb);
+  return import("./mongo-filters");
+}
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.resetModules();
+});
+
+describe("mongo-filters on MongoDB: exactly what it returned before, model named or not", () => {
+  for (const env of [undefined, "mongo", "MONGO", "anything-else"]) {
+    it(`SUKAAN_DB=${String(env)}`, async () => {
+      const f = await load(env);
+      expect(f.notTrue("fromSecurityDeposit")).toEqual({ OR: [{ fromSecurityDeposit: false }, { fromSecurityDeposit: { isSet: false } }] });
+      expect(f.notTrue("fromSecurityDeposit", "FinancialPayment")).toEqual(f.notTrue("fromSecurityDeposit"));
+      expect(f.nullOrUnset("invoiceId")).toEqual({ OR: [{ invoiceId: null }, { invoiceId: { isSet: false } }] });
+      expect(f.nullOrUnset("invoiceId", "UtilityCharge")).toEqual(f.nullOrUnset("invoiceId"));
+      expect(f.notCancelled()).toEqual({ OR: [{ cancelledAt: null }, { cancelledAt: { isSet: false } }] });
+      expect(f.notCancelled("Expense")).toEqual(f.notCancelled());
+      expect(f.notCancelled("InventoryUsage")).toEqual(f.notCancelled());
+      expect(f.nullOrUnsetArms("bookRef", ["Account"])).toEqual([{ bookRef: null }, { bookRef: { isSet: false } }]);
+      expect(f.nullOrUnset("neverMeasured")).toEqual({ OR: [{ neverMeasured: null }, { neverMeasured: { isSet: false } }] });
+    });
+  }
+});
+
+describe("mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere", () => {
+  const NULL_COLUMNS: Array<[string, string]> = [
+    ["Expense", "cancelledAt"],
+    ["UtilityCharge", "invoiceId"],
+    ["InventoryItem", "stockOpenedAt"],
+    ["SaleProduct", "stockOpenedAt"],
+    ["Account", "bookRef"],
+    ["LedgerAccount", "bookRef"],
+    ["JournalEntry", "bookRef"],
+    ["JournalLine", "bookRef"],
+  ];
+  for (const [model, field] of NULL_COLUMNS) {
+    it(`nullOrUnset ${model}.${field} is { ${field}: null } alone`, async () => {
+      const f = await load("postgres");
+      expect(f.nullOrUnset(field, model)).toEqual({ OR: [{ [field]: null }] });
+      expect(f.nullOrUnsetArms(field, model)).toEqual([{ [field]: null }]);
+    });
+  }
+  it("notCancelled is Expense.cancelledAt", async () => {
+    const f = await load("POSTGRES");
+    expect(f.notCancelled("Expense")).toEqual({ OR: [{ cancelledAt: null }] });
+  });
+  it("a DEFAULT false column gets { f: false } alone - no null arm", async () => {
+    const f = await load("postgres");
+    expect(f.notTrue("fromSecurityDeposit", "FinancialPayment")).toEqual({ OR: [{ fromSecurityDeposit: false }] });
+    expect(f.notTrue("isUtilityOnly", "Invoice")).toEqual({ OR: [{ isUtilityOnly: false }] });
+  });
+  it("fromHoldingDeposit, nullable with no default, gets the null arm", async () => {
+    const f = await load("postgres");
+    expect(f.notTrue("fromHoldingDeposit", "FinancialPayment")).toEqual({ OR: [{ fromHoldingDeposit: false }, { fromHoldingDeposit: null }] });
+  });
+  it("the arms for several models at once", async () => {
+    const f = await load("postgres");
+    expect(f.nullOrUnsetArms("stockOpenedAt", ["InventoryItem", "SaleProduct"])).toEqual([{ stockOpenedAt: null }]);
+    expect(f.nullOrUnsetArms("bookRef", ["Account", "LedgerAccount", "JournalEntry", "JournalLine"])).toEqual([{ bookRef: null }]);
+  });
+});
+
+describe("mongo-filters on PostgreSQL: what it refuses", () => {
+  it("a call that names no model", async () => {
+    const f = await load("postgres");
+    expect(() => f.notCancelled()).toThrow(/names no model/);
+    expect(() => f.nullOrUnset("invoiceId")).toThrow(/names no model/);
+    expect(() => f.notTrue("isUtilityOnly")).toThrow(/names no model/);
+    expect(() => f.nullOrUnsetArms("bookRef")).toThrow(/names no model/);
+    expect(() => f.nullOrUnsetArms("bookRef", [])).toThrow(/names no model/);
+  });
+  it("a measured field NAME on a model that was not measured", async () => {
+    const f = await load("postgres");
+    for (const m of ["InventoryUsage", "AssocBudgetCancellation", "Invoice", "FinancialPayment"]) {
+      expect(() => f.notCancelled(m)).toThrow(/no measured PostgreSQL translation/);
+    }
+    for (const m of ["FinancialPayment", "InvoiceReminder", "WaafiPayTransaction"]) {
+      expect(() => f.nullOrUnset("invoiceId", m)).toThrow(/no measured PostgreSQL translation/);
+    }
+    expect(() => f.nullOrUnsetArms("bookRef", ["Account", "AssocReconciliation"])).toThrow(/AssocReconciliation\.bookRef/);
+    expect(() => f.notTrue("isUtilityOnly", "FinancialPayment")).toThrow(/no measured PostgreSQL translation/);
+  });
+  it("an unknown field, and every name Object.prototype would lend", async () => {
+    const f = await load("postgres");
+    for (const name of ["neverMeasured", "constructor", "toString", "__proto__", "hasOwnProperty", "valueOf"]) {
+      expect(() => f.nullOrUnset(name, "Expense")).toThrow(/no measured PostgreSQL translation/);
+      expect(() => f.notTrue(name, "FinancialPayment")).toThrow(/no measured PostgreSQL translation/);
+      expect(() => f.nullOrUnsetArms(name, ["Account"])).toThrow(/no measured PostgreSQL translation/);
+      expect(() => f.nullOrUnset("cancelledAt", name)).toThrow(/no measured PostgreSQL translation/);
+    }
+  });
+  it("nullOrUnset on a column where absent is not NULL", async () => {
+    const f = await load("postgres");
+    expect(() => f.nullOrUnset("isUtilityOnly", "Invoice")).toThrow(/did not land as NULL/);
+  });
+});
+
+describe("mongo-filters: the provider is the one the client was built from", () => {
+  it("loaded for MongoDB, then SUKAAN_DB says postgres: throws, and does not emit { f: null } alone", async () => {
+    const f = await load(undefined);
+    vi.stubEnv("SUKAAN_DB", "postgres");
+    expect(() => f.notCancelled("Expense")).toThrow(/Refusing to choose a filter arm/);
+    expect(() => f.nullOrUnsetArms("bookRef", ["JournalLine"])).toThrow(/Refusing to choose a filter arm/);
+  });
+  it("loaded for PostgreSQL, then SUKAAN_DB unset: throws, and does not emit isSet", async () => {
+    const f = await load("postgres");
+    vi.stubEnv("SUKAAN_DB", "");
+    expect(() => f.notTrue("isUtilityOnly", "Invoice")).toThrow(/Refusing to choose a filter arm/);
+  });
+  it("lib/prisma.ts takes the provider from lib/db-provider.ts and no longer reads SUKAAN_DB itself", () => {
+    const src = path.resolve(__dirname, "..");
+    const prismaTs = fs.readFileSync(path.join(src, "lib", "prisma.ts"), "utf8");
+    expect(prismaTs).toMatch(/import \{ usePostgres \} from '\.\/db-provider'/);
+    expect(prismaTs).not.toMatch(/process\.env\.SUKAAN_DB/);
+    expect(fs.readFileSync(path.join(src, "utils", "mongo-filters.ts"), "utf8")).toMatch(/from "@\/lib\/db-provider"/);
+  });
+});
+
+describe("mongo-filters: every call site in src is pinned to the model it names", () => {
+  const SRC = path.resolve(__dirname, "..");
+  const walk = (dir: string): string[] =>
+    fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) return walk(p);
+      return e.name.endsWith(".ts") && !e.name.endsWith(".test.ts") ? [p] : [];
+    });
+  const CALL = /\b(notTrue|nullOrUnset|notCancelled|nullOrUnsetArms)\(([^()]*)\)/g;
+  const found: string[] = [];
+  for (const file of walk(SRC)) {
+    const rel = path.relative(SRC, file).split(path.sep).join("/");
+    if (rel === "utils/mongo-filters.ts") continue;
+    for (const m of fs.readFileSync(file, "utf8").matchAll(CALL)) found.push(`${rel} ${m[1]}(${m[2]})`);
+  }
+
+  it("the set of calls is exactly this, and the only one naming no model is the preserved defect", () => {
+    // MaintenanceCostController applies notCancelled() to prisma.inventoryUsage, which has no
+    // cancelledAt column in either schema. Reported, not changed: on PostgreSQL the helper throws
+    // ("names no model", asserted above).
+    expect([...new Set(found)].sort()).toEqual(
+      [
+        'controller/admin/expense/ExpenseController.ts notCancelled("Expense")',
+        'controller/admin/financial/UtilityChargeController.ts nullOrUnset("invoiceId", "UtilityCharge")',
+        "controller/admin/maintenance/MaintenanceCostController.ts notCancelled()",
+        'services/books/books.service.ts nullOrUnsetArms("bookRef", ["Account", "LedgerAccount", "JournalEntry", "JournalLine"])',
+        'services/financial/deposit-settlement.service.ts notTrue("fromSecurityDeposit", "FinancialPayment")',
+        'services/financial/invoice.service.ts notTrue("isUtilityOnly", "Invoice")',
+        'services/rent-schedule.service.ts notTrue("isUtilityOnly", "Invoice")',
+        'services/report/building-performance.service.ts notCancelled("Expense")',
+        'services/report/collected-income.service.ts notTrue("fromHoldingDeposit", "FinancialPayment")',
+        'services/report/collected-income.service.ts notTrue("fromSecurityDeposit", "FinancialPayment")',
+        'services/report/dashboard-financials.service.ts notCancelled("Expense")',
+        'services/report/expense-analysis.service.ts notCancelled("Expense")',
+        'services/report/expenses-report.service.ts notCancelled("Expense")',
+        'services/report/maintenance-costs.service.ts notCancelled("Expense")',
+        'services/report/platform-report.service.ts notCancelled("Expense")',
+        'services/report/platform-report.service.ts notTrue("fromHoldingDeposit", "FinancialPayment")',
+        'services/report/platform-report.service.ts notTrue("fromSecurityDeposit", "FinancialPayment")',
+        'services/stock/stock.service.ts nullOrUnsetArms("stockOpenedAt", ["InventoryItem", "SaleProduct"])',
+        'services/utility/utility-charge.service.ts notTrue("isUtilityOnly", "Invoice")',
+        'services/utility/utility-charge.service.ts nullOrUnset("invoiceId", "UtilityCharge")',
+      ].sort(),
+    );
+    expect(found.length).toBe(28);
+  });
+});

@@ -217,7 +217,7 @@ export async function invoicePendingUtilityCharges(input: {
     where: {
       companyId: input.companyId,
       leaseId: input.leaseId,
-      AND: [nullOrUnset("invoiceId")],
+      AND: [nullOrUnset("invoiceId", "UtilityCharge")],
       isDeleted: false,
       // A zero charge (no usage) only records the Meter Reading; it is never billed.
       amount: { gt: 0 },
@@ -317,7 +317,7 @@ export async function attachPendingUtilityCharges(
     where: {
       companyId: invoice.companyId,
       leaseId: invoice.leaseId,
-      AND: [nullOrUnset("invoiceId")],
+      AND: [nullOrUnset("invoiceId", "UtilityCharge")],
       isDeleted: false,
       // A zero charge (no usage) only records the Meter Reading; it is never billed.
       amount: { gt: 0 },
@@ -505,7 +505,7 @@ export async function recordUtilityCharge(input: Parameters<typeof prepareUtilit
   }
 
   const invoices = await prisma.invoice.findMany({
-    where: { companyId: input.companyId, leaseId: lease.id, isDeleted: false, AND: [notTrue("isUtilityOnly")] },
+    where: { companyId: input.companyId, leaseId: lease.id, isDeleted: false, AND: [notTrue("isUtilityOnly", "Invoice")] },
     select: { id: true, periodStartDate: true, periodEndDate: true, paidAmount: true, status: true },
   });
   const placement = placeUtilityCharge({
