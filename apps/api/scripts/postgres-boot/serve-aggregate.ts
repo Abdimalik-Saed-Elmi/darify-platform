@@ -34,7 +34,7 @@ import express, { type NextFunction, type Request, type Response } from "express
 import prisma from "@/lib/prisma";
 import { buildingCoreRoutes, managerBuildingCoreRoutes } from "@/routes/admin/building/Building.Routes";
 import { identityLine, readLiveDatabaseIdentity, type LiveDatabaseIdentity } from "./live-database-identity";
-import { mountLane } from "./lane-mounts";
+import { accountingCoveragePlantTarget, mountLane } from "./lane-mounts";
 import { enumerateRouteTable } from "../ab-comparator/route-table";
 
 const PORT = Number(process.env.HARNESS_PORT || 4601);
@@ -135,8 +135,14 @@ async function main() {
      * instance and the enumeration never sees it - a coverage plant that cannot redden. `/buildings`
      * is a mount of both lanes, under a different prefix and a different Router object each.
      */
-    const target = LANE === "m1c" ? buildingCoreRoutes : managerBuildingCoreRoutes;
-    const prefix = LANE === "m1c" ? "/api/v1/admin/buildings" : "/api/v1/manager/buildings";
+    /*
+     * M2 worker `m2-accounting`: that lane mounts NEITHER Building router, so the ternary below
+     * would have planted on an unmounted instance and logged COVERAGE PLANT ACTIVE about a route
+     * the enumeration can never see. The lane records the instance it mounted instead.
+     */
+    const accounting = accountingCoveragePlantTarget();
+    const target = accounting ? accounting.router : LANE === "m1c" ? buildingCoreRoutes : managerBuildingCoreRoutes;
+    const prefix = accounting ? accounting.prefix : LANE === "m1c" ? "/api/v1/admin/buildings" : "/api/v1/manager/buildings";
     target.get("/:buildingId/planted-n-plus-one", async (req: Request, res: Response) => {
       const count = await prisma.unit.count({ where: { buildingId: req.params.buildingId, isDeleted: false } });
       res.status(200).json({ success: true, data: { plantedRoute: true, units: count } });

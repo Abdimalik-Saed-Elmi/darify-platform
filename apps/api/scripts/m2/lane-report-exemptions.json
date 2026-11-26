@@ -1,0 +1,7 @@
+{
+  "$comment": "Lanes whose coverage claim has NO committed comparator report, each with the reason written beside it. The shape is deliberately the same as scripts/gate-tasks.json's exemptApps: an exemption with a written reason, so the vacuity is VISIBLE instead of reading as a pass. An exemption changes the VERDICT only - `claimsWithoutReport` is counted and printed either way, and `--require-all` ignores this file entirely, so the number can never be hidden by adding a row here.",
+  "exemptLanes": {
+    "m2-core-manager": "Ran 25 Nov 2026 and its commit 1f2dd4de claims 27 of 27 compared, PASS, 0 unreached. Its comparator report was written into an untracked `.m2out/` which no longer exists, so there is nothing on disk to check that claim against - measured 26 Nov 00:18 by searching for a report by name at depth <= 3 in every m2-* worktree: 0 found. The claim is NOT called wrong: this lane's committed expected-differences-core-manager.json names 24 distinct paths, which nobody records without running. But a declared-differences file names only the routes that DIFFERED and cannot say how many were compared, identical or unreached. Re-taking this lane's run AND COMMITTING its report is M2's own next item; until then this is an exemption with a reason rather than a gate that reads green on nothing."
+  },
+  "$comment2": "Lanes whose report is committed need no row here, and a row for a lane with no claim is itself refused (`exemption-without-a-claim`) so a stale row cannot silently pre-approve a lane that has not run yet."
+}

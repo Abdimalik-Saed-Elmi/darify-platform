@@ -1,0 +1,442 @@
+{
+  "entries": [
+    "src/controller/admin/report/AdminReportController.ts",
+    "src/controller/admin/report/AdminCommunicationReportController.ts"
+  ],
+  "files": 121,
+  "fileList": [
+    "src/areas/core/basis-points.ts",
+    "src/areas/core/building-roles.ts",
+    "src/areas/core/ownership-handover.ts",
+    "src/areas/core/ownership-observers.ts",
+    "src/areas/core/ownership-period.ts",
+    "src/areas/core/ownership-shares.ts",
+    "src/areas/core/ownership.service.ts",
+    "src/areas/core/person.service.ts",
+    "src/areas/core/unit-handover.ts",
+    "src/areas/core/unit-history-rules.ts",
+    "src/areas/core/unit-history.service.ts",
+    "src/areas/core/unit-roles.ts",
+    "src/areas/platform/access/access-refusal.ts",
+    "src/areas/platform/access/module-access.ts",
+    "src/areas/platform/company-time-zone.ts",
+    "src/areas/platform/entitlements/catalogue.ts",
+    "src/areas/platform/entitlements/current-use.ts",
+    "src/areas/platform/entitlements/entitlement.service.ts",
+    "src/areas/platform/entitlements/user-module-access.service.ts",
+    "src/areas/pm/mandate/mandate-rules.ts",
+    "src/areas/pm/mandate/mandate.service.ts",
+    "src/areas/pm/pm-unit-scope.ts",
+    "src/areas/pm/rental-profile/rental-profile.service.ts",
+    "src/areas/pm/reservation/reservation-rules.ts",
+    "src/areas/pm/reservation/unit-letting-guard.ts",
+    "src/constants/notification-entities.ts",
+    "src/controller/admin/report/AdminCommunicationReportController.ts",
+    "src/controller/admin/report/AdminReportController.ts",
+    "src/lib/audit-log-writer.ts",
+    "src/lib/config.ts",
+    "src/lib/logger.ts",
+    "src/lib/money-minor.ts",
+    "src/lib/prisma-client-options.ts",
+    "src/lib/prisma.ts",
+    "src/lib/process-fault.ts",
+    "src/lib/request-fault.ts",
+    "src/lib/token-blacklist.ts",
+    "src/middlewares/auth.ts",
+    "src/services/books/book-access.ts",
+    "src/services/books/books.service.ts",
+    "src/services/books/charge-heads.ts",
+    "src/services/books/chart-of-accounts.ts",
+    "src/services/books/deposit-posting-plans.ts",
+    "src/services/books/document-numbering.ts",
+    "src/services/books/holding-deposit-accounts.ts",
+    "src/services/books/journal-rules.ts",
+    "src/services/books/opening-balances-rules.ts",
+    "src/services/books/opening-catch-up.service.ts",
+    "src/services/books/ports/subledger-port.ts",
+    "src/services/books/posting-failure.service.ts",
+    "src/services/books/posting-plans.ts",
+    "src/services/books/rent-posting-plans.ts",
+    "src/services/books/stock-posting-plans.ts",
+    "src/services/books/supplier-utility-rules.ts",
+    "src/services/communication/communication-report.service.ts",
+    "src/services/company-currency.ts",
+    "src/services/financial/account-ledger.service.ts",
+    "src/services/financial/billing-period-match.ts",
+    "src/services/financial/cash-and-bank-posting.service.ts",
+    "src/services/financial/cash-and-bank-rules.ts",
+    "src/services/financial/charges.ts",
+    "src/services/financial/invoice.service.ts",
+    "src/services/financial/payment-allocation.service.ts",
+    "src/services/financial/rent-periods.ts",
+    "src/services/financial/rent-postings.service.ts",
+    "src/services/financial/supplier-utility.service.ts",
+    "src/services/owner-charge.service.ts",
+    "src/services/owner-ledger-rules.ts",
+    "src/services/owner-ledger.service.ts",
+    "src/services/rent-schedule.service.ts",
+    "src/services/report/account-statement.service.ts",
+    "src/services/report/billing-month-attribution.ts",
+    "src/services/report/building-performance.service.ts",
+    "src/services/report/collected-income.service.ts",
+    "src/services/report/dashboard-financials.service.ts",
+    "src/services/report/expense-analysis.service.ts",
+    "src/services/report/expenses-report.service.ts",
+    "src/services/report/lease-analytics.service.ts",
+    "src/services/report/maintenance-costs.service.ts",
+    "src/services/report/maintenance-summary.service.ts",
+    "src/services/report/monthly-income.service.ts",
+    "src/services/report/occupancy-vacancy.service.ts",
+    "src/services/report/occupancy.service.ts",
+    "src/services/report/outstanding.service.ts",
+    "src/services/report/overdue.service.ts",
+    "src/services/report/rent-collection-report.service.ts",
+    "src/services/report/stock-valuation.service.ts",
+    "src/services/report/tenant-history.service.ts",
+    "src/services/report/tenant-statement.service.ts",
+    "src/services/report/types.ts",
+    "src/services/report/utility-profit-rules.ts",
+    "src/services/report/utility-profit.service.ts",
+    "src/services/sms/sms-analytics.service.ts",
+    "src/services/sms/sms-manager-scope.ts",
+    "src/services/stock/stock-adjustment-rules.ts",
+    "src/services/stock/stock-postings.service.ts",
+    "src/services/stock/stock-rules.ts",
+    "src/services/stock/stock-valuation-rules.ts",
+    "src/services/stock/stock.service.ts",
+    "src/services/utility/utility-usage.service.ts",
+    "src/services/utility/utility-usage.ts",
+    "src/utils/business-timezone.ts",
+    "src/utils/calendar-period.ts",
+    "src/utils/company-access.ts",
+    "src/utils/company-context.ts",
+    "src/utils/company-settings.ts",
+    "src/utils/date-buckets.ts",
+    "src/utils/errors.ts",
+    "src/utils/lease-period.ts",
+    "src/utils/logger.ts",
+    "src/utils/manager-scope.ts",
+    "src/utils/money.ts",
+    "src/utils/mongo-filters.ts",
+    "src/utils/occupancy.ts",
+    "src/utils/payment-application.ts",
+    "src/utils/platform-integration-settings.ts",
+    "src/utils/staff-assignment.ts",
+    "src/utils/statement-lines.ts",
+    "src/utils/unit-order.ts",
+    "src/utils/unit-place.ts",
+    "src/validation/admin/report/ReportValidation.ts"
+  ],
+  "models": [
+    "Account",
+    "AccountTransaction",
+    "AuditLog",
+    "BooksSettings",
+    "Building",
+    "BulkUtilityBill",
+    "Company",
+    "CompanySettings",
+    "DocumentNumberCounter",
+    "Entitlement",
+    "EntitlementChange",
+    "Expense",
+    "ExpenseCategory",
+    "FinancialPayment",
+    "InventoryItem",
+    "InventoryUsage",
+    "Invoice",
+    "JournalEntry",
+    "JournalLine",
+    "Lease",
+    "LedgerAccount",
+    "MaintenanceRequest",
+    "ManagementMandate",
+    "OutboundMessage",
+    "OwnerLedgerTransaction",
+    "Ownership",
+    "Person",
+    "PlatformIntegrationSettings",
+    "PmBuildingAttachment",
+    "PosSaleLineItem",
+    "PostingFailure",
+    "Property",
+    "RentSchedule",
+    "RentalProfile",
+    "RentalUnit",
+    "SaleProduct",
+    "SmsBatch",
+    "SmsMessage",
+    "StaffAssignment",
+    "StockAdjustment",
+    "StockBatch",
+    "StockBatchDraw",
+    "Supplier",
+    "Tenant",
+    "Unit",
+    "UnitEvent",
+    "UnitFeeSettings",
+    "UnitLettingGuard",
+    "User",
+    "UserModuleAccess",
+    "UtilityBill",
+    "UtilityCharge",
+    "UtilityCompany"
+  ],
+  "usedBy": {
+    "Account": [
+      "src/controller/admin/report/AdminReportController.ts",
+      "src/services/books/books.service.ts",
+      "src/services/financial/cash-and-bank-posting.service.ts",
+      "src/services/report/account-statement.service.ts",
+      "src/services/stock/stock.service.ts"
+    ],
+    "AccountTransaction": [
+      "src/services/financial/cash-and-bank-posting.service.ts",
+      "src/services/financial/rent-postings.service.ts",
+      "src/services/report/account-statement.service.ts"
+    ],
+    "AuditLog": [
+      "src/lib/audit-log-writer.ts"
+    ],
+    "BooksSettings": [
+      "src/services/books/books.service.ts"
+    ],
+    "Building": [
+      "src/controller/admin/report/AdminCommunicationReportController.ts",
+      "src/controller/admin/report/AdminReportController.ts",
+      "src/services/communication/communication-report.service.ts",
+      "src/services/report/building-performance.service.ts",
+      "src/services/report/maintenance-summary.service.ts",
+      "src/services/report/occupancy.service.ts",
+      "src/services/report/utility-profit.service.ts",
+      "src/utils/manager-scope.ts"
+    ],
+    "BulkUtilityBill": [
+      "src/services/report/utility-profit.service.ts"
+    ],
+    "Company": [
+      "src/areas/platform/company-time-zone.ts",
+      "src/areas/platform/entitlements/entitlement.service.ts",
+      "src/services/company-currency.ts",
+      "src/utils/company-access.ts"
+    ],
+    "CompanySettings": [
+      "src/services/rent-schedule.service.ts",
+      "src/utils/company-settings.ts"
+    ],
+    "DocumentNumberCounter": [
+      "src/services/books/document-numbering.ts"
+    ],
+    "Entitlement": [
+      "src/areas/platform/entitlements/entitlement.service.ts"
+    ],
+    "EntitlementChange": [
+      "src/areas/platform/entitlements/entitlement.service.ts"
+    ],
+    "Expense": [
+      "src/services/books/books.service.ts",
+      "src/services/owner-charge.service.ts",
+      "src/services/report/building-performance.service.ts",
+      "src/services/report/dashboard-financials.service.ts",
+      "src/services/report/expense-analysis.service.ts",
+      "src/services/report/expenses-report.service.ts",
+      "src/services/report/maintenance-costs.service.ts"
+    ],
+    "ExpenseCategory": [
+      "src/services/books/books.service.ts",
+      "src/services/report/maintenance-costs.service.ts"
+    ],
+    "FinancialPayment": [
+      "src/services/communication/communication-report.service.ts",
+      "src/services/financial/account-ledger.service.ts",
+      "src/services/financial/cash-and-bank-posting.service.ts",
+      "src/services/financial/invoice.service.ts",
+      "src/services/financial/payment-allocation.service.ts",
+      "src/services/financial/rent-postings.service.ts",
+      "src/services/financial/supplier-utility.service.ts",
+      "src/services/report/building-performance.service.ts",
+      "src/services/report/collected-income.service.ts",
+      "src/services/report/monthly-income.service.ts",
+      "src/services/report/rent-collection-report.service.ts",
+      "src/services/report/tenant-history.service.ts",
+      "src/services/report/tenant-statement.service.ts",
+      "src/services/utility/utility-usage.service.ts"
+    ],
+    "InventoryItem": [
+      "src/services/stock/stock.service.ts"
+    ],
+    "InventoryUsage": [
+      "src/services/stock/stock.service.ts"
+    ],
+    "Invoice": [
+      "src/services/communication/communication-report.service.ts",
+      "src/services/financial/account-ledger.service.ts",
+      "src/services/financial/invoice.service.ts",
+      "src/services/financial/rent-postings.service.ts",
+      "src/services/rent-schedule.service.ts",
+      "src/services/report/dashboard-financials.service.ts",
+      "src/services/report/outstanding.service.ts",
+      "src/services/report/overdue.service.ts",
+      "src/services/report/rent-collection-report.service.ts",
+      "src/services/report/tenant-history.service.ts",
+      "src/services/report/tenant-statement.service.ts",
+      "src/services/report/utility-profit.service.ts"
+    ],
+    "JournalEntry": [
+      "src/services/books/books.service.ts"
+    ],
+    "JournalLine": [
+      "src/services/books/books.service.ts",
+      "src/services/financial/rent-postings.service.ts"
+    ],
+    "Lease": [
+      "src/areas/pm/mandate/mandate.service.ts",
+      "src/services/rent-schedule.service.ts",
+      "src/services/report/lease-analytics.service.ts",
+      "src/services/report/occupancy.service.ts",
+      "src/services/report/outstanding.service.ts",
+      "src/services/report/tenant-history.service.ts",
+      "src/utils/manager-scope.ts"
+    ],
+    "LedgerAccount": [
+      "src/services/books/books.service.ts",
+      "src/services/books/holding-deposit-accounts.ts"
+    ],
+    "MaintenanceRequest": [
+      "src/services/report/maintenance-summary.service.ts"
+    ],
+    "ManagementMandate": [
+      "src/areas/pm/mandate/mandate.service.ts"
+    ],
+    "OutboundMessage": [
+      "src/services/communication/communication-report.service.ts"
+    ],
+    "OwnerLedgerTransaction": [
+      "src/services/financial/rent-postings.service.ts",
+      "src/services/owner-charge.service.ts",
+      "src/services/owner-ledger.service.ts"
+    ],
+    "Ownership": [
+      "src/areas/core/ownership-handover.ts",
+      "src/areas/core/ownership.service.ts",
+      "src/areas/core/unit-handover.ts",
+      "src/areas/core/unit-history.service.ts",
+      "src/areas/pm/mandate/mandate.service.ts",
+      "src/services/owner-charge.service.ts",
+      "src/services/owner-ledger.service.ts"
+    ],
+    "Person": [
+      "src/areas/core/ownership.service.ts",
+      "src/areas/core/person.service.ts",
+      "src/areas/core/unit-history.service.ts"
+    ],
+    "PlatformIntegrationSettings": [
+      "src/utils/platform-integration-settings.ts"
+    ],
+    "PmBuildingAttachment": [
+      "src/areas/pm/pm-unit-scope.ts",
+      "src/services/owner-charge.service.ts"
+    ],
+    "PosSaleLineItem": [
+      "src/services/stock/stock.service.ts"
+    ],
+    "PostingFailure": [
+      "src/services/books/posting-failure.service.ts"
+    ],
+    "Property": [
+      "src/services/report/occupancy.service.ts",
+      "src/utils/unit-place.ts"
+    ],
+    "RentSchedule": [
+      "src/services/financial/invoice.service.ts",
+      "src/services/rent-schedule.service.ts",
+      "src/services/report/dashboard-financials.service.ts",
+      "src/services/report/overdue.service.ts"
+    ],
+    "RentalProfile": [
+      "src/areas/pm/rental-profile/rental-profile.service.ts"
+    ],
+    "RentalUnit": [
+      "src/areas/pm/pm-unit-scope.ts"
+    ],
+    "SaleProduct": [
+      "src/services/stock/stock.service.ts"
+    ],
+    "SmsBatch": [
+      "src/services/sms/sms-analytics.service.ts"
+    ],
+    "SmsMessage": [
+      "src/services/communication/communication-report.service.ts",
+      "src/services/sms/sms-analytics.service.ts"
+    ],
+    "StaffAssignment": [
+      "src/utils/staff-assignment.ts"
+    ],
+    "StockAdjustment": [
+      "src/services/report/stock-valuation.service.ts",
+      "src/services/stock/stock-postings.service.ts",
+      "src/services/stock/stock.service.ts"
+    ],
+    "StockBatch": [
+      "src/services/report/stock-valuation.service.ts",
+      "src/services/stock/stock.service.ts"
+    ],
+    "StockBatchDraw": [
+      "src/services/report/stock-valuation.service.ts",
+      "src/services/stock/stock-postings.service.ts",
+      "src/services/stock/stock.service.ts"
+    ],
+    "Supplier": [
+      "src/services/stock/stock.service.ts"
+    ],
+    "Tenant": [
+      "src/controller/admin/report/AdminReportController.ts",
+      "src/services/report/tenant-history.service.ts",
+      "src/services/report/tenant-statement.service.ts",
+      "src/utils/manager-scope.ts"
+    ],
+    "Unit": [
+      "src/areas/core/unit-history.service.ts",
+      "src/areas/pm/mandate/mandate.service.ts",
+      "src/areas/pm/pm-unit-scope.ts",
+      "src/areas/pm/rental-profile/rental-profile.service.ts",
+      "src/services/owner-charge.service.ts",
+      "src/services/report/occupancy-vacancy.service.ts",
+      "src/services/report/occupancy.service.ts",
+      "src/services/report/utility-profit.service.ts",
+      "src/utils/manager-scope.ts"
+    ],
+    "UnitEvent": [
+      "src/areas/core/unit-history.service.ts"
+    ],
+    "UnitFeeSettings": [
+      "src/areas/pm/mandate/mandate.service.ts"
+    ],
+    "UnitLettingGuard": [
+      "src/areas/pm/reservation/unit-letting-guard.ts"
+    ],
+    "User": [
+      "src/areas/core/ownership.service.ts",
+      "src/areas/core/person.service.ts",
+      "src/areas/core/unit-history.service.ts",
+      "src/areas/platform/entitlements/user-module-access.service.ts",
+      "src/middlewares/auth.ts"
+    ],
+    "UserModuleAccess": [
+      "src/areas/platform/entitlements/user-module-access.service.ts"
+    ],
+    "UtilityBill": [
+      "src/services/utility/utility-usage.service.ts"
+    ],
+    "UtilityCharge": [
+      "src/services/financial/supplier-utility.service.ts",
+      "src/services/report/utility-profit.service.ts",
+      "src/services/utility/utility-usage.service.ts"
+    ],
+    "UtilityCompany": [
+      "src/services/report/utility-profit.service.ts",
+      "src/services/utility/utility-usage.service.ts"
+    ]
+  },
+  "dynamicDelegates": []
+}
