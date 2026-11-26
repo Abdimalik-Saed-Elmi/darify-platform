@@ -1,0 +1,9 @@
+{
+ "source": "sukaan_b23_test",
+ "target": "m2ss_source",
+ "collections": 146,
+ "documents": 3921,
+ "indexes": 451,
+ "mismatches": []
+}
+rc=0

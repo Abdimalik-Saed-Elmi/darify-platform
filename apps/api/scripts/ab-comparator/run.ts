@@ -202,8 +202,11 @@ class Comparison {
         this.add(pointer, left, right, `UNRESOLVED: the PostgreSQL id ${String(right)} has no legacy_id in the fixture, so WHICH record it is cannot be established`);
         return;
       }
-      if (resolved.model !== rule.model)
-        this.add(pointer, left, right, `the PostgreSQL id resolves to a ${resolved.model}, and this field is declared to be a ${rule.model}`);
+      // M2 (m2-accounting): `model` may be a LIST, for a polymorphic id pointer. See the rule's
+      // own declaration in normalisation.ts. A single string behaves exactly as it always did.
+      const declaredModels = Array.isArray(rule.model) ? rule.model : [rule.model];
+      if (!declaredModels.includes(resolved.model))
+        this.add(pointer, left, right, `the PostgreSQL id resolves to a ${resolved.model}, and this field is declared to be ${declaredModels.length === 1 ? `a ${declaredModels[0]}` : `one of ${declaredModels.join(" | ")}`}`);
       else if (resolved.mongoId !== String(left))
         this.add(pointer, left, `${String(right)} (legacy_id ${resolved.mongoId})`, "THE TWO IDS DENOTE DIFFERENT RECORDS");
       return;
@@ -258,6 +261,43 @@ class Comparison {
     if (typeof left === "number" && typeof right === "number" && Number.isNaN(left) && Number.isNaN(right)) return;
     this.add(pointer, left, right, typeof left === typeof right ? "value" : `type (${typeof left} vs ${typeof right})`);
   }
+}
+
+
+/*
+ * THE VOLATILE MASKS, applied to BOTH SIDES before anything is compared. See `mask-volatile` in
+ * normalisation.ts for why it exists and what keeps it honest. `[]` in a pointer means every index
+ * of that array. The rule is recorded as USED only when it actually replaced something, so a mask
+ * whose volatility has gone fails the run as a stale rule.
+ */
+const MASK = "(masked: volatile — see mask-volatile in normalisation.ts)";
+function applyVolatileMasks(route: string, bodies: unknown[]): Set<string> {
+  const used = new Set<string>();
+  for (const rule of NORMALISATION_RULES) {
+    if (rule.kind !== "mask-volatile" || rule.route !== route) continue;
+    const segments = rule.pointer.split("/").filter(Boolean);
+    const set = (node: unknown, at: number): boolean => {
+      if (node === null || typeof node !== "object") return false;
+      const key = segments[at];
+      if (key === "[]") {
+        if (!Array.isArray(node)) return false;
+        let hit = false;
+        for (const el of node) if (set(el, at + 1)) hit = true;
+        return hit;
+      }
+      const obj = node as Record<string, unknown>;
+      if (at === segments.length - 1) {
+        if (!(key in obj)) return false;
+        obj[key] = MASK;
+        return true;
+      }
+      return key in obj ? set(obj[key], at + 1) : false;
+    };
+    let hit = false;
+    for (const body of bodies) if (set(body, 0)) hit = true;
+    if (hit) used.add(ruleKey(rule));
+  }
+  return used;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -420,6 +460,10 @@ async function main() {
       return { status: res.status, body };
     };
     const [l, r] = await Promise.all([fetchSide(sides.left, leftUrl, leftHeaders), fetchSide(sides.right, rightUrl, rightHeaders)]);
+
+    // The volatile masks first: a field that differs between two reads of the SAME side cannot be
+    // compared between two databases, and a declaration pinned by content could never hold it.
+    for (const used of applyVolatileMasks(request.route, [l.body, r.body])) rulesUsed.add(used);
 
     const comparison = new Comparison(ids, request.route);
     if (l.status !== r.status) comparison.differences.push({ pointer: "/(http status)", left: l.status, right: r.status, kind: "HTTP status" });

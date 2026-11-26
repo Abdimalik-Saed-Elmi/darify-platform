@@ -1,0 +1,4236 @@
+{
+ "gate": "m2-sales-settings-seed",
+ "base": "http://127.0.0.1:4731",
+ "verdict": "PASS",
+ "steps": [
+  {
+   "n": 1,
+   "label": "sales entitlement: suspended -> active",
+   "method": "PUT",
+   "path": "/api/v1/global/entitlements/companies/6afd5935cb73743928a01de2/sales",
+   "body": {
+    "status": "active",
+    "source": "manual_override",
+    "reason": "M2 lane m2-sales-settings: the fixture needs the Real Estate module in use so its 14 read routes answer over rows"
+   },
+   "status": 200,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "entitlement": {
+      "id": "6b0329c3616ad62493fb78e7",
+      "companyId": "6afd5935cb73743928a01de2",
+      "capability": "sales",
+      "source": "manual_override",
+      "status": "active",
+      "startsOn": "2026-11-22T17:43:31.292Z",
+      "endsOn": null,
+      "trialEndsOn": null,
+      "createdAt": "2026-11-22T17:43:31.294Z",
+      "updatedAt": "2026-11-26T04:33:20.656Z"
+     },
+     "change": {
+      "id": "6b07b6900691122c93bf5d15",
+      "entitlementId": "6b0329c3616ad62493fb78e7",
+      "companyId": "6afd5935cb73743928a01de2",
+      "capability": "sales",
+      "fromStatus": "suspended",
+      "toStatus": "active",
+      "fromSource": "manual_override",
+      "toSource": "manual_override",
+      "actorUserId": "6afd58db6fda605c2360ae68",
+      "reason": "M2 lane m2-sales-settings: the fixture needs the Real Estate module in use so its 14 read routes answer over rows",
+      "paymentRef": null,
+      "at": "2026-11-26T04:33:20.660Z"
+     },
+     "currentUse": {
+      "use": "full",
+      "reason": "ACTIVE",
+      "warning": null
+     }
+    }
+   }
+  },
+  {
+   "n": 2,
+   "label": "Waberi Heights attached to sales, six unlet flats",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/attachment",
+   "body": {
+    "effectiveFrom": "2026-10-01",
+    "sellMode": "UNIT_BY_UNIT",
+    "capacity": "PRINCIPAL",
+    "companyOwnsIt": true,
+    "costMinor": 45000000,
+    "askingPriceMinor": 61250050,
+    "offerTerms": "Cash or bank transfer; 10% holding deposit",
+    "description": "Waberi Heights: six upper-floor flats offered for sale",
+    "viewingArrangements": "By appointment, Saturday to Thursday",
+    "unitIds": [
+     "6afd5939cb73743928a01efa",
+     "6afd5939cb73743928a01f01",
+     "6afd5939cb73743928a01f13",
+     "6afd5939cb73743928a01f19",
+     "6afd598fcb73743928a02bad",
+     "6afd598fcb73743928a02bb3"
+    ]
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "attachment": {
+      "id": "6b07b6900691122c93bf5d16",
+      "companyId": "6afd5935cb73743928a01de2",
+      "buildingId": "6afd5936cb73743928a01e30",
+      "effectiveFrom": "2026-10-01T00:00:00.000Z",
+      "effectiveTo": null,
+      "ownerPersonId": "72103b06701951470d1fdc5d",
+      "sellMode": "UNIT_BY_UNIT",
+      "capacity": "PRINCIPAL",
+      "costMinor": 45000000,
+      "askingPriceMinor": 61250050,
+      "currency": "USD",
+      "offerTerms": "Cash or bank transfer; 10% holding deposit",
+      "description": "Waberi Heights: six upper-floor flats offered for sale",
+      "viewingArrangements": "By appointment, Saturday to Thursday",
+      "openSlot": "OPEN",
+      "attachedByUserId": "6afd5935cb73743928a01de5",
+      "detachedByUserId": null,
+      "createdAt": "2026-11-26T04:33:20.741Z",
+      "updatedAt": "2026-11-26T04:33:20.741Z",
+      "ownerOrigin": "RECORDED"
+     },
+     "attachedUnitIds": [
+      "6afd5939cb73743928a01efa",
+      "6afd5939cb73743928a01f01",
+      "6afd5939cb73743928a01f13",
+      "6afd5939cb73743928a01f19",
+      "6afd598fcb73743928a02bad",
+      "6afd598fcb73743928a02bb3"
+     ],
+     "alreadyInSalesUnitIds": []
+    }
+   }
+  },
+  {
+   "n": 3,
+   "label": "Waberi Heights attachment amended: the asking price moved",
+   "method": "PATCH",
+   "path": "/api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/attachment",
+   "body": {
+    "askingPriceMinor": 60999999
+   },
+   "status": 200,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6900691122c93bf5d16",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e30",
+     "effectiveFrom": "2026-10-01T00:00:00.000Z",
+     "effectiveTo": null,
+     "ownerPersonId": "72103b06701951470d1fdc5d",
+     "sellMode": "UNIT_BY_UNIT",
+     "capacity": "PRINCIPAL",
+     "costMinor": 45000000,
+     "askingPriceMinor": 60999999,
+     "currency": "USD",
+     "offerTerms": "Cash or bank transfer; 10% holding deposit",
+     "description": "Waberi Heights: six upper-floor flats offered for sale",
+     "viewingArrangements": "By appointment, Saturday to Thursday",
+     "openSlot": "OPEN",
+     "attachedByUserId": "6afd5935cb73743928a01de5",
+     "detachedByUserId": null,
+     "createdAt": "2026-11-26T04:33:20.741Z",
+     "updatedAt": "2026-11-26T04:33:20.859Z",
+     "ownerOrigin": "RECORDED"
+    }
+   }
+  },
+  {
+   "n": 4,
+   "label": "Bakara 104 into sales inventory",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/units/6afd5938cb73743928a01eb7/inventory-item",
+   "body": {
+    "effectiveFrom": "2026-10-05T00:00:00.000Z"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6900691122c93bf5d25",
+     "companyId": "6afd5935cb73743928a01de2",
+     "unitId": "6afd5938cb73743928a01eb7",
+     "effectiveFrom": "2026-10-05T00:00:00.000Z",
+     "effectiveTo": null,
+     "attachedByUserId": "6afd5935cb73743928a01de5",
+     "detachedByUserId": null,
+     "createdAt": "2026-11-26T04:33:20.896Z",
+     "updatedAt": "2026-11-26T04:33:20.896Z"
+    }
+   }
+  },
+  {
+   "n": 5,
+   "label": "Bakara 204 into sales inventory",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/units/6afd5938cb73743928a01ed0/inventory-item",
+   "body": {
+    "effectiveFrom": "2026-10-06T00:00:00.000Z"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6900691122c93bf5d28",
+     "companyId": "6afd5935cb73743928a01de2",
+     "unitId": "6afd5938cb73743928a01ed0",
+     "effectiveFrom": "2026-10-06T00:00:00.000Z",
+     "effectiveTo": null,
+     "attachedByUserId": "6afd5935cb73743928a01de5",
+     "detachedByUserId": null,
+     "createdAt": "2026-11-26T04:33:20.958Z",
+     "updatedAt": "2026-11-26T04:33:20.958Z"
+    }
+   }
+  },
+  {
+   "n": 6,
+   "label": "Bakara 204 taken out again (a closed period)",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/units/6afd5938cb73743928a01ed0/inventory-item/detach",
+   "body": {
+    "effectiveTo": "2026-10-20T00:00:00.000Z"
+   },
+   "status": 200,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6900691122c93bf5d28",
+     "companyId": "6afd5935cb73743928a01de2",
+     "unitId": "6afd5938cb73743928a01ed0",
+     "effectiveFrom": "2026-10-06T00:00:00.000Z",
+     "effectiveTo": "2026-10-20T00:00:00.000Z",
+     "attachedByUserId": "6afd5935cb73743928a01de5",
+     "detachedByUserId": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:20.958Z",
+     "updatedAt": "2026-11-26T04:33:21.090Z"
+    }
+   }
+  },
+  {
+   "n": 7,
+   "label": "Bakara 204 into sales inventory a second time",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/units/6afd5938cb73743928a01ed0/inventory-item",
+   "body": {
+    "effectiveFrom": "2026-11-01T00:00:00.000Z"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6910691122c93bf5d2d",
+     "companyId": "6afd5935cb73743928a01de2",
+     "unitId": "6afd5938cb73743928a01ed0",
+     "effectiveFrom": "2026-11-01T00:00:00.000Z",
+     "effectiveTo": null,
+     "attachedByUserId": "6afd5935cb73743928a01de5",
+     "detachedByUserId": null,
+     "createdAt": "2026-11-26T04:33:21.156Z",
+     "updatedAt": "2026-11-26T04:33:21.156Z"
+    }
+   }
+  },
+  {
+   "n": 8,
+   "label": "listing wh203",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/listings",
+   "body": {
+    "unitId": "6afd5939cb73743928a01efa",
+    "askingPriceMinor": 9850075,
+    "state": "LISTED",
+    "availableFrom": "2026-10-10T00:00:00.000Z",
+    "notes": "Corner flat, sea view"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6910691122c93bf5d30",
+     "companyId": "6afd5935cb73743928a01de2",
+     "salesInventoryItemId": "6b07b6900691122c93bf5d17",
+     "unitId": "6afd5939cb73743928a01efa",
+     "askingPriceMinor": 9850075,
+     "currency": "USD",
+     "state": "LISTED",
+     "stateChangedAt": "2026-11-26T04:33:21.234Z",
+     "listedAt": "2026-11-26T04:33:21.234Z",
+     "availableFrom": "2026-10-10T00:00:00.000Z",
+     "notes": "Corner flat, sea view",
+     "createdByUserId": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:21.236Z",
+     "updatedAt": "2026-11-26T04:33:21.236Z",
+     "possession": "VACANT_POSSESSION",
+     "tenancyEndsOn": null,
+     "askingPrice": "$98,500.75"
+    }
+   }
+  },
+  {
+   "n": 9,
+   "label": "listing wh204",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/listings",
+   "body": {
+    "unitId": "6afd5939cb73743928a01f01",
+    "askingPriceMinor": 10125010,
+    "state": "LISTED",
+    "notes": "Second floor, two bedrooms"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6910691122c93bf5d32",
+     "companyId": "6afd5935cb73743928a01de2",
+     "salesInventoryItemId": "6b07b6900691122c93bf5d19",
+     "unitId": "6afd5939cb73743928a01f01",
+     "askingPriceMinor": 10125010,
+     "currency": "USD",
+     "state": "LISTED",
+     "stateChangedAt": "2026-11-26T04:33:21.374Z",
+     "listedAt": "2026-11-26T04:33:21.374Z",
+     "availableFrom": null,
+     "notes": "Second floor, two bedrooms",
+     "createdByUserId": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:21.376Z",
+     "updatedAt": "2026-11-26T04:33:21.376Z",
+     "possession": "VACANT_POSSESSION",
+     "tenancyEndsOn": null,
+     "askingPrice": "$101,250.10"
+    }
+   }
+  },
+  {
+   "n": 10,
+   "label": "listing wh303",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/listings",
+   "body": {
+    "unitId": "6afd5939cb73743928a01f13",
+    "askingPriceMinor": 11200001,
+    "state": "LISTED",
+    "availableFrom": "2026-11-01T00:00:00.000Z"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6910691122c93bf5d34",
+     "companyId": "6afd5935cb73743928a01de2",
+     "salesInventoryItemId": "6b07b6900691122c93bf5d1b",
+     "unitId": "6afd5939cb73743928a01f13",
+     "askingPriceMinor": 11200001,
+     "currency": "USD",
+     "state": "LISTED",
+     "stateChangedAt": "2026-11-26T04:33:21.423Z",
+     "listedAt": "2026-11-26T04:33:21.423Z",
+     "availableFrom": "2026-11-01T00:00:00.000Z",
+     "notes": null,
+     "createdByUserId": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:21.425Z",
+     "updatedAt": "2026-11-26T04:33:21.425Z",
+     "possession": "VACANT_POSSESSION",
+     "tenancyEndsOn": null,
+     "askingPrice": "$112,000.01"
+    }
+   }
+  },
+  {
+   "n": 11,
+   "label": "listing wh304",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/listings",
+   "body": {
+    "unitId": "6afd5939cb73743928a01f19",
+    "askingPriceMinor": 11499999,
+    "state": "LISTED"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6910691122c93bf5d36",
+     "companyId": "6afd5935cb73743928a01de2",
+     "salesInventoryItemId": "6b07b6900691122c93bf5d1d",
+     "unitId": "6afd5939cb73743928a01f19",
+     "askingPriceMinor": 11499999,
+     "currency": "USD",
+     "state": "LISTED",
+     "stateChangedAt": "2026-11-26T04:33:21.473Z",
+     "listedAt": "2026-11-26T04:33:21.473Z",
+     "availableFrom": null,
+     "notes": null,
+     "createdByUserId": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:21.475Z",
+     "updatedAt": "2026-11-26T04:33:21.475Z",
+     "possession": "VACANT_POSSESSION",
+     "tenancyEndsOn": null,
+     "askingPrice": "$114,999.99"
+    }
+   }
+  },
+  {
+   "n": 12,
+   "label": "listing wh305",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/listings",
+   "body": {
+    "unitId": "6afd598fcb73743928a02bad",
+    "askingPriceMinor": 12075033,
+    "state": "DRAFT",
+    "notes": "Draft: awaiting photographs"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6910691122c93bf5d38",
+     "companyId": "6afd5935cb73743928a01de2",
+     "salesInventoryItemId": "6b07b6900691122c93bf5d1f",
+     "unitId": "6afd598fcb73743928a02bad",
+     "askingPriceMinor": 12075033,
+     "currency": "USD",
+     "state": "DRAFT",
+     "stateChangedAt": "2026-11-26T04:33:21.517Z",
+     "listedAt": null,
+     "availableFrom": null,
+     "notes": "Draft: awaiting photographs",
+     "createdByUserId": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:21.519Z",
+     "updatedAt": "2026-11-26T04:33:21.519Z",
+     "possession": "VACANT_POSSESSION",
+     "tenancyEndsOn": null,
+     "askingPrice": "$120,750.33"
+    }
+   }
+  },
+  {
+   "n": 13,
+   "label": "listing wh306",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/listings",
+   "body": {
+    "unitId": "6afd598fcb73743928a02bb3",
+    "askingPriceMinor": 12300000,
+    "state": "LISTED"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6910691122c93bf5d3a",
+     "companyId": "6afd5935cb73743928a01de2",
+     "salesInventoryItemId": "6b07b6900691122c93bf5d21",
+     "unitId": "6afd598fcb73743928a02bb3",
+     "askingPriceMinor": 12300000,
+     "currency": "USD",
+     "state": "LISTED",
+     "stateChangedAt": "2026-11-26T04:33:21.584Z",
+     "listedAt": "2026-11-26T04:33:21.584Z",
+     "availableFrom": null,
+     "notes": null,
+     "createdByUserId": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:21.586Z",
+     "updatedAt": "2026-11-26T04:33:21.586Z",
+     "possession": "VACANT_POSSESSION",
+     "tenancyEndsOn": null,
+     "askingPrice": "$123,000.00"
+    }
+   }
+  },
+  {
+   "n": 14,
+   "label": "listing bp104",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/listings",
+   "body": {
+    "unitId": "6afd5938cb73743928a01eb7",
+    "askingPriceMinor": 7450020,
+    "state": "LISTED",
+    "notes": "Shop-front unit, Bakara Plaza"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6910691122c93bf5d3c",
+     "companyId": "6afd5935cb73743928a01de2",
+     "salesInventoryItemId": "6b07b6900691122c93bf5d25",
+     "unitId": "6afd5938cb73743928a01eb7",
+     "askingPriceMinor": 7450020,
+     "currency": "USD",
+     "state": "LISTED",
+     "stateChangedAt": "2026-11-26T04:33:21.635Z",
+     "listedAt": "2026-11-26T04:33:21.635Z",
+     "availableFrom": null,
+     "notes": "Shop-front unit, Bakara Plaza",
+     "createdByUserId": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:21.637Z",
+     "updatedAt": "2026-11-26T04:33:21.637Z",
+     "possession": "VACANT_POSSESSION",
+     "tenancyEndsOn": null,
+     "askingPrice": "$74,500.20"
+    }
+   }
+  },
+  {
+   "n": 15,
+   "label": "listing bp204",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/listings",
+   "body": {
+    "unitId": "6afd5938cb73743928a01ed0",
+    "askingPriceMinor": 7999990,
+    "state": "DRAFT"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6910691122c93bf5d3e",
+     "companyId": "6afd5935cb73743928a01de2",
+     "salesInventoryItemId": "6b07b6910691122c93bf5d2d",
+     "unitId": "6afd5938cb73743928a01ed0",
+     "askingPriceMinor": 7999990,
+     "currency": "USD",
+     "state": "DRAFT",
+     "stateChangedAt": "2026-11-26T04:33:21.689Z",
+     "listedAt": null,
+     "availableFrom": null,
+     "notes": null,
+     "createdByUserId": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:21.691Z",
+     "updatedAt": "2026-11-26T04:33:21.691Z",
+     "possession": "VACANT_POSSESSION",
+     "tenancyEndsOn": null,
+     "askingPrice": "$79,999.90"
+    }
+   }
+  },
+  {
+   "n": 16,
+   "label": "listing wh306: the price is corrected",
+   "method": "PATCH",
+   "path": "/api/v1/admin/sales/listings/6b07b6910691122c93bf5d3a",
+   "body": {
+    "askingPriceMinor": 12345678,
+    "notes": "Top floor, re-priced"
+   },
+   "status": 200,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6910691122c93bf5d3a",
+     "companyId": "6afd5935cb73743928a01de2",
+     "salesInventoryItemId": "6b07b6900691122c93bf5d21",
+     "unitId": "6afd598fcb73743928a02bb3",
+     "askingPriceMinor": 12345678,
+     "currency": "USD",
+     "state": "LISTED",
+     "stateChangedAt": "2026-11-26T04:33:21.584Z",
+     "listedAt": "2026-11-26T04:33:21.584Z",
+     "availableFrom": null,
+     "notes": "Top floor, re-priced",
+     "createdByUserId": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:21.586Z",
+     "updatedAt": "2026-11-26T04:33:21.738Z",
+     "possession": "VACANT_POSSESSION",
+     "tenancyEndsOn": null,
+     "askingPrice": "$123,456.78"
+    }
+   }
+  },
+  {
+   "n": 17,
+   "label": "listing bp204: DRAFT -> LISTED",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/listings/6b07b6910691122c93bf5d3e/state",
+   "body": {
+    "to": "LISTED"
+   },
+   "status": 200,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6910691122c93bf5d3e",
+     "companyId": "6afd5935cb73743928a01de2",
+     "salesInventoryItemId": "6b07b6910691122c93bf5d2d",
+     "unitId": "6afd5938cb73743928a01ed0",
+     "askingPriceMinor": 7999990,
+     "currency": "USD",
+     "state": "LISTED",
+     "stateChangedAt": "2026-11-26T04:33:21.780Z",
+     "listedAt": "2026-11-26T04:33:21.780Z",
+     "availableFrom": null,
+     "notes": null,
+     "createdByUserId": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:21.691Z",
+     "updatedAt": "2026-11-26T04:33:21.782Z",
+     "possession": "VACANT_POSSESSION",
+     "tenancyEndsOn": null,
+     "askingPrice": "$79,999.90"
+    }
+   }
+  },
+  {
+   "n": 18,
+   "label": "listing wh306: LISTED -> WITHDRAWN",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/listings/6b07b6910691122c93bf5d3a/state",
+   "body": {
+    "to": "WITHDRAWN"
+   },
+   "status": 200,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6910691122c93bf5d3a",
+     "companyId": "6afd5935cb73743928a01de2",
+     "salesInventoryItemId": "6b07b6900691122c93bf5d21",
+     "unitId": "6afd598fcb73743928a02bb3",
+     "askingPriceMinor": 12345678,
+     "currency": "USD",
+     "state": "WITHDRAWN",
+     "stateChangedAt": "2026-11-26T04:33:21.829Z",
+     "listedAt": "2026-11-26T04:33:21.584Z",
+     "availableFrom": null,
+     "notes": "Top floor, re-priced",
+     "createdByUserId": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:21.586Z",
+     "updatedAt": "2026-11-26T04:33:21.831Z",
+     "possession": "VACANT_POSSESSION",
+     "tenancyEndsOn": null,
+     "askingPrice": "$123,456.78"
+    }
+   }
+  },
+  {
+   "n": 19,
+   "label": "title chain wh203",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/title/units/6afd5939cb73743928a01efa/chain",
+   "body": {
+    "plotNumber": "WBR-203",
+    "parcelNumber": "P-11873",
+    "plotDescription": "Second floor, east corner, Waberi Heights",
+    "latitude": 2.03711,
+    "longitude": 45.33412,
+    "coordinateAccuracyM": 8.5,
+    "address": {
+     "locality": "Waberi",
+     "street": "Jidka Sodonka",
+     "city": "Mogadishu",
+     "state": "Banaadir",
+     "country": "Somalia"
+    }
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "chain": {
+      "id": "6b07b6910691122c93bf5d44",
+      "companyId": "6afd5935cb73743928a01de2",
+      "unitId": "6afd5939cb73743928a01efa",
+      "propertyId": null,
+      "addressId": "6b07b6910691122c93bf5d43",
+      "plotNumber": "WBR-203",
+      "parcelNumber": "P-11873",
+      "plotDescription": "Second floor, east corner, Waberi Heights",
+      "latitude": 2.03711,
+      "longitude": 45.33412,
+      "coordinateAccuracyM": 8.5,
+      "coordinateDecimals": 5,
+      "createdByUserId": "6afd5935cb73743928a01de5",
+      "createdAt": "2026-11-26T04:33:21.900Z",
+      "updatedAt": "2026-11-26T04:33:21.900Z"
+     },
+     "unit": {
+      "id": "6afd5939cb73743928a01efa",
+      "unitNumber": "203",
+      "buildingId": "6afd5936cb73743928a01e30",
+      "propertyId": null
+     },
+     "address": {
+      "id": "6b07b6910691122c93bf5d43",
+      "locality": "Waberi",
+      "line": null,
+      "street": "Jidka Sodonka",
+      "city": "Mogadishu",
+      "state": "Banaadir",
+      "postalCode": null,
+      "country": "Somalia",
+      "isDeleted": false,
+      "createdAt": "2026-11-26T04:33:21.894Z",
+      "updatedAt": "2026-11-26T04:33:21.894Z",
+      "companyId": "6afd5935cb73743928a01de2"
+     },
+     "links": [],
+     "evidence": [],
+     "completeness": {
+      "score": 10,
+      "outOf": 100,
+      "grade": "POORLY_EVIDENCED",
+      "checks": [
+       {
+        "key": "CURRENT_OWNER",
+        "met": false,
+        "asks": "The current owner (the seller) is recorded.",
+        "missing": "No owner is recorded on the chain.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "PRIOR_OWNER",
+        "met": false,
+        "asks": "At least one prior owner is recorded, so the seller's title has a source.",
+        "missing": "No prior owner is recorded: nothing shows where the seller's title came from.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "LINKS_DATED",
+        "met": false,
+        "asks": "Every owner has the date they acquired it, and every prior owner the date they gave it up.",
+        "missing": "No owners, so no dates.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "LINKS_CONTINUOUS",
+        "met": false,
+        "asks": "Each owner's title begins within 31 days of the previous owner's ending: no gap and no overlap.",
+        "missing": "Fewer than two owners, so continuity cannot be shown.",
+        "weight": 5,
+        "earned": 0
+       },
+       {
+        "key": "OWNERS_IDENTIFIED",
+        "met": false,
+        "asks": "Every owner has a national ID or passport number on their Person record (the Company itself, which has none, is not asked for one).",
+        "missing": "No owners, so no identities.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "TRANSFER_DOCUMENTS",
+        "met": false,
+        "asks": "Every transfer has a sale deed behind it, with its stored document.",
+        "missing": "No transfers are recorded.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "WITNESSES",
+        "met": false,
+        "asks": "Every transfer has at least 2 different witnesses, none of them a party to it, each with an identity number and a stored identity document.",
+        "missing": "No transfers, so no witnesses.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "ELDERS_APPROVAL",
+        "met": false,
+        "asks": "An elders' approval, with its document.",
+        "missing": "No elders' approval with a document.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "MUNICIPAL_APPROVAL",
+        "met": false,
+        "asks": "A municipal approval, with its document.",
+        "missing": "No municipal approval with a document.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "TAX_RECEIPT",
+        "met": false,
+        "asks": "A property-tax receipt, with its document, dated on or after the current owner acquired it.",
+        "missing": "No tax receipt with a document.",
+        "weight": 5,
+        "earned": 0
+       },
+       {
+        "key": "COORDINATES",
+        "met": true,
+        "asks": "Coordinates are recorded to at least 4 decimal places, and to within 15 m when their accuracy is known.",
+        "missing": null,
+        "weight": 5,
+        "earned": 5
+       },
+       {
+        "key": "PLOT_IDENTIFIED",
+        "met": true,
+        "asks": "A plot number, a parcel number or an Address identifies the plot.",
+        "missing": null,
+        "weight": 5,
+        "earned": 5
+       }
+      ],
+      "missing": [
+       "No owner is recorded on the chain.",
+       "No prior owner is recorded: nothing shows where the seller's title came from.",
+       "No owners, so no dates.",
+       "Fewer than two owners, so continuity cannot be shown.",
+       "No owners, so no identities.",
+       "No transfers are recorded.",
+       "No transfers, so no witnesses.",
+       "No elders' approval with a document.",
+       "No municipal approval with a document.",
+       "No tax receipt with a document."
+      ]
+     }
+    }
+   }
+  },
+  {
+   "n": 20,
+   "label": "title chain wh204",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/title/units/6afd5939cb73743928a01f01/chain",
+   "body": {
+    "plotNumber": "WBR-204",
+    "parcelNumber": "P-11874",
+    "latitude": 2.03712,
+    "longitude": 45.33415,
+    "coordinateAccuracyM": 12
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "chain": {
+      "id": "6b07b6910691122c93bf5d46",
+      "companyId": "6afd5935cb73743928a01de2",
+      "unitId": "6afd5939cb73743928a01f01",
+      "propertyId": null,
+      "addressId": null,
+      "plotNumber": "WBR-204",
+      "parcelNumber": "P-11874",
+      "plotDescription": null,
+      "latitude": 2.03712,
+      "longitude": 45.33415,
+      "coordinateAccuracyM": 12,
+      "coordinateDecimals": 5,
+      "createdByUserId": "6afd5935cb73743928a01de5",
+      "createdAt": "2026-11-26T04:33:21.967Z",
+      "updatedAt": "2026-11-26T04:33:21.967Z"
+     },
+     "unit": {
+      "id": "6afd5939cb73743928a01f01",
+      "unitNumber": "204",
+      "buildingId": "6afd5936cb73743928a01e30",
+      "propertyId": null
+     },
+     "address": null,
+     "links": [],
+     "evidence": [],
+     "completeness": {
+      "score": 10,
+      "outOf": 100,
+      "grade": "POORLY_EVIDENCED",
+      "checks": [
+       {
+        "key": "CURRENT_OWNER",
+        "met": false,
+        "asks": "The current owner (the seller) is recorded.",
+        "missing": "No owner is recorded on the chain.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "PRIOR_OWNER",
+        "met": false,
+        "asks": "At least one prior owner is recorded, so the seller's title has a source.",
+        "missing": "No prior owner is recorded: nothing shows where the seller's title came from.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "LINKS_DATED",
+        "met": false,
+        "asks": "Every owner has the date they acquired it, and every prior owner the date they gave it up.",
+        "missing": "No owners, so no dates.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "LINKS_CONTINUOUS",
+        "met": false,
+        "asks": "Each owner's title begins within 31 days of the previous owner's ending: no gap and no overlap.",
+        "missing": "Fewer than two owners, so continuity cannot be shown.",
+        "weight": 5,
+        "earned": 0
+       },
+       {
+        "key": "OWNERS_IDENTIFIED",
+        "met": false,
+        "asks": "Every owner has a national ID or passport number on their Person record (the Company itself, which has none, is not asked for one).",
+        "missing": "No owners, so no identities.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "TRANSFER_DOCUMENTS",
+        "met": false,
+        "asks": "Every transfer has a sale deed behind it, with its stored document.",
+        "missing": "No transfers are recorded.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "WITNESSES",
+        "met": false,
+        "asks": "Every transfer has at least 2 different witnesses, none of them a party to it, each with an identity number and a stored identity document.",
+        "missing": "No transfers, so no witnesses.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "ELDERS_APPROVAL",
+        "met": false,
+        "asks": "An elders' approval, with its document.",
+        "missing": "No elders' approval with a document.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "MUNICIPAL_APPROVAL",
+        "met": false,
+        "asks": "A municipal approval, with its document.",
+        "missing": "No municipal approval with a document.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "TAX_RECEIPT",
+        "met": false,
+        "asks": "A property-tax receipt, with its document, dated on or after the current owner acquired it.",
+        "missing": "No tax receipt with a document.",
+        "weight": 5,
+        "earned": 0
+       },
+       {
+        "key": "COORDINATES",
+        "met": true,
+        "asks": "Coordinates are recorded to at least 4 decimal places, and to within 15 m when their accuracy is known.",
+        "missing": null,
+        "weight": 5,
+        "earned": 5
+       },
+       {
+        "key": "PLOT_IDENTIFIED",
+        "met": true,
+        "asks": "A plot number, a parcel number or an Address identifies the plot.",
+        "missing": null,
+        "weight": 5,
+        "earned": 5
+       }
+      ],
+      "missing": [
+       "No owner is recorded on the chain.",
+       "No prior owner is recorded: nothing shows where the seller's title came from.",
+       "No owners, so no dates.",
+       "Fewer than two owners, so continuity cannot be shown.",
+       "No owners, so no identities.",
+       "No transfers are recorded.",
+       "No transfers, so no witnesses.",
+       "No elders' approval with a document.",
+       "No municipal approval with a document.",
+       "No tax receipt with a document."
+      ]
+     }
+    }
+   }
+  },
+  {
+   "n": 21,
+   "label": "title chain wh303",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/title/units/6afd5939cb73743928a01f13/chain",
+   "body": {
+    "plotNumber": "WBR-303",
+    "plotDescription": "Third floor, no survey reading on file"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "chain": {
+      "id": "6b07b6920691122c93bf5d48",
+      "companyId": "6afd5935cb73743928a01de2",
+      "unitId": "6afd5939cb73743928a01f13",
+      "propertyId": null,
+      "addressId": null,
+      "plotNumber": "WBR-303",
+      "parcelNumber": null,
+      "plotDescription": "Third floor, no survey reading on file",
+      "latitude": null,
+      "longitude": null,
+      "coordinateAccuracyM": null,
+      "coordinateDecimals": null,
+      "createdByUserId": "6afd5935cb73743928a01de5",
+      "createdAt": "2026-11-26T04:33:22.065Z",
+      "updatedAt": "2026-11-26T04:33:22.065Z"
+     },
+     "unit": {
+      "id": "6afd5939cb73743928a01f13",
+      "unitNumber": "303",
+      "buildingId": "6afd5936cb73743928a01e30",
+      "propertyId": null
+     },
+     "address": null,
+     "links": [],
+     "evidence": [],
+     "completeness": {
+      "score": 5,
+      "outOf": 100,
+      "grade": "POORLY_EVIDENCED",
+      "checks": [
+       {
+        "key": "CURRENT_OWNER",
+        "met": false,
+        "asks": "The current owner (the seller) is recorded.",
+        "missing": "No owner is recorded on the chain.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "PRIOR_OWNER",
+        "met": false,
+        "asks": "At least one prior owner is recorded, so the seller's title has a source.",
+        "missing": "No prior owner is recorded: nothing shows where the seller's title came from.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "LINKS_DATED",
+        "met": false,
+        "asks": "Every owner has the date they acquired it, and every prior owner the date they gave it up.",
+        "missing": "No owners, so no dates.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "LINKS_CONTINUOUS",
+        "met": false,
+        "asks": "Each owner's title begins within 31 days of the previous owner's ending: no gap and no overlap.",
+        "missing": "Fewer than two owners, so continuity cannot be shown.",
+        "weight": 5,
+        "earned": 0
+       },
+       {
+        "key": "OWNERS_IDENTIFIED",
+        "met": false,
+        "asks": "Every owner has a national ID or passport number on their Person record (the Company itself, which has none, is not asked for one).",
+        "missing": "No owners, so no identities.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "TRANSFER_DOCUMENTS",
+        "met": false,
+        "asks": "Every transfer has a sale deed behind it, with its stored document.",
+        "missing": "No transfers are recorded.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "WITNESSES",
+        "met": false,
+        "asks": "Every transfer has at least 2 different witnesses, none of them a party to it, each with an identity number and a stored identity document.",
+        "missing": "No transfers, so no witnesses.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "ELDERS_APPROVAL",
+        "met": false,
+        "asks": "An elders' approval, with its document.",
+        "missing": "No elders' approval with a document.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "MUNICIPAL_APPROVAL",
+        "met": false,
+        "asks": "A municipal approval, with its document.",
+        "missing": "No municipal approval with a document.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "TAX_RECEIPT",
+        "met": false,
+        "asks": "A property-tax receipt, with its document, dated on or after the current owner acquired it.",
+        "missing": "No tax receipt with a document.",
+        "weight": 5,
+        "earned": 0
+       },
+       {
+        "key": "COORDINATES",
+        "met": false,
+        "asks": "Coordinates are recorded to at least 4 decimal places, and to within 15 m when their accuracy is known.",
+        "missing": "No coordinates.",
+        "weight": 5,
+        "earned": 0
+       },
+       {
+        "key": "PLOT_IDENTIFIED",
+        "met": true,
+        "asks": "A plot number, a parcel number or an Address identifies the plot.",
+        "missing": null,
+        "weight": 5,
+        "earned": 5
+       }
+      ],
+      "missing": [
+       "No owner is recorded on the chain.",
+       "No prior owner is recorded: nothing shows where the seller's title came from.",
+       "No owners, so no dates.",
+       "Fewer than two owners, so continuity cannot be shown.",
+       "No owners, so no identities.",
+       "No transfers are recorded.",
+       "No transfers, so no witnesses.",
+       "No elders' approval with a document.",
+       "No municipal approval with a document.",
+       "No tax receipt with a document.",
+       "No coordinates."
+      ]
+     }
+    }
+   }
+  },
+  {
+   "n": 22,
+   "label": "title chain bp104",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/title/units/6afd5938cb73743928a01eb7/chain",
+   "body": {
+    "plotNumber": "BKR-104",
+    "parcelNumber": "P-20417",
+    "latitude": 2.04388,
+    "longitude": 45.31807,
+    "coordinateAccuracyM": 5.25
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "chain": {
+      "id": "6b07b6920691122c93bf5d4a",
+      "companyId": "6afd5935cb73743928a01de2",
+      "unitId": "6afd5938cb73743928a01eb7",
+      "propertyId": null,
+      "addressId": null,
+      "plotNumber": "BKR-104",
+      "parcelNumber": "P-20417",
+      "plotDescription": null,
+      "latitude": 2.04388,
+      "longitude": 45.31807,
+      "coordinateAccuracyM": 5.25,
+      "coordinateDecimals": 5,
+      "createdByUserId": "6afd5935cb73743928a01de5",
+      "createdAt": "2026-11-26T04:33:22.114Z",
+      "updatedAt": "2026-11-26T04:33:22.114Z"
+     },
+     "unit": {
+      "id": "6afd5938cb73743928a01eb7",
+      "unitNumber": "104",
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "propertyId": null
+     },
+     "address": null,
+     "links": [],
+     "evidence": [],
+     "completeness": {
+      "score": 10,
+      "outOf": 100,
+      "grade": "POORLY_EVIDENCED",
+      "checks": [
+       {
+        "key": "CURRENT_OWNER",
+        "met": false,
+        "asks": "The current owner (the seller) is recorded.",
+        "missing": "No owner is recorded on the chain.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "PRIOR_OWNER",
+        "met": false,
+        "asks": "At least one prior owner is recorded, so the seller's title has a source.",
+        "missing": "No prior owner is recorded: nothing shows where the seller's title came from.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "LINKS_DATED",
+        "met": false,
+        "asks": "Every owner has the date they acquired it, and every prior owner the date they gave it up.",
+        "missing": "No owners, so no dates.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "LINKS_CONTINUOUS",
+        "met": false,
+        "asks": "Each owner's title begins within 31 days of the previous owner's ending: no gap and no overlap.",
+        "missing": "Fewer than two owners, so continuity cannot be shown.",
+        "weight": 5,
+        "earned": 0
+       },
+       {
+        "key": "OWNERS_IDENTIFIED",
+        "met": false,
+        "asks": "Every owner has a national ID or passport number on their Person record (the Company itself, which has none, is not asked for one).",
+        "missing": "No owners, so no identities.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "TRANSFER_DOCUMENTS",
+        "met": false,
+        "asks": "Every transfer has a sale deed behind it, with its stored document.",
+        "missing": "No transfers are recorded.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "WITNESSES",
+        "met": false,
+        "asks": "Every transfer has at least 2 different witnesses, none of them a party to it, each with an identity number and a stored identity document.",
+        "missing": "No transfers, so no witnesses.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "ELDERS_APPROVAL",
+        "met": false,
+        "asks": "An elders' approval, with its document.",
+        "missing": "No elders' approval with a document.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "MUNICIPAL_APPROVAL",
+        "met": false,
+        "asks": "A municipal approval, with its document.",
+        "missing": "No municipal approval with a document.",
+        "weight": 10,
+        "earned": 0
+       },
+       {
+        "key": "TAX_RECEIPT",
+        "met": false,
+        "asks": "A property-tax receipt, with its document, dated on or after the current owner acquired it.",
+        "missing": "No tax receipt with a document.",
+        "weight": 5,
+        "earned": 0
+       },
+       {
+        "key": "COORDINATES",
+        "met": true,
+        "asks": "Coordinates are recorded to at least 4 decimal places, and to within 15 m when their accuracy is known.",
+        "missing": null,
+        "weight": 5,
+        "earned": 5
+       },
+       {
+        "key": "PLOT_IDENTIFIED",
+        "met": true,
+        "asks": "A plot number, a parcel number or an Address identifies the plot.",
+        "missing": null,
+        "weight": 5,
+        "earned": 5
+       }
+      ],
+      "missing": [
+       "No owner is recorded on the chain.",
+       "No prior owner is recorded: nothing shows where the seller's title came from.",
+       "No owners, so no dates.",
+       "Fewer than two owners, so continuity cannot be shown.",
+       "No owners, so no identities.",
+       "No transfers are recorded.",
+       "No transfers, so no witnesses.",
+       "No elders' approval with a document.",
+       "No municipal approval with a document.",
+       "No tax receipt with a document."
+      ]
+     }
+    }
+   }
+  },
+  {
+   "n": 23,
+   "label": "title link wh203a",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/title/chains/6b07b6910691122c93bf5d44/links",
+   "body": {
+    "owner": {
+     "identity": {
+      "name": "Xaaji Cumar Maxamed Jaamac",
+      "phone": "+252615550101",
+      "nationalId": "SO-1962-004417",
+      "nationality": "Somali"
+     }
+    },
+    "acquiredOn": "1998-01-01",
+    "acquiredOnPrecision": "YEAR",
+    "relinquishedOn": "2014-06-01",
+    "relinquishedOnPrecision": "MONTH",
+    "acquiredBy": "ALLOCATION",
+    "note": "Original allocation, municipal register 1998"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6920691122c93bf5d4d",
+     "companyId": "6afd5935cb73743928a01de2",
+     "titleChainId": "6b07b6910691122c93bf5d44",
+     "sequence": 1,
+     "ownerPersonId": "6b07b6920691122c93bf5d4c",
+     "acquiredOn": "1998-01-01T00:00:00.000Z",
+     "acquiredOnPrecision": "YEAR",
+     "relinquishedOn": "2014-06-01T00:00:00.000Z",
+     "relinquishedOnPrecision": "MONTH",
+     "acquiredBy": "ALLOCATION",
+     "note": "Original allocation, municipal register 1998",
+     "recordedByUserId": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:22.160Z"
+    }
+   }
+  },
+  {
+   "n": 24,
+   "label": "title link wh203b",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/title/chains/6b07b6910691122c93bf5d44/links",
+   "body": {
+    "owner": {
+     "personId": "6afd5938cb73743928a01ea6"
+    },
+    "acquiredOn": "2014-06-15",
+    "acquiredOnPrecision": "DAY",
+    "relinquishedOn": "2026-03-02",
+    "relinquishedOnPrecision": "DAY",
+    "acquiredBy": "PURCHASE"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6920691122c93bf5d4f",
+     "companyId": "6afd5935cb73743928a01de2",
+     "titleChainId": "6b07b6910691122c93bf5d44",
+     "sequence": 2,
+     "ownerPersonId": "6afd5938cb73743928a01ea6",
+     "acquiredOn": "2014-06-15T00:00:00.000Z",
+     "acquiredOnPrecision": "DAY",
+     "relinquishedOn": "2026-03-02T00:00:00.000Z",
+     "relinquishedOnPrecision": "DAY",
+     "acquiredBy": "PURCHASE",
+     "note": null,
+     "recordedByUserId": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:22.210Z"
+    }
+   }
+  },
+  {
+   "n": 25,
+   "label": "title link wh203c",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/title/chains/6b07b6910691122c93bf5d44/links",
+   "body": {
+    "owner": {
+     "companySelf": true
+    },
+    "acquiredOn": "2026-03-02",
+    "acquiredOnPrecision": "DAY",
+    "acquiredBy": "PURCHASE",
+    "note": "Bought by the company for resale"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6920691122c93bf5d51",
+     "companyId": "6afd5935cb73743928a01de2",
+     "titleChainId": "6b07b6910691122c93bf5d44",
+     "sequence": 3,
+     "ownerPersonId": "72103b06701951470d1fdc5d",
+     "acquiredOn": "2026-03-02T00:00:00.000Z",
+     "acquiredOnPrecision": "DAY",
+     "relinquishedOn": null,
+     "relinquishedOnPrecision": "DAY",
+     "acquiredBy": "PURCHASE",
+     "note": "Bought by the company for resale",
+     "recordedByUserId": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:22.278Z"
+    }
+   }
+  },
+  {
+   "n": 26,
+   "label": "title link wh204a",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/title/chains/6b07b6910691122c93bf5d46/links",
+   "body": {
+    "owner": {
+     "personId": "6afd5939cb73743928a01efc"
+    },
+    "acquiredOn": "2009-01-01",
+    "acquiredOnPrecision": "YEAR",
+    "relinquishedOn": "2026-02-10",
+    "acquiredBy": "INHERITANCE"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6920691122c93bf5d53",
+     "companyId": "6afd5935cb73743928a01de2",
+     "titleChainId": "6b07b6910691122c93bf5d46",
+     "sequence": 1,
+     "ownerPersonId": "6afd5939cb73743928a01efc",
+     "acquiredOn": "2009-01-01T00:00:00.000Z",
+     "acquiredOnPrecision": "YEAR",
+     "relinquishedOn": "2026-02-10T00:00:00.000Z",
+     "relinquishedOnPrecision": "DAY",
+     "acquiredBy": "INHERITANCE",
+     "note": null,
+     "recordedByUserId": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:22.320Z"
+    }
+   }
+  },
+  {
+   "n": 27,
+   "label": "title link wh204b",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/title/chains/6b07b6910691122c93bf5d46/links",
+   "body": {
+    "owner": {
+     "companySelf": true
+    },
+    "acquiredOn": "2026-02-10",
+    "acquiredBy": "PURCHASE"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6920691122c93bf5d55",
+     "companyId": "6afd5935cb73743928a01de2",
+     "titleChainId": "6b07b6910691122c93bf5d46",
+     "sequence": 2,
+     "ownerPersonId": "72103b06701951470d1fdc5d",
+     "acquiredOn": "2026-02-10T00:00:00.000Z",
+     "acquiredOnPrecision": "DAY",
+     "relinquishedOn": null,
+     "relinquishedOnPrecision": "DAY",
+     "acquiredBy": "PURCHASE",
+     "note": null,
+     "recordedByUserId": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:22.375Z"
+    }
+   }
+  },
+  {
+   "n": 28,
+   "label": "title link bp104a",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/title/chains/6b07b6920691122c93bf5d4a/links",
+   "body": {
+    "owner": {
+     "companySelf": true
+    },
+    "acquiredOn": "2021-09-01",
+    "acquiredOnPrecision": "MONTH",
+    "acquiredBy": "PURCHASE"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6920691122c93bf5d57",
+     "companyId": "6afd5935cb73743928a01de2",
+     "titleChainId": "6b07b6920691122c93bf5d4a",
+     "sequence": 1,
+     "ownerPersonId": "72103b06701951470d1fdc5d",
+     "acquiredOn": "2021-09-01T00:00:00.000Z",
+     "acquiredOnPrecision": "MONTH",
+     "relinquishedOn": null,
+     "relinquishedOnPrecision": "DAY",
+     "acquiredBy": "PURCHASE",
+     "note": null,
+     "recordedByUserId": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:22.428Z"
+    }
+   }
+  },
+  {
+   "n": 29,
+   "label": "title evidence wh203 witness to the 2014 sale",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/title/chains/6b07b6910691122c93bf5d44/evidence",
+   "body": {
+    "titleLinkId": "6b07b6920691122c93bf5d4f",
+    "kind": "WITNESS",
+    "person": {
+     "identity": {
+      "name": "Sheekh Axmed Nuur Cali",
+      "phone": "+252615550144"
+     }
+    },
+    "issuedOn": "2014-06-15",
+    "note": "Witnessed the sale deed being signed"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6920691122c93bf5d5a",
+     "companyId": "6afd5935cb73743928a01de2",
+     "titleChainId": "6b07b6910691122c93bf5d44",
+     "titleLinkId": "6b07b6920691122c93bf5d4f",
+     "kind": "WITNESS",
+     "personId": "6b07b6920691122c93bf5d59",
+     "documentId": null,
+     "issuedOn": "2014-06-15T00:00:00.000Z",
+     "reference": null,
+     "issuer": null,
+     "note": "Witnessed the sale deed being signed",
+     "recordedByUserId": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:22.472Z"
+    }
+   }
+  },
+  {
+   "n": 30,
+   "label": "title evidence wh203 elders' approval",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/title/chains/6b07b6910691122c93bf5d44/evidence",
+   "body": {
+    "titleLinkId": "6b07b6920691122c93bf5d4f",
+    "kind": "ELDERS_APPROVAL",
+    "person": {
+     "personId": "6afd5938cb73743928a01ebf"
+    },
+    "issuedOn": "2014-06-10",
+    "reference": "ELD/2014/77",
+    "issuer": "Guddiga Odayaasha Waaberi"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6920691122c93bf5d5c",
+     "companyId": "6afd5935cb73743928a01de2",
+     "titleChainId": "6b07b6910691122c93bf5d44",
+     "titleLinkId": "6b07b6920691122c93bf5d4f",
+     "kind": "ELDERS_APPROVAL",
+     "personId": "6afd5938cb73743928a01ebf",
+     "documentId": null,
+     "issuedOn": "2014-06-10T00:00:00.000Z",
+     "reference": "ELD/2014/77",
+     "issuer": "Guddiga Odayaasha Waaberi",
+     "note": null,
+     "recordedByUserId": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:22.517Z"
+    }
+   }
+  },
+  {
+   "n": 31,
+   "label": "title evidence wh203 tax receipt",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/title/chains/6b07b6910691122c93bf5d44/evidence",
+   "body": {
+    "titleLinkId": "6b07b6920691122c93bf5d51",
+    "kind": "TAX_RECEIPT",
+    "issuedOn": "2026-03-05",
+    "reference": "TR-2026-000913",
+    "issuer": "Banaadir Regional Administration",
+    "note": "Transfer tax paid: USD 1,275.50"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6920691122c93bf5d5e",
+     "companyId": "6afd5935cb73743928a01de2",
+     "titleChainId": "6b07b6910691122c93bf5d44",
+     "titleLinkId": "6b07b6920691122c93bf5d51",
+     "kind": "TAX_RECEIPT",
+     "personId": null,
+     "documentId": null,
+     "issuedOn": "2026-03-05T00:00:00.000Z",
+     "reference": "TR-2026-000913",
+     "issuer": "Banaadir Regional Administration",
+     "note": "Transfer tax paid: USD 1,275.50",
+     "recordedByUserId": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:22.562Z"
+    }
+   }
+  },
+  {
+   "n": 32,
+   "label": "title evidence wh203 coordinate survey",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/title/chains/6b07b6910691122c93bf5d44/evidence",
+   "body": {
+    "kind": "COORDINATE_SURVEY",
+    "issuedOn": "2026-03-01",
+    "reference": "SRV-4471",
+    "issuer": "Hodan Survey Office"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6920691122c93bf5d60",
+     "companyId": "6afd5935cb73743928a01de2",
+     "titleChainId": "6b07b6910691122c93bf5d44",
+     "titleLinkId": null,
+     "kind": "COORDINATE_SURVEY",
+     "personId": null,
+     "documentId": null,
+     "issuedOn": "2026-03-01T00:00:00.000Z",
+     "reference": "SRV-4471",
+     "issuer": "Hodan Survey Office",
+     "note": null,
+     "recordedByUserId": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:22.599Z"
+    }
+   }
+  },
+  {
+   "n": 33,
+   "label": "title evidence wh204 municipal approval",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/title/chains/6b07b6910691122c93bf5d46/evidence",
+   "body": {
+    "titleLinkId": "6b07b6920691122c93bf5d55",
+    "kind": "MUNICIPAL_APPROVAL",
+    "issuedOn": "2026-02-12",
+    "reference": "MUN/26/0412",
+    "issuer": "Dowladda Hoose ee Xamar"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6920691122c93bf5d62",
+     "companyId": "6afd5935cb73743928a01de2",
+     "titleChainId": "6b07b6910691122c93bf5d46",
+     "titleLinkId": "6b07b6920691122c93bf5d55",
+     "kind": "MUNICIPAL_APPROVAL",
+     "personId": null,
+     "documentId": null,
+     "issuedOn": "2026-02-12T00:00:00.000Z",
+     "reference": "MUN/26/0412",
+     "issuer": "Dowladda Hoose ee Xamar",
+     "note": null,
+     "recordedByUserId": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:22.685Z"
+    }
+   }
+  },
+  {
+   "n": 34,
+   "label": "title evidence bp104 witness",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/title/chains/6b07b6920691122c93bf5d4a/evidence",
+   "body": {
+    "titleLinkId": "6b07b6920691122c93bf5d57",
+    "kind": "WITNESS",
+    "person": {
+     "personId": "6afd5937cb73743928a01e7c"
+    },
+    "issuedOn": "2021-09-03"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6920691122c93bf5d64",
+     "companyId": "6afd5935cb73743928a01de2",
+     "titleChainId": "6b07b6920691122c93bf5d4a",
+     "titleLinkId": "6b07b6920691122c93bf5d57",
+     "kind": "WITNESS",
+     "personId": "6afd5937cb73743928a01e7c",
+     "documentId": null,
+     "issuedOn": "2021-09-03T00:00:00.000Z",
+     "reference": null,
+     "issuer": null,
+     "note": null,
+     "recordedByUserId": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:22.732Z"
+    }
+   }
+  },
+  {
+   "n": 35,
+   "label": "offer openOffer",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/deals",
+   "body": {
+    "listingId": "6b07b6910691122c93bf5d36",
+    "buyerPersonId": "6afd5938cb73743928a01e95",
+    "offerPriceMinor": 11000000,
+    "occurredAt": "2026-11-02",
+    "note": "Opening offer, below asking"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6920691122c93bf5d66",
+     "companyId": "6afd5935cb73743928a01de2",
+     "listingId": "6b07b6910691122c93bf5d36",
+     "unitId": "6afd5939cb73743928a01f19",
+     "buyerPersonId": "6afd5938cb73743928a01e95",
+     "sellerPersonId": "6afd5939cb73743928a01efc",
+     "state": "OFFER",
+     "offerPriceMinor": 11000000,
+     "agreedPriceMinor": null,
+     "currency": "USD",
+     "depositMinor": 0,
+     "depositAccountId": null,
+     "depositPaymentMethodId": null,
+     "depositReceivedAt": null,
+     "depositOutcome": null,
+     "depositSettledAt": null,
+     "depositSettledAccountId": null,
+     "stateChangedAt": "2026-11-02T00:00:00.000Z",
+     "version": 0,
+     "createdById": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:22.794Z",
+     "updatedAt": "2026-11-26T04:33:22.794Z"
+    }
+   }
+  },
+  {
+   "n": 36,
+   "label": "offer reserved",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/deals",
+   "body": {
+    "listingId": "6b07b6910691122c93bf5d30",
+    "buyerPersonId": "6afd5936cb73743928a01e33",
+    "offerPriceMinor": 9700000,
+    "occurredAt": "2026-11-03",
+    "note": "Offer made in person at the site office"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6920691122c93bf5d68",
+     "companyId": "6afd5935cb73743928a01de2",
+     "listingId": "6b07b6910691122c93bf5d30",
+     "unitId": "6afd5939cb73743928a01efa",
+     "buyerPersonId": "6afd5936cb73743928a01e33",
+     "sellerPersonId": "6afd5939cb73743928a01efc",
+     "state": "OFFER",
+     "offerPriceMinor": 9700000,
+     "agreedPriceMinor": null,
+     "currency": "USD",
+     "depositMinor": 0,
+     "depositAccountId": null,
+     "depositPaymentMethodId": null,
+     "depositReceivedAt": null,
+     "depositOutcome": null,
+     "depositSettledAt": null,
+     "depositSettledAccountId": null,
+     "stateChangedAt": "2026-11-03T00:00:00.000Z",
+     "version": 0,
+     "createdById": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:22.840Z",
+     "updatedAt": "2026-11-26T04:33:22.840Z"
+    }
+   }
+  },
+  {
+   "n": 37,
+   "label": "deal reserved: holding deposit 9,700.25 into Salaam Bank",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/deals/6b07b6920691122c93bf5d68/reserve",
+   "body": {
+    "depositMinor": 970025,
+    "moneyAccountId": "6afd5936cb73743928a01e0d",
+    "paymentMethodId": "6afd5936cb73743928a01e1b",
+    "agreedPriceMinor": 9750050,
+    "occurredAt": "2026-11-05"
+   },
+   "status": 200,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6920691122c93bf5d68",
+     "companyId": "6afd5935cb73743928a01de2",
+     "listingId": "6b07b6910691122c93bf5d30",
+     "unitId": "6afd5939cb73743928a01efa",
+     "buyerPersonId": "6afd5936cb73743928a01e33",
+     "sellerPersonId": "6afd5939cb73743928a01efc",
+     "state": "RESERVATION",
+     "offerPriceMinor": 9700000,
+     "agreedPriceMinor": 9750050,
+     "currency": "USD",
+     "depositMinor": 970025,
+     "depositAccountId": "6afd5936cb73743928a01e0d",
+     "depositPaymentMethodId": "6afd5936cb73743928a01e1b",
+     "depositReceivedAt": "2026-11-05T00:00:00.000Z",
+     "depositOutcome": null,
+     "depositSettledAt": null,
+     "depositSettledAccountId": null,
+     "stateChangedAt": "2026-11-05T00:00:00.000Z",
+     "version": 1,
+     "createdById": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:22.840Z",
+     "updatedAt": "2026-11-26T04:33:23.000Z"
+    }
+   }
+  },
+  {
+   "n": 38,
+   "label": "offer withdrawn",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/deals",
+   "body": {
+    "listingId": "6b07b6910691122c93bf5d32",
+    "buyerPersonId": "6afd5937cb73743928a01e7c",
+    "offerPriceMinor": 10000000,
+    "occurredAt": "2026-11-04"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6930691122c93bf5d71",
+     "companyId": "6afd5935cb73743928a01de2",
+     "listingId": "6b07b6910691122c93bf5d32",
+     "unitId": "6afd5939cb73743928a01f01",
+     "buyerPersonId": "6afd5937cb73743928a01e7c",
+     "sellerPersonId": "6afd5939cb73743928a01efc",
+     "state": "OFFER",
+     "offerPriceMinor": 10000000,
+     "agreedPriceMinor": null,
+     "currency": "USD",
+     "depositMinor": 0,
+     "depositAccountId": null,
+     "depositPaymentMethodId": null,
+     "depositReceivedAt": null,
+     "depositOutcome": null,
+     "depositSettledAt": null,
+     "depositSettledAccountId": null,
+     "stateChangedAt": "2026-11-04T00:00:00.000Z",
+     "version": 0,
+     "createdById": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:23.091Z",
+     "updatedAt": "2026-11-26T04:33:23.091Z"
+    }
+   }
+  },
+  {
+   "n": 39,
+   "label": "deal withdrawn: reserved first, deposit 5,001.10 in cash",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/deals/6b07b6930691122c93bf5d71/reserve",
+   "body": {
+    "depositMinor": 500110,
+    "moneyAccountId": "6afd5936cb73743928a01e13",
+    "paymentMethodId": "6afd5936cb73743928a01e19",
+    "agreedPriceMinor": 10050000,
+    "occurredAt": "2026-11-06"
+   },
+   "status": 200,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6930691122c93bf5d71",
+     "companyId": "6afd5935cb73743928a01de2",
+     "listingId": "6b07b6910691122c93bf5d32",
+     "unitId": "6afd5939cb73743928a01f01",
+     "buyerPersonId": "6afd5937cb73743928a01e7c",
+     "sellerPersonId": "6afd5939cb73743928a01efc",
+     "state": "RESERVATION",
+     "offerPriceMinor": 10000000,
+     "agreedPriceMinor": 10050000,
+     "currency": "USD",
+     "depositMinor": 500110,
+     "depositAccountId": "6afd5936cb73743928a01e13",
+     "depositPaymentMethodId": "6afd5936cb73743928a01e19",
+     "depositReceivedAt": "2026-11-06T00:00:00.000Z",
+     "depositOutcome": null,
+     "depositSettledAt": null,
+     "depositSettledAccountId": null,
+     "stateChangedAt": "2026-11-06T00:00:00.000Z",
+     "version": 1,
+     "createdById": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:23.091Z",
+     "updatedAt": "2026-11-26T04:33:23.194Z"
+    }
+   }
+  },
+  {
+   "n": 40,
+   "label": "deal withdrawn: the buyer withdraws, deposit refunded from the cash box",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/deals/6b07b6930691122c93bf5d71/withdraw",
+   "body": {
+    "refundAccountId": "6afd5936cb73743928a01e13",
+    "occurredAt": "2026-11-09",
+    "note": "Buyer withdrew before signing"
+   },
+   "status": 200,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6930691122c93bf5d71",
+     "companyId": "6afd5935cb73743928a01de2",
+     "listingId": "6b07b6910691122c93bf5d32",
+     "unitId": "6afd5939cb73743928a01f01",
+     "buyerPersonId": "6afd5937cb73743928a01e7c",
+     "sellerPersonId": "6afd5939cb73743928a01efc",
+     "state": "WITHDRAWN",
+     "offerPriceMinor": 10000000,
+     "agreedPriceMinor": 10050000,
+     "currency": "USD",
+     "depositMinor": 500110,
+     "depositAccountId": "6afd5936cb73743928a01e13",
+     "depositPaymentMethodId": "6afd5936cb73743928a01e19",
+     "depositReceivedAt": "2026-11-06T00:00:00.000Z",
+     "depositOutcome": "REFUNDED",
+     "depositSettledAt": "2026-11-09T00:00:00.000Z",
+     "depositSettledAccountId": "6afd5936cb73743928a01e13",
+     "stateChangedAt": "2026-11-09T00:00:00.000Z",
+     "version": 2,
+     "createdById": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:23.091Z",
+     "updatedAt": "2026-11-26T04:33:23.362Z"
+    }
+   }
+  },
+  {
+   "n": 41,
+   "label": "offer fellThrough",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/deals",
+   "body": {
+    "listingId": "6b07b6910691122c93bf5d34",
+    "buyerPersonId": "6afd5938cb73743928a01e95",
+    "offerPriceMinor": 11100000,
+    "occurredAt": "2026-11-07"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6930691122c93bf5d7d",
+     "companyId": "6afd5935cb73743928a01de2",
+     "listingId": "6b07b6910691122c93bf5d34",
+     "unitId": "6afd5939cb73743928a01f13",
+     "buyerPersonId": "6afd5938cb73743928a01e95",
+     "sellerPersonId": "6afd5939cb73743928a01efc",
+     "state": "OFFER",
+     "offerPriceMinor": 11100000,
+     "agreedPriceMinor": null,
+     "currency": "USD",
+     "depositMinor": 0,
+     "depositAccountId": null,
+     "depositPaymentMethodId": null,
+     "depositReceivedAt": null,
+     "depositOutcome": null,
+     "depositSettledAt": null,
+     "depositSettledAccountId": null,
+     "stateChangedAt": "2026-11-07T00:00:00.000Z",
+     "version": 0,
+     "createdById": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:23.455Z",
+     "updatedAt": "2026-11-26T04:33:23.455Z"
+    }
+   }
+  },
+  {
+   "n": 42,
+   "label": "deal fellThrough: reserved, deposit 2,222.22 into Salaam Bank",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/deals/6b07b6930691122c93bf5d7d/reserve",
+   "body": {
+    "depositMinor": 222222,
+    "moneyAccountId": "6afd5936cb73743928a01e0d",
+    "paymentMethodId": "6afd5936cb73743928a01e1b",
+    "agreedPriceMinor": 11150000,
+    "occurredAt": "2026-11-08"
+   },
+   "status": 200,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6930691122c93bf5d7d",
+     "companyId": "6afd5935cb73743928a01de2",
+     "listingId": "6b07b6910691122c93bf5d34",
+     "unitId": "6afd5939cb73743928a01f13",
+     "buyerPersonId": "6afd5938cb73743928a01e95",
+     "sellerPersonId": "6afd5939cb73743928a01efc",
+     "state": "RESERVATION",
+     "offerPriceMinor": 11100000,
+     "agreedPriceMinor": 11150000,
+     "currency": "USD",
+     "depositMinor": 222222,
+     "depositAccountId": "6afd5936cb73743928a01e0d",
+     "depositPaymentMethodId": "6afd5936cb73743928a01e1b",
+     "depositReceivedAt": "2026-11-08T00:00:00.000Z",
+     "depositOutcome": null,
+     "depositSettledAt": null,
+     "depositSettledAccountId": null,
+     "stateChangedAt": "2026-11-08T00:00:00.000Z",
+     "version": 1,
+     "createdById": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:23.455Z",
+     "updatedAt": "2026-11-26T04:33:23.565Z"
+    }
+   }
+  },
+  {
+   "n": 43,
+   "label": "deal fellThrough: falls through, deposit refunded from Salaam Bank",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/deals/6b07b6930691122c93bf5d7d/fall-through",
+   "body": {
+    "refundAccountId": "6afd5936cb73743928a01e0d",
+    "occurredAt": "2026-11-10",
+    "note": "Financing refused"
+   },
+   "status": 200,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6930691122c93bf5d7d",
+     "companyId": "6afd5935cb73743928a01de2",
+     "listingId": "6b07b6910691122c93bf5d34",
+     "unitId": "6afd5939cb73743928a01f13",
+     "buyerPersonId": "6afd5938cb73743928a01e95",
+     "sellerPersonId": "6afd5939cb73743928a01efc",
+     "state": "FALLEN_THROUGH",
+     "offerPriceMinor": 11100000,
+     "agreedPriceMinor": 11150000,
+     "currency": "USD",
+     "depositMinor": 222222,
+     "depositAccountId": "6afd5936cb73743928a01e0d",
+     "depositPaymentMethodId": "6afd5936cb73743928a01e1b",
+     "depositReceivedAt": "2026-11-08T00:00:00.000Z",
+     "depositOutcome": "REFUNDED",
+     "depositSettledAt": "2026-11-10T00:00:00.000Z",
+     "depositSettledAccountId": "6afd5936cb73743928a01e0d",
+     "stateChangedAt": "2026-11-10T00:00:00.000Z",
+     "version": 2,
+     "createdById": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:23.455Z",
+     "updatedAt": "2026-11-26T04:33:23.762Z"
+    }
+   }
+  },
+  {
+   "n": 44,
+   "label": "offer forfeited",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/deals",
+   "body": {
+    "listingId": "6b07b6910691122c93bf5d3e",
+    "buyerPersonId": "6afd5936cb73743928a01e33",
+    "offerPriceMinor": 7900000,
+    "occurredAt": "2026-11-08"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6940691122c93bf5d89",
+     "companyId": "6afd5935cb73743928a01de2",
+     "listingId": "6b07b6910691122c93bf5d3e",
+     "unitId": "6afd5938cb73743928a01ed0",
+     "buyerPersonId": "6afd5936cb73743928a01e33",
+     "sellerPersonId": "6afd5938cb73743928a01ebf",
+     "state": "OFFER",
+     "offerPriceMinor": 7900000,
+     "agreedPriceMinor": null,
+     "currency": "USD",
+     "depositMinor": 0,
+     "depositAccountId": null,
+     "depositPaymentMethodId": null,
+     "depositReceivedAt": null,
+     "depositOutcome": null,
+     "depositSettledAt": null,
+     "depositSettledAccountId": null,
+     "stateChangedAt": "2026-11-08T00:00:00.000Z",
+     "version": 0,
+     "createdById": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:24.089Z",
+     "updatedAt": "2026-11-26T04:33:24.089Z"
+    }
+   }
+  },
+  {
+   "n": 45,
+   "label": "deal forfeited: reserved, deposit 1,234.56 into Premier Bank",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/deals/6b07b6940691122c93bf5d89/reserve",
+   "body": {
+    "depositMinor": 123456,
+    "moneyAccountId": "6afd5936cb73743928a01e10",
+    "paymentMethodId": "6afd5936cb73743928a01e1b",
+    "agreedPriceMinor": 7950000,
+    "occurredAt": "2026-11-09"
+   },
+   "status": 200,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6940691122c93bf5d89",
+     "companyId": "6afd5935cb73743928a01de2",
+     "listingId": "6b07b6910691122c93bf5d3e",
+     "unitId": "6afd5938cb73743928a01ed0",
+     "buyerPersonId": "6afd5936cb73743928a01e33",
+     "sellerPersonId": "6afd5938cb73743928a01ebf",
+     "state": "RESERVATION",
+     "offerPriceMinor": 7900000,
+     "agreedPriceMinor": 7950000,
+     "currency": "USD",
+     "depositMinor": 123456,
+     "depositAccountId": "6afd5936cb73743928a01e10",
+     "depositPaymentMethodId": "6afd5936cb73743928a01e1b",
+     "depositReceivedAt": "2026-11-09T00:00:00.000Z",
+     "depositOutcome": null,
+     "depositSettledAt": null,
+     "depositSettledAccountId": null,
+     "stateChangedAt": "2026-11-09T00:00:00.000Z",
+     "version": 1,
+     "createdById": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:24.089Z",
+     "updatedAt": "2026-11-26T04:33:24.373Z"
+    }
+   }
+  },
+  {
+   "n": 46,
+   "label": "deal forfeited: the buyer defaults, the deposit is kept",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/deals/6b07b6940691122c93bf5d89/forfeit",
+   "body": {
+    "occurredAt": "2026-11-15",
+    "note": "Buyer missed the completion date twice"
+   },
+   "status": 200,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6940691122c93bf5d89",
+     "companyId": "6afd5935cb73743928a01de2",
+     "listingId": "6b07b6910691122c93bf5d3e",
+     "unitId": "6afd5938cb73743928a01ed0",
+     "buyerPersonId": "6afd5936cb73743928a01e33",
+     "sellerPersonId": "6afd5938cb73743928a01ebf",
+     "state": "FORFEITED",
+     "offerPriceMinor": 7900000,
+     "agreedPriceMinor": 7950000,
+     "currency": "USD",
+     "depositMinor": 123456,
+     "depositAccountId": "6afd5936cb73743928a01e10",
+     "depositPaymentMethodId": "6afd5936cb73743928a01e1b",
+     "depositReceivedAt": "2026-11-09T00:00:00.000Z",
+     "depositOutcome": "FORFEITED",
+     "depositSettledAt": "2026-11-15T00:00:00.000Z",
+     "depositSettledAccountId": null,
+     "stateChangedAt": "2026-11-15T00:00:00.000Z",
+     "version": 2,
+     "createdById": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:24.089Z",
+     "updatedAt": "2026-11-26T04:33:24.662Z"
+    }
+   }
+  },
+  {
+   "n": 47,
+   "label": "offer closing",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/deals",
+   "body": {
+    "listingId": "6b07b6910691122c93bf5d3c",
+    "buyerPersonId": "6afd5938cb73743928a01ebf",
+    "offerPriceMinor": 7400000,
+    "occurredAt": "2026-11-08",
+    "note": "Full asking, less 500.20"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6940691122c93bf5d94",
+     "companyId": "6afd5935cb73743928a01de2",
+     "listingId": "6b07b6910691122c93bf5d3c",
+     "unitId": "6afd5938cb73743928a01eb7",
+     "buyerPersonId": "6afd5938cb73743928a01ebf",
+     "sellerPersonId": "6afd5938cb73743928a01ea6",
+     "state": "OFFER",
+     "offerPriceMinor": 7400000,
+     "agreedPriceMinor": null,
+     "currency": "USD",
+     "depositMinor": 0,
+     "depositAccountId": null,
+     "depositPaymentMethodId": null,
+     "depositReceivedAt": null,
+     "depositOutcome": null,
+     "depositSettledAt": null,
+     "depositSettledAccountId": null,
+     "stateChangedAt": "2026-11-08T00:00:00.000Z",
+     "version": 0,
+     "createdById": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:24.735Z",
+     "updatedAt": "2026-11-26T04:33:24.735Z"
+    }
+   }
+  },
+  {
+   "n": 48,
+   "label": "deal closing: reserved, deposit 7,400.33 by EVC",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/deals/6b07b6940691122c93bf5d94/reserve",
+   "body": {
+    "depositMinor": 740033,
+    "moneyAccountId": "6afd5936cb73743928a01e16",
+    "paymentMethodId": "6afd5936cb73743928a01e1a",
+    "agreedPriceMinor": 7399980,
+    "occurredAt": "2026-11-11"
+   },
+   "status": 200,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6940691122c93bf5d94",
+     "companyId": "6afd5935cb73743928a01de2",
+     "listingId": "6b07b6910691122c93bf5d3c",
+     "unitId": "6afd5938cb73743928a01eb7",
+     "buyerPersonId": "6afd5938cb73743928a01ebf",
+     "sellerPersonId": "6afd5938cb73743928a01ea6",
+     "state": "RESERVATION",
+     "offerPriceMinor": 7400000,
+     "agreedPriceMinor": 7399980,
+     "currency": "USD",
+     "depositMinor": 740033,
+     "depositAccountId": "6afd5936cb73743928a01e16",
+     "depositPaymentMethodId": "6afd5936cb73743928a01e1a",
+     "depositReceivedAt": "2026-11-11T00:00:00.000Z",
+     "depositOutcome": null,
+     "depositSettledAt": null,
+     "depositSettledAccountId": null,
+     "stateChangedAt": "2026-11-11T00:00:00.000Z",
+     "version": 1,
+     "createdById": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:24.735Z",
+     "updatedAt": "2026-11-26T04:33:25.003Z"
+    }
+   }
+  },
+  {
+   "n": 49,
+   "label": "deal closing: start closing",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/deals/6b07b6940691122c93bf5d94/start-closing",
+   "body": {
+    "occurredAt": "2026-11-14"
+   },
+   "status": 200,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6940691122c93bf5d94",
+     "companyId": "6afd5935cb73743928a01de2",
+     "listingId": "6b07b6910691122c93bf5d3c",
+     "unitId": "6afd5938cb73743928a01eb7",
+     "buyerPersonId": "6afd5938cb73743928a01ebf",
+     "sellerPersonId": "6afd5938cb73743928a01ea6",
+     "state": "CLOSING",
+     "offerPriceMinor": 7400000,
+     "agreedPriceMinor": 7399980,
+     "currency": "USD",
+     "depositMinor": 740033,
+     "depositAccountId": "6afd5936cb73743928a01e16",
+     "depositPaymentMethodId": "6afd5936cb73743928a01e1a",
+     "depositReceivedAt": "2026-11-11T00:00:00.000Z",
+     "depositOutcome": null,
+     "depositSettledAt": null,
+     "depositSettledAccountId": null,
+     "stateChangedAt": "2026-11-14T00:00:00.000Z",
+     "version": 2,
+     "createdById": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:24.735Z",
+     "updatedAt": "2026-11-26T04:33:25.107Z"
+    }
+   }
+  },
+  {
+   "n": 50,
+   "label": "double-sale check on deal reserved: REFUSED, a hold is raised",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/title/deals/6b07b6920691122c93bf5d68/double-sale",
+   "body": null,
+   "status": 409,
+   "expected": [
+    409
+   ],
+   "ok": true,
+   "answer": {
+    "success": false,
+    "code": "DOUBLE_SALE_BLOCKED",
+    "error": "Sale refused: possible double sale, hold 6b07b6950691122c93bf5d9c (open). The seller on this deal, Khadija Abdullahi Farah, does not hold the title of unit 203: the chain's current owner is Hamar Homes (owner 3). Mohamed Hassan Abdi is an owner on both chains (two Person records with the same phone number and no identity number to tell them apart): here 2014-06-15 to 2026-03-02, there 2009-01-01 to 2026-02-10; gave up on 2026-03-02 and 2026-02-10, within 30 days, on chain 6b07b6910691122c93bf5d46 (unit 204). That unit is in no live or closed sale. Resolve the hold, with the parties, before closing.",
+    "data": {
+     "hold": {
+      "id": "6b07b6950691122c93bf5d9c",
+      "companyId": "6afd5935cb73743928a01de2",
+      "dealId": "6b07b6920691122c93bf5d68",
+      "unitId": "6afd5939cb73743928a01efa",
+      "titleChainId": "6b07b6910691122c93bf5d44",
+      "status": "OPEN",
+      "fingerprint": "bad57a8ceb337967350a573a6fd6c851e33dac6377c184e361de6046a6d4fa32",
+      "matchKinds": [
+       "SELLER_NOT_TITLE_HOLDER",
+       "SHARED_PRIOR_OWNER"
+      ],
+      "matches": [
+       {
+        "key": "SELLER_NOT_TITLE_HOLDER:6afd5939cb73743928a01efc:6b07b6920691122c93bf5d51",
+        "kind": "SELLER_NOT_TITLE_HOLDER",
+        "summary": "The seller on this deal, Khadija Abdullahi Farah, does not hold the title of unit 203: the chain's current owner is Hamar Homes (owner 3).",
+        "detail": {
+         "sellerPersonId": "6afd5939cb73743928a01efc",
+         "currentOwner": {
+          "titleLinkId": "6b07b6920691122c93bf5d51",
+          "sequence": 3,
+          "personId": "72103b06701951470d1fdc5d",
+          "relinquishedOn": null
+         }
+        },
+        "counterpart": {
+         "unitId": "6afd5939cb73743928a01efa",
+         "unitNumber": "203",
+         "titleChainId": "6b07b6910691122c93bf5d44",
+         "deals": []
+        }
+       },
+       {
+        "key": "SHARED_PRIOR_OWNER:6b07b6910691122c93bf5d46:6b07b6920691122c93bf5d4f:6b07b6920691122c93bf5d53|NO_SALE",
+        "kind": "SHARED_PRIOR_OWNER",
+        "summary": "Mohamed Hassan Abdi is an owner on both chains (two Person records with the same phone number and no identity number to tell them apart): here 2014-06-15 to 2026-03-02, there 2009-01-01 to 2026-02-10; gave up on 2026-03-02 and 2026-02-10, within 30 days, on chain 6b07b6910691122c93bf5d46 (unit 204). That unit is in no live or closed sale.",
+        "detail": {
+         "how": "two Person records with the same phone number and no identity number to tell them apart",
+         "mine": {
+          "titleLinkId": "6b07b6920691122c93bf5d4f",
+          "sequence": 2,
+          "personId": "6afd5938cb73743928a01ea6",
+          "acquiredOn": "2014-06-15T00:00:00.000Z",
+          "relinquishedOn": "2026-03-02T00:00:00.000Z"
+         },
+         "theirs": {
+          "titleLinkId": "6b07b6920691122c93bf5d53",
+          "sequence": 1,
+          "personId": "6afd5939cb73743928a01efc",
+          "acquiredOn": "2009-01-01T00:00:00.000Z",
+          "relinquishedOn": "2026-02-10T00:00:00.000Z"
+         },
+         "closeDates": [
+          {
+           "what": "gave up",
+           "days": 20,
+           "windowDays": 30
+          }
+         ]
+        },
+        "counterpart": {
+         "unitId": "6afd5939cb73743928a01f01",
+         "unitNumber": "204",
+         "titleChainId": "6b07b6910691122c93bf5d46",
+         "deals": [
+          {
+           "dealId": "6b07b6930691122c93bf5d71",
+           "state": "WITHDRAWN",
+           "standing": "DEAD",
+           "buyer": {
+            "personId": "6afd5937cb73743928a01e7c",
+            "name": "Fadumo Ali Nur",
+            "identityNumbers": []
+           },
+           "events": [
+            {
+             "fromState": "LISTED",
+             "toState": "OFFER",
+             "occurredAt": "2026-11-04T00:00:00.000Z"
+            },
+            {
+             "fromState": "OFFER",
+             "toState": "RESERVATION",
+             "occurredAt": "2026-11-06T00:00:00.000Z"
+            },
+            {
+             "fromState": "RESERVATION",
+             "toState": "WITHDRAWN",
+             "occurredAt": "2026-11-09T00:00:00.000Z"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ],
+      "record": {
+       "raisedAt": "2026-11-26T04:33:25.319Z",
+       "thisSale": {
+        "dealId": "6b07b6920691122c93bf5d68",
+        "state": "RESERVATION",
+        "unitId": "6afd5939cb73743928a01efa",
+        "unitNumber": "203",
+        "buyer": {
+         "personId": "6afd5936cb73743928a01e33",
+         "name": "Abdirahman Warsame Ali",
+         "identityNumbers": []
+        },
+        "seller": {
+         "personId": "72103b06701951470d1fdc5d",
+         "name": "Hamar Homes",
+         "identityNumbers": []
+        },
+        "chain": {
+         "titleChainId": "6b07b6910691122c93bf5d44",
+         "unitId": "6afd5939cb73743928a01efa",
+         "unitNumber": "203",
+         "plotNumber": "WBR-203",
+         "parcelNumber": "P-11873",
+         "plotDescription": "Second floor, east corner, Waberi Heights",
+         "coordinates": {
+          "latitude": 2.03711,
+          "longitude": 45.33412,
+          "accuracyM": 8.5
+         },
+         "address": "Jidka Sodonka, Waberi, Mogadishu, Somalia",
+         "owners": [
+          {
+           "sequence": 1,
+           "personId": "6b07b6920691122c93bf5d4c",
+           "name": "Xaaji Cumar Maxamed Jaamac",
+           "identityNumbers": [
+            "SO1962004417"
+           ],
+           "acquiredOn": "1998-01-01T00:00:00.000Z",
+           "relinquishedOn": "2014-06-01T00:00:00.000Z"
+          },
+          {
+           "sequence": 2,
+           "personId": "6afd5938cb73743928a01ea6",
+           "name": "Mohamed Hassan Abdi",
+           "identityNumbers": [],
+           "acquiredOn": "2014-06-15T00:00:00.000Z",
+           "relinquishedOn": "2026-03-02T00:00:00.000Z"
+          },
+          {
+           "sequence": 3,
+           "personId": "72103b06701951470d1fdc5d",
+           "name": "Hamar Homes",
+           "identityNumbers": [],
+           "acquiredOn": "2026-03-02T00:00:00.000Z",
+           "relinquishedOn": null
+          }
+         ],
+         "completenessScore": 45
+        }
+       },
+       "matches": [
+        {
+         "key": "SELLER_NOT_TITLE_HOLDER:6afd5939cb73743928a01efc:6b07b6920691122c93bf5d51",
+         "kind": "SELLER_NOT_TITLE_HOLDER",
+         "summary": "The seller on this deal, Khadija Abdullahi Farah, does not hold the title of unit 203: the chain's current owner is Hamar Homes (owner 3).",
+         "detail": {
+          "sellerPersonId": "6afd5939cb73743928a01efc",
+          "currentOwner": {
+           "titleLinkId": "6b07b6920691122c93bf5d51",
+           "sequence": 3,
+           "personId": "72103b06701951470d1fdc5d",
+           "relinquishedOn": null
+          }
+         },
+         "counterpart": {
+          "unitId": "6afd5939cb73743928a01efa",
+          "unitNumber": "203",
+          "titleChainId": "6b07b6910691122c93bf5d44",
+          "deals": []
+         }
+        },
+        {
+         "key": "SHARED_PRIOR_OWNER:6b07b6910691122c93bf5d46:6b07b6920691122c93bf5d4f:6b07b6920691122c93bf5d53|NO_SALE",
+         "kind": "SHARED_PRIOR_OWNER",
+         "summary": "Mohamed Hassan Abdi is an owner on both chains (two Person records with the same phone number and no identity number to tell them apart): here 2014-06-15 to 2026-03-02, there 2009-01-01 to 2026-02-10; gave up on 2026-03-02 and 2026-02-10, within 30 days, on chain 6b07b6910691122c93bf5d46 (unit 204). That unit is in no live or closed sale.",
+         "detail": {
+          "how": "two Person records with the same phone number and no identity number to tell them apart",
+          "mine": {
+           "titleLinkId": "6b07b6920691122c93bf5d4f",
+           "sequence": 2,
+           "personId": "6afd5938cb73743928a01ea6",
+           "acquiredOn": "2014-06-15T00:00:00.000Z",
+           "relinquishedOn": "2026-03-02T00:00:00.000Z"
+          },
+          "theirs": {
+           "titleLinkId": "6b07b6920691122c93bf5d53",
+           "sequence": 1,
+           "personId": "6afd5939cb73743928a01efc",
+           "acquiredOn": "2009-01-01T00:00:00.000Z",
+           "relinquishedOn": "2026-02-10T00:00:00.000Z"
+          },
+          "closeDates": [
+           {
+            "what": "gave up",
+            "days": 20,
+            "windowDays": 30
+           }
+          ]
+         },
+         "counterpart": {
+          "unitId": "6afd5939cb73743928a01f01",
+          "unitNumber": "204",
+          "titleChainId": "6b07b6910691122c93bf5d46",
+          "deals": [
+           {
+            "dealId": "6b07b6930691122c93bf5d71",
+            "state": "WITHDRAWN",
+            "standing": "DEAD",
+            "buyer": {
+             "personId": "6afd5937cb73743928a01e7c",
+             "name": "Fadumo Ali Nur",
+             "identityNumbers": []
+            },
+            "events": [
+             {
+              "fromState": "LISTED",
+              "toState": "OFFER",
+              "occurredAt": "2026-11-04T00:00:00.000Z"
+             },
+             {
+              "fromState": "OFFER",
+              "toState": "RESERVATION",
+              "occurredAt": "2026-11-06T00:00:00.000Z"
+             },
+             {
+              "fromState": "RESERVATION",
+              "toState": "WITHDRAWN",
+              "occurredAt": "2026-11-09T00:00:00.000Z"
+             }
+            ]
+           }
+          ]
+         }
+        }
+       ],
+       "counterparts": [
+        {
+         "unitId": "6afd5939cb73743928a01efa",
+         "unitNumber": "203",
+         "chain": {
+          "titleChainId": "6b07b6910691122c93bf5d44",
+          "unitId": "6afd5939cb73743928a01efa",
+          "unitNumber": "203",
+          "plotNumber": "WBR-203",
+          "parcelNumber": "P-11873",
+          "plotDescription": "Second floor, east corner, Waberi Heights",
+          "coordinates": {
+           "latitude": 2.03711,
+           "longitude": 45.33412,
+           "accuracyM": 8.5
+          },
+          "address": "Jidka Sodonka, Waberi, Mogadishu, Somalia",
+          "owners": [
+           {
+            "sequence": 1,
+            "personId": "6b07b6920691122c93bf5d4c",
+            "name": "Xaaji Cumar Maxamed Jaamac",
+            "identityNumbers": [
+             "SO1962004417"
+            ],
+            "acquiredOn": "1998-01-01T00:00:00.000Z",
+            "relinquishedOn": "2014-06-01T00:00:00.000Z"
+           },
+           {
+            "sequence": 2,
+            "personId": "6afd5938cb73743928a01ea6",
+            "name": "Mohamed Hassan Abdi",
+            "identityNumbers": [],
+            "acquiredOn": "2014-06-15T00:00:00.000Z",
+            "relinquishedOn": "2026-03-02T00:00:00.000Z"
+           },
+           {
+            "sequence": 3,
+            "personId": "72103b06701951470d1fdc5d",
+            "name": "Hamar Homes",
+            "identityNumbers": [],
+            "acquiredOn": "2026-03-02T00:00:00.000Z",
+            "relinquishedOn": null
+           }
+          ],
+          "completenessScore": 45
+         },
+         "deals": []
+        },
+        {
+         "unitId": "6afd5939cb73743928a01f01",
+         "unitNumber": "204",
+         "chain": {
+          "titleChainId": "6b07b6910691122c93bf5d46",
+          "unitId": "6afd5939cb73743928a01f01",
+          "unitNumber": "204",
+          "plotNumber": "WBR-204",
+          "parcelNumber": "P-11874",
+          "plotDescription": null,
+          "coordinates": {
+           "latitude": 2.03712,
+           "longitude": 45.33415,
+           "accuracyM": 12
+          },
+          "address": null,
+          "owners": [
+           {
+            "sequence": 1,
+            "personId": "6afd5939cb73743928a01efc",
+            "name": "Khadija Abdullahi Farah",
+            "identityNumbers": [],
+            "acquiredOn": "2009-01-01T00:00:00.000Z",
+            "relinquishedOn": "2026-02-10T00:00:00.000Z"
+           },
+           {
+            "sequence": 2,
+            "personId": "72103b06701951470d1fdc5d",
+            "name": "Hamar Homes",
+            "identityNumbers": [],
+            "acquiredOn": "2026-02-10T00:00:00.000Z",
+            "relinquishedOn": null
+           }
+          ],
+          "completenessScore": 45
+         },
+         "deals": [
+          {
+           "dealId": "6b07b6930691122c93bf5d71",
+           "state": "WITHDRAWN",
+           "standing": "DEAD",
+           "buyer": {
+            "personId": "6afd5937cb73743928a01e7c",
+            "name": "Fadumo Ali Nur",
+            "identityNumbers": []
+           },
+           "events": [
+            {
+             "fromState": "LISTED",
+             "toState": "OFFER",
+             "occurredAt": "2026-11-04T00:00:00.000Z"
+            },
+            {
+             "fromState": "OFFER",
+             "toState": "RESERVATION",
+             "occurredAt": "2026-11-06T00:00:00.000Z"
+            },
+            {
+             "fromState": "RESERVATION",
+             "toState": "WITHDRAWN",
+             "occurredAt": "2026-11-09T00:00:00.000Z"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "raisedAt": "2026-11-26T04:33:25.324Z",
+      "raisedByUserId": "6afd5935cb73743928a01de5",
+      "resolution": null,
+      "resolutionNote": null,
+      "resolvedOn": null,
+      "resolvedAt": null,
+      "resolvedByUserId": null,
+      "resolvedByPersonId": null
+     },
+     "holds": [
+      {
+       "id": "6b07b6950691122c93bf5d9c",
+       "companyId": "6afd5935cb73743928a01de2",
+       "dealId": "6b07b6920691122c93bf5d68",
+       "unitId": "6afd5939cb73743928a01efa",
+       "titleChainId": "6b07b6910691122c93bf5d44",
+       "status": "OPEN",
+       "fingerprint": "bad57a8ceb337967350a573a6fd6c851e33dac6377c184e361de6046a6d4fa32",
+       "matchKinds": [
+        "SELLER_NOT_TITLE_HOLDER",
+        "SHARED_PRIOR_OWNER"
+       ],
+       "matches": [
+        {
+         "key": "SELLER_NOT_TITLE_HOLDER:6afd5939cb73743928a01efc:6b07b6920691122c93bf5d51",
+         "kind": "SELLER_NOT_TITLE_HOLDER",
+         "summary": "The seller on this deal, Khadija Abdullahi Farah, does not hold the title of unit 203: the chain's current owner is Hamar Homes (owner 3).",
+         "detail": {
+          "sellerPersonId": "6afd5939cb73743928a01efc",
+          "currentOwner": {
+           "titleLinkId": "6b07b6920691122c93bf5d51",
+           "sequence": 3,
+           "personId": "72103b06701951470d1fdc5d",
+           "relinquishedOn": null
+          }
+         },
+         "counterpart": {
+          "unitId": "6afd5939cb73743928a01efa",
+          "unitNumber": "203",
+          "titleChainId": "6b07b6910691122c93bf5d44",
+          "deals": []
+         }
+        },
+        {
+         "key": "SHARED_PRIOR_OWNER:6b07b6910691122c93bf5d46:6b07b6920691122c93bf5d4f:6b07b6920691122c93bf5d53|NO_SALE",
+         "kind": "SHARED_PRIOR_OWNER",
+         "summary": "Mohamed Hassan Abdi is an owner on both chains (two Person records with the same phone number and no identity number to tell them apart): here 2014-06-15 to 2026-03-02, there 2009-01-01 to 2026-02-10; gave up on 2026-03-02 and 2026-02-10, within 30 days, on chain 6b07b6910691122c93bf5d46 (unit 204). That unit is in no live or closed sale.",
+         "detail": {
+          "how": "two Person records with the same phone number and no identity number to tell them apart",
+          "mine": {
+           "titleLinkId": "6b07b6920691122c93bf5d4f",
+           "sequence": 2,
+           "personId": "6afd5938cb73743928a01ea6",
+           "acquiredOn": "2014-06-15T00:00:00.000Z",
+           "relinquishedOn": "2026-03-02T00:00:00.000Z"
+          },
+          "theirs": {
+           "titleLinkId": "6b07b6920691122c93bf5d53",
+           "sequence": 1,
+           "personId": "6afd5939cb73743928a01efc",
+           "acquiredOn": "2009-01-01T00:00:00.000Z",
+           "relinquishedOn": "2026-02-10T00:00:00.000Z"
+          },
+          "closeDates": [
+           {
+            "what": "gave up",
+            "days": 20,
+            "windowDays": 30
+           }
+          ]
+         },
+         "counterpart": {
+          "unitId": "6afd5939cb73743928a01f01",
+          "unitNumber": "204",
+          "titleChainId": "6b07b6910691122c93bf5d46",
+          "deals": [
+           {
+            "dealId": "6b07b6930691122c93bf5d71",
+            "state": "WITHDRAWN",
+            "standing": "DEAD",
+            "buyer": {
+             "personId": "6afd5937cb73743928a01e7c",
+             "name": "Fadumo Ali Nur",
+             "identityNumbers": []
+            },
+            "events": [
+             {
+              "fromState": "LISTED",
+              "toState": "OFFER",
+              "occurredAt": "2026-11-04T00:00:00.000Z"
+             },
+             {
+              "fromState": "OFFER",
+              "toState": "RESERVATION",
+              "occurredAt": "2026-11-06T00:00:00.000Z"
+             },
+             {
+              "fromState": "RESERVATION",
+              "toState": "WITHDRAWN",
+              "occurredAt": "2026-11-09T00:00:00.000Z"
+             }
+            ]
+           }
+          ]
+         }
+        }
+       ],
+       "record": {
+        "raisedAt": "2026-11-26T04:33:25.319Z",
+        "thisSale": {
+         "dealId": "6b07b6920691122c93bf5d68",
+         "state": "RESERVATION",
+         "unitId": "6afd5939cb73743928a01efa",
+         "unitNumber": "203",
+         "buyer": {
+          "personId": "6afd5936cb73743928a01e33",
+          "name": "Abdirahman Warsame Ali",
+          "identityNumbers": []
+         },
+         "seller": {
+          "personId": "72103b06701951470d1fdc5d",
+          "name": "Hamar Homes",
+          "identityNumbers": []
+         },
+         "chain": {
+          "titleChainId": "6b07b6910691122c93bf5d44",
+          "unitId": "6afd5939cb73743928a01efa",
+          "unitNumber": "203",
+          "plotNumber": "WBR-203",
+          "parcelNumber": "P-11873",
+          "plotDescription": "Second floor, east corner, Waberi Heights",
+          "coordinates": {
+           "latitude": 2.03711,
+           "longitude": 45.33412,
+           "accuracyM": 8.5
+          },
+          "address": "Jidka Sodonka, Waberi, Mogadishu, Somalia",
+          "owners": [
+           {
+            "sequence": 1,
+            "personId": "6b07b6920691122c93bf5d4c",
+            "name": "Xaaji Cumar Maxamed Jaamac",
+            "identityNumbers": [
+             "SO1962004417"
+            ],
+            "acquiredOn": "1998-01-01T00:00:00.000Z",
+            "relinquishedOn": "2014-06-01T00:00:00.000Z"
+           },
+           {
+            "sequence": 2,
+            "personId": "6afd5938cb73743928a01ea6",
+            "name": "Mohamed Hassan Abdi",
+            "identityNumbers": [],
+            "acquiredOn": "2014-06-15T00:00:00.000Z",
+            "relinquishedOn": "2026-03-02T00:00:00.000Z"
+           },
+           {
+            "sequence": 3,
+            "personId": "72103b06701951470d1fdc5d",
+            "name": "Hamar Homes",
+            "identityNumbers": [],
+            "acquiredOn": "2026-03-02T00:00:00.000Z",
+            "relinquishedOn": null
+           }
+          ],
+          "completenessScore": 45
+         }
+        },
+        "matches": [
+         {
+          "key": "SELLER_NOT_TITLE_HOLDER:6afd5939cb73743928a01efc:6b07b6920691122c93bf5d51",
+          "kind": "SELLER_NOT_TITLE_HOLDER",
+          "summary": "The seller on this deal, Khadija Abdullahi Farah, does not hold the title of unit 203: the chain's current owner is Hamar Homes (owner 3).",
+          "detail": {
+           "sellerPersonId": "6afd5939cb73743928a01efc",
+           "currentOwner": {
+            "titleLinkId": "6b07b6920691122c93bf5d51",
+            "sequence": 3,
+            "personId": "72103b06701951470d1fdc5d",
+            "relinquishedOn": null
+           }
+          },
+          "counterpart": {
+           "unitId": "6afd5939cb73743928a01efa",
+           "unitNumber": "203",
+           "titleChainId": "6b07b6910691122c93bf5d44",
+           "deals": []
+          }
+         },
+         {
+          "key": "SHARED_PRIOR_OWNER:6b07b6910691122c93bf5d46:6b07b6920691122c93bf5d4f:6b07b6920691122c93bf5d53|NO_SALE",
+          "kind": "SHARED_PRIOR_OWNER",
+          "summary": "Mohamed Hassan Abdi is an owner on both chains (two Person records with the same phone number and no identity number to tell them apart): here 2014-06-15 to 2026-03-02, there 2009-01-01 to 2026-02-10; gave up on 2026-03-02 and 2026-02-10, within 30 days, on chain 6b07b6910691122c93bf5d46 (unit 204). That unit is in no live or closed sale.",
+          "detail": {
+           "how": "two Person records with the same phone number and no identity number to tell them apart",
+           "mine": {
+            "titleLinkId": "6b07b6920691122c93bf5d4f",
+            "sequence": 2,
+            "personId": "6afd5938cb73743928a01ea6",
+            "acquiredOn": "2014-06-15T00:00:00.000Z",
+            "relinquishedOn": "2026-03-02T00:00:00.000Z"
+           },
+           "theirs": {
+            "titleLinkId": "6b07b6920691122c93bf5d53",
+            "sequence": 1,
+            "personId": "6afd5939cb73743928a01efc",
+            "acquiredOn": "2009-01-01T00:00:00.000Z",
+            "relinquishedOn": "2026-02-10T00:00:00.000Z"
+           },
+           "closeDates": [
+            {
+             "what": "gave up",
+             "days": 20,
+             "windowDays": 30
+            }
+           ]
+          },
+          "counterpart": {
+           "unitId": "6afd5939cb73743928a01f01",
+           "unitNumber": "204",
+           "titleChainId": "6b07b6910691122c93bf5d46",
+           "deals": [
+            {
+             "dealId": "6b07b6930691122c93bf5d71",
+             "state": "WITHDRAWN",
+             "standing": "DEAD",
+             "buyer": {
+              "personId": "6afd5937cb73743928a01e7c",
+              "name": "Fadumo Ali Nur",
+              "identityNumbers": []
+             },
+             "events": [
+              {
+               "fromState": "LISTED",
+               "toState": "OFFER",
+               "occurredAt": "2026-11-04T00:00:00.000Z"
+              },
+              {
+               "fromState": "OFFER",
+               "toState": "RESERVATION",
+               "occurredAt": "2026-11-06T00:00:00.000Z"
+              },
+              {
+               "fromState": "RESERVATION",
+               "toState": "WITHDRAWN",
+               "occurredAt": "2026-11-09T00:00:00.000Z"
+              }
+             ]
+            }
+           ]
+          }
+         }
+        ],
+        "counterparts": [
+         {
+          "unitId": "6afd5939cb73743928a01efa",
+          "unitNumber": "203",
+          "chain": {
+           "titleChainId": "6b07b6910691122c93bf5d44",
+           "unitId": "6afd5939cb73743928a01efa",
+           "unitNumber": "203",
+           "plotNumber": "WBR-203",
+           "parcelNumber": "P-11873",
+           "plotDescription": "Second floor, east corner, Waberi Heights",
+           "coordinates": {
+            "latitude": 2.03711,
+            "longitude": 45.33412,
+            "accuracyM": 8.5
+           },
+           "address": "Jidka Sodonka, Waberi, Mogadishu, Somalia",
+           "owners": [
+            {
+             "sequence": 1,
+             "personId": "6b07b6920691122c93bf5d4c",
+             "name": "Xaaji Cumar Maxamed Jaamac",
+             "identityNumbers": [
+              "SO1962004417"
+             ],
+             "acquiredOn": "1998-01-01T00:00:00.000Z",
+             "relinquishedOn": "2014-06-01T00:00:00.000Z"
+            },
+            {
+             "sequence": 2,
+             "personId": "6afd5938cb73743928a01ea6",
+             "name": "Mohamed Hassan Abdi",
+             "identityNumbers": [],
+             "acquiredOn": "2014-06-15T00:00:00.000Z",
+             "relinquishedOn": "2026-03-02T00:00:00.000Z"
+            },
+            {
+             "sequence": 3,
+             "personId": "72103b06701951470d1fdc5d",
+             "name": "Hamar Homes",
+             "identityNumbers": [],
+             "acquiredOn": "2026-03-02T00:00:00.000Z",
+             "relinquishedOn": null
+            }
+           ],
+           "completenessScore": 45
+          },
+          "deals": []
+         },
+         {
+          "unitId": "6afd5939cb73743928a01f01",
+          "unitNumber": "204",
+          "chain": {
+           "titleChainId": "6b07b6910691122c93bf5d46",
+           "unitId": "6afd5939cb73743928a01f01",
+           "unitNumber": "204",
+           "plotNumber": "WBR-204",
+           "parcelNumber": "P-11874",
+           "plotDescription": null,
+           "coordinates": {
+            "latitude": 2.03712,
+            "longitude": 45.33415,
+            "accuracyM": 12
+           },
+           "address": null,
+           "owners": [
+            {
+             "sequence": 1,
+             "personId": "6afd5939cb73743928a01efc",
+             "name": "Khadija Abdullahi Farah",
+             "identityNumbers": [],
+             "acquiredOn": "2009-01-01T00:00:00.000Z",
+             "relinquishedOn": "2026-02-10T00:00:00.000Z"
+            },
+            {
+             "sequence": 2,
+             "personId": "72103b06701951470d1fdc5d",
+             "name": "Hamar Homes",
+             "identityNumbers": [],
+             "acquiredOn": "2026-02-10T00:00:00.000Z",
+             "relinquishedOn": null
+            }
+           ],
+           "completenessScore": 45
+          },
+          "deals": [
+           {
+            "dealId": "6b07b6930691122c93bf5d71",
+            "state": "WITHDRAWN",
+            "standing": "DEAD",
+            "buyer": {
+             "personId": "6afd5937cb73743928a01e7c",
+             "name": "Fadumo Ali Nur",
+             "identityNumbers": []
+            },
+            "events": [
+             {
+              "fromState": "LISTED",
+              "toState": "OFFER",
+              "occurredAt": "2026-11-04T00:00:00.000Z"
+             },
+             {
+              "fromState": "OFFER",
+              "toState": "RESERVATION",
+              "occurredAt": "2026-11-06T00:00:00.000Z"
+             },
+             {
+              "fromState": "RESERVATION",
+              "toState": "WITHDRAWN",
+              "occurredAt": "2026-11-09T00:00:00.000Z"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       "raisedAt": "2026-11-26T04:33:25.324Z",
+       "raisedByUserId": "6afd5935cb73743928a01de5",
+       "resolution": null,
+       "resolutionNote": null,
+       "resolvedOn": null,
+       "resolvedAt": null,
+       "resolvedByUserId": null,
+       "resolvedByPersonId": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "n": 51,
+   "label": "that hold is resolved UPHELD",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/title/holds/6b07b6950691122c93bf5d9c/resolve",
+   "body": {
+    "outcome": "UPHELD",
+    "note": "The seller could not show authority to sell unit 203; the sale stays refused until the company signs.",
+    "resolvedOn": "2026-11-26"
+   },
+   "status": 200,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6950691122c93bf5d9c",
+     "companyId": "6afd5935cb73743928a01de2",
+     "dealId": "6b07b6920691122c93bf5d68",
+     "unitId": "6afd5939cb73743928a01efa",
+     "titleChainId": "6b07b6910691122c93bf5d44",
+     "status": "RESOLVED",
+     "fingerprint": "bad57a8ceb337967350a573a6fd6c851e33dac6377c184e361de6046a6d4fa32",
+     "matchKinds": [
+      "SELLER_NOT_TITLE_HOLDER",
+      "SHARED_PRIOR_OWNER"
+     ],
+     "matches": [
+      {
+       "key": "SELLER_NOT_TITLE_HOLDER:6afd5939cb73743928a01efc:6b07b6920691122c93bf5d51",
+       "kind": "SELLER_NOT_TITLE_HOLDER",
+       "summary": "The seller on this deal, Khadija Abdullahi Farah, does not hold the title of unit 203: the chain's current owner is Hamar Homes (owner 3).",
+       "detail": {
+        "sellerPersonId": "6afd5939cb73743928a01efc",
+        "currentOwner": {
+         "titleLinkId": "6b07b6920691122c93bf5d51",
+         "sequence": 3,
+         "personId": "72103b06701951470d1fdc5d",
+         "relinquishedOn": null
+        }
+       },
+       "counterpart": {
+        "unitId": "6afd5939cb73743928a01efa",
+        "unitNumber": "203",
+        "titleChainId": "6b07b6910691122c93bf5d44",
+        "deals": []
+       }
+      },
+      {
+       "key": "SHARED_PRIOR_OWNER:6b07b6910691122c93bf5d46:6b07b6920691122c93bf5d4f:6b07b6920691122c93bf5d53|NO_SALE",
+       "kind": "SHARED_PRIOR_OWNER",
+       "summary": "Mohamed Hassan Abdi is an owner on both chains (two Person records with the same phone number and no identity number to tell them apart): here 2014-06-15 to 2026-03-02, there 2009-01-01 to 2026-02-10; gave up on 2026-03-02 and 2026-02-10, within 30 days, on chain 6b07b6910691122c93bf5d46 (unit 204). That unit is in no live or closed sale.",
+       "detail": {
+        "how": "two Person records with the same phone number and no identity number to tell them apart",
+        "mine": {
+         "titleLinkId": "6b07b6920691122c93bf5d4f",
+         "sequence": 2,
+         "personId": "6afd5938cb73743928a01ea6",
+         "acquiredOn": "2014-06-15T00:00:00.000Z",
+         "relinquishedOn": "2026-03-02T00:00:00.000Z"
+        },
+        "theirs": {
+         "titleLinkId": "6b07b6920691122c93bf5d53",
+         "sequence": 1,
+         "personId": "6afd5939cb73743928a01efc",
+         "acquiredOn": "2009-01-01T00:00:00.000Z",
+         "relinquishedOn": "2026-02-10T00:00:00.000Z"
+        },
+        "closeDates": [
+         {
+          "what": "gave up",
+          "days": 20,
+          "windowDays": 30
+         }
+        ]
+       },
+       "counterpart": {
+        "unitId": "6afd5939cb73743928a01f01",
+        "unitNumber": "204",
+        "titleChainId": "6b07b6910691122c93bf5d46",
+        "deals": [
+         {
+          "dealId": "6b07b6930691122c93bf5d71",
+          "state": "WITHDRAWN",
+          "standing": "DEAD",
+          "buyer": {
+           "personId": "6afd5937cb73743928a01e7c",
+           "name": "Fadumo Ali Nur",
+           "identityNumbers": []
+          },
+          "events": [
+           {
+            "fromState": "LISTED",
+            "toState": "OFFER",
+            "occurredAt": "2026-11-04T00:00:00.000Z"
+           },
+           {
+            "fromState": "OFFER",
+            "toState": "RESERVATION",
+            "occurredAt": "2026-11-06T00:00:00.000Z"
+           },
+           {
+            "fromState": "RESERVATION",
+            "toState": "WITHDRAWN",
+            "occurredAt": "2026-11-09T00:00:00.000Z"
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ],
+     "record": {
+      "raisedAt": "2026-11-26T04:33:25.319Z",
+      "thisSale": {
+       "dealId": "6b07b6920691122c93bf5d68",
+       "state": "RESERVATION",
+       "unitId": "6afd5939cb73743928a01efa",
+       "unitNumber": "203",
+       "buyer": {
+        "personId": "6afd5936cb73743928a01e33",
+        "name": "Abdirahman Warsame Ali",
+        "identityNumbers": []
+       },
+       "seller": {
+        "personId": "72103b06701951470d1fdc5d",
+        "name": "Hamar Homes",
+        "identityNumbers": []
+       },
+       "chain": {
+        "titleChainId": "6b07b6910691122c93bf5d44",
+        "unitId": "6afd5939cb73743928a01efa",
+        "unitNumber": "203",
+        "plotNumber": "WBR-203",
+        "parcelNumber": "P-11873",
+        "plotDescription": "Second floor, east corner, Waberi Heights",
+        "coordinates": {
+         "latitude": 2.03711,
+         "longitude": 45.33412,
+         "accuracyM": 8.5
+        },
+        "address": "Jidka Sodonka, Waberi, Mogadishu, Somalia",
+        "owners": [
+         {
+          "sequence": 1,
+          "personId": "6b07b6920691122c93bf5d4c",
+          "name": "Xaaji Cumar Maxamed Jaamac",
+          "identityNumbers": [
+           "SO1962004417"
+          ],
+          "acquiredOn": "1998-01-01T00:00:00.000Z",
+          "relinquishedOn": "2014-06-01T00:00:00.000Z"
+         },
+         {
+          "sequence": 2,
+          "personId": "6afd5938cb73743928a01ea6",
+          "name": "Mohamed Hassan Abdi",
+          "identityNumbers": [],
+          "acquiredOn": "2014-06-15T00:00:00.000Z",
+          "relinquishedOn": "2026-03-02T00:00:00.000Z"
+         },
+         {
+          "sequence": 3,
+          "personId": "72103b06701951470d1fdc5d",
+          "name": "Hamar Homes",
+          "identityNumbers": [],
+          "acquiredOn": "2026-03-02T00:00:00.000Z",
+          "relinquishedOn": null
+         }
+        ],
+        "completenessScore": 45
+       }
+      },
+      "matches": [
+       {
+        "key": "SELLER_NOT_TITLE_HOLDER:6afd5939cb73743928a01efc:6b07b6920691122c93bf5d51",
+        "kind": "SELLER_NOT_TITLE_HOLDER",
+        "summary": "The seller on this deal, Khadija Abdullahi Farah, does not hold the title of unit 203: the chain's current owner is Hamar Homes (owner 3).",
+        "detail": {
+         "sellerPersonId": "6afd5939cb73743928a01efc",
+         "currentOwner": {
+          "titleLinkId": "6b07b6920691122c93bf5d51",
+          "sequence": 3,
+          "personId": "72103b06701951470d1fdc5d",
+          "relinquishedOn": null
+         }
+        },
+        "counterpart": {
+         "unitId": "6afd5939cb73743928a01efa",
+         "unitNumber": "203",
+         "titleChainId": "6b07b6910691122c93bf5d44",
+         "deals": []
+        }
+       },
+       {
+        "key": "SHARED_PRIOR_OWNER:6b07b6910691122c93bf5d46:6b07b6920691122c93bf5d4f:6b07b6920691122c93bf5d53|NO_SALE",
+        "kind": "SHARED_PRIOR_OWNER",
+        "summary": "Mohamed Hassan Abdi is an owner on both chains (two Person records with the same phone number and no identity number to tell them apart): here 2014-06-15 to 2026-03-02, there 2009-01-01 to 2026-02-10; gave up on 2026-03-02 and 2026-02-10, within 30 days, on chain 6b07b6910691122c93bf5d46 (unit 204). That unit is in no live or closed sale.",
+        "detail": {
+         "how": "two Person records with the same phone number and no identity number to tell them apart",
+         "mine": {
+          "titleLinkId": "6b07b6920691122c93bf5d4f",
+          "sequence": 2,
+          "personId": "6afd5938cb73743928a01ea6",
+          "acquiredOn": "2014-06-15T00:00:00.000Z",
+          "relinquishedOn": "2026-03-02T00:00:00.000Z"
+         },
+         "theirs": {
+          "titleLinkId": "6b07b6920691122c93bf5d53",
+          "sequence": 1,
+          "personId": "6afd5939cb73743928a01efc",
+          "acquiredOn": "2009-01-01T00:00:00.000Z",
+          "relinquishedOn": "2026-02-10T00:00:00.000Z"
+         },
+         "closeDates": [
+          {
+           "what": "gave up",
+           "days": 20,
+           "windowDays": 30
+          }
+         ]
+        },
+        "counterpart": {
+         "unitId": "6afd5939cb73743928a01f01",
+         "unitNumber": "204",
+         "titleChainId": "6b07b6910691122c93bf5d46",
+         "deals": [
+          {
+           "dealId": "6b07b6930691122c93bf5d71",
+           "state": "WITHDRAWN",
+           "standing": "DEAD",
+           "buyer": {
+            "personId": "6afd5937cb73743928a01e7c",
+            "name": "Fadumo Ali Nur",
+            "identityNumbers": []
+           },
+           "events": [
+            {
+             "fromState": "LISTED",
+             "toState": "OFFER",
+             "occurredAt": "2026-11-04T00:00:00.000Z"
+            },
+            {
+             "fromState": "OFFER",
+             "toState": "RESERVATION",
+             "occurredAt": "2026-11-06T00:00:00.000Z"
+            },
+            {
+             "fromState": "RESERVATION",
+             "toState": "WITHDRAWN",
+             "occurredAt": "2026-11-09T00:00:00.000Z"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ],
+      "counterparts": [
+       {
+        "unitId": "6afd5939cb73743928a01efa",
+        "unitNumber": "203",
+        "chain": {
+         "titleChainId": "6b07b6910691122c93bf5d44",
+         "unitId": "6afd5939cb73743928a01efa",
+         "unitNumber": "203",
+         "plotNumber": "WBR-203",
+         "parcelNumber": "P-11873",
+         "plotDescription": "Second floor, east corner, Waberi Heights",
+         "coordinates": {
+          "latitude": 2.03711,
+          "longitude": 45.33412,
+          "accuracyM": 8.5
+         },
+         "address": "Jidka Sodonka, Waberi, Mogadishu, Somalia",
+         "owners": [
+          {
+           "sequence": 1,
+           "personId": "6b07b6920691122c93bf5d4c",
+           "name": "Xaaji Cumar Maxamed Jaamac",
+           "identityNumbers": [
+            "SO1962004417"
+           ],
+           "acquiredOn": "1998-01-01T00:00:00.000Z",
+           "relinquishedOn": "2014-06-01T00:00:00.000Z"
+          },
+          {
+           "sequence": 2,
+           "personId": "6afd5938cb73743928a01ea6",
+           "name": "Mohamed Hassan Abdi",
+           "identityNumbers": [],
+           "acquiredOn": "2014-06-15T00:00:00.000Z",
+           "relinquishedOn": "2026-03-02T00:00:00.000Z"
+          },
+          {
+           "sequence": 3,
+           "personId": "72103b06701951470d1fdc5d",
+           "name": "Hamar Homes",
+           "identityNumbers": [],
+           "acquiredOn": "2026-03-02T00:00:00.000Z",
+           "relinquishedOn": null
+          }
+         ],
+         "completenessScore": 45
+        },
+        "deals": []
+       },
+       {
+        "unitId": "6afd5939cb73743928a01f01",
+        "unitNumber": "204",
+        "chain": {
+         "titleChainId": "6b07b6910691122c93bf5d46",
+         "unitId": "6afd5939cb73743928a01f01",
+         "unitNumber": "204",
+         "plotNumber": "WBR-204",
+         "parcelNumber": "P-11874",
+         "plotDescription": null,
+         "coordinates": {
+          "latitude": 2.03712,
+          "longitude": 45.33415,
+          "accuracyM": 12
+         },
+         "address": null,
+         "owners": [
+          {
+           "sequence": 1,
+           "personId": "6afd5939cb73743928a01efc",
+           "name": "Khadija Abdullahi Farah",
+           "identityNumbers": [],
+           "acquiredOn": "2009-01-01T00:00:00.000Z",
+           "relinquishedOn": "2026-02-10T00:00:00.000Z"
+          },
+          {
+           "sequence": 2,
+           "personId": "72103b06701951470d1fdc5d",
+           "name": "Hamar Homes",
+           "identityNumbers": [],
+           "acquiredOn": "2026-02-10T00:00:00.000Z",
+           "relinquishedOn": null
+          }
+         ],
+         "completenessScore": 45
+        },
+        "deals": [
+         {
+          "dealId": "6b07b6930691122c93bf5d71",
+          "state": "WITHDRAWN",
+          "standing": "DEAD",
+          "buyer": {
+           "personId": "6afd5937cb73743928a01e7c",
+           "name": "Fadumo Ali Nur",
+           "identityNumbers": []
+          },
+          "events": [
+           {
+            "fromState": "LISTED",
+            "toState": "OFFER",
+            "occurredAt": "2026-11-04T00:00:00.000Z"
+           },
+           {
+            "fromState": "OFFER",
+            "toState": "RESERVATION",
+            "occurredAt": "2026-11-06T00:00:00.000Z"
+           },
+           {
+            "fromState": "RESERVATION",
+            "toState": "WITHDRAWN",
+            "occurredAt": "2026-11-09T00:00:00.000Z"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "raisedAt": "2026-11-26T04:33:25.324Z",
+     "raisedByUserId": "6afd5935cb73743928a01de5",
+     "resolution": "UPHELD",
+     "resolutionNote": "The seller could not show authority to sell unit 203; the sale stays refused until the company signs.",
+     "resolvedOn": "2026-11-26T00:00:00.000Z",
+     "resolvedAt": "2026-11-26T04:33:25.400Z",
+     "resolvedByUserId": "6afd5935cb73743928a01de5",
+     "resolvedByPersonId": null
+    }
+   }
+  },
+  {
+   "n": 52,
+   "label": "double-sale check on deal closing: REFUSED, a hold is raised and left OPEN",
+   "method": "POST",
+   "path": "/api/v1/admin/sales/title/deals/6b07b6940691122c93bf5d94/double-sale",
+   "body": null,
+   "status": 409,
+   "expected": [
+    409
+   ],
+   "ok": true,
+   "answer": {
+    "success": false,
+    "code": "DOUBLE_SALE_BLOCKED",
+    "error": "Sale refused: possible double sale, hold 6b07b6950691122c93bf5da0 (open). The seller on this deal, Mohamed Hassan Abdi, does not hold the title of unit 104: the chain's current owner is Hamar Homes (owner 1). Resolve the hold, with the parties, before closing.",
+    "data": {
+     "hold": {
+      "id": "6b07b6950691122c93bf5da0",
+      "companyId": "6afd5935cb73743928a01de2",
+      "dealId": "6b07b6940691122c93bf5d94",
+      "unitId": "6afd5938cb73743928a01eb7",
+      "titleChainId": "6b07b6920691122c93bf5d4a",
+      "status": "OPEN",
+      "fingerprint": "f1214a971b10d3fd68f99066bf9ab42f353c1884af1bbb638797e89ffad8b81c",
+      "matchKinds": [
+       "SELLER_NOT_TITLE_HOLDER"
+      ],
+      "matches": [
+       {
+        "key": "SELLER_NOT_TITLE_HOLDER:6afd5938cb73743928a01ea6:6b07b6920691122c93bf5d57",
+        "kind": "SELLER_NOT_TITLE_HOLDER",
+        "summary": "The seller on this deal, Mohamed Hassan Abdi, does not hold the title of unit 104: the chain's current owner is Hamar Homes (owner 1).",
+        "detail": {
+         "sellerPersonId": "6afd5938cb73743928a01ea6",
+         "currentOwner": {
+          "titleLinkId": "6b07b6920691122c93bf5d57",
+          "sequence": 1,
+          "personId": "72103b06701951470d1fdc5d",
+          "relinquishedOn": null
+         }
+        },
+        "counterpart": {
+         "unitId": "6afd5938cb73743928a01eb7",
+         "unitNumber": "104",
+         "titleChainId": "6b07b6920691122c93bf5d4a",
+         "deals": []
+        }
+       }
+      ],
+      "record": {
+       "raisedAt": "2026-11-26T04:33:25.587Z",
+       "thisSale": {
+        "dealId": "6b07b6940691122c93bf5d94",
+        "state": "CLOSING",
+        "unitId": "6afd5938cb73743928a01eb7",
+        "unitNumber": "104",
+        "buyer": {
+         "personId": "6afd5938cb73743928a01ebf",
+         "name": "Abdikarim Yusuf Hersi",
+         "identityNumbers": []
+        },
+        "seller": {
+         "personId": "72103b06701951470d1fdc5d",
+         "name": "Hamar Homes",
+         "identityNumbers": []
+        },
+        "chain": {
+         "titleChainId": "6b07b6920691122c93bf5d4a",
+         "unitId": "6afd5938cb73743928a01eb7",
+         "unitNumber": "104",
+         "plotNumber": "BKR-104",
+         "parcelNumber": "P-20417",
+         "plotDescription": null,
+         "coordinates": {
+          "latitude": 2.04388,
+          "longitude": 45.31807,
+          "accuracyM": 5.25
+         },
+         "address": null,
+         "owners": [
+          {
+           "sequence": 1,
+           "personId": "72103b06701951470d1fdc5d",
+           "name": "Hamar Homes",
+           "identityNumbers": [],
+           "acquiredOn": "2021-09-01T00:00:00.000Z",
+           "relinquishedOn": null
+          }
+         ],
+         "completenessScore": 40
+        }
+       },
+       "matches": [
+        {
+         "key": "SELLER_NOT_TITLE_HOLDER:6afd5938cb73743928a01ea6:6b07b6920691122c93bf5d57",
+         "kind": "SELLER_NOT_TITLE_HOLDER",
+         "summary": "The seller on this deal, Mohamed Hassan Abdi, does not hold the title of unit 104: the chain's current owner is Hamar Homes (owner 1).",
+         "detail": {
+          "sellerPersonId": "6afd5938cb73743928a01ea6",
+          "currentOwner": {
+           "titleLinkId": "6b07b6920691122c93bf5d57",
+           "sequence": 1,
+           "personId": "72103b06701951470d1fdc5d",
+           "relinquishedOn": null
+          }
+         },
+         "counterpart": {
+          "unitId": "6afd5938cb73743928a01eb7",
+          "unitNumber": "104",
+          "titleChainId": "6b07b6920691122c93bf5d4a",
+          "deals": []
+         }
+        }
+       ],
+       "counterparts": [
+        {
+         "unitId": "6afd5938cb73743928a01eb7",
+         "unitNumber": "104",
+         "chain": {
+          "titleChainId": "6b07b6920691122c93bf5d4a",
+          "unitId": "6afd5938cb73743928a01eb7",
+          "unitNumber": "104",
+          "plotNumber": "BKR-104",
+          "parcelNumber": "P-20417",
+          "plotDescription": null,
+          "coordinates": {
+           "latitude": 2.04388,
+           "longitude": 45.31807,
+           "accuracyM": 5.25
+          },
+          "address": null,
+          "owners": [
+           {
+            "sequence": 1,
+            "personId": "72103b06701951470d1fdc5d",
+            "name": "Hamar Homes",
+            "identityNumbers": [],
+            "acquiredOn": "2021-09-01T00:00:00.000Z",
+            "relinquishedOn": null
+           }
+          ],
+          "completenessScore": 40
+         },
+         "deals": []
+        }
+       ]
+      },
+      "raisedAt": "2026-11-26T04:33:25.591Z",
+      "raisedByUserId": "6afd5935cb73743928a01de5",
+      "resolution": null,
+      "resolutionNote": null,
+      "resolvedOn": null,
+      "resolvedAt": null,
+      "resolvedByUserId": null,
+      "resolvedByPersonId": null
+     },
+     "holds": [
+      {
+       "id": "6b07b6950691122c93bf5da0",
+       "companyId": "6afd5935cb73743928a01de2",
+       "dealId": "6b07b6940691122c93bf5d94",
+       "unitId": "6afd5938cb73743928a01eb7",
+       "titleChainId": "6b07b6920691122c93bf5d4a",
+       "status": "OPEN",
+       "fingerprint": "f1214a971b10d3fd68f99066bf9ab42f353c1884af1bbb638797e89ffad8b81c",
+       "matchKinds": [
+        "SELLER_NOT_TITLE_HOLDER"
+       ],
+       "matches": [
+        {
+         "key": "SELLER_NOT_TITLE_HOLDER:6afd5938cb73743928a01ea6:6b07b6920691122c93bf5d57",
+         "kind": "SELLER_NOT_TITLE_HOLDER",
+         "summary": "The seller on this deal, Mohamed Hassan Abdi, does not hold the title of unit 104: the chain's current owner is Hamar Homes (owner 1).",
+         "detail": {
+          "sellerPersonId": "6afd5938cb73743928a01ea6",
+          "currentOwner": {
+           "titleLinkId": "6b07b6920691122c93bf5d57",
+           "sequence": 1,
+           "personId": "72103b06701951470d1fdc5d",
+           "relinquishedOn": null
+          }
+         },
+         "counterpart": {
+          "unitId": "6afd5938cb73743928a01eb7",
+          "unitNumber": "104",
+          "titleChainId": "6b07b6920691122c93bf5d4a",
+          "deals": []
+         }
+        }
+       ],
+       "record": {
+        "raisedAt": "2026-11-26T04:33:25.587Z",
+        "thisSale": {
+         "dealId": "6b07b6940691122c93bf5d94",
+         "state": "CLOSING",
+         "unitId": "6afd5938cb73743928a01eb7",
+         "unitNumber": "104",
+         "buyer": {
+          "personId": "6afd5938cb73743928a01ebf",
+          "name": "Abdikarim Yusuf Hersi",
+          "identityNumbers": []
+         },
+         "seller": {
+          "personId": "72103b06701951470d1fdc5d",
+          "name": "Hamar Homes",
+          "identityNumbers": []
+         },
+         "chain": {
+          "titleChainId": "6b07b6920691122c93bf5d4a",
+          "unitId": "6afd5938cb73743928a01eb7",
+          "unitNumber": "104",
+          "plotNumber": "BKR-104",
+          "parcelNumber": "P-20417",
+          "plotDescription": null,
+          "coordinates": {
+           "latitude": 2.04388,
+           "longitude": 45.31807,
+           "accuracyM": 5.25
+          },
+          "address": null,
+          "owners": [
+           {
+            "sequence": 1,
+            "personId": "72103b06701951470d1fdc5d",
+            "name": "Hamar Homes",
+            "identityNumbers": [],
+            "acquiredOn": "2021-09-01T00:00:00.000Z",
+            "relinquishedOn": null
+           }
+          ],
+          "completenessScore": 40
+         }
+        },
+        "matches": [
+         {
+          "key": "SELLER_NOT_TITLE_HOLDER:6afd5938cb73743928a01ea6:6b07b6920691122c93bf5d57",
+          "kind": "SELLER_NOT_TITLE_HOLDER",
+          "summary": "The seller on this deal, Mohamed Hassan Abdi, does not hold the title of unit 104: the chain's current owner is Hamar Homes (owner 1).",
+          "detail": {
+           "sellerPersonId": "6afd5938cb73743928a01ea6",
+           "currentOwner": {
+            "titleLinkId": "6b07b6920691122c93bf5d57",
+            "sequence": 1,
+            "personId": "72103b06701951470d1fdc5d",
+            "relinquishedOn": null
+           }
+          },
+          "counterpart": {
+           "unitId": "6afd5938cb73743928a01eb7",
+           "unitNumber": "104",
+           "titleChainId": "6b07b6920691122c93bf5d4a",
+           "deals": []
+          }
+         }
+        ],
+        "counterparts": [
+         {
+          "unitId": "6afd5938cb73743928a01eb7",
+          "unitNumber": "104",
+          "chain": {
+           "titleChainId": "6b07b6920691122c93bf5d4a",
+           "unitId": "6afd5938cb73743928a01eb7",
+           "unitNumber": "104",
+           "plotNumber": "BKR-104",
+           "parcelNumber": "P-20417",
+           "plotDescription": null,
+           "coordinates": {
+            "latitude": 2.04388,
+            "longitude": 45.31807,
+            "accuracyM": 5.25
+           },
+           "address": null,
+           "owners": [
+            {
+             "sequence": 1,
+             "personId": "72103b06701951470d1fdc5d",
+             "name": "Hamar Homes",
+             "identityNumbers": [],
+             "acquiredOn": "2021-09-01T00:00:00.000Z",
+             "relinquishedOn": null
+            }
+           ],
+           "completenessScore": 40
+          },
+          "deals": []
+         }
+        ]
+       },
+       "raisedAt": "2026-11-26T04:33:25.591Z",
+       "raisedByUserId": "6afd5935cb73743928a01de5",
+       "resolution": null,
+       "resolutionNote": null,
+       "resolvedOn": null,
+       "resolvedAt": null,
+       "resolvedByUserId": null,
+       "resolvedByPersonId": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "n": 53,
+   "label": "pdf settings saved (a CompanyPdfSettings row now exists)",
+   "method": "PUT",
+   "path": "/api/v1/admin/settings/pdf",
+   "body": {
+    "pdfBrandColor": "#0e7490",
+    "pdfAccentColor": "#7c3aed",
+    "pdfFooterText": "Hamar Homes - thank you for your payment",
+    "pdfBankDetails": "Salaam Bank, A/C 0012-334455-01, USD. Late fee after the 5th: $25.00",
+    "pdfShowBankDetails": true,
+    "pdfTaxId": "TIN-778-201",
+    "pdfShowTaxId": true,
+    "pdfSubtitle": "Property management and sales"
+   },
+   "status": 200,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "settings": {
+      "id": "6b07b6950691122c93bf5da2",
+      "pdfBrandColor": "#0e7490",
+      "pdfAccentColor": "#7c3aed",
+      "pdfHeaderLogoUrl": null,
+      "pdfLogoWidth": 56,
+      "pdfLogoHeight": 56,
+      "pdfSubtitle": "Property management and sales",
+      "pdfShowSubtitle": true,
+      "pdfCompanyName": null,
+      "pdfContactPhone": null,
+      "pdfContactPhoneAlt": null,
+      "pdfContactEmail": null,
+      "pdfContactAddress": null,
+      "pdfWebsite": null,
+      "pdfTaxId": "TIN-778-201",
+      "pdfFooterText": "Hamar Homes - thank you for your payment",
+      "pdfBankDetails": "Salaam Bank, A/C 0012-334455-01, USD. Late fee after the 5th: $25.00",
+      "pdfShowLogo": true,
+      "pdfShowQrCode": false,
+      "pdfShowBankDetails": true,
+      "pdfShowFooterContact": true,
+      "pdfShowTaxId": true,
+      "pdfShowWebsite": true,
+      "pdfShowPaidStamp": true,
+      "createdAt": "2026-11-26T04:33:25.651Z",
+      "updatedAt": "2026-11-26T04:33:25.668Z",
+      "companyId": "6afd5935cb73743928a01de2"
+     },
+     "effective": {
+      "companyName": "Hamar Homes",
+      "logoUrl": null,
+      "brandColor": "#0e7490",
+      "accentColor": "#7c3aed",
+      "contact": {
+       "phone": "+252616666886",
+       "phoneAlt": null,
+       "email": "info@hamarhomes.test",
+       "address": "Maka Al-Mukarama Road, Hodan, Mogadishu",
+       "website": null
+      },
+      "taxId": "TIN-778-201",
+      "registrationNumber": null,
+      "footerText": "Hamar Homes - thank you for your payment",
+      "bankDetails": "Salaam Bank, A/C 0012-334455-01, USD. Late fee after the 5th: $25.00",
+      "subtitle": "Property management and sales",
+      "show": {
+       "logo": true,
+       "qrCode": false,
+       "bankDetails": true,
+       "footerContact": true,
+       "taxId": true,
+       "website": true,
+       "paidStamp": true,
+       "subtitle": true
+      },
+      "currency": "USD",
+      "logoWidth": 56,
+      "logoHeight": 56
+     },
+     "isPersisted": true
+    }
+   }
+  },
+  {
+   "n": 54,
+   "label": "automation settings changed",
+   "method": "PUT",
+   "path": "/api/v1/admin/settings/automation",
+   "body": {
+    "rentReminderDays": [
+     10,
+     5,
+     2
+    ],
+    "maintenanceIdleHours": 36,
+    "invoiceDueDay": 7
+   },
+   "status": 200,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "automationEnabled": true,
+     "rentReminderDays": [
+      10,
+      5,
+      2
+     ],
+     "leaseExpiryReminderDays": [
+      60,
+      30,
+      7
+     ],
+     "maintenanceIdleHours": 36,
+     "emailChannelEnabled": false,
+     "smsChannelEnabled": false,
+     "autoInvoiceEnabled": false,
+     "autoInvoiceDayOfMonth": 1,
+     "autoInvoiceHour": 2,
+     "billingPeriodStandard": "LEASE_MONTHS",
+     "invoiceDueDay": 7,
+     "timezone": "Africa/Mogadishu"
+    }
+   }
+  },
+  {
+   "n": 55,
+   "label": "lease terms changed",
+   "method": "PUT",
+   "path": "/api/v1/admin/settings/lease-terms",
+   "body": {
+    "minimumLeaseLength": 3,
+    "minimumLeaseUnit": "MONTHS"
+   },
+   "status": 200,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "minimumLeaseLength": 3,
+     "minimumLeaseUnit": "MONTHS",
+     "description": "The shortest lease, in whole months; rent is billed monthly."
+    }
+   }
+  },
+  {
+   "n": 56,
+   "label": "notification settings changed",
+   "method": "PUT",
+   "path": "/api/v1/admin/settings/notifications",
+   "body": {
+    "maintenanceAlertsEnabled": false
+   },
+   "status": 200,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6afd5935cb73743928a01de4",
+     "maintenanceAlertsEnabled": false
+    }
+   }
+  },
+  {
+   "n": 57,
+   "label": "a demo message scheduled for 2027",
+   "method": "POST",
+   "path": "/api/v1/admin/settings/job-demo",
+   "body": {
+    "scheduledAt": "2027-01-15T09:00:00.000Z",
+    "emailTo": "ahmed@gmail.com",
+    "whatsappTo": "+252616666886",
+    "message": "Rent of $450.00 is due on the 5th"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "message": "Demo send scheduled. The background job will deliver it when due (checks every minute).",
+    "data": {
+     "id": "6b07b6950691122c93bf5da3",
+     "companyId": "6afd5935cb73743928a01de2",
+     "scheduledAt": "2027-01-15T09:00:00.000Z",
+     "message": "Rent of $450.00 is due on the 5th",
+     "emailTo": "ahmed@gmail.com",
+     "whatsappTo": "+252616666886",
+     "status": "PENDING",
+     "error": null,
+     "createdById": "6afd5935cb73743928a01de5",
+     "createdAt": "2026-11-26T04:33:25.844Z",
+     "sentAt": null
+    }
+   }
+  },
+  {
+   "n": 58,
+   "label": "a company email template created",
+   "method": "POST",
+   "path": "/api/v1/admin/settings/email-templates",
+   "body": {
+    "name": "Deposit received",
+    "type": "RECEIPT",
+    "subject": "We received your deposit of {{amount}}",
+    "htmlBody": "<p>Dear {{tenantName}}, we received {{amount}} on {{date}}. A late fee of $25.00 applies after the 5th.</p>"
+   },
+   "status": 201,
+   "expected": [
+    200,
+    201
+   ],
+   "ok": true,
+   "answer": {
+    "success": true,
+    "data": {
+     "id": "6b07b6950691122c93bf5da4",
+     "companyId": "6afd5935cb73743928a01de2",
+     "name": "Deposit received",
+     "type": "RECEIPT",
+     "subject": "We received your deposit of {{amount}}",
+     "htmlBody": "<p>Dear {{tenantName}}, we received {{amount}} on {{date}}. A late fee of $25.00 applies after the 5th.</p>",
+     "isDefault": false,
+     "isActive": false,
+     "createdAt": "2026-11-26T04:33:25.874Z",
+     "updatedAt": "2026-11-26T04:33:25.874Z"
+    },
+    "message": "Email template created"
+   }
+  }
+ ]
+}
