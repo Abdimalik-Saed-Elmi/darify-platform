@@ -57,11 +57,36 @@ try {
 if (!docs.length) emit(2, `no documents found in ${REF}, so the gate would pass vacuously`);
 
 /*
- * A CLAIM. "144 read routes compared", "61 routes compared", "compared 27 of 27". The pattern is a
- * sample and it is written down as one: it finds claims phrased the way this project phrases them,
- * and a claim phrased some other way is invisible to it. That is a known limit, not a silent one.
+ * A CLAIM, AND THE PATTERN IS A SAMPLE - WHICH BIT THIS GATE WITHIN THE HOUR.
+ *
+ * The first version matched only the phrasings I had written myself: "144 read routes compared",
+ * "61 routes compared", "compared 27 of 27". The first two lanes this gate was built to govern
+ * both wrote something else - "23 compared, 13 identical, 10 to a reviewer" and "m2-hrm-branches:
+ * 28 compared" - and the gate WAS BLIND TO BOTH. It reported nothing about the only two claims
+ * that mattered that day. A gate that cannot see the claim it exists for is worse than no gate,
+ * because it answers.
+ *
+ * So the alternatives below were written FROM the phrasings real lanes used, and the prover
+ * carries those exact strings as cases. It is still a sample. The robust form keys off a
+ * structured claim - a lane's own summary.json naming its report - and that is the next step,
+ * not a replacement done quietly here.
  */
-const CLAIM = /(\d{2,4})\s+(?:read\s+)?routes?\s+compared|compared\s+(\d{2,4})\s+(?:read\s+)?routes?|(\d{2,4})\s+of\s+\d{2,4}\s+compared/gi;
+const CLAIM = new RegExp(
+  [
+    // "144 read routes compared", "61 routes compared"
+    String.raw`(\d{2,4})\s+(?:read\s+)?routes?\s+compared`,
+    // "compared 27 read routes"
+    String.raw`compared\s+(\d{2,4})\s+(?:read\s+)?routes?`,
+    // "23 of 23 compared", "routes compared 23 of 23", "compared 23 of 23"
+    String.raw`(\d{2,4})\s+of\s+\d{2,4}\s+compared`,
+    String.raw`compared[^\S\r\n]*[:|]?[^\S\r\n]*(\d{2,4})\s+of\s+\d{2,4}`,
+    // "23 compared", "28 compared" - a heading or a table cell, which is how lanes write it
+    String.raw`(\d{2,4})\s+compared\b`,
+    // "routes compared | 23" - a table row
+    String.raw`routes?\s+compared\s*\|\s*\**\s*(\d{2,4})`,
+  ].join("|"),
+  "gi",
+);
 const REPORT_PATH = /\b((?:[\w.\-]+\/)+[\w.\-]*(?:comparator-report|comparator_report)[\w.\-]*\.json)\b/g;
 
 const inRef = (p) => { try { git("cat-file", "-e", `${REF}:${p}`); return true; } catch { return false; } };
@@ -71,7 +96,10 @@ let claimsFound = 0, claimsBacked = 0;
 for (const doc of docs) {
   let text;
   try { text = git("show", `${REF}:${doc}`); } catch { continue; }
-  const claims = [...text.matchAll(CLAIM)].map((m) => ({ n: Number(m[1] ?? m[2] ?? m[3]), text: m[0] }));
+  const claims = [...text.matchAll(CLAIM)].map((m) => ({
+    n: Number(m.slice(1).find((g) => g !== undefined)),
+    text: m[0],
+  }));
   if (!claims.length) continue;
   // A claim of fewer than 10 routes is a sentence about one lane's handful, not a coverage claim.
   const real = claims.filter((c) => c.n >= 10);
