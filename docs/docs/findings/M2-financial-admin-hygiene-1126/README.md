@@ -33,7 +33,7 @@ produces, and it is not what was recorded on 25 Nov.
    (40 moved classes = 38 of the 39 above + these two; the 39th had not moved and keeps its sha.)
 3. **`GET /invoices/kpis /data/amountOutstanding` REMOVED - it matched nothing.** See below.
 
-No class added. No keyPattern changed. The other 45 classes are byte-identical.
+No class added. No keyPattern changed. The other 44 classes are byte-identical (86 before: 41 touched, 1 removed, 44 untouched).
 
 **The cause is measured per member** - `scripts/m2/prove-a-different-page-is-a-tie.mjs`,
 `prove-a-different-page-is-a-tie.json`, PASS exit 0:
