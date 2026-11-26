@@ -1,0 +1,69 @@
+{
+ "name": "manager hassan.manager@hamarhomes.test: report of Waberi Heights",
+ "url": "/api/v1/manager/buildings/c0sr0zdwihfk8kfe9u4a5f9al/report",
+ "status": 200,
+ "body": {
+  "success": true,
+  "data": {
+   "branch": {
+    "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+    "name": "Waberi Heights",
+    "buildingKind": "RESIDENTIAL",
+    "floors": 3,
+    "isHeadOffice": false,
+    "isActive": true,
+    "address": "Airport Road, Waberi",
+    "city": "Mogadishu",
+    "country": "Somalia",
+    "phone": "+252616666886",
+    "email": null
+   },
+   "building": {
+    "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+    "name": "Waberi Heights",
+    "buildingKind": "RESIDENTIAL",
+    "floors": 3,
+    "isHeadOffice": false,
+    "isActive": true,
+    "address": "Airport Road, Waberi",
+    "city": "Mogadishu",
+    "country": "Somalia",
+    "phone": "+252616666886",
+    "email": null
+   },
+   "metrics": {
+    "totalUsers": 1,
+    "activeUsers": 1,
+    "usersByRole": {
+     "GLOBAL_ADMIN": 0,
+     "ADMIN": 0,
+     "MANAGER": 1,
+     "PROPERTY_OWNER": 0,
+     "TENANT": 0
+    },
+    "totalUnits": 14,
+    "unitsByStatus": {
+     "AVAILABLE": 6,
+     "OCCUPIED": 8
+    },
+    "unitsByOccupancy": {
+     "rented": 8,
+     "ownerOccupied": 0,
+     "vacant": 6
+    },
+    "occupancyRate": 0.571,
+    "maintenanceTotal": 1,
+    "maintenanceOpen": 1,
+    "leasesActive": 8,
+    "rentCollectedMTD": 13207,
+    "rentExpectedMTD": 14025.1,
+    "collectionRateMTD": 0.9417,
+    "outstanding": 818.1,
+    "overdueCount": 8,
+    "overdueAmount": 3128.1
+   },
+   "createdAt": "2026-11-18T07:52:22.738Z",
+   "updatedAt": "2026-11-18T07:52:22.738Z"
+  }
+ }
+}

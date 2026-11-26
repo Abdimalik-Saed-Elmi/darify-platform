@@ -1,0 +1,69 @@
+{
+ "name": "manager sahra.manager@hamarhomes.test: report of Bakara Plaza",
+ "url": "/api/v1/manager/buildings/6afd5936cb73743928a01e2f/report",
+ "status": 200,
+ "body": {
+  "success": true,
+  "data": {
+   "branch": {
+    "id": "6afd5936cb73743928a01e2f",
+    "name": "Bakara Plaza",
+    "buildingKind": "MIXED_USE",
+    "floors": 3,
+    "isHeadOffice": false,
+    "isActive": true,
+    "address": "Bakaara Market, Hawl Wadaag",
+    "city": "Mogadishu",
+    "country": "Somalia",
+    "phone": "+252616666886",
+    "email": null
+   },
+   "building": {
+    "id": "6afd5936cb73743928a01e2f",
+    "name": "Bakara Plaza",
+    "buildingKind": "MIXED_USE",
+    "floors": 3,
+    "isHeadOffice": false,
+    "isActive": true,
+    "address": "Bakaara Market, Hawl Wadaag",
+    "city": "Mogadishu",
+    "country": "Somalia",
+    "phone": "+252616666886",
+    "email": null
+   },
+   "metrics": {
+    "totalUsers": 1,
+    "activeUsers": 1,
+    "usersByRole": {
+     "GLOBAL_ADMIN": 0,
+     "ADMIN": 0,
+     "MANAGER": 1,
+     "PROPERTY_OWNER": 0,
+     "TENANT": 0
+    },
+    "totalUnits": 12,
+    "unitsByStatus": {
+     "AVAILABLE": 2,
+     "OCCUPIED": 10
+    },
+    "unitsByOccupancy": {
+     "rented": 10,
+     "ownerOccupied": 0,
+     "vacant": 2
+    },
+    "occupancyRate": 0.833,
+    "maintenanceTotal": 1,
+    "maintenanceOpen": 1,
+    "leasesActive": 10,
+    "rentCollectedMTD": 17889.5,
+    "rentExpectedMTD": 20103.5,
+    "collectionRateMTD": 0.8899,
+    "outstanding": 2214,
+    "overdueCount": 11,
+    "overdueAmount": 5024
+   },
+   "createdAt": "2026-11-18T07:52:22.729Z",
+   "updatedAt": "2026-11-18T07:52:22.729Z"
+  }
+ }
+}

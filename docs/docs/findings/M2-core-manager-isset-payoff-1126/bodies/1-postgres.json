@@ -1,0 +1,69 @@
+{
+ "name": "manager hassan.manager@hamarhomes.test: report of Hodan Towers",
+ "url": "/api/v1/manager/buildings/ccsdk4irfywguvtb4sv7rt9ro/report",
+ "status": 200,
+ "body": {
+  "success": true,
+  "data": {
+   "branch": {
+    "id": "ccsdk4irfywguvtb4sv7rt9ro",
+    "name": "Hodan Towers",
+    "buildingKind": "RESIDENTIAL",
+    "floors": 4,
+    "isHeadOffice": true,
+    "isActive": true,
+    "address": "Maka Al-Mukarama Road, Hodan",
+    "city": "Mogadishu",
+    "country": "Somalia",
+    "phone": "+252616666886",
+    "email": null
+   },
+   "building": {
+    "id": "ccsdk4irfywguvtb4sv7rt9ro",
+    "name": "Hodan Towers",
+    "buildingKind": "RESIDENTIAL",
+    "floors": 4,
+    "isHeadOffice": true,
+    "isActive": true,
+    "address": "Maka Al-Mukarama Road, Hodan",
+    "city": "Mogadishu",
+    "country": "Somalia",
+    "phone": "+252616666886",
+    "email": null
+   },
+   "metrics": {
+    "totalUsers": 1,
+    "activeUsers": 1,
+    "usersByRole": {
+     "GLOBAL_ADMIN": 0,
+     "ADMIN": 0,
+     "MANAGER": 1,
+     "PROPERTY_OWNER": 0,
+     "TENANT": 0
+    },
+    "totalUnits": 16,
+    "unitsByStatus": {
+     "AVAILABLE": 2,
+     "OCCUPIED": 14
+    },
+    "unitsByOccupancy": {
+     "rented": 14,
+     "ownerOccupied": 0,
+     "vacant": 2
+    },
+    "occupancyRate": 0.875,
+    "maintenanceTotal": 2,
+    "maintenanceOpen": 1,
+    "leasesActive": 14,
+    "rentCollectedMTD": 27180.8,
+    "rentExpectedMTD": 28961,
+    "collectionRateMTD": 0.9385,
+    "outstanding": 1780.2,
+    "overdueCount": 14,
+    "overdueAmount": 6500.2
+   },
+   "createdAt": "2026-11-18T07:52:22.722Z",
+   "updatedAt": "2026-11-18T07:52:22.722Z"
+  }
+ }
+}

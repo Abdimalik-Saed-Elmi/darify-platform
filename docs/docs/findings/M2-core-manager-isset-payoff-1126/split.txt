@@ -1,0 +1,31 @@
+PASS 2026-11-26T16:20:49.697Z routes 27 comparisons 400 diffs 1027 {"unexpected":0,"stale":0,"changed":0,"unhashed":0,"classesChanged":0,"classesStale":0,"classesDeclared":40} coverage true staleRules 0
+PASS 2026-11-26T16:22:11.667Z routes 27 comparisons 400 diffs 1027 {"unexpected":0,"stale":0,"changed":0,"unhashed":0,"classesChanged":0,"classesStale":0,"classesDeclared":40} coverage true staleRules 0
+run1 and run2 hold the SAME differences by key and content: true
+UNEXPECTED by request: {}
+DIFFERS   /api/v1/manager/buildings  [200/200 x4]  differences=6  declared: /data/[]/legacyId
+DIFFERS   /api/v1/manager/buildings/:buildingId  [200/200 x3]  differences=3  declared: /data/legacyId
+DIFFERS   /api/v1/manager/buildings/:buildingId/location  [200/404 x3]  differences=15  declared: /(http status), /code, /data, /error, /success
+DIFFERS   /api/v1/manager/buildings/:buildingId/maintenance-requests  [200/200 x3]  differences=4  declared: /data/[]/legacyId
+DIFFERS   /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId  [200/200 x4]  differences=4  declared: /data/legacyId
+IDENTICAL /api/v1/manager/buildings/:buildingId/report  [200/200 x3]  differences=0
+DIFFERS   /api/v1/manager/buildings/:buildingId/units  [200/200 x3]  differences=42  declared: /data/[]/legacyId
+DIFFERS   /api/v1/manager/buildings/:buildingId/units/:unitId  [200/200 x42]  differences=42  declared: /data/legacyId
+IDENTICAL /api/v1/manager/owners  [200/200 x2]  differences=0
+DIFFERS   /api/v1/manager/owners/:ownerId  [200/200 x14]  differences=96  declared: /data/ownerships/[]/legacyId
+DIFFERS   /api/v1/manager/owners/:ownerId/ledger  [200/200 x14]  differences=270  declared: /data/transactions/[]/legacyId
+IDENTICAL /api/v1/manager/owners/:ownerId/summary  [200/200 x14]  differences=0
+IDENTICAL /api/v1/manager/owners/:ownerId/units  [200/200 x14]  differences=0
+DIFFERS   /api/v1/manager/units  [200/200 x2]  differences=43  declared: /data/(order), /data/[]/legacyId
+DIFFERS   /api/v1/manager/units-of-measure  [200/500 x2]  differences=8  declared: /(http status), /data, /error, /success
+DIFFERS   /api/v1/manager/units/:unitId  [200/200 x42]  differences=42  declared: /data/legacyId
+DIFFERS   /api/v1/manager/units/:unitId/assignment  [200/200 x40, 500/500 x2]  differences=170  declared: /data/ledgerTransactions/[]/legacyId
+IDENTICAL /api/v1/manager/units/:unitId/fee-settings  [500/500 x38, 200/200 x4]  differences=0
+DIFFERS   /api/v1/manager/units/:unitId/leases  [200/200 x42]  differences=96  declared: /data/[]/legacyId, /data/[]/tenants/[]/companyId, /data/[]/tenants/[]/legacyId
+DIFFERS   /api/v1/manager/units/:unitId/ownerships  [200/200 x42]  differences=40  declared: /data/[]/legacyId
+DIFFERS   /api/v1/property-owner/units  [200/200 x7]  differences=84  declared: /data/[]/legacyId, /data/[]/unit/legacyId
+DIFFERS   /api/v1/property-owner/units/:unitId  [200/200 x44, 404/404 x4]  differences=44  declared: /data/unit/legacyId
+DIFFERS   /api/v1/utility/my-companies  [200/500 x1]  differences=4  declared: /(http status), /data, /error, /success
+DIFFERS   /api/v1/utility/occupied-units  [403/500 x1]  differences=2  declared: /(http status), /error
+DIFFERS   /api/v1/utility/units/:unitId/billing-context  [403/500 x2]  differences=4  declared: /(http status), /error
+DIFFERS   /api/v1/utility/units/:unitId/pending-bills  [403/500 x2]  differences=4  declared: /(http status), /error
+DIFFERS   /api/v1/utility/units/:unitId/statement-reminder-context  [403/500 x2]  differences=4  declared: /(http status), /error
