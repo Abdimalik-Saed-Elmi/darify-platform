@@ -1,0 +1,43 @@
+{
+  "probe": "was-the-plan-smaller",
+  "takenAt": "2026-11-26T03:39:22.231Z",
+  "recordedIndividualDifferences": 0,
+  "classesInFile": 47,
+  "classesClaimingSomething": 47,
+  "classesMatchingRecordedSha": 44,
+  "matchedClassesMentioningAbdirahman": 5,
+  "matchedClassesMentioningKhadija": 5,
+  "examplesWithAbdirahman": [
+    {
+      "class": "GET /api/v1/manager/owners/:ownerId /data/ownerships/[]/legacyId",
+      "abdirahmanMembers": 32,
+      "totalMembers": 96,
+      "firstKey": "GET /api/v1/manager/owners/:ownerId | manager hassan.manager@hamarhomes.test: owner abdirahman.owner@hamarhomes.test | /data/ownerships/0/legacyId"
+    },
+    {
+      "class": "GET /api/v1/manager/owners/:ownerId/ledger /data/transactions/[]/legacyId",
+      "abdirahmanMembers": 100,
+      "totalMembers": 270,
+      "firstKey": "GET /api/v1/manager/owners/:ownerId/ledger | manager hassan.manager@hamarhomes.test: ledger of owner abdirahman.owner@hamarhomes.test | /data/transactions/0/legacyId"
+    },
+    {
+      "class": "GET /api/v1/property-owner/units /data/[]/legacyId",
+      "abdirahmanMembers": 16,
+      "totalMembers": 42,
+      "firstKey": "GET /api/v1/property-owner/units | owner abdirahman.owner@hamarhomes.test: his own units | /data/0/legacyId"
+    },
+    {
+      "class": "GET /api/v1/property-owner/units /data/[]/unit/legacyId",
+      "abdirahmanMembers": 16,
+      "totalMembers": 42,
+      "firstKey": "GET /api/v1/property-owner/units | owner abdirahman.owner@hamarhomes.test: his own units | /data/0/unit/legacyId"
+    },
+    {
+      "class": "GET /api/v1/property-owner/units/:unitId /data/unit/legacyId",
+      "abdirahmanMembers": 16,
+      "totalMembers": 44,
+      "firstKey": "GET /api/v1/property-owner/units/:unitId | owner abdirahman.owner@hamarhomes.test: his unit 6afd5936cb73743928a01e31 | /data/unit/legacyId"
+    }
+  ],
+  "verdictOfTheProbe": "EXPLANATION 1 IS OUT: abdirahman.owner is a member of classes whose recorded membersSha still matches, so he WAS in the request plan when the file was recorded."
+}

@@ -1,0 +1,12 @@
+as wanted  clean: both routes compared, one identical 2xx, one declared
+as wanted  no reports at all: every route UNREACHED, the run is still sound
+as wanted  a lane whose own verdict is FAIL is refused
+as wanted  two lanes claiming the same route is refused, so coverage cannot read high
+as wanted  a route the inventory does not own is refused, and is never counted
+as wanted  served with NO request counts UNREACHED, not compared
+as wanted  an inventory whose totals.reads disagrees with its own paths is refused
+as wanted  identical but a MATCHED 500 is not reviewer-free
+as wanted  a group with some routes compared reads SAMPLED while another reads UNTOUCHED
+
+# 9 of 9 as wanted  verdict PASS
+# report C:\Users\hp\AppData\Local\Temp\m2-coverage-all-groups-prove.json

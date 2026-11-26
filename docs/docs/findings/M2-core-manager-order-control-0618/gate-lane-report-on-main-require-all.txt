@@ -1,0 +1,7 @@
+# gate m2-lane-report-committed  verdict FAIL  every claim backed: NO
+# 1 published claim(s) - 0 with a committed report - 1 WITHOUT (0 exempt with a reason, 1 refused)
+# 0 tracked comparator report(s), 0 well-formed
+lane|claim|declared classes|over routes|report|verdict|requests|read routes|backed
+m2-core-manager|apps/api/scripts/m2/expected-differences-core-manager.json|47|23|- NONE -|-|-|-|NO
+# PROBLEM claim-without-report: lane m2-core-manager published a coverage claim (apps/api/scripts/m2/expected-differences-core-manager.json, 47 declared class(es) over 23 route(s)) and git holds NO comparator report for it. A declared-differences file names only the routes that DIFFERED: it cannot say how many were compared, how many were identical or how many were unreached. Commit the report, or add a row to lane-report-exemptions.json with the reason
+# report C:\dev\m2-cm-fresh-out\gate-lane-report-on-main-require-all.json

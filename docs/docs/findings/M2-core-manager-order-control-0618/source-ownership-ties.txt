@@ -1,0 +1,17 @@
+source: mongodb://127.0.0.1:27017 database sukaan_b23_test  read-only
+taken: 2026-11-26T03:40:32.602Z
+
+abdirahman.owner@hamarhomes.test
+  created          2026-11-18T07:52:21.808Z
+  ownerships       16
+  distinct startDate 1
+  TIED 2025-08-01T09:00:00.000Z  x16
+
+khadija.owner@hamarhomes.test
+  created          2026-11-18T07:52:21.832Z
+  ownerships       8
+  distinct startDate 2
+  TIED 2025-08-01T09:00:00.000Z  x6
+  TIED 2026-11-01T00:00:00.000Z  x2
+
+Ownership documents in the source: 48

@@ -1,0 +1,62 @@
+{
+  "probe": "recover-recorded-members",
+  "takenAt": "2026-11-26T03:38:08.567Z",
+  "report": "C:/dev/m2-cm-fresh-out/cmp-fresh1/comparator-report.json",
+  "expected": "scripts/m2/expected-differences-core-manager.json",
+  "classes": [
+    {
+      "name": "GET /api/v1/manager/owners/:ownerId /data/ownerships/(order)",
+      "reason": "A LIST WHOSE ORDER BY DOES NOT TOTALLY ORDER IT COMES BACK IN A DIFFERENT ORDER, because the tie is broken by the database's own row order and the migration wrote the rows in a different one. `listOwnershipsForUnit` and the owner reads order by `{ startDate: 'desc' }` alone (src/controller/admin/unit/OwnershipController.ts:63, OwnerController.ts:45, OwnerProfileController.ts:94); khadija.owner's eight ownerships share start dates, so four of the eight swap places. The members are proved identical by resolved identity; only the order of the tied rows differs. IT IS A WEAKER FINDING THAN THE ORDER-BY-AN-ID ONE and the fix is different: the handler never asked for a total order, so the honest readings are either to add a deterministic tie-break (and accept that the old system's order was arbitrary) or to record that the order of tied rows was never part of the contract. It is declared rather than sorted away because an order a handler asked for is part of the answer ADR-018 freezes, and a reader deserves to be told the two systems disagree here even when the disagreement is between two equally arbitrary orders. NEEDS A REVIEWER.",
+      "recordedSha": "ae10a7da8f72f4ed62d8e829838eb33c0c8213c4324d7d339827ea74f714551b",
+      "recordedCount": 2,
+      "foundCount": 4,
+      "foundSha": "face428bf85ffc39b187e355a2fe2c9beed213685e45c25d96f40220c1c0a16e",
+      "searched": 5,
+      "recovered": [
+        "GET /api/v1/manager/owners/:ownerId | manager hassan.manager@hamarhomes.test: owner khadija.owner@hamarhomes.test | /data/ownerships/(order)",
+        "GET /api/v1/manager/owners/:ownerId | manager sahra.manager@hamarhomes.test: owner khadija.owner@hamarhomes.test | /data/ownerships/(order)"
+      ],
+      "notRecovered": [
+        "GET /api/v1/manager/owners/:ownerId | manager hassan.manager@hamarhomes.test: owner abdirahman.owner@hamarhomes.test | /data/ownerships/(order)",
+        "GET /api/v1/manager/owners/:ownerId | manager sahra.manager@hamarhomes.test: owner abdirahman.owner@hamarhomes.test | /data/ownerships/(order)"
+      ]
+    },
+    {
+      "name": "GET /api/v1/manager/owners/:ownerId/ledger /data/ownerships/(order)",
+      "reason": "A LIST WHOSE ORDER BY DOES NOT TOTALLY ORDER IT COMES BACK IN A DIFFERENT ORDER, because the tie is broken by the database's own row order and the migration wrote the rows in a different one. `listOwnershipsForUnit` and the owner reads order by `{ startDate: 'desc' }` alone (src/controller/admin/unit/OwnershipController.ts:63, OwnerController.ts:45, OwnerProfileController.ts:94); khadija.owner's eight ownerships share start dates, so four of the eight swap places. The members are proved identical by resolved identity; only the order of the tied rows differs. IT IS A WEAKER FINDING THAN THE ORDER-BY-AN-ID ONE and the fix is different: the handler never asked for a total order, so the honest readings are either to add a deterministic tie-break (and accept that the old system's order was arbitrary) or to record that the order of tied rows was never part of the contract. It is declared rather than sorted away because an order a handler asked for is part of the answer ADR-018 freezes, and a reader deserves to be told the two systems disagree here even when the disagreement is between two equally arbitrary orders. NEEDS A REVIEWER.",
+      "recordedSha": "1428c79f071314e8e9d310112dae282f3260e403cb21e126ba83ca2cb004f7f5",
+      "recordedCount": 2,
+      "foundCount": 4,
+      "foundSha": "325ec71c3c9202b6230f7a373194f8d8f351471cc47681ef80302a5bd2e5d49e",
+      "searched": 5,
+      "recovered": [
+        "GET /api/v1/manager/owners/:ownerId/ledger | manager hassan.manager@hamarhomes.test: ledger of owner khadija.owner@hamarhomes.test | /data/ownerships/(order)",
+        "GET /api/v1/manager/owners/:ownerId/ledger | manager sahra.manager@hamarhomes.test: ledger of owner khadija.owner@hamarhomes.test | /data/ownerships/(order)"
+      ],
+      "notRecovered": [
+        "GET /api/v1/manager/owners/:ownerId/ledger | manager hassan.manager@hamarhomes.test: ledger of owner abdirahman.owner@hamarhomes.test | /data/ownerships/(order)",
+        "GET /api/v1/manager/owners/:ownerId/ledger | manager sahra.manager@hamarhomes.test: ledger of owner abdirahman.owner@hamarhomes.test | /data/ownerships/(order)"
+      ]
+    },
+    {
+      "name": "GET /api/v1/property-owner/units /data/(order)",
+      "reason": "A LIST WHOSE ORDER BY DOES NOT TOTALLY ORDER IT COMES BACK IN A DIFFERENT ORDER, because the tie is broken by the database's own row order and the migration wrote the rows in a different one. `listOwnershipsForUnit` and the owner reads order by `{ startDate: 'desc' }` alone (src/controller/admin/unit/OwnershipController.ts:63, OwnerController.ts:45, OwnerProfileController.ts:94); khadija.owner's eight ownerships share start dates, so four of the eight swap places. The members are proved identical by resolved identity; only the order of the tied rows differs. IT IS A WEAKER FINDING THAN THE ORDER-BY-AN-ID ONE and the fix is different: the handler never asked for a total order, so the honest readings are either to add a deterministic tie-break (and accept that the old system's order was arbitrary) or to record that the order of tied rows was never part of the contract. It is declared rather than sorted away because an order a handler asked for is part of the answer ADR-018 freezes, and a reader deserves to be told the two systems disagree here even when the disagreement is between two equally arbitrary orders. NEEDS A REVIEWER.",
+      "recordedSha": "4ebc85cc664d8225689d9e434dba12fe03943c2f68cec77267ca25b09fbbbc4f",
+      "recordedCount": 1,
+      "foundCount": 2,
+      "foundSha": "7e846bbb8c35f8ef56cd7f09904eb4d6375238c680b9e16e0727aa5b99d5aeab",
+      "searched": 2,
+      "recovered": [
+        "GET /api/v1/property-owner/units | owner khadija.owner@hamarhomes.test: his own units | /data/(order)"
+      ],
+      "notRecovered": [
+        "GET /api/v1/property-owner/units | owner abdirahman.owner@hamarhomes.test: his own units | /data/(order)"
+      ]
+    }
+  ],
+  "summary": {
+    "classes": 3,
+    "recovered": 3,
+    "unrecovered": 0
+  }
+}
