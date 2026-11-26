@@ -1,0 +1,388 @@
+{
+  "StockBatch.itemId:itemKind": {
+    "SHOP_PRODUCT": {
+      "ids": 6,
+      "nullIds": 0,
+      "homes": {
+        "SaleProduct": 6
+      },
+      "declarable": "SaleProduct"
+    },
+    "SUPPLY": {
+      "ids": 6,
+      "nullIds": 0,
+      "homes": {
+        "InventoryItem": 6
+      },
+      "declarable": "InventoryItem"
+    }
+  },
+  "StockBatchDraw.itemId:itemKind": {
+    "SHOP_PRODUCT": {
+      "ids": 20,
+      "nullIds": 0,
+      "homes": {
+        "SaleProduct": 20
+      },
+      "declarable": "SaleProduct"
+    },
+    "SUPPLY": {
+      "ids": 5,
+      "nullIds": 0,
+      "homes": {
+        "InventoryItem": 5
+      },
+      "declarable": "InventoryItem"
+    }
+  },
+  "StockBatchDraw.sourceId:sourceType": {
+    "SHOP_SALE_LINE": {
+      "ids": 19,
+      "nullIds": 0,
+      "homes": {
+        "PosSaleLineItem": 19
+      },
+      "declarable": "PosSaleLineItem"
+    },
+    "SHOP_SALE_VOID": {
+      "ids": 1,
+      "nullIds": 0,
+      "homes": {
+        "PosSaleLineItem": 1
+      },
+      "declarable": "PosSaleLineItem"
+    },
+    "STOCK_ADJUSTMENT": {
+      "ids": 1,
+      "nullIds": 0,
+      "homes": {
+        "StockAdjustment": 1
+      },
+      "declarable": "StockAdjustment"
+    },
+    "SUPPLY_USAGE": {
+      "ids": 4,
+      "nullIds": 0,
+      "homes": {
+        "InventoryUsage": 4
+      },
+      "declarable": "InventoryUsage"
+    }
+  },
+  "StockAdjustment.itemId:itemKind": {
+    "SUPPLY": {
+      "ids": 2,
+      "nullIds": 0,
+      "homes": {
+        "InventoryItem": 2
+      },
+      "declarable": "InventoryItem"
+    }
+  },
+  "JournalEntry.sourceId:sourceType": {
+    "ADVANCE_RECOVERY": {
+      "ids": 1,
+      "nullIds": 0,
+      "homes": {
+        "PayrollLine": 1
+      },
+      "declarable": "PayrollLine"
+    },
+    "BULK_UTILITY_BILL": {
+      "ids": 18,
+      "nullIds": 0,
+      "homes": {
+        "BulkUtilityBill": 18
+      },
+      "declarable": "BulkUtilityBill"
+    },
+    "BULK_UTILITY_BILL_PAYMENT": {
+      "ids": 12,
+      "nullIds": 0,
+      "homes": {
+        "BulkUtilityBillPayment": 12
+      },
+      "declarable": "BulkUtilityBillPayment"
+    },
+    "EXPENSE": {
+      "ids": 20,
+      "nullIds": 0,
+      "homes": {
+        "Expense": 20
+      },
+      "declarable": "Expense"
+    },
+    "INVOICE": {
+      "ids": 93,
+      "nullIds": 0,
+      "homes": {
+        "Invoice": 93
+      },
+      "declarable": "Invoice"
+    },
+    "OPENING_BALANCES": {
+      "ids": 1,
+      "nullIds": 0,
+      "homes": {
+        "Company+books_repost_guards": 1
+      },
+      "declarable": "NOT DECLARABLE"
+    },
+    "OWNER_INVOICE": {
+      "ids": 19,
+      "nullIds": 0,
+      "homes": {
+        "OwnerInvoice": 19
+      },
+      "declarable": "OwnerInvoice"
+    },
+    "OWNER_INVOICE_PAYMENT": {
+      "ids": 8,
+      "nullIds": 0,
+      "homes": {
+        "OwnerInvoicePayment": 8
+      },
+      "declarable": "OwnerInvoicePayment"
+    },
+    "OWNER_PAYOUT": {
+      "ids": 5,
+      "nullIds": 0,
+      "homes": {
+        "OwnerLedgerTransaction": 5
+      },
+      "declarable": "OwnerLedgerTransaction"
+    },
+    "OWNER_TOP_UP": {
+      "ids": 1,
+      "nullIds": 0,
+      "homes": {
+        "OwnerLedgerTransaction": 1
+      },
+      "declarable": "OwnerLedgerTransaction"
+    },
+    "PAYMENT": {
+      "ids": 90,
+      "nullIds": 0,
+      "homes": {
+        "FinancialPayment": 90
+      },
+      "declarable": "FinancialPayment"
+    },
+    "PAYROLL_LINE": {
+      "ids": 15,
+      "nullIds": 0,
+      "homes": {
+        "PayrollLine": 15
+      },
+      "declarable": "PayrollLine"
+    },
+    "SALARY_ADVANCE": {
+      "ids": 1,
+      "nullIds": 0,
+      "homes": {
+        "SalaryAdvance": 1
+      },
+      "declarable": "SalaryAdvance"
+    },
+    "SHOP_ACCOUNT_PAYMENT": {
+      "ids": 2,
+      "nullIds": 0,
+      "homes": {
+        "PosTenantPayment": 2
+      },
+      "declarable": "PosTenantPayment"
+    },
+    "SHOP_SALE": {
+      "ids": 11,
+      "nullIds": 0,
+      "homes": {
+        "PosSale": 11
+      },
+      "declarable": "PosSale"
+    },
+    "STOCK_ADJUSTMENT": {
+      "ids": 2,
+      "nullIds": 0,
+      "homes": {
+        "StockAdjustment": 2
+      },
+      "declarable": "StockAdjustment"
+    },
+    "STOCK_IN": {
+      "ids": 5,
+      "nullIds": 0,
+      "homes": {
+        "StockBatch": 5
+      },
+      "declarable": "StockBatch"
+    },
+    "SUPPLY_USAGE": {
+      "ids": 4,
+      "nullIds": 0,
+      "homes": {
+        "InventoryUsage": 4
+      },
+      "declarable": "InventoryUsage"
+    },
+    "TRANSFER": {
+      "ids": 3,
+      "nullIds": 0,
+      "homes": {
+        "BankDeposit": 3
+      },
+      "declarable": "BankDeposit"
+    }
+  },
+  "AccountTransaction.referenceId:referenceType": {
+    "BANK_DEPOSIT": {
+      "ids": 6,
+      "nullIds": 0,
+      "homes": {
+        "BankDeposit": 6
+      },
+      "declarable": "BankDeposit"
+    },
+    "BULK_UTILITY_BILL_PAYMENT": {
+      "ids": 12,
+      "nullIds": 0,
+      "homes": {
+        "BulkUtilityBillPayment": 12
+      },
+      "declarable": "BulkUtilityBillPayment"
+    },
+    "EXPENSE": {
+      "ids": 20,
+      "nullIds": 0,
+      "homes": {
+        "Expense": 20
+      },
+      "declarable": "Expense"
+    },
+    "OPENING_BALANCE": {
+      "ids": 4,
+      "nullIds": 0,
+      "homes": {
+        "Account": 4
+      },
+      "declarable": "Account"
+    },
+    "OWNER_INVOICE_PAYMENT": {
+      "ids": 6,
+      "nullIds": 0,
+      "homes": {
+        "OwnerInvoicePayment": 6
+      },
+      "declarable": "OwnerInvoicePayment"
+    },
+    "OWNER_PAYOUT": {
+      "ids": 5,
+      "nullIds": 0,
+      "homes": {
+        "OwnerLedgerTransaction": 5
+      },
+      "declarable": "OwnerLedgerTransaction"
+    },
+    "OWNER_TOP_UP": {
+      "ids": 1,
+      "nullIds": 0,
+      "homes": {
+        "OwnerLedgerTransaction": 1
+      },
+      "declarable": "OwnerLedgerTransaction"
+    },
+    "PAYMENT": {
+      "ids": 90,
+      "nullIds": 0,
+      "homes": {
+        "FinancialPayment": 90
+      },
+      "declarable": "FinancialPayment"
+    },
+    "PAYROLL_LINE": {
+      "ids": 15,
+      "nullIds": 0,
+      "homes": {
+        "PayrollLine": 15
+      },
+      "declarable": "PayrollLine"
+    },
+    "SALARY_ADVANCE": {
+      "ids": 1,
+      "nullIds": 0,
+      "homes": {
+        "SalaryAdvance": 1
+      },
+      "declarable": "SalaryAdvance"
+    },
+    "SHOP_ACCOUNT_PAYMENT": {
+      "ids": 2,
+      "nullIds": 0,
+      "homes": {
+        "PosTenantPayment": 2
+      },
+      "declarable": "PosTenantPayment"
+    },
+    "SHOP_SALE": {
+      "ids": 6,
+      "nullIds": 0,
+      "homes": {
+        "PosSale": 6
+      },
+      "declarable": "PosSale"
+    },
+    "STOCK_IN": {
+      "ids": 5,
+      "nullIds": 0,
+      "homes": {
+        "StockBatch": 5
+      },
+      "declarable": "StockBatch"
+    }
+  },
+  "OwnerLedgerTransaction.referenceId:referenceType": {
+    "EXPENSE": {
+      "ids": 1,
+      "nullIds": 0,
+      "homes": {
+        "Expense": 1
+      },
+      "declarable": "Expense"
+    },
+    "FINANCIAL_PAYMENT": {
+      "ids": 168,
+      "nullIds": 0,
+      "homes": {
+        "FinancialPayment": 168
+      },
+      "declarable": "FinancialPayment"
+    },
+    "OWNER_INVOICE_PAYMENT": {
+      "ids": 2,
+      "nullIds": 0,
+      "homes": {
+        "OwnerInvoicePayment": 2
+      },
+      "declarable": "OwnerInvoicePayment"
+    },
+    "OWNER_PAYOUT": {
+      "ids": 0,
+      "nullIds": 5,
+      "homes": {},
+      "declarable": "no id to measure"
+    },
+    "OWNER_TOP_UP": {
+      "ids": 0,
+      "nullIds": 1,
+      "homes": {},
+      "declarable": "no id to measure"
+    },
+    "SUPPLY_USAGE": {
+      "ids": 1,
+      "nullIds": 0,
+      "homes": {
+        "InventoryUsage": 1
+      },
+      "declarable": "InventoryUsage"
+    }
+  }
+}

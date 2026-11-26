@@ -355,6 +355,19 @@ async function main() {
               if (r) {
                 data[f.name] = r;
               } else {
+                /*
+                 * mustResolve (m2-pos, 26 Nov 2026). The default below carries an unresolved id
+                 * VERBATIM and counts it, which is right for a reference the source left dangling
+                 * and wrong for a NOT NULL stock column: a MongoDB ObjectId in stock_batch.item_id
+                 * is a batch of nothing, and the read answers a silently emptier body. It is also
+                 * what a wrong LOAD ORDER looks like - the target not loaded YET. So a column
+                 * declared mustResolve stops here instead. Absent, nothing changes for any lane.
+                 */
+                if (spec.mustResolve)
+                  throw new Error(
+                    `STOP: ${opaqueKey} (${spec.by}=${kind}) = ${legacyTarget} is declared an id of ${target} and resolves to no loaded row. ` +
+                      `Either the map is wrong for this value or ${target} loads after ${model}.`,
+                  );
                 // The target model IS in the set but this id is not in it: a dangling reference the
                 // source allowed. Carried verbatim and counted, never nulled - the row is real.
                 data[f.name] = value;

@@ -1,0 +1,6 @@
+run-pos.sh exit 0 (M2-POS-PASS), 26 Nov 2026, after the 12:55 reboot.
+81 tables. measure-run1.txt and measure-run2.txt byte-identical (cmp exit 0); counts and sha256 computed inside PostgreSQL.
+legacy_id coverage equals the source document count for all 81 tables.
+mongo copy: 71 lane collections, 71 hash equal to the source (dbHash).
+unresolvedDiscriminated: [] - every polymorphic id resolved, including JournalEntry.sourceId. mustResolve on the four stock columns.
+nulled foreign keys: Company.currentMembershipId 1, Company.currentPlanId 1 (targets outside the set, as in every lane).
