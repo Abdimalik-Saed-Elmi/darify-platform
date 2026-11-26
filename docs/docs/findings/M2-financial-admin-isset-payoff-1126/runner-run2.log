@@ -1,0 +1,37 @@
+re-take m2-financial-admin: mongod 27234/m2pay dbpath C:/dev/sukaan-wt/m2data-27234 - mongo db m2_financial_admin_mongo_isset - pg m2_financial_admin_pg_isset1126_r2 - harness 4771/4772
+steps: serve compare
+mongo side on 4771: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_financial_admin_mongo_isset","endpoint":"127.0.0.1:27234","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+postgres side on 4772: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"m2_financial_admin_pg_isset1126_r2","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
+comparator exit code: 1
+  GET /api/v1/admin/financial/accounts | the company's Cash & Bank accounts | /data/2/updatedAt
+      left "2026-11-18T07:53:51.201Z" | right "2026-11-18T07:53:51.191Z"
+  GET /api/v1/admin/financial/accounts | the company's Cash & Bank accounts | /data/3/accountNumber
+      left "616666886" | right "0012-458-7731"
+  GET /api/v1/admin/financial/accounts | the company's Cash & Bank accounts | /data/3/balance
+      left 21382.9 | right 19262.40000000001
+  GET /api/v1/admin/financial/accounts | the company's Cash & Bank accounts | /data/3/bankName
+      left null | right "Salaam Somali Bank"
+  GET /api/v1/admin/financial/accounts | the company's Cash & Bank accounts | /data/3/code
+      left "EVC" | right "SALAAM"
+  GET /api/v1/admin/financial/accounts | the company's Cash & Bank accounts | /data/3/companyId
+      left "6afd5935cb73743928a01de2" | right "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/admin/financial/accounts | the company's Cash & Bank accounts | /data/3/createdAt
+      left "2026-11-18T07:52:22.500Z" | right "2026-11-18T07:52:22.369Z"
+  GET /api/v1/admin/financial/accounts | the company's Cash & Bank accounts | /data/3/id
+      left "6afd5936cb73743928a01e16" | right "cddvbl36uidyv6dafln3cixs7"
+  GET /api/v1/admin/financial/accounts | the company's Cash & Bank accounts | /data/3/legacyId
+      left "(absent)" | right "6afd5936cb73743928a01e0d"
+  GET /api/v1/admin/financial/accounts | the company's Cash & Bank accounts | /data/3/name
+      left "EVC Plus" | right "Salaam Bank"
+  GET /api/v1/admin/financial/accounts | the company's Cash & Bank accounts | /data/3/openingBalance
+      left 2000 | right 15000
+  GET /api/v1/admin/financial/accounts | the company's Cash & Bank accounts | /data/3/type
+      left "MOBILE_MONEY" | right "BANK"
+  GET /api/v1/admin/financial/accounts | the company's Cash & Bank accounts | /data/3/updatedAt
+      left "2026-11-18T07:53:50.464Z" | right "2026-11-22T17:29:06.659Z"
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (48 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved, 0 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)
+comparator: report verdict FAIL and exit code 1 - the two channels agree
+retake-lane exit code: 1

@@ -1,0 +1,13 @@
+{
+ "database": "m2_financial_admin_mongo_isset",
+ "nonIntegerDoubles": 1312,
+ "needSeventeenDigits": 1,
+ "byField": {
+  "Account.balance": {
+   "n": 1,
+   "sample": 20757.399999999998,
+   "to16": 20757.4,
+   "id": "6afd5936cb73743928a01e10"
+  }
+ }
+}

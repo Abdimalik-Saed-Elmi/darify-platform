@@ -1,0 +1,34 @@
+FAIL 2026-11-26T16:01:25.359Z routes 28 comparisons 345 diffs 1638 {"unexpected":48,"stale":0,"changed":0,"unhashed":0,"classesChanged":0,"classesStale":0,"classesDeclared":81} coverage true staleRules 0
+FAIL 2026-11-26T16:03:14.869Z routes 28 comparisons 345 diffs 1638 {"unexpected":48,"stale":0,"changed":0,"unhashed":0,"classesChanged":0,"classesStale":0,"classesDeclared":81} coverage true staleRules 0
+run1 and run2 hold the SAME differences by key and content: true
+UNEXPECTED by request: {
+ "GET /api/v1/admin/financial/accounts | the company's Cash & Bank accounts": 48
+}
+DIFFERS   /api/v1/admin/financial/accounts  [200/200 x1]  differences=48
+DIFFERS   /api/v1/admin/financial/accounts/:accountId  [200/200 x4]  differences=166  declared: /data/legacyId, /data/transactions/[]/legacyId
+DIFFERS   /api/v1/admin/financial/bank-deposits  [200/200 x1]  differences=3  declared: /data/[]/legacyId
+DIFFERS   /api/v1/admin/financial/invoices  [200/200 x3]  differences=826  declared: /data/(order), /data/[]/balance, /data/[]/buildingId, /data/[]/charges/ELECTRICITY, /data/[]/charges/RENT, /data/[]/charges/WATER, /data/[]/collected/ELECTRICITY, /data/[]/collected/RENT, /data/[]/collected/WASTE, /data/[]/collected/WATER, /data/[]/collectedRent, /data/[]/createdAt, /data/[]/electricityAmount, /data/[]/id, /data/[]/invoiceNumber, /data/[]/lease/contractNumber, /data/[]/lease/id, /data/[]/leaseId, /data/[]/legacyId, /data/[]/paidAmount, /data/[]/rentAmount, /data/[]/status, /data/[]/tenant/contactEmail, /data/[]/tenant/displayName, /data/[]/tenant/id, /data/[]/tenantId, /data/[]/totalAmount, /data/[]/unit/building/id, /data/[]/unit/building/name, /data/[]/unit/id, /data/[]/unit/unitNumber, /data/[]/unitId, /data/[]/updatedAt, /data/[]/utilityCharges/(order), /data/[]/utilityCharges/[], /data/[]/utilityCharges/[]/amount, /data/[]/utilityCharges/[]/currentReading, /data/[]/utilityCharges/[]/previousReading, /data/[]/utilityCharges/[]/unitsUsed, /data/[]/utilityCharges/length, /data/[]/waterAmount
+DIFFERS   /api/v1/admin/financial/invoices/:invoiceId  [200/200 x93]  differences=236  declared: /data/legacyId, /data/payments/[]/legacyId, /data/utilityCharges/(order)
+IDENTICAL /api/v1/admin/financial/invoices/:invoiceId/reminder-context  [200/200 x6]  differences=0
+IDENTICAL /api/v1/admin/financial/invoices/:invoiceId/waafi-status/:referenceId  [404/404 x1]  differences=0
+DIFFERS   /api/v1/admin/financial/invoices/bulk-generate/preview  [200/500 x2]  differences=8  declared: /(http status), /data, /error, /success
+IDENTICAL /api/v1/admin/financial/invoices/kpis  [200/200 x1]  differences=0
+DIFFERS   /api/v1/admin/financial/owner-invoice-payments  [200/200 x3, 200/400 x7]  differences=35  declared: /(http status), /data, /error, /pagination, /success
+IDENTICAL /api/v1/admin/financial/owner-invoice-payments/:paymentId  [200/200 x8]  differences=0
+IDENTICAL /api/v1/admin/financial/owner-invoice-payments/:paymentId/message-context  [200/200 x8]  differences=0
+DIFFERS   /api/v1/admin/financial/owner-invoices  [200/200 x3, 200/400 x7]  differences=35  declared: /(http status), /data, /error, /pagination, /success
+IDENTICAL /api/v1/admin/financial/owner-invoices/:ownerInvoiceId  [200/200 x19]  differences=0
+IDENTICAL /api/v1/admin/financial/owner-invoices/:ownerInvoiceId/message-context  [200/200 x19]  differences=0
+DIFFERS   /api/v1/admin/financial/owner-invoices/draft  [200/400 x7]  differences=28  declared: /(http status), /data, /error, /success
+IDENTICAL /api/v1/admin/financial/owner-invoices/generate/preview  [200/200 x1]  differences=0
+DIFFERS   /api/v1/admin/financial/owner-invoices/kpis  [200/200 x1, 200/400 x7]  differences=28  declared: /(http status), /data, /error, /success
+IDENTICAL /api/v1/admin/financial/owner-payments  [200/200 x3]  differences=0
+DIFFERS   /api/v1/admin/financial/payment-methods  [200/200 x1]  differences=3  declared: /data/[]/legacyId
+DIFFERS   /api/v1/admin/financial/payments  [200/200 x3]  differences=60  declared: /data/[]/legacyId
+DIFFERS   /api/v1/admin/financial/payments/:paymentId  [200/200 x90]  differences=90  declared: /data/legacyId
+IDENTICAL /api/v1/admin/financial/payments/:paymentId/receipt-context  [200/200 x6]  differences=0
+IDENTICAL /api/v1/admin/financial/tenants/:tenantId/payment-context  [200/200 x32]  differences=0
+DIFFERS   /api/v1/admin/financial/utility-charges  [200/200 x3]  differences=60  declared: /data/[]/legacyId
+DIFFERS   /api/v1/admin/financial/utility-charges/report  [200/500 x2, 400/400 x1]  differences=8  declared: /(http status), /data, /error, /success
+DIFFERS   /api/v1/admin/financial/utility-charges/units  [200/500 x1]  differences=4  declared: /(http status), /data, /error, /success
+IDENTICAL /api/v1/admin/financial/waafipay/availability  [200/200 x1]  differences=0

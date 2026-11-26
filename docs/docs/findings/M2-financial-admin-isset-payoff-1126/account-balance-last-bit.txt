@@ -1,0 +1,17 @@
+Account 6afd5936cb73743928a01e10 "Premier Bank", field balance (MONEY-VERDICTS: MONEY, scale 1), 26 Nov 2026.
+
+MongoDB, raw driver, the SOURCE sukaan_b23_test and this lane's copy m2_financial_admin_mongo_isset (and m2_accounting_mongo_isset):
+  $type double   $toString 20757.399999999998   bytes 40d4455999999999   $eq 20757.4 -> false
+PostgreSQL m2_financial_admin_pg_isset1126 (built from empty, never served):
+  balance = '20757.399999999998'::float8 -> f     balance = '20757.4'::float8 -> t
+  float8send(balance) 40d445599999999a
+Both API bodies (GET /financial/accounts, either side): 20757.4
+
+The other three accounts, matched by legacy_id: balance and openingBalance bit-equal on both sides
+(12506.3/1500, 21382.9/2000, 19262.40000000001/15000 - the last needs 16 digits and survives).
+
+seventeen-digit-doubles.json: of 1312 non-integer doubles in this lane's MongoDB copy, exactly 1 does not
+survive 16 significant digits, and it is this one. migrate-core-manager.mjs money() returns Number(value)
+unchanged (scale 1), so the bit moved between the migrator's hand-off and the column: the generated client's
+write. INFERRED, not isolated by a direct test: Prisma carries a Float through 16 significant digits, which is
+also why the MongoDB API body reads 20757.4 from a document that holds ...98.
