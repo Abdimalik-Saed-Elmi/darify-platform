@@ -68,8 +68,23 @@ holders() {
 kill_tree() {
   local pid="$1"
   if is_windows; then
-    # //T takes the children with it: ts-node spawns, and the listener is often the child.
-    taskkill //PID "$pid" //T //F >/dev/null 2>&1
+    # /T takes the children with it: ts-node spawns, and the listener is often the child.
+    #
+    # AND THE FLAG FORM MATTERS, WHICH IS A FAULT THIS SCRIPT SHIPPED WITH. An earlier version
+    # wrote `taskkill //PID`, because MSYS path conversion turns a leading `/` into a Windows
+    # path and `//` is the usual escape. But EVERY M2 RUNNER EXPORTS MSYS_NO_PATHCONV=1, and
+    # with conversion off `//PID` is passed through literally, so taskkill answers
+    #
+    #     ERROR: Invalid argument/option - '//PID'.
+    #
+    # into /dev/null and the process lives. Measured: with MSYS_NO_PATHCONV=1, `//PID` left the
+    # listener up and `/PID` terminated it. So the call PINS the variable for itself - under
+    # MSYS_NO_PATHCONV=1 a single-slash `/PID` is safe whether or not the caller set it.
+    #
+    # The first proof of this script missed it because it ran from an interactive shell, which
+    # is the one environment where that variable is NOT set. A judge proves only where it is
+    # pure; this one is now proved in both environments (prove-stop-harness-port.sh).
+    MSYS_NO_PATHCONV=1 taskkill /PID "$pid" /T /F >/dev/null 2>&1
   else
     kill -TERM "$pid" 2>/dev/null
     sleep 2
