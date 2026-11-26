@@ -1,0 +1,96 @@
+{
+  "gate": "m2-lane-report-committed",
+  "verdict": "FAIL",
+  "problems": [
+    {
+      "kind": "claim-without-report",
+      "detail": "lane m2-core-manager published a coverage claim (apps/api/scripts/m2/expected-differences-core-manager.json, 47 declared class(es) over 23 route(s)) and git holds NO comparator report for it. A declared-differences file names only the routes that DIFFERED: it cannot say how many were compared, how many were identical or how many were unreached. Commit the report, or add a row to lane-report-exemptions.json with the reason"
+    }
+  ],
+  "allClaimsBacked": false,
+  "totals": {
+    "claims": 2,
+    "claimsBacked": 1,
+    "claimsWithoutReport": 1,
+    "claimsWithoutReportExempted": 0,
+    "claimsWithoutReportRefused": 1,
+    "reports": 3,
+    "reportsWellFormed": 3
+  },
+  "lanes": [
+    {
+      "lane": "m2-core-manager",
+      "claim": "apps/api/scripts/m2/expected-differences-core-manager.json",
+      "declaredRoutes": 23,
+      "declaredClasses": 47,
+      "declaredDifferences": 0,
+      "reports": [],
+      "backed": false,
+      "exempt": false,
+      "reason": null
+    },
+    {
+      "lane": "m2-sales-settings",
+      "claim": "apps/api/scripts/m2/expected-differences-sales-settings.json",
+      "declaredRoutes": 13,
+      "declaredClasses": 25,
+      "declaredDifferences": 0,
+      "reports": [
+        {
+          "file": "docs/docs/findings/M2-sales-settings-0707/m2-sales-settings-final-comparator-report.json",
+          "verdict": "PASS",
+          "takenAt": "2026-11-26T05:03:30.320Z",
+          "requests": 121,
+          "readRoutes": 28
+        },
+        {
+          "file": "docs/docs/findings/M2-sales-settings-0707/m2-sales-settings-run1-comparator-report.json",
+          "verdict": "PASS",
+          "takenAt": "2026-11-26T04:51:20.277Z",
+          "requests": 121,
+          "readRoutes": 28
+        },
+        {
+          "file": "docs/docs/findings/M2-sales-settings-0707/plant-reverted-comparator-report.json",
+          "verdict": "PASS",
+          "takenAt": "2026-11-26T04:55:10.360Z",
+          "requests": 121,
+          "readRoutes": 28
+        }
+      ],
+      "backed": true,
+      "exempt": false,
+      "reason": null
+    }
+  ],
+  "exempted": [],
+  "orphanReports": [],
+  "takenAt": "2026-11-26T05:06:29.853Z",
+  "inputs": {
+    "repo": "C:\\dev\\sukaan-wt\\m2-sales-settings",
+    "topLevel": "C:/dev/sukaan-wt/m2-sales-settings",
+    "ref": "HEAD",
+    "commit": "88d0fe04772e19de0832fcc678e8ceaf5443b5c2",
+    "exemptions": "NONE HONOURED (strict by default, ruling D)",
+    "reports": [
+      {
+        "file": "docs/docs/findings/M2-sales-settings-0707/m2-sales-settings-final-comparator-report.json",
+        "lane": "m2-sales-settings",
+        "sha256": "dfb71c290d1c132d20a53ea908948ee7a291c084c780f85bd67615b7c9b649cb"
+      },
+      {
+        "file": "docs/docs/findings/M2-sales-settings-0707/m2-sales-settings-run1-comparator-report.json",
+        "lane": "m2-sales-settings",
+        "sha256": "a670c5d93f1e35a6850e7d0c72b7e87b65087fd73f99acf8d9ce1610a1ac7e2e"
+      },
+      {
+        "file": "docs/docs/findings/M2-sales-settings-0707/plant-reverted-comparator-report.json",
+        "lane": "m2-sales-settings",
+        "sha256": "e91c23630fec2fb298f9a0cdd0547d15f60f88571d809ca89ed1e138bf48c59a"
+      }
+    ]
+  },
+  "requireAll": false,
+  "honouredByName": [],
+  "strictByDefault": true
+}
