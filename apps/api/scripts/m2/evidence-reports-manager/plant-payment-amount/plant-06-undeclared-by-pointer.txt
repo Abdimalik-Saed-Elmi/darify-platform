@@ -1,0 +1,7 @@
+verdict FAIL undeclared 18 money-tagged 18
+  3 tagged 3 tenant-history /data/recentPayments/[]/amount [425.8,425.81]
+  3 tagged 3 tenant-history /data/totalPaid [1555.9,1555.91]
+  2 tagged 2 tenant-statement /data/closingBalance [0,-0.01]
+  6 tagged 6 tenant-statement /data/rows/[]/balance [0,-0.01]
+  2 tagged 2 tenant-statement /data/rows/[]/credit [425.8,425.81]
+  2 tagged 2 tenant-statement /data/totalCredit [1555.9,1555.91]

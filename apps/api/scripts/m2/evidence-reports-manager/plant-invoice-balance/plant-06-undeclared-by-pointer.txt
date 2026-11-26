@@ -1,0 +1,9 @@
+verdict FAIL undeclared 15 money-tagged 15
+  2 tagged 2 overdue /data/bucketTotals/31-60/amount [2598.3,2598.31]
+  2 tagged 2 overdue /data/rows/[]/outstanding [175.8,175.81]
+  2 tagged 2 overdue /data/totalOutstanding [9628.3,9628.31]
+  2 tagged 2 outstanding /data/byBuilding/[]/outstanding [1780.2,1780.21]
+  2 tagged 2 outstanding /data/byLease/[]/outstanding [175.8,175.81]
+  2 tagged 2 outstanding /data/byLease/[]/rentOutstanding [175.8,175.81]
+  2 tagged 2 outstanding /data/totalOutstanding [2598.3,2598.31]
+  1 tagged 1 tenant-history /data/balance [175.8,175.81]

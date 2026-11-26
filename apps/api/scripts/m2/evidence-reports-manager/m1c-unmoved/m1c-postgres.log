@@ -1,0 +1,360 @@
+[04:45:56] ⚠ ⚠️  JWT_SECRET_KEY appears to be weak. Consider using a stronger secret.
+[04:45:56] ✓ ✅ JWT_SECRET_KEY validated successfully
+[harness:postgresql] books module ports registered (as src/index.ts:53 does): a route that reaches an unregistered port throws on BOTH sides and compares identical
+(node:19592) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[harness:postgresql] live database identity: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m1c
+[harness:postgresql] route table: 18 registrations, 8 of them GET
+[harness:postgresql] LISTENING on http://127.0.0.1:4712
+[harness:postgresql] GET /__harness/identity -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /__harness/identity -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /__harness/route-table -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings?page=1&limit=2 -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9wu0005upe4ebt6xmhj -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9wu0005upe4ebt6xmhj/units -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9wu0005upe4ebt6xmhj/location -> 404 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[90m[04:46:19][0m [41m[37m[1m ERROR [0m ❌ [31mError fetching building report:[0m
+[31mPrismaClientValidationError: 
+Invalid `prisma.financialPayment.findMany()` invocation in
+C:\dev\sukaan-wt\m2-reports-manager\apps\api\src\services\report\collected-income.service.ts:150:59
+
+  147 export async function aggregateTotalCollectedIncomeSplit(
+  148   scope: ReportScope,
+  149 ): Promise<CollectedIncomeSplit> {
+→ 150   const financialPayments = await prisma.financialPayment.findMany({
+          where: {
+            companyId: "cmwvxx9t50001upe4tzczaji7",
+            isDeleted: false,
+            AND: [
+              {
+                OR: [
+                  {
+                    fromSecurityDeposit: false
+                  },
+                  {
+                    fromSecurityDeposit: {
+                      isSet: false
+                    }
+                  }
+                ]
+              },
+              {
+                OR: [
+                  {
+                    fromHoldingDeposit: false
+                  },
+                  {
+                    fromHoldingDeposit: {
+                      isSet: false
+                    }
+                  }
+                ]
+              }
+            ],
+            unit: {
+              buildingId: {
+                in: [
+                  "cmwvxx9wu0005upe4ebt6xmhj"
+                ]
+              }
+            },
+            status: {
+              not: "REFUNDED"
+            }
+          },
+          select: {
+            id: true,
+            amount: true,
+            paidAt: true,
+            paymentMonth: true,
+            allocatedRent: true,
+            allocatedDeposit: true,
+            allocatedWater: true,
+            allocatedElectricity: true,
+            allocatedWaste: true,
+            invoiceId: true,
+            invoice: {
+              select: {
+                id: true,
+                includesSecurityDeposit: true,
+                rentAmount: true,
+                securityDepositAmount: true,
+                waterAmount: true,
+                electricityAmount: true,
+                wasteAmount: true,
+                totalAmount: true,
+                periodStartDate: true
+              }
+            }
+          },
+          orderBy: [
+            {
+              paidAt: "asc"
+            },
+            {
+              id: "asc"
+            }
+          ]
+        })
+
+Unknown argument `isSet`. Available options are marked with ?.
+    at Dn (C:\dev\darify-platform\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:32:1363)
+    at ri.handleRequestError (C:\dev\darify-platform\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:7102)
+    at ri.handleAndLogRequestError (C:\dev\darify-platform\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6784)
+    at ri.request (C:\dev\darify-platform\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6491)
+    at async l (C:\dev\darify-platform\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9812)
+    at async aggregateTotalCollectedIncomeSplit (C:\dev\sukaan-wt\m2-reports-manager\apps\api\src\services\report\collected-income.service.ts:150:29)
+    at async Promise.all (index 2)
+    at async getDashboardFinancials (C:\dev\sukaan-wt\m2-reports-manager\apps\api\src\services\report\dashboard-financials.service.ts:114:7)
+    at async Promise.all (index 4)
+    at async getBuildingReport (C:\dev\sukaan-wt\m2-reports-manager\apps\api\src\controller\admin\building\BuildingController.ts:1068:9)[0m
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9wu0005upe4ebt6xmhj/report -> 500 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/units -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/location -> 404 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[90m[04:46:20][0m [41m[37m[1m ERROR [0m ❌ [31mError fetching building report:[0m
+[31mPrismaClientValidationError: 
+Invalid `prisma.expense.aggregate()` invocation in
+C:\dev\sukaan-wt\m2-reports-manager\apps\api\src\services\report\dashboard-financials.service.ts:137:20
+
+  134 isAllTime
+  135   ? aggregateTotalCollectedIncomeSplit(scope)
+  136   : aggregateCollectedIncomeSplit(scope, { from: monthStart, to: monthEnd }),
+→ 137 prisma.expense.aggregate({
+        select: {
+          _sum: {
+            select: {
+              amount: true
+            }
+          }
+        },
+        where: {
+          companyId: "cmwvxx9t50001upe4tzczaji7",
+          buildingId: "cmwvxx9vw0003upe4sygdh0gr",
+          AND: [
+            {
+              OR: [
+                {
+                  cancelledAt: null
+                },
+                {
+                  cancelledAt: {
+                    isSet: false
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      })
+
+Unknown argument `isSet`. Available options are marked with ?.
+    at Dn (C:\dev\darify-platform\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:32:1363)
+    at ri.handleRequestError (C:\dev\darify-platform\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:7102)
+    at ri.handleAndLogRequestError (C:\dev\darify-platform\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6784)
+    at ri.request (C:\dev\darify-platform\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6491)
+    at async l (C:\dev\darify-platform\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9812)
+    at async Promise.all (index 3)
+    at async getDashboardFinancials (C:\dev\sukaan-wt\m2-reports-manager\apps\api\src\services\report\dashboard-financials.service.ts:114:7)
+    at async Promise.all (index 4)
+    at async getBuildingReport (C:\dev\sukaan-wt\m2-reports-manager\apps\api\src\controller\admin\building\BuildingController.ts:1068:9)[0m
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/report -> 500 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1 -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/location -> 404 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[90m[04:46:20][0m [41m[37m[1m ERROR [0m ❌ [31mError fetching building report:[0m
+[31mPrismaClientValidationError: 
+Invalid `prisma.financialPayment.findMany()` invocation in
+C:\dev\sukaan-wt\m2-reports-manager\apps\api\src\services\report\collected-income.service.ts:150:59
+
+  147 export async function aggregateTotalCollectedIncomeSplit(
+  148   scope: ReportScope,
+  149 ): Promise<CollectedIncomeSplit> {
+→ 150   const financialPayments = await prisma.financialPayment.findMany({
+          where: {
+            companyId: "cmwvxx9t50001upe4tzczaji7",
+            isDeleted: false,
+            AND: [
+              {
+                OR: [
+                  {
+                    fromSecurityDeposit: false
+                  },
+                  {
+                    fromSecurityDeposit: {
+                      isSet: false
+                    }
+                  }
+                ]
+              },
+              {
+                OR: [
+                  {
+                    fromHoldingDeposit: false
+                  },
+                  {
+                    fromHoldingDeposit: {
+                      isSet: false
+                    }
+                  }
+                ]
+              }
+            ],
+            unit: {
+              buildingId: {
+                in: [
+                  "cmwvxx9uo0002upe499li3bj1"
+                ]
+              }
+            },
+            status: {
+              not: "REFUNDED"
+            }
+          },
+          select: {
+            id: true,
+            amount: true,
+            paidAt: true,
+            paymentMonth: true,
+            allocatedRent: true,
+            allocatedDeposit: true,
+            allocatedWater: true,
+            allocatedElectricity: true,
+            allocatedWaste: true,
+            invoiceId: true,
+            invoice: {
+              select: {
+                id: true,
+                includesSecurityDeposit: true,
+                rentAmount: true,
+                securityDepositAmount: true,
+                waterAmount: true,
+                electricityAmount: true,
+                wasteAmount: true,
+                totalAmount: true,
+                periodStartDate: true
+              }
+            }
+          },
+          orderBy: [
+            {
+              paidAt: "asc"
+            },
+            {
+              id: "asc"
+            }
+          ]
+        })
+
+Unknown argument `isSet`. Available options are marked with ?.
+    at Dn (C:\dev\darify-platform\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:32:1363)
+    at ri.handleRequestError (C:\dev\darify-platform\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:7102)
+    at ri.handleAndLogRequestError (C:\dev\darify-platform\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6784)
+    at ri.request (C:\dev\darify-platform\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6491)
+    at async l (C:\dev\darify-platform\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9812)
+    at async aggregateTotalCollectedIncomeSplit (C:\dev\sukaan-wt\m2-reports-manager\apps\api\src\services\report\collected-income.service.ts:150:29)
+    at async Promise.all (index 2)
+    at async getDashboardFinancials (C:\dev\sukaan-wt\m2-reports-manager\apps\api\src\services\report\dashboard-financials.service.ts:114:7)
+    at async Promise.all (index 4)
+    at async getBuildingReport (C:\dev\sukaan-wt\m2-reports-manager\apps\api\src\controller\admin\building\BuildingController.ts:1068:9)[0m
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/report -> 500 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0 -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/location -> 404 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[90m[04:46:20][0m [41m[37m[1m ERROR [0m ❌ [31mError fetching building report:[0m
+[31mPrismaClientValidationError: 
+Invalid `prisma.expense.aggregate()` invocation in
+C:\dev\sukaan-wt\m2-reports-manager\apps\api\src\services\report\dashboard-financials.service.ts:137:20
+
+  134 isAllTime
+  135   ? aggregateTotalCollectedIncomeSplit(scope)
+  136   : aggregateCollectedIncomeSplit(scope, { from: monthStart, to: monthEnd }),
+→ 137 prisma.expense.aggregate({
+        select: {
+          _sum: {
+            select: {
+              amount: true
+            }
+          }
+        },
+        where: {
+          companyId: "cmwvxx9t50001upe4tzczaji7",
+          buildingId: "cmwvxx9w20004upe4dpuzauz0",
+          AND: [
+            {
+              OR: [
+                {
+                  cancelledAt: null
+                },
+                {
+                  cancelledAt: {
+                    isSet: false
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      })
+
+Unknown argument `isSet`. Available options are marked with ?.
+    at Dn (C:\dev\darify-platform\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:32:1363)
+    at ri.handleRequestError (C:\dev\darify-platform\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:7102)
+    at ri.handleAndLogRequestError (C:\dev\darify-platform\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6784)
+    at ri.request (C:\dev\darify-platform\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6491)
+    at async l (C:\dev\darify-platform\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9812)
+    at async Promise.all (index 3)
+    at async getDashboardFinancials (C:\dev\sukaan-wt\m2-reports-manager\apps\api\src\services\report\dashboard-financials.service.ts:114:7)
+    at async Promise.all (index 4)
+    at async getBuildingReport (C:\dev\sukaan-wt\m2-reports-manager\apps\api\src\controller\admin\building\BuildingController.ts:1068:9)[0m
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/report -> 500 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa5u000bupe4hiq62tkr -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/units/cmwvxxaaa001fupe4p9kkiq1w -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxac0001vupe4v5wpe5pu -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa62000dupe4q3lq2lnx -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/units/cmwvxxaai001hupe4i64fz132 -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxac8001xupe4xrfop733 -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa6a000fupe4nzx8w03f -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxacg001zupe4zpiirr8m -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/units/cmwvxxaap001jupe4myq0xwqd -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa6h000hupe4qg30s4dp -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/units/cmwvxxaay001lupe46dcxyhio -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxaco0021upe4nfeew1c8 -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa6p000jupe48mob9slw -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/units/cmwvxxab5001nupe4pinld4i4 -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxacw0023upe4tp8ea49z -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa6x000lupe4qngtiqfe -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/units/cmwvxxabd001pupe4k0zxhvye -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxad50025upe46s12b81h -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa74000nupe4ihq2s8z6 -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/units/cmwvxxabm001rupe4z20k2u9r -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxadc0027upe4ycg13fo9 -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa7b000pupe4g6u5xy4c -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/units/cmwvxxabt001tupe43l4vfxek -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxadk0029upe430sayq94 -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa7j000rupe4s56kb6ww -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxadt002bupe4n2sq29bh -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa7s000tupe4rff2k55s -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxae1002dupe4kpj0nbi4 -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa80000vupe4j6k5oluh -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxae8002fupe4p4ii95nj -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa8a000xupe4lfulumcl -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxaeh002hupe43dvo7gae -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxaev002jupe4c3o0p4wp -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxah8002lupe4itkp724g -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa8j000zupe42d40vbfs -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa8r0011upe4c64p5q1l -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa900013upe4o3bxh35z -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa970015upe4y1zxm9x8 -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/units/cmwvxxa9f0017upe44ro7b77c -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/units/cmwvxxa9n0019upe4ga92cx4s -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/units/cmwvxxa9v001bupe41zyjmu02 -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/units/cmwvxxaa3001dupe4gowgfnwb -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9wu0005upe4ebt6xmhj/units/cmwvxxajf002nupe4d9xdr4vr -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9wu0005upe4ebt6xmhj/units/cmwvxxajt002pupe45ccr1blt -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9wu0005upe4ebt6xmhj/units/cmwvxxalz002rupe40ayjytgk -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9wu0005upe4ebt6xmhj/units/cmwvxxaml002tupe4qn9t5qsw -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9wu0005upe4ebt6xmhj/units/cmwvxxan2002vupe4zpzrz5h8 -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/buildings/cmwvxx9wu0005upe4ebt6xmhj/units/cmwvxxant002xupe4rtfjd8pe -> 200 | served from: provider=postgresql database=sukaan_pg_ab port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`

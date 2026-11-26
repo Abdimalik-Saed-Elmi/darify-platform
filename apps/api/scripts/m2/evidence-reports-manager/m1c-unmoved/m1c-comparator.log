@@ -1,0 +1,465 @@
+left  (MongoDB side):    http://127.0.0.1:4711  provider=mongodb database=sukaan_ab_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4712  provider=postgresql database=sukaan_pg_ab server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 18 registrations on each side, 6 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 Building=4 UnitType=4 Unit=48 (equal on both sides)
+
+lane: m1c, 66 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 6
+  read routes a request plan reached:              6
+  (reached by more than one plan, reported not hidden) /api/v1/admin/buildings (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/buildings/:buildingId (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/buildings/:buildingId/location (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/buildings/:buildingId/report (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/buildings/:buildingId/units (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/buildings/:buildingId/units/:unitId (48 plans)
+
+66 comparisons, 142 difference(s), reported by name and content:
+
+  GET /api/v1/admin/buildings | the company's buildings, default paging | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0323b5616ad62493fb7857"
+  GET /api/v1/admin/buildings | the company's buildings, default paging | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5936cb73743928a01e30"
+  GET /api/v1/admin/buildings | the company's buildings, default paging | /data/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5936cb73743928a01e2f"
+  GET /api/v1/admin/buildings | the company's buildings, default paging | /data/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5936cb73743928a01e2e"
+  GET /api/v1/admin/buildings | the company's buildings, page 1 limit 2 | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0323b5616ad62493fb7857"
+  GET /api/v1/admin/buildings | the company's buildings, page 1 limit 2 | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5936cb73743928a01e30"
+  GET /api/v1/admin/buildings/:buildingId | building Afgooye Homes | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0323b5616ad62493fb7857"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Afgooye Homes | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0323b6616ad62493fb7858"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Afgooye Homes | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0323b6616ad62493fb7859"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Afgooye Homes | /data/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0323b6616ad62493fb785a"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Afgooye Homes | /data/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0323b6616ad62493fb785b"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Afgooye Homes | /data/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0323b6616ad62493fb785c"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Afgooye Homes | /data/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0323b6616ad62493fb785d"
+  GET /api/v1/admin/buildings/:buildingId/location | location of Afgooye Homes | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 404
+  GET /api/v1/admin/buildings/:buildingId/location | location of Afgooye Homes | /code
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "BUILDING_NOT_FOUND"
+  GET /api/v1/admin/buildings/:buildingId/location | location of Afgooye Homes | /data
+      left  (MongoDB):    {"country":"Somalia","pin":null,"defaultCountry":"Somalia"}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/buildings/:buildingId/location | location of Afgooye Homes | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Building not found"
+  GET /api/v1/admin/buildings/:buildingId/location | location of Afgooye Homes | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/buildings/:buildingId/report | report of Afgooye Homes | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/admin/buildings/:buildingId/report | report of Afgooye Homes | /data
+      left  (MongoDB):    {"branch":{"id":"6b0323b5616ad62493fb7857","name":"Afgooye Homes","buildingKind":"MIXED_USE","floors":3,"isHeadOffice":false,"isActive":true,"address":"HODAN, MOGADISHU, SOMALIA","city":"Mogadishu","country":"Somalia","phone":null,"email":null},"building":{"id":"6b0323b5616ad62493fb7857","name":"Afgooye Homes","buildingKind":"MIXED_USE","floors":3,"isHeadOffice":false,"isActive":true,"address":"HO
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/buildings/:buildingId/report | report of Afgooye Homes | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch building report"
+  GET /api/v1/admin/buildings/:buildingId/report | report of Afgooye Homes | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/buildings/:buildingId | building Bakara Plaza | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5936cb73743928a01e2f"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Bakara Plaza | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01e93"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Bakara Plaza | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01e9a"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Bakara Plaza | /data/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01ea0"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Bakara Plaza | /data/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01ea2"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Bakara Plaza | /data/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01ea4"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Bakara Plaza | /data/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01eab"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Bakara Plaza | /data/6/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01eb1"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Bakara Plaza | /data/7/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01eb7"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Bakara Plaza | /data/8/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01ebd"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Bakara Plaza | /data/9/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01ec4"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Bakara Plaza | /data/10/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01eca"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Bakara Plaza | /data/11/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01ed0"
+  GET /api/v1/admin/buildings/:buildingId/location | location of Bakara Plaza | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 404
+  GET /api/v1/admin/buildings/:buildingId/location | location of Bakara Plaza | /code
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "BUILDING_NOT_FOUND"
+  GET /api/v1/admin/buildings/:buildingId/location | location of Bakara Plaza | /data
+      left  (MongoDB):    {"country":"Somalia","pin":null,"defaultCountry":"Somalia"}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/buildings/:buildingId/location | location of Bakara Plaza | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Building not found"
+  GET /api/v1/admin/buildings/:buildingId/location | location of Bakara Plaza | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/buildings/:buildingId/report | report of Bakara Plaza | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/admin/buildings/:buildingId/report | report of Bakara Plaza | /data
+      left  (MongoDB):    {"branch":{"id":"6afd5936cb73743928a01e2f","name":"Bakara Plaza","buildingKind":"MIXED_USE","floors":3,"isHeadOffice":false,"isActive":true,"address":"Bakaara Market, Hawl Wadaag","city":"Mogadishu","country":"Somalia","phone":"+252616666886","email":null},"building":{"id":"6afd5936cb73743928a01e2f","name":"Bakara Plaza","buildingKind":"MIXED_USE","floors":3,"isHeadOffice":false,"isActive":true,"a
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/buildings/:buildingId/report | report of Bakara Plaza | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch building report"
+  GET /api/v1/admin/buildings/:buildingId/report | report of Bakara Plaza | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/buildings/:buildingId | building Hodan Towers | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5936cb73743928a01e2e"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Hodan Towers | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5936cb73743928a01e31"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Hodan Towers | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5936cb73743928a01e38"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Hodan Towers | /data/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5936cb73743928a01e3e"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Hodan Towers | /data/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5937cb73743928a01e44"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Hodan Towers | /data/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5937cb73743928a01e4a"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Hodan Towers | /data/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5937cb73743928a01e50"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Hodan Towers | /data/6/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5937cb73743928a01e56"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Hodan Towers | /data/7/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5937cb73743928a01e5c"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Hodan Towers | /data/8/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5937cb73743928a01e62"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Hodan Towers | /data/9/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5937cb73743928a01e68"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Hodan Towers | /data/10/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5937cb73743928a01e6e"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Hodan Towers | /data/11/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5937cb73743928a01e74"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Hodan Towers | /data/12/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5937cb73743928a01e7a"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Hodan Towers | /data/13/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5937cb73743928a01e81"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Hodan Towers | /data/14/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5937cb73743928a01e87"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Hodan Towers | /data/15/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01e8d"
+  GET /api/v1/admin/buildings/:buildingId/location | location of Hodan Towers | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 404
+  GET /api/v1/admin/buildings/:buildingId/location | location of Hodan Towers | /code
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "BUILDING_NOT_FOUND"
+  GET /api/v1/admin/buildings/:buildingId/location | location of Hodan Towers | /data
+      left  (MongoDB):    {"country":"Somalia","pin":null,"defaultCountry":"Somalia"}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/buildings/:buildingId/location | location of Hodan Towers | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Building not found"
+  GET /api/v1/admin/buildings/:buildingId/location | location of Hodan Towers | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/buildings/:buildingId/report | report of Hodan Towers | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/admin/buildings/:buildingId/report | report of Hodan Towers | /data
+      left  (MongoDB):    {"branch":{"id":"6afd5936cb73743928a01e2e","name":"Hodan Towers","buildingKind":"RESIDENTIAL","floors":4,"isHeadOffice":true,"isActive":true,"address":"Maka Al-Mukarama Road, Hodan","city":"Mogadishu","country":"Somalia","phone":"+252616666886","email":null},"building":{"id":"6afd5936cb73743928a01e2e","name":"Hodan Towers","buildingKind":"RESIDENTIAL","floors":4,"isHeadOffice":true,"isActive":true
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/buildings/:buildingId/report | report of Hodan Towers | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch building report"
+  GET /api/v1/admin/buildings/:buildingId/report | report of Hodan Towers | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/buildings/:buildingId | building Waberi Heights | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5936cb73743928a01e30"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Waberi Heights | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01ed6"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Waberi Heights | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01edc"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Waberi Heights | /data/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01ee2"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Waberi Heights | /data/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01ee8"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Waberi Heights | /data/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01eee"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Waberi Heights | /data/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01ef4"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Waberi Heights | /data/6/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01efa"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Waberi Heights | /data/7/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f01"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Waberi Heights | /data/8/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f07"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Waberi Heights | /data/9/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f0d"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Waberi Heights | /data/10/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f13"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Waberi Heights | /data/11/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f19"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Waberi Heights | /data/12/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598fcb73743928a02bad"
+  GET /api/v1/admin/buildings/:buildingId/units | units of Waberi Heights | /data/13/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598fcb73743928a02bb3"
+  GET /api/v1/admin/buildings/:buildingId/location | location of Waberi Heights | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 404
+  GET /api/v1/admin/buildings/:buildingId/location | location of Waberi Heights | /code
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "BUILDING_NOT_FOUND"
+  GET /api/v1/admin/buildings/:buildingId/location | location of Waberi Heights | /data
+      left  (MongoDB):    {"country":"Somalia","pin":null,"defaultCountry":"Somalia"}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/buildings/:buildingId/location | location of Waberi Heights | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Building not found"
+  GET /api/v1/admin/buildings/:buildingId/location | location of Waberi Heights | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/buildings/:buildingId/report | report of Waberi Heights | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/admin/buildings/:buildingId/report | report of Waberi Heights | /data
+      left  (MongoDB):    {"branch":{"id":"6afd5936cb73743928a01e30","name":"Waberi Heights","buildingKind":"RESIDENTIAL","floors":3,"isHeadOffice":false,"isActive":true,"address":"Airport Road, Waberi","city":"Mogadishu","country":"Somalia","phone":"+252616666886","email":null},"building":{"id":"6afd5936cb73743928a01e30","name":"Waberi Heights","buildingKind":"RESIDENTIAL","floors":3,"isHeadOffice":false,"isActive":true,"
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/buildings/:buildingId/report | report of Waberi Heights | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch building report"
+  GET /api/v1/admin/buildings/:buildingId/report | report of Waberi Heights | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 101 of building 6afd5936cb73743928a01e2e | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5936cb73743928a01e31"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 101 of building 6afd5936cb73743928a01e2f | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01ea4"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 101 of building 6afd5936cb73743928a01e30 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01ed6"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 102 of building 6afd5936cb73743928a01e2e | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5936cb73743928a01e38"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 102 of building 6afd5936cb73743928a01e2f | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01eab"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 102 of building 6afd5936cb73743928a01e30 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01edc"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 103 of building 6afd5936cb73743928a01e2e | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5936cb73743928a01e3e"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 103 of building 6afd5936cb73743928a01e30 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01ee2"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 103 of building 6afd5936cb73743928a01e2f | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01eb1"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 104 of building 6afd5936cb73743928a01e2e | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5937cb73743928a01e44"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 104 of building 6afd5936cb73743928a01e2f | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01eb7"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 104 of building 6afd5936cb73743928a01e30 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01ee8"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 201 of building 6afd5936cb73743928a01e2e | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5937cb73743928a01e4a"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 201 of building 6afd5936cb73743928a01e2f | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01ebd"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 201 of building 6afd5936cb73743928a01e30 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01eee"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 202 of building 6afd5936cb73743928a01e2e | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5937cb73743928a01e50"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 202 of building 6afd5936cb73743928a01e2f | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01ec4"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 202 of building 6afd5936cb73743928a01e30 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01ef4"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 203 of building 6afd5936cb73743928a01e2e | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5937cb73743928a01e56"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 203 of building 6afd5936cb73743928a01e2f | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01eca"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 203 of building 6afd5936cb73743928a01e30 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01efa"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 204 of building 6afd5936cb73743928a01e2e | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5937cb73743928a01e5c"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 204 of building 6afd5936cb73743928a01e2f | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01ed0"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 204 of building 6afd5936cb73743928a01e30 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f01"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 301 of building 6afd5936cb73743928a01e2e | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5937cb73743928a01e62"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 301 of building 6afd5936cb73743928a01e30 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f07"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 302 of building 6afd5936cb73743928a01e2e | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5937cb73743928a01e68"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 302 of building 6afd5936cb73743928a01e30 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f0d"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 303 of building 6afd5936cb73743928a01e2e | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5937cb73743928a01e6e"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 303 of building 6afd5936cb73743928a01e30 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f13"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 304 of building 6afd5936cb73743928a01e2e | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5937cb73743928a01e74"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 304 of building 6afd5936cb73743928a01e30 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f19"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 305 of building 6afd5936cb73743928a01e30 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598fcb73743928a02bad"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 306 of building 6afd5936cb73743928a01e30 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598fcb73743928a02bb3"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 401 of building 6afd5936cb73743928a01e2e | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5937cb73743928a01e7a"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 402 of building 6afd5936cb73743928a01e2e | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5937cb73743928a01e81"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 403 of building 6afd5936cb73743928a01e2e | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5937cb73743928a01e87"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit 404 of building 6afd5936cb73743928a01e2e | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01e8d"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit G01 of building 6afd5936cb73743928a01e2f | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01e93"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit G02 of building 6afd5936cb73743928a01e2f | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01e9a"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit G03 of building 6afd5936cb73743928a01e2f | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01ea0"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit G04 of building 6afd5936cb73743928a01e2f | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5938cb73743928a01ea2"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit Suite 101 of building 6b0323b5616ad62493fb7857 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0323b6616ad62493fb7858"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit Suite 102 of building 6b0323b5616ad62493fb7857 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0323b6616ad62493fb7859"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit Suite 201 of building 6b0323b5616ad62493fb7857 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0323b6616ad62493fb785a"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit Suite 202 of building 6b0323b5616ad62493fb7857 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0323b6616ad62493fb785b"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit Suite 301 of building 6b0323b5616ad62493fb7857 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0323b6616ad62493fb785c"
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId | unit Suite 302 of building 6b0323b5616ad62493fb7857 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0323b6616ad62493fb785d"
+
+expected to differ: 0, from C:\dev\sukaan-wt\m2-reports-manager\apps\api\scripts\ab-comparator\expected-differences.json
+  class as declared     GET /api/v1/admin/buildings /data/[]/legacyId: 6 member(s) - THE TRANSLATED SCHEMA'S OWN COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map("legacy_id")` is on all 149 models of schema.postgres.prisma (ADR-055: the ObjectId the row had in MongoDB). Every handler on this aggregate returns whole records - `findMany` with no `select`, `include: { units: ... }` - so the new column appears in the JSON, and the MongoDB side has no such field at all.  WHY IT IS NOT SIMPLY FIXED, which is the part worth the owner's attention: the hiding list for exactly this problem already exists - FROZEN_RESPONSE_OMIT in src/lib/prisma-client-options.ts, the ADR-018 compatibility shim, which both clients share because both are built from `sharedPrismaClientOptions`. `legacyId` CANNOT be added to it: prisma/schema.prisma (MongoDB) has no `legacyId` field, so a global omit naming it makes the MongoDB client refuse to construct, which would take down the oracle, the 3,361-test baseline and the golden master in one edit. The shim needs a PROVIDER-SPECIFIC half before this difference can close, and that is a decision for ticket 17 / ADR-018 rather than something this comparator should hide. Declared, not normalised: normalising `legacyId` away would have hidden an ADR-018 violation that the migration introduces on every record of every route.  The content is pinned per record, so if any row's legacy_id ever stops being the ObjectId its Mongo ancestor has, this class fails rather than absorbing it.
+  class as declared     GET /api/v1/admin/buildings/:buildingId /data/legacyId: 4 member(s) - THE TRANSLATED SCHEMA'S OWN COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map("legacy_id")` is on all 149 models of schema.postgres.prisma (ADR-055: the ObjectId the row had in MongoDB). Every handler on this aggregate returns whole records - `findMany` with no `select`, `include: { units: ... }` - so the new column appears in the JSON, and the MongoDB side has no such field at all.  WHY IT IS NOT SIMPLY FIXED, which is the part worth the owner's attention: the hiding list for exactly this problem already exists - FROZEN_RESPONSE_OMIT in src/lib/prisma-client-options.ts, the ADR-018 compatibility shim, which both clients share because both are built from `sharedPrismaClientOptions`. `legacyId` CANNOT be added to it: prisma/schema.prisma (MongoDB) has no `legacyId` field, so a global omit naming it makes the MongoDB client refuse to construct, which would take down the oracle, the 3,361-test baseline and the golden master in one edit. The shim needs a PROVIDER-SPECIFIC half before this difference can close, and that is a decision for ticket 17 / ADR-018 rather than something this comparator should hide. Declared, not normalised: normalising `legacyId` away would have hidden an ADR-018 violation that the migration introduces on every record of every route.  The content is pinned per record, so if any row's legacy_id ever stops being the ObjectId its Mongo ancestor has, this class fails rather than absorbing it.
+  class as declared     GET /api/v1/admin/buildings/:buildingId/location /(http status): 4 member(s) - `GET /buildings/:buildingId/location` answers 200 on MongoDB and 404 BUILDING_NOT_FOUND on PostgreSQL, FOR EVERY BUILDING - and the building exists on both sides. THE CAUSE IS APPLICATION CODE THAT VALIDATES AN ID AGAINST THE SHAPE OF AN ObjectId: src/controller/admin/building/BuildingController.ts, getBuildingLocation: `if (typeof buildingId !== "string" || !OBJECT_ID.test(buildingId)) return res.status(404)...`, where OBJECT_ID is /^[0-9a-f]{24}$/i. A cuid() fails that test, so the route refuses the id before it ever reads the database. MEASURED, 25 November 2026, at monorepo main 483567fe: 22 such patterns in 21 non-test files under apps/api/src (`grep -rnE '\{24\}'`), including three Zod validation schemas that reject a cuid with a 400 rather than a 404. THIS IS A PORT BLOCKER, not a schema problem and not a data problem: every one of the 22 has to become a check that accepts the id format the database actually mints. It is declared here rather than worked around because a comparator that normalised a 404 into a 200 would have hidden the single most consequential finding of M1c. The answers are pinned by content on both sides, so if either side's answer changes at all - including the PostgreSQL side starting to work - this class fails and the declaration comes out by hand.
+  class as declared     GET /api/v1/admin/buildings/:buildingId/location /code: 4 member(s) - `GET /buildings/:buildingId/location` answers 200 on MongoDB and 404 BUILDING_NOT_FOUND on PostgreSQL, FOR EVERY BUILDING - and the building exists on both sides. THE CAUSE IS APPLICATION CODE THAT VALIDATES AN ID AGAINST THE SHAPE OF AN ObjectId: src/controller/admin/building/BuildingController.ts, getBuildingLocation: `if (typeof buildingId !== "string" || !OBJECT_ID.test(buildingId)) return res.status(404)...`, where OBJECT_ID is /^[0-9a-f]{24}$/i. A cuid() fails that test, so the route refuses the id before it ever reads the database. MEASURED, 25 November 2026, at monorepo main 483567fe: 22 such patterns in 21 non-test files under apps/api/src (`grep -rnE '\{24\}'`), including three Zod validation schemas that reject a cuid with a 400 rather than a 404. THIS IS A PORT BLOCKER, not a schema problem and not a data problem: every one of the 22 has to become a check that accepts the id format the database actually mints. It is declared here rather than worked around because a comparator that normalised a 404 into a 200 would have hidden the single most consequential finding of M1c. The answers are pinned by content on both sides, so if either side's answer changes at all - including the PostgreSQL side starting to work - this class fails and the declaration comes out by hand.
+  class as declared     GET /api/v1/admin/buildings/:buildingId/location /data: 4 member(s) - `GET /buildings/:buildingId/location` answers 200 on MongoDB and 404 BUILDING_NOT_FOUND on PostgreSQL, FOR EVERY BUILDING - and the building exists on both sides. THE CAUSE IS APPLICATION CODE THAT VALIDATES AN ID AGAINST THE SHAPE OF AN ObjectId: src/controller/admin/building/BuildingController.ts, getBuildingLocation: `if (typeof buildingId !== "string" || !OBJECT_ID.test(buildingId)) return res.status(404)...`, where OBJECT_ID is /^[0-9a-f]{24}$/i. A cuid() fails that test, so the route refuses the id before it ever reads the database. MEASURED, 25 November 2026, at monorepo main 483567fe: 22 such patterns in 21 non-test files under apps/api/src (`grep -rnE '\{24\}'`), including three Zod validation schemas that reject a cuid with a 400 rather than a 404. THIS IS A PORT BLOCKER, not a schema problem and not a data problem: every one of the 22 has to become a check that accepts the id format the database actually mints. It is declared here rather than worked around because a comparator that normalised a 404 into a 200 would have hidden the single most consequential finding of M1c. The answers are pinned by content on both sides, so if either side's answer changes at all - including the PostgreSQL side starting to work - this class fails and the declaration comes out by hand.
+  class as declared     GET /api/v1/admin/buildings/:buildingId/location /error: 4 member(s) - `GET /buildings/:buildingId/location` answers 200 on MongoDB and 404 BUILDING_NOT_FOUND on PostgreSQL, FOR EVERY BUILDING - and the building exists on both sides. THE CAUSE IS APPLICATION CODE THAT VALIDATES AN ID AGAINST THE SHAPE OF AN ObjectId: src/controller/admin/building/BuildingController.ts, getBuildingLocation: `if (typeof buildingId !== "string" || !OBJECT_ID.test(buildingId)) return res.status(404)...`, where OBJECT_ID is /^[0-9a-f]{24}$/i. A cuid() fails that test, so the route refuses the id before it ever reads the database. MEASURED, 25 November 2026, at monorepo main 483567fe: 22 such patterns in 21 non-test files under apps/api/src (`grep -rnE '\{24\}'`), including three Zod validation schemas that reject a cuid with a 400 rather than a 404. THIS IS A PORT BLOCKER, not a schema problem and not a data problem: every one of the 22 has to become a check that accepts the id format the database actually mints. It is declared here rather than worked around because a comparator that normalised a 404 into a 200 would have hidden the single most consequential finding of M1c. The answers are pinned by content on both sides, so if either side's answer changes at all - including the PostgreSQL side starting to work - this class fails and the declaration comes out by hand.
+  class as declared     GET /api/v1/admin/buildings/:buildingId/location /success: 4 member(s) - `GET /buildings/:buildingId/location` answers 200 on MongoDB and 404 BUILDING_NOT_FOUND on PostgreSQL, FOR EVERY BUILDING - and the building exists on both sides. THE CAUSE IS APPLICATION CODE THAT VALIDATES AN ID AGAINST THE SHAPE OF AN ObjectId: src/controller/admin/building/BuildingController.ts, getBuildingLocation: `if (typeof buildingId !== "string" || !OBJECT_ID.test(buildingId)) return res.status(404)...`, where OBJECT_ID is /^[0-9a-f]{24}$/i. A cuid() fails that test, so the route refuses the id before it ever reads the database. MEASURED, 25 November 2026, at monorepo main 483567fe: 22 such patterns in 21 non-test files under apps/api/src (`grep -rnE '\{24\}'`), including three Zod validation schemas that reject a cuid with a 400 rather than a 404. THIS IS A PORT BLOCKER, not a schema problem and not a data problem: every one of the 22 has to become a check that accepts the id format the database actually mints. It is declared here rather than worked around because a comparator that normalised a 404 into a 200 would have hidden the single most consequential finding of M1c. The answers are pinned by content on both sides, so if either side's answer changes at all - including the PostgreSQL side starting to work - this class fails and the declaration comes out by hand.
+  class as declared     GET /api/v1/admin/buildings/:buildingId/report /(http status): 4 member(s) - `GET /buildings/:buildingId/report` answers 200 on MongoDB and 500 on PostgreSQL, for every building. THE CAUSE IS A MONGODB-ONLY PRISMA FILTER IN APPLICATION QUERY CODE: PrismaClientValidationError, `Unknown argument 'isSet'`, from prisma.expense.aggregate() at src/services/report/dashboard-financials.service.ts:137, where the where-clause carries `{ cancelledAt: { isSet: false } }`. `isSet` exists only on the MongoDB connector - it asks whether a document has the field at all - and a relational provider has no such notion, so the query is rejected before it runs. MEASURED, 25 November 2026, at monorepo main 483567fe: `isSet` appears in 20 files under apps/api/src; excluding the TypeScript-AST false positives in src/architecture/occupancy-boundary.ts (`ts.isSetAccessorDeclaration`) and the two harness/helper files (src/test-support/fake-prisma.ts, src/utils/mongo-filters.ts), it is in live query code in src/areas/assoc/association.service.ts, building-attachment.service.ts, levy-run.service.ts, src/areas/platform/access/hidden-traces.ts, onboarding/user-invitation.service.ts, pm/reservation/reservation-link.service.ts, sales/inventory-item.service.ts, sales/title/title-chain.service.ts, controller/admin/user/CompanyUsers.Controller.ts, controller/utility/UtilityPortalController.ts, services/alarms/alarm-feed.service.ts, services/books/books.service.ts, services/company-override.service.ts, services/shop/shop-account.service.ts, services/stock/stock.service.ts, services/stock/units-of-measure.service.ts and prisma/seed.ts. ALWAYS IN THE SAME SHAPE: `OR: [{ f: null }, { f: { isSet: false } }]`, meaning 'null or absent'. On PostgreSQL a column is always present, so the whole OR collapses to `{ f: null }` - the translation is mechanical and safe, which is the good news; that it is in 17 files and reachable from a 500 on a read route is the finding. THIS IS A PORT BLOCKER and it belongs to ticket 25 onward rather than to the schema. Both sides' answers are pinned by content, so the day the 500 becomes a 200 this class fails and the declaration comes out by hand.
+  class as declared     GET /api/v1/admin/buildings/:buildingId/report /data: 4 member(s) - `GET /buildings/:buildingId/report` answers 200 on MongoDB and 500 on PostgreSQL, for every building. THE CAUSE IS A MONGODB-ONLY PRISMA FILTER IN APPLICATION QUERY CODE: PrismaClientValidationError, `Unknown argument 'isSet'`, from prisma.expense.aggregate() at src/services/report/dashboard-financials.service.ts:137, where the where-clause carries `{ cancelledAt: { isSet: false } }`. `isSet` exists only on the MongoDB connector - it asks whether a document has the field at all - and a relational provider has no such notion, so the query is rejected before it runs. MEASURED, 25 November 2026, at monorepo main 483567fe: `isSet` appears in 20 files under apps/api/src; excluding the TypeScript-AST false positives in src/architecture/occupancy-boundary.ts (`ts.isSetAccessorDeclaration`) and the two harness/helper files (src/test-support/fake-prisma.ts, src/utils/mongo-filters.ts), it is in live query code in src/areas/assoc/association.service.ts, building-attachment.service.ts, levy-run.service.ts, src/areas/platform/access/hidden-traces.ts, onboarding/user-invitation.service.ts, pm/reservation/reservation-link.service.ts, sales/inventory-item.service.ts, sales/title/title-chain.service.ts, controller/admin/user/CompanyUsers.Controller.ts, controller/utility/UtilityPortalController.ts, services/alarms/alarm-feed.service.ts, services/books/books.service.ts, services/company-override.service.ts, services/shop/shop-account.service.ts, services/stock/stock.service.ts, services/stock/units-of-measure.service.ts and prisma/seed.ts. ALWAYS IN THE SAME SHAPE: `OR: [{ f: null }, { f: { isSet: false } }]`, meaning 'null or absent'. On PostgreSQL a column is always present, so the whole OR collapses to `{ f: null }` - the translation is mechanical and safe, which is the good news; that it is in 17 files and reachable from a 500 on a read route is the finding. THIS IS A PORT BLOCKER and it belongs to ticket 25 onward rather than to the schema. Both sides' answers are pinned by content, so the day the 500 becomes a 200 this class fails and the declaration comes out by hand.
+  class as declared     GET /api/v1/admin/buildings/:buildingId/report /error: 4 member(s) - `GET /buildings/:buildingId/report` answers 200 on MongoDB and 500 on PostgreSQL, for every building. THE CAUSE IS A MONGODB-ONLY PRISMA FILTER IN APPLICATION QUERY CODE: PrismaClientValidationError, `Unknown argument 'isSet'`, from prisma.expense.aggregate() at src/services/report/dashboard-financials.service.ts:137, where the where-clause carries `{ cancelledAt: { isSet: false } }`. `isSet` exists only on the MongoDB connector - it asks whether a document has the field at all - and a relational provider has no such notion, so the query is rejected before it runs. MEASURED, 25 November 2026, at monorepo main 483567fe: `isSet` appears in 20 files under apps/api/src; excluding the TypeScript-AST false positives in src/architecture/occupancy-boundary.ts (`ts.isSetAccessorDeclaration`) and the two harness/helper files (src/test-support/fake-prisma.ts, src/utils/mongo-filters.ts), it is in live query code in src/areas/assoc/association.service.ts, building-attachment.service.ts, levy-run.service.ts, src/areas/platform/access/hidden-traces.ts, onboarding/user-invitation.service.ts, pm/reservation/reservation-link.service.ts, sales/inventory-item.service.ts, sales/title/title-chain.service.ts, controller/admin/user/CompanyUsers.Controller.ts, controller/utility/UtilityPortalController.ts, services/alarms/alarm-feed.service.ts, services/books/books.service.ts, services/company-override.service.ts, services/shop/shop-account.service.ts, services/stock/stock.service.ts, services/stock/units-of-measure.service.ts and prisma/seed.ts. ALWAYS IN THE SAME SHAPE: `OR: [{ f: null }, { f: { isSet: false } }]`, meaning 'null or absent'. On PostgreSQL a column is always present, so the whole OR collapses to `{ f: null }` - the translation is mechanical and safe, which is the good news; that it is in 17 files and reachable from a 500 on a read route is the finding. THIS IS A PORT BLOCKER and it belongs to ticket 25 onward rather than to the schema. Both sides' answers are pinned by content, so the day the 500 becomes a 200 this class fails and the declaration comes out by hand.
+  class as declared     GET /api/v1/admin/buildings/:buildingId/report /success: 4 member(s) - `GET /buildings/:buildingId/report` answers 200 on MongoDB and 500 on PostgreSQL, for every building. THE CAUSE IS A MONGODB-ONLY PRISMA FILTER IN APPLICATION QUERY CODE: PrismaClientValidationError, `Unknown argument 'isSet'`, from prisma.expense.aggregate() at src/services/report/dashboard-financials.service.ts:137, where the where-clause carries `{ cancelledAt: { isSet: false } }`. `isSet` exists only on the MongoDB connector - it asks whether a document has the field at all - and a relational provider has no such notion, so the query is rejected before it runs. MEASURED, 25 November 2026, at monorepo main 483567fe: `isSet` appears in 20 files under apps/api/src; excluding the TypeScript-AST false positives in src/architecture/occupancy-boundary.ts (`ts.isSetAccessorDeclaration`) and the two harness/helper files (src/test-support/fake-prisma.ts, src/utils/mongo-filters.ts), it is in live query code in src/areas/assoc/association.service.ts, building-attachment.service.ts, levy-run.service.ts, src/areas/platform/access/hidden-traces.ts, onboarding/user-invitation.service.ts, pm/reservation/reservation-link.service.ts, sales/inventory-item.service.ts, sales/title/title-chain.service.ts, controller/admin/user/CompanyUsers.Controller.ts, controller/utility/UtilityPortalController.ts, services/alarms/alarm-feed.service.ts, services/books/books.service.ts, services/company-override.service.ts, services/shop/shop-account.service.ts, services/stock/stock.service.ts, services/stock/units-of-measure.service.ts and prisma/seed.ts. ALWAYS IN THE SAME SHAPE: `OR: [{ f: null }, { f: { isSet: false } }]`, meaning 'null or absent'. On PostgreSQL a column is always present, so the whole OR collapses to `{ f: null }` - the translation is mechanical and safe, which is the good news; that it is in 17 files and reachable from a 500 on a read route is the finding. THIS IS A PORT BLOCKER and it belongs to ticket 25 onward rather than to the schema. Both sides' answers are pinned by content, so the day the 500 becomes a 200 this class fails and the declaration comes out by hand.
+  class as declared     GET /api/v1/admin/buildings/:buildingId/units /data/[]/legacyId: 48 member(s) - THE TRANSLATED SCHEMA'S OWN COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map("legacy_id")` is on all 149 models of schema.postgres.prisma (ADR-055: the ObjectId the row had in MongoDB). Every handler on this aggregate returns whole records - `findMany` with no `select`, `include: { units: ... }` - so the new column appears in the JSON, and the MongoDB side has no such field at all.  WHY IT IS NOT SIMPLY FIXED, which is the part worth the owner's attention: the hiding list for exactly this problem already exists - FROZEN_RESPONSE_OMIT in src/lib/prisma-client-options.ts, the ADR-018 compatibility shim, which both clients share because both are built from `sharedPrismaClientOptions`. `legacyId` CANNOT be added to it: prisma/schema.prisma (MongoDB) has no `legacyId` field, so a global omit naming it makes the MongoDB client refuse to construct, which would take down the oracle, the 3,361-test baseline and the golden master in one edit. The shim needs a PROVIDER-SPECIFIC half before this difference can close, and that is a decision for ticket 17 / ADR-018 rather than something this comparator should hide. Declared, not normalised: normalising `legacyId` away would have hidden an ADR-018 violation that the migration introduces on every record of every route.  The content is pinned per record, so if any row's legacy_id ever stops being the ObjectId its Mongo ancestor has, this class fails rather than absorbing it.
+  class as declared     GET /api/v1/admin/buildings/:buildingId/units/:unitId /data/legacyId: 48 member(s) - THE TRANSLATED SCHEMA'S OWN COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map("legacy_id")` is on all 149 models of schema.postgres.prisma (ADR-055: the ObjectId the row had in MongoDB). Every handler on this aggregate returns whole records - `findMany` with no `select`, `include: { units: ... }` - so the new column appears in the JSON, and the MongoDB side has no such field at all.  WHY IT IS NOT SIMPLY FIXED, which is the part worth the owner's attention: the hiding list for exactly this problem already exists - FROZEN_RESPONSE_OMIT in src/lib/prisma-client-options.ts, the ADR-018 compatibility shim, which both clients share because both are built from `sharedPrismaClientOptions`. `legacyId` CANNOT be added to it: prisma/schema.prisma (MongoDB) has no `legacyId` field, so a global omit naming it makes the MongoDB client refuse to construct, which would take down the oracle, the 3,361-test baseline and the golden master in one edit. The shim needs a PROVIDER-SPECIFIC half before this difference can close, and that is a decision for ticket 17 / ADR-018 rather than something this comparator should hide. Declared, not normalised: normalising `legacyId` away would have hidden an ADR-018 violation that the migration introduces on every record of every route.  The content is pinned per record, so if any row's legacy_id ever stops being the ObjectId its Mongo ancestor has, this class fails rather than absorbing it.
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: PASS (142 difference(s), every one declared by name AND content)
+exit code: 0  (the report's verdict field says PASS; the two channels agree by construction and the gate asserts it)

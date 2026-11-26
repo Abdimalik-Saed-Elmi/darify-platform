@@ -1,0 +1,14 @@
+C:\dev\sukaan-wt\m2-reports-manager\apps\api\scripts\ab-comparator\lanes.ts:1198
+  if (!lane) throw new Error(`unknown comparator lane ${JSON.stringify(name)}; the lanes are ${Object.keys(LANES).join(", ")}`);
+                   ^
+Error: unknown comparator lane "no-such-lane"; the lanes are m1c, m2-core-manager, m2-financial-manager, m2-reports-manager
+    at laneOrDie (C:\dev\sukaan-wt\m2-reports-manager\apps\api\scripts\ab-comparator\lanes.ts:1198:20)
+    at Object.<anonymous> (C:\dev\sukaan-wt\m2-reports-manager\apps\api\scripts\ab-comparator\run.ts:49:23)
+    at Module._compile (node:internal/modules/cjs/loader:1562:14)
+    at Module.m._compile (C:\dev\darify-platform\apps\api\node_modules\ts-node\src\index.ts:1618:23)
+    at node:internal/modules/cjs/loader:1699:10
+    at Object.require.extensions.<computed> [as .ts] (C:\dev\darify-platform\apps\api\node_modules\ts-node\src\index.ts:1621:12)
+    at Module.load (node:internal/modules/cjs/loader:1313:32)
+    at Function._load (node:internal/modules/cjs/loader:1123:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:217:24)

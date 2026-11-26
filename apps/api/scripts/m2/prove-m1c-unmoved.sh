@@ -25,6 +25,13 @@ mkdir -p "$OUT"
 M1C_MONGO_URL="${M1C_MONGO_URL:-mongodb://127.0.0.1:27017/sukaan_ab_mongo}"
 M1C_POSTGRES_URL="${M1C_POSTGRES_URL:-postgresql://sukaan:sukaan@localhost:5432/sukaan_pg_ab}"
 SECRET="${JWT_SECRET_KEY:-m1c-reproof-harness-jwt-secret-key-not-a-real-one}"
+# M2 worker `m2-reports-manager` made the two PORTS variables. 4601/4602 are M1c's and are SHARED:
+# four workers re-proving M1c at once on the same two ports is the EADDRINUSE fault serve-both.sh
+# already refuses on. Set nothing and the ports are M1c's own, as they always were; a worker
+# re-proving in parallel sets them to ports of its own. Only the listening port changes - the two
+# databases, the lane (unset), the expected file and the five certified numbers do not.
+M1C_MONGO_PORT="${M1C_MONGO_PORT:-4601}"
+M1C_PG_PORT="${M1C_PG_PORT:-4602}"
 
 say() { printf '%s\n' "$*" >&2; }
 fail() { say "M1C-REPROOF-FAIL: $*"; cleanup; exit 1; }
@@ -42,17 +49,17 @@ trap cleanup EXIT
 cd "$API" || cannot "$API is not a directory"
 
 # -- 1. M1c's own two servers, on M1c's own ports, with NOTHING this worker added ------
-SUKAAN_DB=mongo HARNESS_PORT=4601 JWT_SECRET_KEY="$SECRET" DATABASE_URL="$M1C_MONGO_URL" \
+SUKAAN_DB=mongo HARNESS_PORT="$M1C_MONGO_PORT" JWT_SECRET_KEY="$SECRET" DATABASE_URL="$M1C_MONGO_URL" \
   npx ts-node -r tsconfig-paths/register --transpile-only scripts/postgres-boot/serve-aggregate.ts \
   > "$OUT/m1c-mongo.log" 2>&1 &
 MONGO_PID=$!
-SUKAAN_DB=postgres HARNESS_PORT=4602 JWT_SECRET_KEY="$SECRET" \
+SUKAAN_DB=postgres HARNESS_PORT="$M1C_PG_PORT" JWT_SECRET_KEY="$SECRET" \
   DATABASE_URL_POSTGRES="$M1C_POSTGRES_URL" DATABASE_URL="$M1C_POSTGRES_URL" \
   npx ts-node -r tsconfig-paths/register --transpile-only scripts/postgres-boot/serve-aggregate.ts \
   > "$OUT/m1c-postgres.log" 2>&1 &
 PG_PID=$!
 
-for port in 4601 4602; do
+for port in "$M1C_MONGO_PORT" "$M1C_PG_PORT"; do
   tries=0
   until curl -s --max-time 2 "http://127.0.0.1:$port/__harness/identity" > /dev/null 2>&1; do
     tries=$((tries + 1))
@@ -63,7 +70,7 @@ for port in 4601 4602; do
 done
 
 # -- 2. the comparator, in its DEFAULT lane: nothing this worker introduced is set -----
-AB_MONGO_BASE=http://127.0.0.1:4601 AB_POSTGRES_BASE=http://127.0.0.1:4602 \
+AB_MONGO_BASE="http://127.0.0.1:$M1C_MONGO_PORT" AB_POSTGRES_BASE="http://127.0.0.1:$M1C_PG_PORT" \
   AB_MONGO_URL="$M1C_MONGO_URL" AB_POSTGRES_URL="$M1C_POSTGRES_URL" \
   DATABASE_URL="$M1C_MONGO_URL" JWT_SECRET_KEY="$SECRET" \
   npx ts-node -r tsconfig-paths/register --transpile-only scripts/ab-comparator/run.ts \

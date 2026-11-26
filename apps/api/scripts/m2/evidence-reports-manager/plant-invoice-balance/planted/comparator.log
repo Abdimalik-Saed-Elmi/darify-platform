@@ -1,0 +1,1005 @@
+left  (MongoDB side):    http://127.0.0.1:4711  provider=mongodb database=m2_reports_manager_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4712  provider=postgresql database=m2_reports_manager_pg server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 25 registrations on each side, 23 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 CompanySettings=1 Address=1 Property=1 Supplier=5 UtilityCompany=3 User=14 Person=8 UnitType=4 Building=4 Facility=0 Unit=48 StaffAssignment=3 Ownership=48 Tenant=32 Lease=33 LeaseTenant=33 RentSchedule=397 MaintenanceRequest=4 Document=3 Account=4 LedgerAccount=36 PaymentMethod=3 BankDeposit=3 Invoice=93 InvoiceReminder=0 FinancialPayment=90 AccountTransaction=173 OwnerInvoice=19 OwnerInvoiceLine=118 OwnerLedgerTransaction=178 OwnerInvoicePayment=8 UtilityCharge=175 UnitFeeSettings=41 UnitOfMeasure=10 UtilityCustomer=0 UtilityBill=0 PmBuildingAttachment=2 RentalUnit=22 RentalProfile=48 JournalEntry=311 JournalLine=1399 WaafiPayTransaction=0 DocumentNumberCounter=2 BooksSettings=1 ExpenseCategory=6 Expense=20 BulkUtilityBill=18 BulkUtilityBillPayment=12 InventoryCategory=3 InventoryItem=3 SaleProductCategory=2 SaleProduct=4 StockBatch=12 StockAdjustment=2 StockBatchDraw=25 SmsBatch=0 SmsMessage=1 OutboundMessage=1 (equal on both sides)
+
+lane: m2-reports-manager, 162 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 23
+  read routes a request plan reached:              23
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/account-statement (10 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/building-performance (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/communication/rent-reminder-effectiveness (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/communication/sms-by-building (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/communication/sms-delivery (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/communication/sms-export (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/communication/sms-failed (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/dashboard-financials (10 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/expense-analysis (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/expenses (10 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/lease-analytics (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/maintenance-costs (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/maintenance-summary (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/monthly-income (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/occupancy (8 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/occupancy-vacancy (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/outstanding (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/overdue (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/rent-collection (10 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/stock-valuation (8 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/tenant-history (14 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/tenant-statement (10 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/utility-profit (8 plans)
+
+162 comparisons, 289 difference(s), reported by name and content:
+
+  GET /api/v1/manager/reports/dashboard-financials | manager hassan.manager@hamarhomes.test: dashboard-financials | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/dashboard-financials | manager hassan.manager@hamarhomes.test: dashboard-financials | /data
+      left  (MongoDB):    {"rentCollectedMTD":40387.8,"rentPortionCollected":26597,"depositPortionCollected":9810,"waterPortionCollected":516,"electricityPortionCollected":3284.8,"wastePortionCollected":180,"utilityUsage":[],"expensesInPeriod":1395,"rentExpectedMTD":42986.1,"collectionRateMTD":0.9396,"outstanding":2598.3,"overdueCount":22,"overdueAmount":9628.3,"incomeLast12Months":[{"month":"2026-07","total":0},{"month":"
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/dashboard-financials | manager hassan.manager@hamarhomes.test: dashboard-financials | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/dashboard-financials | manager hassan.manager@hamarhomes.test: dashboard-financials | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/dashboard-financials | manager hassan.manager@hamarhomes.test: dashboard-financials, narrowed to one of his own buildings | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/dashboard-financials | manager hassan.manager@hamarhomes.test: dashboard-financials, narrowed to one of his own buildings | /data
+      left  (MongoDB):    {"rentCollectedMTD":27180.8,"rentPortionCollected":18060,"depositPortionCollected":6630,"waterPortionCollected":333,"electricityPortionCollected":2042.8,"wastePortionCollected":115,"utilityUsage":[],"expensesInPeriod":795,"rentExpectedMTD":28961,"collectionRateMTD":0.9385,"outstanding":1780.2,"overdueCount":14,"overdueAmount":6500.2,"incomeLast12Months":[{"month":"2026-07","total":0},{"month":"202
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/dashboard-financials | manager hassan.manager@hamarhomes.test: dashboard-financials, narrowed to one of his own buildings | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/dashboard-financials | manager hassan.manager@hamarhomes.test: dashboard-financials, narrowed to one of his own buildings | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/rent-collection | manager hassan.manager@hamarhomes.test: rent-collection | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/rent-collection | manager hassan.manager@hamarhomes.test: rent-collection | /data
+      left  (MongoDB):    {"kpis":{"totalRent":26597,"totalSecurityDeposit":9810,"collectedByCharge":{"SECURITY_DEPOSIT":9810,"RENT":26597,"WATER":516,"ELECTRICITY":3284.8,"WASTE":180},"totalPaid":40387.8,"totalUnpaid":2598.3,"totalOverdue":2598.3,"counts":{"total":64,"unpaid":3,"partiallyPaid":3,"paid":58,"overdue":6}},"rows":[{"id":"6afd5976cb73743928a028bf","source":"invoice","invoiceNumber":"INV-26-000088","tenant":"Om
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/rent-collection | manager hassan.manager@hamarhomes.test: rent-collection | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/rent-collection | manager hassan.manager@hamarhomes.test: rent-collection | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/rent-collection | manager hassan.manager@hamarhomes.test: rent-collection | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/rent-collection | manager hassan.manager@hamarhomes.test: rent-collection, narrowed to one of his own buildings | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/rent-collection | manager hassan.manager@hamarhomes.test: rent-collection, narrowed to one of his own buildings | /data
+      left  (MongoDB):    {"kpis":{"totalRent":18060,"totalSecurityDeposit":6630,"collectedByCharge":{"SECURITY_DEPOSIT":6630,"RENT":18060,"WATER":333,"ELECTRICITY":2042.8,"WASTE":115},"totalPaid":27180.8,"totalUnpaid":1780.2,"totalOverdue":1780.2,"counts":{"total":41,"unpaid":2,"partiallyPaid":2,"paid":37,"overdue":4}},"rows":[{"id":"6afd5976cb73743928a028d3","source":"invoice","invoiceNumber":"INV-26-000090","tenant":"Sa
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/rent-collection | manager hassan.manager@hamarhomes.test: rent-collection, narrowed to one of his own buildings | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/rent-collection | manager hassan.manager@hamarhomes.test: rent-collection, narrowed to one of his own buildings | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/rent-collection | manager hassan.manager@hamarhomes.test: rent-collection, narrowed to one of his own buildings | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/monthly-income | manager hassan.manager@hamarhomes.test: monthly-income | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/monthly-income | manager hassan.manager@hamarhomes.test: monthly-income | /data
+      left  (MongoDB):    {"series":[{"month":"2026-07","total":0},{"month":"2026-08","total":17860},{"month":"2026-09","total":12809.3},{"month":"2026-10","total":9718.5},{"month":"2026-11","total":0}],"total":40387.8,"previousPeriodTotal":0}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/monthly-income | manager hassan.manager@hamarhomes.test: monthly-income | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/monthly-income | manager hassan.manager@hamarhomes.test: monthly-income | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/monthly-income | manager hassan.manager@hamarhomes.test: monthly-income | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/monthly-income | manager hassan.manager@hamarhomes.test: monthly-income, narrowed to one of his own buildings | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/monthly-income | manager hassan.manager@hamarhomes.test: monthly-income, narrowed to one of his own buildings | /data
+      left  (MongoDB):    {"series":[{"month":"2026-07","total":0},{"month":"2026-08","total":12300},{"month":"2026-09","total":8465},{"month":"2026-10","total":6415.8},{"month":"2026-11","total":0}],"total":27180.8,"previousPeriodTotal":0}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/monthly-income | manager hassan.manager@hamarhomes.test: monthly-income, narrowed to one of his own buildings | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/monthly-income | manager hassan.manager@hamarhomes.test: monthly-income, narrowed to one of his own buildings | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/monthly-income | manager hassan.manager@hamarhomes.test: monthly-income, narrowed to one of his own buildings | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/overdue | manager hassan.manager@hamarhomes.test: overdue | /data/bucketTotals/31-60/amount
+      left  (MongoDB):    2598.3
+      right (PostgreSQL): 2598.31
+      MONEY: AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY (derived from mongo+postgres response bodies) - compared exactly; a money difference is never within an epsilon
+  GET /api/v1/manager/reports/overdue | manager hassan.manager@hamarhomes.test: overdue | /data/rows/16/outstanding
+      left  (MongoDB):    175.8
+      right (PostgreSQL): 175.81
+      MONEY: COMPUTED MONEY, in no column: overdue: what one overdue row still owes - Invoice.balance rounded on an invoice row, expectedAmount minus paidAmount on a schedule row (overdue.service.ts:137, :161) - and the sum of them. Computed; `outstanding` is no column. - compared exactly; a money difference is never within an epsilon
+  GET /api/v1/manager/reports/overdue | manager hassan.manager@hamarhomes.test: overdue | /data/totalOutstanding
+      left  (MongoDB):    9628.3
+      right (PostgreSQL): 9628.31
+      MONEY: COMPUTED MONEY, in no column: overdue: what one overdue row still owes - Invoice.balance rounded on an invoice row, expectedAmount minus paidAmount on a schedule row (overdue.service.ts:137, :161) - and the sum of them. Computed; `outstanding` is no column. - compared exactly; a money difference is never within an epsilon
+  GET /api/v1/manager/reports/overdue | manager hassan.manager@hamarhomes.test: overdue, narrowed to one of his own buildings | /data/bucketTotals/31-60/amount
+      left  (MongoDB):    1780.2
+      right (PostgreSQL): 1780.21
+      MONEY: AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY (derived from mongo+postgres response bodies) - compared exactly; a money difference is never within an epsilon
+  GET /api/v1/manager/reports/overdue | manager hassan.manager@hamarhomes.test: overdue, narrowed to one of his own buildings | /data/rows/10/outstanding
+      left  (MongoDB):    175.8
+      right (PostgreSQL): 175.81
+      MONEY: COMPUTED MONEY, in no column: overdue: what one overdue row still owes - Invoice.balance rounded on an invoice row, expectedAmount minus paidAmount on a schedule row (overdue.service.ts:137, :161) - and the sum of them. Computed; `outstanding` is no column. - compared exactly; a money difference is never within an epsilon
+  GET /api/v1/manager/reports/overdue | manager hassan.manager@hamarhomes.test: overdue, narrowed to one of his own buildings | /data/totalOutstanding
+      left  (MongoDB):    6500.2
+      right (PostgreSQL): 6500.21
+      MONEY: COMPUTED MONEY, in no column: overdue: what one overdue row still owes - Invoice.balance rounded on an invoice row, expectedAmount minus paidAmount on a schedule row (overdue.service.ts:137, :161) - and the sum of them. Computed; `outstanding` is no column. - compared exactly; a money difference is never within an epsilon
+  GET /api/v1/manager/reports/outstanding | manager hassan.manager@hamarhomes.test: outstanding | /data/byBuilding/0/outstanding
+      left  (MongoDB):    1780.2
+      right (PostgreSQL): 1780.21
+      MONEY: COMPUTED MONEY, in no column: outstanding: balances owed per lease and per building, summed from open invoices (outstanding.service.ts), split into the rent and the deposit share. - compared exactly; a money difference is never within an epsilon
+  GET /api/v1/manager/reports/outstanding | manager hassan.manager@hamarhomes.test: outstanding | /data/byLease/5/outstanding
+      left  (MongoDB):    175.8
+      right (PostgreSQL): 175.81
+      MONEY: COMPUTED MONEY, in no column: outstanding: balances owed per lease and per building, summed from open invoices (outstanding.service.ts), split into the rent and the deposit share. - compared exactly; a money difference is never within an epsilon
+  GET /api/v1/manager/reports/outstanding | manager hassan.manager@hamarhomes.test: outstanding | /data/byLease/5/rentOutstanding
+      left  (MongoDB):    175.8
+      right (PostgreSQL): 175.81
+      MONEY: COMPUTED MONEY, in no column: outstanding: balances owed per lease and per building, summed from open invoices (outstanding.service.ts), split into the rent and the deposit share. - compared exactly; a money difference is never within an epsilon
+  GET /api/v1/manager/reports/outstanding | manager hassan.manager@hamarhomes.test: outstanding | /data/totalOutstanding
+      left  (MongoDB):    2598.3
+      right (PostgreSQL): 2598.31
+      MONEY: COMPUTED MONEY, in no column: overdue: what one overdue row still owes - Invoice.balance rounded on an invoice row, expectedAmount minus paidAmount on a schedule row (overdue.service.ts:137, :161) - and the sum of them. Computed; `outstanding` is no column. - compared exactly; a money difference is never within an epsilon
+  GET /api/v1/manager/reports/outstanding | manager hassan.manager@hamarhomes.test: outstanding, narrowed to one of his own buildings | /data/byBuilding/0/outstanding
+      left  (MongoDB):    1780.2
+      right (PostgreSQL): 1780.21
+      MONEY: COMPUTED MONEY, in no column: outstanding: balances owed per lease and per building, summed from open invoices (outstanding.service.ts), split into the rent and the deposit share. - compared exactly; a money difference is never within an epsilon
+  GET /api/v1/manager/reports/outstanding | manager hassan.manager@hamarhomes.test: outstanding, narrowed to one of his own buildings | /data/byLease/3/outstanding
+      left  (MongoDB):    175.8
+      right (PostgreSQL): 175.81
+      MONEY: COMPUTED MONEY, in no column: outstanding: balances owed per lease and per building, summed from open invoices (outstanding.service.ts), split into the rent and the deposit share. - compared exactly; a money difference is never within an epsilon
+  GET /api/v1/manager/reports/outstanding | manager hassan.manager@hamarhomes.test: outstanding, narrowed to one of his own buildings | /data/byLease/3/rentOutstanding
+      left  (MongoDB):    175.8
+      right (PostgreSQL): 175.81
+      MONEY: COMPUTED MONEY, in no column: outstanding: balances owed per lease and per building, summed from open invoices (outstanding.service.ts), split into the rent and the deposit share. - compared exactly; a money difference is never within an epsilon
+  GET /api/v1/manager/reports/outstanding | manager hassan.manager@hamarhomes.test: outstanding, narrowed to one of his own buildings | /data/totalOutstanding
+      left  (MongoDB):    1780.2
+      right (PostgreSQL): 1780.21
+      MONEY: COMPUTED MONEY, in no column: overdue: what one overdue row still owes - Invoice.balance rounded on an invoice row, expectedAmount minus paidAmount on a schedule row (overdue.service.ts:137, :161) - and the sum of them. Computed; `outstanding` is no column. - compared exactly; a money difference is never within an epsilon
+  GET /api/v1/manager/reports/expense-analysis | manager hassan.manager@hamarhomes.test: expense-analysis | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/expense-analysis | manager hassan.manager@hamarhomes.test: expense-analysis | /data
+      left  (MongoDB):    {"byCategory":[{"categoryId":"6afd5936cb73743928a01e24","categoryName":"Security","total":900},{"categoryId":"6afd5936cb73743928a01e26","categoryName":"Cleaning","total":330},{"categoryId":"6afd5936cb73743928a01e0a","categoryName":"Repairs & Maintenance","total":120},{"categoryId":"6afd5936cb73743928a01e0b","categoryName":"Office","total":45}],"byMonth":[{"month":"2026-07","total":0},{"month":"202
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/expense-analysis | manager hassan.manager@hamarhomes.test: expense-analysis | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/expense-analysis | manager hassan.manager@hamarhomes.test: expense-analysis | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/expense-analysis | manager hassan.manager@hamarhomes.test: expense-analysis | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/expense-analysis | manager hassan.manager@hamarhomes.test: expense-analysis, narrowed to one of his own buildings | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/expense-analysis | manager hassan.manager@hamarhomes.test: expense-analysis, narrowed to one of his own buildings | /data
+      left  (MongoDB):    {"byCategory":[{"categoryId":"6afd5936cb73743928a01e24","categoryName":"Security","total":450},{"categoryId":"6afd5936cb73743928a01e26","categoryName":"Cleaning","total":180},{"categoryId":"6afd5936cb73743928a01e0a","categoryName":"Repairs & Maintenance","total":120},{"categoryId":"6afd5936cb73743928a01e0b","categoryName":"Office","total":45}],"byMonth":[{"month":"2026-07","total":0},{"month":"202
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/expense-analysis | manager hassan.manager@hamarhomes.test: expense-analysis, narrowed to one of his own buildings | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/expense-analysis | manager hassan.manager@hamarhomes.test: expense-analysis, narrowed to one of his own buildings | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/expense-analysis | manager hassan.manager@hamarhomes.test: expense-analysis, narrowed to one of his own buildings | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/expenses | manager hassan.manager@hamarhomes.test: expenses | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/expenses | manager hassan.manager@hamarhomes.test: expenses | /data
+      left  (MongoDB):    {"grandTotal":1395,"byCategory":[{"categoryId":"6afd5936cb73743928a01e24","categoryName":"Security","total":900},{"categoryId":"6afd5936cb73743928a01e26","categoryName":"Cleaning","total":330},{"categoryId":"6afd5936cb73743928a01e0a","categoryName":"Repairs & Maintenance","total":120},{"categoryId":"6afd5936cb73743928a01e0b","categoryName":"Office","total":45}],"byDate":[{"month":"2026-07","total"
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/expenses | manager hassan.manager@hamarhomes.test: expenses | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/expenses | manager hassan.manager@hamarhomes.test: expenses | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/expenses | manager hassan.manager@hamarhomes.test: expenses | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/expenses | manager hassan.manager@hamarhomes.test: expenses, narrowed to one of his own buildings | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/expenses | manager hassan.manager@hamarhomes.test: expenses, narrowed to one of his own buildings | /data
+      left  (MongoDB):    {"grandTotal":795,"byCategory":[{"categoryId":"6afd5936cb73743928a01e24","categoryName":"Security","total":450},{"categoryId":"6afd5936cb73743928a01e26","categoryName":"Cleaning","total":180},{"categoryId":"6afd5936cb73743928a01e0a","categoryName":"Repairs & Maintenance","total":120},{"categoryId":"6afd5936cb73743928a01e0b","categoryName":"Office","total":45}],"byDate":[{"month":"2026-07","total":
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/expenses | manager hassan.manager@hamarhomes.test: expenses, narrowed to one of his own buildings | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/expenses | manager hassan.manager@hamarhomes.test: expenses, narrowed to one of his own buildings | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/expenses | manager hassan.manager@hamarhomes.test: expenses, narrowed to one of his own buildings | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/maintenance-costs | manager hassan.manager@hamarhomes.test: maintenance-costs | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/maintenance-costs | manager hassan.manager@hamarhomes.test: maintenance-costs | /data
+      left  (MongoDB):    {"grandTotal":120,"byBuilding":[{"buildingId":"6afd5936cb73743928a01e2e","buildingName":"Hodan Towers","total":120}],"byCategory":[{"categoryId":"6afd5936cb73743928a01e0a","categoryName":"Repairs & Maintenance","total":120}],"byDate":[{"month":"2026-07","total":0},{"month":"2026-08","total":0},{"month":"2026-09","total":0},{"month":"2026-10","total":0},{"month":"2026-11","total":120}],"rows":[{"id
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/maintenance-costs | manager hassan.manager@hamarhomes.test: maintenance-costs | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/maintenance-costs | manager hassan.manager@hamarhomes.test: maintenance-costs | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/maintenance-costs | manager hassan.manager@hamarhomes.test: maintenance-costs | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/maintenance-costs | manager hassan.manager@hamarhomes.test: maintenance-costs, narrowed to one of his own buildings | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/maintenance-costs | manager hassan.manager@hamarhomes.test: maintenance-costs, narrowed to one of his own buildings | /data
+      left  (MongoDB):    {"grandTotal":120,"byBuilding":[{"buildingId":"6afd5936cb73743928a01e2e","buildingName":"Hodan Towers","total":120}],"byCategory":[{"categoryId":"6afd5936cb73743928a01e0a","categoryName":"Repairs & Maintenance","total":120}],"byDate":[{"month":"2026-07","total":0},{"month":"2026-08","total":0},{"month":"2026-09","total":0},{"month":"2026-10","total":0},{"month":"2026-11","total":120}],"rows":[{"id
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/maintenance-costs | manager hassan.manager@hamarhomes.test: maintenance-costs, narrowed to one of his own buildings | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/maintenance-costs | manager hassan.manager@hamarhomes.test: maintenance-costs, narrowed to one of his own buildings | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/maintenance-costs | manager hassan.manager@hamarhomes.test: maintenance-costs, narrowed to one of his own buildings | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/building-performance | manager hassan.manager@hamarhomes.test: building-performance | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/building-performance | manager hassan.manager@hamarhomes.test: building-performance | /data
+      left  (MongoDB):    [{"buildingId":"6afd5936cb73743928a01e2e","buildingName":"Hodan Towers","income":27180.8,"expenses":795,"noi":26385.8,"occupancyRate":0.875},{"buildingId":"6afd5936cb73743928a01e30","buildingName":"Waberi Heights","income":13207,"expenses":600,"noi":12607,"occupancyRate":0.5714}]
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/building-performance | manager hassan.manager@hamarhomes.test: building-performance | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/building-performance | manager hassan.manager@hamarhomes.test: building-performance | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/building-performance | manager hassan.manager@hamarhomes.test: building-performance | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/building-performance | manager hassan.manager@hamarhomes.test: building-performance, narrowed to one of his own buildings | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/building-performance | manager hassan.manager@hamarhomes.test: building-performance, narrowed to one of his own buildings | /data
+      left  (MongoDB):    [{"buildingId":"6afd5936cb73743928a01e2e","buildingName":"Hodan Towers","income":27180.8,"expenses":795,"noi":26385.8,"occupancyRate":0.875}]
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/building-performance | manager hassan.manager@hamarhomes.test: building-performance, narrowed to one of his own buildings | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/building-performance | manager hassan.manager@hamarhomes.test: building-performance, narrowed to one of his own buildings | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/building-performance | manager hassan.manager@hamarhomes.test: building-performance, narrowed to one of his own buildings | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/dashboard-financials | manager hassan.manager@hamarhomes.test: dashboard-financials, no period (all time) | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/dashboard-financials | manager hassan.manager@hamarhomes.test: dashboard-financials, no period (all time) | /data
+      left  (MongoDB):    {"rentCollectedMTD":40387.8,"rentPortionCollected":26597,"depositPortionCollected":9810,"waterPortionCollected":516,"electricityPortionCollected":3284.8,"wastePortionCollected":180,"utilityUsage":[],"expensesInPeriod":1395,"rentExpectedMTD":42986.1,"collectionRateMTD":0.9396,"outstanding":2598.3,"overdueCount":22,"overdueAmount":9628.3,"incomeLast12Months":[{"month":"2025-12","total":0},{"month":"
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/dashboard-financials | manager hassan.manager@hamarhomes.test: dashboard-financials, no period (all time) | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/dashboard-financials | manager hassan.manager@hamarhomes.test: dashboard-financials, no period (all time) | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/dashboard-financials | manager hassan.manager@hamarhomes.test: dashboard-financials, month 2026-10 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/dashboard-financials | manager hassan.manager@hamarhomes.test: dashboard-financials, month 2026-10 | /data
+      left  (MongoDB):    {"rentCollectedMTD":9718.5,"rentPortionCollected":7857,"depositPortionCollected":0,"waterPortionCollected":241.5,"electricityPortionCollected":1540,"wastePortionCollected":80,"utilityUsage":[],"expensesInPeriod":0,"rentExpectedMTD":12316.8,"collectionRateMTD":0.789,"outstanding":2598.3,"overdueCount":22,"overdueAmount":9628.3,"incomeLast12Months":[{"month":"2026-05","total":0},{"month":"2026-06","
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/dashboard-financials | manager hassan.manager@hamarhomes.test: dashboard-financials, month 2026-10 | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/dashboard-financials | manager hassan.manager@hamarhomes.test: dashboard-financials, month 2026-10 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/rent-collection | manager hassan.manager@hamarhomes.test: rent-collection, month 2026-10 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/rent-collection | manager hassan.manager@hamarhomes.test: rent-collection, month 2026-10 | /data
+      left  (MongoDB):    {"kpis":{"totalRent":7857,"totalSecurityDeposit":0,"collectedByCharge":{"SECURITY_DEPOSIT":0,"RENT":7857,"WATER":241.5,"ELECTRICITY":1540,"WASTE":80},"totalPaid":9718.5,"totalUnpaid":2598.3,"totalOverdue":2598.3,"counts":{"total":22,"unpaid":3,"partiallyPaid":3,"paid":16,"overdue":6}},"rows":[{"id":"6afd596ccb73743928a027b9","source":"invoice","invoiceNumber":"INV-26-000061","tenant":"Hodan Abdi F
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/rent-collection | manager hassan.manager@hamarhomes.test: rent-collection, month 2026-10 | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/rent-collection | manager hassan.manager@hamarhomes.test: rent-collection, month 2026-10 | /meta
+      left  (MongoDB):    {"range":{"from":"2026-09-30T21:00:00.000Z","to":"2026-10-31T20:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/rent-collection | manager hassan.manager@hamarhomes.test: rent-collection, month 2026-10 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/rent-collection | manager hassan.manager@hamarhomes.test: rent-collection, month 2026-10, unpaid only | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/rent-collection | manager hassan.manager@hamarhomes.test: rent-collection, month 2026-10, unpaid only | /data
+      left  (MongoDB):    {"kpis":{"totalRent":7857,"totalSecurityDeposit":0,"collectedByCharge":{"SECURITY_DEPOSIT":0,"RENT":7857,"WATER":241.5,"ELECTRICITY":1540,"WASTE":80},"totalPaid":9718.5,"totalUnpaid":2598.3,"totalOverdue":2598.3,"counts":{"total":3,"unpaid":3,"partiallyPaid":0,"paid":0,"overdue":3}},"rows":[{"id":"6afd596dcb73743928a027cd","source":"invoice","invoiceNumber":"INV-26-000063","tenant":"Asha Ahmed Jam
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/rent-collection | manager hassan.manager@hamarhomes.test: rent-collection, month 2026-10, unpaid only | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/rent-collection | manager hassan.manager@hamarhomes.test: rent-collection, month 2026-10, unpaid only | /meta
+      left  (MongoDB):    {"range":{"from":"2026-09-30T21:00:00.000Z","to":"2026-10-31T20:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/rent-collection | manager hassan.manager@hamarhomes.test: rent-collection, month 2026-10, unpaid only | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/expenses | manager hassan.manager@hamarhomes.test: expenses in category Repairs & Maintenance | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/expenses | manager hassan.manager@hamarhomes.test: expenses in category Repairs & Maintenance | /data
+      left  (MongoDB):    {"grandTotal":120,"byCategory":[{"categoryId":"6afd5936cb73743928a01e0a","categoryName":"Repairs & Maintenance","total":120}],"byDate":[{"month":"2026-07","total":0},{"month":"2026-08","total":0},{"month":"2026-09","total":0},{"month":"2026-10","total":0},{"month":"2026-11","total":120}],"rows":[{"id":"6afd5968cb73743928a0270f","title":"Plumber — bathroom pipe repair, Unit 201","category":"Repairs
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/expenses | manager hassan.manager@hamarhomes.test: expenses in category Repairs & Maintenance | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/expenses | manager hassan.manager@hamarhomes.test: expenses in category Repairs & Maintenance | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/expenses | manager hassan.manager@hamarhomes.test: expenses in category Repairs & Maintenance | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/expenses | manager hassan.manager@hamarhomes.test: expenses in category Office | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/expenses | manager hassan.manager@hamarhomes.test: expenses in category Office | /data
+      left  (MongoDB):    {"grandTotal":45,"byCategory":[{"categoryId":"6afd5936cb73743928a01e0b","categoryName":"Office","total":45}],"byDate":[{"month":"2026-07","total":0},{"month":"2026-08","total":0},{"month":"2026-09","total":0},{"month":"2026-10","total":0},{"month":"2026-11","total":45}],"rows":[{"id":"6afd5948cb73743928a0232e","title":"Office stationery and printer paper","category":"Office","building":"Hodan Towe
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/expenses | manager hassan.manager@hamarhomes.test: expenses in category Office | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/expenses | manager hassan.manager@hamarhomes.test: expenses in category Office | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/expenses | manager hassan.manager@hamarhomes.test: expenses in category Office | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Yusuf Omar Mohamud | /data/balance
+      left  (MongoDB):    175.8
+      right (PostgreSQL): 175.81
+      MONEY: Account.balance - MONEY / BulkUtilityBill.balance - MONEY / Invoice.balance - MONEY / OwnerInvoice.balance - MONEY / SupplierBill.balance - MONEY (derived from mongo+postgres response bodies) - compared exactly; a money difference is never within an epsilon
+  GET /api/v1/manager/reports/stock-valuation | manager hassan.manager@hamarhomes.test: stock-valuation SUPPLY as of 2026-11-25 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/stock-valuation | manager hassan.manager@hamarhomes.test: stock-valuation SUPPLY as of 2026-11-25 | /data
+      left  (MongoDB):    {"asOf":"2026-11-25T21:00:00.996Z","items":[{"kind":"SUPPLY","itemId":"6afd593acb73743928a01f43","name":"Floor cleaner 5 L","unitName":"piece","categoryName":"Cleaning","quantity":19,"value":113,"costMissingQuantity":0,"batches":[{"batchId":"6afd593acb73743928a01f44","source":"OPENING","receivedAt":"2026-07-28T09:00:00.000Z","expiresAt":null,"supplierName":null,"quantityLeft":7,"costPerUnit":5,"co
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/stock-valuation | manager hassan.manager@hamarhomes.test: stock-valuation SUPPLY as of 2026-11-25 | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/stock-valuation | manager hassan.manager@hamarhomes.test: stock-valuation SUPPLY as of 2026-11-25 | /meta
+      left  (MongoDB):    {"asOf":"2026-11-25T21:00:00.996Z","kinds":["SUPPLY"]}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/stock-valuation | manager hassan.manager@hamarhomes.test: stock-valuation SUPPLY as of 2026-11-25 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/stock-valuation | manager hassan.manager@hamarhomes.test: stock-valuation SHOP_PRODUCT as of 2026-11-25 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/stock-valuation | manager hassan.manager@hamarhomes.test: stock-valuation SHOP_PRODUCT as of 2026-11-25 | /data
+      left  (MongoDB):    {"asOf":"2026-11-25T21:00:00.996Z","items":[{"kind":"SHOP_PRODUCT","itemId":"6afd593acb73743928a01f4b","name":"Cooking oil 3 L","unitName":"piece","categoryName":"Groceries","quantity":9,"value":45,"costMissingQuantity":0,"batches":[{"batchId":"6afd593acb73743928a01f4c","source":"OPENING","receivedAt":"2026-07-28T09:00:00.000Z","expiresAt":null,"supplierName":null,"quantityLeft":9,"costPerUnit":5,
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/stock-valuation | manager hassan.manager@hamarhomes.test: stock-valuation SHOP_PRODUCT as of 2026-11-25 | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/stock-valuation | manager hassan.manager@hamarhomes.test: stock-valuation SHOP_PRODUCT as of 2026-11-25 | /meta
+      left  (MongoDB):    {"asOf":"2026-11-25T21:00:00.996Z","kinds":["SHOP_PRODUCT"]}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/stock-valuation | manager hassan.manager@hamarhomes.test: stock-valuation SHOP_PRODUCT as of 2026-11-25 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/stock-valuation | manager hassan.manager@hamarhomes.test: stock-valuation ALL as of 2026-11-25 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/stock-valuation | manager hassan.manager@hamarhomes.test: stock-valuation ALL as of 2026-11-25 | /data
+      left  (MongoDB):    {"asOf":"2026-11-25T21:00:00.996Z","items":[{"kind":"SUPPLY","itemId":"6afd593acb73743928a01f43","name":"Floor cleaner 5 L","unitName":"piece","categoryName":"Cleaning","quantity":19,"value":113,"costMissingQuantity":0,"batches":[{"batchId":"6afd593acb73743928a01f44","source":"OPENING","receivedAt":"2026-07-28T09:00:00.000Z","expiresAt":null,"supplierName":null,"quantityLeft":7,"costPerUnit":5,"co
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/stock-valuation | manager hassan.manager@hamarhomes.test: stock-valuation ALL as of 2026-11-25 | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/stock-valuation | manager hassan.manager@hamarhomes.test: stock-valuation ALL as of 2026-11-25 | /meta
+      left  (MongoDB):    {"asOf":"2026-11-25T21:00:00.996Z","kinds":["SUPPLY","SHOP_PRODUCT"]}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/stock-valuation | manager hassan.manager@hamarhomes.test: stock-valuation ALL as of 2026-11-25 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/stock-valuation | manager hassan.manager@hamarhomes.test: stock-valuation ALL as of 2026-09-30 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/stock-valuation | manager hassan.manager@hamarhomes.test: stock-valuation ALL as of 2026-09-30 | /data
+      left  (MongoDB):    {"asOf":"2026-09-30T21:00:00.996Z","items":[{"kind":"SUPPLY","itemId":"6afd593acb73743928a01f43","name":"Floor cleaner 5 L","unitName":"piece","categoryName":"Cleaning","quantity":10,"value":60,"costMissingQuantity":0,"batches":[{"batchId":"6afd593acb73743928a01f44","source":"OPENING","receivedAt":"2026-07-28T09:00:00.000Z","expiresAt":null,"supplierName":null,"quantityLeft":10,"costPerUnit":6,"co
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/stock-valuation | manager hassan.manager@hamarhomes.test: stock-valuation ALL as of 2026-09-30 | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/stock-valuation | manager hassan.manager@hamarhomes.test: stock-valuation ALL as of 2026-09-30 | /meta
+      left  (MongoDB):    {"asOf":"2026-09-30T21:00:00.996Z","kinds":["SUPPLY","SHOP_PRODUCT"]}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/stock-valuation | manager hassan.manager@hamarhomes.test: stock-valuation ALL as of 2026-09-30 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/utility-profit | manager hassan.manager@hamarhomes.test: utility-profit 2026-07..2026-11 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/utility-profit | manager hassan.manager@hamarhomes.test: utility-profit 2026-07..2026-11 | /data
+      left  (MongoDB):    {"rows":[{"buildingId":"6b0323b5616ad62493fb7857","buildingName":"Afgooye Homes","month":"2026-10","utilityType":"ELECTRICITY","metered":true,"unitLabel":"kWh","bought":0,"billed":1000,"lost":null,"lostPct":null,"cost":0,"income":400,"profit":400,"billCount":0,"chargeCount":1},{"buildingId":"6b0323b5616ad62493fb7857","buildingName":"Afgooye Homes","month":"2026-10","utilityType":"WATER","metered":
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/utility-profit | manager hassan.manager@hamarhomes.test: utility-profit 2026-07..2026-11 | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/utility-profit | manager hassan.manager@hamarhomes.test: utility-profit 2026-07..2026-11 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/utility-profit | manager hassan.manager@hamarhomes.test: utility-profit, water only | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/utility-profit | manager hassan.manager@hamarhomes.test: utility-profit, water only | /data
+      left  (MongoDB):    {"rows":[{"buildingId":"6b0323b5616ad62493fb7857","buildingName":"Afgooye Homes","month":"2026-10","utilityType":"WATER","metered":true,"unitLabel":"m³","bought":0,"billed":1000,"lost":null,"lostPct":null,"cost":0,"income":1500,"profit":1500,"billCount":0,"chargeCount":1},{"buildingId":"6afd5936cb73743928a01e2f","buildingName":"Bakara Plaza","month":"2026-09","utilityType":"WATER","metered":true,"
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/utility-profit | manager hassan.manager@hamarhomes.test: utility-profit, water only | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/utility-profit | manager hassan.manager@hamarhomes.test: utility-profit, water only | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/utility-profit | manager hassan.manager@hamarhomes.test: utility-profit, narrowed to one of his own buildings | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/utility-profit | manager hassan.manager@hamarhomes.test: utility-profit, narrowed to one of his own buildings | /data
+      left  (MongoDB):    {"rows":[{"buildingId":"6afd5936cb73743928a01e2e","buildingName":"Hodan Towers","month":"2026-09","utilityType":"ELECTRICITY","metered":true,"unitLabel":"kWh","bought":3392,"billed":3200,"lost":192,"lostPct":5.66,"cost":1017.6,"income":1280,"profit":262.4,"billCount":1,"chargeCount":14},{"buildingId":"6afd5936cb73743928a01e2e","buildingName":"Hodan Towers","month":"2026-09","utilityType":"WATER","
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/utility-profit | manager hassan.manager@hamarhomes.test: utility-profit, narrowed to one of his own buildings | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/utility-profit | manager hassan.manager@hamarhomes.test: utility-profit, narrowed to one of his own buildings | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/utility-profit | manager hassan.manager@hamarhomes.test: utility-profit with the unassigned building (Afgooye Homes) | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/utility-profit | manager hassan.manager@hamarhomes.test: utility-profit with the unassigned building (Afgooye Homes) | /data
+      left  (MongoDB):    {"rows":[{"buildingId":"6b0323b5616ad62493fb7857","buildingName":"Afgooye Homes","month":"2026-10","utilityType":"ELECTRICITY","metered":true,"unitLabel":"kWh","bought":0,"billed":1000,"lost":null,"lostPct":null,"cost":0,"income":400,"profit":400,"billCount":0,"chargeCount":1},{"buildingId":"6b0323b5616ad62493fb7857","buildingName":"Afgooye Homes","month":"2026-10","utilityType":"WATER","metered":
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/utility-profit | manager hassan.manager@hamarhomes.test: utility-profit with the unassigned building (Afgooye Homes) | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/utility-profit | manager hassan.manager@hamarhomes.test: utility-profit with the unassigned building (Afgooye Homes) | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/communication/sms-by-building | manager hassan.manager@hamarhomes.test: communication/sms-by-building | /(http status)
+      left  (MongoDB):    500
+      right (PostgreSQL): 200
+  GET /api/v1/manager/reports/communication/sms-by-building | manager hassan.manager@hamarhomes.test: communication/sms-by-building | /data
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): {"rows":[{"buildingId":null,"label":"Unassigned / company-wide","total":1,"delivered":0,"failed":0,"pendingOrSent":1}]}
+  GET /api/v1/manager/reports/communication/sms-by-building | manager hassan.manager@hamarhomes.test: communication/sms-by-building | /message
+      left  (MongoDB):    "Internal server error"
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/communication/sms-by-building | manager hassan.manager@hamarhomes.test: communication/sms-by-building | /meta
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+  GET /api/v1/manager/reports/communication/sms-by-building | manager hassan.manager@hamarhomes.test: communication/sms-by-building | /success
+      left  (MongoDB):    false
+      right (PostgreSQL): true
+  GET /api/v1/manager/reports/dashboard-financials | manager sahra.manager@hamarhomes.test: dashboard-financials | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/dashboard-financials | manager sahra.manager@hamarhomes.test: dashboard-financials | /data
+      left  (MongoDB):    {"rentCollectedMTD":17889.5,"rentPortionCollected":11655,"depositPortionCollected":4740,"waterPortionCollected":115.5,"electricityPortionCollected":1314,"wastePortionCollected":65,"utilityUsage":[],"expensesInPeriod":770,"rentExpectedMTD":20103.5,"collectionRateMTD":0.8899,"outstanding":2214,"overdueCount":11,"overdueAmount":5024,"incomeLast12Months":[{"month":"2026-07","total":0},{"month":"2026-0
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/dashboard-financials | manager sahra.manager@hamarhomes.test: dashboard-financials | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/dashboard-financials | manager sahra.manager@hamarhomes.test: dashboard-financials | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/dashboard-financials | manager sahra.manager@hamarhomes.test: dashboard-financials, narrowed to one of his own buildings | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/dashboard-financials | manager sahra.manager@hamarhomes.test: dashboard-financials, narrowed to one of his own buildings | /data
+      left  (MongoDB):    {"rentCollectedMTD":17889.5,"rentPortionCollected":11655,"depositPortionCollected":4740,"waterPortionCollected":115.5,"electricityPortionCollected":1314,"wastePortionCollected":65,"utilityUsage":[],"expensesInPeriod":770,"rentExpectedMTD":20103.5,"collectionRateMTD":0.8899,"outstanding":2214,"overdueCount":11,"overdueAmount":5024,"incomeLast12Months":[{"month":"2026-07","total":0},{"month":"2026-0
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/dashboard-financials | manager sahra.manager@hamarhomes.test: dashboard-financials, narrowed to one of his own buildings | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/dashboard-financials | manager sahra.manager@hamarhomes.test: dashboard-financials, narrowed to one of his own buildings | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/rent-collection | manager sahra.manager@hamarhomes.test: rent-collection | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/rent-collection | manager sahra.manager@hamarhomes.test: rent-collection | /data
+      left  (MongoDB):    {"kpis":{"totalRent":11655,"totalSecurityDeposit":4740,"collectedByCharge":{"SECURITY_DEPOSIT":4740,"RENT":11655,"WATER":115.5,"ELECTRICITY":1314,"WASTE":65},"totalPaid":17889.5,"totalUnpaid":2214,"totalOverdue":2214,"counts":{"total":28,"unpaid":2,"partiallyPaid":3,"paid":23,"overdue":5}},"rows":[{"id":"6afd596fcb73743928a027eb","source":"invoice","invoiceNumber":"INV-26-000066","tenant":"Bashir 
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/rent-collection | manager sahra.manager@hamarhomes.test: rent-collection | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/rent-collection | manager sahra.manager@hamarhomes.test: rent-collection | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/rent-collection | manager sahra.manager@hamarhomes.test: rent-collection | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/rent-collection | manager sahra.manager@hamarhomes.test: rent-collection, narrowed to one of his own buildings | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/rent-collection | manager sahra.manager@hamarhomes.test: rent-collection, narrowed to one of his own buildings | /data
+      left  (MongoDB):    {"kpis":{"totalRent":11655,"totalSecurityDeposit":4740,"collectedByCharge":{"SECURITY_DEPOSIT":4740,"RENT":11655,"WATER":115.5,"ELECTRICITY":1314,"WASTE":65},"totalPaid":17889.5,"totalUnpaid":2214,"totalOverdue":2214,"counts":{"total":28,"unpaid":2,"partiallyPaid":3,"paid":23,"overdue":5}},"rows":[{"id":"6afd596fcb73743928a027eb","source":"invoice","invoiceNumber":"INV-26-000066","tenant":"Bashir 
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/rent-collection | manager sahra.manager@hamarhomes.test: rent-collection, narrowed to one of his own buildings | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/rent-collection | manager sahra.manager@hamarhomes.test: rent-collection, narrowed to one of his own buildings | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/rent-collection | manager sahra.manager@hamarhomes.test: rent-collection, narrowed to one of his own buildings | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/monthly-income | manager sahra.manager@hamarhomes.test: monthly-income | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/monthly-income | manager sahra.manager@hamarhomes.test: monthly-income | /data
+      left  (MongoDB):    {"series":[{"month":"2026-07","total":0},{"month":"2026-08","total":7640},{"month":"2026-09","total":6260.9},{"month":"2026-10","total":3988.6},{"month":"2026-11","total":0}],"total":17889.5,"previousPeriodTotal":0}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/monthly-income | manager sahra.manager@hamarhomes.test: monthly-income | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/monthly-income | manager sahra.manager@hamarhomes.test: monthly-income | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/monthly-income | manager sahra.manager@hamarhomes.test: monthly-income | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/monthly-income | manager sahra.manager@hamarhomes.test: monthly-income, narrowed to one of his own buildings | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/monthly-income | manager sahra.manager@hamarhomes.test: monthly-income, narrowed to one of his own buildings | /data
+      left  (MongoDB):    {"series":[{"month":"2026-07","total":0},{"month":"2026-08","total":7640},{"month":"2026-09","total":6260.9},{"month":"2026-10","total":3988.6},{"month":"2026-11","total":0}],"total":17889.5,"previousPeriodTotal":0}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/monthly-income | manager sahra.manager@hamarhomes.test: monthly-income, narrowed to one of his own buildings | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/monthly-income | manager sahra.manager@hamarhomes.test: monthly-income, narrowed to one of his own buildings | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/monthly-income | manager sahra.manager@hamarhomes.test: monthly-income, narrowed to one of his own buildings | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/expense-analysis | manager sahra.manager@hamarhomes.test: expense-analysis | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/expense-analysis | manager sahra.manager@hamarhomes.test: expense-analysis | /data
+      left  (MongoDB):    {"byCategory":[{"categoryId":"6afd5936cb73743928a01e24","categoryName":"Security","total":450},{"categoryId":"6afd5936cb73743928a01e28","categoryName":"Generator Fuel","total":320}],"byMonth":[{"month":"2026-07","total":0},{"month":"2026-08","total":0},{"month":"2026-09","total":0},{"month":"2026-10","total":0},{"month":"2026-11","total":770}],"byBuilding":[{"buildingId":"6afd5936cb73743928a01e2f"
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/expense-analysis | manager sahra.manager@hamarhomes.test: expense-analysis | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/expense-analysis | manager sahra.manager@hamarhomes.test: expense-analysis | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/expense-analysis | manager sahra.manager@hamarhomes.test: expense-analysis | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/expense-analysis | manager sahra.manager@hamarhomes.test: expense-analysis, narrowed to one of his own buildings | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/expense-analysis | manager sahra.manager@hamarhomes.test: expense-analysis, narrowed to one of his own buildings | /data
+      left  (MongoDB):    {"byCategory":[{"categoryId":"6afd5936cb73743928a01e24","categoryName":"Security","total":450},{"categoryId":"6afd5936cb73743928a01e28","categoryName":"Generator Fuel","total":320}],"byMonth":[{"month":"2026-07","total":0},{"month":"2026-08","total":0},{"month":"2026-09","total":0},{"month":"2026-10","total":0},{"month":"2026-11","total":770}],"byBuilding":[{"buildingId":"6afd5936cb73743928a01e2f"
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/expense-analysis | manager sahra.manager@hamarhomes.test: expense-analysis, narrowed to one of his own buildings | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/expense-analysis | manager sahra.manager@hamarhomes.test: expense-analysis, narrowed to one of his own buildings | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/expense-analysis | manager sahra.manager@hamarhomes.test: expense-analysis, narrowed to one of his own buildings | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/expenses | manager sahra.manager@hamarhomes.test: expenses | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/expenses | manager sahra.manager@hamarhomes.test: expenses | /data
+      left  (MongoDB):    {"grandTotal":770,"byCategory":[{"categoryId":"6afd5936cb73743928a01e24","categoryName":"Security","total":450},{"categoryId":"6afd5936cb73743928a01e28","categoryName":"Generator Fuel","total":320}],"byDate":[{"month":"2026-07","total":0},{"month":"2026-08","total":0},{"month":"2026-09","total":0},{"month":"2026-10","total":0},{"month":"2026-11","total":770}],"rows":[{"id":"6afd598dcb73743928a02b2
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/expenses | manager sahra.manager@hamarhomes.test: expenses | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/expenses | manager sahra.manager@hamarhomes.test: expenses | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/expenses | manager sahra.manager@hamarhomes.test: expenses | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/expenses | manager sahra.manager@hamarhomes.test: expenses, narrowed to one of his own buildings | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/expenses | manager sahra.manager@hamarhomes.test: expenses, narrowed to one of his own buildings | /data
+      left  (MongoDB):    {"grandTotal":770,"byCategory":[{"categoryId":"6afd5936cb73743928a01e24","categoryName":"Security","total":450},{"categoryId":"6afd5936cb73743928a01e28","categoryName":"Generator Fuel","total":320}],"byDate":[{"month":"2026-07","total":0},{"month":"2026-08","total":0},{"month":"2026-09","total":0},{"month":"2026-10","total":0},{"month":"2026-11","total":770}],"rows":[{"id":"6afd598dcb73743928a02b2
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/expenses | manager sahra.manager@hamarhomes.test: expenses, narrowed to one of his own buildings | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/expenses | manager sahra.manager@hamarhomes.test: expenses, narrowed to one of his own buildings | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/expenses | manager sahra.manager@hamarhomes.test: expenses, narrowed to one of his own buildings | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/maintenance-costs | manager sahra.manager@hamarhomes.test: maintenance-costs | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/maintenance-costs | manager sahra.manager@hamarhomes.test: maintenance-costs | /data
+      left  (MongoDB):    {"grandTotal":0,"byBuilding":[],"byCategory":[],"byDate":[{"month":"2026-07","total":0},{"month":"2026-08","total":0},{"month":"2026-09","total":0},{"month":"2026-10","total":0},{"month":"2026-11","total":0}],"rows":[]}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/maintenance-costs | manager sahra.manager@hamarhomes.test: maintenance-costs | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/maintenance-costs | manager sahra.manager@hamarhomes.test: maintenance-costs | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/maintenance-costs | manager sahra.manager@hamarhomes.test: maintenance-costs | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/maintenance-costs | manager sahra.manager@hamarhomes.test: maintenance-costs, narrowed to one of his own buildings | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/maintenance-costs | manager sahra.manager@hamarhomes.test: maintenance-costs, narrowed to one of his own buildings | /data
+      left  (MongoDB):    {"grandTotal":0,"byBuilding":[],"byCategory":[],"byDate":[{"month":"2026-07","total":0},{"month":"2026-08","total":0},{"month":"2026-09","total":0},{"month":"2026-10","total":0},{"month":"2026-11","total":0}],"rows":[]}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/maintenance-costs | manager sahra.manager@hamarhomes.test: maintenance-costs, narrowed to one of his own buildings | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/maintenance-costs | manager sahra.manager@hamarhomes.test: maintenance-costs, narrowed to one of his own buildings | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/maintenance-costs | manager sahra.manager@hamarhomes.test: maintenance-costs, narrowed to one of his own buildings | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/building-performance | manager sahra.manager@hamarhomes.test: building-performance | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/building-performance | manager sahra.manager@hamarhomes.test: building-performance | /data
+      left  (MongoDB):    [{"buildingId":"6afd5936cb73743928a01e2f","buildingName":"Bakara Plaza","income":17889.5,"expenses":770,"noi":17119.5,"occupancyRate":0.8333}]
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/building-performance | manager sahra.manager@hamarhomes.test: building-performance | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/building-performance | manager sahra.manager@hamarhomes.test: building-performance | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/building-performance | manager sahra.manager@hamarhomes.test: building-performance | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/building-performance | manager sahra.manager@hamarhomes.test: building-performance, narrowed to one of his own buildings | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/building-performance | manager sahra.manager@hamarhomes.test: building-performance, narrowed to one of his own buildings | /data
+      left  (MongoDB):    [{"buildingId":"6afd5936cb73743928a01e2f","buildingName":"Bakara Plaza","income":17889.5,"expenses":770,"noi":17119.5,"occupancyRate":0.8333}]
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/building-performance | manager sahra.manager@hamarhomes.test: building-performance, narrowed to one of his own buildings | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/building-performance | manager sahra.manager@hamarhomes.test: building-performance, narrowed to one of his own buildings | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/building-performance | manager sahra.manager@hamarhomes.test: building-performance, narrowed to one of his own buildings | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/dashboard-financials | manager sahra.manager@hamarhomes.test: dashboard-financials, no period (all time) | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/dashboard-financials | manager sahra.manager@hamarhomes.test: dashboard-financials, no period (all time) | /data
+      left  (MongoDB):    {"rentCollectedMTD":17889.5,"rentPortionCollected":11655,"depositPortionCollected":4740,"waterPortionCollected":115.5,"electricityPortionCollected":1314,"wastePortionCollected":65,"utilityUsage":[],"expensesInPeriod":770,"rentExpectedMTD":20103.5,"collectionRateMTD":0.8899,"outstanding":2214,"overdueCount":11,"overdueAmount":5024,"incomeLast12Months":[{"month":"2025-12","total":0},{"month":"2026-0
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/dashboard-financials | manager sahra.manager@hamarhomes.test: dashboard-financials, no period (all time) | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/dashboard-financials | manager sahra.manager@hamarhomes.test: dashboard-financials, no period (all time) | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/dashboard-financials | manager sahra.manager@hamarhomes.test: dashboard-financials, month 2026-10 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/dashboard-financials | manager sahra.manager@hamarhomes.test: dashboard-financials, month 2026-10 | /data
+      left  (MongoDB):    {"rentCollectedMTD":3988.6,"rentPortionCollected":3313,"depositPortionCollected":0,"waterPortionCollected":60,"electricityPortionCollected":585.6,"wastePortionCollected":30,"utilityUsage":[],"expensesInPeriod":0,"rentExpectedMTD":5870.4,"collectionRateMTD":0.6794,"outstanding":1881.8,"overdueCount":11,"overdueAmount":5024,"incomeLast12Months":[{"month":"2026-05","total":0},{"month":"2026-06","tota
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/dashboard-financials | manager sahra.manager@hamarhomes.test: dashboard-financials, month 2026-10 | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/dashboard-financials | manager sahra.manager@hamarhomes.test: dashboard-financials, month 2026-10 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/rent-collection | manager sahra.manager@hamarhomes.test: rent-collection, month 2026-10 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/rent-collection | manager sahra.manager@hamarhomes.test: rent-collection, month 2026-10 | /data
+      left  (MongoDB):    {"kpis":{"totalRent":3313,"totalSecurityDeposit":0,"collectedByCharge":{"SECURITY_DEPOSIT":0,"RENT":3313,"WATER":60,"ELECTRICITY":585.6,"WASTE":30},"totalPaid":3988.6,"totalUnpaid":1881.8,"totalOverdue":1881.8,"counts":{"total":10,"unpaid":2,"partiallyPaid":2,"paid":6,"overdue":4}},"rows":[{"id":"6afd596fcb73743928a027eb","source":"invoice","invoiceNumber":"INV-26-000066","tenant":"Bashir Mohamed 
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/rent-collection | manager sahra.manager@hamarhomes.test: rent-collection, month 2026-10 | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/rent-collection | manager sahra.manager@hamarhomes.test: rent-collection, month 2026-10 | /meta
+      left  (MongoDB):    {"range":{"from":"2026-09-30T21:00:00.000Z","to":"2026-10-31T20:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/rent-collection | manager sahra.manager@hamarhomes.test: rent-collection, month 2026-10 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/rent-collection | manager sahra.manager@hamarhomes.test: rent-collection, month 2026-10, unpaid only | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/rent-collection | manager sahra.manager@hamarhomes.test: rent-collection, month 2026-10, unpaid only | /data
+      left  (MongoDB):    {"kpis":{"totalRent":3313,"totalSecurityDeposit":0,"collectedByCharge":{"SECURITY_DEPOSIT":0,"RENT":3313,"WATER":60,"ELECTRICITY":585.6,"WASTE":30},"totalPaid":3988.6,"totalUnpaid":1881.8,"totalOverdue":1881.8,"counts":{"total":2,"unpaid":2,"partiallyPaid":0,"paid":0,"overdue":2}},"rows":[{"id":"6afd596fcb73743928a027f3","source":"invoice","invoiceNumber":"INV-26-000067","tenant":"Hawa Abdullahi H
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/rent-collection | manager sahra.manager@hamarhomes.test: rent-collection, month 2026-10, unpaid only | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/rent-collection | manager sahra.manager@hamarhomes.test: rent-collection, month 2026-10, unpaid only | /meta
+      left  (MongoDB):    {"range":{"from":"2026-09-30T21:00:00.000Z","to":"2026-10-31T20:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/rent-collection | manager sahra.manager@hamarhomes.test: rent-collection, month 2026-10, unpaid only | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/expenses | manager sahra.manager@hamarhomes.test: expenses in category Repairs & Maintenance | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/expenses | manager sahra.manager@hamarhomes.test: expenses in category Repairs & Maintenance | /data
+      left  (MongoDB):    {"grandTotal":0,"byCategory":[],"byDate":[{"month":"2026-07","total":0},{"month":"2026-08","total":0},{"month":"2026-09","total":0},{"month":"2026-10","total":0},{"month":"2026-11","total":0}],"rows":[]}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/expenses | manager sahra.manager@hamarhomes.test: expenses in category Repairs & Maintenance | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/expenses | manager sahra.manager@hamarhomes.test: expenses in category Repairs & Maintenance | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/expenses | manager sahra.manager@hamarhomes.test: expenses in category Repairs & Maintenance | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/expenses | manager sahra.manager@hamarhomes.test: expenses in category Office | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/expenses | manager sahra.manager@hamarhomes.test: expenses in category Office | /data
+      left  (MongoDB):    {"grandTotal":0,"byCategory":[],"byDate":[{"month":"2026-07","total":0},{"month":"2026-08","total":0},{"month":"2026-09","total":0},{"month":"2026-10","total":0},{"month":"2026-11","total":0}],"rows":[]}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/expenses | manager sahra.manager@hamarhomes.test: expenses in category Office | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/expenses | manager sahra.manager@hamarhomes.test: expenses in category Office | /meta
+      left  (MongoDB):    {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/expenses | manager sahra.manager@hamarhomes.test: expenses in category Office | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/stock-valuation | manager sahra.manager@hamarhomes.test: stock-valuation SUPPLY as of 2026-11-25 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/stock-valuation | manager sahra.manager@hamarhomes.test: stock-valuation SUPPLY as of 2026-11-25 | /data
+      left  (MongoDB):    {"asOf":"2026-11-25T21:00:00.996Z","items":[{"kind":"SUPPLY","itemId":"6afd593acb73743928a01f43","name":"Floor cleaner 5 L","unitName":"piece","categoryName":"Cleaning","quantity":19,"value":113,"costMissingQuantity":0,"batches":[{"batchId":"6afd593acb73743928a01f44","source":"OPENING","receivedAt":"2026-07-28T09:00:00.000Z","expiresAt":null,"supplierName":null,"quantityLeft":7,"costPerUnit":5,"co
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/stock-valuation | manager sahra.manager@hamarhomes.test: stock-valuation SUPPLY as of 2026-11-25 | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/stock-valuation | manager sahra.manager@hamarhomes.test: stock-valuation SUPPLY as of 2026-11-25 | /meta
+      left  (MongoDB):    {"asOf":"2026-11-25T21:00:00.996Z","kinds":["SUPPLY"]}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/stock-valuation | manager sahra.manager@hamarhomes.test: stock-valuation SUPPLY as of 2026-11-25 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/stock-valuation | manager sahra.manager@hamarhomes.test: stock-valuation SHOP_PRODUCT as of 2026-11-25 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/stock-valuation | manager sahra.manager@hamarhomes.test: stock-valuation SHOP_PRODUCT as of 2026-11-25 | /data
+      left  (MongoDB):    {"asOf":"2026-11-25T21:00:00.996Z","items":[{"kind":"SHOP_PRODUCT","itemId":"6afd593acb73743928a01f4b","name":"Cooking oil 3 L","unitName":"piece","categoryName":"Groceries","quantity":9,"value":45,"costMissingQuantity":0,"batches":[{"batchId":"6afd593acb73743928a01f4c","source":"OPENING","receivedAt":"2026-07-28T09:00:00.000Z","expiresAt":null,"supplierName":null,"quantityLeft":9,"costPerUnit":5,
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/stock-valuation | manager sahra.manager@hamarhomes.test: stock-valuation SHOP_PRODUCT as of 2026-11-25 | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/stock-valuation | manager sahra.manager@hamarhomes.test: stock-valuation SHOP_PRODUCT as of 2026-11-25 | /meta
+      left  (MongoDB):    {"asOf":"2026-11-25T21:00:00.996Z","kinds":["SHOP_PRODUCT"]}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/stock-valuation | manager sahra.manager@hamarhomes.test: stock-valuation SHOP_PRODUCT as of 2026-11-25 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/stock-valuation | manager sahra.manager@hamarhomes.test: stock-valuation ALL as of 2026-11-25 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/stock-valuation | manager sahra.manager@hamarhomes.test: stock-valuation ALL as of 2026-11-25 | /data
+      left  (MongoDB):    {"asOf":"2026-11-25T21:00:00.996Z","items":[{"kind":"SUPPLY","itemId":"6afd593acb73743928a01f43","name":"Floor cleaner 5 L","unitName":"piece","categoryName":"Cleaning","quantity":19,"value":113,"costMissingQuantity":0,"batches":[{"batchId":"6afd593acb73743928a01f44","source":"OPENING","receivedAt":"2026-07-28T09:00:00.000Z","expiresAt":null,"supplierName":null,"quantityLeft":7,"costPerUnit":5,"co
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/stock-valuation | manager sahra.manager@hamarhomes.test: stock-valuation ALL as of 2026-11-25 | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/stock-valuation | manager sahra.manager@hamarhomes.test: stock-valuation ALL as of 2026-11-25 | /meta
+      left  (MongoDB):    {"asOf":"2026-11-25T21:00:00.996Z","kinds":["SUPPLY","SHOP_PRODUCT"]}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/stock-valuation | manager sahra.manager@hamarhomes.test: stock-valuation ALL as of 2026-11-25 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/stock-valuation | manager sahra.manager@hamarhomes.test: stock-valuation ALL as of 2026-09-30 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/stock-valuation | manager sahra.manager@hamarhomes.test: stock-valuation ALL as of 2026-09-30 | /data
+      left  (MongoDB):    {"asOf":"2026-09-30T21:00:00.996Z","items":[{"kind":"SUPPLY","itemId":"6afd593acb73743928a01f43","name":"Floor cleaner 5 L","unitName":"piece","categoryName":"Cleaning","quantity":10,"value":60,"costMissingQuantity":0,"batches":[{"batchId":"6afd593acb73743928a01f44","source":"OPENING","receivedAt":"2026-07-28T09:00:00.000Z","expiresAt":null,"supplierName":null,"quantityLeft":10,"costPerUnit":6,"co
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/stock-valuation | manager sahra.manager@hamarhomes.test: stock-valuation ALL as of 2026-09-30 | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/stock-valuation | manager sahra.manager@hamarhomes.test: stock-valuation ALL as of 2026-09-30 | /meta
+      left  (MongoDB):    {"asOf":"2026-09-30T21:00:00.996Z","kinds":["SUPPLY","SHOP_PRODUCT"]}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/stock-valuation | manager sahra.manager@hamarhomes.test: stock-valuation ALL as of 2026-09-30 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/utility-profit | manager sahra.manager@hamarhomes.test: utility-profit 2026-07..2026-11 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/utility-profit | manager sahra.manager@hamarhomes.test: utility-profit 2026-07..2026-11 | /data
+      left  (MongoDB):    {"rows":[{"buildingId":"6b0323b5616ad62493fb7857","buildingName":"Afgooye Homes","month":"2026-10","utilityType":"ELECTRICITY","metered":true,"unitLabel":"kWh","bought":0,"billed":1000,"lost":null,"lostPct":null,"cost":0,"income":400,"profit":400,"billCount":0,"chargeCount":1},{"buildingId":"6b0323b5616ad62493fb7857","buildingName":"Afgooye Homes","month":"2026-10","utilityType":"WATER","metered":
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/utility-profit | manager sahra.manager@hamarhomes.test: utility-profit 2026-07..2026-11 | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/utility-profit | manager sahra.manager@hamarhomes.test: utility-profit 2026-07..2026-11 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/utility-profit | manager sahra.manager@hamarhomes.test: utility-profit, water only | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/utility-profit | manager sahra.manager@hamarhomes.test: utility-profit, water only | /data
+      left  (MongoDB):    {"rows":[{"buildingId":"6b0323b5616ad62493fb7857","buildingName":"Afgooye Homes","month":"2026-10","utilityType":"WATER","metered":true,"unitLabel":"m³","bought":0,"billed":1000,"lost":null,"lostPct":null,"cost":0,"income":1500,"profit":1500,"billCount":0,"chargeCount":1},{"buildingId":"6afd5936cb73743928a01e2f","buildingName":"Bakara Plaza","month":"2026-09","utilityType":"WATER","metered":true,"
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/utility-profit | manager sahra.manager@hamarhomes.test: utility-profit, water only | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/utility-profit | manager sahra.manager@hamarhomes.test: utility-profit, water only | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/utility-profit | manager sahra.manager@hamarhomes.test: utility-profit, narrowed to one of his own buildings | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/utility-profit | manager sahra.manager@hamarhomes.test: utility-profit, narrowed to one of his own buildings | /data
+      left  (MongoDB):    {"rows":[{"buildingId":"6afd5936cb73743928a01e2f","buildingName":"Bakara Plaza","month":"2026-09","utilityType":"ELECTRICITY","metered":true,"unitLabel":"kWh","bought":2625,"billed":2476,"lost":149,"lostPct":5.68,"cost":787.5,"income":990.4,"profit":202.9,"billCount":1,"chargeCount":10},{"buildingId":"6afd5936cb73743928a01e2f","buildingName":"Bakara Plaza","month":"2026-09","utilityType":"WATER","
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/utility-profit | manager sahra.manager@hamarhomes.test: utility-profit, narrowed to one of his own buildings | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/utility-profit | manager sahra.manager@hamarhomes.test: utility-profit, narrowed to one of his own buildings | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/utility-profit | manager sahra.manager@hamarhomes.test: utility-profit with the unassigned building (Afgooye Homes) | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/reports/utility-profit | manager sahra.manager@hamarhomes.test: utility-profit with the unassigned building (Afgooye Homes) | /data
+      left  (MongoDB):    {"rows":[{"buildingId":"6b0323b5616ad62493fb7857","buildingName":"Afgooye Homes","month":"2026-10","utilityType":"ELECTRICITY","metered":true,"unitLabel":"kWh","bought":0,"billed":1000,"lost":null,"lostPct":null,"cost":0,"income":400,"profit":400,"billCount":0,"chargeCount":1},{"buildingId":"6b0323b5616ad62493fb7857","buildingName":"Afgooye Homes","month":"2026-10","utilityType":"WATER","metered":
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/utility-profit | manager sahra.manager@hamarhomes.test: utility-profit with the unassigned building (Afgooye Homes) | /message
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Internal server error"
+  GET /api/v1/manager/reports/utility-profit | manager sahra.manager@hamarhomes.test: utility-profit with the unassigned building (Afgooye Homes) | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/reports/communication/sms-by-building | manager sahra.manager@hamarhomes.test: communication/sms-by-building | /(http status)
+      left  (MongoDB):    500
+      right (PostgreSQL): 200
+  GET /api/v1/manager/reports/communication/sms-by-building | manager sahra.manager@hamarhomes.test: communication/sms-by-building | /data
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): {"rows":[{"buildingId":null,"label":"Unassigned / company-wide","total":1,"delivered":0,"failed":0,"pendingOrSent":1}]}
+  GET /api/v1/manager/reports/communication/sms-by-building | manager sahra.manager@hamarhomes.test: communication/sms-by-building | /message
+      left  (MongoDB):    "Internal server error"
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/communication/sms-by-building | manager sahra.manager@hamarhomes.test: communication/sms-by-building | /meta
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+  GET /api/v1/manager/reports/communication/sms-by-building | manager sahra.manager@hamarhomes.test: communication/sms-by-building | /success
+      left  (MongoDB):    false
+      right (PostgreSQL): true
+
+expected to differ: 0, from C:\dev\sukaan-wt\m2-reports-manager\apps\api\scripts\m2\expected-differences-reports-manager.json
+  class as declared     GET /api/v1/manager/reports/building-performance /(http status): 4 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The sites: services/report/building-performance.service.ts:41 (`prisma.financialPayment.aggregate`) and :49 (`prisma.expense.aggregate`). Declared, not fixed. Same reviewer question as on dashboard-financials.
+  class as declared     GET /api/v1/manager/reports/building-performance /data: 4 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The sites: services/report/building-performance.service.ts:41 (`prisma.financialPayment.aggregate`) and :49 (`prisma.expense.aggregate`). Declared, not fixed. Same reviewer question as on dashboard-financials.
+  class as declared     GET /api/v1/manager/reports/building-performance /message: 4 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The sites: services/report/building-performance.service.ts:41 (`prisma.financialPayment.aggregate`) and :49 (`prisma.expense.aggregate`). Declared, not fixed. Same reviewer question as on dashboard-financials.
+  class as declared     GET /api/v1/manager/reports/building-performance /meta: 4 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The sites: services/report/building-performance.service.ts:41 (`prisma.financialPayment.aggregate`) and :49 (`prisma.expense.aggregate`). Declared, not fixed. Same reviewer question as on dashboard-financials.
+  class as declared     GET /api/v1/manager/reports/building-performance /success: 4 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The sites: services/report/building-performance.service.ts:41 (`prisma.financialPayment.aggregate`) and :49 (`prisma.expense.aggregate`). Declared, not fixed. Same reviewer question as on dashboard-financials.
+  class as declared     GET /api/v1/manager/reports/communication/sms-by-building /(http status): 2 member(s) - THE REVERSE OF EVERY OTHER DIFFERENCE HERE: THE MONGODB SIDE ANSWERS 500 AND THE POSTGRESQL SIDE ANSWERS 200. `prisma.smsMessage.groupBy({ by: ["buildingId", "status"] })` (services/communication/communication-report.service.ts:175) makes the MongoDB query engine PANIC - `PrismaClientRustPanicError: called Option::unwrap() on a None value` - because the live source's one SmsMessage has NO `buildingId` field at all (it was never written, which on MongoDB is not the same as null). PostgreSQL has a NULL there and answers `{"rows":[{"buildingId":null,"label":"Unassigned / company-wide","total":1,...}]}`. This is not a harness artifact: the document is the live source's own, copied byte for byte, and the same request narrowed to a building answers 200 on both sides because the filter excludes the document before the group runs. THE QUESTION FOR THE REVIEWER: the port FIXES a crash the old system has today for any company holding an SMS with no building - is the PostgreSQL answer the intended one, and should the old system be patched before cutover or left to be replaced?
+  class as declared     GET /api/v1/manager/reports/communication/sms-by-building /data: 2 member(s) - THE REVERSE OF EVERY OTHER DIFFERENCE HERE: THE MONGODB SIDE ANSWERS 500 AND THE POSTGRESQL SIDE ANSWERS 200. `prisma.smsMessage.groupBy({ by: ["buildingId", "status"] })` (services/communication/communication-report.service.ts:175) makes the MongoDB query engine PANIC - `PrismaClientRustPanicError: called Option::unwrap() on a None value` - because the live source's one SmsMessage has NO `buildingId` field at all (it was never written, which on MongoDB is not the same as null). PostgreSQL has a NULL there and answers `{"rows":[{"buildingId":null,"label":"Unassigned / company-wide","total":1,...}]}`. This is not a harness artifact: the document is the live source's own, copied byte for byte, and the same request narrowed to a building answers 200 on both sides because the filter excludes the document before the group runs. THE QUESTION FOR THE REVIEWER: the port FIXES a crash the old system has today for any company holding an SMS with no building - is the PostgreSQL answer the intended one, and should the old system be patched before cutover or left to be replaced?
+  class as declared     GET /api/v1/manager/reports/communication/sms-by-building /message: 2 member(s) - THE REVERSE OF EVERY OTHER DIFFERENCE HERE: THE MONGODB SIDE ANSWERS 500 AND THE POSTGRESQL SIDE ANSWERS 200. `prisma.smsMessage.groupBy({ by: ["buildingId", "status"] })` (services/communication/communication-report.service.ts:175) makes the MongoDB query engine PANIC - `PrismaClientRustPanicError: called Option::unwrap() on a None value` - because the live source's one SmsMessage has NO `buildingId` field at all (it was never written, which on MongoDB is not the same as null). PostgreSQL has a NULL there and answers `{"rows":[{"buildingId":null,"label":"Unassigned / company-wide","total":1,...}]}`. This is not a harness artifact: the document is the live source's own, copied byte for byte, and the same request narrowed to a building answers 200 on both sides because the filter excludes the document before the group runs. THE QUESTION FOR THE REVIEWER: the port FIXES a crash the old system has today for any company holding an SMS with no building - is the PostgreSQL answer the intended one, and should the old system be patched before cutover or left to be replaced?
+  class as declared     GET /api/v1/manager/reports/communication/sms-by-building /meta: 2 member(s) - THE REVERSE OF EVERY OTHER DIFFERENCE HERE: THE MONGODB SIDE ANSWERS 500 AND THE POSTGRESQL SIDE ANSWERS 200. `prisma.smsMessage.groupBy({ by: ["buildingId", "status"] })` (services/communication/communication-report.service.ts:175) makes the MongoDB query engine PANIC - `PrismaClientRustPanicError: called Option::unwrap() on a None value` - because the live source's one SmsMessage has NO `buildingId` field at all (it was never written, which on MongoDB is not the same as null). PostgreSQL has a NULL there and answers `{"rows":[{"buildingId":null,"label":"Unassigned / company-wide","total":1,...}]}`. This is not a harness artifact: the document is the live source's own, copied byte for byte, and the same request narrowed to a building answers 200 on both sides because the filter excludes the document before the group runs. THE QUESTION FOR THE REVIEWER: the port FIXES a crash the old system has today for any company holding an SMS with no building - is the PostgreSQL answer the intended one, and should the old system be patched before cutover or left to be replaced?
+  class as declared     GET /api/v1/manager/reports/communication/sms-by-building /success: 2 member(s) - THE REVERSE OF EVERY OTHER DIFFERENCE HERE: THE MONGODB SIDE ANSWERS 500 AND THE POSTGRESQL SIDE ANSWERS 200. `prisma.smsMessage.groupBy({ by: ["buildingId", "status"] })` (services/communication/communication-report.service.ts:175) makes the MongoDB query engine PANIC - `PrismaClientRustPanicError: called Option::unwrap() on a None value` - because the live source's one SmsMessage has NO `buildingId` field at all (it was never written, which on MongoDB is not the same as null). PostgreSQL has a NULL there and answers `{"rows":[{"buildingId":null,"label":"Unassigned / company-wide","total":1,...}]}`. This is not a harness artifact: the document is the live source's own, copied byte for byte, and the same request narrowed to a building answers 200 on both sides because the filter excludes the document before the group runs. THE QUESTION FOR THE REVIEWER: the port FIXES a crash the old system has today for any company holding an SMS with no building - is the PostgreSQL answer the intended one, and should the old system be patched before cutover or left to be replaced?
+  class as declared     GET /api/v1/manager/reports/dashboard-financials /(http status): 8 member(s) - THE PORT IS BROKEN ON THIS ROUTE. MongoDB answers 200 with the report; PostgreSQL answers 500 `{"success":false,"message":"Internal server error"}`, and the harness log names the cause: `PrismaClientValidationError: Unknown argument isSet`. `isSet` is a MONGODB-ONLY Prisma filter; `utils/mongo-filters.ts` emits it from `notTrue`, `nullOrUnset` and `notCancelled`, because on MongoDB `field: null` does not match a document where the field was never written. The site on THIS route, read out of the PostgreSQL side's own stack: services/report/collected-income.service.ts:123 and :150 (`prisma.financialPayment.findMany`) and services/report/dashboard-financials.service.ts:137 (`prisma.expense.aggregate`). DECLARED, NOT FIXED: it is a money path and needs its own reviewer. THE QUESTION FOR THE REVIEWER: on PostgreSQL a never-written column IS null, so is the right port `field: null` (or `NOT field = true`) at every one of these sites - and is that true for EVERY row the migration loads, i.e. does the migration write NULL or false where MongoDB had no field?
+  class as declared     GET /api/v1/manager/reports/dashboard-financials /data: 8 member(s) - THE PORT IS BROKEN ON THIS ROUTE. MongoDB answers 200 with the report; PostgreSQL answers 500 `{"success":false,"message":"Internal server error"}`, and the harness log names the cause: `PrismaClientValidationError: Unknown argument isSet`. `isSet` is a MONGODB-ONLY Prisma filter; `utils/mongo-filters.ts` emits it from `notTrue`, `nullOrUnset` and `notCancelled`, because on MongoDB `field: null` does not match a document where the field was never written. The site on THIS route, read out of the PostgreSQL side's own stack: services/report/collected-income.service.ts:123 and :150 (`prisma.financialPayment.findMany`) and services/report/dashboard-financials.service.ts:137 (`prisma.expense.aggregate`). DECLARED, NOT FIXED: it is a money path and needs its own reviewer. THE QUESTION FOR THE REVIEWER: on PostgreSQL a never-written column IS null, so is the right port `field: null` (or `NOT field = true`) at every one of these sites - and is that true for EVERY row the migration loads, i.e. does the migration write NULL or false where MongoDB had no field?
+  class as declared     GET /api/v1/manager/reports/dashboard-financials /message: 8 member(s) - THE PORT IS BROKEN ON THIS ROUTE. MongoDB answers 200 with the report; PostgreSQL answers 500 `{"success":false,"message":"Internal server error"}`, and the harness log names the cause: `PrismaClientValidationError: Unknown argument isSet`. `isSet` is a MONGODB-ONLY Prisma filter; `utils/mongo-filters.ts` emits it from `notTrue`, `nullOrUnset` and `notCancelled`, because on MongoDB `field: null` does not match a document where the field was never written. The site on THIS route, read out of the PostgreSQL side's own stack: services/report/collected-income.service.ts:123 and :150 (`prisma.financialPayment.findMany`) and services/report/dashboard-financials.service.ts:137 (`prisma.expense.aggregate`). DECLARED, NOT FIXED: it is a money path and needs its own reviewer. THE QUESTION FOR THE REVIEWER: on PostgreSQL a never-written column IS null, so is the right port `field: null` (or `NOT field = true`) at every one of these sites - and is that true for EVERY row the migration loads, i.e. does the migration write NULL or false where MongoDB had no field?
+  class as declared     GET /api/v1/manager/reports/dashboard-financials /success: 8 member(s) - THE PORT IS BROKEN ON THIS ROUTE. MongoDB answers 200 with the report; PostgreSQL answers 500 `{"success":false,"message":"Internal server error"}`, and the harness log names the cause: `PrismaClientValidationError: Unknown argument isSet`. `isSet` is a MONGODB-ONLY Prisma filter; `utils/mongo-filters.ts` emits it from `notTrue`, `nullOrUnset` and `notCancelled`, because on MongoDB `field: null` does not match a document where the field was never written. The site on THIS route, read out of the PostgreSQL side's own stack: services/report/collected-income.service.ts:123 and :150 (`prisma.financialPayment.findMany`) and services/report/dashboard-financials.service.ts:137 (`prisma.expense.aggregate`). DECLARED, NOT FIXED: it is a money path and needs its own reviewer. THE QUESTION FOR THE REVIEWER: on PostgreSQL a never-written column IS null, so is the right port `field: null` (or `NOT field = true`) at every one of these sites - and is that true for EVERY row the migration loads, i.e. does the migration write NULL or false where MongoDB had no field?
+  class as declared     GET /api/v1/manager/reports/expense-analysis /(http status): 4 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/expense-analysis.service.ts:36 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.
+  class as declared     GET /api/v1/manager/reports/expense-analysis /data: 4 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/expense-analysis.service.ts:36 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.
+  class as declared     GET /api/v1/manager/reports/expense-analysis /message: 4 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/expense-analysis.service.ts:36 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.
+  class as declared     GET /api/v1/manager/reports/expense-analysis /meta: 4 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/expense-analysis.service.ts:36 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.
+  class as declared     GET /api/v1/manager/reports/expense-analysis /success: 4 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/expense-analysis.service.ts:36 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.
+  class as declared     GET /api/v1/manager/reports/expenses /(http status): 8 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/expenses-report.service.ts:27 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.
+  class as declared     GET /api/v1/manager/reports/expenses /data: 8 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/expenses-report.service.ts:27 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.
+  class as declared     GET /api/v1/manager/reports/expenses /message: 8 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/expenses-report.service.ts:27 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.
+  class as declared     GET /api/v1/manager/reports/expenses /meta: 8 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/expenses-report.service.ts:27 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.
+  class as declared     GET /api/v1/manager/reports/expenses /success: 8 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/expenses-report.service.ts:27 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.
+  class as declared     GET /api/v1/manager/reports/maintenance-costs /(http status): 4 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/maintenance-costs.service.ts:40 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.
+  class as declared     GET /api/v1/manager/reports/maintenance-costs /data: 4 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/maintenance-costs.service.ts:40 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.
+  class as declared     GET /api/v1/manager/reports/maintenance-costs /message: 4 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/maintenance-costs.service.ts:40 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.
+  class as declared     GET /api/v1/manager/reports/maintenance-costs /meta: 4 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/maintenance-costs.service.ts:40 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.
+  class as declared     GET /api/v1/manager/reports/maintenance-costs /success: 4 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/maintenance-costs.service.ts:40 (`prisma.expense.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.
+  class as declared     GET /api/v1/manager/reports/monthly-income /(http status): 4 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/monthly-income.service.ts:31 (`prisma.financialPayment.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.
+  class as declared     GET /api/v1/manager/reports/monthly-income /data: 4 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/monthly-income.service.ts:31 (`prisma.financialPayment.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.
+  class as declared     GET /api/v1/manager/reports/monthly-income /message: 4 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/monthly-income.service.ts:31 (`prisma.financialPayment.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.
+  class as declared     GET /api/v1/manager/reports/monthly-income /meta: 4 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/monthly-income.service.ts:31 (`prisma.financialPayment.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.
+  class as declared     GET /api/v1/manager/reports/monthly-income /success: 4 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The site: services/report/monthly-income.service.ts:31 (`prisma.financialPayment.findMany`). Declared, not fixed. Same reviewer question as on dashboard-financials.
+  class as declared     GET /api/v1/manager/reports/rent-collection /(http status): 8 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet` (a MongoDB-only Prisma filter emitted by utils/mongo-filters.ts). The site, from the PostgreSQL side's own stack: services/report/rent-collection-report.service.ts:143 (`prisma.financialPayment.findMany`). Declared, not fixed - a money path that needs its own reviewer. Same question as on dashboard-financials: what is the PostgreSQL form of `notTrue` / `nullOrUnset` / `notCancelled`, and does the migrated data make it equivalent?
+  class as declared     GET /api/v1/manager/reports/rent-collection /data: 8 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet` (a MongoDB-only Prisma filter emitted by utils/mongo-filters.ts). The site, from the PostgreSQL side's own stack: services/report/rent-collection-report.service.ts:143 (`prisma.financialPayment.findMany`). Declared, not fixed - a money path that needs its own reviewer. Same question as on dashboard-financials: what is the PostgreSQL form of `notTrue` / `nullOrUnset` / `notCancelled`, and does the migrated data make it equivalent?
+  class as declared     GET /api/v1/manager/reports/rent-collection /message: 8 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet` (a MongoDB-only Prisma filter emitted by utils/mongo-filters.ts). The site, from the PostgreSQL side's own stack: services/report/rent-collection-report.service.ts:143 (`prisma.financialPayment.findMany`). Declared, not fixed - a money path that needs its own reviewer. Same question as on dashboard-financials: what is the PostgreSQL form of `notTrue` / `nullOrUnset` / `notCancelled`, and does the migrated data make it equivalent?
+  class as declared     GET /api/v1/manager/reports/rent-collection /meta: 8 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet` (a MongoDB-only Prisma filter emitted by utils/mongo-filters.ts). The site, from the PostgreSQL side's own stack: services/report/rent-collection-report.service.ts:143 (`prisma.financialPayment.findMany`). Declared, not fixed - a money path that needs its own reviewer. Same question as on dashboard-financials: what is the PostgreSQL form of `notTrue` / `nullOrUnset` / `notCancelled`, and does the migrated data make it equivalent?
+  class as declared     GET /api/v1/manager/reports/rent-collection /success: 8 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet` (a MongoDB-only Prisma filter emitted by utils/mongo-filters.ts). The site, from the PostgreSQL side's own stack: services/report/rent-collection-report.service.ts:143 (`prisma.financialPayment.findMany`). Declared, not fixed - a money path that needs its own reviewer. Same question as on dashboard-financials: what is the PostgreSQL form of `notTrue` / `nullOrUnset` / `notCancelled`, and does the migrated data make it equivalent?
+  class as declared     GET /api/v1/manager/reports/stock-valuation /(http status): 8 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The sites are NOT in a report service: services/stock/stock.service.ts:164 (`db.inventoryItem.findMany`) and :165 (`db.saleProduct.findMany`), inside `unopenedStockItemIds`, whose where clause is `OR: [{ stockOpenedAt: null }, { stockOpenedAt: { isSet: false } }]` typed out by hand rather than through utils/mongo-filters.ts. Declared, not fixed. Same reviewer question as on dashboard-financials - AND A SECOND ONE THAT IS THIS ROUTE'S ALONE: that query is the first step of `openLegacyStockItems` (stock-valuation.service.ts:44-62), which a GET calls and which then WRITES an opening Stock Batch, inside a transaction, for every item it finds. This fixture holds 0 such items (3 InventoryItems and 4 SaleProducts, all with stockOpenedAt set), so the MongoDB side wrote nothing on this run; on PostgreSQL the route never got that far. So: THIS IS A GET THAT WRITES BY DESIGN, its write path is unexercised on both sides here, and whether it writes the same rows on PostgreSQL is unmeasured.
+  class as declared     GET /api/v1/manager/reports/stock-valuation /data: 8 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The sites are NOT in a report service: services/stock/stock.service.ts:164 (`db.inventoryItem.findMany`) and :165 (`db.saleProduct.findMany`), inside `unopenedStockItemIds`, whose where clause is `OR: [{ stockOpenedAt: null }, { stockOpenedAt: { isSet: false } }]` typed out by hand rather than through utils/mongo-filters.ts. Declared, not fixed. Same reviewer question as on dashboard-financials - AND A SECOND ONE THAT IS THIS ROUTE'S ALONE: that query is the first step of `openLegacyStockItems` (stock-valuation.service.ts:44-62), which a GET calls and which then WRITES an opening Stock Batch, inside a transaction, for every item it finds. This fixture holds 0 such items (3 InventoryItems and 4 SaleProducts, all with stockOpenedAt set), so the MongoDB side wrote nothing on this run; on PostgreSQL the route never got that far. So: THIS IS A GET THAT WRITES BY DESIGN, its write path is unexercised on both sides here, and whether it writes the same rows on PostgreSQL is unmeasured.
+  class as declared     GET /api/v1/manager/reports/stock-valuation /message: 8 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The sites are NOT in a report service: services/stock/stock.service.ts:164 (`db.inventoryItem.findMany`) and :165 (`db.saleProduct.findMany`), inside `unopenedStockItemIds`, whose where clause is `OR: [{ stockOpenedAt: null }, { stockOpenedAt: { isSet: false } }]` typed out by hand rather than through utils/mongo-filters.ts. Declared, not fixed. Same reviewer question as on dashboard-financials - AND A SECOND ONE THAT IS THIS ROUTE'S ALONE: that query is the first step of `openLegacyStockItems` (stock-valuation.service.ts:44-62), which a GET calls and which then WRITES an opening Stock Batch, inside a transaction, for every item it finds. This fixture holds 0 such items (3 InventoryItems and 4 SaleProducts, all with stockOpenedAt set), so the MongoDB side wrote nothing on this run; on PostgreSQL the route never got that far. So: THIS IS A GET THAT WRITES BY DESIGN, its write path is unexercised on both sides here, and whether it writes the same rows on PostgreSQL is unmeasured.
+  class as declared     GET /api/v1/manager/reports/stock-valuation /meta: 8 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The sites are NOT in a report service: services/stock/stock.service.ts:164 (`db.inventoryItem.findMany`) and :165 (`db.saleProduct.findMany`), inside `unopenedStockItemIds`, whose where clause is `OR: [{ stockOpenedAt: null }, { stockOpenedAt: { isSet: false } }]` typed out by hand rather than through utils/mongo-filters.ts. Declared, not fixed. Same reviewer question as on dashboard-financials - AND A SECOND ONE THAT IS THIS ROUTE'S ALONE: that query is the first step of `openLegacyStockItems` (stock-valuation.service.ts:44-62), which a GET calls and which then WRITES an opening Stock Batch, inside a transaction, for every item it finds. This fixture holds 0 such items (3 InventoryItems and 4 SaleProducts, all with stockOpenedAt set), so the MongoDB side wrote nothing on this run; on PostgreSQL the route never got that far. So: THIS IS A GET THAT WRITES BY DESIGN, its write path is unexercised on both sides here, and whether it writes the same rows on PostgreSQL is unmeasured.
+  class as declared     GET /api/v1/manager/reports/stock-valuation /success: 8 member(s) - THE PORT IS BROKEN ON THIS ROUTE: 200 on MongoDB, 500 on PostgreSQL with `Unknown argument isSet`. The sites are NOT in a report service: services/stock/stock.service.ts:164 (`db.inventoryItem.findMany`) and :165 (`db.saleProduct.findMany`), inside `unopenedStockItemIds`, whose where clause is `OR: [{ stockOpenedAt: null }, { stockOpenedAt: { isSet: false } }]` typed out by hand rather than through utils/mongo-filters.ts. Declared, not fixed. Same reviewer question as on dashboard-financials - AND A SECOND ONE THAT IS THIS ROUTE'S ALONE: that query is the first step of `openLegacyStockItems` (stock-valuation.service.ts:44-62), which a GET calls and which then WRITES an opening Stock Batch, inside a transaction, for every item it finds. This fixture holds 0 such items (3 InventoryItems and 4 SaleProducts, all with stockOpenedAt set), so the MongoDB side wrote nothing on this run; on PostgreSQL the route never got that far. So: THIS IS A GET THAT WRITES BY DESIGN, its write path is unexercised on both sides here, and whether it writes the same rows on PostgreSQL is unmeasured.
+  class as declared     GET /api/v1/manager/reports/utility-profit /(http status): 8 member(s) - THE PORT IS BROKEN ON THIS ROUTE, for a different reason from the isSet routes: 200 on MongoDB, 500 on PostgreSQL with `Invalid prisma.utilityCompany.findMany() invocation: Unknown argument parentCompanyId. Did you mean parentCompany?` at services/report/utility-profit.service.ts:24. MongoDB's UtilityCompany calls the column `parentCompanyId`; schema.postgres.prisma renamed it to `companyId`, and nothing in either schema records the pair - this lane's migration had to be told it by hand in model-set-reports-manager.json `fieldRenames`. This is the same cause the m2-financial-manager lane declared on GET /financial/utility-charges/report (its cause E; 208 occurrences of `parentCompanyId` across 30 non-test files). THE QUESTION FOR THE REVIEWER, unchanged from that lane: rename the column back or change the call sites - and what records the pair, so the next translated rename is found by a gate and not by a 500?
+  class as declared     GET /api/v1/manager/reports/utility-profit /data: 8 member(s) - THE PORT IS BROKEN ON THIS ROUTE, for a different reason from the isSet routes: 200 on MongoDB, 500 on PostgreSQL with `Invalid prisma.utilityCompany.findMany() invocation: Unknown argument parentCompanyId. Did you mean parentCompany?` at services/report/utility-profit.service.ts:24. MongoDB's UtilityCompany calls the column `parentCompanyId`; schema.postgres.prisma renamed it to `companyId`, and nothing in either schema records the pair - this lane's migration had to be told it by hand in model-set-reports-manager.json `fieldRenames`. This is the same cause the m2-financial-manager lane declared on GET /financial/utility-charges/report (its cause E; 208 occurrences of `parentCompanyId` across 30 non-test files). THE QUESTION FOR THE REVIEWER, unchanged from that lane: rename the column back or change the call sites - and what records the pair, so the next translated rename is found by a gate and not by a 500?
+  class as declared     GET /api/v1/manager/reports/utility-profit /message: 8 member(s) - THE PORT IS BROKEN ON THIS ROUTE, for a different reason from the isSet routes: 200 on MongoDB, 500 on PostgreSQL with `Invalid prisma.utilityCompany.findMany() invocation: Unknown argument parentCompanyId. Did you mean parentCompany?` at services/report/utility-profit.service.ts:24. MongoDB's UtilityCompany calls the column `parentCompanyId`; schema.postgres.prisma renamed it to `companyId`, and nothing in either schema records the pair - this lane's migration had to be told it by hand in model-set-reports-manager.json `fieldRenames`. This is the same cause the m2-financial-manager lane declared on GET /financial/utility-charges/report (its cause E; 208 occurrences of `parentCompanyId` across 30 non-test files). THE QUESTION FOR THE REVIEWER, unchanged from that lane: rename the column back or change the call sites - and what records the pair, so the next translated rename is found by a gate and not by a 500?
+  class as declared     GET /api/v1/manager/reports/utility-profit /success: 8 member(s) - THE PORT IS BROKEN ON THIS ROUTE, for a different reason from the isSet routes: 200 on MongoDB, 500 on PostgreSQL with `Invalid prisma.utilityCompany.findMany() invocation: Unknown argument parentCompanyId. Did you mean parentCompany?` at services/report/utility-profit.service.ts:24. MongoDB's UtilityCompany calls the column `parentCompanyId`; schema.postgres.prisma renamed it to `companyId`, and nothing in either schema records the pair - this lane's migration had to be told it by hand in model-set-reports-manager.json `fieldRenames`. This is the same cause the m2-financial-manager lane declared on GET /financial/utility-charges/report (its cause E; 208 occurrences of `parentCompanyId` across 30 non-test files). THE QUESTION FOR THE REVIEWER, unchanged from that lane: rename the column back or change the call sites - and what records the pair, so the next translated rename is found by a gate and not by a 500?
+
+UNDECLARED DIFFERENCE(S), which is the gate failing:
+  GET /api/v1/manager/reports/outstanding | manager hassan.manager@hamarhomes.test: outstanding | /data/byBuilding/0/outstanding
+      left 1780.2 | right 1780.21
+  GET /api/v1/manager/reports/outstanding | manager hassan.manager@hamarhomes.test: outstanding | /data/byLease/5/outstanding
+      left 175.8 | right 175.81
+  GET /api/v1/manager/reports/outstanding | manager hassan.manager@hamarhomes.test: outstanding | /data/byLease/5/rentOutstanding
+      left 175.8 | right 175.81
+  GET /api/v1/manager/reports/outstanding | manager hassan.manager@hamarhomes.test: outstanding | /data/totalOutstanding
+      left 2598.3 | right 2598.31
+  GET /api/v1/manager/reports/outstanding | manager hassan.manager@hamarhomes.test: outstanding, narrowed to one of his own buildings | /data/byBuilding/0/outstanding
+      left 1780.2 | right 1780.21
+  GET /api/v1/manager/reports/outstanding | manager hassan.manager@hamarhomes.test: outstanding, narrowed to one of his own buildings | /data/byLease/3/outstanding
+      left 175.8 | right 175.81
+  GET /api/v1/manager/reports/outstanding | manager hassan.manager@hamarhomes.test: outstanding, narrowed to one of his own buildings | /data/byLease/3/rentOutstanding
+      left 175.8 | right 175.81
+  GET /api/v1/manager/reports/outstanding | manager hassan.manager@hamarhomes.test: outstanding, narrowed to one of his own buildings | /data/totalOutstanding
+      left 1780.2 | right 1780.21
+  GET /api/v1/manager/reports/overdue | manager hassan.manager@hamarhomes.test: overdue | /data/bucketTotals/31-60/amount
+      left 2598.3 | right 2598.31
+  GET /api/v1/manager/reports/overdue | manager hassan.manager@hamarhomes.test: overdue | /data/rows/16/outstanding
+      left 175.8 | right 175.81
+  GET /api/v1/manager/reports/overdue | manager hassan.manager@hamarhomes.test: overdue | /data/totalOutstanding
+      left 9628.3 | right 9628.31
+  GET /api/v1/manager/reports/overdue | manager hassan.manager@hamarhomes.test: overdue, narrowed to one of his own buildings | /data/bucketTotals/31-60/amount
+      left 1780.2 | right 1780.21
+  GET /api/v1/manager/reports/overdue | manager hassan.manager@hamarhomes.test: overdue, narrowed to one of his own buildings | /data/rows/10/outstanding
+      left 175.8 | right 175.81
+  GET /api/v1/manager/reports/overdue | manager hassan.manager@hamarhomes.test: overdue, narrowed to one of his own buildings | /data/totalOutstanding
+      left 6500.2 | right 6500.21
+  GET /api/v1/manager/reports/tenant-history | manager hassan.manager@hamarhomes.test: tenant-history of Yusuf Omar Mohamud | /data/balance
+      left 175.8 | right 175.81
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (15 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved, 0 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)

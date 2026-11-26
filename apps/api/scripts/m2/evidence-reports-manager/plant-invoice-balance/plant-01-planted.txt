@@ -1,0 +1,2 @@
+value=175.81
+checksum=f87852173eaa5dc0b3ba6c86938851adc5e1e302f8d8b3f0f9e172afe3dd8123

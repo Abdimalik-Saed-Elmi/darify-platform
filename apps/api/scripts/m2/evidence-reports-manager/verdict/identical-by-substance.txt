@@ -1,4 +1,4 @@
-lane m2-reports-manager, verdict PASS, 162 comparison(s) over 23 read route(s), taken 2026-11-26T04:35:43.722Z
+lane m2-reports-manager, verdict PASS, 162 comparison(s) over 23 read route(s), taken 2026-11-26T04:48:18.469Z
 
 IDENTICAL, every comparison a 200 with substance on BOTH sides: 2
   /api/v1/manager/reports/account-statement  {"ANSWERED":10}

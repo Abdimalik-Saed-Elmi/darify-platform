@@ -1,0 +1,6 @@
+    at Module.load (node:internal/modules/cjs/loader:1313:32)
+    at Function._load (node:internal/modules/cjs/loader:1123:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:217:24)
+comparator exit code: 1  (report: scripts\m2\evidence-reports-manager\no-report\comparator-report.json)
+M2-COMPARATOR-CANNOT-ANSWER: no report was produced, so nothing was compared and exit 1 is not a verdict; see scripts/m2/evidence-reports-manager/no-report/comparator.log

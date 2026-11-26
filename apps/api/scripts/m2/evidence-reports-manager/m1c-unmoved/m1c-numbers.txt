@@ -1,0 +1,1 @@
+{"verdict":"PASS","lane":"m1c","readRoutes":6,"uncompared":0,"differences":142}

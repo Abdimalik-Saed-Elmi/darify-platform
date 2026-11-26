@@ -1,0 +1,5 @@
+table=invoice
+column=balance
+legacy_id=6afd596dcb73743928a027c3
+value=175.8
+checksum=34a0f8d59268ff287f8b73b0aeae59b112f1a90622ab55c5526c5c0c3125e8cd

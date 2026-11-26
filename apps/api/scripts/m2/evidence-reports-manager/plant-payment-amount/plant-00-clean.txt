@@ -1,0 +1,5 @@
+table=financial_payment
+column=amount
+legacy_id=6afd5956cb73743928a024d9
+value=425.8
+checksum=49f077d5ba2162161c0ac7c48a0d5651d0b73c98d41bfb1b3f077b0f831582bc

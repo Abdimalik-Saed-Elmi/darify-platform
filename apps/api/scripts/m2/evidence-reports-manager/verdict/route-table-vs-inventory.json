@@ -1,0 +1,9 @@
+{
+  "inventoryGroup": "manager/reports",
+  "inventoryReads": 23,
+  "servedReadRoutes": 23,
+  "comparedRoutes": 23,
+  "servedEqualsInventory": true,
+  "comparedEqualsInventory": true,
+  "unreached": []
+}
