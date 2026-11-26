@@ -1,0 +1,30 @@
+{
+ "route": "/api/v1/admin/accounting/system-start/change-preview",
+ "name": "change preview at 2026-09-01",
+ "url": "/api/v1/admin/accounting/system-start/change-preview?date=2026-09-01",
+ "status": 200,
+ "body": {
+  "success": true,
+  "data": {
+   "from": "2026-07-31T21:00:00.000Z",
+   "to": "2026-08-31T21:00:00.000Z",
+   "direction": "LATER",
+   "toReverse": 79,
+   "blockingManualJournals": [],
+   "openingBalancesConfirmed": false,
+   "after": {
+    "booksStartDate": "2026-08-31T21:00:00.000Z",
+    "counts": {},
+    "total": 0,
+    "failed": [],
+    "warnings": [
+     "A Salary advance cash movement has no advance record (6afd596acb73743928a0278c); it was not posted."
+    ]
+   },
+   "before": {
+    "invoices": 28,
+    "payments": 28
+   }
+  }
+ }
+}

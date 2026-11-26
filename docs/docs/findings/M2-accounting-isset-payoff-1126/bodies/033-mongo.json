@@ -1,0 +1,14 @@
+{
+ "route": "/api/v1/admin/expenses",
+ "name": "admin: expenses of category Other Expenses",
+ "url": "/api/v1/admin/expenses?categoryId=6afd5936cb73743928a01e0c",
+ "status": 200,
+ "body": {
+  "success": true,
+  "data": {
+   "expenses": [],
+   "total": 0,
+   "pages": 1
+  }
+ }
+}

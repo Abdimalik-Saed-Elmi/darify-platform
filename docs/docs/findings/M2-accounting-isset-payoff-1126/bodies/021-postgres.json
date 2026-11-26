@@ -1,0 +1,241 @@
+{
+ "route": "/api/v1/admin/accounting/reports/expenses",
+ "name": "expenses report filtered to building Waberi Heights",
+ "url": "/api/v1/admin/accounting/reports/expenses?from=2026-08-01&to=2026-11-30&buildingId=c0sr0zdwihfk8kfe9u4a5f9al",
+ "status": 200,
+ "body": {
+  "success": true,
+  "data": {
+   "fromDay": "2026-08-01",
+   "toDay": "2026-11-30",
+   "booksStartDate": "2026-08-01T00:00:00.000Z",
+   "openingBalancesConfirmed": false,
+   "openingEntryId": null,
+   "period": {
+    "from": "2026-07-31T21:00:00.000Z",
+    "to": "2026-11-30T21:00:00.996Z"
+   },
+   "buildingId": null,
+   "buildings": [
+    {
+     "id": "cetgmdvv6s2hi923ngz6oefky",
+     "name": "Afgooye Homes"
+    },
+    {
+     "id": "cjbg3ueo1apou4hhq0fx7y4ip",
+     "name": "Bakara Plaza"
+    },
+    {
+     "id": "ccsdk4irfywguvtb4sv7rt9ro",
+     "name": "Hodan Towers"
+    },
+    {
+     "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+     "name": "Waberi Heights"
+    }
+   ],
+   "total": 12332.1,
+   "byCategory": [
+    {
+     "ledgerAccountId": "cqv9ulrm1gb6d4bc5wwa8997t",
+     "name": "Service Purchases",
+     "code": "5400",
+     "categoryNames": [],
+     "amount": 5254,
+     "share": 42.6
+    },
+    {
+     "ledgerAccountId": "cuhndn7ghwhuzmi9mr5yl7voi",
+     "name": "Salaries",
+     "code": "5300",
+     "categoryNames": [],
+     "amount": 4890,
+     "share": 39.7
+    },
+    {
+     "ledgerAccountId": "c2fl4kk08iq0t9izy7ji002p7",
+     "name": "Security",
+     "code": "5910",
+     "categoryNames": [
+      "Security"
+     ],
+     "amount": 1350,
+     "share": 10.9
+    },
+    {
+     "ledgerAccountId": "cwfh8nnq3yf6l5zr2td3ehcch",
+     "name": "Cleaning",
+     "code": "5920",
+     "categoryNames": [
+      "Cleaning"
+     ],
+     "amount": 330,
+     "share": 2.7
+    },
+    {
+     "ledgerAccountId": "cv5xrezt3zpvepn38q5uy1mx1",
+     "name": "Generator Fuel",
+     "code": "5930",
+     "categoryNames": [
+      "Generator Fuel"
+     ],
+     "amount": 320,
+     "share": 2.6
+    },
+    {
+     "ledgerAccountId": "c6blj0jxjrykla3ff67fzxhey",
+     "name": "Cost of Shop Sales",
+     "code": "5000",
+     "categoryNames": [],
+     "amount": 100.1,
+     "share": 0.8
+    },
+    {
+     "ledgerAccountId": "cazs4xsev2qy087ugarblc4xf",
+     "name": "Office",
+     "code": "5500",
+     "categoryNames": [
+      "Office"
+     ],
+     "amount": 45,
+     "share": 0.4
+    },
+    {
+     "ledgerAccountId": "c4yvf4t536jm1bpqyb7x3278p",
+     "name": "Supplies Used",
+     "code": "5100",
+     "categoryNames": [],
+     "amount": 27,
+     "share": 0.2
+    },
+    {
+     "ledgerAccountId": "cp4nwd1ld7l962s0s2kdnmlb3",
+     "name": "Stock Losses",
+     "code": "5600",
+     "categoryNames": [],
+     "amount": 10,
+     "share": 0.1
+    },
+    {
+     "ledgerAccountId": "c6d2vdd53tgwv12s4emn5k4cu",
+     "name": "Repairs & Maintenance",
+     "code": "5200",
+     "categoryNames": [
+      "Repairs & Maintenance"
+     ],
+     "amount": 6,
+     "share": 0
+    }
+   ],
+   "byBuilding": [
+    {
+     "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+     "name": "Hodan Towers",
+     "amount": 2941.2,
+     "share": 23.8,
+     "categories": [
+      {
+       "ledgerAccountId": "cqv9ulrm1gb6d4bc5wwa8997t",
+       "name": "Service Purchases",
+       "amount": 2260.2
+      },
+      {
+       "ledgerAccountId": "c2fl4kk08iq0t9izy7ji002p7",
+       "name": "Security",
+       "amount": 450
+      },
+      {
+       "ledgerAccountId": "cwfh8nnq3yf6l5zr2td3ehcch",
+       "name": "Cleaning",
+       "amount": 180
+      },
+      {
+       "ledgerAccountId": "cazs4xsev2qy087ugarblc4xf",
+       "name": "Office",
+       "amount": 45
+      },
+      {
+       "ledgerAccountId": "c6d2vdd53tgwv12s4emn5k4cu",
+       "name": "Repairs & Maintenance",
+       "amount": 6
+      }
+     ]
+    },
+    {
+     "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+     "name": "Bakara Plaza",
+     "amount": 2406.5,
+     "share": 19.5,
+     "categories": [
+      {
+       "ledgerAccountId": "cqv9ulrm1gb6d4bc5wwa8997t",
+       "name": "Service Purchases",
+       "amount": 1636.5
+      },
+      {
+       "ledgerAccountId": "c2fl4kk08iq0t9izy7ji002p7",
+       "name": "Security",
+       "amount": 450
+      },
+      {
+       "ledgerAccountId": "cv5xrezt3zpvepn38q5uy1mx1",
+       "name": "Generator Fuel",
+       "amount": 320
+      }
+     ]
+    },
+    {
+     "buildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+     "name": "Waberi Heights",
+     "amount": 1957.3,
+     "share": 15.9,
+     "categories": [
+      {
+       "ledgerAccountId": "cqv9ulrm1gb6d4bc5wwa8997t",
+       "name": "Service Purchases",
+       "amount": 1357.3
+      },
+      {
+       "ledgerAccountId": "c2fl4kk08iq0t9izy7ji002p7",
+       "name": "Security",
+       "amount": 450
+      },
+      {
+       "ledgerAccountId": "cwfh8nnq3yf6l5zr2td3ehcch",
+       "name": "Cleaning",
+       "amount": 150
+      }
+     ]
+    },
+    {
+     "buildingId": null,
+     "name": "Company-wide (no Building)",
+     "amount": 5027.1,
+     "share": 40.8,
+     "categories": [
+      {
+       "ledgerAccountId": "cuhndn7ghwhuzmi9mr5yl7voi",
+       "name": "Salaries",
+       "amount": 4890
+      },
+      {
+       "ledgerAccountId": "c6blj0jxjrykla3ff67fzxhey",
+       "name": "Cost of Shop Sales",
+       "amount": 100.1
+      },
+      {
+       "ledgerAccountId": "c4yvf4t536jm1bpqyb7x3278p",
+       "name": "Supplies Used",
+       "amount": 27
+      },
+      {
+       "ledgerAccountId": "cp4nwd1ld7l962s0s2kdnmlb3",
+       "name": "Stock Losses",
+       "amount": 10
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

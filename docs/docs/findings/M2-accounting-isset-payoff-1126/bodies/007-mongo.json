@@ -1,0 +1,88 @@
+{
+ "route": "/api/v1/admin/accounting/opening-balances",
+ "name": "opening balances",
+ "url": "/api/v1/admin/accounting/opening-balances",
+ "status": 200,
+ "body": {
+  "success": true,
+  "data": {
+   "status": "CONFIRMED",
+   "booksStartDate": "2026-07-31T21:00:00.000Z",
+   "entry": {
+    "id": "6afd593acb73743928a01f50",
+    "date": "2026-07-31T21:00:00.000Z",
+    "memo": "Opening Balances at 2026-08-01: Balances carried over from the old books",
+    "totalAmount": 26993,
+    "createdAt": "2026-11-18T07:52:26.284Z",
+    "createdById": "6afd5935cb73743928a01de5"
+   },
+   "lines": [
+    {
+     "ledgerAccountId": "6afd5936cb73743928a01e15",
+     "name": "Cash box",
+     "code": null,
+     "kind": "ASSET",
+     "memo": "Cash box",
+     "debit": 1500,
+     "credit": 0
+    },
+    {
+     "ledgerAccountId": "6afd5936cb73743928a01e18",
+     "name": "EVC Plus",
+     "code": null,
+     "kind": "ASSET",
+     "memo": "EVC Plus",
+     "debit": 2000,
+     "credit": 0
+    },
+    {
+     "ledgerAccountId": "6afd5936cb73743928a01e12",
+     "name": "Premier Bank",
+     "code": null,
+     "kind": "ASSET",
+     "memo": "Premier Bank",
+     "debit": 8000,
+     "credit": 0
+    },
+    {
+     "ledgerAccountId": "6afd5936cb73743928a01e0f",
+     "name": "Salaam Bank",
+     "code": null,
+     "kind": "ASSET",
+     "memo": "Salaam Bank",
+     "debit": 15000,
+     "credit": 0
+    },
+    {
+     "ledgerAccountId": "6afd5935cb73743928a01df1",
+     "name": "Stock – Supplies",
+     "code": "1200",
+     "kind": "ASSET",
+     "memo": "Stock – Supplies",
+     "debit": 180,
+     "credit": 0
+    },
+    {
+     "ledgerAccountId": "6afd5935cb73743928a01df2",
+     "name": "Stock – Shop",
+     "code": "1210",
+     "kind": "ASSET",
+     "memo": "Stock – Shop",
+     "debit": 313,
+     "credit": 0
+    },
+    {
+     "ledgerAccountId": "6afd5935cb73743928a01dfa",
+     "name": "Opening Balances",
+     "code": "3100",
+     "kind": "EQUITY",
+     "memo": "Difference to Opening Balances",
+     "debit": 0,
+     "credit": 26993
+    }
+   ],
+   "catchUps": [],
+   "history": []
+  }
+ }
+}

@@ -1,0 +1,175 @@
+{
+ "route": "/api/v1/admin/accounting/reports/profit-and-loss",
+ "name": "profit and loss, dates given (?from=2026-08-01&to=2026-11-30)",
+ "url": "/api/v1/admin/accounting/reports/profit-and-loss?from=2026-08-01&to=2026-11-30",
+ "status": 200,
+ "body": {
+  "success": true,
+  "data": {
+   "fromDay": "2026-08-01",
+   "toDay": "2026-11-30",
+   "previousDays": null,
+   "booksStartDate": "2026-08-01T00:00:00.000Z",
+   "openingBalancesConfirmed": true,
+   "openingEntryId": "6afd593acb73743928a01f50",
+   "period": {
+    "from": "2026-07-31T21:00:00.000Z",
+    "to": "2026-11-30T21:00:00.996Z"
+   },
+   "previousPeriod": null,
+   "revenue": {
+    "rows": [
+     {
+      "ledgerAccountId": "6afd5935cb73743928a01dfc",
+      "name": "Rent Income",
+      "code": "4000",
+      "systemKey": "RENT_INCOME",
+      "amount": 3950,
+      "previous": null
+     },
+     {
+      "ledgerAccountId": "6afd5935cb73743928a01dfd",
+      "name": "Service Fee Income",
+      "code": "4100",
+      "systemKey": "SERVICE_FEE_INCOME",
+      "amount": 3308.54,
+      "previous": null
+     },
+     {
+      "ledgerAccountId": "6afd5936cb73743928a01dfe",
+      "name": "Owner Service Charge Income",
+      "code": "4200",
+      "systemKey": "OWNER_SERVICE_CHARGE_INCOME",
+      "amount": 3330,
+      "previous": null
+     },
+     {
+      "ledgerAccountId": "6afd5936cb73743928a01dff",
+      "name": "Service Income",
+      "code": "4300",
+      "systemKey": "UTILITY_INCOME",
+      "amount": 2565.4,
+      "previous": null
+     },
+     {
+      "ledgerAccountId": "6afd5936cb73743928a01e00",
+      "name": "Shop Sales",
+      "code": "4400",
+      "systemKey": "SHOP_SALES",
+      "amount": 152.5,
+      "previous": null
+     }
+    ],
+    "total": 13306.44,
+    "previous": null
+   },
+   "costOfSales": {
+    "rows": [
+     {
+      "ledgerAccountId": "6afd5936cb73743928a01e02",
+      "name": "Cost of Shop Sales",
+      "code": "5000",
+      "systemKey": "COST_OF_SHOP_SALES",
+      "amount": 100.1,
+      "previous": null
+     }
+    ],
+    "total": 100.1,
+    "previous": null
+   },
+   "grossProfit": {
+    "amount": 13206.34,
+    "previous": null
+   },
+   "expenses": {
+    "rows": [
+     {
+      "ledgerAccountId": "6afd5936cb73743928a01e03",
+      "name": "Supplies Used",
+      "code": "5100",
+      "systemKey": "SUPPLIES_USED",
+      "amount": 27,
+      "previous": null
+     },
+     {
+      "ledgerAccountId": "6afd5936cb73743928a01e04",
+      "name": "Repairs & Maintenance",
+      "code": "5200",
+      "systemKey": "REPAIRS_MAINTENANCE",
+      "amount": 6,
+      "previous": null
+     },
+     {
+      "ledgerAccountId": "6afd5936cb73743928a01e05",
+      "name": "Salaries",
+      "code": "5300",
+      "systemKey": "SALARIES",
+      "amount": 4890,
+      "previous": null
+     },
+     {
+      "ledgerAccountId": "6afd5936cb73743928a01e06",
+      "name": "Service Purchases",
+      "code": "5400",
+      "systemKey": "UTILITY_PURCHASES",
+      "amount": 5254,
+      "previous": null
+     },
+     {
+      "ledgerAccountId": "6afd5936cb73743928a01e07",
+      "name": "Office",
+      "code": "5500",
+      "systemKey": "OFFICE",
+      "amount": 45,
+      "previous": null
+     },
+     {
+      "ledgerAccountId": "6afd5936cb73743928a01e08",
+      "name": "Stock Losses",
+      "code": "5600",
+      "systemKey": "STOCK_LOSSES",
+      "amount": 10,
+      "previous": null
+     },
+     {
+      "ledgerAccountId": "6afd5936cb73743928a01e25",
+      "name": "Security",
+      "code": "5910",
+      "systemKey": null,
+      "amount": 1350,
+      "previous": null
+     },
+     {
+      "ledgerAccountId": "6afd5936cb73743928a01e27",
+      "name": "Cleaning",
+      "code": "5920",
+      "systemKey": null,
+      "amount": 330,
+      "previous": null
+     },
+     {
+      "ledgerAccountId": "6afd5936cb73743928a01e29",
+      "name": "Generator Fuel",
+      "code": "5930",
+      "systemKey": null,
+      "amount": 320,
+      "previous": null
+     }
+    ],
+    "total": 12232,
+    "previous": null
+   },
+   "netProfit": {
+    "amount": 974.34,
+    "previous": null
+   },
+   "highlights": {
+    "serviceFees": 3308.54,
+    "ownerServiceCharges": 3330,
+    "utilityProfit": -2688.6,
+    "shopGrossProfit": 52.4,
+    "stockLosses": 10
+   }
+  }
+ }
+}

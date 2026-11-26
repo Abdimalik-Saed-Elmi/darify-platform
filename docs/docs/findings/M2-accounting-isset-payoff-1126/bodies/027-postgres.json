@@ -1,0 +1,14 @@
+{
+ "route": "/api/v1/admin/expenses",
+ "name": "admin: expenses of building Afgooye Homes",
+ "url": "/api/v1/admin/expenses?branchId=cetgmdvv6s2hi923ngz6oefky",
+ "status": 200,
+ "body": {
+  "success": true,
+  "data": {
+   "expenses": [],
+   "total": 0,
+   "pages": 1
+  }
+ }
+}

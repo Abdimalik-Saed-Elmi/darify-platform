@@ -1,0 +1,10 @@
+{
+ "route": "/api/v1/admin/accounting/ledger-accounts",
+ "name": "postable ledger accounts",
+ "url": "/api/v1/admin/accounting/ledger-accounts",
+ "status": 500,
+ "body": {
+  "success": false,
+  "error": "Failed to load Ledger Accounts"
+ }
+}

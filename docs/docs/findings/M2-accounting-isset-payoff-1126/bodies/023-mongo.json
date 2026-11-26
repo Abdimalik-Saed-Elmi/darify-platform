@@ -1,0 +1,190 @@
+{
+ "route": "/api/v1/admin/expenses",
+ "name": "admin: expenses, skip=0 take=5",
+ "url": "/api/v1/admin/expenses?skip=0&take=5",
+ "status": 200,
+ "body": {
+  "success": true,
+  "data": {
+   "expenses": [
+    {
+     "id": "6afd598dcb73743928a02b25",
+     "title": "Generator fuel",
+     "amount": 120,
+     "description": null,
+     "expenseDate": "2026-10-18T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:49.657Z",
+     "updatedAt": "2026-11-18T07:53:49.657Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e2f",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e28",
+     "accountId": "6afd5936cb73743928a01e10",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e28",
+      "name": "Generator Fuel"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e2f",
+      "name": "Bakara Plaza"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e10",
+      "name": "Premier Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd598dcb73743928a02b20",
+     "title": "Stairwell cleaning",
+     "amount": 60,
+     "description": null,
+     "expenseDate": "2026-10-20T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:49.607Z",
+     "updatedAt": "2026-11-18T07:53:49.607Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e2e",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e26",
+     "accountId": "6afd5936cb73743928a01e13",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e26",
+      "name": "Cleaning"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e2e",
+      "name": "Hodan Towers"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e13",
+      "name": "Cash box"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd598dcb73743928a02b1b",
+     "title": "Compound cleaning — Waberi Heights",
+     "amount": 50,
+     "description": null,
+     "expenseDate": "2026-10-21T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:49.562Z",
+     "updatedAt": "2026-11-18T07:53:49.562Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e30",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e26",
+     "accountId": "6afd5936cb73743928a01e13",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e26",
+      "name": "Cleaning"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e30",
+      "name": "Waberi Heights"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e13",
+      "name": "Cash box"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd598dcb73743928a02b16",
+     "title": "Security guards — Waberi Heights",
+     "amount": 150,
+     "description": null,
+     "expenseDate": "2026-10-25T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:49.516Z",
+     "updatedAt": "2026-11-18T07:53:49.516Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e30",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e24",
+     "accountId": "6afd5936cb73743928a01e0d",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e24",
+      "name": "Security"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e30",
+      "name": "Waberi Heights"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e0d",
+      "name": "Salaam Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd598dcb73743928a02b11",
+     "title": "Security guards — Bakara Plaza",
+     "amount": 150,
+     "description": null,
+     "expenseDate": "2026-10-25T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:49.468Z",
+     "updatedAt": "2026-11-18T07:53:49.468Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e2f",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e24",
+     "accountId": "6afd5936cb73743928a01e0d",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e24",
+      "name": "Security"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e2f",
+      "name": "Bakara Plaza"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e0d",
+      "name": "Salaam Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    }
+   ],
+   "total": 20,
+   "pages": 4
+  }
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "route": "/api/v1/admin/accounting/reports/profit-and-loss",
+ "name": "profit and loss, the handler's default dates as of 26 Nov 2026, pinned (?from=2026-11-01&to=2026-11-26)",
+ "url": "/api/v1/admin/accounting/reports/profit-and-loss?from=2026-11-01&to=2026-11-26",
+ "status": 200,
+ "body": {
+  "success": true,
+  "data": {
+   "fromDay": "2026-11-01",
+   "toDay": "2026-11-26",
+   "previousDays": null,
+   "booksStartDate": "2026-08-01T00:00:00.000Z",
+   "openingBalancesConfirmed": true,
+   "openingEntryId": "6afd593acb73743928a01f50",
+   "period": {
+    "from": "2026-10-31T21:00:00.000Z",
+    "to": "2026-11-26T21:00:00.996Z"
+   },
+   "previousPeriod": null,
+   "revenue": {
+    "rows": [
+     {
+      "ledgerAccountId": "6afd5935cb73743928a01dfc",
+      "name": "Rent Income",
+      "code": "4000",
+      "systemKey": "RENT_INCOME",
+      "amount": 650,
+      "previous": null
+     },
+     {
+      "ledgerAccountId": "6afd5936cb73743928a01dfe",
+      "name": "Owner Service Charge Income",
+      "code": "4200",
+      "systemKey": "OWNER_SERVICE_CHARGE_INCOME",
+      "amount": 120,
+      "previous": null
+     },
+     {
+      "ledgerAccountId": "6afd5936cb73743928a01dff",
+      "name": "Service Income",
+      "code": "4300",
+      "systemKey": "UTILITY_INCOME",
+      "amount": 605,
+      "previous": null
+     }
+    ],
+    "total": 1375,
+    "previous": null
+   },
+   "costOfSales": {
+    "rows": [],
+    "total": 0,
+    "previous": null
+   },
+   "grossProfit": {
+    "amount": 1375,
+    "previous": null
+   },
+   "expenses": {
+    "rows": [],
+    "total": 0,
+    "previous": null
+   },
+   "netProfit": {
+    "amount": 1375,
+    "previous": null
+   },
+   "highlights": {
+    "serviceFees": 0,
+    "ownerServiceCharges": 120,
+    "utilityProfit": 605,
+    "shopGrossProfit": 0,
+    "stockLosses": 0
+   }
+  }
+ }
+}

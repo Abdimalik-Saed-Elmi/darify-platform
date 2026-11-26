@@ -1,0 +1,50 @@
+{
+ "route": "/api/v1/admin/expenses",
+ "name": "admin: expenses of category Office",
+ "url": "/api/v1/admin/expenses?categoryId=6afd5936cb73743928a01e0b",
+ "status": 200,
+ "body": {
+  "success": true,
+  "data": {
+   "expenses": [
+    {
+     "id": "6afd5948cb73743928a0232e",
+     "title": "Office stationery and printer paper",
+     "amount": 45,
+     "description": null,
+     "expenseDate": "2026-08-08T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:52:40.375Z",
+     "updatedAt": "2026-11-18T07:52:40.375Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e2e",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e0b",
+     "accountId": "6afd5936cb73743928a01e13",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e0b",
+      "name": "Office"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e2e",
+      "name": "Hodan Towers"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e13",
+      "name": "Cash box"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    }
+   ],
+   "total": 1,
+   "pages": 1
+  }
+ }
+}

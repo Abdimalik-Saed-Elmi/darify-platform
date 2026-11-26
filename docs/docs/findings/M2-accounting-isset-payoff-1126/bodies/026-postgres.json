@@ -1,0 +1,14 @@
+{
+ "route": "/api/v1/admin/expenses",
+ "name": "admin: expenses, status=CANCELLED",
+ "url": "/api/v1/admin/expenses?status=CANCELLED",
+ "status": 200,
+ "body": {
+  "success": true,
+  "data": {
+   "expenses": [],
+   "total": 0,
+   "pages": 1
+  }
+ }
+}

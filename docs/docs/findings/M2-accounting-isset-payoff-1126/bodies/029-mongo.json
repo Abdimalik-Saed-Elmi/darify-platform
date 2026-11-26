@@ -1,0 +1,302 @@
+{
+ "route": "/api/v1/admin/expenses",
+ "name": "admin: expenses of building Hodan Towers",
+ "url": "/api/v1/admin/expenses?branchId=6afd5936cb73743928a01e2e",
+ "status": 200,
+ "body": {
+  "success": true,
+  "data": {
+   "expenses": [
+    {
+     "id": "6afd598dcb73743928a02b20",
+     "title": "Stairwell cleaning",
+     "amount": 60,
+     "description": null,
+     "expenseDate": "2026-10-20T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:49.607Z",
+     "updatedAt": "2026-11-18T07:53:49.607Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e2e",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e26",
+     "accountId": "6afd5936cb73743928a01e13",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e26",
+      "name": "Cleaning"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e2e",
+      "name": "Hodan Towers"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e13",
+      "name": "Cash box"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd598dcb73743928a02b0c",
+     "title": "Security guards — Hodan Towers",
+     "amount": 150,
+     "description": null,
+     "expenseDate": "2026-10-25T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:49.420Z",
+     "updatedAt": "2026-11-18T07:53:49.420Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e2e",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e24",
+     "accountId": "6afd5936cb73743928a01e0d",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e24",
+      "name": "Security"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e2e",
+      "name": "Hodan Towers"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e0d",
+      "name": "Salaam Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd5969cb73743928a02729",
+     "title": "Stairwell cleaning",
+     "amount": 60,
+     "description": null,
+     "expenseDate": "2026-09-20T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:13.024Z",
+     "updatedAt": "2026-11-18T07:53:13.024Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e2e",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e26",
+     "accountId": "6afd5936cb73743928a01e13",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e26",
+      "name": "Cleaning"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e2e",
+      "name": "Hodan Towers"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e13",
+      "name": "Cash box"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd5968cb73743928a02715",
+     "title": "Security guards — Hodan Towers",
+     "amount": 150,
+     "description": null,
+     "expenseDate": "2026-09-25T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:12.821Z",
+     "updatedAt": "2026-11-18T07:53:12.821Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e2e",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e24",
+     "accountId": "6afd5936cb73743928a01e0d",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e24",
+      "name": "Security"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e2e",
+      "name": "Hodan Towers"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e0d",
+      "name": "Salaam Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd5968cb73743928a0270f",
+     "title": "Plumber — bathroom pipe repair, Unit 201",
+     "amount": 120,
+     "description": "Plumber's labour. Charged to the Owner.",
+     "expenseDate": "2026-09-12T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:12.747Z",
+     "updatedAt": "2026-11-18T07:53:12.747Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e2e",
+     "unitId": "6afd5937cb73743928a01e4a",
+     "isOwnerChargeable": true,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": "6afd5968cb73743928a0270e",
+     "categoryId": "6afd5936cb73743928a01e0a",
+     "accountId": "6afd5936cb73743928a01e16",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e0a",
+      "name": "Repairs & Maintenance"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e2e",
+      "name": "Hodan Towers"
+     },
+     "unit": {
+      "id": "6afd5937cb73743928a01e4a",
+      "unitNumber": "201"
+     },
+     "account": {
+      "id": "6afd5936cb73743928a01e16",
+      "name": "EVC Plus"
+     },
+     "supplier": null,
+     "maintenanceRequest": {
+      "id": "6afd5968cb73743928a0270e",
+      "title": "Water leaking under bathroom sink",
+      "status": "COMPLETED"
+     }
+    },
+    {
+     "id": "6afd5948cb73743928a0232e",
+     "title": "Office stationery and printer paper",
+     "amount": 45,
+     "description": null,
+     "expenseDate": "2026-08-08T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:52:40.375Z",
+     "updatedAt": "2026-11-18T07:52:40.375Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e2e",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e0b",
+     "accountId": "6afd5936cb73743928a01e13",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e0b",
+      "name": "Office"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e2e",
+      "name": "Hodan Towers"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e13",
+      "name": "Cash box"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd5948cb73743928a02329",
+     "title": "Stairwell cleaning",
+     "amount": 60,
+     "description": null,
+     "expenseDate": "2026-08-20T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:52:40.043Z",
+     "updatedAt": "2026-11-18T07:52:40.043Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e2e",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e26",
+     "accountId": "6afd5936cb73743928a01e13",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e26",
+      "name": "Cleaning"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e2e",
+      "name": "Hodan Towers"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e13",
+      "name": "Cash box"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd5947cb73743928a02315",
+     "title": "Security guards — Hodan Towers",
+     "amount": 150,
+     "description": null,
+     "expenseDate": "2026-08-25T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:52:39.769Z",
+     "updatedAt": "2026-11-18T07:52:39.769Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e2e",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e24",
+     "accountId": "6afd5936cb73743928a01e0d",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e24",
+      "name": "Security"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e2e",
+      "name": "Hodan Towers"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e0d",
+      "name": "Salaam Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    }
+   ],
+   "total": 8,
+   "pages": 1
+  }
+ }
+}

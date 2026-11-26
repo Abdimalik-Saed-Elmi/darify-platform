@@ -1,0 +1,299 @@
+{
+ "route": "/api/v1/admin/accounting/ledger-accounts",
+ "name": "postable ledger accounts",
+ "url": "/api/v1/admin/accounting/ledger-accounts",
+ "status": 200,
+ "body": {
+  "success": true,
+  "data": [
+   {
+    "id": "6afd5936cb73743928a01e15",
+    "name": "Cash box",
+    "code": null,
+    "kind": "ASSET",
+    "cashAndBankAccountId": "6afd5936cb73743928a01e13",
+    "balance": 12506.3
+   },
+   {
+    "id": "6afd5936cb73743928a01e18",
+    "name": "EVC Plus",
+    "code": null,
+    "kind": "ASSET",
+    "cashAndBankAccountId": "6afd5936cb73743928a01e16",
+    "balance": 21382.9
+   },
+   {
+    "id": "6afd5936cb73743928a01e12",
+    "name": "Premier Bank",
+    "code": null,
+    "kind": "ASSET",
+    "cashAndBankAccountId": "6afd5936cb73743928a01e10",
+    "balance": 20757.4
+   },
+   {
+    "id": "6afd5936cb73743928a01e0f",
+    "name": "Salaam Bank",
+    "code": null,
+    "kind": "ASSET",
+    "cashAndBankAccountId": "6afd5936cb73743928a01e0d",
+    "balance": 19262.4
+   },
+   {
+    "id": "6afd5935cb73743928a01ded",
+    "name": "Tenant Receivable",
+    "code": "1100",
+    "kind": "ASSET",
+    "cashAndBankAccountId": null,
+    "balance": 4812.3
+   },
+   {
+    "id": "6afd5935cb73743928a01dee",
+    "name": "Owner Receivable",
+    "code": "1110",
+    "kind": "ASSET",
+    "cashAndBankAccountId": null,
+    "balance": 1560
+   },
+   {
+    "id": "6afd5935cb73743928a01def",
+    "name": "Shop Receivable",
+    "code": "1120",
+    "kind": "ASSET",
+    "cashAndBankAccountId": null,
+    "balance": 33
+   },
+   {
+    "id": "6afd5935cb73743928a01df0",
+    "name": "Salary Advances",
+    "code": "1130",
+    "kind": "ASSET",
+    "cashAndBankAccountId": null,
+    "balance": 0
+   },
+   {
+    "id": "6afd5935cb73743928a01df1",
+    "name": "Stock – Supplies",
+    "code": "1200",
+    "kind": "ASSET",
+    "cashAndBankAccountId": null,
+    "balance": 348.5
+   },
+   {
+    "id": "6afd5935cb73743928a01df2",
+    "name": "Stock – Shop",
+    "code": "1210",
+    "kind": "ASSET",
+    "cashAndBankAccountId": null,
+    "balance": 424.9
+   },
+   {
+    "id": "6afd5935cb73743928a01df3",
+    "name": "Security Deposits Held",
+    "code": "2000",
+    "kind": "LIABILITY",
+    "cashAndBankAccountId": null,
+    "balance": 14600
+   },
+   {
+    "id": "6afd5935cb73743928a01df4",
+    "name": "Owner Funds Payable",
+    "code": "2100",
+    "kind": "LIABILITY",
+    "cashAndBankAccountId": null,
+    "balance": 28183.96
+   },
+   {
+    "id": "6afd5935cb73743928a01df5",
+    "name": "Uncollected Owner Rent",
+    "code": "2110",
+    "kind": "LIABILITY",
+    "cashAndBankAccountId": null,
+    "balance": 2830
+   },
+   {
+    "id": "6afd5935cb73743928a01df6",
+    "name": "Owed to Suppliers",
+    "code": "2200",
+    "kind": "LIABILITY",
+    "cashAndBankAccountId": null,
+    "balance": 6647.3
+   },
+   {
+    "id": "6afd5935cb73743928a01df7",
+    "name": "Uncollected Supplier Utility",
+    "code": "2210",
+    "kind": "LIABILITY",
+    "cashAndBankAccountId": null,
+    "balance": 859.1
+   },
+   {
+    "id": "6afd5935cb73743928a01df8",
+    "name": "Loans",
+    "code": "2300",
+    "kind": "LIABILITY",
+    "cashAndBankAccountId": null,
+    "balance": 0
+   },
+   {
+    "id": "6afd5935cb73743928a01df9",
+    "name": "Capital",
+    "code": "3000",
+    "kind": "EQUITY",
+    "cashAndBankAccountId": null,
+    "balance": 0
+   },
+   {
+    "id": "6afd5935cb73743928a01dfa",
+    "name": "Opening Balances",
+    "code": "3100",
+    "kind": "EQUITY",
+    "cashAndBankAccountId": null,
+    "balance": 26993
+   },
+   {
+    "id": "6afd5935cb73743928a01dfb",
+    "name": "Retained Earnings",
+    "code": "3200",
+    "kind": "EQUITY",
+    "cashAndBankAccountId": null,
+    "balance": 0
+   },
+   {
+    "id": "6afd5935cb73743928a01dfc",
+    "name": "Rent Income",
+    "code": "4000",
+    "kind": "REVENUE",
+    "cashAndBankAccountId": null,
+    "balance": 3950
+   },
+   {
+    "id": "6afd5935cb73743928a01dfd",
+    "name": "Service Fee Income",
+    "code": "4100",
+    "kind": "REVENUE",
+    "cashAndBankAccountId": null,
+    "balance": 3308.54
+   },
+   {
+    "id": "6afd5936cb73743928a01dfe",
+    "name": "Owner Service Charge Income",
+    "code": "4200",
+    "kind": "REVENUE",
+    "cashAndBankAccountId": null,
+    "balance": 3330
+   },
+   {
+    "id": "6afd5936cb73743928a01dff",
+    "name": "Service Income",
+    "code": "4300",
+    "kind": "REVENUE",
+    "cashAndBankAccountId": null,
+    "balance": 2565.4
+   },
+   {
+    "id": "6afd5936cb73743928a01e00",
+    "name": "Shop Sales",
+    "code": "4400",
+    "kind": "REVENUE",
+    "cashAndBankAccountId": null,
+    "balance": 152.5
+   },
+   {
+    "id": "6afd5936cb73743928a01e01",
+    "name": "Other Income",
+    "code": "4900",
+    "kind": "REVENUE",
+    "cashAndBankAccountId": null,
+    "balance": 0
+   },
+   {
+    "id": "6afd5936cb73743928a01e02",
+    "name": "Cost of Shop Sales",
+    "code": "5000",
+    "kind": "EXPENSE",
+    "cashAndBankAccountId": null,
+    "balance": 100.1
+   },
+   {
+    "id": "6afd5936cb73743928a01e03",
+    "name": "Supplies Used",
+    "code": "5100",
+    "kind": "EXPENSE",
+    "cashAndBankAccountId": null,
+    "balance": 27
+   },
+   {
+    "id": "6afd5936cb73743928a01e04",
+    "name": "Repairs & Maintenance",
+    "code": "5200",
+    "kind": "EXPENSE",
+    "cashAndBankAccountId": null,
+    "balance": 6
+   },
+   {
+    "id": "6afd5936cb73743928a01e05",
+    "name": "Salaries",
+    "code": "5300",
+    "kind": "EXPENSE",
+    "cashAndBankAccountId": null,
+    "balance": 4890
+   },
+   {
+    "id": "6afd5936cb73743928a01e06",
+    "name": "Service Purchases",
+    "code": "5400",
+    "kind": "EXPENSE",
+    "cashAndBankAccountId": null,
+    "balance": 5254
+   },
+   {
+    "id": "6afd5936cb73743928a01e07",
+    "name": "Office",
+    "code": "5500",
+    "kind": "EXPENSE",
+    "cashAndBankAccountId": null,
+    "balance": 45
+   },
+   {
+    "id": "6afd5936cb73743928a01e08",
+    "name": "Stock Losses",
+    "code": "5600",
+    "kind": "EXPENSE",
+    "cashAndBankAccountId": null,
+    "balance": 10
+   },
+   {
+    "id": "6afd5936cb73743928a01e09",
+    "name": "Other Expenses",
+    "code": "5900",
+    "kind": "EXPENSE",
+    "cashAndBankAccountId": null,
+    "balance": 0
+   },
+   {
+    "id": "6afd5936cb73743928a01e25",
+    "name": "Security",
+    "code": "5910",
+    "kind": "EXPENSE",
+    "cashAndBankAccountId": null,
+    "balance": 1350
+   },
+   {
+    "id": "6afd5936cb73743928a01e27",
+    "name": "Cleaning",
+    "code": "5920",
+    "kind": "EXPENSE",
+    "cashAndBankAccountId": null,
+    "balance": 330
+   },
+   {
+    "id": "6afd5936cb73743928a01e29",
+    "name": "Generator Fuel",
+    "code": "5930",
+    "kind": "EXPENSE",
+    "cashAndBankAccountId": null,
+    "balance": 320
+   }
+  ]
+ }
+}

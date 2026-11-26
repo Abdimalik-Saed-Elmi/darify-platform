@@ -1,0 +1,39 @@
+{
+ "route": "/api/v1/admin/expenses/summary-by-category",
+ "name": "admin: expense summary by category",
+ "url": "/api/v1/admin/expenses/summary-by-category",
+ "status": 200,
+ "body": {
+  "success": true,
+  "data": {
+   "rows": [
+    {
+     "categoryId": "c0b6rqlvug0eatarioggpfpen",
+     "categoryName": "Security",
+     "totalAmount": 1350
+    },
+    {
+     "categoryId": "cjsifn97a03gzx81h8g5u90sp",
+     "categoryName": "Cleaning",
+     "totalAmount": 330
+    },
+    {
+     "categoryId": "c4419v6pwu92xgw9lz0crwj4a",
+     "categoryName": "Generator Fuel",
+     "totalAmount": 320
+    },
+    {
+     "categoryId": "cgeo13xtz21d1pmrd68h0wwsd",
+     "categoryName": "Repairs & Maintenance",
+     "totalAmount": 120
+    },
+    {
+     "categoryId": "czdu4tuh657mnmsgyqg4wu20u",
+     "categoryName": "Office",
+     "totalAmount": 45
+    }
+   ],
+   "grandTotal": 2165
+  }
+ }
+}

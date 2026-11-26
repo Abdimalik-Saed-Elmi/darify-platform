@@ -1,0 +1,225 @@
+{
+ "route": "/api/v1/admin/expenses",
+ "name": "admin: expenses of building Bakara Plaza",
+ "url": "/api/v1/admin/expenses?branchId=6afd5936cb73743928a01e2f",
+ "status": 200,
+ "body": {
+  "success": true,
+  "data": {
+   "expenses": [
+    {
+     "id": "6afd598dcb73743928a02b25",
+     "title": "Generator fuel",
+     "amount": 120,
+     "description": null,
+     "expenseDate": "2026-10-18T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:49.657Z",
+     "updatedAt": "2026-11-18T07:53:49.657Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e2f",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e28",
+     "accountId": "6afd5936cb73743928a01e10",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e28",
+      "name": "Generator Fuel"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e2f",
+      "name": "Bakara Plaza"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e10",
+      "name": "Premier Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd598dcb73743928a02b11",
+     "title": "Security guards — Bakara Plaza",
+     "amount": 150,
+     "description": null,
+     "expenseDate": "2026-10-25T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:49.468Z",
+     "updatedAt": "2026-11-18T07:53:49.468Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e2f",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e24",
+     "accountId": "6afd5936cb73743928a01e0d",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e24",
+      "name": "Security"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e2f",
+      "name": "Bakara Plaza"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e0d",
+      "name": "Salaam Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd5969cb73743928a0272e",
+     "title": "Generator fuel",
+     "amount": 100,
+     "description": null,
+     "expenseDate": "2026-09-18T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:13.072Z",
+     "updatedAt": "2026-11-18T07:53:13.072Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e2f",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e28",
+     "accountId": "6afd5936cb73743928a01e10",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e28",
+      "name": "Generator Fuel"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e2f",
+      "name": "Bakara Plaza"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e10",
+      "name": "Premier Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd5968cb73743928a0271a",
+     "title": "Security guards — Bakara Plaza",
+     "amount": 150,
+     "description": null,
+     "expenseDate": "2026-09-25T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:12.869Z",
+     "updatedAt": "2026-11-18T07:53:12.869Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e2f",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e24",
+     "accountId": "6afd5936cb73743928a01e0d",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e24",
+      "name": "Security"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e2f",
+      "name": "Bakara Plaza"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e0d",
+      "name": "Salaam Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd5948cb73743928a02333",
+     "title": "Generator fuel",
+     "amount": 100,
+     "description": null,
+     "expenseDate": "2026-08-18T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:52:40.490Z",
+     "updatedAt": "2026-11-18T07:52:40.490Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e2f",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e28",
+     "accountId": "6afd5936cb73743928a01e10",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e28",
+      "name": "Generator Fuel"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e2f",
+      "name": "Bakara Plaza"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e10",
+      "name": "Premier Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd5947cb73743928a0231a",
+     "title": "Security guards — Bakara Plaza",
+     "amount": 150,
+     "description": null,
+     "expenseDate": "2026-08-25T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:52:39.836Z",
+     "updatedAt": "2026-11-18T07:52:39.836Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e2f",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e24",
+     "accountId": "6afd5936cb73743928a01e0d",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e24",
+      "name": "Security"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e2f",
+      "name": "Bakara Plaza"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e0d",
+      "name": "Salaam Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    }
+   ],
+   "total": 6,
+   "pages": 1
+  }
+ }
+}

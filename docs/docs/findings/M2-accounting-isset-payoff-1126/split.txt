@@ -1,0 +1,36 @@
+FAIL 2026-11-26T15:47:58.252Z routes 27 comparisons 210 diffs 661 {"unexpected":136,"stale":0,"changed":0,"unhashed":0,"classesChanged":0,"classesStale":0,"classesDeclared":40} coverage true staleRules 0
+FAIL 2026-11-26T15:48:47.464Z routes 27 comparisons 210 diffs 661 {"unexpected":136,"stale":0,"changed":0,"unhashed":0,"classesChanged":0,"classesStale":0,"classesDeclared":40} coverage true staleRules 0
+run1 and run2 hold the SAME differences by key and content: true
+UNEXPECTED by request: {
+ "GET /api/v1/admin/accounting/reports/expenses | expenses report filtered to building Afgooye Homes": 18,
+ "GET /api/v1/admin/accounting/reports/expenses | expenses report filtered to building Bakara Plaza": 40,
+ "GET /api/v1/admin/accounting/reports/expenses | expenses report filtered to building Hodan Towers": 40,
+ "GET /api/v1/admin/accounting/reports/expenses | expenses report filtered to building Waberi Heights": 38
+}
+DIFFERS   /api/v1/admin/accounting/chart  [200/500 x1]  differences=4  declared: /(http status), /data, /error, /success
+DIFFERS   /api/v1/admin/accounting/journal-entries/:entryId  [200/200 x19]  differences=33  declared: /data/legacyId, /data/source/id, /data/sourceId
+DIFFERS   /api/v1/admin/accounting/ledger-accounts  [200/500 x1]  differences=4  declared: /(http status), /data, /error, /success
+DIFFERS   /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history  [200/200 x36]  differences=147  declared: /data/lines/[]/source/id, /data/parties/rows/[]/href
+IDENTICAL /api/v1/admin/accounting/manual-journals  [200/200 x2]  differences=0
+DIFFERS   /api/v1/admin/accounting/opening-balances  [200/500 x1]  differences=4  declared: /(http status), /data, /error, /success
+DIFFERS   /api/v1/admin/accounting/reports/balance-sheet  [200/200 x2]  differences=4  declared: /data/openingBalancesConfirmed, /data/openingEntryId
+DIFFERS   /api/v1/admin/accounting/reports/expenses  [200/200 x6]  differences=148  declared: /data/openingBalancesConfirmed, /data/openingEntryId
+DIFFERS   /api/v1/admin/accounting/reports/health-check  [200/500 x1]  differences=4  declared: /(http status), /data, /error, /success
+DIFFERS   /api/v1/admin/accounting/reports/profit-and-loss  [200/200 x3]  differences=6  declared: /data/openingBalancesConfirmed, /data/openingEntryId
+DIFFERS   /api/v1/admin/accounting/reports/trial-balance  [200/200 x2]  differences=4  declared: /data/openingBalancesConfirmed, /data/openingEntryId
+IDENTICAL /api/v1/admin/accounting/settings  [200/200 x1]  differences=0
+IDENTICAL /api/v1/admin/accounting/split-problems  [200/200 x1]  differences=0
+DIFFERS   /api/v1/admin/accounting/system-start/change-preview  [200/200 x1]  differences=1  declared: /data/openingBalancesConfirmed
+IDENTICAL /api/v1/admin/accounting/system-start/preview  [400/400 x1, 200/200 x1]  differences=0
+IDENTICAL /api/v1/admin/accounting/tenant-balances  [200/200 x1]  differences=0
+IDENTICAL /api/v1/admin/accounting/tenant-receivable  [200/200 x1]  differences=0
+DIFFERS   /api/v1/admin/expenses  [200/200 x15]  differences=90  declared: /data/expenses/[]/legacyId
+DIFFERS   /api/v1/admin/expenses/:expenseId  [200/200 x20]  differences=40  declared: /data/category/legacyId, /data/legacyId
+DIFFERS   /api/v1/admin/expenses/categories  [200/200 x1]  differences=6  declared: /data/[]/legacyId
+DIFFERS   /api/v1/admin/expenses/categories/:categoryId  [200/200 x6]  differences=6  declared: /data/legacyId
+IDENTICAL /api/v1/admin/expenses/summary-by-category  [200/200 x1]  differences=0
+DIFFERS   /api/v1/manager/expenses  [200/200 x25, 403/403 x5]  differences=96  declared: /data/expenses/[]/legacyId
+DIFFERS   /api/v1/manager/expenses/:expenseId  [200/200 x20, 403/403 x20]  differences=40  declared: /data/category/legacyId, /data/legacyId
+DIFFERS   /api/v1/manager/expenses/categories  [200/200 x2]  differences=12  declared: /data/[]/legacyId
+DIFFERS   /api/v1/manager/expenses/categories/:categoryId  [200/200 x12]  differences=12  declared: /data/legacyId
+IDENTICAL /api/v1/manager/expenses/summary-by-category  [200/200 x2]  differences=0

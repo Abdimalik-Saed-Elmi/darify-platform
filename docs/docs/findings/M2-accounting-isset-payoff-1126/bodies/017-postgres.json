@@ -1,0 +1,10 @@
+{
+ "route": "/api/v1/admin/accounting/reports/health-check",
+ "name": "books health check",
+ "url": "/api/v1/admin/accounting/reports/health-check",
+ "status": 500,
+ "body": {
+  "success": false,
+  "error": "Failed to run the books health check"
+ }
+}

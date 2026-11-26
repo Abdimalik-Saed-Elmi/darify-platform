@@ -1,0 +1,57 @@
+{
+ "route": "/api/v1/admin/expenses",
+ "name": "admin: expenses of category Repairs & Maintenance",
+ "url": "/api/v1/admin/expenses?categoryId=6afd5936cb73743928a01e0a",
+ "status": 200,
+ "body": {
+  "success": true,
+  "data": {
+   "expenses": [
+    {
+     "id": "6afd5968cb73743928a0270f",
+     "title": "Plumber — bathroom pipe repair, Unit 201",
+     "amount": 120,
+     "description": "Plumber's labour. Charged to the Owner.",
+     "expenseDate": "2026-09-12T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:12.747Z",
+     "updatedAt": "2026-11-18T07:53:12.747Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e2e",
+     "unitId": "6afd5937cb73743928a01e4a",
+     "isOwnerChargeable": true,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": "6afd5968cb73743928a0270e",
+     "categoryId": "6afd5936cb73743928a01e0a",
+     "accountId": "6afd5936cb73743928a01e16",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e0a",
+      "name": "Repairs & Maintenance"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e2e",
+      "name": "Hodan Towers"
+     },
+     "unit": {
+      "id": "6afd5937cb73743928a01e4a",
+      "unitNumber": "201"
+     },
+     "account": {
+      "id": "6afd5936cb73743928a01e16",
+      "name": "EVC Plus"
+     },
+     "supplier": null,
+     "maintenanceRequest": {
+      "id": "6afd5968cb73743928a0270e",
+      "title": "Water leaking under bathroom sink",
+      "status": "COMPLETED"
+     }
+    }
+   ],
+   "total": 1,
+   "pages": 1
+  }
+ }
+}

@@ -1,0 +1,225 @@
+{
+ "route": "/api/v1/admin/expenses",
+ "name": "admin: expenses of building Waberi Heights",
+ "url": "/api/v1/admin/expenses?branchId=6afd5936cb73743928a01e30",
+ "status": 200,
+ "body": {
+  "success": true,
+  "data": {
+   "expenses": [
+    {
+     "id": "6afd598dcb73743928a02b1b",
+     "title": "Compound cleaning — Waberi Heights",
+     "amount": 50,
+     "description": null,
+     "expenseDate": "2026-10-21T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:49.562Z",
+     "updatedAt": "2026-11-18T07:53:49.562Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e30",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e26",
+     "accountId": "6afd5936cb73743928a01e13",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e26",
+      "name": "Cleaning"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e30",
+      "name": "Waberi Heights"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e13",
+      "name": "Cash box"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd598dcb73743928a02b16",
+     "title": "Security guards — Waberi Heights",
+     "amount": 150,
+     "description": null,
+     "expenseDate": "2026-10-25T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:49.516Z",
+     "updatedAt": "2026-11-18T07:53:49.516Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e30",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e24",
+     "accountId": "6afd5936cb73743928a01e0d",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e24",
+      "name": "Security"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e30",
+      "name": "Waberi Heights"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e0d",
+      "name": "Salaam Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd5968cb73743928a02724",
+     "title": "Compound cleaning — Waberi Heights",
+     "amount": 50,
+     "description": null,
+     "expenseDate": "2026-09-21T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:12.973Z",
+     "updatedAt": "2026-11-18T07:53:12.973Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e30",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e26",
+     "accountId": "6afd5936cb73743928a01e13",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e26",
+      "name": "Cleaning"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e30",
+      "name": "Waberi Heights"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e13",
+      "name": "Cash box"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd5968cb73743928a0271f",
+     "title": "Security guards — Waberi Heights",
+     "amount": 150,
+     "description": null,
+     "expenseDate": "2026-09-25T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:12.923Z",
+     "updatedAt": "2026-11-18T07:53:12.923Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e30",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e24",
+     "accountId": "6afd5936cb73743928a01e0d",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e24",
+      "name": "Security"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e30",
+      "name": "Waberi Heights"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e0d",
+      "name": "Salaam Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd5947cb73743928a02324",
+     "title": "Compound cleaning — Waberi Heights",
+     "amount": 50,
+     "description": null,
+     "expenseDate": "2026-08-21T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:52:39.972Z",
+     "updatedAt": "2026-11-18T07:52:39.972Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e30",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e26",
+     "accountId": "6afd5936cb73743928a01e13",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e26",
+      "name": "Cleaning"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e30",
+      "name": "Waberi Heights"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e13",
+      "name": "Cash box"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd5947cb73743928a0231f",
+     "title": "Security guards — Waberi Heights",
+     "amount": 150,
+     "description": null,
+     "expenseDate": "2026-08-25T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:52:39.906Z",
+     "updatedAt": "2026-11-18T07:52:39.906Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e30",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e24",
+     "accountId": "6afd5936cb73743928a01e0d",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e24",
+      "name": "Security"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e30",
+      "name": "Waberi Heights"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e0d",
+      "name": "Salaam Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    }
+   ],
+   "total": 6,
+   "pages": 1
+  }
+ }
+}

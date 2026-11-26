@@ -1,0 +1,10 @@
+{
+ "route": "/api/v1/admin/accounting/opening-balances",
+ "name": "opening balances",
+ "url": "/api/v1/admin/accounting/opening-balances",
+ "status": 500,
+ "body": {
+  "success": false,
+  "error": "Failed to load the Opening Balances"
+ }
+}

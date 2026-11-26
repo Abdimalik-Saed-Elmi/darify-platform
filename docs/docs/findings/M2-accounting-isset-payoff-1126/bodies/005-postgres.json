@@ -1,0 +1,10 @@
+{
+ "route": "/api/v1/admin/accounting/chart",
+ "name": "chart of accounts",
+ "url": "/api/v1/admin/accounting/chart",
+ "status": 500,
+ "body": {
+  "success": false,
+  "error": "Failed to load the Chart of Accounts"
+ }
+}

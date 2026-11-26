@@ -1,0 +1,145 @@
+{
+ "route": "/api/v1/admin/accounting/reports/balance-sheet",
+ "name": "balance sheet, dates given (?asOf=2026-11-30)",
+ "url": "/api/v1/admin/accounting/reports/balance-sheet?asOf=2026-11-30",
+ "status": 200,
+ "body": {
+  "success": true,
+  "data": {
+   "asOfDay": "2026-11-30",
+   "booksStartDate": "2026-08-01T00:00:00.000Z",
+   "openingBalancesConfirmed": true,
+   "openingEntryId": "6afd593acb73743928a01f50",
+   "asOf": "2026-11-30T21:00:00.996Z",
+   "yearStart": "2025-12-31T21:00:00.000Z",
+   "assets": {
+    "rows": [
+     {
+      "ledgerAccountId": "6afd5936cb73743928a01e15",
+      "name": "Cash box",
+      "code": null,
+      "systemKey": null,
+      "amount": 12506.3
+     },
+     {
+      "ledgerAccountId": "6afd5936cb73743928a01e18",
+      "name": "EVC Plus",
+      "code": null,
+      "systemKey": null,
+      "amount": 21382.9
+     },
+     {
+      "ledgerAccountId": "6afd5936cb73743928a01e12",
+      "name": "Premier Bank",
+      "code": null,
+      "systemKey": null,
+      "amount": 20757.4
+     },
+     {
+      "ledgerAccountId": "6afd5936cb73743928a01e0f",
+      "name": "Salaam Bank",
+      "code": null,
+      "systemKey": null,
+      "amount": 19262.4
+     },
+     {
+      "ledgerAccountId": "6afd5935cb73743928a01ded",
+      "name": "Tenant Receivable",
+      "code": "1100",
+      "systemKey": "RENT_RECEIVABLE",
+      "amount": 4812.3
+     },
+     {
+      "ledgerAccountId": "6afd5935cb73743928a01dee",
+      "name": "Owner Receivable",
+      "code": "1110",
+      "systemKey": "OWNER_RECEIVABLE",
+      "amount": 1560
+     },
+     {
+      "ledgerAccountId": "6afd5935cb73743928a01def",
+      "name": "Shop Receivable",
+      "code": "1120",
+      "systemKey": "SHOP_RECEIVABLE",
+      "amount": 33
+     },
+     {
+      "ledgerAccountId": "6afd5935cb73743928a01df1",
+      "name": "Stock – Supplies",
+      "code": "1200",
+      "systemKey": "STOCK_SUPPLIES",
+      "amount": 348.5
+     },
+     {
+      "ledgerAccountId": "6afd5935cb73743928a01df2",
+      "name": "Stock – Shop",
+      "code": "1210",
+      "systemKey": "STOCK_SHOP",
+      "amount": 424.9
+     }
+    ],
+    "total": 81087.7
+   },
+   "liabilities": {
+    "rows": [
+     {
+      "ledgerAccountId": "6afd5935cb73743928a01df3",
+      "name": "Security Deposits Held",
+      "code": "2000",
+      "systemKey": "SECURITY_DEPOSITS_HELD",
+      "amount": 14600
+     },
+     {
+      "ledgerAccountId": "6afd5935cb73743928a01df4",
+      "name": "Owner Funds Payable",
+      "code": "2100",
+      "systemKey": "OWNER_FUNDS_PAYABLE",
+      "amount": 28183.96
+     },
+     {
+      "ledgerAccountId": "6afd5935cb73743928a01df5",
+      "name": "Uncollected Owner Rent",
+      "code": "2110",
+      "systemKey": "UNCOLLECTED_OWNER_RENT",
+      "amount": 2830
+     },
+     {
+      "ledgerAccountId": "6afd5935cb73743928a01df6",
+      "name": "Owed to Suppliers",
+      "code": "2200",
+      "systemKey": "OWED_TO_UTILITY_PROVIDERS",
+      "amount": 6647.3
+     },
+     {
+      "ledgerAccountId": "6afd5935cb73743928a01df7",
+      "name": "Uncollected Supplier Utility",
+      "code": "2210",
+      "systemKey": "UNCOLLECTED_SUPPLIER_UTILITY",
+      "amount": 859.1
+     }
+    ],
+    "total": 53120.36
+   },
+   "equity": {
+    "rows": [
+     {
+      "ledgerAccountId": "6afd5935cb73743928a01dfa",
+      "name": "Opening Balances",
+      "code": "3100",
+      "systemKey": "OPENING_BALANCES",
+      "amount": 26993
+     }
+    ],
+    "profitOfEarlierYears": 0,
+    "profitThisYear": 974.34,
+    "total": 27967.34
+   },
+   "totals": {
+    "assets": 81087.7,
+    "liabilitiesAndEquity": 81087.7
+   },
+   "difference": 0,
+   "balanced": true
+  }
+ }
+}

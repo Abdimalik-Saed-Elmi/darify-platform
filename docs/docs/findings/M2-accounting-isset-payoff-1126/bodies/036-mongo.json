@@ -1,0 +1,120 @@
+{
+ "route": "/api/v1/admin/expenses",
+ "name": "admin: expenses of category Generator Fuel",
+ "url": "/api/v1/admin/expenses?categoryId=6afd5936cb73743928a01e28",
+ "status": 200,
+ "body": {
+  "success": true,
+  "data": {
+   "expenses": [
+    {
+     "id": "6afd598dcb73743928a02b25",
+     "title": "Generator fuel",
+     "amount": 120,
+     "description": null,
+     "expenseDate": "2026-10-18T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:49.657Z",
+     "updatedAt": "2026-11-18T07:53:49.657Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e2f",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e28",
+     "accountId": "6afd5936cb73743928a01e10",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e28",
+      "name": "Generator Fuel"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e2f",
+      "name": "Bakara Plaza"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e10",
+      "name": "Premier Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd5969cb73743928a0272e",
+     "title": "Generator fuel",
+     "amount": 100,
+     "description": null,
+     "expenseDate": "2026-09-18T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:13.072Z",
+     "updatedAt": "2026-11-18T07:53:13.072Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e2f",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e28",
+     "accountId": "6afd5936cb73743928a01e10",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e28",
+      "name": "Generator Fuel"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e2f",
+      "name": "Bakara Plaza"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e10",
+      "name": "Premier Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd5948cb73743928a02333",
+     "title": "Generator fuel",
+     "amount": 100,
+     "description": null,
+     "expenseDate": "2026-08-18T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:52:40.490Z",
+     "updatedAt": "2026-11-18T07:52:40.490Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e2f",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e28",
+     "accountId": "6afd5936cb73743928a01e10",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e28",
+      "name": "Generator Fuel"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e2f",
+      "name": "Bakara Plaza"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e10",
+      "name": "Premier Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    }
+   ],
+   "total": 3,
+   "pages": 1
+  }
+ }
+}

@@ -1,0 +1,225 @@
+{
+ "route": "/api/v1/admin/expenses",
+ "name": "admin: expenses of category Cleaning",
+ "url": "/api/v1/admin/expenses?categoryId=6afd5936cb73743928a01e26",
+ "status": 200,
+ "body": {
+  "success": true,
+  "data": {
+   "expenses": [
+    {
+     "id": "6afd598dcb73743928a02b20",
+     "title": "Stairwell cleaning",
+     "amount": 60,
+     "description": null,
+     "expenseDate": "2026-10-20T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:49.607Z",
+     "updatedAt": "2026-11-18T07:53:49.607Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e2e",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e26",
+     "accountId": "6afd5936cb73743928a01e13",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e26",
+      "name": "Cleaning"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e2e",
+      "name": "Hodan Towers"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e13",
+      "name": "Cash box"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd598dcb73743928a02b1b",
+     "title": "Compound cleaning — Waberi Heights",
+     "amount": 50,
+     "description": null,
+     "expenseDate": "2026-10-21T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:49.562Z",
+     "updatedAt": "2026-11-18T07:53:49.562Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e30",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e26",
+     "accountId": "6afd5936cb73743928a01e13",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e26",
+      "name": "Cleaning"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e30",
+      "name": "Waberi Heights"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e13",
+      "name": "Cash box"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd5969cb73743928a02729",
+     "title": "Stairwell cleaning",
+     "amount": 60,
+     "description": null,
+     "expenseDate": "2026-09-20T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:13.024Z",
+     "updatedAt": "2026-11-18T07:53:13.024Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e2e",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e26",
+     "accountId": "6afd5936cb73743928a01e13",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e26",
+      "name": "Cleaning"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e2e",
+      "name": "Hodan Towers"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e13",
+      "name": "Cash box"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd5968cb73743928a02724",
+     "title": "Compound cleaning — Waberi Heights",
+     "amount": 50,
+     "description": null,
+     "expenseDate": "2026-09-21T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:12.973Z",
+     "updatedAt": "2026-11-18T07:53:12.973Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e30",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e26",
+     "accountId": "6afd5936cb73743928a01e13",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e26",
+      "name": "Cleaning"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e30",
+      "name": "Waberi Heights"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e13",
+      "name": "Cash box"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd5948cb73743928a02329",
+     "title": "Stairwell cleaning",
+     "amount": 60,
+     "description": null,
+     "expenseDate": "2026-08-20T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:52:40.043Z",
+     "updatedAt": "2026-11-18T07:52:40.043Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e2e",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e26",
+     "accountId": "6afd5936cb73743928a01e13",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e26",
+      "name": "Cleaning"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e2e",
+      "name": "Hodan Towers"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e13",
+      "name": "Cash box"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "6afd5947cb73743928a02324",
+     "title": "Compound cleaning — Waberi Heights",
+     "amount": 50,
+     "description": null,
+     "expenseDate": "2026-08-21T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:52:39.972Z",
+     "updatedAt": "2026-11-18T07:52:39.972Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": "6afd5936cb73743928a01e30",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "6afd5936cb73743928a01e26",
+     "accountId": "6afd5936cb73743928a01e13",
+     "supplierId": null,
+     "category": {
+      "id": "6afd5936cb73743928a01e26",
+      "name": "Cleaning"
+     },
+     "building": {
+      "id": "6afd5936cb73743928a01e30",
+      "name": "Waberi Heights"
+     },
+     "unit": null,
+     "account": {
+      "id": "6afd5936cb73743928a01e13",
+      "name": "Cash box"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    }
+   ],
+   "total": 6,
+   "pages": 1
+  }
+ }
+}

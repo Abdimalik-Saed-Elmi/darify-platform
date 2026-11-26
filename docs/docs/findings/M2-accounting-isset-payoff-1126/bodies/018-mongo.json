@@ -1,0 +1,42 @@
+{
+ "route": "/api/v1/admin/accounting/reports/expenses",
+ "name": "expenses report filtered to building Afgooye Homes",
+ "url": "/api/v1/admin/accounting/reports/expenses?from=2026-08-01&to=2026-11-30&buildingId=6b0323b5616ad62493fb7857",
+ "status": 200,
+ "body": {
+  "success": true,
+  "data": {
+   "fromDay": "2026-08-01",
+   "toDay": "2026-11-30",
+   "booksStartDate": "2026-08-01T00:00:00.000Z",
+   "openingBalancesConfirmed": true,
+   "openingEntryId": "6afd593acb73743928a01f50",
+   "period": {
+    "from": "2026-07-31T21:00:00.000Z",
+    "to": "2026-11-30T21:00:00.996Z"
+   },
+   "buildingId": "6b0323b5616ad62493fb7857",
+   "buildings": [
+    {
+     "id": "6b0323b5616ad62493fb7857",
+     "name": "Afgooye Homes"
+    },
+    {
+     "id": "6afd5936cb73743928a01e2f",
+     "name": "Bakara Plaza"
+    },
+    {
+     "id": "6afd5936cb73743928a01e2e",
+     "name": "Hodan Towers"
+    },
+    {
+     "id": "6afd5936cb73743928a01e30",
+     "name": "Waberi Heights"
+    }
+   ],
+   "total": 0,
+   "byCategory": [],
+   "byBuilding": []
+  }
+ }
+}

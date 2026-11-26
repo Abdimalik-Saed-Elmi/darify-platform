@@ -1,0 +1,339 @@
+{
+ "route": "/api/v1/admin/expenses",
+ "name": "admin: expenses of category Security",
+ "url": "/api/v1/admin/expenses?categoryId=c0b6rqlvug0eatarioggpfpen",
+ "status": 200,
+ "body": {
+  "success": true,
+  "data": {
+   "expenses": [
+    {
+     "id": "ceqhjh87a0m7y6n8ahgcj368s",
+     "legacyId": "6afd598dcb73743928a02b16",
+     "title": "Security guards — Waberi Heights",
+     "amount": 150,
+     "description": null,
+     "expenseDate": "2026-10-25T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:49.516Z",
+     "updatedAt": "2026-11-18T07:53:49.516Z",
+     "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+     "buildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "c0b6rqlvug0eatarioggpfpen",
+     "accountId": "cddvbl36uidyv6dafln3cixs7",
+     "supplierId": null,
+     "category": {
+      "id": "c0b6rqlvug0eatarioggpfpen",
+      "name": "Security"
+     },
+     "building": {
+      "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+      "name": "Waberi Heights"
+     },
+     "unit": null,
+     "account": {
+      "id": "cddvbl36uidyv6dafln3cixs7",
+      "name": "Salaam Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "c0cn62mec79etxz82lxd3f3bh",
+     "legacyId": "6afd598dcb73743928a02b11",
+     "title": "Security guards — Bakara Plaza",
+     "amount": 150,
+     "description": null,
+     "expenseDate": "2026-10-25T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:49.468Z",
+     "updatedAt": "2026-11-18T07:53:49.468Z",
+     "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+     "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "c0b6rqlvug0eatarioggpfpen",
+     "accountId": "cddvbl36uidyv6dafln3cixs7",
+     "supplierId": null,
+     "category": {
+      "id": "c0b6rqlvug0eatarioggpfpen",
+      "name": "Security"
+     },
+     "building": {
+      "id": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "name": "Bakara Plaza"
+     },
+     "unit": null,
+     "account": {
+      "id": "cddvbl36uidyv6dafln3cixs7",
+      "name": "Salaam Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "cvjfngi8ks885q62r8i6cc226",
+     "legacyId": "6afd598dcb73743928a02b0c",
+     "title": "Security guards — Hodan Towers",
+     "amount": 150,
+     "description": null,
+     "expenseDate": "2026-10-25T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:49.420Z",
+     "updatedAt": "2026-11-18T07:53:49.420Z",
+     "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+     "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "c0b6rqlvug0eatarioggpfpen",
+     "accountId": "cddvbl36uidyv6dafln3cixs7",
+     "supplierId": null,
+     "category": {
+      "id": "c0b6rqlvug0eatarioggpfpen",
+      "name": "Security"
+     },
+     "building": {
+      "id": "ccsdk4irfywguvtb4sv7rt9ro",
+      "name": "Hodan Towers"
+     },
+     "unit": null,
+     "account": {
+      "id": "cddvbl36uidyv6dafln3cixs7",
+      "name": "Salaam Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "c27id1ecl4nysr4vm2ioyhe0n",
+     "legacyId": "6afd5968cb73743928a0271f",
+     "title": "Security guards — Waberi Heights",
+     "amount": 150,
+     "description": null,
+     "expenseDate": "2026-09-25T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:12.923Z",
+     "updatedAt": "2026-11-18T07:53:12.923Z",
+     "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+     "buildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "c0b6rqlvug0eatarioggpfpen",
+     "accountId": "cddvbl36uidyv6dafln3cixs7",
+     "supplierId": null,
+     "category": {
+      "id": "c0b6rqlvug0eatarioggpfpen",
+      "name": "Security"
+     },
+     "building": {
+      "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+      "name": "Waberi Heights"
+     },
+     "unit": null,
+     "account": {
+      "id": "cddvbl36uidyv6dafln3cixs7",
+      "name": "Salaam Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "caye1dn4jh4y0acgao6h0ynp5",
+     "legacyId": "6afd5968cb73743928a0271a",
+     "title": "Security guards — Bakara Plaza",
+     "amount": 150,
+     "description": null,
+     "expenseDate": "2026-09-25T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:12.869Z",
+     "updatedAt": "2026-11-18T07:53:12.869Z",
+     "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+     "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "c0b6rqlvug0eatarioggpfpen",
+     "accountId": "cddvbl36uidyv6dafln3cixs7",
+     "supplierId": null,
+     "category": {
+      "id": "c0b6rqlvug0eatarioggpfpen",
+      "name": "Security"
+     },
+     "building": {
+      "id": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "name": "Bakara Plaza"
+     },
+     "unit": null,
+     "account": {
+      "id": "cddvbl36uidyv6dafln3cixs7",
+      "name": "Salaam Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "cx53elvif2bukmwq8dz6gr1gu",
+     "legacyId": "6afd5968cb73743928a02715",
+     "title": "Security guards — Hodan Towers",
+     "amount": 150,
+     "description": null,
+     "expenseDate": "2026-09-25T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:53:12.821Z",
+     "updatedAt": "2026-11-18T07:53:12.821Z",
+     "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+     "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "c0b6rqlvug0eatarioggpfpen",
+     "accountId": "cddvbl36uidyv6dafln3cixs7",
+     "supplierId": null,
+     "category": {
+      "id": "c0b6rqlvug0eatarioggpfpen",
+      "name": "Security"
+     },
+     "building": {
+      "id": "ccsdk4irfywguvtb4sv7rt9ro",
+      "name": "Hodan Towers"
+     },
+     "unit": null,
+     "account": {
+      "id": "cddvbl36uidyv6dafln3cixs7",
+      "name": "Salaam Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "cuw8pzwsscwcm32f596t71sdr",
+     "legacyId": "6afd5947cb73743928a0231f",
+     "title": "Security guards — Waberi Heights",
+     "amount": 150,
+     "description": null,
+     "expenseDate": "2026-08-25T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:52:39.906Z",
+     "updatedAt": "2026-11-18T07:52:39.906Z",
+     "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+     "buildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "c0b6rqlvug0eatarioggpfpen",
+     "accountId": "cddvbl36uidyv6dafln3cixs7",
+     "supplierId": null,
+     "category": {
+      "id": "c0b6rqlvug0eatarioggpfpen",
+      "name": "Security"
+     },
+     "building": {
+      "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+      "name": "Waberi Heights"
+     },
+     "unit": null,
+     "account": {
+      "id": "cddvbl36uidyv6dafln3cixs7",
+      "name": "Salaam Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "cafgmntqlqsk2vmy8pxz63dxb",
+     "legacyId": "6afd5947cb73743928a0231a",
+     "title": "Security guards — Bakara Plaza",
+     "amount": 150,
+     "description": null,
+     "expenseDate": "2026-08-25T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:52:39.836Z",
+     "updatedAt": "2026-11-18T07:52:39.836Z",
+     "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+     "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "c0b6rqlvug0eatarioggpfpen",
+     "accountId": "cddvbl36uidyv6dafln3cixs7",
+     "supplierId": null,
+     "category": {
+      "id": "c0b6rqlvug0eatarioggpfpen",
+      "name": "Security"
+     },
+     "building": {
+      "id": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "name": "Bakara Plaza"
+     },
+     "unit": null,
+     "account": {
+      "id": "cddvbl36uidyv6dafln3cixs7",
+      "name": "Salaam Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    },
+    {
+     "id": "ctoa3pw4ulp61w64qsf92d3sx",
+     "legacyId": "6afd5947cb73743928a02315",
+     "title": "Security guards — Hodan Towers",
+     "amount": 150,
+     "description": null,
+     "expenseDate": "2026-08-25T09:00:00.000Z",
+     "createdAt": "2026-11-18T07:52:39.769Z",
+     "updatedAt": "2026-11-18T07:52:39.769Z",
+     "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+     "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+     "unitId": null,
+     "isOwnerChargeable": false,
+     "cancelledAt": null,
+     "cancelReason": null,
+     "cancelledById": null,
+     "maintenanceRequestId": null,
+     "categoryId": "c0b6rqlvug0eatarioggpfpen",
+     "accountId": "cddvbl36uidyv6dafln3cixs7",
+     "supplierId": null,
+     "category": {
+      "id": "c0b6rqlvug0eatarioggpfpen",
+      "name": "Security"
+     },
+     "building": {
+      "id": "ccsdk4irfywguvtb4sv7rt9ro",
+      "name": "Hodan Towers"
+     },
+     "unit": null,
+     "account": {
+      "id": "cddvbl36uidyv6dafln3cixs7",
+      "name": "Salaam Bank"
+     },
+     "supplier": null,
+     "maintenanceRequest": null
+    }
+   ],
+   "total": 9,
+   "pages": 1
+  }
+ }
+}
