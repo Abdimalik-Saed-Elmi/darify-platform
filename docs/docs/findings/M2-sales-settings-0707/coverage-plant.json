@@ -1,0 +1,14 @@
+{
+ "gate": "m2-sales-settings-coverage-plant",
+ "planted": "GET /api/v1/admin/settings/:buildingId/planted-n-plus-one registered on BOTH harness servers (HARNESS_PLANT_ROUTE=1), with no request plan",
+ "reportVerdict": "FAIL",
+ "coverage": {
+  "ok": false,
+  "unplanned": [
+   "/api/v1/admin/settings/:buildingId/planted-n-plus-one"
+  ],
+  "foreign": [],
+  "comparisons": 121
+ },
+ "undeclaredDifferences": 0
+}

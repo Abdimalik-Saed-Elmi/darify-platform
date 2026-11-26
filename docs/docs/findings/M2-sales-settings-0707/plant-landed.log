@@ -1,0 +1,9 @@
+PLANT A LANDED, asserted twice:
+  by value:    sales_listings [9850075] -> [9850076]
+  by checksum: sales_listings 682730c809951305cc365df51212c2c3c7676311a08bc3a5cceeed667738bb3c -> f5f14b246601bd4aec1aca8e84cc800674d46dba2681517f5d9e6687fc0731c1 (MOVED)
+PLANT B LANDED, asserted twice:
+  by value:    sales_deals [970025] -> [970026]
+  by checksum: sales_deals 0e1b0f511b94ad505f4999fd3b1d5ebb43570a4d19a31d6fa3f688f93e942175 -> ba30a1f3d48c6a463c19280a7ca2b9af07b13b95ee54e119df46297e54f738f6 (MOVED)
+PLANT C LANDED, asserted twice:
+  by value:    company_pdf_settings [Salaam Bank, A/C 0012-334455-01, USD. Late fee after the 5th: $25.00] -> [Salaam Bank, A/C 0012-334455-01, USD. Late fee after the 5th: $25.01]
+  by checksum: company_pdf_settings fede3b802932ded913823e65fc73725a3f28d99334cd84376a03e9944040de55 -> 9a8388acc4093034a5a9da59cefddf8271f64ccaf2af1a191a2a900ce1fc10c7 (MOVED)

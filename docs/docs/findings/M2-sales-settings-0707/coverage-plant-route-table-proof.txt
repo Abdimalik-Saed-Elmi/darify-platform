@@ -1,0 +1,4 @@
+# route-inventory.json (m2-route-inventory, taken 2026-11-25T11:31:35.885Z) gives 28 read routes for admin/sales + admin/settings
+# the harness enumerates 29 non-harness GET route(s)
+#   EXTRA (the harness serves it, the inventory does not list it): GET /api/v1/admin/settings/:buildingId/planted-n-plus-one
+ROUTE-TABLE-FAIL: 0 missing, 1 extra

@@ -151,12 +151,24 @@ for (const q of requests) {
   e[q.kind] += 1;
   routes.set(q.route, e);
 }
-const routeRows = [...routes.values()].sort((a, b) => a.route.localeCompare(b.route)).map((e) => ({
-  ...e,
+/*
+ * A 200 WITH A POPULATED BODY IS NOT ALWAYS AN ANSWER OVER ROWS. A settings handler that finds no
+ * row answers an object of defaults, and a constants route reads no table at all; `recordCount`
+ * calls both ANSWERED. answered-over-nothing-sales-settings.json names those routes, each with its
+ * measurement, and they are moved out of the reviewer-free count here. A row naming a route this
+ * survey would NOT have filed ANSWERED is stale and fails the run.
+ */
+const DEMOTIONS = JSON.parse(fs.readFileSync(path.join(HERE, "answered-over-nothing-sales-settings.json"), "utf8")).routes;
+const staleDemotions = [];
+const routeRows = [...routes.values()].sort((a, b) => a.route.localeCompare(b.route)).map((e) => {
   // A route with any declared difference is DECLARED. An identical route is ANSWERED if ANY of its
   // requests answered over rows, else EMPTY if any answered a 2xx, else MATCHED ERROR.
-  verdict: e.DECLARED > 0 ? "DECLARED" : e.ANSWERED > 0 ? "ANSWERED" : e.EMPTY > 0 ? "EMPTY" : "MATCHED ERROR",
-}));
+  const measured = e.DECLARED > 0 ? "DECLARED" : e.ANSWERED > 0 ? "ANSWERED" : e.EMPTY > 0 ? "EMPTY" : "MATCHED ERROR";
+  const demotion = DEMOTIONS[e.route];
+  if (demotion && measured !== "ANSWERED") staleDemotions.push(`${e.route} is listed as ${demotion.kind} and the survey measured it ${measured}`);
+  return { ...e, measured, verdict: demotion && measured === "ANSWERED" ? demotion.kind : measured, ...(demotion ? { why: demotion.why } : {}) };
+});
+for (const route of Object.keys(DEMOTIONS)) if (!routes.has(route)) staleDemotions.push(`${route} is listed and is not a route of this report`);
 const count = (v) => routeRows.filter((r) => r.verdict === v).length;
 
 // ---- 2. the numerics ----------------------------------------------------------------------
@@ -184,7 +196,7 @@ const distinctText = new Map();
 for (const r of textRows) distinctText.set(r.pointer, r.state);
 const unclassifiedText = [...distinctText.entries()].filter(([, s]) => s === "UNCLASSIFIED").map(([p]) => p);
 
-const verdict = unclassified.length === 0 && unclassifiedText.length === 0 && moved.length === 0 ? "PASS" : "FAIL";
+const verdict = unclassified.length === 0 && unclassifiedText.length === 0 && moved.length === 0 && staleDemotions.length === 0 ? "PASS" : "FAIL";
 const out = {
   gate: "m2-sales-settings-body-survey",
   verdict,
@@ -192,7 +204,8 @@ const out = {
   reportVerdict: report.verdict,
   requests: requests.length,
   routes: routeRows.length,
-  split: { declared: count("DECLARED"), answered: count("ANSWERED"), empty: count("EMPTY"), matchedError: count("MATCHED ERROR") },
+  split: { declared: count("DECLARED"), answeredOverRows: count("ANSWERED"), answeredButReadsNoTable: count("NO TABLE"), empty: count("EMPTY"), matchedError: count("MATCHED ERROR") },
+  staleDemotions,
   requestSplit: {
     declared: requests.filter((q) => q.kind === "DECLARED").length,
     answered: requests.filter((q) => q.kind === "ANSWERED").length,
@@ -219,7 +232,8 @@ console.log(`# ${requests.length} request(s) over ${routeRows.length} route(s), 
 console.log("verdict|route|requests|declared|answered|empty|matchedError");
 for (const r of routeRows) console.log(`${r.verdict}|${r.route}|${r.requests}|${r.DECLARED}|${r.ANSWERED}|${r.EMPTY}|${r["MATCHED ERROR"]}`);
 console.log("#");
-console.log(`# ROUTES  declared ${out.split.declared} | identical ANSWERED ${out.split.answered} | identical EMPTY ${out.split.empty} | identical MATCHED ERROR ${out.split.matchedError}`);
+console.log(`# ROUTES  declared ${out.split.declared} | identical ANSWERED OVER ROWS ${out.split.answeredOverRows} | identical, READS NO TABLE ${out.split.answeredButReadsNoTable} | identical EMPTY ${out.split.empty} | identical MATCHED ERROR ${out.split.matchedError}`);
+for (const m of staleDemotions) console.log(`#   STALE DEMOTION: ${m}`);
 console.log(`# NUMERIC ${distinctNumeric.size} distinct pointer(s): ${out.numeric.money} MONEY, ${out.numeric.notMoney} not money, ${unclassified.length} UNCLASSIFIED; ${oneSided.length} on one side only`);
 console.log(`# TEXT    ${distinctText.size} distinct pointer(s) carrying a currency figure in a string; ${unclassifiedText.length} UNCLASSIFIED`);
 for (const p of unclassified) console.log(`#   UNCLASSIFIED numeric: ${p}`);

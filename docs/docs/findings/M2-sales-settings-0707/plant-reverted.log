@@ -1,0 +1,9 @@
+REVERT A LANDED, asserted twice:
+  by value:    sales_listings = [9850075]
+  by checksum: sales_listings 682730c809951305cc365df51212c2c3c7676311a08bc3a5cceeed667738bb3c, which is EXACTLY the clean digest
+REVERT B LANDED, asserted twice:
+  by value:    sales_deals = [970025]
+  by checksum: sales_deals 0e1b0f511b94ad505f4999fd3b1d5ebb43570a4d19a31d6fa3f688f93e942175, which is EXACTLY the clean digest
+REVERT C LANDED, asserted twice:
+  by value:    company_pdf_settings = [Salaam Bank, A/C 0012-334455-01, USD. Late fee after the 5th: $25.00]
+  by checksum: company_pdf_settings fede3b802932ded913823e65fc73725a3f28d99334cd84376a03e9944040de55, which is EXACTLY the clean digest

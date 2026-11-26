@@ -1,0 +1,21 @@
+{
+  "note": "ROUTES THE BODY SURVEY WOULD CALL `ANSWERED` THAT A PERSON SHOULD NOT. The survey's `recordCount` calls a 200 an answer when its body carries any non-empty leaf. That is right for a list and wrong for a settings handler that, finding NO ROW, answers a populated object of DEFAULTS: the body is non-empty on both sides and nothing was read out of the table the route is named for. This file moves those routes out of the reviewer-free count, by name, each with the measurement behind it. survey-bodies-sales-settings.mjs applies it ONLY to routes it would otherwise file ANSWERED, and fails if a row here names a route that is not one (a stale row would silently demote the next route).",
+  "routes": {
+    "/api/v1/admin/settings/whatsapp": {
+      "kind": "EMPTY",
+      "why": "NO ROW ON EITHER SIDE. The source holds 0 `CompanyWhatsAppSettings` documents (migrate-run2.json sourceCounts) and the table holds 0 rows; the handler answers its nothing-saved object (`configured: false, enabled: false, webStatus: disconnected`). Identical because both sides are empty. The write that would create the row needs a live WhatsApp session, which the seed cannot have."
+    },
+    "/api/v1/admin/settings/waafipay": {
+      "kind": "EMPTY",
+      "why": "NO ROW ON EITHER SIDE. The source holds 0 `CompanyWaafiPaySettings` documents and the table holds 0 rows; the handler answers its nothing-saved object (`configured: false`, empty merchant fields, `defaultCurrency` read from the Company). Identical because both sides are empty. This is a PAYMENT GATEWAY's settings: `defaultAccountId` - the money account a gateway payment lands in - is an id this lane declared (`CompanyWaafiPaySettings.defaultAccountId -> Account`) and NO ROW EXERCISED IT."
+    },
+    "/api/v1/admin/sales/title/rules": {
+      "kind": "NO TABLE",
+      "why": "CONSTANTS. The handler returns COMPLETENESS_WEIGHTS and MATCH_THRESHOLDS and reads no table. Identical on a non-empty 200, and it proves the route is mounted behind the module switch on both sides - which does read the Entitlement row - and nothing about the port of any sales table."
+    },
+    "/api/v1/admin/settings/company-profile/timezones": {
+      "kind": "NO TABLE",
+      "why": "COMPUTED FROM THE RUNTIME. The time zone list comes from the Node runtime's zone database and reads no table. Identical on a non-empty 200; it proves the two harness processes run the same runtime, and nothing about the port."
+    }
+  }
+}

@@ -68,8 +68,21 @@ holders() {
 kill_tree() {
   local pid="$1"
   if is_windows; then
-    # //T takes the children with it: ts-node spawns, and the listener is often the child.
-    taskkill //PID "$pid" //T //F >/dev/null 2>&1
+    # /T takes the children with it: ts-node spawns, and the listener is often the child.
+    #
+    # THE FLAGS ARE WRITTEN `/PID` UNDER `MSYS_NO_PATHCONV=1`, NOT `//PID`, and the reason was
+    # measured by the m2-sales-settings lane on 26 Nov 2026. `//PID` is the MSYS escape for a
+    # single slash - and it is only an escape while MSYS path conversion is ON. EVERY M2 RUNNER
+    # SCRIPT EXPORTS `MSYS_NO_PATHCONV=1`, and under it `//PID` reaches taskkill verbatim:
+    #
+    #   $ MSYS_NO_PATHCONV=1 taskkill //PID 660 //T //F
+    #   ERROR: Invalid argument/option - '//PID'.
+    #
+    # which this line then sent to /dev/null. So called from a runner (or from a shell that had
+    # exported the variable) this script killed nothing, waited ten seconds, and reported STILL
+    # HELD - honestly, and every time. Called from a bare shell it worked. Pinning the variable
+    # here makes the flag mean the same thing whoever calls it.
+    MSYS_NO_PATHCONV=1 taskkill /PID "$pid" /T /F >/dev/null 2>&1
   else
     kill -TERM "$pid" 2>/dev/null
     sleep 2

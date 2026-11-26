@@ -15,6 +15,27 @@
       "by": "id",
       "reportOrder": true,
       "reason": "The templates are returned in the handler own explicit order - listEmailTemplates orders by [type asc, isActive desc, createdAt asc] - so the ORDER IS PART OF THE ANSWER and is NOT sorted away: `reportOrder: true` compares the members element-for-element by resolved identity AND emits one difference at `/data/templates/(order)` carrying both sides orders, which is then declared like any other difference. It is here because without it one order difference is printed as eight field differences on every row that moved (name, subject, htmlBody, type, isActive, isDefault, createdAt, updatedAt), which reads as eight things being wrong when one is."
+    },
+    {
+      "kind": "sort-array",
+      "route": "/api/v1/admin/sales/title/holds",
+      "pointer": "/data",
+      "by": "id",
+      "reason": "NARROWED TO MEMBERSHIP, by the owner ruling of 26 November 2026: \"Stop comparing (order) on a list whose ORDER BY does not totally order it. If the old system order was arbitrary, comparing it is comparing noise.\" THE ORDER BY: `orderBy: { raisedAt: \"desc\" }` (controller/admin/sales/TitleController.ts:307) - ONE key, no id tiebreak, so two holds raised in the same millisecond are in arbitrary order on both sides. NOT A TOTAL ORDER. The members are still compared element-for-element by resolved identity; what is no longer compared is their sequence. In this fixture the two holds have different `raisedAt`, and before this rule was written the unsorted comparison found the same sequence on both sides - recorded so the narrowing is not read as hiding a difference that was there. Not paged."
+    },
+    {
+      "kind": "sort-array",
+      "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+      "pointer": "/data/holds",
+      "by": "id",
+      "reason": "NARROWED TO MEMBERSHIP, by the owner ruling of 26 November 2026: \"Stop comparing (order) on a list whose ORDER BY does not totally order it. If the old system order was arbitrary, comparing it is comparing noise.\" THE ORDER BY: `orderBy: { raisedAt: \"asc\" }` (TitleController.ts:280) - one key, no id tiebreak. NOT A TOTAL ORDER. Members compared by resolved identity; sequence not compared. No Deal of this fixture has two holds, so the sequence could not have differed here either way. Not paged."
+    },
+    {
+      "kind": "sort-array",
+      "route": "/api/v1/admin/settings/job-demo",
+      "pointer": "/data/jobs",
+      "by": "id",
+      "reason": "NARROWED TO MEMBERSHIP, by the owner ruling of 26 November 2026: \"Stop comparing (order) on a list whose ORDER BY does not totally order it. If the old system order was arbitrary, comparing it is comparing noise.\" THE ORDER BY: `orderBy: { createdAt: \"desc\" }` (controller/admin/setting/JobDemoController.ts:63) - one key, no id tiebreak. NOT A TOTAL ORDER. Members compared by resolved identity; sequence not compared. The fixture holds ONE scheduled message, so there was no sequence to compare. The read is capped by `take`, with no id tiebreak: a capped read over a non-total order can return a DIFFERENT SET at the cap, which membership comparison would show and this fixture cannot reach."
     }
   ]
 }

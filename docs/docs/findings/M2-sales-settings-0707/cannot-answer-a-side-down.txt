@@ -1,0 +1,2 @@
+a side down -> rc=2 ; report exists: no
+M2-SS-COMPARATOR-CANNOT-ANSWER: the server on 4739 does not answer from m2_sales_settings_pg (it said: nothing); start this lane's servers with serve-sales-settings.sh

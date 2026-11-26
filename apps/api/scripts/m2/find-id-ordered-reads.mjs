@@ -42,7 +42,9 @@ if (!fs.existsSync(SRC)) {
  * The handler and service files behind this lane's 27 read routes, NAMED rather than globbed, so a
  * file that moves shows up as a missing line here instead of as a quietly smaller survey.
  */
-const FILES = [
+// `M2_ID_ORDER_FILES` (m2-sales-settings, 26 Nov 2026): a comma-separated list of files under src/
+// names ANOTHER lane's handler and service files. Absent, the list is the accounting lane's, as it was.
+const FILES = process.env.M2_ID_ORDER_FILES ? process.env.M2_ID_ORDER_FILES.split(",") : [
   'controller/admin/accounting/AccountingController.ts',
   'controller/admin/expense/ExpenseController.ts',
   'services/books/accounting.service.ts',

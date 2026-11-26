@@ -1,0 +1,102 @@
+{
+ "gate": "m2-sales-settings-lane-summary",
+ "lane": "m2-sales-settings",
+ "reportVerdict": "PASS",
+ "routes": {
+  "inInventory": 28,
+  "compared": 28,
+  "unreached": 0,
+  "unreachedNames": [],
+  "identical_answeredOverRows": 11,
+  "identical_answeredButReadsNoTable": 2,
+  "identical_onlyAsAMatchedError": 0,
+  "identical_onlyBecauseBothSidesEmpty": 2,
+  "declaredToAReviewer": 13
+ },
+ "requests": {
+  "total": 121,
+  "byStatusMongoPostgres": {
+   "200/200": 113,
+   "404/404": 8
+  },
+  "split": {
+   "declared": 88,
+   "answered": 21,
+   "empty": 4,
+   "matchedError": 8
+  }
+ },
+ "declared": {
+  "classes": 25,
+  "differences": 181,
+  "byCause": {
+   "legacy-id-is-a-column-the-postgresql-side-has-and-mongodb-never-had": {
+    "classes": 18,
+    "differences": 156
+   },
+   "an-id-inside-a-string-is-not-an-id-a-migration-can-translate-and-a-hold-is-recognised-by-one": {
+    "classes": 4,
+    "differences": 20
+   },
+   "the-printed-hold-names-itself-and-its-resolver-by-row-id": {
+    "classes": 2,
+    "differences": 4
+   },
+   "the-order-of-an-enum-column-is-the-declaration-order-on-postgresql-and-alphabetical-on-mongodb": {
+    "classes": 1,
+    "differences": 1
+   }
+  }
+ },
+ "moneyMap": {
+  "numericPointers": 129,
+  "numericMoney": 15,
+  "numericNotMoney": 114,
+  "numericUnclassified": 0,
+  "moneyAsTextPointers": 10,
+  "currencyBearingStringsSurveyed": 12,
+  "currencyBearingStringsUnclassified": 0,
+  "moneyPointersTaggedInTheComparator": 25,
+  "foundByTheVerdictDerivedMap": 0,
+  "verdictDerivedMapPointers": 11,
+  "completenessOfTheVerdictDerivedMap": "0 of 25"
+ },
+ "plant": {
+  "plantedReportVerdict": "FAIL",
+  "undeclaredDifferences": 22,
+  "moneyTagged": 22,
+  "untagged": 0,
+  "requestsReddened": 14,
+  "routesReddened": [
+   "GET /api/v1/admin/sales/deals",
+   "GET /api/v1/admin/sales/deals/:dealId",
+   "GET /api/v1/admin/sales/listings",
+   "GET /api/v1/admin/sales/listings/:listingId",
+   "GET /api/v1/admin/settings/pdf",
+   "GET /api/v1/admin/settings/pdf/context"
+  ],
+  "declaredClassesMovedByThePlant": 0,
+  "afterRevert": {
+   "reportVerdict": "PASS",
+   "undeclared": 0,
+   "all74TablesBackToTheCleanBytes": true
+  }
+ },
+ "coveragePlant": {
+  "reportVerdict": "FAIL",
+  "unplanned": [
+   "/api/v1/admin/settings/:buildingId/planted-n-plus-one"
+  ]
+ },
+ "doTheGetsWrite": {
+  "mongoCollectionsMeasured": 64,
+  "mongoBeforeEqualsAfter": true,
+  "postgresTablesMeasured": 74,
+  "postgresBeforeEqualsAfter": true
+ },
+ "migration": {
+  "run1EqualsRun2": true,
+  "tables": 74,
+  "legacyIdCoverage": "legacy_id coverage equals the source document count for all 74 tables"
+ }
+}

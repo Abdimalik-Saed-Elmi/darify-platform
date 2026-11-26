@@ -1,0 +1,34 @@
+# apps/api/src — the 22 handler/service file(s) behind this lane's 27 read routes
+#
+# PRIMARY — the FIRST orderBy key is an id, so THE WHOLE LIST REORDERS under cuid():
+#   areas/sales/double-sale.ts:214  keys: id
+#       { id: "asc" }
+#   areas/sales/title/title-chain.service.ts:497  keys: id
+#       { id: "asc" }
+#   areas/sales/title/title-chain.service.ts:503  keys: titleChainId -> sequence
+#       [{ titleChainId: "asc" }, { sequence: "asc" }]
+# 3 primary-id-ordered read(s)
+#
+# TIEBREAK — an id follows a real key, so only TIES reorder (the right way to make an
+# order total, and still a difference wherever the leading key ties):
+#   areas/sales/listing.service.ts:102  keys: createdAt -> id
+#   areas/sales/deal.service.ts:698  keys: createdAt -> id
+#   areas/sales/deal.service.ts:699  keys: attachedAt -> id
+#   areas/sales/deal.service.ts:712  keys: createdAt -> id
+#   areas/sales/inventory-item.service.ts:32  keys: effectiveFrom -> id
+#   areas/sales/building-attachment.service.ts:80  keys: effectiveFrom -> id
+#   areas/sales/double-sale.ts:221  keys: occurredAt -> id
+#   areas/sales/double-sale.ts:275  keys: createdAt -> id
+#   areas/sales/double-sale.ts:715  keys: raisedAt -> id
+#   areas/sales/double-sale.ts:730  keys: raisedAt -> id
+#   areas/sales/title/title-chain.service.ts:504  keys: createdAt -> id
+# 11 id-tie-broken read(s)
+#
+# INDIRECT - the orderBy is a named constant, so this survey does not guess its keys:
+# 0 indirect orderBy clause(s) - each needs the constant read by hand
+#
+# PAGED — files that also take skip:, where a changed order means a CHANGED PAGE:
+# 0 file(s) with skip:
+#
+# THE SEVERE INTERSECTION — primary-id-ordered AND paged, i.e. a different PAGE:
+# 0 file(s) in the intersection

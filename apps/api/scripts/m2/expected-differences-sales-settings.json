@@ -117,7 +117,7 @@
     "GET /api/v1/admin/sales/title/holds /data/[]/legacyId": {
       "reason": "A FIELD PRESENT ON THE POSTGRESQL SIDE ONLY, AND ADR-018 FREEZES RESPONSE BODIES. ADR-055 adds `legacy_id` to every migrated table to carry the ObjectId the row had in MongoDB; schema.postgres.prisma says of it `Written once by the import (T-IMPORT) and never looked up by application code`. The sales handlers do not select it - they return WHOLE ROWS (`findMany` / `findFirst` with no `select`: listings, deals and their events, inventory periods, title chains with their links, evidence and address, double-sale holds) and GET /settings/pdf returns the whole CompanyPdfSettings row through `toPublicPdfSettings`, so every column the table has reaches the body, and on PostgreSQL that now includes this one. Every value was checked by the comparator's own id resolution to be the MongoDB `_id` of the same record, so the DATA is right; what differs is that the API now publishes a migration column, by name, on 9 of this lane's 28 routes. The earlier lanes declared the same cause on their routes; it is one decision, not one per lane. THE QUESTION FOR THE REVIEWER: is `legacyId` in a response body acceptable under ADR-018 (clients ignore unknown fields) or must the PostgreSQL client strip it at the boundary - once, for all 149 models - before any route is called ported?",
       "keyPattern": "GET /api/v1/admin/sales/title/holds | * | /data/#/legacyId",
-      "membersSha": "e5f38410f4815abe91b7693ab7632542a52c76a52a4056061bbda45269f6e272",
+      "membersSha": "41663df1ae43934c07dc490611eb1494835d8aeff9636733b370414cc006323d",
       "members": 8,
       "cause": "legacy-id-is-a-column-the-postgresql-side-has-and-mongodb-never-had",
       "needsReviewer": true

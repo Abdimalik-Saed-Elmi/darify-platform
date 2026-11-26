@@ -1,0 +1,110 @@
+{
+ "gate": "m2-sales-settings-plant-reading",
+ "reportVerdict": "FAIL",
+ "undeclaredDifferences": 22,
+ "moneyTagged": 22,
+ "untagged": 0,
+ "requestsReddened": 14,
+ "routesReddened": [
+  "GET /api/v1/admin/sales/deals",
+  "GET /api/v1/admin/sales/deals/:dealId",
+  "GET /api/v1/admin/sales/listings",
+  "GET /api/v1/admin/sales/listings/:listingId",
+  "GET /api/v1/admin/settings/pdf",
+  "GET /api/v1/admin/settings/pdf/context"
+ ],
+ "declaredClassesMoved": 0,
+ "pointers": [
+  {
+   "route": "GET /api/v1/admin/sales/deals",
+   "pointer": "/data/[]/depositMinor",
+   "differences": 4,
+   "moneyTagged": 4,
+   "sample": {
+    "left": 970025,
+    "right": 970026
+   }
+  },
+  {
+   "route": "GET /api/v1/admin/sales/deals/:dealId",
+   "pointer": "/data/depositMinor",
+   "differences": 1,
+   "moneyTagged": 1,
+   "sample": {
+    "left": 970025,
+    "right": 970026
+   }
+  },
+  {
+   "route": "GET /api/v1/admin/sales/listings",
+   "pointer": "/data/[]/askingPrice",
+   "differences": 6,
+   "moneyTagged": 6,
+   "sample": {
+    "left": "$98,500.75",
+    "right": "$98,500.76"
+   }
+  },
+  {
+   "route": "GET /api/v1/admin/sales/listings",
+   "pointer": "/data/[]/askingPriceMinor",
+   "differences": 6,
+   "moneyTagged": 6,
+   "sample": {
+    "left": 9850075,
+    "right": 9850076
+   }
+  },
+  {
+   "route": "GET /api/v1/admin/sales/listings/:listingId",
+   "pointer": "/data/askingPrice",
+   "differences": 1,
+   "moneyTagged": 1,
+   "sample": {
+    "left": "$98,500.75",
+    "right": "$98,500.76"
+   }
+  },
+  {
+   "route": "GET /api/v1/admin/sales/listings/:listingId",
+   "pointer": "/data/askingPriceMinor",
+   "differences": 1,
+   "moneyTagged": 1,
+   "sample": {
+    "left": 9850075,
+    "right": 9850076
+   }
+  },
+  {
+   "route": "GET /api/v1/admin/settings/pdf",
+   "pointer": "/data/effective/bankDetails",
+   "differences": 1,
+   "moneyTagged": 1,
+   "sample": {
+    "left": "Salaam Bank, A/C 0012-334455-01, USD. Late fee after the 5th: $25.00",
+    "right": "Salaam Bank, A/C 0012-334455-01, USD. Late fee after the 5th: $25.01"
+   }
+  },
+  {
+   "route": "GET /api/v1/admin/settings/pdf",
+   "pointer": "/data/settings/pdfBankDetails",
+   "differences": 1,
+   "moneyTagged": 1,
+   "sample": {
+    "left": "Salaam Bank, A/C 0012-334455-01, USD. Late fee after the 5th: $25.00",
+    "right": "Salaam Bank, A/C 0012-334455-01, USD. Late fee after the 5th: $25.01"
+   }
+  },
+  {
+   "route": "GET /api/v1/admin/settings/pdf/context",
+   "pointer": "/data/bankDetails",
+   "differences": 1,
+   "moneyTagged": 1,
+   "sample": {
+    "left": "Salaam Bank, A/C 0012-334455-01, USD. Late fee after the 5th: $25.00",
+    "right": "Salaam Bank, A/C 0012-334455-01, USD. Late fee after the 5th: $25.01"
+   }
+  }
+ ],
+ "verdict": "PASS"
+}
