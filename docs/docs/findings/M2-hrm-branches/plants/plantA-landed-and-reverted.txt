@@ -1,0 +1,12 @@
+PLANT LANDED, asserted twice:
+  by value:    payroll_line.net_salary legacy_id=6afd594acb73743928a02357  500 -> 500.01
+  by checksum: payroll_line fa6039cc66d87679161cb26249c9f16ed490ca36495a4234b17cd95c852b8947 -> b6b5c1413ed5f62a6fdce674e64d959e0a401a4c97a259dd00eeaf9351be9bd5 (MOVED)
+plant rc=0
+REVERT LANDED, asserted twice:
+  by value:    payroll_line.net_salary legacy_id=6afd594acb73743928a02357 = 500
+  by checksum: payroll_line fa6039cc66d87679161cb26249c9f16ed490ca36495a4234b17cd95c852b8947, which is EXACTLY the clean run's digest
+revert rc=0
+comparator exit code: 1
+comparator: report verdict FAIL and exit code 1 - the two channels agree
+M2_KEEP_SERVERS=1: leaving the harness servers on 4721 and 4722 running
+rc=1

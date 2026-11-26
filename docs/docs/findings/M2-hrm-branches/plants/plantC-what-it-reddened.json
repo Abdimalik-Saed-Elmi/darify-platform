@@ -1,0 +1,56 @@
+{
+  "gate": "m2-plant-summary",
+  "reportVerdict": "FAIL",
+  "takenAt": "2026-11-26T04:49:45.682Z",
+  "undeclaredDifferences": 4,
+  "taggedMoney": 4,
+  "untagged": 0,
+  "routesReddened": [
+    "/api/v1/admin/hrm/payslips",
+    "/api/v1/admin/hrm/payslips/:payslipId"
+  ],
+  "otherJudgement": {
+    "stale": 0,
+    "changed": 0,
+    "classesChanged": 0,
+    "classesStale": 0
+  },
+  "rows": [
+    {
+      "route": "/api/v1/admin/hrm/payslips",
+      "plan": "payslips of employee HH-001",
+      "pointer": "/data/2/allowanceBreakdown/0/amount",
+      "left": 50,
+      "right": 50.01,
+      "money": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "kind": "value"
+    },
+    {
+      "route": "/api/v1/admin/hrm/payslips",
+      "plan": "payslips of payroll 2026-08",
+      "pointer": "/data/4/allowanceBreakdown/0/amount",
+      "left": 50,
+      "right": 50.01,
+      "money": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "kind": "value"
+    },
+    {
+      "route": "/api/v1/admin/hrm/payslips",
+      "plan": "payslips, no filter",
+      "pointer": "/data/14/allowanceBreakdown/0/amount",
+      "left": 50,
+      "right": 50.01,
+      "money": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "kind": "value"
+    },
+    {
+      "route": "/api/v1/admin/hrm/payslips/:payslipId",
+      "plan": "payslip a02358",
+      "pointer": "/data/allowanceBreakdown/0/amount",
+      "left": 50,
+      "right": 50.01,
+      "money": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "kind": "value"
+    }
+  ]
+}

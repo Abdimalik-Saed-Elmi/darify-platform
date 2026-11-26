@@ -1,0 +1,76 @@
+{
+  "gate": "m2-plant-summary",
+  "reportVerdict": "FAIL",
+  "takenAt": "2026-11-26T04:48:07.939Z",
+  "undeclaredDifferences": 6,
+  "taggedMoney": 6,
+  "untagged": 0,
+  "routesReddened": [
+    "/api/v1/admin/hrm/payrolls/:payrollId",
+    "/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId",
+    "/api/v1/admin/hrm/payslips",
+    "/api/v1/admin/hrm/payslips/:payslipId"
+  ],
+  "otherJudgement": {
+    "stale": 0,
+    "changed": 0,
+    "classesChanged": 0,
+    "classesStale": 0
+  },
+  "rows": [
+    {
+      "route": "/api/v1/admin/hrm/payrolls/:payrollId",
+      "plan": "payroll 2026-08",
+      "pointer": "/data/lines/0/netSalary",
+      "left": 500,
+      "right": 500.01,
+      "money": "PayrollLine.netSalary - MONEY / Payslip.netSalary - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "kind": "value"
+    },
+    {
+      "route": "/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId",
+      "plan": "payroll line a02357",
+      "pointer": "/data/netSalary",
+      "left": 500,
+      "right": 500.01,
+      "money": "PayrollLine.netSalary - MONEY / Payslip.netSalary - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "kind": "value"
+    },
+    {
+      "route": "/api/v1/admin/hrm/payslips",
+      "plan": "payslips of employee HH-001",
+      "pointer": "/data/2/payrollLine/netSalary",
+      "left": 500,
+      "right": 500.01,
+      "money": "PayrollLine.netSalary - MONEY / Payslip.netSalary - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "kind": "value"
+    },
+    {
+      "route": "/api/v1/admin/hrm/payslips",
+      "plan": "payslips of payroll 2026-08",
+      "pointer": "/data/4/payrollLine/netSalary",
+      "left": 500,
+      "right": 500.01,
+      "money": "PayrollLine.netSalary - MONEY / Payslip.netSalary - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "kind": "value"
+    },
+    {
+      "route": "/api/v1/admin/hrm/payslips",
+      "plan": "payslips, no filter",
+      "pointer": "/data/14/payrollLine/netSalary",
+      "left": 500,
+      "right": 500.01,
+      "money": "PayrollLine.netSalary - MONEY / Payslip.netSalary - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "kind": "value"
+    },
+    {
+      "route": "/api/v1/admin/hrm/payslips/:payslipId",
+      "plan": "payslip a02358",
+      "pointer": "/data/payrollLine/netSalary",
+      "left": 500,
+      "right": 500.01,
+      "money": "PayrollLine.netSalary - MONEY / Payslip.netSalary - MONEY. DERIVED from the response bodies by scripts/m2/find-money-pointers.mjs (leaf key carries a verdict in money-verdicts/verdicts.json), not typed by hand. Seen on: mongo+postgres.",
+      "kind": "value"
+    }
+  ]
+}

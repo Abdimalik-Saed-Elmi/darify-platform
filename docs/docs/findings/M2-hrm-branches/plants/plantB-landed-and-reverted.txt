@@ -1,0 +1,12 @@
+PLANT LANDED, asserted twice:
+  by value:    allowance.amount legacy_id=6afd5939cb73743928a01f1f  50 -> 50.01
+  by checksum: allowance ff2f6f7011f60231b93fa474fa56d4aa58e551c4f0ff55864c53230db3286932 -> a67a151599b621d8596e0add4f77985e902fe442e811214c6d23f9813a683616 (MOVED)
+plant rc=0
+REVERT LANDED, asserted twice:
+  by value:    allowance.amount legacy_id=6afd5939cb73743928a01f1f = 50
+  by checksum: allowance ff2f6f7011f60231b93fa474fa56d4aa58e551c4f0ff55864c53230db3286932, which is EXACTLY the clean run's digest
+revert rc=0
+comparator exit code: 1
+comparator: report verdict FAIL and exit code 1 - the two channels agree
+M2_KEEP_SERVERS=1: leaving the harness servers on 4721 and 4722 running
+rc=1

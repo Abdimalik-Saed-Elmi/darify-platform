@@ -1,0 +1,12 @@
+PLANT LANDED, asserted twice:
+  by value:    salary_advance.recovered_amount legacy_id=6afd596acb73743928a0278c  100 -> 100.01
+  by checksum: salary_advance 846e77d9f3c8deffbb94d44075359831906654587a265acd65d0ab3c6e2f196c -> 82281e70ed7478e7ce1b5de9e7f07b485e4f9b036bd2611a3e690b6c9fa9201c (MOVED)
+plant rc=0
+REVERT LANDED, asserted twice:
+  by value:    salary_advance.recovered_amount legacy_id=6afd596acb73743928a0278c = 100
+  by checksum: salary_advance 846e77d9f3c8deffbb94d44075359831906654587a265acd65d0ab3c6e2f196c, which is EXACTLY the clean run's digest
+revert rc=0
+
+M2-HRMB-COMPARATOR-PASS: 28 routes compared, report verdict PASS, exit code 0.
+M2_KEEP_SERVERS=1: leaving the harness servers on 4721 and 4722 running
+rc=0
