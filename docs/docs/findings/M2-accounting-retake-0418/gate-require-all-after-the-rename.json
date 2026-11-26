@@ -1,0 +1,79 @@
+{
+  "gate": "m2-lane-report-committed",
+  "verdict": "FAIL",
+  "problems": [
+    {
+      "kind": "report-not-pass",
+      "detail": "docs/docs/findings/M2-accounting-retake-0418/m2-accounting-retake-run1-comparator-report.json (lane m2-accounting) carries verdict \"FAIL\"; a lane's coverage is not read off a run that did not pass"
+    },
+    {
+      "kind": "report-not-pass",
+      "detail": "docs/docs/findings/M2-accounting-retake-0418/m2-accounting-retake-run2-comparator-report.json (lane m2-accounting) carries verdict \"FAIL\"; a lane's coverage is not read off a run that did not pass"
+    },
+    {
+      "kind": "claim-without-report",
+      "detail": "lane m2-accounting published a coverage claim (apps/api/scripts/m2/expected-differences-accounting.json, 75 declared class(es) over 23 route(s)) and git holds NO comparator report for it. A declared-differences file names only the routes that DIFFERED: it cannot say how many were compared, how many were identical or how many were unreached. Commit the report, or add a row to lane-report-exemptions.json with the reason"
+    },
+    {
+      "kind": "claim-without-report",
+      "detail": "lane m2-core-manager published a coverage claim (apps/api/scripts/m2/expected-differences-core-manager.json, 47 declared class(es) over 23 route(s)) and git holds NO comparator report for it. A declared-differences file names only the routes that DIFFERED: it cannot say how many were compared, how many were identical or how many were unreached. Commit the report, or add a row to lane-report-exemptions.json with the reason"
+    }
+  ],
+  "allClaimsBacked": false,
+  "totals": {
+    "claims": 2,
+    "claimsBacked": 0,
+    "claimsWithoutReport": 2,
+    "claimsWithoutReportExempted": 0,
+    "claimsWithoutReportRefused": 2,
+    "reports": 2,
+    "reportsWellFormed": 2
+  },
+  "lanes": [
+    {
+      "lane": "m2-accounting",
+      "claim": "apps/api/scripts/m2/expected-differences-accounting.json",
+      "declaredRoutes": 23,
+      "declaredClasses": 75,
+      "declaredDifferences": 0,
+      "reports": [],
+      "backed": false,
+      "exempt": false,
+      "reason": null
+    },
+    {
+      "lane": "m2-core-manager",
+      "claim": "apps/api/scripts/m2/expected-differences-core-manager.json",
+      "declaredRoutes": 23,
+      "declaredClasses": 47,
+      "declaredDifferences": 0,
+      "reports": [],
+      "backed": false,
+      "exempt": false,
+      "reason": null
+    }
+  ],
+  "exempted": [],
+  "orphanReports": [],
+  "takenAt": "2026-11-26T01:33:46.803Z",
+  "inputs": {
+    "repo": "C:\\dev\\sukaan-wt\\m2-coverage\\apps\\api",
+    "topLevel": "C:/dev/sukaan-wt/m2-coverage",
+    "ref": "m2-accounting-retake-lane3",
+    "commit": "6f1e6ce057ea2b7e2a0d6d877fd151e293b57eab",
+    "exemptions": "IGNORED (--require-all)",
+    "reports": [
+      {
+        "file": "docs/docs/findings/M2-accounting-retake-0418/m2-accounting-retake-run1-comparator-report.json",
+        "lane": "m2-accounting",
+        "sha256": "c696af7b8db222c4b4207c3546b0f0dc2e6eff16effdb7bcaae83de5606f484d"
+      },
+      {
+        "file": "docs/docs/findings/M2-accounting-retake-0418/m2-accounting-retake-run2-comparator-report.json",
+        "lane": "m2-accounting",
+        "sha256": "4c864b16b419e81f0622c6a0e23bb33599295b648e90c6a566f9f0205a56cf7f"
+      }
+    ]
+  },
+  "requireAll": true
+}
