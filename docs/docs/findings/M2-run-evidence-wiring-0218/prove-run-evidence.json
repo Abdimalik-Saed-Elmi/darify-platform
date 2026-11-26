@@ -1,0 +1,249 @@
+{
+  "check": "m2-run-evidence",
+  "mode": "prove",
+  "arms": 16,
+  "asWanted": 16,
+  "allAsWanted": true,
+  "results": [
+    {
+      "name": "THE FAULT: the comparator passed, the report is on disk, and git holds nothing for the lane",
+      "want": {
+        "outcome": "pass-but-evidence-not-in-git",
+        "exitCode": 3
+      },
+      "got": {
+        "outcome": "pass-but-evidence-not-in-git",
+        "exitCode": 3
+      },
+      "asWanted": true,
+      "reasons": [
+        "the comparator PASSED over 174 comparison(s) and git holds no committed report for lane m2-core-manager (claim apps/api/scripts/m2/expected-differences-core-manager.json). The report exists on disk and nothing has offered it to git - which is exactly how 116 compared-route claims became unrecomputable on 25 November"
+      ]
+    },
+    {
+      "name": "THE NEGATIVE CONTROL: the same run with the report committed is a clean 0",
+      "want": {
+        "outcome": "pass-and-backed",
+        "exitCode": 0
+      },
+      "got": {
+        "outcome": "pass-and-backed",
+        "exitCode": 0
+      },
+      "asWanted": true,
+      "reasons": [
+        "git holds a PASS comparator report with comparisons for lane m2-core-manager (docs/docs/findings/x/comparator-report.json)"
+      ]
+    },
+    {
+      "name": "a comparator FAIL is passed straight through and no evidence is demanded of it",
+      "want": {
+        "outcome": "comparator-failed",
+        "exitCode": 1
+      },
+      "got": {
+        "outcome": "comparator-failed",
+        "exitCode": 1
+      },
+      "asWanted": true,
+      "reasons": [
+        "the comparator answered FAIL (exit 1). A FAIL is already the verdict and is passed through untouched - this check never turns a red run green, and never turns one red into a different red"
+      ]
+    },
+    {
+      "name": "a comparator that could not answer stays a 2 and is never read as a pass",
+      "want": {
+        "outcome": "comparator-cannot-answer",
+        "exitCode": 2
+      },
+      "got": {
+        "outcome": "comparator-cannot-answer",
+        "exitCode": 2
+      },
+      "asWanted": true,
+      "reasons": [
+        "the comparator could not answer (exit 2); there is no verdict to require evidence for"
+      ]
+    },
+    {
+      "name": "a RECORDING run owes no evidence and its exit code is unchanged",
+      "want": {
+        "outcome": "not-a-verdict",
+        "exitCode": 2
+      },
+      "got": {
+        "outcome": "not-a-verdict",
+        "exitCode": 2
+      },
+      "asWanted": true,
+      "reasons": [
+        "a recording run is not a verdict (the comparator exits 2 by its own rule), so no evidence is owed and the comparator's exit code is passed through unchanged"
+      ]
+    },
+    {
+      "name": "an undocumented comparator exit code is passed through, not interpreted",
+      "want": {
+        "outcome": "comparator-exit-unrecognised",
+        "exitCode": 127
+      },
+      "got": {
+        "outcome": "comparator-exit-unrecognised",
+        "exitCode": 127
+      },
+      "asWanted": true,
+      "reasons": [
+        "the comparator exited 127, which is not one of its three documented codes; it is passed through unchanged rather than interpreted"
+      ]
+    },
+    {
+      "name": "NO GATE JSON is exit 2 and NOT a pass - unknown must never read as backed",
+      "want": {
+        "outcome": "cannot-answer",
+        "exitCode": 2
+      },
+      "got": {
+        "outcome": "cannot-answer",
+        "exitCode": 2
+      },
+      "asWanted": true,
+      "reasons": [
+        "the committed-report gate produced no readable JSON report (it was not run, or its --out file is absent), so whether git holds this lane's report is UNKNOWN. Unknown is exit 2 and never a pass"
+      ]
+    },
+    {
+      "name": "gate JSON that does not parse is exit 2, not a pass",
+      "want": {
+        "outcome": "cannot-answer",
+        "exitCode": 2
+      },
+      "got": {
+        "outcome": "cannot-answer",
+        "exitCode": 2
+      },
+      "asWanted": true,
+      "reasons": [
+        "the committed-report gate produced no readable JSON report (it does not parse as JSON (Unexpected end of JSON input)), so whether git holds this lane's report is UNKNOWN. Unknown is exit 2 and never a pass"
+      ]
+    },
+    {
+      "name": "A GATE VERDICT OF FAIL OVER SOMEBODY ELSE'S LANE DOES NOT REDDEN THIS RUN",
+      "want": {
+        "outcome": "pass-and-backed",
+        "exitCode": 0
+      },
+      "got": {
+        "outcome": "pass-and-backed",
+        "exitCode": 0
+      },
+      "asWanted": true,
+      "reasons": [
+        "git holds a PASS comparator report with comparisons for lane m2-core-manager (docs/docs/findings/x/comparator-report.json)"
+      ]
+    },
+    {
+      "name": "exit 0 with NO report on disk is refused: a pass with nothing to commit cannot be backed",
+      "want": {
+        "outcome": "pass-but-the-report-is-not-evidence",
+        "exitCode": 3
+      },
+      "got": {
+        "outcome": "pass-but-the-report-is-not-evidence",
+        "exitCode": 3
+      },
+      "asWanted": true,
+      "reasons": [
+        "the comparator exited 0 but the report it was told to write is not readable (it is absent). A pass with no report on disk has nothing to commit, so it cannot be backed"
+      ]
+    },
+    {
+      "name": "exit 0 and a report whose own verdict is NOT PASS: the two disagree, and the report wins",
+      "want": {
+        "outcome": "pass-but-the-report-is-not-evidence",
+        "exitCode": 3
+      },
+      "got": {
+        "outcome": "pass-but-the-report-is-not-evidence",
+        "exitCode": 3
+      },
+      "asWanted": true,
+      "reasons": [
+        "the comparator exited 0 but the report it wrote carries verdict \"FAIL\". The exit code and the report disagree, and the report is the artifact everyone else will read"
+      ]
+    },
+    {
+      "name": "exit 0 and a report that compared NOTHING is refused however it is stored",
+      "want": {
+        "outcome": "pass-but-the-report-is-not-evidence",
+        "exitCode": 3
+      },
+      "got": {
+        "outcome": "pass-but-the-report-is-not-evidence",
+        "exitCode": 3
+      },
+      "asWanted": true,
+      "reasons": [
+        "the comparator exited 0 and the report it wrote has an empty perRequest: it compared nothing, so it cannot back a coverage claim however it is stored"
+      ]
+    },
+    {
+      "name": "THE EXEMPTION IS NOT HONOURED HERE: an exempt unbacked lane finishing a run still exits 3",
+      "want": {
+        "outcome": "pass-but-evidence-not-in-git",
+        "exitCode": 3
+      },
+      "got": {
+        "outcome": "pass-but-evidence-not-in-git",
+        "exitCode": 3
+      },
+      "asWanted": true,
+      "reasons": [
+        "lane m2-core-manager is exempt in lane-report-exemptions.json (\"its report is being re-taken\") and THE EXEMPTION IS NOT HONOURED HERE. That row exists so main is not red over an unmerged lane; it cannot excuse the run finishing right now from committing the report it has just written"
+      ]
+    },
+    {
+      "name": "a run that passed while git holds NO CLAIM for its lane is refused, not silently passed",
+      "want": {
+        "outcome": "lane-published-nothing",
+        "exitCode": 3
+      },
+      "got": {
+        "outcome": "lane-published-nothing",
+        "exitCode": 3
+      },
+      "asWanted": true,
+      "reasons": [
+        "the comparator passed over 174 comparison(s) and git holds NO published claim for lane m2-core-manager on the ref the gate measured - there is no expected-differences-<slug>.json for it, so the gate never saw this lane at all. A run nobody can find is not coverage"
+      ]
+    },
+    {
+      "name": "a gate whose lanes array is EMPTY is still an answer, and the answer is lane-published-nothing",
+      "want": {
+        "outcome": "lane-published-nothing",
+        "exitCode": 3
+      },
+      "got": {
+        "outcome": "lane-published-nothing",
+        "exitCode": 3
+      },
+      "asWanted": true,
+      "reasons": [
+        "the comparator passed over 174 comparison(s) and git holds NO published claim for lane m2-core-manager on the ref the gate measured - there is no expected-differences-<slug>.json for it, so the gate never saw this lane at all. A run nobody can find is not coverage"
+      ]
+    },
+    {
+      "name": "THE LANE IS MATCHED BY FIELD: a row whose REASON merely mentions this lane is not its row",
+      "want": {
+        "outcome": "lane-published-nothing",
+        "exitCode": 3
+      },
+      "got": {
+        "outcome": "lane-published-nothing",
+        "exitCode": 3
+      },
+      "asWanted": true,
+      "reasons": [
+        "the comparator passed over 174 comparison(s) and git holds NO published claim for lane m2-core-manager on the ref the gate measured - there is no expected-differences-<slug>.json for it, so the gate never saw this lane at all. A run nobody can find is not coverage"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "gate": "m2-lane-report-committed",
+  "verdict": "FAIL",
+  "problems": [
+    {
+      "kind": "claim-without-report",
+      "detail": "lane m2-core-manager published a coverage claim (apps/api/scripts/m2/expected-differences-core-manager.json, 47 declared class(es) over 23 route(s)) and git holds NO comparator report for it. A declared-differences file names only the routes that DIFFERED: it cannot say how many were compared, how many were identical or how many were unreached. Commit the report, or add a row to lane-report-exemptions.json with the reason"
+    },
+    {
+      "kind": "claim-without-report",
+      "detail": "lane m2-financial-admin published a coverage claim (apps/api/scripts/m2/expected-differences-financial-admin.json, 86 declared class(es) over 17 route(s)) and git holds NO comparator report for it. A declared-differences file names only the routes that DIFFERED: it cannot say how many were compared, how many were identical or how many were unreached. Commit the report, or add a row to lane-report-exemptions.json with the reason"
+    }
+  ],
+  "allClaimsBacked": false,
+  "totals": {
+    "claims": 2,
+    "claimsBacked": 0,
+    "claimsWithoutReport": 2,
+    "claimsWithoutReportExempted": 0,
+    "claimsWithoutReportRefused": 2,
+    "reports": 0,
+    "reportsWellFormed": 0
+  },
+  "lanes": [
+    {
+      "lane": "m2-core-manager",
+      "claim": "apps/api/scripts/m2/expected-differences-core-manager.json",
+      "declaredRoutes": 23,
+      "declaredClasses": 47,
+      "declaredDifferences": 0,
+      "reports": [],
+      "backed": false,
+      "exempt": false,
+      "reason": null
+    },
+    {
+      "lane": "m2-financial-admin",
+      "claim": "apps/api/scripts/m2/expected-differences-financial-admin.json",
+      "declaredRoutes": 17,
+      "declaredClasses": 86,
+      "declaredDifferences": 0,
+      "reports": [],
+      "backed": false,
+      "exempt": false,
+      "reason": null
+    }
+  ],
+  "exempted": [],
+  "orphanReports": [],
+  "takenAt": "2026-11-25T22:28:54.693Z",
+  "inputs": {
+    "repo": "C:\\dev\\sukaan-wt\\m2-coverage",
+    "ref": "m2-financial-admin",
+    "commit": "237c4e9ad4205111b0e301968e4dfa3c39b95510",
+    "exemptions": "IGNORED (--require-all)",
+    "reports": []
+  },
+  "requireAll": true
+}

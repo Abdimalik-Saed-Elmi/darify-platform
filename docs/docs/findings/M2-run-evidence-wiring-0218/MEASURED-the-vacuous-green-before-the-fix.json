@@ -1,0 +1,27 @@
+{
+  "gate": "m2-lane-report-committed",
+  "verdict": "PASS",
+  "problems": [],
+  "allClaimsBacked": true,
+  "totals": {
+    "claims": 0,
+    "claimsBacked": 0,
+    "claimsWithoutReport": 0,
+    "claimsWithoutReportExempted": 0,
+    "claimsWithoutReportRefused": 0,
+    "reports": 0,
+    "reportsWellFormed": 0
+  },
+  "lanes": [],
+  "exempted": [],
+  "orphanReports": [],
+  "takenAt": "2026-11-25T23:28:38.504Z",
+  "inputs": {
+    "repo": "C:\\dev\\sukaan-wt\\m2-coverage\\apps\\api",
+    "ref": "HEAD",
+    "commit": "9b81d2ef95a835039375f7973c23d3a34719dc04",
+    "exemptions": "IGNORED (--require-all)",
+    "reports": []
+  },
+  "requireAll": true
+}

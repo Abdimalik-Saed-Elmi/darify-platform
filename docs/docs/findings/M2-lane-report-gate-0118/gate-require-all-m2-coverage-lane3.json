@@ -1,0 +1,56 @@
+{
+  "gate": "m2-lane-report-committed",
+  "verdict": "FAIL",
+  "problems": [
+    {
+      "kind": "claim-without-report",
+      "detail": "lane m2-core-manager published a coverage claim (apps/api/scripts/m2/expected-differences-core-manager.json, 47 declared class(es) over 23 route(s)) and git holds NO comparator report for it. A declared-differences file names only the routes that DIFFERED: it cannot say how many were compared, how many were identical or how many were unreached. Commit the report, or add a row to lane-report-exemptions.json with the reason"
+    }
+  ],
+  "allClaimsBacked": false,
+  "totals": {
+    "claims": 1,
+    "claimsBacked": 0,
+    "claimsWithoutReport": 1,
+    "claimsWithoutReportExempted": 0,
+    "claimsWithoutReportRefused": 1,
+    "reports": 1,
+    "reportsWellFormed": 1
+  },
+  "lanes": [
+    {
+      "lane": "m2-core-manager",
+      "claim": "apps/api/scripts/m2/expected-differences-core-manager.json",
+      "declaredRoutes": 23,
+      "declaredClasses": 47,
+      "declaredDifferences": 0,
+      "reports": [],
+      "backed": false,
+      "exempt": false,
+      "reason": null
+    }
+  ],
+  "exempted": [],
+  "orphanReports": [
+    {
+      "file": "docs/docs/findings/M2-coverage-artifacts-0018/m2-financial-manager-comparator-report.json",
+      "lane": "m2-financial-manager",
+      "requests": 174
+    }
+  ],
+  "takenAt": "2026-11-25T22:28:55.158Z",
+  "inputs": {
+    "repo": "C:\\dev\\sukaan-wt\\m2-coverage",
+    "ref": "m2-coverage-lane3",
+    "commit": "76a39ebf624e34b2182367b3b142c89d7eb96751",
+    "exemptions": "IGNORED (--require-all)",
+    "reports": [
+      {
+        "file": "docs/docs/findings/M2-coverage-artifacts-0018/m2-financial-manager-comparator-report.json",
+        "lane": "m2-financial-manager",
+        "sha256": "5adaf5c728958ddc16b676fc644cd31be93894e59817557ecdc10e2f1a26a64b"
+      }
+    ]
+  },
+  "requireAll": true
+}

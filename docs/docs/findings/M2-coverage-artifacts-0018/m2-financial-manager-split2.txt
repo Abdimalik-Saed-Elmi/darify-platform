@@ -1,0 +1,41 @@
+lane m2-financial-manager, verdict PASS, 174 comparison(s) over 28 read route(s), 0 uncompared
+
+IDENTICAL over NON-EMPTY 200s on BOTH sides - REVIEWER-FREE: 10
+  /api/v1/manager/financial/invoices/:invoiceId/reminder-context  (12 comparison(s), statuses 200/200)
+  /api/v1/manager/financial/invoices/kpis  (2 comparison(s), statuses 200/200)
+  /api/v1/manager/financial/owner-invoice-payments  (2 comparison(s), statuses 200/200)
+  /api/v1/manager/financial/owner-invoices  (2 comparison(s), statuses 200/200)
+  /api/v1/manager/financial/owner-invoices/generate/preview  (2 comparison(s), statuses 200/200)
+  /api/v1/manager/financial/owner-invoices/kpis  (2 comparison(s), statuses 200/200)
+  /api/v1/manager/financial/owner-payments  (2 comparison(s), statuses 200/200)
+  /api/v1/manager/financial/payments/:paymentId/receipt-context  (12 comparison(s), statuses 200/200)
+  /api/v1/manager/financial/tenants/:tenantId/payment-context  (12 comparison(s), statuses 200/200)
+  /api/v1/manager/financial/waafipay/availability  (2 comparison(s), statuses 200/200)
+
+IDENTICAL only because BOTH SIDES RETURN THE SAME ERROR - proves nothing about the data: 1
+  /api/v1/manager/financial/invoices/:invoiceId/waafi-status/:referenceId  (2 comparison(s), statuses 404/404)
+
+IDENTICAL only because BOTH SIDES ARE EMPTY - proves nothing: 0
+
+IDENTICAL but MIXED across its comparisons - NOT counted reviewer-free: 4
+  /api/v1/manager/financial/owner-invoice-payments/:paymentId  (12 comparison(s), statuses 200/200 404/404)  6 of 12 comparison(s) non-empty on both sides, the rest empty or errored
+  /api/v1/manager/financial/owner-invoice-payments/:paymentId/message-context  (12 comparison(s), statuses 200/200 404/404)  6 of 12 comparison(s) non-empty on both sides, the rest empty or errored
+  /api/v1/manager/financial/owner-invoices/:ownerInvoiceId  (12 comparison(s), statuses 200/200 404/404)  6 of 12 comparison(s) non-empty on both sides, the rest empty or errored
+  /api/v1/manager/financial/owner-invoices/:ownerInvoiceId/message-context  (12 comparison(s), statuses 200/200 404/404)  6 of 12 comparison(s) non-empty on both sides, the rest empty or errored
+
+CARRIES A DECLARED DIFFERENCE - not a pass, goes to a reviewer: 13
+  /api/v1/manager/financial/accounts  (2 comparison(s), statuses 200/500)  8 declared difference(s)
+  /api/v1/manager/financial/accounts/:accountId  (8 comparison(s), statuses 200/200)  332 declared difference(s)
+  /api/v1/manager/financial/bank-deposits  (2 comparison(s), statuses 200/200)  6 declared difference(s)
+  /api/v1/manager/financial/invoices  (10 comparison(s), statuses 200/200 403/403)  726 declared difference(s)
+  /api/v1/manager/financial/invoices/:invoiceId  (12 comparison(s), statuses 200/200)  24 declared difference(s)
+  /api/v1/manager/financial/invoices/bulk-generate/preview  (2 comparison(s), statuses 200/500)  8 declared difference(s)
+  /api/v1/manager/financial/owner-invoices/draft  (12 comparison(s), statuses 200/400 403/400)  43 declared difference(s)
+  /api/v1/manager/financial/payment-methods  (2 comparison(s), statuses 200/200)  6 declared difference(s)
+  /api/v1/manager/financial/payments  (4 comparison(s), statuses 200/200)  86 declared difference(s)
+  /api/v1/manager/financial/payments/:paymentId  (12 comparison(s), statuses 200/200)  12 declared difference(s)
+  /api/v1/manager/financial/utility-charges  (2 comparison(s), statuses 200/200)  96 declared difference(s)
+  /api/v1/manager/financial/utility-charges/report  (4 comparison(s), statuses 200/500)  16 declared difference(s)
+  /api/v1/manager/financial/utility-charges/units  (2 comparison(s), statuses 200/500)  8 declared difference(s)
+
+reviewer-free 10 | same-error 1 | both-empty 0 | mixed 4 | declared 13 | total 28

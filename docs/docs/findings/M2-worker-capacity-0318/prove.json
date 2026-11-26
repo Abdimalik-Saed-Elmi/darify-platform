@@ -1,0 +1,154 @@
+{
+  "generatedAt": "2026-11-26T00:26:43.077Z",
+  "node": "v22.13.0",
+  "mode": "prove",
+  "arms": 18,
+  "asWanted": 18,
+  "pass": true,
+  "results": [
+    {
+      "name": "all four measured and plenty of disk -> PASS, and the count IS the division",
+      "asWanted": true,
+      "threw": null,
+      "verdict": "PASS",
+      "exitCode": 0,
+      "workersThatFit": 18
+    },
+    {
+      "name": "a term that was never measured is CANNOT ANSWER, never a count",
+      "asWanted": true,
+      "threw": null,
+      "verdict": "CANNOT_ANSWER",
+      "exitCode": 2,
+      "workersThatFit": null
+    },
+    {
+      "name": "not one worker fits -> FAIL exit 1, and 0 is still an ANSWER rather than CANNOT",
+      "asWanted": true,
+      "threw": null,
+      "verdict": "FAIL",
+      "exitCode": 1,
+      "workersThatFit": 0
+    },
+    {
+      "name": "exactly one worker fits -> PASS with 1",
+      "asWanted": true,
+      "threw": null,
+      "verdict": "PASS",
+      "exitCode": 0,
+      "workersThatFit": 1
+    },
+    {
+      "name": "a zero footprint is CANNOT ANSWER, NOT an unbounded worker count",
+      "asWanted": true,
+      "threw": null,
+      "verdict": "CANNOT_ANSWER",
+      "exitCode": 2,
+      "workersThatFit": null
+    },
+    {
+      "name": "ports, not disk, can be the bound - and then the count is the ports",
+      "asWanted": true,
+      "threw": null,
+      "verdict": "PASS",
+      "exitCode": 0,
+      "workersThatFit": 3
+    },
+    {
+      "name": "a term with no source path is CANNOT ANSWER - a size with no provenance is a typed number",
+      "asWanted": true,
+      "threw": null,
+      "verdict": "CANNOT_ANSWER",
+      "exitCode": 2,
+      "workersThatFit": null
+    },
+    {
+      "name": "reclaimable disk is REPORTED and never credited to the count - nothing has been deleted",
+      "asWanted": true,
+      "threw": null,
+      "verdict": "FAIL",
+      "exitCode": 1,
+      "workersThatFit": 0
+    },
+    {
+      "name": "a dbpath WITH A LIVE MONGOD on it is not reclaimable at any price",
+      "asWanted": true,
+      "threw": null,
+      "verdict": "FAIL",
+      "exitCode": 1,
+      "workersThatFit": 0
+    },
+    {
+      "name": "a dbpath whose liveness could NOT be established is not counted as reclaimable",
+      "asWanted": true,
+      "threw": null,
+      "verdict": "FAIL",
+      "exitCode": 1,
+      "workersThatFit": 0
+    },
+    {
+      "name": "one term named twice would double the footprint, so it is CANNOT ANSWER",
+      "asWanted": true,
+      "threw": null,
+      "verdict": "CANNOT_ANSWER",
+      "exitCode": 2,
+      "workersThatFit": null
+    },
+    {
+      "name": "a missing fourth term is named BY NAME rather than silently summed over",
+      "asWanted": true,
+      "threw": null,
+      "verdict": "CANNOT_ANSWER",
+      "exitCode": 2,
+      "workersThatFit": null
+    },
+    {
+      "name": "unprobed ports are CANNOT ANSWER - an unknown port count is not \"plenty\"",
+      "asWanted": true,
+      "threw": null,
+      "verdict": "CANNOT_ANSWER",
+      "exitCode": 2,
+      "workersThatFit": null
+    },
+    {
+      "name": "free bytes that are nonsense are refused rather than divided",
+      "asWanted": true,
+      "threw": null,
+      "verdict": "CANNOT_ANSWER",
+      "exitCode": 2,
+      "workersThatFit": null
+    },
+    {
+      "name": "--require-workers unmet exits 1 WHILE the verdict stays PASS - two separate fields",
+      "asWanted": true,
+      "threw": null,
+      "verdict": "PASS",
+      "exitCode": 1,
+      "workersThatFit": 8
+    },
+    {
+      "name": "--require-workers met leaves exit 0",
+      "asWanted": true,
+      "threw": null,
+      "verdict": "PASS",
+      "exitCode": 0,
+      "workersThatFit": 8
+    },
+    {
+      "name": "a negative size is not a size",
+      "asWanted": true,
+      "threw": null,
+      "verdict": "CANNOT_ANSWER",
+      "exitCode": 2,
+      "workersThatFit": null
+    },
+    {
+      "name": "an undeclared reserve is refused - an undeclared reserve is a budget nobody chose",
+      "asWanted": true,
+      "threw": null,
+      "verdict": "CANNOT_ANSWER",
+      "exitCode": 2,
+      "workersThatFit": null
+    }
+  ]
+}

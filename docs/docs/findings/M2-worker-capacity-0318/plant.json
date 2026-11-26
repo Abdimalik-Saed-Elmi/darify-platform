@@ -1,0 +1,153 @@
+{
+  "tool": "plant-worker-capacity",
+  "generatedAt": "2026-11-26T00:29:44.785Z",
+  "node": "v22.13.0",
+  "scratchRoot": "C:\\Users\\hp\\AppData\\Local\\Temp\\m2-cap-plant-9960",
+  "arms": 9,
+  "asWanted": 9,
+  "invariants": 5,
+  "invariantsHeld": 5,
+  "pass": true,
+  "facts": {
+    "toolHashBefore": "996b3a427c913118ed8d988a86dc51857b0be047",
+    "freeBytesBeforeWrites": 5451108352,
+    "freeBytesAfterWrites": 5266558976,
+    "bytesWritten": 184549376,
+    "armA": {
+      "verdict": {
+        "verdict": "PASS",
+        "exitCode": 0,
+        "perWorkerBytes": 150477847,
+        "workersThatFit": 27,
+        "diskBound": 27,
+        "portBound": 50,
+        "bound": "disk",
+        "reclaimableBytes": 0,
+        "reclaimableDbpaths": 0,
+        "dbpathsInUseNotReclaimable": 0,
+        "workersAfterReclaim": 27,
+        "requireWorkers": null,
+        "requireWorkersMet": null,
+        "problems": []
+      },
+      "terms": [
+        {
+          "name": "worktreeCheckout",
+          "bytes": 67108864,
+          "measuredFrom": "C:\\Users\\hp\\AppData\\Local\\Temp\\m2-cap-plant-9960\\worktree",
+          "files": 1,
+          "reparsePointsSkipped": 0
+        },
+        {
+          "name": "mongoDbpath",
+          "bytes": 33554432,
+          "measuredFrom": "C:\\Users\\hp\\AppData\\Local\\Temp\\m2-cap-plant-9960\\dbpath",
+          "files": 1,
+          "reparsePointsSkipped": 0
+        },
+        {
+          "name": "laneOutdir",
+          "bytes": 16777216,
+          "measuredFrom": "C:\\Users\\hp\\AppData\\Local\\Temp\\m2-cap-plant-9960\\outdir",
+          "files": 1,
+          "reparsePointsSkipped": 0
+        },
+        {
+          "name": "pgDatabase",
+          "bytes": 33037335,
+          "measuredFrom": "given on the command line"
+        }
+      ]
+    },
+    "armB": {
+      "perWorkerBytes": 217586711,
+      "workersThatFit": 18
+    },
+    "junctionMade": true,
+    "liveDbpaths": [
+      "c:\\dev\\m2-financial-manager-mongo",
+      "c:\\dev\\m2-accounting-mongo",
+      "c:\\dev\\sukaan-wt\\.mongo-q1-ctl"
+    ],
+    "armI": {
+      "dbpaths": 99,
+      "reclaimableBytes": 26579055726,
+      "inUse": 3
+    },
+    "toolHashAfter": "996b3a427c913118ed8d988a86dc51857b0be047"
+  },
+  "armResults": [
+    {
+      "name": "A - every term equals the bytes really on disk, and workersThatFit is that division",
+      "asWanted": true,
+      "detail": "exit 0, perWorker 150477847 wanted 150477847, workersThatFit 27 wanted 27"
+    },
+    {
+      "name": "B - THE PLANT: 64 MiB more on disk moves perWorkerBytes by exactly 64 MiB",
+      "asWanted": true,
+      "detail": "delta 67108864 wanted 67108864; worktreeCheckout 134217728; workers 27 -> 18"
+    },
+    {
+      "name": "C - a junctioned node_modules holding 64 MiB is SHARED, not a per-worker cost",
+      "asWanted": true,
+      "detail": "worktreeCheckout 67108864 wanted 67108864, reparsePointsSkipped 1"
+    },
+    {
+      "name": "D - negative control: the SAME 64 MiB in a real directory IS charged",
+      "asWanted": true,
+      "detail": "worktreeCheckout 134217728 wanted 134217728"
+    },
+    {
+      "name": "E - a dbpath that does not exist exits 2 with no worker count at all",
+      "asWanted": true,
+      "detail": "exit 2, verdict CANNOT_ANSWER, workersThatFit null"
+    },
+    {
+      "name": "F - four empty resources exit 2 rather than publishing an unbounded worker count",
+      "asWanted": true,
+      "detail": "exit 2, verdict CANNOT_ANSWER"
+    },
+    {
+      "name": "G - --require-workers unmet exits 1 while the verdict itself stays PASS",
+      "asWanted": true,
+      "detail": "exit 1, verdict PASS, requireWorkersMet false"
+    },
+    {
+      "name": "H - the reported free bytes track the real volume and moved when bytes were written",
+      "asWanted": true,
+      "detail": "reported 5266558976, plant read 5266522112, drift 36864; writing 184549376 bytes moved free by 184549376"
+    },
+    {
+      "name": "I - the REAL scan finds every live mongod dbpath and refuses to call it reclaimable",
+      "asWanted": true,
+      "detail": "3 of 3 live dbpaths inside the roots, all marked listening: true; reclaimable 26579055726 excludes them"
+    }
+  ],
+  "invariantResults": [
+    {
+      "name": "every arm read its numbers out of a JSON report that exists",
+      "held": true,
+      "detail": "0 arm(s) had no report"
+    },
+    {
+      "name": "the tool was spawned as a real process every time, never imported",
+      "held": true,
+      "detail": "spawnSync(node.exe, measure-worker-capacity.mjs)"
+    },
+    {
+      "name": "the plant never imported judge()",
+      "held": true,
+      "detail": "no judge import in this file"
+    },
+    {
+      "name": "the tool source was not edited by this plant",
+      "held": true,
+      "detail": "996b3a427c913118ed8d988a86dc51857b0be047 -> 996b3a427c913118ed8d988a86dc51857b0be047"
+    },
+    {
+      "name": "the scratch root was removed",
+      "held": true,
+      "detail": "C:\\Users\\hp\\AppData\\Local\\Temp\\m2-cap-plant-9960"
+    }
+  ]
+}

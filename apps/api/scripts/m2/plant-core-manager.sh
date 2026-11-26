@@ -33,6 +33,24 @@ say() { printf '%s\n' "$*" >&2; }
 fail() { say "M2-PLANT-FAIL: $*"; exit 1; }
 cannot() { say "M2-PLANT-CANNOT-ANSWER: $*"; exit 2; }
 psq() { docker exec "$PG_CONTAINER" psql -U "$PG_USER" -d "$PG_DB" -t -A -v ON_ERROR_STOP=1 -c "$1"; }
+winpath() { if command -v cygpath > /dev/null 2>&1; then cygpath -w "$1"; else printf '%s' "$1"; fi; }
+
+# THE COMPARATOR'S OWN EXIT CODE, read out of the evidence check's JSON report rather than off the
+# runner's exit status. Since 26 Nov 02:18 the runner's exit code is a SUPERSET of the comparator's:
+# it adds 3 for "passed, and the report is not in git". THIS PLANT IS ABOUT THE DATABASE, NOT ABOUT
+# GIT - a clean revert whose report nobody has committed yet is still a clean revert - so it asks
+# for `comparatorExit` by field name. A missing or unreadable file prints nothing and the caller
+# treats that as a cannot-answer; it is never allowed to read as 0.
+comparator_exit_of() {
+  node -e '
+const fs = require("fs");
+try {
+  const j = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+  if (typeof j.comparatorExit !== "number") process.exit(1);
+  process.stdout.write(String(j.comparatorExit));
+} catch { process.exit(1); }
+' "$(winpath "$1")"
+}
 sumq() { docker exec "$PG_CONTAINER" psql -U "$PG_USER" -d "$PG_DB" -t -A -v ON_ERROR_STOP=1 -c \
   "SELECT encode(sha256(convert_to(coalesce(string_agg(sig, E'\n' ORDER BY sig), ''), 'UTF8')), 'hex') FROM (SELECT to_jsonb(t.*)::text AS sig FROM unit t) s"; }
 
@@ -64,9 +82,12 @@ printf 'monthly_rent=%s\nunit_checksum=%s\n' "$READBACK" "$SUM_PLANTED" > "$OUT/
 
 # -- 2. the comparator must go RED, and must name the pointer -------------------------
 bash "$HERE/run-comparator-core-manager.sh" "$OUT/planted" > "$OUT/plant-02-comparator.log" 2>&1
-rc=$?
-say "comparator with the plant in place: exit $rc"
-printf 'exit=%s\n' "$rc" > "$OUT/plant-02-exit.txt"
+runrc=$?
+rc=$(comparator_exit_of "$OUT/planted/run-evidence.json")
+readrc=$?
+[ "$readrc" -eq 0 ] || cannot "the comparator ran (runner exit $runrc) but $OUT/planted/run-evidence.json holds no comparatorExit, so WHAT THE COMPARATOR ANSWERED IS UNKNOWN"
+say "comparator with the plant in place: comparator exit $rc (runner exit $runrc)"
+printf 'comparator_exit=%s\nrunner_exit=%s\n' "$rc" "$runrc" > "$OUT/plant-02-exit.txt"
 if [ "$rc" -eq 0 ]; then
   say "THE PLANT DID NOT REDDEN THE COMPARATOR, which means the comparator is not watching this field."
   psq "UPDATE unit SET monthly_rent = $BEFORE WHERE legacy_id = '$LEGACY'" > /dev/null 2>&1
@@ -101,10 +122,13 @@ printf 'unit_checksum=%s\n' "$SUM_AFTER" > "$OUT/plant-04-reverted.txt"
 
 # -- 4. the clean verdict must come back ----------------------------------------------
 bash "$HERE/run-comparator-core-manager.sh" "$OUT/reverted" > "$OUT/plant-05-comparator.log" 2>&1
-rc=$?
-say "comparator after the revert: exit $rc"
-printf 'exit=%s\n' "$rc" > "$OUT/plant-05-exit.txt"
-[ "$rc" -eq 0 ] || fail "the clean verdict did NOT come back after the revert (exit $rc); see $OUT/plant-05-comparator.log"
+runrc=$?
+rc=$(comparator_exit_of "$OUT/reverted/run-evidence.json")
+readrc=$?
+[ "$readrc" -eq 0 ] || cannot "the comparator ran (runner exit $runrc) but $OUT/reverted/run-evidence.json holds no comparatorExit, so WHAT THE COMPARATOR ANSWERED IS UNKNOWN"
+say "comparator after the revert: comparator exit $rc (runner exit $runrc)"
+printf 'comparator_exit=%s\nrunner_exit=%s\n' "$rc" "$runrc" > "$OUT/plant-05-exit.txt"
+[ "$rc" -eq 0 ] || fail "the clean verdict did NOT come back after the revert (comparator exit $rc, runner exit $runrc); see $OUT/plant-05-comparator.log"
 
 say ""
 say "M2-PLANT-PASS: the plant went into the DATABASE, was asserted landed by value AND by checksum,"

@@ -1,0 +1,56 @@
+{
+  "gate": "m2-lane-report-committed",
+  "verdict": "PASS",
+  "problems": [],
+  "allClaimsBacked": false,
+  "totals": {
+    "claims": 1,
+    "claimsBacked": 0,
+    "claimsWithoutReport": 1,
+    "claimsWithoutReportExempted": 1,
+    "claimsWithoutReportRefused": 0,
+    "reports": 1,
+    "reportsWellFormed": 1
+  },
+  "lanes": [
+    {
+      "lane": "m2-core-manager",
+      "claim": "apps/api/scripts/m2/expected-differences-core-manager.json",
+      "declaredRoutes": 23,
+      "declaredClasses": 47,
+      "declaredDifferences": 0,
+      "reports": [],
+      "backed": false,
+      "exempt": true,
+      "reason": "Ran 25 Nov 2026 and its commit 1f2dd4de claims 27 of 27 compared, PASS, 0 unreached. Its comparator report was written into an untracked `.m2out/` which no longer exists, so there is nothing on disk to check that claim against - measured 26 Nov 00:18 by searching for a report by name at depth <= 3 in every m2-* worktree: 0 found. The claim is NOT called wrong: this lane's committed expected-differences-core-manager.json names 24 distinct paths, which nobody records without running. But a declared-differences file names only the routes that DIFFERED and cannot say how many were compared, identical or unreached. Re-taking this lane's run AND COMMITTING its report is M2's own next item; until then this is an exemption with a reason rather than a gate that reads green on nothing."
+    }
+  ],
+  "exempted": [
+    {
+      "lane": "m2-core-manager",
+      "reason": "Ran 25 Nov 2026 and its commit 1f2dd4de claims 27 of 27 compared, PASS, 0 unreached. Its comparator report was written into an untracked `.m2out/` which no longer exists, so there is nothing on disk to check that claim against - measured 26 Nov 00:18 by searching for a report by name at depth <= 3 in every m2-* worktree: 0 found. The claim is NOT called wrong: this lane's committed expected-differences-core-manager.json names 24 distinct paths, which nobody records without running. But a declared-differences file names only the routes that DIFFERED and cannot say how many were compared, identical or unreached. Re-taking this lane's run AND COMMITTING its report is M2's own next item; until then this is an exemption with a reason rather than a gate that reads green on nothing."
+    }
+  ],
+  "orphanReports": [
+    {
+      "file": "docs/docs/findings/M2-coverage-artifacts-0018/m2-financial-manager-comparator-report.json",
+      "lane": "m2-financial-manager",
+      "requests": 174
+    }
+  ],
+  "takenAt": "2026-11-25T23:28:22.091Z",
+  "inputs": {
+    "repo": "C:\\dev\\sukaan-wt\\m2-coverage",
+    "ref": "HEAD",
+    "commit": "9b81d2ef95a835039375f7973c23d3a34719dc04",
+    "exemptions": "C:\\dev\\sukaan-wt\\m2-coverage\\apps\\api\\scripts\\m2\\lane-report-exemptions.json",
+    "reports": [
+      {
+        "file": "docs/docs/findings/M2-coverage-artifacts-0018/m2-financial-manager-comparator-report.json",
+        "lane": "m2-financial-manager",
+        "sha256": "5adaf5c728958ddc16b676fc644cd31be93894e59817557ecdc10e2f1a26a64b"
+      }
+    ]
+  },
+  "requireAll": false
+}

@@ -1,0 +1,1 @@
+CANNOT ANSWER (2): --honour-exemption named m2-not-a-lane and C:\dev\sukaan-wt\m2-coverage\apps\api\scripts\m2\lane-report-exemptions.json carries no reason for it (found null). The exemption is asked for BY NAME, WITH A REASON, or it is not asked for

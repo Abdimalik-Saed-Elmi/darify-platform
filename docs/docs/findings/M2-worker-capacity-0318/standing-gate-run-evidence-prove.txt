@@ -1,0 +1,18 @@
+as wanted  want pass-but-evidence-not-in-git/3  got pass-but-evidence-not-in-git/3  THE FAULT: the comparator passed, the report is on disk, and git holds nothing for the lane
+as wanted  want pass-and-backed/0  got pass-and-backed/0  THE NEGATIVE CONTROL: the same run with the report committed is a clean 0
+as wanted  want comparator-failed/1  got comparator-failed/1  a comparator FAIL is passed straight through and no evidence is demanded of it
+as wanted  want comparator-cannot-answer/2  got comparator-cannot-answer/2  a comparator that could not answer stays a 2 and is never read as a pass
+as wanted  want not-a-verdict/2  got not-a-verdict/2  a RECORDING run owes no evidence and its exit code is unchanged
+as wanted  want comparator-exit-unrecognised/127  got comparator-exit-unrecognised/127  an undocumented comparator exit code is passed through, not interpreted
+as wanted  want cannot-answer/2  got cannot-answer/2  NO GATE JSON is exit 2 and NOT a pass - unknown must never read as backed
+as wanted  want cannot-answer/2  got cannot-answer/2  gate JSON that does not parse is exit 2, not a pass
+as wanted  want pass-and-backed/0  got pass-and-backed/0  A GATE VERDICT OF FAIL OVER SOMEBODY ELSE'S LANE DOES NOT REDDEN THIS RUN
+as wanted  want pass-but-the-report-is-not-evidence/3  got pass-but-the-report-is-not-evidence/3  exit 0 with NO report on disk is refused: a pass with nothing to commit cannot be backed
+as wanted  want pass-but-the-report-is-not-evidence/3  got pass-but-the-report-is-not-evidence/3  exit 0 and a report whose own verdict is NOT PASS: the two disagree, and the report wins
+as wanted  want pass-but-the-report-is-not-evidence/3  got pass-but-the-report-is-not-evidence/3  exit 0 and a report that compared NOTHING is refused however it is stored
+as wanted  want pass-but-evidence-not-in-git/3  got pass-but-evidence-not-in-git/3  THE EXEMPTION IS NOT HONOURED HERE: an exempt unbacked lane finishing a run still exits 3
+as wanted  want lane-published-nothing/3  got lane-published-nothing/3  a run that passed while git holds NO CLAIM for its lane is refused, not silently passed
+as wanted  want lane-published-nothing/3  got lane-published-nothing/3  a gate whose lanes array is EMPTY is still an answer, and the answer is lane-published-nothing
+as wanted  want lane-published-nothing/3  got lane-published-nothing/3  THE LANE IS MATCHED BY FIELD: a row whose REASON merely mentions this lane is not its row
+
+16 of 16 as wanted
