@@ -1,0 +1,151 @@
+{
+  "probe": "prove-order-is-a-tie",
+  "verdict": "FAIL",
+  "takenAt": "2026-11-26T11:08:51.909Z",
+  "report": "C:/dev/hyg-out/cm/negative-control-report.json",
+  "cause": "the-order-of-rows-tied-on-startDate",
+  "summary": {
+    "classes": 3,
+    "members": 10,
+    "onlyTiedRowsMoved": 9,
+    "notExplained": 1,
+    "rowsNotFound": 0
+  },
+  "members": [
+    {
+      "class": "GET /api/v1/manager/owners/:ownerId /data/ownerships/(order)",
+      "key": "GET /api/v1/manager/owners/:ownerId | manager hassan.manager@hamarhomes.test: owner abdirahman.owner@hamarhomes.test | /data/ownerships/(order)",
+      "rows": 16,
+      "sameRows": true,
+      "leftHonoursOrderBy": true,
+      "rightHonoursOrderBy": true,
+      "positionsThatDiffer": 15,
+      "tiedRuns": [
+        "2025-08-01T09:00:00.000Z x16"
+      ],
+      "verdict": "ONLY TIED ROWS MOVED"
+    },
+    {
+      "class": "GET /api/v1/manager/owners/:ownerId /data/ownerships/(order)",
+      "key": "GET /api/v1/manager/owners/:ownerId | manager hassan.manager@hamarhomes.test: owner khadija.owner@hamarhomes.test | /data/ownerships/(order)",
+      "rows": 8,
+      "sameRows": true,
+      "leftHonoursOrderBy": true,
+      "rightHonoursOrderBy": true,
+      "positionsThatDiffer": 5,
+      "tiedRuns": [
+        "2026-11-01T00:00:00.000Z x2",
+        "2025-08-01T09:00:00.000Z x6"
+      ],
+      "verdict": "ONLY TIED ROWS MOVED"
+    },
+    {
+      "class": "GET /api/v1/manager/owners/:ownerId /data/ownerships/(order)",
+      "key": "GET /api/v1/manager/owners/:ownerId | manager sahra.manager@hamarhomes.test: owner abdirahman.owner@hamarhomes.test | /data/ownerships/(order)",
+      "rows": 16,
+      "sameRows": true,
+      "leftHonoursOrderBy": true,
+      "rightHonoursOrderBy": true,
+      "positionsThatDiffer": 15,
+      "tiedRuns": [
+        "2025-08-01T09:00:00.000Z x16"
+      ],
+      "verdict": "ONLY TIED ROWS MOVED"
+    },
+    {
+      "class": "GET /api/v1/manager/owners/:ownerId /data/ownerships/(order)",
+      "key": "GET /api/v1/manager/owners/:ownerId | manager sahra.manager@hamarhomes.test: owner khadija.owner@hamarhomes.test | /data/ownerships/(order)",
+      "rows": 8,
+      "sameRows": true,
+      "leftHonoursOrderBy": true,
+      "rightHonoursOrderBy": true,
+      "positionsThatDiffer": 5,
+      "tiedRuns": [
+        "2026-11-01T00:00:00.000Z x2",
+        "2025-08-01T09:00:00.000Z x6"
+      ],
+      "verdict": "ONLY TIED ROWS MOVED"
+    },
+    {
+      "class": "GET /api/v1/manager/owners/:ownerId/ledger /data/ownerships/(order)",
+      "key": "GET /api/v1/manager/owners/:ownerId/ledger | manager hassan.manager@hamarhomes.test: ledger of owner abdirahman.owner@hamarhomes.test | /data/ownerships/(order)",
+      "rows": 16,
+      "sameRows": true,
+      "leftHonoursOrderBy": true,
+      "rightHonoursOrderBy": true,
+      "positionsThatDiffer": 15,
+      "tiedRuns": [
+        "2025-08-01T09:00:00.000Z x16"
+      ],
+      "verdict": "ONLY TIED ROWS MOVED"
+    },
+    {
+      "class": "GET /api/v1/manager/owners/:ownerId/ledger /data/ownerships/(order)",
+      "key": "GET /api/v1/manager/owners/:ownerId/ledger | manager hassan.manager@hamarhomes.test: ledger of owner khadija.owner@hamarhomes.test | /data/ownerships/(order)",
+      "rows": 8,
+      "sameRows": true,
+      "leftHonoursOrderBy": true,
+      "rightHonoursOrderBy": true,
+      "positionsThatDiffer": 5,
+      "tiedRuns": [
+        "2026-11-01T00:00:00.000Z x2",
+        "2025-08-01T09:00:00.000Z x6"
+      ],
+      "verdict": "ONLY TIED ROWS MOVED"
+    },
+    {
+      "class": "GET /api/v1/manager/owners/:ownerId/ledger /data/ownerships/(order)",
+      "key": "GET /api/v1/manager/owners/:ownerId/ledger | manager sahra.manager@hamarhomes.test: ledger of owner abdirahman.owner@hamarhomes.test | /data/ownerships/(order)",
+      "rows": 16,
+      "sameRows": true,
+      "leftHonoursOrderBy": true,
+      "rightHonoursOrderBy": true,
+      "positionsThatDiffer": 15,
+      "tiedRuns": [
+        "2025-08-01T09:00:00.000Z x16"
+      ],
+      "verdict": "ONLY TIED ROWS MOVED"
+    },
+    {
+      "class": "GET /api/v1/manager/owners/:ownerId/ledger /data/ownerships/(order)",
+      "key": "GET /api/v1/manager/owners/:ownerId/ledger | manager sahra.manager@hamarhomes.test: ledger of owner khadija.owner@hamarhomes.test | /data/ownerships/(order)",
+      "rows": 8,
+      "sameRows": true,
+      "leftHonoursOrderBy": true,
+      "rightHonoursOrderBy": true,
+      "positionsThatDiffer": 5,
+      "tiedRuns": [
+        "2026-11-01T00:00:00.000Z x2",
+        "2025-08-01T09:00:00.000Z x6"
+      ],
+      "verdict": "ONLY TIED ROWS MOVED"
+    },
+    {
+      "class": "GET /api/v1/property-owner/units /data/(order)",
+      "key": "GET /api/v1/property-owner/units | owner abdirahman.owner@hamarhomes.test: his own units | /data/(order)",
+      "rows": 16,
+      "sameRows": true,
+      "leftHonoursOrderBy": true,
+      "rightHonoursOrderBy": true,
+      "positionsThatDiffer": 15,
+      "tiedRuns": [
+        "2025-08-01T09:00:00.000Z x16"
+      ],
+      "verdict": "ONLY TIED ROWS MOVED"
+    },
+    {
+      "class": "GET /api/v1/property-owner/units /data/(order)",
+      "key": "GET /api/v1/property-owner/units | owner khadija.owner@hamarhomes.test: his own units | /data/(order)",
+      "rows": 8,
+      "sameRows": true,
+      "leftHonoursOrderBy": true,
+      "rightHonoursOrderBy": false,
+      "positionsThatDiffer": 6,
+      "tiedRuns": [
+        "2026-11-01T00:00:00.000Z x2",
+        "2025-08-01T09:00:00.000Z x6"
+      ],
+      "verdict": "NOT EXPLAINED BY THE TIE"
+    }
+  ]
+}

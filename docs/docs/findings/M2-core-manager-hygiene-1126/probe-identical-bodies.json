@@ -1,0 +1,52 @@
+{
+  "probe": "probe-identical-bodies-as-principal",
+  "verdict": "ANSWERED",
+  "statusesDisagreeingWithTheJudgedPass": 0,
+  "identicalRoutes": 4,
+  "answered": 3,
+  "empty": 1,
+  "matchedError": 0,
+  "rows": [
+    {
+      "route": "/api/v1/manager/owners",
+      "kind": "ANSWERED",
+      "requests": 2,
+      "bothSides2xx": 2,
+      "bothSides2xxWithRecords": 2,
+      "statuses": [
+        "200/200"
+      ]
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/summary",
+      "kind": "ANSWERED",
+      "requests": 14,
+      "bothSides2xx": 14,
+      "bothSides2xxWithRecords": 6,
+      "statuses": [
+        "200/200"
+      ]
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/units",
+      "kind": "ANSWERED",
+      "requests": 14,
+      "bothSides2xx": 14,
+      "bothSides2xxWithRecords": 6,
+      "statuses": [
+        "200/200"
+      ]
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "kind": "EMPTY",
+      "requests": 42,
+      "bothSides2xx": 4,
+      "bothSides2xxWithRecords": 0,
+      "statuses": [
+        "500/500",
+        "200/200"
+      ]
+    }
+  ]
+}

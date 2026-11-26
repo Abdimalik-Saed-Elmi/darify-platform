@@ -1,0 +1,5 @@
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: PASS (1049 difference(s), every one declared by name AND content)
+exit code: 0  (the report's verdict field says PASS; the two channels agree by construction and the gate asserts it)
+comparator exit code: 0  (report: C:\dev\hyg-out\cm\run1\comparator-report.json)

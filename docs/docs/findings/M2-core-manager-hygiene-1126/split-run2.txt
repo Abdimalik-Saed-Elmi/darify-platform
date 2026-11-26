@@ -1,0 +1,36 @@
+{
+ "verdict": "PASS",
+ "takenAt": "2026-11-26T11:11:51.280Z",
+ "mongo": "m2_core_manager_mongo_hyg@127.0.0.1:27233",
+ "pg": "m2_core_manager_pg_hyg1126",
+ "routes": 27,
+ "comparisons": 400,
+ "coverageOk": true,
+ "unplanned": 0,
+ "foreign": 0,
+ "differences": 1049,
+ "unexpected": 0,
+ "stale": 0,
+ "changed": 0,
+ "unhashed": 0,
+ "classesChanged": 0,
+ "classesStale": 0,
+ "staleRules": 0,
+ "money": {
+  "comparedExactly": true,
+  "epsilonUsed": false
+ },
+ "identical": 4,
+ "declared": 23,
+ "unreached": 0,
+ "mongo200_pg500": 3
+}
+IDENTICAL:
+  /api/v1/manager/owners  [200/200]
+  /api/v1/manager/owners/:ownerId/summary  [200/200]
+  /api/v1/manager/owners/:ownerId/units  [200/200]
+  /api/v1/manager/units/:unitId/fee-settings  [500/500 200/200]
+200-on-mongo / 5xx-on-pg:
+  /api/v1/manager/buildings/:buildingId/report  [200/500]
+  /api/v1/manager/units-of-measure  [200/500]
+  /api/v1/utility/my-companies  [200/500]
