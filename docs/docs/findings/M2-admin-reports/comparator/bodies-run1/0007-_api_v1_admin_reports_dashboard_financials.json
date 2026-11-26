@@ -1,0 +1,89 @@
+{
+ "route": "/api/v1/admin/reports/dashboard-financials",
+ "name": "dashboard financials, year 2026, building Hodan Towers",
+ "left": {
+  "url": "/api/v1/admin/reports/dashboard-financials?periodMode=year&year=2026&buildingId=6afd5936cb73743928a01e2e",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rentCollectedMTD": 27180.8,
+    "rentPortionCollected": 18060,
+    "depositPortionCollected": 6630,
+    "waterPortionCollected": 333,
+    "electricityPortionCollected": 2042.8,
+    "wastePortionCollected": 115,
+    "utilityUsage": [],
+    "expensesInPeriod": 795,
+    "rentExpectedMTD": 28961,
+    "collectionRateMTD": 0.9385,
+    "outstanding": 1780.2,
+    "overdueCount": 14,
+    "overdueAmount": 6500.2,
+    "incomeLast12Months": [
+     {
+      "month": "2025-12",
+      "total": 0
+     },
+     {
+      "month": "2026-01",
+      "total": 0
+     },
+     {
+      "month": "2026-02",
+      "total": 0
+     },
+     {
+      "month": "2026-03",
+      "total": 0
+     },
+     {
+      "month": "2026-04",
+      "total": 0
+     },
+     {
+      "month": "2026-05",
+      "total": 0
+     },
+     {
+      "month": "2026-06",
+      "total": 0
+     },
+     {
+      "month": "2026-07",
+      "total": 0
+     },
+     {
+      "month": "2026-08",
+      "total": 12300
+     },
+     {
+      "month": "2026-09",
+      "total": 8465
+     },
+     {
+      "month": "2026-10",
+      "total": 6415.8
+     },
+     {
+      "month": "2026-11",
+      "total": 0
+     },
+     {
+      "month": "2026-12",
+      "total": 0
+     }
+    ],
+    "incomeLast12Total": 27180.8
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/dashboard-financials?periodMode=year&year=2026&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

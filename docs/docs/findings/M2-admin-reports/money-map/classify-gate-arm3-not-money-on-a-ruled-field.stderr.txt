@@ -1,0 +1,4 @@
+UNCLASSIFIED numeric pointer (not a ruled field, not declared computed money, not declared not money): /api/v1/admin/reports/dashboard-financials /data/collectionRateMTD (sample 0.9267 0.7537 1 0.8899)
+UNCLASSIFIED numeric pointer (not a ruled field, not declared computed money, not declared not money): /api/v1/admin/reports/dashboard-financials /data/overdueCount (sample 33 0 11 14)
+CONTRADICTED declaration (the leaf key `amount` is a ruled field, so the derivation already tags it): /api/v1/admin/reports/expenses /data/rows/[]/amount
+REFUSING to write the money map: 3 problem(s) over 191 numeric and 0 money-looking string pointer(s)

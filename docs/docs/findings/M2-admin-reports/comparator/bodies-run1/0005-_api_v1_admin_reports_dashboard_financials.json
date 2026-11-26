@@ -1,0 +1,89 @@
+{
+ "route": "/api/v1/admin/reports/dashboard-financials",
+ "name": "dashboard financials, year 2026, building Afgooye Homes",
+ "left": {
+  "url": "/api/v1/admin/reports/dashboard-financials?periodMode=year&year=2026&buildingId=6b0323b5616ad62493fb7857",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rentCollectedMTD": 2605,
+    "rentPortionCollected": 650,
+    "depositPortionCollected": 50,
+    "waterPortionCollected": 1500,
+    "electricityPortionCollected": 400,
+    "wastePortionCollected": 5,
+    "utilityUsage": [],
+    "expensesInPeriod": 0,
+    "rentExpectedMTD": 2605,
+    "collectionRateMTD": 1,
+    "outstanding": 0,
+    "overdueCount": 0,
+    "overdueAmount": 0,
+    "incomeLast12Months": [
+     {
+      "month": "2025-12",
+      "total": 0
+     },
+     {
+      "month": "2026-01",
+      "total": 0
+     },
+     {
+      "month": "2026-02",
+      "total": 0
+     },
+     {
+      "month": "2026-03",
+      "total": 0
+     },
+     {
+      "month": "2026-04",
+      "total": 0
+     },
+     {
+      "month": "2026-05",
+      "total": 0
+     },
+     {
+      "month": "2026-06",
+      "total": 0
+     },
+     {
+      "month": "2026-07",
+      "total": 0
+     },
+     {
+      "month": "2026-08",
+      "total": 0
+     },
+     {
+      "month": "2026-09",
+      "total": 0
+     },
+     {
+      "month": "2026-10",
+      "total": 0
+     },
+     {
+      "month": "2026-11",
+      "total": 2605
+     },
+     {
+      "month": "2026-12",
+      "total": 0
+     }
+    ],
+    "incomeLast12Total": 2605
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/dashboard-financials?periodMode=year&year=2026&buildingId=cetgmdvv6s2hi923ngz6oefky",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

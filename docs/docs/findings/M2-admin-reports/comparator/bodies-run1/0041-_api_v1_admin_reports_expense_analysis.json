@@ -1,0 +1,36 @@
+{
+ "route": "/api/v1/admin/reports/expense-analysis",
+ "name": "expense-analysis, September only",
+ "left": {
+  "url": "/api/v1/admin/reports/expense-analysis?from=2026-09-01&to=2026-09-30",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "byCategory": [],
+    "byMonth": [
+     {
+      "month": "2026-09",
+      "total": 0
+     }
+    ],
+    "byBuilding": [],
+    "grandTotal": 0
+   },
+   "meta": {
+    "range": {
+     "from": "2026-09-01T00:00:00.000Z",
+     "to": "2026-09-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/expense-analysis?from=2026-09-01&to=2026-09-30",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

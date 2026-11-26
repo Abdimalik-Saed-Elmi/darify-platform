@@ -1,0 +1,150 @@
+{
+ "route": "/api/v1/admin/reports/tenant-statement",
+ "name": "tenant statement of tenant 6afd593ccb73743928a020bb",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a020bb",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593ccb73743928a020bb",
+     "displayName": "Mohamud Ali Hassan"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 1510.9,
+    "totalCredit": 1510.9,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000023",
+      "debit": 640,
+      "credit": 0,
+      "balance": 640
+     },
+     {
+      "date": "2026-08-07T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00023",
+      "debit": 0,
+      "credit": 640,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000051",
+      "debit": 433.3,
+      "credit": 0,
+      "balance": 433.3
+     },
+     {
+      "date": "2026-09-07T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00050",
+      "debit": 0,
+      "credit": 433.3,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000083",
+      "debit": 437.6,
+      "credit": 0,
+      "balance": 437.6
+     },
+     {
+      "date": "2026-10-07T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00080",
+      "debit": 0,
+      "credit": 437.6,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=c085gdqgykwqwxbyjx2khlw06",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "c085gdqgykwqwxbyjx2khlw06",
+     "displayName": "Mohamud Ali Hassan"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 1510.9,
+    "totalCredit": 1510.9,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000023",
+      "debit": 640,
+      "credit": 0,
+      "balance": 640
+     },
+     {
+      "date": "2026-08-07T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00023",
+      "debit": 0,
+      "credit": 640,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000051",
+      "debit": 433.3,
+      "credit": 0,
+      "balance": 433.3
+     },
+     {
+      "date": "2026-09-07T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00050",
+      "debit": 0,
+      "credit": 433.3,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000083",
+      "debit": 437.6,
+      "credit": 0,
+      "balance": 437.6
+     },
+     {
+      "date": "2026-10-07T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00080",
+      "debit": 0,
+      "credit": 437.6,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

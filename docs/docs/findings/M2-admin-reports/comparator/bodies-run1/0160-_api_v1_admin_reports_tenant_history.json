@@ -1,0 +1,112 @@
+{
+ "route": "/api/v1/admin/reports/tenant-history",
+ "name": "tenant history of tenant 6afd594ccb73743928a023a5",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd594ccb73743928a023a5",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd594ccb73743928a023a5",
+     "displayName": "Ilyas Mohamed Nur",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 1346.4,
+    "totalPaid": 1346.4,
+    "leases": [
+     {
+      "id": "6afd594ccb73743928a023a6",
+      "contractNumber": "HH-2026-032",
+      "unit": "202",
+      "building": "Waberi Heights",
+      "startDate": "2026-09-01T00:00:00.000Z",
+      "endDate": "2027-08-31T00:00:00.000Z",
+      "rentAmount": 400,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "6afd5988cb73743928a02a6a",
+      "amount": 546.4,
+      "paidAt": "2026-10-04T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00089",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd5963cb73743928a02655",
+      "amount": 800,
+      "paidAt": "2026-09-04T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00059",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cnswzc9lcqg3li71gxvirve0t",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "cnswzc9lcqg3li71gxvirve0t",
+     "displayName": "Ilyas Mohamed Nur",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 1346.4,
+    "totalPaid": 1346.4,
+    "leases": [
+     {
+      "id": "ciw9385sa1222th8fvj42cjsp",
+      "contractNumber": "HH-2026-032",
+      "unit": "202",
+      "building": "Waberi Heights",
+      "startDate": "2026-09-01T00:00:00.000Z",
+      "endDate": "2027-08-31T00:00:00.000Z",
+      "rentAmount": 400,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "clod8ucbyilbf65kd7k6wksy3",
+      "amount": 546.4,
+      "paidAt": "2026-10-04T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00089",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "c4e7tl40j08sm7abfe45qqr03",
+      "amount": 800,
+      "paidAt": "2026-09-04T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00059",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

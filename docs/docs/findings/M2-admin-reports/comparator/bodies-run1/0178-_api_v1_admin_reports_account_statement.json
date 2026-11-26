@@ -1,0 +1,20 @@
+{
+ "route": "/api/v1/admin/reports/account-statement",
+ "name": "account statement with no accountId",
+ "left": {
+  "url": "/api/v1/admin/reports/account-statement?from=2026-07-01&to=2026-11-30",
+  "status": 400,
+  "body": {
+   "success": false,
+   "error": "accountId is required"
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/account-statement?from=2026-07-01&to=2026-11-30",
+  "status": 400,
+  "body": {
+   "success": false,
+   "error": "accountId is required"
+  }
+ }
+}

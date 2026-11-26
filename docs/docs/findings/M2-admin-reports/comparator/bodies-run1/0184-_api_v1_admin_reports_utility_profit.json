@@ -1,0 +1,151 @@
+{
+ "route": "/api/v1/admin/reports/utility-profit",
+ "name": "utility profit, 2026-06 to 2026-11, ELECTRICITY",
+ "left": {
+  "url": "/api/v1/admin/reports/utility-profit?fromMonth=2026-06&toMonth=2026-11&utilityType=ELECTRICITY",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rows": [
+     {
+      "buildingId": "6b0323b5616ad62493fb7857",
+      "buildingName": "Afgooye Homes",
+      "month": "2026-10",
+      "utilityType": "ELECTRICITY",
+      "metered": true,
+      "unitLabel": "kWh",
+      "bought": 0,
+      "billed": 1000,
+      "lost": null,
+      "lostPct": null,
+      "cost": 0,
+      "income": 400,
+      "profit": 400,
+      "billCount": 0,
+      "chargeCount": 1
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "month": "2026-09",
+      "utilityType": "ELECTRICITY",
+      "metered": true,
+      "unitLabel": "kWh",
+      "bought": 2625,
+      "billed": 2476,
+      "lost": 149,
+      "lostPct": 5.68,
+      "cost": 787.5,
+      "income": 990.4,
+      "profit": 202.9,
+      "billCount": 1,
+      "chargeCount": 10
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "month": "2026-09",
+      "utilityType": "ELECTRICITY",
+      "metered": true,
+      "unitLabel": "kWh",
+      "bought": 3392,
+      "billed": 3200,
+      "lost": 192,
+      "lostPct": 5.66,
+      "cost": 1017.6,
+      "income": 1280,
+      "profit": 262.4,
+      "billCount": 1,
+      "chargeCount": 14
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "month": "2026-09",
+      "utilityType": "ELECTRICITY",
+      "metered": true,
+      "unitLabel": "kWh",
+      "bought": 2069,
+      "billed": 1952,
+      "lost": 117,
+      "lostPct": 5.65,
+      "cost": 620.7,
+      "income": 780.8,
+      "profit": 160.1,
+      "billCount": 1,
+      "chargeCount": 8
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "month": "2026-08",
+      "utilityType": "ELECTRICITY",
+      "metered": true,
+      "unitLabel": "kWh",
+      "bought": 2220,
+      "billed": 2094,
+      "lost": 126,
+      "lostPct": 5.68,
+      "cost": 666,
+      "income": 837.6,
+      "profit": 171.6,
+      "billCount": 1,
+      "chargeCount": 8
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "month": "2026-08",
+      "utilityType": "ELECTRICITY",
+      "metered": true,
+      "unitLabel": "kWh",
+      "bought": 2942,
+      "billed": 2775,
+      "lost": 167,
+      "lostPct": 5.68,
+      "cost": 882.6,
+      "income": 1110,
+      "profit": 227.4,
+      "billCount": 1,
+      "chargeCount": 13
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "month": "2026-08",
+      "utilityType": "ELECTRICITY",
+      "metered": true,
+      "unitLabel": "kWh",
+      "bought": 1682,
+      "billed": 1587,
+      "lost": 95,
+      "lostPct": 5.65,
+      "cost": 504.6,
+      "income": 634.8,
+      "profit": 130.2,
+      "billCount": 1,
+      "chargeCount": 7
+     }
+    ],
+    "totals": {
+     "cost": 4479,
+     "income": 6033.6,
+     "profit": 1554.6
+    },
+    "range": {
+     "fromMonth": "2026-06",
+     "toMonth": "2026-11"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/utility-profit?fromMonth=2026-06&toMonth=2026-11&utilityType=ELECTRICITY",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

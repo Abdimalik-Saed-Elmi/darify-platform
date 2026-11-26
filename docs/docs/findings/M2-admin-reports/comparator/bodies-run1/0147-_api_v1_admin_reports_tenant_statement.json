@@ -1,0 +1,150 @@
+{
+ "route": "/api/v1/admin/reports/tenant-statement",
+ "name": "tenant statement of tenant 6afd593ccb73743928a020db",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a020db",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593ccb73743928a020db",
+     "displayName": "Hassan Yusuf Mohamed"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 1545.7,
+    "totalCredit": 1545.7,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000025",
+      "debit": 640,
+      "credit": 0,
+      "balance": 640
+     },
+     {
+      "date": "2026-08-03T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00025",
+      "debit": 0,
+      "credit": 640,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000053",
+      "debit": 450.7,
+      "credit": 0,
+      "balance": 450.7
+     },
+     {
+      "date": "2026-09-03T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00052",
+      "debit": 0,
+      "credit": 450.7,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000085",
+      "debit": 455,
+      "credit": 0,
+      "balance": 455
+     },
+     {
+      "date": "2026-10-03T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00082",
+      "debit": 0,
+      "credit": 455,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=cjyoz7jfb3tvqe6bzmitufcw4",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "cjyoz7jfb3tvqe6bzmitufcw4",
+     "displayName": "Hassan Yusuf Mohamed"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 1545.7,
+    "totalCredit": 1545.7,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000025",
+      "debit": 640,
+      "credit": 0,
+      "balance": 640
+     },
+     {
+      "date": "2026-08-03T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00025",
+      "debit": 0,
+      "credit": 640,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000053",
+      "debit": 450.7,
+      "credit": 0,
+      "balance": 450.7
+     },
+     {
+      "date": "2026-09-03T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00052",
+      "debit": 0,
+      "credit": 450.7,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000085",
+      "debit": 455,
+      "credit": 0,
+      "balance": 455
+     },
+     {
+      "date": "2026-10-03T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00082",
+      "debit": 0,
+      "credit": 455,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

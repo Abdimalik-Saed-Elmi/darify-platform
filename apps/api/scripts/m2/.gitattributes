@@ -27,3 +27,11 @@ plan-fixture-models.mjs               text eol=lf
 probe-identical-bodies.mjs            text eol=lf
 prove-load-order.mjs                  text eol=lf
 prove-route-table-is-the-inventory.mjs text eol=lf
+
+# M2 worker `m2-admin-reports`: the files this worker ADDS, pinned by name for the same reason.
+run-admin-reports.sh                  text eol=lf
+run-comparator-admin-reports.sh       text eol=lf
+plant-admin-reports.sh                text eol=lf
+measure-both-sides.mjs                text eol=lf
+model-closure.mjs                     text eol=lf
+classify-admin-reports.mjs            text eol=lf

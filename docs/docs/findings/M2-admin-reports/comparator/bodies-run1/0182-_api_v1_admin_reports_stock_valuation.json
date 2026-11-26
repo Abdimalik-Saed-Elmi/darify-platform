@@ -1,0 +1,213 @@
+{
+ "route": "/api/v1/admin/reports/stock-valuation",
+ "name": "stock valuation as of 2026-08-31, ALL",
+ "left": {
+  "url": "/api/v1/admin/reports/stock-valuation?asOf=2026-08-31&kind=ALL",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "asOf": "2026-08-31T21:00:00.996Z",
+    "items": [
+     {
+      "kind": "SUPPLY",
+      "itemId": "6afd593acb73743928a01f43",
+      "name": "Floor cleaner 5 L",
+      "unitName": "piece",
+      "categoryName": "Cleaning",
+      "quantity": 10,
+      "value": 60,
+      "costMissingQuantity": 0,
+      "batches": [
+       {
+        "batchId": "6afd593acb73743928a01f44",
+        "source": "OPENING",
+        "receivedAt": "2026-07-28T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": null,
+        "quantityLeft": 10,
+        "costPerUnit": 6,
+        "costMissing": false,
+        "value": 60
+       }
+      ]
+     },
+     {
+      "kind": "SUPPLY",
+      "itemId": "6afd5939cb73743928a01f3f",
+      "name": "LED bulb 12W",
+      "unitName": "piece",
+      "categoryName": "Electrical",
+      "quantity": 64,
+      "value": 96,
+      "costMissingQuantity": 0,
+      "batches": [
+       {
+        "batchId": "6afd5939cb73743928a01f40",
+        "source": "OPENING",
+        "receivedAt": "2026-07-28T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": null,
+        "quantityLeft": 34,
+        "costPerUnit": 1.5,
+        "costMissing": false,
+        "value": 51
+       },
+       {
+        "batchId": "6afd5948f58987cef2a92cdd",
+        "source": "STOCK_IN",
+        "receivedAt": "2026-08-10T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": "Bakaara Hardware Store",
+        "quantityLeft": 30,
+        "costPerUnit": 1.5,
+        "costMissing": false,
+        "value": 45
+       }
+      ]
+     },
+     {
+      "kind": "SUPPLY",
+      "itemId": "6afd5939cb73743928a01f41",
+      "name": "PVC pipe 1/2 inch (3 m)",
+      "unitName": "piece",
+      "categoryName": "Plumbing",
+      "quantity": 20,
+      "value": 60,
+      "costMissingQuantity": 0,
+      "batches": [
+       {
+        "batchId": "6afd5939cb73743928a01f42",
+        "source": "OPENING",
+        "receivedAt": "2026-07-28T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": null,
+        "quantityLeft": 20,
+        "costPerUnit": 3,
+        "costMissing": false,
+        "value": 60
+       }
+      ]
+     },
+     {
+      "kind": "SHOP_PRODUCT",
+      "itemId": "6afd593acb73743928a01f4b",
+      "name": "Cooking oil 3 L",
+      "unitName": "piece",
+      "categoryName": "Groceries",
+      "quantity": 14,
+      "value": 70,
+      "costMissingQuantity": 0,
+      "batches": [
+       {
+        "batchId": "6afd593acb73743928a01f4c",
+        "source": "OPENING",
+        "receivedAt": "2026-07-28T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": null,
+        "quantityLeft": 14,
+        "costPerUnit": 5,
+        "costMissing": false,
+        "value": 70
+       }
+      ]
+     },
+     {
+      "kind": "SHOP_PRODUCT",
+      "itemId": "6afd593acb73743928a01f47",
+      "name": "Drinking water 1.5 L",
+      "unitName": "piece",
+      "categoryName": "Drinks",
+      "quantity": 114,
+      "value": 45.6,
+      "costMissingQuantity": 0,
+      "batches": [
+       {
+        "batchId": "6afd593acb73743928a01f48",
+        "source": "OPENING",
+        "receivedAt": "2026-07-28T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": null,
+        "quantityLeft": 114,
+        "costPerUnit": 0.4,
+        "costMissing": false,
+        "value": 45.6
+       }
+      ]
+     },
+     {
+      "kind": "SHOP_PRODUCT",
+      "itemId": "6afd593acb73743928a01f49",
+      "name": "Rice 5 kg",
+      "unitName": "piece",
+      "categoryName": "Groceries",
+      "quantity": 18,
+      "value": 117,
+      "costMissingQuantity": 0,
+      "batches": [
+       {
+        "batchId": "6afd593acb73743928a01f4a",
+        "source": "OPENING",
+        "receivedAt": "2026-07-28T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": null,
+        "quantityLeft": 18,
+        "costPerUnit": 6.5,
+        "costMissing": false,
+        "value": 117
+       }
+      ]
+     },
+     {
+      "kind": "SHOP_PRODUCT",
+      "itemId": "6afd593acb73743928a01f4d",
+      "name": "Sugar 2 kg",
+      "unitName": "piece",
+      "categoryName": "Groceries",
+      "quantity": 30,
+      "value": 60,
+      "costMissingQuantity": 0,
+      "batches": [
+       {
+        "batchId": "6afd593acb73743928a01f4e",
+        "source": "OPENING",
+        "receivedAt": "2026-07-28T09:00:00.000Z",
+        "expiresAt": null,
+        "supplierName": null,
+        "quantityLeft": 30,
+        "costPerUnit": 2,
+        "costMissing": false,
+        "value": 60
+       }
+      ]
+     }
+    ],
+    "totals": {
+     "value": 508.6,
+     "itemCount": 7,
+     "batchCount": 8,
+     "costMissingQuantity": 0,
+     "byKind": {
+      "SUPPLY": 216,
+      "SHOP_PRODUCT": 292.6
+     }
+    }
+   },
+   "meta": {
+    "asOf": "2026-08-31T21:00:00.996Z",
+    "kinds": [
+     "SUPPLY",
+     "SHOP_PRODUCT"
+    ]
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/stock-valuation?asOf=2026-08-31&kind=ALL",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

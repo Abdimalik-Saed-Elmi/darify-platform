@@ -1,0 +1,89 @@
+{
+ "route": "/api/v1/admin/reports/dashboard-financials",
+ "name": "dashboard financials, year 2026, building Bakara Plaza",
+ "left": {
+  "url": "/api/v1/admin/reports/dashboard-financials?periodMode=year&year=2026&buildingId=6afd5936cb73743928a01e2f",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rentCollectedMTD": 17889.5,
+    "rentPortionCollected": 11655,
+    "depositPortionCollected": 4740,
+    "waterPortionCollected": 115.5,
+    "electricityPortionCollected": 1314,
+    "wastePortionCollected": 65,
+    "utilityUsage": [],
+    "expensesInPeriod": 770,
+    "rentExpectedMTD": 20103.5,
+    "collectionRateMTD": 0.8899,
+    "outstanding": 2214,
+    "overdueCount": 11,
+    "overdueAmount": 5024,
+    "incomeLast12Months": [
+     {
+      "month": "2025-12",
+      "total": 0
+     },
+     {
+      "month": "2026-01",
+      "total": 0
+     },
+     {
+      "month": "2026-02",
+      "total": 0
+     },
+     {
+      "month": "2026-03",
+      "total": 0
+     },
+     {
+      "month": "2026-04",
+      "total": 0
+     },
+     {
+      "month": "2026-05",
+      "total": 0
+     },
+     {
+      "month": "2026-06",
+      "total": 0
+     },
+     {
+      "month": "2026-07",
+      "total": 0
+     },
+     {
+      "month": "2026-08",
+      "total": 7640
+     },
+     {
+      "month": "2026-09",
+      "total": 6260.9
+     },
+     {
+      "month": "2026-10",
+      "total": 3988.6
+     },
+     {
+      "month": "2026-11",
+      "total": 0
+     },
+     {
+      "month": "2026-12",
+      "total": 0
+     }
+    ],
+    "incomeLast12Total": 17889.5
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/dashboard-financials?periodMode=year&year=2026&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

@@ -1,0 +1,112 @@
+{
+ "route": "/api/v1/admin/reports/tenant-history",
+ "name": "tenant history of tenant 6afd594bcb73743928a02375",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd594bcb73743928a02375",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd594bcb73743928a02375",
+     "displayName": "Ifrah Osman Dahir",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 324.1,
+    "totalInvoiced": 1460.1,
+    "totalPaid": 1136,
+    "leases": [
+     {
+      "id": "6afd594bcb73743928a02376",
+      "contractNumber": "HH-2026-029",
+      "unit": "201",
+      "building": "Bakara Plaza",
+      "startDate": "2026-09-01T00:00:00.000Z",
+      "endDate": "2027-08-31T00:00:00.000Z",
+      "rentAmount": 460,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "6afd5987cb73743928a02a44",
+      "amount": 216,
+      "paidAt": "2026-10-07T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00086",
+      "paymentMethod": "Cash",
+      "status": "PARTIAL"
+     },
+     {
+      "id": "6afd5962cb73743928a02637",
+      "amount": 920,
+      "paidAt": "2026-09-07T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00056",
+      "paymentMethod": "Cash",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cswvxinnaof00ixy0kau913ot",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "cswvxinnaof00ixy0kau913ot",
+     "displayName": "Ifrah Osman Dahir",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 324.1,
+    "totalInvoiced": 1460.1,
+    "totalPaid": 1136,
+    "leases": [
+     {
+      "id": "cttcc9wz9hz5oaqbtbp403bsk",
+      "contractNumber": "HH-2026-029",
+      "unit": "201",
+      "building": "Bakara Plaza",
+      "startDate": "2026-09-01T00:00:00.000Z",
+      "endDate": "2027-08-31T00:00:00.000Z",
+      "rentAmount": 460,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "ces3cxbab5m2nueo6jts3g4hk",
+      "amount": 216,
+      "paidAt": "2026-10-07T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00086",
+      "paymentMethod": "Cash",
+      "status": "PARTIAL"
+     },
+     {
+      "id": "cnpn2fy3v1gpwkob0ow7gmcvn",
+      "amount": 920,
+      "paidAt": "2026-09-07T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00056",
+      "paymentMethod": "Cash",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

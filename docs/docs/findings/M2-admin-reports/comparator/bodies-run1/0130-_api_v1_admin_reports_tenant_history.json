@@ -1,0 +1,128 @@
+{
+ "route": "/api/v1/admin/reports/tenant-history",
+ "name": "tenant history of tenant 6afd593bcb73743928a0205b",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a0205b",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593bcb73743928a0205b",
+     "displayName": "Ayaan Abdi Mohamud",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 2416.8,
+    "totalPaid": 2416.8,
+    "leases": [
+     {
+      "id": "6afd593bcb73743928a0205c",
+      "contractNumber": "HH-2026-017",
+      "unit": "G03",
+      "building": "Bakara Plaza",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 550,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "6afd597fcb73743928a029b9",
+      "amount": 659.8,
+      "paidAt": "2026-10-07T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00075",
+      "paymentMethod": "Cash",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd595ccb73743928a025a3",
+      "amount": 657,
+      "paidAt": "2026-09-07T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00044",
+      "paymentMethod": "Cash",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd5942cb73743928a02249",
+      "amount": 1100,
+      "paidAt": "2026-08-07T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00017",
+      "paymentMethod": "Cash",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cwjqtlzefok7hfyu3mnzewrmr",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "cwjqtlzefok7hfyu3mnzewrmr",
+     "displayName": "Ayaan Abdi Mohamud",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 2416.8,
+    "totalPaid": 2416.8,
+    "leases": [
+     {
+      "id": "cyqa305e6rscoryo3gehw3bem",
+      "contractNumber": "HH-2026-017",
+      "unit": "G03",
+      "building": "Bakara Plaza",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 550,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "c6eyeipmg9071loc3mmlzzf7j",
+      "amount": 659.8,
+      "paidAt": "2026-10-07T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00075",
+      "paymentMethod": "Cash",
+      "status": "PAID"
+     },
+     {
+      "id": "coh5aqk50jslxzfovskwml094",
+      "amount": 657,
+      "paidAt": "2026-09-07T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00044",
+      "paymentMethod": "Cash",
+      "status": "PAID"
+     },
+     {
+      "id": "c5ra6b54o87f788xp9ztf4wyf",
+      "amount": 1100,
+      "paidAt": "2026-08-07T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00017",
+      "paymentMethod": "Cash",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

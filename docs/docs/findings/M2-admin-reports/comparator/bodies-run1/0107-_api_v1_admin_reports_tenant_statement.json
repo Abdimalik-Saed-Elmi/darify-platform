@@ -1,0 +1,198 @@
+{
+ "route": "/api/v1/admin/reports/tenant-statement",
+ "name": "tenant statement of tenant 6afd593acb73743928a01f9b",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593acb73743928a01f9b",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593acb73743928a01f9b",
+     "displayName": "Sahra Mohamed Osman"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 4796.1,
+    "totalCredit": 4796.1,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000005",
+      "debit": 960,
+      "credit": 0,
+      "balance": 960
+     },
+     {
+      "date": "2026-08-07T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00005",
+      "debit": 0,
+      "credit": 960,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000033",
+      "debit": 613.4,
+      "credit": 0,
+      "balance": 613.4
+     },
+     {
+      "date": "2026-09-07T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00033",
+      "debit": 0,
+      "credit": 306,
+      "balance": 307.4
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000065",
+      "debit": 617.7,
+      "credit": 0,
+      "balance": 925.1
+     },
+     {
+      "date": "2026-10-04T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00063",
+      "debit": 0,
+      "credit": 307.4,
+      "balance": 617.7
+     },
+     {
+      "date": "2026-10-07T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00064",
+      "debit": 0,
+      "credit": 617.7,
+      "balance": 0
+     },
+     {
+      "date": "2026-11-22T00:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00090",
+      "debit": 0,
+      "credit": 2605,
+      "balance": -2605
+     },
+     {
+      "date": "2026-11-22T17:26:54.501Z",
+      "description": "Bulk-generated invoice",
+      "reference": "INV-26-000093",
+      "debit": 2605,
+      "credit": 0,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=cjqgbfd3z5p4om7k5uamhu3t9",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "cjqgbfd3z5p4om7k5uamhu3t9",
+     "displayName": "Sahra Mohamed Osman"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 4796.1,
+    "totalCredit": 4796.1,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000005",
+      "debit": 960,
+      "credit": 0,
+      "balance": 960
+     },
+     {
+      "date": "2026-08-07T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00005",
+      "debit": 0,
+      "credit": 960,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000033",
+      "debit": 613.4,
+      "credit": 0,
+      "balance": 613.4
+     },
+     {
+      "date": "2026-09-07T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00033",
+      "debit": 0,
+      "credit": 306,
+      "balance": 307.4
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000065",
+      "debit": 617.7,
+      "credit": 0,
+      "balance": 925.1
+     },
+     {
+      "date": "2026-10-04T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00063",
+      "debit": 0,
+      "credit": 307.4,
+      "balance": 617.7
+     },
+     {
+      "date": "2026-10-07T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00064",
+      "debit": 0,
+      "credit": 617.7,
+      "balance": 0
+     },
+     {
+      "date": "2026-11-22T00:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00090",
+      "debit": 0,
+      "credit": 2605,
+      "balance": -2605
+     },
+     {
+      "date": "2026-11-22T17:26:54.501Z",
+      "description": "Bulk-generated invoice",
+      "reference": "INV-26-000093",
+      "debit": 2605,
+      "credit": 0,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

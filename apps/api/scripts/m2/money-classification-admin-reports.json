@@ -1,0 +1,269 @@
+{
+  "$comment": "EVERY NUMERIC LEAF THE 23 admin/reports ROUTES RETURN THAT IS NOT A RULED COLUMN, classified BY HAND per route, with one reason per group of leaves of one nature. scripts/m2/classify-admin-reports.mjs is a GATE over this file: one numeric leaf in the bodies that is neither a ruled field nor declared here refuses the money map; so does a declaration no body carries, and so does a `notMoney` on a leaf whose key IS a ruled field. `computedMoney` is money that is in NO column - a sum, a balance, a KPI - which is what a report is made of and what a derivation by column name cannot find. `notMoney` says what the number IS, on the record. Each entry was decided by reading the service that computes it, named in the reason.",
+  "routePrefix": "/api/v1/admin/reports/",
+  "groups": [
+    {
+      "class": "computedMoney",
+      "route": "dashboard-financials",
+      "pointers": [
+        "/data/rentCollectedMTD",
+        "/data/rentExpectedMTD",
+        "/data/rentPortionCollected",
+        "/data/depositPortionCollected",
+        "/data/waterPortionCollected",
+        "/data/electricityPortionCollected",
+        "/data/wastePortionCollected",
+        "/data/expensesInPeriod",
+        "/data/outstanding",
+        "/data/overdueAmount",
+        "/data/incomeLast12Total",
+        "/data/incomeLast12Months/[]/total",
+        "/data/utilityUsage/[]/billed",
+        "/data/utilityUsage/[]/collected",
+        "/data/utilityUsage/[]/outstanding"
+      ],
+      "reason": "THE DASHBOARD MONEY BLOCK (services/report/dashboard-financials.service.ts, collected-income.service.ts): sums of payment allocations, of invoice balances and of expense amounts over a period. Not one of these is a column; each is a SUM over columns."
+    },
+    {
+      "class": "notMoney",
+      "route": "dashboard-financials",
+      "pointers": ["/data/collectionRateMTD", "/data/overdueCount"],
+      "reason": "collectionRateMTD is collected divided by expected, a ratio between 0 and 1; overdueCount is a count of schedules. Neither is an amount of money."
+    },
+    {
+      "class": "computedMoney",
+      "route": "rent-collection",
+      "pointers": [
+        "/data/kpis/totalPaid",
+        "/data/kpis/totalRent",
+        "/data/kpis/totalSecurityDeposit",
+        "/data/kpis/totalOverdue",
+        "/data/kpis/totalUnpaid",
+        "/data/kpis/collectedByCharge/RENT",
+        "/data/kpis/collectedByCharge/SECURITY_DEPOSIT",
+        "/data/kpis/collectedByCharge/WATER",
+        "/data/kpis/collectedByCharge/ELECTRICITY",
+        "/data/kpis/collectedByCharge/WASTE",
+        "/data/rows/[]/charges/RENT",
+        "/data/rows/[]/charges/SECURITY_DEPOSIT",
+        "/data/rows/[]/charges/WATER",
+        "/data/rows/[]/charges/ELECTRICITY",
+        "/data/rows/[]/charges/WASTE",
+        "/data/rows/[]/collected/RENT",
+        "/data/rows/[]/collected/SECURITY_DEPOSIT",
+        "/data/rows/[]/collected/WATER",
+        "/data/rows/[]/collected/ELECTRICITY",
+        "/data/rows/[]/collected/WASTE",
+        "/data/rows/[]/collectedRent",
+        "/data/rows/[]/collectedSecurityDeposit",
+        "/data/rows/[]/unpaidAmount"
+      ],
+      "reason": "THE RENT ROLL (services/report/rent-collection-report.service.ts): per invoice, what was charged and what was collected by charge kind, built in the handler from the invoice amounts and its payments' allocations; and the KPI block summing them. No model has a `charges`, `collected` or `unpaidAmount` field."
+    },
+    {
+      "class": "notMoney",
+      "route": "rent-collection",
+      "pointers": ["/data/kpis/counts/total", "/data/kpis/counts/paid", "/data/kpis/counts/partiallyPaid", "/data/kpis/counts/unpaid", "/data/kpis/counts/overdue"],
+      "reason": "Counts of invoices by payment status."
+    },
+    {
+      "class": "computedMoney",
+      "route": "monthly-income",
+      "pointers": ["/data/total", "/data/previousPeriodTotal", "/data/series/[]/total"],
+      "reason": "Collected income summed per bucket, over the range, and over the range before it (services/report/monthly-income.service.ts:77). `/data/total` IS MONEY HERE and a count on /maintenance-summary: the collision this file is keyed by route for."
+    },
+    {
+      "class": "computedMoney",
+      "route": "expenses",
+      "pointers": ["/data/byCategory/[]/total", "/data/byDate/[]/total"],
+      "reason": "Expense amounts summed by category and by month (services/report/expenses-report.service.ts)."
+    },
+    {
+      "class": "computedMoney",
+      "route": "expense-analysis",
+      "pointers": ["/data/byCategory/[]/total", "/data/byBuilding/[]/total", "/data/byMonth/[]/total"],
+      "reason": "Expense amounts summed by category, by building and by bucket (services/report/expense-analysis.service.ts)."
+    },
+    {
+      "class": "computedMoney",
+      "route": "maintenance-costs",
+      "pointers": ["/data/byCategory/[]/total", "/data/byBuilding/[]/total", "/data/byDate/[]/total"],
+      "reason": "Maintenance expense and supply-usage cost summed by category, building and month (services/report/maintenance-costs.service.ts)."
+    },
+    {
+      "class": "computedMoney",
+      "route": "building-performance",
+      "pointers": ["/data/[]/income", "/data/[]/expenses", "/data/[]/noi"],
+      "reason": "Per building: collected income, expenses, and their difference - net operating income (services/report/building-performance.service.ts). Sums and a subtraction."
+    },
+    {
+      "class": "notMoney",
+      "route": "building-performance",
+      "pointers": ["/data/[]/occupancyRate"],
+      "reason": "Occupied units over total units, a ratio."
+    },
+    {
+      "class": "computedMoney",
+      "route": "overdue",
+      "pointers": ["/data/totalOutstanding", "/data/rows/[]/outstanding"],
+      "reason": "What is still owed on an overdue invoice or schedule - `inv.balance` or `expectedAmount - paidAmount`, rounded - and the sum of them (services/report/overdue.service.ts:134-196). The total is summed IN ROW ORDER over floats, and the row order is not total: see the lane finding."
+    },
+    {
+      "class": "notMoney",
+      "route": "overdue",
+      "pointers": ["/data/bucketTotals/1-30/count", "/data/bucketTotals/31-60/count", "/data/bucketTotals/61-90/count", "/data/bucketTotals/90+/count", "/data/rows/[]/daysPastDue"],
+      "reason": "Counts of overdue rows per ageing bucket, and a number of calendar days."
+    },
+    {
+      "class": "computedMoney",
+      "route": "outstanding",
+      "pointers": ["/data/totalOutstanding", "/data/byBuilding/[]/outstanding", "/data/byLease/[]/outstanding", "/data/byLease/[]/rentOutstanding", "/data/byLease/[]/depositOutstanding"],
+      "reason": "Open invoice balances summed per lease, split into rent and deposit, and summed again per building and overall (services/report/outstanding.service.ts)."
+    },
+    {
+      "class": "notMoney",
+      "route": "outstanding",
+      "pointers": ["/data/byBuilding/[]/leaseCount"],
+      "reason": "A count of leases with something outstanding."
+    },
+    {
+      "class": "computedMoney",
+      "route": "tenant-history",
+      "pointers": ["/data/totalInvoiced", "/data/totalPaid"],
+      "reason": "Aggregate sums of the tenant's invoice totals and payment amounts over the range (services/report/tenant-history.service.ts)."
+    },
+    {
+      "class": "computedMoney",
+      "route": "tenant-statement",
+      "pointers": ["/data/closingBalance", "/data/totalDebit", "/data/totalCredit"],
+      "reason": "THE STATEMENT'S TOTALS: the running balance after the last line and the sums of the debit and credit columns (utils/statement-lines.ts assembleStatement). The closing balance is the figure the accounting lane's plant found untagged."
+    },
+    {
+      "class": "computedMoney",
+      "route": "account-statement",
+      "pointers": ["/data/closingBalance", "/data/totalDebits", "/data/totalCredits"],
+      "reason": "THE CASH & BANK STATEMENT'S TOTALS: the running balance after the last movement and the sums of money in and money out (services/report/account-statement.service.ts)."
+    },
+    {
+      "class": "computedMoney",
+      "route": "lease-analytics",
+      "pointers": ["/data/averageRent"],
+      "reason": "The mean of Lease.rentAmount over the leases in scope, rounded to cents (services/report/lease-analytics.service.ts:100). A mean of money is money."
+    },
+    {
+      "class": "notMoney",
+      "route": "lease-analytics",
+      "pointers": [
+        "/data/averageLeaseLengthDays",
+        "/data/byStatus/ACTIVE",
+        "/data/byStatus/CANCELLED",
+        "/data/byStatus/EXPIRED",
+        "/data/byStatus/PENDING",
+        "/data/byStatus/RENEWED",
+        "/data/byStatus/TERMINATED",
+        "/data/expiringInDays/d30",
+        "/data/expiringInDays/d60",
+        "/data/expiringInDays/d90",
+        "/data/renewalsInRange",
+        "/data/terminationsInRange"
+      ],
+      "reason": "A mean number of days, and counts of leases by status, by expiry window and by event."
+    },
+    {
+      "class": "notMoney",
+      "route": "maintenance-summary",
+      "pointers": ["/data/total", "/data/byStatus/OPEN", "/data/byStatus/IN_PROGRESS", "/data/byStatus/COMPLETED", "/data/byStatus/CANCELLED", "/data/topBuildings/[]/count"],
+      "reason": "Counts of maintenance requests. `/data/total` IS A COUNT HERE and money on /monthly-income."
+    },
+    {
+      "class": "notMoney",
+      "route": "occupancy",
+      "pointers": [
+        "/data/snapshot/totals/total",
+        "/data/snapshot/totals/occupied",
+        "/data/snapshot/totals/vacant",
+        "/data/snapshot/totals/occupancyRate",
+        "/data/snapshot/buildings/[]/total",
+        "/data/snapshot/buildings/[]/occupied",
+        "/data/snapshot/buildings/[]/vacant",
+        "/data/snapshot/buildings/[]/occupancyRate",
+        "/data/trend/series/[]/occupiedUnits",
+        "/data/trend/series/[]/totalUnits"
+      ],
+      "reason": "Counts of units and the ratio of occupied to total."
+    },
+    {
+      "class": "notMoney",
+      "route": "occupancy-vacancy",
+      "pointers": [
+        "/data/kpis/totalApartments",
+        "/data/kpis/occupied/count",
+        "/data/kpis/occupied/percentage",
+        "/data/kpis/rented/count",
+        "/data/kpis/rented/percentage",
+        "/data/kpis/ownerOccupied/count",
+        "/data/kpis/ownerOccupied/percentage",
+        "/data/kpis/vacant/count",
+        "/data/kpis/vacant/percentage"
+      ],
+      "reason": "Counts of units by occupancy and each count as a percentage of the total."
+    },
+    {
+      "class": "computedMoney",
+      "route": "stock-valuation",
+      "pointers": ["/data/totals/value", "/data/totals/byKind/SUPPLY", "/data/totals/byKind/SHOP_PRODUCT", "/data/items/[]/value", "/data/items/[]/batches/[]/value"],
+      "reason": "STOCK AT COST: quantity left times the batch's own cost per unit, per batch, summed per item, per kind and overall (services/report/stock-valuation.service.ts). A QUANTITY times a RATE: money in no column."
+    },
+    {
+      "class": "notMoney",
+      "route": "stock-valuation",
+      "pointers": ["/data/totals/itemCount", "/data/totals/batchCount", "/data/totals/costMissingQuantity", "/data/items/[]/costMissingQuantity"],
+      "reason": "Counts of items and batches, and the QUANTITY of stock whose batch carries no cost - a quantity that is deliberately not valued."
+    },
+    {
+      "class": "computedMoney",
+      "route": "utility-profit",
+      "pointers": ["/data/totals/cost", "/data/totals/income", "/data/totals/profit", "/data/rows/[]/cost", "/data/rows/[]/income", "/data/rows/[]/profit"],
+      "reason": "What the utility was bought for, what tenants were billed for it, and the difference, per building, month and utility and overall (services/report/utility-profit-rules.ts)."
+    },
+    {
+      "class": "notMoney",
+      "route": "utility-profit",
+      "pointers": ["/data/rows/[]/bought", "/data/rows/[]/billed", "/data/rows/[]/lost", "/data/rows/[]/lostPct", "/data/rows/[]/billCount", "/data/rows/[]/chargeCount"],
+      "reason": "bought, billed and lost are USAGE in the meter's own unit (kWh, cubic metres - utility-profit-rules.ts:4-6), lostPct is lost as a percentage of bought, and the two counts are numbers of bills and charges."
+    },
+    {
+      "class": "notMoney",
+      "route": "communication/sms-delivery",
+      "pointers": [
+        "/data/counts/total",
+        "/data/counts/delivered",
+        "/data/counts/failed",
+        "/data/counts/pendingOrSent",
+        "/data/donut/[]/value",
+        "/data/timeline/[]/total",
+        "/data/timeline/[]/delivered",
+        "/data/timeline/[]/failed"
+      ],
+      "reason": "Counts of SMS messages by delivery state, overall and per day."
+    },
+    {
+      "class": "notMoney",
+      "route": "communication/sms-failed",
+      "pointers": ["/data/pagination/page", "/data/pagination/limit", "/data/pagination/total"],
+      "reason": "The page number, the page size and the count of failed messages."
+    },
+    {
+      "class": "notMoney",
+      "route": "communication/sms-by-building",
+      "pointers": ["/data/rows/[]/total", "/data/rows/[]/delivered", "/data/rows/[]/failed", "/data/rows/[]/pendingOrSent"],
+      "reason": "Counts of SMS messages per building by delivery state."
+    },
+    {
+      "class": "notMoney",
+      "route": "communication/rent-reminder-effectiveness",
+      "pointers": ["/data/remindersSent", "/data/recoveredWithinWindow", "/data/windowDays", "/meta/windowDays"],
+      "reason": "remindersSent is a count of reminder messages; recoveredWithinWindow is a COUNT of those followed by a payment inside the window (communication-report.service.ts:299-306: `recovered++`), not the money recovered; windowDays is a number of days."
+    }
+  ]
+}

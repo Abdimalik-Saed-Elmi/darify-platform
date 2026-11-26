@@ -1,0 +1,2 @@
+STALE computedMoney declaration (no body in this run carries it): /api/v1/admin/reports/dashboard-financials /data/aFigureNoBodyCarries
+REFUSING to write the money map: 1 problem(s) over 191 numeric and 0 money-looking string pointer(s)

@@ -1,0 +1,225 @@
+{
+ "route": "/api/v1/admin/reports/rent-collection",
+ "name": "rent collection, year 2026, status OVERDUE",
+ "left": {
+  "url": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026&status=OVERDUE",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "kpis": {
+     "totalRent": 38902,
+     "totalSecurityDeposit": 14600,
+     "collectedByCharge": {
+      "SECURITY_DEPOSIT": 14600,
+      "RENT": 38902,
+      "WATER": 2131.5,
+      "ELECTRICITY": 4998.8,
+      "WASTE": 250
+     },
+     "totalPaid": 60882.3,
+     "totalUnpaid": 4812.3,
+     "totalOverdue": 4812.3,
+     "counts": {
+      "total": 5,
+      "unpaid": 5,
+      "partiallyPaid": 0,
+      "paid": 0,
+      "overdue": 5
+     }
+    },
+    "rows": [
+     {
+      "id": "6afd5972cb73743928a0285d",
+      "source": "invoice",
+      "invoiceNumber": "INV-26-000078",
+      "tenant": "Abdikadir Osman Ali",
+      "apartment": "Bakara Plaza / G04",
+      "buildingName": "Bakara Plaza",
+      "unitNumber": "G04",
+      "month": "2026-10",
+      "rentAmount": 550,
+      "securityDepositAmount": 0,
+      "collectedRent": 0,
+      "collectedSecurityDeposit": 0,
+      "charges": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 550,
+       "WATER": 0,
+       "ELECTRICITY": 112,
+       "WASTE": 5
+      },
+      "collected": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 0,
+       "WATER": 0,
+       "ELECTRICITY": 0,
+       "WASTE": 0
+      },
+      "totalAmount": 667,
+      "paidAmount": 0,
+      "unpaidAmount": 667,
+      "paymentMethod": "—",
+      "status": "OVERDUE",
+      "date": "2026-10-05T09:00:00.000Z",
+      "invoiceDate": "2026-10-01T09:00:00.000Z"
+     },
+     {
+      "id": "6afd5972cb73743928a0284b",
+      "source": "invoice",
+      "invoiceNumber": "INV-26-000076",
+      "tenant": "Guled Ahmed Hussein",
+      "apartment": "Hodan Towers / 403",
+      "buildingName": "Hodan Towers",
+      "unitNumber": "403",
+      "month": "2026-10",
+      "rentAmount": 650,
+      "securityDepositAmount": 0,
+      "collectedRent": 0,
+      "collectedSecurityDeposit": 0,
+      "charges": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 650,
+       "WATER": 16.5,
+       "ELECTRICITY": 76,
+       "WASTE": 5
+      },
+      "collected": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 0,
+       "WATER": 0,
+       "ELECTRICITY": 0,
+       "WASTE": 0
+      },
+      "totalAmount": 747.5,
+      "paidAmount": 0,
+      "unpaidAmount": 747.5,
+      "paymentMethod": "—",
+      "status": "OVERDUE",
+      "date": "2026-10-05T09:00:00.000Z",
+      "invoiceDate": "2026-10-01T09:00:00.000Z"
+     },
+     {
+      "id": "6afd5976cb73743928a028bf",
+      "source": "invoice",
+      "invoiceNumber": "INV-26-000088",
+      "tenant": "Omar Abdi Hussein",
+      "apartment": "Waberi Heights / 302",
+      "buildingName": "Waberi Heights",
+      "unitNumber": "302",
+      "month": "2026-10",
+      "rentAmount": 550,
+      "securityDepositAmount": 0,
+      "collectedRent": 0,
+      "collectedSecurityDeposit": 0,
+      "charges": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 550,
+       "WATER": 15,
+       "ELECTRICITY": 68.8,
+       "WASTE": 5
+      },
+      "collected": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 0,
+       "WATER": 0,
+       "ELECTRICITY": 0,
+       "WASTE": 0
+      },
+      "totalAmount": 638.8,
+      "paidAmount": 0,
+      "unpaidAmount": 638.8,
+      "paymentMethod": "—",
+      "status": "OVERDUE",
+      "date": "2026-10-05T09:00:00.000Z",
+      "invoiceDate": "2026-10-01T09:00:00.000Z"
+     },
+     {
+      "id": "6afd596fcb73743928a027f3",
+      "source": "invoice",
+      "invoiceNumber": "INV-26-000067",
+      "tenant": "Hawa Abdullahi Hussein",
+      "apartment": "Bakara Plaza / G02",
+      "buildingName": "Bakara Plaza",
+      "unitNumber": "G02",
+      "month": "2026-10",
+      "rentAmount": 500,
+      "securityDepositAmount": 0,
+      "collectedRent": 0,
+      "collectedSecurityDeposit": 0,
+      "charges": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 500,
+       "WATER": 0,
+       "ELECTRICITY": 97.6,
+       "WASTE": 5
+      },
+      "collected": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 0,
+       "WATER": 0,
+       "ELECTRICITY": 0,
+       "WASTE": 0
+      },
+      "totalAmount": 602.6,
+      "paidAmount": 0,
+      "unpaidAmount": 602.6,
+      "paymentMethod": "—",
+      "status": "OVERDUE",
+      "date": "2026-10-05T09:00:00.000Z",
+      "invoiceDate": "2026-10-01T09:00:00.000Z"
+     },
+     {
+      "id": "6afd596dcb73743928a027cd",
+      "source": "invoice",
+      "invoiceNumber": "INV-26-000063",
+      "tenant": "Asha Ahmed Jama",
+      "apartment": "Hodan Towers / 201",
+      "buildingName": "Hodan Towers",
+      "unitNumber": "201",
+      "month": "2026-10",
+      "rentAmount": 450,
+      "securityDepositAmount": 0,
+      "collectedRent": 0,
+      "collectedSecurityDeposit": 0,
+      "charges": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 450,
+       "WATER": 13.5,
+       "ELECTRICITY": 90.4,
+       "WASTE": 5
+      },
+      "collected": {
+       "SECURITY_DEPOSIT": 0,
+       "RENT": 0,
+       "WATER": 0,
+       "ELECTRICITY": 0,
+       "WASTE": 0
+      },
+      "totalAmount": 558.9,
+      "paidAmount": 0,
+      "unpaidAmount": 558.9,
+      "paymentMethod": "—",
+      "status": "OVERDUE",
+      "date": "2026-10-05T09:00:00.000Z",
+      "invoiceDate": "2026-10-01T09:00:00.000Z"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2025-12-31T21:00:00.000Z",
+     "to": "2026-12-31T20:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026&status=OVERDUE",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

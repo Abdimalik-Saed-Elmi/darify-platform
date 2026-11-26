@@ -1,0 +1,128 @@
+{
+ "route": "/api/v1/admin/reports/tenant-history",
+ "name": "tenant history of tenant 6afd593ccb73743928a020bb",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a020bb",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593ccb73743928a020bb",
+     "displayName": "Mohamud Ali Hassan",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 1510.9,
+    "totalPaid": 1510.9,
+    "leases": [
+     {
+      "id": "6afd593ccb73743928a020bc",
+      "contractNumber": "HH-2026-023",
+      "unit": "102",
+      "building": "Waberi Heights",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 320,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "6afd5983cb73743928a029f4",
+      "amount": 437.6,
+      "paidAt": "2026-10-07T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00080",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd595fcb73743928a025e7",
+      "amount": 433.3,
+      "paidAt": "2026-09-07T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00050",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd5943cb73743928a0227b",
+      "amount": 640,
+      "paidAt": "2026-08-07T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00023",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=c085gdqgykwqwxbyjx2khlw06",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "c085gdqgykwqwxbyjx2khlw06",
+     "displayName": "Mohamud Ali Hassan",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 1510.9,
+    "totalPaid": 1510.9,
+    "leases": [
+     {
+      "id": "cf8j58h13uz5yd1pp59zgaeab",
+      "contractNumber": "HH-2026-023",
+      "unit": "102",
+      "building": "Waberi Heights",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 320,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "cwma6gybumih32anuvxpabhps",
+      "amount": 437.6,
+      "paidAt": "2026-10-07T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00080",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "cgxcnoetbxuksbpdey0syq5z5",
+      "amount": 433.3,
+      "paidAt": "2026-09-07T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00050",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "cacledrre02y2s7km534patlo",
+      "amount": 640,
+      "paidAt": "2026-08-07T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00023",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

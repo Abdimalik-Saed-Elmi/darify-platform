@@ -1,0 +1,36 @@
+lane m2-admin-reports, verdict PASS, 224 comparison(s) over 23 read route(s), 0 uncompared
+
+IDENTICAL over NON-EMPTY 200s on BOTH sides - REVIEWER-FREE: 10
+  /api/v1/admin/reports/communication/rent-reminder-effectiveness  (6 comparison(s), statuses 200/200)
+  /api/v1/admin/reports/communication/sms-delivery  (7 comparison(s), statuses 200/200)
+  /api/v1/admin/reports/communication/sms-export  (7 comparison(s), statuses 200/200)
+  /api/v1/admin/reports/communication/sms-failed  (6 comparison(s), statuses 200/200)
+  /api/v1/admin/reports/lease-analytics  (6 comparison(s), statuses 200/200)
+  /api/v1/admin/reports/maintenance-summary  (6 comparison(s), statuses 200/200)
+  /api/v1/admin/reports/occupancy  (8 comparison(s), statuses 200/200)
+  /api/v1/admin/reports/occupancy-vacancy  (5 comparison(s), statuses 200/200)
+  /api/v1/admin/reports/outstanding  (5 comparison(s), statuses 200/200)
+  /api/v1/admin/reports/overdue  (6 comparison(s), statuses 200/200)
+
+IDENTICAL only because BOTH SIDES RETURN THE SAME ERROR - proves nothing about the data: 0
+
+IDENTICAL only because BOTH SIDES ARE EMPTY - proves nothing: 0
+
+IDENTICAL but MIXED across its comparisons - NOT counted reviewer-free: 3
+  /api/v1/admin/reports/account-statement  (9 comparison(s), statuses 200/200 400/400)  8 of 9 comparison(s) non-empty on both sides, the rest empty or errored
+  /api/v1/admin/reports/tenant-history  (37 comparison(s), statuses 200/200 400/400)  36 of 37 comparison(s) non-empty on both sides, the rest empty or errored
+  /api/v1/admin/reports/tenant-statement  (35 comparison(s), statuses 200/200 400/400 404/404)  33 of 35 comparison(s) non-empty on both sides, the rest empty or errored
+
+CARRIES A DECLARED DIFFERENCE - not a pass, goes to a reviewer: 10
+  /api/v1/admin/reports/building-performance  (6 comparison(s), statuses 200/500)  30 declared difference(s)
+  /api/v1/admin/reports/communication/sms-by-building  (5 comparison(s), statuses 200/200 500/200)  5 declared difference(s)
+  /api/v1/admin/reports/dashboard-financials  (8 comparison(s), statuses 200/500)  32 declared difference(s)
+  /api/v1/admin/reports/expense-analysis  (8 comparison(s), statuses 200/500)  40 declared difference(s)
+  /api/v1/admin/reports/expenses  (13 comparison(s), statuses 200/500 404/404)  60 declared difference(s)
+  /api/v1/admin/reports/maintenance-costs  (6 comparison(s), statuses 200/500)  30 declared difference(s)
+  /api/v1/admin/reports/monthly-income  (9 comparison(s), statuses 200/500 400/400)  40 declared difference(s)
+  /api/v1/admin/reports/rent-collection  (13 comparison(s), statuses 200/500)  65 declared difference(s)
+  /api/v1/admin/reports/stock-valuation  (4 comparison(s), statuses 200/500)  20 declared difference(s)
+  /api/v1/admin/reports/utility-profit  (9 comparison(s), statuses 200/500 400/400)  32 declared difference(s)
+
+reviewer-free 10 | same-error 0 | both-empty 0 | mixed 3 | declared 10 | total 23

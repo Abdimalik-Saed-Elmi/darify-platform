@@ -45,8 +45,17 @@ const R = "/api/v1/admin/reports";
 const SET = JSON.parse(fs.readFileSync(path.resolve(__dirname, "..", "m2", "model-set-admin-reports.json"), "utf8")) as {
   models: string[];
   derivedTables: Record<string, unknown>;
+  sharedIdentity?: Record<string, unknown>;
 };
-const FIXTURE_MODELS = SET.models.filter((m) => !(m in SET.derivedTables));
+/*
+ * MINUS THE MODELS THAT CARRY ANOTHER MODEL'S ID AS THEIR OWN (`sharedIdentity`). run.ts keys its
+ * resolution map by id alone, and a UnitLettingGuard's id IS its Unit's id on both sides, so with
+ * the guard in this list the last model read wins the id: pass 2 of this lane reported 68 Unit ids
+ * as "the PostgreSQL id resolves to a UnitLettingGuard, and this field is declared to be a Unit".
+ * The guard has no identity of its own to resolve; its rows are still counted and checksummed by
+ * the migration's own measurement.
+ */
+const FIXTURE_MODELS = SET.models.filter((m) => !(m in SET.derivedTables) && !(m in (SET.sharedIdentity ?? {})));
 
 /*
  * Model -> MongoDB collection, for every model the MongoDB schema maps to another name. Read out of

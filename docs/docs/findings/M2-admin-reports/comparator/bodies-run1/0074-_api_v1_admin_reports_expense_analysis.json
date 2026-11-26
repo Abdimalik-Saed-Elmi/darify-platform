@@ -1,0 +1,94 @@
+{
+ "route": "/api/v1/admin/reports/expense-analysis",
+ "name": "expense-analysis, whole fixture, yearly",
+ "left": {
+  "url": "/api/v1/admin/reports/expense-analysis?from=2026-07-01&to=2026-11-30&granularity=yearly",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "byCategory": [
+     {
+      "categoryId": "6afd5936cb73743928a01e24",
+      "categoryName": "Security",
+      "total": 1350
+     },
+     {
+      "categoryId": "6afd5936cb73743928a01e26",
+      "categoryName": "Cleaning",
+      "total": 330
+     },
+     {
+      "categoryId": "6afd5936cb73743928a01e28",
+      "categoryName": "Generator Fuel",
+      "total": 320
+     },
+     {
+      "categoryId": "6afd5936cb73743928a01e0a",
+      "categoryName": "Repairs & Maintenance",
+      "total": 120
+     },
+     {
+      "categoryId": "6afd5936cb73743928a01e0b",
+      "categoryName": "Office",
+      "total": 45
+     }
+    ],
+    "byMonth": [
+     {
+      "month": "2026-07",
+      "total": 0
+     },
+     {
+      "month": "2026-08",
+      "total": 0
+     },
+     {
+      "month": "2026-09",
+      "total": 0
+     },
+     {
+      "month": "2026-10",
+      "total": 0
+     },
+     {
+      "month": "2026-11",
+      "total": 2165
+     }
+    ],
+    "byBuilding": [
+     {
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "total": 795
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "total": 770
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "total": 600
+     }
+    ],
+    "grandTotal": 2165
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/expense-analysis?from=2026-07-01&to=2026-11-30&granularity=yearly",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

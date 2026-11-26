@@ -1,0 +1,59 @@
+{
+ "route": "/api/v1/admin/reports/building-performance",
+ "name": "building-performance, whole fixture",
+ "left": {
+  "url": "/api/v1/admin/reports/building-performance?from=2026-07-01&to=2026-11-30",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [
+    {
+     "buildingId": "6afd5936cb73743928a01e2e",
+     "buildingName": "Hodan Towers",
+     "income": 27180.8,
+     "expenses": 795,
+     "noi": 26385.8,
+     "occupancyRate": 0.875
+    },
+    {
+     "buildingId": "6afd5936cb73743928a01e2f",
+     "buildingName": "Bakara Plaza",
+     "income": 17889.5,
+     "expenses": 770,
+     "noi": 17119.5,
+     "occupancyRate": 0.8333
+    },
+    {
+     "buildingId": "6afd5936cb73743928a01e30",
+     "buildingName": "Waberi Heights",
+     "income": 13207,
+     "expenses": 600,
+     "noi": 12607,
+     "occupancyRate": 0.5714
+    },
+    {
+     "buildingId": "6b0323b5616ad62493fb7857",
+     "buildingName": "Afgooye Homes",
+     "income": 2605,
+     "expenses": 0,
+     "noi": 2605,
+     "occupancyRate": 0.1667
+    }
+   ],
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/building-performance?from=2026-07-01&to=2026-11-30",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

@@ -1,0 +1,150 @@
+{
+ "route": "/api/v1/admin/reports/tenant-statement",
+ "name": "tenant statement of tenant 6afd593ccb73743928a020fb",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a020fb",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593ccb73743928a020fb",
+     "displayName": "Rahma Abdirahman Ali"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 2355.9,
+    "totalCredit": 2355.9,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000027",
+      "debit": 1100,
+      "credit": 0,
+      "balance": 1100
+     },
+     {
+      "date": "2026-08-05T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00027",
+      "debit": 0,
+      "credit": 1100,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000055",
+      "debit": 625.8,
+      "credit": 0,
+      "balance": 625.8
+     },
+     {
+      "date": "2026-09-05T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00054",
+      "debit": 0,
+      "credit": 625.8,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000087",
+      "debit": 630.1,
+      "credit": 0,
+      "balance": 630.1
+     },
+     {
+      "date": "2026-10-05T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00085",
+      "debit": 0,
+      "credit": 630.1,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=csodoys7s2zx0a9db2e2ot9fu",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "csodoys7s2zx0a9db2e2ot9fu",
+     "displayName": "Rahma Abdirahman Ali"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 2355.9,
+    "totalCredit": 2355.9,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000027",
+      "debit": 1100,
+      "credit": 0,
+      "balance": 1100
+     },
+     {
+      "date": "2026-08-05T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00027",
+      "debit": 0,
+      "credit": 1100,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000055",
+      "debit": 625.8,
+      "credit": 0,
+      "balance": 625.8
+     },
+     {
+      "date": "2026-09-05T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00054",
+      "debit": 0,
+      "credit": 625.8,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000087",
+      "debit": 630.1,
+      "credit": 0,
+      "balance": 630.1
+     },
+     {
+      "date": "2026-10-05T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00085",
+      "debit": 0,
+      "credit": 630.1,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

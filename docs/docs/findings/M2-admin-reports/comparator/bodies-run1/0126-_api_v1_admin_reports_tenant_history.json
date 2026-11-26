@@ -1,0 +1,128 @@
+{
+ "route": "/api/v1/admin/reports/tenant-history",
+ "name": "tenant history of tenant 6afd593bcb73743928a0203b",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a0203b",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593bcb73743928a0203b",
+     "displayName": "Ubah Mohamed Hirsi",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 2773.3,
+    "totalPaid": 2773.3,
+    "leases": [
+     {
+      "id": "6afd593bcb73743928a0203c",
+      "contractNumber": "HH-2026-015",
+      "unit": "402",
+      "building": "Hodan Towers",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 650,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "6afd597fcb73743928a029ab",
+      "amount": 738.8,
+      "paidAt": "2026-10-05T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00074",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd595bcb73743928a02587",
+      "amount": 734.5,
+      "paidAt": "2026-09-05T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00042",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd5941cb73743928a02235",
+      "amount": 1300,
+      "paidAt": "2026-08-05T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00015",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=counr7l4m52xaoanrcuh4e4j0",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "counr7l4m52xaoanrcuh4e4j0",
+     "displayName": "Ubah Mohamed Hirsi",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 2773.3,
+    "totalPaid": 2773.3,
+    "leases": [
+     {
+      "id": "ctvedgfyn5t16lgx573r9bub9",
+      "contractNumber": "HH-2026-015",
+      "unit": "402",
+      "building": "Hodan Towers",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 650,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "cnlkuvgiolf5v9urtpotby9dk",
+      "amount": 738.8,
+      "paidAt": "2026-10-05T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00074",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "c1m1pq89ld2wo4u6kfznkbl3z",
+      "amount": 734.5,
+      "paidAt": "2026-09-05T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00042",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "cy0v4dzx2bgbadmik37iwdjm7",
+      "amount": 1300,
+      "paidAt": "2026-08-05T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00015",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

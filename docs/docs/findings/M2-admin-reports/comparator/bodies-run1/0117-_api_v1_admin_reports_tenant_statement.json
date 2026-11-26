@@ -1,0 +1,150 @@
+{
+ "route": "/api/v1/admin/reports/tenant-statement",
+ "name": "tenant statement of tenant 6afd593bcb73743928a01feb",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a01feb",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593bcb73743928a01feb",
+     "displayName": "Fartun Ali Mohamed"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 1648.1,
+    "totalCredit": 1648.1,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000010",
+      "debit": 720,
+      "credit": 0,
+      "balance": 720
+     },
+     {
+      "date": "2026-08-06T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00010",
+      "debit": 0,
+      "credit": 720,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000038",
+      "debit": 461.9,
+      "credit": 0,
+      "balance": 461.9
+     },
+     {
+      "date": "2026-09-06T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00038",
+      "debit": 0,
+      "credit": 461.9,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000070",
+      "debit": 466.2,
+      "credit": 0,
+      "balance": 466.2
+     },
+     {
+      "date": "2026-10-06T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00068",
+      "debit": 0,
+      "credit": 466.2,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=cm0q6exkkcb1ovp52q54g9hn3",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "cm0q6exkkcb1ovp52q54g9hn3",
+     "displayName": "Fartun Ali Mohamed"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 1648.1,
+    "totalCredit": 1648.1,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000010",
+      "debit": 720,
+      "credit": 0,
+      "balance": 720
+     },
+     {
+      "date": "2026-08-06T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00010",
+      "debit": 0,
+      "credit": 720,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000038",
+      "debit": 461.9,
+      "credit": 0,
+      "balance": 461.9
+     },
+     {
+      "date": "2026-09-06T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00038",
+      "debit": 0,
+      "credit": 461.9,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000070",
+      "debit": 466.2,
+      "credit": 0,
+      "balance": 466.2
+     },
+     {
+      "date": "2026-10-06T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00068",
+      "debit": 0,
+      "credit": 466.2,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

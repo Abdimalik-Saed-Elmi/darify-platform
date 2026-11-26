@@ -1,0 +1,150 @@
+{
+ "route": "/api/v1/admin/reports/tenant-statement",
+ "name": "tenant statement of tenant 6afd593ccb73743928a020cb",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a020cb",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593ccb73743928a020cb",
+     "displayName": "Deeqa Ismail Farah"
+    },
+    "openingBalance": 0,
+    "closingBalance": 179.3,
+    "totalDebit": 1528.3,
+    "totalCredit": 1349,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000024",
+      "debit": 640,
+      "credit": 0,
+      "balance": 640
+     },
+     {
+      "date": "2026-08-08T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00024",
+      "debit": 0,
+      "credit": 640,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000052",
+      "debit": 442,
+      "credit": 0,
+      "balance": 442
+     },
+     {
+      "date": "2026-09-08T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00051",
+      "debit": 0,
+      "credit": 442,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000084",
+      "debit": 446.3,
+      "credit": 0,
+      "balance": 446.3
+     },
+     {
+      "date": "2026-10-08T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00081",
+      "debit": 0,
+      "credit": 267,
+      "balance": 179.3
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=cbsh1w71yj6xchhqzrcf4055j",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "cbsh1w71yj6xchhqzrcf4055j",
+     "displayName": "Deeqa Ismail Farah"
+    },
+    "openingBalance": 0,
+    "closingBalance": 179.3,
+    "totalDebit": 1528.3,
+    "totalCredit": 1349,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000024",
+      "debit": 640,
+      "credit": 0,
+      "balance": 640
+     },
+     {
+      "date": "2026-08-08T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00024",
+      "debit": 0,
+      "credit": 640,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000052",
+      "debit": 442,
+      "credit": 0,
+      "balance": 442
+     },
+     {
+      "date": "2026-09-08T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00051",
+      "debit": 0,
+      "credit": 442,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000084",
+      "debit": 446.3,
+      "credit": 0,
+      "balance": 446.3
+     },
+     {
+      "date": "2026-10-08T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00081",
+      "debit": 0,
+      "credit": 267,
+      "balance": 179.3
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

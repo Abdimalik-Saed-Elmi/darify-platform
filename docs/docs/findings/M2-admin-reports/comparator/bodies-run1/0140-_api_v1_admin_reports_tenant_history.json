@@ -1,0 +1,128 @@
+{
+ "route": "/api/v1/admin/reports/tenant-history",
+ "name": "tenant history of tenant 6afd593ccb73743928a020ab",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a020ab",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593ccb73743928a020ab",
+     "displayName": "Zamzam Abdullahi Omar",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 1493.5,
+    "totalPaid": 1493.5,
+    "leases": [
+     {
+      "id": "6afd593ccb73743928a020ac",
+      "contractNumber": "HH-2026-022",
+      "unit": "101",
+      "building": "Waberi Heights",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 320,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "6afd5982cb73743928a029e6",
+      "amount": 428.9,
+      "paidAt": "2026-10-06T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00079",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd595fcb73743928a025d9",
+      "amount": 424.6,
+      "paidAt": "2026-09-06T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00049",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd5942cb73743928a02271",
+      "amount": 640,
+      "paidAt": "2026-08-06T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00022",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cztytr39zf4qmdaw3uwfemzz4",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "cztytr39zf4qmdaw3uwfemzz4",
+     "displayName": "Zamzam Abdullahi Omar",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 1493.5,
+    "totalPaid": 1493.5,
+    "leases": [
+     {
+      "id": "cpa2ooklu6spzqbgvq0qf1x64",
+      "contractNumber": "HH-2026-022",
+      "unit": "101",
+      "building": "Waberi Heights",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 320,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "clghhbtp8rjo1e7hxyz5zsrg5",
+      "amount": 428.9,
+      "paidAt": "2026-10-06T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00079",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     },
+     {
+      "id": "cdvzrhaj02h76htgx45nurtwx",
+      "amount": 424.6,
+      "paidAt": "2026-09-06T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00049",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     },
+     {
+      "id": "c810m421kkl03am098ruuwi5b",
+      "amount": 640,
+      "paidAt": "2026-08-06T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00022",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

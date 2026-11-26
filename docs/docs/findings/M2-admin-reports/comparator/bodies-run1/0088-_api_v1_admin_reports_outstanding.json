@@ -1,0 +1,288 @@
+{
+ "route": "/api/v1/admin/reports/outstanding",
+ "name": "outstanding by lease and building",
+ "left": {
+  "url": "/api/v1/admin/reports/outstanding",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "byLease": [
+     {
+      "leaseId": "6afd593bcb73743928a0206c",
+      "contractNumber": "HH-2026-018",
+      "outstanding": 999.2,
+      "rentOutstanding": 999.2,
+      "depositOutstanding": 0,
+      "unitNumber": "G04",
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "status": "ACTIVE"
+     },
+     {
+      "leaseId": "6afd593bcb73743928a0204c",
+      "contractNumber": "HH-2026-016",
+      "outstanding": 747.5,
+      "rentOutstanding": 747.5,
+      "depositOutstanding": 0,
+      "unitNumber": "403",
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "status": "ACTIVE"
+     },
+     {
+      "leaseId": "6afd593ccb73743928a0210c",
+      "contractNumber": "HH-2026-028",
+      "outstanding": 638.8,
+      "rentOutstanding": 638.8,
+      "depositOutstanding": 0,
+      "unitNumber": "302",
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "status": "ACTIVE"
+     },
+     {
+      "leaseId": "6afd593acb73743928a01fbc",
+      "contractNumber": "HH-2026-007",
+      "outstanding": 602.6,
+      "rentOutstanding": 602.6,
+      "depositOutstanding": 0,
+      "unitNumber": "G02",
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "status": "ACTIVE"
+     },
+     {
+      "leaseId": "6afd593acb73743928a01f7c",
+      "contractNumber": "HH-2026-003",
+      "outstanding": 558.9,
+      "rentOutstanding": 558.9,
+      "depositOutstanding": 0,
+      "unitNumber": "201",
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "status": "ACTIVE"
+     },
+     {
+      "leaseId": "6afd594bcb73743928a02376",
+      "contractNumber": "HH-2026-029",
+      "outstanding": 324.1,
+      "rentOutstanding": 324.1,
+      "depositOutstanding": 0,
+      "unitNumber": "201",
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "status": "ACTIVE"
+     },
+     {
+      "leaseId": "6afd593bcb73743928a0200c",
+      "contractNumber": "HH-2026-012",
+      "outstanding": 298,
+      "rentOutstanding": 298,
+      "depositOutstanding": 0,
+      "unitNumber": "204",
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "status": "ACTIVE"
+     },
+     {
+      "leaseId": "6afd593ccb73743928a0208c",
+      "contractNumber": "HH-2026-020",
+      "outstanding": 288.1,
+      "rentOutstanding": 288.1,
+      "depositOutstanding": 0,
+      "unitNumber": "103",
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "status": "ACTIVE"
+     },
+     {
+      "leaseId": "6afd593ccb73743928a020cc",
+      "contractNumber": "HH-2026-024",
+      "outstanding": 179.3,
+      "rentOutstanding": 179.3,
+      "depositOutstanding": 0,
+      "unitNumber": "103",
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "status": "ACTIVE"
+     },
+     {
+      "leaseId": "6afd593acb73743928a01f6b",
+      "contractNumber": "HH-2026-002",
+      "outstanding": 175.8,
+      "rentOutstanding": 175.8,
+      "depositOutstanding": 0,
+      "unitNumber": "102",
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "status": "ACTIVE"
+     }
+    ],
+    "byBuilding": [
+     {
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "outstanding": 2214,
+      "leaseCount": 4
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "outstanding": 1780.2,
+      "leaseCount": 4
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "outstanding": 818.1,
+      "leaseCount": 2
+     }
+    ],
+    "totalOutstanding": 4812.3
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/outstanding",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "byLease": [
+     {
+      "leaseId": "ckcsy96mqlnajtfifjuchppnm",
+      "contractNumber": "HH-2026-018",
+      "outstanding": 999.2,
+      "rentOutstanding": 999.2,
+      "depositOutstanding": 0,
+      "unitNumber": "G04",
+      "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "buildingName": "Bakara Plaza",
+      "status": "ACTIVE"
+     },
+     {
+      "leaseId": "c90wztykax2awwszf0zlqi3a1",
+      "contractNumber": "HH-2026-016",
+      "outstanding": 747.5,
+      "rentOutstanding": 747.5,
+      "depositOutstanding": 0,
+      "unitNumber": "403",
+      "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+      "buildingName": "Hodan Towers",
+      "status": "ACTIVE"
+     },
+     {
+      "leaseId": "ckdhgbhpw91etgp6b24yc7zs1",
+      "contractNumber": "HH-2026-028",
+      "outstanding": 638.8,
+      "rentOutstanding": 638.8,
+      "depositOutstanding": 0,
+      "unitNumber": "302",
+      "buildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+      "buildingName": "Waberi Heights",
+      "status": "ACTIVE"
+     },
+     {
+      "leaseId": "ca8y04osk45ktr4apk3kaanrx",
+      "contractNumber": "HH-2026-007",
+      "outstanding": 602.6,
+      "rentOutstanding": 602.6,
+      "depositOutstanding": 0,
+      "unitNumber": "G02",
+      "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "buildingName": "Bakara Plaza",
+      "status": "ACTIVE"
+     },
+     {
+      "leaseId": "ckc3zt635k7jnh8r3xy0g4x8g",
+      "contractNumber": "HH-2026-003",
+      "outstanding": 558.9,
+      "rentOutstanding": 558.9,
+      "depositOutstanding": 0,
+      "unitNumber": "201",
+      "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+      "buildingName": "Hodan Towers",
+      "status": "ACTIVE"
+     },
+     {
+      "leaseId": "cttcc9wz9hz5oaqbtbp403bsk",
+      "contractNumber": "HH-2026-029",
+      "outstanding": 324.1,
+      "rentOutstanding": 324.1,
+      "depositOutstanding": 0,
+      "unitNumber": "201",
+      "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "buildingName": "Bakara Plaza",
+      "status": "ACTIVE"
+     },
+     {
+      "leaseId": "cil4wrli1pud9e45g8sudfjf8",
+      "contractNumber": "HH-2026-012",
+      "outstanding": 298,
+      "rentOutstanding": 298,
+      "depositOutstanding": 0,
+      "unitNumber": "204",
+      "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+      "buildingName": "Hodan Towers",
+      "status": "ACTIVE"
+     },
+     {
+      "leaseId": "crz4fh96rfjz3xo2ofwb7l8bj",
+      "contractNumber": "HH-2026-020",
+      "outstanding": 288.1,
+      "rentOutstanding": 288.1,
+      "depositOutstanding": 0,
+      "unitNumber": "103",
+      "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "buildingName": "Bakara Plaza",
+      "status": "ACTIVE"
+     },
+     {
+      "leaseId": "ct04vbh35w0wlncbra7lmytse",
+      "contractNumber": "HH-2026-024",
+      "outstanding": 179.3,
+      "rentOutstanding": 179.3,
+      "depositOutstanding": 0,
+      "unitNumber": "103",
+      "buildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+      "buildingName": "Waberi Heights",
+      "status": "ACTIVE"
+     },
+     {
+      "leaseId": "ckgzfewsc53c33zeiwwoixc89",
+      "contractNumber": "HH-2026-002",
+      "outstanding": 175.8,
+      "rentOutstanding": 175.8,
+      "depositOutstanding": 0,
+      "unitNumber": "102",
+      "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+      "buildingName": "Hodan Towers",
+      "status": "ACTIVE"
+     }
+    ],
+    "byBuilding": [
+     {
+      "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "buildingName": "Bakara Plaza",
+      "outstanding": 2214,
+      "leaseCount": 4
+     },
+     {
+      "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+      "buildingName": "Hodan Towers",
+      "outstanding": 1780.2,
+      "leaseCount": 4
+     },
+     {
+      "buildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+      "buildingName": "Waberi Heights",
+      "outstanding": 818.1,
+      "leaseCount": 2
+     }
+    ],
+    "totalOutstanding": 4812.3
+   }
+  }
+ }
+}

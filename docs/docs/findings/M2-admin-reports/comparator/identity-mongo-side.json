@@ -1,0 +1,1 @@
+{"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_reports_admin_mongo","endpoint":"127.0.0.1:27221","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}

@@ -1,0 +1,128 @@
+{
+ "route": "/api/v1/admin/reports/tenant-history",
+ "name": "tenant history of tenant 6afd593ccb73743928a020cb",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a020cb",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593ccb73743928a020cb",
+     "displayName": "Deeqa Ismail Farah",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 179.3,
+    "totalInvoiced": 1528.3,
+    "totalPaid": 1349,
+    "leases": [
+     {
+      "id": "6afd593ccb73743928a020cc",
+      "contractNumber": "HH-2026-024",
+      "unit": "103",
+      "building": "Waberi Heights",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 320,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "6afd5984cb73743928a02a02",
+      "amount": 267,
+      "paidAt": "2026-10-08T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00081",
+      "paymentMethod": "EVC Plus",
+      "status": "PARTIAL"
+     },
+     {
+      "id": "6afd5960cb73743928a025f5",
+      "amount": 442,
+      "paidAt": "2026-09-08T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00051",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd5943cb73743928a02285",
+      "amount": 640,
+      "paidAt": "2026-08-08T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00024",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cbsh1w71yj6xchhqzrcf4055j",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "cbsh1w71yj6xchhqzrcf4055j",
+     "displayName": "Deeqa Ismail Farah",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 179.3,
+    "totalInvoiced": 1528.3,
+    "totalPaid": 1349,
+    "leases": [
+     {
+      "id": "ct04vbh35w0wlncbra7lmytse",
+      "contractNumber": "HH-2026-024",
+      "unit": "103",
+      "building": "Waberi Heights",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 320,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "c03bfbn7epda78qbxyvsoe8up",
+      "amount": 267,
+      "paidAt": "2026-10-08T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00081",
+      "paymentMethod": "EVC Plus",
+      "status": "PARTIAL"
+     },
+     {
+      "id": "cm42hq6xeb1tgixt5mnf4amnd",
+      "amount": 442,
+      "paidAt": "2026-09-08T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00051",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     },
+     {
+      "id": "cbg3h2dkxz7n6xamcvx75ig52",
+      "amount": 640,
+      "paidAt": "2026-08-08T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00024",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

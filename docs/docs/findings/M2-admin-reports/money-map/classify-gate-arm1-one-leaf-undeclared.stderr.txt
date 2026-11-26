@@ -1,0 +1,2 @@
+UNCLASSIFIED numeric pointer (not a ruled field, not declared computed money, not declared not money): /api/v1/admin/reports/dashboard-financials /data/outstanding (sample 4812.3 4480.1 0 2214)
+REFUSING to write the money map: 1 problem(s) over 191 numeric and 0 money-looking string pointer(s)

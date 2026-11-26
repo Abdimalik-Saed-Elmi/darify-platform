@@ -1,0 +1,150 @@
+{
+ "route": "/api/v1/admin/reports/tenant-statement",
+ "name": "tenant statement of tenant 6afd593bcb73743928a01fdb",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a01fdb",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593bcb73743928a01fdb",
+     "displayName": "Mustafe Abdi Nur"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 1630.7,
+    "totalCredit": 1630.7,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000009",
+      "debit": 720,
+      "credit": 0,
+      "balance": 720
+     },
+     {
+      "date": "2026-08-05T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00009",
+      "debit": 0,
+      "credit": 720,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000037",
+      "debit": 453.2,
+      "credit": 0,
+      "balance": 453.2
+     },
+     {
+      "date": "2026-09-05T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00037",
+      "debit": 0,
+      "credit": 453.2,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000069",
+      "debit": 457.5,
+      "credit": 0,
+      "balance": 457.5
+     },
+     {
+      "date": "2026-10-05T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00067",
+      "debit": 0,
+      "credit": 457.5,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=cn9cbtkzzqow5wpxwe0k5jo6v",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "cn9cbtkzzqow5wpxwe0k5jo6v",
+     "displayName": "Mustafe Abdi Nur"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 1630.7,
+    "totalCredit": 1630.7,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000009",
+      "debit": 720,
+      "credit": 0,
+      "balance": 720
+     },
+     {
+      "date": "2026-08-05T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00009",
+      "debit": 0,
+      "credit": 720,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000037",
+      "debit": 453.2,
+      "credit": 0,
+      "balance": 453.2
+     },
+     {
+      "date": "2026-09-05T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00037",
+      "debit": 0,
+      "credit": 453.2,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000069",
+      "debit": 457.5,
+      "credit": 0,
+      "balance": 457.5
+     },
+     {
+      "date": "2026-10-05T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00067",
+      "debit": 0,
+      "credit": 457.5,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

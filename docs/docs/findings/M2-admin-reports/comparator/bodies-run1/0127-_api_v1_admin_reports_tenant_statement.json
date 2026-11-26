@@ -1,0 +1,150 @@
+{
+ "route": "/api/v1/admin/reports/tenant-statement",
+ "name": "tenant statement of tenant 6afd593bcb73743928a0203b",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a0203b",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593bcb73743928a0203b",
+     "displayName": "Ubah Mohamed Hirsi"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 2773.3,
+    "totalCredit": 2773.3,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000015",
+      "debit": 1300,
+      "credit": 0,
+      "balance": 1300
+     },
+     {
+      "date": "2026-08-05T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00015",
+      "debit": 0,
+      "credit": 1300,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000043",
+      "debit": 734.5,
+      "credit": 0,
+      "balance": 734.5
+     },
+     {
+      "date": "2026-09-05T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00042",
+      "debit": 0,
+      "credit": 734.5,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000075",
+      "debit": 738.8,
+      "credit": 0,
+      "balance": 738.8
+     },
+     {
+      "date": "2026-10-05T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00074",
+      "debit": 0,
+      "credit": 738.8,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=counr7l4m52xaoanrcuh4e4j0",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "counr7l4m52xaoanrcuh4e4j0",
+     "displayName": "Ubah Mohamed Hirsi"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 2773.3,
+    "totalCredit": 2773.3,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000015",
+      "debit": 1300,
+      "credit": 0,
+      "balance": 1300
+     },
+     {
+      "date": "2026-08-05T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00015",
+      "debit": 0,
+      "credit": 1300,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000043",
+      "debit": 734.5,
+      "credit": 0,
+      "balance": 734.5
+     },
+     {
+      "date": "2026-09-05T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00042",
+      "debit": 0,
+      "credit": 734.5,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000075",
+      "debit": 738.8,
+      "credit": 0,
+      "balance": 738.8
+     },
+     {
+      "date": "2026-10-05T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00074",
+      "debit": 0,
+      "credit": 738.8,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

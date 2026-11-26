@@ -171,11 +171,54 @@ function resolveTemplate(template: string, side: Side): string | { unresolved: s
   return unresolved ? { unresolved } : url;
 }
 
+/**
+ * A CSV body as `{ header, rows }`, each row an object keyed by the header. RFC 4180 quoting: a
+ * field in double quotes may hold commas, newlines and doubled quotes. A row with more or fewer
+ * fields than the header keeps them under `(column N)` / is left short, so a malformed line is a
+ * visible difference rather than a silent realignment. Every value stays a STRING: nothing is
+ * coerced, so `1.50` and `1.5` are different, as they are in the file a person downloads.
+ */
+function parseCsv(text: string): { header: string[]; rows: Array<Record<string, string>> } {
+  const records: string[][] = [];
+  let field = "";
+  let record: string[] = [];
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (ch === '"') quoted = false;
+      else field += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ",") {
+      record.push(field);
+      field = "";
+    } else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      record.push(field);
+      field = "";
+      records.push(record);
+      record = [];
+    } else field += ch;
+  }
+  if (field !== "" || record.length) {
+    record.push(field);
+    records.push(record);
+  }
+  const header = records.shift() ?? [];
+  const rows = records
+    .filter((r) => !(r.length === 1 && r[0] === ""))
+    .map((r) => Object.fromEntries(r.map((v, i) => [header[i] ?? `(column ${i + 1})`, v])));
+  return { header, rows };
+}
+
 // ---------------------------------------------------------------------------------------------
 // The comparison. Status and body, by JSON pointer, with the declared rules and nothing else.
 // There is no epsilon anywhere in this file.
 // ---------------------------------------------------------------------------------------------
-type RawDifference = { pointer: string; left: unknown; right: unknown; kind: string; money?: string };
+type RawDifference ={ pointer: string; left: unknown; right: unknown; kind: string; money?: string };
 
 class Comparison {
   readonly differences: RawDifference[] = [];
@@ -470,7 +513,19 @@ async function main() {
       try {
         body = JSON.parse(text);
       } catch {
-        body = { "(unparseable body)": text.slice(0, 2000) };
+        /*
+         * M2 worker `m2-admin-reports`: A CSV BODY IS COMPARED AS ROWS, NOT AS PROSE. The SMS export
+         * (`GET /admin/reports/communication/sms-export`) streams `text/csv`, and its first column
+         * is each message's id. As one unparseable string the two sides differed on every non-empty
+         * export and the difference could only be DECLARED - an id the comparator had no pointer to
+         * resolve - which sends a route to a reviewer for a difference that is there by
+         * construction. Parsed, the id is `/(csv)/rows/[]/id` and is resolved through legacy_id
+         * like any other id, so a wrong record is still a difference and the rest is compared
+         * field by field. Only a response whose Content-Type says csv is parsed; anything else
+         * that is not JSON stays the string it was, so no earlier lane's comparison moves.
+         */
+        const contentType = res.headers.get("content-type") || "";
+        body = /\bcsv\b/i.test(contentType) ? { "(csv)": parseCsv(text) } : { "(unparseable body)": text.slice(0, 2000) };
       }
       return { status: res.status, body };
     };

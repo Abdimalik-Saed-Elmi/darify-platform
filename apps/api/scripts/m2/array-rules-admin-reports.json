@@ -1,0 +1,186 @@
+{
+  "$comment": "THE ARRAY DECISIONS of M2 worker `m2-admin-reports`, written by a person from each handler's own ordering code, one per array that a route answering 200 on BOTH sides returns. scripts/m2/build-rules-admin-reports.mjs merges these into rules-admin-reports.json and refuses one that no body carries. THE OWNER'S RULING OF 26 NOVEMBER DECIDES THE KIND: `Stop comparing (order) on a list whose ORDER BY does not totally order it. If the old system's order was arbitrary, comparing it is comparing noise.` So an array whose sort key admits ties is `sort-array` WITHOUT `reportOrder`: it is compared by MEMBERSHIP - sorted on both sides by the RESOLVED identity of each element, then element for element - and its order is not compared at all. That is a NARROWING and every one is listed in `narrowedToMembership` below with the code that justifies it. An array whose order IS total is `ordered-array` and is compared in order. Arrays on the nine routes PostgreSQL refuses carry no rule: the comparison never descends into a body one side did not return, so a rule there could not be reached and would fail the run as stale.",
+  "narrowedToMembership": {
+    "$comment": "What was narrowed, why the order is not an answer, and what the narrowing can no longer see. `tiesInFixture` is MEASURED on this lane's MongoDB side on 26 Nov, so `it happens to agree today` is told apart from `it is determined`.",
+    "/api/v1/admin/reports/overdue /data/rows": {
+      "orderedBy": "two lists concatenated: invoices `orderBy: { dueDate: 'asc' }` (services/report/overdue.service.ts:81) then rent schedules `orderBy: { dueDate: 'asc' }` (:119)",
+      "whyNotTotal": "dueDate is a calendar day shared by every lease billed that day, and there is no second key.",
+      "tiesInFixture": "92 of 93 invoices share a dueDate with another (largest group 32); 384 of 397 rent schedules do (largest group 32).",
+      "cannotSeeAnyMore": "the order of the overdue list. Its MEMBERS, and every field of every member including the money, are still compared exactly.",
+      "pagedWithoutTiebreak": false
+    },
+    "/api/v1/admin/reports/outstanding /data/byLease": {
+      "orderedBy": "`byLease.sort((a, b) => b.outstanding - a.outstanding)` (services/report/outstanding.service.ts:227) over `prisma.lease.findMany` with NO orderBy (:160)",
+      "whyNotTotal": "two leases owing the same amount tie, and under the tie the order is the order the database returned an unordered findMany in.",
+      "tiesInFixture": "measured in the bodies of pass 1: see the reviewer note in the lane finding.",
+      "cannotSeeAnyMore": "the ranking of leases by what they owe. Members and money still compared exactly.",
+      "pagedWithoutTiebreak": false
+    },
+    "/api/v1/admin/reports/outstanding /data/byBuilding": {
+      "orderedBy": "`byBuilding.sort((a, b) => b.outstanding - a.outstanding)` (services/report/outstanding.service.ts:226) over a Map filled in unordered-findMany order",
+      "whyNotTotal": "two buildings owing the same amount tie.",
+      "tiesInFixture": "none in the bodies of pass 1 (the buildings owe different amounts); narrowed because the key admits ties, not because one occurred.",
+      "cannotSeeAnyMore": "the ranking of buildings by what they owe.",
+      "pagedWithoutTiebreak": false
+    },
+    "/api/v1/admin/reports/maintenance-summary /data/topBuildings": {
+      "orderedBy": "`[...buildingGroups].sort((a, b) => b._count._all - a._count._all)` then `.slice(0, 15)` (services/report/maintenance-summary.service.ts:58-61) over a groupBy with no orderBy (:46)",
+      "whyNotTotal": "two buildings with the same number of requests tie, and a groupBy with no orderBy returns its groups in the database's order.",
+      "tiesInFixture": "the fixture holds 4 maintenance requests across 3 buildings, so counts of 1 tie.",
+      "cannotSeeAnyMore": "the ranking. AND THE CUT: `.slice(0, 15)` after a sort with no tiebreak means that with more than 15 buildings the 15th place is the database's choice - membership itself would then differ by noise. The fixture has 4 buildings, so the cut is not reached here.",
+      "pagedWithoutTiebreak": true
+    },
+    "/api/v1/admin/reports/occupancy /data/snapshot/buildings": {
+      "orderedBy": "`rows.sort((a, b) => b.total - a.total)` (services/report/occupancy.service.ts:143) over `prisma.building.findMany` with NO orderBy (:75)",
+      "whyNotTotal": "two buildings with the same number of units tie.",
+      "tiesInFixture": "measured in the bodies of pass 1: see the lane finding.",
+      "cannotSeeAnyMore": "the ranking of buildings by size.",
+      "pagedWithoutTiebreak": false
+    },
+    "/api/v1/admin/reports/tenant-history /data/leases": {
+      "orderedBy": "`orderBy: { startDate: 'desc' }` (services/report/tenant-history.service.ts:95)",
+      "whyNotTotal": "two leases of one tenant starting the same day tie; startDate is a calendar day.",
+      "tiesInFixture": "none: no tenant in the fixture holds two leases starting the same day.",
+      "cannotSeeAnyMore": "the order of one tenant's leases.",
+      "pagedWithoutTiebreak": false
+    },
+    "/api/v1/admin/reports/tenant-history /data/recentPayments": {
+      "orderedBy": "`orderBy: { createdAt: 'desc' }, take: 20` (services/report/tenant-history.service.ts:118-119)",
+      "whyNotTotal": "createdAt is a millisecond timestamp with no second key; two payments recorded in one batch can share it.",
+      "tiesInFixture": "none: FinancialPayment has no (tenantId, createdAt) tie among 90 payments.",
+      "cannotSeeAnyMore": "the order of the recent payments. AND THE CUT: `take: 20` over a non-total order - the 20th payment is the database's choice when it ties. No tenant in the fixture has more than 20 payments in range, so the cut is not reached here.",
+      "pagedWithoutTiebreak": true
+    },
+    "/api/v1/admin/reports/communication/sms-failed /data/rows": {
+      "orderedBy": "`orderBy: { createdAt: 'desc' }` with skip/take (services/communication/communication-report.service.ts:127-129)",
+      "whyNotTotal": "createdAt alone; a batch send writes many messages in one millisecond.",
+      "tiesInFixture": "the list is EMPTY on both sides: the fixture holds one SmsMessage and it is SENT. This rule is proved-while-empty.",
+      "cannotSeeAnyMore": "the order of failed messages, and - because it is skip/take over a non-total order - PAGE 2 IS THE DATABASE'S CHOICE.",
+      "pagedWithoutTiebreak": true
+    },
+    "/api/v1/admin/reports/communication/sms-by-building /data/rows": {
+      "orderedBy": "`[...map.values()].sort((a, b) => b.total - a.total)` (services/communication/communication-report.service.ts:240) over a groupBy with no orderBy (:175)",
+      "whyNotTotal": "two buildings with the same number of messages tie.",
+      "tiesInFixture": "the list is empty on both sides for every per-building request, and the company-wide request is the one MongoDB answers 500 to; this rule is proved-while-empty.",
+      "cannotSeeAnyMore": "the ranking of buildings by SMS volume.",
+      "pagedWithoutTiebreak": false
+    }
+  },
+  "notResolved": {
+    "$comment": "An id-shaped value that is deliberately NOT resolved through legacy_id, keyed `<route> <pointer>`.",
+    "/api/v1/admin/reports/account-statement /data/rows/[]/reference": "AccountTransaction.referenceId, a POLYMORPHIC reference the migration carries VERBATIM (model-set-admin-reports.json opaqueIdColumns: false, taken from the accounting lane). Both sides therefore return the SAME MongoDB id here, and it compares equal. MEASURED on pass 1: 166 distinct ids at this pointer; 148 are the _id of a FinancialPayment, Expense, StockBatch, BankDeposit, PosSale, OwnerLedgerTransaction, OwnerInvoicePayment or BulkUtilityBillPayment, and 18 are held by no collection in this lane's set. THIS IS A FINDING AND NOT ONLY A RULE: on the PostgreSQL side the statement shows a reference that names no PostgreSQL row. It is identical to the old answer, which is why nothing reddens, and it is identical because the migration did not translate it."
+  },
+  "rules": [
+    {
+      "kind": "sort-array",
+      "route": "/api/v1/admin/reports/overdue",
+      "pointer": "/data/rows",
+      "by": "scheduleId",
+      "reason": "NARROWED TO MEMBERSHIP under the owner's ruling of 26 Nov. Two lists, each `orderBy: { dueDate: 'asc' }` and nothing else (overdue.service.ts:81, :119); 92 of 93 invoices and 384 of 397 schedules share a dueDate. Sorted on both sides by the RESOLVED scheduleId (an Invoice or a RentSchedule), so a wrong member is still a difference and every field of every member, money included, is compared exactly. The order is not compared."
+    },
+    {
+      "kind": "sort-array",
+      "route": "/api/v1/admin/reports/outstanding",
+      "pointer": "/data/byLease",
+      "by": "leaseId",
+      "reason": "NARROWED TO MEMBERSHIP under the owner's ruling of 26 Nov. Sorted in JavaScript by `outstanding` descending (outstanding.service.ts:227) over an unordered findMany (:160): leases owing the same amount tie and fall in the database's order. Sorted here by the RESOLVED leaseId."
+    },
+    {
+      "kind": "sort-array",
+      "route": "/api/v1/admin/reports/outstanding",
+      "pointer": "/data/byBuilding",
+      "by": "buildingId",
+      "reason": "NARROWED TO MEMBERSHIP under the owner's ruling of 26 Nov. Sorted in JavaScript by `outstanding` descending (outstanding.service.ts:226) over a Map filled in unordered-findMany order: a tie falls in the database's order. Sorted here by the RESOLVED buildingId."
+    },
+    {
+      "kind": "sort-array",
+      "route": "/api/v1/admin/reports/maintenance-summary",
+      "pointer": "/data/topBuildings",
+      "by": "buildingId",
+      "reason": "NARROWED TO MEMBERSHIP under the owner's ruling of 26 Nov. Sorted by request count descending then cut to 15 (maintenance-summary.service.ts:58-61) over a groupBy with no orderBy: equal counts tie. Sorted here by the RESOLVED buildingId. The top-15 cut is a paged read with no tiebreak and is recorded as one."
+    },
+    {
+      "kind": "sort-array",
+      "route": "/api/v1/admin/reports/occupancy",
+      "pointer": "/data/snapshot/buildings",
+      "by": "buildingId",
+      "reason": "NARROWED TO MEMBERSHIP under the owner's ruling of 26 Nov. Sorted in JavaScript by unit count descending (occupancy.service.ts:143) over a building.findMany with no orderBy (:75): buildings of equal size tie. Sorted here by the RESOLVED buildingId."
+    },
+    {
+      "kind": "sort-array",
+      "route": "/api/v1/admin/reports/tenant-history",
+      "pointer": "/data/leases",
+      "by": "id",
+      "reason": "NARROWED TO MEMBERSHIP under the owner's ruling of 26 Nov. `orderBy: { startDate: 'desc' }` (tenant-history.service.ts:95): a calendar day, no second key. Sorted here by the RESOLVED Lease id."
+    },
+    {
+      "kind": "sort-array",
+      "route": "/api/v1/admin/reports/tenant-history",
+      "pointer": "/data/recentPayments",
+      "by": "id",
+      "reason": "NARROWED TO MEMBERSHIP under the owner's ruling of 26 Nov. `orderBy: { createdAt: 'desc' }, take: 20` (tenant-history.service.ts:118-119): a timestamp with no second key, cut at 20. Sorted here by the RESOLVED FinancialPayment id. A paged read with no id tiebreak, recorded as one."
+    },
+    {
+      "kind": "sort-array",
+      "route": "/api/v1/admin/reports/communication/sms-failed",
+      "pointer": "/data/rows",
+      "by": "id",
+      "reason": "NARROWED TO MEMBERSHIP under the owner's ruling of 26 Nov, and PROVED WHILE EMPTY: `orderBy: { createdAt: 'desc' }` with skip/take (communication-report.service.ts:127-129), and the list is empty on both sides because the fixture's one SmsMessage is SENT. A paged read with no id tiebreak, recorded as one."
+    },
+    {
+      "kind": "sort-array",
+      "route": "/api/v1/admin/reports/communication/sms-by-building",
+      "pointer": "/data/rows",
+      "by": "buildingId",
+      "reason": "NARROWED TO MEMBERSHIP under the owner's ruling of 26 Nov, and PROVED WHILE EMPTY: sorted in JavaScript by message count descending (communication-report.service.ts:240) over a groupBy with no orderBy (:175), so equal counts tie. Empty on both sides for every per-building request under this fixture."
+    },
+    {
+      "kind": "ordered-array",
+      "route": "/api/v1/admin/reports/account-statement",
+      "pointer": "/data/rows",
+      "reason": "COMPARED IN ORDER. `orderBy: [{ createdAt: 'asc' }, { id: 'asc' }]` (account-statement.service.ts:79) is a total order on each side, and the RUNNING BALANCE on every row depends on it, so the order is the answer. Its tiebreak is `id`, which is a DIFFERENT value on the two sides, so two movements sharing a createdAt would be ordered by two unrelated ids - a real difference this comparison would show. MEASURED: AccountTransaction has no (accountId, createdAt) tie among 173 movements, so the tiebreak is never consulted on this fixture."
+    },
+    {
+      "kind": "ordered-array",
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "pointer": "/data/rows",
+      "reason": "COMPARED IN ORDER, AND THIS ONE IS A FINDING. The rows are invoices (`orderBy: { invoiceDate: 'asc' }`, tenant-statement.service.ts:71) and payments (`orderBy: { paidAt: 'asc' }`, :87), merged by `sortStatementEntries` on date alone (utils/statement-lines.ts:52), and each row carries a RUNNING BALANCE computed in that order. The order is NOT total, so under the owner's ruling it would be narrowed - but a row here has no id to narrow by and its balance is a function of its position, so membership cannot be compared without the order. It is therefore compared in order and the reason says what that rests on. MEASURED: no (tenantId, invoiceDate) tie among 93 invoices; ONE (tenantId, paidAt) tie among 90 payments - two payments of one tenant at the same instant, whose order, and so whose two balance lines, is the database's choice on both systems. They agreed on this run."
+    },
+    {
+      "kind": "ordered-array",
+      "route": "/api/v1/admin/reports/occupancy-vacancy",
+      "pointer": "/data/rows",
+      "reason": "COMPARED IN ORDER. `orderBy: [{ building: { name: 'asc' } }, { unitNumber: 'asc' }]` (occupancy-vacancy.service.ts:73): total wherever a unit number is unique within its building, and the collation the two engines sort names and unit numbers under is exactly what a database swap moves."
+    },
+    {
+      "kind": "ordered-array",
+      "route": "/api/v1/admin/reports/occupancy",
+      "pointer": "/data/trend/series",
+      "reason": "COMPARED IN ORDER. One element per calendar bucket of the requested range, generated by the handler in bucket order, not read from the database in an order."
+    },
+    {
+      "kind": "ordered-array",
+      "route": "/api/v1/admin/reports/communication/sms-delivery",
+      "pointer": "/data/timeline",
+      "reason": "COMPARED IN ORDER. One element per calendar day of the range, generated by the handler in day order."
+    },
+    {
+      "kind": "ordered-array",
+      "route": "/api/v1/admin/reports/communication/sms-delivery",
+      "pointer": "/data/donut",
+      "reason": "COMPARED IN ORDER. Three fixed slices written by the handler in a literal order."
+    },
+    {
+      "kind": "ordered-array",
+      "route": "/api/v1/admin/reports/communication/sms-export",
+      "pointer": "/(csv)/header",
+      "reason": "COMPARED IN ORDER. The CSV header line, written by the handler as a literal."
+    },
+    {
+      "kind": "ordered-array",
+      "route": "/api/v1/admin/reports/communication/sms-export",
+      "pointer": "/(csv)/rows",
+      "reason": "COMPARED IN ORDER. The export pages by cursor over `orderBy: [{ createdAt: 'asc' }, { id: 'asc' }]` (communication-report.service.ts:384): a total order on each side. Its tiebreak is `id`, a different value on the two sides, so two messages sharing a createdAt would be ordered by two unrelated ids. The fixture holds ONE SmsMessage, so the order is not exercised at all: this rule is proved over a single row."
+    }
+  ]
+}

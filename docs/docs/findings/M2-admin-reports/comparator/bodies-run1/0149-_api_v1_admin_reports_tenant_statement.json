@@ -1,0 +1,166 @@
+{
+ "route": "/api/v1/admin/reports/tenant-statement",
+ "name": "tenant statement of tenant 6afd593ccb73743928a020eb",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a020eb",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593ccb73743928a020eb",
+     "displayName": "Khadra Ahmed Abdi"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 1871.1,
+    "totalCredit": 1871.1,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000026",
+      "debit": 800,
+      "credit": 0,
+      "balance": 800
+     },
+     {
+      "date": "2026-08-04T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00026",
+      "debit": 0,
+      "credit": 800,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000054",
+      "debit": 533.4,
+      "credit": 0,
+      "balance": 533.4
+     },
+     {
+      "date": "2026-09-04T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00053",
+      "debit": 0,
+      "credit": 266,
+      "balance": 267.4
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000086",
+      "debit": 537.7,
+      "credit": 0,
+      "balance": 805.1
+     },
+     {
+      "date": "2026-10-04T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00083",
+      "debit": 0,
+      "credit": 267.4,
+      "balance": 537.7
+     },
+     {
+      "date": "2026-10-04T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00084",
+      "debit": 0,
+      "credit": 537.7,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=co6e036au9h5wgkb5jy93ny5c",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "co6e036au9h5wgkb5jy93ny5c",
+     "displayName": "Khadra Ahmed Abdi"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 1871.1,
+    "totalCredit": 1871.1,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000026",
+      "debit": 800,
+      "credit": 0,
+      "balance": 800
+     },
+     {
+      "date": "2026-08-04T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00026",
+      "debit": 0,
+      "credit": 800,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000054",
+      "debit": 533.4,
+      "credit": 0,
+      "balance": 533.4
+     },
+     {
+      "date": "2026-09-04T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00053",
+      "debit": 0,
+      "credit": 266,
+      "balance": 267.4
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000086",
+      "debit": 537.7,
+      "credit": 0,
+      "balance": 805.1
+     },
+     {
+      "date": "2026-10-04T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00083",
+      "debit": 0,
+      "credit": 267.4,
+      "balance": 537.7
+     },
+     {
+      "date": "2026-10-04T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00084",
+      "debit": 0,
+      "credit": 537.7,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

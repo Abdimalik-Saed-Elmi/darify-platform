@@ -1,0 +1,134 @@
+{
+ "route": "/api/v1/admin/reports/utility-profit",
+ "name": "utility profit, 2026-06 to 2026-11, building Hodan Towers",
+ "left": {
+  "url": "/api/v1/admin/reports/utility-profit?fromMonth=2026-06&toMonth=2026-11&buildingId=6afd5936cb73743928a01e2e",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rows": [
+     {
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "month": "2026-09",
+      "utilityType": "ELECTRICITY",
+      "metered": true,
+      "unitLabel": "kWh",
+      "bought": 3392,
+      "billed": 3200,
+      "lost": 192,
+      "lostPct": 5.66,
+      "cost": 1017.6,
+      "income": 1280,
+      "profit": 262.4,
+      "billCount": 1,
+      "chargeCount": 14
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "month": "2026-09",
+      "utilityType": "WATER",
+      "metered": true,
+      "unitLabel": "m³",
+      "bought": 153,
+      "billed": 144,
+      "lost": 9,
+      "lostPct": 5.88,
+      "cost": 153,
+      "income": 216,
+      "profit": 63,
+      "billCount": 1,
+      "chargeCount": 14
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "month": "2026-09",
+      "utilityType": "WASTE",
+      "metered": false,
+      "unitLabel": null,
+      "bought": null,
+      "billed": null,
+      "lost": null,
+      "lostPct": null,
+      "cost": 40,
+      "income": 70,
+      "profit": 30,
+      "billCount": 1,
+      "chargeCount": 14
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "month": "2026-08",
+      "utilityType": "ELECTRICITY",
+      "metered": true,
+      "unitLabel": "kWh",
+      "bought": 2942,
+      "billed": 2775,
+      "lost": 167,
+      "lostPct": 5.68,
+      "cost": 882.6,
+      "income": 1110,
+      "profit": 227.4,
+      "billCount": 1,
+      "chargeCount": 13
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "month": "2026-08",
+      "utilityType": "WATER",
+      "metered": true,
+      "unitLabel": "m³",
+      "bought": 127,
+      "billed": 120,
+      "lost": 7,
+      "lostPct": 5.51,
+      "cost": 127,
+      "income": 180,
+      "profit": 53,
+      "billCount": 1,
+      "chargeCount": 13
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "month": "2026-08",
+      "utilityType": "WASTE",
+      "metered": false,
+      "unitLabel": null,
+      "bought": null,
+      "billed": null,
+      "lost": null,
+      "lostPct": null,
+      "cost": 40,
+      "income": 65,
+      "profit": 25,
+      "billCount": 1,
+      "chargeCount": 13
+     }
+    ],
+    "totals": {
+     "cost": 2260.2,
+     "income": 2921,
+     "profit": 660.8
+    },
+    "range": {
+     "fromMonth": "2026-06",
+     "toMonth": "2026-11"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/utility-profit?fromMonth=2026-06&toMonth=2026-11&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

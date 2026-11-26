@@ -1,0 +1,67 @@
+{
+ "route": "/api/v1/admin/reports/expenses",
+ "name": "expenses, whole fixture, category Repairs & Maintenance",
+ "left": {
+  "url": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&categoryId=6afd5936cb73743928a01e0a",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "grandTotal": 120,
+    "byCategory": [
+     {
+      "categoryId": "6afd5936cb73743928a01e0a",
+      "categoryName": "Repairs & Maintenance",
+      "total": 120
+     }
+    ],
+    "byDate": [
+     {
+      "month": "2026-07",
+      "total": 0
+     },
+     {
+      "month": "2026-08",
+      "total": 0
+     },
+     {
+      "month": "2026-09",
+      "total": 0
+     },
+     {
+      "month": "2026-10",
+      "total": 0
+     },
+     {
+      "month": "2026-11",
+      "total": 120
+     }
+    ],
+    "rows": [
+     {
+      "id": "6afd5968cb73743928a0270f",
+      "title": "Plumber — bathroom pipe repair, Unit 201",
+      "category": "Repairs & Maintenance",
+      "building": "Hodan Towers",
+      "amount": 120,
+      "date": "2026-11-18T07:53:12.747Z"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&categoryId=cgeo13xtz21d1pmrd68h0wwsd",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

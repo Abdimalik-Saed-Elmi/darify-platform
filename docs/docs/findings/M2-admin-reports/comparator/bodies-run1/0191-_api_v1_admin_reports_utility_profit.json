@@ -1,0 +1,20 @@
+{
+ "route": "/api/v1/admin/reports/utility-profit",
+ "name": "utility profit, start after end",
+ "left": {
+  "url": "/api/v1/admin/reports/utility-profit?fromMonth=2026-11&toMonth=2026-06",
+  "status": 400,
+  "body": {
+   "success": false,
+   "error": "The start month must be before the end month"
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/utility-profit?fromMonth=2026-11&toMonth=2026-06",
+  "status": 400,
+  "body": {
+   "success": false,
+   "error": "The start month must be before the end month"
+  }
+ }
+}

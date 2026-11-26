@@ -1,0 +1,86 @@
+{
+ "route": "/api/v1/admin/reports/dashboard-financials",
+ "name": "dashboard financials, month 2026-10",
+ "left": {
+  "url": "/api/v1/admin/reports/dashboard-financials?periodMode=month&month=2026-10",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rentCollectedMTD": 13707.1,
+    "rentPortionCollected": 11170,
+    "depositPortionCollected": 0,
+    "waterPortionCollected": 301.5,
+    "electricityPortionCollected": 2125.6,
+    "wastePortionCollected": 110,
+    "utilityUsage": [
+     {
+      "type": "ELECTRICITY",
+      "quantity": 1000,
+      "quantityLabel": "kWh",
+      "billed": 400,
+      "collected": 2482,
+      "outstanding": 0
+     },
+     {
+      "type": "WATER",
+      "quantity": 1000,
+      "quantityLabel": "m³",
+      "billed": 1500,
+      "collected": 339,
+      "outstanding": 1161
+     },
+     {
+      "type": "WASTE",
+      "quantity": 1,
+      "quantityLabel": "collections",
+      "billed": 5,
+      "collected": 125,
+      "outstanding": 0
+     }
+    ],
+    "expensesInPeriod": 0,
+    "rentExpectedMTD": 18187.2,
+    "collectionRateMTD": 0.7537,
+    "outstanding": 4480.1,
+    "overdueCount": 33,
+    "overdueAmount": 14652.3,
+    "incomeLast12Months": [
+     {
+      "month": "2026-05",
+      "total": 0
+     },
+     {
+      "month": "2026-06",
+      "total": 0
+     },
+     {
+      "month": "2026-07",
+      "total": 0
+     },
+     {
+      "month": "2026-08",
+      "total": 25500
+     },
+     {
+      "month": "2026-09",
+      "total": 19070.2
+     },
+     {
+      "month": "2026-10",
+      "total": 13707.1
+     }
+    ],
+    "incomeLast12Total": 58277.3
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/dashboard-financials?periodMode=month&month=2026-10",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

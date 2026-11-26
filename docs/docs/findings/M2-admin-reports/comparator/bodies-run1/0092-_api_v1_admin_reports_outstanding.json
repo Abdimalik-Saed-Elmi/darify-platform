@@ -1,0 +1,88 @@
+{
+ "route": "/api/v1/admin/reports/outstanding",
+ "name": "outstanding, building Waberi Heights",
+ "left": {
+  "url": "/api/v1/admin/reports/outstanding?buildingId=6afd5936cb73743928a01e30",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "byLease": [
+     {
+      "leaseId": "6afd593ccb73743928a0210c",
+      "contractNumber": "HH-2026-028",
+      "outstanding": 638.8,
+      "rentOutstanding": 638.8,
+      "depositOutstanding": 0,
+      "unitNumber": "302",
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "status": "ACTIVE"
+     },
+     {
+      "leaseId": "6afd593ccb73743928a020cc",
+      "contractNumber": "HH-2026-024",
+      "outstanding": 179.3,
+      "rentOutstanding": 179.3,
+      "depositOutstanding": 0,
+      "unitNumber": "103",
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "status": "ACTIVE"
+     }
+    ],
+    "byBuilding": [
+     {
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "outstanding": 818.1,
+      "leaseCount": 2
+     }
+    ],
+    "totalOutstanding": 818.1
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/outstanding?buildingId=c0sr0zdwihfk8kfe9u4a5f9al",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "byLease": [
+     {
+      "leaseId": "ckdhgbhpw91etgp6b24yc7zs1",
+      "contractNumber": "HH-2026-028",
+      "outstanding": 638.8,
+      "rentOutstanding": 638.8,
+      "depositOutstanding": 0,
+      "unitNumber": "302",
+      "buildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+      "buildingName": "Waberi Heights",
+      "status": "ACTIVE"
+     },
+     {
+      "leaseId": "ct04vbh35w0wlncbra7lmytse",
+      "contractNumber": "HH-2026-024",
+      "outstanding": 179.3,
+      "rentOutstanding": 179.3,
+      "depositOutstanding": 0,
+      "unitNumber": "103",
+      "buildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+      "buildingName": "Waberi Heights",
+      "status": "ACTIVE"
+     }
+    ],
+    "byBuilding": [
+     {
+      "buildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+      "buildingName": "Waberi Heights",
+      "outstanding": 818.1,
+      "leaseCount": 2
+     }
+    ],
+    "totalOutstanding": 818.1
+   }
+  }
+ }
+}

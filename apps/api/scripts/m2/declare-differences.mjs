@@ -66,7 +66,9 @@ for (const [name, klass] of Object.entries(expected.classes)) {
   const route = parts[1];
   const pointer = parts.slice(2).join(' ');
   const i = reasons.rules.findIndex(
-    (r) => matches(r.route, route) && (r.pointers ?? [r.pointer]).some((p) => matches(p, pointer)),
+    // `routes` (m2-admin-reports, 26 Nov): a cause that covers a LIST of routes names them, so one
+    // reason can cover eight routes without a wildcard that would also claim a ninth.
+    (r) => (Array.isArray(r.routes) ? r.routes.includes(route) : matches(r.route, route)) && (r.pointers ?? [r.pointer]).some((p) => matches(p, pointer)),
   );
   if (i < 0) {
     unmatched.push(name);
@@ -97,7 +99,9 @@ if (unmatched.length || stale.length) {
 }
 
 const total = Object.values(expected.classes).reduce((a, c) => a + c.members, 0);
-expected.note =
+// `declarationNote` (m2-admin-reports, 26 Nov): the reasons file may carry the lane's own note. The
+// text below is the accounting lane's and stays the default, so that lane's file is unmoved.
+expected.note = typeof reasons.declarationNote === "string" ? reasons.declarationNote :
   `THE A/B COMPARATOR'S DECLARED DIFFERENCES — M2 lane m2-accounting, 25 November 2026. ${Object.keys(expected.classes).length} ` +
   `class(es), ${total} difference(s), from ${reasons.rules.length} CAUSES, each with a reason written by hand and each pinned by ` +
   `membersSha (the sha256 of its members' sorted key|contentSha lines). A class that gains a member, loses one, or whose content ` +

@@ -1,0 +1,128 @@
+{
+ "route": "/api/v1/admin/reports/tenant-history",
+ "name": "tenant history of tenant 6afd593bcb73743928a01ffb",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a01ffb",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593bcb73743928a01ffb",
+     "displayName": "Abdiweli Hassan Farah",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 2088.3,
+    "totalPaid": 2088.3,
+    "leases": [
+     {
+      "id": "6afd593bcb73743928a01ffc",
+      "contractNumber": "HH-2026-011",
+      "unit": "203",
+      "building": "Hodan Towers",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 460,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "6afd597ccb73743928a02969",
+      "amount": 586.3,
+      "paidAt": "2026-10-07T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00069",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd595acb73743928a0255d",
+      "amount": 582,
+      "paidAt": "2026-09-07T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00039",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd5941cb73743928a0220d",
+      "amount": 920,
+      "paidAt": "2026-08-07T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00011",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cs6sz1xwzm3vabaohabwskw8x",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "cs6sz1xwzm3vabaohabwskw8x",
+     "displayName": "Abdiweli Hassan Farah",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 2088.3,
+    "totalPaid": 2088.3,
+    "leases": [
+     {
+      "id": "cvwkmwdrwyvzksjiie51w8uhq",
+      "contractNumber": "HH-2026-011",
+      "unit": "203",
+      "building": "Hodan Towers",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 460,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "cmzbrmevagnil3eacwydwiwfh",
+      "amount": 586.3,
+      "paidAt": "2026-10-07T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00069",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "condp35rr3k3xcinfodyk0u4m",
+      "amount": 582,
+      "paidAt": "2026-09-07T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00039",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "c1pc56kvqqnpbnxrhf2pckjct",
+      "amount": 920,
+      "paidAt": "2026-08-07T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00011",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,150 @@
+{
+ "route": "/api/v1/admin/reports/tenant-statement",
+ "name": "tenant statement of tenant 6afd593ccb73743928a0209b",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a0209b",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593ccb73743928a0209b",
+     "displayName": "Abdinasir Ahmed Elmi"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 2030.7,
+    "totalCredit": 2030.7,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000021",
+      "debit": 920,
+      "credit": 0,
+      "balance": 920
+     },
+     {
+      "date": "2026-08-05T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00021",
+      "debit": 0,
+      "credit": 920,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000049",
+      "debit": 553.2,
+      "credit": 0,
+      "balance": 553.2
+     },
+     {
+      "date": "2026-09-05T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00048",
+      "debit": 0,
+      "credit": 553.2,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000081",
+      "debit": 557.5,
+      "credit": 0,
+      "balance": 557.5
+     },
+     {
+      "date": "2026-10-05T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00078",
+      "debit": 0,
+      "credit": 557.5,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=cl24icj0hvmc1b52i51iep0mf",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "cl24icj0hvmc1b52i51iep0mf",
+     "displayName": "Abdinasir Ahmed Elmi"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 2030.7,
+    "totalCredit": 2030.7,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000021",
+      "debit": 920,
+      "credit": 0,
+      "balance": 920
+     },
+     {
+      "date": "2026-08-05T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00021",
+      "debit": 0,
+      "credit": 920,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000049",
+      "debit": 553.2,
+      "credit": 0,
+      "balance": 553.2
+     },
+     {
+      "date": "2026-09-05T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00048",
+      "debit": 0,
+      "credit": 553.2,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000081",
+      "debit": 557.5,
+      "credit": 0,
+      "balance": 557.5
+     },
+     {
+      "date": "2026-10-05T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00078",
+      "debit": 0,
+      "credit": 557.5,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

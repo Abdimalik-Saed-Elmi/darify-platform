@@ -1,0 +1,128 @@
+{
+ "route": "/api/v1/admin/reports/occupancy",
+ "name": "occupancy, whole fixture, building Hodan Towers",
+ "left": {
+  "url": "/api/v1/admin/reports/occupancy?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2e",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "snapshot": {
+     "buildings": [
+      {
+       "buildingId": "6afd5936cb73743928a01e2e",
+       "buildingName": "Hodan Towers",
+       "total": 16,
+       "occupied": 14,
+       "vacant": 2,
+       "occupancyRate": 0.875
+      }
+     ],
+     "totals": {
+      "total": 16,
+      "occupied": 14,
+      "vacant": 2,
+      "occupancyRate": 0.875
+     }
+    },
+    "trend": {
+     "series": [
+      {
+       "month": "2026-07",
+       "occupiedUnits": 14,
+       "totalUnits": 16
+      },
+      {
+       "month": "2026-08",
+       "occupiedUnits": 14,
+       "totalUnits": 16
+      },
+      {
+       "month": "2026-09",
+       "occupiedUnits": 14,
+       "totalUnits": 16
+      },
+      {
+       "month": "2026-10",
+       "occupiedUnits": 14,
+       "totalUnits": 16
+      },
+      {
+       "month": "2026-11",
+       "occupiedUnits": 14,
+       "totalUnits": 16
+      }
+     ]
+    }
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/occupancy?from=2026-07-01&to=2026-11-30&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "snapshot": {
+     "buildings": [
+      {
+       "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+       "buildingName": "Hodan Towers",
+       "total": 16,
+       "occupied": 14,
+       "vacant": 2,
+       "occupancyRate": 0.875
+      }
+     ],
+     "totals": {
+      "total": 16,
+      "occupied": 14,
+      "vacant": 2,
+      "occupancyRate": 0.875
+     }
+    },
+    "trend": {
+     "series": [
+      {
+       "month": "2026-07",
+       "occupiedUnits": 14,
+       "totalUnits": 16
+      },
+      {
+       "month": "2026-08",
+       "occupiedUnits": 14,
+       "totalUnits": 16
+      },
+      {
+       "month": "2026-09",
+       "occupiedUnits": 14,
+       "totalUnits": 16
+      },
+      {
+       "month": "2026-10",
+       "occupiedUnits": 14,
+       "totalUnits": 16
+      },
+      {
+       "month": "2026-11",
+       "occupiedUnits": 14,
+       "totalUnits": 16
+      }
+     ]
+    }
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

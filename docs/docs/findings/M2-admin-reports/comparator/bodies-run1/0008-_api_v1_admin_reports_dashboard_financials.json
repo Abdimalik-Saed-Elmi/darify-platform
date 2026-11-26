@@ -1,0 +1,89 @@
+{
+ "route": "/api/v1/admin/reports/dashboard-financials",
+ "name": "dashboard financials, year 2026, building Waberi Heights",
+ "left": {
+  "url": "/api/v1/admin/reports/dashboard-financials?periodMode=year&year=2026&buildingId=6afd5936cb73743928a01e30",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rentCollectedMTD": 13207,
+    "rentPortionCollected": 8537,
+    "depositPortionCollected": 3180,
+    "waterPortionCollected": 183,
+    "electricityPortionCollected": 1242,
+    "wastePortionCollected": 65,
+    "utilityUsage": [],
+    "expensesInPeriod": 600,
+    "rentExpectedMTD": 14025.1,
+    "collectionRateMTD": 0.9417,
+    "outstanding": 818.1,
+    "overdueCount": 8,
+    "overdueAmount": 3128.1,
+    "incomeLast12Months": [
+     {
+      "month": "2025-12",
+      "total": 0
+     },
+     {
+      "month": "2026-01",
+      "total": 0
+     },
+     {
+      "month": "2026-02",
+      "total": 0
+     },
+     {
+      "month": "2026-03",
+      "total": 0
+     },
+     {
+      "month": "2026-04",
+      "total": 0
+     },
+     {
+      "month": "2026-05",
+      "total": 0
+     },
+     {
+      "month": "2026-06",
+      "total": 0
+     },
+     {
+      "month": "2026-07",
+      "total": 0
+     },
+     {
+      "month": "2026-08",
+      "total": 5560
+     },
+     {
+      "month": "2026-09",
+      "total": 4344.3
+     },
+     {
+      "month": "2026-10",
+      "total": 3302.7
+     },
+     {
+      "month": "2026-11",
+      "total": 0
+     },
+     {
+      "month": "2026-12",
+      "total": 0
+     }
+    ],
+    "incomeLast12Total": 13207
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/dashboard-financials?periodMode=year&year=2026&buildingId=c0sr0zdwihfk8kfe9u4a5f9al",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

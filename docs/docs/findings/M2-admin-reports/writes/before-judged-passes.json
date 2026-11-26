@@ -1,0 +1,856 @@
+{
+  "takenAt": "2026-11-26T04:55:03.610Z",
+  "postgres": {
+    "tables": {
+      "account": {
+        "rows": 4,
+        "checksum": "a04bfe11caef5aeb105702de423e0ed9707d6126be1bcdfb1b3f3166765351a7"
+      },
+      "account_transaction": {
+        "rows": 173,
+        "checksum": "b8afe7468166af1c3242ee6fba1a7f75d26601c4c10c9f323aba86a6abf9d434"
+      },
+      "allowance": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "assoc_associations": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "assoc_budget_cancellations": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "assoc_budget_months": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "assoc_budgets": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "assoc_building_attachments": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "assoc_committee_members": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "assoc_levies": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "assoc_levy_allocations": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "assoc_levy_exclusions": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "assoc_levy_payments": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "assoc_levy_reopenings": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "assoc_levy_runs": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "assoc_quotas": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "assoc_reconciliation_resolutions": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "assoc_reconciliations": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "assoc_shared_parts": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "assoc_units": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "audit_log": {
+        "rows": 60,
+        "checksum": "7060deb8845ec9c602d68f93c35ed1a9e11dcff8c2be28170d3a9bba64066149"
+      },
+      "bank_deposit": {
+        "rows": 3,
+        "checksum": "dd30e97e4888ea4b5e9215ee32ba13e75e13d6a47f3322ea0d624a20cf39817d"
+      },
+      "books_alarm_seen": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "books_repost_guards": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "books_settings": {
+        "rows": 1,
+        "checksum": "872f866110ab5ac68b4dfedb1b8f5973ade946b99bb766d96f8ac4e6afd0be86"
+      },
+      "building": {
+        "rows": 4,
+        "checksum": "0c0fe3fb37398a7b65bfd14582502374f379c14e48912b445d554933d683b9fd"
+      },
+      "bulk_utility_bill": {
+        "rows": 18,
+        "checksum": "62565896035978c638c1a8ce62bb14610341279f30567efc0c42d896303dbab5"
+      },
+      "bulk_utility_bill_payment": {
+        "rows": 12,
+        "checksum": "25c1c331d0fceb14165984d8b237207f57651c0a45d302caea25c152aa933da2"
+      },
+      "company": {
+        "rows": 1,
+        "checksum": "75fbd129d1556abcb95c7b3a4fcf656c02978e60663ad6e3ea253c1645ab9856"
+      },
+      "company_membership": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "company_override": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "company_pdf_settings": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "company_settings": {
+        "rows": 1,
+        "checksum": "644bf2099ee0a2992868a09386c12d5c7b97e8096c3094668e54a63b86f87c2e"
+      },
+      "company_sms_settings": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "company_waafipay_settings": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "company_whats_app_settings": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "core_addresses": {
+        "rows": 1,
+        "checksum": "861fd22a3d572b72e1e04aca08ccbadd9fdabc921d051e4dfa823cd3fa0dde2a"
+      },
+      "core_persons": {
+        "rows": 8,
+        "checksum": "5919de01a878901eef84d85e3b168d12d0bbe1b9e9e070d2cabcef67b6052ae0"
+      },
+      "core_properties": {
+        "rows": 1,
+        "checksum": "801b3dc05c3aa707b39fc70e0d80c5a6734ef89e190bd04f9534ea53c2084b1e"
+      },
+      "core_unit_events": {
+        "rows": 109,
+        "checksum": "4102b99118cae56ee08331079cafcaba34bb4348d05fb7af2a4d3c46b25fbc21"
+      },
+      "deduction": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "designation": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "document": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "document_number_counter": {
+        "rows": 2,
+        "checksum": "99c63f0becd9eb997a55d444193f62cc95f342fa59c54a1e7bc0322b520be1ab"
+      },
+      "email_templates": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "employee": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "expense": {
+        "rows": 20,
+        "checksum": "befcbcfcef740d52a728a20dab05a6b5718b370511a2604d835c27316b09028e"
+      },
+      "expense_category": {
+        "rows": 6,
+        "checksum": "e163cc1c75d7c9d8e9b91ca7227e2a0186ddb2bc268b549e45f84ce297fc7103"
+      },
+      "facility": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "financial_payment": {
+        "rows": 90,
+        "checksum": "49f077d5ba2162161c0ac7c48a0d5651d0b73c98d41bfb1b3f077b0f831582bc"
+      },
+      "inventory_category": {
+        "rows": 3,
+        "checksum": "fb93f95e2ce5b4592120eb621be38bdab243b3cbffcbcab58b35ca786268ced7"
+      },
+      "inventory_item": {
+        "rows": 3,
+        "checksum": "31d31db75a3cbaca2773c8119be6e842015aa8ff4ff15d735850c586cbd4739f"
+      },
+      "inventory_stock_receipt": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "inventory_usage": {
+        "rows": 4,
+        "checksum": "0b650ea5902124a308fba232240e2b959a633f1837f7cf7156183512e9b87fb0"
+      },
+      "invoice": {
+        "rows": 93,
+        "checksum": "34a0f8d59268ff287f8b73b0aeae59b112f1a90622ab55c5526c5c0c3125e8cd"
+      },
+      "invoice_reminder": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "journal_entry": {
+        "rows": 311,
+        "checksum": "3c349d2e3445744b19d925f7b34ebcef98c921d187ddbde80bf7cfed29e31388"
+      },
+      "journal_line": {
+        "rows": 1399,
+        "checksum": "1c5121941c2e0359d448f87ff4b44c98b409521c0b84bee195fb32963f812c07"
+      },
+      "lease": {
+        "rows": 33,
+        "checksum": "3a84bbce6333467b422f278c9591275ca1113a60587d1c4cdce8247d04be2886"
+      },
+      "lease_tenant": {
+        "rows": 33,
+        "checksum": "f847fdb02ff9aba9b7218042f03fa40a3ebbcd902ff356d7b9baadb07e73c950"
+      },
+      "ledger_account": {
+        "rows": 36,
+        "checksum": "248aac4b1918ed277478141b3745608679f7fcec7383ac58fd2991c590d41003"
+      },
+      "maintenance_request": {
+        "rows": 4,
+        "checksum": "1a4107bedd2bae1d8e7627e0b7655bccbe7d52935c97383a24a1aea240a6f0ae"
+      },
+      "notification": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "notification_delivery": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "outbound_message": {
+        "rows": 1,
+        "checksum": "c5bc3556a69c832de699be666cdccb310cf2b1214877424df76269166e2d6ac1"
+      },
+      "owner_invoice": {
+        "rows": 19,
+        "checksum": "9203665a748e929f95d01eca0c2add340e9c24b2ee44c361493f5e286e904584"
+      },
+      "owner_invoice_line": {
+        "rows": 118,
+        "checksum": "b11c47c7db6c6c306699697b85cccce0220f55350f246ae6624b7e4c3880a760"
+      },
+      "owner_invoice_payment": {
+        "rows": 8,
+        "checksum": "dc58a8c27d9fa55f275e7fb12a38fb557092922fa96074ee7b222a5b022d7f01"
+      },
+      "owner_ledger_transaction": {
+        "rows": 178,
+        "checksum": "deae0adf5ce452549a5d2b3bab2f79683d079b29d017c44af8baa4ed2339a2a6"
+      },
+      "ownership": {
+        "rows": 48,
+        "checksum": "73e5a5429fbf261e8c1d3845035479f3a43d2a4096ea1554bd8e5d5c8e60327f"
+      },
+      "payment_method": {
+        "rows": 3,
+        "checksum": "dd6a2ed879b4182df75254e74d5f46b92e333389397548ce645dcdfe6a10c318"
+      },
+      "payroll": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "payroll_line": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "payslip": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "platform_email_templates": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "platform_entitlement_changes": {
+        "rows": 5,
+        "checksum": "7c8bb93890d1d73b4e8ddb851c1e1af30e897d942e93e16f7c6983ad3df4e4c3"
+      },
+      "platform_entitlements": {
+        "rows": 3,
+        "checksum": "621089d803438703bf2de8b9ee745d8942c27007d22163961769bebcb4f2d3be"
+      },
+      "platform_integration_settings": {
+        "rows": 1,
+        "checksum": "56c81b6af50312942e6f48d93ac60ef5135938fc14431312b5108b57d3fb716e"
+      },
+      "platform_payment": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "platform_user_invitations": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "platform_user_module_access": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "platform_waafipay_transactions": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "pm_building_attachments": {
+        "rows": 2,
+        "checksum": "51e645b9654ecbf20630a07b4ff3c4179702462b524f5aee6c2bfbcff1ebef44"
+      },
+      "pm_building_owners": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "pm_management_mandates": {
+        "rows": 54,
+        "checksum": "c56f1bcec71baf7da27949f6a683cd7c1ccbf5cb8f36a491c3d0abcfc9caa110"
+      },
+      "pm_rental_profiles": {
+        "rows": 48,
+        "checksum": "476b72701c3be5615ac45f2c46b29328d1b3c8dc35ec4fe04c497a21ed138a55"
+      },
+      "pm_rental_units": {
+        "rows": 22,
+        "checksum": "c353e02ce55efbce75527adfa4f799b2a00f29ccdc0342b2cba37ebacdf8721c"
+      },
+      "pm_reservation_events": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "pm_reservation_links": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "pm_reservations": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "pm_unit_letting_guards": {
+        "rows": 34,
+        "checksum": "bc1c1ee08b28f41cc0045fa96956d3635fbb140e5591d8e24ba35e5eb5839786"
+      },
+      "pos_sale": {
+        "rows": 10,
+        "checksum": "5c37b900864785b26b6b31635ab4ac55c43f925980fb620241cb1bad274579bc"
+      },
+      "pos_sale_counter": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "pos_sale_line_item": {
+        "rows": 19,
+        "checksum": "c2ed29ea474575eb043db2403957b514ff09e9f3de8fe2b8cafe70316a227590"
+      },
+      "pos_tenant_payment": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "posting_failure": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "promo_code": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "promo_code_company": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "promo_code_usage": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "rent_schedule": {
+        "rows": 397,
+        "checksum": "cf52d3e61087b38490025ab66bcd22b9b38b4ed263fd3465cb5719753845f1bd"
+      },
+      "salary_advance": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "salary_structure": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "salary_structure_allowance": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "salary_structure_deduction": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "sale_product": {
+        "rows": 4,
+        "checksum": "ba1c05fa01c8521961f3a6d02723e57602738363a3af5e94ba2cc6e8ba51e7e5"
+      },
+      "sale_product_category": {
+        "rows": 2,
+        "checksum": "8d1755f113ae93b3ae053bdef7eb565745084f467e18d42e5e492011b9a0ef45"
+      },
+      "sale_product_stock_receipt": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "sales_building_attachments": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "sales_deal_documents": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "sales_deal_events": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "sales_deals": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "sales_inventory_items": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "sales_listings": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "sales_title_chains": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "sales_title_evidence": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "sales_title_holds": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "sales_title_links": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "scheduled_demo_message": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "sms_batch": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "sms_message": {
+        "rows": 1,
+        "checksum": "59a025b4a8a8733142e40d7019e98c98a71e3e17cbd3d150ba7c0fcedd690ec1"
+      },
+      "staff_assignment": {
+        "rows": 3,
+        "checksum": "401aa2b4e8808b558be5c3037d0821a31c9f5d828299f4c118f73f9c5e7211fe"
+      },
+      "stock_adjustment": {
+        "rows": 2,
+        "checksum": "4bb2d69571bf4bda39299bd4330db6c6dcbcc5bf418803d289bb1decbb5939d4"
+      },
+      "stock_batch": {
+        "rows": 12,
+        "checksum": "9ef7e33b9a9a2e40d86577816a2b04303a14f02f4466e7f1539344a09e01547a"
+      },
+      "stock_batch_draw": {
+        "rows": 25,
+        "checksum": "60eb2a9f8b54c375e2465de77a0ada6db9ea66f1444355b56055050b6d3ca9e4"
+      },
+      "subscription_feature_definition": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "subscription_plan": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "subscription_plan_feature": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "subscription_plan_version": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "supplier": {
+        "rows": 5,
+        "checksum": "a3f6af2359ce6d8fda68a81c0e79f739c7b0330fcb43f0afdd95635d9d693dc8"
+      },
+      "supplier_bill": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "supplier_payment": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "tenant": {
+        "rows": 32,
+        "checksum": "174d1e271f5c3e4a56e72904981d2a33bc1f400ea155523a14cd704db33fb7c0"
+      },
+      "unit": {
+        "rows": 48,
+        "checksum": "045a33ec1eb690c735d4c03715d7be1818eeeb8929c386fb840c50274d9333c8"
+      },
+      "unit_fee_settings": {
+        "rows": 41,
+        "checksum": "3ac3e3c26bfadb108d148fd09dc77adf48541f6a41740be230ec92fc9283b05e"
+      },
+      "unit_of_measure": {
+        "rows": 10,
+        "checksum": "8fa79fc8bf373dc70d468d2161180895b7fe04bb5f926e8201f0f9fe3ed6667a"
+      },
+      "unit_type": {
+        "rows": 4,
+        "checksum": "6a4097b3fc6522de7f0d5c91eb6bfab8e5b1e34dc39478441ed6b6cc717f1a79"
+      },
+      "user": {
+        "rows": 14,
+        "checksum": "8a21d3d5aa8d68647f6342cc9032ae95d19ebda731100354a86995174a739ae3"
+      },
+      "user_utility_company": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "utility_bill": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "utility_charge": {
+        "rows": 175,
+        "checksum": "af9daa8eb1186365ba03f4193512e1a559b9d5e2eb71b347f3e5f8e7d01cf2ce"
+      },
+      "utility_company": {
+        "rows": 3,
+        "checksum": "0e60b0f908140570765fa69472812411142e7ff376bc206991dec09d8f129d1d"
+      },
+      "utility_company_building": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "utility_company_integration_settings": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "utility_company_pdf_settings": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "utility_company_sms_settings": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "utility_company_whats_app_settings": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "utility_customer": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "waafipay_transactions": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "waafipay_webhook_events": {
+        "rows": 0,
+        "checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "mongo": {
+    "tables": {
+      "Account": {
+        "rows": 4,
+        "checksum": "ae97ba9ea81ea083d2c813af4424cd57"
+      },
+      "AccountTransaction": {
+        "rows": 173,
+        "checksum": "3cbd672f1935caa5e415304e54caf1cc"
+      },
+      "AuditLog": {
+        "rows": 60,
+        "checksum": "d40245c630ef11d03b43400946a7e951"
+      },
+      "BankDeposit": {
+        "rows": 3,
+        "checksum": "0681d28f8d58d3358d86384e7160c7cb"
+      },
+      "BooksSettings": {
+        "rows": 1,
+        "checksum": "8bcb86e90736fc7e1c928e80749cb4e7"
+      },
+      "Building": {
+        "rows": 4,
+        "checksum": "034fd4ec0b58fb38b4a1d9210f45e31b"
+      },
+      "BulkUtilityBill": {
+        "rows": 18,
+        "checksum": "d956da7722203b5cc61bcff0faffdfca"
+      },
+      "BulkUtilityBillPayment": {
+        "rows": 12,
+        "checksum": "06a4d3a6694b57d7914f83a6e81131c9"
+      },
+      "Company": {
+        "rows": 1,
+        "checksum": "ee9d52600d3777a296fad1e2814ca6a8"
+      },
+      "CompanySettings": {
+        "rows": 1,
+        "checksum": "bed3f67e147ed3df0c8c315dafc7be35"
+      },
+      "DocumentNumberCounter": {
+        "rows": 2,
+        "checksum": "8e58f3c6d742b4ca4ddc60d3d0b9b941"
+      },
+      "Expense": {
+        "rows": 20,
+        "checksum": "45da32b8e1099657b4b988a429fcb2c0"
+      },
+      "ExpenseCategory": {
+        "rows": 6,
+        "checksum": "7db44407e637764bea359570103277c2"
+      },
+      "FinancialPayment": {
+        "rows": 90,
+        "checksum": "90b6bb752c73b90073196b192d495244"
+      },
+      "InventoryCategory": {
+        "rows": 3,
+        "checksum": "d7d510cac75c7ad508211c56096863fd"
+      },
+      "InventoryItem": {
+        "rows": 3,
+        "checksum": "26594bcba643fea510f4df5ad8e05ba5"
+      },
+      "InventoryUsage": {
+        "rows": 4,
+        "checksum": "af3b078c4c9e71fc03d57d781fcad429"
+      },
+      "Invoice": {
+        "rows": 93,
+        "checksum": "6e209b127b770ef6fc7be38a0e677fe8"
+      },
+      "JournalEntry": {
+        "rows": 311,
+        "checksum": "d96f1e5de52afcffe063993a3e52107b"
+      },
+      "JournalLine": {
+        "rows": 1399,
+        "checksum": "3a2e199451ebad3c78317f485351f2f5"
+      },
+      "Lease": {
+        "rows": 33,
+        "checksum": "198ca93eef66482456c5ad29a8e69e61"
+      },
+      "LeaseTenant": {
+        "rows": 33,
+        "checksum": "64da63cd65032374c0e61f51f9c40fc3"
+      },
+      "LedgerAccount": {
+        "rows": 36,
+        "checksum": "fd3c64040ac34e77dd6ccee5ca9af0f9"
+      },
+      "MaintenanceRequest": {
+        "rows": 4,
+        "checksum": "f1b6bbfc9f0088b629401674a6dda767"
+      },
+      "OutboundMessage": {
+        "rows": 1,
+        "checksum": "716ba275b493dda8f8e3ec2804721cfa"
+      },
+      "OwnerInvoice": {
+        "rows": 19,
+        "checksum": "4a8c31af2cb260e5557182c545076cd5"
+      },
+      "OwnerInvoiceLine": {
+        "rows": 118,
+        "checksum": "41686e40f9cfe3533fa1b9af0041a0ff"
+      },
+      "OwnerInvoicePayment": {
+        "rows": 8,
+        "checksum": "3edfa6fd65ea0e11528cd4a6a91ce7ae"
+      },
+      "OwnerLedgerTransaction": {
+        "rows": 178,
+        "checksum": "da679a7d9d163a0e640917bfa76eb3ed"
+      },
+      "Ownership": {
+        "rows": 48,
+        "checksum": "35efcd79f8439ed020a4ce4c5af9adc0"
+      },
+      "PaymentMethod": {
+        "rows": 3,
+        "checksum": "cbd8c33a784958718ee3c47ad13b21cf"
+      },
+      "PlatformIntegrationSettings": {
+        "rows": 1,
+        "checksum": "267683ec6180e1114145256d27a7d130"
+      },
+      "PosSale": {
+        "rows": 10,
+        "checksum": "e1eab46c6d76c6c4436b4f2e323fada4"
+      },
+      "PosSaleLineItem": {
+        "rows": 19,
+        "checksum": "2537e33c4c5795945f484e5d950ba058"
+      },
+      "RentSchedule": {
+        "rows": 397,
+        "checksum": "4d78d0f6203f7d0815111c10bd516852"
+      },
+      "SaleProduct": {
+        "rows": 4,
+        "checksum": "7b18566a8340887ff851cac60b556d53"
+      },
+      "SaleProductCategory": {
+        "rows": 2,
+        "checksum": "7fcf38ddc60941db5c30ae84b5e01c16"
+      },
+      "SmsMessage": {
+        "rows": 1,
+        "checksum": "d5852e66b28785d88b77f4d09eb86a3a"
+      },
+      "StaffAssignment": {
+        "rows": 3,
+        "checksum": "deea96bd47eb1a4d202a3754f97150e5"
+      },
+      "StockAdjustment": {
+        "rows": 2,
+        "checksum": "a816491971b6e1fc1224ae257a47b703"
+      },
+      "StockBatch": {
+        "rows": 12,
+        "checksum": "ae4b7f2e352cc9c8e8531ad03e297a31"
+      },
+      "StockBatchDraw": {
+        "rows": 25,
+        "checksum": "ff1fa8dd05d75983eb0f5b0daebf1c9a"
+      },
+      "Supplier": {
+        "rows": 5,
+        "checksum": "30dfabaab4c88a1cdc35b6b8382b7ac0"
+      },
+      "Tenant": {
+        "rows": 32,
+        "checksum": "67cfbbb8df60421c932f4229a379d75b"
+      },
+      "Unit": {
+        "rows": 48,
+        "checksum": "f10a2e3d57ebf1d4dbdc6afda465bb64"
+      },
+      "UnitFeeSettings": {
+        "rows": 41,
+        "checksum": "1274386c65ccd720edf8a42a859deb48"
+      },
+      "UnitOfMeasure": {
+        "rows": 10,
+        "checksum": "7d03dddae3cec307ba03e56facabc7e1"
+      },
+      "UnitType": {
+        "rows": 4,
+        "checksum": "9beb85ae4bea1326540786f7bafe42eb"
+      },
+      "User": {
+        "rows": 14,
+        "checksum": "d8fa9f67a846c4e8cff5c9fdd64de4d4"
+      },
+      "UtilityCharge": {
+        "rows": 175,
+        "checksum": "e419e45b68a5fb26f4e8913cba30f896"
+      },
+      "UtilityCompany": {
+        "rows": 3,
+        "checksum": "f98ae3662aa2b75f88af17fe54e2a7ef"
+      },
+      "core_addresses": {
+        "rows": 1,
+        "checksum": "6b6e5d740660f59e98507a8ef77e8ee3"
+      },
+      "core_persons": {
+        "rows": 8,
+        "checksum": "6f7681c685f2fb1cab4aaa79c7c86461"
+      },
+      "core_properties": {
+        "rows": 1,
+        "checksum": "8ae95e38fc111bf01ae3d476693c69ee"
+      },
+      "core_unit_events": {
+        "rows": 109,
+        "checksum": "f60b57b38f17ec8d8e548ba47af07aff"
+      },
+      "platform_entitlement_changes": {
+        "rows": 5,
+        "checksum": "ac1994bb4f0bc9400b1e104e029388f4"
+      },
+      "platform_entitlements": {
+        "rows": 3,
+        "checksum": "22555c5a809f56ca0da1f6444fe19639"
+      },
+      "pm_building_attachments": {
+        "rows": 2,
+        "checksum": "f1614fd9fa130d4a83600875745e11e6"
+      },
+      "pm_management_mandates": {
+        "rows": 54,
+        "checksum": "c0c5ebc8826210c25cfcea16bf374681"
+      },
+      "pm_rental_profiles": {
+        "rows": 48,
+        "checksum": "4ba5370738ad176c0d44330455418fff"
+      },
+      "pm_rental_units": {
+        "rows": 22,
+        "checksum": "5811940705620bba980d0aa2e63e0271"
+      },
+      "pm_unit_letting_guards": {
+        "rows": 34,
+        "checksum": "2d033f40c9db5a990087ba7103530416"
+      }
+    },
+    "dbHashMd5": "e41139b2764791865e4a2886c84ccbba"
+  }
+}

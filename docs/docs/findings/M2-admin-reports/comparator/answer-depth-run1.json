@@ -1,0 +1,454 @@
+{
+  "lane": "m2-admin-reports",
+  "verdict": "PASS",
+  "reportTakenAt": "2026-11-26T04:55:40.073Z",
+  "readRoutes": 23,
+  "routes": {
+    "/api/v1/admin/reports/account-statement": {
+      "bucket": "ANSWERED",
+      "comparisons": 9,
+      "differences": 0,
+      "answered200": 8,
+      "vacuous200": 0,
+      "matchedErrors": 1,
+      "recordsPerAnswered": {
+        "min": 0,
+        "max": 61
+      },
+      "figuresPerAnswered": {
+        "min": 3,
+        "max": 126
+      },
+      "matchedErrorRequests": [
+        {
+          "name": "account statement with no accountId",
+          "status": [
+            400,
+            400
+          ]
+        }
+      ],
+      "vacuousRequests": []
+    },
+    "/api/v1/admin/reports/building-performance": {
+      "bucket": "DECLARED",
+      "comparisons": 6,
+      "differences": 30,
+      "answered200": 0,
+      "vacuous200": 0,
+      "matchedErrors": 0,
+      "recordsPerAnswered": null,
+      "figuresPerAnswered": null,
+      "matchedErrorRequests": [],
+      "vacuousRequests": []
+    },
+    "/api/v1/admin/reports/communication/rent-reminder-effectiveness": {
+      "bucket": "EMPTY",
+      "comparisons": 6,
+      "differences": 0,
+      "answered200": 0,
+      "vacuous200": 6,
+      "matchedErrors": 0,
+      "recordsPerAnswered": null,
+      "figuresPerAnswered": null,
+      "matchedErrorRequests": [],
+      "vacuousRequests": [
+        "communication/rent-reminder-effectiveness, whole fixture",
+        "communication/rent-reminder-effectiveness, whole fixture, building Afgooye Homes",
+        "communication/rent-reminder-effectiveness, whole fixture, building Bakara Plaza",
+        "communication/rent-reminder-effectiveness, whole fixture, building Hodan Towers",
+        "communication/rent-reminder-effectiveness, whole fixture, building Waberi Heights",
+        "communication/rent-reminder-effectiveness, whole fixture, 30-day window"
+      ]
+    },
+    "/api/v1/admin/reports/communication/sms-by-building": {
+      "bucket": "DECLARED",
+      "comparisons": 5,
+      "differences": 5,
+      "answered200": 0,
+      "vacuous200": 4,
+      "matchedErrors": 0,
+      "recordsPerAnswered": null,
+      "figuresPerAnswered": null,
+      "matchedErrorRequests": [],
+      "vacuousRequests": [
+        "communication/sms-by-building, whole fixture, building Afgooye Homes",
+        "communication/sms-by-building, whole fixture, building Bakara Plaza",
+        "communication/sms-by-building, whole fixture, building Hodan Towers",
+        "communication/sms-by-building, whole fixture, building Waberi Heights"
+      ]
+    },
+    "/api/v1/admin/reports/communication/sms-delivery": {
+      "bucket": "ANSWERED-IN-PART",
+      "comparisons": 7,
+      "differences": 0,
+      "answered200": 2,
+      "vacuous200": 5,
+      "matchedErrors": 0,
+      "recordsPerAnswered": {
+        "min": 2,
+        "max": 2
+      },
+      "figuresPerAnswered": {
+        "min": 4,
+        "max": 4
+      },
+      "matchedErrorRequests": [],
+      "vacuousRequests": [
+        "communication/sms-delivery, whole fixture, building Afgooye Homes",
+        "communication/sms-delivery, whole fixture, building Bakara Plaza",
+        "communication/sms-delivery, whole fixture, building Hodan Towers",
+        "communication/sms-delivery, whole fixture, building Waberi Heights",
+        "communication/sms-delivery, whole fixture, status FAILED"
+      ]
+    },
+    "/api/v1/admin/reports/communication/sms-export": {
+      "bucket": "ANSWERED-IN-PART",
+      "comparisons": 7,
+      "differences": 0,
+      "answered200": 2,
+      "vacuous200": 5,
+      "matchedErrors": 0,
+      "recordsPerAnswered": {
+        "min": 1,
+        "max": 1
+      },
+      "figuresPerAnswered": {
+        "min": 0,
+        "max": 0
+      },
+      "matchedErrorRequests": [],
+      "vacuousRequests": [
+        "communication/sms-export, whole fixture, building Afgooye Homes",
+        "communication/sms-export, whole fixture, building Bakara Plaza",
+        "communication/sms-export, whole fixture, building Hodan Towers",
+        "communication/sms-export, whole fixture, building Waberi Heights",
+        "communication/sms-export, whole fixture, status FAILED"
+      ]
+    },
+    "/api/v1/admin/reports/communication/sms-failed": {
+      "bucket": "EMPTY",
+      "comparisons": 6,
+      "differences": 0,
+      "answered200": 0,
+      "vacuous200": 6,
+      "matchedErrors": 0,
+      "recordsPerAnswered": null,
+      "figuresPerAnswered": null,
+      "matchedErrorRequests": [],
+      "vacuousRequests": [
+        "communication/sms-failed, whole fixture",
+        "communication/sms-failed, whole fixture, building Afgooye Homes",
+        "communication/sms-failed, whole fixture, building Bakara Plaza",
+        "communication/sms-failed, whole fixture, building Hodan Towers",
+        "communication/sms-failed, whole fixture, building Waberi Heights",
+        "communication/sms-failed, whole fixture, page 1 limit 2"
+      ]
+    },
+    "/api/v1/admin/reports/dashboard-financials": {
+      "bucket": "DECLARED",
+      "comparisons": 8,
+      "differences": 32,
+      "answered200": 0,
+      "vacuous200": 0,
+      "matchedErrors": 0,
+      "recordsPerAnswered": null,
+      "figuresPerAnswered": null,
+      "matchedErrorRequests": [],
+      "vacuousRequests": []
+    },
+    "/api/v1/admin/reports/expense-analysis": {
+      "bucket": "DECLARED",
+      "comparisons": 8,
+      "differences": 40,
+      "answered200": 0,
+      "vacuous200": 0,
+      "matchedErrors": 0,
+      "recordsPerAnswered": null,
+      "figuresPerAnswered": null,
+      "matchedErrorRequests": [],
+      "vacuousRequests": []
+    },
+    "/api/v1/admin/reports/expenses": {
+      "bucket": "DECLARED",
+      "comparisons": 13,
+      "differences": 60,
+      "answered200": 0,
+      "vacuous200": 0,
+      "matchedErrors": 1,
+      "recordsPerAnswered": null,
+      "figuresPerAnswered": null,
+      "matchedErrorRequests": [
+        {
+          "name": "expenses, a building that is not in the company",
+          "status": [
+            404,
+            404
+          ]
+        }
+      ],
+      "vacuousRequests": []
+    },
+    "/api/v1/admin/reports/lease-analytics": {
+      "bucket": "ANSWERED",
+      "comparisons": 6,
+      "differences": 0,
+      "answered200": 6,
+      "vacuous200": 0,
+      "matchedErrors": 0,
+      "recordsPerAnswered": {
+        "min": 0,
+        "max": 0
+      },
+      "figuresPerAnswered": {
+        "min": 3,
+        "max": 3
+      },
+      "matchedErrorRequests": [],
+      "vacuousRequests": []
+    },
+    "/api/v1/admin/reports/maintenance-costs": {
+      "bucket": "DECLARED",
+      "comparisons": 6,
+      "differences": 30,
+      "answered200": 0,
+      "vacuous200": 0,
+      "matchedErrors": 0,
+      "recordsPerAnswered": null,
+      "figuresPerAnswered": null,
+      "matchedErrorRequests": [],
+      "vacuousRequests": []
+    },
+    "/api/v1/admin/reports/maintenance-summary": {
+      "bucket": "ANSWERED-IN-PART",
+      "comparisons": 6,
+      "differences": 0,
+      "answered200": 4,
+      "vacuous200": 2,
+      "matchedErrors": 0,
+      "recordsPerAnswered": {
+        "min": 1,
+        "max": 3
+      },
+      "figuresPerAnswered": {
+        "min": 3,
+        "max": 7
+      },
+      "matchedErrorRequests": [],
+      "vacuousRequests": [
+        "maintenance-summary, September only",
+        "maintenance-summary, whole fixture, building Afgooye Homes"
+      ]
+    },
+    "/api/v1/admin/reports/monthly-income": {
+      "bucket": "DECLARED",
+      "comparisons": 9,
+      "differences": 40,
+      "answered200": 0,
+      "vacuous200": 0,
+      "matchedErrors": 1,
+      "recordsPerAnswered": null,
+      "figuresPerAnswered": null,
+      "matchedErrorRequests": [
+        {
+          "name": "monthly-income, a malformed month",
+          "status": [
+            400,
+            400
+          ]
+        }
+      ],
+      "vacuousRequests": []
+    },
+    "/api/v1/admin/reports/occupancy": {
+      "bucket": "ANSWERED",
+      "comparisons": 8,
+      "differences": 0,
+      "answered200": 8,
+      "vacuous200": 0,
+      "matchedErrors": 0,
+      "recordsPerAnswered": {
+        "min": 5,
+        "max": 9
+      },
+      "figuresPerAnswered": {
+        "min": 18,
+        "max": 30
+      },
+      "matchedErrorRequests": [],
+      "vacuousRequests": []
+    },
+    "/api/v1/admin/reports/occupancy-vacancy": {
+      "bucket": "ANSWERED",
+      "comparisons": 5,
+      "differences": 0,
+      "answered200": 5,
+      "vacuous200": 0,
+      "matchedErrors": 0,
+      "recordsPerAnswered": {
+        "min": 6,
+        "max": 48
+      },
+      "figuresPerAnswered": {
+        "min": 8,
+        "max": 50
+      },
+      "matchedErrorRequests": [],
+      "vacuousRequests": []
+    },
+    "/api/v1/admin/reports/outstanding": {
+      "bucket": "ANSWERED-IN-PART",
+      "comparisons": 5,
+      "differences": 0,
+      "answered200": 4,
+      "vacuous200": 1,
+      "matchedErrors": 0,
+      "recordsPerAnswered": {
+        "min": 3,
+        "max": 13
+      },
+      "figuresPerAnswered": {
+        "min": 7,
+        "max": 27
+      },
+      "matchedErrorRequests": [],
+      "vacuousRequests": [
+        "outstanding, building Afgooye Homes"
+      ]
+    },
+    "/api/v1/admin/reports/overdue": {
+      "bucket": "ANSWERED-IN-PART",
+      "comparisons": 6,
+      "differences": 0,
+      "answered200": 5,
+      "vacuous200": 1,
+      "matchedErrors": 0,
+      "recordsPerAnswered": {
+        "min": 1,
+        "max": 33
+      },
+      "figuresPerAnswered": {
+        "min": 7,
+        "max": 112
+      },
+      "matchedErrorRequests": [],
+      "vacuousRequests": [
+        "overdue as of 2026-11-30, building Afgooye Homes"
+      ]
+    },
+    "/api/v1/admin/reports/rent-collection": {
+      "bucket": "DECLARED",
+      "comparisons": 13,
+      "differences": 65,
+      "answered200": 0,
+      "vacuous200": 0,
+      "matchedErrors": 0,
+      "recordsPerAnswered": null,
+      "figuresPerAnswered": null,
+      "matchedErrorRequests": [],
+      "vacuousRequests": []
+    },
+    "/api/v1/admin/reports/stock-valuation": {
+      "bucket": "DECLARED",
+      "comparisons": 4,
+      "differences": 20,
+      "answered200": 0,
+      "vacuous200": 0,
+      "matchedErrors": 0,
+      "recordsPerAnswered": null,
+      "figuresPerAnswered": null,
+      "matchedErrorRequests": [],
+      "vacuousRequests": []
+    },
+    "/api/v1/admin/reports/tenant-history": {
+      "bucket": "ANSWERED-IN-PART",
+      "comparisons": 37,
+      "differences": 0,
+      "answered200": 33,
+      "vacuous200": 3,
+      "matchedErrors": 1,
+      "recordsPerAnswered": {
+        "min": 3,
+        "max": 7
+      },
+      "figuresPerAnswered": {
+        "min": 5,
+        "max": 9
+      },
+      "matchedErrorRequests": [
+        {
+          "name": "tenant history with no tenantId",
+          "status": [
+            400,
+            400
+          ]
+        }
+      ],
+      "vacuousRequests": [
+        "tenant history of tenant 6afd593acb73743928a01f59, building Afgooye Homes",
+        "tenant history of tenant 6afd593acb73743928a01f59, building Bakara Plaza",
+        "tenant history of tenant 6afd593acb73743928a01f59, building Waberi Heights"
+      ]
+    },
+    "/api/v1/admin/reports/tenant-statement": {
+      "bucket": "ANSWERED",
+      "comparisons": 35,
+      "differences": 0,
+      "answered200": 33,
+      "vacuous200": 0,
+      "matchedErrors": 2,
+      "recordsPerAnswered": {
+        "min": 2,
+        "max": 9
+      },
+      "figuresPerAnswered": {
+        "min": 5,
+        "max": 17
+      },
+      "matchedErrorRequests": [
+        {
+          "name": "tenant statement with no tenantId",
+          "status": [
+            400,
+            400
+          ]
+        },
+        {
+          "name": "tenant statement of a tenant that does not exist",
+          "status": [
+            404,
+            404
+          ]
+        }
+      ],
+      "vacuousRequests": []
+    },
+    "/api/v1/admin/reports/utility-profit": {
+      "bucket": "DECLARED",
+      "comparisons": 9,
+      "differences": 32,
+      "answered200": 0,
+      "vacuous200": 0,
+      "matchedErrors": 1,
+      "recordsPerAnswered": null,
+      "figuresPerAnswered": null,
+      "matchedErrorRequests": [
+        {
+          "name": "utility profit, start after end",
+          "status": [
+            400,
+            400
+          ]
+        }
+      ],
+      "vacuousRequests": []
+    }
+  },
+  "buckets": {
+    "ANSWERED": 5,
+    "ANSWERED-IN-PART": 6,
+    "EMPTY": 2,
+    "MATCHED-ERROR-ONLY": 0,
+    "DECLARED": 10
+  }
+}

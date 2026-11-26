@@ -1,0 +1,128 @@
+{
+ "route": "/api/v1/admin/reports/tenant-history",
+ "name": "tenant history of tenant 6afd593ccb73743928a0209b",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a0209b",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593ccb73743928a0209b",
+     "displayName": "Abdinasir Ahmed Elmi",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 2030.7,
+    "totalPaid": 2030.7,
+    "leases": [
+     {
+      "id": "6afd593ccb73743928a0209c",
+      "contractNumber": "HH-2026-021",
+      "unit": "203",
+      "building": "Bakara Plaza",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 460,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "6afd5981cb73743928a029d8",
+      "amount": 557.5,
+      "paidAt": "2026-10-05T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00078",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd595ecb73743928a025cb",
+      "amount": 553.2,
+      "paidAt": "2026-09-05T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00048",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd5942cb73743928a02267",
+      "amount": 920,
+      "paidAt": "2026-08-05T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00021",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cl24icj0hvmc1b52i51iep0mf",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "cl24icj0hvmc1b52i51iep0mf",
+     "displayName": "Abdinasir Ahmed Elmi",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 2030.7,
+    "totalPaid": 2030.7,
+    "leases": [
+     {
+      "id": "cj5x6ao9otp59najv3uj5ec09",
+      "contractNumber": "HH-2026-021",
+      "unit": "203",
+      "building": "Bakara Plaza",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 460,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "cwdcobcxe67stfpckoym0hsqu",
+      "amount": 557.5,
+      "paidAt": "2026-10-05T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00078",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "ccit9wrkue50z79n32ea4idx6",
+      "amount": 553.2,
+      "paidAt": "2026-09-05T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00048",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "c6av7ofmtwxm4wat7r42gx8v4",
+      "amount": 920,
+      "paidAt": "2026-08-05T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00021",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

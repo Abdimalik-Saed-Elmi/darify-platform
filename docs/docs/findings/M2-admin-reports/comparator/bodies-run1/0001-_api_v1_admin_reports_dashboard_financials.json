@@ -1,0 +1,110 @@
+{
+ "route": "/api/v1/admin/reports/dashboard-financials",
+ "name": "dashboard financials, no period",
+ "left": {
+  "url": "/api/v1/admin/reports/dashboard-financials",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rentCollectedMTD": 60882.3,
+    "rentPortionCollected": 38902,
+    "depositPortionCollected": 14600,
+    "waterPortionCollected": 2131.5,
+    "electricityPortionCollected": 4998.8,
+    "wastePortionCollected": 250,
+    "utilityUsage": [
+     {
+      "type": "ELECTRICITY",
+      "quantity": 15084,
+      "quantityLabel": "kWh",
+      "billed": 6033.6,
+      "collected": 4998.8,
+      "outstanding": 1034.8
+     },
+     {
+      "type": "WATER",
+      "quantity": 1504,
+      "quantityLabel": "m³",
+      "billed": 2256,
+      "collected": 2131.5,
+      "outstanding": 124.5
+     },
+     {
+      "type": "WASTE",
+      "quantity": 61,
+      "quantityLabel": "collections",
+      "billed": 305,
+      "collected": 250,
+      "outstanding": 55
+     }
+    ],
+    "expensesInPeriod": 2165,
+    "rentExpectedMTD": 65694.6,
+    "collectionRateMTD": 0.9267,
+    "outstanding": 4812.3,
+    "overdueCount": 33,
+    "overdueAmount": 14652.3,
+    "incomeLast12Months": [
+     {
+      "month": "2025-12",
+      "total": 0
+     },
+     {
+      "month": "2026-01",
+      "total": 0
+     },
+     {
+      "month": "2026-02",
+      "total": 0
+     },
+     {
+      "month": "2026-03",
+      "total": 0
+     },
+     {
+      "month": "2026-04",
+      "total": 0
+     },
+     {
+      "month": "2026-05",
+      "total": 0
+     },
+     {
+      "month": "2026-06",
+      "total": 0
+     },
+     {
+      "month": "2026-07",
+      "total": 0
+     },
+     {
+      "month": "2026-08",
+      "total": 25500
+     },
+     {
+      "month": "2026-09",
+      "total": 19070.2
+     },
+     {
+      "month": "2026-10",
+      "total": 13707.1
+     },
+     {
+      "month": "2026-11",
+      "total": 2605
+     }
+    ],
+    "incomeLast12Total": 60882.3
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/dashboard-financials",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

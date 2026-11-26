@@ -115,6 +115,26 @@ const DERIVED_COLUMNS = SET.derivedColumns;
  * because the row is real and nulling it would lose it, and never silent.
  */
 const DISCRIMINATED = SET.discriminatedIdColumns ?? {};
+/*
+ * A ROW WHOSE ID IS ANOTHER ROW'S ID (M2 worker `m2-admin-reports`, 26 Nov 2026). Default `{}`,
+ * so every earlier lane is unmoved.
+ *
+ * THE FINDING. `UnitLettingGuard` is documented in schema.postgres.prisma as "The Unit's id (core
+ * Unit), used as this document's own id", and the application reads it exactly so:
+ * `unitLettingGuard.findFirst({ where: { id: unitId } })` (areas/pm/reservation/
+ * unit-letting-guard.ts:53). This migrator derives every id from sha256(model | legacy id), so the
+ * guard of a Unit landed under an id that is NOT that Unit's id on the PostgreSQL side: 34 guard
+ * rows that no lookup by unit id can find. Nothing refused it - unlike `BooksRepostGuard`, whose
+ * CHECK (id = company_id) is what made the accounting lane drop that model, the letting guard has
+ * no CHECK - and no read route compared so far reads the guard, so no comparison reddened either.
+ * It was found because this lane asked which collection holds every id a report returns, and 34
+ * Unit ids were held by two.
+ *
+ * So a model declared here takes `derivedId(<ofModel>, legacy)`: the id of the row it shares its
+ * identity with. Its `legacy_id` is unchanged, so coverage is counted exactly as before.
+ */
+const SHARED_IDENTITY = SET.sharedIdentity ?? {};
+const idModelOf = (model) => SHARED_IDENTITY[model]?.ofModel ?? model;
 
 /** The MongoDB field this PostgreSQL field reads from: the declared rename, or the same name. */
 const sourceFieldOf = (model, field) => RENAMES[`${model}.${field}`] || field;
@@ -283,7 +303,7 @@ async function main() {
       const delegate = pg[lower(model)];
       for (const doc of sourceDocs.get(model)) {
         const legacy = hex(doc._id);
-        const id = derivedId(model, legacy);
+        const id = derivedId(idModelOf(model), legacy);
         const data = {};
         for (const [key, spec] of Object.entries(DERIVED_COLUMNS)) {
           if (key.startsWith("$")) continue;

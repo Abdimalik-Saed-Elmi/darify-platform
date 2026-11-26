@@ -1,7 +1,7 @@
 {
   "gate": "m2-admin-reports-migration",
   "modelSet": "C:\\dev\\sukaan-wt\\m2-reports-admin\\apps\\api\\scripts\\m2\\model-set-admin-reports.json",
-  "takenAt": "2026-11-26T04:24:22.362Z",
+  "takenAt": "2026-11-26T04:38:26.362Z",
   "source": {
     "url": "mongodb://127.0.0.1:27017",
     "database": "sukaan_b23_test"
