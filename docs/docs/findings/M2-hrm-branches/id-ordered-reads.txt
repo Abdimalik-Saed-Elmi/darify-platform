@@ -1,0 +1,18 @@
+# apps/api/src — the 9 handler/service file(s) behind this lane's 27 read routes
+#
+# PRIMARY — the FIRST orderBy key is an id, so THE WHOLE LIST REORDERS under cuid():
+# 0 primary-id-ordered read(s)
+#
+# TIEBREAK — an id follows a real key, so only TIES reorder (the right way to make an
+# order total, and still a difference wherever the leading key ties):
+# 0 id-tie-broken read(s)
+#
+# INDIRECT - the orderBy is a named constant, so this survey does not guess its keys:
+# 0 indirect orderBy clause(s) - each needs the constant read by hand
+#
+# PAGED — files that also take skip:, where a changed order means a CHANGED PAGE:
+#   controller/admin/building/BuildingController.ts: skip at line(s) 287
+# 1 file(s) with skip:
+#
+# THE SEVERE INTERSECTION — primary-id-ordered AND paged, i.e. a different PAGE:
+# 0 file(s) in the intersection

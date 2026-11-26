@@ -1,0 +1,268 @@
+{
+  "lane": "m2-hrm-branches",
+  "groups": {
+    "admin/hrm": 17,
+    "admin/branches": 11
+  },
+  "headline": {
+    "lane": "m2-hrm-branches",
+    "reportVerdict": "PASS",
+    "reportTakenAt": "2026-11-26T04:44:07.094Z",
+    "readRoutesServed": 28,
+    "compared": 28,
+    "identicalAnsweredOnNonEmpty200s_reviewerFree": 4,
+    "identicalOnlyAsAMatchedError": 2,
+    "identicalOnlyBecauseBothSidesEmpty": 2,
+    "declaredToAReviewer": 20,
+    "unreached": 0,
+    "requestPlans": 166
+  },
+  "routes": [
+    {
+      "route": "/api/v1/admin/branches",
+      "class": "DECLARED",
+      "plans": 2
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId",
+      "class": "DECLARED",
+      "plans": 5
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/maintenance-requests",
+      "class": "DECLARED",
+      "plans": 4
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
+      "class": "DECLARED",
+      "plans": 4
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/report",
+      "class": "DECLARED",
+      "plans": 4
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/reports",
+      "class": "DECLARED",
+      "plans": 4
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/reports/summary",
+      "class": "DECLARED",
+      "plans": 4
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units",
+      "class": "DECLARED",
+      "plans": 4
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/units/:unitId",
+      "class": "DECLARED",
+      "plans": 48
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/users",
+      "class": "ANSWERED",
+      "plans": 5
+    },
+    {
+      "route": "/api/v1/admin/branches/:branchId/users/:userId",
+      "class": "ANSWERED",
+      "plans": 7
+    },
+    {
+      "route": "/api/v1/admin/hrm/advances",
+      "class": "DECLARED",
+      "plans": 1
+    },
+    {
+      "route": "/api/v1/admin/hrm/advances/:advanceId",
+      "class": "DECLARED",
+      "plans": 2
+    },
+    {
+      "route": "/api/v1/admin/hrm/allowances",
+      "class": "DECLARED",
+      "plans": 2
+    },
+    {
+      "route": "/api/v1/admin/hrm/allowances/:allowanceId",
+      "class": "DECLARED",
+      "plans": 2
+    },
+    {
+      "route": "/api/v1/admin/hrm/deductions",
+      "class": "EMPTY",
+      "plans": 2
+    },
+    {
+      "route": "/api/v1/admin/hrm/deductions/:deductionId",
+      "class": "MATCHED-ERROR",
+      "plans": 1
+    },
+    {
+      "route": "/api/v1/admin/hrm/designations",
+      "class": "EMPTY",
+      "plans": 2
+    },
+    {
+      "route": "/api/v1/admin/hrm/designations/:designationId",
+      "class": "MATCHED-ERROR",
+      "plans": 1
+    },
+    {
+      "route": "/api/v1/admin/hrm/payrolls",
+      "class": "DECLARED",
+      "plans": 1
+    },
+    {
+      "route": "/api/v1/admin/hrm/payrolls/:payrollId",
+      "class": "DECLARED",
+      "plans": 4
+    },
+    {
+      "route": "/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId",
+      "class": "DECLARED",
+      "plans": 16
+    },
+    {
+      "route": "/api/v1/admin/hrm/payslips",
+      "class": "DECLARED",
+      "plans": 9
+    },
+    {
+      "route": "/api/v1/admin/hrm/payslips/:payslipId",
+      "class": "DECLARED",
+      "plans": 16
+    },
+    {
+      "route": "/api/v1/admin/hrm/salary-structures",
+      "class": "DECLARED",
+      "plans": 2
+    },
+    {
+      "route": "/api/v1/admin/hrm/salary-structures/:structureId",
+      "class": "DECLARED",
+      "plans": 6
+    },
+    {
+      "route": "/api/v1/admin/hrm/staff",
+      "class": "ANSWERED",
+      "plans": 2
+    },
+    {
+      "route": "/api/v1/admin/hrm/staff/:employeeId",
+      "class": "ANSWERED",
+      "plans": 6
+    }
+  ],
+  "declaredCauses": {
+    "the-translated-schemas-legacy-id-column-reaches-every-whole-record-response": {
+      "classes": 25,
+      "differences": 323,
+      "routes": [
+        "/api/v1/admin/branches",
+        "/api/v1/admin/branches/:branchId",
+        "/api/v1/admin/branches/:branchId/maintenance-requests",
+        "/api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId",
+        "/api/v1/admin/branches/:branchId/units",
+        "/api/v1/admin/branches/:branchId/units/:unitId",
+        "/api/v1/admin/hrm/advances",
+        "/api/v1/admin/hrm/advances/:advanceId",
+        "/api/v1/admin/hrm/allowances",
+        "/api/v1/admin/hrm/allowances/:allowanceId",
+        "/api/v1/admin/hrm/payrolls",
+        "/api/v1/admin/hrm/payrolls/:payrollId",
+        "/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId",
+        "/api/v1/admin/hrm/payslips",
+        "/api/v1/admin/hrm/payslips/:payslipId",
+        "/api/v1/admin/hrm/salary-structures",
+        "/api/v1/admin/hrm/salary-structures/:structureId"
+      ]
+    },
+    "a-mongodb-only-prisma-operator-makes-the-postgresql-side-500-on-the-building-report": {
+      "classes": 12,
+      "differences": 48,
+      "routes": [
+        "/api/v1/admin/branches/:branchId/report",
+        "/api/v1/admin/branches/:branchId/reports",
+        "/api/v1/admin/branches/:branchId/reports/summary"
+      ]
+    },
+    "a-company-id-the-translation-added-to-two-hrm-tables-reaches-the-response": {
+      "classes": 6,
+      "differences": 99,
+      "routes": [
+        "/api/v1/admin/hrm/payrolls/:payrollId",
+        "/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId",
+        "/api/v1/admin/hrm/payslips",
+        "/api/v1/admin/hrm/payslips/:payslipId",
+        "/api/v1/admin/hrm/salary-structures",
+        "/api/v1/admin/hrm/salary-structures/:structureId"
+      ]
+    }
+  },
+  "moneyMap": {
+    "numericPointers": 95,
+    "derivedMoney": 43,
+    "computedMoney": 4,
+    "notMoney": 48,
+    "unclassified": 0,
+    "derivedMoneyPointersNotNumericOnAnyRow": 0,
+    "derivedShareOfNumeric": "43 of 95 (45.3%)",
+    "moneyShareOfNumeric": "47 of 95",
+    "staleRules": []
+  },
+  "plants": {
+    "A": {
+      "reportVerdict": "FAIL",
+      "undeclaredDifferences": 6,
+      "taggedMoney": 6,
+      "untagged": 0,
+      "routesReddened": [
+        "/api/v1/admin/hrm/payrolls/:payrollId",
+        "/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId",
+        "/api/v1/admin/hrm/payslips",
+        "/api/v1/admin/hrm/payslips/:payslipId"
+      ]
+    },
+    "B": {
+      "reportVerdict": "FAIL",
+      "undeclaredDifferences": 12,
+      "taggedMoney": 12,
+      "untagged": 0,
+      "routesReddened": [
+        "/api/v1/admin/hrm/allowances",
+        "/api/v1/admin/hrm/allowances/:allowanceId",
+        "/api/v1/admin/hrm/salary-structures",
+        "/api/v1/admin/hrm/salary-structures/:structureId"
+      ]
+    },
+    "C": {
+      "reportVerdict": "FAIL",
+      "undeclaredDifferences": 4,
+      "taggedMoney": 4,
+      "untagged": 0,
+      "routesReddened": [
+        "/api/v1/admin/hrm/payslips",
+        "/api/v1/admin/hrm/payslips/:payslipId"
+      ]
+    },
+    "D": {
+      "reportVerdict": "PASS",
+      "undeclaredDifferences": 0,
+      "taggedMoney": 0,
+      "untagged": 0,
+      "routesReddened": []
+    }
+  },
+  "doTheGetsWrite": "no - both databases byte-identical by in-database checksums across two judged passes of 166 requests per side",
+  "reports": [
+    "m2-hrm-branches-run1-comparator-report.json",
+    "m2-hrm-branches-run2-comparator-report.json",
+    "m2-hrm-branches-after-the-plants-comparator-report.json"
+  ]
+}
