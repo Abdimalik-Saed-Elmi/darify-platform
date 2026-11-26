@@ -1,0 +1,437 @@
+{
+  "note": "COMPUTED by scripts/m2/measure-isset-fields.mjs. Nothing here is read off the migrator's source: each figure is a count of documents and of the rows they became.",
+  "takenAt": "2026-11-26T10:13:48.277Z",
+  "mongo": "mongodb://127.0.0.1:27017/sukaan_b23_test?directConnection=true",
+  "postgresDatabases": [
+    "m2_reports_admin_pg"
+  ],
+  "fields": [
+    {
+      "model": "Expense",
+      "field": "cancelledAt",
+      "need": "null",
+      "via": "notCancelled()",
+      "source": {
+        "documents": 20,
+        "ABSENT": 20
+      },
+      "postgres": {
+        "m2_reports_admin_pg": {
+          "rows": 20,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 20
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "Expense.cancelledAt",
+      "column": "expense.cancelled_at",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": false
+      }
+    },
+    {
+      "model": "FinancialPayment",
+      "field": "fromSecurityDeposit",
+      "need": "false",
+      "via": "notTrue(\"fromSecurityDeposit\")",
+      "source": {
+        "documents": 90,
+        "false": 90
+      },
+      "postgres": {
+        "m2_reports_admin_pg": {
+          "rows": 90,
+          "databaseDefault": "false",
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "false -> false": 90
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "NOT-OBSERVED",
+      "why": [
+        "no source document lacks this field, so what the import writes for an absent one was never exercised here"
+      ],
+      "collection": "FinancialPayment.fromSecurityDeposit",
+      "column": "financial_payment.from_security_deposit",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": false
+      },
+      "observed": {
+        "ABSENT": false,
+        "NULL": false
+      }
+    },
+    {
+      "model": "FinancialPayment",
+      "field": "fromHoldingDeposit",
+      "need": "false-or-null",
+      "via": "notTrue(\"fromHoldingDeposit\")",
+      "source": {
+        "documents": 90,
+        "ABSENT": 90
+      },
+      "postgres": {
+        "m2_reports_admin_pg": {
+          "rows": 90,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 90
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "FinancialPayment.fromHoldingDeposit",
+      "column": "financial_payment.from_holding_deposit",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": false
+      }
+    },
+    {
+      "model": "Invoice",
+      "field": "isUtilityOnly",
+      "need": "false",
+      "via": "notTrue(\"isUtilityOnly\")",
+      "source": {
+        "documents": 93,
+        "false": 93
+      },
+      "postgres": {
+        "m2_reports_admin_pg": {
+          "rows": 93,
+          "databaseDefault": "false",
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "false -> false": 93
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "NOT-OBSERVED",
+      "why": [
+        "no source document lacks this field, so what the import writes for an absent one was never exercised here"
+      ],
+      "collection": "Invoice.isUtilityOnly",
+      "column": "invoice.is_utility_only",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": false
+      },
+      "observed": {
+        "ABSENT": false,
+        "NULL": false
+      }
+    },
+    {
+      "model": "UtilityCharge",
+      "field": "invoiceId",
+      "need": "null",
+      "via": "nullOrUnset(\"invoiceId\")",
+      "source": {
+        "documents": 175,
+        "set": 175
+      },
+      "postgres": {
+        "m2_reports_admin_pg": {
+          "rows": 175,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "set -> set": 175
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "NOT-OBSERVED",
+      "why": [
+        "no source document lacks this field, so what the import writes for an absent one was never exercised here"
+      ],
+      "collection": "UtilityCharge.invoiceId",
+      "column": "utility_charge.invoice_id",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": false,
+        "NULL": false
+      }
+    },
+    {
+      "model": "InventoryItem",
+      "field": "stockOpenedAt",
+      "need": "null",
+      "via": "stock.service.ts unopenedStockItemIds",
+      "source": {
+        "documents": 3,
+        "set": 3
+      },
+      "postgres": {
+        "m2_reports_admin_pg": {
+          "rows": 3,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "set -> set": 3
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "NOT-OBSERVED",
+      "why": [
+        "no source document lacks this field, so what the import writes for an absent one was never exercised here"
+      ],
+      "collection": "InventoryItem.stockOpenedAt",
+      "column": "inventory_item.stock_opened_at",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": false,
+        "NULL": false
+      }
+    },
+    {
+      "model": "SaleProduct",
+      "field": "stockOpenedAt",
+      "need": "null",
+      "via": "stock.service.ts unopenedStockItemIds",
+      "source": {
+        "documents": 4,
+        "set": 4
+      },
+      "postgres": {
+        "m2_reports_admin_pg": {
+          "rows": 4,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "set -> set": 4
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "NOT-OBSERVED",
+      "why": [
+        "no source document lacks this field, so what the import writes for an absent one was never exercised here"
+      ],
+      "collection": "SaleProduct.stockOpenedAt",
+      "column": "sale_product.stock_opened_at",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": false,
+        "NULL": false
+      }
+    },
+    {
+      "model": "Account",
+      "field": "bookRef",
+      "need": "null",
+      "via": "books.service.ts COMPANY_BOOK",
+      "source": {
+        "documents": 4,
+        "ABSENT": 4
+      },
+      "postgres": {
+        "m2_reports_admin_pg": {
+          "rows": 4,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 4
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "Account.bookRef",
+      "column": "account.book_ref",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": false
+      }
+    },
+    {
+      "model": "LedgerAccount",
+      "field": "bookRef",
+      "need": "null",
+      "via": "books.service.ts COMPANY_BOOK",
+      "source": {
+        "documents": 36,
+        "ABSENT": 36
+      },
+      "postgres": {
+        "m2_reports_admin_pg": {
+          "rows": 36,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 36
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "LedgerAccount.bookRef",
+      "column": "ledger_account.book_ref",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": false
+      }
+    },
+    {
+      "model": "JournalEntry",
+      "field": "bookRef",
+      "need": "null",
+      "via": "books.service.ts COMPANY_BOOK",
+      "source": {
+        "documents": 311,
+        "ABSENT": 311
+      },
+      "postgres": {
+        "m2_reports_admin_pg": {
+          "rows": 311,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 311
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "JournalEntry.bookRef",
+      "column": "journal_entry.book_ref",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": false
+      }
+    },
+    {
+      "model": "JournalLine",
+      "field": "bookRef",
+      "need": "null",
+      "via": "books.service.ts COMPANY_BOOK",
+      "source": {
+        "documents": 1399,
+        "ABSENT": 1399
+      },
+      "postgres": {
+        "m2_reports_admin_pg": {
+          "rows": 1399,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 1399
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "JournalLine.bookRef",
+      "column": "journal_line.book_ref",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": false
+      }
+    },
+    {
+      "model": "ExpenseCategory",
+      "field": "ledgerAccountId",
+      "need": "null",
+      "via": "books.service.ts UNLINKED",
+      "source": {
+        "documents": 6,
+        "set": 6
+      },
+      "postgres": {
+        "m2_reports_admin_pg": {
+          "rows": 6,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "set -> set": 6
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "NOT-OBSERVED",
+      "why": [
+        "no source document lacks this field, so what the import writes for an absent one was never exercised here"
+      ],
+      "collection": "ExpenseCategory.ledgerAccountId",
+      "column": "expense_category.ledger_account_id",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": false,
+        "NULL": false
+      }
+    }
+  ],
+  "verdict": "CANNOT-ANSWER",
+  "exitCode": 2,
+  "counts": {
+    "clean": 6,
+    "stop": 0,
+    "cannotAnswer": 6
+  }
+}

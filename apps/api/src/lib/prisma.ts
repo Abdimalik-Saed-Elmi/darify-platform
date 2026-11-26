@@ -2,6 +2,8 @@ import "../utils/process-zone"; // the process zone never decides a day (Brief 1
 import { PrismaClient } from '@prisma/client';
 import logger from './logger';
 import { sharedPrismaClientOptions } from './prisma-client-options';
+// Read once in lib/db-provider.ts so utils/mongo-filters.ts takes the SAME answer as this client.
+import { usePostgres } from './db-provider';
 
 /*
  * WHICH CLIENT THIS IS, chosen by one environment variable (M1a, 25 November 2026).
@@ -18,7 +20,6 @@ import { sharedPrismaClientOptions } from './prisma-client-options';
  * `require`, not `import`: on the default path the Postgres client is never loaded, so a missing or
  * half-generated second client cannot affect the app or the suite.
  */
-const usePostgres = (process.env.SUKAAN_DB || '').toLowerCase() === 'postgres';
 const PostgresClient = usePostgres
   ? (require(require('path').join(__dirname, '..', '..', 'node_modules', '.prisma', 'client-postgres'))
       .PrismaClient as typeof PrismaClient)

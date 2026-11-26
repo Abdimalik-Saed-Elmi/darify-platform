@@ -1,5 +1,10 @@
 # Brief 15 section A: the timezone (report)
 
+> **The "430 routes compared" figure below is NOT A CLAIM under the owner's ruling J (26 November
+> 2026): no report backing it exists in git.** Left in place as the record of what that brief
+> measured at the time, and flagged rather than edited because the measurement was somebody else's.
+> It must be re-measured before it is cited.
+
 **Branch:** sukaan-api `spike/b15-tz`, cut from `ee28fae`. **Tip `0856e05`** (six commits), pushed.
 **Worktree:** `C:\dev\sukaan-wt\b15-tz`. **Scripts and logs:** `C:\dev\sukaan-wt\.b15-tz-scripts\` (`run-gates.sh`, plus `gates\` and `gm\`).
 **Ledger review:** `tz-ledger-review.md`, ACCEPTED WITH FINDINGS at `fffb7eb`. F1 and F3 were blocking and are fixed (`d4a6ac8`). F2 is fixed. F5 is fixed. F4, F6, F7 and F8 are named below. **A re-review of `d4a6ac8..0856e05` is needed before landing.**

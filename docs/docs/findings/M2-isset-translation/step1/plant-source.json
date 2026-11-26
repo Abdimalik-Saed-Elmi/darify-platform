@@ -1,0 +1,350 @@
+{
+  "note": "WRITTEN by scripts/m2/plant-isset-source.mjs",
+  "from": "m2_reports_admin_mongo",
+  "to": "m2_isset_plant_src",
+  "documentsCopied": 3784,
+  "plants": [
+    {
+      "model": "Expense",
+      "field": "cancelledAt",
+      "before": {
+        "ABSENT": 20
+      },
+      "after": {
+        "ABSENT": 18,
+        "NULL": 1,
+        "set": 1
+      },
+      "documents": [
+        {
+          "_id": "6afd5947cb73743928a02315",
+          "planted": "ABSENT",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd5947cb73743928a0231a",
+          "planted": "NULL",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd5947cb73743928a0231f",
+          "planted": "set",
+          "landedByValue": true
+        }
+      ]
+    },
+    {
+      "model": "FinancialPayment",
+      "field": "fromSecurityDeposit",
+      "before": {
+        "false": 90
+      },
+      "after": {
+        "ABSENT": 1,
+        "NULL": 1,
+        "false": 87,
+        "true": 1
+      },
+      "documents": [
+        {
+          "_id": "6afd593fcb73743928a021a9",
+          "planted": "ABSENT",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd593fcb73743928a021b3",
+          "planted": "NULL",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd593fcb73743928a021bd",
+          "planted": "false",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd593fcb73743928a021c7",
+          "planted": "true",
+          "landedByValue": true
+        }
+      ]
+    },
+    {
+      "model": "FinancialPayment",
+      "field": "fromHoldingDeposit",
+      "before": {
+        "ABSENT": 90
+      },
+      "after": {
+        "ABSENT": 88,
+        "false": 1,
+        "true": 1
+      },
+      "documents": [
+        {
+          "_id": "6afd593fcb73743928a021a9",
+          "planted": "ABSENT",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd593fcb73743928a021b3",
+          "planted": "false",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd593fcb73743928a021bd",
+          "planted": "true",
+          "landedByValue": true
+        }
+      ],
+      "note": "NO explicit null is planted here: Prisma's notTrue translation for this column is exact only while none exists, and that is measured on the unplanted source"
+    },
+    {
+      "model": "Invoice",
+      "field": "isUtilityOnly",
+      "before": {
+        "false": 93
+      },
+      "after": {
+        "ABSENT": 1,
+        "NULL": 1,
+        "false": 90,
+        "true": 1
+      },
+      "documents": [
+        {
+          "_id": "6afd593ccb73743928a0211c",
+          "planted": "ABSENT",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd593dcb73743928a02121",
+          "planted": "NULL",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd593dcb73743928a02126",
+          "planted": "false",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd593dcb73743928a0212b",
+          "planted": "true",
+          "landedByValue": true
+        }
+      ]
+    },
+    {
+      "model": "UtilityCharge",
+      "field": "invoiceId",
+      "before": {
+        "set": 175
+      },
+      "after": {
+        "ABSENT": 1,
+        "NULL": 1,
+        "set": 173
+      },
+      "documents": [
+        {
+          "_id": "6afd594ccb73743928a023b6",
+          "planted": "ABSENT",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd594ccb73743928a023b7",
+          "planted": "NULL",
+          "landedByValue": true
+        }
+      ]
+    },
+    {
+      "model": "InventoryItem",
+      "field": "stockOpenedAt",
+      "before": {
+        "set": 3
+      },
+      "after": {
+        "ABSENT": 1,
+        "NULL": 1,
+        "set": 1
+      },
+      "documents": [
+        {
+          "_id": "6afd5939cb73743928a01f3f",
+          "planted": "ABSENT",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd5939cb73743928a01f41",
+          "planted": "NULL",
+          "landedByValue": true
+        }
+      ]
+    },
+    {
+      "model": "SaleProduct",
+      "field": "stockOpenedAt",
+      "before": {
+        "set": 4
+      },
+      "after": {
+        "ABSENT": 1,
+        "NULL": 1,
+        "set": 2
+      },
+      "documents": [
+        {
+          "_id": "6afd593acb73743928a01f47",
+          "planted": "ABSENT",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd593acb73743928a01f49",
+          "planted": "NULL",
+          "landedByValue": true
+        }
+      ]
+    },
+    {
+      "model": "Account",
+      "field": "bookRef",
+      "before": {
+        "ABSENT": 4
+      },
+      "after": {
+        "ABSENT": 2,
+        "NULL": 1,
+        "set": 1
+      },
+      "documents": [
+        {
+          "_id": "6afd5936cb73743928a01e0d",
+          "planted": "ABSENT",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd5936cb73743928a01e10",
+          "planted": "NULL",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd5936cb73743928a01e13",
+          "planted": "set",
+          "landedByValue": true
+        }
+      ]
+    },
+    {
+      "model": "LedgerAccount",
+      "field": "bookRef",
+      "before": {
+        "ABSENT": 36
+      },
+      "after": {
+        "ABSENT": 34,
+        "NULL": 1,
+        "set": 1
+      },
+      "documents": [
+        {
+          "_id": "6afd5935cb73743928a01ded",
+          "planted": "ABSENT",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd5935cb73743928a01dee",
+          "planted": "NULL",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd5935cb73743928a01def",
+          "planted": "set",
+          "landedByValue": true
+        }
+      ]
+    },
+    {
+      "model": "JournalEntry",
+      "field": "bookRef",
+      "before": {
+        "ABSENT": 311
+      },
+      "after": {
+        "ABSENT": 309,
+        "NULL": 1,
+        "set": 1
+      },
+      "documents": [
+        {
+          "_id": "6afd593acb73743928a01f50",
+          "planted": "ABSENT",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd593dcb73743928a0211d",
+          "planted": "NULL",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd593dcb73743928a02122",
+          "planted": "set",
+          "landedByValue": true
+        }
+      ]
+    },
+    {
+      "model": "JournalLine",
+      "field": "bookRef",
+      "before": {
+        "ABSENT": 1399
+      },
+      "after": {
+        "ABSENT": 1397,
+        "NULL": 1,
+        "set": 1
+      },
+      "documents": [
+        {
+          "_id": "6afd593acb73743928a01f51",
+          "planted": "ABSENT",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd593acb73743928a01f52",
+          "planted": "NULL",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd593acb73743928a01f53",
+          "planted": "set",
+          "landedByValue": true
+        }
+      ]
+    },
+    {
+      "model": "ExpenseCategory",
+      "field": "ledgerAccountId",
+      "before": {
+        "set": 6
+      },
+      "after": {
+        "ABSENT": 1,
+        "NULL": 1,
+        "set": 4
+      },
+      "documents": [
+        {
+          "_id": "6afd5936cb73743928a01e0a",
+          "planted": "ABSENT",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd5936cb73743928a01e0b",
+          "planted": "NULL",
+          "landedByValue": true
+        }
+      ]
+    }
+  ],
+  "verdict": "PLANTED"
+}

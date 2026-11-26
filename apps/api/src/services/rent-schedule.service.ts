@@ -248,7 +248,7 @@ export async function recomputeScheduleStatus(
       leaseId: schedule.leaseId,
       isDeleted: false,
       status: { not: "CANCELLED" },
-      AND: [notTrue("isUtilityOnly")],
+      AND: [notTrue("isUtilityOnly", "Invoice")],
       periodStartDate: { lte: addDays(month.lte, 1) },
       periodEndDate: { gte: addDays(month.gte, -1) },
     },
@@ -316,7 +316,7 @@ export async function withCoveringInvoices<T extends { periodStartDate: Date }>(
       companyId,
       isDeleted: false,
       status: { not: "CANCELLED" },
-      AND: [notTrue("isUtilityOnly")],
+      AND: [notTrue("isUtilityOnly", "Invoice")],
     },
     select: {
       id: true,

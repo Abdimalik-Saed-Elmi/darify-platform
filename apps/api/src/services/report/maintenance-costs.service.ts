@@ -42,7 +42,7 @@ export async function getMaintenanceCostsReport(
       companyId: scope.companyId,
       createdAt: { gte: range.from, lte: range.to },
       categoryId: { in: categoryIds },
-      AND: [notCancelled()],
+      AND: [notCancelled("Expense")],
       ...(scope.buildingIds?.length
         ? { buildingId: { in: scope.buildingIds } }
         : {}),

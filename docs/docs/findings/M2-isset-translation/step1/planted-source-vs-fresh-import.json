@@ -1,0 +1,477 @@
+{
+  "note": "COMPUTED by scripts/m2/measure-isset-fields.mjs. Nothing here is read off the migrator's source: each figure is a count of documents and of the rows they became.",
+  "takenAt": "2026-11-26T10:13:46.137Z",
+  "mongo": "mongodb://127.0.0.1:27231/m2_isset_plant_src?directConnection=true",
+  "postgresDatabases": [
+    "m2_isset_plant_pg"
+  ],
+  "fields": [
+    {
+      "model": "Expense",
+      "field": "cancelledAt",
+      "need": "null",
+      "via": "notCancelled()",
+      "source": {
+        "documents": 20,
+        "ABSENT": 18,
+        "NULL": 1,
+        "set": 1
+      },
+      "postgres": {
+        "m2_isset_plant_pg": {
+          "rows": 20,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 18,
+            "NULL -> NULL": 1,
+            "set -> set": 1
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "Expense.cancelledAt",
+      "column": "expense.cancelled_at",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": true
+      }
+    },
+    {
+      "model": "FinancialPayment",
+      "field": "fromSecurityDeposit",
+      "need": "false",
+      "via": "notTrue(\"fromSecurityDeposit\")",
+      "source": {
+        "documents": 90,
+        "ABSENT": 1,
+        "NULL": 1,
+        "false": 87,
+        "true": 1
+      },
+      "postgres": {
+        "m2_isset_plant_pg": {
+          "rows": 90,
+          "databaseDefault": "false",
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> false": 1,
+            "NULL -> NULL": 1,
+            "false -> false": 87,
+            "true -> true": 1
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "FinancialPayment.fromSecurityDeposit",
+      "column": "financial_payment.from_security_deposit",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": false
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": true
+      }
+    },
+    {
+      "model": "FinancialPayment",
+      "field": "fromHoldingDeposit",
+      "need": "false-or-null",
+      "via": "notTrue(\"fromHoldingDeposit\")",
+      "source": {
+        "documents": 90,
+        "ABSENT": 88,
+        "false": 1,
+        "true": 1
+      },
+      "postgres": {
+        "m2_isset_plant_pg": {
+          "rows": 90,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 88,
+            "false -> false": 1,
+            "true -> true": 1
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "FinancialPayment.fromHoldingDeposit",
+      "column": "financial_payment.from_holding_deposit",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": false
+      }
+    },
+    {
+      "model": "Invoice",
+      "field": "isUtilityOnly",
+      "need": "false",
+      "via": "notTrue(\"isUtilityOnly\")",
+      "source": {
+        "documents": 93,
+        "ABSENT": 1,
+        "NULL": 1,
+        "false": 90,
+        "true": 1
+      },
+      "postgres": {
+        "m2_isset_plant_pg": {
+          "rows": 93,
+          "databaseDefault": "false",
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> false": 1,
+            "NULL -> NULL": 1,
+            "false -> false": 90,
+            "true -> true": 1
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "Invoice.isUtilityOnly",
+      "column": "invoice.is_utility_only",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": false
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": true
+      }
+    },
+    {
+      "model": "UtilityCharge",
+      "field": "invoiceId",
+      "need": "null",
+      "via": "nullOrUnset(\"invoiceId\")",
+      "source": {
+        "documents": 175,
+        "ABSENT": 1,
+        "NULL": 1,
+        "set": 173
+      },
+      "postgres": {
+        "m2_isset_plant_pg": {
+          "rows": 175,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 1,
+            "NULL -> NULL": 1,
+            "set -> set": 173
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "UtilityCharge.invoiceId",
+      "column": "utility_charge.invoice_id",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": true
+      }
+    },
+    {
+      "model": "InventoryItem",
+      "field": "stockOpenedAt",
+      "need": "null",
+      "via": "stock.service.ts unopenedStockItemIds",
+      "source": {
+        "documents": 3,
+        "ABSENT": 1,
+        "NULL": 1,
+        "set": 1
+      },
+      "postgres": {
+        "m2_isset_plant_pg": {
+          "rows": 3,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 1,
+            "NULL -> NULL": 1,
+            "set -> set": 1
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "InventoryItem.stockOpenedAt",
+      "column": "inventory_item.stock_opened_at",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": true
+      }
+    },
+    {
+      "model": "SaleProduct",
+      "field": "stockOpenedAt",
+      "need": "null",
+      "via": "stock.service.ts unopenedStockItemIds",
+      "source": {
+        "documents": 4,
+        "ABSENT": 1,
+        "NULL": 1,
+        "set": 2
+      },
+      "postgres": {
+        "m2_isset_plant_pg": {
+          "rows": 4,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 1,
+            "NULL -> NULL": 1,
+            "set -> set": 2
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "SaleProduct.stockOpenedAt",
+      "column": "sale_product.stock_opened_at",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": true
+      }
+    },
+    {
+      "model": "Account",
+      "field": "bookRef",
+      "need": "null",
+      "via": "books.service.ts COMPANY_BOOK",
+      "source": {
+        "documents": 4,
+        "ABSENT": 2,
+        "NULL": 1,
+        "set": 1
+      },
+      "postgres": {
+        "m2_isset_plant_pg": {
+          "rows": 4,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 2,
+            "NULL -> NULL": 1,
+            "set -> set": 1
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "Account.bookRef",
+      "column": "account.book_ref",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": true
+      }
+    },
+    {
+      "model": "LedgerAccount",
+      "field": "bookRef",
+      "need": "null",
+      "via": "books.service.ts COMPANY_BOOK",
+      "source": {
+        "documents": 36,
+        "ABSENT": 34,
+        "NULL": 1,
+        "set": 1
+      },
+      "postgres": {
+        "m2_isset_plant_pg": {
+          "rows": 36,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 34,
+            "NULL -> NULL": 1,
+            "set -> set": 1
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "LedgerAccount.bookRef",
+      "column": "ledger_account.book_ref",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": true
+      }
+    },
+    {
+      "model": "JournalEntry",
+      "field": "bookRef",
+      "need": "null",
+      "via": "books.service.ts COMPANY_BOOK",
+      "source": {
+        "documents": 311,
+        "ABSENT": 309,
+        "NULL": 1,
+        "set": 1
+      },
+      "postgres": {
+        "m2_isset_plant_pg": {
+          "rows": 311,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 309,
+            "NULL -> NULL": 1,
+            "set -> set": 1
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "JournalEntry.bookRef",
+      "column": "journal_entry.book_ref",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": true
+      }
+    },
+    {
+      "model": "JournalLine",
+      "field": "bookRef",
+      "need": "null",
+      "via": "books.service.ts COMPANY_BOOK",
+      "source": {
+        "documents": 1399,
+        "ABSENT": 1397,
+        "NULL": 1,
+        "set": 1
+      },
+      "postgres": {
+        "m2_isset_plant_pg": {
+          "rows": 1399,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 1397,
+            "NULL -> NULL": 1,
+            "set -> set": 1
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "JournalLine.bookRef",
+      "column": "journal_line.book_ref",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": true
+      }
+    },
+    {
+      "model": "ExpenseCategory",
+      "field": "ledgerAccountId",
+      "need": "null",
+      "via": "books.service.ts UNLINKED",
+      "source": {
+        "documents": 6,
+        "ABSENT": 1,
+        "NULL": 1,
+        "set": 4
+      },
+      "postgres": {
+        "m2_isset_plant_pg": {
+          "rows": 6,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 1,
+            "NULL -> NULL": 1,
+            "set -> set": 4
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "ExpenseCategory.ledgerAccountId",
+      "column": "expense_category.ledger_account_id",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": true
+      }
+    }
+  ],
+  "verdict": "CLEAN",
+  "exitCode": 0,
+  "counts": {
+    "clean": 12,
+    "stop": 0,
+    "cannotAnswer": 0
+  }
+}

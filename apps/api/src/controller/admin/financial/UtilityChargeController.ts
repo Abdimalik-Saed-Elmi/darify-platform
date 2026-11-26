@@ -124,7 +124,7 @@ export const listUtilityChargeUnits = async (req: Request, res: Response) => {
     const ratesFor = inHouseRateReader(companyId);
     const pendingCounts = await prisma.utilityCharge.groupBy({
       by: ["leaseId"],
-      where: { companyId, isDeleted: false, amount: { gt: 0 }, AND: [nullOrUnset("invoiceId")] },
+      where: { companyId, isDeleted: false, amount: { gt: 0 }, AND: [nullOrUnset("invoiceId", "UtilityCharge")] },
       _count: { _all: true },
       _sum: { amount: true },
     });
@@ -198,7 +198,7 @@ export const listUtilityCharges = async (req: Request, res: Response) => {
       companyId,
       isDeleted: false,
       ...(q.unitId ? { unitId: q.unitId } : unitIds ? { unitId: { in: unitIds } } : {}),
-      ...(q.status === "pending" ? { amount: { gt: 0 }, AND: [nullOrUnset("invoiceId")] } : {}),
+      ...(q.status === "pending" ? { amount: { gt: 0 }, AND: [nullOrUnset("invoiceId", "UtilityCharge")] } : {}),
       ...(q.status === "invoiced" ? { invoiceId: { not: null } } : {}),
     };
 
