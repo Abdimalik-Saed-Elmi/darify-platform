@@ -51,7 +51,7 @@ export async function getBuildingPerformance(
           companyId: scope.companyId,
           buildingId: b.id,
           createdAt: { gte: range.from, lte: range.to },
-          AND: [notCancelled()],
+          AND: [notCancelled("Expense")],
         },
         _sum: { amount: true },
       }),

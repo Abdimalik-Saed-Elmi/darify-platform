@@ -7,6 +7,7 @@ import {
 } from "@/services/financial/cash-and-bank-posting.service";
 import { CASH_AND_BANK_REFERENCE } from "@/services/financial/cash-and-bank-rules";
 import { assertBooksOpenFor } from "@/services/books/books.service";
+import { nullOrUnsetArms } from "@/utils/mongo-filters";
 import {
   postStockAdjustmentBooks,
   postStockBatchBooks,
@@ -157,7 +158,7 @@ export async function unopenedStockItemIds(
     companyId,
     isDeleted: false,
     quantityOnHand: { gt: 0 },
-    OR: [{ stockOpenedAt: null }, { stockOpenedAt: { isSet: false } }],
+    OR: nullOrUnsetArms("stockOpenedAt", ["InventoryItem", "SaleProduct"]),
   };
   const rows =
     kind === "SUPPLY"

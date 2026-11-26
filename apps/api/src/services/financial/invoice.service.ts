@@ -37,7 +37,7 @@ export async function loadRentCoverageInvoices(input: {
       isDeleted: false,
       status: { not: "CANCELLED" },
       // A utility-only invoice never counts as a period's rent invoice.
-      AND: [notTrue("isUtilityOnly")],
+      AND: [notTrue("isUtilityOnly", "Invoice")],
       ...(input.excludeInvoiceId ? { id: { not: input.excludeInvoiceId } } : {}),
       ...entityFilter,
     },
