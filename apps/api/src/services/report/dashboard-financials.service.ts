@@ -135,7 +135,7 @@ export async function getDashboardFinancials(
       ? aggregateTotalCollectedIncomeSplit(scope)
       : aggregateCollectedIncomeSplit(scope, { from: monthStart, to: monthEnd }),
     prisma.expense.aggregate({
-      where: { ...expenseWhere, AND: [notCancelled()] },
+      where: { ...expenseWhere, AND: [notCancelled("Expense")] },
       _sum: { amount: true },
     }),
     getInvoiceOutstandingTotal(

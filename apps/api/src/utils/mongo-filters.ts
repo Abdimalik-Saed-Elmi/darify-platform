@@ -3,82 +3,129 @@
  * never written (records created before the field existed). A plain
  * `field: null` or `field: { not: true }` skips those documents.
  *
- * ON POSTGRESQL (SUKAAN_DB=postgres, the same test lib/prisma.ts makes) `isSet` does not exist:
- * the client refuses the whole query with `Unknown argument isSet` and the route answers 500. A
- * column is present on every row, so "never written" has no state of its own there - it is
- * whatever the import wrote for a document that lacked the field, and that is a property of each
- * COLUMN (nullable with no default lands as NULL; a column with DEFAULT false lands as false).
- * So the PostgreSQL arm is decided per field, from a measurement and not from a rule:
+ * ON POSTGRESQL `isSet` does not exist: the client refuses the whole query with
+ * `Unknown argument isSet` and the route answers 500. A column is present on every row, so "never
+ * written" has no state of its own there - it is whatever the import wrote for a document that
+ * lacked the field, and that is a property of each COLUMN OF EACH MODEL (nullable with no default
+ * lands as NULL; DEFAULT false lands as false; a required column cannot be null at all).
+ * So the PostgreSQL arm is decided per MODEL.FIELD, from a measurement and not from a rule:
  * docs/docs/findings/M2-isset-translation/step1/ (scripts/m2/measure-isset-fields.mjs).
  *
- * A FIELD THAT IS NOT IN THE TABLES BELOW THROWS ON POSTGRESQL. That is deliberate: an unmeasured
- * field is a STOP, not a guess, on a filter that decides which money a report counts. On MongoDB
- * nothing here changed - every helper returns exactly what it returned before.
+ * THE TABLE IS KEYED BY MODEL AND FIELD, NOT BY FIELD NAME. A field name is not a column:
+ * `cancelledAt` is on ten models and only Expense's was measured (AssocBudgetCancellation's is
+ * NOT NULL DEFAULT now()); `invoiceId` and `bookRef` are required on other models. The helper
+ * cannot see which model its caller filters, so THE CALLER SAYS, and on PostgreSQL:
+ *   - a call that names no model THROWS;
+ *   - a model.field that was not measured THROWS.
+ * An unmeasured column is a STOP, not a guess, on a filter that decides which money a report
+ * counts. On MongoDB nothing changed: every helper returns exactly what it returned before,
+ * whatever model is or is not named.
+ *
+ * WHICH DATABASE: lib/db-provider.ts, the same constant lib/prisma.ts builds its client from. If
+ * SUKAAN_DB has been changed since that was read, the helpers THROW rather than pick an arm for a
+ * client that was built for the other database.
+ *
+ * THIS FILE IS NOT THE WHOLE `isSet` SURFACE. A site that writes `{ isSet: false }` itself never
+ * calls these helpers, so nothing here can see or refuse it; it still answers 500 on PostgreSQL.
  */
-
-const onPostgres = (): boolean => (process.env.SUKAAN_DB || "").toLowerCase() === "postgres";
+import { usePostgres } from "@/lib/db-provider";
 
 /**
- * `nullOrUnset` fields whose column is NULLABLE WITH NO DEFAULT, so both an absent field and an
- * explicit null are NULL in PostgreSQL and `{ f: null }` selects exactly "null or missing".
- * Keyed by field name because the helpers are; the models listed are the ones measured.
+ * What a document that LACKED the field became in PostgreSQL, per measured column:
+ *   "null"  - nullable, no default: absent and explicit null are both NULL, so `{ f: null }` is
+ *             exactly "null or missing".
+ *   "false" - DEFAULT false: absent landed as false, so `{ f: false }` alone is "false or
+ *             missing". An explicit null stays NULL and stays excluded, as on MongoDB.
+ * A Map, not an object: `"constructor" in {}` is true, and a name inherited from Object.prototype
+ * must not pass for a measurement.
  */
-const NULL_WHEN_UNSET_ON_POSTGRES: Record<string, readonly string[]> = {
-  cancelledAt: ["Expense"],
-  invoiceId: ["UtilityCharge"],
-  stockOpenedAt: ["InventoryItem", "SaleProduct"],
-  bookRef: ["Account", "LedgerAccount", "JournalEntry", "JournalLine"],
-};
+const ABSENT_BECAME_ON_POSTGRES: ReadonlyMap<string, "null" | "false"> = new Map<string, "null" | "false">([
+  ["Expense.cancelledAt", "null"],
+  ["UtilityCharge.invoiceId", "null"],
+  ["InventoryItem.stockOpenedAt", "null"],
+  ["SaleProduct.stockOpenedAt", "null"],
+  ["Account.bookRef", "null"],
+  ["LedgerAccount.bookRef", "null"],
+  ["JournalEntry.bookRef", "null"],
+  ["JournalLine.bookRef", "null"],
+  ["FinancialPayment.fromSecurityDeposit", "false"],
+  ["Invoice.isUtilityOnly", "false"],
+  // notTrue needs a null arm here, and that arm ALSO selects an explicit null, which MongoDB's
+  // notTrue excludes: exact only while no document holds an explicit null.
+  ["FinancialPayment.fromHoldingDeposit", "null"],
+]);
 
-/**
- * `notTrue` fields, and what an ABSENT field became in PostgreSQL:
- *   "false" - the column has DEFAULT false, so absent landed as false and `{ f: false }` alone is
- *             "false or missing". An explicit null stays NULL and stays excluded, as on MongoDB.
- *   "null"  - the column is nullable with NO default, so absent landed as NULL and the filter needs
- *             a null arm. That arm ALSO selects an explicit null, which MongoDB's notTrue excludes:
- *             exact only while no document holds an explicit null.
- */
-const NOT_TRUE_WHEN_UNSET_ON_POSTGRES: Record<string, "false" | "null"> = {
-  fromSecurityDeposit: "false", // FinancialPayment
-  isUtilityOnly: "false", // Invoice
-  fromHoldingDeposit: "null", // FinancialPayment
-};
+function onPostgres(): boolean {
+  const now = (process.env.SUKAAN_DB || "").toLowerCase() === "postgres";
+  if (now !== usePostgres) {
+    throw new Error(
+      `mongo-filters: SUKAAN_DB now says ${now ? "postgres" : "mongo"} and the client was built for ` +
+        `${usePostgres ? "postgres" : "mongo"} (lib/db-provider.ts). Refusing to choose a filter arm for the other database.`,
+    );
+  }
+  return usePostgres;
+}
 
-function stop(helper: string, field: string): never {
-  throw new Error(
-    `mongo-filters ${helper}("${field}"): no measured PostgreSQL translation for this field. ` +
-      "What the import writes where MongoDB never wrote it has to be measured " +
-      "(scripts/m2/measure-isset-fields.mjs) before the field is added to utils/mongo-filters.ts.",
-  );
+/** PostgreSQL only: what an absent `model.field` became, or a throw if that was never measured. */
+function measured(helper: string, field: string, model: string | readonly string[] | undefined): "null" | "false" {
+  const models = model === undefined ? [] : typeof model === "string" ? [model] : [...model];
+  if (models.length === 0) {
+    throw new Error(
+      `mongo-filters ${helper}("${field}"): this call site names no model, so on PostgreSQL there is no ` +
+        "telling which column it filters. Pass the Prisma model name; a field name is not a column.",
+    );
+  }
+  let answer: "null" | "false" | undefined;
+  for (const m of models) {
+    const got = ABSENT_BECAME_ON_POSTGRES.get(`${m}.${field}`);
+    if (got === undefined) {
+      throw new Error(
+        `mongo-filters ${helper}("${field}", "${m}"): no measured PostgreSQL translation for ${m}.${field}. ` +
+          "What the import writes where MongoDB never wrote it has to be measured " +
+          "(scripts/m2/measure-isset-fields.mjs) before it is added to utils/mongo-filters.ts.",
+      );
+    }
+    if (answer !== undefined && answer !== got) {
+      throw new Error(`mongo-filters ${helper}("${field}"): the models named do not share one translation.`);
+    }
+    answer = got;
+  }
+  return answer as "null" | "false";
 }
 
 /**
  * The arms of "null, or missing" for one field, for a caller that builds its own `OR`.
  * MongoDB: `[{ f: null }, { f: { isSet: false } }]`. PostgreSQL: `[{ f: null }]`.
  */
-export function nullOrUnsetArms<F extends string>(field: F): Array<Record<F, null> | Record<F, { isSet: false }>> {
+export function nullOrUnsetArms<F extends string>(
+  field: F,
+  model?: string | readonly string[],
+): Array<Record<F, null> | Record<F, { isSet: false }>> {
   if (onPostgres()) {
-    if (!(field in NULL_WHEN_UNSET_ON_POSTGRES)) return stop("nullOrUnset", field);
+    if (measured("nullOrUnset", field, model) !== "null") {
+      throw new Error(`mongo-filters nullOrUnset("${field}"): an absent field did not land as NULL on this column.`);
+    }
     return [{ [field]: null } as Record<F, null>];
   }
   return [{ [field]: null } as Record<F, null>, { [field]: { isSet: false } } as Record<F, { isSet: false }>];
 }
 
-/** Field is false, or missing. Use inside an `AND: [...]`. */
-export function notTrue(field: string) {
+/** Field is false, or missing. Use inside an `AND: [...]`. `model` is the Prisma model filtered. */
+export function notTrue(field: string, model?: string) {
   if (onPostgres()) {
-    const absent = NOT_TRUE_WHEN_UNSET_ON_POSTGRES[field];
-    if (absent === "false") return { OR: [{ [field]: false }] };
-    if (absent === "null") return { OR: [{ [field]: false }, { [field]: null }] };
-    return stop("notTrue", field);
+    return measured("notTrue", field, model) === "false"
+      ? { OR: [{ [field]: false }] }
+      : { OR: [{ [field]: false }, { [field]: null }] };
   }
   return { OR: [{ [field]: false }, { [field]: { isSet: false } }] };
 }
 
-/** Field is null, or missing. Use inside an `AND: [...]`. */
-export function nullOrUnset(field: string) {
+/** Field is null, or missing. Use inside an `AND: [...]`. `model` is the Prisma model filtered. */
+export function nullOrUnset(field: string, model?: string) {
   if (onPostgres()) {
-    if (!(field in NULL_WHEN_UNSET_ON_POSTGRES)) return stop("nullOrUnset", field);
+    if (measured("nullOrUnset", field, model) !== "null") {
+      throw new Error(`mongo-filters nullOrUnset("${field}"): an absent field did not land as NULL on this column.`);
+    }
     return { OR: [{ [field]: null }] };
   }
   return { OR: [{ [field]: null }, { [field]: { isSet: false } }] };
@@ -86,8 +133,9 @@ export function nullOrUnset(field: string) {
 
 /**
  * Not cancelled by a Reversal (cancelledAt null or missing). Use inside an
- * `AND: [...]` on Expenses so cancelled ones count nowhere.
+ * `AND: [...]` so cancelled ones count nowhere. `model` is the Prisma model filtered; only
+ * Expense.cancelledAt has a measured PostgreSQL translation.
  */
-export function notCancelled() {
-  return nullOrUnset("cancelledAt");
+export function notCancelled(model?: string) {
+  return nullOrUnset("cancelledAt", model);
 }

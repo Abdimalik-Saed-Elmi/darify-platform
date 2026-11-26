@@ -62,7 +62,7 @@ type Db = Prisma.TransactionClient;
 // Prisma on MongoDB: `bookRef: null` does not match a field never written, and `isSet: false` does
 // not match an explicit null, so both are listed. Never spread this into a `where` that has its own OR.
 // On PostgreSQL there is no `isSet`; utils/mongo-filters.ts gives the measured arm for it.
-export const COMPANY_BOOK = { OR: nullOrUnsetArms("bookRef") } satisfies {
+export const COMPANY_BOOK = { OR: nullOrUnsetArms("bookRef", ["Account", "LedgerAccount", "JournalEntry", "JournalLine"]) } satisfies {
   OR: Prisma.LedgerAccountWhereInput[] & Prisma.JournalLineWhereInput[] & Prisma.JournalEntryWhereInput[] & Prisma.AccountWhereInput[];
 };
 

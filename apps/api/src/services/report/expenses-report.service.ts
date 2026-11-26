@@ -28,7 +28,7 @@ export async function getExpensesReport(
     where: {
       companyId: scope.companyId,
       createdAt: { gte: range.from, lte: range.to },
-      AND: [notCancelled()],
+      AND: [notCancelled("Expense")],
       ...(scope.buildingIds?.length
         ? { buildingId: { in: scope.buildingIds } }
         : {}),
