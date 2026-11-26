@@ -69,7 +69,11 @@ import {
 } from "@/controller/utility/UtilityPortalController";
 import { getUnitStatementReminderContextHandler } from "@/controller/utility/UnitStatementReminderController";
 
-export const LANES = ["m1c", "m2-core-manager"] as const;
+// ---- m2-financial-manager --------------------------------------------------------------------
+import financialRoutes from "@/routes/admin/financial/Financial.Routes";
+import { ownerPaymentsRouter } from "@/routes/admin/owner/UnitAssignment.Routes";
+
+export const LANES = ["m1c", "m2-core-manager", "m2-financial-manager"] as const;
 export type Lane = (typeof LANES)[number];
 
 export function mountLane(app: Express, lane: string): void {
@@ -117,6 +121,46 @@ export function mountLane(app: Express, lane: string): void {
     utility.get("/units/:unitId/statement-reminder-context", getUnitStatementReminderContextHandler);
     utility.get("/units/:unitId/billing-context", getUnitBillingContext);
     app.use("/api/v1/utility", utility);
+    return;
+  }
+
+  if (lane === "m2-financial-manager") {
+    /*
+     * M2 worker `m2-financial-manager`: THE MONEY LANE SEEN THROUGH THE MANAGER'S SCOPE - the 28
+     * read routes of the group `manager/financial`.
+     *
+     * THIS LANE MOUNTS THE APPLICATION'S ROUTERS WHOLE, and that is a difference from
+     * m2-core-manager worth stating. That lane BUILT two routers by hand because importing
+     * PropertyOwner.Routes.ts and utility/index.ts whole would have put several hundred unrelated
+     * GET registrations into the route table. Here the arithmetic is the other way round:
+     * `financialRoutes` carries 27 GET registrations and `ownerPaymentsRouter` carries 1, and those
+     * 28 ARE this group's 28 (apps/api/scripts/m2/route-inventory.json, group `manager/financial`).
+     * So nothing is subsetted, nothing is re-registered, and the route table the comparator
+     * enumerates is the application's own - which also means the 35 WRITE routes inside
+     * `financialRoutes` are mounted exactly as the application mounts them and are never requested:
+     * M2 is GET-only and every one of this lane's request plans is a GET.
+     *
+     * THE MIDDLEWARE IS THE APPLICATION'S OWN, in routes/manager/Manager.Routes.ts's own order:
+     * `requireWritableCompany`, `checkRole([MANAGER])`, then `requireManagerScope` - and the last of
+     * those is the whole reason this lane is the harder half. `requireManagerScope` reads
+     * `req.user.buildingIds`, 403s `MANAGER_NO_BUILDING` when it is empty and 404s
+     * `BUILDING_NOT_FOUND` when none of those ids is a live Building of the company
+     * (utils/manager-scope.ts:26-62), and the financial controllers then narrow by
+     * `applyManagerBuildingId`. A manager's scope is therefore a ROW SET - his StaffAssignments -
+     * and every id in it differs between the two sides, which is what the comparator's `as`
+     * principal resolves per side.
+     *
+     * `/financial/owner-payments` is mounted BEFORE `/financial`, exactly as Manager.Routes.ts:107-108
+     * mounts it: express matches in declaration order, and the other way round `financialRoutes`
+     * would answer 404 for it first.
+     */
+    const manager = Router();
+    manager.use(requireWritableCompany);
+    manager.use(checkRole([UserRole.MANAGER]));
+    manager.use(requireManagerScope);
+    manager.use("/financial/owner-payments", ownerPaymentsRouter);
+    manager.use("/financial", financialRoutes);
+    app.use("/api/v1/manager", manager);
     return;
   }
 

@@ -30,6 +30,21 @@ const CASES: Array<{ pattern: string; key: string; want: boolean; why: string }>
   { pattern: "GET /r | * | /data/#/id", key: "GET /r | a name with spaces | /data/3/id", want: true, why: "the request-name wildcard still spans anything" },
   { pattern: "GET /r | * | /data/*/legacyId", key: "GET /r | b | /data/0/legacyId", want: true, why: "* unchanged: claims its own segment" },
   { pattern: "GET /r | * | /data/*/legacyId", key: "GET /r | b | /data/0/units/5/legacyId", want: true, why: "* unchanged: STILL spans /, which M1c's file relies on" },
+
+  /*
+   * `#` NARROWED FROM "one segment" TO "one INDEX" (m2-core-admin, the second half of the same
+   * defect). The comparator synthesises an array-length difference at `<prefix>/length`, and a
+   * one-segment `#` matched the literal word `length` - so the class for `/data/#/leases/#`
+   * swallowed the separate class for `/data/#/leases/length`, 20 members claiming 40, and
+   * `/data/events/#` swallowed `/data/events/length`, 62 claiming 93. Two more classes reported
+   * MOVED on unchanged data. `#` is only ever written in place of the `[]` that normalisePointer
+   * puts where it replaced a run of digits, so digits is what it always meant.
+   */
+  { pattern: "GET /r | * | /data/#/leases/#", key: "GET /r | b | /data/0/leases/1", want: true, why: "# claims an index, which is all it ever stood for" },
+  { pattern: "GET /r | * | /data/#/leases/#", key: "GET /r | b | /data/0/leases/length", want: false, why: "# REFUSES the literal segment `length` - the defect the narrowing exists for" },
+  { pattern: "GET /r | * | /data/events/#", key: "GET /r | b | /data/events/length", want: false, why: "# REFUSES `length` at the top level too" },
+  { pattern: "GET /r | * | /data/#/leases/length", key: "GET /r | b | /data/0/leases/length", want: true, why: "the length class still claims its own members" },
+  { pattern: "GET /r | * | /data/#/id", key: "GET /r | b | /data/abc/id", want: false, why: "# REFUSES a non-numeric segment: an array index is digits" },
 ];
 
 let bad = 0;

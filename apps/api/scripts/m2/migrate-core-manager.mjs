@@ -58,13 +58,24 @@ const { PrismaClient: PostgresPrismaClient, Prisma: PostgresPrisma } = require(
 );
 const { Prisma: MongoPrisma } = require(path.join(API_ROOT, "node_modules", ".prisma", "client"));
 
-const SET = JSON.parse(fs.readFileSync(path.join(HERE, "model-set-core-manager.json"), "utf8"));
-const VERDICTS_PATH = path.join(REPO_ROOT, "docs", "scripts", "money-verdicts", "verdicts.json");
-const VERDICTS = JSON.parse(fs.readFileSync(VERDICTS_PATH, "utf8")).verdicts;
-
 const argv = process.argv.slice(2);
 const flag = (n) => (argv.find((a) => a.startsWith(`--${n}=`)) || "").split("=").slice(1).join("=");
 const REPORT_PATH = flag("report") || null;
+/*
+ * M2 worker `m2-financial-manager`: WHICH DECLARED TABLE SET this migration carries. The default is
+ * `model-set-core-manager.json`, so a run that passes no `--set=` is byte-for-byte the run
+ * `run-core-manager.sh` has always made. Nothing else in this file is lane-specific - the closure
+ * assertion, the money gate, the opaque-id refusal, the renames and the derived join tables are all
+ * read out of the set file - so a second lane is a second JSON file and NOT a second migration.
+ */
+const SET_PATH = flag("set") ? path.resolve(flag("set")) : path.join(HERE, "model-set-core-manager.json");
+if (!fs.existsSync(SET_PATH)) {
+  process.stderr.write(`M2-MIGRATE STOP: the declared model set does not exist: ${SET_PATH}\n`);
+  process.exit(2);
+}
+const SET = JSON.parse(fs.readFileSync(SET_PATH, "utf8"));
+const VERDICTS_PATH = path.join(REPO_ROOT, "docs", "scripts", "money-verdicts", "verdicts.json");
+const VERDICTS = JSON.parse(fs.readFileSync(VERDICTS_PATH, "utf8")).verdicts;
 
 const SOURCE_MONGO_URL = process.env.M2_SOURCE_MONGO_URL || "mongodb://127.0.0.1:27017";
 const SOURCE_MONGO_DB = process.env.M2_SOURCE_MONGO_DB || "sukaan_b23_test";
@@ -84,6 +95,28 @@ const DERIVED = SET.derivedTables;
 const OPAQUE = SET.opaqueIdColumns;
 const RENAMES = SET.fieldRenames;
 const DERIVED_COLUMNS = SET.derivedColumns;
+/*
+ * M2 worker `m2-financial-manager`: THE POLYMORPHIC REFERENCE COLUMNS, and the finding that made
+ * this necessary.
+ *
+ * `OwnerLedgerTransaction.referenceId` is a row id whose TARGET MODEL is decided by a sibling
+ * column (`referenceType`). It is backed by no relation, so `opaqueIdColumns` has only two words
+ * for it: translate it through ONE model, or carry it across untouched. Both are wrong. Carried
+ * untouched, the PostgreSQL row still holds the MongoDB ObjectId while the FinancialPayment it
+ * points at now has a `cuid()` - so `owner-ledger.service`'s lookup by
+ * `{referenceType: "FINANCIAL_PAYMENT", referenceId: payment.id}` matched NOTHING and
+ * `GET /payments` answered `"ownerAccount": null` on the PostgreSQL side against a real owner-account
+ * block of 80 money figures on the MongoDB side. A SILENT NULL ON A MONEY READ, from an id column
+ * that nothing in either schema says is an id.
+ *
+ * So the mapping is DECLARED, per referenceType, and a type with no entry is carried verbatim AND
+ * COUNTED under `polymorphicCarriedVerbatim` in this migration's own report - never silently. This
+ * is the fault the owner has now ruled on three times in three costumes (gold carrying three
+ * meanings, `--navy` carrying two brands, a column carrying two kinds): the real fix is the
+ * polymorphic split with a CHECK constraint, and until that ticket runs a data migration has to be
+ * TOLD the mapping rather than left to guess it.
+ */
+const POLYMORPHIC = SET.polymorphicIdColumns || {};
 
 /** The MongoDB field this PostgreSQL field reads from: the declared rename, or the same name. */
 const sourceFieldOf = (model, field) => RENAMES[`${model}.${field}`] || field;
@@ -145,7 +178,8 @@ function relationForeignKeys(model) {
 async function main() {
   const takenAt = new Date().toISOString();
   const report = {
-    gate: "m2-core-manager-migration",
+    gate: `${SET.lane || "m2-core-manager"}-migration`,
+    modelSet: { path: SET_PATH, lane: SET.lane || "m2-core-manager", models: SET.models.length },
     takenAt,
     source: { url: redact(SOURCE_MONGO_URL), database: SOURCE_MONGO_DB },
     mongoSide: { url: redact(MONGO_URL), database: MONGO_DB, counts: {} },
@@ -176,10 +210,10 @@ async function main() {
     // Every `*Id`/`*Ids` String scalar must be backed by a relation or declared, or this refuses.
     const fks = relationForeignKeys(model);
     const undeclared = p.fields
-      .filter((f) => f.kind === "scalar" && f.type === "String" && /Ids?$/.test(f.name) && f.name !== "legacyId" && !fks.has(f.name) && !(`${model}.${f.name}` in OPAQUE))
+      .filter((f) => f.kind === "scalar" && f.type === "String" && /Ids?$/.test(f.name) && f.name !== "legacyId" && !fks.has(f.name) && !(`${model}.${f.name}` in OPAQUE) && !(`${model}.${f.name}` in POLYMORPHIC))
       .map((f) => `${model}.${f.name}`);
     if (undeclared.length)
-      throw new Error(`STOP: these id columns are backed by no relation and are not declared in opaqueIdColumns: ${undeclared.join(", ")}`);
+      throw new Error(`STOP: these id columns are backed by no relation and are not declared in opaqueIdColumns or polymorphicIdColumns: ${undeclared.join(", ")}`);
     for (const f of p.fields) {
       if (f.type === "Float" && !VERDICTS[`${model}.${f.name}`])
         throw new Error(`STOP: ${model}.${f.name} is a Float with no verdict in ${VERDICTS_PATH}`);
@@ -217,6 +251,7 @@ async function main() {
   const pg = new PostgresPrismaClient({ datasources: { db: { url: POSTGRES_URL } } });
   const idMap = new Map(); // model -> (legacyHex -> derived id)
   const nulled = new Map();
+  const polyVerbatim = new Map();
   try {
     for (const model of MODELS) {
       if (model in DERIVED) continue;
@@ -274,6 +309,28 @@ async function main() {
           if (opaqueKey in OPAQUE && OPAQUE[opaqueKey] === null) {
             if (value !== null && value !== undefined) bump(nulled, opaqueKey, model, f.name, "(declared outside the set)");
             data[f.name] = null;
+            continue;
+          }
+          // A POLYMORPHIC reference: the target model is decided by a sibling column, per row.
+          if (opaqueKey in POLYMORPHIC) {
+            const spec = POLYMORPHIC[opaqueKey];
+            const kind = doc[spec.typeField] == null ? null : String(doc[spec.typeField]);
+            const target = kind ? spec.targets[kind] : undefined;
+            const legacyTarget = hex(value);
+            if (!legacyTarget) {
+              data[f.name] = null;
+            } else if (!target) {
+              // No declared target for this kind: carried VERBATIM and counted, never silently.
+              data[f.name] = value;
+              bump(polyVerbatim, `${opaqueKey} ${kind ?? "(no type)"}`, model, f.name, `carried verbatim: ${kind ?? "(no type)"} has no declared target model`);
+            } else {
+              const resolved = idMap.get(target)?.get(legacyTarget);
+              if (resolved) data[f.name] = resolved;
+              else {
+                data[f.name] = value;
+                bump(polyVerbatim, `${opaqueKey} ${kind}`, model, f.name, `carried verbatim: ${kind} -> ${target}, which the set holds but had not yet loaded this row (load order)`);
+              }
+            }
             continue;
           }
           if (f.type === "Float") {
@@ -356,6 +413,7 @@ async function main() {
   }
 
   report.nulledForeignKeys = [...nulled.values()].sort((a, b) => `${a.model}.${a.field}`.localeCompare(`${b.model}.${b.field}`));
+  report.polymorphicCarriedVerbatim = [...polyVerbatim.entries()].map(([k, v]) => ({ key: k, ...v })).sort((x, y) => x.key.localeCompare(y.key));
   report.tables = MODELS.map((m) => (m in DERIVED ? { model: m, table: pgTableOf(m), legacyIdExempt: true } : { model: m, table: pgTableOf(m) }));
   const out = `${JSON.stringify(report, null, 2)}\n`;
   if (REPORT_PATH) fs.writeFileSync(REPORT_PATH, out);

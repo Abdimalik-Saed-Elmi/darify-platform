@@ -33,6 +33,25 @@
 import express, { type NextFunction, type Request, type Response } from "express";
 import prisma from "@/lib/prisma";
 import { buildingCoreRoutes, managerBuildingCoreRoutes } from "@/routes/admin/building/Building.Routes";
+// m2-financial-manager's coverage-plant target: the router that lane mounts whole.
+import financialRoutes from "@/routes/admin/financial/Financial.Routes";
+/*
+ * M2 worker `m2-financial-manager`: THE HARNESS NOW BOOTS LIKE THE APPLICATION DOES.
+ *
+ * `src/index.ts:53` calls `registerBooksModulePorts()` before it serves anything - the composition
+ * root for the books' module ports (P2-1, ADR-009), the one place that knows every module the books
+ * hand work to. This harness did not call it, and the `m2-accounting` lane measured what that
+ * costs: FOUR of its routes answered 500 on BOTH sides, which the comparator would have compared as
+ * IDENTICAL ERRORS. In its own words, "without it the run would have looked like a pass on
+ * identical errors." A missing registration is therefore not a smaller harness, it is a harness that
+ * can manufacture agreement.
+ *
+ * It is idempotent, it is what the application does, and this lane re-proved M1c after adding it.
+ * This lane has no route that answers 500 on both sides either before or after, so it did not
+ * change this lane's verdict - which is the honest way to say that the fix was taken for
+ * faithfulness and not because it moved a number here.
+ */
+import { registerBooksModulePorts } from "@/routes/books-module-ports";
 import { identityLine, readLiveDatabaseIdentity, type LiveDatabaseIdentity } from "./live-database-identity";
 import { mountLane } from "./lane-mounts";
 import { enumerateRouteTable } from "../ab-comparator/route-table";
@@ -59,6 +78,10 @@ const USER_ROLE = process.env.HARNESS_USER_ROLE || "ADMIN";
 const log = (line: string) => console.log(`[harness:${ASKED_FOR}] ${line}`);
 
 async function main() {
+  // The composition root, exactly as src/index.ts:53 calls it, before anything is served.
+  registerBooksModulePorts();
+  log("books module ports registered (as src/index.ts:53 does): a route that reaches an unregistered port throws on BOTH sides and compares identical");
+
   // ---- the proof, before anything is served -------------------------------------------------
   let identity: LiveDatabaseIdentity;
   try {
@@ -135,13 +158,32 @@ async function main() {
      * instance and the enumeration never sees it - a coverage plant that cannot redden. `/buildings`
      * is a mount of both lanes, under a different prefix and a different Router object each.
      */
-    const target = LANE === "m1c" ? buildingCoreRoutes : managerBuildingCoreRoutes;
-    const prefix = LANE === "m1c" ? "/api/v1/admin/buildings" : "/api/v1/manager/buildings";
-    target.get("/:buildingId/planted-n-plus-one", async (req: Request, res: Response) => {
+    /*
+     * M2 worker `m2-financial-manager`: the ternary above said "m1c or else the manager BUILDING
+     * router", which was true while there were two lanes. This lane does not mount
+     * `managerBuildingCoreRoutes` at all, so the plant would have registered on an UNMOUNTED Router
+     * object: the enumeration would never see it, the coverage judgement would pass, and a coverage
+     * plant that cannot redden proves the converse of the sentence it exists for. The target is
+     * therefore chosen per lane, by name, and an unknown lane refuses rather than planting nowhere.
+     */
+    const PLANT_TARGETS: Record<string, { router: typeof buildingCoreRoutes; prefix: string; path: string }> = {
+      // M1c's and m2-core-manager's targets and paths are UNCHANGED, character for character.
+      m1c: { router: buildingCoreRoutes, prefix: "/api/v1/admin/buildings", path: "/:buildingId/planted-n-plus-one" },
+      "m2-core-manager": { router: managerBuildingCoreRoutes, prefix: "/api/v1/manager/buildings", path: "/:buildingId/planted-n-plus-one" },
+      // This lane mounts `financialRoutes` whole, so the plant goes on that router: a GET of the
+      // same group, which is the kind of route the sweep is supposed to catch.
+      "m2-financial-manager": { router: financialRoutes, prefix: "/api/v1/manager/financial", path: "/accounts/:accountId/planted-n-plus-one" },
+    };
+    const plant = PLANT_TARGETS[LANE];
+    if (!plant) {
+      log(`REFUSING TO SERVE: HARNESS_PLANT_ROUTE=1 but lane ${LANE} declares no plant target, so the plant would register on an unmounted router and could not redden.`);
+      process.exit(2);
+    }
+    plant.router.get(plant.path, async (req: Request, res: Response) => {
       const count = await prisma.unit.count({ where: { buildingId: req.params.buildingId, isDeleted: false } });
       res.status(200).json({ success: true, data: { plantedRoute: true, units: count } });
     });
-    log(`COVERAGE PLANT ACTIVE: GET ${prefix}/:buildingId/planted-n-plus-one is registered`);
+    log(`COVERAGE PLANT ACTIVE: GET ${plant.prefix}${plant.path} is registered`);
   }
 
   // ---- the harness's own endpoints, excluded from the compared route table -------------------

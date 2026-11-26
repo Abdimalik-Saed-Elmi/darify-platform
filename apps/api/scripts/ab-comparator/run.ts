@@ -55,6 +55,26 @@ const flag = (name: string) => (argv.find((a) => a.startsWith(`--${name}=`)) || 
 const EXPECTED_PATH = flag("expected") || path.join(__dirname, "expected-differences.json");
 const REPORT_PATH = flag("report") || null;
 const RECORD = argv.includes("--record");
+/*
+ * M2 worker `m2-financial-manager`: `--dump-bodies=<dir>` writes BOTH SIDES' RESPONSE BODY for every
+ * comparison, one JSON file per request, and changes nothing else about the run.
+ *
+ * WHY IT EXISTS, and it is the second of m2-core-admin's two improvements taken rather than a new
+ * idea: the money-pointer map must be DERIVED FROM RESPONSE BODIES, not hand-typed from field names
+ * in MONEY-VERDICTS.md. That lane's plant changed ONE `lease.rent_amount` in the database and
+ * reddened FOUR pointers, and only one of them was money-tagged - the other three were the same
+ * ruled Float reached through an `include`, so a money difference on any of them would have printed
+ * as an ordinary value difference. For a FINANCIAL group an untagged money pointer is a money
+ * difference compared loosely, which is the one thing this comparator may not do.
+ *
+ * It dumps instead of re-fetching (m2-core-admin's find-money-pointers.mjs re-fetches each route
+ * with a company header and swallows what it cannot read). A manager's scope is a PRINCIPAL -
+ * resolved per side, per request - so a re-fetch without that principal reads 403 and derives a map
+ * from refusals. Dumping makes the derivation a survey of EXACTLY the bodies the judged run saw.
+ *
+ * Absent, nothing is written and the run is byte-for-byte the run it was: M1c's gate passes nothing.
+ */
+const DUMP_BODIES = flag("dump-bodies") || null;
 
 const MONGO_BASE = process.env.AB_MONGO_BASE || "http://127.0.0.1:4601";
 const POSTGRES_BASE = process.env.AB_POSTGRES_BASE || "http://127.0.0.1:4602";
@@ -213,9 +233,22 @@ class Comparison {
       let L = left;
       let R = right;
       if (rule?.kind === "sort-array") {
-        // Sorted by the RESOLVED identity, so sorting cannot paper over a wrong member.
+        /*
+         * Sorted by the RESOLVED identity, so sorting cannot paper over a wrong member.
+         *
+         * M2 worker `m2-financial-manager`: `naturalKey` is the second form, for an array whose own
+         * `select` RETURNS NO id - then `by` reads `undefined` on both sides, every element has the
+         * same sort key, and the sort is a silent no-op. Its fields are sorted by THEIR OWN VALUES
+         * on both sides, and they are still compared element for element afterwards. A rule with
+         * `by` is unchanged, so M1c's two sort-array rules behave exactly as they did.
+         */
+        const natural = "naturalKey" in rule ? rule.naturalKey : null;
         const keyOf = (side: "left" | "right") => (el: unknown) => {
-          const raw = el && typeof el === "object" ? (el as Record<string, unknown>)[rule.by] : el;
+          if (natural) {
+            const o = el && typeof el === "object" ? (el as Record<string, unknown>) : {};
+            return JSON.stringify(natural.map((f) => o[f] ?? null));
+          }
+          const raw = el && typeof el === "object" ? (el as Record<string, unknown>)[(rule as { by: string }).by] : el;
           if (side === "right") return this.ids.byPostgresId.get(String(raw))?.mongoId ?? `UNRESOLVED:${String(raw)}`;
           return String(raw);
         };
@@ -230,7 +263,7 @@ class Comparison {
           const leftOrder = left.map(keyOf("left"));
           const rightOrder = right.map(keyOf("right"));
           if (JSON.stringify(leftOrder) !== JSON.stringify(rightOrder))
-            this.add(`${pointer}/(order)`, leftOrder, rightOrder, "ARRAY ORDER, by resolved identity");
+            this.add(`${pointer}/(order)`, leftOrder, rightOrder, natural ? `ARRAY ORDER, by the natural key ${natural.join("+")}` : "ARRAY ORDER, by resolved identity");
         }
         L = [...left].sort((a, b) => keyOf("left")(a).localeCompare(keyOf("left")(b)));
         R = [...right].sort((a, b) => keyOf("right")(a).localeCompare(keyOf("right")(b)));
@@ -438,6 +471,14 @@ async function main() {
       });
     }
     perRequest.push({ route: request.route, name: request.name, left: leftUrl, right: rightUrl, status: [l.status, r.status], differences: comparison.differences.length });
+    if (DUMP_BODIES) {
+      fs.mkdirSync(DUMP_BODIES, { recursive: true });
+      const safe = `${perRequest.length}`.padStart(4, "0") + "-" + request.route.replace(/[^A-Za-z0-9]+/g, "_").slice(0, 80);
+      fs.writeFileSync(
+        path.join(DUMP_BODIES, `${safe}.json`),
+        `${JSON.stringify({ route: request.route, name: request.name, left: { url: leftUrl, status: l.status, body: l.body }, right: { url: rightUrl, status: r.status, body: r.body } }, null, 1)}\n`,
+      );
+    }
   }
 
   // A NULL legacy_id on a row the comparison did not create is a difference (ticket 21). This

@@ -28,39 +28,49 @@ mkdir -p "$OUT"
 PG_CONTAINER="${M2_PG_CONTAINER:-sukaan-pg}"
 PG_USER="${M2_PG_USER:-sukaan}"
 PG_DB="${M2_PG_DB:-m2_core_manager_pg}"
+# M2 worker `m2-financial-manager` made the planted FIELD a variable rather than copying this file.
+# Set nothing and the plant is m2-core-manager's, character for character: `unit.monthly_rent`,
+# asserted by the `unit` table's own checksum and named by the `monthlyRent` pointer.
+#   M2_PLANT_TABLE / M2_PLANT_COLUMN   the row and column the UPDATE touches
+#   M2_PLANT_POINTER                   the JSON pointer fragment the report MUST name
+#   M2_PLANT_DELTA                     how much to add (money: the smallest unit that must show)
+PLANT_TABLE="${M2_PLANT_TABLE:-unit}"
+PLANT_COLUMN="${M2_PLANT_COLUMN:-monthly_rent}"
+PLANT_POINTER="${M2_PLANT_POINTER:-monthlyRent}"
+PLANT_DELTA="${M2_PLANT_DELTA:-0.01}"
 
 say() { printf '%s\n' "$*" >&2; }
 fail() { say "M2-PLANT-FAIL: $*"; exit 1; }
 cannot() { say "M2-PLANT-CANNOT-ANSWER: $*"; exit 2; }
 psq() { docker exec "$PG_CONTAINER" psql -U "$PG_USER" -d "$PG_DB" -t -A -v ON_ERROR_STOP=1 -c "$1"; }
 sumq() { docker exec "$PG_CONTAINER" psql -U "$PG_USER" -d "$PG_DB" -t -A -v ON_ERROR_STOP=1 -c \
-  "SELECT encode(sha256(convert_to(coalesce(string_agg(sig, E'\n' ORDER BY sig), ''), 'UTF8')), 'hex') FROM (SELECT to_jsonb(t.*)::text AS sig FROM unit t) s"; }
+  "SELECT encode(sha256(convert_to(coalesce(string_agg(sig, E'\n' ORDER BY sig), ''), 'UTF8')), 'hex') FROM (SELECT to_jsonb(t.*)::text AS sig FROM \"$PLANT_TABLE\" t) s"; }
 
 # -- 0. the clean state, recorded BEFORE anything is touched --------------------------
-BEFORE=$(psq "SELECT monthly_rent FROM unit WHERE legacy_id = '$LEGACY'")
+BEFORE=$(psq "SELECT $PLANT_COLUMN FROM \"$PLANT_TABLE\" WHERE legacy_id = '$LEGACY'")
 rc=$?
-[ "$rc" -eq 0 ] || cannot "could not read unit $LEGACY (exit $rc)"
-[ -n "$BEFORE" ] || cannot "no unit row has legacy_id = $LEGACY"
+[ "$rc" -eq 0 ] || cannot "could not read $PLANT_TABLE $LEGACY (exit $rc)"
+[ -n "$BEFORE" ] || cannot "no $PLANT_TABLE row has legacy_id = $LEGACY"
 SUM_BEFORE=$(sumq)
 rc=$?
-[ "$rc" -eq 0 ] || cannot "could not read the unit table's checksum (exit $rc)"
-say "clean: unit $LEGACY monthly_rent = $BEFORE ; unit table checksum = $SUM_BEFORE"
-printf 'legacy_id=%s\nmonthly_rent=%s\nunit_checksum=%s\n' "$LEGACY" "$BEFORE" "$SUM_BEFORE" > "$OUT/plant-00-clean.txt"
+[ "$rc" -eq 0 ] || cannot "could not read the $PLANT_TABLE table's checksum (exit $rc)"
+say "clean: $PLANT_TABLE $LEGACY $PLANT_COLUMN = $BEFORE ; $PLANT_TABLE table checksum = $SUM_BEFORE"
+printf 'table=%s\ncolumn=%s\nlegacy_id=%s\nvalue=%s\nchecksum=%s\n' "$PLANT_TABLE" "$PLANT_COLUMN" "$LEGACY" "$BEFORE" "$SUM_BEFORE" > "$OUT/plant-00-clean.txt"
 
 # -- 1. plant, and ASSERT IT LANDED ---------------------------------------------------
-PLANTED=$(psq "UPDATE unit SET monthly_rent = monthly_rent + 0.01 WHERE legacy_id = '$LEGACY' RETURNING monthly_rent")
+PLANTED=$(psq "UPDATE \"$PLANT_TABLE\" SET $PLANT_COLUMN = $PLANT_COLUMN + $PLANT_DELTA WHERE legacy_id = '$LEGACY' RETURNING $PLANT_COLUMN")
 rc=$?
 [ "$rc" -eq 0 ] || fail "the plant UPDATE failed (exit $rc)"
-READBACK=$(psq "SELECT monthly_rent FROM unit WHERE legacy_id = '$LEGACY'")
+READBACK=$(psq "SELECT $PLANT_COLUMN FROM \"$PLANT_TABLE\" WHERE legacy_id = '$LEGACY'")
 rc=$?
 [ "$rc" -eq 0 ] || fail "could not read the planted value back (exit $rc)"
-[ "$READBACK" != "$BEFORE" ] || fail "THE PLANT DID NOT LAND: monthly_rent still reads $READBACK"
+[ "$READBACK" != "$BEFORE" ] || fail "THE PLANT DID NOT LAND: $PLANT_COLUMN still reads $READBACK"
 SUM_PLANTED=$(sumq)
 rc=$?
 [ "$rc" -eq 0 ] || fail "could not read the checksum after the plant (exit $rc)"
-[ "$SUM_PLANTED" != "$SUM_BEFORE" ] || fail "THE PLANT DID NOT LAND: the unit table's checksum did not move"
-say "PLANT LANDED: monthly_rent $BEFORE -> $READBACK ; checksum $SUM_BEFORE -> $SUM_PLANTED"
-printf 'monthly_rent=%s\nunit_checksum=%s\n' "$READBACK" "$SUM_PLANTED" > "$OUT/plant-01-planted.txt"
+[ "$SUM_PLANTED" != "$SUM_BEFORE" ] || fail "THE PLANT DID NOT LAND: the $PLANT_TABLE table's checksum did not move"
+say "PLANT LANDED: $PLANT_TABLE.$PLANT_COLUMN $BEFORE -> $READBACK ; checksum $SUM_BEFORE -> $SUM_PLANTED"
+printf 'value=%s\nchecksum=%s\n' "$READBACK" "$SUM_PLANTED" > "$OUT/plant-01-planted.txt"
 
 # -- 2. the comparator must go RED, and must name the pointer -------------------------
 bash "$HERE/run-comparator-core-manager.sh" "$OUT/planted" > "$OUT/plant-02-comparator.log" 2>&1
@@ -69,35 +79,35 @@ say "comparator with the plant in place: exit $rc"
 printf 'exit=%s\n' "$rc" > "$OUT/plant-02-exit.txt"
 if [ "$rc" -eq 0 ]; then
   say "THE PLANT DID NOT REDDEN THE COMPARATOR, which means the comparator is not watching this field."
-  psq "UPDATE unit SET monthly_rent = $BEFORE WHERE legacy_id = '$LEGACY'" > /dev/null 2>&1
+  psq "UPDATE \"$PLANT_TABLE\" SET $PLANT_COLUMN = $BEFORE WHERE legacy_id = '$LEGACY'" > /dev/null 2>&1
   exit 1
 fi
 
 node -e '
 const fs = require("fs");
 const r = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-const hits = r.differences.filter((d) => /monthlyRent/.test(d.pointer));
+const hits = r.differences.filter((d) => new RegExp(process.argv[2]).test(d.pointer));
 console.log("verdict=" + r.verdict);
-console.log("differences naming monthlyRent: " + hits.length);
+console.log("differences naming " + process.argv[2] + ": " + hits.length);
 const routes = [...new Set(hits.map((d) => d.key.split(" | ")[0]))];
 for (const x of routes) console.log("  route " + x);
 for (const d of hits.slice(0, 6)) console.log("  " + d.key + "  left=" + JSON.stringify(d.left) + " right=" + JSON.stringify(d.right) + (d.money ? "  MONEY=" + d.money : ""));
 process.exit(hits.length > 0 ? 0 : 1);
-' "$OUT/planted/comparator-report.json" > "$OUT/plant-03-pointers.txt" 2>&1
+' "$OUT/planted/comparator-report.json" "$PLANT_POINTER" > "$OUT/plant-03-pointers.txt" 2>&1
 rc=$?
 cat "$OUT/plant-03-pointers.txt" >&2
-[ "$rc" -eq 0 ] || fail "the comparator went red but NAMED NO monthlyRent POINTER, so what it reddened on is not established"
+[ "$rc" -eq 0 ] || fail "the comparator went red but NAMED NO $PLANT_POINTER POINTER, so what it reddened on is not established"
 
 # -- 3. revert, and ASSERT THE REVERT LANDED ------------------------------------------
-psq "UPDATE unit SET monthly_rent = $BEFORE WHERE legacy_id = '$LEGACY'" > /dev/null
+psq "UPDATE \"$PLANT_TABLE\" SET $PLANT_COLUMN = $BEFORE WHERE legacy_id = '$LEGACY'" > /dev/null
 rc=$?
 [ "$rc" -eq 0 ] || fail "the revert UPDATE failed (exit $rc)"
 SUM_AFTER=$(sumq)
 rc=$?
 [ "$rc" -eq 0 ] || fail "could not read the checksum after the revert (exit $rc)"
 [ "$SUM_AFTER" = "$SUM_BEFORE" ] || fail "THE REVERT DID NOT LAND: checksum is $SUM_AFTER and the clean value was $SUM_BEFORE"
-say "REVERT LANDED: the unit table's checksum is back to $SUM_AFTER"
-printf 'unit_checksum=%s\n' "$SUM_AFTER" > "$OUT/plant-04-reverted.txt"
+say "REVERT LANDED: the $PLANT_TABLE table's checksum is back to $SUM_AFTER"
+printf 'checksum=%s\n' "$SUM_AFTER" > "$OUT/plant-04-reverted.txt"
 
 # -- 4. the clean verdict must come back ----------------------------------------------
 bash "$HERE/run-comparator-core-manager.sh" "$OUT/reverted" > "$OUT/plant-05-comparator.log" 2>&1
@@ -108,5 +118,5 @@ printf 'exit=%s\n' "$rc" > "$OUT/plant-05-exit.txt"
 
 say ""
 say "M2-PLANT-PASS: the plant went into the DATABASE, was asserted landed by value AND by checksum,"
-say "reddened the comparator by the monthlyRent pointer, and the clean verdict returned on revert."
+say "reddened the comparator by the $PLANT_POINTER pointer, and the clean verdict returned on revert."
 exit 0
