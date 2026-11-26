@@ -1,0 +1,82 @@
+{
+  "gate": "m2-lane-report-committed",
+  "verdict": "PASS",
+  "problems": [],
+  "allClaimsBacked": false,
+  "totals": {
+    "claims": 2,
+    "claimsBacked": 1,
+    "claimsWithoutReport": 1,
+    "claimsWithoutReportExempted": 1,
+    "claimsWithoutReportRefused": 0,
+    "reports": 2,
+    "reportsWellFormed": 2
+  },
+  "lanes": [
+    {
+      "lane": "m2-admin-reports",
+      "claim": "apps/api/scripts/m2/expected-differences-admin-reports.json",
+      "declaredRoutes": 10,
+      "declaredClasses": 48,
+      "declaredDifferences": 0,
+      "reports": [
+        {
+          "file": "docs/docs/findings/M2-admin-reports/comparator/m2-admin-reports-run1-comparator-report.json",
+          "verdict": "PASS",
+          "takenAt": "2026-11-26T04:55:40.073Z",
+          "requests": 224,
+          "readRoutes": 23
+        },
+        {
+          "file": "docs/docs/findings/M2-admin-reports/comparator/m2-admin-reports-run2-comparator-report.json",
+          "verdict": "PASS",
+          "takenAt": "2026-11-26T04:56:08.131Z",
+          "requests": 224,
+          "readRoutes": 23
+        }
+      ],
+      "backed": true,
+      "exempt": false,
+      "reason": null
+    },
+    {
+      "lane": "m2-core-manager",
+      "claim": "apps/api/scripts/m2/expected-differences-core-manager.json",
+      "declaredRoutes": 23,
+      "declaredClasses": 47,
+      "declaredDifferences": 0,
+      "reports": [],
+      "backed": false,
+      "exempt": true,
+      "reason": "Ran 25 Nov 2026 and its commit 1f2dd4de claims 27 of 27 compared, PASS, 0 unreached. Its comparator report was written into an untracked `.m2out/` which no longer exists, so there is nothing on disk to check that claim against - measured 26 Nov 00:18 by searching for a report by name at depth <= 3 in every m2-* worktree: 0 found. The claim is NOT called wrong: this lane's committed expected-differences-core-manager.json names 24 distinct paths, which nobody records without running. But a declared-differences file names only the routes that DIFFERED and cannot say how many were compared, identical or unreached. Re-taking this lane's run AND COMMITTING its report is M2's own next item; until then this is an exemption with a reason rather than a gate that reads green on nothing."
+    }
+  ],
+  "exempted": [
+    {
+      "lane": "m2-core-manager",
+      "reason": "Ran 25 Nov 2026 and its commit 1f2dd4de claims 27 of 27 compared, PASS, 0 unreached. Its comparator report was written into an untracked `.m2out/` which no longer exists, so there is nothing on disk to check that claim against - measured 26 Nov 00:18 by searching for a report by name at depth <= 3 in every m2-* worktree: 0 found. The claim is NOT called wrong: this lane's committed expected-differences-core-manager.json names 24 distinct paths, which nobody records without running. But a declared-differences file names only the routes that DIFFERED and cannot say how many were compared, identical or unreached. Re-taking this lane's run AND COMMITTING its report is M2's own next item; until then this is an exemption with a reason rather than a gate that reads green on nothing."
+    }
+  ],
+  "orphanReports": [],
+  "takenAt": "2026-11-26T05:04:50.792Z",
+  "inputs": {
+    "repo": "C:\\dev\\sukaan-wt\\m2-reports-admin",
+    "topLevel": "C:/dev/sukaan-wt/m2-reports-admin",
+    "ref": "HEAD",
+    "commit": "409bef24d3b2103a5fcbb936606a6f6d07a063c3",
+    "exemptions": "C:\\dev\\sukaan-wt\\m2-reports-admin\\apps\\api\\scripts\\m2\\lane-report-exemptions.json",
+    "reports": [
+      {
+        "file": "docs/docs/findings/M2-admin-reports/comparator/m2-admin-reports-run1-comparator-report.json",
+        "lane": "m2-admin-reports",
+        "sha256": "d545d43c9e4547797cc4f724593601755c3470b1c05eb62364e6ccd288c2f3cb"
+      },
+      {
+        "file": "docs/docs/findings/M2-admin-reports/comparator/m2-admin-reports-run2-comparator-report.json",
+        "lane": "m2-admin-reports",
+        "sha256": "fcbf4de2d3d3f1313ea48bc325f164add4a77d08a93aa10e8277074599a753e9"
+      }
+    ]
+  },
+  "requireAll": false
+}

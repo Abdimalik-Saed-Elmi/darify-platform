@@ -1,0 +1,3 @@
+REVERT LANDED, asserted twice:
+  by value:    account_transaction legacy_id=6afd5947cb73743928a02316 amount = 150
+  by checksum: account_transaction b8afe7468166af1c3242ee6fba1a7f75d26601c4c10c9f323aba86a6abf9d434, which is EXACTLY the clean run's digest

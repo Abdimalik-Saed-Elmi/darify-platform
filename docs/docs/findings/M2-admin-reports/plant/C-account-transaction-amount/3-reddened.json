@@ -1,0 +1,45 @@
+{
+  "arm": "account_transaction.amount + 0.01 on one November DEBIT movement",
+  "reportVerdict": "FAIL",
+  "reportTakenAt": "2026-11-26T05:02:35.635Z",
+  "reddened": {
+    "differences": 2,
+    "pointers": 2,
+    "routes": 1,
+    "routeList": [
+      "/api/v1/admin/reports/account-statement"
+    ]
+  },
+  "moneyTagged": {
+    "differences": 2,
+    "of": 2,
+    "untaggedPointers": []
+  },
+  "alsoMoved": {
+    "stale": 0,
+    "changed": 0,
+    "classesChanged": 0
+  },
+  "byPointer": [
+    {
+      "pointer": "/api/v1/admin/reports/account-statement /data/rows/[]/debit",
+      "differences": 1,
+      "tagged": 1,
+      "sample": {
+        "left": 150,
+        "right": 150.01
+      },
+      "tag": "JournalLine.debit - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo+postgres)"
+    },
+    {
+      "pointer": "/api/v1/admin/reports/account-statement /data/totalDebits",
+      "differences": 1,
+      "tagged": 1,
+      "sample": {
+        "left": 12516.8,
+        "right": 12516.81
+      },
+      "tag": "COMPUTED MONEY, in no column: THE CASH & BANK STATEMENT'S TOTALS: the running balance afte"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+both harness servers are already up and each states this lane's own database; reusing them
+# route-inventory.json (m2-route-inventory, taken 2026-11-25T11:31:35.885Z) gives 23 read routes for admin/reports
+# the harness enumerates 23 non-harness GET route(s)
+# ROUTE-TABLE-PASS: exactly the inventory's 23 read routes, none missing and none extra.
+comparator exit code: 0
+comparator: report verdict PASS and exit code 0 - the two channels agree
+
+M2-REPORTS-COMPARATOR-PASS: 23 routes compared, report verdict PASS, exit code 0.

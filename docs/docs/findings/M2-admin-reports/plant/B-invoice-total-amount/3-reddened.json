@@ -1,0 +1,87 @@
+{
+  "arm": "CONTROL ARM: invoice.total_amount 664.2 -> 664.21 on the SAME invoice (the obvious field)",
+  "reportVerdict": "FAIL",
+  "reportTakenAt": "2026-11-26T05:02:10.075Z",
+  "reddened": {
+    "differences": 10,
+    "pointers": 6,
+    "routes": 3,
+    "routeList": [
+      "/api/v1/admin/reports/overdue",
+      "/api/v1/admin/reports/tenant-history",
+      "/api/v1/admin/reports/tenant-statement"
+    ]
+  },
+  "moneyTagged": {
+    "differences": 10,
+    "of": 10,
+    "untaggedPointers": []
+  },
+  "alsoMoved": {
+    "stale": 0,
+    "changed": 0,
+    "classesChanged": 0
+  },
+  "byPointer": [
+    {
+      "pointer": "/api/v1/admin/reports/overdue /data/rows/[]/expectedAmount",
+      "differences": 3,
+      "tagged": 3,
+      "sample": {
+        "left": 664.2,
+        "right": 664.21
+      },
+      "tag": "RentSchedule.expectedAmount - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo"
+    },
+    {
+      "pointer": "/api/v1/admin/reports/tenant-history /data/totalInvoiced",
+      "differences": 1,
+      "tagged": 1,
+      "sample": {
+        "left": 2431.2,
+        "right": 2431.21
+      },
+      "tag": "COMPUTED MONEY, in no column: Aggregate sums of the tenant's invoice totals and payment am"
+    },
+    {
+      "pointer": "/api/v1/admin/reports/tenant-statement /data/closingBalance",
+      "differences": 1,
+      "tagged": 1,
+      "sample": {
+        "left": 999.2,
+        "right": 999.21
+      },
+      "tag": "COMPUTED MONEY, in no column: THE STATEMENT'S TOTALS: the running balance after the last l"
+    },
+    {
+      "pointer": "/api/v1/admin/reports/tenant-statement /data/rows/[]/balance",
+      "differences": 3,
+      "tagged": 3,
+      "sample": {
+        "left": 664.2,
+        "right": 664.21
+      },
+      "tag": "Account.balance - MONEY / BulkUtilityBill.balance - MONEY / Invoice.balance - MONEY / Owne"
+    },
+    {
+      "pointer": "/api/v1/admin/reports/tenant-statement /data/rows/[]/debit",
+      "differences": 1,
+      "tagged": 1,
+      "sample": {
+        "left": 664.2,
+        "right": 664.21
+      },
+      "tag": "JournalLine.debit - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo+postgres)"
+    },
+    {
+      "pointer": "/api/v1/admin/reports/tenant-statement /data/totalDebit",
+      "differences": 1,
+      "tagged": 1,
+      "sample": {
+        "left": 2431.2,
+        "right": 2431.21
+      },
+      "tag": "COMPUTED MONEY, in no column: THE STATEMENT'S TOTALS: the running balance after the last l"
+    }
+  ]
+}

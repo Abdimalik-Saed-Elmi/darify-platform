@@ -1,0 +1,44 @@
+{
+  "gate": "m2-reads-do-not-write",
+  "verdict": "FAIL",
+  "before": {
+    "file": "C:/dev/m2-reports-admin-out/write-probe/1-item-unopened.json",
+    "takenAt": "2026-11-26T05:03:30.411Z"
+  },
+  "after": {
+    "file": "C:/dev/m2-reports-admin-out/write-probe/3-after-one-get.json",
+    "takenAt": "2026-11-26T05:03:46.133Z"
+  },
+  "measured": {
+    "postgresTables": 149,
+    "mongoCollections": 62
+  },
+  "moved": [
+    {
+      "side": "mongo",
+      "table": "InventoryItem",
+      "change": "CONTENT MOVED, same row count",
+      "before": {
+        "rows": 3,
+        "checksum": "0cfcc10722c961df731c13b7864c37ca"
+      },
+      "after": {
+        "rows": 3,
+        "checksum": "78dee04d8405cc45ba709ccc78ac91a8"
+      }
+    },
+    {
+      "side": "mongo",
+      "table": "StockBatch",
+      "change": "ROW COUNT MOVED",
+      "before": {
+        "rows": 12,
+        "checksum": "ae4b7f2e352cc9c8e8531ad03e297a31"
+      },
+      "after": {
+        "rows": 13,
+        "checksum": "c7b92fcba416a6fb06db2de8fc06a428"
+      }
+    }
+  ]
+}

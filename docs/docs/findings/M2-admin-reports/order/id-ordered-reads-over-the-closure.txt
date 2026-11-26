@@ -1,0 +1,46 @@
+# apps/api/src — the 121 file(s) in the import closure closure.json names
+#
+# PRIMARY — the FIRST orderBy key is an id, so THE WHOLE LIST REORDERS under cuid():
+#   areas/core/ownership.service.ts:197  keys: id
+#       { id: "asc" }
+#   areas/core/person.service.ts:151  keys: id
+#       { id: "asc" }
+#   areas/core/unit-handover.ts:250  keys: id
+#       { id: "asc" }
+#   areas/core/unit-history.service.ts:178  keys: id
+#       { id: "asc" }
+# 4 primary-id-ordered read(s)
+#
+# TIEBREAK — an id follows a real key, so only TIES reorder (the right way to make an
+# order total, and still a difference wherever the leading key ties):
+#   areas/core/ownership-handover.ts:34  keys: startDate -> id
+#   areas/core/unit-history.service.ts:426  keys: startDate -> id
+#   areas/core/unit-history.service.ts:516  keys: createdAt -> id
+#   areas/pm/mandate/mandate.service.ts:69  keys: startDate -> id
+#   areas/pm/mandate/mandate.service.ts:73  keys: startDate -> id
+#   areas/pm/mandate/mandate.service.ts:102  keys: createdAt -> id
+#   areas/pm/mandate/mandate.service.ts:192  keys: createdAt -> id
+#   services/communication/communication-report.service.ts:384  keys: createdAt -> id
+#   services/financial/payment-allocation.service.ts:50  keys: paidAt -> id
+#   services/financial/payment-allocation.service.ts:103  keys: paidAt -> id
+#   services/owner-ledger.service.ts:58  keys: createdAt -> id
+#   services/owner-ledger.service.ts:357  keys: createdAt -> id
+#   services/rent-schedule.service.ts:259  keys: paidAt -> id
+#   services/report/account-statement.service.ts:65  keys: createdAt -> id
+#   services/report/account-statement.service.ts:79  keys: createdAt -> id
+#   services/report/collected-income.service.ts:156  keys: paidAt -> id
+#   services/report/rent-collection-report.service.ts:127  keys: paidAt -> id
+# 17 id-tie-broken read(s)
+#
+# INDIRECT - the orderBy is a named constant, so this survey does not guess its keys:
+#   areas/core/unit-history.service.ts:68  orderBy: ORDER
+#   areas/core/unit-history.service.ts:421  orderBy: ORDER
+# 2 indirect orderBy clause(s) - each needs the constant read by hand
+#
+# PAGED — files that also take skip:, where a changed order means a CHANGED PAGE:
+#   areas/core/unit-history-rules.ts: skip at line(s) 227
+#   services/communication/communication-report.service.ts: skip at line(s) 128, 388
+# 2 file(s) with skip:
+#
+# THE SEVERE INTERSECTION — primary-id-ordered AND paged, i.e. a different PAGE:
+# 0 file(s) in the intersection

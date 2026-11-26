@@ -42,7 +42,7 @@ if (!fs.existsSync(SRC)) {
  * The handler and service files behind this lane's 27 read routes, NAMED rather than globbed, so a
  * file that moves shows up as a missing line here instead of as a quietly smaller survey.
  */
-const FILES = [
+const ACCOUNTING_FILES = [
   'controller/admin/accounting/AccountingController.ts',
   'controller/admin/expense/ExpenseController.ts',
   'services/books/accounting.service.ts',
@@ -53,6 +53,17 @@ const FILES = [
   'services/financial/payment-split.service.ts',
   'services/books/ports/subledger-port.ts',
 ];
+/*
+ * `--closure=<closure.json>` (M2 worker `m2-admin-reports`, 26 Nov 2026): survey THE MEASURED REACH of a
+ * lane instead of a hand-named list - the `fileList` scripts/m2/model-closure.mjs --json writes, every
+ * file reachable through the import graph from the lane's controllers. Absent, this is the accounting
+ * lane's nine files, unchanged.
+ */
+const CLOSURE = (process.argv.slice(2).find((a) => a.startsWith('--closure=')) || '').slice(10);
+const FILES = CLOSURE
+  ? JSON.parse(fs.readFileSync(CLOSURE, 'utf8')).fileList.map((p) => p.replace(/^src[/]/, ''))
+  : ACCOUNTING_FILES;
+const WHAT = CLOSURE ? `file(s) in the import closure ${path.basename(CLOSURE)} names` : "handler/service file(s) behind this lane's 27 read routes";
 
 /*
  * The text of the `orderBy` value starting at `from`, balanced across {} and [].
@@ -121,7 +132,7 @@ for (const rel of FILES) {
   }
 }
 
-console.log(`# apps/api/src — the ${FILES.length - missing.length} handler/service file(s) behind this lane's 27 read routes`);
+console.log(`# apps/api/src — the ${FILES.length - missing.length} ${WHAT}`);
 for (const m of missing) console.log(`# MISSING (named here, not in the tree): ${m}`);
 
 console.log('#');

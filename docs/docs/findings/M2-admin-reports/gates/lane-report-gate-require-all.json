@@ -1,0 +1,82 @@
+{
+  "gate": "m2-lane-report-committed",
+  "verdict": "FAIL",
+  "problems": [
+    {
+      "kind": "claim-without-report",
+      "detail": "lane m2-core-manager published a coverage claim (apps/api/scripts/m2/expected-differences-core-manager.json, 47 declared class(es) over 23 route(s)) and git holds NO comparator report for it. A declared-differences file names only the routes that DIFFERED: it cannot say how many were compared, how many were identical or how many were unreached. Commit the report, or add a row to lane-report-exemptions.json with the reason"
+    }
+  ],
+  "allClaimsBacked": false,
+  "totals": {
+    "claims": 2,
+    "claimsBacked": 1,
+    "claimsWithoutReport": 1,
+    "claimsWithoutReportExempted": 0,
+    "claimsWithoutReportRefused": 1,
+    "reports": 2,
+    "reportsWellFormed": 2
+  },
+  "lanes": [
+    {
+      "lane": "m2-admin-reports",
+      "claim": "apps/api/scripts/m2/expected-differences-admin-reports.json",
+      "declaredRoutes": 10,
+      "declaredClasses": 48,
+      "declaredDifferences": 0,
+      "reports": [
+        {
+          "file": "docs/docs/findings/M2-admin-reports/comparator/m2-admin-reports-run1-comparator-report.json",
+          "verdict": "PASS",
+          "takenAt": "2026-11-26T04:55:40.073Z",
+          "requests": 224,
+          "readRoutes": 23
+        },
+        {
+          "file": "docs/docs/findings/M2-admin-reports/comparator/m2-admin-reports-run2-comparator-report.json",
+          "verdict": "PASS",
+          "takenAt": "2026-11-26T04:56:08.131Z",
+          "requests": 224,
+          "readRoutes": 23
+        }
+      ],
+      "backed": true,
+      "exempt": false,
+      "reason": null
+    },
+    {
+      "lane": "m2-core-manager",
+      "claim": "apps/api/scripts/m2/expected-differences-core-manager.json",
+      "declaredRoutes": 23,
+      "declaredClasses": 47,
+      "declaredDifferences": 0,
+      "reports": [],
+      "backed": false,
+      "exempt": false,
+      "reason": null
+    }
+  ],
+  "exempted": [],
+  "orphanReports": [],
+  "takenAt": "2026-11-26T05:04:51.459Z",
+  "inputs": {
+    "repo": "C:\\dev\\sukaan-wt\\m2-reports-admin",
+    "topLevel": "C:/dev/sukaan-wt/m2-reports-admin",
+    "ref": "HEAD",
+    "commit": "409bef24d3b2103a5fcbb936606a6f6d07a063c3",
+    "exemptions": "IGNORED (--require-all)",
+    "reports": [
+      {
+        "file": "docs/docs/findings/M2-admin-reports/comparator/m2-admin-reports-run1-comparator-report.json",
+        "lane": "m2-admin-reports",
+        "sha256": "d545d43c9e4547797cc4f724593601755c3470b1c05eb62364e6ccd288c2f3cb"
+      },
+      {
+        "file": "docs/docs/findings/M2-admin-reports/comparator/m2-admin-reports-run2-comparator-report.json",
+        "lane": "m2-admin-reports",
+        "sha256": "fcbf4de2d3d3f1313ea48bc325f164add4a77d08a93aa10e8277074599a753e9"
+      }
+    ]
+  },
+  "requireAll": true
+}

@@ -1,0 +1,20 @@
+[
+ {
+  "_id": "6b07bdb14e519146279ce6f1",
+  "itemKind": "SUPPLY",
+  "itemId": "6afd5939cb73743928a01f3f",
+  "source": "OPENING",
+  "receivedAt": "2026-11-18T07:52:25.965Z",
+  "quantityReceived": 57,
+  "quantityLeft": 57,
+  "costPerUnit": 0,
+  "costMissing": true,
+  "expiresAt": null,
+  "reference": null,
+  "notes": "Opening stock (existing item)",
+  "createdAt": "2026-11-26T05:03:45.500Z",
+  "updatedAt": "2026-11-26T05:03:45.500Z",
+  "companyId": "6afd5935cb73743928a01de2",
+  "recordedById": null
+ }
+]

@@ -1,0 +1,17 @@
+{
+  "gate": "m2-reads-do-not-write",
+  "verdict": "PASS",
+  "before": {
+    "file": "C:/dev/m2-reports-admin-out/write-probe/0-clean.json",
+    "takenAt": "2026-11-26T05:03:25.869Z"
+  },
+  "after": {
+    "file": "C:/dev/m2-reports-admin-out/write-probe/6-restored.json",
+    "takenAt": "2026-11-26T05:04:08.816Z"
+  },
+  "measured": {
+    "postgresTables": 149,
+    "mongoCollections": 62
+  },
+  "moved": []
+}

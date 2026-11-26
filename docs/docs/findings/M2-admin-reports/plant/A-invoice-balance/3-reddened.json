@@ -1,0 +1,117 @@
+{
+  "arm": "invoice.balance 332.2 -> 332.21 on INV-26-000046 (the field OUTSTANDING and OVERDUE are computed from)",
+  "reportVerdict": "FAIL",
+  "reportTakenAt": "2026-11-26T05:00:25.157Z",
+  "reddened": {
+    "differences": 18,
+    "pointers": 9,
+    "routes": 3,
+    "routeList": [
+      "/api/v1/admin/reports/outstanding",
+      "/api/v1/admin/reports/overdue",
+      "/api/v1/admin/reports/tenant-history"
+    ]
+  },
+  "moneyTagged": {
+    "differences": 18,
+    "of": 18,
+    "untaggedPointers": []
+  },
+  "alsoMoved": {
+    "stale": 0,
+    "changed": 0,
+    "classesChanged": 0
+  },
+  "byPointer": [
+    {
+      "pointer": "/api/v1/admin/reports/outstanding /data/byBuilding/[]/outstanding",
+      "differences": 2,
+      "tagged": 2,
+      "sample": {
+        "left": 2214,
+        "right": 2214.01
+      },
+      "tag": "COMPUTED MONEY, in no column: Open invoice balances summed per lease, split into rent and "
+    },
+    {
+      "pointer": "/api/v1/admin/reports/outstanding /data/byLease/[]/outstanding",
+      "differences": 2,
+      "tagged": 2,
+      "sample": {
+        "left": 999.2,
+        "right": 999.21
+      },
+      "tag": "COMPUTED MONEY, in no column: Open invoice balances summed per lease, split into rent and "
+    },
+    {
+      "pointer": "/api/v1/admin/reports/outstanding /data/byLease/[]/rentOutstanding",
+      "differences": 2,
+      "tagged": 2,
+      "sample": {
+        "left": 999.2,
+        "right": 999.21
+      },
+      "tag": "COMPUTED MONEY, in no column: Open invoice balances summed per lease, split into rent and "
+    },
+    {
+      "pointer": "/api/v1/admin/reports/outstanding /data/totalOutstanding",
+      "differences": 2,
+      "tagged": 2,
+      "sample": {
+        "left": 4812.3,
+        "right": 4812.31
+      },
+      "tag": "COMPUTED MONEY, in no column: Open invoice balances summed per lease, split into rent and "
+    },
+    {
+      "pointer": "/api/v1/admin/reports/overdue /data/bucketTotals/1-30/amount",
+      "differences": 1,
+      "tagged": 1,
+      "sample": {
+        "left": 332.2,
+        "right": 332.21
+      },
+      "tag": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY "
+    },
+    {
+      "pointer": "/api/v1/admin/reports/overdue /data/bucketTotals/61-90/amount",
+      "differences": 2,
+      "tagged": 2,
+      "sample": {
+        "left": 332.2,
+        "right": 332.21
+      },
+      "tag": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY "
+    },
+    {
+      "pointer": "/api/v1/admin/reports/overdue /data/rows/[]/outstanding",
+      "differences": 3,
+      "tagged": 3,
+      "sample": {
+        "left": 332.2,
+        "right": 332.21
+      },
+      "tag": "COMPUTED MONEY, in no column: What is still owed on an overdue invoice or schedule - `inv."
+    },
+    {
+      "pointer": "/api/v1/admin/reports/overdue /data/totalOutstanding",
+      "differences": 3,
+      "tagged": 3,
+      "sample": {
+        "left": 332.2,
+        "right": 332.21
+      },
+      "tag": "COMPUTED MONEY, in no column: What is still owed on an overdue invoice or schedule - `inv."
+    },
+    {
+      "pointer": "/api/v1/admin/reports/tenant-history /data/balance",
+      "differences": 1,
+      "tagged": 1,
+      "sample": {
+        "left": 999.2,
+        "right": 999.21
+      },
+      "tag": "Account.balance - MONEY / BulkUtilityBill.balance - MONEY / Invoice.balance - MONEY / Owne"
+    }
+  ]
+}
