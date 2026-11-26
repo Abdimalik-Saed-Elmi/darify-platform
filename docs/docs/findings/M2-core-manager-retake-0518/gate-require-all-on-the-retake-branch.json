@@ -1,0 +1,64 @@
+{
+  "gate": "m2-lane-report-committed",
+  "verdict": "FAIL",
+  "problems": [
+    {
+      "kind": "report-not-pass",
+      "detail": "docs/docs/findings/M2-core-manager-retake-0518/m2-core-manager-retake-run1-comparator-report.json (lane m2-core-manager) carries verdict \"FAIL\"; a lane's coverage is not read off a run that did not pass"
+    },
+    {
+      "kind": "report-not-pass",
+      "detail": "docs/docs/findings/M2-core-manager-retake-0518/m2-core-manager-retake-run2-comparator-report.json (lane m2-core-manager) carries verdict \"FAIL\"; a lane's coverage is not read off a run that did not pass"
+    },
+    {
+      "kind": "claim-without-report",
+      "detail": "lane m2-core-manager published a coverage claim (apps/api/scripts/m2/expected-differences-core-manager.json, 47 declared class(es) over 23 route(s)) and git holds NO comparator report for it. A declared-differences file names only the routes that DIFFERED: it cannot say how many were compared, how many were identical or how many were unreached. Commit the report, or add a row to lane-report-exemptions.json with the reason"
+    }
+  ],
+  "allClaimsBacked": false,
+  "totals": {
+    "claims": 1,
+    "claimsBacked": 0,
+    "claimsWithoutReport": 1,
+    "claimsWithoutReportExempted": 0,
+    "claimsWithoutReportRefused": 1,
+    "reports": 2,
+    "reportsWellFormed": 2
+  },
+  "lanes": [
+    {
+      "lane": "m2-core-manager",
+      "claim": "apps/api/scripts/m2/expected-differences-core-manager.json",
+      "declaredRoutes": 23,
+      "declaredClasses": 47,
+      "declaredDifferences": 0,
+      "reports": [],
+      "backed": false,
+      "exempt": false,
+      "reason": null
+    }
+  ],
+  "exempted": [],
+  "orphanReports": [],
+  "takenAt": "2026-11-26T02:31:53.182Z",
+  "inputs": {
+    "repo": "C:\\dev\\sukaan-wt\\m2-cm-retake",
+    "topLevel": "C:/dev/sukaan-wt/m2-cm-retake",
+    "ref": "HEAD",
+    "commit": "f49e75c025757072cdf88fe50c6c53ce0e739cb3",
+    "exemptions": "IGNORED (--require-all)",
+    "reports": [
+      {
+        "file": "docs/docs/findings/M2-core-manager-retake-0518/m2-core-manager-retake-run1-comparator-report.json",
+        "lane": "m2-core-manager",
+        "sha256": "13145bcb9405f1409e2706a0d3b34289728b72da2930989ddc29a8a5fcc383de"
+      },
+      {
+        "file": "docs/docs/findings/M2-core-manager-retake-0518/m2-core-manager-retake-run2-comparator-report.json",
+        "lane": "m2-core-manager",
+        "sha256": "c77c585d140d843bf99f129075ef86ede6b2e0f7802181e229f71ec480d51144"
+      }
+    ]
+  },
+  "requireAll": true
+}

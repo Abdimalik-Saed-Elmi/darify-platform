@@ -1,0 +1,17 @@
+as wanted  THE FAULT: a lane publishes a claim and git holds no report - REFUSED
+as wanted  the negative control: the same claim WITH its report committed - passes
+as wanted  a report naming itself by the bare slug backs the claim too
+as wanted  a report for ANOTHER lane does not back this one
+as wanted  an UNPARSEABLE file under a report name cannot satisfy the existence check
+as wanted  a report that compared NOTHING cannot back a coverage claim
+as wanted  a report whose own verdict is not PASS cannot back the claim
+as wanted  an exemption with a reason moves the VERDICT and never the number
+as wanted  an exemption does NOT cover a different lane in the same run
+as wanted  a STALE exemption, for a lane that has published nothing, is itself refused
+as wanted  a claim declaring NOTHING is still a claim: a group that differed nowhere still has to prove it put the requests
+as wanted  a claim whose file will not parse reports null, and null never reads as zero
+as wanted  no claims at all is a legal run: there is nothing to back, so it passes
+as wanted  five lanes, one backed: the refusal names the four and the number is four
+
+# 14 of 14 as wanted  verdict PASS
+# report C:\Users\hp\AppData\Local\Temp\m2-lane-report-committed-prove.json
