@@ -1,0 +1,128 @@
+{
+ "route": "/api/v1/admin/reports/tenant-history",
+ "name": "tenant history of tenant 6afd593bcb73743928a01feb",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a01feb",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593bcb73743928a01feb",
+     "displayName": "Fartun Ali Mohamed",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 1648.1,
+    "totalPaid": 1648.1,
+    "leases": [
+     {
+      "id": "6afd593bcb73743928a01fec",
+      "contractNumber": "HH-2026-010",
+      "unit": "104",
+      "building": "Hodan Towers",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 360,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "6afd597ccb73743928a0295b",
+      "amount": 466.2,
+      "paidAt": "2026-10-06T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00068",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd595acb73743928a0254f",
+      "amount": 461.9,
+      "paidAt": "2026-09-06T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00038",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd5940cb73743928a02203",
+      "amount": 720,
+      "paidAt": "2026-08-06T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00010",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cm0q6exkkcb1ovp52q54g9hn3",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "cm0q6exkkcb1ovp52q54g9hn3",
+     "displayName": "Fartun Ali Mohamed",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 1648.1,
+    "totalPaid": 1648.1,
+    "leases": [
+     {
+      "id": "cyr81vp22u7kz00f27bpvbmm1",
+      "contractNumber": "HH-2026-010",
+      "unit": "104",
+      "building": "Hodan Towers",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 360,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "cgxgn72yf0de5s7sfhlt7x3gy",
+      "amount": 466.2,
+      "paidAt": "2026-10-06T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00068",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "c1en57njmr7uzw9fmg1cxg872",
+      "amount": 461.9,
+      "paidAt": "2026-09-06T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00038",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     },
+     {
+      "id": "cpdtkv3jfacd3y8ia46cq84jk",
+      "amount": 720,
+      "paidAt": "2026-08-06T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00010",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,128 @@
+{
+ "route": "/api/v1/admin/reports/occupancy",
+ "name": "occupancy, whole fixture, building Afgooye Homes",
+ "left": {
+  "url": "/api/v1/admin/reports/occupancy?from=2026-07-01&to=2026-11-30&buildingId=6b0323b5616ad62493fb7857",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "snapshot": {
+     "buildings": [
+      {
+       "buildingId": "6b0323b5616ad62493fb7857",
+       "buildingName": "Afgooye Homes",
+       "total": 6,
+       "occupied": 1,
+       "vacant": 5,
+       "occupancyRate": 0.1667
+      }
+     ],
+     "totals": {
+      "total": 6,
+      "occupied": 1,
+      "vacant": 5,
+      "occupancyRate": 0.1667
+     }
+    },
+    "trend": {
+     "series": [
+      {
+       "month": "2026-07",
+       "occupiedUnits": 1,
+       "totalUnits": 6
+      },
+      {
+       "month": "2026-08",
+       "occupiedUnits": 1,
+       "totalUnits": 6
+      },
+      {
+       "month": "2026-09",
+       "occupiedUnits": 1,
+       "totalUnits": 6
+      },
+      {
+       "month": "2026-10",
+       "occupiedUnits": 1,
+       "totalUnits": 6
+      },
+      {
+       "month": "2026-11",
+       "occupiedUnits": 1,
+       "totalUnits": 6
+      }
+     ]
+    }
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/occupancy?from=2026-07-01&to=2026-11-30&buildingId=cetgmdvv6s2hi923ngz6oefky",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "snapshot": {
+     "buildings": [
+      {
+       "buildingId": "cetgmdvv6s2hi923ngz6oefky",
+       "buildingName": "Afgooye Homes",
+       "total": 6,
+       "occupied": 1,
+       "vacant": 5,
+       "occupancyRate": 0.1667
+      }
+     ],
+     "totals": {
+      "total": 6,
+      "occupied": 1,
+      "vacant": 5,
+      "occupancyRate": 0.1667
+     }
+    },
+    "trend": {
+     "series": [
+      {
+       "month": "2026-07",
+       "occupiedUnits": 1,
+       "totalUnits": 6
+      },
+      {
+       "month": "2026-08",
+       "occupiedUnits": 1,
+       "totalUnits": 6
+      },
+      {
+       "month": "2026-09",
+       "occupiedUnits": 1,
+       "totalUnits": 6
+      },
+      {
+       "month": "2026-10",
+       "occupiedUnits": 1,
+       "totalUnits": 6
+      },
+      {
+       "month": "2026-11",
+       "occupiedUnits": 1,
+       "totalUnits": 6
+      }
+     ]
+    }
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

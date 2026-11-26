@@ -1,0 +1,134 @@
+{
+ "route": "/api/v1/admin/reports/tenant-statement",
+ "name": "tenant statement of tenant 6afd593ccb73743928a0210b",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a0210b",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593ccb73743928a0210b",
+     "displayName": "Omar Abdi Hussein"
+    },
+    "openingBalance": 0,
+    "closingBalance": 638.8,
+    "totalDebit": 2373.3,
+    "totalCredit": 1734.5,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000028",
+      "debit": 1100,
+      "credit": 0,
+      "balance": 1100
+     },
+     {
+      "date": "2026-08-06T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00028",
+      "debit": 0,
+      "credit": 1100,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000056",
+      "debit": 634.5,
+      "credit": 0,
+      "balance": 634.5
+     },
+     {
+      "date": "2026-09-06T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00055",
+      "debit": 0,
+      "credit": 634.5,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000088",
+      "debit": 638.8,
+      "credit": 0,
+      "balance": 638.8
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=cwmjp9llkwzuov3h08x73pf63",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "cwmjp9llkwzuov3h08x73pf63",
+     "displayName": "Omar Abdi Hussein"
+    },
+    "openingBalance": 0,
+    "closingBalance": 638.8,
+    "totalDebit": 2373.3,
+    "totalCredit": 1734.5,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000028",
+      "debit": 1100,
+      "credit": 0,
+      "balance": 1100
+     },
+     {
+      "date": "2026-08-06T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00028",
+      "debit": 0,
+      "credit": 1100,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000056",
+      "debit": 634.5,
+      "credit": 0,
+      "balance": 634.5
+     },
+     {
+      "date": "2026-09-06T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00055",
+      "debit": 0,
+      "credit": 634.5,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000088",
+      "debit": 638.8,
+      "credit": 0,
+      "balance": 638.8
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,128 @@
+{
+ "route": "/api/v1/admin/reports/tenant-history",
+ "name": "tenant history of tenant 6afd593ccb73743928a020fb",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a020fb",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593ccb73743928a020fb",
+     "displayName": "Rahma Abdirahman Ali",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 2355.9,
+    "totalPaid": 2355.9,
+    "leases": [
+     {
+      "id": "6afd593ccb73743928a020fc",
+      "contractNumber": "HH-2026-027",
+      "unit": "301",
+      "building": "Waberi Heights",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 550,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "6afd5986cb73743928a02a36",
+      "amount": 630.1,
+      "paidAt": "2026-10-05T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00085",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd5961cb73743928a0261b",
+      "amount": 625.8,
+      "paidAt": "2026-09-05T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00054",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd5943cb73743928a022a3",
+      "amount": 1100,
+      "paidAt": "2026-08-05T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00027",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=csodoys7s2zx0a9db2e2ot9fu",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "csodoys7s2zx0a9db2e2ot9fu",
+     "displayName": "Rahma Abdirahman Ali",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 2355.9,
+    "totalPaid": 2355.9,
+    "leases": [
+     {
+      "id": "co0u9v3tabz6pbc0iqzafj68t",
+      "contractNumber": "HH-2026-027",
+      "unit": "301",
+      "building": "Waberi Heights",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 550,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "cintgn4gujuuru2g4115bupxx",
+      "amount": 630.1,
+      "paidAt": "2026-10-05T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00085",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     },
+     {
+      "id": "ciqw22oq0fpmin33ywzhocv9i",
+      "amount": 625.8,
+      "paidAt": "2026-09-05T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00054",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     },
+     {
+      "id": "c8szq2gcujb4wqs9veq1ttyud",
+      "amount": 1100,
+      "paidAt": "2026-08-05T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00027",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

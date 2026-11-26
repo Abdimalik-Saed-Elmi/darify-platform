@@ -1,0 +1,22 @@
+{
+ "route": "/api/v1/admin/reports/expenses",
+ "name": "expenses, a building that is not in the company",
+ "left": {
+  "url": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&buildingId=000000000000000000000000",
+  "status": 404,
+  "body": {
+   "success": false,
+   "error": "Building not found",
+   "code": "BUILDING_NOT_FOUND"
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&buildingId=000000000000000000000000",
+  "status": 404,
+  "body": {
+   "success": false,
+   "error": "Building not found",
+   "code": "BUILDING_NOT_FOUND"
+  }
+ }
+}

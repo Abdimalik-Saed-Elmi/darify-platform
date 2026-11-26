@@ -1,0 +1,242 @@
+{
+ "route": "/api/v1/admin/reports/expenses",
+ "name": "expenses, whole fixture, category Security",
+ "left": {
+  "url": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&categoryId=6afd5936cb73743928a01e24",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "grandTotal": 1350,
+    "byCategory": [
+     {
+      "categoryId": "6afd5936cb73743928a01e24",
+      "categoryName": "Security",
+      "total": 1350
+     }
+    ],
+    "byDate": [
+     {
+      "month": "2026-07",
+      "total": 0
+     },
+     {
+      "month": "2026-08",
+      "total": 0
+     },
+     {
+      "month": "2026-09",
+      "total": 0
+     },
+     {
+      "month": "2026-10",
+      "total": 0
+     },
+     {
+      "month": "2026-11",
+      "total": 1350
+     }
+    ],
+    "rows": [
+     {
+      "id": "6afd598dcb73743928a02b16",
+      "title": "Security guards — Waberi Heights",
+      "category": "Security",
+      "building": "Waberi Heights",
+      "amount": 150,
+      "date": "2026-11-18T07:53:49.516Z"
+     },
+     {
+      "id": "6afd598dcb73743928a02b11",
+      "title": "Security guards — Bakara Plaza",
+      "category": "Security",
+      "building": "Bakara Plaza",
+      "amount": 150,
+      "date": "2026-11-18T07:53:49.468Z"
+     },
+     {
+      "id": "6afd598dcb73743928a02b0c",
+      "title": "Security guards — Hodan Towers",
+      "category": "Security",
+      "building": "Hodan Towers",
+      "amount": 150,
+      "date": "2026-11-18T07:53:49.420Z"
+     },
+     {
+      "id": "6afd5968cb73743928a0271f",
+      "title": "Security guards — Waberi Heights",
+      "category": "Security",
+      "building": "Waberi Heights",
+      "amount": 150,
+      "date": "2026-11-18T07:53:12.923Z"
+     },
+     {
+      "id": "6afd5968cb73743928a0271a",
+      "title": "Security guards — Bakara Plaza",
+      "category": "Security",
+      "building": "Bakara Plaza",
+      "amount": 150,
+      "date": "2026-11-18T07:53:12.869Z"
+     },
+     {
+      "id": "6afd5968cb73743928a02715",
+      "title": "Security guards — Hodan Towers",
+      "category": "Security",
+      "building": "Hodan Towers",
+      "amount": 150,
+      "date": "2026-11-18T07:53:12.821Z"
+     },
+     {
+      "id": "6afd5947cb73743928a0231f",
+      "title": "Security guards — Waberi Heights",
+      "category": "Security",
+      "building": "Waberi Heights",
+      "amount": 150,
+      "date": "2026-11-18T07:52:39.906Z"
+     },
+     {
+      "id": "6afd5947cb73743928a0231a",
+      "title": "Security guards — Bakara Plaza",
+      "category": "Security",
+      "building": "Bakara Plaza",
+      "amount": 150,
+      "date": "2026-11-18T07:52:39.836Z"
+     },
+     {
+      "id": "6afd5947cb73743928a02315",
+      "title": "Security guards — Hodan Towers",
+      "category": "Security",
+      "building": "Hodan Towers",
+      "amount": 150,
+      "date": "2026-11-18T07:52:39.769Z"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&categoryId=c0b6rqlvug0eatarioggpfpen",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "grandTotal": 1350,
+    "byCategory": [
+     {
+      "categoryId": "c0b6rqlvug0eatarioggpfpen",
+      "categoryName": "Security",
+      "total": 1350
+     }
+    ],
+    "byDate": [
+     {
+      "month": "2026-07",
+      "total": 0
+     },
+     {
+      "month": "2026-08",
+      "total": 0
+     },
+     {
+      "month": "2026-09",
+      "total": 0
+     },
+     {
+      "month": "2026-10",
+      "total": 0
+     },
+     {
+      "month": "2026-11",
+      "total": 1350
+     }
+    ],
+    "rows": [
+     {
+      "id": "ceqhjh87a0m7y6n8ahgcj368s",
+      "title": "Security guards — Waberi Heights",
+      "category": "Security",
+      "building": "Waberi Heights",
+      "amount": 150,
+      "date": "2026-11-18T07:53:49.516Z"
+     },
+     {
+      "id": "c0cn62mec79etxz82lxd3f3bh",
+      "title": "Security guards — Bakara Plaza",
+      "category": "Security",
+      "building": "Bakara Plaza",
+      "amount": 150,
+      "date": "2026-11-18T07:53:49.468Z"
+     },
+     {
+      "id": "cvjfngi8ks885q62r8i6cc226",
+      "title": "Security guards — Hodan Towers",
+      "category": "Security",
+      "building": "Hodan Towers",
+      "amount": 150,
+      "date": "2026-11-18T07:53:49.420Z"
+     },
+     {
+      "id": "c27id1ecl4nysr4vm2ioyhe0n",
+      "title": "Security guards — Waberi Heights",
+      "category": "Security",
+      "building": "Waberi Heights",
+      "amount": 150,
+      "date": "2026-11-18T07:53:12.923Z"
+     },
+     {
+      "id": "caye1dn4jh4y0acgao6h0ynp5",
+      "title": "Security guards — Bakara Plaza",
+      "category": "Security",
+      "building": "Bakara Plaza",
+      "amount": 150,
+      "date": "2026-11-18T07:53:12.869Z"
+     },
+     {
+      "id": "cx53elvif2bukmwq8dz6gr1gu",
+      "title": "Security guards — Hodan Towers",
+      "category": "Security",
+      "building": "Hodan Towers",
+      "amount": 150,
+      "date": "2026-11-18T07:53:12.821Z"
+     },
+     {
+      "id": "cuw8pzwsscwcm32f596t71sdr",
+      "title": "Security guards — Waberi Heights",
+      "category": "Security",
+      "building": "Waberi Heights",
+      "amount": 150,
+      "date": "2026-11-18T07:52:39.906Z"
+     },
+     {
+      "id": "cafgmntqlqsk2vmy8pxz63dxb",
+      "title": "Security guards — Bakara Plaza",
+      "category": "Security",
+      "building": "Bakara Plaza",
+      "amount": 150,
+      "date": "2026-11-18T07:52:39.836Z"
+     },
+     {
+      "id": "ctoa3pw4ulp61w64qsf92d3sx",
+      "title": "Security guards — Hodan Towers",
+      "category": "Security",
+      "building": "Hodan Towers",
+      "amount": 150,
+      "date": "2026-11-18T07:52:39.769Z"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

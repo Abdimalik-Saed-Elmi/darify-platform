@@ -1,0 +1,128 @@
+{
+ "route": "/api/v1/admin/reports/tenant-history",
+ "name": "tenant history of tenant 6afd593ccb73743928a0207b",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a0207b",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593ccb73743928a0207b",
+     "displayName": "Hamdi Farah Yusuf",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 1968.5,
+    "totalPaid": 1968.5,
+    "leases": [
+     {
+      "id": "6afd593ccb73743928a0207c",
+      "contractNumber": "HH-2026-019",
+      "unit": "102",
+      "building": "Bakara Plaza",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 420,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "6afd5980cb73743928a029c0",
+      "amount": 566.4,
+      "paidAt": "2026-10-03T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00076",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd595dcb73743928a025af",
+      "amount": 562.1,
+      "paidAt": "2026-09-03T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00046",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd5942cb73743928a02253",
+      "amount": 840,
+      "paidAt": "2026-08-03T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00019",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=c7fxa2zbp367xlsmj33un29m4",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "c7fxa2zbp367xlsmj33un29m4",
+     "displayName": "Hamdi Farah Yusuf",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 1968.5,
+    "totalPaid": 1968.5,
+    "leases": [
+     {
+      "id": "cv8axlqagd44j10odqlbwls5r",
+      "contractNumber": "HH-2026-019",
+      "unit": "102",
+      "building": "Bakara Plaza",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 420,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "ctck9eyd7kk0zkugfngnmd42h",
+      "amount": 566.4,
+      "paidAt": "2026-10-03T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00076",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     },
+     {
+      "id": "cz7f4bkubqxs37h0mgu7n4gj5",
+      "amount": 562.1,
+      "paidAt": "2026-09-03T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00046",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     },
+     {
+      "id": "cmr2mtp6n9e2guny27qrlm3ya",
+      "amount": 840,
+      "paidAt": "2026-08-03T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00019",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

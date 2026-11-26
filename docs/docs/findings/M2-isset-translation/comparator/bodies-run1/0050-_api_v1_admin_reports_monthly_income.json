@@ -1,0 +1,82 @@
+{
+ "route": "/api/v1/admin/reports/monthly-income",
+ "name": "monthly-income, whole fixture, building Hodan Towers",
+ "left": {
+  "url": "/api/v1/admin/reports/monthly-income?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2e",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "series": [
+     {
+      "month": "2026-07",
+      "total": 0
+     },
+     {
+      "month": "2026-08",
+      "total": 12300
+     },
+     {
+      "month": "2026-09",
+      "total": 8465
+     },
+     {
+      "month": "2026-10",
+      "total": 6415.8
+     },
+     {
+      "month": "2026-11",
+      "total": 0
+     }
+    ],
+    "total": 27180.8,
+    "previousPeriodTotal": 0
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/monthly-income?from=2026-07-01&to=2026-11-30&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "series": [
+     {
+      "month": "2026-07",
+      "total": 0
+     },
+     {
+      "month": "2026-08",
+      "total": 12300
+     },
+     {
+      "month": "2026-09",
+      "total": 8465
+     },
+     {
+      "month": "2026-10",
+      "total": 6415.8
+     },
+     {
+      "month": "2026-11",
+      "total": 0
+     }
+    ],
+    "total": 27180.8,
+    "previousPeriodTotal": 0
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

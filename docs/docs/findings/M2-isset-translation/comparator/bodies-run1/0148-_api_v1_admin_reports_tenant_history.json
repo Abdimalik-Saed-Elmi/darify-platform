@@ -1,0 +1,144 @@
+{
+ "route": "/api/v1/admin/reports/tenant-history",
+ "name": "tenant history of tenant 6afd593ccb73743928a020eb",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a020eb",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593ccb73743928a020eb",
+     "displayName": "Khadra Ahmed Abdi",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 1871.1,
+    "totalPaid": 1871.1,
+    "leases": [
+     {
+      "id": "6afd593ccb73743928a020ec",
+      "contractNumber": "HH-2026-026",
+      "unit": "201",
+      "building": "Waberi Heights",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 400,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "6afd5986cb73743928a02a28",
+      "amount": 537.7,
+      "paidAt": "2026-10-04T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00084",
+      "paymentMethod": "Cash",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd5985cb73743928a02a1a",
+      "amount": 267.4,
+      "paidAt": "2026-10-04T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00083",
+      "paymentMethod": "Cash",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd5961cb73743928a02611",
+      "amount": 266,
+      "paidAt": "2026-09-04T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00053",
+      "paymentMethod": "Cash",
+      "status": "PARTIAL"
+     },
+     {
+      "id": "6afd5943cb73743928a02299",
+      "amount": 800,
+      "paidAt": "2026-08-04T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00026",
+      "paymentMethod": "Cash",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=co6e036au9h5wgkb5jy93ny5c",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "co6e036au9h5wgkb5jy93ny5c",
+     "displayName": "Khadra Ahmed Abdi",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 1871.1,
+    "totalPaid": 1871.1,
+    "leases": [
+     {
+      "id": "ch2f9g1h8prxqawy4enunk809",
+      "contractNumber": "HH-2026-026",
+      "unit": "201",
+      "building": "Waberi Heights",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 400,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "cncd0xtco8n83j5x6tfpbc7eu",
+      "amount": 537.7,
+      "paidAt": "2026-10-04T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00084",
+      "paymentMethod": "Cash",
+      "status": "PAID"
+     },
+     {
+      "id": "cjf6lixy2qy58j24wmmtuyl5n",
+      "amount": 267.4,
+      "paidAt": "2026-10-04T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00083",
+      "paymentMethod": "Cash",
+      "status": "PAID"
+     },
+     {
+      "id": "cup8l4h8jfwpd8mrsbsukiry7",
+      "amount": 266,
+      "paidAt": "2026-09-04T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00053",
+      "paymentMethod": "Cash",
+      "status": "PARTIAL"
+     },
+     {
+      "id": "c72fofc54svmd45vqr45vs2pm",
+      "amount": 800,
+      "paidAt": "2026-08-04T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00026",
+      "paymentMethod": "Cash",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

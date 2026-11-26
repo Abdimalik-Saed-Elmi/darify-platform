@@ -1,0 +1,128 @@
+{
+ "route": "/api/v1/admin/reports/tenant-history",
+ "name": "tenant history of tenant 6afd593bcb73743928a0201b",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a0201b",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593bcb73743928a0201b",
+     "displayName": "Abdirashid Omar Warsame",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 2208.5,
+    "totalPaid": 2208.5,
+    "leases": [
+     {
+      "id": "6afd593bcb73743928a0201c",
+      "contractNumber": "HH-2026-013",
+      "unit": "302",
+      "building": "Hodan Towers",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 480,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "6afd597ecb73743928a0298f",
+      "amount": 626.4,
+      "paidAt": "2026-10-03T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00072",
+      "paymentMethod": "Cash",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd597dcb73743928a02981",
+      "amount": 622.1,
+      "paidAt": "2026-10-04T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00071",
+      "paymentMethod": "Cash",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd5941cb73743928a02221",
+      "amount": 960,
+      "paidAt": "2026-08-03T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00013",
+      "paymentMethod": "Cash",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=c220jy4j1ve63qntuu5cxb7hx",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "c220jy4j1ve63qntuu5cxb7hx",
+     "displayName": "Abdirashid Omar Warsame",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 2208.5,
+    "totalPaid": 2208.5,
+    "leases": [
+     {
+      "id": "cjk5x1ujbw1nv8j2iajnyo7p9",
+      "contractNumber": "HH-2026-013",
+      "unit": "302",
+      "building": "Hodan Towers",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 480,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "ck4duplly0g9un8l5tvvgls43",
+      "amount": 626.4,
+      "paidAt": "2026-10-03T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00072",
+      "paymentMethod": "Cash",
+      "status": "PAID"
+     },
+     {
+      "id": "c0r1qf5c048maxbrhnbpngkha",
+      "amount": 622.1,
+      "paidAt": "2026-10-04T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00071",
+      "paymentMethod": "Cash",
+      "status": "PAID"
+     },
+     {
+      "id": "cix0ocrp3z66qru05kdwp0tok",
+      "amount": 960,
+      "paidAt": "2026-08-03T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00013",
+      "paymentMethod": "Cash",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

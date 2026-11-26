@@ -1,0 +1,112 @@
+{
+ "route": "/api/v1/admin/reports/tenant-history",
+ "name": "tenant history of tenant 6afd593bcb73743928a0206b",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a0206b",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593bcb73743928a0206b",
+     "displayName": "Abdikadir Osman Ali",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 999.2,
+    "totalInvoiced": 2431.2,
+    "totalPaid": 1432,
+    "leases": [
+     {
+      "id": "6afd593bcb73743928a0206c",
+      "contractNumber": "HH-2026-018",
+      "unit": "G04",
+      "building": "Bakara Plaza",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 550,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "6afd595dcb73743928a025aa",
+      "amount": 332,
+      "paidAt": "2026-09-08T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00045",
+      "paymentMethod": "Bank transfer",
+      "status": "PARTIAL"
+     },
+     {
+      "id": "6afd5942cb73743928a0224e",
+      "amount": 1100,
+      "paidAt": "2026-08-08T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00018",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=ctoqm4uu52xmhrx5kep7g8aow",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "ctoqm4uu52xmhrx5kep7g8aow",
+     "displayName": "Abdikadir Osman Ali",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 999.2,
+    "totalInvoiced": 2431.2,
+    "totalPaid": 1432,
+    "leases": [
+     {
+      "id": "ckcsy96mqlnajtfifjuchppnm",
+      "contractNumber": "HH-2026-018",
+      "unit": "G04",
+      "building": "Bakara Plaza",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 550,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "cyusny7e10k1haidq1ykvfca0",
+      "amount": 332,
+      "paidAt": "2026-09-08T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00045",
+      "paymentMethod": "Bank transfer",
+      "status": "PARTIAL"
+     },
+     {
+      "id": "c7388eivhuq9i9y9e4nwpojui",
+      "amount": 1100,
+      "paidAt": "2026-08-08T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00018",
+      "paymentMethod": "Bank transfer",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

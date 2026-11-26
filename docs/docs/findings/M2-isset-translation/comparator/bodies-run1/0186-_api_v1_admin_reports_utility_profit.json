@@ -1,0 +1,151 @@
+{
+ "route": "/api/v1/admin/reports/utility-profit",
+ "name": "utility profit, 2026-06 to 2026-11, WASTE",
+ "left": {
+  "url": "/api/v1/admin/reports/utility-profit?fromMonth=2026-06&toMonth=2026-11&utilityType=WASTE",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rows": [
+     {
+      "buildingId": "6b0323b5616ad62493fb7857",
+      "buildingName": "Afgooye Homes",
+      "month": "2026-10",
+      "utilityType": "WASTE",
+      "metered": false,
+      "unitLabel": null,
+      "bought": null,
+      "billed": null,
+      "lost": null,
+      "lostPct": null,
+      "cost": 0,
+      "income": 5,
+      "profit": 5,
+      "billCount": 0,
+      "chargeCount": 1
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "month": "2026-09",
+      "utilityType": "WASTE",
+      "metered": false,
+      "unitLabel": null,
+      "bought": null,
+      "billed": null,
+      "lost": null,
+      "lostPct": null,
+      "cost": 40,
+      "income": 50,
+      "profit": 10,
+      "billCount": 1,
+      "chargeCount": 10
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "month": "2026-09",
+      "utilityType": "WASTE",
+      "metered": false,
+      "unitLabel": null,
+      "bought": null,
+      "billed": null,
+      "lost": null,
+      "lostPct": null,
+      "cost": 40,
+      "income": 70,
+      "profit": 30,
+      "billCount": 1,
+      "chargeCount": 14
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "month": "2026-09",
+      "utilityType": "WASTE",
+      "metered": false,
+      "unitLabel": null,
+      "bought": null,
+      "billed": null,
+      "lost": null,
+      "lostPct": null,
+      "cost": 40,
+      "income": 40,
+      "profit": 0,
+      "billCount": 1,
+      "chargeCount": 8
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "month": "2026-08",
+      "utilityType": "WASTE",
+      "metered": false,
+      "unitLabel": null,
+      "bought": null,
+      "billed": null,
+      "lost": null,
+      "lostPct": null,
+      "cost": 40,
+      "income": 40,
+      "profit": 0,
+      "billCount": 1,
+      "chargeCount": 8
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e2e",
+      "buildingName": "Hodan Towers",
+      "month": "2026-08",
+      "utilityType": "WASTE",
+      "metered": false,
+      "unitLabel": null,
+      "bought": null,
+      "billed": null,
+      "lost": null,
+      "lostPct": null,
+      "cost": 40,
+      "income": 65,
+      "profit": 25,
+      "billCount": 1,
+      "chargeCount": 13
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "month": "2026-08",
+      "utilityType": "WASTE",
+      "metered": false,
+      "unitLabel": null,
+      "bought": null,
+      "billed": null,
+      "lost": null,
+      "lostPct": null,
+      "cost": 40,
+      "income": 35,
+      "profit": -5,
+      "billCount": 1,
+      "chargeCount": 7
+     }
+    ],
+    "totals": {
+     "cost": 240,
+     "income": 305,
+     "profit": 65
+    },
+    "range": {
+     "fromMonth": "2026-06",
+     "toMonth": "2026-11"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/utility-profit?fromMonth=2026-06&toMonth=2026-11&utilityType=WASTE",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

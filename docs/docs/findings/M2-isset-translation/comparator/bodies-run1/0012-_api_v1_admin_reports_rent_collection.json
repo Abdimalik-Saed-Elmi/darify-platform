@@ -1,0 +1,78 @@
+{
+ "route": "/api/v1/admin/reports/rent-collection",
+ "name": "rent collection, year 2026, status PENDING",
+ "left": {
+  "url": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026&status=PENDING",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "kpis": {
+     "totalRent": 38902,
+     "totalSecurityDeposit": 14600,
+     "collectedByCharge": {
+      "SECURITY_DEPOSIT": 14600,
+      "RENT": 38902,
+      "WATER": 2131.5,
+      "ELECTRICITY": 4998.8,
+      "WASTE": 250
+     },
+     "totalPaid": 60882.3,
+     "totalUnpaid": 4812.3,
+     "totalOverdue": 4812.3,
+     "counts": {
+      "total": 0,
+      "unpaid": 0,
+      "partiallyPaid": 0,
+      "paid": 0,
+      "overdue": 0
+     }
+    },
+    "rows": []
+   },
+   "meta": {
+    "range": {
+     "from": "2025-12-31T21:00:00.000Z",
+     "to": "2026-12-31T20:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026&status=PENDING",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "kpis": {
+     "totalRent": 38902,
+     "totalSecurityDeposit": 14600,
+     "collectedByCharge": {
+      "SECURITY_DEPOSIT": 14600,
+      "RENT": 38902,
+      "WATER": 2131.5,
+      "ELECTRICITY": 4998.8,
+      "WASTE": 250
+     },
+     "totalPaid": 60882.3,
+     "totalUnpaid": 4812.3,
+     "totalOverdue": 4812.3,
+     "counts": {
+      "total": 0,
+      "unpaid": 0,
+      "partiallyPaid": 0,
+      "paid": 0,
+      "overdue": 0
+     }
+    },
+    "rows": []
+   },
+   "meta": {
+    "range": {
+     "from": "2025-12-31T21:00:00.000Z",
+     "to": "2026-12-31T20:59:59.999Z"
+    }
+   }
+  }
+ }
+}

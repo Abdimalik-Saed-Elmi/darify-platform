@@ -1,0 +1,58 @@
+{
+ "route": "/api/v1/admin/reports/account-statement",
+ "name": "account statement of Cash box, September only",
+ "left": {
+  "url": "/api/v1/admin/reports/account-statement?from=2026-09-01&to=2026-09-30&accountId=6afd5936cb73743928a01e13",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "account": {
+     "id": "6afd5936cb73743928a01e13",
+     "name": "Cash box",
+     "type": "CASH",
+     "openingBalance": 1500,
+     "openingDate": "2026-07-28T09:00:00.000Z"
+    },
+    "openingBalance": 1500,
+    "closingBalance": 1500,
+    "totalDebits": 0,
+    "totalCredits": 0,
+    "rows": []
+   },
+   "meta": {
+    "range": {
+     "from": "2026-09-01T00:00:00.000Z",
+     "to": "2026-09-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/account-statement?from=2026-09-01&to=2026-09-30&accountId=cnv07blmsb5o1sz9tg0uh6wg6",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "account": {
+     "id": "cnv07blmsb5o1sz9tg0uh6wg6",
+     "name": "Cash box",
+     "type": "CASH",
+     "openingBalance": 1500,
+     "openingDate": "2026-07-28T09:00:00.000Z"
+    },
+    "openingBalance": 1500,
+    "closingBalance": 1500,
+    "totalDebits": 0,
+    "totalCredits": 0,
+    "rows": []
+   },
+   "meta": {
+    "range": {
+     "from": "2026-09-01T00:00:00.000Z",
+     "to": "2026-09-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

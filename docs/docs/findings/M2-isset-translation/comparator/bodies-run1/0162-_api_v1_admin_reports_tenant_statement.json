@@ -1,0 +1,86 @@
+{
+ "route": "/api/v1/admin/reports/tenant-statement",
+ "name": "tenant statement of tenant 6afd593acb73743928a01f59, September only",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-09-01&to=2026-09-30&tenantId=6afd593acb73743928a01f59",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593acb73743928a01f59",
+     "displayName": "Hodan Abdi Farah"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 425.8,
+    "totalCredit": 425.8,
+    "rows": [
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000029",
+      "debit": 425.8,
+      "credit": 0,
+      "balance": 425.8
+     },
+     {
+      "date": "2026-09-03T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00029",
+      "debit": 0,
+      "credit": 425.8,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-09-01T00:00:00.000Z",
+     "to": "2026-09-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-09-01&to=2026-09-30&tenantId=crd5qx4h0931vmbxtkpcbk4km",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "crd5qx4h0931vmbxtkpcbk4km",
+     "displayName": "Hodan Abdi Farah"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 425.8,
+    "totalCredit": 425.8,
+    "rows": [
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000029",
+      "debit": 425.8,
+      "credit": 0,
+      "balance": 425.8
+     },
+     {
+      "date": "2026-09-03T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00029",
+      "debit": 0,
+      "credit": 425.8,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-09-01T00:00:00.000Z",
+     "to": "2026-09-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

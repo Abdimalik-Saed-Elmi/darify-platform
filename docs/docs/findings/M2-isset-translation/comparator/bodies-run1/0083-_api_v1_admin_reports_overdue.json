@@ -1,0 +1,100 @@
+{
+ "route": "/api/v1/admin/reports/overdue",
+ "name": "overdue as of 2026-09-30",
+ "left": {
+  "url": "/api/v1/admin/reports/overdue?to=2026-09-30",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rows": [
+     {
+      "scheduleId": "6afd5951cb73743928a02459",
+      "leaseId": "6afd593bcb73743928a0206c",
+      "dueDate": "2026-09-05T09:00:00.000Z",
+      "expectedAmount": 664.2,
+      "paidAmount": 332,
+      "outstanding": 332.2,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 25,
+      "unitNumber": "G04",
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "primaryTenantName": "Abdikadir Osman Ali"
+     }
+    ],
+    "bucketTotals": {
+     "1-30": {
+      "count": 1,
+      "amount": 332.2
+     },
+     "31-60": {
+      "count": 0,
+      "amount": 0
+     },
+     "61-90": {
+      "count": 0,
+      "amount": 0
+     },
+     "90+": {
+      "count": 0,
+      "amount": 0
+     }
+    },
+    "totalOutstanding": 332.2
+   },
+   "meta": {
+    "asOf": "2026-09-30T23:59:59.999Z"
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/overdue?to=2026-09-30",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rows": [
+     {
+      "scheduleId": "ctypv8795jju2hhazjl6nt9fs",
+      "leaseId": "ckcsy96mqlnajtfifjuchppnm",
+      "dueDate": "2026-09-05T09:00:00.000Z",
+      "expectedAmount": 664.2,
+      "paidAmount": 332,
+      "outstanding": 332.2,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 25,
+      "unitNumber": "G04",
+      "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "buildingName": "Bakara Plaza",
+      "primaryTenantName": "Abdikadir Osman Ali"
+     }
+    ],
+    "bucketTotals": {
+     "1-30": {
+      "count": 1,
+      "amount": 332.2
+     },
+     "31-60": {
+      "count": 0,
+      "amount": 0
+     },
+     "61-90": {
+      "count": 0,
+      "amount": 0
+     },
+     "90+": {
+      "count": 0,
+      "amount": 0
+     }
+    },
+    "totalOutstanding": 332.2
+   },
+   "meta": {
+    "asOf": "2026-09-30T23:59:59.999Z"
+   }
+  }
+ }
+}

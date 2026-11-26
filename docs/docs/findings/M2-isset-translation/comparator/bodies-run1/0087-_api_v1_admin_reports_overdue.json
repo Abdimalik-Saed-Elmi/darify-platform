@@ -1,0 +1,310 @@
+{
+ "route": "/api/v1/admin/reports/overdue",
+ "name": "overdue as of 2026-11-30, building Waberi Heights",
+ "left": {
+  "url": "/api/v1/admin/reports/overdue?to=2026-11-30&buildingId=6afd5936cb73743928a01e30",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rows": [
+     {
+      "scheduleId": "6afd5974cb73743928a02897",
+      "leaseId": "6afd593ccb73743928a020cc",
+      "dueDate": "2026-10-05T09:00:00.000Z",
+      "expectedAmount": 446.3,
+      "paidAmount": 267,
+      "outstanding": 179.3,
+      "status": "OVERDUE",
+      "agingBucket": "31-60",
+      "daysPastDue": 56,
+      "unitNumber": "103",
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "primaryTenantName": "Deeqa Ismail Farah"
+     },
+     {
+      "scheduleId": "6afd5976cb73743928a028bf",
+      "leaseId": "6afd593ccb73743928a0210c",
+      "dueDate": "2026-10-05T09:00:00.000Z",
+      "expectedAmount": 638.8,
+      "paidAmount": 0,
+      "outstanding": 638.8,
+      "status": "OVERDUE",
+      "agingBucket": "31-60",
+      "daysPastDue": 56,
+      "unitNumber": "302",
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "primaryTenantName": "Omar Abdi Hussein"
+     },
+     {
+      "scheduleId": "6afd593ccb73743928a020b1",
+      "leaseId": "6afd593ccb73743928a020ac",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 320,
+      "paidAmount": 0,
+      "outstanding": 320,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 29,
+      "unitNumber": "101",
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "primaryTenantName": "Zamzam Abdullahi Omar"
+     },
+     {
+      "scheduleId": "6afd593ccb73743928a020c1",
+      "leaseId": "6afd593ccb73743928a020bc",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 320,
+      "paidAmount": 0,
+      "outstanding": 320,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 29,
+      "unitNumber": "102",
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "primaryTenantName": "Mohamud Ali Hassan"
+     },
+     {
+      "scheduleId": "6afd593ccb73743928a020e1",
+      "leaseId": "6afd593ccb73743928a020dc",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 320,
+      "paidAmount": 0,
+      "outstanding": 320,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 29,
+      "unitNumber": "104",
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "primaryTenantName": "Hassan Yusuf Mohamed"
+     },
+     {
+      "scheduleId": "6afd593ccb73743928a020f1",
+      "leaseId": "6afd593ccb73743928a020ec",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 400,
+      "paidAmount": 0,
+      "outstanding": 400,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 29,
+      "unitNumber": "201",
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "primaryTenantName": "Khadra Ahmed Abdi"
+     },
+     {
+      "scheduleId": "6afd593ccb73743928a02101",
+      "leaseId": "6afd593ccb73743928a020fc",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 550,
+      "paidAmount": 0,
+      "outstanding": 550,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 29,
+      "unitNumber": "301",
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "primaryTenantName": "Rahma Abdirahman Ali"
+     },
+     {
+      "scheduleId": "6afd594ccb73743928a023aa",
+      "leaseId": "6afd594ccb73743928a023a6",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 400,
+      "paidAmount": 0,
+      "outstanding": 400,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 29,
+      "unitNumber": "202",
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "primaryTenantName": "Ilyas Mohamed Nur"
+     }
+    ],
+    "bucketTotals": {
+     "1-30": {
+      "count": 6,
+      "amount": 2310
+     },
+     "31-60": {
+      "count": 2,
+      "amount": 818.1
+     },
+     "61-90": {
+      "count": 0,
+      "amount": 0
+     },
+     "90+": {
+      "count": 0,
+      "amount": 0
+     }
+    },
+    "totalOutstanding": 3128.1
+   },
+   "meta": {
+    "asOf": "2026-11-30T23:59:59.999Z"
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/overdue?to=2026-11-30&buildingId=c0sr0zdwihfk8kfe9u4a5f9al",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rows": [
+     {
+      "scheduleId": "c9jruph4pxdwnkarrlrsaiaog",
+      "leaseId": "ct04vbh35w0wlncbra7lmytse",
+      "dueDate": "2026-10-05T09:00:00.000Z",
+      "expectedAmount": 446.3,
+      "paidAmount": 267,
+      "outstanding": 179.3,
+      "status": "OVERDUE",
+      "agingBucket": "31-60",
+      "daysPastDue": 56,
+      "unitNumber": "103",
+      "buildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+      "buildingName": "Waberi Heights",
+      "primaryTenantName": "Deeqa Ismail Farah"
+     },
+     {
+      "scheduleId": "cyv2ak0c65hr6a77ao1arreuz",
+      "leaseId": "ckdhgbhpw91etgp6b24yc7zs1",
+      "dueDate": "2026-10-05T09:00:00.000Z",
+      "expectedAmount": 638.8,
+      "paidAmount": 0,
+      "outstanding": 638.8,
+      "status": "OVERDUE",
+      "agingBucket": "31-60",
+      "daysPastDue": 56,
+      "unitNumber": "302",
+      "buildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+      "buildingName": "Waberi Heights",
+      "primaryTenantName": "Omar Abdi Hussein"
+     },
+     {
+      "scheduleId": "c7z6a34brvmrhukrtcy071xkc",
+      "leaseId": "ctdnbzw3h94lspr92lk11qd4p",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 320,
+      "paidAmount": 0,
+      "outstanding": 320,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 29,
+      "unitNumber": "104",
+      "buildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+      "buildingName": "Waberi Heights",
+      "primaryTenantName": "Hassan Yusuf Mohamed"
+     },
+     {
+      "scheduleId": "ct94vi892gttfmrtw3kleppxq",
+      "leaseId": "ciw9385sa1222th8fvj42cjsp",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 400,
+      "paidAmount": 0,
+      "outstanding": 400,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 29,
+      "unitNumber": "202",
+      "buildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+      "buildingName": "Waberi Heights",
+      "primaryTenantName": "Ilyas Mohamed Nur"
+     },
+     {
+      "scheduleId": "cnb2mkf5ivjwkto4sv947hg7y",
+      "leaseId": "ch2f9g1h8prxqawy4enunk809",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 400,
+      "paidAmount": 0,
+      "outstanding": 400,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 29,
+      "unitNumber": "201",
+      "buildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+      "buildingName": "Waberi Heights",
+      "primaryTenantName": "Khadra Ahmed Abdi"
+     },
+     {
+      "scheduleId": "cxshy780hvhq0k11x5shoeyre",
+      "leaseId": "co0u9v3tabz6pbc0iqzafj68t",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 550,
+      "paidAmount": 0,
+      "outstanding": 550,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 29,
+      "unitNumber": "301",
+      "buildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+      "buildingName": "Waberi Heights",
+      "primaryTenantName": "Rahma Abdirahman Ali"
+     },
+     {
+      "scheduleId": "c1gi8kpubl6v1b6acpjkmx75r",
+      "leaseId": "cpa2ooklu6spzqbgvq0qf1x64",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 320,
+      "paidAmount": 0,
+      "outstanding": 320,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 29,
+      "unitNumber": "101",
+      "buildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+      "buildingName": "Waberi Heights",
+      "primaryTenantName": "Zamzam Abdullahi Omar"
+     },
+     {
+      "scheduleId": "c2udu3zu2y32ydw26aun7hm24",
+      "leaseId": "cf8j58h13uz5yd1pp59zgaeab",
+      "dueDate": "2026-11-01T00:00:00.000Z",
+      "expectedAmount": 320,
+      "paidAmount": 0,
+      "outstanding": 320,
+      "status": "OVERDUE",
+      "agingBucket": "1-30",
+      "daysPastDue": 29,
+      "unitNumber": "102",
+      "buildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+      "buildingName": "Waberi Heights",
+      "primaryTenantName": "Mohamud Ali Hassan"
+     }
+    ],
+    "bucketTotals": {
+     "1-30": {
+      "count": 6,
+      "amount": 2310
+     },
+     "31-60": {
+      "count": 2,
+      "amount": 818.1
+     },
+     "61-90": {
+      "count": 0,
+      "amount": 0
+     },
+     "90+": {
+      "count": 0,
+      "amount": 0
+     }
+    },
+    "totalOutstanding": 3128.1
+   },
+   "meta": {
+    "asOf": "2026-11-30T23:59:59.999Z"
+   }
+  }
+ }
+}

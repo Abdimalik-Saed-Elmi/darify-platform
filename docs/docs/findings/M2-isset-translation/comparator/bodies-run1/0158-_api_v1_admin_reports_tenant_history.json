@@ -1,0 +1,112 @@
+{
+ "route": "/api/v1/admin/reports/tenant-history",
+ "name": "tenant history of tenant 6afd594ccb73743928a02395",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd594ccb73743928a02395",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd594ccb73743928a02395",
+     "displayName": "Muna Hassan Ali",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 1468.8,
+    "totalPaid": 1468.8,
+    "leases": [
+     {
+      "id": "6afd594ccb73743928a02396",
+      "contractNumber": "HH-2026-031",
+      "unit": "202",
+      "building": "Bakara Plaza",
+      "startDate": "2026-09-01T00:00:00.000Z",
+      "endDate": "2027-08-31T00:00:00.000Z",
+      "rentAmount": 460,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "6afd5988cb73743928a02a5c",
+      "amount": 548.8,
+      "paidAt": "2026-10-03T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00088",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd5963cb73743928a0264b",
+      "amount": 920,
+      "paidAt": "2026-09-03T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00058",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cgymwp9o3m5mb84ofusamjt6i",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "cgymwp9o3m5mb84ofusamjt6i",
+     "displayName": "Muna Hassan Ali",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 1468.8,
+    "totalPaid": 1468.8,
+    "leases": [
+     {
+      "id": "ckhxcsanqmzv8huuwj7kw6j83",
+      "contractNumber": "HH-2026-031",
+      "unit": "202",
+      "building": "Bakara Plaza",
+      "startDate": "2026-09-01T00:00:00.000Z",
+      "endDate": "2027-08-31T00:00:00.000Z",
+      "rentAmount": 460,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "c74eh8cb3zwu6zou4jz7n5xks",
+      "amount": 548.8,
+      "paidAt": "2026-10-03T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00088",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     },
+     {
+      "id": "ctk8pfgci0rrfsohjw57g1off",
+      "amount": 920,
+      "paidAt": "2026-09-03T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00058",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

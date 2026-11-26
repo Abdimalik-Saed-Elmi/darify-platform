@@ -1,0 +1,146 @@
+{
+  "note": "COMPUTED by scripts/m2/classify-isset-run.mjs from the comparator report and bodies named in `from`. A DESCRIPTION FOR A REVIEWER, NOT A VERDICT: the comparator's own verdict on this run is in `comparatorVerdict` and these differences are undeclared.",
+  "from": {
+    "report": "m2-isset-run1-comparator-report.json",
+    "comparatorVerdict": "FAIL",
+    "takenAt": "2026-11-26T10:16:07.649Z",
+    "moneyComparedExactly": true,
+    "epsilonUsed": false
+  },
+  "postgresRowsWithALegacyId": 3750,
+  "routes": {
+    "dashboard-financials": {
+      "requests": 8,
+      "statuses": {
+        "200/500": 4,
+        "200/200": 4
+      },
+      "identicalRequests": 4,
+      "requestsDifferingOnlyByClassifiedDifferences": 0,
+      "still500": 4,
+      "differences": {
+        "SAME-RECORD-ID": 0,
+        "ROW-ORDER-AMONG-TIES": 0,
+        "STILL-500": 16,
+        "UNCLASSIFIED": 0
+      },
+      "unclassified": []
+    },
+    "rent-collection": {
+      "requests": 13,
+      "statuses": {
+        "200/200": 13
+      },
+      "identicalRequests": 1,
+      "requestsDifferingOnlyByClassifiedDifferences": 12,
+      "still500": 0,
+      "differences": {
+        "SAME-RECORD-ID": 0,
+        "ROW-ORDER-AMONG-TIES": 6422,
+        "STILL-500": 0,
+        "UNCLASSIFIED": 0
+      },
+      "unclassified": []
+    },
+    "monthly-income": {
+      "requests": 9,
+      "statuses": {
+        "200/200": 8,
+        "400/400": 1
+      },
+      "identicalRequests": 9,
+      "requestsDifferingOnlyByClassifiedDifferences": 0,
+      "still500": 0,
+      "differences": {
+        "SAME-RECORD-ID": 0,
+        "ROW-ORDER-AMONG-TIES": 0,
+        "STILL-500": 0,
+        "UNCLASSIFIED": 0
+      },
+      "unclassified": []
+    },
+    "expenses": {
+      "requests": 13,
+      "statuses": {
+        "200/200": 12,
+        "404/404": 1
+      },
+      "identicalRequests": 4,
+      "requestsDifferingOnlyByClassifiedDifferences": 9,
+      "still500": 0,
+      "differences": {
+        "SAME-RECORD-ID": 78,
+        "ROW-ORDER-AMONG-TIES": 0,
+        "STILL-500": 0,
+        "UNCLASSIFIED": 0
+      },
+      "unclassified": []
+    },
+    "expense-analysis": {
+      "requests": 8,
+      "statuses": {
+        "200/200": 8
+      },
+      "identicalRequests": 2,
+      "requestsDifferingOnlyByClassifiedDifferences": 6,
+      "still500": 0,
+      "differences": {
+        "SAME-RECORD-ID": 35,
+        "ROW-ORDER-AMONG-TIES": 0,
+        "STILL-500": 0,
+        "UNCLASSIFIED": 0
+      },
+      "unclassified": []
+    },
+    "maintenance-costs": {
+      "requests": 6,
+      "statuses": {
+        "200/200": 6
+      },
+      "identicalRequests": 4,
+      "requestsDifferingOnlyByClassifiedDifferences": 2,
+      "still500": 0,
+      "differences": {
+        "SAME-RECORD-ID": 6,
+        "ROW-ORDER-AMONG-TIES": 0,
+        "STILL-500": 0,
+        "UNCLASSIFIED": 0
+      },
+      "unclassified": []
+    },
+    "building-performance": {
+      "requests": 6,
+      "statuses": {
+        "200/200": 6
+      },
+      "identicalRequests": 0,
+      "requestsDifferingOnlyByClassifiedDifferences": 6,
+      "still500": 0,
+      "differences": {
+        "SAME-RECORD-ID": 12,
+        "ROW-ORDER-AMONG-TIES": 0,
+        "STILL-500": 0,
+        "UNCLASSIFIED": 0
+      },
+      "unclassified": []
+    },
+    "stock-valuation": {
+      "requests": 4,
+      "statuses": {
+        "200/200": 4
+      },
+      "identicalRequests": 0,
+      "requestsDifferingOnlyByClassifiedDifferences": 4,
+      "still500": 0,
+      "differences": {
+        "SAME-RECORD-ID": 53,
+        "ROW-ORDER-AMONG-TIES": 0,
+        "STILL-500": 0,
+        "UNCLASSIFIED": 0
+      },
+      "unclassified": []
+    }
+  },
+  "unclassifiedDifferences": 0,
+  "verdict": "EVERY-DIFFERENCE-CLASSIFIED"
+}

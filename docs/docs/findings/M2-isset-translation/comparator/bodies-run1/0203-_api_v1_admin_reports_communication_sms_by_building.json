@@ -1,0 +1,36 @@
+{
+ "route": "/api/v1/admin/reports/communication/sms-by-building",
+ "name": "communication/sms-by-building, whole fixture, building Afgooye Homes",
+ "left": {
+  "url": "/api/v1/admin/reports/communication/sms-by-building?from=2026-07-01&to=2026-11-30&buildingId=6b0323b5616ad62493fb7857",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rows": []
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/communication/sms-by-building?from=2026-07-01&to=2026-11-30&buildingId=cetgmdvv6s2hi923ngz6oefky",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rows": []
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

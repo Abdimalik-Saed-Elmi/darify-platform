@@ -1,0 +1,1036 @@
+{
+ "route": "/api/v1/admin/reports/account-statement",
+ "name": "account statement of Salaam Bank, whole fixture",
+ "left": {
+  "url": "/api/v1/admin/reports/account-statement?from=2026-07-01&to=2026-11-30&accountId=6afd5936cb73743928a01e0d",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "account": {
+     "id": "6afd5936cb73743928a01e0d",
+     "name": "Salaam Bank",
+     "type": "BANK",
+     "openingBalance": 15000,
+     "openingDate": "2026-07-28T09:00:00.000Z"
+    },
+    "openingBalance": 0,
+    "closingBalance": 19262.4,
+    "totalDebits": 12516.8,
+    "totalCredits": 31779.2,
+    "rows": [
+     {
+      "date": "2026-07-28T09:00:00.000Z",
+      "description": "Opening Balance",
+      "reference": "—",
+      "debit": 0,
+      "credit": 15000,
+      "balance": 15000
+     },
+     {
+      "date": "2026-11-18T07:52:31.632Z",
+      "description": "Payment RCP-2026-00003",
+      "reference": "6afd593fcb73743928a021bd",
+      "debit": 0,
+      "credit": 900,
+      "balance": 15900
+     },
+     {
+      "date": "2026-11-18T07:52:31.967Z",
+      "description": "Payment RCP-2026-00005",
+      "reference": "6afd593fcb73743928a021d1",
+      "debit": 0,
+      "credit": 960,
+      "balance": 16860
+     },
+     {
+      "date": "2026-11-18T07:52:32.990Z",
+      "description": "Payment RCP-2026-00010",
+      "reference": "6afd5940cb73743928a02203",
+      "debit": 0,
+      "credit": 720,
+      "balance": 17580
+     },
+     {
+      "date": "2026-11-18T07:52:33.835Z",
+      "description": "Payment RCP-2026-00015",
+      "reference": "6afd5941cb73743928a02235",
+      "debit": 0,
+      "credit": 1300,
+      "balance": 18880
+     },
+     {
+      "date": "2026-11-18T07:52:34.784Z",
+      "description": "Payment RCP-2026-00021",
+      "reference": "6afd5942cb73743928a02267",
+      "debit": 0,
+      "credit": 920,
+      "balance": 19800
+     },
+     {
+      "date": "2026-11-18T07:52:39.785Z",
+      "description": "Expense: Security guards — Hodan Towers",
+      "reference": "6afd5947cb73743928a02315",
+      "debit": 150,
+      "credit": 0,
+      "balance": 19650
+     },
+     {
+      "date": "2026-11-18T07:52:39.856Z",
+      "description": "Expense: Security guards — Bakara Plaza",
+      "reference": "6afd5947cb73743928a0231a",
+      "debit": 150,
+      "credit": 0,
+      "balance": 19500
+     },
+     {
+      "date": "2026-11-18T07:52:39.922Z",
+      "description": "Expense: Security guards — Waberi Heights",
+      "reference": "6afd5947cb73743928a0231f",
+      "debit": 150,
+      "credit": 0,
+      "balance": 19350
+     },
+     {
+      "date": "2026-11-18T07:52:41.832Z",
+      "description": "Transfer DEP-0001",
+      "reference": "6afd5949cb73743928a02350",
+      "debit": 0,
+      "credit": 1000,
+      "balance": 20350
+     },
+     {
+      "date": "2026-11-18T07:52:42.583Z",
+      "description": "Salary payment: Hassan Abdi Warsame",
+      "reference": "6afd594acb73743928a02357",
+      "debit": 500,
+      "credit": 0,
+      "balance": 19850
+     },
+     {
+      "date": "2026-11-18T07:52:42.853Z",
+      "description": "Salary payment: Sahra Mohamed Ali",
+      "reference": "6afd594acb73743928a0235d",
+      "debit": 400,
+      "credit": 0,
+      "balance": 19450
+     },
+     {
+      "date": "2026-11-18T07:52:42.989Z",
+      "description": "Salary payment: Ali Farah Jama",
+      "reference": "6afd594acb73743928a02363",
+      "debit": 200,
+      "credit": 0,
+      "balance": 19250
+     },
+     {
+      "date": "2026-11-18T07:52:43.239Z",
+      "description": "Salary payment: Maryan Abdi Yusuf",
+      "reference": "6afd594bcb73743928a02369",
+      "debit": 350,
+      "credit": 0,
+      "balance": 18900
+     },
+     {
+      "date": "2026-11-18T07:52:43.468Z",
+      "description": "Salary payment: Abdiqani Nur Mohamed",
+      "reference": "6afd594bcb73743928a0236f",
+      "debit": 180,
+      "credit": 0,
+      "balance": 18720
+     },
+     {
+      "date": "2026-11-18T07:52:55.035Z",
+      "description": "Payment RCP-2026-00031",
+      "reference": "6afd5957cb73743928a024f5",
+      "debit": 0,
+      "credit": 554.6,
+      "balance": 19274.6
+     },
+     {
+      "date": "2026-11-18T07:52:55.763Z",
+      "description": "Payment RCP-2026-00033",
+      "reference": "6afd5957cb73743928a02511",
+      "debit": 0,
+      "credit": 306,
+      "balance": 19580.6
+     },
+     {
+      "date": "2026-11-18T07:52:58.045Z",
+      "description": "Payment RCP-2026-00038",
+      "reference": "6afd595acb73743928a0254f",
+      "debit": 0,
+      "credit": 461.9,
+      "balance": 20042.5
+     },
+     {
+      "date": "2026-11-18T07:52:59.853Z",
+      "description": "Payment RCP-2026-00042",
+      "reference": "6afd595bcb73743928a02587",
+      "debit": 0,
+      "credit": 734.5,
+      "balance": 20777
+     },
+     {
+      "date": "2026-11-18T07:53:02.744Z",
+      "description": "Payment RCP-2026-00048",
+      "reference": "6afd595ecb73743928a025cb",
+      "debit": 0,
+      "credit": 553.2,
+      "balance": 21330.2
+     },
+     {
+      "date": "2026-11-18T07:53:07.610Z",
+      "description": "Payment RCP-2026-00059",
+      "reference": "6afd5963cb73743928a02655",
+      "debit": 0,
+      "credit": 800,
+      "balance": 22130.2
+     },
+     {
+      "date": "2026-11-18T07:53:12.048Z",
+      "description": "Bulk Utility Bill payment: Hamar Homes Electricity, Hodan Towers (2026-08-01 to 2026-08-31)",
+      "reference": "6afd5968cb73743928a026e1",
+      "debit": 882.6,
+      "credit": 0,
+      "balance": 21247.6
+     },
+     {
+      "date": "2026-11-18T07:53:12.117Z",
+      "description": "Bulk Utility Bill payment: Hamar Homes Water, Hodan Towers (2026-08-01 to 2026-08-31)",
+      "reference": "6afd5968cb73743928a026e6",
+      "debit": 127,
+      "credit": 0,
+      "balance": 21120.6
+     },
+     {
+      "date": "2026-11-18T07:53:12.196Z",
+      "description": "Bulk Utility Bill payment: Hamar Homes Waste Collection, Hodan Towers (2026-08-01 to 2026-08-31)",
+      "reference": "6afd5968cb73743928a026eb",
+      "debit": 40,
+      "credit": 0,
+      "balance": 21080.6
+     },
+     {
+      "date": "2026-11-18T07:53:12.266Z",
+      "description": "Bulk Utility Bill payment: Hamar Homes Electricity, Bakara Plaza (2026-08-01 to 2026-08-31)",
+      "reference": "6afd5968cb73743928a026f0",
+      "debit": 666,
+      "credit": 0,
+      "balance": 20414.6
+     },
+     {
+      "date": "2026-11-18T07:53:12.332Z",
+      "description": "Bulk Utility Bill payment: Hamar Homes Water, Bakara Plaza (2026-08-01 to 2026-08-31)",
+      "reference": "6afd5968cb73743928a026f5",
+      "debit": 39,
+      "credit": 0,
+      "balance": 20375.6
+     },
+     {
+      "date": "2026-11-18T07:53:12.402Z",
+      "description": "Bulk Utility Bill payment: Hamar Homes Waste Collection, Bakara Plaza (2026-08-01 to 2026-08-31)",
+      "reference": "6afd5968cb73743928a026fa",
+      "debit": 40,
+      "credit": 0,
+      "balance": 20335.6
+     },
+     {
+      "date": "2026-11-18T07:53:12.553Z",
+      "description": "Bulk Utility Bill payment: Hamar Homes Electricity, Waberi Heights (2026-08-01 to 2026-08-31)",
+      "reference": "6afd5968cb73743928a026ff",
+      "debit": 504.6,
+      "credit": 0,
+      "balance": 19831
+     },
+     {
+      "date": "2026-11-18T07:53:12.627Z",
+      "description": "Bulk Utility Bill payment: Hamar Homes Water, Waberi Heights (2026-08-01 to 2026-08-31)",
+      "reference": "6afd5968cb73743928a02704",
+      "debit": 67,
+      "credit": 0,
+      "balance": 19764
+     },
+     {
+      "date": "2026-11-18T07:53:12.699Z",
+      "description": "Bulk Utility Bill payment: Hamar Homes Waste Collection, Waberi Heights (2026-08-01 to 2026-08-31)",
+      "reference": "6afd5968cb73743928a02709",
+      "debit": 40,
+      "credit": 0,
+      "balance": 19724
+     },
+     {
+      "date": "2026-11-18T07:53:12.833Z",
+      "description": "Expense: Security guards — Hodan Towers",
+      "reference": "6afd5968cb73743928a02715",
+      "debit": 150,
+      "credit": 0,
+      "balance": 19574
+     },
+     {
+      "date": "2026-11-18T07:53:12.882Z",
+      "description": "Expense: Security guards — Bakara Plaza",
+      "reference": "6afd5968cb73743928a0271a",
+      "debit": 150,
+      "credit": 0,
+      "balance": 19424
+     },
+     {
+      "date": "2026-11-18T07:53:12.935Z",
+      "description": "Expense: Security guards — Waberi Heights",
+      "reference": "6afd5968cb73743928a0271f",
+      "debit": 150,
+      "credit": 0,
+      "balance": 19274
+     },
+     {
+      "date": "2026-11-18T07:53:14.589Z",
+      "description": "Owner invoice payment OSR-2026-0005 (OSC-2026-0005)",
+      "reference": "6afd596acb73743928a02782",
+      "debit": 0,
+      "credit": 120,
+      "balance": 19394
+     },
+     {
+      "date": "2026-11-18T07:53:14.747Z",
+      "description": "Owner Payout: Abdirahman Warsame Ali",
+      "reference": "6afd596acb73743928a02787",
+      "debit": 1000,
+      "credit": 0,
+      "balance": 18394
+     },
+     {
+      "date": "2026-11-18T07:53:15.119Z",
+      "description": "Transfer DEP-0002",
+      "reference": "6afd596bcb73743928a02791",
+      "debit": 0,
+      "credit": 1500,
+      "balance": 19894
+     },
+     {
+      "date": "2026-11-18T07:53:15.556Z",
+      "description": "Salary payment: Hassan Abdi Warsame",
+      "reference": "6afd596bcb73743928a02798",
+      "debit": 500,
+      "credit": 0,
+      "balance": 19394
+     },
+     {
+      "date": "2026-11-18T07:53:15.731Z",
+      "description": "Salary payment: Sahra Mohamed Ali",
+      "reference": "6afd596bcb73743928a0279e",
+      "debit": 400,
+      "credit": 0,
+      "balance": 18994
+     },
+     {
+      "date": "2026-11-18T07:53:15.983Z",
+      "description": "Salary payment: Ali Farah Jama",
+      "reference": "6afd596bcb73743928a027a4",
+      "debit": 100,
+      "credit": 0,
+      "balance": 18894
+     },
+     {
+      "date": "2026-11-18T07:53:16.233Z",
+      "description": "Salary payment: Maryan Abdi Yusuf",
+      "reference": "6afd596ccb73743928a027ad",
+      "debit": 350,
+      "credit": 0,
+      "balance": 18544
+     },
+     {
+      "date": "2026-11-18T07:53:16.568Z",
+      "description": "Salary payment: Abdiqani Nur Mohamed",
+      "reference": "6afd596ccb73743928a027b3",
+      "debit": 180,
+      "credit": 0,
+      "balance": 18364
+     },
+     {
+      "date": "2026-11-18T07:53:29.270Z",
+      "description": "Payment RCP-2026-00063",
+      "reference": "6afd5979cb73743928a02917",
+      "debit": 0,
+      "credit": 307.4,
+      "balance": 18671.4
+     },
+     {
+      "date": "2026-11-18T07:53:29.746Z",
+      "description": "Payment RCP-2026-00064",
+      "reference": "6afd5979cb73743928a02925",
+      "debit": 0,
+      "credit": 617.7,
+      "balance": 19289.1
+     },
+     {
+      "date": "2026-11-18T07:53:32.254Z",
+      "description": "Payment RCP-2026-00068",
+      "reference": "6afd597ccb73743928a0295b",
+      "debit": 0,
+      "credit": 466.2,
+      "balance": 19755.3
+     },
+     {
+      "date": "2026-11-18T07:53:35.350Z",
+      "description": "Payment RCP-2026-00074",
+      "reference": "6afd597fcb73743928a029ab",
+      "debit": 0,
+      "credit": 738.8,
+      "balance": 20494.1
+     },
+     {
+      "date": "2026-11-18T07:53:37.943Z",
+      "description": "Payment RCP-2026-00078",
+      "reference": "6afd5981cb73743928a029d8",
+      "debit": 0,
+      "credit": 557.5,
+      "balance": 21051.6
+     },
+     {
+      "date": "2026-11-18T07:53:44.708Z",
+      "description": "Payment RCP-2026-00089",
+      "reference": "6afd5988cb73743928a02a6a",
+      "debit": 0,
+      "credit": 546.4,
+      "balance": 21598
+     },
+     {
+      "date": "2026-11-18T07:53:49.231Z",
+      "description": "Bulk Utility Bill payment: Hamar Homes Electricity, Hodan Towers (2026-09-01 to 2026-09-30)",
+      "reference": "6afd598dcb73743928a02afa",
+      "debit": 1017.6,
+      "credit": 0,
+      "balance": 20580.4
+     },
+     {
+      "date": "2026-11-18T07:53:49.296Z",
+      "description": "Bulk Utility Bill payment: Hamar Homes Water, Hodan Towers (2026-09-01 to 2026-09-30)",
+      "reference": "6afd598dcb73743928a02aff",
+      "debit": 153,
+      "credit": 0,
+      "balance": 20427.4
+     },
+     {
+      "date": "2026-11-18T07:53:49.432Z",
+      "description": "Expense: Security guards — Hodan Towers",
+      "reference": "6afd598dcb73743928a02b0c",
+      "debit": 150,
+      "credit": 0,
+      "balance": 20277.4
+     },
+     {
+      "date": "2026-11-18T07:53:49.480Z",
+      "description": "Expense: Security guards — Bakara Plaza",
+      "reference": "6afd598dcb73743928a02b11",
+      "debit": 150,
+      "credit": 0,
+      "balance": 20127.4
+     },
+     {
+      "date": "2026-11-18T07:53:49.527Z",
+      "description": "Expense: Security guards — Waberi Heights",
+      "reference": "6afd598dcb73743928a02b16",
+      "debit": 150,
+      "credit": 0,
+      "balance": 19977.4
+     },
+     {
+      "date": "2026-11-18T07:53:50.532Z",
+      "description": "Owner invoice payment OSR-2026-0008 (OSC-2026-0010)",
+      "reference": "6afd598ecb73743928a02b6f",
+      "debit": 0,
+      "credit": 110,
+      "balance": 20087.4
+     },
+     {
+      "date": "2026-11-18T07:53:50.582Z",
+      "description": "Owner Payout: Abdirahman Warsame Ali",
+      "reference": "6afd598ecb73743928a02b74",
+      "debit": 1200,
+      "credit": 0,
+      "balance": 18887.4
+     },
+     {
+      "date": "2026-11-18T07:53:50.660Z",
+      "description": "Owner Payout: Khadija Abdullahi Farah",
+      "reference": "6afd598ecb73743928a02b7e",
+      "debit": 600,
+      "credit": 0,
+      "balance": 18287.4
+     },
+     {
+      "date": "2026-11-18T07:53:51.297Z",
+      "description": "Salary payment: Hassan Abdi Warsame",
+      "reference": "6afd598fcb73743928a02b8f",
+      "debit": 500,
+      "credit": 0,
+      "balance": 17787.4
+     },
+     {
+      "date": "2026-11-18T07:53:51.354Z",
+      "description": "Salary payment: Sahra Mohamed Ali",
+      "reference": "6afd598fcb73743928a02b95",
+      "debit": 400,
+      "credit": 0,
+      "balance": 17387.4
+     },
+     {
+      "date": "2026-11-18T07:53:51.412Z",
+      "description": "Salary payment: Ali Farah Jama",
+      "reference": "6afd598fcb73743928a02b9b",
+      "debit": 200,
+      "credit": 0,
+      "balance": 17187.4
+     },
+     {
+      "date": "2026-11-18T07:53:51.470Z",
+      "description": "Salary payment: Maryan Abdi Yusuf",
+      "reference": "6afd598fcb73743928a02ba1",
+      "debit": 350,
+      "credit": 0,
+      "balance": 16837.4
+     },
+     {
+      "date": "2026-11-18T07:53:51.529Z",
+      "description": "Salary payment: Abdiqani Nur Mohamed",
+      "reference": "6afd598fcb73743928a02ba7",
+      "debit": 180,
+      "credit": 0,
+      "balance": 16657.4
+     },
+     {
+      "date": "2026-11-22T17:29:06.664Z",
+      "description": "Payment RCP-2026-00090",
+      "reference": "6b032662616ad62493fb7896",
+      "debit": 0,
+      "credit": 2605,
+      "balance": 19262.4
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/account-statement?from=2026-07-01&to=2026-11-30&accountId=cddvbl36uidyv6dafln3cixs7",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "account": {
+     "id": "cddvbl36uidyv6dafln3cixs7",
+     "name": "Salaam Bank",
+     "type": "BANK",
+     "openingBalance": 15000,
+     "openingDate": "2026-07-28T09:00:00.000Z"
+    },
+    "openingBalance": 0,
+    "closingBalance": 19262.4,
+    "totalDebits": 12516.8,
+    "totalCredits": 31779.2,
+    "rows": [
+     {
+      "date": "2026-07-28T09:00:00.000Z",
+      "description": "Opening Balance",
+      "reference": "—",
+      "debit": 0,
+      "credit": 15000,
+      "balance": 15000
+     },
+     {
+      "date": "2026-11-18T07:52:31.632Z",
+      "description": "Payment RCP-2026-00003",
+      "reference": "6afd593fcb73743928a021bd",
+      "debit": 0,
+      "credit": 900,
+      "balance": 15900
+     },
+     {
+      "date": "2026-11-18T07:52:31.967Z",
+      "description": "Payment RCP-2026-00005",
+      "reference": "6afd593fcb73743928a021d1",
+      "debit": 0,
+      "credit": 960,
+      "balance": 16860
+     },
+     {
+      "date": "2026-11-18T07:52:32.990Z",
+      "description": "Payment RCP-2026-00010",
+      "reference": "6afd5940cb73743928a02203",
+      "debit": 0,
+      "credit": 720,
+      "balance": 17580
+     },
+     {
+      "date": "2026-11-18T07:52:33.835Z",
+      "description": "Payment RCP-2026-00015",
+      "reference": "6afd5941cb73743928a02235",
+      "debit": 0,
+      "credit": 1300,
+      "balance": 18880
+     },
+     {
+      "date": "2026-11-18T07:52:34.784Z",
+      "description": "Payment RCP-2026-00021",
+      "reference": "6afd5942cb73743928a02267",
+      "debit": 0,
+      "credit": 920,
+      "balance": 19800
+     },
+     {
+      "date": "2026-11-18T07:52:39.785Z",
+      "description": "Expense: Security guards — Hodan Towers",
+      "reference": "6afd5947cb73743928a02315",
+      "debit": 150,
+      "credit": 0,
+      "balance": 19650
+     },
+     {
+      "date": "2026-11-18T07:52:39.856Z",
+      "description": "Expense: Security guards — Bakara Plaza",
+      "reference": "6afd5947cb73743928a0231a",
+      "debit": 150,
+      "credit": 0,
+      "balance": 19500
+     },
+     {
+      "date": "2026-11-18T07:52:39.922Z",
+      "description": "Expense: Security guards — Waberi Heights",
+      "reference": "6afd5947cb73743928a0231f",
+      "debit": 150,
+      "credit": 0,
+      "balance": 19350
+     },
+     {
+      "date": "2026-11-18T07:52:41.832Z",
+      "description": "Transfer DEP-0001",
+      "reference": "6afd5949cb73743928a02350",
+      "debit": 0,
+      "credit": 1000,
+      "balance": 20350
+     },
+     {
+      "date": "2026-11-18T07:52:42.583Z",
+      "description": "Salary payment: Hassan Abdi Warsame",
+      "reference": "6afd594acb73743928a02357",
+      "debit": 500,
+      "credit": 0,
+      "balance": 19850
+     },
+     {
+      "date": "2026-11-18T07:52:42.853Z",
+      "description": "Salary payment: Sahra Mohamed Ali",
+      "reference": "6afd594acb73743928a0235d",
+      "debit": 400,
+      "credit": 0,
+      "balance": 19450
+     },
+     {
+      "date": "2026-11-18T07:52:42.989Z",
+      "description": "Salary payment: Ali Farah Jama",
+      "reference": "6afd594acb73743928a02363",
+      "debit": 200,
+      "credit": 0,
+      "balance": 19250
+     },
+     {
+      "date": "2026-11-18T07:52:43.239Z",
+      "description": "Salary payment: Maryan Abdi Yusuf",
+      "reference": "6afd594bcb73743928a02369",
+      "debit": 350,
+      "credit": 0,
+      "balance": 18900
+     },
+     {
+      "date": "2026-11-18T07:52:43.468Z",
+      "description": "Salary payment: Abdiqani Nur Mohamed",
+      "reference": "6afd594bcb73743928a0236f",
+      "debit": 180,
+      "credit": 0,
+      "balance": 18720
+     },
+     {
+      "date": "2026-11-18T07:52:55.035Z",
+      "description": "Payment RCP-2026-00031",
+      "reference": "6afd5957cb73743928a024f5",
+      "debit": 0,
+      "credit": 554.6,
+      "balance": 19274.6
+     },
+     {
+      "date": "2026-11-18T07:52:55.763Z",
+      "description": "Payment RCP-2026-00033",
+      "reference": "6afd5957cb73743928a02511",
+      "debit": 0,
+      "credit": 306,
+      "balance": 19580.6
+     },
+     {
+      "date": "2026-11-18T07:52:58.045Z",
+      "description": "Payment RCP-2026-00038",
+      "reference": "6afd595acb73743928a0254f",
+      "debit": 0,
+      "credit": 461.9,
+      "balance": 20042.5
+     },
+     {
+      "date": "2026-11-18T07:52:59.853Z",
+      "description": "Payment RCP-2026-00042",
+      "reference": "6afd595bcb73743928a02587",
+      "debit": 0,
+      "credit": 734.5,
+      "balance": 20777
+     },
+     {
+      "date": "2026-11-18T07:53:02.744Z",
+      "description": "Payment RCP-2026-00048",
+      "reference": "6afd595ecb73743928a025cb",
+      "debit": 0,
+      "credit": 553.2,
+      "balance": 21330.2
+     },
+     {
+      "date": "2026-11-18T07:53:07.610Z",
+      "description": "Payment RCP-2026-00059",
+      "reference": "6afd5963cb73743928a02655",
+      "debit": 0,
+      "credit": 800,
+      "balance": 22130.2
+     },
+     {
+      "date": "2026-11-18T07:53:12.048Z",
+      "description": "Bulk Utility Bill payment: Hamar Homes Electricity, Hodan Towers (2026-08-01 to 2026-08-31)",
+      "reference": "6afd5968cb73743928a026e1",
+      "debit": 882.6,
+      "credit": 0,
+      "balance": 21247.6
+     },
+     {
+      "date": "2026-11-18T07:53:12.117Z",
+      "description": "Bulk Utility Bill payment: Hamar Homes Water, Hodan Towers (2026-08-01 to 2026-08-31)",
+      "reference": "6afd5968cb73743928a026e6",
+      "debit": 127,
+      "credit": 0,
+      "balance": 21120.6
+     },
+     {
+      "date": "2026-11-18T07:53:12.196Z",
+      "description": "Bulk Utility Bill payment: Hamar Homes Waste Collection, Hodan Towers (2026-08-01 to 2026-08-31)",
+      "reference": "6afd5968cb73743928a026eb",
+      "debit": 40,
+      "credit": 0,
+      "balance": 21080.6
+     },
+     {
+      "date": "2026-11-18T07:53:12.266Z",
+      "description": "Bulk Utility Bill payment: Hamar Homes Electricity, Bakara Plaza (2026-08-01 to 2026-08-31)",
+      "reference": "6afd5968cb73743928a026f0",
+      "debit": 666,
+      "credit": 0,
+      "balance": 20414.6
+     },
+     {
+      "date": "2026-11-18T07:53:12.332Z",
+      "description": "Bulk Utility Bill payment: Hamar Homes Water, Bakara Plaza (2026-08-01 to 2026-08-31)",
+      "reference": "6afd5968cb73743928a026f5",
+      "debit": 39,
+      "credit": 0,
+      "balance": 20375.6
+     },
+     {
+      "date": "2026-11-18T07:53:12.402Z",
+      "description": "Bulk Utility Bill payment: Hamar Homes Waste Collection, Bakara Plaza (2026-08-01 to 2026-08-31)",
+      "reference": "6afd5968cb73743928a026fa",
+      "debit": 40,
+      "credit": 0,
+      "balance": 20335.6
+     },
+     {
+      "date": "2026-11-18T07:53:12.553Z",
+      "description": "Bulk Utility Bill payment: Hamar Homes Electricity, Waberi Heights (2026-08-01 to 2026-08-31)",
+      "reference": "6afd5968cb73743928a026ff",
+      "debit": 504.6,
+      "credit": 0,
+      "balance": 19831
+     },
+     {
+      "date": "2026-11-18T07:53:12.627Z",
+      "description": "Bulk Utility Bill payment: Hamar Homes Water, Waberi Heights (2026-08-01 to 2026-08-31)",
+      "reference": "6afd5968cb73743928a02704",
+      "debit": 67,
+      "credit": 0,
+      "balance": 19764
+     },
+     {
+      "date": "2026-11-18T07:53:12.699Z",
+      "description": "Bulk Utility Bill payment: Hamar Homes Waste Collection, Waberi Heights (2026-08-01 to 2026-08-31)",
+      "reference": "6afd5968cb73743928a02709",
+      "debit": 40,
+      "credit": 0,
+      "balance": 19724
+     },
+     {
+      "date": "2026-11-18T07:53:12.833Z",
+      "description": "Expense: Security guards — Hodan Towers",
+      "reference": "6afd5968cb73743928a02715",
+      "debit": 150,
+      "credit": 0,
+      "balance": 19574
+     },
+     {
+      "date": "2026-11-18T07:53:12.882Z",
+      "description": "Expense: Security guards — Bakara Plaza",
+      "reference": "6afd5968cb73743928a0271a",
+      "debit": 150,
+      "credit": 0,
+      "balance": 19424
+     },
+     {
+      "date": "2026-11-18T07:53:12.935Z",
+      "description": "Expense: Security guards — Waberi Heights",
+      "reference": "6afd5968cb73743928a0271f",
+      "debit": 150,
+      "credit": 0,
+      "balance": 19274
+     },
+     {
+      "date": "2026-11-18T07:53:14.589Z",
+      "description": "Owner invoice payment OSR-2026-0005 (OSC-2026-0005)",
+      "reference": "6afd596acb73743928a02782",
+      "debit": 0,
+      "credit": 120,
+      "balance": 19394
+     },
+     {
+      "date": "2026-11-18T07:53:14.747Z",
+      "description": "Owner Payout: Abdirahman Warsame Ali",
+      "reference": "6afd596acb73743928a02787",
+      "debit": 1000,
+      "credit": 0,
+      "balance": 18394
+     },
+     {
+      "date": "2026-11-18T07:53:15.119Z",
+      "description": "Transfer DEP-0002",
+      "reference": "6afd596bcb73743928a02791",
+      "debit": 0,
+      "credit": 1500,
+      "balance": 19894
+     },
+     {
+      "date": "2026-11-18T07:53:15.556Z",
+      "description": "Salary payment: Hassan Abdi Warsame",
+      "reference": "6afd596bcb73743928a02798",
+      "debit": 500,
+      "credit": 0,
+      "balance": 19394
+     },
+     {
+      "date": "2026-11-18T07:53:15.731Z",
+      "description": "Salary payment: Sahra Mohamed Ali",
+      "reference": "6afd596bcb73743928a0279e",
+      "debit": 400,
+      "credit": 0,
+      "balance": 18994
+     },
+     {
+      "date": "2026-11-18T07:53:15.983Z",
+      "description": "Salary payment: Ali Farah Jama",
+      "reference": "6afd596bcb73743928a027a4",
+      "debit": 100,
+      "credit": 0,
+      "balance": 18894
+     },
+     {
+      "date": "2026-11-18T07:53:16.233Z",
+      "description": "Salary payment: Maryan Abdi Yusuf",
+      "reference": "6afd596ccb73743928a027ad",
+      "debit": 350,
+      "credit": 0,
+      "balance": 18544
+     },
+     {
+      "date": "2026-11-18T07:53:16.568Z",
+      "description": "Salary payment: Abdiqani Nur Mohamed",
+      "reference": "6afd596ccb73743928a027b3",
+      "debit": 180,
+      "credit": 0,
+      "balance": 18364
+     },
+     {
+      "date": "2026-11-18T07:53:29.270Z",
+      "description": "Payment RCP-2026-00063",
+      "reference": "6afd5979cb73743928a02917",
+      "debit": 0,
+      "credit": 307.4,
+      "balance": 18671.4
+     },
+     {
+      "date": "2026-11-18T07:53:29.746Z",
+      "description": "Payment RCP-2026-00064",
+      "reference": "6afd5979cb73743928a02925",
+      "debit": 0,
+      "credit": 617.7,
+      "balance": 19289.1
+     },
+     {
+      "date": "2026-11-18T07:53:32.254Z",
+      "description": "Payment RCP-2026-00068",
+      "reference": "6afd597ccb73743928a0295b",
+      "debit": 0,
+      "credit": 466.2,
+      "balance": 19755.3
+     },
+     {
+      "date": "2026-11-18T07:53:35.350Z",
+      "description": "Payment RCP-2026-00074",
+      "reference": "6afd597fcb73743928a029ab",
+      "debit": 0,
+      "credit": 738.8,
+      "balance": 20494.1
+     },
+     {
+      "date": "2026-11-18T07:53:37.943Z",
+      "description": "Payment RCP-2026-00078",
+      "reference": "6afd5981cb73743928a029d8",
+      "debit": 0,
+      "credit": 557.5,
+      "balance": 21051.6
+     },
+     {
+      "date": "2026-11-18T07:53:44.708Z",
+      "description": "Payment RCP-2026-00089",
+      "reference": "6afd5988cb73743928a02a6a",
+      "debit": 0,
+      "credit": 546.4,
+      "balance": 21598
+     },
+     {
+      "date": "2026-11-18T07:53:49.231Z",
+      "description": "Bulk Utility Bill payment: Hamar Homes Electricity, Hodan Towers (2026-09-01 to 2026-09-30)",
+      "reference": "6afd598dcb73743928a02afa",
+      "debit": 1017.6,
+      "credit": 0,
+      "balance": 20580.4
+     },
+     {
+      "date": "2026-11-18T07:53:49.296Z",
+      "description": "Bulk Utility Bill payment: Hamar Homes Water, Hodan Towers (2026-09-01 to 2026-09-30)",
+      "reference": "6afd598dcb73743928a02aff",
+      "debit": 153,
+      "credit": 0,
+      "balance": 20427.4
+     },
+     {
+      "date": "2026-11-18T07:53:49.432Z",
+      "description": "Expense: Security guards — Hodan Towers",
+      "reference": "6afd598dcb73743928a02b0c",
+      "debit": 150,
+      "credit": 0,
+      "balance": 20277.4
+     },
+     {
+      "date": "2026-11-18T07:53:49.480Z",
+      "description": "Expense: Security guards — Bakara Plaza",
+      "reference": "6afd598dcb73743928a02b11",
+      "debit": 150,
+      "credit": 0,
+      "balance": 20127.4
+     },
+     {
+      "date": "2026-11-18T07:53:49.527Z",
+      "description": "Expense: Security guards — Waberi Heights",
+      "reference": "6afd598dcb73743928a02b16",
+      "debit": 150,
+      "credit": 0,
+      "balance": 19977.4
+     },
+     {
+      "date": "2026-11-18T07:53:50.532Z",
+      "description": "Owner invoice payment OSR-2026-0008 (OSC-2026-0010)",
+      "reference": "6afd598ecb73743928a02b6f",
+      "debit": 0,
+      "credit": 110,
+      "balance": 20087.4
+     },
+     {
+      "date": "2026-11-18T07:53:50.582Z",
+      "description": "Owner Payout: Abdirahman Warsame Ali",
+      "reference": "6afd598ecb73743928a02b74",
+      "debit": 1200,
+      "credit": 0,
+      "balance": 18887.4
+     },
+     {
+      "date": "2026-11-18T07:53:50.660Z",
+      "description": "Owner Payout: Khadija Abdullahi Farah",
+      "reference": "6afd598ecb73743928a02b7e",
+      "debit": 600,
+      "credit": 0,
+      "balance": 18287.4
+     },
+     {
+      "date": "2026-11-18T07:53:51.297Z",
+      "description": "Salary payment: Hassan Abdi Warsame",
+      "reference": "6afd598fcb73743928a02b8f",
+      "debit": 500,
+      "credit": 0,
+      "balance": 17787.4
+     },
+     {
+      "date": "2026-11-18T07:53:51.354Z",
+      "description": "Salary payment: Sahra Mohamed Ali",
+      "reference": "6afd598fcb73743928a02b95",
+      "debit": 400,
+      "credit": 0,
+      "balance": 17387.4
+     },
+     {
+      "date": "2026-11-18T07:53:51.412Z",
+      "description": "Salary payment: Ali Farah Jama",
+      "reference": "6afd598fcb73743928a02b9b",
+      "debit": 200,
+      "credit": 0,
+      "balance": 17187.4
+     },
+     {
+      "date": "2026-11-18T07:53:51.470Z",
+      "description": "Salary payment: Maryan Abdi Yusuf",
+      "reference": "6afd598fcb73743928a02ba1",
+      "debit": 350,
+      "credit": 0,
+      "balance": 16837.4
+     },
+     {
+      "date": "2026-11-18T07:53:51.529Z",
+      "description": "Salary payment: Abdiqani Nur Mohamed",
+      "reference": "6afd598fcb73743928a02ba7",
+      "debit": 180,
+      "credit": 0,
+      "balance": 16657.4
+     },
+     {
+      "date": "2026-11-22T17:29:06.664Z",
+      "description": "Payment RCP-2026-00090",
+      "reference": "6b032662616ad62493fb7896",
+      "debit": 0,
+      "credit": 2605,
+      "balance": 19262.4
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

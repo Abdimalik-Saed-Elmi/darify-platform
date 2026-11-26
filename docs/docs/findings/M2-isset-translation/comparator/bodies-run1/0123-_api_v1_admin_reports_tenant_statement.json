@@ -1,0 +1,150 @@
+{
+ "route": "/api/v1/admin/reports/tenant-statement",
+ "name": "tenant statement of tenant 6afd593bcb73743928a0201b",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a0201b",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593bcb73743928a0201b",
+     "displayName": "Abdirashid Omar Warsame"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 2208.5,
+    "totalCredit": 2208.5,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000013",
+      "debit": 960,
+      "credit": 0,
+      "balance": 960
+     },
+     {
+      "date": "2026-08-03T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00013",
+      "debit": 0,
+      "credit": 960,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000041",
+      "debit": 622.1,
+      "credit": 0,
+      "balance": 622.1
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000073",
+      "debit": 626.4,
+      "credit": 0,
+      "balance": 1248.5
+     },
+     {
+      "date": "2026-10-03T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00072",
+      "debit": 0,
+      "credit": 626.4,
+      "balance": 622.1
+     },
+     {
+      "date": "2026-10-04T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00071",
+      "debit": 0,
+      "credit": 622.1,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=c220jy4j1ve63qntuu5cxb7hx",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "c220jy4j1ve63qntuu5cxb7hx",
+     "displayName": "Abdirashid Omar Warsame"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 2208.5,
+    "totalCredit": 2208.5,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000013",
+      "debit": 960,
+      "credit": 0,
+      "balance": 960
+     },
+     {
+      "date": "2026-08-03T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00013",
+      "debit": 0,
+      "credit": 960,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000041",
+      "debit": 622.1,
+      "credit": 0,
+      "balance": 622.1
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000073",
+      "debit": 626.4,
+      "credit": 0,
+      "balance": 1248.5
+     },
+     {
+      "date": "2026-10-03T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00072",
+      "debit": 0,
+      "credit": 626.4,
+      "balance": 622.1
+     },
+     {
+      "date": "2026-10-04T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00071",
+      "debit": 0,
+      "credit": 622.1,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

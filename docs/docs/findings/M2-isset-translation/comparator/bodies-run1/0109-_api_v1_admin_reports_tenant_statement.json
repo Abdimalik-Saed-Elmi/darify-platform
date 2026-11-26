@@ -1,0 +1,150 @@
+{
+ "route": "/api/v1/admin/reports/tenant-statement",
+ "name": "tenant statement of tenant 6afd593acb73743928a01fab",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593acb73743928a01fab",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593acb73743928a01fab",
+     "displayName": "Bashir Mohamed Yusuf"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 2188,
+    "totalCredit": 2188,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000006",
+      "debit": 1000,
+      "credit": 0,
+      "balance": 1000
+     },
+     {
+      "date": "2026-08-08T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00006",
+      "debit": 0,
+      "credit": 1000,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000034",
+      "debit": 592.6,
+      "credit": 0,
+      "balance": 592.6
+     },
+     {
+      "date": "2026-09-08T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00034",
+      "debit": 0,
+      "credit": 592.6,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000066",
+      "debit": 595.4,
+      "credit": 0,
+      "balance": 595.4
+     },
+     {
+      "date": "2026-10-08T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00065",
+      "debit": 0,
+      "credit": 595.4,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=cryvp40qqcwx14rh87v3gqh15",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "cryvp40qqcwx14rh87v3gqh15",
+     "displayName": "Bashir Mohamed Yusuf"
+    },
+    "openingBalance": 0,
+    "closingBalance": 0,
+    "totalDebit": 2188,
+    "totalCredit": 2188,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000006",
+      "debit": 1000,
+      "credit": 0,
+      "balance": 1000
+     },
+     {
+      "date": "2026-08-08T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00006",
+      "debit": 0,
+      "credit": 1000,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000034",
+      "debit": 592.6,
+      "credit": 0,
+      "balance": 592.6
+     },
+     {
+      "date": "2026-09-08T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00034",
+      "debit": 0,
+      "credit": 592.6,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000066",
+      "debit": 595.4,
+      "credit": 0,
+      "balance": 595.4
+     },
+     {
+      "date": "2026-10-08T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00065",
+      "debit": 0,
+      "credit": 595.4,
+      "balance": 0
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

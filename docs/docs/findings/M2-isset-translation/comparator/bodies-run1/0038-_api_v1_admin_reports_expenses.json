@@ -1,0 +1,256 @@
+{
+ "route": "/api/v1/admin/reports/expenses",
+ "name": "expenses, whole fixture, building Hodan Towers",
+ "left": {
+  "url": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2e",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "grandTotal": 795,
+    "byCategory": [
+     {
+      "categoryId": "6afd5936cb73743928a01e24",
+      "categoryName": "Security",
+      "total": 450
+     },
+     {
+      "categoryId": "6afd5936cb73743928a01e26",
+      "categoryName": "Cleaning",
+      "total": 180
+     },
+     {
+      "categoryId": "6afd5936cb73743928a01e0a",
+      "categoryName": "Repairs & Maintenance",
+      "total": 120
+     },
+     {
+      "categoryId": "6afd5936cb73743928a01e0b",
+      "categoryName": "Office",
+      "total": 45
+     }
+    ],
+    "byDate": [
+     {
+      "month": "2026-07",
+      "total": 0
+     },
+     {
+      "month": "2026-08",
+      "total": 0
+     },
+     {
+      "month": "2026-09",
+      "total": 0
+     },
+     {
+      "month": "2026-10",
+      "total": 0
+     },
+     {
+      "month": "2026-11",
+      "total": 795
+     }
+    ],
+    "rows": [
+     {
+      "id": "6afd598dcb73743928a02b20",
+      "title": "Stairwell cleaning",
+      "category": "Cleaning",
+      "building": "Hodan Towers",
+      "amount": 60,
+      "date": "2026-11-18T07:53:49.607Z"
+     },
+     {
+      "id": "6afd598dcb73743928a02b0c",
+      "title": "Security guards — Hodan Towers",
+      "category": "Security",
+      "building": "Hodan Towers",
+      "amount": 150,
+      "date": "2026-11-18T07:53:49.420Z"
+     },
+     {
+      "id": "6afd5969cb73743928a02729",
+      "title": "Stairwell cleaning",
+      "category": "Cleaning",
+      "building": "Hodan Towers",
+      "amount": 60,
+      "date": "2026-11-18T07:53:13.024Z"
+     },
+     {
+      "id": "6afd5968cb73743928a02715",
+      "title": "Security guards — Hodan Towers",
+      "category": "Security",
+      "building": "Hodan Towers",
+      "amount": 150,
+      "date": "2026-11-18T07:53:12.821Z"
+     },
+     {
+      "id": "6afd5968cb73743928a0270f",
+      "title": "Plumber — bathroom pipe repair, Unit 201",
+      "category": "Repairs & Maintenance",
+      "building": "Hodan Towers",
+      "amount": 120,
+      "date": "2026-11-18T07:53:12.747Z"
+     },
+     {
+      "id": "6afd5948cb73743928a0232e",
+      "title": "Office stationery and printer paper",
+      "category": "Office",
+      "building": "Hodan Towers",
+      "amount": 45,
+      "date": "2026-11-18T07:52:40.375Z"
+     },
+     {
+      "id": "6afd5948cb73743928a02329",
+      "title": "Stairwell cleaning",
+      "category": "Cleaning",
+      "building": "Hodan Towers",
+      "amount": 60,
+      "date": "2026-11-18T07:52:40.043Z"
+     },
+     {
+      "id": "6afd5947cb73743928a02315",
+      "title": "Security guards — Hodan Towers",
+      "category": "Security",
+      "building": "Hodan Towers",
+      "amount": 150,
+      "date": "2026-11-18T07:52:39.769Z"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "grandTotal": 795,
+    "byCategory": [
+     {
+      "categoryId": "c0b6rqlvug0eatarioggpfpen",
+      "categoryName": "Security",
+      "total": 450
+     },
+     {
+      "categoryId": "cjsifn97a03gzx81h8g5u90sp",
+      "categoryName": "Cleaning",
+      "total": 180
+     },
+     {
+      "categoryId": "cgeo13xtz21d1pmrd68h0wwsd",
+      "categoryName": "Repairs & Maintenance",
+      "total": 120
+     },
+     {
+      "categoryId": "czdu4tuh657mnmsgyqg4wu20u",
+      "categoryName": "Office",
+      "total": 45
+     }
+    ],
+    "byDate": [
+     {
+      "month": "2026-07",
+      "total": 0
+     },
+     {
+      "month": "2026-08",
+      "total": 0
+     },
+     {
+      "month": "2026-09",
+      "total": 0
+     },
+     {
+      "month": "2026-10",
+      "total": 0
+     },
+     {
+      "month": "2026-11",
+      "total": 795
+     }
+    ],
+    "rows": [
+     {
+      "id": "c6toa611edrtn6q2tq7898by9",
+      "title": "Stairwell cleaning",
+      "category": "Cleaning",
+      "building": "Hodan Towers",
+      "amount": 60,
+      "date": "2026-11-18T07:53:49.607Z"
+     },
+     {
+      "id": "cvjfngi8ks885q62r8i6cc226",
+      "title": "Security guards — Hodan Towers",
+      "category": "Security",
+      "building": "Hodan Towers",
+      "amount": 150,
+      "date": "2026-11-18T07:53:49.420Z"
+     },
+     {
+      "id": "clbnc0n5j7q932fzsrqgyhbqv",
+      "title": "Stairwell cleaning",
+      "category": "Cleaning",
+      "building": "Hodan Towers",
+      "amount": 60,
+      "date": "2026-11-18T07:53:13.024Z"
+     },
+     {
+      "id": "cx53elvif2bukmwq8dz6gr1gu",
+      "title": "Security guards — Hodan Towers",
+      "category": "Security",
+      "building": "Hodan Towers",
+      "amount": 150,
+      "date": "2026-11-18T07:53:12.821Z"
+     },
+     {
+      "id": "cci1ol63vyxz76kjsqc14egtu",
+      "title": "Plumber — bathroom pipe repair, Unit 201",
+      "category": "Repairs & Maintenance",
+      "building": "Hodan Towers",
+      "amount": 120,
+      "date": "2026-11-18T07:53:12.747Z"
+     },
+     {
+      "id": "cy8fg4vovp09ec51b9qap38jc",
+      "title": "Office stationery and printer paper",
+      "category": "Office",
+      "building": "Hodan Towers",
+      "amount": 45,
+      "date": "2026-11-18T07:52:40.375Z"
+     },
+     {
+      "id": "ch72i68n5zwc7v48bq87omsa1",
+      "title": "Stairwell cleaning",
+      "category": "Cleaning",
+      "building": "Hodan Towers",
+      "amount": 60,
+      "date": "2026-11-18T07:52:40.043Z"
+     },
+     {
+      "id": "ctoa3pw4ulp61w64qsf92d3sx",
+      "title": "Security guards — Hodan Towers",
+      "category": "Security",
+      "building": "Hodan Towers",
+      "amount": 150,
+      "date": "2026-11-18T07:52:39.769Z"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

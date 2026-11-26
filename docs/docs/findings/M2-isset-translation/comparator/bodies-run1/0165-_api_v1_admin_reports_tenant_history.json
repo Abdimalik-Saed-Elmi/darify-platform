@@ -1,0 +1,128 @@
+{
+ "route": "/api/v1/admin/reports/tenant-history",
+ "name": "tenant history of tenant 6afd593acb73743928a01f59, building Hodan Towers",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593acb73743928a01f59&buildingId=6afd5936cb73743928a01e2e",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593acb73743928a01f59",
+     "displayName": "Hodan Abdi Farah",
+     "contactEmail": "hodan.tenant@hamarhomes.test",
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 1555.9,
+    "totalPaid": 1555.9,
+    "leases": [
+     {
+      "id": "6afd593acb73743928a01f5a",
+      "contractNumber": "HH-2026-001",
+      "unit": "101",
+      "building": "Hodan Towers",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 350,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "6afd5977cb73743928a028f1",
+      "amount": 430.1,
+      "paidAt": "2026-10-03T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00060",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd5956cb73743928a024d9",
+      "amount": 425.8,
+      "paidAt": "2026-09-03T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00029",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd593fcb73743928a021a9",
+      "amount": 700,
+      "paidAt": "2026-08-03T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00001",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=crd5qx4h0931vmbxtkpcbk4km&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "crd5qx4h0931vmbxtkpcbk4km",
+     "displayName": "Hodan Abdi Farah",
+     "contactEmail": "hodan.tenant@hamarhomes.test",
+     "contactPhone": "+252616666886"
+    },
+    "balance": 0,
+    "totalInvoiced": 1555.9,
+    "totalPaid": 1555.9,
+    "leases": [
+     {
+      "id": "czo3n0emlsuxp9gkmati69tau",
+      "contractNumber": "HH-2026-001",
+      "unit": "101",
+      "building": "Hodan Towers",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 350,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "cg4ryen4qs2jxzcwku4wx3emm",
+      "amount": 430.1,
+      "paidAt": "2026-10-03T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00060",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     },
+     {
+      "id": "cloxouv4ln4dr2urt5nnnlcf5",
+      "amount": 425.8,
+      "paidAt": "2026-09-03T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00029",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     },
+     {
+      "id": "cie6ryy48wyvfte9c6574jgcy",
+      "amount": 700,
+      "paidAt": "2026-08-03T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00001",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,150 @@
+{
+ "route": "/api/v1/admin/reports/tenant-statement",
+ "name": "tenant statement of tenant 6afd593ccb73743928a0208b",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a0208b",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593ccb73743928a0208b",
+     "displayName": "Said Mohamed Abdille"
+    },
+    "openingBalance": 0,
+    "closingBalance": 288.1,
+    "totalDebit": 1985.9,
+    "totalCredit": 1697.8,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000020",
+      "debit": 840,
+      "credit": 0,
+      "balance": 840
+     },
+     {
+      "date": "2026-08-04T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00020",
+      "debit": 0,
+      "credit": 840,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000048",
+      "debit": 570.8,
+      "credit": 0,
+      "balance": 570.8
+     },
+     {
+      "date": "2026-09-04T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00047",
+      "debit": 0,
+      "credit": 570.8,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000080",
+      "debit": 575.1,
+      "credit": 0,
+      "balance": 575.1
+     },
+     {
+      "date": "2026-10-04T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00077",
+      "debit": 0,
+      "credit": 287,
+      "balance": 288.1
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=ce8jf0pfl857du0tgmy0cxsje",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "ce8jf0pfl857du0tgmy0cxsje",
+     "displayName": "Said Mohamed Abdille"
+    },
+    "openingBalance": 0,
+    "closingBalance": 288.1,
+    "totalDebit": 1985.9,
+    "totalCredit": 1697.8,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000020",
+      "debit": 840,
+      "credit": 0,
+      "balance": 840
+     },
+     {
+      "date": "2026-08-04T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00020",
+      "debit": 0,
+      "credit": 840,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000048",
+      "debit": 570.8,
+      "credit": 0,
+      "balance": 570.8
+     },
+     {
+      "date": "2026-09-04T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00047",
+      "debit": 0,
+      "credit": 570.8,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000080",
+      "debit": 575.1,
+      "credit": 0,
+      "balance": 575.1
+     },
+     {
+      "date": "2026-10-04T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00077",
+      "debit": 0,
+      "credit": 287,
+      "balance": 288.1
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

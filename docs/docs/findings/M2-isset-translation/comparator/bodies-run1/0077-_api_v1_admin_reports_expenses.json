@@ -1,0 +1,146 @@
+{
+ "route": "/api/v1/admin/reports/expenses",
+ "name": "expenses, whole fixture, category Generator Fuel",
+ "left": {
+  "url": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&categoryId=6afd5936cb73743928a01e28",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "grandTotal": 320,
+    "byCategory": [
+     {
+      "categoryId": "6afd5936cb73743928a01e28",
+      "categoryName": "Generator Fuel",
+      "total": 320
+     }
+    ],
+    "byDate": [
+     {
+      "month": "2026-07",
+      "total": 0
+     },
+     {
+      "month": "2026-08",
+      "total": 0
+     },
+     {
+      "month": "2026-09",
+      "total": 0
+     },
+     {
+      "month": "2026-10",
+      "total": 0
+     },
+     {
+      "month": "2026-11",
+      "total": 320
+     }
+    ],
+    "rows": [
+     {
+      "id": "6afd598dcb73743928a02b25",
+      "title": "Generator fuel",
+      "category": "Generator Fuel",
+      "building": "Bakara Plaza",
+      "amount": 120,
+      "date": "2026-11-18T07:53:49.657Z"
+     },
+     {
+      "id": "6afd5969cb73743928a0272e",
+      "title": "Generator fuel",
+      "category": "Generator Fuel",
+      "building": "Bakara Plaza",
+      "amount": 100,
+      "date": "2026-11-18T07:53:13.072Z"
+     },
+     {
+      "id": "6afd5948cb73743928a02333",
+      "title": "Generator fuel",
+      "category": "Generator Fuel",
+      "building": "Bakara Plaza",
+      "amount": 100,
+      "date": "2026-11-18T07:52:40.490Z"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&categoryId=c4419v6pwu92xgw9lz0crwj4a",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "grandTotal": 320,
+    "byCategory": [
+     {
+      "categoryId": "c4419v6pwu92xgw9lz0crwj4a",
+      "categoryName": "Generator Fuel",
+      "total": 320
+     }
+    ],
+    "byDate": [
+     {
+      "month": "2026-07",
+      "total": 0
+     },
+     {
+      "month": "2026-08",
+      "total": 0
+     },
+     {
+      "month": "2026-09",
+      "total": 0
+     },
+     {
+      "month": "2026-10",
+      "total": 0
+     },
+     {
+      "month": "2026-11",
+      "total": 320
+     }
+    ],
+    "rows": [
+     {
+      "id": "c04c5wr30ajcvf8cp7383z5jc",
+      "title": "Generator fuel",
+      "category": "Generator Fuel",
+      "building": "Bakara Plaza",
+      "amount": 120,
+      "date": "2026-11-18T07:53:49.657Z"
+     },
+     {
+      "id": "c259viwn5o8wuh1ts9ytomsud",
+      "title": "Generator fuel",
+      "category": "Generator Fuel",
+      "building": "Bakara Plaza",
+      "amount": 100,
+      "date": "2026-11-18T07:53:13.072Z"
+     },
+     {
+      "id": "cxlodr1605l50tca4ibyarygt",
+      "title": "Generator fuel",
+      "category": "Generator Fuel",
+      "building": "Bakara Plaza",
+      "amount": 100,
+      "date": "2026-11-18T07:52:40.490Z"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

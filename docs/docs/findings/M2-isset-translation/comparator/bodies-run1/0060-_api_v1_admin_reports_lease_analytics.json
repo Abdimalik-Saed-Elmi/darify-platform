@@ -1,0 +1,68 @@
+{
+ "route": "/api/v1/admin/reports/lease-analytics",
+ "name": "lease-analytics, whole fixture, building Afgooye Homes",
+ "left": {
+  "url": "/api/v1/admin/reports/lease-analytics?from=2026-07-01&to=2026-11-30&buildingId=6b0323b5616ad62493fb7857",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "byStatus": {
+     "PENDING": 0,
+     "ACTIVE": 1,
+     "EXPIRED": 0,
+     "TERMINATED": 0,
+     "RENEWED": 0,
+     "CANCELLED": 0
+    },
+    "expiringInDays": {
+     "d30": 0,
+     "d60": 0,
+     "d90": 0
+    },
+    "terminationsInRange": 0,
+    "renewalsInRange": 0,
+    "averageRent": 650,
+    "averageLeaseLengthDays": 365
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/lease-analytics?from=2026-07-01&to=2026-11-30&buildingId=cetgmdvv6s2hi923ngz6oefky",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "byStatus": {
+     "PENDING": 0,
+     "ACTIVE": 1,
+     "EXPIRED": 0,
+     "TERMINATED": 0,
+     "RENEWED": 0,
+     "CANCELLED": 0
+    },
+    "expiringInDays": {
+     "d30": 0,
+     "d60": 0,
+     "d90": 0
+    },
+    "terminationsInRange": 0,
+    "renewalsInRange": 0,
+    "averageRent": 650,
+    "averageLeaseLengthDays": 365
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

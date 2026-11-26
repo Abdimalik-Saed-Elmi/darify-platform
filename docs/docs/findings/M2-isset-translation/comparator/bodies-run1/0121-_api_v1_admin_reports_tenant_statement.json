@@ -1,0 +1,150 @@
+{
+ "route": "/api/v1/admin/reports/tenant-statement",
+ "name": "tenant statement of tenant 6afd593bcb73743928a0200b",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a0200b",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593bcb73743928a0200b",
+     "displayName": "Najma Yusuf Ahmed"
+    },
+    "openingBalance": 0,
+    "closingBalance": 298,
+    "totalDebit": 2105.7,
+    "totalCredit": 1807.7,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000012",
+      "debit": 920,
+      "credit": 0,
+      "balance": 920
+     },
+     {
+      "date": "2026-08-08T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00012",
+      "debit": 0,
+      "credit": 920,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000040",
+      "debit": 590.7,
+      "credit": 0,
+      "balance": 590.7
+     },
+     {
+      "date": "2026-09-08T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00040",
+      "debit": 0,
+      "credit": 590.7,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000072",
+      "debit": 595,
+      "credit": 0,
+      "balance": 595
+     },
+     {
+      "date": "2026-10-08T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00070",
+      "debit": 0,
+      "credit": 297,
+      "balance": 298
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=ctpabgnarkb7d6e4mc5ygiyhw",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "ctpabgnarkb7d6e4mc5ygiyhw",
+     "displayName": "Najma Yusuf Ahmed"
+    },
+    "openingBalance": 0,
+    "closingBalance": 298,
+    "totalDebit": 2105.7,
+    "totalCredit": 1807.7,
+    "rows": [
+     {
+      "date": "2026-08-01T09:00:00.000Z",
+      "description": "First month's rent and Security Deposit",
+      "reference": "INV-26-000012",
+      "debit": 920,
+      "credit": 0,
+      "balance": 920
+     },
+     {
+      "date": "2026-08-08T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00012",
+      "debit": 0,
+      "credit": 920,
+      "balance": 0
+     },
+     {
+      "date": "2026-09-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000040",
+      "debit": 590.7,
+      "credit": 0,
+      "balance": 590.7
+     },
+     {
+      "date": "2026-09-08T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00040",
+      "debit": 0,
+      "credit": 590.7,
+      "balance": 0
+     },
+     {
+      "date": "2026-10-01T09:00:00.000Z",
+      "description": "Rent invoice",
+      "reference": "INV-26-000072",
+      "debit": 595,
+      "credit": 0,
+      "balance": 595
+     },
+     {
+      "date": "2026-10-08T09:00:00.000Z",
+      "description": "Payment received",
+      "reference": "RCP-2026-00070",
+      "debit": 0,
+      "credit": 297,
+      "balance": 298
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

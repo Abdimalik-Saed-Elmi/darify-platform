@@ -1,0 +1,52 @@
+{
+ "route": "/api/v1/admin/reports/expenses",
+ "name": "expenses, September only",
+ "left": {
+  "url": "/api/v1/admin/reports/expenses?from=2026-09-01&to=2026-09-30",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "grandTotal": 0,
+    "byCategory": [],
+    "byDate": [
+     {
+      "month": "2026-09",
+      "total": 0
+     }
+    ],
+    "rows": []
+   },
+   "meta": {
+    "range": {
+     "from": "2026-09-01T00:00:00.000Z",
+     "to": "2026-09-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/expenses?from=2026-09-01&to=2026-09-30",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "grandTotal": 0,
+    "byCategory": [],
+    "byDate": [
+     {
+      "month": "2026-09",
+      "total": 0
+     }
+    ],
+    "rows": []
+   },
+   "meta": {
+    "range": {
+     "from": "2026-09-01T00:00:00.000Z",
+     "to": "2026-09-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "route": "/api/v1/admin/reports/monthly-income",
+ "name": "monthly-income, September only",
+ "left": {
+  "url": "/api/v1/admin/reports/monthly-income?from=2026-09-01&to=2026-09-30",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "series": [
+     {
+      "month": "2026-09",
+      "total": 19070.2
+     }
+    ],
+    "total": 19070.2,
+    "previousPeriodTotal": 0
+   },
+   "meta": {
+    "range": {
+     "from": "2026-09-01T00:00:00.000Z",
+     "to": "2026-09-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/monthly-income?from=2026-09-01&to=2026-09-30",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "series": [
+     {
+      "month": "2026-09",
+      "total": 19070.2
+     }
+    ],
+    "total": 19070.2,
+    "previousPeriodTotal": 0
+   },
+   "meta": {
+    "range": {
+     "from": "2026-09-01T00:00:00.000Z",
+     "to": "2026-09-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

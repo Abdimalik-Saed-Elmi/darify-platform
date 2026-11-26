@@ -1,0 +1,316 @@
+{
+ "route": "/api/v1/admin/reports/occupancy-vacancy",
+ "name": "occupancy and vacancy, building Waberi Heights",
+ "left": {
+  "url": "/api/v1/admin/reports/occupancy-vacancy?buildingId=6afd5936cb73743928a01e30",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "kpis": {
+     "totalApartments": 14,
+     "occupied": {
+      "count": 8,
+      "percentage": 57.1
+     },
+     "rented": {
+      "count": 8,
+      "percentage": 57.1
+     },
+     "ownerOccupied": {
+      "count": 0,
+      "percentage": 0
+     },
+     "vacant": {
+      "count": 6,
+      "percentage": 42.9
+     }
+    },
+    "rows": [
+     {
+      "id": "6afd5938cb73743928a01ed6",
+      "unitNumber": "101",
+      "building": "Waberi Heights",
+      "tenantName": "Zamzam Abdullahi Omar",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 320
+     },
+     {
+      "id": "6afd5938cb73743928a01edc",
+      "unitNumber": "102",
+      "building": "Waberi Heights",
+      "tenantName": "Mohamud Ali Hassan",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 320
+     },
+     {
+      "id": "6afd5939cb73743928a01ee2",
+      "unitNumber": "103",
+      "building": "Waberi Heights",
+      "tenantName": "Deeqa Ismail Farah",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 320
+     },
+     {
+      "id": "6afd5939cb73743928a01ee8",
+      "unitNumber": "104",
+      "building": "Waberi Heights",
+      "tenantName": "Hassan Yusuf Mohamed",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 320
+     },
+     {
+      "id": "6afd5939cb73743928a01eee",
+      "unitNumber": "201",
+      "building": "Waberi Heights",
+      "tenantName": "Khadra Ahmed Abdi",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 400
+     },
+     {
+      "id": "6afd5939cb73743928a01ef4",
+      "unitNumber": "202",
+      "building": "Waberi Heights",
+      "tenantName": "Ilyas Mohamed Nur",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 400
+     },
+     {
+      "id": "6afd5939cb73743928a01efa",
+      "unitNumber": "203",
+      "building": "Waberi Heights",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 400
+     },
+     {
+      "id": "6afd5939cb73743928a01f01",
+      "unitNumber": "204",
+      "building": "Waberi Heights",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 400
+     },
+     {
+      "id": "6afd5939cb73743928a01f07",
+      "unitNumber": "301",
+      "building": "Waberi Heights",
+      "tenantName": "Rahma Abdirahman Ali",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 550
+     },
+     {
+      "id": "6afd5939cb73743928a01f0d",
+      "unitNumber": "302",
+      "building": "Waberi Heights",
+      "tenantName": "Omar Abdi Hussein",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 550
+     },
+     {
+      "id": "6afd5939cb73743928a01f13",
+      "unitNumber": "303",
+      "building": "Waberi Heights",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 550
+     },
+     {
+      "id": "6afd5939cb73743928a01f19",
+      "unitNumber": "304",
+      "building": "Waberi Heights",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 550
+     },
+     {
+      "id": "6afd598fcb73743928a02bad",
+      "unitNumber": "305",
+      "building": "Waberi Heights",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 550
+     },
+     {
+      "id": "6afd598fcb73743928a02bb3",
+      "unitNumber": "306",
+      "building": "Waberi Heights",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 300
+     }
+    ]
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/occupancy-vacancy?buildingId=c0sr0zdwihfk8kfe9u4a5f9al",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "kpis": {
+     "totalApartments": 14,
+     "occupied": {
+      "count": 8,
+      "percentage": 57.1
+     },
+     "rented": {
+      "count": 8,
+      "percentage": 57.1
+     },
+     "ownerOccupied": {
+      "count": 0,
+      "percentage": 0
+     },
+     "vacant": {
+      "count": 6,
+      "percentage": 42.9
+     }
+    },
+    "rows": [
+     {
+      "id": "ce6w12zdqdqeciwkygql1iyd5",
+      "unitNumber": "101",
+      "building": "Waberi Heights",
+      "tenantName": "Zamzam Abdullahi Omar",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 320
+     },
+     {
+      "id": "cxydckwad9a5zc6ga2tjp94qd",
+      "unitNumber": "102",
+      "building": "Waberi Heights",
+      "tenantName": "Mohamud Ali Hassan",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 320
+     },
+     {
+      "id": "c4m6zkqp2nksin51hkwq3yg23",
+      "unitNumber": "103",
+      "building": "Waberi Heights",
+      "tenantName": "Deeqa Ismail Farah",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 320
+     },
+     {
+      "id": "czovm2hkl4aqxsvwc95qsfdv1",
+      "unitNumber": "104",
+      "building": "Waberi Heights",
+      "tenantName": "Hassan Yusuf Mohamed",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 320
+     },
+     {
+      "id": "curtykl8hh2gq7mqm5kve72ag",
+      "unitNumber": "201",
+      "building": "Waberi Heights",
+      "tenantName": "Khadra Ahmed Abdi",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 400
+     },
+     {
+      "id": "cr8cliqt5szosxo71cpg739y7",
+      "unitNumber": "202",
+      "building": "Waberi Heights",
+      "tenantName": "Ilyas Mohamed Nur",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 400
+     },
+     {
+      "id": "cv99fuw0pr9hoqgz8dtqigk2v",
+      "unitNumber": "203",
+      "building": "Waberi Heights",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 400
+     },
+     {
+      "id": "c26g8uoh8mniwe4847brftofm",
+      "unitNumber": "204",
+      "building": "Waberi Heights",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 400
+     },
+     {
+      "id": "cmefqhdoo5tp8m0w15w7rqpqo",
+      "unitNumber": "301",
+      "building": "Waberi Heights",
+      "tenantName": "Rahma Abdirahman Ali",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 550
+     },
+     {
+      "id": "cldc4q1koib82p7419ciw8m75",
+      "unitNumber": "302",
+      "building": "Waberi Heights",
+      "tenantName": "Omar Abdi Hussein",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 550
+     },
+     {
+      "id": "cbzc8hw76phgygqhabwtj2a45",
+      "unitNumber": "303",
+      "building": "Waberi Heights",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 550
+     },
+     {
+      "id": "cswipjuvllu50l73e3cwl53ye",
+      "unitNumber": "304",
+      "building": "Waberi Heights",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 550
+     },
+     {
+      "id": "cmnd2y2kue9yz9sx335bbmce9",
+      "unitNumber": "305",
+      "building": "Waberi Heights",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 550
+     },
+     {
+      "id": "cwn79hqwc3iimfg667l6ckboa",
+      "unitNumber": "306",
+      "building": "Waberi Heights",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 300
+     }
+    ]
+   }
+  }
+ }
+}

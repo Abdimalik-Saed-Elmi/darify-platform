@@ -1,0 +1,134 @@
+{
+ "route": "/api/v1/admin/reports/utility-profit",
+ "name": "utility profit, 2026-06 to 2026-11, building Waberi Heights",
+ "left": {
+  "url": "/api/v1/admin/reports/utility-profit?fromMonth=2026-06&toMonth=2026-11&buildingId=6afd5936cb73743928a01e30",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rows": [
+     {
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "month": "2026-09",
+      "utilityType": "ELECTRICITY",
+      "metered": true,
+      "unitLabel": "kWh",
+      "bought": 2069,
+      "billed": 1952,
+      "lost": 117,
+      "lostPct": 5.65,
+      "cost": 620.7,
+      "income": 780.8,
+      "profit": 160.1,
+      "billCount": 1,
+      "chargeCount": 8
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "month": "2026-09",
+      "utilityType": "WATER",
+      "metered": true,
+      "unitLabel": "m³",
+      "bought": 85,
+      "billed": 80,
+      "lost": 5,
+      "lostPct": 5.88,
+      "cost": 85,
+      "income": 120,
+      "profit": 35,
+      "billCount": 1,
+      "chargeCount": 8
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "month": "2026-09",
+      "utilityType": "WASTE",
+      "metered": false,
+      "unitLabel": null,
+      "bought": null,
+      "billed": null,
+      "lost": null,
+      "lostPct": null,
+      "cost": 40,
+      "income": 40,
+      "profit": 0,
+      "billCount": 1,
+      "chargeCount": 8
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "month": "2026-08",
+      "utilityType": "ELECTRICITY",
+      "metered": true,
+      "unitLabel": "kWh",
+      "bought": 1682,
+      "billed": 1587,
+      "lost": 95,
+      "lostPct": 5.65,
+      "cost": 504.6,
+      "income": 634.8,
+      "profit": 130.2,
+      "billCount": 1,
+      "chargeCount": 7
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "month": "2026-08",
+      "utilityType": "WATER",
+      "metered": true,
+      "unitLabel": "m³",
+      "bought": 67,
+      "billed": 63,
+      "lost": 4,
+      "lostPct": 5.97,
+      "cost": 67,
+      "income": 94.5,
+      "profit": 27.5,
+      "billCount": 1,
+      "chargeCount": 7
+     },
+     {
+      "buildingId": "6afd5936cb73743928a01e30",
+      "buildingName": "Waberi Heights",
+      "month": "2026-08",
+      "utilityType": "WASTE",
+      "metered": false,
+      "unitLabel": null,
+      "bought": null,
+      "billed": null,
+      "lost": null,
+      "lostPct": null,
+      "cost": 40,
+      "income": 35,
+      "profit": -5,
+      "billCount": 1,
+      "chargeCount": 7
+     }
+    ],
+    "totals": {
+     "cost": 1357.3,
+     "income": 1705.1,
+     "profit": 347.8
+    },
+    "range": {
+     "fromMonth": "2026-06",
+     "toMonth": "2026-11"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/utility-profit?fromMonth=2026-06&toMonth=2026-11&buildingId=c0sr0zdwihfk8kfe9u4a5f9al",
+  "status": 500,
+  "body": {
+   "success": false,
+   "message": "Internal server error"
+  }
+ }
+}

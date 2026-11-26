@@ -1,0 +1,68 @@
+{
+ "route": "/api/v1/admin/reports/overdue",
+ "name": "overdue as of 2026-11-30, building Afgooye Homes",
+ "left": {
+  "url": "/api/v1/admin/reports/overdue?to=2026-11-30&buildingId=6b0323b5616ad62493fb7857",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rows": [],
+    "bucketTotals": {
+     "1-30": {
+      "count": 0,
+      "amount": 0
+     },
+     "31-60": {
+      "count": 0,
+      "amount": 0
+     },
+     "61-90": {
+      "count": 0,
+      "amount": 0
+     },
+     "90+": {
+      "count": 0,
+      "amount": 0
+     }
+    },
+    "totalOutstanding": 0
+   },
+   "meta": {
+    "asOf": "2026-11-30T23:59:59.999Z"
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/overdue?to=2026-11-30&buildingId=cetgmdvv6s2hi923ngz6oefky",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rows": [],
+    "bucketTotals": {
+     "1-30": {
+      "count": 0,
+      "amount": 0
+     },
+     "31-60": {
+      "count": 0,
+      "amount": 0
+     },
+     "61-90": {
+      "count": 0,
+      "amount": 0
+     },
+     "90+": {
+      "count": 0,
+      "amount": 0
+     }
+    },
+    "totalOutstanding": 0
+   },
+   "meta": {
+    "asOf": "2026-11-30T23:59:59.999Z"
+   }
+  }
+ }
+}

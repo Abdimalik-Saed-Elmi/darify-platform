@@ -1,0 +1,36 @@
+{
+ "route": "/api/v1/admin/reports/monthly-income",
+ "name": "monthly-income, a malformed month",
+ "left": {
+  "url": "/api/v1/admin/reports/monthly-income?month=2026-13-01",
+  "status": 400,
+  "body": {
+   "success": false,
+   "error": "Invalid query",
+   "details": {
+    "formErrors": [],
+    "fieldErrors": {
+     "month": [
+      "month must be YYYY-MM"
+     ]
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/monthly-income?month=2026-13-01",
+  "status": 400,
+  "body": {
+   "success": false,
+   "error": "Invalid query",
+   "details": {
+    "formErrors": [],
+    "fieldErrors": {
+     "month": [
+      "month must be YYYY-MM"
+     ]
+    }
+   }
+  }
+ }
+}

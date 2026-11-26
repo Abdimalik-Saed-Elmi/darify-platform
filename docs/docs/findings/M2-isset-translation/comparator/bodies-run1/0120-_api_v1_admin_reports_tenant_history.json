@@ -1,0 +1,128 @@
+{
+ "route": "/api/v1/admin/reports/tenant-history",
+ "name": "tenant history of tenant 6afd593bcb73743928a0200b",
+ "left": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a0200b",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "6afd593bcb73743928a0200b",
+     "displayName": "Najma Yusuf Ahmed",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 298,
+    "totalInvoiced": 2105.7,
+    "totalPaid": 1807.7,
+    "leases": [
+     {
+      "id": "6afd593bcb73743928a0200c",
+      "contractNumber": "HH-2026-012",
+      "unit": "204",
+      "building": "Hodan Towers",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 460,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "6afd597dcb73743928a02977",
+      "amount": 297,
+      "paidAt": "2026-10-08T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00070",
+      "paymentMethod": "EVC Plus",
+      "status": "PARTIAL"
+     },
+     {
+      "id": "6afd595bcb73743928a0256b",
+      "amount": 590.7,
+      "paidAt": "2026-09-08T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00040",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     },
+     {
+      "id": "6afd5941cb73743928a02217",
+      "amount": 920,
+      "paidAt": "2026-08-08T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00012",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=ctpabgnarkb7d6e4mc5ygiyhw",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "tenant": {
+     "id": "ctpabgnarkb7d6e4mc5ygiyhw",
+     "displayName": "Najma Yusuf Ahmed",
+     "contactEmail": null,
+     "contactPhone": "+252616666886"
+    },
+    "balance": 298,
+    "totalInvoiced": 2105.7,
+    "totalPaid": 1807.7,
+    "leases": [
+     {
+      "id": "cil4wrli1pud9e45g8sudfjf8",
+      "contractNumber": "HH-2026-012",
+      "unit": "204",
+      "building": "Hodan Towers",
+      "startDate": "2026-08-01T00:00:00.000Z",
+      "endDate": "2027-07-31T00:00:00.000Z",
+      "rentAmount": 460,
+      "status": "ACTIVE"
+     }
+    ],
+    "recentPayments": [
+     {
+      "id": "cl5pnp7xgnb2p04rciurgzj07",
+      "amount": 297,
+      "paidAt": "2026-10-08T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00070",
+      "paymentMethod": "EVC Plus",
+      "status": "PARTIAL"
+     },
+     {
+      "id": "cwmwwza8pccaqfsyl7ru7vhag",
+      "amount": 590.7,
+      "paidAt": "2026-09-08T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00040",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     },
+     {
+      "id": "c2lrk80eryvs5j7m8br0zlwi8",
+      "amount": 920,
+      "paidAt": "2026-08-08T09:00:00.000Z",
+      "receiptNumber": "RCP-2026-00012",
+      "paymentMethod": "EVC Plus",
+      "status": "PAID"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

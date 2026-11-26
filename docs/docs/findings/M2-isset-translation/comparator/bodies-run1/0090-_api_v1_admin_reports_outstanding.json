@@ -1,0 +1,132 @@
+{
+ "route": "/api/v1/admin/reports/outstanding",
+ "name": "outstanding, building Bakara Plaza",
+ "left": {
+  "url": "/api/v1/admin/reports/outstanding?buildingId=6afd5936cb73743928a01e2f",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "byLease": [
+     {
+      "leaseId": "6afd593bcb73743928a0206c",
+      "contractNumber": "HH-2026-018",
+      "outstanding": 999.2,
+      "rentOutstanding": 999.2,
+      "depositOutstanding": 0,
+      "unitNumber": "G04",
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "status": "ACTIVE"
+     },
+     {
+      "leaseId": "6afd593acb73743928a01fbc",
+      "contractNumber": "HH-2026-007",
+      "outstanding": 602.6,
+      "rentOutstanding": 602.6,
+      "depositOutstanding": 0,
+      "unitNumber": "G02",
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "status": "ACTIVE"
+     },
+     {
+      "leaseId": "6afd594bcb73743928a02376",
+      "contractNumber": "HH-2026-029",
+      "outstanding": 324.1,
+      "rentOutstanding": 324.1,
+      "depositOutstanding": 0,
+      "unitNumber": "201",
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "status": "ACTIVE"
+     },
+     {
+      "leaseId": "6afd593ccb73743928a0208c",
+      "contractNumber": "HH-2026-020",
+      "outstanding": 288.1,
+      "rentOutstanding": 288.1,
+      "depositOutstanding": 0,
+      "unitNumber": "103",
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "status": "ACTIVE"
+     }
+    ],
+    "byBuilding": [
+     {
+      "buildingId": "6afd5936cb73743928a01e2f",
+      "buildingName": "Bakara Plaza",
+      "outstanding": 2214,
+      "leaseCount": 4
+     }
+    ],
+    "totalOutstanding": 2214
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/outstanding?buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "byLease": [
+     {
+      "leaseId": "ckcsy96mqlnajtfifjuchppnm",
+      "contractNumber": "HH-2026-018",
+      "outstanding": 999.2,
+      "rentOutstanding": 999.2,
+      "depositOutstanding": 0,
+      "unitNumber": "G04",
+      "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "buildingName": "Bakara Plaza",
+      "status": "ACTIVE"
+     },
+     {
+      "leaseId": "ca8y04osk45ktr4apk3kaanrx",
+      "contractNumber": "HH-2026-007",
+      "outstanding": 602.6,
+      "rentOutstanding": 602.6,
+      "depositOutstanding": 0,
+      "unitNumber": "G02",
+      "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "buildingName": "Bakara Plaza",
+      "status": "ACTIVE"
+     },
+     {
+      "leaseId": "cttcc9wz9hz5oaqbtbp403bsk",
+      "contractNumber": "HH-2026-029",
+      "outstanding": 324.1,
+      "rentOutstanding": 324.1,
+      "depositOutstanding": 0,
+      "unitNumber": "201",
+      "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "buildingName": "Bakara Plaza",
+      "status": "ACTIVE"
+     },
+     {
+      "leaseId": "crz4fh96rfjz3xo2ofwb7l8bj",
+      "contractNumber": "HH-2026-020",
+      "outstanding": 288.1,
+      "rentOutstanding": 288.1,
+      "depositOutstanding": 0,
+      "unitNumber": "103",
+      "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "buildingName": "Bakara Plaza",
+      "status": "ACTIVE"
+     }
+    ],
+    "byBuilding": [
+     {
+      "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "buildingName": "Bakara Plaza",
+      "outstanding": 2214,
+      "leaseCount": 4
+     }
+    ],
+    "totalOutstanding": 2214
+   }
+  }
+ }
+}

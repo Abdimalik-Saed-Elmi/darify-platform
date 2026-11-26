@@ -1,0 +1,28 @@
+{
+ "route": "/api/v1/admin/reports/outstanding",
+ "name": "outstanding, building Afgooye Homes",
+ "left": {
+  "url": "/api/v1/admin/reports/outstanding?buildingId=6b0323b5616ad62493fb7857",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "byLease": [],
+    "byBuilding": [],
+    "totalOutstanding": 0
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/outstanding?buildingId=cetgmdvv6s2hi923ngz6oefky",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "byLease": [],
+    "byBuilding": [],
+    "totalOutstanding": 0
+   }
+  }
+ }
+}

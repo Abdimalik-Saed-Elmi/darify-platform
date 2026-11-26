@@ -1,0 +1,150 @@
+{
+ "route": "/api/v1/admin/reports/rent-collection",
+ "name": "rent collection, year 2026, building Afgooye Homes",
+ "left": {
+  "url": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026&buildingId=6b0323b5616ad62493fb7857",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "kpis": {
+     "totalRent": 650,
+     "totalSecurityDeposit": 50,
+     "collectedByCharge": {
+      "SECURITY_DEPOSIT": 50,
+      "RENT": 650,
+      "WATER": 1500,
+      "ELECTRICITY": 400,
+      "WASTE": 5
+     },
+     "totalPaid": 2605,
+     "totalUnpaid": 0,
+     "totalOverdue": 0,
+     "counts": {
+      "total": 1,
+      "unpaid": 0,
+      "partiallyPaid": 0,
+      "paid": 1,
+      "overdue": 0
+     }
+    },
+    "rows": [
+     {
+      "id": "6b0325de616ad62493fb7888",
+      "source": "invoice",
+      "invoiceNumber": "INV-26-000093",
+      "tenant": "Sahra Mohamed Osman",
+      "apartment": "Afgooye Homes / Suite 101",
+      "buildingName": "Afgooye Homes",
+      "unitNumber": "Suite 101",
+      "month": "2026-11",
+      "rentAmount": 650,
+      "securityDepositAmount": 50,
+      "collectedRent": 650,
+      "collectedSecurityDeposit": 50,
+      "charges": {
+       "SECURITY_DEPOSIT": 50,
+       "RENT": 650,
+       "WATER": 1500,
+       "ELECTRICITY": 400,
+       "WASTE": 5
+      },
+      "collected": {
+       "SECURITY_DEPOSIT": 50,
+       "RENT": 650,
+       "WATER": 1500,
+       "ELECTRICITY": 400,
+       "WASTE": 5
+      },
+      "totalAmount": 2605,
+      "paidAmount": 2605,
+      "unpaidAmount": 0,
+      "paymentMethod": "Bank transfer",
+      "status": "PAID",
+      "date": "2026-11-22T00:00:00.000Z",
+      "invoiceDate": "2026-11-22T17:26:54.501Z"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2025-12-31T21:00:00.000Z",
+     "to": "2026-12-31T20:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026&buildingId=cetgmdvv6s2hi923ngz6oefky",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "kpis": {
+     "totalRent": 650,
+     "totalSecurityDeposit": 50,
+     "collectedByCharge": {
+      "SECURITY_DEPOSIT": 50,
+      "RENT": 650,
+      "WATER": 1500,
+      "ELECTRICITY": 400,
+      "WASTE": 5
+     },
+     "totalPaid": 2605,
+     "totalUnpaid": 0,
+     "totalOverdue": 0,
+     "counts": {
+      "total": 1,
+      "unpaid": 0,
+      "partiallyPaid": 0,
+      "paid": 1,
+      "overdue": 0
+     }
+    },
+    "rows": [
+     {
+      "id": "cztay8na9qaer5xxb35vg8b5r",
+      "source": "invoice",
+      "invoiceNumber": "INV-26-000093",
+      "tenant": "Sahra Mohamed Osman",
+      "apartment": "Afgooye Homes / Suite 101",
+      "buildingName": "Afgooye Homes",
+      "unitNumber": "Suite 101",
+      "month": "2026-11",
+      "rentAmount": 650,
+      "securityDepositAmount": 50,
+      "collectedRent": 650,
+      "collectedSecurityDeposit": 50,
+      "charges": {
+       "SECURITY_DEPOSIT": 50,
+       "RENT": 650,
+       "WATER": 1500,
+       "ELECTRICITY": 400,
+       "WASTE": 5
+      },
+      "collected": {
+       "SECURITY_DEPOSIT": 50,
+       "RENT": 650,
+       "WATER": 1500,
+       "ELECTRICITY": 400,
+       "WASTE": 5
+      },
+      "totalAmount": 2605,
+      "paidAmount": 2605,
+      "unpaidAmount": 0,
+      "paymentMethod": "Bank transfer",
+      "status": "PAID",
+      "date": "2026-11-22T00:00:00.000Z",
+      "invoiceDate": "2026-11-22T17:26:54.501Z"
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2025-12-31T21:00:00.000Z",
+     "to": "2026-12-31T20:59:59.999Z"
+    }
+   }
+  }
+ }
+}

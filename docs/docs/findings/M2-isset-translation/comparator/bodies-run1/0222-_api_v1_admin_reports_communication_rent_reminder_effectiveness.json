@@ -1,0 +1,44 @@
+{
+ "route": "/api/v1/admin/reports/communication/rent-reminder-effectiveness",
+ "name": "communication/rent-reminder-effectiveness, whole fixture, 30-day window",
+ "left": {
+  "url": "/api/v1/admin/reports/communication/rent-reminder-effectiveness?from=2026-07-01&to=2026-11-30&windowDays=30",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "remindersSent": 0,
+    "recoveredWithinWindow": 0,
+    "windowDays": 30,
+    "recoveryRatePct": null
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    },
+    "windowDays": 30
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/communication/rent-reminder-effectiveness?from=2026-07-01&to=2026-11-30&windowDays=30",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "remindersSent": 0,
+    "recoveredWithinWindow": 0,
+    "windowDays": 30,
+    "recoveryRatePct": null
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    },
+    "windowDays": 30
+   }
+  }
+ }
+}

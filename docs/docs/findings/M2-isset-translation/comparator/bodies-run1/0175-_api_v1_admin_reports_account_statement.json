@@ -1,0 +1,58 @@
+{
+ "route": "/api/v1/admin/reports/account-statement",
+ "name": "account statement of Premier Bank, September only",
+ "left": {
+  "url": "/api/v1/admin/reports/account-statement?from=2026-09-01&to=2026-09-30&accountId=6afd5936cb73743928a01e10",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "account": {
+     "id": "6afd5936cb73743928a01e10",
+     "name": "Premier Bank",
+     "type": "BANK",
+     "openingBalance": 8000,
+     "openingDate": "2026-07-28T09:00:00.000Z"
+    },
+    "openingBalance": 8000,
+    "closingBalance": 8000,
+    "totalDebits": 0,
+    "totalCredits": 0,
+    "rows": []
+   },
+   "meta": {
+    "range": {
+     "from": "2026-09-01T00:00:00.000Z",
+     "to": "2026-09-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/account-statement?from=2026-09-01&to=2026-09-30&accountId=cvb8fdd8i7b0qz2sni4xuond1",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "account": {
+     "id": "cvb8fdd8i7b0qz2sni4xuond1",
+     "name": "Premier Bank",
+     "type": "BANK",
+     "openingBalance": 8000,
+     "openingDate": "2026-07-28T09:00:00.000Z"
+    },
+    "openingBalance": 8000,
+    "closingBalance": 8000,
+    "totalDebits": 0,
+    "totalCredits": 0,
+    "rows": []
+   },
+   "meta": {
+    "range": {
+     "from": "2026-09-01T00:00:00.000Z",
+     "to": "2026-09-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}
