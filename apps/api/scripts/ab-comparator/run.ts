@@ -55,6 +55,13 @@ const flag = (name: string) => (argv.find((a) => a.startsWith(`--${name}=`)) || 
 const EXPECTED_PATH = flag("expected") || path.join(__dirname, "expected-differences.json");
 const REPORT_PATH = flag("report") || null;
 const RECORD = argv.includes("--record");
+/*
+ * `--dump-bodies=<dir>` (taken from M2 worker `m2-financial-manager`, where it was built and proved):
+ * writes BOTH SIDES' RESPONSE BODY for every comparison, as fetched and before any mask, one file per
+ * request. scripts/m2/derive-money-pointers.mjs derives the money map from exactly the bodies the
+ * judged run compared. Absent, nothing is written and the run is the run it was.
+ */
+const DUMP_BODIES = flag("dump-bodies") || null;
 
 const MONGO_BASE = process.env.AB_MONGO_BASE || "http://127.0.0.1:4601";
 const POSTGRES_BASE = process.env.AB_POSTGRES_BASE || "http://127.0.0.1:4602";
@@ -164,11 +171,54 @@ function resolveTemplate(template: string, side: Side): string | { unresolved: s
   return unresolved ? { unresolved } : url;
 }
 
+/**
+ * A CSV body as `{ header, rows }`, each row an object keyed by the header. RFC 4180 quoting: a
+ * field in double quotes may hold commas, newlines and doubled quotes. A row with more or fewer
+ * fields than the header keeps them under `(column N)` / is left short, so a malformed line is a
+ * visible difference rather than a silent realignment. Every value stays a STRING: nothing is
+ * coerced, so `1.50` and `1.5` are different, as they are in the file a person downloads.
+ */
+function parseCsv(text: string): { header: string[]; rows: Array<Record<string, string>> } {
+  const records: string[][] = [];
+  let field = "";
+  let record: string[] = [];
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (ch === '"') quoted = false;
+      else field += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ",") {
+      record.push(field);
+      field = "";
+    } else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      record.push(field);
+      field = "";
+      records.push(record);
+      record = [];
+    } else field += ch;
+  }
+  if (field !== "" || record.length) {
+    record.push(field);
+    records.push(record);
+  }
+  const header = records.shift() ?? [];
+  const rows = records
+    .filter((r) => !(r.length === 1 && r[0] === ""))
+    .map((r) => Object.fromEntries(r.map((v, i) => [header[i] ?? `(column ${i + 1})`, v])));
+  return { header, rows };
+}
+
 // ---------------------------------------------------------------------------------------------
 // The comparison. Status and body, by JSON pointer, with the declared rules and nothing else.
 // There is no epsilon anywhere in this file.
 // ---------------------------------------------------------------------------------------------
-type RawDifference = { pointer: string; left: unknown; right: unknown; kind: string; money?: string };
+type RawDifference ={ pointer: string; left: unknown; right: unknown; kind: string; money?: string };
 
 class Comparison {
   readonly differences: RawDifference[] = [];
@@ -185,7 +235,15 @@ class Comparison {
   }
 
   private add(pointer: string, left: unknown, right: unknown, kind: string) {
-    const money = MONEY_POINTERS[normalisePointer(pointer)];
+    /*
+     * M2 worker `m2-admin-reports`: a money pointer may be keyed `<route> <pointer>`, looked up
+     * BEFORE the bare pointer. A report group is where one pointer means two things - `/data/total`
+     * is a sum of money on one report and a count of rows on another - and a map keyed by pointer
+     * alone has to call both money or both not. No lane before this one writes a route-keyed entry,
+     * so every earlier lane's tagging is unmoved.
+     */
+    const np = normalisePointer(pointer);
+    const money = MONEY_POINTERS[`${this.route} ${np}`] ?? MONEY_POINTERS[np];
     this.differences.push({ pointer, left, right, kind, ...(money ? { money } : {}) });
   }
 
@@ -196,6 +254,21 @@ class Comparison {
       if (right === null || right === undefined || left === null || left === undefined) {
         if (left !== right) this.add(pointer, left, right, "id present on one side only");
         return;
+      }
+      // M2 (m2-pos): a PREFIXED id, "<TAG>:<id>". See `prefixed` in normalisation.ts.
+      if (rule.prefixed) {
+        const lm = /^([A-Z_]+):(.+)$/.exec(String(left));
+        const rm = /^([A-Z_]+):(.+)$/.exec(String(right));
+        if (!lm || !rm) {
+          this.add(pointer, left, right, "declared a prefixed id (<TAG>:<id>) and at least one side is not of that shape");
+          return;
+        }
+        if (lm[1] !== rm[1]) {
+          this.add(pointer, left, right, "THE TWO PREFIXED IDS CARRY DIFFERENT TAGS");
+          return;
+        }
+        left = lm[2];
+        right = rm[2];
       }
       const resolved = this.ids.byPostgresId.get(String(right));
       if (!resolved) {
@@ -455,11 +528,32 @@ async function main() {
       try {
         body = JSON.parse(text);
       } catch {
-        body = { "(unparseable body)": text.slice(0, 2000) };
+        /*
+         * M2 worker `m2-admin-reports`: A CSV BODY IS COMPARED AS ROWS, NOT AS PROSE. The SMS export
+         * (`GET /admin/reports/communication/sms-export`) streams `text/csv`, and its first column
+         * is each message's id. As one unparseable string the two sides differed on every non-empty
+         * export and the difference could only be DECLARED - an id the comparator had no pointer to
+         * resolve - which sends a route to a reviewer for a difference that is there by
+         * construction. Parsed, the id is `/(csv)/rows/[]/id` and is resolved through legacy_id
+         * like any other id, so a wrong record is still a difference and the rest is compared
+         * field by field. Only a response whose Content-Type says csv is parsed; anything else
+         * that is not JSON stays the string it was, so no earlier lane's comparison moves.
+         */
+        const contentType = res.headers.get("content-type") || "";
+        body = /\bcsv\b/i.test(contentType) ? { "(csv)": parseCsv(text) } : { "(unparseable body)": text.slice(0, 2000) };
       }
       return { status: res.status, body };
     };
     const [l, r] = await Promise.all([fetchSide(sides.left, leftUrl, leftHeaders), fetchSide(sides.right, rightUrl, rightHeaders)]);
+
+    if (DUMP_BODIES) {
+      fs.mkdirSync(DUMP_BODIES, { recursive: true });
+      const safe = `${perRequest.length + 1}`.padStart(4, "0") + "-" + request.route.replace(/[^A-Za-z0-9]+/g, "_").slice(0, 80);
+      fs.writeFileSync(
+        path.join(DUMP_BODIES, `${safe}.json`),
+        JSON.stringify({ route: request.route, name: request.name, left: { url: leftUrl, status: l.status, body: l.body }, right: { url: rightUrl, status: r.status, body: r.body } }, null, 1) + String.fromCharCode(10),
+      );
+    }
 
     // The volatile masks first: a field that differs between two reads of the SAME side cannot be
     // compared between two databases, and a declaration pinned by content could never hold it.

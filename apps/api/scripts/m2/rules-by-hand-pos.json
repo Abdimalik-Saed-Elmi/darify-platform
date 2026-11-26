@@ -1,0 +1,69 @@
+{
+  "note": "Written by hand, once per rule, relative to /pos; build-rules-pos.mjs applies each to both mounts.",
+  "rules": [
+    {
+      "kind": "resolve-id",
+      "route": "/sales",
+      "pointer": "/data/sales/[]/unit/id",
+      "model": "Unit",
+      "reason": "The generator found this id in TWO collections, Unit and UnitLettingGuard, because the guard document uses its Unit's id as its own _id. The field is PosSale.unit.id, a declared relation to Unit."
+    },
+    {
+      "kind": "resolve-id",
+      "route": "/sales",
+      "pointer": "/data/sales/[]/unitId",
+      "model": "Unit",
+      "reason": "PosSale.unitId, a declared relation to Unit; found in Unit and UnitLettingGuard for the reason above."
+    },
+    {
+      "kind": "resolve-id",
+      "route": "/sales/:saleId",
+      "pointer": "/data/unit/id",
+      "model": "Unit",
+      "reason": "PosSale.unit.id; found in Unit and UnitLettingGuard for the reason above."
+    },
+    {
+      "kind": "resolve-id",
+      "route": "/sales/:saleId",
+      "pointer": "/data/unitId",
+      "model": "Unit",
+      "reason": "PosSale.unitId; found in Unit and UnitLettingGuard for the reason above."
+    },
+    {
+      "kind": "resolve-id",
+      "route": "/tenant-units/:tenantId",
+      "pointer": "/data/[]/unit/id",
+      "model": "Unit",
+      "reason": "Lease.unit.id; found in Unit and UnitLettingGuard for the reason above."
+    },
+    {
+      "kind": "resolve-id",
+      "route": "/products/:productId/history",
+      "pointer": "/data/rows/[]/sourceId",
+      "model": [
+        "PosSaleLineItem",
+        "StockBatch"
+      ],
+      "reason": "POLYMORPHIC IN THE RESPONSE ITSELF, and declared by the two kinds MEASURED on this run (26 rows per mount): a history row built from a batch carries the StockBatch id, and a row built from a draw carries StockBatchDraw.sourceId - a PosSaleLineItem for SHOP_SALE_LINE and for SHOP_SALE_VOID (the line, not the sale). A row whose sourceId is of any other kind resolves through neither and stays a difference, which is the point: an undeclared kind is not normalised away."
+    },
+    {
+      "kind": "resolve-id",
+      "route": "/products/:productId/history",
+      "pointer": "/data/rows/[]/id",
+      "model": [
+        "PosSaleLineItem",
+        "StockBatch"
+      ],
+      "prefixed": true,
+      "reason": "A TEXT id built by stock-history-rules.ts as `<tag>:<record id>`. MEASURED on this run, 26 rows per mount, four tags: SALE 19 and SALE_VOID 1 carry a PosSaleLineItem id; OPENING 4 and STOCK_IN 2 carry a StockBatch id. The tags are compared exactly; only the id after the colon is resolved. USE and WRITE_DOWN rows (an InventoryUsage and a StockAdjustment) do not occur for a shop product in this fixture and are NOT declared, so one appearing is a difference."
+    },
+    {
+      "kind": "sort-array",
+      "route": "/sales",
+      "pointer": "/data/sales",
+      "by": "id",
+      "reportOrder": true,
+      "reason": "NARROWED TO MEMBERSHIP UNDER THE OWNER'S RULING ('stop comparing order on a list whose ORDER BY does not totally order it'), AND THE ORDER IS STILL REPORTED so the narrowing costs nothing where the order is real. listPosSales orders by ONE key with no id tiebreak. MEASURED on the 10 source sales: soldAt has 10 distinct values (total on this data); grandTotal has 13.5 three times and 16.5 twice; amountOwed has 0 five times and 13.5 twice. So the default order is determined and compared - any order difference is emitted at /data/sales/(order) - and the two plans sorted by a money Float are compared as membership, their (order) difference declared as noise."
+    }
+  ]
+}

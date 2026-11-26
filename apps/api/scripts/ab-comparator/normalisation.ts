@@ -35,7 +35,15 @@ export type NormalisationRule =
    * side's value, so a wrong record is still caught. Every rule M1c wrote names a single string and
    * behaves exactly as it did.
    */
-  | { kind: "resolve-id"; route: string; pointer: string; model: string | string[]; reason: string }
+  /*
+   * M2 worker m2-pos added `prefixed`. The stock history gives each row a TEXT id built from a tag
+   * and a record id - "SALE:<PosSaleLineItem id>", "OPENING:<StockBatch id>" - so the id is inside
+   * a string and a plain resolve-id calls every row a different record. With `prefixed: true` both
+   * sides must be "<TAG>:<id>": THE TAGS ARE COMPARED EXACTLY and the id after the first colon is
+   * resolved through legacy_id like any other. A value of any other shape is a difference. Omitted,
+   * the rule behaves exactly as it did, so no earlier lane moves.
+   */
+  | { kind: "resolve-id"; route: string; pointer: string; model: string | string[]; reason: string; prefixed?: true }
   /*
    * M2 added `reportOrder`, and the distinction it draws is the point of it. Sorting an array by
    * resolved identity answers "are these the same records?" and loses "are they in the same order?".

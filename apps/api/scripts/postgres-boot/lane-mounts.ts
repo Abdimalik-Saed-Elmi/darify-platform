@@ -106,6 +106,7 @@ import { authorize } from "@/middlewares/auth";
 import { requirePmForWrites } from "@/areas/platform/access/pm-write-gate";
 import { registerBooksModulePorts } from "@/routes/books-module-ports";
 import hrmRoutes from "@/routes/admin/hrm/Hrm.Routes";
+import posRoutes from "@/routes/admin/pos/Pos.Routes";
 import branchRoutes from "@/routes/admin/branch/Branch.Routes";
 import branchUserRoutes from "@/routes/admin/branch/BranchUsers.Routes";
 import branchReportRoutes from "@/routes/admin/branch/BranchReport.Routes";
@@ -189,7 +190,7 @@ export function accountingCoveragePlantTarget(): { router: Router; prefix: strin
   return mountedAccountingRoutes ? { router: mountedAccountingRoutes, prefix: "/api/v1/admin/accounting" } : null;
 }
 
-export const LANES = ["m1c", "m2-core-manager", "m2-accounting", "m2-hrm-branches"] as const;
+export const LANES = ["m1c", "m2-core-manager", "m2-accounting", "m2-hrm-branches", "m2-pos"] as const;
 export type Lane = (typeof LANES)[number];
 
 export function mountLane(app: Express, lane: string): void {
@@ -311,6 +312,34 @@ export function mountLane(app: Express, lane: string): void {
     admin.use("/branches", branchRoutes); //                                    admin/index.ts:210
     admin.use("/hrm", hrmRoutes); //                                            admin/index.ts:226
     app.use("/api/v1/admin", admin);
+    return;
+  }
+
+  if (lane === "m2-pos") {
+    /*
+     * admin/pos (11 GET) and manager/pos (11 GET): ONE `Pos.Routes.ts` instance mounted twice,
+     * exactly as the application mounts it (routes/admin/index.ts:222 and Manager.Routes.ts:106),
+     * each under its own portal's middleware chain in that file's own order, minus
+     * `authenticate`, which the harness replaces with its header-driven req.user as every lane
+     * does. The router is the application's own, so its write registrations come along and are
+     * never called - M2 is GET only - and the route-table proof counts GET registrations only.
+     *
+     * `registerBooksModulePorts` IS CALLED because src/index.ts calls it, and a missing
+     * registration is the known way to make both sides fail identically.
+     */
+    registerBooksModulePorts();
+    const admin = Router();
+    admin.use(requireWritableCompany);
+    admin.use(authorize(UserRole.ADMIN));
+    admin.use("/pos", posRoutes); //                                 routes/admin/index.ts:222
+    app.use("/api/v1/admin", admin);
+
+    const manager = Router();
+    manager.use(requireWritableCompany);
+    manager.use(checkRole([UserRole.MANAGER]));
+    manager.use(requireManagerScope);
+    manager.use("/pos", posRoutes); //                               Manager.Routes.ts:106
+    app.use("/api/v1/manager", manager);
     return;
   }
 
