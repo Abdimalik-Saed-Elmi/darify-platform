@@ -1,0 +1,103 @@
+{
+  "gate": "m2-lane-report-committed",
+  "verdict": "PASS",
+  "problems": [],
+  "allClaimsBacked": false,
+  "totals": {
+    "claims": 2,
+    "claimsBacked": 1,
+    "claimsWithoutReport": 1,
+    "claimsWithoutReportExempted": 1,
+    "claimsWithoutReportRefused": 0,
+    "reports": 3,
+    "reportsWellFormed": 3
+  },
+  "lanes": [
+    {
+      "lane": "m2-core-manager",
+      "claim": "apps/api/scripts/m2/expected-differences-core-manager.json",
+      "declaredRoutes": 23,
+      "declaredClasses": 47,
+      "declaredDifferences": 0,
+      "reports": [],
+      "backed": false,
+      "exempt": true,
+      "reason": "Ran 25 Nov 2026 and its commit 1f2dd4de claims 27 of 27 compared, PASS, 0 unreached. Its comparator report was written into an untracked `.m2out/` which no longer exists, so there is nothing on disk to check that claim against - measured 26 Nov 00:18 by searching for a report by name at depth <= 3 in every m2-* worktree: 0 found. The claim is NOT called wrong: this lane's committed expected-differences-core-manager.json names 24 distinct paths, which nobody records without running. But a declared-differences file names only the routes that DIFFERED and cannot say how many were compared, identical or unreached. Re-taking this lane's run AND COMMITTING its report is M2's own next item; until then this is an exemption with a reason rather than a gate that reads green on nothing."
+    },
+    {
+      "lane": "m2-sales-settings",
+      "claim": "apps/api/scripts/m2/expected-differences-sales-settings.json",
+      "declaredRoutes": 13,
+      "declaredClasses": 25,
+      "declaredDifferences": 0,
+      "reports": [
+        {
+          "file": "docs/docs/findings/M2-sales-settings-0707/m2-sales-settings-final-comparator-report.json",
+          "verdict": "PASS",
+          "takenAt": "2026-11-26T05:03:30.320Z",
+          "requests": 121,
+          "readRoutes": 28
+        },
+        {
+          "file": "docs/docs/findings/M2-sales-settings-0707/m2-sales-settings-run1-comparator-report.json",
+          "verdict": "PASS",
+          "takenAt": "2026-11-26T04:51:20.277Z",
+          "requests": 121,
+          "readRoutes": 28
+        },
+        {
+          "file": "docs/docs/findings/M2-sales-settings-0707/plant-reverted-comparator-report.json",
+          "verdict": "PASS",
+          "takenAt": "2026-11-26T04:55:10.360Z",
+          "requests": 121,
+          "readRoutes": 28
+        }
+      ],
+      "backed": true,
+      "exempt": false,
+      "reason": null
+    }
+  ],
+  "exempted": [
+    {
+      "lane": "m2-core-manager",
+      "reason": "Ran 25 Nov 2026 and its commit 1f2dd4de claims 27 of 27 compared, PASS, 0 unreached. Its comparator report was written into an untracked `.m2out/` which no longer exists, so there is nothing on disk to check that claim against - measured 26 Nov 00:18 by searching for a report by name at depth <= 3 in every m2-* worktree: 0 found. The claim is NOT called wrong: this lane's committed expected-differences-core-manager.json names 24 distinct paths, which nobody records without running. But a declared-differences file names only the routes that DIFFERED and cannot say how many were compared, identical or unreached. Re-taking this lane's run AND COMMITTING its report is M2's own next item; until then this is an exemption with a reason rather than a gate that reads green on nothing."
+    }
+  ],
+  "orphanReports": [],
+  "takenAt": "2026-11-26T05:06:59.635Z",
+  "inputs": {
+    "repo": "C:\\dev\\sukaan-wt\\m2-sales-settings",
+    "topLevel": "C:/dev/sukaan-wt/m2-sales-settings",
+    "ref": "HEAD",
+    "commit": "67310c56f6a82fc4f4117217ceefc320af33bff9",
+    "exemptions": {
+      "file": "C:\\dev\\m2ss-work\\gate\\lane-report-exemptions.json",
+      "honouredByName": [
+        "m2-core-manager"
+      ]
+    },
+    "reports": [
+      {
+        "file": "docs/docs/findings/M2-sales-settings-0707/m2-sales-settings-final-comparator-report.json",
+        "lane": "m2-sales-settings",
+        "sha256": "dfb71c290d1c132d20a53ea908948ee7a291c084c780f85bd67615b7c9b649cb"
+      },
+      {
+        "file": "docs/docs/findings/M2-sales-settings-0707/m2-sales-settings-run1-comparator-report.json",
+        "lane": "m2-sales-settings",
+        "sha256": "a670c5d93f1e35a6850e7d0c72b7e87b65087fd73f99acf8d9ce1610a1ac7e2e"
+      },
+      {
+        "file": "docs/docs/findings/M2-sales-settings-0707/plant-reverted-comparator-report.json",
+        "lane": "m2-sales-settings",
+        "sha256": "e91c23630fec2fb298f9a0cdd0547d15f60f88571d809ca89ed1e138bf48c59a"
+      }
+    ]
+  },
+  "requireAll": false,
+  "honouredByName": [
+    "m2-core-manager"
+  ],
+  "strictByDefault": false
+}
