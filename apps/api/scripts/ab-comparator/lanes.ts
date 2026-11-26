@@ -28,6 +28,8 @@
  */
 import { MONEY_POINTERS, NORMALISATION_RULES, type NormalisationRule } from "./normalisation";
 import { CORE_MANAGER_RULES } from "./rules-core-manager";
+import { ACCOUNTING_MONEY_POINTERS, ACCOUNTING_RULES } from "./rules-accounting";
+import { HRM_BRANCHES_MONEY_POINTERS, HRM_BRANCHES_RULES } from "./rules-hrm-branches";
 
 /** The principal a request is made as, in MONGODB ids. run.ts resolves each per side. */
 export type Principal = {
@@ -448,7 +450,556 @@ const m2CoreManager: Lane = {
   },
 };
 
-export const LANES: Record<string, Lane> = { m1c, "m2-core-manager": m2CoreManager };
+// =============================================================================================
+// m2-accounting - THE DOUBLE-ENTRY SIDE OF THE MONEY LANE.
+//
+// Three groups, 27 read routes: admin/accounting (17), admin/expenses (5), manager/expenses (5).
+//
+// WHY THIS LANE IS DIFFERENT FROM EVERY LANE BEFORE IT. The other lanes compare records. This one
+// compares ARITHMETIC OVER records: a trial balance, a balance sheet, a profit and loss, a tenant
+// receivable aged by bucket. A balance sheet that differs by a cent is a wrong answer that looks
+// like a rounding artefact, so:
+//
+//   1. EVERY REPORT IS ASKED FOR WITH EXPLICIT DATES as well as with none. The handlers default
+//      `asOf` / `from` / `to` to TODAY in the Company's time zone (AccountingController's
+//      `todayKey`), so a default-parameter request puts a CLOCK in the response. Both sides compute
+//      it independently, seconds apart, so it agrees - but a report compared only at today's date
+//      is a report compared at one arbitrary point. The explicit-date requests are the comparison;
+//      the default-parameter ones exist so the clock path is exercised rather than avoided.
+//   2. THE ACCOUNT HISTORY IS ASKED FOR ON ALL 36 LEDGER ACCOUNTS, not a sample. The history is
+//      where a journal line reaches a response with its debit and its credit, and the trial balance
+//      is the same lines summed: if the two disagree, one of them is wrong, and asking all 36 is
+//      what makes that visible.
+//   3. ONE JOURNAL ENTRY PER `sourceType` - 19 of the 311 - rather than 19 chosen ones, taken by
+//      the FIRST entry of each kind in `_id` order. Every posting path in the product
+//      (INVOICE, PAYMENT, OWNER_INVOICE, EXPENSE, STOCK_IN, SUPPLY_USAGE, SHOP_SALE, TRANSFER,
+//      PAYROLL_LINE, BULK_UTILITY_BILL, ... ) therefore has one entry's debits and credits compared.
+//   4. BOTH MANAGERS ARE IN THE PLAN. Hassan is assigned TWO buildings and Sahra ONE, so a scope
+//      filter that behaved differently on PostgreSQL would have to behave differently twice in the
+//      same way to hide - and `manager/expenses` is the SAME FIVE HANDLERS as `admin/expenses`
+//      behind a different middleware chain, which is why both groups are in one worker.
+//
+// DECLARED, because an empty answer must be readable as declared rather than as a fault:
+//   - `GET /manual-journals` answers over ZERO rows on both sides. The source holds 0 journal
+//     entries with `isManual: true` (311 entries, none manual), and the only way to create one is
+//     `POST /manual-journals`, which is a WRITE and is not in M2. It is compared, it is identical,
+//     and it is identical BECAUSE BOTH SIDES ARE EMPTY. It proves the shape of the empty answer and
+//     nothing about manual journals.
+//   - The stock subledger that `/settings`, `/system-start/preview` and `/reports/health-check`
+//     read answers over zero `StockBatch` rows on both sides: `StockBatch` is a declared reduction
+//     of model-set-accounting.json (a polymorphic `itemId` the migration cannot resolve).
+// =============================================================================================
+const m2Accounting: Lane = {
+  name: "m2-accounting",
+  fixtureModels: [
+    /*
+     * The models the comparator RESOLVES IDS THROUGH, not the whole migrated set. It is every model
+     * a request template names PLUS every model a `resolve-id` rule names, and the second half is
+     * the one that is easy to get wrong: `readIdResolution` builds `byPostgresId` over THIS LIST
+     * ONLY, so a rule naming a model that is absent here reports
+     * "UNRESOLVED: the PostgreSQL id ... has no legacy_id in the fixture" on every row - a
+     * difference about this list rather than about the port. Tenant, Account, JournalLine and
+     * MaintenanceRequest are here for exactly that reason and not because a template names them.
+     *
+     * The 51-table starting point is asserted separately, by scripts/m2/run-accounting.sh, with
+     * counts and checksums computed inside PostgreSQL. This list is what run.ts reads back from
+     * BOTH databases and requires to be equal before it sends a single request.
+     */
+    "Company",
+    "Building",
+    "Unit",
+    "User",
+    "Tenant",
+    "Account",
+    "LedgerAccount",
+    "JournalEntry",
+    "JournalLine",
+    "ExpenseCategory",
+    "Expense",
+    "MaintenanceRequest",
+    /*
+     * AND THE TEN MODELS `JournalEntry.sourceId` CAN POINT AT, which is the half that cost this
+     * lane a run to find. The rule for `/data/lines/[]/source/id` names twelve models and the id
+     * still came back as a difference on all 1,352 of its records - not because the rule was wrong
+     * but because `readIdResolution` builds its map over THIS LIST, so an Invoice id had no entry
+     * and the rule answered "UNRESOLVED: the PostgreSQL id has no legacy_id in the fixture". The
+     * message was exactly right and the list was the thing that was wrong. A `resolve-id` rule
+     * naming a model absent from here cannot resolve anything.
+     */
+    "Invoice",
+    "FinancialPayment",
+    "Lease",
+    "OwnerInvoice",
+    "OwnerInvoicePayment",
+    "OwnerLedgerTransaction",
+    "PosSale",
+    "BankDeposit",
+    "BulkUtilityBill",
+    "BulkUtilityBillPayment",
+    /*
+     * AND Supplier, which the comparator asked for in a second voice. `/data/parties/rows` is
+     * sorted by RESOLVED identity, and a ledger account's parties are Tenants, Users (owners) OR
+     * SUPPLIERS. With Supplier absent here every supplier row keyed as `UNRESOLVED:<cuid>`, the
+     * sort could not align the two sides, and seventeen differences said the suppliers' names,
+     * balances and line counts had changed when rows 0 and 1 had merely swapped places.
+     */
+    "Supplier",
+  ],
+  rules: ACCOUNTING_RULES,
+  moneyPointers: { ...MONEY_POINTERS, ...ACCOUNTING_MONEY_POINTERS },
+  plan: async (ctx) => {
+    const out: LogicalRequest[] = [];
+    const users = await ctx.db.collection("User").find({}).sort({ email: 1 }).toArray();
+    const assignments = await ctx.db.collection("StaffAssignment").find({}).sort({ _id: 1 }).toArray();
+    const ledgerAccounts = await ctx.db.collection("LedgerAccount").find({}).sort({ _id: 1 }).toArray();
+    const journalEntries = await ctx.db.collection("JournalEntry").find({}).sort({ _id: 1 }).toArray();
+    const categories = await ctx.db.collection("ExpenseCategory").find({}).sort({ _id: 1 }).toArray();
+    const expenses = await ctx.db.collection("Expense").find({}).sort({ _id: 1 }).toArray();
+
+    const A = "/api/v1/admin/accounting";
+    const AE = "/api/v1/admin/expenses";
+    const ME = "/api/v1/manager/expenses";
+    /*
+     * THE PERIOD, written down rather than relative to now. The source's activity runs from the
+     * Books Start Date (2026-08-01, BooksSettings.booksStartDate) to November, so this window holds
+     * every posting: a report over it is a report over all of the books. A window computed from
+     * `new Date()` would make the artifact move every day and the comparison unreproducible.
+     */
+    const FROM = "2026-08-01";
+    const TO = "2026-11-30";
+    const ASOF = "2026-11-30";
+
+    // ---- admin/accounting: the two settings reads and the two previews --------------------
+    out.push({
+      route: `${A}/settings`,
+      name: "books settings",
+      template: `${A}/settings`,
+      reason: "BooksSettings plus `getFirstActivity`, which is NINE first-row-by-date reads across Invoice, FinancialPayment, Expense, BulkUtilityBill, SupplierBill, PosSale, StockBatch, OwnerLedgerTransaction and AccountTransaction. Nine `take: 1` queries whose ORDER decides the answer is exactly the shape a database swap moves.",
+    });
+    out.push({
+      route: `${A}/system-start/preview`,
+      name: "system start preview, no date",
+      template: `${A}/system-start/preview`,
+      reason: "The handler's own default path, with `req.query.date` undefined.",
+    });
+    out.push({
+      route: `${A}/system-start/preview`,
+      name: `system start preview at ${FROM}`,
+      template: `${A}/system-start/preview?date=${FROM}`,
+      reason: "What the Books Start Date would bring forward, at the date it actually is: the preview counts and sums the records before it, so it is money arithmetic over a date boundary.",
+    });
+    out.push({
+      route: `${A}/system-start/change-preview`,
+      name: "change preview at 2026-09-01",
+      template: `${A}/system-start/change-preview?date=2026-09-01`,
+      reason: "What MOVING a started date would do - a month later than the real start, so the preview has records on both sides of the boundary to count.",
+    });
+
+    // ---- the chart, the pickers, the subledgers ------------------------------------------
+    out.push({
+      route: `${A}/chart`,
+      name: "chart of accounts",
+      template: `${A}/chart`,
+      reason: "All 36 LedgerAccounts with their balances: the whole double-entry structure in one answer.",
+    });
+    out.push({
+      route: `${A}/ledger-accounts`,
+      name: "postable ledger accounts",
+      template: `${A}/ledger-accounts`,
+      reason: "The picker list - active, postable accounts only, so it also compares the active filter.",
+    });
+    out.push({
+      route: `${A}/tenant-balances`,
+      name: "tenant balances",
+      template: `${A}/tenant-balances`,
+      reason: "Tenant Receivable by charge and Security Deposits received / not yet: a subledger summed from invoices and payments, which is money arithmetic over 93 invoices and 90 payments.",
+    });
+    out.push({
+      route: `${A}/tenant-receivable`,
+      name: "tenant receivable per tenant, aged",
+      template: `${A}/tenant-receivable`,
+      reason: "The same subledger split PER TENANT and AGED into buckets. Aging is arithmetic over dates AND money, and 32 tenants means 32 chances for one of them to differ.",
+    });
+    out.push({
+      route: `${A}/split-problems`,
+      name: "payment split problems",
+      template: `${A}/split-problems`,
+      reason: "Invoices whose payments pay a charge more than it billed: a comparison of two sums per charge, per invoice. An answer that differs here is a different list of money defects.",
+    });
+    out.push({
+      route: `${A}/opening-balances`,
+      name: "opening balances",
+      template: `${A}/opening-balances`,
+      reason: "THE PRE-FILL, AND A GET THAT WRITES: the handler calls `prepareOpeningBalances` and `stockSubledger().openLegacyItems` before it reads. Compared because it is a read route of this group; the writing is asserted by row count in scripts/m2/declared-drift-accounting.json rather than pinned by content.",
+    });
+
+    // ---- the four reports, each with explicit dates AND with the handler's own default ----
+    for (const [path, name, explicit, why] of [
+      [`${A}/reports/balance-sheet`, "balance sheet", `?asOf=${ASOF}`, "Assets = Liabilities + Equity, summed from 1,399 journal lines. A cent of difference here is a wrong balance sheet."],
+      [`${A}/reports/trial-balance`, "trial balance", `?asOf=${ASOF}`, "Every account's debit and credit total, and they must equal each other. The one report where a difference of 0.01 on ONE line is both arithmetically fatal and visually invisible."],
+      [`${A}/reports/profit-and-loss`, "profit and loss", `?from=${FROM}&to=${TO}`, "Revenue less expense over a period: a sum restricted by a date range, so it compares the range boundary as well as the arithmetic."],
+      [`${A}/reports/expenses`, "expenses report", `?from=${FROM}&to=${TO}`, "The expense breakdown by category over the same period, which must agree with the P&L's expense total and with summary-by-category."],
+    ] as const) {
+      out.push({ route: path, name: `${name}, dates given (${explicit})`, template: `${path}${explicit}`, reason: why });
+      out.push({
+        route: path,
+        name: `${name}, no dates (the handler's own default: TODAY)`,
+        template: path,
+        reason: "The handler defaults its dates to today in the Company's time zone. Asked for so the clock path is exercised on both sides rather than avoided; both sides compute it independently, seconds apart.",
+      });
+    }
+    out.push({
+      route: `${A}/reports/profit-and-loss`,
+      name: "profit and loss with the previous period",
+      template: `${A}/reports/profit-and-loss?from=${FROM}&to=${TO}&compare=1`,
+      reason: "`compare=1` makes the handler compute `previousPeriod(from, to)` and run the whole report twice. Two periods of arithmetic in one answer.",
+    });
+    out.push({
+      route: `${A}/reports/health-check`,
+      name: "books health check",
+      template: `${A}/reports/health-check`,
+      reason: "The books checked against their own records: every subledger reconciled against its control account. It is the one route whose PURPOSE is to find a money discrepancy, so the two sides' answers must agree on there being none - and it is a GET THAT WRITES (`openLegacyItems`).",
+    });
+
+    // ---- the expenses report, FILTERED BY BUILDING -----------------------------------------
+    // The one request in this plan written to make a specific defect visible rather than to
+    // exercise a path: the handler validates `buildingId` with /^[a-f0-9]{24}$/i, which is the
+    // shape of a MongoDB ObjectId and NOT the shape of a cuid(). See the lane's declaration file.
+    for (const b of ctx.buildings) {
+      out.push({
+        route: `${A}/reports/expenses`,
+        name: `expenses report filtered to building ${String(b.name)}`,
+        template: `${A}/reports/expenses?from=${FROM}&to=${TO}&buildingId={Building:${id(b._id)}}`,
+        reason: "The breakdown restricted to one building. The handler accepts `buildingId` ONLY when it matches /^[a-f0-9]{24}$/i - a hard-coded ObjectId shape - and silently treats anything else as 'no filter'. A cuid() does not match it, so this request asks the two sides the same question and one of them answers about the whole company.",
+      });
+    }
+
+    // ---- the account history, on EVERY ledger account --------------------------------------
+    for (const a of ledgerAccounts) {
+      out.push({
+        route: `${A}/ledger-accounts/:ledgerAccountId/history`,
+        name: `history of ${String(a.name)}${a.code ? ` (${String(a.code)})` : ""} ${id(a._id).slice(-6)}`,
+        template: `${A}/ledger-accounts/{LedgerAccount:${id(a._id)}}/history?from=${FROM}&to=${TO}`,
+        reason: "Every journal line that touched this account in the period, with its debit, its credit and the running balance. The trial balance is these same lines summed, so the two reads cross-check each other.",
+      });
+    }
+
+    // ---- one journal entry per sourceType --------------------------------------------------
+    const seenSource = new Set<string>();
+    for (const j of journalEntries) {
+      const kind = String(j.sourceType ?? "(none)");
+      if (seenSource.has(kind)) continue;
+      seenSource.add(kind);
+      out.push({
+        route: `${A}/journal-entries/:entryId`,
+        name: `journal entry, first of sourceType ${kind}`,
+        template: `${A}/journal-entries/{JournalEntry:${id(j._id)}}`,
+        reason: `The entry and all its lines for one posting path (${kind}). One per sourceType, taken as the first in _id order, so every way the product posts money has an entry compared.`,
+      });
+    }
+
+    // ---- the manual journals list, and its paging ------------------------------------------
+    out.push({
+      route: `${A}/manual-journals`,
+      name: "manual journals, default paging",
+      template: `${A}/manual-journals`,
+      reason: "DECLARED EMPTY ON BOTH SIDES: the source holds no JournalEntry with isManual: true, and the only way to make one is a WRITE. Compared so the empty answer's shape is compared, and reported as identical-because-empty rather than counted as a pass.",
+    });
+    out.push({
+      route: `${A}/manual-journals`,
+      name: "manual journals, skip=0 take=2",
+      template: `${A}/manual-journals?skip=0&take=2`,
+      reason: "`skip`/`take` are translated by the database, which is exactly the kind of thing that moves in a swap - even over zero rows, where `total` and `pages` are still computed.",
+    });
+
+    // ---- admin/expenses and manager/expenses: THE SAME FIVE HANDLERS -----------------------
+    const managers = users.filter((u) => u.role === "MANAGER" && !u.isDeleted);
+    type Portal = { prefix: string; label: string; as?: Principal };
+    const portals: Portal[] = [{ prefix: AE, label: "admin" }];
+    for (const m of managers) {
+      const mine = assignments
+        .filter((a) => a.userId && id(a.userId) === id(m._id) && a.isActive !== false)
+        .map((a) => id(a.buildingId));
+      portals.push({
+        prefix: ME,
+        label: `manager ${String(m.email).split("@")[0]} (${mine.length} building${mine.length === 1 ? "" : "s"})`,
+        as: { userMongoId: id(m._id), role: "MANAGER", buildingMongoIds: mine },
+      });
+    }
+
+    for (const p of portals) {
+      const scope = p.as ? ` Scoped by this manager's own StaffAssignments, resolved per side.` : "";
+      out.push({
+        route: `${p.prefix}`,
+        name: `${p.label}: expenses, default paging`,
+        template: p.prefix,
+        reason: `The expense list, ordered createdAt desc and paged. 20 expenses with only FIVE DISTINCT createdAt values, so the order is NOT TOTAL and the tie-breaking is the database's choice - which is the finding this request exists to expose.${scope}`,
+        ...(p.as ? { as: p.as } : {}),
+      });
+      out.push({
+        route: `${p.prefix}`,
+        name: `${p.label}: expenses, skip=0 take=5`,
+        template: `${p.prefix}?skip=0&take=5`,
+        reason: `Page 1 of a NON-TOTALLY-ORDERED paged list. With five distinct createdAt values over 20 rows, which five rows are "page 1" is decided by the database, not by the query.${scope}`,
+        ...(p.as ? { as: p.as } : {}),
+      });
+      out.push({
+        route: `${p.prefix}`,
+        name: `${p.label}: expenses, skip=5 take=5`,
+        template: `${p.prefix}?skip=5&take=5`,
+        reason: `Page 2 of the same list, which is where a non-total order stops being cosmetic: a row can appear on both pages or on neither.${scope}`,
+        ...(p.as ? { as: p.as } : {}),
+      });
+      out.push({
+        route: `${p.prefix}`,
+        name: `${p.label}: expenses, includeCancelled=true`,
+        template: `${p.prefix}?includeCancelled=true`,
+        reason: `The cancelled branch of the where clause. The source holds ZERO cancelled expenses, so this compares the same 20 rows through a different filter and proves the filter rather than the data.${scope}`,
+        ...(p.as ? { as: p.as } : {}),
+      });
+      out.push({
+        route: `${p.prefix}`,
+        name: `${p.label}: expenses, status=CANCELLED`,
+        template: `${p.prefix}?status=CANCELLED`,
+        reason: `DECLARED EMPTY ON BOTH SIDES: the handler's cancelledAt-is-not-null branch over zero cancelled expenses. Compared for the shape of the empty answer.${scope}`,
+        ...(p.as ? { as: p.as } : {}),
+      });
+      for (const b of ctx.buildings) {
+        out.push({
+          route: `${p.prefix}`,
+          name: `${p.label}: expenses of building ${String(b.name)}`,
+          template: `${p.prefix}?branchId={Building:${id(b._id)}}`,
+          reason: `The list filtered to one building. On the manager portal this goes through \`managerBuildingIdFilter\`, which REFUSES a building outside his assignments - so the same four requests are four answers for the admin, two allowed and two refused for Hassan, and one allowed and three refused for Sahra.${scope}`,
+          ...(p.as ? { as: p.as } : {}),
+        });
+      }
+      for (const c of categories) {
+        out.push({
+          route: `${p.prefix}`,
+          name: `${p.label}: expenses of category ${String(c.name)}`,
+          template: `${p.prefix}?categoryId={ExpenseCategory:${id(c._id)}}`,
+          reason: `The list filtered to one category, for all six categories, so the breakdown in summary-by-category can be cross-checked against the lists it is a summary of.${scope}`,
+          ...(p.as ? { as: p.as } : {}),
+        });
+      }
+      out.push({
+        route: `${p.prefix}/summary-by-category`,
+        name: `${p.label}: expense summary by category`,
+        template: `${p.prefix}/summary-by-category`,
+        reason: `A groupBy with _sum over money, which is a DATABASE-SIDE aggregation rather than a sum in JavaScript - the thing most likely to differ between two engines.${scope}`,
+        ...(p.as ? { as: p.as } : {}),
+      });
+      out.push({
+        route: `${p.prefix}/categories`,
+        name: `${p.label}: expense categories`,
+        template: `${p.prefix}/categories`,
+        reason: `All six categories with their expense counts, ordered by name.${scope}`,
+        ...(p.as ? { as: p.as } : {}),
+      });
+      for (const c of categories) {
+        out.push({
+          route: `${p.prefix}/categories/:categoryId`,
+          name: `${p.label}: category ${String(c.name)}`,
+          template: `${p.prefix}/categories/{ExpenseCategory:${id(c._id)}}`,
+          reason: `The single-record read, for every category rather than one.${scope}`,
+          ...(p.as ? { as: p.as } : {}),
+        });
+      }
+      for (const e of expenses) {
+        out.push({
+          route: `${p.prefix}/:expenseId`,
+          name: `${p.label}: expense ${String(e.title)} ${id(e._id).slice(-6)}`,
+          template: `${p.prefix}/{Expense:${id(e._id)}}`,
+          reason: `Every expense in the fixture, one request each: the single-record read with its category, building, unit and owner-charge state.${scope}`,
+          ...(p.as ? { as: p.as } : {}),
+        });
+      }
+    }
+
+    return out;
+  },
+};
+
+// =============================================================================================
+// m2-hrm-branches - PAYROLL, AND THE LEGACY /branches ALIAS OF THE BUILDING AGGREGATE.
+//
+// Two groups, 28 read routes: admin/hrm (17), admin/branches (11).
+//
+// HRM IS MONEY. A payslip is basic + allowances - deductions - advance recovery = net, and every
+// one of those is a ruled MONEY Float, twice over (PayrollLine and its Payslip snapshot), plus a
+// Json breakdown that carries amounts AND an Allowance id inside a Json value.
+//
+// THE PLAN IS EVERY ROW, NOT A SAMPLE: the source holds 5 employees, 5 salary structures,
+// 1 allowance, 1 advance, 3 payrolls, 15 lines and 15 payslips, and each one is asked for by id.
+//
+// DECLARED, because an empty answer must be readable as declared rather than as a fault:
+//   - The source holds ZERO Designation and ZERO Deduction documents, and the only way to make one
+//     is a WRITE, which is not in M2. So `GET /designations` and `GET /deductions` answer over zero
+//     rows on both sides (identical BECAUSE EMPTY), and `GET /designations/:id` and
+//     `GET /deductions/:id` can only be reached with an id that is not a Designation / Deduction -
+//     so they compare THE REFUSAL (a matched error) and nothing about a record.
+//   - Every `:id` route is ALSO asked with a wrong-kind id (a real id of another model, resolved per
+//     side so it is well-formed on both), so the not-found branch is compared on every route and
+//     not only on the two that have nothing else.
+//
+// ORDER, MEASURED ON THE SOURCE RATHER THAN ASSUMED (26 November). Not one list read of these 28
+// carries an id tiebreak (find-id-ordered-reads.mjs: 0 primary, 0 tiebreak), so every orderBy
+// here is total only if its key happens to be unique in the data:
+//     salary-structures   effectiveFrom desc      5 rows, 1 distinct value   NOT TOTAL -> narrowed
+//     staff               fullName asc            5 rows, 5 distinct         total on this data
+//     payslips            createdAt desc          15 rows, 15 distinct       total on this data
+//     payrolls            year desc, month desc   3 rows, 3 distinct         total on this data
+//     branch users        createdAt desc          14 users, 14 distinct      total on this data
+//     branches (PAGED)    createdAt desc          4 rows, 4 distinct         total on this data
+//     allowances, advances                        1 row each                 trivially total
+// Under the owner's ruling the ONE list whose ORDER BY does not order it (salary-structures) is
+// narrowed to membership in rules-hrm-branches.ts. The others are compared IN ORDER, because on
+// this data their order is determined - and each is one equal key away from not being. The
+// branches list is the one that also PAGES (skip/take) with no id tiebreak.
+// =============================================================================================
+const m2HrmBranches: Lane = {
+  name: "m2-hrm-branches",
+  fixtureModels: [
+    // Every model a template names, plus every model a `resolve-id` rule names (readIdResolution
+    // builds its map over THIS list only - the accounting lane's hard-won note above).
+    "Company",
+    "Building",
+    "Unit",
+    "UnitType",
+    "User",
+    "Account",
+    "Tenant",
+    "Lease",
+    "MaintenanceRequest",
+    "StaffAssignment",
+    "Facility",
+    // Named by a resolve-id rule (/data/documents/[]/id on the single-branch read), not by a template.
+    "Document",
+    "Designation",
+    "Allowance",
+    "Deduction",
+    "Employee",
+    "SalaryStructure",
+    "SalaryStructureAllowance",
+    "SalaryStructureDeduction",
+    "Payroll",
+    "PayrollLine",
+    "SalaryAdvance",
+    "Payslip",
+  ],
+  rules: HRM_BRANCHES_RULES,
+  moneyPointers: { ...MONEY_POINTERS, ...HRM_BRANCHES_MONEY_POINTERS },
+  plan: async (ctx) => {
+    const out: LogicalRequest[] = [];
+    const col = (name: string) => ctx.db.collection(name).find({}).sort({ _id: 1 }).toArray();
+    const employees = await col("Employee");
+    const allowances = await col("Allowance");
+    const deductions = await col("Deduction");
+    const designations = await col("Designation");
+    const structures = await col("SalaryStructure");
+    const advances = await col("SalaryAdvance");
+    const payrolls = await col("Payroll");
+    const lines = await col("PayrollLine");
+    const payslips = await col("Payslip");
+    const maintenance = await col("MaintenanceRequest");
+    const assignments = await col("StaffAssignment");
+    const users = await col("User");
+
+    const H = "/api/v1/admin/hrm";
+    const B = "/api/v1/admin/branches";
+    const tail = (v: unknown) => id(v).slice(-6);
+    // A real, well-formed id that is NOT of the kind the route wants: the Company's own.
+    const WRONG = `{Company:${id(ctx.companies[0]._id)}}`;
+    const wrongWhy =
+      "THE NOT-FOUND BRANCH: a real id of the wrong kind (the Company's), resolved per side so it is well-formed on both. Compares the refusal, and says nothing about a record.";
+
+    // ---- the five catalogue lists, each with and without inactive rows ---------------------
+    const catalogues: Array<[string, string, Array<Record<string, unknown>>, string, string, string]> = [
+      ["designations", "designation", designations, "Designation", ":designationId", "Job titles. ZERO rows in the source: identical-because-empty, declared."],
+      ["allowances", "allowance", allowances, "Allowance", ":allowanceId", "MONEY: Allowance.amount is a ruled MONEY Float, and it is what a payslip's allowance total is computed FROM."],
+      ["deductions", "deduction", deductions, "Deduction", ":deductionId", "MONEY: Deduction.amount. ZERO rows in the source: identical-because-empty, declared."],
+      ["salary-structures", "salary structure", structures, "SalaryStructure", ":structureId", "MONEY: basicSalary and grossSalary, with the structure's allowances and deductions joined through two join tables."],
+      ["staff", "employee", employees, "Employee", ":employeeId", "The staff register: Employee joined to its User, Designation and current SalaryStructure."],
+    ];
+    for (const [seg, label, rows, model, param, why] of catalogues) {
+      out.push({ route: `${H}/${seg}`, name: `${label}s, active only`, template: `${H}/${seg}`, reason: `${why} The default where clause (isActive: true).` });
+      out.push({ route: `${H}/${seg}`, name: `${label}s, includeInactive=true`, template: `${H}/${seg}?includeInactive=true`, reason: "The other branch of the where clause." });
+      for (const r of rows) {
+        out.push({ route: `${H}/${seg}/${param}`, name: `${label} ${tail(r._id)}`, template: `${H}/${seg}/{${model}:${id(r._id)}}`, reason: `Every ${label} in the fixture, one request each.` });
+      }
+      out.push({ route: `${H}/${seg}/${param}`, name: `${label} that does not exist`, template: `${H}/${seg}/${WRONG}`, reason: wrongWhy });
+    }
+
+    // ---- advances --------------------------------------------------------------------------
+    out.push({ route: `${H}/advances`, name: "salary advances", template: `${H}/advances`, reason: "MONEY: amount, remainingBalance, recoveredAmount - and recoveredByPayrollLineId, an opaque id with no relation behind it." });
+    for (const a of advances) out.push({ route: `${H}/advances/:advanceId`, name: `advance ${tail(a._id)}`, template: `${H}/advances/{SalaryAdvance:${id(a._id)}}`, reason: "Every advance in the fixture." });
+    out.push({ route: `${H}/advances/:advanceId`, name: "advance that does not exist", template: `${H}/advances/${WRONG}`, reason: wrongWhy });
+
+    // ---- payrolls, every line, every payslip -----------------------------------------------
+    out.push({ route: `${H}/payrolls`, name: "payroll runs", template: `${H}/payrolls`, reason: "The three payroll runs, ordered year desc then month desc, each with its line count and totals." });
+    for (const p of payrolls) {
+      const label = `${String(p.year)}-${String(p.month).padStart(2, "0")}`;
+      out.push({ route: `${H}/payrolls/:payrollId`, name: `payroll ${label}`, template: `${H}/payrolls/{Payroll:${id(p._id)}}`, reason: "MONEY IN NO COLUMN: the run with all its lines, and whatever period totals the handler sums from them." });
+      out.push({ route: `${H}/payslips`, name: `payslips of payroll ${label}`, template: `${H}/payslips?payrollId={Payroll:${id(p._id)}}`, reason: "The payslip list filtered by run: a filter on a relation-backed id." });
+    }
+    out.push({ route: `${H}/payrolls/:payrollId`, name: "payroll that does not exist", template: `${H}/payrolls/${WRONG}`, reason: wrongWhy });
+    for (const l of lines) {
+      out.push({ route: `${H}/payrolls/:payrollId/lines/:lineId`, name: `payroll line ${tail(l._id)}`, template: `${H}/payrolls/{Payroll:${id(l.payrollId)}}/lines/{PayrollLine:${id(l._id)}}`, reason: "MONEY: six ruled MONEY Floats and two Json breakdowns per line, for every one of the 15 lines." });
+    }
+    if (payrolls.length && lines.length) {
+      const other = payrolls.find((p) => id(p._id) !== id(lines[0].payrollId)) ?? payrolls[0];
+      out.push({ route: `${H}/payrolls/:payrollId/lines/:lineId`, name: "payroll line asked for under the WRONG payroll", template: `${H}/payrolls/{Payroll:${id(other._id)}}/lines/{PayrollLine:${id(lines[0]._id)}}`, reason: "A real line under a real payroll that is not its own: compares the parent check, which is a second id in the where clause." });
+    }
+    out.push({ route: `${H}/payslips`, name: "payslips, no filter", template: `${H}/payslips`, reason: "All 15 payslips, ordered createdAt desc with no id tiebreak: 15 distinct createdAt values on this data, so the order is determined and is compared." });
+    for (const e of employees) {
+      out.push({ route: `${H}/payslips`, name: `payslips of employee ${String(e.employeeCode ?? tail(e._id))}`, template: `${H}/payslips?employeeId={Employee:${id(e._id)}}`, reason: "The payslip list filtered by employee." });
+    }
+    for (const s of payslips) out.push({ route: `${H}/payslips/:payslipId`, name: `payslip ${tail(s._id)}`, template: `${H}/payslips/{Payslip:${id(s._id)}}`, reason: "MONEY: the payslip SNAPSHOT of its line - the same six totals stored a second time, so a migration that moved one copy and not the other shows here." });
+    out.push({ route: `${H}/payslips/:payslipId`, name: "payslip that does not exist", template: `${H}/payslips/${WRONG}`, reason: wrongWhy });
+
+    // ---- admin/branches: the building aggregate under its legacy alias ---------------------
+    out.push({ route: B, name: "branches, default paging", template: B, reason: "The list read on the aggregate's root, reached through the legacy alias." });
+    out.push({ route: B, name: "branches, page 1 limit 2", template: `${B}?page=1&limit=2`, reason: "The same read paged: skip/take are translated by the database." });
+    for (const b of ctx.buildings) {
+      const bid = id(b._id);
+      const bname = String(b.name);
+      const t = `${B}/{Building:${bid}}`;
+      out.push({ route: `${B}/:branchId`, name: `branch ${bname}`, template: t, reason: "The single-record read, for every building." });
+      out.push({ route: `${B}/:branchId/report`, name: `report of ${bname}`, template: `${t}/report`, reason: "MONEY IN NO COLUMN: the building report aggregates leases, invoices and payments into totals." });
+      out.push({ route: `${B}/:branchId/reports`, name: `reports of ${bname}`, template: `${t}/reports`, reason: "The SAME handler mounted on a router whose param is `branchId`, where the handler reads `req.params.buildingId`. Asked for every building so that, if the alias answers about a building other than the one named, four requests show it." });
+      out.push({ route: `${B}/:branchId/reports/summary`, name: `reports summary of ${bname}`, template: `${t}/reports/summary`, reason: "As /reports: the same handler at a second path." });
+      out.push({ route: `${B}/:branchId/units`, name: `units of ${bname}`, template: `${t}/units`, reason: "The leaf list under a building, ordered by floorNumber then unitNumber." });
+      out.push({ route: `${B}/:branchId/maintenance-requests`, name: `maintenance requests of ${bname}`, template: `${t}/maintenance-requests`, reason: "The building's maintenance list, joining Unit and User." });
+      out.push({ route: `${B}/:branchId/users`, name: `users of ${bname}`, template: `${t}/users`, reason: "Users with an active StaffAssignment on this building: a `some` filter through a relation, ordered createdAt desc." });
+      for (const mr of maintenance.filter((r) => r.buildingId && id(r.buildingId) === bid)) {
+        out.push({ route: `${B}/:branchId/maintenance-requests/:maintenanceId`, name: `maintenance ${tail(mr._id)} of ${bname}`, template: `${t}/maintenance-requests/{MaintenanceRequest:${id(mr._id)}}`, reason: "Every maintenance request, under its own building." });
+      }
+      for (const u of ctx.units.filter((x) => x.buildingId && id(x.buildingId) === bid)) {
+        out.push({ route: `${B}/:branchId/units/:unitId`, name: `unit ${String(u.unitNumber)} of ${bname}`, template: `${t}/units/{Unit:${id(u._id)}}`, reason: "Every unit, one request each." });
+      }
+      const staff = assignments.filter((a) => a.buildingId && id(a.buildingId) === bid && a.isActive !== false && a.isDeleted !== true);
+      for (const a of staff) {
+        out.push({ route: `${B}/:branchId/users/:userId`, name: `user ${tail(a.userId)} of ${bname}`, template: `${t}/users/{User:${id(a.userId)}}`, reason: "Every user assigned to the building, read through the assignment filter." });
+      }
+      // A real user who is NOT assigned to this building: the scope refusal.
+      const outsider = users.find((u) => !staff.some((a) => id(a.userId) === id(u._id)));
+      if (outsider) {
+        out.push({ route: `${B}/:branchId/users/:userId`, name: `user ${tail(outsider._id)} NOT assigned to ${bname}`, template: `${t}/users/{User:${id(outsider._id)}}`, reason: "A real user with no assignment on this building: compares the scope refusal, on every building including the ones with no staff at all." });
+      }
+    }
+    out.push({ route: `${B}/:branchId`, name: "branch that does not exist", template: `${B}/${WRONG}`, reason: wrongWhy });
+    out.push({ route: `${B}/:branchId/users`, name: "users of a branch that does not exist", template: `${B}/${WRONG}/users`, reason: wrongWhy });
+
+    return out;
+  },
+};
+
+export const LANES: Record<string, Lane> = {
+  m1c,
+  "m2-core-manager": m2CoreManager,
+  "m2-accounting": m2Accounting,
+  "m2-hrm-branches": m2HrmBranches,
+};
 
 export function laneOrDie(name: string): Lane {
   const lane = LANES[name];

@@ -1,0 +1,64 @@
+{
+  "note": "THE HAND CLASSIFICATION of every numeric pointer in the m2-hrm-branches response bodies that find-money-pointers.mjs did NOT derive as money (its leaf key is not a ruled column). scripts/m2/classify-numeric-pointers.mjs refuses to pass while one numeric pointer matches no rule here, and refuses a rule that matches nothing. `*` stands for any run of characters. Written 26 November 2026 against the committed comparator report in docs/docs/findings/M2-hrm-branches/.",
+  "rules": [
+    {
+      "name": "the-building-report-totals-are-money-in-no-column",
+      "class": "computed-money",
+      "pointers": [
+        "/data/metrics/rentCollectedMTD",
+        "/data/metrics/rentExpectedMTD",
+        "/data/metrics/outstanding",
+        "/data/metrics/overdueAmount"
+      ],
+      "reason": "The building report's four money totals (getBuildingReport -> services/report/dashboard-financials.service.ts): rent collected and expected month-to-date, outstanding, overdue. Each is a SUM over FinancialPayment / Invoice / RentSchedule rows computed in the handler, so no column and no verdict of its own. AND IT IS NOT COMPARED ON THIS RUN AT ALL: the PostgreSQL side answers 500 on all three report routes (the MongoDB-only `isSet` filter), so these four values exist on the MongoDB side only. Tagged so that the day the 500 is fixed, a difference here is reported as money."
+    },
+    {
+      "name": "ratios-computed-from-money-or-from-counts",
+      "class": "not-money",
+      "pointers": ["/data/metrics/collectionRateMTD", "/data/metrics/occupancyRate"],
+      "reason": "A RATIO, not an amount: collectionRateMTD is rentCollectedMTD / rentExpectedMTD and occupancyRate is occupied units / total units. Not money - but collectionRateMTD is COMPUTED FROM money, so it moves when money moves and a difference in it is a money difference one division away. Compared exactly like every other value; on this run not compared at all, because the PostgreSQL side 500s on the report routes."
+    },
+    {
+      "name": "row-counts",
+      "class": "not-money",
+      "pointers": [
+        "*/_count/*",
+        "*/metrics/activeUsers",
+        "*/metrics/propertyOwners",
+        "*/metrics/totalUnits",
+        "*/metrics/totalUsers",
+        "*/metrics/totalWarehouses",
+        "/data/metrics/leasesActive",
+        "/data/metrics/maintenanceOpen",
+        "/data/metrics/maintenanceTotal",
+        "/data/metrics/overdueCount",
+        "/data/metrics/unitsByOccupancy/*",
+        "/data/metrics/unitsByStatus/*",
+        "/data/metrics/usersByRole/*",
+        "/data/summary/active",
+        "/data/summary/total",
+        "/data/totalUnits",
+        "/data/[]/totalUnits"
+      ],
+      "reason": "A COUNT OF ROWS (payroll lines, payslips, units, users, leases, maintenance requests, overdue invoices, units or users per bucket). An integer number of records, not an amount."
+    },
+    {
+      "name": "building-and-unit-attributes",
+      "class": "not-money",
+      "pointers": ["*/floorNumber", "*/floors", "*/parkingSpaces", "*/yearBuilt"],
+      "reason": "A physical attribute of a building or unit: which floor, how many floors, how many parking spaces, the year built. Integers that are not amounts."
+    },
+    {
+      "name": "the-payroll-period",
+      "class": "not-money",
+      "pointers": ["*/month", "*/year"],
+      "reason": "The calendar period of a payroll run: Payroll.month (1-12) and Payroll.year. Int columns, not amounts."
+    },
+    {
+      "name": "a-file-size-in-bytes",
+      "class": "not-money",
+      "pointers": ["/data/documents/[]/fileSize"],
+      "reason": "Document.fileSize: the size of an uploaded file in bytes."
+    }
+  ]
+}
