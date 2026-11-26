@@ -35,6 +35,23 @@ import prisma from "@/lib/prisma";
 import { buildingCoreRoutes, managerBuildingCoreRoutes } from "@/routes/admin/building/Building.Routes";
 // m2-financial-manager's coverage-plant target: the router that lane mounts whole.
 import financialRoutes from "@/routes/admin/financial/Financial.Routes";
+/*
+ * M2 worker `m2-financial-manager`: THE HARNESS NOW BOOTS LIKE THE APPLICATION DOES.
+ *
+ * `src/index.ts:53` calls `registerBooksModulePorts()` before it serves anything - the composition
+ * root for the books' module ports (P2-1, ADR-009), the one place that knows every module the books
+ * hand work to. This harness did not call it, and the `m2-accounting` lane measured what that
+ * costs: FOUR of its routes answered 500 on BOTH sides, which the comparator would have compared as
+ * IDENTICAL ERRORS. In its own words, "without it the run would have looked like a pass on
+ * identical errors." A missing registration is therefore not a smaller harness, it is a harness that
+ * can manufacture agreement.
+ *
+ * It is idempotent, it is what the application does, and this lane re-proved M1c after adding it.
+ * This lane has no route that answers 500 on both sides either before or after, so it did not
+ * change this lane's verdict - which is the honest way to say that the fix was taken for
+ * faithfulness and not because it moved a number here.
+ */
+import { registerBooksModulePorts } from "@/routes/books-module-ports";
 import { identityLine, readLiveDatabaseIdentity, type LiveDatabaseIdentity } from "./live-database-identity";
 import { mountLane } from "./lane-mounts";
 import { enumerateRouteTable } from "../ab-comparator/route-table";
@@ -61,6 +78,10 @@ const USER_ROLE = process.env.HARNESS_USER_ROLE || "ADMIN";
 const log = (line: string) => console.log(`[harness:${ASKED_FOR}] ${line}`);
 
 async function main() {
+  // The composition root, exactly as src/index.ts:53 calls it, before anything is served.
+  registerBooksModulePorts();
+  log("books module ports registered (as src/index.ts:53 does): a route that reaches an unregistered port throws on BOTH sides and compares identical");
+
   // ---- the proof, before anything is served -------------------------------------------------
   let identity: LiveDatabaseIdentity;
   try {

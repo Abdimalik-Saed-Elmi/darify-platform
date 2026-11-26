@@ -38,6 +38,31 @@ fi
 
 cd "$API" || exit 2
 
+# -- REFUSE RATHER THAN COMPARE, IF A PORT ALREADY ANSWERS -----------------------------------
+#
+# THE FAULT THIS EXISTS FOR, measured by the `m2-financial-admin` lane: its two servers died with
+# EADDRINUSE while `curl` kept answering from ANOTHER WORKER'S server on the same port. The wait
+# loop below only asks "does something answer here", so it said yes - and the comparator then ran
+# against a stranger's route table and reported 28 uncompared routes and 6 foreign plans, which in
+# that lane's own words "reads exactly like M1c having moved." A harness that silently serves
+# somebody else's lane is worse than one that will not start.
+#
+# So: if either port already answers BEFORE anything is started, this exits 2 and says which. It
+# never kills what it did not start, and it never compares against it.
+for side in "mongo:$MONGO_PORT" "postgres:$PG_PORT"; do
+  label="${side%%:*}"
+  port="${side##*:}"
+  body="$(curl -s --max-time 2 "http://127.0.0.1:$port/__harness/identity")"
+  case "$body" in
+    *'"provider"'*)
+      say "M2-SERVE-CANNOT-ANSWER: port $port ($label) ALREADY ANSWERS, so it is not this run's server:"
+      say "  $body"
+      say "  Refusing to start. Stop whatever owns $port, or run on ports of your own."
+      exit 2
+      ;;
+  esac
+done
+
 SUKAAN_DB=mongo DATABASE_URL="$MONGO_DB_URL" HARNESS_PORT="$MONGO_PORT" \
   npx ts-node -r tsconfig-paths/register --transpile-only scripts/postgres-boot/serve-aggregate.ts \
   > "$LOGS/harness-mongo.log" 2>&1 &

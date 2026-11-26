@@ -6,16 +6,16 @@ Every number below is copied from the artifact named beside it.
 
 ## The verdict
 
-`.m2out/verdict-final/comparator-report.json`, taken at `2026-11-25T15:21:02.931Z`:
+`.m2out/verdict4/comparator-report.json`, taken at `2026-11-25T18:33:15.939Z`:
 
 | | |
 |---|---|
 | verdict | **PASS**, exit code **0**, and the two channels asserted to agree |
 | read routes | **28 of 28** compared, **0 uncompared** (`route-inventory.json`, group `manager/financial`) |
-| comparisons | 172, built from the MongoDB side's own rows |
-| differences | **1,355, every one declared by name AND content** |
+| comparisons | 174, built from the MongoDB side's own rows |
+| differences | **1,371, every one declared by name AND content** |
 | undeclared / stale / changed / classes moved / classes stale / stale rules | 0 / 0 / 0 / 0 / 0 / 0 |
-| money | compared **exactly**, `epsilonUsed: false`, **97 pointers, DERIVED from response bodies** |
+| money | compared **exactly**, `epsilonUsed: false`, **167 pointers: 99 derived from a column, 61 declared computed money, 7 declared rendered money** |
 
 **Identical routes split three ways, because a combined count is a lie**
 (`scripts/m2/split-identical-routes.mjs`, `.m2out/split.txt`):
@@ -25,16 +25,19 @@ Every number below is copied from the artifact named beside it.
   `/owner-invoices/generate/preview`, `/owner-invoice-payments`, `/owner-payments`,
   `/payments/:paymentId/receipt-context`, `/tenants/:tenantId/payment-context`,
   `/waafipay/availability`.
-- **2 identical only because both sides return the same error** — and they prove nothing about the
+- **1 identical only because both sides return the same error** — and it proves nothing about the
   data: `/invoices/:invoiceId/waafi-status/:referenceId` (404/404; the live source holds **zero**
-  `WaafiPayTransaction` rows, so no real reference exists on either side) and
-  `/utility-charges/report` (400/400).
+  `WaafiPayTransaction` rows, so no real reference exists on either side).
+  **There were two.** `/utility-charges/report` was a matched `400/400` only because this plan sent
+  neither of the two query parameters its own schema requires. Giving it `type` and `month` turned it
+  into a real comparison — and into **cause E below, a 500 on PostgreSQL**. A matched error is not
+  only weak evidence: it can be hiding a difference.
 - **0 identical only because both sides are empty.**
 - **4 identical but MIXED** — 6 of 12 comparisons non-empty on both sides and 6 answering 404/404
   on both: the four `/owner-invoices/:id`, `/owner-invoices/:id/message-context`,
   `/owner-invoice-payments/:id`, `/owner-invoice-payments/:id/message-context`. **Not counted
   reviewer-free.**
-- **12 carry a declared difference** — not a pass; each goes to a reviewer.
+- **13 carry a declared difference** — not a pass; each goes to a reviewer.
 
 **Non-empty on BOTH sides was asserted before any identical verdict was believed.** The scope is a
 row set: hassan holds two of the company's four buildings (41 + 23 invoices), sahra one (28), and
@@ -42,7 +45,7 @@ row set: hassan holds two of the company's four buildings (41 + 23 invoices), sa
 control, whose refusal is compared for both managers on both sides. `totalItems` read 64 and 28,
 equal on both sides.
 
-## The four declared differences, each with the reviewer's question
+## The five declared differences, each with the reviewer's question
 
 Written into `scripts/m2/expected-differences-financial-manager.json` by
 `scripts/m2/declare-financial-manager-differences.mjs`, which **refuses to write the file unless
@@ -180,3 +183,120 @@ not run and the minor-unit columns do not exist.
 3. Also taken, and said so: `generate-resolve-id-rules.mjs` (**136 rules, every model read out of
    the database, 0 a person had to decide**), `find-id-ordered-reads.mjs` (extended with the
    no-tiebreak class), `init-lane-replica-set.mjs` and `serve-both.sh`.
+
+---
+
+# ADDENDUM — the three findings the sibling lanes sent back, acted on
+
+Everything above stands except where this addendum corrects it. The verdict was re-taken after each
+change: `.m2out/verdict4/comparator-report.json`, **PASS, exit 0, 28 of 28 routes, 174 comparisons,
+0 uncompared, 1,371 declared differences, 0 undeclared, 0 stale, 0 changed, 0 classes moved, 0 stale
+rules.** M1c re-proved after the harness change: exit 0, PASS, lane m1c, 6 routes, 0 uncompared,
+**142** differences.
+
+## 1. The derived money map had a measured blind spot — and this lane found a SECOND one
+
+`m2-accounting`'s sentence is exactly right and this lane confirms it: **the derived map only finds
+money that IS A COLUMN, and a balance sheet is made of money that is in no column.** Taking its
+`find-untagged-numeric-pointers.mjs` (adapted to read the dumped bodies, for the same
+principal-resolution reason as the derivation) measured the gap on `manager/financial`:
+
+| | |
+|---|---|
+| numeric pointers in the bodies | **194** |
+| found by the derivation, i.e. money that is a column | **99 (51%)** |
+| declared **computed money** by hand, in no column | **61** |
+| declared **not money** by name, on the record | **34** |
+| unclassified | **0 — and it is a gate, not a list** |
+
+The 61 are what the derivation cannot see: `/data/[]/charges/RENT`, `/data/[]/collected/*` and
+`/data/[]/chargeAllocations/*` (built in `services/financial/charges.ts`), `collectedRent`,
+`collectedDeposit`, `rentAllocated`, `depositAllocated`, `/data/amountOutstanding`,
+`/data/overdueAmount`, `/data/billed`, `/data/collected`, `/data/outstanding`,
+`/data/outstandingBalance`, `/data/maxFromBalance`, `/data/ownerBalance`, the three
+`ownerAccount/{creditedAmount,feesTotal,netAmount}`, `/data/totals/charge` and
+`/data/rows/[]/charge`. **For this group the computed half is most of the money.**
+
+`derive-money-pointers.mjs --classify=` now REFUSES to write the map if one numeric leaf is
+unclassified, if a declaration matches nothing in the run, or if a `notMoney` pointer turns out to
+have a verdict after all. It refused twice and both refusals were right: eight numbers the
+newly-reachable meter report brought, and then —
+
+**THE SECOND BLIND SPOT, which no numeric sweep can ever see: MONEY RENDERED AS TEXT.** The plant
+below moved `invoice.balance` by one cent and reddened, besides the two numeric `balance` pointers,
+**`/data/mergeVars/amount` and `/data/mergeVars/remainingBalance` as `"$0.00"` vs `"$0.01"`, and
+`/data/preview/sms`, `/data/preview/whatsapp` and `/data/preview/emailBody` — the money rendered
+inside the message a tenant receives.** Those are strings. **Before this was closed, 11 of the
+plant's 13 differences were untagged; after it, 13 of 13 carry the money tag.** A money difference
+that reaches a tenant's SMS is the most consequential form there is, and it was the one form the
+completeness measurement itself could not count. The classifier now walks string leaves carrying a
+currency figure too (8 of them; 7 declared rendered money, 1 declared not — an owner-ledger `note`,
+free text somebody typed that happens to contain a figure).
+
+**After both halves: the only untagged numeric differences left in a whole planted run are 22
+`/(http status)` codes and 3 synthesised `utilityCharges/length` values. Neither is money.**
+
+## 2. `isSet` — the reach measured, and declared rather than fixed
+
+Cause **C** above stands and is **not** fixed here: it is a money path and it needs its own
+reviewer. Measured reach on this tree, for the record beside the siblings' numbers
+(`m2-accounting`: 15 of 27 routes, 22 direct sites across 20 files, 58 helper call sites across 44
+files; `m2-financial-admin`: 3 routes): **3 of this group's 28 routes** — `GET /accounts`,
+`GET /invoices/bulk-generate/preview`, `GET /utility-charges/units` — all 200 on MongoDB and 500 on
+PostgreSQL. `books.service.ts:63 COMPANY_BOOK` is the site behind `/accounts`, exactly as that lane
+found for its accounting reads.
+
+## 3. A missing harness registration can manufacture agreement
+
+`src/index.ts:53` calls `registerBooksModulePorts()` before the application serves anything and
+**`serve-aggregate.ts` did not**. `m2-accounting` measured what that costs: four of its routes
+answered **500 on BOTH sides**, which the comparator would have compared as identical errors — in
+its words, *"without it the run would have looked like a pass on identical errors."* The harness now
+calls it, logs that it has, and M1c was re-proved after the change.
+
+**On this lane it changed no number, and that is said plainly rather than claimed as a save:** no
+route of `manager/financial` answers 500 on both sides, before or after. The fix was taken for
+faithfulness. **What DID hide a difference here was my own request plan** — see cause E and the
+`/utility-charges/report` line above.
+
+## 4. The plant, re-run on money a TOTAL is computed from
+
+The first plant (`invoice.total_amount`, above) was on a column. The coordinator's instruction was a
+plant on money a total is computed from, which is also what tests the completed map.
+`.m2out/plant3/`: **`invoice.balance` of `INV-26-000001`, 0 → 0.01** in PostgreSQL —
+
+- landed by value, and by the `invoice` table's checksum moving
+  `34a0f8d5…25e8cd` → `1106db27…5a2cd907`, computed inside PostgreSQL;
+- the comparator went **FAIL, exit 1**, with **13 undeclared differences, every one money-tagged**,
+  across seven pointers: `/data/balance`, `/data/invoice/balance`, `/data/mergeVars/amount`,
+  `/data/mergeVars/remainingBalance`, `/data/preview/emailBody`, `/data/preview/sms`,
+  `/data/preview/whatsapp`;
+- **reverted**, checksum back to `34a0f8d5…25e8cd` exactly, clean verdict returned, exit 0.
+
+**And a note on `/invoices/kpis`: the FIRST plant did not redden it at all.** The KPI block sums
+`balance`, not `totalAmount`, so a plant on the total left every KPI identical. A plant that reddens
+four pointers is not evidence that it reddens the right ones; this one was chosen on the column the
+totals are actually built from.
+
+## 5. A fifth declared difference, found by acting on a matched error
+
+**E. the translated schema renamed a field and the application still queries the old name — 16
+members.** `GET /utility-charges/report` is 200 on MongoDB and **500** on PostgreSQL:
+`Invalid prisma.utilityCompany.findFirst(): Unknown argument parentCompanyId. Did you mean
+parentCompany?` (`UtilityChargeController.ts:451-452`). MongoDB's `UtilityCompany` calls the column
+`parentCompanyId`; `schema.postgres.prisma` renamed it to `companyId` — the name every other model
+uses, so the rename itself is honest — and **nothing in either schema records the pair.** This
+lane's migration had to be told it by hand, and was told by the migration refusing to run, not by
+reading. The application was not told at all. **Reach: `parentCompanyId` appears 208 times across 30
+non-test files under `apps/api/src`.** *The reviewer's question: rename the column back, or change
+208 call sites — and either way, what records the pair so the next translated rename is found by a
+gate rather than by a 500 in production?*
+
+## 6. Ports: refuse rather than compare
+
+`serve-both.sh` now **curls each port's identity endpoint before starting anything and exits 2 if
+something already answers**, naming what answered. `m2-financial-admin`'s servers died with
+`EADDRINUSE` while curl answered from another worker's server, and its run then reported 28
+uncompared routes and 6 foreign plans — which, in its words, *"reads exactly like M1c having
+moved."* Proved both ways: it starts on free ports, and on an occupied 4641 it printed the stranger's
+identity and exited 2.

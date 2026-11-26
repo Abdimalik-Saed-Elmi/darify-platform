@@ -685,13 +685,22 @@ const m2FinancialManager: Lane = {
         reason: "The unit picker behind the charge form: his buildings' units, with their live lease and tenant.",
         as,
       });
-      out.push({
-        route: `${F}/utility-charges/report`,
-        name: `manager ${who}: the meter report`,
-        template: `${F}/utility-charges/report`,
-        reason: "The heaviest read of the group: meter readings aggregated per unit over the scoped charges, with previous and current readings and the units used.",
-        as,
-      });
+      /*
+       * `type` and `month` are REQUIRED by this route's own query schema. The first version of this
+       * plan sent neither, BOTH SIDES ANSWERED `400 {"type":[...],"month":[...]}`, and the
+       * comparison was identical ON A MATCHED VALIDATION ERROR - a route in the plan, counted in
+       * coverage, proving nothing about the data. The month is taken from the fixture's own charges
+       * (28 WATER and 32 ELECTRICITY rows carry a periodEnd in 2026-09), never from today's date.
+       */
+      for (const type of ["ELECTRICITY", "WATER"]) {
+        out.push({
+          route: `${F}/utility-charges/report`,
+          name: `manager ${who}: the ${type.toLowerCase()} meter report for 2026-09`,
+          template: `${F}/utility-charges/report?type=${type}&month=2026-09`,
+          reason: `The heaviest read of the group: ${type} meter readings aggregated per unit over the scoped charges, with previous and current readings and the units used. Both required query parameters are supplied and the month is one the fixture holds, so this compares THE REPORT rather than a matched validation error.`,
+          as,
+        });
+      }
       out.push({
         route: `${F}/waafipay/availability`,
         name: `manager ${who}: whether WaafiPay is available`,

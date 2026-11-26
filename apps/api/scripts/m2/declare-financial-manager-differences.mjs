@@ -64,6 +64,14 @@ const CAUSES = [
     reason:
       "THE VALIDATOR IS SHAPED LIKE A MONGODB ID. `ownerInvoiceDraftQuerySchema.ownerId` is `z.string().trim().regex(/^[a-f\\d]{24}$/i, \"Invalid id\")` (validation/admin/financial/OwnerInvoiceValidation.ts:9,30). A `cuid()` is 25 characters and begins with `c`, so THE SAME LOGICAL REQUEST is admitted on the MongoDB side and refused `400 {\"ownerId\":[\"Invalid id\"]}` on the PostgreSQL side - before any handler runs. Of the twelve requests, seven would have answered 200 and five would have answered the application's own `403 BUILDING_ACCESS_DENIED`, and all twelve answer 400 on PostgreSQL instead, so the refusal also HIDES a scope refusal that the MongoDB side makes correctly. This is the `expected 400 to be 200` shape the owner asked about at 12:15, and here the answer is unambiguous: it is a REGRESSION the port introduces, not a defect the old client was hiding. THE REVIEWER'S QUESTION: the regex is the only one of its kind reachable from these 28 routes (grep for `{24}` over validation/, the financial controllers and their services finds three, two of them in `assoc`), so the fix is one validator - but whether an id validator should assert a SHAPE at all, rather than let the lookup answer, is the decision worth taking once for the whole migration.",
   },
+  {
+    name: "E. the translated schema renamed a field and the application still queries the old name",
+    match: (n) => n.startsWith(`${F}/utility-charges/report /`),
+    reason:
+      "A RENAME THE APPLICATION WAS NEVER TOLD ABOUT. 200 on MongoDB, 500 on PostgreSQL with `Invalid prisma.utilityCompany.findFirst(): Unknown argument \\`parentCompanyId\\`. Did you mean \\`parentCompany\\`?` from UtilityChargeController.ts:451-452. MongoDB's `UtilityCompany` calls the column `parentCompanyId`; schema.postgres.prisma renamed it to `companyId` - the name every other model uses, so the rename itself is honest - and NOTHING IN EITHER SCHEMA RECORDS THE PAIR. This lane's own migration had to be told it by hand (`fieldRenames` in model-set-financial-manager.json, and it was found by the migration refusing to run, not by reading); the APPLICATION was not told at all. Reach, measured: `parentCompanyId` appears 208 times across 30 non-test files under apps/api/src. " +
+      "AND THIS DIFFERENCE WAS HIDDEN BY THE COMPARISON'S OWN FIRST VERSION, which is the sharper half of the finding: this route's query schema requires `type` and `month`, the first plan sent neither, BOTH SIDES ANSWERED A MATCHED 400, and the route sat in the plan and in the coverage count proving nothing. Giving it the parameters it actually needs is what exposed the 500. " +
+      "THE REVIEWER'S QUESTION: rename the column back, or change 208 call sites - and either way, what records the pair so that the next translated rename is found by a gate rather than by a 500 in production?",
+  },
 ];
 
 const parsed = JSON.parse(fs.readFileSync(file, "utf8"));
