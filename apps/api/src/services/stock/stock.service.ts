@@ -158,7 +158,7 @@ export async function unopenedStockItemIds(
     companyId,
     isDeleted: false,
     quantityOnHand: { gt: 0 },
-    OR: nullOrUnsetArms("stockOpenedAt"),
+    OR: nullOrUnsetArms("stockOpenedAt", ["InventoryItem", "SaleProduct"]),
   };
   const rows =
     kind === "SUPPLY"

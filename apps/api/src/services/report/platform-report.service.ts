@@ -40,7 +40,7 @@ export async function getPlatformSummary(): Promise<PlatformSummaryResult> {
       where: {
         isDeleted: false,
         status: { not: FinancialPaymentStatus.REFUNDED },
-        AND: [notTrue("fromSecurityDeposit"), notTrue("fromHoldingDeposit")],
+        AND: [notTrue("fromSecurityDeposit", "FinancialPayment"), notTrue("fromHoldingDeposit", "FinancialPayment")],
         paidAt: { gte: monthStart, lte: monthEnd },
       },
       _sum: { amount: true },
@@ -48,7 +48,7 @@ export async function getPlatformSummary(): Promise<PlatformSummaryResult> {
     prisma.expense.aggregate({
       where: {
         createdAt: { gte: monthStart, lte: monthEnd },
-        AND: [notCancelled()],
+        AND: [notCancelled("Expense")],
       },
       _sum: { amount: true },
     }),
@@ -64,7 +64,7 @@ export async function getPlatformSummary(): Promise<PlatformSummaryResult> {
       where: {
         isDeleted: false,
         status: { not: FinancialPaymentStatus.REFUNDED },
-        AND: [notTrue("fromSecurityDeposit"), notTrue("fromHoldingDeposit")],
+        AND: [notTrue("fromSecurityDeposit", "FinancialPayment"), notTrue("fromHoldingDeposit", "FinancialPayment")],
         paidAt: { gte: from12, lte: now },
       },
       select: { amount: true, paidAt: true },
@@ -145,7 +145,7 @@ export async function getCompaniesFinancials(
           companyId: c.id,
           isDeleted: false,
           status: { not: FinancialPaymentStatus.REFUNDED },
-        AND: [notTrue("fromSecurityDeposit"), notTrue("fromHoldingDeposit")],
+        AND: [notTrue("fromSecurityDeposit", "FinancialPayment"), notTrue("fromHoldingDeposit", "FinancialPayment")],
           paidAt: { gte: range.from, lte: range.to },
         },
         _sum: { amount: true },
@@ -154,7 +154,7 @@ export async function getCompaniesFinancials(
         where: {
           companyId: c.id,
           createdAt: { gte: range.from, lte: range.to },
-          AND: [notCancelled()],
+          AND: [notCancelled("Expense")],
         },
         _sum: { amount: true },
       }),
