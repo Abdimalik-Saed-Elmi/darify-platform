@@ -43,6 +43,18 @@ const dbUrl = () => URL!.replace(/\/(\?|$)/, `/${DB}$1`);
 const day = (d: string) => new Date(`${d}T09:00:00Z`);
 const utc = (d: string) => new Date(`${d}T00:00:00Z`);
 const now = day("2026-11-07");
+
+/*
+ * THE WALL CLOCK IS PINNED TO THE FIXTURE'S OWN `now`. The hold runs 2026-11-07..30 and the lease
+ * writer (`runCreateLeaseTransaction` -> assertUnitNotHeldForOthers) has no `now` input, so it
+ * reads the real clock - and on 1 December 2026 the hold read as lapsed and six refusals became
+ * allowances (CI run 46619478351), on code that had not changed since the file last ran green.
+ * Only `Date` is faked: timers stay real, so the driver's heartbeats and timeouts are untouched.
+ */
+vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-07T12:00:00Z") });
+afterAll(() => {
+  vi.useRealTimers();
+});
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 describe.skipIf(!local)("the PM Reservation service on a real mongod", () => {
