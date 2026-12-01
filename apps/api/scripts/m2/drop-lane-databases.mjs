@@ -17,8 +17,10 @@ const { MongoClient } = require('mongodb');
 
 const URI = process.env.M2_LANE_MONGO_URI;
 const names = process.argv.slice(2);
-if (!URI || /:27017\b/.test(URI) || !names.length || names.some((n) => !n.startsWith('m2_associations_'))) {
-  console.error('DROP-LANE CANNOT ANSWER: only m2_associations_* databases on the lane mongod (M2_LANE_MONGO_URI, never 27017) may be dropped');
+// m2-leases: the lane's own prefix may be named (default: the associations lane's, unchanged).
+const PREFIX = process.env.M2_DROP_PREFIX || 'm2_associations_';
+if (!URI || /:27017\b/.test(URI) || !names.length || names.some((n) => !n.startsWith(PREFIX))) {
+  console.error(`DROP-LANE CANNOT ANSWER: only ${PREFIX}* databases on the lane mongod (M2_LANE_MONGO_URI, never 27017) may be dropped`);
   process.exit(2);
 }
 const client = new MongoClient(URI);

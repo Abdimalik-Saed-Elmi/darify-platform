@@ -1,0 +1,4 @@
+# m2-leases: the documents premise, measured on both compared databases after the comparator runs (2026-12-01T12:45:39Z)
+mongo m2_leases_mongo Document total=3 with leaseId set=0 with buildingId set=3
+postgres m2_leases_pg document total=3 with lease_id set=0 with building_id set=3
+So every /leases/:leaseId/documents answer and every getLease 'documents' array is EMPTY on both sides: these compare the empty answer only. Declared as a reduction, not manufactured (no seed was written).
