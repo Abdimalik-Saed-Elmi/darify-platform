@@ -2,7 +2,7 @@ import "../utils/process-zone"; // the process zone never decides a day (Brief 1
 import { PrismaClient, Prisma as MongoPrisma } from '@prisma/client';
 import logger from './logger';
 import { FROZEN_RESPONSE_OMIT, sharedPrismaClientOptions } from './prisma-client-options';
-import { mergeOmit, translationAddedOmit } from './translation-added-omit';
+import { assertShimCoversEveryModel, mergeOmit, translationAddedOmit } from './translation-added-omit';
 // Read once in lib/db-provider.ts so utils/mongo-filters.ts takes the SAME answer as this client.
 import { usePostgres } from './db-provider';
 
@@ -29,7 +29,8 @@ const ClientCtor: typeof PrismaClient = PostgresClient ?? PrismaClient;
 
 /*
  * ADR-018 SHIM, PART 2 (ticket 55) - POSTGRES BRANCH ONLY. The columns the translation added
- * (legacyId on every model, ADR-054's denormalised companyId) are hidden from results, computed from
+ * (legacyId on 146 models, companyId ADDED by ADR-054 on 9; the 3 companyId RENAMED from
+ * parentCompanyId are not hidden - see RENAMED_NOT_ADDED) are hidden from results, computed from
  * the two clients' own data models (src/lib/translation-added-omit.ts). The default branch below
  * never sees this object, so the MongoDB client's options are exactly what they were. The cast is
  * over the omit value alone: its keys are the POSTGRES client's, which the Mongo-typed constructor
@@ -38,6 +39,10 @@ const ClientCtor: typeof PrismaClient = PostgresClient ?? PrismaClient;
 export const postgresResponseOmit = PostgresModule
   ? mergeOmit(FROZEN_RESPONSE_OMIT, translationAddedOmit(PostgresModule.Prisma.dmmf.datamodel, MongoPrisma.dmmf.datamodel))
   : null;
+// A stale or wrong Postgres client would make the shim a silent no-op: refuse to start instead.
+if (PostgresModule && postgresResponseOmit) {
+  assertShimCoversEveryModel(postgresResponseOmit, PostgresModule.Prisma.dmmf.datamodel, MongoPrisma.dmmf.datamodel);
+}
 
 // Hoisted unchanged from below, so the two construction calls cannot drift apart.
 const logOptions =
@@ -58,7 +63,9 @@ declare global {
  * was here before this change - same constructor, same options, no datasourceUrl key at all -
  * because that is the client the oracle was certified against. (A single call with a spread
  * union also does not type-check against Prisma's Subset<> options type; the explicit pair does,
- * with no cast over the options object to hide a mistake in either branch.)
+ * with no cast over the options object to hide a mistake in either branch.) ONE EXCEPTION since
+ * ticket 55: the postgres branch's `omit` value is cast, because its keys are the Postgres client's
+ * and the constructor is typed by the Mongo one. The cast covers that one value, not the object.
  */
 const prisma =
   globalThis.__prisma ||

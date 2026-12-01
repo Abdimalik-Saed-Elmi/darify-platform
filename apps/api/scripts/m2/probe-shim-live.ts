@@ -23,6 +23,8 @@
  *   gateway-verbatim       WaafiPayTransaction.rawResponse the same
  *   select-by-name         `select: { legacyId: true, companyId: true }` still returns both
  *   write-returns-stripped an update's returned row is stripped, and the column is still in the table
+ *   renamed-companyId-survives  a whole-row UtilityCompany read keeps companyId (MongoDB's
+ *                          parentCompanyId, renamed - RENAMED_NOT_ADDED) and loses legacyId
  *
  * Exit 0 = every check held. 1 = a check failed. 2 = could not run.
  */
@@ -117,10 +119,11 @@ async function main() {
   const leaseTenantTable = tableOf("LeaseTenant");
   const auditTable = tableOf("AuditLog");
   const waafiTable = tableOf("WaafiPayTransaction");
+  const utilityCompanyTable = tableOf("UtilityCompany");
 
   await control.$transaction(async (tx) => {
     await tx.$executeRawUnsafe(`set local session_replication_role = replica`);
-    for (const t of [leaseTenantTable, leaseTable, auditTable, waafiTable]) await tx.$executeRawUnsafe(`delete from "${t}"`);
+    for (const t of [leaseTenantTable, leaseTable, auditTable, waafiTable, utilityCompanyTable]) await tx.$executeRawUnsafe(`delete from "${t}"`);
     await insert(tx, leaseTable, { id: "probe-lease", legacy_id: "65aa000000000000000000a1" });
     await insert(tx, leaseTenantTable, {
       id: "probe-lt",
@@ -135,6 +138,7 @@ async function main() {
     await tx.$executeRawUnsafe(`set local session_replication_role = replica`);
     await insert(tx, auditTable, { id: "probe-audit", legacy_id: "65aa000000000000000000c1", old_data: JSON.stringify(image), new_data: JSON.stringify(image), metadata: JSON.stringify(gateway) });
     await insert(tx, waafiTable, { id: "probe-waafi", legacy_id: "65aa000000000000000000d1", raw_response: JSON.stringify(gateway) });
+    await insert(tx, utilityCompanyTable, { id: "probe-uc", legacy_id: "65aa000000000000000000e1", company_id: "probe-parent-company" });
   });
 
   const checks: Record<string, { pass: boolean; detail: unknown }> = {};
@@ -185,6 +189,14 @@ async function main() {
     !!waafi && !("legacyId" in waafi) && jsonSame(waafi, waafiCtl, "rawResponse") && canon(waafi.rawResponse) === canon(gateway),
     { rawResponse: waafi?.rawResponse },
   );
+
+  // RENAMED, NOT ADDED (review fix 1): UtilityCompany.companyId is MongoDB's parentCompanyId under its
+  // ADR-054 name. The shim must leave it on the row, so the translation seam (PR #28) can rename it back.
+  const uc = (await app.utilityCompany.findFirst({ where: { id: "probe-uc" } })) as Row;
+  check("renamed-companyId-survives", !!uc && uc.companyId === "probe-parent-company" && !("legacyId" in uc), {
+    companyId: uc?.companyId,
+    hasLegacyId: !!uc && "legacyId" in uc,
+  });
 
   const named = (await app.leaseTenant.findFirst({ where: { id: "probe-lt" }, select: { legacyId: true, companyId: true } })) as Row;
   check("select-by-name", named?.legacyId === "65aa000000000000000000b1" && named?.companyId === "probe-company", named);

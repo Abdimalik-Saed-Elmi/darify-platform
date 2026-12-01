@@ -1,8 +1,18 @@
 import fs from "fs";
+import { createRequire } from "module";
 import path from "path";
+import { Prisma as MongoPrisma } from "@prisma/client";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { FROZEN_RESPONSE_OMIT } from "./prisma-client-options";
-import { mergeOmit, omitKeyOf, translationAddedOmit, type DatamodelLike, type OmitConfig } from "./translation-added-omit";
+import {
+  assertShimCoversEveryModel,
+  mergeOmit,
+  omitKeyOf,
+  RENAMED_NOT_ADDED,
+  translationAddedOmit,
+  type DatamodelLike,
+  type OmitConfig,
+} from "./translation-added-omit";
 
 /**
  * Ticket 55 - the ADR-018 shim, part 2: no column the translation ADDED reaches a frozen response.
@@ -15,6 +25,12 @@ import { mergeOmit, omitKeyOf, translationAddedOmit, type DatamodelLike, type Om
  * If the Postgres client is stale - a column added to schema.postgres.prisma and the client not
  * regenerated - the two disagree and the column is named in the failure: that is the planted-column
  * catch (see the PR for both plants).
+ *
+ * WHAT IS HIDDEN, measured: legacyId on 146 shared models; companyId ADDED by ADR-054 on 9;
+ * companyId RENAMED from parentCompanyId on 3 (UtilityCompany, UtilityCustomer, UtilityBill) -
+ * EXCLUDED from the omit (RENAMED_NOT_ADDED) and restored to Mongo shape by the translation seam
+ * (PR #28, postgres-translated-fields.ts). "Strips only what MongoDB never had" is true BY NAME;
+ * without that exclusion it would be false BY VALUE for those three.
  *
  * The Postgres client is generated in CI by the "Generate the Prisma client" step
  * (`prisma generate --schema prisma/schema.postgres.prisma`); here a missing client is a FAILURE,
@@ -45,7 +61,10 @@ function scalarFieldsFromSchemaText(file: string): Map<string, Set<string>> {
   return out;
 }
 
-/** The oracle: every (model key, field) the PostgreSQL schema file has and the MongoDB schema file does not. */
+/**
+ * The oracle: every (model key, field) the PostgreSQL schema file has and the MongoDB schema file
+ * does not, minus the declared renames (pinned against both files in their own test below).
+ */
 function addedByText(): Array<[string, string]> {
   const pg = scalarFieldsFromSchemaText(path.join(API, "prisma", "schema.postgres.prisma"));
   const mongo = scalarFieldsFromSchemaText(path.join(API, "prisma", "schema.prisma"));
@@ -53,14 +72,14 @@ function addedByText(): Array<[string, string]> {
   for (const [model, fields] of pg) {
     const had = mongo.get(model);
     if (!had) continue;
-    for (const f of fields) if (!had.has(f)) out.push([omitKeyOf(model), f]);
+    for (const f of fields) if (!had.has(f) && !RENAMED_NOT_ADDED[model]?.[f]) out.push([omitKeyOf(model), f]);
   }
   return out;
 }
 
 /**
- * Audit images and stored gateway payloads: evidence, not responses. They are Json values, which a
- * global omit never descends into, and none of them may be hidden as a field either.
+ * Audit images and stored gateway payloads: evidence, not responses. EXAMPLES only - the guarantee
+ * is the derived test "no Json field of either client is ever hidden", computed from the DMMF.
  */
 const VERBATIM_RECORDS: Array<[string, string]> = [
   ["auditLog", "oldData"],
@@ -108,7 +127,9 @@ describe("ticket 55: the ADR-018 shim strips exactly the columns the translation
 
   it("EVERY column schema.postgres.prisma adds to a model MongoDB has is hidden (oracle: the schema files)", () => {
     const added = addedByText();
-    expect(added.length).toBeGreaterThan(146); // legacyId on 146 shared models + ADR-054's companyId
+    expect(added.filter(([, f]) => f === "legacyId").length).toBe(146); // legacyId on every shared model
+    expect(added.filter(([, f]) => f === "companyId").length).toBe(9); // companyId ADDED by ADR-054
+    expect(added.length).toBe(155); // nothing else is translation-added today
     const leaking = added.filter(([model, field]) => constructedOmit[model]?.[field] !== true).map(([m, f]) => `${m}.${f}`);
     expect(leaking, "translation-added columns a whole-row PostgreSQL read would put in a frozen body").toEqual([]);
   });
@@ -142,8 +163,42 @@ describe("ticket 55: the ADR-018 shim strips exactly the columns the translation
     }
   });
 
-  it("verbatim records (audit images, gateway payloads) are never hidden fields", () => {
+  it("verbatim records (audit images, gateway payloads) are never hidden fields - the named examples", () => {
     for (const [model, field] of VERBATIM_RECORDS) expect(constructedOmit[model]?.[field], `${model}.${field}`).toBeUndefined();
+  });
+
+  it("NO Json field of either client is ever hidden (derived from the DMMF, not a list)", () => {
+    type Dm = { models: Array<{ name: string; fields: Array<{ name: string; type: string }> }> };
+    const pgDm = createRequire(__filename)(PG_CLIENT_DIR).Prisma.dmmf.datamodel as Dm;
+    const jsonOf = (dm: Dm) => dm.models.flatMap((m) => m.fields.filter((f) => f.type === "Json").map((f) => [omitKeyOf(m.name), f.name] as const));
+    const mongoJson = jsonOf(MongoPrisma.dmmf.datamodel as unknown as Dm);
+    const pgJson = jsonOf(pgDm);
+    expect(mongoJson.length).toBe(26);
+    expect(pgJson.length).toBeGreaterThanOrEqual(26);
+    for (const [model, field] of VERBATIM_RECORDS) expect(pgJson.some(([m, f]) => m === model && f === field), `${model}.${field} is Json`).toBe(true);
+    const hidden = [...mongoJson, ...pgJson].filter(([m, f]) => constructedOmit[m]?.[f]).map(([m, f]) => `${m}.${f}`);
+    expect(hidden).toEqual([]);
+  });
+
+  it("RENAMED, NOT ADDED: each excluded pair is the Mongo field under a new name, and is NOT hidden", () => {
+    const pgText = scalarFieldsFromSchemaText(path.join(API, "prisma", "schema.postgres.prisma"));
+    const mongoText = scalarFieldsFromSchemaText(path.join(API, "prisma", "schema.prisma"));
+    const pgDm = createRequire(__filename)(PG_CLIENT_DIR).Prisma.dmmf.datamodel as DatamodelLike;
+    const mongoDm = MongoPrisma.dmmf.datamodel as unknown as DatamodelLike;
+    const has = (dm: DatamodelLike, model: string, field: string) => !!dm.models.find((m) => m.name === model)?.fields.some((x) => x.name === field);
+    const pairs = Object.entries(RENAMED_NOT_ADDED).flatMap(([model, byPg]) => Object.entries(byPg).map(([pgName, mongoName]) => ({ model, pgName, mongoName })));
+    expect(pairs.map((p) => `${p.model}.${p.pgName}`).sort()).toEqual(["UtilityBill.companyId", "UtilityCompany.companyId", "UtilityCustomer.companyId"]);
+    for (const { model, pgName, mongoName } of pairs) {
+      const at = `${model}: ${mongoName} -> ${pgName}`;
+      // both schema files AND both generated clients, so the exclusion fails loudly if either moves
+      expect(mongoText.get(model)?.has(mongoName), `${at}: MongoDB schema has the old name`).toBe(true);
+      expect(mongoText.get(model)?.has(pgName), `${at}: MongoDB schema lacks the new name`).toBe(false);
+      expect(pgText.get(model)?.has(pgName), `${at}: PostgreSQL schema has the new name`).toBe(true);
+      expect(pgText.get(model)?.has(mongoName), `${at}: PostgreSQL schema lacks the old name`).toBe(false);
+      expect(has(mongoDm, model, mongoName), `${at}: MongoDB client has the old name`).toBe(true);
+      expect(has(pgDm, model, pgName), `${at}: PostgreSQL client has the new name`).toBe(true);
+      expect(constructedOmit[omitKeyOf(model)]?.[pgName], `${at}: never omitted`).toBeUndefined();
+    }
   });
 });
 
@@ -168,6 +223,26 @@ describe("ticket 55: the MongoDB client is not given the shim", () => {
   });
 });
 
+describe("ticket 55: the stale-client guard refuses to start", () => {
+  const pgDm = (): DatamodelLike => createRequire(__filename)(PG_CLIENT_DIR).Prisma.dmmf.datamodel;
+  const mongoDm = MongoPrisma.dmmf.datamodel as unknown as DatamodelLike;
+
+  it("the real pair passes", () => {
+    expect(() => assertShimCoversEveryModel(translationAddedOmit(pgDm(), mongoDm), pgDm(), mongoDm)).not.toThrow();
+  });
+
+  it("a 'Postgres' client that is really the Mongo schema (the shim would no-op) throws", () => {
+    const omit = mergeOmit(FROZEN_RESPONSE_OMIT, translationAddedOmit(mongoDm, mongoDm));
+    expect(() => assertShimCoversEveryModel(omit, mongoDm, mongoDm)).toThrow(/does not hide legacyId on 146 of 146/);
+  });
+
+  it("a stale client missing legacyId on one model throws, naming it", () => {
+    const omit = translationAddedOmit(pgDm(), mongoDm);
+    delete omit.lease.legacyId;
+    expect(() => assertShimCoversEveryModel(omit, pgDm(), mongoDm)).toThrow(/on 1 of 146 shared model\(s\) \(Lease\)/);
+  });
+});
+
 describe("translationAddedOmit / mergeOmit (pure)", () => {
   const dm = (models: Record<string, string[]>, relations: Record<string, string[]> = {}): DatamodelLike => ({
     models: Object.entries(models).map(([name, fields]) => ({
@@ -182,6 +257,11 @@ describe("translationAddedOmit / mergeOmit (pure)", () => {
       dm({ LeaseTenant: ["id", "leaseId"] }),
     );
     expect(out).toEqual({ leaseTenant: { legacyId: true, companyId: true } });
+  });
+
+  it("a RENAMED_NOT_ADDED pair is never hidden, even though MongoDB lacks the name", () => {
+    const out = translationAddedOmit(dm({ UtilityBill: ["id", "legacyId", "companyId"] }), dm({ UtilityBill: ["id", "parentCompanyId"] }));
+    expect(out).toEqual({ utilityBill: { legacyId: true } });
   });
 
   it("a model with nothing added gets no key; merging never un-hides", () => {
