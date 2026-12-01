@@ -56,7 +56,9 @@ const { MongoClient } = require("mongodb");
 const { PrismaClient: PostgresPrismaClient, Prisma: PostgresPrisma } = require(
   path.join(API_ROOT, "node_modules", ".prisma", "client-postgres"),
 );
-const { Prisma: MongoPrisma } = require(path.join(API_ROOT, "node_modules", ".prisma", "client"));
+// Through @prisma/client, as the app does: pnpm may generate the MongoDB client inside its store
+// (node_modules/.pnpm/@prisma+client*/node_modules/.prisma/client), not under apps/api (ticket 53 re-run).
+const { Prisma: MongoPrisma } = require("@prisma/client");
 
 const SET = JSON.parse(fs.readFileSync(path.join(HERE, "model-set-core-manager.json"), "utf8"));
 const VERDICTS_PATH = path.join(REPO_ROOT, "docs", "scripts", "money-verdicts", "verdicts.json");

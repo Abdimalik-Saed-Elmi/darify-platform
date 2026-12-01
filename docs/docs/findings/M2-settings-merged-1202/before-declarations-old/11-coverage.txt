@@ -1,0 +1,8 @@
+ok   Company source=1 rows=1 legacy_id_not_null=1
+ok   User source=14 rows=14 legacy_id_not_null=14
+ok   UnitType source=4 rows=4 legacy_id_not_null=4
+ok   Building source=4 rows=4 legacy_id_not_null=4
+ok   Unit source=48 rows=48 legacy_id_not_null=48
+ok   Ownership source=48 rows=48 legacy_id_not_null=48
+ok   PlatformIntegrationSettings source=1 rows=1 legacy_id_not_null=1
+ok   PlatformEmailTemplate source=2 rows=2 legacy_id_not_null=2

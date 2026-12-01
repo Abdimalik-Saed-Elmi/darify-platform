@@ -1,0 +1,1749 @@
+{
+  "verdict": "PASS",
+  "takenAt": "2026-12-01T17:58:46.711Z",
+  "lane": "m2-utility-billing",
+  "sides": {
+    "mongo": {
+      "provider": "mongodb",
+      "serverVersion": "MongoDB 8.2.5",
+      "database": "m2_utb_mongo",
+      "endpoint": "127.0.0.1:27351",
+      "probe": "$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"
+    },
+    "postgres": {
+      "provider": "postgresql",
+      "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "database": "m2_utility_pg",
+      "endpoint": "port 5432",
+      "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"
+    }
+  },
+  "startingPoint": {
+    "mongo": {
+      "Company": 1,
+      "Supplier": 5,
+      "UtilityCompany": 3,
+      "User": 14,
+      "UnitType": 4,
+      "Building": 4,
+      "Unit": 48,
+      "Tenant": 32,
+      "UtilityCustomer": 0,
+      "UtilityBill": 0,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "AccountTransaction": 173,
+      "BulkUtilityBill": 18,
+      "BulkUtilityBillPayment": 12
+    },
+    "postgres": {
+      "Company": 1,
+      "Supplier": 5,
+      "UtilityCompany": 3,
+      "User": 14,
+      "UnitType": 4,
+      "Building": 4,
+      "Unit": 48,
+      "Tenant": 32,
+      "UtilityCustomer": 0,
+      "UtilityBill": 0,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "AccountTransaction": 173,
+      "BulkUtilityBill": 18,
+      "BulkUtilityBillPayment": 12
+    }
+  },
+  "routeTable": {
+    "registrations": 27,
+    "readRoutes": [
+      "/api/v1/admin/bulk-utility-bills",
+      "/api/v1/admin/bulk-utility-bills/:billId",
+      "/api/v1/admin/bulk-utility-bills/context",
+      "/api/v1/admin/utility-companies",
+      "/api/v1/admin/utility-companies/:utilityCompanyId",
+      "/api/v1/admin/utility-companies/:utilityCompanyId/users",
+      "/api/v1/admin/utility-companies/assignable-users",
+      "/api/v1/tenant/utility-bills",
+      "/api/v1/tenant/utility-bills/:billId",
+      "/api/v1/utility/bills",
+      "/api/v1/utility/bills/:billId",
+      "/api/v1/utility/bills/:billId/reminder-context",
+      "/api/v1/utility/bills/:billId/send-context",
+      "/api/v1/utility/dashboard",
+      "/api/v1/utility/property/buildings"
+    ]
+  },
+  "coverage": {
+    "ok": true,
+    "unplanned": [],
+    "foreign": [],
+    "comparisons": 52
+  },
+  "idResolution": {
+    "how": "the PostgreSQL row's legacy_id, read back from the database by this harness. Ticket 17's no-application-lookup check exempts this path by name: the comparator is declared harness (Lane 2's ruling, 25 November 2026).",
+    "rows": 321,
+    "nullLegacyIds": 0
+  },
+  "money": {
+    "comparedExactly": true,
+    "epsilonUsed": false,
+    "pointers": {
+      "/data/[]/monthlyRent": "Unit.monthlyRent — MONEY (MONEY-VERDICTS.md)",
+      "/data/monthlyRent": "Unit.monthlyRent — MONEY",
+      "/data/[]/annualRent": "Unit.annualRent — MONEY",
+      "/data/annualRent": "Unit.annualRent — MONEY",
+      "/data/[]/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/[]/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80: 'called a rate; it is a money amount per period, not a price per unit of measure')",
+      "/data/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80)",
+      "/data/rows/[]/buyingRate": "BulkUtilityBill.buyingRate - RATE (bulk list)",
+      "/data/rows/[]/suggestedTotal": "BulkUtilityBill.suggestedTotal - MONEY (bulk list)",
+      "/data/rows/[]/totalAmount": "BulkUtilityBill.totalAmount - MONEY (bulk list)",
+      "/data/rows/[]/paidAmount": "BulkUtilityBill.paidAmount - MONEY (bulk list)",
+      "/data/rows/[]/balance": "BulkUtilityBill.balance - MONEY (bulk list)",
+      "/data/summary/owed": "sum of open BulkUtilityBill.balance - MONEY (bulk list summary)",
+      "/data/summary/overdue": "sum of overdue BulkUtilityBill.balance - MONEY (bulk list summary)",
+      "/data/summary/paidThisMonth": "sum of BulkUtilityBillPayment.amount this month - MONEY (bulk list summary)",
+      "/data/buyingRate": "BulkUtilityBill.buyingRate - RATE (bulk bill)",
+      "/data/suggestedTotal": "BulkUtilityBill.suggestedTotal - MONEY (bulk bill)",
+      "/data/totalAmount": "BulkUtilityBill.totalAmount / UtilityBill.totalAmount - MONEY (single bill)",
+      "/data/paidAmount": "BulkUtilityBill.paidAmount / UtilityBill.paidAmount - MONEY (single bill)",
+      "/data/balance": "BulkUtilityBill.balance - MONEY (bulk bill)",
+      "/data/payments/[]/amount": "BulkUtilityBillPayment.amount - MONEY (bulk bill payments)",
+      "/data/payments/[]/billBalanceAfter": "BulkUtilityBillPayment.billBalanceAfter - MONEY (bulk bill payments)",
+      "/data/providers/[]/ratePerUnit": "UtilityCompany.ratePerUnit - RATE (bulk context)",
+      "/data/providers/[]/fixedAmount": "UtilityCompany.fixedAmount - MONEY (bulk context)",
+      "/data/providers/[]/buyingRate": "UtilityCompany.buyingRate - RATE (bulk context)",
+      "/data/providers/[]/sellingRate": "computed selling rate - RATE (bulk context)",
+      "/data/providers/[]/margin": "computed utility margin - RATE (bulk context)",
+      "/data/[]/ratePerUnit": "UtilityCompany.ratePerUnit / UtilityBill.ratePerUnit - RATE (lists)",
+      "/data/[]/fixedAmount": "UtilityCompany.fixedAmount - MONEY (provider list)",
+      "/data/[]/buyingRate": "UtilityCompany.buyingRate - RATE (provider list)",
+      "/data/ratePerUnit": "UtilityCompany.ratePerUnit / UtilityBill.ratePerUnit - RATE (single)",
+      "/data/fixedAmount": "UtilityCompany.fixedAmount - MONEY (provider by id)",
+      "/data/[]/usageCost": "UtilityBill.usageCost - MONEY (bill lists)",
+      "/data/[]/previousBalance": "UtilityBill.previousBalance - MONEY (bill lists)",
+      "/data/[]/totalAmount": "UtilityBill.totalAmount - MONEY (bill lists)",
+      "/data/[]/paidAmount": "UtilityBill.paidAmount - MONEY (bill lists)",
+      "/data/usageCost": "UtilityBill.usageCost - MONEY (single bill)",
+      "/data/previousBalance": "UtilityBill.previousBalance - MONEY (single bill)",
+      "/data/bill/totalAmount": "UtilityBill.totalAmount - MONEY (send/reminder context)"
+    }
+  },
+  "differences": [
+    {
+      "key": "GET /api/v1/admin/utility-companies | admin ahmed@gmail.com: service providers | /data/(order)",
+      "contentSha": "3cb1c963eb563985d7269896c0cc59faf0637e9f2fd2a341bfbde8b15c73abcf",
+      "pointer": "/data/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6afd5936cb73743928a01e21",
+        "6afd5936cb73743928a01e23",
+        "6afd5936cb73743928a01e22"
+      ],
+      "right": [
+        "6afd5936cb73743928a01e21",
+        "6afd5936cb73743928a01e22",
+        "6afd5936cb73743928a01e23"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/utility-companies | admin ahmed@gmail.com: service providers search | /data/(order)",
+      "contentSha": "3cb1c963eb563985d7269896c0cc59faf0637e9f2fd2a341bfbde8b15c73abcf",
+      "pointer": "/data/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6afd5936cb73743928a01e21",
+        "6afd5936cb73743928a01e23",
+        "6afd5936cb73743928a01e22"
+      ],
+      "right": [
+        "6afd5936cb73743928a01e21",
+        "6afd5936cb73743928a01e22",
+        "6afd5936cb73743928a01e23"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/context | admin ahmed@gmail.com: bulk bill context | /data/providers/(order)",
+      "contentSha": "3cb1c963eb563985d7269896c0cc59faf0637e9f2fd2a341bfbde8b15c73abcf",
+      "pointer": "/data/providers/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6afd5936cb73743928a01e21",
+        "6afd5936cb73743928a01e23",
+        "6afd5936cb73743928a01e22"
+      ],
+      "right": [
+        "6afd5936cb73743928a01e21",
+        "6afd5936cb73743928a01e22",
+        "6afd5936cb73743928a01e23"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/0/legacyId",
+      "contentSha": "9f2027127dddfb31ea3b45af16fcd2abf9c8eaa264ffe2ee1d432dfb9022bf3a",
+      "pointer": "/data/rows/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598dcb73743928a02af6"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/1/legacyId",
+      "contentSha": "e4e792883359213614e9aa0de357083d6b1b955cc070409694b26de8cc572c89",
+      "pointer": "/data/rows/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598dcb73743928a02af2"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/2/legacyId",
+      "contentSha": "b76df6573f523d78c66d61ffdb4062cf3b8bd759a205483264aee0ff831a58c4",
+      "pointer": "/data/rows/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598dcb73743928a02aee"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/3/legacyId",
+      "contentSha": "f8d6447c9e39af7df3d22cda4580ca26bdbb62fd224ffebbab29d568aa7d436c",
+      "pointer": "/data/rows/3/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598dcb73743928a02aea"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/4/legacyId",
+      "contentSha": "18ef874c999a94ec7e095ac2b1415366394c72a434fb096be1f5763db41442d8",
+      "pointer": "/data/rows/4/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ae6"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/5/legacyId",
+      "contentSha": "5e9202c60249624096e2f9a46fc7b1abc26ce8b7c59a571667778feb68a0a659",
+      "pointer": "/data/rows/5/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ae2"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/6/legacyId",
+      "contentSha": "9d15be46e4304a4f44a5f52e98a244ac8fe0a1d3ce9933ab7dc16139ac848ea9",
+      "pointer": "/data/rows/6/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ade"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/7/legacyId",
+      "contentSha": "6ff9dd4b2a37d2df27a91de0852424ef6d83dbe917e4e3abac7fe7b513186f91",
+      "pointer": "/data/rows/7/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ada"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/8/legacyId",
+      "contentSha": "1ebb0e781493972e8a6d2f83c2f879a37c1d7fa83d976ac31ff4ba1cef5d9f33",
+      "pointer": "/data/rows/8/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ad6"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/9/legacyId",
+      "contentSha": "aea7eb648c2d76be546bfccc4039d625ffaff77a3d69d85aad231367df069de3",
+      "pointer": "/data/rows/9/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026dd"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/10/legacyId",
+      "contentSha": "bc0e3ba5a5ad269f8f7675ca164df37da2f16a495626f715d3254a6396588ff0",
+      "pointer": "/data/rows/10/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026d9"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/11/legacyId",
+      "contentSha": "abd859ea38bed9060f57bd86a665ae3ce63e63ced536e0d856c2399a95f9ec07",
+      "pointer": "/data/rows/11/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026d5"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/12/legacyId",
+      "contentSha": "1daa417089ae8531b7aabaeb17e90cf08f9a15765ffc3671599d13613801566e",
+      "pointer": "/data/rows/12/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026d1"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/13/legacyId",
+      "contentSha": "95559201ed02ade0e02312a625bc2ec65fbe07980158dadb21f94d2b66e1eaaa",
+      "pointer": "/data/rows/13/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026cd"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/14/legacyId",
+      "contentSha": "319032b2a6bae8c3e6b518754feae889402ce9d4c4fbae5632f2d3f6d7aa36fb",
+      "pointer": "/data/rows/14/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026c9"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/15/legacyId",
+      "contentSha": "7cbef4ba4455ac5d1c5a71885e2238ee013537eb04fff7005b239fa89b619e82",
+      "pointer": "/data/rows/15/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026c5"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/16/legacyId",
+      "contentSha": "fc7c7c89f96db5f0ef0c7f843cc95fe09a243d26a0af4bbad884b2166038d746",
+      "pointer": "/data/rows/16/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026c1"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/17/legacyId",
+      "contentSha": "a3eaebb9a183e6da979090fb5a10a03d3dc3197e1453f0785902562bc858d96a",
+      "pointer": "/data/rows/17/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026bd"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/0/legacyId",
+      "contentSha": "9f2027127dddfb31ea3b45af16fcd2abf9c8eaa264ffe2ee1d432dfb9022bf3a",
+      "pointer": "/data/rows/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598dcb73743928a02af6"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/1/legacyId",
+      "contentSha": "e4e792883359213614e9aa0de357083d6b1b955cc070409694b26de8cc572c89",
+      "pointer": "/data/rows/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598dcb73743928a02af2"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/2/legacyId",
+      "contentSha": "b76df6573f523d78c66d61ffdb4062cf3b8bd759a205483264aee0ff831a58c4",
+      "pointer": "/data/rows/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598dcb73743928a02aee"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/3/legacyId",
+      "contentSha": "f8d6447c9e39af7df3d22cda4580ca26bdbb62fd224ffebbab29d568aa7d436c",
+      "pointer": "/data/rows/3/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598dcb73743928a02aea"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/4/legacyId",
+      "contentSha": "18ef874c999a94ec7e095ac2b1415366394c72a434fb096be1f5763db41442d8",
+      "pointer": "/data/rows/4/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ae6"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/5/legacyId",
+      "contentSha": "5e9202c60249624096e2f9a46fc7b1abc26ce8b7c59a571667778feb68a0a659",
+      "pointer": "/data/rows/5/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ae2"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/6/legacyId",
+      "contentSha": "9d15be46e4304a4f44a5f52e98a244ac8fe0a1d3ce9933ab7dc16139ac848ea9",
+      "pointer": "/data/rows/6/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ade"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/7/legacyId",
+      "contentSha": "6ff9dd4b2a37d2df27a91de0852424ef6d83dbe917e4e3abac7fe7b513186f91",
+      "pointer": "/data/rows/7/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ada"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/8/legacyId",
+      "contentSha": "1ebb0e781493972e8a6d2f83c2f879a37c1d7fa83d976ac31ff4ba1cef5d9f33",
+      "pointer": "/data/rows/8/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ad6"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/9/legacyId",
+      "contentSha": "aea7eb648c2d76be546bfccc4039d625ffaff77a3d69d85aad231367df069de3",
+      "pointer": "/data/rows/9/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026dd"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/10/legacyId",
+      "contentSha": "bc0e3ba5a5ad269f8f7675ca164df37da2f16a495626f715d3254a6396588ff0",
+      "pointer": "/data/rows/10/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026d9"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/11/legacyId",
+      "contentSha": "abd859ea38bed9060f57bd86a665ae3ce63e63ced536e0d856c2399a95f9ec07",
+      "pointer": "/data/rows/11/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026d5"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/12/legacyId",
+      "contentSha": "1daa417089ae8531b7aabaeb17e90cf08f9a15765ffc3671599d13613801566e",
+      "pointer": "/data/rows/12/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026d1"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/13/legacyId",
+      "contentSha": "95559201ed02ade0e02312a625bc2ec65fbe07980158dadb21f94d2b66e1eaaa",
+      "pointer": "/data/rows/13/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026cd"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/14/legacyId",
+      "contentSha": "319032b2a6bae8c3e6b518754feae889402ce9d4c4fbae5632f2d3f6d7aa36fb",
+      "pointer": "/data/rows/14/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026c9"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/15/legacyId",
+      "contentSha": "7cbef4ba4455ac5d1c5a71885e2238ee013537eb04fff7005b239fa89b619e82",
+      "pointer": "/data/rows/15/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026c5"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/16/legacyId",
+      "contentSha": "fc7c7c89f96db5f0ef0c7f843cc95fe09a243d26a0af4bbad884b2166038d746",
+      "pointer": "/data/rows/16/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026c1"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/17/legacyId",
+      "contentSha": "a3eaebb9a183e6da979090fb5a10a03d3dc3197e1453f0785902562bc858d96a",
+      "pointer": "/data/rows/17/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026bd"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/0/legacyId",
+      "contentSha": "6ff9dd4b2a37d2df27a91de0852424ef6d83dbe917e4e3abac7fe7b513186f91",
+      "pointer": "/data/rows/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ada"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/1/legacyId",
+      "contentSha": "1ebb0e781493972e8a6d2f83c2f879a37c1d7fa83d976ac31ff4ba1cef5d9f33",
+      "pointer": "/data/rows/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ad6"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/2/legacyId",
+      "contentSha": "aea7eb648c2d76be546bfccc4039d625ffaff77a3d69d85aad231367df069de3",
+      "pointer": "/data/rows/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026dd"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/3/legacyId",
+      "contentSha": "bc0e3ba5a5ad269f8f7675ca164df37da2f16a495626f715d3254a6396588ff0",
+      "pointer": "/data/rows/3/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026d9"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/4/legacyId",
+      "contentSha": "abd859ea38bed9060f57bd86a665ae3ce63e63ced536e0d856c2399a95f9ec07",
+      "pointer": "/data/rows/4/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026d5"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/5/legacyId",
+      "contentSha": "1daa417089ae8531b7aabaeb17e90cf08f9a15765ffc3671599d13613801566e",
+      "pointer": "/data/rows/5/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026d1"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/6/legacyId",
+      "contentSha": "95559201ed02ade0e02312a625bc2ec65fbe07980158dadb21f94d2b66e1eaaa",
+      "pointer": "/data/rows/6/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026cd"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/7/legacyId",
+      "contentSha": "319032b2a6bae8c3e6b518754feae889402ce9d4c4fbae5632f2d3f6d7aa36fb",
+      "pointer": "/data/rows/7/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026c9"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/8/legacyId",
+      "contentSha": "7cbef4ba4455ac5d1c5a71885e2238ee013537eb04fff7005b239fa89b619e82",
+      "pointer": "/data/rows/8/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026c5"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/9/legacyId",
+      "contentSha": "fc7c7c89f96db5f0ef0c7f843cc95fe09a243d26a0af4bbad884b2166038d746",
+      "pointer": "/data/rows/9/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026c1"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/10/legacyId",
+      "contentSha": "a3eaebb9a183e6da979090fb5a10a03d3dc3197e1453f0785902562bc858d96a",
+      "pointer": "/data/rows/10/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026bd"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status OVERDUE | /data/rows/0/legacyId",
+      "contentSha": "9f2027127dddfb31ea3b45af16fcd2abf9c8eaa264ffe2ee1d432dfb9022bf3a",
+      "pointer": "/data/rows/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598dcb73743928a02af6"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status OVERDUE | /data/rows/1/legacyId",
+      "contentSha": "e4e792883359213614e9aa0de357083d6b1b955cc070409694b26de8cc572c89",
+      "pointer": "/data/rows/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598dcb73743928a02af2"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status OVERDUE | /data/rows/2/legacyId",
+      "contentSha": "b76df6573f523d78c66d61ffdb4062cf3b8bd759a205483264aee0ff831a58c4",
+      "pointer": "/data/rows/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598dcb73743928a02aee"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status OVERDUE | /data/rows/3/legacyId",
+      "contentSha": "f8d6447c9e39af7df3d22cda4580ca26bdbb62fd224ffebbab29d568aa7d436c",
+      "pointer": "/data/rows/3/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598dcb73743928a02aea"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status OVERDUE | /data/rows/4/legacyId",
+      "contentSha": "18ef874c999a94ec7e095ac2b1415366394c72a434fb096be1f5763db41442d8",
+      "pointer": "/data/rows/4/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ae6"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status OVERDUE | /data/rows/5/legacyId",
+      "contentSha": "5e9202c60249624096e2f9a46fc7b1abc26ce8b7c59a571667778feb68a0a659",
+      "pointer": "/data/rows/5/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ae2"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status OVERDUE | /data/rows/6/legacyId",
+      "contentSha": "9d15be46e4304a4f44a5f52e98a244ac8fe0a1d3ce9933ab7dc16139ac848ea9",
+      "pointer": "/data/rows/6/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ade"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/0/legacyId",
+      "contentSha": "9f2027127dddfb31ea3b45af16fcd2abf9c8eaa264ffe2ee1d432dfb9022bf3a",
+      "pointer": "/data/rows/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598dcb73743928a02af6"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/1/legacyId",
+      "contentSha": "e4e792883359213614e9aa0de357083d6b1b955cc070409694b26de8cc572c89",
+      "pointer": "/data/rows/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598dcb73743928a02af2"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/2/legacyId",
+      "contentSha": "b76df6573f523d78c66d61ffdb4062cf3b8bd759a205483264aee0ff831a58c4",
+      "pointer": "/data/rows/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598dcb73743928a02aee"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/3/legacyId",
+      "contentSha": "f8d6447c9e39af7df3d22cda4580ca26bdbb62fd224ffebbab29d568aa7d436c",
+      "pointer": "/data/rows/3/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598dcb73743928a02aea"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/4/legacyId",
+      "contentSha": "18ef874c999a94ec7e095ac2b1415366394c72a434fb096be1f5763db41442d8",
+      "pointer": "/data/rows/4/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ae6"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/5/legacyId",
+      "contentSha": "5e9202c60249624096e2f9a46fc7b1abc26ce8b7c59a571667778feb68a0a659",
+      "pointer": "/data/rows/5/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ae2"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/6/legacyId",
+      "contentSha": "9d15be46e4304a4f44a5f52e98a244ac8fe0a1d3ce9933ab7dc16139ac848ea9",
+      "pointer": "/data/rows/6/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ade"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/7/legacyId",
+      "contentSha": "6ff9dd4b2a37d2df27a91de0852424ef6d83dbe917e4e3abac7fe7b513186f91",
+      "pointer": "/data/rows/7/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ada"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/8/legacyId",
+      "contentSha": "1ebb0e781493972e8a6d2f83c2f879a37c1d7fa83d976ac31ff4ba1cef5d9f33",
+      "pointer": "/data/rows/8/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ad6"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/9/legacyId",
+      "contentSha": "aea7eb648c2d76be546bfccc4039d625ffaff77a3d69d85aad231367df069de3",
+      "pointer": "/data/rows/9/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026dd"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/10/legacyId",
+      "contentSha": "bc0e3ba5a5ad269f8f7675ca164df37da2f16a495626f715d3254a6396588ff0",
+      "pointer": "/data/rows/10/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026d9"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/11/legacyId",
+      "contentSha": "abd859ea38bed9060f57bd86a665ae3ce63e63ced536e0d856c2399a95f9ec07",
+      "pointer": "/data/rows/11/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026d5"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/12/legacyId",
+      "contentSha": "1daa417089ae8531b7aabaeb17e90cf08f9a15765ffc3671599d13613801566e",
+      "pointer": "/data/rows/12/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026d1"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/13/legacyId",
+      "contentSha": "95559201ed02ade0e02312a625bc2ec65fbe07980158dadb21f94d2b66e1eaaa",
+      "pointer": "/data/rows/13/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026cd"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/14/legacyId",
+      "contentSha": "319032b2a6bae8c3e6b518754feae889402ce9d4c4fbae5632f2d3f6d7aa36fb",
+      "pointer": "/data/rows/14/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026c9"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/15/legacyId",
+      "contentSha": "7cbef4ba4455ac5d1c5a71885e2238ee013537eb04fff7005b239fa89b619e82",
+      "pointer": "/data/rows/15/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026c5"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/16/legacyId",
+      "contentSha": "fc7c7c89f96db5f0ef0c7f843cc95fe09a243d26a0af4bbad884b2166038d746",
+      "pointer": "/data/rows/16/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026c1"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/17/legacyId",
+      "contentSha": "a3eaebb9a183e6da979090fb5a10a03d3dc3197e1453f0785902562bc858d96a",
+      "pointer": "/data/rows/17/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026bd"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills search | /data/rows/0/legacyId",
+      "contentSha": "b76df6573f523d78c66d61ffdb4062cf3b8bd759a205483264aee0ff831a58c4",
+      "pointer": "/data/rows/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598dcb73743928a02aee"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills search | /data/rows/1/legacyId",
+      "contentSha": "5e9202c60249624096e2f9a46fc7b1abc26ce8b7c59a571667778feb68a0a659",
+      "pointer": "/data/rows/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ae2"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills search | /data/rows/2/legacyId",
+      "contentSha": "1ebb0e781493972e8a6d2f83c2f879a37c1d7fa83d976ac31ff4ba1cef5d9f33",
+      "pointer": "/data/rows/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ad6"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills search | /data/rows/3/legacyId",
+      "contentSha": "abd859ea38bed9060f57bd86a665ae3ce63e63ced536e0d856c2399a95f9ec07",
+      "pointer": "/data/rows/3/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026d5"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills search | /data/rows/4/legacyId",
+      "contentSha": "319032b2a6bae8c3e6b518754feae889402ce9d4c4fbae5632f2d3f6d7aa36fb",
+      "pointer": "/data/rows/4/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026c9"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills search | /data/rows/5/legacyId",
+      "contentSha": "a3eaebb9a183e6da979090fb5a10a03d3dc3197e1453f0785902562bc858d96a",
+      "pointer": "/data/rows/5/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026bd"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one provider | /data/rows/0/legacyId",
+      "contentSha": "b76df6573f523d78c66d61ffdb4062cf3b8bd759a205483264aee0ff831a58c4",
+      "pointer": "/data/rows/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598dcb73743928a02aee"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one provider | /data/rows/1/legacyId",
+      "contentSha": "5e9202c60249624096e2f9a46fc7b1abc26ce8b7c59a571667778feb68a0a659",
+      "pointer": "/data/rows/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ae2"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one provider | /data/rows/2/legacyId",
+      "contentSha": "1ebb0e781493972e8a6d2f83c2f879a37c1d7fa83d976ac31ff4ba1cef5d9f33",
+      "pointer": "/data/rows/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ad6"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one provider | /data/rows/3/legacyId",
+      "contentSha": "abd859ea38bed9060f57bd86a665ae3ce63e63ced536e0d856c2399a95f9ec07",
+      "pointer": "/data/rows/3/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026d5"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one provider | /data/rows/4/legacyId",
+      "contentSha": "319032b2a6bae8c3e6b518754feae889402ce9d4c4fbae5632f2d3f6d7aa36fb",
+      "pointer": "/data/rows/4/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026c9"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one provider | /data/rows/5/legacyId",
+      "contentSha": "a3eaebb9a183e6da979090fb5a10a03d3dc3197e1453f0785902562bc858d96a",
+      "pointer": "/data/rows/5/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026bd"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one building | /data/rows/0/legacyId",
+      "contentSha": "9d15be46e4304a4f44a5f52e98a244ac8fe0a1d3ce9933ab7dc16139ac848ea9",
+      "pointer": "/data/rows/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ade"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one building | /data/rows/1/legacyId",
+      "contentSha": "6ff9dd4b2a37d2df27a91de0852424ef6d83dbe917e4e3abac7fe7b513186f91",
+      "pointer": "/data/rows/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ada"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one building | /data/rows/2/legacyId",
+      "contentSha": "1ebb0e781493972e8a6d2f83c2f879a37c1d7fa83d976ac31ff4ba1cef5d9f33",
+      "pointer": "/data/rows/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ad6"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one building | /data/rows/3/legacyId",
+      "contentSha": "7cbef4ba4455ac5d1c5a71885e2238ee013537eb04fff7005b239fa89b619e82",
+      "pointer": "/data/rows/3/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026c5"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one building | /data/rows/4/legacyId",
+      "contentSha": "fc7c7c89f96db5f0ef0c7f843cc95fe09a243d26a0af4bbad884b2166038d746",
+      "pointer": "/data/rows/4/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026c1"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one building | /data/rows/5/legacyId",
+      "contentSha": "a3eaebb9a183e6da979090fb5a10a03d3dc3197e1453f0785902562bc858d96a",
+      "pointer": "/data/rows/5/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026bd"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026bd | /data/legacyId",
+      "contentSha": "a3eaebb9a183e6da979090fb5a10a03d3dc3197e1453f0785902562bc858d96a",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026bd"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026bd | /data/payments/0/legacyId",
+      "contentSha": "e27aad2c603b624ea411ee13e70a1e1cc25e4ed731a99c71e9c7a6b18a38f2e5",
+      "pointer": "/data/payments/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5968cb73743928a026e1"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026c1 | /data/legacyId",
+      "contentSha": "fc7c7c89f96db5f0ef0c7f843cc95fe09a243d26a0af4bbad884b2166038d746",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026c1"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026c1 | /data/payments/0/legacyId",
+      "contentSha": "44ecf7f88294565586321bf4ff63e351bce90de396ca6d292c6d900df04a508c",
+      "pointer": "/data/payments/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5968cb73743928a026e6"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026c5 | /data/legacyId",
+      "contentSha": "7cbef4ba4455ac5d1c5a71885e2238ee013537eb04fff7005b239fa89b619e82",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026c5"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026c5 | /data/payments/0/legacyId",
+      "contentSha": "394749fdd18b6435f4639a383b0b3382e79e2f4555f909e9f3d54ee030d5e9d7",
+      "pointer": "/data/payments/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5968cb73743928a026eb"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026c9 | /data/legacyId",
+      "contentSha": "319032b2a6bae8c3e6b518754feae889402ce9d4c4fbae5632f2d3f6d7aa36fb",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026c9"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026c9 | /data/payments/0/legacyId",
+      "contentSha": "de2a6daa4dcafd51ce8e90570c8b4a069b955d643e30d2f983cc630d5ae325ae",
+      "pointer": "/data/payments/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5968cb73743928a026f0"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026cd | /data/legacyId",
+      "contentSha": "95559201ed02ade0e02312a625bc2ec65fbe07980158dadb21f94d2b66e1eaaa",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026cd"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026cd | /data/payments/0/legacyId",
+      "contentSha": "718eb017b2a97382bfff729ba24d432a2b4c1e8e388e1ee9d1d131b1ed863ff6",
+      "pointer": "/data/payments/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5968cb73743928a026f5"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026d1 | /data/legacyId",
+      "contentSha": "1daa417089ae8531b7aabaeb17e90cf08f9a15765ffc3671599d13613801566e",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026d1"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026d1 | /data/payments/0/legacyId",
+      "contentSha": "cbbfe9cbcab01d1e6f2f4efe5d7775e369fa1cf29d408c0299209b2ce85b0274",
+      "pointer": "/data/payments/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5968cb73743928a026fa"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026d5 | /data/legacyId",
+      "contentSha": "abd859ea38bed9060f57bd86a665ae3ce63e63ced536e0d856c2399a95f9ec07",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026d5"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026d5 | /data/payments/0/legacyId",
+      "contentSha": "be0d582213e9272f6336c4c9e51b300e5089d5a2de527ad9b0f5d5993ea8884a",
+      "pointer": "/data/payments/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5968cb73743928a026ff"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026d9 | /data/legacyId",
+      "contentSha": "bc0e3ba5a5ad269f8f7675ca164df37da2f16a495626f715d3254a6396588ff0",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026d9"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026d9 | /data/payments/0/legacyId",
+      "contentSha": "e1a311b59a56447a9fc111cf1fd3ada5777180b7c51b57ca4f024f8e0cfc3717",
+      "pointer": "/data/payments/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5968cb73743928a02704"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026dd | /data/legacyId",
+      "contentSha": "aea7eb648c2d76be546bfccc4039d625ffaff77a3d69d85aad231367df069de3",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5967cb73743928a026dd"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026dd | /data/payments/0/legacyId",
+      "contentSha": "044ed35b7b6ad9d9ef4f20f7c984e925d8d587cb19919688a65d8dd22b93b870",
+      "pointer": "/data/payments/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5968cb73743928a02709"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ad6 | /data/legacyId",
+      "contentSha": "1ebb0e781493972e8a6d2f83c2f879a37c1d7fa83d976ac31ff4ba1cef5d9f33",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ad6"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ad6 | /data/payments/0/legacyId",
+      "contentSha": "aa6209f072bb8edfbecc27755d3bcdbabffbd48a979380e93bfa26a6e6a3e86c",
+      "pointer": "/data/payments/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598dcb73743928a02afa"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ada | /data/legacyId",
+      "contentSha": "6ff9dd4b2a37d2df27a91de0852424ef6d83dbe917e4e3abac7fe7b513186f91",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ada"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ada | /data/payments/0/legacyId",
+      "contentSha": "c677cc6a74d158ddd4818dab1f70b2f10577aa88b6f4051d971c43c73bc25d38",
+      "pointer": "/data/payments/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598dcb73743928a02aff"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ade | /data/legacyId",
+      "contentSha": "9d15be46e4304a4f44a5f52e98a244ac8fe0a1d3ce9933ab7dc16139ac848ea9",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ade"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ae2 | /data/legacyId",
+      "contentSha": "5e9202c60249624096e2f9a46fc7b1abc26ce8b7c59a571667778feb68a0a659",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ae2"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ae2 | /data/payments/0/legacyId",
+      "contentSha": "4f79528bd127fef71c29db18630d1dc69693938ffb31e4e55418fed9f1a0deb0",
+      "pointer": "/data/payments/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598dcb73743928a02b04"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ae6 | /data/legacyId",
+      "contentSha": "18ef874c999a94ec7e095ac2b1415366394c72a434fb096be1f5763db41442d8",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598ccb73743928a02ae6"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598dcb73743928a02aea | /data/legacyId",
+      "contentSha": "f8d6447c9e39af7df3d22cda4580ca26bdbb62fd224ffebbab29d568aa7d436c",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598dcb73743928a02aea"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598dcb73743928a02aee | /data/legacyId",
+      "contentSha": "b76df6573f523d78c66d61ffdb4062cf3b8bd759a205483264aee0ff831a58c4",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598dcb73743928a02aee"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598dcb73743928a02af2 | /data/legacyId",
+      "contentSha": "e4e792883359213614e9aa0de357083d6b1b955cc070409694b26de8cc572c89",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598dcb73743928a02af2"
+    },
+    {
+      "key": "GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598dcb73743928a02af6 | /data/legacyId",
+      "contentSha": "9f2027127dddfb31ea3b45af16fcd2abf9c8eaa264ffe2ee1d432dfb9022bf3a",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd598dcb73743928a02af6"
+    }
+  ],
+  "judgement": {
+    "unexpected": [],
+    "stale": [],
+    "changed": [],
+    "unhashed": [],
+    "classesChanged": [],
+    "classesStale": [],
+    "classesDeclared": {
+      "GET /api/v1/admin/bulk-utility-bills /data/rows/[]/legacyId": {
+        "members": 90,
+        "reason": "THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map(\"legacy_id\")` is on every model of schema.postgres.prisma (ADR-055). listBulkUtilityBills and getBulkUtilityBill (bulk-utility-bill.service.ts:424,468) read BulkUtilityBill with `include` and no `select`, and the payments with `include`, so the new column appears on every BulkUtilityBill row of the list, on the single bill, and on each of its BulkUtilityBillPayments - on PostgreSQL only. m2-core-manager's and m2-leases' finding, unchanged, seen through one more router. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (a shared global omit naming it makes the MongoDB client refuse to construct); the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. Each value IS the MongoDB _id of the record it sits on, pinned by content. NEEDS A REVIEWER."
+      },
+      "GET /api/v1/admin/bulk-utility-bills/:billId /data/legacyId": {
+        "members": 18,
+        "reason": "THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map(\"legacy_id\")` is on every model of schema.postgres.prisma (ADR-055). listBulkUtilityBills and getBulkUtilityBill (bulk-utility-bill.service.ts:424,468) read BulkUtilityBill with `include` and no `select`, and the payments with `include`, so the new column appears on every BulkUtilityBill row of the list, on the single bill, and on each of its BulkUtilityBillPayments - on PostgreSQL only. m2-core-manager's and m2-leases' finding, unchanged, seen through one more router. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (a shared global omit naming it makes the MongoDB client refuse to construct); the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. Each value IS the MongoDB _id of the record it sits on, pinned by content. NEEDS A REVIEWER."
+      },
+      "GET /api/v1/admin/bulk-utility-bills/:billId /data/payments/[]/legacyId": {
+        "members": 12,
+        "reason": "THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map(\"legacy_id\")` is on every model of schema.postgres.prisma (ADR-055). listBulkUtilityBills and getBulkUtilityBill (bulk-utility-bill.service.ts:424,468) read BulkUtilityBill with `include` and no `select`, and the payments with `include`, so the new column appears on every BulkUtilityBill row of the list, on the single bill, and on each of its BulkUtilityBillPayments - on PostgreSQL only. m2-core-manager's and m2-leases' finding, unchanged, seen through one more router. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (a shared global omit naming it makes the MongoDB client refuse to construct); the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. Each value IS the MongoDB _id of the record it sits on, pinned by content. NEEDS A REVIEWER."
+      },
+      "GET /api/v1/admin/bulk-utility-bills/context /data/providers/(order)": {
+        "members": 1,
+        "reason": "POSTGRESQL ORDERS AN ENUM BY ITS DECLARATION, MONGODB BY THE STORED STRING - A NEW FINDING OF THE TICKET 53 RE-RUN, NOT ONE OF ITS THREE FIELDS, AND NOT CHANGED BY IT. Both handlers order EXPLICITLY by [{ type: \"asc\" }, { name: \"asc\" }] (UtilityCompanyController.ts:126; bulk-utility-bill.service.ts:359, the bulk-bill context), and `type` is the enum UtilityType, declared ELECTRICITY, WATER, WASTE in schema.postgres.prisma. MongoDB stores the enum as a string and sorts it lexically - ELECTRICITY, WASTE, WATER; PostgreSQL sorts an enum by declaration order - ELECTRICITY, WATER, WASTE. So the source's three in-house providers come back with Water and Waste Collection swapped. Only the ORDER differs: the sort-array rule (reportOrder) compares every member element-for-element against the SAME provider by resolved id, and every one - name, type, ratePerUnit, fixedAmount, buyingRate, supplier, and the context's sellingRate and margin - is identical. The request listing a single provider (type WATER) agrees in order trivially. Because the order is explicit, it is part of the answer ADR-018 freezes, so it is declared rather than sorted away. It is a defect class of the schema translation (10 non-test orderBy sites in src/ sort on a `type` field; which of them are enums is not measured here) and needs its own ticket. NEEDS A REVIEWER."
+      },
+      "GET /api/v1/admin/utility-companies /data/(order)": {
+        "members": 2,
+        "reason": "POSTGRESQL ORDERS AN ENUM BY ITS DECLARATION, MONGODB BY THE STORED STRING - A NEW FINDING OF THE TICKET 53 RE-RUN, NOT ONE OF ITS THREE FIELDS, AND NOT CHANGED BY IT. Both handlers order EXPLICITLY by [{ type: \"asc\" }, { name: \"asc\" }] (UtilityCompanyController.ts:126; bulk-utility-bill.service.ts:359, the bulk-bill context), and `type` is the enum UtilityType, declared ELECTRICITY, WATER, WASTE in schema.postgres.prisma. MongoDB stores the enum as a string and sorts it lexically - ELECTRICITY, WASTE, WATER; PostgreSQL sorts an enum by declaration order - ELECTRICITY, WATER, WASTE. So the source's three in-house providers come back with Water and Waste Collection swapped. Only the ORDER differs: the sort-array rule (reportOrder) compares every member element-for-element against the SAME provider by resolved id, and every one - name, type, ratePerUnit, fixedAmount, buyingRate, supplier, and the context's sellingRate and margin - is identical. The request listing a single provider (type WATER) agrees in order trivially. Because the order is explicit, it is part of the answer ADR-018 freezes, so it is declared rather than sorted away. It is a defect class of the schema translation (10 non-test orderBy sites in src/ sort on a `type` field; which of them are enums is not measured here) and needs its own ticket. NEEDS A REVIEWER."
+      }
+    }
+  },
+  "staleNormalisationRules": [],
+  "perRequest": [
+    {
+      "route": "/api/v1/admin/utility-companies",
+      "name": "admin ahmed@gmail.com: service providers",
+      "left": "/api/v1/admin/utility-companies",
+      "right": "/api/v1/admin/utility-companies",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/utility-companies",
+      "name": "admin ahmed@gmail.com: service providers type WATER",
+      "left": "/api/v1/admin/utility-companies?type=WATER",
+      "right": "/api/v1/admin/utility-companies?type=WATER",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/utility-companies",
+      "name": "admin ahmed@gmail.com: service providers search",
+      "left": "/api/v1/admin/utility-companies?search=hamar",
+      "right": "/api/v1/admin/utility-companies?search=hamar",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/utility-companies/assignable-users",
+      "name": "admin ahmed@gmail.com: assignable users",
+      "left": "/api/v1/admin/utility-companies/assignable-users",
+      "right": "/api/v1/admin/utility-companies/assignable-users",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/utility-companies/:utilityCompanyId",
+      "name": "admin ahmed@gmail.com: provider 6afd5936cb73743928a01e21",
+      "left": "/api/v1/admin/utility-companies/6afd5936cb73743928a01e21",
+      "right": "/api/v1/admin/utility-companies/c1t3tyvqti4a5vund8ld5yi3c",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/utility-companies/:utilityCompanyId/users",
+      "name": "admin ahmed@gmail.com: users of provider 6afd5936cb73743928a01e21",
+      "left": "/api/v1/admin/utility-companies/6afd5936cb73743928a01e21/users",
+      "right": "/api/v1/admin/utility-companies/c1t3tyvqti4a5vund8ld5yi3c/users",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/utility-companies/:utilityCompanyId",
+      "name": "admin ahmed@gmail.com: provider 6afd5936cb73743928a01e22",
+      "left": "/api/v1/admin/utility-companies/6afd5936cb73743928a01e22",
+      "right": "/api/v1/admin/utility-companies/cd02zzovagwe2wmopgag4r4b4",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/utility-companies/:utilityCompanyId/users",
+      "name": "admin ahmed@gmail.com: users of provider 6afd5936cb73743928a01e22",
+      "left": "/api/v1/admin/utility-companies/6afd5936cb73743928a01e22/users",
+      "right": "/api/v1/admin/utility-companies/cd02zzovagwe2wmopgag4r4b4/users",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/utility-companies/:utilityCompanyId",
+      "name": "admin ahmed@gmail.com: provider 6afd5936cb73743928a01e23",
+      "left": "/api/v1/admin/utility-companies/6afd5936cb73743928a01e23",
+      "right": "/api/v1/admin/utility-companies/cbviginwh1blitfwuicxm6yfv",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/utility-companies/:utilityCompanyId/users",
+      "name": "admin ahmed@gmail.com: users of provider 6afd5936cb73743928a01e23",
+      "left": "/api/v1/admin/utility-companies/6afd5936cb73743928a01e23/users",
+      "right": "/api/v1/admin/utility-companies/cbviginwh1blitfwuicxm6yfv/users",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/utility-companies/:utilityCompanyId",
+      "name": "admin ahmed@gmail.com: provider that does not exist",
+      "left": "/api/v1/admin/utility-companies/000000000000000000000000",
+      "right": "/api/v1/admin/utility-companies/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/context",
+      "name": "admin ahmed@gmail.com: bulk bill context",
+      "left": "/api/v1/admin/bulk-utility-bills/context",
+      "right": "/api/v1/admin/bulk-utility-bills/context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills",
+      "name": "admin ahmed@gmail.com: bulk bills",
+      "left": "/api/v1/admin/bulk-utility-bills",
+      "right": "/api/v1/admin/bulk-utility-bills",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 18
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills",
+      "name": "admin ahmed@gmail.com: bulk bills status ALL",
+      "left": "/api/v1/admin/bulk-utility-bills?status=ALL",
+      "right": "/api/v1/admin/bulk-utility-bills?status=ALL",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 18
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills",
+      "name": "admin ahmed@gmail.com: bulk bills status PAID",
+      "left": "/api/v1/admin/bulk-utility-bills?status=PAID",
+      "right": "/api/v1/admin/bulk-utility-bills?status=PAID",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 11
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills",
+      "name": "admin ahmed@gmail.com: bulk bills status OVERDUE",
+      "left": "/api/v1/admin/bulk-utility-bills?status=OVERDUE",
+      "right": "/api/v1/admin/bulk-utility-bills?status=OVERDUE",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 7
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills",
+      "name": "admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09",
+      "left": "/api/v1/admin/bulk-utility-bills?fromMonth=2026-08&toMonth=2026-09",
+      "right": "/api/v1/admin/bulk-utility-bills?fromMonth=2026-08&toMonth=2026-09",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 18
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills",
+      "name": "admin ahmed@gmail.com: bulk bills search",
+      "left": "/api/v1/admin/bulk-utility-bills?search=EL-",
+      "right": "/api/v1/admin/bulk-utility-bills?search=EL-",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 6
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills",
+      "name": "admin ahmed@gmail.com: bulk bills of one provider",
+      "left": "/api/v1/admin/bulk-utility-bills?utilityCompanyId=6afd5936cb73743928a01e21",
+      "right": "/api/v1/admin/bulk-utility-bills?utilityCompanyId=c1t3tyvqti4a5vund8ld5yi3c",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 6
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills",
+      "name": "admin ahmed@gmail.com: bulk bills of one building",
+      "left": "/api/v1/admin/bulk-utility-bills?buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/bulk-utility-bills?buildingId=cly3qbwqh7s4uxqlvis1gg9ah",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 6
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026bd",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd5967cb73743928a026bd",
+      "right": "/api/v1/admin/bulk-utility-bills/ckqnyncy02c8mxsnx045kzmrr",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026c1",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd5967cb73743928a026c1",
+      "right": "/api/v1/admin/bulk-utility-bills/cthe02h5waobgd5qmwlfkttqg",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026c5",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd5967cb73743928a026c5",
+      "right": "/api/v1/admin/bulk-utility-bills/cla844mytfs0qdzpwttkts2sd",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026c9",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd5967cb73743928a026c9",
+      "right": "/api/v1/admin/bulk-utility-bills/c7f3fdzk1c6zige08j9f486sk",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026cd",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd5967cb73743928a026cd",
+      "right": "/api/v1/admin/bulk-utility-bills/carox4555i551eq0ym5a5gigg",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026d1",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd5967cb73743928a026d1",
+      "right": "/api/v1/admin/bulk-utility-bills/cihf0a778yvjfif186lj23sh0",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026d5",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd5967cb73743928a026d5",
+      "right": "/api/v1/admin/bulk-utility-bills/cmg6jj5ja1zdko8tvpc39gsyz",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026d9",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd5967cb73743928a026d9",
+      "right": "/api/v1/admin/bulk-utility-bills/cc98hfr69psqpetv8fnkz4i34",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026dd",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd5967cb73743928a026dd",
+      "right": "/api/v1/admin/bulk-utility-bills/crivzkik16c82djjpovftb7t1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ad6",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd598ccb73743928a02ad6",
+      "right": "/api/v1/admin/bulk-utility-bills/c71bvgkcp88iqj8qfaqx24zpp",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ada",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd598ccb73743928a02ada",
+      "right": "/api/v1/admin/bulk-utility-bills/c04wjt2r8rhl32ivgoj897q8c",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ade",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd598ccb73743928a02ade",
+      "right": "/api/v1/admin/bulk-utility-bills/c9fd5f4g3jb741jvw41ggzzct",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ae2",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd598ccb73743928a02ae2",
+      "right": "/api/v1/admin/bulk-utility-bills/cga1zpndexfqeh32278srqpd5",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ae6",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd598ccb73743928a02ae6",
+      "right": "/api/v1/admin/bulk-utility-bills/czif1cgaxdfgevw1oyzg4enla",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd598dcb73743928a02aea",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd598dcb73743928a02aea",
+      "right": "/api/v1/admin/bulk-utility-bills/cbh7z35qoindl4l56iw5g4ey6",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd598dcb73743928a02aee",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd598dcb73743928a02aee",
+      "right": "/api/v1/admin/bulk-utility-bills/cugt8pt9cpa0ypxfmfiy96nks",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd598dcb73743928a02af2",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd598dcb73743928a02af2",
+      "right": "/api/v1/admin/bulk-utility-bills/c8thxlxpuwr88a7ecykqc740b",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd598dcb73743928a02af6",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd598dcb73743928a02af6",
+      "right": "/api/v1/admin/bulk-utility-bills/ct3q3k8kl0tu20p2d9rxrzez5",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill that does not exist",
+      "left": "/api/v1/admin/bulk-utility-bills/000000000000000000000000",
+      "right": "/api/v1/admin/bulk-utility-bills/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/dashboard",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): dashboard",
+      "left": "/api/v1/utility/dashboard",
+      "right": "/api/v1/utility/dashboard",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/property/buildings",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): property buildings",
+      "left": "/api/v1/utility/property/buildings",
+      "right": "/api/v1/utility/property/buildings",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/bills",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): bills",
+      "left": "/api/v1/utility/bills",
+      "right": "/api/v1/utility/bills",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/bills",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): bills status UNPAID",
+      "left": "/api/v1/utility/bills?status=UNPAID",
+      "right": "/api/v1/utility/bills?status=UNPAID",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/bills/:billId",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): bill 000000000000000000000000",
+      "left": "/api/v1/utility/bills/000000000000000000000000",
+      "right": "/api/v1/utility/bills/000000000000000000000000",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/bills/:billId/send-context",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): send context 000000000000000000000000",
+      "left": "/api/v1/utility/bills/000000000000000000000000/send-context",
+      "right": "/api/v1/utility/bills/000000000000000000000000/send-context",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/bills/:billId/reminder-context",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): reminder context 000000000000000000000000",
+      "left": "/api/v1/utility/bills/000000000000000000000000/reminder-context",
+      "right": "/api/v1/utility/bills/000000000000000000000000/reminder-context",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills",
+      "name": "tenant asha.tenant@hamarhomes.test: my utility bills",
+      "left": "/api/v1/tenant/utility-bills",
+      "right": "/api/v1/tenant/utility-bills",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills/:billId",
+      "name": "tenant asha.tenant@hamarhomes.test: utility bill 000000000000000000000000",
+      "left": "/api/v1/tenant/utility-bills/000000000000000000000000",
+      "right": "/api/v1/tenant/utility-bills/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills",
+      "name": "tenant hodan.tenant@hamarhomes.test: my utility bills",
+      "left": "/api/v1/tenant/utility-bills",
+      "right": "/api/v1/tenant/utility-bills",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills/:billId",
+      "name": "tenant hodan.tenant@hamarhomes.test: utility bill 000000000000000000000000",
+      "left": "/api/v1/tenant/utility-bills/000000000000000000000000",
+      "right": "/api/v1/tenant/utility-bills/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills",
+      "name": "tenant yusuf.tenant@hamarhomes.test: my utility bills",
+      "left": "/api/v1/tenant/utility-bills",
+      "right": "/api/v1/tenant/utility-bills",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills/:billId",
+      "name": "tenant yusuf.tenant@hamarhomes.test: utility bill 000000000000000000000000",
+      "left": "/api/v1/tenant/utility-bills/000000000000000000000000",
+      "right": "/api/v1/tenant/utility-bills/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    }
+  ]
+}

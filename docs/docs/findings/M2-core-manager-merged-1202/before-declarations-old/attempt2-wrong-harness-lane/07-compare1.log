@@ -1,0 +1,5 @@
+
+coverage: FAIL (6 read route(s) with no comparison, 27 plan(s) for a route not served)
+A/B comparator verdict: FAIL (381 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved, 47 stale class(es), 6 uncompared route(s), 163 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)
+comparator exit code: 1  (report: C:\dev\m2-dfr-wt\docs\docs\findings\M2-core-manager-merged-1202\before-declarations-old\compare1\comparator-report.json)

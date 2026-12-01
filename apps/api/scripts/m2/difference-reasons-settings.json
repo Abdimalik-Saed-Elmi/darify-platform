@@ -6,15 +6,6 @@
       "route": "/api/v1/global/settings/email-templates",
       "pointer": "/data/templates/(order)",
       "reason": "listPlatformEmailTemplates orders by [{ type: asc }, { isActive: desc }, { createdAt: asc }] (services/integration/platform-email-template.service.ts:229). MongoDB stores the enum as its STRING and sorts it lexically: CREDENTIALS before WELCOME. PostgreSQL stores it as a native enum and sorts it in DECLARATION order, and both schema.prisma and schema.postgres.prisma declare `enum PlatformEmailTemplateType { WELCOME CREDENTIALS }` (read back from m2_settings_pg: enum_range = {WELCOME,CREDENTIALS}): WELCOME before CREDENTIALS. Both templates are isActive, so type alone decides, and the unfiltered list comes back reversed. A FROZEN-RESPONSE CHANGE (ADR-018) the migration introduces, not fixed here (product source is out of this lane's scope). The members themselves, compared after sorting by resolved identity, are IDENTICAL field for field (name, type, subject, htmlBody, isDefault, isActive, createdAt, updatedAt); the two type-filtered requests hold one template each and have no order to differ. Not money."
-    },
-    {
-      "name": "Unknown field utilityCompanyIds: every utility/settings GET answers 500 on PostgreSQL",
-      "route": "/api/v1/utility/settings*",
-      "pointers": [
-        "/(http status)",
-        "/error"
-      ],
-      "reason": "All six handlers call resolveUtilityContext FIRST (controller/utility/utility.helpers.ts:114), whose prisma.user.findFirst selects `utilityCompanyIds`. On PostgreSQL that column does not exist - ADR-055 / ticket 18 turned User.utilityCompanyIds into the join table user_utility_company - so the PostgreSQL client rejects the query before it reaches the database (PrismaClientValidationError: Unknown field `utilityCompanyIds` for select statement on model `User`, harness-postgres log), the handler catches it and answers 500 with its own message. The MongoDB side runs the query, finds no UTILITY_ADMIN user with this id, and answers 403 `Service provider account not configured`. The 500 does not depend on the fixture: the select is rejected before any row is read, so it would answer 500 for a real UTILITY_ADMIN too. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here. Because these routes 500 on PostgreSQL before any settings table is read, NO utility settings body was compared on this run - and under this fixture none could have been, because the source holds no UTILITY_ADMIN user. Not money."
     }
   ]
 }

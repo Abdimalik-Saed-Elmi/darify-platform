@@ -1,0 +1,15 @@
+same  verdict
+same  lane
+same  coverage
+same  judgement.unexpected (keys)
+same  judgement.stale
+same  judgement.changed (keys)
+same  judgement.unhashed
+same  judgement.classesChanged (names)
+same  judgement.classesStale
+same  judgement.classesDeclared (names, members)
+same  perRequest (route, name, statuses, difference count)
+same  staleNormalisationRules
+same  differences, key -> contentSha (1 in run 1)
+
+SAME-JUDGEMENT PASS: run 2 reached run 1's judgement (PASS) in full.

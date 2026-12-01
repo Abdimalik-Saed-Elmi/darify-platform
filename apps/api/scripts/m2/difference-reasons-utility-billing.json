@@ -1,79 +1,21 @@
 {
-  "note": "THE DECLARED DIFFERENCES of M2 lane `m2-utility-billing` (ticket 47), 1 December 2026: the 15 read routes of utility/bills, admin/utility-companies, admin/bulk-utility-bills, tenant/utility-bills, utility/dashboard and utility/property, asked through the Company admin, the admin user carrying UTILITY_ADMIN (the declared reduction: the source holds no UTILITY_ADMIN) and all three tenant logins. EVERY difference left after the 27 derived resolve-id rules is one of THREE causes. TWO OF THEM ARE THE POSTGRESQL SIDE ANSWERING 500: the application code still names two fields the translated schema no longer has. Those are NOT migration-equivalent answers; they are declared so the run can be judged and the reviewer can see them pinned by content, and they are listed route by route in the PR body as broken on PostgreSQL. NO money pointer differs on the routes both sides answer (admin/bulk-utility-bills list and :billId) - money is compared exactly, with no epsilon. EVERY CLASS NEEDS A REVIEWER, because a declared difference is not a PASS. RECORDED against MongoDB 8.2.5 database m2_utb_mongo on port 27351 and PostgreSQL 16.16 database m2_utility_pg, both loaded by scripts/m2/fixture-lane.ts from the 15 declared collections of sukaan_b23_test.",
+  "note": "THE DECLARED DIFFERENCE REASONS of M2 lane m2-utility-billing (ticket 47), RE-RUN on the MERGED tree (ticket 55 / PR #27 + ticket 53 / PR #28). The legacy-id rule is DELETED: ticket 55's omit hides legacyId on PostgreSQL, so the 120 legacyId differences no longer occur, and declare-differences.mjs fails a rule that matches nothing. One cause remains: enum order (its own ticket; declared until it lands).",
   "rules": [
     {
-      "name": "legacy-id-reaches-the-response-body",
-      "route": "*",
-      "pointers": [
-        "*/legacyId"
-      ],
-      "reason": "THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map(\"legacy_id\")` is on every model of schema.postgres.prisma (ADR-055). listBulkUtilityBills and getBulkUtilityBill (bulk-utility-bill.service.ts:424,468) read BulkUtilityBill with `include` and no `select`, and the payments with `include`, so the new column appears on every BulkUtilityBill row of the list, on the single bill, and on each of its BulkUtilityBillPayments - on PostgreSQL only. m2-core-manager's and m2-leases' finding, unchanged, seen through one more router. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (a shared global omit naming it makes the MongoDB client refuse to construct); the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. Each value IS the MongoDB _id of the record it sits on, pinned by content. NEEDS A REVIEWER."
-    },
-    {
-      "name": "utility-company-ids-is-not-ported",
-      "route": "/api/v1/admin/utility-companies/assignable-users",
-      "pointers": [
-        "/(http status)",
-        "/data",
-        "/error",
-        "/success"
-      ],
-      "reason": "THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL SELECTS `User.utilityCompanyIds`, WHICH THE TRANSLATED SCHEMA TURNED INTO A JOIN TABLE. ADR-055 / ticket 18: `utilityCompanyIds String[] @db.ObjectId` became `user_utility_company` (schema.postgres.prisma:6048). resolveUtilityContext (controller/utility/utility.helpers.ts:113-126, `select: { utilityCompanyIds: true }`) is the first thing every utility-portal handler does, so all six utility routes of this lane throw `Unknown field utilityCompanyIds for select statement on model User` on PostgreSQL BEFORE the provider lookup can refuse; listAssignableUtilityAdmins (utility-company.helpers.ts:269, `utilityCompanyIds: { has: ... }`) throws the same on assignable-users - 8 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 403 `Service provider account not configured` on the utility routes (the declared reduction: no UTILITY_ADMIN in the source) and 200 with an empty list on assignable-users; PostgreSQL answers 500. THIS IS m2-core-manager's FINDING ON utility/my-companies AND FOUR MORE, CONFIRMED ON SEVEN MORE ROUTES, and it is NOT a migration-equivalent answer: THESE SEVEN ROUTES DO NOT WORK ON POSTGRESQL for any principal, real or not, because the failing select runs before any scope check. NEEDS A REVIEWER."
-    },
-    {
-      "name": "utility-company-ids-is-not-ported",
-      "route": "/api/v1/utility/*",
-      "pointers": [
-        "/(http status)",
-        "/data",
-        "/error",
-        "/success"
-      ],
-      "reason": "THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL SELECTS `User.utilityCompanyIds`, WHICH THE TRANSLATED SCHEMA TURNED INTO A JOIN TABLE. ADR-055 / ticket 18: `utilityCompanyIds String[] @db.ObjectId` became `user_utility_company` (schema.postgres.prisma:6048). resolveUtilityContext (controller/utility/utility.helpers.ts:113-126, `select: { utilityCompanyIds: true }`) is the first thing every utility-portal handler does, so all six utility routes of this lane throw `Unknown field utilityCompanyIds for select statement on model User` on PostgreSQL BEFORE the provider lookup can refuse; listAssignableUtilityAdmins (utility-company.helpers.ts:269, `utilityCompanyIds: { has: ... }`) throws the same on assignable-users - 8 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 403 `Service provider account not configured` on the utility routes (the declared reduction: no UTILITY_ADMIN in the source) and 200 with an empty list on assignable-users; PostgreSQL answers 500. THIS IS m2-core-manager's FINDING ON utility/my-companies AND FOUR MORE, CONFIRMED ON SEVEN MORE ROUTES, and it is NOT a migration-equivalent answer: THESE SEVEN ROUTES DO NOT WORK ON POSTGRESQL for any principal, real or not, because the failing select runs before any scope check. NEEDS A REVIEWER."
-    },
-    {
-      "name": "parent-company-id-is-not-ported",
+      "name": "enum-order-is-declaration-order-on-postgresql",
       "route": "/api/v1/admin/utility-companies",
       "pointers": [
-        "/(http status)",
-        "/data",
-        "/error",
-        "/success"
+        "/data/(order)"
       ],
-      "reason": "THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL QUERIES `parentCompanyId`, A FIELD THE TRANSLATED SCHEMA RENAMED. ADR-054 / LANE-2 section 4: UtilityCompany, UtilityCustomer and UtilityBill's scope column `parentCompanyId` became `companyId` (column company_id) in schema.postgres.prisma, with the relation field keeping the name `parentCompany`. The handlers were not ported: listUtilityCompanies (`where: { parentCompanyId, ... }`, UtilityCompanyController.ts:110), getUtilityCompanyById, the scope lookup behind listUtilityCompanyUsers (UtilityCompanyUsersController.ts:48,55) and getBulkUtilityBillContext (`where: { parentCompanyId: companyId, ... }`, bulk-utility-bill.service.ts:345) each throw PrismaClientValidationError `Unknown argument parentCompanyId. Did you mean parentCompany?` on the PostgreSQL client - 11 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 200 with the Company's three in-house providers (or 404 for the id no provider has); PostgreSQL answers 500 {success:false,error:...}. So the classes are the status, the missing `data`, the added `error` and the flipped `success`. THIS IS NOT A MIGRATION-EQUIVALENT ANSWER - THESE FOUR ROUTES DO NOT WORK ON POSTGRESQL. The data is right (the loader carried parentCompanyId into company_id by declaration, utility-billing-opaque-ids.json `renamed`, and utility_company's 3 rows are counted and checksummed inside PostgreSQL); the code is not ported. Fixing it is a provider-specific query change in shared application code (the live MongoDB side still needs `parentCompanyId`), which is the port's work and not this read lane's. NEEDS A REVIEWER."
+      "reason": "POSTGRESQL ORDERS AN ENUM BY ITS DECLARATION, MONGODB BY THE STORED STRING - A NEW FINDING OF THE TICKET 53 RE-RUN, NOT ONE OF ITS THREE FIELDS, AND NOT CHANGED BY IT. Both handlers order EXPLICITLY by [{ type: \"asc\" }, { name: \"asc\" }] (UtilityCompanyController.ts:126; bulk-utility-bill.service.ts:359, the bulk-bill context), and `type` is the enum UtilityType, declared ELECTRICITY, WATER, WASTE in schema.postgres.prisma. MongoDB stores the enum as a string and sorts it lexically - ELECTRICITY, WASTE, WATER; PostgreSQL sorts an enum by declaration order - ELECTRICITY, WATER, WASTE. So the source's three in-house providers come back with Water and Waste Collection swapped. Only the ORDER differs: the sort-array rule (reportOrder) compares every member element-for-element against the SAME provider by resolved id, and every one - name, type, ratePerUnit, fixedAmount, buyingRate, supplier, and the context's sellingRate and margin - is identical. The request listing a single provider (type WATER) agrees in order trivially. Because the order is explicit, it is part of the answer ADR-018 freezes, so it is declared rather than sorted away. It is a defect class of the schema translation (10 non-test orderBy sites in src/ sort on a `type` field; which of them are enums is not measured here) and needs its own ticket. NEEDS A REVIEWER."
     },
     {
-      "name": "parent-company-id-is-not-ported",
-      "route": "/api/v1/admin/utility-companies/:utilityCompanyId",
-      "pointers": [
-        "/(http status)",
-        "/data",
-        "/error",
-        "/success"
-      ],
-      "reason": "THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL QUERIES `parentCompanyId`, A FIELD THE TRANSLATED SCHEMA RENAMED. ADR-054 / LANE-2 section 4: UtilityCompany, UtilityCustomer and UtilityBill's scope column `parentCompanyId` became `companyId` (column company_id) in schema.postgres.prisma, with the relation field keeping the name `parentCompany`. The handlers were not ported: listUtilityCompanies (`where: { parentCompanyId, ... }`, UtilityCompanyController.ts:110), getUtilityCompanyById, the scope lookup behind listUtilityCompanyUsers (UtilityCompanyUsersController.ts:48,55) and getBulkUtilityBillContext (`where: { parentCompanyId: companyId, ... }`, bulk-utility-bill.service.ts:345) each throw PrismaClientValidationError `Unknown argument parentCompanyId. Did you mean parentCompany?` on the PostgreSQL client - 11 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 200 with the Company's three in-house providers (or 404 for the id no provider has); PostgreSQL answers 500 {success:false,error:...}. So the classes are the status, the missing `data`, the added `error` and the flipped `success`. THIS IS NOT A MIGRATION-EQUIVALENT ANSWER - THESE FOUR ROUTES DO NOT WORK ON POSTGRESQL. The data is right (the loader carried parentCompanyId into company_id by declaration, utility-billing-opaque-ids.json `renamed`, and utility_company's 3 rows are counted and checksummed inside PostgreSQL); the code is not ported. Fixing it is a provider-specific query change in shared application code (the live MongoDB side still needs `parentCompanyId`), which is the port's work and not this read lane's. NEEDS A REVIEWER."
-    },
-    {
-      "name": "parent-company-id-is-not-ported",
-      "route": "/api/v1/admin/utility-companies/:utilityCompanyId/users",
-      "pointers": [
-        "/(http status)",
-        "/data",
-        "/error",
-        "/success"
-      ],
-      "reason": "THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL QUERIES `parentCompanyId`, A FIELD THE TRANSLATED SCHEMA RENAMED. ADR-054 / LANE-2 section 4: UtilityCompany, UtilityCustomer and UtilityBill's scope column `parentCompanyId` became `companyId` (column company_id) in schema.postgres.prisma, with the relation field keeping the name `parentCompany`. The handlers were not ported: listUtilityCompanies (`where: { parentCompanyId, ... }`, UtilityCompanyController.ts:110), getUtilityCompanyById, the scope lookup behind listUtilityCompanyUsers (UtilityCompanyUsersController.ts:48,55) and getBulkUtilityBillContext (`where: { parentCompanyId: companyId, ... }`, bulk-utility-bill.service.ts:345) each throw PrismaClientValidationError `Unknown argument parentCompanyId. Did you mean parentCompany?` on the PostgreSQL client - 11 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 200 with the Company's three in-house providers (or 404 for the id no provider has); PostgreSQL answers 500 {success:false,error:...}. So the classes are the status, the missing `data`, the added `error` and the flipped `success`. THIS IS NOT A MIGRATION-EQUIVALENT ANSWER - THESE FOUR ROUTES DO NOT WORK ON POSTGRESQL. The data is right (the loader carried parentCompanyId into company_id by declaration, utility-billing-opaque-ids.json `renamed`, and utility_company's 3 rows are counted and checksummed inside PostgreSQL); the code is not ported. Fixing it is a provider-specific query change in shared application code (the live MongoDB side still needs `parentCompanyId`), which is the port's work and not this read lane's. NEEDS A REVIEWER."
-    },
-    {
-      "name": "parent-company-id-is-not-ported",
+      "name": "enum-order-is-declaration-order-on-postgresql",
       "route": "/api/v1/admin/bulk-utility-bills/context",
       "pointers": [
-        "/(http status)",
-        "/data",
-        "/error",
-        "/success"
+        "/data/providers/(order)"
       ],
-      "reason": "THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL QUERIES `parentCompanyId`, A FIELD THE TRANSLATED SCHEMA RENAMED. ADR-054 / LANE-2 section 4: UtilityCompany, UtilityCustomer and UtilityBill's scope column `parentCompanyId` became `companyId` (column company_id) in schema.postgres.prisma, with the relation field keeping the name `parentCompany`. The handlers were not ported: listUtilityCompanies (`where: { parentCompanyId, ... }`, UtilityCompanyController.ts:110), getUtilityCompanyById, the scope lookup behind listUtilityCompanyUsers (UtilityCompanyUsersController.ts:48,55) and getBulkUtilityBillContext (`where: { parentCompanyId: companyId, ... }`, bulk-utility-bill.service.ts:345) each throw PrismaClientValidationError `Unknown argument parentCompanyId. Did you mean parentCompany?` on the PostgreSQL client - 11 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 200 with the Company's three in-house providers (or 404 for the id no provider has); PostgreSQL answers 500 {success:false,error:...}. So the classes are the status, the missing `data`, the added `error` and the flipped `success`. THIS IS NOT A MIGRATION-EQUIVALENT ANSWER - THESE FOUR ROUTES DO NOT WORK ON POSTGRESQL. The data is right (the loader carried parentCompanyId into company_id by declaration, utility-billing-opaque-ids.json `renamed`, and utility_company's 3 rows are counted and checksummed inside PostgreSQL); the code is not ported. Fixing it is a provider-specific query change in shared application code (the live MongoDB side still needs `parentCompanyId`), which is the port's work and not this read lane's. NEEDS A REVIEWER."
+      "reason": "POSTGRESQL ORDERS AN ENUM BY ITS DECLARATION, MONGODB BY THE STORED STRING - A NEW FINDING OF THE TICKET 53 RE-RUN, NOT ONE OF ITS THREE FIELDS, AND NOT CHANGED BY IT. Both handlers order EXPLICITLY by [{ type: \"asc\" }, { name: \"asc\" }] (UtilityCompanyController.ts:126; bulk-utility-bill.service.ts:359, the bulk-bill context), and `type` is the enum UtilityType, declared ELECTRICITY, WATER, WASTE in schema.postgres.prisma. MongoDB stores the enum as a string and sorts it lexically - ELECTRICITY, WASTE, WATER; PostgreSQL sorts an enum by declaration order - ELECTRICITY, WATER, WASTE. So the source's three in-house providers come back with Water and Waste Collection swapped. Only the ORDER differs: the sort-array rule (reportOrder) compares every member element-for-element against the SAME provider by resolved id, and every one - name, type, ratePerUnit, fixedAmount, buyingRate, supplier, and the context's sellingRate and margin - is identical. The request listing a single provider (type WATER) agrees in order trivially. Because the order is explicit, it is part of the answer ADR-018 freezes, so it is declared rather than sorted away. It is a defect class of the schema translation (10 non-test orderBy sites in src/ sort on a `type` field; which of them are enums is not measured here) and needs its own ticket. NEEDS A REVIEWER."
     }
   ]
 }

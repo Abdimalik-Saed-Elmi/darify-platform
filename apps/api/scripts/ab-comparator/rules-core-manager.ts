@@ -27,6 +27,10 @@
 import type { NormalisationRule } from "./normalisation";
 
 export const CORE_MANAGER_RULES: NormalisationRule[] = [
+  // ---- ticket 53 merged-tree re-run (2 December): the building report answers on BOTH sides now (the isSet
+  // translation on main), so its two ids compare; DERIVED by derive-resolve-id-rules.mjs, never written by hand.
+  { kind: "resolve-id", route: "/api/v1/manager/buildings/:buildingId/report", pointer: "/data/branch/id", model: "Building", reason: "3 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Building row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/buildings/:buildingId/report", pointer: "/data/building/id", model: "Building", reason: "3 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Building row the MongoDB side names." },
   { kind: "resolve-id", route: "/api/v1/manager/buildings/:buildingId", pointer: "/data/companyId", model: "Company", reason: "3 id(s) on this route; the PostgreSQL value resolves to a Company row through legacy_id." },
   { kind: "resolve-id", route: "/api/v1/manager/buildings/:buildingId", pointer: "/data/id", model: "Building", reason: "3 id(s) on this route; the PostgreSQL value resolves to a Building row through legacy_id." },
   { kind: "resolve-id", route: "/api/v1/manager/buildings/:buildingId", pointer: "/data/staffAssignments/[]/id", model: "StaffAssignment", reason: "3 id(s) on this route; the PostgreSQL value resolves to a StaffAssignment row through legacy_id." },

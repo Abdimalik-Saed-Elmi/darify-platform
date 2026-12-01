@@ -1,0 +1,36 @@
+{"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_core_manager_mongo_t53","endpoint":"127.0.0.1:27253","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+{"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"m2_core_manager_pg_t53","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
+[harness:mongodb] live database identity: provider=mongodb database=m2_core_manager_mongo_t53 127.0.0.1:27253 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-core-manager
+[harness:mongodb] route table: 60 registrations, 29 of them GET
+[harness:postgresql] live database identity: provider=postgresql database=m2_core_manager_pg_t53 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-core-manager
+[harness:postgresql] route table: 60 registrations, 29 of them GET
+comparator run 1 exit code: 1
+  GET /api/v1/manager/units/:unitId /data/legacyId
+  GET /api/v1/manager/units/:unitId/assignment /data/ledgerTransactions/[]/legacyId
+  GET /api/v1/manager/units/:unitId/leases /data/[]/legacyId
+  GET /api/v1/manager/units/:unitId/leases /data/[]/tenants/[]/companyId
+  GET /api/v1/manager/units/:unitId/leases /data/[]/tenants/[]/legacyId
+  GET /api/v1/manager/units/:unitId/ownerships /data/[]/legacyId
+  GET /api/v1/property-owner/units /data/[]/legacyId
+  GET /api/v1/property-owner/units /data/[]/unit/legacyId
+  GET /api/v1/property-owner/units/:unitId /data/unit/legacyId
+  GET /api/v1/utility/my-companies /(http status)
+  GET /api/v1/utility/my-companies /data
+  GET /api/v1/utility/my-companies /error
+  GET /api/v1/utility/my-companies /success
+  GET /api/v1/utility/occupied-units /(http status)
+  GET /api/v1/utility/occupied-units /error
+  GET /api/v1/utility/units/:unitId/billing-context /(http status)
+  GET /api/v1/utility/units/:unitId/billing-context /error
+  GET /api/v1/utility/units/:unitId/pending-bills /(http status)
+  GET /api/v1/utility/units/:unitId/pending-bills /error
+  GET /api/v1/utility/units/:unitId/statement-reminder-context /(http status)
+  GET /api/v1/utility/units/:unitId/statement-reminder-context /error
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (6 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved, 34 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)
+comparator run 1: FAIL and exit 1
+RETAKE EXIT 1

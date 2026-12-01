@@ -1,0 +1,7 @@
+mongod listening on 27253, dbpath C:/dev/m2-cm53-mongo
+mongod is PRIMARY of m2cm53
+m2_core_manager_pg_t53 dropped, created from empty, baseline applied
+raw DDL applied
+M2-CORE-MANAGER-FAIL: migration run 1 failed (exit 1); see C:\dev\m2-dfr-wt\docs\docs\findings\M2-core-manager-merged-1202\before-declarations-old\migrate/03-run1.log
+RETAKE-CORE-MANAGER-FAIL: run-core-manager.sh exit 1
+RETAKE EXIT 1

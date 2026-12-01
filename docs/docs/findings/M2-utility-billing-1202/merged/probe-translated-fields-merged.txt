@@ -1,0 +1,31 @@
+== 1. completeness on the real DMMFs (149 PostgreSQL models, 146 MongoDB models)
+      missing on PostgreSQL: PromoCode.companyIds, User.utilityCompanyIds, UtilityBill.parentCompanyId, UtilityCompany.assignedBuildingIds, UtilityCompany.parentCompanyId, UtilityCustomer.parentCompanyId
+ok    the diff is exactly the six translated fields
+ok    buildTranslator(real pg, real mongo) builds clean
+ok    PLANT landed: Tenant.plantedDroppedField is in the diff
+      plant -> postgres-translated-fields: MongoDB field(s) missing on PostgreSQL with no translation and no NOT_TRANSLATED entry: Tenant.plantedDroppedField
+ok    PLANT: buildTranslator throws, naming Tenant.plantedDroppedField
+== 2. PromoCode.companyIds through src/lib/prisma.ts on PostgreSQL, rolled back
+ok    create (service :135) returns companyIds = [c1], de-duplicated
+ok    create's row carries no companyLinks key (the frozen shape)
+ok    findUnique with no select (service :20) -> .companyIds.includes(c1) is true (service :35)
+ok    .companyIds.includes(other) is false
+ok    update (service :153) replaces the array: [c2]
+ok    the join table holds exactly 1 row after the replace
+ok    a `has` filter on companyIds finds it
+ok    an `isEmpty: true` filter does not
+ok    rolled back: promo_code rows 0 before, 0 after
+== 3. merged state: findFirst() with no select on the three renamed models, through src/lib/prisma.ts
+ok    UtilityCompany.findFirst() -> parentCompanyId = the Company id (ccahlpnpxrisdr59plrc3z68r)
+ok    UtilityCompany: no companyId key on the row
+ok    UtilityCompany: legacyId hidden by ticket 55's omit
+ok    UtilityCompany row carries assignedBuildingIds (array) with no select
+ok    UtilityCustomer.findFirst() -> parentCompanyId = the Company id (ccahlpnpxrisdr59plrc3z68r)
+ok    UtilityCustomer: no companyId key on the row
+ok    UtilityCustomer: legacyId hidden by ticket 55's omit
+ok    UtilityBill.findFirst() -> parentCompanyId = the Company id (ccahlpnpxrisdr59plrc3z68r)
+ok    UtilityBill: no companyId key on the row
+ok    UtilityBill: legacyId hidden by ticket 55's omit
+ok    rolled back: utility_customer/utility_bill rows 0,0 before, 0,0 after
+PROBE-PASS
+probe exit 0

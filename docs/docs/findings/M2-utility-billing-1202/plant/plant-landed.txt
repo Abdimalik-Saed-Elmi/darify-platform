@@ -1,0 +1,3 @@
+before: fixed_amount=5 table_sha256=8682c183da9c5e53015a9eba380d8e11a995b859c75380fd26b378d0e28b3b39
+UPDATE 1
+after plant: fixed_amount=5.01 table_sha256=5d4686becbe4c7c2acd96feb919ebb5e894a23aebca22152db43f0950449197f
