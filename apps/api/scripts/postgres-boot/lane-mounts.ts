@@ -186,6 +186,9 @@ export function mountLane(app: Express, lane: string): void {
       seedAdmin.post("/financial/accounts", createCashAndBankAccount);
       app.use("/api/v1/admin", seedAdmin);
     }
+    return;
+  }
+
   if (lane === "m2-inventory") {
     // admin/index.ts:98-104 then :218 - authenticate (harness), requireWritableCompany, authorize(ADMIN).
     const admin = Router();

@@ -17,7 +17,7 @@ All four come from `summary.txt`, which `apps/api/scripts/m2/summarise-associati
 | routes with declared differences | **13** | 169 differences in 30 classes (`judgement.classesDeclared`), 0 undeclared (`judgement.unexpected`) |
 | routes unreached | **0** | `coverage.unplanned` = `[]`, `coverage.foreign` = `[]` |
 
-Comparisons: 93 per run (`coverage.comparisons`). Money-tagged differences: **0** (`differences[].money`). Stale normalisation rules: 0. NULL legacy ids: 0. Id-resolved rows: 2327.
+Comparisons: 93 per run (`coverage.comparisons`). Money-tagged differences: **0** (`differences[].money`). Stale normalisation rules: 0. NULL legacy ids: 0. Id-resolved rows: 2321.
 
 ## What was decided, and why
 
@@ -39,7 +39,8 @@ Comparisons: 93 per run (`coverage.comparisons`). Money-tagged differences: **0*
    The books are read by those strings, so a verbatim copy leaves every association's Book empty on PostgreSQL. That would be a migration artifact, not a product difference. Counts are in `load2-report.json`, e.g. `JournalEntry.bookRef` 40 rewritten and 0 left; `JournalEntry.postingKey` 396 rewritten and 310 left, where the ids left name Invoices and other rows outside the fixture. **This is a finding for the import:** every column that embeds an id needs a rule like this.
 5. **The allowlist is derived, not written.** `resolve-id` rules (61) come from `derive-resolve-id-rules.mjs`, which takes the model of each rule out of PostgreSQL by `legacy_id`. `sort-array` rules (9) always carry `reportOrder`, so a sort is never allowed to hide an order change.
 6. **Money is checked at table level too, both arms** (`money-tables.json`, `money-tables-undeclared.json`). 15 models and 5881 numeric values were compared exactly, MongoDB row against PostgreSQL row by `legacy_id`. With its declaration withheld the check fails, and with it the check passes; the runbook requires both.
-7. **Not changed: any product source under `apps/api/src`.** The only edits to shared files are the lane registrations, `lanes.ts` (one import and one map entry) and `postgres-boot/lane-mounts.ts` (two lanes).
+7. **The merge of main and m2-inventory into this branch dropped the closing `return; }` of this lane's block in `postgres-boot/lane-mounts.ts`.** The harness could not compile. The block end is restored, and this evidence was re-taken from nothing afterwards.
+8. **Not changed: any product source under `apps/api/src`.** The only edits to shared files are the lane registrations, `lanes.ts` (one import and one map entry) and `postgres-boot/lane-mounts.ts` (two lanes).
 
 ## The declared differences, for a reviewer
 
@@ -56,7 +57,10 @@ There is also one money-table declaration, in `apps/api/scripts/m2/money-tables-
 - **Two loads are byte-identical.** `byte-identical-proof.txt` holds 42 tables of row counts, legacy-id counts and in-PostgreSQL sha256 over `to_jsonb(row)`. `cmp` produced 0 bytes of output, and both loader id maps share sha `662de272...` (2327 rows). The same 42 checksums also equal the exploratory load taken earlier in the session.
 - **The verdict is stable.** `stability.txt` shows run 1 and run 2 with the same verdict, coverage and starting point, the same 169 differences by key and content sha, and the same URLs and statuses on every request.
 - **Each side's identity was read from its live connection before any request** (`harness-identities.txt`): MongoDB 8.2.5 `m2_associations_mongo` on 127.0.0.1:27301, and PostgreSQL 16.16 `m2_associations_pg` on port 5432.
-- **The source copy** was 146 collections, each count read back from the target (`source-copy.txt`). The starting point was asserted equal on both sides before any request, for 42 models (the report's `startingPoint`).
+- **The source copy** was 146 collections, each count read back from the target (`source-copy.txt`). The starting point was asserted equal on both sides before any request, for 41 models (the report's `startingPoint`). The 42nd loaded model, `EntitlementChange`, is left out of the comparator's model list on purpose:
+  - No route of this lane reads it, and no id in any answer names one.
+  - Naming its raw collection in the lane file would breach ADR-043's append-only gate (`src/architecture/entitlement-change-append-only.test.ts`).
+  - It is still loaded, and its table is in `byte-identical-proof.txt`.
 
 ## Reproduce
 

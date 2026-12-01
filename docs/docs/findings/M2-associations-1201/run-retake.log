@@ -24,6 +24,10 @@ comparator run 2: report verdict PASS and exit code 0 - the two channels agree
 stable: both runs verdict=PASS, 93 comparisons each, 169 difference(s) identical by key and content sha, every request's URLs and statuses identical
 money tables: FAIL - 15 models, 5881 numeric values compared exactly, 1 different (1 undeclared), 0 row(s) unpaired, 0 stale declaration(s)
 money tables: PASS - 15 models, 5881 numeric values compared exactly, 1 different (0 undeclared), 0 row(s) unpaired, 0 stale declaration(s)
+stop-harness-port: 4701 -> asked the OS to end PID 17808 (and its children)
+stop-harness-port: 4701 is FREE (asked the port, not the exit code)
+stop-harness-port: 4702 -> asked the OS to end PID 15076 (and its children)
+stop-harness-port: 4702 is FREE (asked the port, not the exit code)
 
-RETAKE-ASSOCIATIONS-PASS: dropdbs source seeddelta pgdb ddl lane serve compare compare2 moneytables
+RETAKE-ASSOCIATIONS-PASS: dropdbs source seeddelta pgdb ddl lane serve compare compare2 moneytables stop
 retake exit code: 0

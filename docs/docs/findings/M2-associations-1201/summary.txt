@@ -9,7 +9,7 @@ comparisons (coverage.comparisons): run 1 93, run 2 93
 differences (differences.length): run 1 169, run 2 169; undeclared (judgement.unexpected): 0
 declared classes (judgement.classesDeclared): 30, members 169
 money-tagged differences (differences[].money): 0
-stale normalisation rules: 0; nullLegacyIds: 0; id-resolved rows: 2327
+stale normalisation rules: 0; nullLegacyIds: 0; id-resolved rows: 2321
 money tables (money-tables.json): verdict PASS, 15 models, 5881 numeric values compared exactly, 1 different (0 undeclared), 0 unpaired
 
 per route: requests / differences

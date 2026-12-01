@@ -1,6 +1,6 @@
 {
   "verdict": "PASS",
-  "takenAt": "2026-12-01T11:57:02.537Z",
+  "takenAt": "2026-12-01T13:23:21.563Z",
   "lane": "m2-associations",
   "sides": {
     "mongo": {
@@ -31,7 +31,6 @@
       "Unit": 48,
       "Ownership": 48,
       "Entitlement": 3,
-      "EntitlementChange": 6,
       "UserModuleAccess": 0,
       "BooksSettings": 1,
       "Account": 5,
@@ -75,7 +74,6 @@
       "Unit": 48,
       "Ownership": 48,
       "Entitlement": 3,
-      "EntitlementChange": 6,
       "UserModuleAccess": 0,
       "BooksSettings": 1,
       "Account": 5,
@@ -137,7 +135,7 @@
   },
   "idResolution": {
     "how": "the PostgreSQL row's legacy_id, read back from the database by this harness. Ticket 17's no-application-lookup check exempts this path by name: the comparator is declared harness (Lane 2's ruling, 25 November 2026).",
-    "rows": 2327,
+    "rows": 2321,
     "nullLegacyIds": 0
   },
   "money": {

@@ -47,7 +47,12 @@ const TO = "2026-11-30";
 
 export const m2Associations: Lane = {
   name: "m2-associations",
-  // EXACTLY scripts/m2/model-set-associations.txt, in its order: every model loaded is counted on both sides.
+  // scripts/m2/model-set-associations.txt, in its order, MINUS ONE: EntitlementChange. It is still LOADED
+  // (the loader takes its collection from the client's DMMF) and is in the in-PostgreSQL checksum proof,
+  // but no route of this lane reads it (its one reader, describeCompanyEntitlements, is the platform
+  // screen) and no id in any answer names one. Naming its collection here would put the append-only
+  // log's raw collection name outside the area register, which ADR-043's gate refuses
+  // (src/architecture/entitlement-change-append-only.test.ts) - and this entry existed only for a count.
   fixtureModels: [
     "Company",
     "CompanySettings",
@@ -60,7 +65,6 @@ export const m2Associations: Lane = {
     "Unit",
     "Ownership",
     "Entitlement",
-    "EntitlementChange",
     "UserModuleAccess",
     "BooksSettings",
     "Account",
@@ -98,7 +102,6 @@ export const m2Associations: Lane = {
     Address: "core_addresses",
     Property: "core_properties",
     Entitlement: "platform_entitlements",
-    EntitlementChange: "platform_entitlement_changes",
     UserModuleAccess: "platform_user_module_access",
     AssocBudgetCancellation: "assoc_budget_cancellations",
     AssocReconciliationResolution: "assoc_reconciliation_resolutions",

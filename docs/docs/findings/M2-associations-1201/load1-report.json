@@ -2,7 +2,7 @@
   "source": {
     "mongoUrl": "mongodb://127.0.0.1:27301/m2_associations_src?replicaSet=m2asc",
     "database": "m2_associations_src",
-    "takenAt": "2026-12-01T11:49:03.402Z"
+    "takenAt": "2026-12-01T13:16:38.565Z"
   },
   "mongoSide": {
     "database": "m2_associations_mongo",
