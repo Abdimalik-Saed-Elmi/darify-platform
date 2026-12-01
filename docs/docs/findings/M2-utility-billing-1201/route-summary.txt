@@ -1,0 +1,19 @@
+route summary of comparator-report-run1.json (verdict PASS)
+routes compared: 15 of 15; requests: 52; coverage.unplanned=[] coverage.foreign=[]
+money-tagged differences: 0; money.comparedExactly=true money.epsilonUsed=false
+
+/api/v1/admin/utility-companies                          requests=  3 statuses(mongo/postgres)={"200/500":3} declared-differences=12
+/api/v1/admin/utility-companies/assignable-users         requests=  1 statuses(mongo/postgres)={"200/500":1} declared-differences=4
+/api/v1/admin/utility-companies/:utilityCompanyId        requests=  4 statuses(mongo/postgres)={"200/500":3,"404/500":1} declared-differences=14
+/api/v1/admin/utility-companies/:utilityCompanyId/users  requests=  3 statuses(mongo/postgres)={"200/500":3} declared-differences=12
+/api/v1/admin/bulk-utility-bills/context                 requests=  1 statuses(mongo/postgres)={"200/500":1} declared-differences=4
+/api/v1/admin/bulk-utility-bills                         requests=  8 statuses(mongo/postgres)={"200/200":8} declared-differences=90
+/api/v1/admin/bulk-utility-bills/:billId                 requests= 19 statuses(mongo/postgres)={"200/200":18,"404/404":1} declared-differences=30
+/api/v1/utility/dashboard                                requests=  1 statuses(mongo/postgres)={"403/500":1} declared-differences=2
+/api/v1/utility/property/buildings                       requests=  1 statuses(mongo/postgres)={"403/500":1} declared-differences=2
+/api/v1/utility/bills                                    requests=  2 statuses(mongo/postgres)={"403/500":2} declared-differences=4
+/api/v1/utility/bills/:billId                            requests=  1 statuses(mongo/postgres)={"403/500":1} declared-differences=2
+/api/v1/utility/bills/:billId/send-context               requests=  1 statuses(mongo/postgres)={"403/500":1} declared-differences=2
+/api/v1/utility/bills/:billId/reminder-context           requests=  1 statuses(mongo/postgres)={"403/500":1} declared-differences=2
+/api/v1/tenant/utility-bills                             requests=  3 statuses(mongo/postgres)={"200/200":3} declared-differences=0
+/api/v1/tenant/utility-bills/:billId                     requests=  3 statuses(mongo/postgres)={"404/404":3} declared-differences=0

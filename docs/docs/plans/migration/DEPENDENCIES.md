@@ -247,3 +247,15 @@ comes from.
 ## Tickets 46-52 (added 1 Dec 2026): the seven Phase 1 lanes, zero edges
 
 The 121 remaining read routes at `origin/main` `071a2248`, as seven lane tickets: 46 tenancy-people (24) · 47 utility-billing (15) · 48 owner-tenant-financials (11) · 49 global-platform (25) · 50 messaging-webhooks (19) · 51 maintenance-suppliers (16) · 52 auth-audit (11). **No ticket 46-52 consumes an artifact another produces, so there are no edges among them** — each creates its own mongod, database and port set, and the route groups are disjoint (asserted by the generator, not by eye). All seven sit on the frontier; two run at a time (RUN.md §8).
+
+## Ticket 53 (added 1 Dec 2026, from PR #23 review)
+
+53 (port the dead field reads) has no blockers. **Real edges from it:** the completion of 47 (its 11 unreached routes consume the ported code), the status-clean re-run of the earlier utility routes (m2-core-manager-hygiene, m2-settings), and the utility module not qualifying for Phase 2 before it. Nothing else consumes its artifact.
+
+## Ticket 54 (added 1 Dec 2026, from PR #24 review)
+
+54 (the ObjectId-regex sweep) is **blocked by PR #24** - it consumes `src/utils/record-id.ts`, which that branch introduces. Nothing consumes 54 in turn, but every lane whose validators 400 on cuid() ids is quietly wrong until it lands.
+
+## Tickets 55-56 (added 1 Dec 2026, from PR #24 verification)
+
+55 (the ADR-018 response shim) has no blockers; it unblocks deleting the legacyId/companyId declarations across four lanes and keeps future lanes clean. 56 (the rule deriver refuses to shrink) has no blockers; nothing consumes it, but every lane using derive-resolve-id-rules.mjs is exposed until it lands.

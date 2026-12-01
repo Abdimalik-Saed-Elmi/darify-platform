@@ -24,7 +24,35 @@ for (const r of refs) {
 
 const all = new Set();
 const passOnly = new Set();
+const identical = new Set();      // status-agreeing in some PASS report
+const serving = new Set();        // status-agreeing AND no 5xx in some PASS report: the coverage number
 const rows = [];
+
+// A request is status-clean when both sides answered with the SAME code. A route is clean in a
+// report when every one of its requests is. "PASS with a declared 200-vs-500" is a committed
+// report, but it is not a route answering from PostgreSQL - a declared difference is not a pass.
+export const requestStatusesAgree = (status) =>
+  !Array.isArray(status) || status[0] === status[1];
+
+if (process.argv.includes("--self-test")) {
+  const cases = [
+    [[200, 200], true],
+    [[200, 500], false],
+    [[500, 200], false],
+    [[403, 400], false],
+    [[404, 404], true],
+    [[500, 500], true], // agreement on a 5xx is preserved (broken) behaviour; counted separately
+    [undefined, true],  // old reports without statuses keep their standing
+  ];
+  for (const [input, want] of cases) {
+    if (requestStatusesAgree(input) !== want) {
+      console.error("SELF-TEST FAIL:", JSON.stringify(input), "want", want);
+      process.exit(1);
+    }
+  }
+  console.log("self-test PASS (" + cases.length + " cases)");
+  process.exit(0);
+}
 
 for (const ref of [...byLane.values()].sort()) {
   let files;
@@ -42,12 +70,27 @@ for (const ref of [...byLane.values()].sort()) {
     try { rep = JSON.parse(git("show", `${ref}:${f}`)); } catch { continue; }
     verdicts.push(rep.verdict ?? "?");
     const routes = new Set();
-    for (const p of rep.perRequest ?? []) if (p.route) routes.add(p.route);
-    if (!routes.size) for (const r of rep.routeTable?.readRoutes ?? []) routes.add(r);
+    const routeClean = new Map();   // route -> every request's statuses agree in THIS report
+    const routeWorst = new Map();   // route -> highest agreed status (5xx detection)
+    for (const p of rep.perRequest ?? []) {
+      if (!p.route) continue;
+      routes.add(p.route);
+      const agree = requestStatusesAgree(p.status);
+      routeClean.set(p.route, (routeClean.get(p.route) ?? true) && agree);
+      const code = Array.isArray(p.status) ? p.status[1] : 200;
+      routeWorst.set(p.route, Math.max(routeWorst.get(p.route) ?? 0, code));
+    }
+    if (!routes.size) for (const r of rep.routeTable?.readRoutes ?? []) { routes.add(r); routeClean.set(r, true); routeWorst.set(r, 200); }
     for (const r of routes) {
       laneRoutes.add(r);
       all.add(r);
-      if (rep.verdict === "PASS") { lanePass.add(r); passOnly.add(r); }
+      if (rep.verdict === "PASS") {
+        lanePass.add(r); passOnly.add(r);
+        if (routeClean.get(r)) {
+          identical.add(r);
+          if ((routeWorst.get(r) ?? 0) < 500) serving.add(r);
+        }
+      }
     }
   }
   if (laneRoutes.size) {
@@ -79,5 +122,8 @@ for (const r of rows) {
 }
 
 console.log("\nDISTINCT routes in any committed report:      ", all.size);
-console.log("DISTINCT routes in a committed PASS report:   ", passOnly.size, " <- the coverage number");
+console.log("DISTINCT routes in a committed PASS report:   ", passOnly.size, " (report-level; overcounts declared breakage)");
+console.log("DISTINCT routes ANSWERING IDENTICALLY:        ", serving.size, " <- the coverage number (statuses agree, and no 5xx, in some PASS report)");
+console.log("  agreed only on a 5xx (excluded):            ", identical.size - serving.size, " (faithfully broken - each needs an owner ruling, like PR #16)");
+console.log("counted by report-level PASS but never status-clean:", passOnly.size - identical.size);
 console.log("sum of per-lane PASS counts (double-counted): ", rows.reduce((a, r) => a + r.pass, 0));

@@ -1,0 +1,603 @@
+left  (MongoDB side):    http://127.0.0.1:4751  provider=mongodb database=m2_utb_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4752  provider=postgresql database=m2_utility_pg server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 27 registrations on each side, 15 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 Supplier=5 UtilityCompany=3 User=14 UnitType=4 Building=4 Unit=48 Tenant=32 UtilityCustomer=0 UtilityBill=0 Account=4 PaymentMethod=3 AccountTransaction=173 BulkUtilityBill=18 BulkUtilityBillPayment=12 (equal on both sides)
+
+lane: m2-utility-billing, 52 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 15
+  read routes a request plan reached:              15
+  (reached by more than one plan, reported not hidden) /api/v1/admin/bulk-utility-bills (8 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/bulk-utility-bills/:billId (19 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/utility-companies (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/utility-companies/:utilityCompanyId (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/utility-companies/:utilityCompanyId/users (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/tenant/utility-bills (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/tenant/utility-bills/:billId (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/utility/bills (2 plans)
+
+52 comparisons, 180 difference(s), reported by name and content:
+
+  GET /api/v1/admin/utility-companies | admin ahmed@gmail.com: service providers | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/admin/utility-companies | admin ahmed@gmail.com: service providers | /data
+      left  (MongoDB):    [{"id":"6afd5936cb73743928a01e21","name":"Hamar Homes Electricity","type":"ELECTRICITY","email":null,"phone":"+252616666886","address":null,"contactPerson":null,"assignedBuildingIds":[],"isOwnCompanyUtility":true,"ratePerUnit":0.4,"fixedAmount":null,"unitLabel":"kWh","buyingRate":0.3,"supplierId":"6afd5936cb73743928a01e1c","supplier":{"id":"6afd5936cb73743928a01e1c","name":"BECO"},"parentCompanyId
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/utility-companies | admin ahmed@gmail.com: service providers | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to list service providers"
+  GET /api/v1/admin/utility-companies | admin ahmed@gmail.com: service providers | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/utility-companies | admin ahmed@gmail.com: service providers type WATER | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/admin/utility-companies | admin ahmed@gmail.com: service providers type WATER | /data
+      left  (MongoDB):    [{"id":"6afd5936cb73743928a01e22","name":"Hamar Homes Water","type":"WATER","email":null,"phone":"+252616666886","address":null,"contactPerson":null,"assignedBuildingIds":[],"isOwnCompanyUtility":true,"ratePerUnit":1.5,"fixedAmount":null,"unitLabel":"m³","buyingRate":1,"supplierId":"6afd5936cb73743928a01e1d","supplier":{"id":"6afd5936cb73743928a01e1d","name":"Mogadishu Water Agency"},"parentCompan
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/utility-companies | admin ahmed@gmail.com: service providers type WATER | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to list service providers"
+  GET /api/v1/admin/utility-companies | admin ahmed@gmail.com: service providers type WATER | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/utility-companies | admin ahmed@gmail.com: service providers search | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/admin/utility-companies | admin ahmed@gmail.com: service providers search | /data
+      left  (MongoDB):    [{"id":"6afd5936cb73743928a01e21","name":"Hamar Homes Electricity","type":"ELECTRICITY","email":null,"phone":"+252616666886","address":null,"contactPerson":null,"assignedBuildingIds":[],"isOwnCompanyUtility":true,"ratePerUnit":0.4,"fixedAmount":null,"unitLabel":"kWh","buyingRate":0.3,"supplierId":"6afd5936cb73743928a01e1c","supplier":{"id":"6afd5936cb73743928a01e1c","name":"BECO"},"parentCompanyId
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/utility-companies | admin ahmed@gmail.com: service providers search | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to list service providers"
+  GET /api/v1/admin/utility-companies | admin ahmed@gmail.com: service providers search | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/utility-companies/assignable-users | admin ahmed@gmail.com: assignable users | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/admin/utility-companies/assignable-users | admin ahmed@gmail.com: assignable users | /data
+      left  (MongoDB):    []
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/utility-companies/assignable-users | admin ahmed@gmail.com: assignable users | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to list assignable users"
+  GET /api/v1/admin/utility-companies/assignable-users | admin ahmed@gmail.com: assignable users | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/utility-companies/:utilityCompanyId | admin ahmed@gmail.com: provider 6afd5936cb73743928a01e21 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/admin/utility-companies/:utilityCompanyId | admin ahmed@gmail.com: provider 6afd5936cb73743928a01e21 | /data
+      left  (MongoDB):    {"id":"6afd5936cb73743928a01e21","name":"Hamar Homes Electricity","type":"ELECTRICITY","email":null,"phone":"+252616666886","address":null,"contactPerson":null,"assignedBuildingIds":[],"isOwnCompanyUtility":true,"ratePerUnit":0.4,"fixedAmount":null,"unitLabel":"kWh","buyingRate":0.3,"supplierId":"6afd5936cb73743928a01e1c","supplier":{"id":"6afd5936cb73743928a01e1c","name":"BECO"},"parentCompanyId"
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/utility-companies/:utilityCompanyId | admin ahmed@gmail.com: provider 6afd5936cb73743928a01e21 | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch service provider"
+  GET /api/v1/admin/utility-companies/:utilityCompanyId | admin ahmed@gmail.com: provider 6afd5936cb73743928a01e21 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/utility-companies/:utilityCompanyId/users | admin ahmed@gmail.com: users of provider 6afd5936cb73743928a01e21 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/admin/utility-companies/:utilityCompanyId/users | admin ahmed@gmail.com: users of provider 6afd5936cb73743928a01e21 | /data
+      left  (MongoDB):    []
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/utility-companies/:utilityCompanyId/users | admin ahmed@gmail.com: users of provider 6afd5936cb73743928a01e21 | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to list service provider users"
+  GET /api/v1/admin/utility-companies/:utilityCompanyId/users | admin ahmed@gmail.com: users of provider 6afd5936cb73743928a01e21 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/utility-companies/:utilityCompanyId | admin ahmed@gmail.com: provider 6afd5936cb73743928a01e22 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/admin/utility-companies/:utilityCompanyId | admin ahmed@gmail.com: provider 6afd5936cb73743928a01e22 | /data
+      left  (MongoDB):    {"id":"6afd5936cb73743928a01e22","name":"Hamar Homes Water","type":"WATER","email":null,"phone":"+252616666886","address":null,"contactPerson":null,"assignedBuildingIds":[],"isOwnCompanyUtility":true,"ratePerUnit":1.5,"fixedAmount":null,"unitLabel":"m³","buyingRate":1,"supplierId":"6afd5936cb73743928a01e1d","supplier":{"id":"6afd5936cb73743928a01e1d","name":"Mogadishu Water Agency"},"parentCompany
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/utility-companies/:utilityCompanyId | admin ahmed@gmail.com: provider 6afd5936cb73743928a01e22 | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch service provider"
+  GET /api/v1/admin/utility-companies/:utilityCompanyId | admin ahmed@gmail.com: provider 6afd5936cb73743928a01e22 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/utility-companies/:utilityCompanyId/users | admin ahmed@gmail.com: users of provider 6afd5936cb73743928a01e22 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/admin/utility-companies/:utilityCompanyId/users | admin ahmed@gmail.com: users of provider 6afd5936cb73743928a01e22 | /data
+      left  (MongoDB):    []
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/utility-companies/:utilityCompanyId/users | admin ahmed@gmail.com: users of provider 6afd5936cb73743928a01e22 | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to list service provider users"
+  GET /api/v1/admin/utility-companies/:utilityCompanyId/users | admin ahmed@gmail.com: users of provider 6afd5936cb73743928a01e22 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/utility-companies/:utilityCompanyId | admin ahmed@gmail.com: provider 6afd5936cb73743928a01e23 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/admin/utility-companies/:utilityCompanyId | admin ahmed@gmail.com: provider 6afd5936cb73743928a01e23 | /data
+      left  (MongoDB):    {"id":"6afd5936cb73743928a01e23","name":"Hamar Homes Waste Collection","type":"WASTE","email":null,"phone":"+252616666886","address":null,"contactPerson":null,"assignedBuildingIds":[],"isOwnCompanyUtility":true,"ratePerUnit":null,"fixedAmount":5,"unitLabel":"month","buyingRate":40,"supplierId":"6afd5936cb73743928a01e1e","supplier":{"id":"6afd5936cb73743928a01e1e","name":"Banadir Waste Services"},"
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/utility-companies/:utilityCompanyId | admin ahmed@gmail.com: provider 6afd5936cb73743928a01e23 | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch service provider"
+  GET /api/v1/admin/utility-companies/:utilityCompanyId | admin ahmed@gmail.com: provider 6afd5936cb73743928a01e23 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/utility-companies/:utilityCompanyId/users | admin ahmed@gmail.com: users of provider 6afd5936cb73743928a01e23 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/admin/utility-companies/:utilityCompanyId/users | admin ahmed@gmail.com: users of provider 6afd5936cb73743928a01e23 | /data
+      left  (MongoDB):    []
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/utility-companies/:utilityCompanyId/users | admin ahmed@gmail.com: users of provider 6afd5936cb73743928a01e23 | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to list service provider users"
+  GET /api/v1/admin/utility-companies/:utilityCompanyId/users | admin ahmed@gmail.com: users of provider 6afd5936cb73743928a01e23 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/utility-companies/:utilityCompanyId | admin ahmed@gmail.com: provider that does not exist | /(http status)
+      left  (MongoDB):    404
+      right (PostgreSQL): 500
+  GET /api/v1/admin/utility-companies/:utilityCompanyId | admin ahmed@gmail.com: provider that does not exist | /error
+      left  (MongoDB):    "Service provider not found"
+      right (PostgreSQL): "Failed to fetch service provider"
+  GET /api/v1/admin/bulk-utility-bills/context | admin ahmed@gmail.com: bulk bill context | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/admin/bulk-utility-bills/context | admin ahmed@gmail.com: bulk bill context | /data
+      left  (MongoDB):    {"enabled":true,"providers":[{"id":"6afd5936cb73743928a01e21","name":"Hamar Homes Electricity","type":"ELECTRICITY","isActive":true,"unitLabel":"kWh","ratePerUnit":0.4,"fixedAmount":null,"buyingRate":0.3,"supplierId":"6afd5936cb73743928a01e1c","supplier":{"id":"6afd5936cb73743928a01e1c","name":"BECO"},"assignedBuildingIds":[],"sellingRate":0.4,"margin":{"margin":0.1,"marginPct":33.33,"sellingBelow
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/bulk-utility-bills/context | admin ahmed@gmail.com: bulk bill context | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to load Bulk Bill settings"
+  GET /api/v1/admin/bulk-utility-bills/context | admin ahmed@gmail.com: bulk bill context | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02af6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02af2"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02aee"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02aea"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ae6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ae2"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/6/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ade"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/7/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ada"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/8/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ad6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/9/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026dd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/10/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d9"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/11/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d5"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/12/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d1"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/13/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026cd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/14/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c9"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/15/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c5"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/16/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c1"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/17/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026bd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02af6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02af2"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02aee"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02aea"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ae6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ae2"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/6/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ade"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/7/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ada"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/8/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ad6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/9/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026dd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/10/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d9"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/11/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d5"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/12/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d1"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/13/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026cd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/14/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c9"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/15/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c5"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/16/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c1"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/17/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026bd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ada"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ad6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026dd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d9"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d5"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d1"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/6/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026cd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/7/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c9"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/8/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c5"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/9/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c1"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/10/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026bd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status OVERDUE | /data/rows/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02af6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status OVERDUE | /data/rows/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02af2"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status OVERDUE | /data/rows/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02aee"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status OVERDUE | /data/rows/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02aea"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status OVERDUE | /data/rows/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ae6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status OVERDUE | /data/rows/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ae2"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status OVERDUE | /data/rows/6/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ade"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02af6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02af2"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02aee"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02aea"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ae6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ae2"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/6/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ade"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/7/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ada"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/8/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ad6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/9/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026dd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/10/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d9"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/11/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d5"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/12/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d1"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/13/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026cd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/14/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c9"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/15/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c5"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/16/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c1"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/17/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026bd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills search | /data/rows/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02aee"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills search | /data/rows/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ae2"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills search | /data/rows/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ad6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills search | /data/rows/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d5"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills search | /data/rows/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c9"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills search | /data/rows/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026bd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one provider | /data/rows/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02aee"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one provider | /data/rows/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ae2"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one provider | /data/rows/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ad6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one provider | /data/rows/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d5"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one provider | /data/rows/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c9"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one provider | /data/rows/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026bd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one building | /data/rows/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ade"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one building | /data/rows/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ada"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one building | /data/rows/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ad6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one building | /data/rows/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c5"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one building | /data/rows/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c1"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one building | /data/rows/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026bd"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026bd | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026bd"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026bd | /data/payments/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5968cb73743928a026e1"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026c1 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c1"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026c1 | /data/payments/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5968cb73743928a026e6"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026c5 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c5"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026c5 | /data/payments/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5968cb73743928a026eb"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026c9 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c9"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026c9 | /data/payments/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5968cb73743928a026f0"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026cd | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026cd"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026cd | /data/payments/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5968cb73743928a026f5"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026d1 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d1"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026d1 | /data/payments/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5968cb73743928a026fa"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026d5 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d5"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026d5 | /data/payments/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5968cb73743928a026ff"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026d9 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d9"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026d9 | /data/payments/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5968cb73743928a02704"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026dd | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026dd"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026dd | /data/payments/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5968cb73743928a02709"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ad6 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ad6"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ad6 | /data/payments/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02afa"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ada | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ada"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ada | /data/payments/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02aff"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ade | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ade"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ae2 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ae2"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ae2 | /data/payments/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02b04"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ae6 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ae6"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598dcb73743928a02aea | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02aea"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598dcb73743928a02aee | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02aee"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598dcb73743928a02af2 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02af2"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598dcb73743928a02af6 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02af6"
+  GET /api/v1/utility/dashboard | utility (ADMIN user as UTILITY_ADMIN): dashboard | /(http status)
+      left  (MongoDB):    403
+      right (PostgreSQL): 500
+  GET /api/v1/utility/dashboard | utility (ADMIN user as UTILITY_ADMIN): dashboard | /error
+      left  (MongoDB):    "Service provider account not configured"
+      right (PostgreSQL): "Failed to load dashboard"
+  GET /api/v1/utility/property/buildings | utility (ADMIN user as UTILITY_ADMIN): property buildings | /(http status)
+      left  (MongoDB):    403
+      right (PostgreSQL): 500
+  GET /api/v1/utility/property/buildings | utility (ADMIN user as UTILITY_ADMIN): property buildings | /error
+      left  (MongoDB):    "Service provider account not configured"
+      right (PostgreSQL): "Failed to list buildings"
+  GET /api/v1/utility/bills | utility (ADMIN user as UTILITY_ADMIN): bills | /(http status)
+      left  (MongoDB):    403
+      right (PostgreSQL): 500
+  GET /api/v1/utility/bills | utility (ADMIN user as UTILITY_ADMIN): bills | /error
+      left  (MongoDB):    "Service provider account not configured"
+      right (PostgreSQL): "Failed to list bills"
+  GET /api/v1/utility/bills | utility (ADMIN user as UTILITY_ADMIN): bills status UNPAID | /(http status)
+      left  (MongoDB):    403
+      right (PostgreSQL): 500
+  GET /api/v1/utility/bills | utility (ADMIN user as UTILITY_ADMIN): bills status UNPAID | /error
+      left  (MongoDB):    "Service provider account not configured"
+      right (PostgreSQL): "Failed to list bills"
+  GET /api/v1/utility/bills/:billId | utility (ADMIN user as UTILITY_ADMIN): bill 000000000000000000000000 | /(http status)
+      left  (MongoDB):    403
+      right (PostgreSQL): 500
+  GET /api/v1/utility/bills/:billId | utility (ADMIN user as UTILITY_ADMIN): bill 000000000000000000000000 | /error
+      left  (MongoDB):    "Service provider account not configured"
+      right (PostgreSQL): "Failed to load bill"
+  GET /api/v1/utility/bills/:billId/send-context | utility (ADMIN user as UTILITY_ADMIN): send context 000000000000000000000000 | /(http status)
+      left  (MongoDB):    403
+      right (PostgreSQL): 500
+  GET /api/v1/utility/bills/:billId/send-context | utility (ADMIN user as UTILITY_ADMIN): send context 000000000000000000000000 | /error
+      left  (MongoDB):    "Service provider account not configured"
+      right (PostgreSQL): "Failed to load send context"
+  GET /api/v1/utility/bills/:billId/reminder-context | utility (ADMIN user as UTILITY_ADMIN): reminder context 000000000000000000000000 | /(http status)
+      left  (MongoDB):    403
+      right (PostgreSQL): 500
+  GET /api/v1/utility/bills/:billId/reminder-context | utility (ADMIN user as UTILITY_ADMIN): reminder context 000000000000000000000000 | /error
+      left  (MongoDB):    "Service provider account not configured"
+      right (PostgreSQL): "Failed to load reminder context"
+
+expected to differ: 0, from C:\dev\m2-utb-wt\apps\api\scripts\m2\expected-differences-utility-billing.json
+  class as declared     GET /api/v1/admin/bulk-utility-bills /data/rows/[]/legacyId: 90 member(s) - THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map("legacy_id")` is on every model of schema.postgres.prisma (ADR-055). listBulkUtilityBills and getBulkUtilityBill (bulk-utility-bill.service.ts:424,468) read BulkUtilityBill with `include` and no `select`, and the payments with `include`, so the new column appears on every BulkUtilityBill row of the list, on the single bill, and on each of its BulkUtilityBillPayments - on PostgreSQL only. m2-core-manager's and m2-leases' finding, unchanged, seen through one more router. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (a shared global omit naming it makes the MongoDB client refuse to construct); the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. Each value IS the MongoDB _id of the record it sits on, pinned by content. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/bulk-utility-bills/:billId /data/legacyId: 18 member(s) - THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map("legacy_id")` is on every model of schema.postgres.prisma (ADR-055). listBulkUtilityBills and getBulkUtilityBill (bulk-utility-bill.service.ts:424,468) read BulkUtilityBill with `include` and no `select`, and the payments with `include`, so the new column appears on every BulkUtilityBill row of the list, on the single bill, and on each of its BulkUtilityBillPayments - on PostgreSQL only. m2-core-manager's and m2-leases' finding, unchanged, seen through one more router. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (a shared global omit naming it makes the MongoDB client refuse to construct); the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. Each value IS the MongoDB _id of the record it sits on, pinned by content. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/bulk-utility-bills/:billId /data/payments/[]/legacyId: 12 member(s) - THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map("legacy_id")` is on every model of schema.postgres.prisma (ADR-055). listBulkUtilityBills and getBulkUtilityBill (bulk-utility-bill.service.ts:424,468) read BulkUtilityBill with `include` and no `select`, and the payments with `include`, so the new column appears on every BulkUtilityBill row of the list, on the single bill, and on each of its BulkUtilityBillPayments - on PostgreSQL only. m2-core-manager's and m2-leases' finding, unchanged, seen through one more router. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (a shared global omit naming it makes the MongoDB client refuse to construct); the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. Each value IS the MongoDB _id of the record it sits on, pinned by content. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/bulk-utility-bills/context /(http status): 1 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL QUERIES `parentCompanyId`, A FIELD THE TRANSLATED SCHEMA RENAMED. ADR-054 / LANE-2 section 4: UtilityCompany, UtilityCustomer and UtilityBill's scope column `parentCompanyId` became `companyId` (column company_id) in schema.postgres.prisma, with the relation field keeping the name `parentCompany`. The handlers were not ported: listUtilityCompanies (`where: { parentCompanyId, ... }`, UtilityCompanyController.ts:110), getUtilityCompanyById, the scope lookup behind listUtilityCompanyUsers (UtilityCompanyUsersController.ts:48,55) and getBulkUtilityBillContext (`where: { parentCompanyId: companyId, ... }`, bulk-utility-bill.service.ts:345) each throw PrismaClientValidationError `Unknown argument parentCompanyId. Did you mean parentCompany?` on the PostgreSQL client - 11 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 200 with the Company's three in-house providers (or 404 for the id no provider has); PostgreSQL answers 500 {success:false,error:...}. So the classes are the status, the missing `data`, the added `error` and the flipped `success`. THIS IS NOT A MIGRATION-EQUIVALENT ANSWER - THESE FOUR ROUTES DO NOT WORK ON POSTGRESQL. The data is right (the loader carried parentCompanyId into company_id by declaration, utility-billing-opaque-ids.json `renamed`, and utility_company's 3 rows are counted and checksummed inside PostgreSQL); the code is not ported. Fixing it is a provider-specific query change in shared application code (the live MongoDB side still needs `parentCompanyId`), which is the port's work and not this read lane's. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/bulk-utility-bills/context /data: 1 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL QUERIES `parentCompanyId`, A FIELD THE TRANSLATED SCHEMA RENAMED. ADR-054 / LANE-2 section 4: UtilityCompany, UtilityCustomer and UtilityBill's scope column `parentCompanyId` became `companyId` (column company_id) in schema.postgres.prisma, with the relation field keeping the name `parentCompany`. The handlers were not ported: listUtilityCompanies (`where: { parentCompanyId, ... }`, UtilityCompanyController.ts:110), getUtilityCompanyById, the scope lookup behind listUtilityCompanyUsers (UtilityCompanyUsersController.ts:48,55) and getBulkUtilityBillContext (`where: { parentCompanyId: companyId, ... }`, bulk-utility-bill.service.ts:345) each throw PrismaClientValidationError `Unknown argument parentCompanyId. Did you mean parentCompany?` on the PostgreSQL client - 11 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 200 with the Company's three in-house providers (or 404 for the id no provider has); PostgreSQL answers 500 {success:false,error:...}. So the classes are the status, the missing `data`, the added `error` and the flipped `success`. THIS IS NOT A MIGRATION-EQUIVALENT ANSWER - THESE FOUR ROUTES DO NOT WORK ON POSTGRESQL. The data is right (the loader carried parentCompanyId into company_id by declaration, utility-billing-opaque-ids.json `renamed`, and utility_company's 3 rows are counted and checksummed inside PostgreSQL); the code is not ported. Fixing it is a provider-specific query change in shared application code (the live MongoDB side still needs `parentCompanyId`), which is the port's work and not this read lane's. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/bulk-utility-bills/context /error: 1 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL QUERIES `parentCompanyId`, A FIELD THE TRANSLATED SCHEMA RENAMED. ADR-054 / LANE-2 section 4: UtilityCompany, UtilityCustomer and UtilityBill's scope column `parentCompanyId` became `companyId` (column company_id) in schema.postgres.prisma, with the relation field keeping the name `parentCompany`. The handlers were not ported: listUtilityCompanies (`where: { parentCompanyId, ... }`, UtilityCompanyController.ts:110), getUtilityCompanyById, the scope lookup behind listUtilityCompanyUsers (UtilityCompanyUsersController.ts:48,55) and getBulkUtilityBillContext (`where: { parentCompanyId: companyId, ... }`, bulk-utility-bill.service.ts:345) each throw PrismaClientValidationError `Unknown argument parentCompanyId. Did you mean parentCompany?` on the PostgreSQL client - 11 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 200 with the Company's three in-house providers (or 404 for the id no provider has); PostgreSQL answers 500 {success:false,error:...}. So the classes are the status, the missing `data`, the added `error` and the flipped `success`. THIS IS NOT A MIGRATION-EQUIVALENT ANSWER - THESE FOUR ROUTES DO NOT WORK ON POSTGRESQL. The data is right (the loader carried parentCompanyId into company_id by declaration, utility-billing-opaque-ids.json `renamed`, and utility_company's 3 rows are counted and checksummed inside PostgreSQL); the code is not ported. Fixing it is a provider-specific query change in shared application code (the live MongoDB side still needs `parentCompanyId`), which is the port's work and not this read lane's. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/bulk-utility-bills/context /success: 1 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL QUERIES `parentCompanyId`, A FIELD THE TRANSLATED SCHEMA RENAMED. ADR-054 / LANE-2 section 4: UtilityCompany, UtilityCustomer and UtilityBill's scope column `parentCompanyId` became `companyId` (column company_id) in schema.postgres.prisma, with the relation field keeping the name `parentCompany`. The handlers were not ported: listUtilityCompanies (`where: { parentCompanyId, ... }`, UtilityCompanyController.ts:110), getUtilityCompanyById, the scope lookup behind listUtilityCompanyUsers (UtilityCompanyUsersController.ts:48,55) and getBulkUtilityBillContext (`where: { parentCompanyId: companyId, ... }`, bulk-utility-bill.service.ts:345) each throw PrismaClientValidationError `Unknown argument parentCompanyId. Did you mean parentCompany?` on the PostgreSQL client - 11 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 200 with the Company's three in-house providers (or 404 for the id no provider has); PostgreSQL answers 500 {success:false,error:...}. So the classes are the status, the missing `data`, the added `error` and the flipped `success`. THIS IS NOT A MIGRATION-EQUIVALENT ANSWER - THESE FOUR ROUTES DO NOT WORK ON POSTGRESQL. The data is right (the loader carried parentCompanyId into company_id by declaration, utility-billing-opaque-ids.json `renamed`, and utility_company's 3 rows are counted and checksummed inside PostgreSQL); the code is not ported. Fixing it is a provider-specific query change in shared application code (the live MongoDB side still needs `parentCompanyId`), which is the port's work and not this read lane's. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/utility-companies /(http status): 3 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL QUERIES `parentCompanyId`, A FIELD THE TRANSLATED SCHEMA RENAMED. ADR-054 / LANE-2 section 4: UtilityCompany, UtilityCustomer and UtilityBill's scope column `parentCompanyId` became `companyId` (column company_id) in schema.postgres.prisma, with the relation field keeping the name `parentCompany`. The handlers were not ported: listUtilityCompanies (`where: { parentCompanyId, ... }`, UtilityCompanyController.ts:110), getUtilityCompanyById, the scope lookup behind listUtilityCompanyUsers (UtilityCompanyUsersController.ts:48,55) and getBulkUtilityBillContext (`where: { parentCompanyId: companyId, ... }`, bulk-utility-bill.service.ts:345) each throw PrismaClientValidationError `Unknown argument parentCompanyId. Did you mean parentCompany?` on the PostgreSQL client - 11 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 200 with the Company's three in-house providers (or 404 for the id no provider has); PostgreSQL answers 500 {success:false,error:...}. So the classes are the status, the missing `data`, the added `error` and the flipped `success`. THIS IS NOT A MIGRATION-EQUIVALENT ANSWER - THESE FOUR ROUTES DO NOT WORK ON POSTGRESQL. The data is right (the loader carried parentCompanyId into company_id by declaration, utility-billing-opaque-ids.json `renamed`, and utility_company's 3 rows are counted and checksummed inside PostgreSQL); the code is not ported. Fixing it is a provider-specific query change in shared application code (the live MongoDB side still needs `parentCompanyId`), which is the port's work and not this read lane's. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/utility-companies /data: 3 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL QUERIES `parentCompanyId`, A FIELD THE TRANSLATED SCHEMA RENAMED. ADR-054 / LANE-2 section 4: UtilityCompany, UtilityCustomer and UtilityBill's scope column `parentCompanyId` became `companyId` (column company_id) in schema.postgres.prisma, with the relation field keeping the name `parentCompany`. The handlers were not ported: listUtilityCompanies (`where: { parentCompanyId, ... }`, UtilityCompanyController.ts:110), getUtilityCompanyById, the scope lookup behind listUtilityCompanyUsers (UtilityCompanyUsersController.ts:48,55) and getBulkUtilityBillContext (`where: { parentCompanyId: companyId, ... }`, bulk-utility-bill.service.ts:345) each throw PrismaClientValidationError `Unknown argument parentCompanyId. Did you mean parentCompany?` on the PostgreSQL client - 11 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 200 with the Company's three in-house providers (or 404 for the id no provider has); PostgreSQL answers 500 {success:false,error:...}. So the classes are the status, the missing `data`, the added `error` and the flipped `success`. THIS IS NOT A MIGRATION-EQUIVALENT ANSWER - THESE FOUR ROUTES DO NOT WORK ON POSTGRESQL. The data is right (the loader carried parentCompanyId into company_id by declaration, utility-billing-opaque-ids.json `renamed`, and utility_company's 3 rows are counted and checksummed inside PostgreSQL); the code is not ported. Fixing it is a provider-specific query change in shared application code (the live MongoDB side still needs `parentCompanyId`), which is the port's work and not this read lane's. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/utility-companies /error: 3 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL QUERIES `parentCompanyId`, A FIELD THE TRANSLATED SCHEMA RENAMED. ADR-054 / LANE-2 section 4: UtilityCompany, UtilityCustomer and UtilityBill's scope column `parentCompanyId` became `companyId` (column company_id) in schema.postgres.prisma, with the relation field keeping the name `parentCompany`. The handlers were not ported: listUtilityCompanies (`where: { parentCompanyId, ... }`, UtilityCompanyController.ts:110), getUtilityCompanyById, the scope lookup behind listUtilityCompanyUsers (UtilityCompanyUsersController.ts:48,55) and getBulkUtilityBillContext (`where: { parentCompanyId: companyId, ... }`, bulk-utility-bill.service.ts:345) each throw PrismaClientValidationError `Unknown argument parentCompanyId. Did you mean parentCompany?` on the PostgreSQL client - 11 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 200 with the Company's three in-house providers (or 404 for the id no provider has); PostgreSQL answers 500 {success:false,error:...}. So the classes are the status, the missing `data`, the added `error` and the flipped `success`. THIS IS NOT A MIGRATION-EQUIVALENT ANSWER - THESE FOUR ROUTES DO NOT WORK ON POSTGRESQL. The data is right (the loader carried parentCompanyId into company_id by declaration, utility-billing-opaque-ids.json `renamed`, and utility_company's 3 rows are counted and checksummed inside PostgreSQL); the code is not ported. Fixing it is a provider-specific query change in shared application code (the live MongoDB side still needs `parentCompanyId`), which is the port's work and not this read lane's. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/utility-companies /success: 3 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL QUERIES `parentCompanyId`, A FIELD THE TRANSLATED SCHEMA RENAMED. ADR-054 / LANE-2 section 4: UtilityCompany, UtilityCustomer and UtilityBill's scope column `parentCompanyId` became `companyId` (column company_id) in schema.postgres.prisma, with the relation field keeping the name `parentCompany`. The handlers were not ported: listUtilityCompanies (`where: { parentCompanyId, ... }`, UtilityCompanyController.ts:110), getUtilityCompanyById, the scope lookup behind listUtilityCompanyUsers (UtilityCompanyUsersController.ts:48,55) and getBulkUtilityBillContext (`where: { parentCompanyId: companyId, ... }`, bulk-utility-bill.service.ts:345) each throw PrismaClientValidationError `Unknown argument parentCompanyId. Did you mean parentCompany?` on the PostgreSQL client - 11 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 200 with the Company's three in-house providers (or 404 for the id no provider has); PostgreSQL answers 500 {success:false,error:...}. So the classes are the status, the missing `data`, the added `error` and the flipped `success`. THIS IS NOT A MIGRATION-EQUIVALENT ANSWER - THESE FOUR ROUTES DO NOT WORK ON POSTGRESQL. The data is right (the loader carried parentCompanyId into company_id by declaration, utility-billing-opaque-ids.json `renamed`, and utility_company's 3 rows are counted and checksummed inside PostgreSQL); the code is not ported. Fixing it is a provider-specific query change in shared application code (the live MongoDB side still needs `parentCompanyId`), which is the port's work and not this read lane's. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/utility-companies/:utilityCompanyId /(http status): 4 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL QUERIES `parentCompanyId`, A FIELD THE TRANSLATED SCHEMA RENAMED. ADR-054 / LANE-2 section 4: UtilityCompany, UtilityCustomer and UtilityBill's scope column `parentCompanyId` became `companyId` (column company_id) in schema.postgres.prisma, with the relation field keeping the name `parentCompany`. The handlers were not ported: listUtilityCompanies (`where: { parentCompanyId, ... }`, UtilityCompanyController.ts:110), getUtilityCompanyById, the scope lookup behind listUtilityCompanyUsers (UtilityCompanyUsersController.ts:48,55) and getBulkUtilityBillContext (`where: { parentCompanyId: companyId, ... }`, bulk-utility-bill.service.ts:345) each throw PrismaClientValidationError `Unknown argument parentCompanyId. Did you mean parentCompany?` on the PostgreSQL client - 11 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 200 with the Company's three in-house providers (or 404 for the id no provider has); PostgreSQL answers 500 {success:false,error:...}. So the classes are the status, the missing `data`, the added `error` and the flipped `success`. THIS IS NOT A MIGRATION-EQUIVALENT ANSWER - THESE FOUR ROUTES DO NOT WORK ON POSTGRESQL. The data is right (the loader carried parentCompanyId into company_id by declaration, utility-billing-opaque-ids.json `renamed`, and utility_company's 3 rows are counted and checksummed inside PostgreSQL); the code is not ported. Fixing it is a provider-specific query change in shared application code (the live MongoDB side still needs `parentCompanyId`), which is the port's work and not this read lane's. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/utility-companies/:utilityCompanyId /data: 3 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL QUERIES `parentCompanyId`, A FIELD THE TRANSLATED SCHEMA RENAMED. ADR-054 / LANE-2 section 4: UtilityCompany, UtilityCustomer and UtilityBill's scope column `parentCompanyId` became `companyId` (column company_id) in schema.postgres.prisma, with the relation field keeping the name `parentCompany`. The handlers were not ported: listUtilityCompanies (`where: { parentCompanyId, ... }`, UtilityCompanyController.ts:110), getUtilityCompanyById, the scope lookup behind listUtilityCompanyUsers (UtilityCompanyUsersController.ts:48,55) and getBulkUtilityBillContext (`where: { parentCompanyId: companyId, ... }`, bulk-utility-bill.service.ts:345) each throw PrismaClientValidationError `Unknown argument parentCompanyId. Did you mean parentCompany?` on the PostgreSQL client - 11 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 200 with the Company's three in-house providers (or 404 for the id no provider has); PostgreSQL answers 500 {success:false,error:...}. So the classes are the status, the missing `data`, the added `error` and the flipped `success`. THIS IS NOT A MIGRATION-EQUIVALENT ANSWER - THESE FOUR ROUTES DO NOT WORK ON POSTGRESQL. The data is right (the loader carried parentCompanyId into company_id by declaration, utility-billing-opaque-ids.json `renamed`, and utility_company's 3 rows are counted and checksummed inside PostgreSQL); the code is not ported. Fixing it is a provider-specific query change in shared application code (the live MongoDB side still needs `parentCompanyId`), which is the port's work and not this read lane's. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/utility-companies/:utilityCompanyId /error: 4 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL QUERIES `parentCompanyId`, A FIELD THE TRANSLATED SCHEMA RENAMED. ADR-054 / LANE-2 section 4: UtilityCompany, UtilityCustomer and UtilityBill's scope column `parentCompanyId` became `companyId` (column company_id) in schema.postgres.prisma, with the relation field keeping the name `parentCompany`. The handlers were not ported: listUtilityCompanies (`where: { parentCompanyId, ... }`, UtilityCompanyController.ts:110), getUtilityCompanyById, the scope lookup behind listUtilityCompanyUsers (UtilityCompanyUsersController.ts:48,55) and getBulkUtilityBillContext (`where: { parentCompanyId: companyId, ... }`, bulk-utility-bill.service.ts:345) each throw PrismaClientValidationError `Unknown argument parentCompanyId. Did you mean parentCompany?` on the PostgreSQL client - 11 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 200 with the Company's three in-house providers (or 404 for the id no provider has); PostgreSQL answers 500 {success:false,error:...}. So the classes are the status, the missing `data`, the added `error` and the flipped `success`. THIS IS NOT A MIGRATION-EQUIVALENT ANSWER - THESE FOUR ROUTES DO NOT WORK ON POSTGRESQL. The data is right (the loader carried parentCompanyId into company_id by declaration, utility-billing-opaque-ids.json `renamed`, and utility_company's 3 rows are counted and checksummed inside PostgreSQL); the code is not ported. Fixing it is a provider-specific query change in shared application code (the live MongoDB side still needs `parentCompanyId`), which is the port's work and not this read lane's. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/utility-companies/:utilityCompanyId /success: 3 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL QUERIES `parentCompanyId`, A FIELD THE TRANSLATED SCHEMA RENAMED. ADR-054 / LANE-2 section 4: UtilityCompany, UtilityCustomer and UtilityBill's scope column `parentCompanyId` became `companyId` (column company_id) in schema.postgres.prisma, with the relation field keeping the name `parentCompany`. The handlers were not ported: listUtilityCompanies (`where: { parentCompanyId, ... }`, UtilityCompanyController.ts:110), getUtilityCompanyById, the scope lookup behind listUtilityCompanyUsers (UtilityCompanyUsersController.ts:48,55) and getBulkUtilityBillContext (`where: { parentCompanyId: companyId, ... }`, bulk-utility-bill.service.ts:345) each throw PrismaClientValidationError `Unknown argument parentCompanyId. Did you mean parentCompany?` on the PostgreSQL client - 11 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 200 with the Company's three in-house providers (or 404 for the id no provider has); PostgreSQL answers 500 {success:false,error:...}. So the classes are the status, the missing `data`, the added `error` and the flipped `success`. THIS IS NOT A MIGRATION-EQUIVALENT ANSWER - THESE FOUR ROUTES DO NOT WORK ON POSTGRESQL. The data is right (the loader carried parentCompanyId into company_id by declaration, utility-billing-opaque-ids.json `renamed`, and utility_company's 3 rows are counted and checksummed inside PostgreSQL); the code is not ported. Fixing it is a provider-specific query change in shared application code (the live MongoDB side still needs `parentCompanyId`), which is the port's work and not this read lane's. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/utility-companies/:utilityCompanyId/users /(http status): 3 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL QUERIES `parentCompanyId`, A FIELD THE TRANSLATED SCHEMA RENAMED. ADR-054 / LANE-2 section 4: UtilityCompany, UtilityCustomer and UtilityBill's scope column `parentCompanyId` became `companyId` (column company_id) in schema.postgres.prisma, with the relation field keeping the name `parentCompany`. The handlers were not ported: listUtilityCompanies (`where: { parentCompanyId, ... }`, UtilityCompanyController.ts:110), getUtilityCompanyById, the scope lookup behind listUtilityCompanyUsers (UtilityCompanyUsersController.ts:48,55) and getBulkUtilityBillContext (`where: { parentCompanyId: companyId, ... }`, bulk-utility-bill.service.ts:345) each throw PrismaClientValidationError `Unknown argument parentCompanyId. Did you mean parentCompany?` on the PostgreSQL client - 11 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 200 with the Company's three in-house providers (or 404 for the id no provider has); PostgreSQL answers 500 {success:false,error:...}. So the classes are the status, the missing `data`, the added `error` and the flipped `success`. THIS IS NOT A MIGRATION-EQUIVALENT ANSWER - THESE FOUR ROUTES DO NOT WORK ON POSTGRESQL. The data is right (the loader carried parentCompanyId into company_id by declaration, utility-billing-opaque-ids.json `renamed`, and utility_company's 3 rows are counted and checksummed inside PostgreSQL); the code is not ported. Fixing it is a provider-specific query change in shared application code (the live MongoDB side still needs `parentCompanyId`), which is the port's work and not this read lane's. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/utility-companies/:utilityCompanyId/users /data: 3 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL QUERIES `parentCompanyId`, A FIELD THE TRANSLATED SCHEMA RENAMED. ADR-054 / LANE-2 section 4: UtilityCompany, UtilityCustomer and UtilityBill's scope column `parentCompanyId` became `companyId` (column company_id) in schema.postgres.prisma, with the relation field keeping the name `parentCompany`. The handlers were not ported: listUtilityCompanies (`where: { parentCompanyId, ... }`, UtilityCompanyController.ts:110), getUtilityCompanyById, the scope lookup behind listUtilityCompanyUsers (UtilityCompanyUsersController.ts:48,55) and getBulkUtilityBillContext (`where: { parentCompanyId: companyId, ... }`, bulk-utility-bill.service.ts:345) each throw PrismaClientValidationError `Unknown argument parentCompanyId. Did you mean parentCompany?` on the PostgreSQL client - 11 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 200 with the Company's three in-house providers (or 404 for the id no provider has); PostgreSQL answers 500 {success:false,error:...}. So the classes are the status, the missing `data`, the added `error` and the flipped `success`. THIS IS NOT A MIGRATION-EQUIVALENT ANSWER - THESE FOUR ROUTES DO NOT WORK ON POSTGRESQL. The data is right (the loader carried parentCompanyId into company_id by declaration, utility-billing-opaque-ids.json `renamed`, and utility_company's 3 rows are counted and checksummed inside PostgreSQL); the code is not ported. Fixing it is a provider-specific query change in shared application code (the live MongoDB side still needs `parentCompanyId`), which is the port's work and not this read lane's. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/utility-companies/:utilityCompanyId/users /error: 3 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL QUERIES `parentCompanyId`, A FIELD THE TRANSLATED SCHEMA RENAMED. ADR-054 / LANE-2 section 4: UtilityCompany, UtilityCustomer and UtilityBill's scope column `parentCompanyId` became `companyId` (column company_id) in schema.postgres.prisma, with the relation field keeping the name `parentCompany`. The handlers were not ported: listUtilityCompanies (`where: { parentCompanyId, ... }`, UtilityCompanyController.ts:110), getUtilityCompanyById, the scope lookup behind listUtilityCompanyUsers (UtilityCompanyUsersController.ts:48,55) and getBulkUtilityBillContext (`where: { parentCompanyId: companyId, ... }`, bulk-utility-bill.service.ts:345) each throw PrismaClientValidationError `Unknown argument parentCompanyId. Did you mean parentCompany?` on the PostgreSQL client - 11 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 200 with the Company's three in-house providers (or 404 for the id no provider has); PostgreSQL answers 500 {success:false,error:...}. So the classes are the status, the missing `data`, the added `error` and the flipped `success`. THIS IS NOT A MIGRATION-EQUIVALENT ANSWER - THESE FOUR ROUTES DO NOT WORK ON POSTGRESQL. The data is right (the loader carried parentCompanyId into company_id by declaration, utility-billing-opaque-ids.json `renamed`, and utility_company's 3 rows are counted and checksummed inside PostgreSQL); the code is not ported. Fixing it is a provider-specific query change in shared application code (the live MongoDB side still needs `parentCompanyId`), which is the port's work and not this read lane's. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/utility-companies/:utilityCompanyId/users /success: 3 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL QUERIES `parentCompanyId`, A FIELD THE TRANSLATED SCHEMA RENAMED. ADR-054 / LANE-2 section 4: UtilityCompany, UtilityCustomer and UtilityBill's scope column `parentCompanyId` became `companyId` (column company_id) in schema.postgres.prisma, with the relation field keeping the name `parentCompany`. The handlers were not ported: listUtilityCompanies (`where: { parentCompanyId, ... }`, UtilityCompanyController.ts:110), getUtilityCompanyById, the scope lookup behind listUtilityCompanyUsers (UtilityCompanyUsersController.ts:48,55) and getBulkUtilityBillContext (`where: { parentCompanyId: companyId, ... }`, bulk-utility-bill.service.ts:345) each throw PrismaClientValidationError `Unknown argument parentCompanyId. Did you mean parentCompany?` on the PostgreSQL client - 11 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 200 with the Company's three in-house providers (or 404 for the id no provider has); PostgreSQL answers 500 {success:false,error:...}. So the classes are the status, the missing `data`, the added `error` and the flipped `success`. THIS IS NOT A MIGRATION-EQUIVALENT ANSWER - THESE FOUR ROUTES DO NOT WORK ON POSTGRESQL. The data is right (the loader carried parentCompanyId into company_id by declaration, utility-billing-opaque-ids.json `renamed`, and utility_company's 3 rows are counted and checksummed inside PostgreSQL); the code is not ported. Fixing it is a provider-specific query change in shared application code (the live MongoDB side still needs `parentCompanyId`), which is the port's work and not this read lane's. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/utility-companies/assignable-users /(http status): 1 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL SELECTS `User.utilityCompanyIds`, WHICH THE TRANSLATED SCHEMA TURNED INTO A JOIN TABLE. ADR-055 / ticket 18: `utilityCompanyIds String[] @db.ObjectId` became `user_utility_company` (schema.postgres.prisma:6048). resolveUtilityContext (controller/utility/utility.helpers.ts:113-126, `select: { utilityCompanyIds: true }`) is the first thing every utility-portal handler does, so all six utility routes of this lane throw `Unknown field utilityCompanyIds for select statement on model User` on PostgreSQL BEFORE the provider lookup can refuse; listAssignableUtilityAdmins (utility-company.helpers.ts:269, `utilityCompanyIds: { has: ... }`) throws the same on assignable-users - 8 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 403 `Service provider account not configured` on the utility routes (the declared reduction: no UTILITY_ADMIN in the source) and 200 with an empty list on assignable-users; PostgreSQL answers 500. THIS IS m2-core-manager's FINDING ON utility/my-companies AND FOUR MORE, CONFIRMED ON SEVEN MORE ROUTES, and it is NOT a migration-equivalent answer: THESE SEVEN ROUTES DO NOT WORK ON POSTGRESQL for any principal, real or not, because the failing select runs before any scope check. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/utility-companies/assignable-users /data: 1 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL SELECTS `User.utilityCompanyIds`, WHICH THE TRANSLATED SCHEMA TURNED INTO A JOIN TABLE. ADR-055 / ticket 18: `utilityCompanyIds String[] @db.ObjectId` became `user_utility_company` (schema.postgres.prisma:6048). resolveUtilityContext (controller/utility/utility.helpers.ts:113-126, `select: { utilityCompanyIds: true }`) is the first thing every utility-portal handler does, so all six utility routes of this lane throw `Unknown field utilityCompanyIds for select statement on model User` on PostgreSQL BEFORE the provider lookup can refuse; listAssignableUtilityAdmins (utility-company.helpers.ts:269, `utilityCompanyIds: { has: ... }`) throws the same on assignable-users - 8 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 403 `Service provider account not configured` on the utility routes (the declared reduction: no UTILITY_ADMIN in the source) and 200 with an empty list on assignable-users; PostgreSQL answers 500. THIS IS m2-core-manager's FINDING ON utility/my-companies AND FOUR MORE, CONFIRMED ON SEVEN MORE ROUTES, and it is NOT a migration-equivalent answer: THESE SEVEN ROUTES DO NOT WORK ON POSTGRESQL for any principal, real or not, because the failing select runs before any scope check. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/utility-companies/assignable-users /error: 1 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL SELECTS `User.utilityCompanyIds`, WHICH THE TRANSLATED SCHEMA TURNED INTO A JOIN TABLE. ADR-055 / ticket 18: `utilityCompanyIds String[] @db.ObjectId` became `user_utility_company` (schema.postgres.prisma:6048). resolveUtilityContext (controller/utility/utility.helpers.ts:113-126, `select: { utilityCompanyIds: true }`) is the first thing every utility-portal handler does, so all six utility routes of this lane throw `Unknown field utilityCompanyIds for select statement on model User` on PostgreSQL BEFORE the provider lookup can refuse; listAssignableUtilityAdmins (utility-company.helpers.ts:269, `utilityCompanyIds: { has: ... }`) throws the same on assignable-users - 8 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 403 `Service provider account not configured` on the utility routes (the declared reduction: no UTILITY_ADMIN in the source) and 200 with an empty list on assignable-users; PostgreSQL answers 500. THIS IS m2-core-manager's FINDING ON utility/my-companies AND FOUR MORE, CONFIRMED ON SEVEN MORE ROUTES, and it is NOT a migration-equivalent answer: THESE SEVEN ROUTES DO NOT WORK ON POSTGRESQL for any principal, real or not, because the failing select runs before any scope check. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/utility-companies/assignable-users /success: 1 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL SELECTS `User.utilityCompanyIds`, WHICH THE TRANSLATED SCHEMA TURNED INTO A JOIN TABLE. ADR-055 / ticket 18: `utilityCompanyIds String[] @db.ObjectId` became `user_utility_company` (schema.postgres.prisma:6048). resolveUtilityContext (controller/utility/utility.helpers.ts:113-126, `select: { utilityCompanyIds: true }`) is the first thing every utility-portal handler does, so all six utility routes of this lane throw `Unknown field utilityCompanyIds for select statement on model User` on PostgreSQL BEFORE the provider lookup can refuse; listAssignableUtilityAdmins (utility-company.helpers.ts:269, `utilityCompanyIds: { has: ... }`) throws the same on assignable-users - 8 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 403 `Service provider account not configured` on the utility routes (the declared reduction: no UTILITY_ADMIN in the source) and 200 with an empty list on assignable-users; PostgreSQL answers 500. THIS IS m2-core-manager's FINDING ON utility/my-companies AND FOUR MORE, CONFIRMED ON SEVEN MORE ROUTES, and it is NOT a migration-equivalent answer: THESE SEVEN ROUTES DO NOT WORK ON POSTGRESQL for any principal, real or not, because the failing select runs before any scope check. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/utility/bills /(http status): 2 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL SELECTS `User.utilityCompanyIds`, WHICH THE TRANSLATED SCHEMA TURNED INTO A JOIN TABLE. ADR-055 / ticket 18: `utilityCompanyIds String[] @db.ObjectId` became `user_utility_company` (schema.postgres.prisma:6048). resolveUtilityContext (controller/utility/utility.helpers.ts:113-126, `select: { utilityCompanyIds: true }`) is the first thing every utility-portal handler does, so all six utility routes of this lane throw `Unknown field utilityCompanyIds for select statement on model User` on PostgreSQL BEFORE the provider lookup can refuse; listAssignableUtilityAdmins (utility-company.helpers.ts:269, `utilityCompanyIds: { has: ... }`) throws the same on assignable-users - 8 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 403 `Service provider account not configured` on the utility routes (the declared reduction: no UTILITY_ADMIN in the source) and 200 with an empty list on assignable-users; PostgreSQL answers 500. THIS IS m2-core-manager's FINDING ON utility/my-companies AND FOUR MORE, CONFIRMED ON SEVEN MORE ROUTES, and it is NOT a migration-equivalent answer: THESE SEVEN ROUTES DO NOT WORK ON POSTGRESQL for any principal, real or not, because the failing select runs before any scope check. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/utility/bills /error: 2 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL SELECTS `User.utilityCompanyIds`, WHICH THE TRANSLATED SCHEMA TURNED INTO A JOIN TABLE. ADR-055 / ticket 18: `utilityCompanyIds String[] @db.ObjectId` became `user_utility_company` (schema.postgres.prisma:6048). resolveUtilityContext (controller/utility/utility.helpers.ts:113-126, `select: { utilityCompanyIds: true }`) is the first thing every utility-portal handler does, so all six utility routes of this lane throw `Unknown field utilityCompanyIds for select statement on model User` on PostgreSQL BEFORE the provider lookup can refuse; listAssignableUtilityAdmins (utility-company.helpers.ts:269, `utilityCompanyIds: { has: ... }`) throws the same on assignable-users - 8 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 403 `Service provider account not configured` on the utility routes (the declared reduction: no UTILITY_ADMIN in the source) and 200 with an empty list on assignable-users; PostgreSQL answers 500. THIS IS m2-core-manager's FINDING ON utility/my-companies AND FOUR MORE, CONFIRMED ON SEVEN MORE ROUTES, and it is NOT a migration-equivalent answer: THESE SEVEN ROUTES DO NOT WORK ON POSTGRESQL for any principal, real or not, because the failing select runs before any scope check. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/utility/bills/:billId /(http status): 1 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL SELECTS `User.utilityCompanyIds`, WHICH THE TRANSLATED SCHEMA TURNED INTO A JOIN TABLE. ADR-055 / ticket 18: `utilityCompanyIds String[] @db.ObjectId` became `user_utility_company` (schema.postgres.prisma:6048). resolveUtilityContext (controller/utility/utility.helpers.ts:113-126, `select: { utilityCompanyIds: true }`) is the first thing every utility-portal handler does, so all six utility routes of this lane throw `Unknown field utilityCompanyIds for select statement on model User` on PostgreSQL BEFORE the provider lookup can refuse; listAssignableUtilityAdmins (utility-company.helpers.ts:269, `utilityCompanyIds: { has: ... }`) throws the same on assignable-users - 8 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 403 `Service provider account not configured` on the utility routes (the declared reduction: no UTILITY_ADMIN in the source) and 200 with an empty list on assignable-users; PostgreSQL answers 500. THIS IS m2-core-manager's FINDING ON utility/my-companies AND FOUR MORE, CONFIRMED ON SEVEN MORE ROUTES, and it is NOT a migration-equivalent answer: THESE SEVEN ROUTES DO NOT WORK ON POSTGRESQL for any principal, real or not, because the failing select runs before any scope check. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/utility/bills/:billId /error: 1 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL SELECTS `User.utilityCompanyIds`, WHICH THE TRANSLATED SCHEMA TURNED INTO A JOIN TABLE. ADR-055 / ticket 18: `utilityCompanyIds String[] @db.ObjectId` became `user_utility_company` (schema.postgres.prisma:6048). resolveUtilityContext (controller/utility/utility.helpers.ts:113-126, `select: { utilityCompanyIds: true }`) is the first thing every utility-portal handler does, so all six utility routes of this lane throw `Unknown field utilityCompanyIds for select statement on model User` on PostgreSQL BEFORE the provider lookup can refuse; listAssignableUtilityAdmins (utility-company.helpers.ts:269, `utilityCompanyIds: { has: ... }`) throws the same on assignable-users - 8 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 403 `Service provider account not configured` on the utility routes (the declared reduction: no UTILITY_ADMIN in the source) and 200 with an empty list on assignable-users; PostgreSQL answers 500. THIS IS m2-core-manager's FINDING ON utility/my-companies AND FOUR MORE, CONFIRMED ON SEVEN MORE ROUTES, and it is NOT a migration-equivalent answer: THESE SEVEN ROUTES DO NOT WORK ON POSTGRESQL for any principal, real or not, because the failing select runs before any scope check. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/utility/bills/:billId/reminder-context /(http status): 1 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL SELECTS `User.utilityCompanyIds`, WHICH THE TRANSLATED SCHEMA TURNED INTO A JOIN TABLE. ADR-055 / ticket 18: `utilityCompanyIds String[] @db.ObjectId` became `user_utility_company` (schema.postgres.prisma:6048). resolveUtilityContext (controller/utility/utility.helpers.ts:113-126, `select: { utilityCompanyIds: true }`) is the first thing every utility-portal handler does, so all six utility routes of this lane throw `Unknown field utilityCompanyIds for select statement on model User` on PostgreSQL BEFORE the provider lookup can refuse; listAssignableUtilityAdmins (utility-company.helpers.ts:269, `utilityCompanyIds: { has: ... }`) throws the same on assignable-users - 8 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 403 `Service provider account not configured` on the utility routes (the declared reduction: no UTILITY_ADMIN in the source) and 200 with an empty list on assignable-users; PostgreSQL answers 500. THIS IS m2-core-manager's FINDING ON utility/my-companies AND FOUR MORE, CONFIRMED ON SEVEN MORE ROUTES, and it is NOT a migration-equivalent answer: THESE SEVEN ROUTES DO NOT WORK ON POSTGRESQL for any principal, real or not, because the failing select runs before any scope check. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/utility/bills/:billId/reminder-context /error: 1 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL SELECTS `User.utilityCompanyIds`, WHICH THE TRANSLATED SCHEMA TURNED INTO A JOIN TABLE. ADR-055 / ticket 18: `utilityCompanyIds String[] @db.ObjectId` became `user_utility_company` (schema.postgres.prisma:6048). resolveUtilityContext (controller/utility/utility.helpers.ts:113-126, `select: { utilityCompanyIds: true }`) is the first thing every utility-portal handler does, so all six utility routes of this lane throw `Unknown field utilityCompanyIds for select statement on model User` on PostgreSQL BEFORE the provider lookup can refuse; listAssignableUtilityAdmins (utility-company.helpers.ts:269, `utilityCompanyIds: { has: ... }`) throws the same on assignable-users - 8 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 403 `Service provider account not configured` on the utility routes (the declared reduction: no UTILITY_ADMIN in the source) and 200 with an empty list on assignable-users; PostgreSQL answers 500. THIS IS m2-core-manager's FINDING ON utility/my-companies AND FOUR MORE, CONFIRMED ON SEVEN MORE ROUTES, and it is NOT a migration-equivalent answer: THESE SEVEN ROUTES DO NOT WORK ON POSTGRESQL for any principal, real or not, because the failing select runs before any scope check. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/utility/bills/:billId/send-context /(http status): 1 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL SELECTS `User.utilityCompanyIds`, WHICH THE TRANSLATED SCHEMA TURNED INTO A JOIN TABLE. ADR-055 / ticket 18: `utilityCompanyIds String[] @db.ObjectId` became `user_utility_company` (schema.postgres.prisma:6048). resolveUtilityContext (controller/utility/utility.helpers.ts:113-126, `select: { utilityCompanyIds: true }`) is the first thing every utility-portal handler does, so all six utility routes of this lane throw `Unknown field utilityCompanyIds for select statement on model User` on PostgreSQL BEFORE the provider lookup can refuse; listAssignableUtilityAdmins (utility-company.helpers.ts:269, `utilityCompanyIds: { has: ... }`) throws the same on assignable-users - 8 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 403 `Service provider account not configured` on the utility routes (the declared reduction: no UTILITY_ADMIN in the source) and 200 with an empty list on assignable-users; PostgreSQL answers 500. THIS IS m2-core-manager's FINDING ON utility/my-companies AND FOUR MORE, CONFIRMED ON SEVEN MORE ROUTES, and it is NOT a migration-equivalent answer: THESE SEVEN ROUTES DO NOT WORK ON POSTGRESQL for any principal, real or not, because the failing select runs before any scope check. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/utility/bills/:billId/send-context /error: 1 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL SELECTS `User.utilityCompanyIds`, WHICH THE TRANSLATED SCHEMA TURNED INTO A JOIN TABLE. ADR-055 / ticket 18: `utilityCompanyIds String[] @db.ObjectId` became `user_utility_company` (schema.postgres.prisma:6048). resolveUtilityContext (controller/utility/utility.helpers.ts:113-126, `select: { utilityCompanyIds: true }`) is the first thing every utility-portal handler does, so all six utility routes of this lane throw `Unknown field utilityCompanyIds for select statement on model User` on PostgreSQL BEFORE the provider lookup can refuse; listAssignableUtilityAdmins (utility-company.helpers.ts:269, `utilityCompanyIds: { has: ... }`) throws the same on assignable-users - 8 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 403 `Service provider account not configured` on the utility routes (the declared reduction: no UTILITY_ADMIN in the source) and 200 with an empty list on assignable-users; PostgreSQL answers 500. THIS IS m2-core-manager's FINDING ON utility/my-companies AND FOUR MORE, CONFIRMED ON SEVEN MORE ROUTES, and it is NOT a migration-equivalent answer: THESE SEVEN ROUTES DO NOT WORK ON POSTGRESQL for any principal, real or not, because the failing select runs before any scope check. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/utility/dashboard /(http status): 1 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL SELECTS `User.utilityCompanyIds`, WHICH THE TRANSLATED SCHEMA TURNED INTO A JOIN TABLE. ADR-055 / ticket 18: `utilityCompanyIds String[] @db.ObjectId` became `user_utility_company` (schema.postgres.prisma:6048). resolveUtilityContext (controller/utility/utility.helpers.ts:113-126, `select: { utilityCompanyIds: true }`) is the first thing every utility-portal handler does, so all six utility routes of this lane throw `Unknown field utilityCompanyIds for select statement on model User` on PostgreSQL BEFORE the provider lookup can refuse; listAssignableUtilityAdmins (utility-company.helpers.ts:269, `utilityCompanyIds: { has: ... }`) throws the same on assignable-users - 8 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 403 `Service provider account not configured` on the utility routes (the declared reduction: no UTILITY_ADMIN in the source) and 200 with an empty list on assignable-users; PostgreSQL answers 500. THIS IS m2-core-manager's FINDING ON utility/my-companies AND FOUR MORE, CONFIRMED ON SEVEN MORE ROUTES, and it is NOT a migration-equivalent answer: THESE SEVEN ROUTES DO NOT WORK ON POSTGRESQL for any principal, real or not, because the failing select runs before any scope check. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/utility/dashboard /error: 1 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL SELECTS `User.utilityCompanyIds`, WHICH THE TRANSLATED SCHEMA TURNED INTO A JOIN TABLE. ADR-055 / ticket 18: `utilityCompanyIds String[] @db.ObjectId` became `user_utility_company` (schema.postgres.prisma:6048). resolveUtilityContext (controller/utility/utility.helpers.ts:113-126, `select: { utilityCompanyIds: true }`) is the first thing every utility-portal handler does, so all six utility routes of this lane throw `Unknown field utilityCompanyIds for select statement on model User` on PostgreSQL BEFORE the provider lookup can refuse; listAssignableUtilityAdmins (utility-company.helpers.ts:269, `utilityCompanyIds: { has: ... }`) throws the same on assignable-users - 8 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 403 `Service provider account not configured` on the utility routes (the declared reduction: no UTILITY_ADMIN in the source) and 200 with an empty list on assignable-users; PostgreSQL answers 500. THIS IS m2-core-manager's FINDING ON utility/my-companies AND FOUR MORE, CONFIRMED ON SEVEN MORE ROUTES, and it is NOT a migration-equivalent answer: THESE SEVEN ROUTES DO NOT WORK ON POSTGRESQL for any principal, real or not, because the failing select runs before any scope check. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/utility/property/buildings /(http status): 1 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL SELECTS `User.utilityCompanyIds`, WHICH THE TRANSLATED SCHEMA TURNED INTO A JOIN TABLE. ADR-055 / ticket 18: `utilityCompanyIds String[] @db.ObjectId` became `user_utility_company` (schema.postgres.prisma:6048). resolveUtilityContext (controller/utility/utility.helpers.ts:113-126, `select: { utilityCompanyIds: true }`) is the first thing every utility-portal handler does, so all six utility routes of this lane throw `Unknown field utilityCompanyIds for select statement on model User` on PostgreSQL BEFORE the provider lookup can refuse; listAssignableUtilityAdmins (utility-company.helpers.ts:269, `utilityCompanyIds: { has: ... }`) throws the same on assignable-users - 8 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 403 `Service provider account not configured` on the utility routes (the declared reduction: no UTILITY_ADMIN in the source) and 200 with an empty list on assignable-users; PostgreSQL answers 500. THIS IS m2-core-manager's FINDING ON utility/my-companies AND FOUR MORE, CONFIRMED ON SEVEN MORE ROUTES, and it is NOT a migration-equivalent answer: THESE SEVEN ROUTES DO NOT WORK ON POSTGRESQL for any principal, real or not, because the failing select runs before any scope check. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/utility/property/buildings /error: 1 member(s) - THE POSTGRESQL SIDE ANSWERS 500 BECAUSE THE APPLICATION STILL SELECTS `User.utilityCompanyIds`, WHICH THE TRANSLATED SCHEMA TURNED INTO A JOIN TABLE. ADR-055 / ticket 18: `utilityCompanyIds String[] @db.ObjectId` became `user_utility_company` (schema.postgres.prisma:6048). resolveUtilityContext (controller/utility/utility.helpers.ts:113-126, `select: { utilityCompanyIds: true }`) is the first thing every utility-portal handler does, so all six utility routes of this lane throw `Unknown field utilityCompanyIds for select statement on model User` on PostgreSQL BEFORE the provider lookup can refuse; listAssignableUtilityAdmins (utility-company.helpers.ts:269, `utilityCompanyIds: { has: ... }`) throws the same on assignable-users - 8 of the run's requests, read out of serve/harness-postgres.log. MongoDB answers 403 `Service provider account not configured` on the utility routes (the declared reduction: no UTILITY_ADMIN in the source) and 200 with an empty list on assignable-users; PostgreSQL answers 500. THIS IS m2-core-manager's FINDING ON utility/my-companies AND FOUR MORE, CONFIRMED ON SEVEN MORE ROUTES, and it is NOT a migration-equivalent answer: THESE SEVEN ROUTES DO NOT WORK ON POSTGRESQL for any principal, real or not, because the failing select runs before any scope check. NEEDS A REVIEWER.
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: PASS (180 difference(s), every one declared by name AND content)
+exit code: 0  (the report's verdict field says PASS; the two channels agree by construction and the gate asserts it)

@@ -61,6 +61,6 @@ The three webhook routes (Hormuud DLR, the two WaafiPay callbacks) return gatewa
 - [ ] Comparator PASS on **two runs** (`compare` and `compare2`), each verdict taken from the exit code, reporter and exit code agreeing — a disagreement is a failure, not a question
 - [ ] The report committed on the lane branch under `docs/docs/findings/M2-messaging-webhooks-<MMDD>/` — `comparator-report-run1.json`, `-run2.json`, the lane's `expected-differences` copy, `stability.txt`. **A coverage claim is an expected-differences file and a committed report, or it is not a claim**
 - [ ] **A declared difference is not a pass** — each goes to a reviewer in a fresh context, named in the PR body
-- [ ] `node scripts/coverage-across-refs.mjs` on the pushed branch counts every route above in the distinct-PASS union
+- [ ] `node scripts/coverage-across-refs.mjs` on the pushed branch counts every route above in the ANSWERING IDENTICALLY union (statuses agree; a declared 200-vs-500 does not count)
 - [ ] PR open; the body is the report: routes compared / identical / declared / **unreached**, the committed report's path, one line per decision ("chose X because Y"), what a reviewer should look at
 - [ ] The worker ran in its own worktree with its own mongod and database, and stayed under 30k context (ticket + harness only)
