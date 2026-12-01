@@ -5,11 +5,16 @@
  * legacy_id. A rule that matches nothing in a whole run fails the run.
  *
  * WHAT IS DELIBERATELY NOT HERE: `legacyId`, which is declared as a difference rather than
- * normalised; timestamps, which the migration carries value for value; and the process-volatile
- * fields of GET /health and GET /export (uptime, memory, timestamp, exportDate). main's comparator
- * has no rule kind that masks a volatile value (`resolve-id`, `sort-array` and `ordered-array` are
- * the three), and this lane may not add one to the shared comparator, so those fields are left to
- * the comparator's own judgement and the README says what that judgement is.
+ * normalised; timestamps that are DATA, which the migration carries value for value; and money,
+ * which is never masked (run.ts refuses a mask on a money pointer).
+ *
+ * THE 8 VOLATILE MASKS (mask-volatile, on main since 514c0aed). Each masks a value that is a
+ * property of the SERVING PROCESS or its clock, not of either database, and each was MEASURED
+ * volatile rather than assumed: scripts/m2/measure-volatile-settings.mjs reads GET /health and
+ * GET /export three times from EACH side before the comparator runs, and the pointers whose value
+ * differs between reads of the SAME side are exactly these 8 and no others
+ * (docs/docs/findings/M2-settings-1201/volatility-measure.txt; the step fails if the measured set
+ * and this list differ). A mask that replaces nothing in a run fails that run as stale.
  */
 import type { NormalisationRule } from "./normalisation";
 
@@ -20,6 +25,9 @@ import type { NormalisationRule } from "./normalisation";
  */
 const R_LIST = "/api/v1/global/settings/email-templates";
 const R_ONE = "/api/v1/global/settings/email-templates/:id";
+const R_HEALTH = "/api/v1/global/settings/health";
+const R_EXPORT = "/api/v1/global/settings/export";
+const MEASURED = "Measured volatile: it differs between three consecutive reads of the SAME side, on both sides (volatility-measure.txt).";
 
 export const SETTINGS_RULES: NormalisationRule[] = [
   { kind: "resolve-id", route: R_LIST, pointer: "/data/templates/[]/id", model: "PlatformEmailTemplate", reason: "6 id(s) on this route in the recording run (2 on the unfiltered list, 1 on each type filter, across 4 plans); the PostgreSQL value resolves to a PlatformEmailTemplate row through legacy_id and equals the MongoDB id." },
@@ -33,4 +41,12 @@ export const SETTINGS_RULES: NormalisationRule[] = [
       "The list is ordered EXPLICITLY - listPlatformEmailTemplates orders by [{ type: asc }, { isActive: desc }, { createdAt: asc }] (services/integration/platform-email-template.service.ts:229) - so the order is part of the answer ADR-018 freezes and is NOT sorted away silently: reportOrder emits it at /data/templates/(order), where it is declared. The recording run found the two sides in opposite orders (MongoDB CREDENTIALS then WELCOME, PostgreSQL WELCOME then CREDENTIALS) and therefore every field of both elements compared against the wrong template. Sorted by RESOLVED identity, the members are then compared element-for-element, so a wrong member still shows.",
   },
   { kind: "resolve-id", route: R_ONE, pointer: "/data/id", model: "PlatformEmailTemplate", reason: "2 id(s) on this route in the recording run, one per template in the fixture; the PostgreSQL value resolves to a PlatformEmailTemplate row through legacy_id and equals the MongoDB id." },
+  { kind: "mask-volatile", route: R_HEALTH, pointer: "/data/uptime", reason: `process.uptime() of the serving process (SettingsController.ts getSystemHealth): seconds since that harness started, not data. ${MEASURED}` },
+  { kind: "mask-volatile", route: R_HEALTH, pointer: "/data/timestamp", reason: `new Date().toISOString() at the moment of the request (getSystemHealth), the server clock, not data. ${MEASURED}` },
+  { kind: "mask-volatile", route: R_HEALTH, pointer: "/data/memory/rss", reason: `process.memoryUsage().rss of the serving process (getSystemHealth), not data. ${MEASURED}` },
+  { kind: "mask-volatile", route: R_HEALTH, pointer: "/data/memory/heapTotal", reason: `process.memoryUsage().heapTotal of the serving process (getSystemHealth), not data. ${MEASURED}` },
+  { kind: "mask-volatile", route: R_HEALTH, pointer: "/data/memory/heapUsed", reason: `process.memoryUsage().heapUsed of the serving process (getSystemHealth), not data. ${MEASURED}` },
+  { kind: "mask-volatile", route: R_HEALTH, pointer: "/data/memory/external", reason: `process.memoryUsage().external of the serving process (getSystemHealth), not data. ${MEASURED}` },
+  { kind: "mask-volatile", route: R_HEALTH, pointer: "/data/memory/arrayBuffers", reason: `process.memoryUsage().arrayBuffers of the serving process (getSystemHealth), not data. ${MEASURED}` },
+  { kind: "mask-volatile", route: R_EXPORT, pointer: "/exportDate", reason: `new Date().toISOString() at the moment of the export (SettingsController.ts exportSystemConfig), the server clock, not data. ${MEASURED}` },
 ];

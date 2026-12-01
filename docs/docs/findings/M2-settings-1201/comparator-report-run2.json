@@ -1,6 +1,6 @@
 {
-  "verdict": "FAIL",
-  "takenAt": "2026-12-01T12:12:15.682Z",
+  "verdict": "PASS",
+  "takenAt": "2026-12-01T12:39:23.220Z",
   "lane": "m2-settings",
   "sides": {
     "mongo": {
@@ -86,70 +86,6 @@
     }
   },
   "differences": [
-    {
-      "key": "GET /api/v1/global/settings/health | global admin global@gmail.com: system health | /data/memory/arrayBuffers",
-      "contentSha": "de58f6373b61d5c813f039e95fdb9a39e78a9c97baf7947bff525f923a4efe09",
-      "pointer": "/data/memory/arrayBuffers",
-      "kind": "value",
-      "left": 5065380,
-      "right": 5073540
-    },
-    {
-      "key": "GET /api/v1/global/settings/health | global admin global@gmail.com: system health | /data/memory/external",
-      "contentSha": "e738b9e235e0bd894723134b20f1a9ec6f0f0242d273b7169887316c5b85bdb0",
-      "pointer": "/data/memory/external",
-      "kind": "value",
-      "left": 9241602,
-      "right": 9249762
-    },
-    {
-      "key": "GET /api/v1/global/settings/health | global admin global@gmail.com: system health | /data/memory/heapTotal",
-      "contentSha": "e320d0e5879042324f79985829ce842a9f13a2d2d8f14d9cbf3ab50fe7e2ce05",
-      "pointer": "/data/memory/heapTotal",
-      "kind": "value",
-      "left": 112451584,
-      "right": 114094080
-    },
-    {
-      "key": "GET /api/v1/global/settings/health | global admin global@gmail.com: system health | /data/memory/heapUsed",
-      "contentSha": "013f75ca1711c4df16545c0ed634ef6c083311afb76a0c9a246d6aeefda145d5",
-      "pointer": "/data/memory/heapUsed",
-      "kind": "value",
-      "left": 107095272,
-      "right": 107079424
-    },
-    {
-      "key": "GET /api/v1/global/settings/health | global admin global@gmail.com: system health | /data/memory/rss",
-      "contentSha": "c28e089948e4d9a26ff6010142f9981215f528428f6febc6c9d90a03530d2b04",
-      "pointer": "/data/memory/rss",
-      "kind": "value",
-      "left": 179625984,
-      "right": 184557568
-    },
-    {
-      "key": "GET /api/v1/global/settings/health | global admin global@gmail.com: system health | /data/timestamp",
-      "contentSha": "6bbb01c4f8d848948a9f7807379655874c696e3e6b8f117611d37676d622bc79",
-      "pointer": "/data/timestamp",
-      "kind": "value",
-      "left": "2026-12-01T12:12:14.979Z",
-      "right": "2026-12-01T12:12:15.015Z"
-    },
-    {
-      "key": "GET /api/v1/global/settings/health | global admin global@gmail.com: system health | /data/uptime",
-      "contentSha": "af410d737baa29eca49bb09a588938572caf2484e25242757ebf1d460a0e3d4d",
-      "pointer": "/data/uptime",
-      "kind": "value",
-      "left": 63.2931693,
-      "right": 63.2264575
-    },
-    {
-      "key": "GET /api/v1/global/settings/export | global admin global@gmail.com: system config export | /exportDate",
-      "contentSha": "0de2ee76b6177dab2b388dce266a49323b81a083231f0a4210e3c6b442658dc4",
-      "pointer": "/exportDate",
-      "kind": "value",
-      "left": "2026-12-01T12:12:15.022Z",
-      "right": "2026-12-01T12:12:15.024Z"
-    },
     {
       "key": "GET /api/v1/global/settings/email-templates | global admin global@gmail.com: platform email templates | /data/templates/(order)",
       "contentSha": "519e452e7919ca8b3d7311582e18e062e7844e566a50b3f868f7bd7c550cef31",
@@ -266,133 +202,12 @@
     "stale": [],
     "changed": [],
     "unhashed": [],
-    "classesChanged": [
-      {
-        "name": "GET /api/v1/global/settings/export /exportDate",
-        "recordedSha": "e406a6ba0dea82eeda6df05bec5ad4a79fad55d00f2a5e3108af182b2b2bc01f",
-        "foundSha": "59981a754301eb8d99d93b578ff04cd3626438bd3c294e1a4ac453b60d8a458d",
-        "recordedMembers": 1,
-        "foundMembers": 1,
-        "added": [
-          "GET /api/v1/global/settings/export | global admin global@gmail.com: system config export | /exportDate"
-        ],
-        "removed": []
-      },
-      {
-        "name": "GET /api/v1/global/settings/health /data/memory/arrayBuffers",
-        "recordedSha": "9962600901d079fba11c7aa75c867a7892bab86d16c64f13fc2abac6ed2fea2a",
-        "foundSha": "451a8f3ca53835a3cea3bc1d8d75afe6c357cfacde861d489a719e991f71a7f8",
-        "recordedMembers": 1,
-        "foundMembers": 1,
-        "added": [
-          "GET /api/v1/global/settings/health | global admin global@gmail.com: system health | /data/memory/arrayBuffers"
-        ],
-        "removed": []
-      },
-      {
-        "name": "GET /api/v1/global/settings/health /data/memory/external",
-        "recordedSha": "10f29c7f11eb1bbc5abd556a4092f1df67fa22114a720e00b47d4cf55c9b7586",
-        "foundSha": "d382920cb093a712d251741a6b26e0649d9e09f985040473f25aa8b19dca7cdf",
-        "recordedMembers": 1,
-        "foundMembers": 1,
-        "added": [
-          "GET /api/v1/global/settings/health | global admin global@gmail.com: system health | /data/memory/external"
-        ],
-        "removed": []
-      },
-      {
-        "name": "GET /api/v1/global/settings/health /data/memory/heapTotal",
-        "recordedSha": "898854838aab500011c5041bcfdab117a41740afcd46f84b1a66b03c9d0458d8",
-        "foundSha": "3a2585af80cdea27b0339b87cf8cfba7d091df7a63d54d83978ff1acb728585d",
-        "recordedMembers": 1,
-        "foundMembers": 1,
-        "added": [
-          "GET /api/v1/global/settings/health | global admin global@gmail.com: system health | /data/memory/heapTotal"
-        ],
-        "removed": []
-      },
-      {
-        "name": "GET /api/v1/global/settings/health /data/memory/heapUsed",
-        "recordedSha": "ff491158b1bfe344c6fb32c88ddfea460df2b28ccad2658184a20f44ce07cd0d",
-        "foundSha": "824ea74720a929afd985bc0155b47edbb5e66d9d700fd000517eeceba8bd92de",
-        "recordedMembers": 1,
-        "foundMembers": 1,
-        "added": [
-          "GET /api/v1/global/settings/health | global admin global@gmail.com: system health | /data/memory/heapUsed"
-        ],
-        "removed": []
-      },
-      {
-        "name": "GET /api/v1/global/settings/health /data/memory/rss",
-        "recordedSha": "900acf2f751268ce5fecc7f89bddb239e012e3cd20100e1828763cc453cdd685",
-        "foundSha": "5a6d824b965ff03146bdf9d0cc83a107ac089093f23eaf575c6c92945dd840aa",
-        "recordedMembers": 1,
-        "foundMembers": 1,
-        "added": [
-          "GET /api/v1/global/settings/health | global admin global@gmail.com: system health | /data/memory/rss"
-        ],
-        "removed": []
-      },
-      {
-        "name": "GET /api/v1/global/settings/health /data/timestamp",
-        "recordedSha": "98a16be0ecd8d209768b785947b5ae69e7247c253079d7273e99667a9ab3609d",
-        "foundSha": "217042b171aab2e1d53c858ff6c6460cbba7b77a92cedaa1ed75eb11141fdeb8",
-        "recordedMembers": 1,
-        "foundMembers": 1,
-        "added": [
-          "GET /api/v1/global/settings/health | global admin global@gmail.com: system health | /data/timestamp"
-        ],
-        "removed": []
-      },
-      {
-        "name": "GET /api/v1/global/settings/health /data/uptime",
-        "recordedSha": "14c502d25e841b9122e073e4a0d3d64102457a7d3fd851c7da41f75b703a472c",
-        "foundSha": "edf0cfd91d9c9d662a862cefd1534238983851549b12d1d94af9224e1298831f",
-        "recordedMembers": 1,
-        "foundMembers": 1,
-        "added": [
-          "GET /api/v1/global/settings/health | global admin global@gmail.com: system health | /data/uptime"
-        ],
-        "removed": []
-      }
-    ],
+    "classesChanged": [],
     "classesStale": [],
     "classesDeclared": {
       "GET /api/v1/global/settings/email-templates /data/templates/(order)": {
         "members": 1,
         "reason": "listPlatformEmailTemplates orders by [{ type: asc }, { isActive: desc }, { createdAt: asc }] (services/integration/platform-email-template.service.ts:229). MongoDB stores the enum as its STRING and sorts it lexically: CREDENTIALS before WELCOME. PostgreSQL stores it as a native enum and sorts it in DECLARATION order, and both schema.prisma and schema.postgres.prisma declare `enum PlatformEmailTemplateType { WELCOME CREDENTIALS }` (read back from m2_settings_pg: enum_range = {WELCOME,CREDENTIALS}): WELCOME before CREDENTIALS. Both templates are isActive, so type alone decides, and the unfiltered list comes back reversed. A FROZEN-RESPONSE CHANGE (ADR-018) the migration introduces, not fixed here (product source is out of this lane's scope). The members themselves, compared after sorting by resolved identity, are IDENTICAL field for field (name, type, subject, htmlBody, isDefault, isActive, createdAt, updatedAt); the two type-filtered requests hold one template each and have no order to differ. Not money."
-      },
-      "GET /api/v1/global/settings/export /exportDate": {
-        "members": 1,
-        "reason": "exportSystemConfig (controller/global/settings/SettingsController.ts:146) sets exportDate to new Date().toISOString(). Every other field of the export is a constant in the handler and compares identical. The value is the moment of the request, not data: it differs between two reads of the same side, cannot be pinned, and is EXPECTED TO MOVE ON EVERY RUN for the same reason as the /health class. Not money."
-      },
-      "GET /api/v1/global/settings/health /data/memory/arrayBuffers": {
-        "members": 1,
-        "reason": "getSystemHealth (controller/global/settings/SettingsController.ts:96-107) returns process.uptime(), process.memoryUsage() and new Date().toISOString() beside its three database counts. These are properties of the SERVING PROCESS and the clock, not of either database: they differ between two reads of the SAME side, so they differ between the two sides by construction and cannot be pinned. The three database counts (/data/stats/companies, /users, /ownerships) compare IDENTICAL and are not in this class. main's comparator has no rule kind that masks a volatile value; `mask-volatile` exists on the unmerged m2-accounting / m2-pos branches. THIS CLASS IS EXPECTED TO MOVE ON EVERY RUN, and the lane's FAIL is exactly that. Not money."
-      },
-      "GET /api/v1/global/settings/health /data/memory/external": {
-        "members": 1,
-        "reason": "getSystemHealth (controller/global/settings/SettingsController.ts:96-107) returns process.uptime(), process.memoryUsage() and new Date().toISOString() beside its three database counts. These are properties of the SERVING PROCESS and the clock, not of either database: they differ between two reads of the SAME side, so they differ between the two sides by construction and cannot be pinned. The three database counts (/data/stats/companies, /users, /ownerships) compare IDENTICAL and are not in this class. main's comparator has no rule kind that masks a volatile value; `mask-volatile` exists on the unmerged m2-accounting / m2-pos branches. THIS CLASS IS EXPECTED TO MOVE ON EVERY RUN, and the lane's FAIL is exactly that. Not money."
-      },
-      "GET /api/v1/global/settings/health /data/memory/heapTotal": {
-        "members": 1,
-        "reason": "getSystemHealth (controller/global/settings/SettingsController.ts:96-107) returns process.uptime(), process.memoryUsage() and new Date().toISOString() beside its three database counts. These are properties of the SERVING PROCESS and the clock, not of either database: they differ between two reads of the SAME side, so they differ between the two sides by construction and cannot be pinned. The three database counts (/data/stats/companies, /users, /ownerships) compare IDENTICAL and are not in this class. main's comparator has no rule kind that masks a volatile value; `mask-volatile` exists on the unmerged m2-accounting / m2-pos branches. THIS CLASS IS EXPECTED TO MOVE ON EVERY RUN, and the lane's FAIL is exactly that. Not money."
-      },
-      "GET /api/v1/global/settings/health /data/memory/heapUsed": {
-        "members": 1,
-        "reason": "getSystemHealth (controller/global/settings/SettingsController.ts:96-107) returns process.uptime(), process.memoryUsage() and new Date().toISOString() beside its three database counts. These are properties of the SERVING PROCESS and the clock, not of either database: they differ between two reads of the SAME side, so they differ between the two sides by construction and cannot be pinned. The three database counts (/data/stats/companies, /users, /ownerships) compare IDENTICAL and are not in this class. main's comparator has no rule kind that masks a volatile value; `mask-volatile` exists on the unmerged m2-accounting / m2-pos branches. THIS CLASS IS EXPECTED TO MOVE ON EVERY RUN, and the lane's FAIL is exactly that. Not money."
-      },
-      "GET /api/v1/global/settings/health /data/memory/rss": {
-        "members": 1,
-        "reason": "getSystemHealth (controller/global/settings/SettingsController.ts:96-107) returns process.uptime(), process.memoryUsage() and new Date().toISOString() beside its three database counts. These are properties of the SERVING PROCESS and the clock, not of either database: they differ between two reads of the SAME side, so they differ between the two sides by construction and cannot be pinned. The three database counts (/data/stats/companies, /users, /ownerships) compare IDENTICAL and are not in this class. main's comparator has no rule kind that masks a volatile value; `mask-volatile` exists on the unmerged m2-accounting / m2-pos branches. THIS CLASS IS EXPECTED TO MOVE ON EVERY RUN, and the lane's FAIL is exactly that. Not money."
-      },
-      "GET /api/v1/global/settings/health /data/timestamp": {
-        "members": 1,
-        "reason": "getSystemHealth (controller/global/settings/SettingsController.ts:96-107) returns process.uptime(), process.memoryUsage() and new Date().toISOString() beside its three database counts. These are properties of the SERVING PROCESS and the clock, not of either database: they differ between two reads of the SAME side, so they differ between the two sides by construction and cannot be pinned. The three database counts (/data/stats/companies, /users, /ownerships) compare IDENTICAL and are not in this class. main's comparator has no rule kind that masks a volatile value; `mask-volatile` exists on the unmerged m2-accounting / m2-pos branches. THIS CLASS IS EXPECTED TO MOVE ON EVERY RUN, and the lane's FAIL is exactly that. Not money."
-      },
-      "GET /api/v1/global/settings/health /data/uptime": {
-        "members": 1,
-        "reason": "getSystemHealth (controller/global/settings/SettingsController.ts:96-107) returns process.uptime(), process.memoryUsage() and new Date().toISOString() beside its three database counts. These are properties of the SERVING PROCESS and the clock, not of either database: they differ between two reads of the SAME side, so they differ between the two sides by construction and cannot be pinned. The three database counts (/data/stats/companies, /users, /ownerships) compare IDENTICAL and are not in this class. main's comparator has no rule kind that masks a volatile value; `mask-volatile` exists on the unmerged m2-accounting / m2-pos branches. THIS CLASS IS EXPECTED TO MOVE ON EVERY RUN, and the lane's FAIL is exactly that. Not money."
       },
       "GET /api/v1/utility/settings /(http status)": {
         "members": 1,
@@ -466,7 +281,7 @@
         200,
         200
       ],
-      "differences": 7
+      "differences": 0
     },
     {
       "route": "/api/v1/global/settings/export",
@@ -477,7 +292,7 @@
         200,
         200
       ],
-      "differences": 1
+      "differences": 0
     },
     {
       "route": "/api/v1/global/settings/integrations/email",

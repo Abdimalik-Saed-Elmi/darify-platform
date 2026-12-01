@@ -1,6 +1,6 @@
 {
   "gate": "m2-settings-migration",
-  "takenAt": "2026-12-01T12:10:35.432Z",
+  "takenAt": "2026-12-01T12:36:07.573Z",
   "source": {
     "url": "mongodb://127.0.0.1:27321/?replicaSet=m2set",
     "database": "m2_settings_src"

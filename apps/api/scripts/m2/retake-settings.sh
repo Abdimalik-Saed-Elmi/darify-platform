@@ -10,13 +10,12 @@
 #
 #   bash apps/api/scripts/m2/retake-settings.sh <outdir> [step ...]
 #
-# Steps: mongod replset source pgdb ddl money lane serve compare compare2 stable tally drift stop
+# Steps: mongod replset source pgdb ddl money lane serve volatile compare compare2 stable tally drift stop
 #
 # ONE CHANGE FROM retake-inventory.sh's verdict handling, and why. There, a comparator FAIL exits 1 at
-# once, so a FAIL on run 1 never reaches run 2 or the drift probe. This lane's comparator answer is
-# EXPECTED to be FAIL (two routes return process-volatile values main's comparator cannot mask; see
-# difference-reasons-settings.json), and a FAIL whose stability and whose side effects were never
-# measured is not evidence of anything. So a comparator FAIL or a drift FAIL is RECORDED and the
+# once, so a FAIL on run 1 never reaches run 2 or the drift probe. This lane's first run WAS a FAIL
+# (two routes return process-volatile values main could not then mask), and a FAIL whose stability
+# and side effects were never measured is not evidence of anything. So a comparator FAIL or a drift FAIL is RECORDED and the
 # remaining steps still run; `stable` then proves run 2 reached the SAME judgement as run 1; and the
 # script still EXITS 1 at the end. CANNOT ANSWER still exits 2 immediately. 0, 1 and 2 keep their
 # meanings and are never conflated.
@@ -30,7 +29,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 API="$(cd "$HERE/../.." && pwd)"
 OUT="${1:?usage: retake-settings.sh <outdir> [step ...]}"
 shift || true
-STEPS="${*:-mongod replset source pgdb ddl money lane serve compare compare2 stable tally drift stop}"
+STEPS="${*:-mongod replset source pgdb ddl money lane serve volatile compare compare2 stable tally drift stop}"
 FAILED=""
 mkdir -p "$OUT"
 
@@ -186,6 +185,15 @@ if has serve; then
     grep -h "live database identity\|lane: \|route table:" "$OUT/serve/harness-mongo.log" "$OUT/serve/harness-postgres.log"
   } > "$OUT/harness-identities.txt"
   cat "$OUT/harness-identities.txt" >&2
+fi
+
+# -- 6b. the volatile masks are MEASURED: the pointers that vary between reads of the SAME side ----
+if has volatile; then
+  node "$(winpath "$HERE/measure-volatile-settings.mjs")" > "$OUT/volatility-measure.txt" 2>&1
+  rc=$?
+  cat "$OUT/volatility-measure.txt" >&2
+  [ "$rc" -eq 2 ] && cannot "the volatility measurement could not answer; see $OUT/volatility-measure.txt"
+  [ "$rc" -eq 0 ] || fail "the measured volatile pointers are not the declared masks; see $OUT/volatility-measure.txt"
 fi
 
 # -- 7. the comparator, twice. Verdict = the report's own field AND the exit code, agreeing -----

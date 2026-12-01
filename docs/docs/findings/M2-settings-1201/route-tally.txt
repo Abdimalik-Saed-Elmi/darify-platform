@@ -1,13 +1,13 @@
-## comparator-report-run1.json  verdict=FAIL  lane=m2-settings
+## comparator-report-run1.json  verdict=PASS  lane=m2-settings
 read routes enumerated (routeTable.readRoutes): 15
 compared (reached by >=1 request plan): 15   coverage.unplanned=[] coverage.foreign=[] comparisons=19
-identical (every request 0 differences after the declared normalisation): 6
-declared to a reviewer (>=1 difference, every one declared; judgement.unexpected=0): 9
+identical (every request 0 differences after the declared normalisation): 8
+declared to a reviewer (>=1 difference, every one declared; judgement.unexpected=0): 7
 unreached: 0
   declared   /api/v1/global/settings/email-templates  requests=4 differences=1
   identical  /api/v1/global/settings/email-templates/:id  requests=2 differences=0
-  declared   /api/v1/global/settings/export  requests=1 differences=1
-  declared   /api/v1/global/settings/health  requests=1 differences=7
+  identical  /api/v1/global/settings/export  requests=1 differences=0
+  identical  /api/v1/global/settings/health  requests=1 differences=0
   identical  /api/v1/global/settings/integrations/email  requests=1 differences=0
   identical  /api/v1/global/settings/integrations/sms  requests=1 differences=0
   identical  /api/v1/global/settings/integrations/waafipay  requests=1 differences=0
@@ -19,16 +19,16 @@ unreached: 0
   declared   /api/v1/utility/settings/pdf/context  requests=1 differences=2
   declared   /api/v1/utility/settings/sms  requests=1 differences=2
   declared   /api/v1/utility/settings/whatsapp  requests=1 differences=2
-## comparator-report-run2.json  verdict=FAIL  lane=m2-settings
+## comparator-report-run2.json  verdict=PASS  lane=m2-settings
 read routes enumerated (routeTable.readRoutes): 15
 compared (reached by >=1 request plan): 15   coverage.unplanned=[] coverage.foreign=[] comparisons=19
-identical (every request 0 differences after the declared normalisation): 6
-declared to a reviewer (>=1 difference, every one declared; judgement.unexpected=0): 9
+identical (every request 0 differences after the declared normalisation): 8
+declared to a reviewer (>=1 difference, every one declared; judgement.unexpected=0): 7
 unreached: 0
   declared   /api/v1/global/settings/email-templates  requests=4 differences=1
   identical  /api/v1/global/settings/email-templates/:id  requests=2 differences=0
-  declared   /api/v1/global/settings/export  requests=1 differences=1
-  declared   /api/v1/global/settings/health  requests=1 differences=7
+  identical  /api/v1/global/settings/export  requests=1 differences=0
+  identical  /api/v1/global/settings/health  requests=1 differences=0
   identical  /api/v1/global/settings/integrations/email  requests=1 differences=0
   identical  /api/v1/global/settings/integrations/sms  requests=1 differences=0
   identical  /api/v1/global/settings/integrations/waafipay  requests=1 differences=0

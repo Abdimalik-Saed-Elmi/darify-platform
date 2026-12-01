@@ -1,15 +1,15 @@
 # Excerpt of .m2run/serve/harness-postgres.log (the PostgreSQL harness side), lane m2-settings, 1 December 2026: the request line and the error for each utility/settings GET. Selected by grep for the request lines and the 'Unknown field' lines; nothing else edited.
 Unknown field `utilityCompanyIds` for select statement on model `User`. Available options are marked with ?.
-Unknown field `utilityCompanyIds` for select statement on model `User`. Available options are marked with ?.
 [harness:postgresql] GET /api/v1/utility/settings -> 500 | served from: provider=postgresql database=m2_settings_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu,
+Unknown field `utilityCompanyIds` for select statement on model `User`. Available options are marked with ?.
 [harness:postgresql] GET /api/v1/utility/settings/email -> 500 | served from: provider=postgresql database=m2_settings_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linu
 Unknown field `utilityCompanyIds` for select statement on model `User`. Available options are marked with ?.
 [harness:postgresql] GET /api/v1/utility/settings/sms -> 500 | served from: provider=postgresql database=m2_settings_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-
 Unknown field `utilityCompanyIds` for select statement on model `User`. Available options are marked with ?.
 [harness:postgresql] GET /api/v1/utility/settings/whatsapp -> 500 | served from: provider=postgresql database=m2_settings_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-l
 Unknown field `utilityCompanyIds` for select statement on model `User`. Available options are marked with ?.
-[harness:postgresql] GET /api/v1/utility/settings/pdf -> 500 | served from: provider=postgresql database=m2_settings_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-
 Unknown field `utilityCompanyIds` for select statement on model `User`. Available options are marked with ?.
+[harness:postgresql] GET /api/v1/utility/settings/pdf -> 500 | served from: provider=postgresql database=m2_settings_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-
 [harness:postgresql] GET /api/v1/utility/settings/pdf/context -> 500 | served from: provider=postgresql database=m2_settings_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-p
 Unknown field `utilityCompanyIds` for select statement on model `User`. Available options are marked with ?.
 [harness:postgresql] GET /api/v1/utility/settings -> 500 | served from: provider=postgresql database=m2_settings_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu,

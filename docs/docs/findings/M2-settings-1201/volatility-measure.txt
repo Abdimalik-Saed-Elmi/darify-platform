@@ -1,0 +1,22 @@
+# 3 reads per side per route, 40 GETs of /api/v1/global/settings/email-templates to the same side between consecutive reads; declared masks read from rules-m2-settings.ts: 8
+ok   mongo    /api/v1/global/settings/health: 13 pointer(s), 7 varied between reads of this side: ["/data/memory/arrayBuffers","/data/memory/external","/data/memory/heapTotal","/data/memory/heapUsed","/data/memory/rss","/data/timestamp","/data/uptime"]
+        mongo /data/memory/arrayBuffers: 5117147 | 5403775 | 5187703
+        mongo /data/memory/external: 9350340 | 9579997 | 9363925
+        mongo /data/memory/heapTotal: 216350720 | 222904320 | 227885056
+        mongo /data/memory/heapUsed: 185721280 | 196080872 | 193986560
+        mongo /data/memory/rss: 284856320 | 291540992 | 296607744
+        mongo /data/timestamp: "2026-12-01T12:38:09.816Z" | "2026-12-01T12:38:11.346Z" | "2026-12-01T12:38:12.573Z"
+        mongo /data/uptime: 68.7681771 | 70.2982093 | 71.5255435
+ok   postgres /api/v1/global/settings/health: 13 pointer(s), 7 varied between reads of this side: ["/data/memory/arrayBuffers","/data/memory/external","/data/memory/heapTotal","/data/memory/heapUsed","/data/memory/rss","/data/timestamp","/data/uptime"]
+        postgres /data/memory/arrayBuffers: 5161161 | 5509660 | 5447284
+        postgres /data/memory/external: 9337343 | 9685882 | 9623506
+        postgres /data/memory/heapTotal: 197074944 | 201531392 | 204152832
+        postgres /data/memory/heapUsed: 171454992 | 174651000 | 175819776
+        postgres /data/memory/rss: 266391552 | 271978496 | 275886080
+        postgres /data/timestamp: "2026-12-01T12:38:12.685Z" | "2026-12-01T12:38:13.177Z" | "2026-12-01T12:38:13.610Z"
+        postgres /data/uptime: 71.8058192 | 72.2977091 | 72.7306689
+ok   mongo    /api/v1/global/settings/export: 11 pointer(s), 1 varied between reads of this side: ["/exportDate"]
+        mongo /exportDate: "2026-12-01T12:38:13.612Z" | "2026-12-01T12:38:15.578Z" | "2026-12-01T12:38:20.737Z"
+ok   postgres /api/v1/global/settings/export: 11 pointer(s), 1 varied between reads of this side: ["/exportDate"]
+        postgres /exportDate: "2026-12-01T12:38:20.742Z" | "2026-12-01T12:38:21.158Z" | "2026-12-01T12:38:21.560Z"
+MEASURE-VOLATILE PASS: on both sides, the pointers that vary between reads of the same side are exactly the declared masks
