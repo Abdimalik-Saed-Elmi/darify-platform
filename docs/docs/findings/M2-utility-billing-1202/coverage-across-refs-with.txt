@@ -1,0 +1,69 @@
+node scripts/coverage-across-refs.mjs, from C:/dev/m2-dfr-wt, at 36fd7fd9 (exit 0):
+ref                                      reports verdicts   routes PASS-routes
+origin                                      20    PASS/FAIL     97        97
+origin/m2-tenancy-people                    20    PASS/FAIL     97        97
+origin/main                                 20    PASS/FAIL     97        97
+origin/port/adr-018-shim                    22    PASS/FAIL     97        97
+port/dead-field-reads                       25    PASS/FAIL     97        97
+origin/m2-utility-billing                   14    PASS/FAIL     78        78
+origin/m2-leases                             9    PASS/FAIL     63        63
+origin/m2-settings                           6    PASS          49        49
+origin/m2-associations                       4    PASS          34        34
+origin/m2-core-admin-retake-0735             1    PASS          34        34
+origin/land-0800                             1    PASS          28        28
+origin/m2-coverage-lane3                     1    PASS          28        28
+origin/m2-financial-admin-hygiene-1126       8    FAIL/PASS     28        28
+origin/m2-hrm-branches                       4    PASS          28        28
+origin/m2-sales-settings                     3    PASS          28        28
+origin/m2-accounting-hygiene-1126            8    FAIL/PASS     27        27
+origin/m2-core-manager-hygiene-1126         11    FAIL/PASS     27        27
+origin/m2-isset-translation-proof            4    PASS/FAIL     23        23
+origin/m2-reports-admin                      3    PASS          23        23
+origin/m2-reports-manager                    6    FAIL/PASS     23        23
+origin/m2-pos                                3    PASS          22        22
+origin/m2-inventory                          2    PASS          18        18
+m2-global-auth-0918                          2    FAIL          28         0
+m2-inventory-supply-0918                     2    FAIL          28         0
+origin/m2-accounting-retake-lane3            2    FAIL          27         0
+origin/m2-cm-order-control-lane3             3    FAIL          27         0
+origin/m2-core-manager-retake-lane3          2    FAIL          27         0
+origin/m2-financial-admin-retake-0818        2    FAIL          28         0
+origin/m2-financial-manager-retake-0818      2    FAIL          28         0
+
+incremental contribution, lanes in PASS-route order:
+  + 97 new  ( 97 in lane)  origin
+  +  0 new  ( 97 in lane)  origin/m2-tenancy-people
+  +  0 new  ( 97 in lane)  origin/main
+  +  0 new  ( 97 in lane)  origin/port/adr-018-shim
+  +  0 new  ( 97 in lane)  port/dead-field-reads
+  +  0 new  ( 78 in lane)  origin/m2-utility-billing
+  +  0 new  ( 63 in lane)  origin/m2-leases
+  +  0 new  ( 49 in lane)  origin/m2-settings
+  +  0 new  ( 34 in lane)  origin/m2-associations
+  + 34 new  ( 34 in lane)  origin/m2-core-admin-retake-0735
+  + 28 new  ( 28 in lane)  origin/land-0800
+  +  0 new  ( 28 in lane)  origin/m2-coverage-lane3
+  + 28 new  ( 28 in lane)  origin/m2-financial-admin-hygiene-1126
+  + 28 new  ( 28 in lane)  origin/m2-hrm-branches
+  + 28 new  ( 28 in lane)  origin/m2-sales-settings
+  + 27 new  ( 27 in lane)  origin/m2-accounting-hygiene-1126
+  + 27 new  ( 27 in lane)  origin/m2-core-manager-hygiene-1126
+  + 23 new  ( 23 in lane)  origin/m2-isset-translation-proof
+  +  0 new  ( 23 in lane)  origin/m2-reports-admin
+  + 23 new  ( 23 in lane)  origin/m2-reports-manager
+  + 22 new  ( 22 in lane)  origin/m2-pos
+  +  0 new  ( 18 in lane)  origin/m2-inventory
+  +  0 new  (  0 in lane)  m2-global-auth-0918
+  +  0 new  (  0 in lane)  m2-inventory-supply-0918
+  +  0 new  (  0 in lane)  origin/m2-accounting-retake-lane3
+  +  0 new  (  0 in lane)  origin/m2-cm-order-control-lane3
+  +  0 new  (  0 in lane)  origin/m2-core-manager-retake-lane3
+  +  0 new  (  0 in lane)  origin/m2-financial-admin-retake-0818
+  +  0 new  (  0 in lane)  origin/m2-financial-manager-retake-0818
+
+DISTINCT routes in any committed report:       365
+DISTINCT routes in a committed PASS report:    365  (report-level; overcounts declared breakage)
+DISTINCT routes ANSWERING IDENTICALLY:         274  <- the coverage number (statuses agree, and no 5xx, in some PASS report)
+  agreed only on a 5xx (excluded):             4  (faithfully broken - each needs an owner ruling, like PR #16)
+counted by report-level PASS but never status-clean: 87
+sum of per-lane PASS counts (double-counted):  1046
