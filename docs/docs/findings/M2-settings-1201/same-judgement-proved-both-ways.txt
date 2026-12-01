@@ -1,0 +1,19 @@
+# same-judgement-settings.mjs (tightened: ignores nothing) proved both ways against this run's own reports, 1 December 2026. Each plant is a copy of comparator-report-run2.json with ONE field changed; the verdict is the exit code.
+# real: comparator-report-run1.json vs comparator-report-run2.json
+SAME-JUDGEMENT PASS: run 2 reached run 1's judgement (PASS) in full.
+exit 0
+# plant q1 (the first difference's contentSha replaced)
+SAME-JUDGEMENT FAIL: differences, key -> contentSha (13 in run 1)
+exit 1
+# plant q2 (a class added to classesStale)
+SAME-JUDGEMENT FAIL: judgement.classesStale
+exit 1
+# plant q3 (the /health request's difference count set to 1)
+SAME-JUDGEMENT FAIL: perRequest (route, name, statuses, difference count)
+exit 1
+# plant q4 (verdict set to FAIL)
+SAME-JUDGEMENT FAIL: verdict
+exit 1
+# plant q5 (coverage.unplanned given a route)
+SAME-JUDGEMENT FAIL: coverage
+exit 1

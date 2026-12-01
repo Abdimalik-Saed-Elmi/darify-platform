@@ -13,6 +13,19 @@
  *                      property-owner/units, utility/units, utility/my-companies and
  *                      utility/occupied-units, at the paths src/index.ts, Manager.Routes.ts,
  *                      PropertyOwner.Routes.ts and utility/index.ts mount them.
+ *   m2-settings      - M2 lane `m2-settings`: the 15 read routes of global/settings (9) and
+ *                      utility/settings (6). integrationSettingsRoutes, emailTemplatesRoutes,
+ *                      settings-integration.Routes and pdf.Routes are the APPLICATION'S OWN routers,
+ *                      imported whole (none of them calls `authenticate` itself; their write
+ *                      registrations are mounted too, and the comparator issues and enumerates GETs
+ *                      only). settingsRoutes.ts is NOT imported whole, because it calls the real
+ *                      `authenticate` (a JWT check) on its own router: its three GET handlers are
+ *                      registered here, by import, at its own paths, behind its own
+ *                      authorize(GLOBAL_ADMIN) - so a request to /settings/integrations/* passes
+ *                      through that authorize exactly as it does in routes/global/index.ts, where
+ *                      /settings is mounted first. Likewise GET /utility/settings is the
+ *                      application's own getUtilitySettings at utility/index.ts's path, behind its
+ *                      requireWritableCompany and checkRole([UTILITY_ADMIN]).
  *   m2-inventory     - M2 lane `m2-inventory`: the 18 read routes of admin/inventory and
  *                      manager/inventory. ONE router, the application's own Inventory.Routes.ts,
  *                      mounted twice: under admin/index.ts's router-level middleware
@@ -77,8 +90,22 @@ import {
 } from "@/controller/utility/UtilityPortalController";
 import { getUnitStatementReminderContextHandler } from "@/controller/utility/UnitStatementReminderController";
 
-// ---- m2-associations -------------------------------------------------------------------------
+// ---- m2-settings ----------------------------------------------------------------------------
 import { authorize } from "@/middlewares/auth";
+import {
+  exportSystemConfig,
+  getSystemHealth,
+  getSystemSettings,
+} from "@/controller/global/settings/SettingsController";
+import integrationSettingsRoutes from "@/routes/global/integrationSettingsRoutes";
+import emailTemplatesRoutes from "@/routes/global/email-templates.Routes";
+import { getUtilitySettings } from "@/controller/utility/UtilityPortalController";
+import utilitySettingsIntegrationRoutes from "@/routes/utility/settings-integration.Routes";
+import utilityPdfRoutes from "@/routes/utility/pdf.Routes";
+
+// ---- m2-inventory ----------------------------------------------------------------------------
+
+// ---- m2-associations -------------------------------------------------------------------------
 import associationStatementRoutes from "@/routes/admin/association/AssociationStatement.Routes";
 import associationRoutes from "@/routes/admin/association/Association.Routes";
 import assocLevyRoutes from "@/routes/admin/assoc/Levy.Routes";
@@ -88,7 +115,7 @@ import { createAccount as createCashAndBankAccount } from "@/controller/admin/fi
 // ---- m2-inventory ----------------------------------------------------------------------------
 import inventoryRoutes from "@/routes/admin/inventory/Inventory.Routes";
 
-export const LANES = ["m1c", "m2-core-manager", "m2-associations", "m2-associations-seed", "m2-inventory"] as const;
+export const LANES = ["m1c", "m2-core-manager", "m2-settings", "m2-associations", "m2-associations-seed", "m2-inventory"] as const;
 export type Lane = (typeof LANES)[number];
 
 export function mountLane(app: Express, lane: string): void {
@@ -135,6 +162,33 @@ export function mountLane(app: Express, lane: string): void {
     utility.get("/units/:unitId/pending-bills", getUnitPendingBills);
     utility.get("/units/:unitId/statement-reminder-context", getUnitStatementReminderContextHandler);
     utility.get("/units/:unitId/billing-context", getUnitBillingContext);
+    app.use("/api/v1/utility", utility);
+    return;
+  }
+
+  if (lane === "m2-settings") {
+    // ---- routes/global/index.ts: authenticate (harness), authorize(GLOBAL_ADMIN), then the mounts
+    // in that file's own order - /settings first, then /settings/integrations, /settings/email-templates.
+    const global = Router();
+    global.use(authorize(UserRole.GLOBAL_ADMIN));
+    const settings = Router();
+    // settingsRoutes.ts:14-15 - its own authenticate (harness) and authorize(GLOBAL_ADMIN).
+    settings.use(authorize(UserRole.GLOBAL_ADMIN));
+    settings.get("/system", getSystemSettings);
+    settings.get("/health", getSystemHealth);
+    settings.get("/export", exportSystemConfig);
+    global.use("/settings", settings);
+    global.use("/settings/integrations", integrationSettingsRoutes);
+    global.use("/settings/email-templates", emailTemplatesRoutes);
+    app.use("/api/v1/global", global);
+
+    // ---- routes/utility/index.ts:41-52, in that file's own order -------------------------------
+    const utility = Router();
+    utility.use(requireWritableCompany);
+    utility.use(checkRole([UserRole.UTILITY_ADMIN]));
+    utility.get("/settings", getUtilitySettings);
+    utility.use("/settings", utilitySettingsIntegrationRoutes);
+    utility.use("/settings/pdf", utilityPdfRoutes);
     app.use("/api/v1/utility", utility);
     return;
   }

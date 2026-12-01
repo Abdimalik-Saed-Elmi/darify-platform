@@ -1,0 +1,474 @@
+{
+  "verdict": "PASS",
+  "takenAt": "2026-12-01T12:38:51.705Z",
+  "lane": "m2-settings",
+  "sides": {
+    "mongo": {
+      "provider": "mongodb",
+      "serverVersion": "MongoDB 8.2.5",
+      "database": "m2_settings_mongo",
+      "endpoint": "127.0.0.1:27321",
+      "probe": "$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"
+    },
+    "postgres": {
+      "provider": "postgresql",
+      "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "database": "m2_settings_pg",
+      "endpoint": "port 5432",
+      "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"
+    }
+  },
+  "startingPoint": {
+    "mongo": {
+      "Company": 1,
+      "User": 14,
+      "UnitType": 4,
+      "Building": 4,
+      "Unit": 48,
+      "Ownership": 48,
+      "PlatformIntegrationSettings": 1,
+      "PlatformEmailTemplate": 2
+    },
+    "postgres": {
+      "Company": 1,
+      "User": 14,
+      "UnitType": 4,
+      "Building": 4,
+      "Unit": 48,
+      "Ownership": 48,
+      "PlatformIntegrationSettings": 1,
+      "PlatformEmailTemplate": 2
+    }
+  },
+  "routeTable": {
+    "registrations": 45,
+    "readRoutes": [
+      "/api/v1/global/settings/email-templates",
+      "/api/v1/global/settings/email-templates/:id",
+      "/api/v1/global/settings/export",
+      "/api/v1/global/settings/health",
+      "/api/v1/global/settings/integrations/email",
+      "/api/v1/global/settings/integrations/sms",
+      "/api/v1/global/settings/integrations/waafipay",
+      "/api/v1/global/settings/integrations/whatsapp",
+      "/api/v1/global/settings/system",
+      "/api/v1/utility/settings",
+      "/api/v1/utility/settings/email",
+      "/api/v1/utility/settings/pdf",
+      "/api/v1/utility/settings/pdf/context",
+      "/api/v1/utility/settings/sms",
+      "/api/v1/utility/settings/whatsapp"
+    ]
+  },
+  "coverage": {
+    "ok": true,
+    "unplanned": [],
+    "foreign": [],
+    "comparisons": 19
+  },
+  "idResolution": {
+    "how": "the PostgreSQL row's legacy_id, read back from the database by this harness. Ticket 17's no-application-lookup check exempts this path by name: the comparator is declared harness (Lane 2's ruling, 25 November 2026).",
+    "rows": 122,
+    "nullLegacyIds": 0
+  },
+  "money": {
+    "comparedExactly": true,
+    "epsilonUsed": false,
+    "pointers": {
+      "/data/[]/monthlyRent": "Unit.monthlyRent — MONEY (MONEY-VERDICTS.md)",
+      "/data/monthlyRent": "Unit.monthlyRent — MONEY",
+      "/data/[]/annualRent": "Unit.annualRent — MONEY",
+      "/data/annualRent": "Unit.annualRent — MONEY",
+      "/data/[]/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/[]/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80: 'called a rate; it is a money amount per period, not a price per unit of measure')",
+      "/data/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80)"
+    }
+  },
+  "differences": [
+    {
+      "key": "GET /api/v1/global/settings/email-templates | global admin global@gmail.com: platform email templates | /data/templates/(order)",
+      "contentSha": "519e452e7919ca8b3d7311582e18e062e7844e566a50b3f868f7bd7c550cef31",
+      "pointer": "/data/templates/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6b032913616ad62493fb78e1",
+        "6b032913616ad62493fb78e0"
+      ],
+      "right": [
+        "6b032913616ad62493fb78e0",
+        "6b032913616ad62493fb78e1"
+      ]
+    },
+    {
+      "key": "GET /api/v1/utility/settings | utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility settings | /(http status)",
+      "contentSha": "734aebef1681379ecaf469217a4ba9dd1be9cf260220a27cffa4842edf763b2f",
+      "pointer": "/(http status)",
+      "kind": "HTTP status",
+      "left": 403,
+      "right": 500
+    },
+    {
+      "key": "GET /api/v1/utility/settings | utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility settings | /error",
+      "contentSha": "06c6b3f6d049f2998418668657cbb50650e797890dccfde1c52c6071bbecd66f",
+      "pointer": "/error",
+      "kind": "value",
+      "left": "Service provider account not configured",
+      "right": "Failed to load settings"
+    },
+    {
+      "key": "GET /api/v1/utility/settings/email | utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility email settings | /(http status)",
+      "contentSha": "734aebef1681379ecaf469217a4ba9dd1be9cf260220a27cffa4842edf763b2f",
+      "pointer": "/(http status)",
+      "kind": "HTTP status",
+      "left": 403,
+      "right": 500
+    },
+    {
+      "key": "GET /api/v1/utility/settings/email | utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility email settings | /error",
+      "contentSha": "26212a654866f1b66baaae48c2d0af9ea39af422e4f24d19b87d9f68406fe881",
+      "pointer": "/error",
+      "kind": "value",
+      "left": "Service provider account not configured",
+      "right": "Failed to fetch email settings"
+    },
+    {
+      "key": "GET /api/v1/utility/settings/sms | utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility SMS settings | /(http status)",
+      "contentSha": "734aebef1681379ecaf469217a4ba9dd1be9cf260220a27cffa4842edf763b2f",
+      "pointer": "/(http status)",
+      "kind": "HTTP status",
+      "left": 403,
+      "right": 500
+    },
+    {
+      "key": "GET /api/v1/utility/settings/sms | utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility SMS settings | /error",
+      "contentSha": "754e6fc8ad9716f3800b94d5b41ee420bf7e62cdcd993ff42905ddb1803d6ff2",
+      "pointer": "/error",
+      "kind": "value",
+      "left": "Service provider account not configured",
+      "right": "Failed to fetch SMS settings"
+    },
+    {
+      "key": "GET /api/v1/utility/settings/whatsapp | utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility WhatsApp settings | /(http status)",
+      "contentSha": "734aebef1681379ecaf469217a4ba9dd1be9cf260220a27cffa4842edf763b2f",
+      "pointer": "/(http status)",
+      "kind": "HTTP status",
+      "left": 403,
+      "right": 500
+    },
+    {
+      "key": "GET /api/v1/utility/settings/whatsapp | utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility WhatsApp settings | /error",
+      "contentSha": "53d1d9b8242fb2eb99352264b9aa653d2390c0830d5b29b6e37f0a20d13bba86",
+      "pointer": "/error",
+      "kind": "value",
+      "left": "Service provider account not configured",
+      "right": "Failed to fetch WhatsApp settings"
+    },
+    {
+      "key": "GET /api/v1/utility/settings/pdf | utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility PDF settings | /(http status)",
+      "contentSha": "734aebef1681379ecaf469217a4ba9dd1be9cf260220a27cffa4842edf763b2f",
+      "pointer": "/(http status)",
+      "kind": "HTTP status",
+      "left": 403,
+      "right": 500
+    },
+    {
+      "key": "GET /api/v1/utility/settings/pdf | utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility PDF settings | /error",
+      "contentSha": "cd46967819a1bacae82c22bfebb99be3dc6bc4d533681b0d636e2b890f065ef2",
+      "pointer": "/error",
+      "kind": "value",
+      "left": "Service provider account not configured",
+      "right": "Failed to fetch PDF settings"
+    },
+    {
+      "key": "GET /api/v1/utility/settings/pdf/context | utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility PDF context | /(http status)",
+      "contentSha": "734aebef1681379ecaf469217a4ba9dd1be9cf260220a27cffa4842edf763b2f",
+      "pointer": "/(http status)",
+      "kind": "HTTP status",
+      "left": 403,
+      "right": 500
+    },
+    {
+      "key": "GET /api/v1/utility/settings/pdf/context | utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility PDF context | /error",
+      "contentSha": "1c5a25310e22c466ecd634f8ee987fb408c105918e6f8d0d8dd94af517553af7",
+      "pointer": "/error",
+      "kind": "value",
+      "left": "Service provider account not configured",
+      "right": "Failed to fetch PDF context"
+    }
+  ],
+  "judgement": {
+    "unexpected": [],
+    "stale": [],
+    "changed": [],
+    "unhashed": [],
+    "classesChanged": [],
+    "classesStale": [],
+    "classesDeclared": {
+      "GET /api/v1/global/settings/email-templates /data/templates/(order)": {
+        "members": 1,
+        "reason": "listPlatformEmailTemplates orders by [{ type: asc }, { isActive: desc }, { createdAt: asc }] (services/integration/platform-email-template.service.ts:229). MongoDB stores the enum as its STRING and sorts it lexically: CREDENTIALS before WELCOME. PostgreSQL stores it as a native enum and sorts it in DECLARATION order, and both schema.prisma and schema.postgres.prisma declare `enum PlatformEmailTemplateType { WELCOME CREDENTIALS }` (read back from m2_settings_pg: enum_range = {WELCOME,CREDENTIALS}): WELCOME before CREDENTIALS. Both templates are isActive, so type alone decides, and the unfiltered list comes back reversed. A FROZEN-RESPONSE CHANGE (ADR-018) the migration introduces, not fixed here (product source is out of this lane's scope). The members themselves, compared after sorting by resolved identity, are IDENTICAL field for field (name, type, subject, htmlBody, isDefault, isActive, createdAt, updatedAt); the two type-filtered requests hold one template each and have no order to differ. Not money."
+      },
+      "GET /api/v1/utility/settings /(http status)": {
+        "members": 1,
+        "reason": "All six handlers call resolveUtilityContext FIRST (controller/utility/utility.helpers.ts:114), whose prisma.user.findFirst selects `utilityCompanyIds`. On PostgreSQL that column does not exist - ADR-055 / ticket 18 turned User.utilityCompanyIds into the join table user_utility_company - so the PostgreSQL client rejects the query before it reaches the database (PrismaClientValidationError: Unknown field `utilityCompanyIds` for select statement on model `User`, harness-postgres log), the handler catches it and answers 500 with its own message. The MongoDB side runs the query, finds no UTILITY_ADMIN user with this id, and answers 403 `Service provider account not configured`. The 500 does not depend on the fixture: the select is rejected before any row is read, so it would answer 500 for a real UTILITY_ADMIN too. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here. Because these routes 500 on PostgreSQL before any settings table is read, NO utility settings body was compared on this run - and under this fixture none could have been, because the source holds no UTILITY_ADMIN user. Not money."
+      },
+      "GET /api/v1/utility/settings /error": {
+        "members": 1,
+        "reason": "All six handlers call resolveUtilityContext FIRST (controller/utility/utility.helpers.ts:114), whose prisma.user.findFirst selects `utilityCompanyIds`. On PostgreSQL that column does not exist - ADR-055 / ticket 18 turned User.utilityCompanyIds into the join table user_utility_company - so the PostgreSQL client rejects the query before it reaches the database (PrismaClientValidationError: Unknown field `utilityCompanyIds` for select statement on model `User`, harness-postgres log), the handler catches it and answers 500 with its own message. The MongoDB side runs the query, finds no UTILITY_ADMIN user with this id, and answers 403 `Service provider account not configured`. The 500 does not depend on the fixture: the select is rejected before any row is read, so it would answer 500 for a real UTILITY_ADMIN too. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here. Because these routes 500 on PostgreSQL before any settings table is read, NO utility settings body was compared on this run - and under this fixture none could have been, because the source holds no UTILITY_ADMIN user. Not money."
+      },
+      "GET /api/v1/utility/settings/email /(http status)": {
+        "members": 1,
+        "reason": "All six handlers call resolveUtilityContext FIRST (controller/utility/utility.helpers.ts:114), whose prisma.user.findFirst selects `utilityCompanyIds`. On PostgreSQL that column does not exist - ADR-055 / ticket 18 turned User.utilityCompanyIds into the join table user_utility_company - so the PostgreSQL client rejects the query before it reaches the database (PrismaClientValidationError: Unknown field `utilityCompanyIds` for select statement on model `User`, harness-postgres log), the handler catches it and answers 500 with its own message. The MongoDB side runs the query, finds no UTILITY_ADMIN user with this id, and answers 403 `Service provider account not configured`. The 500 does not depend on the fixture: the select is rejected before any row is read, so it would answer 500 for a real UTILITY_ADMIN too. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here. Because these routes 500 on PostgreSQL before any settings table is read, NO utility settings body was compared on this run - and under this fixture none could have been, because the source holds no UTILITY_ADMIN user. Not money."
+      },
+      "GET /api/v1/utility/settings/email /error": {
+        "members": 1,
+        "reason": "All six handlers call resolveUtilityContext FIRST (controller/utility/utility.helpers.ts:114), whose prisma.user.findFirst selects `utilityCompanyIds`. On PostgreSQL that column does not exist - ADR-055 / ticket 18 turned User.utilityCompanyIds into the join table user_utility_company - so the PostgreSQL client rejects the query before it reaches the database (PrismaClientValidationError: Unknown field `utilityCompanyIds` for select statement on model `User`, harness-postgres log), the handler catches it and answers 500 with its own message. The MongoDB side runs the query, finds no UTILITY_ADMIN user with this id, and answers 403 `Service provider account not configured`. The 500 does not depend on the fixture: the select is rejected before any row is read, so it would answer 500 for a real UTILITY_ADMIN too. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here. Because these routes 500 on PostgreSQL before any settings table is read, NO utility settings body was compared on this run - and under this fixture none could have been, because the source holds no UTILITY_ADMIN user. Not money."
+      },
+      "GET /api/v1/utility/settings/pdf /(http status)": {
+        "members": 1,
+        "reason": "All six handlers call resolveUtilityContext FIRST (controller/utility/utility.helpers.ts:114), whose prisma.user.findFirst selects `utilityCompanyIds`. On PostgreSQL that column does not exist - ADR-055 / ticket 18 turned User.utilityCompanyIds into the join table user_utility_company - so the PostgreSQL client rejects the query before it reaches the database (PrismaClientValidationError: Unknown field `utilityCompanyIds` for select statement on model `User`, harness-postgres log), the handler catches it and answers 500 with its own message. The MongoDB side runs the query, finds no UTILITY_ADMIN user with this id, and answers 403 `Service provider account not configured`. The 500 does not depend on the fixture: the select is rejected before any row is read, so it would answer 500 for a real UTILITY_ADMIN too. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here. Because these routes 500 on PostgreSQL before any settings table is read, NO utility settings body was compared on this run - and under this fixture none could have been, because the source holds no UTILITY_ADMIN user. Not money."
+      },
+      "GET /api/v1/utility/settings/pdf /error": {
+        "members": 1,
+        "reason": "All six handlers call resolveUtilityContext FIRST (controller/utility/utility.helpers.ts:114), whose prisma.user.findFirst selects `utilityCompanyIds`. On PostgreSQL that column does not exist - ADR-055 / ticket 18 turned User.utilityCompanyIds into the join table user_utility_company - so the PostgreSQL client rejects the query before it reaches the database (PrismaClientValidationError: Unknown field `utilityCompanyIds` for select statement on model `User`, harness-postgres log), the handler catches it and answers 500 with its own message. The MongoDB side runs the query, finds no UTILITY_ADMIN user with this id, and answers 403 `Service provider account not configured`. The 500 does not depend on the fixture: the select is rejected before any row is read, so it would answer 500 for a real UTILITY_ADMIN too. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here. Because these routes 500 on PostgreSQL before any settings table is read, NO utility settings body was compared on this run - and under this fixture none could have been, because the source holds no UTILITY_ADMIN user. Not money."
+      },
+      "GET /api/v1/utility/settings/pdf/context /(http status)": {
+        "members": 1,
+        "reason": "All six handlers call resolveUtilityContext FIRST (controller/utility/utility.helpers.ts:114), whose prisma.user.findFirst selects `utilityCompanyIds`. On PostgreSQL that column does not exist - ADR-055 / ticket 18 turned User.utilityCompanyIds into the join table user_utility_company - so the PostgreSQL client rejects the query before it reaches the database (PrismaClientValidationError: Unknown field `utilityCompanyIds` for select statement on model `User`, harness-postgres log), the handler catches it and answers 500 with its own message. The MongoDB side runs the query, finds no UTILITY_ADMIN user with this id, and answers 403 `Service provider account not configured`. The 500 does not depend on the fixture: the select is rejected before any row is read, so it would answer 500 for a real UTILITY_ADMIN too. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here. Because these routes 500 on PostgreSQL before any settings table is read, NO utility settings body was compared on this run - and under this fixture none could have been, because the source holds no UTILITY_ADMIN user. Not money."
+      },
+      "GET /api/v1/utility/settings/pdf/context /error": {
+        "members": 1,
+        "reason": "All six handlers call resolveUtilityContext FIRST (controller/utility/utility.helpers.ts:114), whose prisma.user.findFirst selects `utilityCompanyIds`. On PostgreSQL that column does not exist - ADR-055 / ticket 18 turned User.utilityCompanyIds into the join table user_utility_company - so the PostgreSQL client rejects the query before it reaches the database (PrismaClientValidationError: Unknown field `utilityCompanyIds` for select statement on model `User`, harness-postgres log), the handler catches it and answers 500 with its own message. The MongoDB side runs the query, finds no UTILITY_ADMIN user with this id, and answers 403 `Service provider account not configured`. The 500 does not depend on the fixture: the select is rejected before any row is read, so it would answer 500 for a real UTILITY_ADMIN too. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here. Because these routes 500 on PostgreSQL before any settings table is read, NO utility settings body was compared on this run - and under this fixture none could have been, because the source holds no UTILITY_ADMIN user. Not money."
+      },
+      "GET /api/v1/utility/settings/sms /(http status)": {
+        "members": 1,
+        "reason": "All six handlers call resolveUtilityContext FIRST (controller/utility/utility.helpers.ts:114), whose prisma.user.findFirst selects `utilityCompanyIds`. On PostgreSQL that column does not exist - ADR-055 / ticket 18 turned User.utilityCompanyIds into the join table user_utility_company - so the PostgreSQL client rejects the query before it reaches the database (PrismaClientValidationError: Unknown field `utilityCompanyIds` for select statement on model `User`, harness-postgres log), the handler catches it and answers 500 with its own message. The MongoDB side runs the query, finds no UTILITY_ADMIN user with this id, and answers 403 `Service provider account not configured`. The 500 does not depend on the fixture: the select is rejected before any row is read, so it would answer 500 for a real UTILITY_ADMIN too. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here. Because these routes 500 on PostgreSQL before any settings table is read, NO utility settings body was compared on this run - and under this fixture none could have been, because the source holds no UTILITY_ADMIN user. Not money."
+      },
+      "GET /api/v1/utility/settings/sms /error": {
+        "members": 1,
+        "reason": "All six handlers call resolveUtilityContext FIRST (controller/utility/utility.helpers.ts:114), whose prisma.user.findFirst selects `utilityCompanyIds`. On PostgreSQL that column does not exist - ADR-055 / ticket 18 turned User.utilityCompanyIds into the join table user_utility_company - so the PostgreSQL client rejects the query before it reaches the database (PrismaClientValidationError: Unknown field `utilityCompanyIds` for select statement on model `User`, harness-postgres log), the handler catches it and answers 500 with its own message. The MongoDB side runs the query, finds no UTILITY_ADMIN user with this id, and answers 403 `Service provider account not configured`. The 500 does not depend on the fixture: the select is rejected before any row is read, so it would answer 500 for a real UTILITY_ADMIN too. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here. Because these routes 500 on PostgreSQL before any settings table is read, NO utility settings body was compared on this run - and under this fixture none could have been, because the source holds no UTILITY_ADMIN user. Not money."
+      },
+      "GET /api/v1/utility/settings/whatsapp /(http status)": {
+        "members": 1,
+        "reason": "All six handlers call resolveUtilityContext FIRST (controller/utility/utility.helpers.ts:114), whose prisma.user.findFirst selects `utilityCompanyIds`. On PostgreSQL that column does not exist - ADR-055 / ticket 18 turned User.utilityCompanyIds into the join table user_utility_company - so the PostgreSQL client rejects the query before it reaches the database (PrismaClientValidationError: Unknown field `utilityCompanyIds` for select statement on model `User`, harness-postgres log), the handler catches it and answers 500 with its own message. The MongoDB side runs the query, finds no UTILITY_ADMIN user with this id, and answers 403 `Service provider account not configured`. The 500 does not depend on the fixture: the select is rejected before any row is read, so it would answer 500 for a real UTILITY_ADMIN too. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here. Because these routes 500 on PostgreSQL before any settings table is read, NO utility settings body was compared on this run - and under this fixture none could have been, because the source holds no UTILITY_ADMIN user. Not money."
+      },
+      "GET /api/v1/utility/settings/whatsapp /error": {
+        "members": 1,
+        "reason": "All six handlers call resolveUtilityContext FIRST (controller/utility/utility.helpers.ts:114), whose prisma.user.findFirst selects `utilityCompanyIds`. On PostgreSQL that column does not exist - ADR-055 / ticket 18 turned User.utilityCompanyIds into the join table user_utility_company - so the PostgreSQL client rejects the query before it reaches the database (PrismaClientValidationError: Unknown field `utilityCompanyIds` for select statement on model `User`, harness-postgres log), the handler catches it and answers 500 with its own message. The MongoDB side runs the query, finds no UTILITY_ADMIN user with this id, and answers 403 `Service provider account not configured`. The 500 does not depend on the fixture: the select is rejected before any row is read, so it would answer 500 for a real UTILITY_ADMIN too. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here. Because these routes 500 on PostgreSQL before any settings table is read, NO utility settings body was compared on this run - and under this fixture none could have been, because the source holds no UTILITY_ADMIN user. Not money."
+      }
+    }
+  },
+  "staleNormalisationRules": [],
+  "perRequest": [
+    {
+      "route": "/api/v1/global/settings/system",
+      "name": "global admin global@gmail.com: system settings",
+      "left": "/api/v1/global/settings/system",
+      "right": "/api/v1/global/settings/system",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/settings/health",
+      "name": "global admin global@gmail.com: system health",
+      "left": "/api/v1/global/settings/health",
+      "right": "/api/v1/global/settings/health",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/settings/export",
+      "name": "global admin global@gmail.com: system config export",
+      "left": "/api/v1/global/settings/export",
+      "right": "/api/v1/global/settings/export",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/settings/integrations/email",
+      "name": "global admin global@gmail.com: platform email integration",
+      "left": "/api/v1/global/settings/integrations/email",
+      "right": "/api/v1/global/settings/integrations/email",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/settings/integrations/sms",
+      "name": "global admin global@gmail.com: platform SMS integration",
+      "left": "/api/v1/global/settings/integrations/sms",
+      "right": "/api/v1/global/settings/integrations/sms",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/settings/integrations/waafipay",
+      "name": "global admin global@gmail.com: platform WaafiPay integration",
+      "left": "/api/v1/global/settings/integrations/waafipay",
+      "right": "/api/v1/global/settings/integrations/waafipay",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/settings/integrations/whatsapp",
+      "name": "global admin global@gmail.com: platform WhatsApp integration",
+      "left": "/api/v1/global/settings/integrations/whatsapp",
+      "right": "/api/v1/global/settings/integrations/whatsapp",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/settings/email-templates",
+      "name": "global admin global@gmail.com: platform email templates",
+      "left": "/api/v1/global/settings/email-templates",
+      "right": "/api/v1/global/settings/email-templates",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/global/settings/email-templates",
+      "name": "global admin global@gmail.com: platform email templates of type WELCOME",
+      "left": "/api/v1/global/settings/email-templates?type=WELCOME",
+      "right": "/api/v1/global/settings/email-templates?type=WELCOME",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/settings/email-templates",
+      "name": "global admin global@gmail.com: platform email templates of type CREDENTIALS",
+      "left": "/api/v1/global/settings/email-templates?type=CREDENTIALS",
+      "right": "/api/v1/global/settings/email-templates?type=CREDENTIALS",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/settings/email-templates",
+      "name": "global admin global@gmail.com: platform email templates, invalid type",
+      "left": "/api/v1/global/settings/email-templates?type=NOT_A_TYPE",
+      "right": "/api/v1/global/settings/email-templates?type=NOT_A_TYPE",
+      "status": [
+        400,
+        400
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/settings/email-templates/:id",
+      "name": "global admin global@gmail.com: email template Company welcome",
+      "left": "/api/v1/global/settings/email-templates/6b032913616ad62493fb78e0",
+      "right": "/api/v1/global/settings/email-templates/c7588qho8h0kj29n1q9v907bc",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/settings/email-templates/:id",
+      "name": "global admin global@gmail.com: email template Admin credentials",
+      "left": "/api/v1/global/settings/email-templates/6b032913616ad62493fb78e1",
+      "right": "/api/v1/global/settings/email-templates/ci2z2ig6marfdx4bpaovu05g5",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/settings",
+      "name": "utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility settings",
+      "left": "/api/v1/utility/settings",
+      "right": "/api/v1/utility/settings",
+      "status": [
+        403,
+        500
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/utility/settings/email",
+      "name": "utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility email settings",
+      "left": "/api/v1/utility/settings/email",
+      "right": "/api/v1/utility/settings/email",
+      "status": [
+        403,
+        500
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/utility/settings/sms",
+      "name": "utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility SMS settings",
+      "left": "/api/v1/utility/settings/sms",
+      "right": "/api/v1/utility/settings/sms",
+      "status": [
+        403,
+        500
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/utility/settings/whatsapp",
+      "name": "utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility WhatsApp settings",
+      "left": "/api/v1/utility/settings/whatsapp",
+      "right": "/api/v1/utility/settings/whatsapp",
+      "status": [
+        403,
+        500
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/utility/settings/pdf",
+      "name": "utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility PDF settings",
+      "left": "/api/v1/utility/settings/pdf",
+      "right": "/api/v1/utility/settings/pdf",
+      "status": [
+        403,
+        500
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/utility/settings/pdf/context",
+      "name": "utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility PDF context",
+      "left": "/api/v1/utility/settings/pdf/context",
+      "right": "/api/v1/utility/settings/pdf/context",
+      "status": [
+        403,
+        500
+      ],
+      "differences": 2
+    }
+  ]
+}
