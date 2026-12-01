@@ -379,7 +379,8 @@ export function mountLane(app: Express, lane: string): void {
      * managerVisibleUsersWhere and managerTenantVisibleWhere / denyIfManagerTenantDenied
      * (utils/manager-scope.ts) are exactly that shape. PostgreSQL answers them. Matching the old system
      * would mean making PostgreSQL fail, and repairing MongoDB changes the old system's answer; either is
-     * a product decision, awaiting the owner (issue #25). Evidence: mongo-or-some-none-probe.txt.
+     * a product decision, awaiting the owner (issue #25). Evidence:
+     * docs/docs/findings/M2-tenancy-people-1201/mongo-500-evidence/probe-application-filters.txt.
      */
     const manager = Router();
     manager.use(requireWritableCompany);

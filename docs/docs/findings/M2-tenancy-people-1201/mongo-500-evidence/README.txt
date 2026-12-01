@@ -5,10 +5,11 @@ probe-application-filters.txt - scripts/m2/probe-mongo-or-some-none.ts, exit 0, 
   (utils/manager-scope.ts managerVisibleUsersWhere, managerTenantVisibleWhere) with each real manager's
   real building scope, in each handler's query form:
     GET /users                                   -> $size error, both managers
-    GET /users/:userId                           -> $size error for 10 of 14 Users, per manager (20 of 28;
-                                                    the first undeclared run recorded 20 status differences
-                                                    on this route). The route answers for some ids and 500s
-                                                    for most; it is parked whole.
+    GET /users/:userId                           -> $size error for 10 of 14 Users, per manager (20 of 28
+                                                    requests, per this probe's committed per-user output;
+                                                    the harness log of the first undeclared run was
+                                                    overwritten and is not evidence). The route answers for
+                                                    some ids and 500s for most; it is parked whole.
     GET /tenants                                 -> $size error, both managers (TenantController.ts:145)
     GET /tenants/:tenantId, /:tenantId/leases    -> $size error, both managers (denyIfManagerTenantDenied,
                                                     manager-scope.ts:268-275)
