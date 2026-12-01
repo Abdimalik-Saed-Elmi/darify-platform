@@ -1,0 +1,39 @@
+{
+  "note": "THE DECLARED TABLE SET for M2 lane `m2-settings` (1 December 2026), in LOAD ORDER: a parent before anything that points at it. It is the closure of the models REACHED by the 15 GET routes of global/settings and utility/settings, taken from `prisma.<model>` in controller/global/settings/{SettingsController,IntegrationSettingsController,PlatformWaafiPaySettingsController,PlatformEmailTemplateController}.ts, the services they call (utils/platform-integration-settings.ts, services/integration/platform-email-template.service.ts, services/integration/whatsapp-settings.helper.ts), and controller/utility/{UtilityPortalController,utility.helpers}.ts and controller/utility/setting/*.ts: PlatformIntegrationSettings (the four integration GETs), PlatformEmailTemplate (the two email-template GETs), Company, User and Ownership (GET /health counts all three), and User again for the principals. Ownership is closed under its REQUIRED foreign keys (unitId -> Unit, ownerId -> User) and Unit under its own (UnitType, Building). WHAT IS DELIBERATELY NOT HERE: UtilityCompany and the utility-scoped settings tables (UtilityCompanyIntegrationSettings, UtilityCompanySmsSettings, UtilityCompanyWhatsAppSettings, UtilityCompanyPdfSettings, CompanySmsSettings, CompanyWhatsAppSettings). Every one of the six utility/settings handlers calls resolveUtilityContext FIRST, and that answers 403 before any of those tables is read when the principal is not a UTILITY_ADMIN user row - and the source holds NO user whose role is UTILITY_ADMIN (read from sukaan_b23_test: TENANT 3, PROPERTY_OWNER 7, MANAGER 2, ADMIN 1, GLOBAL_ADMIN 1). Loading tables no reachable path reads would add rows to a checksum and nothing to a comparison. `migrate-settings.mjs` refuses to run if a required foreign key leaves this set.",
+  "lane": "m2-settings",
+  "models": [
+    "Company",
+    "User",
+    "UnitType",
+    "Building",
+    "Unit",
+    "Ownership",
+    "PlatformIntegrationSettings",
+    "PlatformEmailTemplate"
+  ],
+  "opaqueIdColumns": {
+    "$comment": "Every `*Id` String scalar that NO declared relation backs, by name, as model-set-core-manager.json declares them. A string names its one target model; `null` means outside this set (nulled and counted); `false` means carry untouched. The five PlatformIntegrationSettings ids (smsSenderId, whatsappPhoneNumberId, whatsappBusinessAccountId, whatsappWebClientId, apiUserId) are identifiers in an EXTERNAL provider (Hormuud SMS sender, Meta WhatsApp, the WhatsApp Web client, WaafiPay API user), not references to any row of ours, so they are carried untouched; found by the migration refusing to run. The fixture row holds none of them.",
+    "UnitType.companyId": "Company",
+    "Building.companyId": "Company",
+    "Building.propertyId": null,
+    "Building.addressId": null,
+    "Unit.companyId": "Company",
+    "Unit.propertyId": null,
+    "Ownership.companyId": "Company",
+    "Ownership.personId": null,
+    "PlatformIntegrationSettings.smsSenderId": false,
+    "PlatformIntegrationSettings.whatsappPhoneNumberId": false,
+    "PlatformIntegrationSettings.whatsappBusinessAccountId": false,
+    "PlatformIntegrationSettings.whatsappWebClientId": false,
+    "PlatformIntegrationSettings.apiUserId": false
+  },
+  "fieldRenames": {
+    "$comment": "None found for this set."
+  },
+  "derivedColumns": {
+    "$comment": "None for this set."
+  },
+  "derivedTables": {
+    "$comment": "None for this set: UserUtilityCompany is the PostgreSQL join table for User.utilityCompanyIds, and no user in the source holds one (read from sukaan_b23_test: zero users with utilityCompanyId or a non-empty utilityCompanyIds)."
+  }
+}

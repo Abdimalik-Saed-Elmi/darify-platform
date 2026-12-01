@@ -1,0 +1,60 @@
+mongod listening on 27321, dbpath C:/dev/m2-set-mongo
+mongod is PRIMARY of m2set
+source copied: 8 collection(s) landed
+m2_settings_pg dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carries its verdict
+load 1 applied and measured
+load 2 applied and measured
+lane: load 1 and load 2 agree byte for byte (counts and in-PostgreSQL checksums), legacy_id covers every source row
+mongo-side    http://127.0.0.1:4721/__harness/identity -> {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_settings_mongo","endpoint":"127.0.0.1:27321","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+postgres-side http://127.0.0.1:4722/__harness/identity -> {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"m2_settings_pg","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
+[harness:mongodb] live database identity: provider=mongodb database=m2_settings_mongo 127.0.0.1:27321 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-settings
+[harness:mongodb] route table: 45 registrations, 17 of them GET
+[harness:postgresql] live database identity: provider=postgresql database=m2_settings_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-settings
+[harness:postgresql] route table: 45 registrations, 17 of them GET
+comparator run 1 exit code: 1
+comparator run 1: report verdict FAIL and exit code 1 - the two channels agree; recorded, the remaining steps still run
+comparator run 2 exit code: 1
+comparator run 2: report verdict FAIL and exit code 1 - the two channels agree; recorded, the remaining steps still run
+same  verdict
+same  lane
+same  coverage
+same  judgement.unexpected (keys)
+same  judgement.stale
+same  judgement.changed (keys)
+same  judgement.unhashed
+same  judgement.classesChanged (names, non-volatile)
+same  judgement.classesStale (non-volatile)
+same  judgement.classesDeclared (names, members, non-volatile)
+same  perRequest (route, name, statuses, non-volatile difference count)
+same  staleNormalisationRules
+
+volatile class names declared in difference-reasons-settings.json: 8
+run 1: 8 class(es) moved, 0 stale; volatile moved 8, volatile stale 0 (equal on both sides by chance: none); NOT volatile 0
+run 2: 8 class(es) moved, 0 stale; volatile moved 8, volatile stale 0 (equal on both sides by chance: none); NOT volatile 0
+same  non-volatile differences, key -> contentSha (13 in run 1)
+
+SAME-JUDGEMENT PASS: run 2 reached run 1's judgement (FAIL) on everything not declared volatile, and every moved or stale class is a declared volatile one.
+stable: run 2 reached run 1's judgement
+PostgreSQL: cmp measure-run2.txt measure-after-comparator.txt -> exit 0
+same  Company (Company) source-copy=1 mongo-side=1 sha256=e65b372b027970f3a11abcc040eddf13290735d73ced20972783dbba753eee76
+same  User (User) source-copy=14 mongo-side=14 sha256=bbd978fb7511ba92e20e2eb1efbce5c77cb029a214bec655852dc0410db85b8e
+same  UnitType (UnitType) source-copy=4 mongo-side=4 sha256=611f68fe0da6b599c93219ddb200af33aee7e4febda40698716b9255e9fa73f2
+same  Building (Building) source-copy=4 mongo-side=4 sha256=173512043a4aad88e7feba80a01c1fbdd43bddb3d02e91084f1d8f34a982b776
+same  Unit (Unit) source-copy=48 mongo-side=48 sha256=fe606961b1bd695cd13b6ae0b508e88fffcbff3895e04a4296d910c723fbdd21
+same  Ownership (Ownership) source-copy=48 mongo-side=48 sha256=d2d16476266862b9c6139226131a7a58423ac214af3fe41e5a807c72191a388a
+same  PlatformIntegrationSettings (PlatformIntegrationSettings) source-copy=1 mongo-side=1 sha256=8a11e65cd75fb6fc22e91975edc39d5b7a7b6f888b2e263b5e27a81f50f8823e
+same  PlatformEmailTemplate (platform_email_templates) source-copy=2 mongo-side=2 sha256=012b16cca6e20297322f18d6474043621c00317ef079a240d501a3e315eff53e
+MongoDB collections moved by the comparator's reads: 0 of 8
+drift: neither database was changed by the comparator's reads
+stop-harness-port: 4721 -> asked the OS to end PID 16616 (and its children)
+stop-harness-port: 4721 is FREE (asked the port, not the exit code)
+stop-harness-port: 4722 -> asked the OS to end PID 18064 (and its children)
+stop-harness-port: 4722 is FREE (asked the port, not the exit code)
+the lane mongod on 27321 is stopped
+
+RETAKE-SETTINGS-FAIL: these steps answered FAIL: comparator-run1 comparator-run2 (every other step of 'mongod replset source pgdb ddl money lane serve compare compare2 stable tally drift stop' crossed)
+RETAKE EXIT 1

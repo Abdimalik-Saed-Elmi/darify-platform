@@ -1,0 +1,19 @@
+# same-judgement-settings.mjs proved both ways against this run's own reports, 1 December 2026. Each plant is a copy of comparator-report-run2.json with ONE field changed; the verdict is the exit code.
+# real: comparator-report-run1.json vs comparator-report-run2.json
+SAME-JUDGEMENT PASS: run 2 reached run 1's judgement (FAIL) on everything not declared volatile, and every moved or stale class is a declared volatile one.
+exit 0
+# plant p1 (a non-volatile difference's contentSha replaced)
+SAME-JUDGEMENT FAIL: non-volatile differences, key -> contentSha (13 in run 1)
+exit 1
+# plant p2 (a non-volatile class added to classesStale)
+SAME-JUDGEMENT FAIL: judgement.classesStale (non-volatile); run 2: a non-volatile class moved or went stale
+exit 1
+# plant p3 (the last request's HTTP statuses replaced by 403/403)
+SAME-JUDGEMENT FAIL: perRequest (route, name, statuses, non-volatile difference count)
+exit 1
+# plant p4 (the non-volatile (order) class added to classesChanged)
+SAME-JUDGEMENT FAIL: judgement.classesChanged (names, non-volatile); run 2: a non-volatile class moved or went stale
+exit 1
+# plant p5 (coverage.unplanned given a route)
+SAME-JUDGEMENT FAIL: coverage
+exit 1

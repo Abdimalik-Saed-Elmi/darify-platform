@@ -1,0 +1,19 @@
+same  verdict
+same  lane
+same  coverage
+same  judgement.unexpected (keys)
+same  judgement.stale
+same  judgement.changed (keys)
+same  judgement.unhashed
+same  judgement.classesChanged (names, non-volatile)
+same  judgement.classesStale (non-volatile)
+same  judgement.classesDeclared (names, members, non-volatile)
+same  perRequest (route, name, statuses, non-volatile difference count)
+same  staleNormalisationRules
+
+volatile class names declared in difference-reasons-settings.json: 8
+run 1: 8 class(es) moved, 0 stale; volatile moved 8, volatile stale 0 (equal on both sides by chance: none); NOT volatile 0
+run 2: 8 class(es) moved, 0 stale; volatile moved 8, volatile stale 0 (equal on both sides by chance: none); NOT volatile 0
+same  non-volatile differences, key -> contentSha (13 in run 1)
+
+SAME-JUDGEMENT PASS: run 2 reached run 1's judgement (FAIL) on everything not declared volatile, and every moved or stale class is a declared volatile one.

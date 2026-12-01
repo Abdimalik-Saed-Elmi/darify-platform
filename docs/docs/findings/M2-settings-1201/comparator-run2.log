@@ -1,0 +1,132 @@
+left  (MongoDB side):    http://127.0.0.1:4721  provider=mongodb database=m2_settings_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4722  provider=postgresql database=m2_settings_pg server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 45 registrations on each side, 15 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 User=14 UnitType=4 Building=4 Unit=48 Ownership=48 PlatformIntegrationSettings=1 PlatformEmailTemplate=2 (equal on both sides)
+
+lane: m2-settings, 19 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 15
+  read routes a request plan reached:              15
+  (reached by more than one plan, reported not hidden) /api/v1/global/settings/email-templates (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/global/settings/email-templates/:id (2 plans)
+
+19 comparisons, 21 difference(s), reported by name and content:
+
+  GET /api/v1/global/settings/health | global admin global@gmail.com: system health | /data/memory/arrayBuffers
+      left  (MongoDB):    5065380
+      right (PostgreSQL): 5073540
+  GET /api/v1/global/settings/health | global admin global@gmail.com: system health | /data/memory/external
+      left  (MongoDB):    9241602
+      right (PostgreSQL): 9249762
+  GET /api/v1/global/settings/health | global admin global@gmail.com: system health | /data/memory/heapTotal
+      left  (MongoDB):    112451584
+      right (PostgreSQL): 114094080
+  GET /api/v1/global/settings/health | global admin global@gmail.com: system health | /data/memory/heapUsed
+      left  (MongoDB):    107095272
+      right (PostgreSQL): 107079424
+  GET /api/v1/global/settings/health | global admin global@gmail.com: system health | /data/memory/rss
+      left  (MongoDB):    179625984
+      right (PostgreSQL): 184557568
+  GET /api/v1/global/settings/health | global admin global@gmail.com: system health | /data/timestamp
+      left  (MongoDB):    "2026-12-01T12:12:14.979Z"
+      right (PostgreSQL): "2026-12-01T12:12:15.015Z"
+  GET /api/v1/global/settings/health | global admin global@gmail.com: system health | /data/uptime
+      left  (MongoDB):    63.2931693
+      right (PostgreSQL): 63.2264575
+  GET /api/v1/global/settings/export | global admin global@gmail.com: system config export | /exportDate
+      left  (MongoDB):    "2026-12-01T12:12:15.022Z"
+      right (PostgreSQL): "2026-12-01T12:12:15.024Z"
+  GET /api/v1/global/settings/email-templates | global admin global@gmail.com: platform email templates | /data/templates/(order)
+      left  (MongoDB):    ["6b032913616ad62493fb78e1","6b032913616ad62493fb78e0"]
+      right (PostgreSQL): ["6b032913616ad62493fb78e0","6b032913616ad62493fb78e1"]
+  GET /api/v1/utility/settings | utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility settings | /(http status)
+      left  (MongoDB):    403
+      right (PostgreSQL): 500
+  GET /api/v1/utility/settings | utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility settings | /error
+      left  (MongoDB):    "Service provider account not configured"
+      right (PostgreSQL): "Failed to load settings"
+  GET /api/v1/utility/settings/email | utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility email settings | /(http status)
+      left  (MongoDB):    403
+      right (PostgreSQL): 500
+  GET /api/v1/utility/settings/email | utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility email settings | /error
+      left  (MongoDB):    "Service provider account not configured"
+      right (PostgreSQL): "Failed to fetch email settings"
+  GET /api/v1/utility/settings/sms | utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility SMS settings | /(http status)
+      left  (MongoDB):    403
+      right (PostgreSQL): 500
+  GET /api/v1/utility/settings/sms | utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility SMS settings | /error
+      left  (MongoDB):    "Service provider account not configured"
+      right (PostgreSQL): "Failed to fetch SMS settings"
+  GET /api/v1/utility/settings/whatsapp | utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility WhatsApp settings | /(http status)
+      left  (MongoDB):    403
+      right (PostgreSQL): 500
+  GET /api/v1/utility/settings/whatsapp | utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility WhatsApp settings | /error
+      left  (MongoDB):    "Service provider account not configured"
+      right (PostgreSQL): "Failed to fetch WhatsApp settings"
+  GET /api/v1/utility/settings/pdf | utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility PDF settings | /(http status)
+      left  (MongoDB):    403
+      right (PostgreSQL): 500
+  GET /api/v1/utility/settings/pdf | utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility PDF settings | /error
+      left  (MongoDB):    "Service provider account not configured"
+      right (PostgreSQL): "Failed to fetch PDF settings"
+  GET /api/v1/utility/settings/pdf/context | utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility PDF context | /(http status)
+      left  (MongoDB):    403
+      right (PostgreSQL): 500
+  GET /api/v1/utility/settings/pdf/context | utility principal (ADMIN ahmed@gmail.com carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user): utility PDF context | /error
+      left  (MongoDB):    "Service provider account not configured"
+      right (PostgreSQL): "Failed to fetch PDF context"
+
+expected to differ: 0, from C:\dev\m2-set-wt\apps\api\scripts\m2\expected-differences-settings.json
+  class as declared     GET /api/v1/global/settings/email-templates /data/templates/(order): 1 member(s) - listPlatformEmailTemplates orders by [{ type: asc }, { isActive: desc }, { createdAt: asc }] (services/integration/platform-email-template.service.ts:229). MongoDB stores the enum as its STRING and sorts it lexically: CREDENTIALS before WELCOME. PostgreSQL stores it as a native enum and sorts it in DECLARATION order, and both schema.prisma and schema.postgres.prisma declare `enum PlatformEmailTemplateType { WELCOME CREDENTIALS }` (read back from m2_settings_pg: enum_range = {WELCOME,CREDENTIALS}): WELCOME before CREDENTIALS. Both templates are isActive, so type alone decides, and the unfiltered list comes back reversed. A FROZEN-RESPONSE CHANGE (ADR-018) the migration introduces, not fixed here (product source is out of this lane's scope). The members themselves, compared after sorting by resolved identity, are IDENTICAL field for field (name, type, subject, htmlBody, isDefault, isActive, createdAt, updatedAt); the two type-filtered requests hold one template each and have no order to differ. Not money.
+  CLASS MOVED           GET /api/v1/global/settings/export /exportDate: 1 member(s) recorded, 1 found; membersSha recorded e406a6ba0dea82ee…, found 59981a754301eb8d…
+  CLASS MOVED           GET /api/v1/global/settings/health /data/memory/arrayBuffers: 1 member(s) recorded, 1 found; membersSha recorded 9962600901d079fb…, found 451a8f3ca53835a3…
+  CLASS MOVED           GET /api/v1/global/settings/health /data/memory/external: 1 member(s) recorded, 1 found; membersSha recorded 10f29c7f11eb1bbc…, found d382920cb093a712…
+  CLASS MOVED           GET /api/v1/global/settings/health /data/memory/heapTotal: 1 member(s) recorded, 1 found; membersSha recorded 898854838aab5000…, found 3a2585af80cdea27…
+  CLASS MOVED           GET /api/v1/global/settings/health /data/memory/heapUsed: 1 member(s) recorded, 1 found; membersSha recorded ff491158b1bfe344…, found 824ea74720a929af…
+  CLASS MOVED           GET /api/v1/global/settings/health /data/memory/rss: 1 member(s) recorded, 1 found; membersSha recorded 900acf2f751268ce…, found 5a6d824b965ff031…
+  CLASS MOVED           GET /api/v1/global/settings/health /data/timestamp: 1 member(s) recorded, 1 found; membersSha recorded 98a16be0ecd8d209…, found 217042b171aab2e1…
+  CLASS MOVED           GET /api/v1/global/settings/health /data/uptime: 1 member(s) recorded, 1 found; membersSha recorded 14c502d25e841b91…, found edf0cfd91d9c9d66…
+  class as declared     GET /api/v1/utility/settings /(http status): 1 member(s) - All six handlers call resolveUtilityContext FIRST (controller/utility/utility.helpers.ts:114), whose prisma.user.findFirst selects `utilityCompanyIds`. On PostgreSQL that column does not exist - ADR-055 / ticket 18 turned User.utilityCompanyIds into the join table user_utility_company - so the PostgreSQL client rejects the query before it reaches the database (PrismaClientValidationError: Unknown field `utilityCompanyIds` for select statement on model `User`, harness-postgres log), the handler catches it and answers 500 with its own message. The MongoDB side runs the query, finds no UTILITY_ADMIN user with this id, and answers 403 `Service provider account not configured`. The 500 does not depend on the fixture: the select is rejected before any row is read, so it would answer 500 for a real UTILITY_ADMIN too. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here. Because these routes 500 on PostgreSQL before any settings table is read, NO utility settings body was compared on this run - and under this fixture none could have been, because the source holds no UTILITY_ADMIN user. Not money.
+  class as declared     GET /api/v1/utility/settings /error: 1 member(s) - All six handlers call resolveUtilityContext FIRST (controller/utility/utility.helpers.ts:114), whose prisma.user.findFirst selects `utilityCompanyIds`. On PostgreSQL that column does not exist - ADR-055 / ticket 18 turned User.utilityCompanyIds into the join table user_utility_company - so the PostgreSQL client rejects the query before it reaches the database (PrismaClientValidationError: Unknown field `utilityCompanyIds` for select statement on model `User`, harness-postgres log), the handler catches it and answers 500 with its own message. The MongoDB side runs the query, finds no UTILITY_ADMIN user with this id, and answers 403 `Service provider account not configured`. The 500 does not depend on the fixture: the select is rejected before any row is read, so it would answer 500 for a real UTILITY_ADMIN too. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here. Because these routes 500 on PostgreSQL before any settings table is read, NO utility settings body was compared on this run - and under this fixture none could have been, because the source holds no UTILITY_ADMIN user. Not money.
+  class as declared     GET /api/v1/utility/settings/email /(http status): 1 member(s) - All six handlers call resolveUtilityContext FIRST (controller/utility/utility.helpers.ts:114), whose prisma.user.findFirst selects `utilityCompanyIds`. On PostgreSQL that column does not exist - ADR-055 / ticket 18 turned User.utilityCompanyIds into the join table user_utility_company - so the PostgreSQL client rejects the query before it reaches the database (PrismaClientValidationError: Unknown field `utilityCompanyIds` for select statement on model `User`, harness-postgres log), the handler catches it and answers 500 with its own message. The MongoDB side runs the query, finds no UTILITY_ADMIN user with this id, and answers 403 `Service provider account not configured`. The 500 does not depend on the fixture: the select is rejected before any row is read, so it would answer 500 for a real UTILITY_ADMIN too. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here. Because these routes 500 on PostgreSQL before any settings table is read, NO utility settings body was compared on this run - and under this fixture none could have been, because the source holds no UTILITY_ADMIN user. Not money.
+  class as declared     GET /api/v1/utility/settings/email /error: 1 member(s) - All six handlers call resolveUtilityContext FIRST (controller/utility/utility.helpers.ts:114), whose prisma.user.findFirst selects `utilityCompanyIds`. On PostgreSQL that column does not exist - ADR-055 / ticket 18 turned User.utilityCompanyIds into the join table user_utility_company - so the PostgreSQL client rejects the query before it reaches the database (PrismaClientValidationError: Unknown field `utilityCompanyIds` for select statement on model `User`, harness-postgres log), the handler catches it and answers 500 with its own message. The MongoDB side runs the query, finds no UTILITY_ADMIN user with this id, and answers 403 `Service provider account not configured`. The 500 does not depend on the fixture: the select is rejected before any row is read, so it would answer 500 for a real UTILITY_ADMIN too. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here. Because these routes 500 on PostgreSQL before any settings table is read, NO utility settings body was compared on this run - and under this fixture none could have been, because the source holds no UTILITY_ADMIN user. Not money.
+  class as declared     GET /api/v1/utility/settings/pdf /(http status): 1 member(s) - All six handlers call resolveUtilityContext FIRST (controller/utility/utility.helpers.ts:114), whose prisma.user.findFirst selects `utilityCompanyIds`. On PostgreSQL that column does not exist - ADR-055 / ticket 18 turned User.utilityCompanyIds into the join table user_utility_company - so the PostgreSQL client rejects the query before it reaches the database (PrismaClientValidationError: Unknown field `utilityCompanyIds` for select statement on model `User`, harness-postgres log), the handler catches it and answers 500 with its own message. The MongoDB side runs the query, finds no UTILITY_ADMIN user with this id, and answers 403 `Service provider account not configured`. The 500 does not depend on the fixture: the select is rejected before any row is read, so it would answer 500 for a real UTILITY_ADMIN too. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here. Because these routes 500 on PostgreSQL before any settings table is read, NO utility settings body was compared on this run - and under this fixture none could have been, because the source holds no UTILITY_ADMIN user. Not money.
+  class as declared     GET /api/v1/utility/settings/pdf /error: 1 member(s) - All six handlers call resolveUtilityContext FIRST (controller/utility/utility.helpers.ts:114), whose prisma.user.findFirst selects `utilityCompanyIds`. On PostgreSQL that column does not exist - ADR-055 / ticket 18 turned User.utilityCompanyIds into the join table user_utility_company - so the PostgreSQL client rejects the query before it reaches the database (PrismaClientValidationError: Unknown field `utilityCompanyIds` for select statement on model `User`, harness-postgres log), the handler catches it and answers 500 with its own message. The MongoDB side runs the query, finds no UTILITY_ADMIN user with this id, and answers 403 `Service provider account not configured`. The 500 does not depend on the fixture: the select is rejected before any row is read, so it would answer 500 for a real UTILITY_ADMIN too. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here. Because these routes 500 on PostgreSQL before any settings table is read, NO utility settings body was compared on this run - and under this fixture none could have been, because the source holds no UTILITY_ADMIN user. Not money.
+  class as declared     GET /api/v1/utility/settings/pdf/context /(http status): 1 member(s) - All six handlers call resolveUtilityContext FIRST (controller/utility/utility.helpers.ts:114), whose prisma.user.findFirst selects `utilityCompanyIds`. On PostgreSQL that column does not exist - ADR-055 / ticket 18 turned User.utilityCompanyIds into the join table user_utility_company - so the PostgreSQL client rejects the query before it reaches the database (PrismaClientValidationError: Unknown field `utilityCompanyIds` for select statement on model `User`, harness-postgres log), the handler catches it and answers 500 with its own message. The MongoDB side runs the query, finds no UTILITY_ADMIN user with this id, and answers 403 `Service provider account not configured`. The 500 does not depend on the fixture: the select is rejected before any row is read, so it would answer 500 for a real UTILITY_ADMIN too. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here. Because these routes 500 on PostgreSQL before any settings table is read, NO utility settings body was compared on this run - and under this fixture none could have been, because the source holds no UTILITY_ADMIN user. Not money.
+  class as declared     GET /api/v1/utility/settings/pdf/context /error: 1 member(s) - All six handlers call resolveUtilityContext FIRST (controller/utility/utility.helpers.ts:114), whose prisma.user.findFirst selects `utilityCompanyIds`. On PostgreSQL that column does not exist - ADR-055 / ticket 18 turned User.utilityCompanyIds into the join table user_utility_company - so the PostgreSQL client rejects the query before it reaches the database (PrismaClientValidationError: Unknown field `utilityCompanyIds` for select statement on model `User`, harness-postgres log), the handler catches it and answers 500 with its own message. The MongoDB side runs the query, finds no UTILITY_ADMIN user with this id, and answers 403 `Service provider account not configured`. The 500 does not depend on the fixture: the select is rejected before any row is read, so it would answer 500 for a real UTILITY_ADMIN too. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here. Because these routes 500 on PostgreSQL before any settings table is read, NO utility settings body was compared on this run - and under this fixture none could have been, because the source holds no UTILITY_ADMIN user. Not money.
+  class as declared     GET /api/v1/utility/settings/sms /(http status): 1 member(s) - All six handlers call resolveUtilityContext FIRST (controller/utility/utility.helpers.ts:114), whose prisma.user.findFirst selects `utilityCompanyIds`. On PostgreSQL that column does not exist - ADR-055 / ticket 18 turned User.utilityCompanyIds into the join table user_utility_company - so the PostgreSQL client rejects the query before it reaches the database (PrismaClientValidationError: Unknown field `utilityCompanyIds` for select statement on model `User`, harness-postgres log), the handler catches it and answers 500 with its own message. The MongoDB side runs the query, finds no UTILITY_ADMIN user with this id, and answers 403 `Service provider account not configured`. The 500 does not depend on the fixture: the select is rejected before any row is read, so it would answer 500 for a real UTILITY_ADMIN too. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here. Because these routes 500 on PostgreSQL before any settings table is read, NO utility settings body was compared on this run - and under this fixture none could have been, because the source holds no UTILITY_ADMIN user. Not money.
+  class as declared     GET /api/v1/utility/settings/sms /error: 1 member(s) - All six handlers call resolveUtilityContext FIRST (controller/utility/utility.helpers.ts:114), whose prisma.user.findFirst selects `utilityCompanyIds`. On PostgreSQL that column does not exist - ADR-055 / ticket 18 turned User.utilityCompanyIds into the join table user_utility_company - so the PostgreSQL client rejects the query before it reaches the database (PrismaClientValidationError: Unknown field `utilityCompanyIds` for select statement on model `User`, harness-postgres log), the handler catches it and answers 500 with its own message. The MongoDB side runs the query, finds no UTILITY_ADMIN user with this id, and answers 403 `Service provider account not configured`. The 500 does not depend on the fixture: the select is rejected before any row is read, so it would answer 500 for a real UTILITY_ADMIN too. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here. Because these routes 500 on PostgreSQL before any settings table is read, NO utility settings body was compared on this run - and under this fixture none could have been, because the source holds no UTILITY_ADMIN user. Not money.
+  class as declared     GET /api/v1/utility/settings/whatsapp /(http status): 1 member(s) - All six handlers call resolveUtilityContext FIRST (controller/utility/utility.helpers.ts:114), whose prisma.user.findFirst selects `utilityCompanyIds`. On PostgreSQL that column does not exist - ADR-055 / ticket 18 turned User.utilityCompanyIds into the join table user_utility_company - so the PostgreSQL client rejects the query before it reaches the database (PrismaClientValidationError: Unknown field `utilityCompanyIds` for select statement on model `User`, harness-postgres log), the handler catches it and answers 500 with its own message. The MongoDB side runs the query, finds no UTILITY_ADMIN user with this id, and answers 403 `Service provider account not configured`. The 500 does not depend on the fixture: the select is rejected before any row is read, so it would answer 500 for a real UTILITY_ADMIN too. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here. Because these routes 500 on PostgreSQL before any settings table is read, NO utility settings body was compared on this run - and under this fixture none could have been, because the source holds no UTILITY_ADMIN user. Not money.
+  class as declared     GET /api/v1/utility/settings/whatsapp /error: 1 member(s) - All six handlers call resolveUtilityContext FIRST (controller/utility/utility.helpers.ts:114), whose prisma.user.findFirst selects `utilityCompanyIds`. On PostgreSQL that column does not exist - ADR-055 / ticket 18 turned User.utilityCompanyIds into the join table user_utility_company - so the PostgreSQL client rejects the query before it reaches the database (PrismaClientValidationError: Unknown field `utilityCompanyIds` for select statement on model `User`, harness-postgres log), the handler catches it and answers 500 with its own message. The MongoDB side runs the query, finds no UTILITY_ADMIN user with this id, and answers 403 `Service provider account not configured`. The 500 does not depend on the fixture: the select is rejected before any row is read, so it would answer 500 for a real UTILITY_ADMIN too. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here. Because these routes 500 on PostgreSQL before any settings table is read, NO utility settings body was compared on this run - and under this fixture none could have been, because the source holds no UTILITY_ADMIN user. Not money.
+
+A DECLARED CLASS HAS MOVED - its membership or its content is not what was recorded:
+  GET /api/v1/global/settings/export /exportDate
+      recorded 1 member(s), membersSha e406a6ba0dea82eeda6df05bec5ad4a79fad55d00f2a5e3108af182b2b2bc01f
+      found    1 member(s), membersSha 59981a754301eb8d99d93b578ff04cd3626438bd3c294e1a4ac453b60d8a458d
+  GET /api/v1/global/settings/health /data/memory/arrayBuffers
+      recorded 1 member(s), membersSha 9962600901d079fba11c7aa75c867a7892bab86d16c64f13fc2abac6ed2fea2a
+      found    1 member(s), membersSha 451a8f3ca53835a3cea3bc1d8d75afe6c357cfacde861d489a719e991f71a7f8
+  GET /api/v1/global/settings/health /data/memory/external
+      recorded 1 member(s), membersSha 10f29c7f11eb1bbc5abd556a4092f1df67fa22114a720e00b47d4cf55c9b7586
+      found    1 member(s), membersSha d382920cb093a712d251741a6b26e0649d9e09f985040473f25aa8b19dca7cdf
+  GET /api/v1/global/settings/health /data/memory/heapTotal
+      recorded 1 member(s), membersSha 898854838aab500011c5041bcfdab117a41740afcd46f84b1a66b03c9d0458d8
+      found    1 member(s), membersSha 3a2585af80cdea27b0339b87cf8cfba7d091df7a63d54d83978ff1acb728585d
+  GET /api/v1/global/settings/health /data/memory/heapUsed
+      recorded 1 member(s), membersSha ff491158b1bfe344c6fb32c88ddfea460df2b28ccad2658184a20f44ce07cd0d
+      found    1 member(s), membersSha 824ea74720a929afd985bc0155b47edbb5e66d9d700fd000517eeceba8bd92de
+  GET /api/v1/global/settings/health /data/memory/rss
+      recorded 1 member(s), membersSha 900acf2f751268ce5fecc7f89bddb239e012e3cd20100e1828763cc453cdd685
+      found    1 member(s), membersSha 5a6d824b965ff03146bdf9d0cc83a107ac089093f23eaf575c6c92945dd840aa
+  GET /api/v1/global/settings/health /data/timestamp
+      recorded 1 member(s), membersSha 98a16be0ecd8d209768b785947b5ae69e7247c253079d7273e99667a9ab3609d
+      found    1 member(s), membersSha 217042b171aab2e1d53c858ff6c6460cbba7b77a92cedaa1ed75eb11141fdeb8
+  GET /api/v1/global/settings/health /data/uptime
+      recorded 1 member(s), membersSha 14c502d25e841b9122e073e4a0d3d64102457a7d3fd851c7da41f75b703a472c
+      found    1 member(s), membersSha edf0cfd91d9c9d662a862cefd1534238983851549b12d1d94af9224e1298831f
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (0 undeclared, 0 stale, 0 changed, 0 unhashed, 8 class(es) moved, 0 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)
