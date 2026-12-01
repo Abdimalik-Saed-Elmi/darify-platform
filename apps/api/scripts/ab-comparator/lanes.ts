@@ -29,6 +29,7 @@
 import { MONEY_POINTERS, NORMALISATION_RULES, type NormalisationRule } from "./normalisation";
 import { CORE_MANAGER_RULES } from "./rules-core-manager";
 import { SETTINGS_RULES } from "./rules-m2-settings";
+import { INVENTORY_RULES, INVENTORY_MONEY_POINTERS } from "./rules-m2-inventory";
 
 /** The principal a request is made as, in MONGODB ids. run.ts resolves each per side. */
 export type Principal = {
@@ -464,8 +465,7 @@ const m2CoreManager: Lane = {
 //     the handler's own lookup is what answers. What these six routes compare is THE REFUSAL.
 //
 // Every :id is taken from the MongoDB side's own platform_email_templates rows.
-// =============================================================================================
-const m2Settings: Lane = {
+// ======================================================================================const m2Settings: Lane = {
   name: "m2-settings",
   fixtureModels: ["Company", "User", "UnitType", "Building", "Unit", "Ownership", "PlatformIntegrationSettings", "PlatformEmailTemplate"],
   mongoCollections: { PlatformEmailTemplate: "platform_email_templates" },
@@ -511,11 +511,101 @@ const m2Settings: Lane = {
     u("/settings/whatsapp", "utility WhatsApp settings", refusal);
     u("/settings/pdf", "utility PDF settings", refusal);
     u("/settings/pdf/context", "utility PDF context", refusal);
+=======
+// m2-inventory - THE 18 READ ROUTES OF admin/inventory AND manager/inventory.
+//
+// One router (Inventory.Routes.ts) mounted under two scopes. Every path parameter is taken from the
+// MongoDB side's OWN rows: every InventoryCategory and every InventoryItem the fixture holds, each
+// asked about through the admin AND through every manager. The managers are the fixture's own, each
+// carrying the Buildings his own active StaffAssignments give him, so `requireManagerScope` admits
+// the request on its real terms rather than an empty one. Inventory reads are company-scoped, so
+// the manager's answer is expected to equal the admin's; it is asked anyway, because the scope
+// middleware sits in front of it and a scope that resolved differently would show here.
+// =============================================================================================
+const m2Inventory: Lane = {
+  name: "m2-inventory",
+  fixtureModels: [
+    "Company",
+    "User",
+    "UnitType",
+    "Building",
+    "Unit",
+    "StaffAssignment",
+    "MaintenanceRequest",
+    "Account",
+    "AccountTransaction",
+    "OwnerLedgerTransaction",
+    "UnitOfMeasure",
+    "Supplier",
+    "InventoryCategory",
+    "InventoryItem",
+    "SaleProductCategory",
+    "SaleProduct",
+    "StockBatch",
+    "InventoryUsage",
+    "InventoryStockReceipt",
+    "StockAdjustment",
+    "StockBatchDraw",
+  ],
+  rules: INVENTORY_RULES,
+  moneyPointers: { ...MONEY_POINTERS, ...INVENTORY_MONEY_POINTERS },
+  plan: async (ctx) => {
+    const out: LogicalRequest[] = [];
+    const users = await ctx.db.collection("User").find({}).sort({ email: 1 }).toArray();
+    const assignments = await ctx.db.collection("StaffAssignment").find({}).sort({ _id: 1 }).toArray();
+    const categories = await ctx.db.collection("InventoryCategory").find({}).sort({ _id: 1 }).toArray();
+    const items = await ctx.db.collection("InventoryItem").find({}).sort({ _id: 1 }).toArray();
+
+    const principals: Array<{ prefix: string; who: string; as: Principal }> = [];
+    const admin = users.find((u) => u.role === "ADMIN" && !u.isDeleted);
+    if (!admin) throw new Error("m2-inventory: the fixture holds no ADMIN user, so the admin routes have no real principal");
+    principals.push({ prefix: "/api/v1/admin/inventory", who: `admin ${String(admin.email)}`, as: { userMongoId: id(admin._id), role: "ADMIN" } });
+    for (const m of users.filter((u) => u.role === "MANAGER" && !u.isDeleted)) {
+      const mine = assignments
+        .filter((a) => id(a.userId) === id(m._id) && a.isActive !== false && a.isDeleted !== true)
+        .map((a) => id(a.buildingId));
+      if (!mine.length) continue;
+      principals.push({ prefix: "/api/v1/manager/inventory", who: `manager ${String(m.email)} (${mine.length} building(s))`, as: { userMongoId: id(m._id), role: "MANAGER", buildingMongoIds: mine } });
+    }
+
+    for (const { prefix, who, as } of principals) {
+      const add = (route: string, name: string, template: string, reason: string) =>
+        out.push({ route: `${prefix}${route}`, name: `${who}: ${name}`, template: `${prefix}${template}`, reason, as });
+
+      add("/categories", "categories", "/categories", "The category list: name order, with each category's item count.");
+      add("/categories", "categories incl. inactive", "/categories?includeInactive=true", "The same list with the isDeleted/isActive filter switched off.");
+      add("/categories", "categories search", "/categories?search=pl", "A case-insensitive `contains` on name: a filter the database translates.");
+      for (const c of categories) {
+        add("/categories/:categoryId", `category ${String(c.name)}`, `/categories/{InventoryCategory:${id(c._id)}}`, "Every category in the fixture, one request each.");
+      }
+
+      add("/items", "items", "/items", "The item list with stock statuses and the summary; ensureStockSetup runs first.");
+      add("/items", "items by quantity desc", "/items?sortBy=quantityOnHand&sortOrder=desc", "A database-translated orderBy on a QUANTITY Float.");
+      add("/items", "items low stock", "/items?lowStock=true", "The in-memory low-stock filter over the same rows.");
+      add("/items", "items paged", "/items?skip=1&take=1", "Paging over the in-memory list.");
+      add("/items", "items search", "/items?search=pipe", "A case-insensitive OR of `contains` across name, location and notes.");
+      for (const c of categories) {
+        add("/items", `items in category ${String(c.name)}`, `/items?categoryId={InventoryCategory:${id(c._id)}}`, "The category filter, with the category id resolved per side.");
+      }
+      add("/items/low-stock", "low-stock items", "/items/low-stock", "Active items at or below their minimum, with the shortfall.");
+      add("/items/export", "export CSV", "/items/export", "The CSV file: compared as its text, byte for byte up to the comparator's 2000-character capture.");
+      add("/items/export", "export CSV low stock", "/items/export?lowStock=true", "The CSV with the low-stock filter.");
+
+      for (const it of items) {
+        const iid = id(it._id);
+        const nm = String(it.name);
+        add("/items/:itemId", `item ${nm}`, `/items/{InventoryItem:${iid}}`, "The single-item read, with its suppliers and stock summary.");
+        add("/items/:itemId/batches", `batches of ${nm}`, `/items/{InventoryItem:${iid}}/batches`, "MONEY: the item's Stock Batches with their costs, compared exactly.");
+        add("/items/:itemId/history", `history of ${nm}`, `/items/{InventoryItem:${iid}}/history`, "The stock movement history, merged and ordered across receipts, usages and adjustments.");
+        add("/items/:itemId/usages", `usages of ${nm}`, `/items/{InventoryItem:${iid}}/usages`, "MONEY: usage rows ordered by usedAt desc, with totalCost compared exactly.");
+        add("/items/:itemId/usages", `usages of ${nm}, paged`, `/items/{InventoryItem:${iid}}/usages?skip=1&take=1`, "The same read with database skip/take.");
+      }
+    }
     return out;
   },
 };
 
-export const LANES: Record<string, Lane> = { m1c, "m2-core-manager": m2CoreManager, "m2-settings": m2Settings };
+export const LANES: Record<string, Lane> = { m1c, "m2-core-manager": m2CoreManager, "m2-settings": m2Settings, "m2-inventory": m2Inventory };
 
 export function laneOrDie(name: string): Lane {
   const lane = LANES[name];
