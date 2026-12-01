@@ -87,8 +87,29 @@ export type Judgement = {
 };
 
 /*
- * `*` matches any run of characters. `#` matches any run of characters CONTAINING NO `/`, which is
- * one JSON-pointer segment; nothing else is special.
+ * `*` matches any run of characters. `#` matches ONE ARRAY INDEX - a run of digits containing no
+ * `/`; nothing else is special.
+ *
+ * `#` WAS NARROWED FROM "one segment" TO "one INDEX" BY m2-core-admin (56cb9943), AND THIS LANE
+ * TOOK IT, because it is the second half of the same defect. `#` is only ever written by `--record`,
+ * and only ever in place of the `[]` that normalisePointer puts where it replaced `/\d+/` - so `#`
+ * has always stood for an array index and digits is what it always meant. Matching any segment it
+ * still over-claimed, just more quietly: the comparator synthesises an array-length difference at
+ * the pointer `<prefix>/length` (run.ts, "array length"), and a one-segment `#` matched the literal
+ * word `length`. In that lane the class for `/data/<index>/leases/<index>` swallowed the whole of
+ * the separate class for `/data/<index>/leases/length` - 20 members claiming 40 - and the class for
+ * `/data/events/<index>` swallowed `/data/events/length` - 62 claiming 93. Two classes reported
+ * MOVED on unchanged data.
+ *
+ * WHY m2-accounting TOOK IT RATHER THAN LEFT IT. This lane's reports are arrays of arrays: a trial
+ * balance is lines inside accounts, an account history is lines inside a period, a journal entry is
+ * lines inside an entry. Every one of those produces both `<prefix>/<index>/<field>` differences
+ * and a `<prefix>/length` one, so a class over the first would have swallowed the second and the
+ * membership counts the declaration is judged by would have been wrong by construction.
+ *
+ * It is a TIGHTENING, so no pattern that matched before stops matching unless it was matching
+ * something that was never an index: `#` in every recorded file sits only where `[]` stood.
+ * scripts/m2/prove-key-matches.ts holds the cases, including the two this narrowing exists for.
  *
  * WHY `#` EXISTS (M2, 25 November 2026) - a defect this cost a run to find. `--record` wrote an
  * array index as the WIDE wildcard, so the class for the six Building ids of
@@ -108,7 +129,7 @@ export function keyMatches(pattern: string, key: string): boolean {
   const rx = new RegExp(
     `^${pattern
       .split("*")
-      .map((wide) => wide.split("#").map(escape).join("[^/]*"))
+      .map((wide) => wide.split("#").map(escape).join("[0-9]+"))
       .join(".*")}$`,
   );
   return rx.test(key);

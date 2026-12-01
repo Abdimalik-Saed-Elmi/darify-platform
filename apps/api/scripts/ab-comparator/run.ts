@@ -55,6 +55,13 @@ const flag = (name: string) => (argv.find((a) => a.startsWith(`--${name}=`)) || 
 const EXPECTED_PATH = flag("expected") || path.join(__dirname, "expected-differences.json");
 const REPORT_PATH = flag("report") || null;
 const RECORD = argv.includes("--record");
+/*
+ * `--dump-bodies=<dir>` (taken from M2 worker `m2-financial-manager`, where it was built and proved):
+ * writes BOTH SIDES' RESPONSE BODY for every comparison, as fetched and before any mask, one file per
+ * request. scripts/m2/derive-money-pointers.mjs derives the money map from exactly the bodies the
+ * judged run compared. Absent, nothing is written and the run is the run it was.
+ */
+const DUMP_BODIES = flag("dump-bodies") || null;
 
 const MONGO_BASE = process.env.AB_MONGO_BASE || "http://127.0.0.1:4601";
 const POSTGRES_BASE = process.env.AB_POSTGRES_BASE || "http://127.0.0.1:4602";
@@ -164,11 +171,54 @@ function resolveTemplate(template: string, side: Side): string | { unresolved: s
   return unresolved ? { unresolved } : url;
 }
 
+/**
+ * A CSV body as `{ header, rows }`, each row an object keyed by the header. RFC 4180 quoting: a
+ * field in double quotes may hold commas, newlines and doubled quotes. A row with more or fewer
+ * fields than the header keeps them under `(column N)` / is left short, so a malformed line is a
+ * visible difference rather than a silent realignment. Every value stays a STRING: nothing is
+ * coerced, so `1.50` and `1.5` are different, as they are in the file a person downloads.
+ */
+function parseCsv(text: string): { header: string[]; rows: Array<Record<string, string>> } {
+  const records: string[][] = [];
+  let field = "";
+  let record: string[] = [];
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (ch === '"') quoted = false;
+      else field += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ",") {
+      record.push(field);
+      field = "";
+    } else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      record.push(field);
+      field = "";
+      records.push(record);
+      record = [];
+    } else field += ch;
+  }
+  if (field !== "" || record.length) {
+    record.push(field);
+    records.push(record);
+  }
+  const header = records.shift() ?? [];
+  const rows = records
+    .filter((r) => !(r.length === 1 && r[0] === ""))
+    .map((r) => Object.fromEntries(r.map((v, i) => [header[i] ?? `(column ${i + 1})`, v])));
+  return { header, rows };
+}
+
 // ---------------------------------------------------------------------------------------------
 // The comparison. Status and body, by JSON pointer, with the declared rules and nothing else.
 // There is no epsilon anywhere in this file.
 // ---------------------------------------------------------------------------------------------
-type RawDifference = { pointer: string; left: unknown; right: unknown; kind: string; money?: string };
+type RawDifference ={ pointer: string; left: unknown; right: unknown; kind: string; money?: string };
 
 class Comparison {
   readonly differences: RawDifference[] = [];
@@ -185,7 +235,15 @@ class Comparison {
   }
 
   private add(pointer: string, left: unknown, right: unknown, kind: string) {
-    const money = MONEY_POINTERS[normalisePointer(pointer)];
+    /*
+     * M2 worker `m2-admin-reports`: a money pointer may be keyed `<route> <pointer>`, looked up
+     * BEFORE the bare pointer. A report group is where one pointer means two things - `/data/total`
+     * is a sum of money on one report and a count of rows on another - and a map keyed by pointer
+     * alone has to call both money or both not. No lane before this one writes a route-keyed entry,
+     * so every earlier lane's tagging is unmoved.
+     */
+    const np = normalisePointer(pointer);
+    const money = MONEY_POINTERS[`${this.route} ${np}`] ?? MONEY_POINTERS[np];
     this.differences.push({ pointer, left, right, kind, ...(money ? { money } : {}) });
   }
 
@@ -197,13 +255,31 @@ class Comparison {
         if (left !== right) this.add(pointer, left, right, "id present on one side only");
         return;
       }
+      // M2 (m2-pos): a PREFIXED id, "<TAG>:<id>". See `prefixed` in normalisation.ts.
+      if (rule.prefixed) {
+        const lm = /^([A-Z_]+):(.+)$/.exec(String(left));
+        const rm = /^([A-Z_]+):(.+)$/.exec(String(right));
+        if (!lm || !rm) {
+          this.add(pointer, left, right, "declared a prefixed id (<TAG>:<id>) and at least one side is not of that shape");
+          return;
+        }
+        if (lm[1] !== rm[1]) {
+          this.add(pointer, left, right, "THE TWO PREFIXED IDS CARRY DIFFERENT TAGS");
+          return;
+        }
+        left = lm[2];
+        right = rm[2];
+      }
       const resolved = this.ids.byPostgresId.get(String(right));
       if (!resolved) {
         this.add(pointer, left, right, `UNRESOLVED: the PostgreSQL id ${String(right)} has no legacy_id in the fixture, so WHICH record it is cannot be established`);
         return;
       }
-      if (resolved.model !== rule.model)
-        this.add(pointer, left, right, `the PostgreSQL id resolves to a ${resolved.model}, and this field is declared to be a ${rule.model}`);
+      // M2 (m2-accounting): `model` may be a LIST, for a polymorphic id pointer. See the rule's
+      // own declaration in normalisation.ts. A single string behaves exactly as it always did.
+      const declaredModels = Array.isArray(rule.model) ? rule.model : [rule.model];
+      if (!declaredModels.includes(resolved.model))
+        this.add(pointer, left, right, `the PostgreSQL id resolves to a ${resolved.model}, and this field is declared to be ${declaredModels.length === 1 ? `a ${declaredModels[0]}` : `one of ${declaredModels.join(" | ")}`}`);
       else if (resolved.mongoId !== String(left))
         this.add(pointer, left, `${String(right)} (legacy_id ${resolved.mongoId})`, "THE TWO IDS DENOTE DIFFERENT RECORDS");
       return;
@@ -258,6 +334,55 @@ class Comparison {
     if (typeof left === "number" && typeof right === "number" && Number.isNaN(left) && Number.isNaN(right)) return;
     this.add(pointer, left, right, typeof left === typeof right ? "value" : `type (${typeof left} vs ${typeof right})`);
   }
+}
+
+
+/*
+ * THE VOLATILE MASKS, applied to BOTH SIDES before anything is compared. See `mask-volatile` in
+ * normalisation.ts for why it exists and what keeps it honest. `[]` in a pointer means every index
+ * of that array. The rule is recorded as USED only when it actually replaced something, so a mask
+ * whose volatility has gone fails the run as a stale rule.
+ */
+const MASK = "(masked: volatile — see mask-volatile in normalisation.ts)";
+function applyVolatileMasks(route: string, bodies: unknown[]): Set<string> {
+  const used = new Set<string>();
+  for (const rule of NORMALISATION_RULES) {
+    if (rule.kind !== "mask-volatile" || rule.route !== route) continue;
+    // MONEY IS NEVER MASKED (added when this rule landed on main, 1 Dec 2026). A mask erases any
+    // difference at its pointer, and the rule's honesty rests on the value differing only between
+    // two clocks. A money value that differs between two reads of the SAME side is a product
+    // fault the comparator must redden on, so a mask aimed at a money pointer is refused loudly
+    // rather than applied.
+    const moneyTag = MONEY_POINTERS[`${rule.route} ${rule.pointer}`] ?? MONEY_POINTERS[rule.pointer];
+    if (moneyTag) {
+      throw new Error(
+        `mask-volatile on a money pointer (${rule.route} ${rule.pointer}, money: ${moneyTag}): ` +
+          "money is never normalised; a volatile money value is a product fault, not a clock.",
+      );
+    }
+    const segments = rule.pointer.split("/").filter(Boolean);
+    const set = (node: unknown, at: number): boolean => {
+      if (node === null || typeof node !== "object") return false;
+      const key = segments[at];
+      if (key === "[]") {
+        if (!Array.isArray(node)) return false;
+        let hit = false;
+        for (const el of node) if (set(el, at + 1)) hit = true;
+        return hit;
+      }
+      const obj = node as Record<string, unknown>;
+      if (at === segments.length - 1) {
+        if (!(key in obj)) return false;
+        obj[key] = MASK;
+        return true;
+      }
+      return key in obj ? set(obj[key], at + 1) : false;
+    };
+    let hit = false;
+    for (const body of bodies) if (set(body, 0)) hit = true;
+    if (hit) used.add(ruleKey(rule));
+  }
+  return used;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -415,11 +540,36 @@ async function main() {
       try {
         body = JSON.parse(text);
       } catch {
-        body = { "(unparseable body)": text.slice(0, 2000) };
+        /*
+         * M2 worker `m2-admin-reports`: A CSV BODY IS COMPARED AS ROWS, NOT AS PROSE. The SMS export
+         * (`GET /admin/reports/communication/sms-export`) streams `text/csv`, and its first column
+         * is each message's id. As one unparseable string the two sides differed on every non-empty
+         * export and the difference could only be DECLARED - an id the comparator had no pointer to
+         * resolve - which sends a route to a reviewer for a difference that is there by
+         * construction. Parsed, the id is `/(csv)/rows/[]/id` and is resolved through legacy_id
+         * like any other id, so a wrong record is still a difference and the rest is compared
+         * field by field. Only a response whose Content-Type says csv is parsed; anything else
+         * that is not JSON stays the string it was, so no earlier lane's comparison moves.
+         */
+        const contentType = res.headers.get("content-type") || "";
+        body = /\bcsv\b/i.test(contentType) ? { "(csv)": parseCsv(text) } : { "(unparseable body)": text.slice(0, 2000) };
       }
       return { status: res.status, body };
     };
     const [l, r] = await Promise.all([fetchSide(sides.left, leftUrl, leftHeaders), fetchSide(sides.right, rightUrl, rightHeaders)]);
+
+    if (DUMP_BODIES) {
+      fs.mkdirSync(DUMP_BODIES, { recursive: true });
+      const safe = `${perRequest.length + 1}`.padStart(4, "0") + "-" + request.route.replace(/[^A-Za-z0-9]+/g, "_").slice(0, 80);
+      fs.writeFileSync(
+        path.join(DUMP_BODIES, `${safe}.json`),
+        JSON.stringify({ route: request.route, name: request.name, left: { url: leftUrl, status: l.status, body: l.body }, right: { url: rightUrl, status: r.status, body: r.body } }, null, 1) + String.fromCharCode(10),
+      );
+    }
+
+    // The volatile masks first: a field that differs between two reads of the SAME side cannot be
+    // compared between two databases, and a declaration pinned by content could never hold it.
+    for (const used of applyVolatileMasks(request.route, [l.body, r.body])) rulesUsed.add(used);
 
     const comparison = new Comparison(ids, request.route);
     if (l.status !== r.status) comparison.differences.push({ pointer: "/(http status)", left: l.status, right: r.status, kind: "HTTP status" });

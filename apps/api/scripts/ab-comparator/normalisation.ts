@@ -24,7 +24,26 @@
  */
 
 export type NormalisationRule =
-  | { kind: "resolve-id"; route: string; pointer: string; model: string; reason: string }
+  /*
+   * `model` is ONE model name, or a LIST of them for a POLYMORPHIC id pointer (m2-accounting,
+   * 25 Nov 2026). The list exists because of one real pointer and is not a convenience: the ledger
+   * account history's `/data/parties/rows/[]/id` is a Tenant on Tenant Receivable and a USER on
+   * Owner Receivable - the same pointer, two kinds, decided by which account is being read. A
+   * single-model rule reddens on every row of the other kind, so the only honest alternatives were
+   * a list or 25 declared differences on a money route. The check is unchanged in meaning: the
+   * PostgreSQL id must resolve to one of the declared models AND its legacy_id must be the MongoDB
+   * side's value, so a wrong record is still caught. Every rule M1c wrote names a single string and
+   * behaves exactly as it did.
+   */
+  /*
+   * M2 worker m2-pos added `prefixed`. The stock history gives each row a TEXT id built from a tag
+   * and a record id - "SALE:<PosSaleLineItem id>", "OPENING:<StockBatch id>" - so the id is inside
+   * a string and a plain resolve-id calls every row a different record. With `prefixed: true` both
+   * sides must be "<TAG>:<id>": THE TAGS ARE COMPARED EXACTLY and the id after the first colon is
+   * resolved through legacy_id like any other. A value of any other shape is a difference. Omitted,
+   * the rule behaves exactly as it did, so no earlier lane moves.
+   */
+  | { kind: "resolve-id"; route: string; pointer: string; model: string | string[]; reason: string; prefixed?: true }
   /*
    * M2 added `reportOrder`, and the distinction it draws is the point of it. Sorting an array by
    * resolved identity answers "are these the same records?" and loses "are they in the same order?".
@@ -37,7 +56,33 @@ export type NormalisationRule =
    * behaves exactly as it did for M1c, whose 142 are therefore unmoved.
    */
   | { kind: "sort-array"; route: string; pointer: string; by: string; reason: string; reportOrder?: true }
-  | { kind: "ordered-array"; route: string; pointer: string; reason: string };
+  | { kind: "ordered-array"; route: string; pointer: string; reason: string }
+  /*
+   * `mask-volatile` (m2-accounting, 25 Nov 2026): the value at this pointer is REPLACED ON BOTH
+   * SIDES, before anything is compared, with one constant string.
+   *
+   * IT EXISTS FOR ONE MEASURED REASON AND IS THE NARROWEST ANSWER TO IT. `GET
+   * /admin/accounting/reports/health-check` puts `checkedAt` - the moment the check ran - in its
+   * own body. Three consecutive requests to the SAME side returned three different bodies (3,212
+   * bytes each, three different digests, differing at `/data/checkedAt` alone), so the declaration
+   * this comparator pins by content could never hold: the gate would have failed on its own clock,
+   * every run, and a gate that cannot answer the same way twice is the fault this project has spent
+   * a week naming. The owner named this exact shape at 09:50 - "once it was `Date.now()` plus
+   * `Math.random()`, a dice roll the mask now covers" - and the golden master already carries a
+   * mask for it.
+   *
+   * WHAT KEEPS IT HONEST, because a mask is the one rule kind that can hide a real difference:
+   *   - it is applied to BOTH SIDES with the SAME constant, so it can only ever remove a
+   *     difference that existed between two clocks, never one between two databases;
+   *   - it is declared per route AND per pointer, never per field name, so masking `checkedAt` on
+   *     the health check does not mask anything called `checkedAt` anywhere else;
+   *   - a mask that matched NOTHING in a whole run fails the run, exactly like every other rule
+   *     here, so a mask left behind after the volatility is gone is a stale declaration and loud;
+   *   - the REASON has to say WHY the value is volatile, which is the thing a reviewer judges. A
+   *     field that merely DIFFERS is not volatile: volatile means it differs between two reads of
+   *     the SAME side, and that is a measurement, not an opinion.
+   */
+  | { kind: "mask-volatile"; route: string; pointer: string; reason: string };
 
 /*
  * A RULE IS KEYED BY ROUTE AND FIELD, not by field alone, and the comparator's first run is why.
