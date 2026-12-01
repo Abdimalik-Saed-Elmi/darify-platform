@@ -292,6 +292,8 @@ class Comparison {
         // Sorted by the RESOLVED identity, so sorting cannot paper over a wrong member.
         const keyOf = (side: "left" | "right") => (el: unknown) => {
           const raw = el && typeof el === "object" ? (el as Record<string, unknown>)[rule.by] : el;
+          // `byValue`: the key is a VALUE (an enum, say), compared literally on both sides - never an id.
+          if (rule.byValue) return String(raw);
           if (side === "right") return this.ids.byPostgresId.get(String(raw))?.mongoId ?? `UNRESOLVED:${String(raw)}`;
           return String(raw);
         };

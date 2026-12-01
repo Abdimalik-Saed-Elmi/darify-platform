@@ -1,0 +1,6 @@
+47 resolve-id rule(s); 5 (route, pointer) group(s) are NOT id spellings and stay differences:
+  /api/v1/tenant/invoices/:invoiceId /data/utilityCharges/[]/amount  (12, value)
+  /api/v1/tenant/invoices/:invoiceId /data/utilityCharges/[]/currentReading  (12, type (object vs number)/type (number vs object))
+  /api/v1/tenant/invoices/:invoiceId /data/utilityCharges/[]/previousReading  (12, type (object vs number)/type (number vs object))
+  /api/v1/tenant/invoices/:invoiceId /data/utilityCharges/[]/type  (12, value)
+  /api/v1/tenant/invoices/:invoiceId /data/utilityCharges/[]/unitsUsed  (12, type (object vs number)/type (number vs object))

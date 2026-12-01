@@ -31,6 +31,7 @@ import { CORE_MANAGER_RULES } from "./rules-core-manager";
 import { m2Leases } from "./lane-m2-leases";
 import { m2TenancyPeople } from "./lane-m2-tenancy-people";
 import { m2UtilityBilling } from "./lane-m2-utility-billing";
+import { m2OwnerTenantFinancials } from "./lane-m2-owner-tenant-financials";
 import { SETTINGS_RULES } from "./rules-m2-settings";
 import { m2Associations } from "./lane-m2-associations";
 import { INVENTORY_RULES, INVENTORY_MONEY_POINTERS } from "./rules-m2-inventory";
@@ -614,7 +615,7 @@ const m2Settings: Lane = {
   },
 };
 
-export const LANES: Record<string, Lane> = { m1c, "m2-core-manager": m2CoreManager, "m2-settings": m2Settings, "m2-associations": m2Associations, "m2-inventory": m2Inventory, "m2-leases": m2Leases, "m2-tenancy-people": m2TenancyPeople, "m2-utility-billing": m2UtilityBilling };
+export const LANES: Record<string, Lane> = { m1c, "m2-core-manager": m2CoreManager, "m2-settings": m2Settings, "m2-associations": m2Associations, "m2-inventory": m2Inventory, "m2-leases": m2Leases, "m2-tenancy-people": m2TenancyPeople, "m2-utility-billing": m2UtilityBilling, "m2-owner-tenant-financials": m2OwnerTenantFinancials };
 
 export function laneOrDie(name: string): Lane {
   const lane = LANES[name];

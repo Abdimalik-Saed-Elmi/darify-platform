@@ -1,0 +1,16 @@
+route summary of comparator-report-run1.json (verdict PASS)
+routes compared: 11 of 11; requests: 124; coverage.unplanned=[] coverage.foreign=[]
+money-tagged differences: 0; money.comparedExactly=true money.epsilonUsed=false
+no request answered 5xx on either side; every request status-agrees
+
+/api/v1/tenant/invoices                                        requests=  3 statuses(mongo/postgres)={"200/200":3} declared-differences=0  ON DATA; identical
+/api/v1/tenant/invoices/:invoiceId                             requests= 15 statuses(mongo/postgres)={"200/200":9,"404/404":6} declared-differences=6  ON DATA; 1 declared class (order), 6 members
+/api/v1/tenant/payments                                        requests=  3 statuses(mongo/postgres)={"200/200":3} declared-differences=0  ON DATA; identical
+/api/v1/tenant/invoices/:invoiceId/waafi-status/:referenceId   requests=  3 statuses(mongo/postgres)={"404/404":3} declared-differences=0  EMPTY PREMISE (0 WaafiPayTransaction rows): 404/404 compared; differences predicted, not measured
+/api/v1/property-owner/owner-invoices                          requests= 14 statuses(mongo/postgres)={"200/200":14} declared-differences=0  ON DATA; identical
+/api/v1/property-owner/owner-invoices/:ownerInvoiceId          requests= 33 statuses(mongo/postgres)={"200/200":19,"404/404":14} declared-differences=0  ON DATA; identical
+/api/v1/property-owner/owner-invoice-payments                  requests=  7 statuses(mongo/postgres)={"200/200":7} declared-differences=0  ON DATA; identical
+/api/v1/property-owner/owner-invoice-payments/:paymentId       requests= 22 statuses(mongo/postgres)={"200/200":8,"404/404":14} declared-differences=0  ON DATA; identical
+/api/v1/property-owner/financials                              requests=  7 statuses(mongo/postgres)={"200/200":7} declared-differences=0  ON DATA; identical
+/api/v1/property-owner/pdf-context                             requests=  7 statuses(mongo/postgres)={"200/200":7} declared-differences=0  PARTLY EMPTY PREMISE (0 CompanyPdfSettings rows): defaults + the Company row compared; stored-settings arm not measured
+/api/v1/manager/financials                                     requests= 10 statuses(mongo/postgres)={"200/200":10} declared-differences=0  ON DATA; identical

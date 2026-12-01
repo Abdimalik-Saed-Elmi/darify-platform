@@ -55,7 +55,14 @@ export type NormalisationRule =
    * by RESOLVED identity, which then has to be declared like any other difference. Omitted, the rule
    * behaves exactly as it did for M1c, whose 142 are therefore unmoved.
    */
-  | { kind: "sort-array"; route: string; pointer: string; by: string; reason: string; reportOrder?: true }
+  /*
+   * M2 (m2-owner-tenant-financials) added `byValue`: the sort key is a VALUE both sides carry
+   * literally (an enum such as UtilityType on an array that selects no id), so it is compared as a
+   * string on both sides instead of being resolved through legacy_id. Every member is still compared
+   * element-for-element after the sort, the key field included, so a wrong member is still a
+   * difference. Omitted, the rule behaves exactly as it did, so no earlier lane moves.
+   */
+  | { kind: "sort-array"; route: string; pointer: string; by: string; reason: string; reportOrder?: true; byValue?: true }
   | { kind: "ordered-array"; route: string; pointer: string; reason: string }
   /*
    * `mask-volatile` (m2-accounting, 25 Nov 2026): the value at this pointer is REPLACED ON BOTH

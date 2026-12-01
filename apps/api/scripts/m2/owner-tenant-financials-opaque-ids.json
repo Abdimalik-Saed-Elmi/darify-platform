@@ -1,0 +1,56 @@
+{
+  "note": "M2 m2-owner-tenant-financials (ticket 48): every id column of this lane's model set that NO relation backs, declared BY HAND (fixture-lane.ts refuses an undeclared one). A model name = translated to that model's PostgreSQL id; null = outside the fixture, nulled and counted; '(not a reference to a row)' = carried unchanged; '(any row of the fixture, by its id)' = polymorphic. Measured on the lane copy m2_otf_src before declaring: Ownership.personId set on 48 of 48 (so Person is LOADED, not nulled) and Ownership.companyId on 48 of 48; UtilityCharge companyId/unitId/leaseId/tenantId/utilityCompanyId on 175 of 175, createdById on 172 of 175; OwnerInvoice.createdById 19 of 19, cancelledById 0 of 19; OwnerInvoiceLine unitTypeId and buildingId 118 of 118; OwnerInvoicePayment.ownerLedgerTransactionId 2 of 8, cancelledById 0 of 8; OwnerLedgerTransaction.referenceId 172 of 178 (FINANCIAL_PAYMENT 168, OWNER_INVOICE_PAYMENT 2, EXPENSE 1, SUPPLY_USAGE 1 - the last is outside the fixture and carried unchanged); Expense.cancelledById 0 of 20; PmBuildingAttachment.companyId 2 of 2. CompanyWaafiPaySettings, WaafiPayTransaction and CompanyPdfSettings hold 0 rows, so their declarations translate nothing. Precedents: m2-tenancy-people (Person, Ownership, PmBuildingAttachment, OwnerLedgerTransaction), m2-leases (Tenant, Building, Unit, FinancialPayment, LeaseTenant derived), m2-utility-billing (renamed parentCompanyId).",
+  "columns": {
+    "Building.propertyId": null,
+    "Building.addressId": null,
+    "Unit.propertyId": null,
+    "Tenant.nationalId": "(not a reference to a row)",
+    "Tenant.personId": "Person",
+    "FinancialPayment.cancelledById": "User",
+    "CompanyPdfSettings.pdfTaxId": "(not a reference to a row)",
+    "Person.companyId": "Company",
+    "Person.userId": "User",
+    "Person.nationalId": "(not a reference to a row)",
+    "Ownership.personId": "Person",
+    "CompanyWaafiPaySettings.apiUserId": "(not a reference to a row)",
+    "CompanyWaafiPaySettings.defaultAccountId": "Account",
+    "CompanyWaafiPaySettings.updatedByUserId": "User",
+    "PmBuildingAttachment.companyId": "Company",
+    "PmBuildingAttachment.buildingId": "Building",
+    "PmBuildingAttachment.attachedByUserId": "User",
+    "PmBuildingAttachment.detachedByUserId": "User",
+    "UtilityCharge.companyId": "Company",
+    "UtilityCharge.unitId": "Unit",
+    "UtilityCharge.leaseId": "Lease",
+    "UtilityCharge.tenantId": "Tenant",
+    "UtilityCharge.utilityCompanyId": "UtilityCompany",
+    "UtilityCharge.createdById": "User",
+    "WaafiPayTransaction.referenceId": "(not a reference to a row)",
+    "WaafiPayTransaction.waafiRequestId": "(not a reference to a row)",
+    "WaafiPayTransaction.invoiceId": "Invoice",
+    "WaafiPayTransaction.tenantId": "Tenant",
+    "WaafiPayTransaction.financialPaymentId": "FinancialPayment",
+    "WaafiPayTransaction.initiatedByUserId": "User",
+    "OwnerInvoice.cancelledById": "User",
+    "OwnerInvoice.createdById": "User",
+    "OwnerInvoiceLine.unitTypeId": "UnitType",
+    "OwnerInvoiceLine.buildingId": "Building",
+    "OwnerInvoicePayment.ownerLedgerTransactionId": "OwnerLedgerTransaction",
+    "OwnerInvoicePayment.cancelledById": "User",
+    "OwnerLedgerTransaction.referenceId": "(any row of the fixture, by its id)",
+    "Expense.cancelledById": "User",
+    "Ownership.companyId": "Company"
+  },
+  "renamed": {
+    "UtilityCompany.companyId": "parentCompanyId",
+    "UtilityCustomer.companyId": "parentCompanyId",
+    "UtilityBill.companyId": "parentCompanyId"
+  },
+  "derived": {
+    "LeaseTenant.companyId": {
+      "viaField": "leaseId",
+      "parentModel": "Lease",
+      "parentColumn": "companyId"
+    }
+  }
+}

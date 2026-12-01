@@ -36,7 +36,9 @@ const REPORT = (process.argv.find((a) => a.startsWith('--report=')) || '').slice
 const DECLARED_PATH = (process.argv.find((a) => a.startsWith('--declared=')) || '').slice('--declared='.length);
 const DECLARED = DECLARED_PATH ? JSON.parse(fs.readFileSync(DECLARED_PATH, 'utf8')).declared : [];
 // The money-bearing models of this lane: the association area, the books, Cash & Bank.
-const MODELS = [
+// M2_MONEY_TABLE_MODELS (comma-separated) lets another lane name its own model set (m2-owner-tenant-financials
+// passes its whole AB_FIXTURE_MODELS); unset, the list below is used and m2-associations is unmoved.
+const MODELS = process.env.M2_MONEY_TABLE_MODELS ? process.env.M2_MONEY_TABLE_MODELS.split(',').map((s) => s.trim()).filter(Boolean) : [
   'AssocBudget', 'AssocBudgetMonth', 'LevyRun', 'Levy', 'AssocLevyExclusion', 'LevyPayment', 'LevyAllocation',
   'LevyReopening', 'AssocReconciliation', 'ParticipationQuota', 'Account', 'AccountTransaction', 'JournalEntry', 'JournalLine', 'LedgerAccount',
 ];
