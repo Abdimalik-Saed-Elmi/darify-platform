@@ -1,0 +1,44 @@
+  as expected  SUKAAN_DB unset (the default, and the only thing any existing caller does)
+      expected provider=mongodb postgresClientLoaded=false
+      the live connection answered {"provider":"mongodb","postgresClientLoaded":false}
+  as expected  SUKAAN_DB=postgres
+      expected provider=postgresql postgresClientLoaded=true
+      the live connection answered {"provider":"postgresql","postgresClientLoaded":true}
+  as expected  SUKAAN_DB=postgress (a typo must fall back to the default, never to the other database)
+      expected provider=mongodb postgresClientLoaded=false
+      the live connection answered {"provider":"mongodb","postgresClientLoaded":false}
+
+{
+  "verdict": "PASS",
+  "cases": [
+    {
+      "name": "SUKAAN_DB unset (the default, and the only thing any existing caller does)",
+      "expected": "mongodb",
+      "got": {
+        "provider": "mongodb",
+        "postgresClientLoaded": false
+      },
+      "ok": true
+    },
+    {
+      "name": "SUKAAN_DB=postgres",
+      "expected": "postgresql",
+      "got": {
+        "provider": "postgresql",
+        "postgresClientLoaded": true
+      },
+      "ok": true
+    },
+    {
+      "name": "SUKAAN_DB=postgress (a typo must fall back to the default, never to the other database)",
+      "expected": "mongodb",
+      "got": {
+        "provider": "mongodb",
+        "postgresClientLoaded": false
+      },
+      "ok": true
+    }
+  ]
+}
+
+prove-default-client-unmoved: PASS

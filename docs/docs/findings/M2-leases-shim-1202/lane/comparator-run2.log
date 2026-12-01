@@ -1,0 +1,34 @@
+left  (MongoDB side):    http://127.0.0.1:4731  provider=mongodb database=m2_leases_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4732  provider=postgresql database=m2_leases_pg server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 38 registrations on each side, 14 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 User=14 Building=4 UnitType=4 Unit=48 StaffAssignment=3 Tenant=32 Lease=33 LeaseTenant=33 RentSchedule=397 Account=4 PaymentMethod=3 Invoice=93 FinancialPayment=90 Document=3 (equal on both sides)
+
+lane: m2-leases, 711 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 14
+  read routes a request plan reached:              14
+  (reached by more than one plan, reported not hidden) /api/v1/admin/leases (5 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/leases/:leaseId (33 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/leases/:leaseId/documents (33 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/leases/:leaseId/lease-tenants (33 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/leases/:leaseId/schedules (33 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/leases (10 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/leases/:leaseId (66 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/leases/:leaseId/documents (66 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/leases/:leaseId/lease-tenants (66 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/leases/:leaseId/schedules (66 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/tenant/leases (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/tenant/leases/:leaseId (99 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/tenant/leases/:leaseId/payments (99 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/tenant/leases/:leaseId/schedules (99 plans)
+
+711 comparisons, 0 difference(s), reported by name and content:
+
+
+expected to differ: 0, from C:\dev\m2-shim-wt\apps\api\scripts\m2\expected-differences-leases.json
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: PASS (0 difference(s), every one declared by name AND content)
+exit code: 0  (the report's verdict field says PASS; the two channels agree by construction and the gate asserts it)
