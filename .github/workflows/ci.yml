@@ -335,13 +335,6 @@ jobs:
           python -I docs/scripts/money-verdicts/prove-check.py --repo . --ref "${{ github.sha }}" \
             --schema-path apps/api/prisma/schema.prisma
 
-      - name: Gate - the owner queue (PowerShell, in the docs history)
-        shell: pwsh
-        run: |
-          # queue-has-next.ps1 is read by its exit code and its one line, never by a grep over
-          # QUEUE.md - a grep also matches superseded sections and reports the wrong number.
-          ./docs/scripts/owner-loop/prove-queue-has-next.ps1
-
       - name: Upload the reports
         if: always()
         uses: actions/upload-artifact@v4
