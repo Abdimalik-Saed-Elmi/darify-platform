@@ -1,9 +1,9 @@
 # M2 lane `m2-utility-billing` (ticket 47): 15 read routes, 1 December 2026
 
-**Verdict: PASS, twice, stable, but only because differences are declared. 9 of the 15 routes answer 500 on PostgreSQL.**
+**Verdict: PASS, twice, stable, but only because differences are declared. 11 of the 15 routes answer 500 on PostgreSQL.**
 Both comparator reports say `"verdict": "PASS"` and both runs exited 0. `retake-verdict.log` records "report verdict PASS and exit code 0 - the two channels agree" for runs 1 and 2, and the whole retake exited 0.
 
-A declared difference is not a pass. On **9 of the 15 routes the PostgreSQL side answers HTTP 500**, because the application code still names two fields the translated schema no longer has. Those 9 routes are compared and declared. They are **not working on PostgreSQL**, and a reviewer must read them that way.
+A declared difference is not a pass. On **11 of the 15 routes the PostgreSQL side answers HTTP 500** (4 from cause 1 + 7 from cause 2, matching `route-summary.txt` and `perRequest[].status` in both reports — an earlier draft of this README said 9, which was copied from nothing), because the application code still names two fields the translated schema no longer has. Those 11 routes are compared and declared. They are **not working on PostgreSQL**, they count as **UNREACHED** for coverage, and a reviewer must read them that way.
 
 ## The four numbers
 
@@ -12,10 +12,12 @@ A declared difference is not a pass. On **9 of the 15 routes the PostgreSQL side
 | routes compared | 15 of 15 | `route-summary.txt`; `comparator-report-run1.json` `coverage.unplanned = []`, `coverage.foreign = []` |
 | identical | 2 | `/tenant/utility-bills` and `/tenant/utility-bills/:billId` (both are empty or 404 answers; see the premises) |
 | declared to a reviewer | 13 | 35 classes, 180 differences, 3 causes in `expected-differences-utility-billing.json` |
-| of which PostgreSQL answers 500 | 9 | `route-summary.txt`: statuses `200/500`, `404/500`, `403/500` |
+| of which PostgreSQL answers 500 | 11 | `route-summary.txt`: statuses `200/500`, `404/500`, `403/500` — count the rows |
 | unreached | 0 | `coverage.unplanned = []` |
 
 There are 52 comparisons per run (`stability.txt`). Money: **0 money-tagged differences**, with `money.comparedExactly = true` and `money.epsilonUsed = false`. Every BulkUtilityBill and BulkUtilityBillPayment amount these routes return was equal on both sides: totalAmount, paidAmount, balance, buyingRate, suggestedTotal, payment amount, billBalanceAfter, and the owed/overdue/paidThisMonth summary. This covers 18 bills, 12 payments and 8 list variants.
+
+**That money claim reaches only the two bulk-bill routes.** On the four cause-1 routes the declaration sits at `/data`, so everything in the MongoDB body is excused without ever being tagged MONEY — UtilityCompany `fixedAmount`, `ratePerUnit` and `buyingRate`, and the context `providers[]` rate and margin, **were not compared at all**. They are proven only by the re-run after the port item closes the two causes.
 
 ## The three causes
 
