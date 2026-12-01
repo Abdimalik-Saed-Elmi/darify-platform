@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 
 /**
  * M2 FIXED (Tier 2). This file pinned known bug M2: one deposit settlement covering several unpaid
@@ -28,6 +28,20 @@ import { applyDepositSettlement } from "./deposit-settlement.service";
 
 const C = "c1";
 const day = (d: string) => new Date(`${d}T00:00:00Z`);
+
+/*
+ * THE WALL CLOCK IS PINNED TO THE FIXTURE'S YEAR. The seeded receipt is RCP-2026-00001 (a literal),
+ * while the numbering - and this file's own expectation - take the year from the wall clock. The
+ * two agree only while the real year is 2026: the 2027-pinned sweep of 1 Dec 2026 showed the new
+ * numbers starting at 00001 in a fresh RCP-2027 series, so this file would have gone red on
+ * 1 January 2027 on unchanged code. setSystemTime follows useFakeTimers so the pin takes effect
+ * even when a fake clock is already installed; only Date is faked.
+ */
+vi.useFakeTimers({ toFake: ["Date"] });
+vi.setSystemTime(new Date("2026-10-01T12:00:00Z"));
+afterAll(() => {
+  vi.useRealTimers();
+});
 
 describe("M2 FIXED (Tier 2): applyDepositSettlement receipt numbers", () => {
   it("a settlement covering two invoices gives each payment its own receipt number, above the existing ones", async () => {
