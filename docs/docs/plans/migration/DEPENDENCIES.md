@@ -255,3 +255,7 @@ The 121 remaining read routes at `origin/main` `071a2248`, as seven lane tickets
 ## Ticket 54 (added 1 Dec 2026, from PR #24 review)
 
 54 (the ObjectId-regex sweep) is **blocked by PR #24** - it consumes `src/utils/record-id.ts`, which that branch introduces. Nothing consumes 54 in turn, but every lane whose validators 400 on cuid() ids is quietly wrong until it lands.
+
+## Tickets 55-56 (added 1 Dec 2026, from PR #24 verification)
+
+55 (the ADR-018 response shim) has no blockers; it unblocks deleting the legacyId/companyId declarations across four lanes and keeps future lanes clean. 56 (the rule deriver refuses to shrink) has no blockers; nothing consumes it, but every lane using derive-resolve-id-rules.mjs is exposed until it lands.
