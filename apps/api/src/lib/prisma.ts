@@ -71,4 +71,19 @@ if (process.env.NODE_ENV !== 'production') {
   globalThis.__prisma = prisma;
 }
 
-export default prisma;
+/*
+ * TICKET 53: on PostgreSQL only, the three field names the schema translation changed
+ * (parentCompanyId, User.utilityCompanyIds, UtilityCompany.assignedBuildingIds) are translated at
+ * this seam, in lib/postgres-translated-fields.ts, so every caller - route, service, job - reads the
+ * translated schema without naming it. On MongoDB the export below is the very client built above,
+ * with no extension: `usePostgres` false short-circuits before either module is loaded.
+ */
+const exported: PrismaClient = usePostgres
+  ? (require('./postgres-translated-fields-extension').withTranslatedFields(
+      prisma,
+      require(require('path').join(__dirname, '..', '..', 'node_modules', '.prisma', 'client-postgres')).Prisma.dmmf
+        .datamodel.models,
+    ) as PrismaClient)
+  : prisma;
+
+export default exported;

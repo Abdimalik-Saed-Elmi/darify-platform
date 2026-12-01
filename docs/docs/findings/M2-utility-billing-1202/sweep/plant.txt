@@ -1,0 +1,6 @@
+plant landed: src/__ticket53_sweep_plant__.ts (7 lines, sha256 691231d18cf5), one new site per field
+[parentCompanyId] A 263 -> 264 (plant file: 1)   B 263 -> 264 (plant file: 1)
+[utilityCompanyIds] A 59 -> 60 (plant file: 1)   B 100 -> 101 (plant file: 1)
+[assignedBuildingIds] A 67 -> 68 (plant file: 1)   B 67 -> 68 (plant file: 1)
+plant removed; back to: parentCompanyId A=263 B=263  utilityCompanyIds A=59 B=100  assignedBuildingIds A=67 B=67  
+plant verdict exit 0

@@ -34,6 +34,10 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     // platform. Declared here rather than allowlisted - an undeclared kernel file is a map gap,
     // not a tolerated violation.
     "src/lib/db-provider.ts",
+    // Ticket 53: the PostgreSQL-only field translation prisma.ts applies to its own client - kernel
+    // for the same reason as db-provider.ts (prisma.ts imports them, and kernel may not read platform).
+    "src/lib/postgres-translated-fields.ts",
+    "src/lib/postgres-translated-fields-extension.ts",
     "src/lib/logger.ts",
     "src/utils/logger.ts",
     "src/utils/errors.ts",

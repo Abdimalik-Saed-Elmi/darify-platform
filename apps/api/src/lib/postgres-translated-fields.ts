@@ -1,0 +1,440 @@
+/*
+ * THE THREE FIELDS THE SCHEMA TRANSLATION RENAMED AND THE CALL SITES DID NOT (ticket 53).
+ *
+ * The application is typed against the MongoDB client (prisma/schema.prisma) and still names:
+ *   1. `parentCompanyId` on UtilityCompany, UtilityCustomer and UtilityBill - ADR-054 renamed it
+ *      `companyId` (column company_id) so the Company-scope guard keys on one column;
+ *   2. `User.utilityCompanyIds String[]` - ADR-055 / ticket 18 made it the join table
+ *      user_utility_company (relation `utilityCompanyLinks`);
+ *   3. `UtilityCompany.assignedBuildingIds String[]` - the join table utility_company_building
+ *      (relation `assignedBuildings`).
+ * On PostgreSQL the client refuses any query naming one of them ("Unknown field ... for select
+ * statement"), before any scope check runs, so every utility-portal route answered 500 for every
+ * principal - where MongoDB answers 403 or 200.
+ *
+ * THIS FILE TRANSLATES AT THE ONE SEAM EVERY READER GOES THROUGH: the PostgreSQL client that
+ * lib/prisma.ts builds. Routes, services, scheduled jobs, exports and webhooks all reach the
+ * database through that client, so none of them can bypass the translation, and no call site forks
+ * per provider. Arguments are rewritten from the MongoDB names to the translated schema's, and every
+ * row is rewritten back, so a caller sees exactly the shape it saw on MongoDB:
+ *   - `parentCompanyId` <-> `companyId` on the three models, in where / select / omit / orderBy /
+ *     distinct / by / data / aggregates and on every returned row, nested relations included;
+ *   - the two id arrays <-> their join tables: a filter (`has`, `hasSome`, `hasEvery`, `isEmpty`)
+ *     becomes a relation filter, a select becomes a nested select of the far key, a write (`[...]`,
+ *     `set`, `push`) becomes a nested write, and the rows come back carrying the array again. A row
+ *     read WITHOUT a select gets the array too, because MongoDB returns a scalar list by default.
+ *
+ * ON MONGODB NOTHING HERE RUNS. lib/prisma.ts applies this only on its PostgreSQL arm; its MongoDB
+ * arm is the same construction call as before, with no extension (pinned by
+ * postgres-translated-fields.test.ts).
+ *
+ * WHAT IS NOT BYTE-IDENTICAL, carried rather than hidden:
+ *   - ORDER of the two arrays. MongoDB returns insertion order; a join table has no ordinal (ticket
+ *     18 measured that both arrays are read and written as SETS). Ids are returned sorted, so the
+ *     order is at least deterministic. A response that serialises one of these arrays with two or
+ *     more members can differ in order only.
+ *   - DUPLICATES. A MongoDB array can hold the same id twice; a join table's primary key cannot. A
+ *     write is de-duplicated (first occurrence kept).
+ *   - A write of an array field through createMany / updateMany cannot be a nested write, and is
+ *     REFUSED with a named error rather than silently dropped. The sweep found no such call site.
+ *
+ * The table is CHECKED AGAINST THE SCHEMA when the translator is built: every translated name must
+ * exist on the PostgreSQL model and every legacy name must not, or construction throws.
+ */
+
+export interface DmmfField {
+  name: string;
+  kind: string;
+  type: string;
+  isList: boolean;
+}
+export interface DmmfModel {
+  name: string;
+  fields: readonly DmmfField[];
+}
+
+/** MongoDB name -> PostgreSQL name, per model. */
+export const RENAMED_SCALARS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  UtilityCompany: { parentCompanyId: "companyId" },
+  UtilityCustomer: { parentCompanyId: "companyId" },
+  UtilityBill: { parentCompanyId: "companyId" },
+};
+
+export interface LinkList {
+  /** The relation on the owning model that replaced the array. */
+  relation: string;
+  /** The far key on the join row: the id the array held. */
+  key: string;
+}
+/** MongoDB scalar-list name -> its join table, per model. */
+export const LINK_LISTS: Readonly<Record<string, Readonly<Record<string, LinkList>>>> = {
+  User: { utilityCompanyIds: { relation: "utilityCompanyLinks", key: "utilityCompanyId" } },
+  UtilityCompany: { assignedBuildingIds: { relation: "assignedBuildings", key: "buildingId" } },
+};
+
+/** Operations whose result is rows of the model (and so carry its default projection). */
+const ROW_OPERATIONS = new Set([
+  "findUnique",
+  "findUniqueOrThrow",
+  "findFirst",
+  "findFirstOrThrow",
+  "findMany",
+  "create",
+  "update",
+  "upsert",
+  "delete",
+]);
+const MANY_WRITES = new Set(["createMany", "updateMany", "createManyAndReturn", "updateManyAndReturn"]);
+const AGGREGATE_KEYS = new Set(["_count", "_min", "_max", "_sum", "_avg"]);
+
+type Obj = Record<string, unknown>;
+const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof Date);
+
+export class TranslatedFieldError extends Error {}
+
+export interface Translator {
+  args(model: string, operation: string, args: unknown): unknown;
+  result(model: string, operation: string, result: unknown): unknown;
+}
+
+export function buildTranslator(models: readonly DmmfModel[]): Translator {
+  const byName = new Map(models.map((m) => [m.name, m]));
+  const relationTarget = (model: string, field: string): { type: string; isList: boolean } | undefined => {
+    const f = byName.get(model)?.fields.find((x) => x.name === field);
+    return f && f.kind === "object" ? { type: f.type, isList: f.isList } : undefined;
+  };
+
+  // The table is checked against the schema, so it cannot silently go stale.
+  for (const [model, renames] of Object.entries(RENAMED_SCALARS)) {
+    const m = byName.get(model);
+    if (!m) throw new TranslatedFieldError(`postgres-translated-fields: no model ${model} in the PostgreSQL schema`);
+    for (const [legacy, now] of Object.entries(renames)) {
+      if (m.fields.some((f) => f.name === legacy)) {
+        throw new TranslatedFieldError(`postgres-translated-fields: ${model}.${legacy} still exists on PostgreSQL; the rename is stale`);
+      }
+      if (!m.fields.some((f) => f.name === now && f.kind === "scalar")) {
+        throw new TranslatedFieldError(`postgres-translated-fields: ${model}.${now} is not a scalar on PostgreSQL`);
+      }
+    }
+  }
+  for (const [model, lists] of Object.entries(LINK_LISTS)) {
+    const m = byName.get(model);
+    if (!m) throw new TranslatedFieldError(`postgres-translated-fields: no model ${model} in the PostgreSQL schema`);
+    for (const [legacy, link] of Object.entries(lists)) {
+      if (m.fields.some((f) => f.name === legacy)) {
+        throw new TranslatedFieldError(`postgres-translated-fields: ${model}.${legacy} still exists on PostgreSQL; the join is stale`);
+      }
+      const rel = relationTarget(model, link.relation);
+      if (!rel || !rel.isList) {
+        throw new TranslatedFieldError(`postgres-translated-fields: ${model}.${link.relation} is not a list relation on PostgreSQL`);
+      }
+      if (!byName.get(rel.type)?.fields.some((f) => f.name === link.key && f.kind === "scalar")) {
+        throw new TranslatedFieldError(`postgres-translated-fields: ${rel.type}.${link.key} is not a scalar on PostgreSQL`);
+      }
+    }
+  }
+
+  const renameOf = (model: string, key: string): string => RENAMED_SCALARS[model]?.[key] ?? key;
+  const linkOf = (model: string, key: string): LinkList | undefined => LINK_LISTS[model]?.[key];
+  const legacyOfRenamed = (model: string, key: string): string | undefined => {
+    const r = RENAMED_SCALARS[model];
+    if (!r) return undefined;
+    for (const [legacy, now] of Object.entries(r)) if (now === key) return legacy;
+    return undefined;
+  };
+  const legacyOfLink = (model: string, relation: string): [string, LinkList] | undefined => {
+    const l = LINK_LISTS[model];
+    if (!l) return undefined;
+    for (const [legacy, link] of Object.entries(l)) if (link.relation === relation) return [legacy, link];
+    return undefined;
+  };
+
+  /** Field-name maps such as `_sum: { parentCompanyId: true }` or `omit`. */
+  function renameKeys(model: string, o: unknown): unknown {
+    if (!isObj(o)) return o;
+    const out: Obj = {};
+    for (const [k, v] of Object.entries(o)) {
+      if (linkOf(model, k)) throw new TranslatedFieldError(`postgres-translated-fields: ${model}.${k} cannot be aggregated on PostgreSQL (it is a join table)`);
+      out[renameOf(model, k)] = v;
+    }
+    return out;
+  }
+
+  function linkFilter(model: string, key: string, link: LinkList, v: unknown): Obj {
+    if (!isObj(v)) throw new TranslatedFieldError(`postgres-translated-fields: unsupported filter on ${model}.${key}`);
+    const parts: Obj[] = [];
+    for (const [op, val] of Object.entries(v)) {
+      if (op === "has") parts.push({ [link.relation]: { some: { [link.key]: val } } });
+      else if (op === "hasSome") parts.push({ [link.relation]: { some: { [link.key]: { in: val } } } });
+      else if (op === "hasEvery") {
+        for (const id of (val as unknown[]) ?? []) parts.push({ [link.relation]: { some: { [link.key]: id } } });
+      } else if (op === "isEmpty") parts.push({ [link.relation]: val ? { none: {} } : { some: {} } });
+      else throw new TranslatedFieldError(`postgres-translated-fields: filter "${op}" on ${model}.${key} has no PostgreSQL translation`);
+    }
+    return parts.length === 1 ? parts[0] : { AND: parts };
+  }
+
+  function where(model: string, w: unknown): unknown {
+    if (!isObj(w)) return w;
+    const out: Obj = {};
+    const extraAnd: unknown[] = [];
+    for (const [k, v] of Object.entries(w)) {
+      if (k === "AND" || k === "OR" || k === "NOT") {
+        out[k] = Array.isArray(v) ? v.map((x) => where(model, x)) : where(model, v);
+        continue;
+      }
+      const link = linkOf(model, k);
+      if (link) {
+        extraAnd.push(linkFilter(model, k, link, v));
+        continue;
+      }
+      const rel = relationTarget(model, k);
+      if (rel && isObj(v)) {
+        const ops = ["some", "every", "none", "is", "isNot"];
+        if (Object.keys(v).some((x) => ops.includes(x))) {
+          const nv: Obj = {};
+          for (const [op, inner] of Object.entries(v)) nv[op] = ops.includes(op) ? where(rel.type, inner) : inner;
+          out[k] = nv;
+        } else out[k] = where(rel.type, v);
+        continue;
+      }
+      out[renameOf(model, k)] = v;
+    }
+    if (extraAnd.length) {
+      const prior = out.AND === undefined ? [] : Array.isArray(out.AND) ? out.AND : [out.AND];
+      out.AND = [...prior, ...extraAnd];
+    }
+    return out;
+  }
+
+  function orderBy(model: string, o: unknown): unknown {
+    if (Array.isArray(o)) return o.map((x) => orderBy(model, x));
+    if (!isObj(o)) return o;
+    const out: Obj = {};
+    for (const [k, v] of Object.entries(o)) {
+      if (linkOf(model, k)) throw new TranslatedFieldError(`postgres-translated-fields: cannot order by ${model}.${k} on PostgreSQL`);
+      const rel = relationTarget(model, k);
+      out[rel ? k : renameOf(model, k)] = rel && k !== "_count" ? orderBy(rel.type, v) : v;
+    }
+    return out;
+  }
+
+  /** The link includes a row of `model` needs when it is read with its default projection. */
+  function defaultLinkIncludes(model: string, omit: unknown): Obj {
+    const out: Obj = {};
+    for (const [legacy, link] of Object.entries(LINK_LISTS[model] ?? {})) {
+      if (isObj(omit) && omit[legacy] === true) continue;
+      out[link.relation] = { select: { [link.key]: true } };
+    }
+    return out;
+  }
+
+  /**
+   * One level of read arguments for `model`: where/select/include/omit/orderBy/cursor/distinct.
+   * `rowsReturned` is false for count/aggregate/groupBy-style levels, where no default projection
+   * applies.
+   */
+  function readArgs(model: string, a: Obj, rowsReturned: boolean): Obj {
+    const out: Obj = {};
+    for (const [k, v] of Object.entries(a)) {
+      if (k === "where" || k === "cursor" || k === "having") out[k] = where(model, v);
+      else if (k === "orderBy") out[k] = orderBy(model, v);
+      else if (k === "distinct") out[k] = Array.isArray(v) ? v.map((x) => renameOf(model, String(x))) : renameOf(model, String(v));
+      else if (k === "by") out[k] = Array.isArray(v) ? v.map((x) => renameOf(model, String(x))) : renameOf(model, String(v));
+      else if (k === "select") out[k] = select(model, v);
+      else if (k === "include") out[k] = include(model, v);
+      else if (k === "omit") {
+        const o: Obj = {};
+        for (const [f, flag] of Object.entries((v as Obj) ?? {})) {
+          if (linkOf(model, f)) continue; // a join is not loaded unless asked for: omitting it is the default
+          o[renameOf(model, f)] = flag;
+        }
+        out[k] = o;
+      } else if (AGGREGATE_KEYS.has(k)) out[k] = v === true ? v : renameKeys(model, v);
+      else out[k] = v;
+    }
+    if (rowsReturned && out.select === undefined) {
+      const extra = defaultLinkIncludes(model, a.omit);
+      if (Object.keys(extra).length) out.include = { ...((out.include as Obj) ?? {}), ...extra };
+    }
+    if (isObj(out.omit) && Object.keys(out.omit).length === 0) delete out.omit;
+    return out;
+  }
+
+  /** The value under a relation key of select/include: `true` or nested args. */
+  function nested(target: { type: string; isList: boolean }, v: unknown): unknown {
+    if (v === true) {
+      const extra = defaultLinkIncludes(target.type, undefined);
+      return Object.keys(extra).length ? { include: extra } : true;
+    }
+    if (isObj(v)) return readArgs(target.type, v, true);
+    return v;
+  }
+
+  function countSelect(model: string, v: unknown): unknown {
+    if (!isObj(v) || !isObj(v.select)) return v;
+    const sel: Obj = {};
+    for (const [rel, rv] of Object.entries(v.select)) {
+      const t = relationTarget(model, rel);
+      sel[rel] = t && isObj(rv) && rv.where !== undefined ? { ...rv, where: where(t.type, rv.where) } : rv;
+    }
+    return { ...v, select: sel };
+  }
+
+  function select(model: string, s: unknown): unknown {
+    if (!isObj(s)) return s;
+    const out: Obj = {};
+    for (const [k, v] of Object.entries(s)) {
+      if (k === "_count") {
+        out[k] = countSelect(model, v);
+        continue;
+      }
+      const link = linkOf(model, k);
+      if (link) {
+        if (v) out[link.relation] = { select: { [link.key]: true } };
+        continue;
+      }
+      const rel = relationTarget(model, k);
+      if (rel) out[k] = nested(rel, v);
+      else out[renameOf(model, k)] = v;
+    }
+    return out;
+  }
+
+  function include(model: string, s: unknown): unknown {
+    if (!isObj(s)) return s;
+    const out: Obj = {};
+    for (const [k, v] of Object.entries(s)) {
+      if (k === "_count") {
+        out[k] = countSelect(model, v);
+        continue;
+      }
+      const rel = relationTarget(model, k);
+      out[k] = rel ? nested(rel, v) : v;
+    }
+    return out;
+  }
+
+  const dedupe = (ids: unknown[]): unknown[] => [...new Set(ids)];
+  function linkWrite(model: string, key: string, link: LinkList, v: unknown, mode: "create" | "update"): Obj {
+    const rows = (ids: unknown[]) => dedupe(ids).map((id) => ({ [link.key]: id }));
+    if (Array.isArray(v)) return mode === "create" ? { create: rows(v) } : { deleteMany: {}, create: rows(v) };
+    if (isObj(v) && Array.isArray(v.set) && Object.keys(v).length === 1) {
+      return mode === "create" ? { create: rows(v.set) } : { deleteMany: {}, create: rows(v.set) };
+    }
+    if (isObj(v) && "push" in v && Object.keys(v).length === 1 && mode === "update") {
+      const ids = Array.isArray(v.push) ? v.push : [v.push];
+      return { createMany: { data: rows(ids), skipDuplicates: true } };
+    }
+    throw new TranslatedFieldError(`postgres-translated-fields: unsupported write to ${model}.${key}`);
+  }
+
+  function data(model: string, d: unknown, mode: "create" | "update"): unknown {
+    if (Array.isArray(d)) return d.map((x) => data(model, x, mode));
+    if (!isObj(d)) return d;
+    const out: Obj = {};
+    for (const [k, v] of Object.entries(d)) {
+      const link = linkOf(model, k);
+      if (link) {
+        out[link.relation] = linkWrite(model, k, link, v, mode);
+        continue;
+      }
+      const rel = relationTarget(model, k);
+      if (rel && isObj(v)) out[k] = nestedWrite(rel.type, v);
+      else out[renameOf(model, k)] = v;
+    }
+    return out;
+  }
+
+  function nestedWrite(model: string, w: Obj): Obj {
+    const out: Obj = {};
+    const each = (v: unknown, f: (x: Obj) => unknown) => (Array.isArray(v) ? v.map((x) => f(x as Obj)) : f(v as Obj));
+    for (const [op, v] of Object.entries(w)) {
+      if (op === "create") out[op] = data(model, v, "create");
+      else if (op === "createMany") {
+        manyWriteGuard(model, (v as Obj)?.data);
+        out[op] = { ...(v as Obj), data: data(model, (v as Obj).data, "create") };
+      } else if (op === "connectOrCreate") out[op] = each(v, (x) => ({ ...x, where: where(model, x.where), create: data(model, x.create, "create") }));
+      else if (op === "update") {
+        out[op] = each(v, (x) => (isObj(x) && "data" in x ? { ...x, where: where(model, x.where), data: data(model, x.data, "update") } : data(model, x, "update")));
+      } else if (op === "updateMany") {
+        out[op] = each(v, (x) => {
+          manyWriteGuard(model, x.data);
+          return { ...x, where: where(model, x.where), data: data(model, x.data, "update") };
+        });
+      } else if (op === "upsert") {
+        out[op] = each(v, (x) => ({ ...x, where: where(model, x.where), create: data(model, x.create, "create"), update: data(model, x.update, "update") }));
+      } else if (op === "connect" || op === "disconnect" || op === "set" || op === "delete" || op === "deleteMany") {
+        out[op] = typeof v === "boolean" ? v : each(v, (x) => where(model, x));
+      } else out[op] = v;
+    }
+    return out;
+  }
+
+  function manyWriteGuard(model: string, d: unknown): void {
+    for (const row of Array.isArray(d) ? d : [d]) {
+      if (!isObj(row)) continue;
+      for (const k of Object.keys(row)) {
+        if (linkOf(model, k)) {
+          throw new TranslatedFieldError(
+            `postgres-translated-fields: ${model}.${k} is a join table on PostgreSQL and cannot be written by a createMany/updateMany; write it per row`,
+          );
+        }
+      }
+    }
+  }
+
+  function args(model: string, operation: string, a: unknown): unknown {
+    if (!isObj(a)) {
+      return ROW_OPERATIONS.has(operation) && Object.keys(defaultLinkIncludes(model, undefined)).length
+        ? { include: defaultLinkIncludes(model, undefined) }
+        : a;
+    }
+    const rows = ROW_OPERATIONS.has(operation);
+    const out = readArgs(model, a, rows);
+    if (MANY_WRITES.has(operation)) manyWriteGuard(model, a.data);
+    if (a.data !== undefined) out.data = data(model, a.data, operation.startsWith("create") ? "create" : "update");
+    if (operation === "upsert") {
+      out.create = data(model, a.create, "create");
+      out.update = data(model, a.update, "update");
+    }
+    return out;
+  }
+
+  /** A row of `model` back into its MongoDB shape. */
+  function row(model: string, r: unknown): unknown {
+    if (Array.isArray(r)) return r.map((x) => row(model, x));
+    if (!isObj(r)) return r;
+    const out: Obj = {};
+    for (const [k, v] of Object.entries(r)) {
+      if (AGGREGATE_KEYS.has(k) && isObj(v)) {
+        const agg: Obj = {};
+        for (const [f, fv] of Object.entries(v)) agg[legacyOfRenamed(model, f) ?? f] = fv;
+        out[k] = agg;
+        continue;
+      }
+      const legacyLink = legacyOfLink(model, k);
+      if (legacyLink) {
+        const [legacy, link] = legacyLink;
+        out[legacy] = (Array.isArray(v) ? v : [])
+          .map((x) => (x as Obj)[link.key] as string)
+          .sort();
+        continue;
+      }
+      const rel = relationTarget(model, k);
+      if (rel) {
+        out[k] = row(rel.type, v);
+        continue;
+      }
+      out[legacyOfRenamed(model, k) ?? k] = v;
+    }
+    return out;
+  }
+
+  return {
+    args,
+    result(model: string, _operation: string, r: unknown): unknown {
+      return row(model, r);
+    },
+  };
+}
