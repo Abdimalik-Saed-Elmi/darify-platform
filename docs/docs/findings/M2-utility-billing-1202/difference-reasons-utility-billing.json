@@ -1,0 +1,29 @@
+{
+  "note": "THE DECLARED DIFFERENCE REASONS of M2 lane m2-utility-billing (ticket 47), RE-RUN 2 December 2026 after ticket 53 ported the three dead field reads. The two causes that were the PostgreSQL side answering 500 (parent-company-id-is-not-ported, utility-company-ids-is-not-ported; 6 route rules) are DELETED: neither occurs any more, and declare-differences.mjs fails a rule that matches no class. Two causes remain: the legacyId column reaching the body (unchanged, ticket 55) and a NEW one, enum order.",
+  "rules": [
+    {
+      "name": "legacy-id-reaches-the-response-body",
+      "route": "*",
+      "pointers": [
+        "*/legacyId"
+      ],
+      "reason": "THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map(\"legacy_id\")` is on every model of schema.postgres.prisma (ADR-055). listBulkUtilityBills and getBulkUtilityBill (bulk-utility-bill.service.ts:424,468) read BulkUtilityBill with `include` and no `select`, and the payments with `include`, so the new column appears on every BulkUtilityBill row of the list, on the single bill, and on each of its BulkUtilityBillPayments - on PostgreSQL only. m2-core-manager's and m2-leases' finding, unchanged, seen through one more router. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (a shared global omit naming it makes the MongoDB client refuse to construct); the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. Each value IS the MongoDB _id of the record it sits on, pinned by content. NEEDS A REVIEWER."
+    },
+    {
+      "name": "enum-order-is-declaration-order-on-postgresql",
+      "route": "/api/v1/admin/utility-companies",
+      "pointers": [
+        "/data/(order)"
+      ],
+      "reason": "POSTGRESQL ORDERS AN ENUM BY ITS DECLARATION, MONGODB BY THE STORED STRING - A NEW FINDING OF THE TICKET 53 RE-RUN, NOT ONE OF ITS THREE FIELDS, AND NOT CHANGED BY IT. Both handlers order EXPLICITLY by [{ type: \"asc\" }, { name: \"asc\" }] (UtilityCompanyController.ts:126; bulk-utility-bill.service.ts:359, the bulk-bill context), and `type` is the enum UtilityType, declared ELECTRICITY, WATER, WASTE in schema.postgres.prisma. MongoDB stores the enum as a string and sorts it lexically - ELECTRICITY, WASTE, WATER; PostgreSQL sorts an enum by declaration order - ELECTRICITY, WATER, WASTE. So the source's three in-house providers come back with Water and Waste Collection swapped. Only the ORDER differs: the sort-array rule (reportOrder) compares every member element-for-element against the SAME provider by resolved id, and every one - name, type, ratePerUnit, fixedAmount, buyingRate, supplier, and the context's sellingRate and margin - is identical. The request listing a single provider (type WATER) agrees in order trivially. Because the order is explicit, it is part of the answer ADR-018 freezes, so it is declared rather than sorted away. It is a defect class of the schema translation (10 non-test orderBy sites in src/ sort on a `type` field; which of them are enums is not measured here) and needs its own ticket. NEEDS A REVIEWER."
+    },
+    {
+      "name": "enum-order-is-declaration-order-on-postgresql",
+      "route": "/api/v1/admin/bulk-utility-bills/context",
+      "pointers": [
+        "/data/providers/(order)"
+      ],
+      "reason": "POSTGRESQL ORDERS AN ENUM BY ITS DECLARATION, MONGODB BY THE STORED STRING - A NEW FINDING OF THE TICKET 53 RE-RUN, NOT ONE OF ITS THREE FIELDS, AND NOT CHANGED BY IT. Both handlers order EXPLICITLY by [{ type: \"asc\" }, { name: \"asc\" }] (UtilityCompanyController.ts:126; bulk-utility-bill.service.ts:359, the bulk-bill context), and `type` is the enum UtilityType, declared ELECTRICITY, WATER, WASTE in schema.postgres.prisma. MongoDB stores the enum as a string and sorts it lexically - ELECTRICITY, WASTE, WATER; PostgreSQL sorts an enum by declaration order - ELECTRICITY, WATER, WASTE. So the source's three in-house providers come back with Water and Waste Collection swapped. Only the ORDER differs: the sort-array rule (reportOrder) compares every member element-for-element against the SAME provider by resolved id, and every one - name, type, ratePerUnit, fixedAmount, buyingRate, supplier, and the context's sellingRate and margin - is identical. The request listing a single provider (type WATER) agrees in order trivially. Because the order is explicit, it is part of the answer ADR-018 freezes, so it is declared rather than sorted away. It is a defect class of the schema translation (10 non-test orderBy sites in src/ sort on a `type` field; which of them are enums is not measured here) and needs its own ticket. NEEDS A REVIEWER."
+    }
+  ]
+}

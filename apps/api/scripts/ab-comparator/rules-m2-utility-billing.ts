@@ -3,7 +3,7 @@
  * A LIST, not a pattern, and an entry that matches nothing in a whole run FAILS the run.
  *
  * EMPTY ON THE FIRST RUN BY CONSTRUCTION, then filled ONLY with what this lane's own run produced
- * (27 rules, from the first undeclared run's 1260 differences; every one on a 200/200 bulk-bill route):
+ * (27 rules, from the first undeclared run's 1260 differences; every one on a 200/200 bulk-bill route; 13 more derived the same way on 2 December, ticket 53, plus 2 hand-written sort-array rules below):
  * `resolve-id` rules DERIVED by scripts/m2/derive-resolve-id-rules.mjs from the first undeclared run,
  * never written by hand (the m2-leases rule).
  *
@@ -40,6 +40,30 @@ export const UTILITY_BILLING_RULES: NormalisationRule[] = [
   { kind: "resolve-id", route: "/api/v1/admin/bulk-utility-bills", pointer: "/data/rows/[]/supplierId", model: "Supplier", reason: "90 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Supplier row the MongoDB side names." },
   { kind: "resolve-id", route: "/api/v1/admin/bulk-utility-bills", pointer: "/data/rows/[]/utilityCompany/id", model: "UtilityCompany", reason: "90 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UtilityCompany row the MongoDB side names." },
   { kind: "resolve-id", route: "/api/v1/admin/bulk-utility-bills", pointer: "/data/rows/[]/utilityCompanyId", model: "UtilityCompany", reason: "90 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UtilityCompany row the MongoDB side names." },
+  // ---- ticket 53 re-run (2 December): 13 more resolve-id rules, DERIVED by derive-resolve-id-rules.mjs from the
+  // undeclared run of the routes that answer on PostgreSQL for the first time (never written by hand).
+  { kind: "resolve-id", route: "/api/v1/admin/bulk-utility-bills/context", pointer: "/data/buildings/[]/id", model: "Building", reason: "4 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Building row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/bulk-utility-bills/context", pointer: "/data/providers/[]/id", model: "UtilityCompany", reason: "3 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UtilityCompany row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/bulk-utility-bills/context", pointer: "/data/providers/[]/supplier/id", model: "Supplier", reason: "3 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Supplier row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/bulk-utility-bills/context", pointer: "/data/providers/[]/supplierId", model: "Supplier", reason: "3 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Supplier row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/utility-companies/:utilityCompanyId", pointer: "/data/id", model: "UtilityCompany", reason: "3 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UtilityCompany row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/utility-companies/:utilityCompanyId", pointer: "/data/parentCompany/id", model: "Company", reason: "3 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Company row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/utility-companies/:utilityCompanyId", pointer: "/data/parentCompanyId", model: "Company", reason: "3 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Company row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/utility-companies/:utilityCompanyId", pointer: "/data/supplier/id", model: "Supplier", reason: "3 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Supplier row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/utility-companies/:utilityCompanyId", pointer: "/data/supplierId", model: "Supplier", reason: "3 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Supplier row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/utility-companies", pointer: "/data/[]/id", model: "UtilityCompany", reason: "7 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UtilityCompany row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/utility-companies", pointer: "/data/[]/parentCompanyId", model: "Company", reason: "7 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Company row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/utility-companies", pointer: "/data/[]/supplier/id", model: "Supplier", reason: "7 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Supplier row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/utility-companies", pointer: "/data/[]/supplierId", model: "Supplier", reason: "7 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Supplier row the MongoDB side names." },
+  // ---- ticket 53 re-run (2 December): the provider lists answer on PostgreSQL for the first time ----
+  // Written by hand: a sort is not derivable. Both handlers order EXPLICITLY by [type asc, name asc]
+  // (UtilityCompanyController.ts:126, bulk-utility-bill.service.ts:359), and `type` is the enum
+  // UtilityType: MongoDB sorts its stored strings (ELECTRICITY, WASTE, WATER), PostgreSQL sorts an enum
+  // by DECLARATION order (ELECTRICITY, WATER, WASTE). So the order is part of the answer and differs.
+  // reportOrder keeps it visible as one declared `(order)` difference per request, while every member -
+  // money included - is still compared element-for-element against the SAME provider, never by position.
+  { kind: "sort-array", route: "/api/v1/admin/utility-companies", pointer: "/data", by: "id", reportOrder: true, reason: "Explicit orderBy [type asc, name asc] over the UtilityType enum: MongoDB orders the strings, PostgreSQL the enum's declaration. Order kept as a declared (order) difference; members compared per provider." },
+  { kind: "sort-array", route: "/api/v1/admin/bulk-utility-bills/context", pointer: "/data/providers", by: "id", reportOrder: true, reason: "Explicit orderBy [type asc, name asc] over the UtilityType enum (bulk-utility-bill.service.ts:359): as on the provider list." },
 ];
 
 /** Pointers that are money, so a money difference is tagged as money. Never normalised. */
