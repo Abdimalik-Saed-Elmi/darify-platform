@@ -2,128 +2,1314 @@ left  (MongoDB side):    http://127.0.0.1:4741  provider=mongodb database=m2_ten
 right (PostgreSQL side): http://127.0.0.1:4742  provider=postgresql database=m2_tenancy_pg server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
 both identities were read back out of each side's own live connection, not from its configuration.
 
-route table: 42 registrations on each side, 15 of them read routes of this aggregate.
+route table: 51 registrations on each side, 19 of them read routes of this aggregate.
 starting point, read back from both databases: Company=1 User=14 Address=1 Person=8 Building=4 UnitType=4 Facility=0 Unit=48 StaffAssignment=3 Ownership=48 ManagementMandate=54 UnitFeeSettings=41 RentalProfile=48 RentalUnit=22 PmBuildingAttachment=2 Tenant=32 Lease=33 LeaseTenant=33 RentSchedule=397 Account=4 PaymentMethod=3 Invoice=93 FinancialPayment=90 OwnerLedgerTransaction=178 Document=3 (equal on both sides)
 
-lane: m2-tenancy-people, 189 request plan(s) built from the MongoDB side's own rows
+lane: m2-tenancy-people, 246 request plan(s) built from the MongoDB side's own rows
 
-  read routes enumerated from the running harness: 15
-  read routes a request plan reached:              15
+  read routes enumerated from the running harness: 19
+  read routes a request plan reached:              19
   (reached by more than one plan, reported not hidden) /api/v1/admin/facilities (2 plans)
   (reached by more than one plan, reported not hidden) /api/v1/admin/persons (5 plans)
   (reached by more than one plan, reported not hidden) /api/v1/admin/persons/:personId (8 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/tenants (7 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/tenants/:tenantId (32 plans)
   (reached by more than one plan, reported not hidden) /api/v1/admin/tenants/:tenantId/documents (32 plans)
   (reached by more than one plan, reported not hidden) /api/v1/admin/tenants/:tenantId/leases (32 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/unit-assignments (6 plans)
   (reached by more than one plan, reported not hidden) /api/v1/admin/unit-types (4 plans)
   (reached by more than one plan, reported not hidden) /api/v1/admin/unit-types/:unitTypeId (4 plans)
   (reached by more than one plan, reported not hidden) /api/v1/admin/users/:userId (14 plans)
   (reached by more than one plan, reported not hidden) /api/v1/manager/facilities (4 plans)
   (reached by more than one plan, reported not hidden) /api/v1/manager/facilities/:facilityId (2 plans)
   (reached by more than one plan, reported not hidden) /api/v1/manager/tenants/:tenantId/documents (64 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/unit-assignments (12 plans)
   (reached by more than one plan, reported not hidden) /api/v1/manager/unit-types (8 plans)
   (reached by more than one plan, reported not hidden) /api/v1/manager/unit-types/:unitTypeId (8 plans)
 
-189 comparisons, 75 difference(s), reported by name and content:
+246 comparisons, 469 difference(s), reported by name and content:
 
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593acb73743928a01f59 | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593acb73743928a01f5a"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593acb73743928a01f59 | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f5a"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593acb73743928a01f59 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f59"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593acb73743928a01f6a | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593acb73743928a01f6b"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593acb73743928a01f6a | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f6b"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593acb73743928a01f6a | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f6a"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593acb73743928a01f7b | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593acb73743928a01f7c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593acb73743928a01f7b | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f7c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593acb73743928a01f7b | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f7b"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593acb73743928a01f8b | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593acb73743928a01f8c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593acb73743928a01f8b | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f8c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593acb73743928a01f8b | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f8b"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593acb73743928a01f9b | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6b032538616ad62493fb7877"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593acb73743928a01f9b | /data/1/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593acb73743928a01f9c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593acb73743928a01f9b | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b032538616ad62493fb7877"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593acb73743928a01f9b | /data/leases/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f9c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593acb73743928a01f9b | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f9b"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593acb73743928a01fab | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593acb73743928a01fac"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593acb73743928a01fab | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01fac"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593acb73743928a01fab | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01fab"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593acb73743928a01fbb | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593acb73743928a01fbc"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593acb73743928a01fbb | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01fbc"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593acb73743928a01fbb | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01fbb"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593acb73743928a01fcb | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593bcb73743928a01fcc"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593acb73743928a01fcb | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01fcc"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593acb73743928a01fcb | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01fcb"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a01fdb | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593bcb73743928a01fdc"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593bcb73743928a01fdb | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01fdc"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593bcb73743928a01fdb | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01fdb"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a01feb | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593bcb73743928a01fec"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593bcb73743928a01feb | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01fec"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593bcb73743928a01feb | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01feb"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a01ffb | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593bcb73743928a01ffc"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593bcb73743928a01ffb | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01ffc"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593bcb73743928a01ffb | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01ffb"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a0200b | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593bcb73743928a0200c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593bcb73743928a0200b | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0200c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593bcb73743928a0200b | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0200b"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a0201b | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593bcb73743928a0201c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593bcb73743928a0201b | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0201c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593bcb73743928a0201b | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0201b"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a0202b | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593bcb73743928a0202c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593bcb73743928a0202b | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0202c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593bcb73743928a0202b | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0202b"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a0203b | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593bcb73743928a0203c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593bcb73743928a0203b | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0203c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593bcb73743928a0203b | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0203b"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a0204b | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593bcb73743928a0204c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593bcb73743928a0204b | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0204c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593bcb73743928a0204b | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0204b"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a0205b | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593bcb73743928a0205c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593bcb73743928a0205b | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0205c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593bcb73743928a0205b | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0205b"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a0206b | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593bcb73743928a0206c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593bcb73743928a0206b | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0206c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593bcb73743928a0206b | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0206b"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a0207b | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593ccb73743928a0207c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593ccb73743928a0207b | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0207c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593ccb73743928a0207b | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0207b"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a0208b | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593ccb73743928a0208c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593ccb73743928a0208b | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0208c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593ccb73743928a0208b | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0208b"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a0209b | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593ccb73743928a0209c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593ccb73743928a0209b | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0209c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593ccb73743928a0209b | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0209b"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a020ab | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593ccb73743928a020ac"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593ccb73743928a020ab | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020ac"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593ccb73743928a020ab | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020ab"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a020bb | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593ccb73743928a020bc"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593ccb73743928a020bb | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020bc"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593ccb73743928a020bb | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020bb"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a020cb | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593ccb73743928a020cc"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593ccb73743928a020cb | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020cc"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593ccb73743928a020cb | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020cb"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a020db | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593ccb73743928a020dc"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593ccb73743928a020db | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020dc"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593ccb73743928a020db | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020db"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a020eb | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593ccb73743928a020ec"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593ccb73743928a020eb | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020ec"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593ccb73743928a020eb | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020eb"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a020fb | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593ccb73743928a020fc"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593ccb73743928a020fb | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020fc"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593ccb73743928a020fb | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020fb"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a0210b | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd593ccb73743928a0210c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593ccb73743928a0210b | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0210c"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd593ccb73743928a0210b | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0210b"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd594bcb73743928a02375 | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd594bcb73743928a02376"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd594bcb73743928a02375 | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594bcb73743928a02376"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd594bcb73743928a02375 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594bcb73743928a02375"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd594bcb73743928a02385 | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd594ccb73743928a02386"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd594bcb73743928a02385 | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594ccb73743928a02386"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd594bcb73743928a02385 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594bcb73743928a02385"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd594ccb73743928a02395 | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd594ccb73743928a02396"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd594ccb73743928a02395 | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594ccb73743928a02396"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd594ccb73743928a02395 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594ccb73743928a02395"
   GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd594ccb73743928a023a5 | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd594ccb73743928a023a6"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd594ccb73743928a023a5 | /data/leases/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594ccb73743928a023a6"
+  GET /api/v1/admin/tenants/:tenantId | admin ahmed@gmail.com: tenant 6afd594ccb73743928a023a5 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594ccb73743928a023a5"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/0/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/0/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f6c"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f6a"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/1/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/1/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f8d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f8b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/2/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/2/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b032538616ad62493fb7878"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/2/leaseTenants/1/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/2/leaseTenants/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f9d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f9b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/3/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/3/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594ccb73743928a023a7"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594ccb73743928a023a5"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/4/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/4/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594ccb73743928a02397"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594ccb73743928a02395"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/5/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/5/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594ccb73743928a02387"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594bcb73743928a02385"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/6/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/6/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594bcb73743928a02377"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/6/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594bcb73743928a02375"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/7/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/7/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0210d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/7/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0210b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/8/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/8/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020fd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/8/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020fb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/9/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/9/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020ed"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/9/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020eb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/10/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/10/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020dd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/10/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020db"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/11/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/11/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020cd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/11/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020cb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/12/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/12/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020bd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/12/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020bb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/13/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/13/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020ad"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/13/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020ab"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/14/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/14/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0209d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/14/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0209b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/15/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/15/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0208d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/15/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0208b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/16/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/16/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0207d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/16/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0207b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/17/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/17/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0206d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/17/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0206b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/18/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/18/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0205d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/18/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0205b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/19/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/19/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0204d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/19/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0204b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/20/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/20/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0203d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/20/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0203b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/21/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/21/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0202d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/21/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0202b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/22/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/22/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0201d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/22/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0201b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/23/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/23/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0200d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/23/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0200b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/24/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/24/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01ffd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/24/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01ffb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/25/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/25/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01fed"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/25/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01feb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/26/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/26/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01fdd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/26/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01fdb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/27/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/27/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01fcd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/27/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01fcb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/28/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/28/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01fbd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/28/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01fbb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/29/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/29/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01fad"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/29/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01fab"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/30/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/30/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f7d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/30/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f7b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/31/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/31/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f5b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants | /data/31/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f59"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/0/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/0/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020dd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020db"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/1/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/1/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020cd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020cb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/2/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/2/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020bd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020bb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/3/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/3/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020ad"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020ab"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/4/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/4/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0209d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0209b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/5/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/5/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0208d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0208b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/6/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/6/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0207d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/6/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0207b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/7/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/7/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0206d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/7/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0206b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/8/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/8/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0205d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/8/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0205b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/9/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/9/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0204d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants page 2 limit 10 | /data/9/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0204b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/0/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/0/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f6c"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f6a"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/1/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/1/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f8d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f8b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/2/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/2/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b032538616ad62493fb7878"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/2/leaseTenants/1/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/2/leaseTenants/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f9d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f9b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/3/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/3/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594ccb73743928a023a7"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594ccb73743928a023a5"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/4/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/4/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594ccb73743928a02397"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594ccb73743928a02395"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/5/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/5/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594ccb73743928a02387"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594bcb73743928a02385"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/6/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/6/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594bcb73743928a02377"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/6/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594bcb73743928a02375"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/7/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/7/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0210d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/7/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0210b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/8/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/8/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020fd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/8/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020fb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/9/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/9/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020ed"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/9/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020eb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/10/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/10/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020dd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/10/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020db"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/11/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/11/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020cd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/11/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020cb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/12/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/12/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020bd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/12/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020bb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/13/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/13/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020ad"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/13/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020ab"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/14/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/14/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0209d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/14/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0209b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/15/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/15/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0208d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/15/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0208b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/16/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/16/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0207d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/16/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0207b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/17/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/17/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0206d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/17/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0206b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/18/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/18/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0205d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/18/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0205b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/19/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/19/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0204d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/19/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0204b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/20/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/20/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0203d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/20/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0203b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/21/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/21/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0202d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/21/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0202b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/22/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/22/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0201d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/22/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0201b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/23/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/23/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0200d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/23/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0200b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/24/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/24/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01ffd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/24/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01ffb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/25/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/25/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01fed"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/25/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01feb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/26/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/26/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01fdd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/26/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01fdb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/27/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/27/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01fcd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/27/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01fcb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/28/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/28/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01fbd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/28/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01fbb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/29/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/29/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01fad"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/29/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01fab"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/30/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/30/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f7d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/30/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f7b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/31/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/31/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f5b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants leaseStatus active | /data/31/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f59"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/0/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/0/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f6c"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f6a"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/1/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/1/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f8d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f8b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/2/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/2/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b032538616ad62493fb7878"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/2/leaseTenants/1/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/2/leaseTenants/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f9d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f9b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/3/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/3/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594ccb73743928a023a7"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594ccb73743928a023a5"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/4/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/4/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594ccb73743928a02397"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594ccb73743928a02395"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/5/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/5/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594ccb73743928a02387"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594bcb73743928a02385"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/6/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/6/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594bcb73743928a02377"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/6/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd594bcb73743928a02375"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/7/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/7/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0210d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/7/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0210b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/8/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/8/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020fd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/8/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020fb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/9/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/9/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020ed"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/9/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020eb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/10/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/10/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020dd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/10/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020db"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/11/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/11/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020cd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/11/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020cb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/12/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/12/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020bd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/12/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020bb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/13/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/13/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020ad"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/13/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a020ab"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/14/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/14/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0209d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/14/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0209b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/15/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/15/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0208d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/15/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0208b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/16/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/16/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0207d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/16/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593ccb73743928a0207b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/17/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/17/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0206d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/17/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0206b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/18/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/18/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0205d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/18/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0205b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/19/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/19/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0204d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/19/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0204b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/20/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/20/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0203d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/20/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0203b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/21/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/21/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0202d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/21/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0202b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/22/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/22/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0201d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/22/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0201b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/23/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/23/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0200d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/23/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a0200b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/24/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/24/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01ffd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/24/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01ffb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/25/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/25/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01fed"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/25/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01feb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/26/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/26/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01fdd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/26/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01fdb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/27/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/27/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593bcb73743928a01fcd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/27/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01fcb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/28/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/28/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01fbd"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/28/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01fbb"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/29/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/29/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01fad"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/29/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01fab"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/30/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/30/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f7d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/30/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f7b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/31/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/31/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f5b"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants search | /data/31/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f59"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants of one building | /data/0/leaseTenants/0/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants of one building | /data/0/leaseTenants/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b032538616ad62493fb7878"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants of one building | /data/0/leaseTenants/1/companyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants of one building | /data/0/leaseTenants/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f9d"
+  GET /api/v1/admin/tenants | admin ahmed@gmail.com: tenants of one building | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f9b"
   GET /api/v1/admin/unit-types | admin ahmed@gmail.com: unit types | /data/0/legacyId
       left  (MongoDB):    "(absent)"
       right (PostgreSQL): "6afd5936cb73743928a01e2a"
@@ -252,12 +1438,17 @@ lane: m2-tenancy-people, 189 request plan(s) built from the MongoDB side's own r
       right (PostgreSQL): "6afd5936cb73743928a01e2d"
 
 expected to differ: 0, from C:\dev\m2-ten-wt\apps\api\scripts\m2\expected-differences-tenancy-people.json
-  class as declared     GET /api/v1/admin/tenants/:tenantId/leases /data/[]/legacyId: 33 member(s) - THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map("legacy_id")` is on every model of schema.postgres.prisma (ADR-055: the ObjectId the row had in MongoDB). Two handler families return whole records: UnitTypeCompanyController listCompanyUnitTypes/getCompanyUnitTypeById (findMany/findFirst with no `select` on UnitType) and LeaseController listLeasesForTenant (findMany on Lease with an `include`, so the Lease row is whole) - so the new column appears on UnitType and Lease rows, and the MongoDB side has no such field at all. The users and persons reads `select` their fields and do NOT carry it. THIS IS m2-leases' and m2-core-manager's FINDING CONFIRMED ON TWO MORE ROUTERS. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (src/lib/prisma-client-options.ts): the MongoDB schema has no such field and a shared global omit naming it makes the MongoDB client refuse to construct; the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. The content is pinned per record (membersSha): each value IS the MongoDB _id of the record it sits on. NEEDS A REVIEWER.
-  class as declared     GET /api/v1/admin/unit-types /data/[]/legacyId: 10 member(s) - THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map("legacy_id")` is on every model of schema.postgres.prisma (ADR-055: the ObjectId the row had in MongoDB). Two handler families return whole records: UnitTypeCompanyController listCompanyUnitTypes/getCompanyUnitTypeById (findMany/findFirst with no `select` on UnitType) and LeaseController listLeasesForTenant (findMany on Lease with an `include`, so the Lease row is whole) - so the new column appears on UnitType and Lease rows, and the MongoDB side has no such field at all. The users and persons reads `select` their fields and do NOT carry it. THIS IS m2-leases' and m2-core-manager's FINDING CONFIRMED ON TWO MORE ROUTERS. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (src/lib/prisma-client-options.ts): the MongoDB schema has no such field and a shared global omit naming it makes the MongoDB client refuse to construct; the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. The content is pinned per record (membersSha): each value IS the MongoDB _id of the record it sits on. NEEDS A REVIEWER.
-  class as declared     GET /api/v1/admin/unit-types/:unitTypeId /data/legacyId: 4 member(s) - THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map("legacy_id")` is on every model of schema.postgres.prisma (ADR-055: the ObjectId the row had in MongoDB). Two handler families return whole records: UnitTypeCompanyController listCompanyUnitTypes/getCompanyUnitTypeById (findMany/findFirst with no `select` on UnitType) and LeaseController listLeasesForTenant (findMany on Lease with an `include`, so the Lease row is whole) - so the new column appears on UnitType and Lease rows, and the MongoDB side has no such field at all. The users and persons reads `select` their fields and do NOT carry it. THIS IS m2-leases' and m2-core-manager's FINDING CONFIRMED ON TWO MORE ROUTERS. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (src/lib/prisma-client-options.ts): the MongoDB schema has no such field and a shared global omit naming it makes the MongoDB client refuse to construct; the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. The content is pinned per record (membersSha): each value IS the MongoDB _id of the record it sits on. NEEDS A REVIEWER.
-  class as declared     GET /api/v1/manager/unit-types /data/[]/legacyId: 20 member(s) - THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map("legacy_id")` is on every model of schema.postgres.prisma (ADR-055: the ObjectId the row had in MongoDB). Two handler families return whole records: UnitTypeCompanyController listCompanyUnitTypes/getCompanyUnitTypeById (findMany/findFirst with no `select` on UnitType) and LeaseController listLeasesForTenant (findMany on Lease with an `include`, so the Lease row is whole) - so the new column appears on UnitType and Lease rows, and the MongoDB side has no such field at all. The users and persons reads `select` their fields and do NOT carry it. THIS IS m2-leases' and m2-core-manager's FINDING CONFIRMED ON TWO MORE ROUTERS. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (src/lib/prisma-client-options.ts): the MongoDB schema has no such field and a shared global omit naming it makes the MongoDB client refuse to construct; the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. The content is pinned per record (membersSha): each value IS the MongoDB _id of the record it sits on. NEEDS A REVIEWER.
-  class as declared     GET /api/v1/manager/unit-types/:unitTypeId /data/legacyId: 8 member(s) - THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map("legacy_id")` is on every model of schema.postgres.prisma (ADR-055: the ObjectId the row had in MongoDB). Two handler families return whole records: UnitTypeCompanyController listCompanyUnitTypes/getCompanyUnitTypeById (findMany/findFirst with no `select` on UnitType) and LeaseController listLeasesForTenant (findMany on Lease with an `include`, so the Lease row is whole) - so the new column appears on UnitType and Lease rows, and the MongoDB side has no such field at all. The users and persons reads `select` their fields and do NOT carry it. THIS IS m2-leases' and m2-core-manager's FINDING CONFIRMED ON TWO MORE ROUTERS. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (src/lib/prisma-client-options.ts): the MongoDB schema has no such field and a shared global omit naming it makes the MongoDB client refuse to construct; the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. The content is pinned per record (membersSha): each value IS the MongoDB _id of the record it sits on. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/tenants /data/[]/leaseTenants/[]/companyId: 111 member(s) - THE `company_id` ADR-054 ADDED TO `lease_tenant` REACHES THE RESPONSE BODY. schema.postgres.prisma gives LeaseTenant `companyId String @map("company_id")` (ADR-054 / ticket 19: the Company scope denormalised so the guard is one rule over one column); the MongoDB LeaseTenant has no such field, so the lane's loader DERIVES it from the row's own Lease (scripts/m2/tenancy-people-opaque-ids.json `derived`, the m2-leases rule). TenantController listTenants includes `leaseTenants` whole, so the column appears in the JSON on PostgreSQL only. Its VALUE is checked, not assumed: every one of the 111 occurrences in the undeclared run is `ccahlpnpxrisdr59plrc3z68r`, the PostgreSQL id of the fixture's one Company (legacy_id 6afd5935cb73743928a01de2) - the right Company, so this is a shape difference, not a scope leak. Same finding as m2-leases', reached through the tenant list. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/tenants /data/[]/leaseTenants/[]/legacyId: 111 member(s) - THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map("legacy_id")` is on every model of schema.postgres.prisma (ADR-055: the ObjectId the row had in MongoDB). The handlers that return whole records carry it: UnitTypeCompanyController listCompanyUnitTypes/getCompanyUnitTypeById (UnitType), LeaseController listLeasesForTenant (Lease), TenantController listTenants (Tenant, and each `leaseTenants` LeaseTenant) and getTenant (Tenant, and its leases). The MongoDB side has no such field at all. The users, persons and unit-assignments reads `select` their fields and do NOT carry it. Facility and Document handlers also return whole rows, but the fixture holds 0 Facilities and no tenant Document, so there the class is PREDICTED, not measured. THIS IS m2-leases' and m2-core-manager's FINDING CONFIRMED ON MORE ROUTERS. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (src/lib/prisma-client-options.ts): the MongoDB schema has no such field and a shared global omit naming it makes the MongoDB client refuse to construct; the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. The content is pinned per record (membersSha): each value IS the MongoDB _id of the record it sits on. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/tenants /data/[]/legacyId: 107 member(s) - THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map("legacy_id")` is on every model of schema.postgres.prisma (ADR-055: the ObjectId the row had in MongoDB). The handlers that return whole records carry it: UnitTypeCompanyController listCompanyUnitTypes/getCompanyUnitTypeById (UnitType), LeaseController listLeasesForTenant (Lease), TenantController listTenants (Tenant, and each `leaseTenants` LeaseTenant) and getTenant (Tenant, and its leases). The MongoDB side has no such field at all. The users, persons and unit-assignments reads `select` their fields and do NOT carry it. Facility and Document handlers also return whole rows, but the fixture holds 0 Facilities and no tenant Document, so there the class is PREDICTED, not measured. THIS IS m2-leases' and m2-core-manager's FINDING CONFIRMED ON MORE ROUTERS. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (src/lib/prisma-client-options.ts): the MongoDB schema has no such field and a shared global omit naming it makes the MongoDB client refuse to construct; the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. The content is pinned per record (membersSha): each value IS the MongoDB _id of the record it sits on. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/tenants/:tenantId /data/leases/[]/legacyId: 33 member(s) - THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map("legacy_id")` is on every model of schema.postgres.prisma (ADR-055: the ObjectId the row had in MongoDB). The handlers that return whole records carry it: UnitTypeCompanyController listCompanyUnitTypes/getCompanyUnitTypeById (UnitType), LeaseController listLeasesForTenant (Lease), TenantController listTenants (Tenant, and each `leaseTenants` LeaseTenant) and getTenant (Tenant, and its leases). The MongoDB side has no such field at all. The users, persons and unit-assignments reads `select` their fields and do NOT carry it. Facility and Document handlers also return whole rows, but the fixture holds 0 Facilities and no tenant Document, so there the class is PREDICTED, not measured. THIS IS m2-leases' and m2-core-manager's FINDING CONFIRMED ON MORE ROUTERS. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (src/lib/prisma-client-options.ts): the MongoDB schema has no such field and a shared global omit naming it makes the MongoDB client refuse to construct; the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. The content is pinned per record (membersSha): each value IS the MongoDB _id of the record it sits on. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/tenants/:tenantId /data/legacyId: 32 member(s) - THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map("legacy_id")` is on every model of schema.postgres.prisma (ADR-055: the ObjectId the row had in MongoDB). The handlers that return whole records carry it: UnitTypeCompanyController listCompanyUnitTypes/getCompanyUnitTypeById (UnitType), LeaseController listLeasesForTenant (Lease), TenantController listTenants (Tenant, and each `leaseTenants` LeaseTenant) and getTenant (Tenant, and its leases). The MongoDB side has no such field at all. The users, persons and unit-assignments reads `select` their fields and do NOT carry it. Facility and Document handlers also return whole rows, but the fixture holds 0 Facilities and no tenant Document, so there the class is PREDICTED, not measured. THIS IS m2-leases' and m2-core-manager's FINDING CONFIRMED ON MORE ROUTERS. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (src/lib/prisma-client-options.ts): the MongoDB schema has no such field and a shared global omit naming it makes the MongoDB client refuse to construct; the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. The content is pinned per record (membersSha): each value IS the MongoDB _id of the record it sits on. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/tenants/:tenantId/leases /data/[]/legacyId: 33 member(s) - THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map("legacy_id")` is on every model of schema.postgres.prisma (ADR-055: the ObjectId the row had in MongoDB). The handlers that return whole records carry it: UnitTypeCompanyController listCompanyUnitTypes/getCompanyUnitTypeById (UnitType), LeaseController listLeasesForTenant (Lease), TenantController listTenants (Tenant, and each `leaseTenants` LeaseTenant) and getTenant (Tenant, and its leases). The MongoDB side has no such field at all. The users, persons and unit-assignments reads `select` their fields and do NOT carry it. Facility and Document handlers also return whole rows, but the fixture holds 0 Facilities and no tenant Document, so there the class is PREDICTED, not measured. THIS IS m2-leases' and m2-core-manager's FINDING CONFIRMED ON MORE ROUTERS. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (src/lib/prisma-client-options.ts): the MongoDB schema has no such field and a shared global omit naming it makes the MongoDB client refuse to construct; the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. The content is pinned per record (membersSha): each value IS the MongoDB _id of the record it sits on. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/unit-types /data/[]/legacyId: 10 member(s) - THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map("legacy_id")` is on every model of schema.postgres.prisma (ADR-055: the ObjectId the row had in MongoDB). The handlers that return whole records carry it: UnitTypeCompanyController listCompanyUnitTypes/getCompanyUnitTypeById (UnitType), LeaseController listLeasesForTenant (Lease), TenantController listTenants (Tenant, and each `leaseTenants` LeaseTenant) and getTenant (Tenant, and its leases). The MongoDB side has no such field at all. The users, persons and unit-assignments reads `select` their fields and do NOT carry it. Facility and Document handlers also return whole rows, but the fixture holds 0 Facilities and no tenant Document, so there the class is PREDICTED, not measured. THIS IS m2-leases' and m2-core-manager's FINDING CONFIRMED ON MORE ROUTERS. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (src/lib/prisma-client-options.ts): the MongoDB schema has no such field and a shared global omit naming it makes the MongoDB client refuse to construct; the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. The content is pinned per record (membersSha): each value IS the MongoDB _id of the record it sits on. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/unit-types/:unitTypeId /data/legacyId: 4 member(s) - THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map("legacy_id")` is on every model of schema.postgres.prisma (ADR-055: the ObjectId the row had in MongoDB). The handlers that return whole records carry it: UnitTypeCompanyController listCompanyUnitTypes/getCompanyUnitTypeById (UnitType), LeaseController listLeasesForTenant (Lease), TenantController listTenants (Tenant, and each `leaseTenants` LeaseTenant) and getTenant (Tenant, and its leases). The MongoDB side has no such field at all. The users, persons and unit-assignments reads `select` their fields and do NOT carry it. Facility and Document handlers also return whole rows, but the fixture holds 0 Facilities and no tenant Document, so there the class is PREDICTED, not measured. THIS IS m2-leases' and m2-core-manager's FINDING CONFIRMED ON MORE ROUTERS. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (src/lib/prisma-client-options.ts): the MongoDB schema has no such field and a shared global omit naming it makes the MongoDB client refuse to construct; the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. The content is pinned per record (membersSha): each value IS the MongoDB _id of the record it sits on. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/manager/unit-types /data/[]/legacyId: 20 member(s) - THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map("legacy_id")` is on every model of schema.postgres.prisma (ADR-055: the ObjectId the row had in MongoDB). The handlers that return whole records carry it: UnitTypeCompanyController listCompanyUnitTypes/getCompanyUnitTypeById (UnitType), LeaseController listLeasesForTenant (Lease), TenantController listTenants (Tenant, and each `leaseTenants` LeaseTenant) and getTenant (Tenant, and its leases). The MongoDB side has no such field at all. The users, persons and unit-assignments reads `select` their fields and do NOT carry it. Facility and Document handlers also return whole rows, but the fixture holds 0 Facilities and no tenant Document, so there the class is PREDICTED, not measured. THIS IS m2-leases' and m2-core-manager's FINDING CONFIRMED ON MORE ROUTERS. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (src/lib/prisma-client-options.ts): the MongoDB schema has no such field and a shared global omit naming it makes the MongoDB client refuse to construct; the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. The content is pinned per record (membersSha): each value IS the MongoDB _id of the record it sits on. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/manager/unit-types/:unitTypeId /data/legacyId: 8 member(s) - THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map("legacy_id")` is on every model of schema.postgres.prisma (ADR-055: the ObjectId the row had in MongoDB). The handlers that return whole records carry it: UnitTypeCompanyController listCompanyUnitTypes/getCompanyUnitTypeById (UnitType), LeaseController listLeasesForTenant (Lease), TenantController listTenants (Tenant, and each `leaseTenants` LeaseTenant) and getTenant (Tenant, and its leases). The MongoDB side has no such field at all. The users, persons and unit-assignments reads `select` their fields and do NOT carry it. Facility and Document handlers also return whole rows, but the fixture holds 0 Facilities and no tenant Document, so there the class is PREDICTED, not measured. THIS IS m2-leases' and m2-core-manager's FINDING CONFIRMED ON MORE ROUTERS. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (src/lib/prisma-client-options.ts): the MongoDB schema has no such field and a shared global omit naming it makes the MongoDB client refuse to construct; the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. The content is pinned per record (membersSha): each value IS the MongoDB _id of the record it sits on. NEEDS A REVIEWER.
 
 coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
-A/B comparator verdict: PASS (75 difference(s), every one declared by name AND content)
+A/B comparator verdict: PASS (469 difference(s), every one declared by name AND content)
 exit code: 0  (the report's verdict field says PASS; the two channels agree by construction and the gate asserts it)

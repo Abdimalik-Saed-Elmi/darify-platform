@@ -2,24 +2,25 @@
  * M2 lane `m2-tenancy-people` (ticket 46) - THE READ ROUTES OF admin/ AND manager/ tenants, users,
  * unit-types and facilities, and admin/persons. The shape is lane-m2-leases.ts's.
  *
+ *   /api/v1/admin/tenants                              /api/v1/admin/tenants/:tenantId
  *   /api/v1/admin/tenants/:tenantId/documents          /api/v1/manager/tenants/:tenantId/documents
  *   /api/v1/admin/tenants/:tenantId/leases
- *   /api/v1/admin/users
- *   /api/v1/admin/users/:userId
+ *   /api/v1/admin/unit-assignments                     /api/v1/manager/unit-assignments
+ *   /api/v1/admin/users                                /api/v1/admin/users/:userId
  *   /api/v1/admin/unit-types                           /api/v1/manager/unit-types
  *   /api/v1/admin/unit-types/:unitTypeId               /api/v1/manager/unit-types/:unitTypeId
  *   /api/v1/admin/facilities                           /api/v1/manager/facilities
  *   /api/v1/admin/facilities/:facilityId               /api/v1/manager/facilities/:facilityId
- *   /api/v1/admin/persons
- *   /api/v1/admin/persons/:personId
+ *   /api/v1/admin/persons                              /api/v1/admin/persons/:personId
  *
- * UNREACHED, and not mounted (lane-mounts.ts says why), nine of the ticket's 24:
- *   - GET /tenants, GET /tenants/:tenantId, GET /unit-assignments, admin and manager (six): their
- *     handlers answer the Occupancy question with the status literal `LeaseStatus.ACTIVE`, where the
- *     glossary's Occupancy is ACTIVE + RENEWED. Reading the predicate changes what they answer for a
- *     RENEWED lease; that is ticket 41/43's reviewed product change, not this lane's.
- *   - manager GET /users, /users/:userId, /tenants/:tenantId/leases (three): the OLD SYSTEM answers
- *     500 on MongoDB (Prisma's `OR` of `some` + `none` on one relation) and PostgreSQL answers.
+ * STATUS-LITERAL SITES, COMPARED AS-IS (ticket 43): admin /tenants, /tenants/:tenantId and admin +
+ * manager /unit-assignments read `LeaseStatus.ACTIVE` where Occupancy is ACTIVE + RENEWED. The literal
+ * is today's behaviour and Phase 1 ports faithfully. The fixture holds no RENEWED lease, so a pass
+ * here says nothing about the predicate.
+ *
+ * UNREACHED, and not mounted (lane-mounts.ts says why), five of the ticket's 24: manager /users,
+ * /users/:userId, /tenants, /tenants/:tenantId, /tenants/:tenantId/leases - the OLD SYSTEM answers 500
+ * on MongoDB (Prisma's `OR` of `some` + `none` on one relation) and PostgreSQL answers.
  *
  * THE PLAN IS BUILT FROM THE MongoDB SIDE'S OWN ROWS: every Tenant, User, Person, UnitType the fixture
  * holds is asked about through EVERY principal - so a tenant outside a manager's buildings is asked too,
@@ -120,8 +121,28 @@ export const m2TenancyPeople: Lane = {
       for (const t of tenants) {
         const tid = id(t._id);
         if (scope === "admin") add("/tenants/:tenantId/leases", `leases of tenant ${tid}`, `/tenants/{Tenant:${tid}}/leases`, "The tenant's leases through LeaseTenant, with unit and building, for every Tenant the fixture holds.");
-        add("/tenants/:tenantId/documents", `documents of tenant ${tid}`, `/tenants/{Tenant:${tid}}/documents`, "The tenant's Document rows and identity-file index; the manager form refuses a tenant outside his buildings.");
+        add("/tenants/:tenantId/documents", `documents of tenant ${tid}`, `/tenants/{Tenant:${tid}}/documents`, "The tenant's Document rows and identity-file index. listTenantDocuments has NO manager-scope check (TenantDocumentController.ts:41-60), so the manager form answers for a tenant outside his buildings too - preserved, not changed.");
+        if (scope === "admin") add("/tenants/:tenantId", `tenant ${tid}`, `/tenants/{Tenant:${tid}}`, "STATUS-LITERAL SITE (ticket 43): the single-tenant read, whose contract rent sums the leases whose status is the literal ACTIVE (TenantController.ts:435). Every Tenant the fixture holds.");
       }
+
+      // ---- admin tenant list (STATUS-LITERAL SITE, ticket 43: leaseStatus filters on ACTIVE) ------
+      if (scope === "admin") {
+        add("/tenants", "tenants", "/tenants", "The tenant list, default paging, with each tenant's outstanding breakdown.");
+        add("/tenants", "tenants page 2 limit 10", "/tenants?page=2&limit=10", "Database skip/take on top of the order.");
+        add("/tenants", "tenants leaseStatus active", "/tenants?leaseStatus=active", "STATUS-LITERAL SITE: `some` LeaseTenant whose lease status is the literal ACTIVE (TenantController.ts:70).");
+        add("/tenants", "tenants leaseStatus ended", "/tenants?leaseStatus=ended", "STATUS-LITERAL SITE: NOT the ACTIVE condition AND any lease.");
+        add("/tenants", "tenants leaseStatus no_lease", "/tenants?leaseStatus=no_lease", "No live LeaseTenant at all.");
+        add("/tenants", "tenants search", "/tenants?search=a", "The free-text search the database translates.");
+        add("/tenants", "tenants of one building", `/tenants?buildingId={Building:${id(ctx.buildings[0]._id)}}`, "The buildingId filter through LeaseTenant -> Lease -> Unit, with the id resolved per side.");
+      }
+
+      // ---- unit assignments (STATUS-LITERAL SITE, ticket 43: derived occupancy reads ACTIVE) ------
+      add("/unit-assignments", "unit assignments", "/unit-assignments", "Units with their Ownership and owner, occupancy derived from the lease whose status is the literal ACTIVE (UnitAssignmentController.ts:270, :433); the manager form narrows by his buildings and managerUnitIdsOutsidePm.");
+      add("/unit-assignments", "unit assignments assigned only", "/unit-assignments?assignedOnly=true", "Only units with an active ownership.");
+      add("/unit-assignments", "unit assignments unassigned only", "/unit-assignments?unassignedOnly=true", "Only units with no active ownership.");
+      add("/unit-assignments", "unit assignments RENTAL", "/unit-assignments?occupancyType=RENTAL", "STATUS-LITERAL SITE: the derived-occupancy filter.");
+      add("/unit-assignments", "unit assignments VACANT", "/unit-assignments?occupancyType=VACANT", "STATUS-LITERAL SITE: the derived-occupancy filter, the other side.");
+      add("/unit-assignments", "unit assignments page 2 limit 5", "/unit-assignments?page=2&limit=5", "Paging on top of the order and scope.");
 
       // ---- users: the Company's logins (a User is a login, never the identity of a human). Admin
       // only: the manager forms are unreached (MongoDB answers 500 on managerVisibleUsersWhere) ----

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# M2 - THE m2-tenancy-people LANE (ticket 46), FROM NOTHING: the 24 read routes of admin/ and
-# manager/ tenants, users, unit-types, unit-assignments and facilities, and admin/persons.
+# M2 - THE m2-tenancy-people LANE (ticket 46), FROM NOTHING: 19 of the ticket's 24 read routes compared
+# (admin/ and manager/ tenants, users, unit-types, unit-assignments, facilities, admin/persons); the
+# other 5 - manager reads MongoDB itself answers 500 - are parked, unmounted (lane-mounts.ts says why).
 #
 # A copy of retake-leases.sh (PR #20) on this lane's own resources - mongod 27341, replica set m2ten,
 # dbpath C:/dev/m2-ten-mongo, PostgreSQL m2_tenancy_pg, harness 4741/4742 - with nothing else changed

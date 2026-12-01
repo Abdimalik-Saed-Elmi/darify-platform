@@ -1,7 +1,3 @@
-THE OLD SYSTEM'S OWN 500 on manager /users, /users/:userId, /tenants/:tenantId/leases - isolated 1 Dec 2026
-against m2_tenancy_mongo (MongoDB 8.2.5, port 27341), Prisma 6.12.0 MongoDB client, the lane's own source copy.
-Script (run from apps/api with node):
-
 const path = require("path");
 const { PrismaClient } = require(path.join(process.cwd(), "node_modules", "@prisma", "client"));
 const p = new PrismaClient({ datasources: { db: { url: "mongodb://127.0.0.1:27341/m2_tenancy_mongo?replicaSet=m2ten" } } });
@@ -25,16 +21,3 @@ const p = new PrismaClient({ datasources: { db: { url: "mongodb://127.0.0.1:2734
   }
   await p.$disconnect();
 })();
-
-Output:
-OK   some only, 1 building true
-OK   some only, in 2 true
-OK   none only false
-FAIL OR [some, none] caused by :: The argument to $size must be an array
-FAIL id + OR [some, none] caused by :: The argument to $size must be an array
-OK   OR [none] false
-OK   OR [some] true
-
-Each arm alone answers; an OR holding a some AND a none on the same relation fails in the connector.
-managerTenantVisibleWhere and managerVisibleUsersWhere (src/utils/manager-scope.ts) are that shape.
-The harness logs of the first undeclared run carry the same error at manager-scope.ts:269 and CompanyUsers.Controller.ts:309.

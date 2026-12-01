@@ -14,16 +14,16 @@ postgres side, http://127.0.0.1:4742/__harness/identity, read from its live conn
 {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"m2_tenancy_pg","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
 [harness:mongodb] live database identity: provider=mongodb database=m2_tenancy_mongo 127.0.0.1:27341 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
 [harness:mongodb] lane: m2-tenancy-people
-[harness:mongodb] route table: 42 registrations, 17 of them GET
+[harness:mongodb] route table: 51 registrations, 21 of them GET
 [harness:postgresql] live database identity: provider=postgresql database=m2_tenancy_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
 [harness:postgresql] lane: m2-tenancy-people
-[harness:postgresql] route table: 42 registrations, 17 of them GET
+[harness:postgresql] route table: 51 registrations, 21 of them GET
 harness clock on both sides: Date.now() and new Date() frozen at 2026-12-01T12:00:00.000Z by scripts/m2/freeze-clock.cjs (NODE_OPTIONS --require); harness only.
 comparator run 1 exit code: 0
 comparator run 1: report verdict PASS and exit code 0 - the two channels agree
 comparator run 2 exit code: 0
 comparator run 2: report verdict PASS and exit code 0 - the two channels agree
-stable: both runs verdict=PASS, 189 comparisons each, 75 difference(s) identical by key and content sha, every request's URLs and statuses identical
+stable: both runs verdict=PASS, 246 comparisons each, 469 difference(s) identical by key and content sha, every request's URLs and statuses identical
 PostgreSQL: cmp measure-run2.txt measure-after-comparator.txt -> exit 0
 same  Company source-copy=1 mongo-side=1 sha256=e65b372b027970f3a11abcc040eddf13290735d73ced20972783dbba753eee76
 same  User source-copy=14 mongo-side=14 sha256=bbd978fb7511ba92e20e2eb1efbce5c77cb029a214bec655852dc0410db85b8e
@@ -52,9 +52,9 @@ same  OwnerLedgerTransaction source-copy=178 mongo-side=178 sha256=a626496d7b0a3
 same  Document source-copy=3 mongo-side=3 sha256=1ce9d82f5f051a39511e7789f9def5d3914fa886833099815a730e9bbcab22fd
 MongoDB collections moved by the comparator's reads: 0 of 25
 drift: neither database was changed by the comparator's reads
-stop-harness-port: 4741 -> asked the OS to end PID 19056 (and its children)
+stop-harness-port: 4741 -> asked the OS to end PID 4304 (and its children)
 stop-harness-port: 4741 is FREE (asked the port, not the exit code)
-stop-harness-port: 4742 -> asked the OS to end PID 14852 (and its children)
+stop-harness-port: 4742 -> asked the OS to end PID 18400 (and its children)
 stop-harness-port: 4742 is FREE (asked the port, not the exit code)
 the lane mongod on 27341 is stopped
 

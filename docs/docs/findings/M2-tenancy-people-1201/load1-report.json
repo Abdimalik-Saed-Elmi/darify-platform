@@ -2,7 +2,7 @@
   "source": {
     "mongoUrl": "mongodb://127.0.0.1:27341/m2_tenancy_src?replicaSet=m2ten",
     "database": "m2_tenancy_src",
-    "takenAt": "2026-12-01T16:02:06.046Z"
+    "takenAt": "2026-12-01T16:38:39.518Z"
   },
   "mongoSide": {
     "database": "m2_tenancy_mongo",
