@@ -13,6 +13,14 @@
  *                      property-owner/units, utility/units, utility/my-companies and
  *                      utility/occupied-units, at the paths src/index.ts, Manager.Routes.ts,
  *                      PropertyOwner.Routes.ts and utility/index.ts mount them.
+ *   m2-inventory     - M2 lane `m2-inventory`: the 18 read routes of admin/inventory and
+ *                      manager/inventory. ONE router, the application's own Inventory.Routes.ts,
+ *                      mounted twice: under admin/index.ts's router-level middleware
+ *                      (requireWritableCompany, authorize(ADMIN)) and under Manager.Routes.ts's
+ *                      (requireWritableCompany, checkRole([MANAGER]), requireManagerScope), in each
+ *                      file's own order. `authenticate` is replaced by the header middleware exactly
+ *                      as for every other lane. The router's WRITE registrations are mounted too
+ *                      (it is imported whole); the comparator issues GETs only and enumerates GETs.
  *
  * WHAT IS HARNESS IN THE m2-core-manager LANE, declared here rather than left to be discovered:
  *
@@ -77,8 +85,10 @@ import assocLevyRoutes from "@/routes/admin/assoc/Levy.Routes";
 import levyPaymentRoutes from "@/routes/admin/assoc/LevyPayment.Routes";
 import globalEntitlementRoutes from "@/routes/global/entitlementRoutes";
 import { createAccount as createCashAndBankAccount } from "@/controller/admin/financial/AccountController";
+// ---- m2-inventory ----------------------------------------------------------------------------
+import inventoryRoutes from "@/routes/admin/inventory/Inventory.Routes";
 
-export const LANES = ["m1c", "m2-core-manager", "m2-associations", "m2-associations-seed"] as const;
+export const LANES = ["m1c", "m2-core-manager", "m2-associations", "m2-associations-seed", "m2-inventory"] as const;
 export type Lane = (typeof LANES)[number];
 
 export function mountLane(app: Express, lane: string): void {
@@ -176,6 +186,21 @@ export function mountLane(app: Express, lane: string): void {
       seedAdmin.post("/financial/accounts", createCashAndBankAccount);
       app.use("/api/v1/admin", seedAdmin);
     }
+  if (lane === "m2-inventory") {
+    // admin/index.ts:98-104 then :218 - authenticate (harness), requireWritableCompany, authorize(ADMIN).
+    const admin = Router();
+    admin.use(requireWritableCompany);
+    admin.use(authorize(UserRole.ADMIN));
+    admin.use("/inventory", inventoryRoutes);
+    app.use("/api/v1/admin", admin);
+
+    // Manager.Routes.ts:59-62 then its `/inventory` mount - the manager scope is the app's own.
+    const manager = Router();
+    manager.use(requireWritableCompany);
+    manager.use(checkRole([UserRole.MANAGER]));
+    manager.use(requireManagerScope);
+    manager.use("/inventory", inventoryRoutes);
+    app.use("/api/v1/manager", manager);
     return;
   }
 

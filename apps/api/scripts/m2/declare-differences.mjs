@@ -97,7 +97,8 @@ if (unmatched.length || stale.length) {
 }
 
 const total = Object.values(expected.classes).reduce((a, c) => a + c.members, 0);
-expected.note =
+// m2-inventory: a lane's own reasons file may carry the note, so another lane's provenance is not stamped on it.
+expected.note = typeof reasons.note === 'string' ? `${reasons.note} ${Object.keys(expected.classes).length} class(es), ${total} difference(s), from ${reasons.rules.length} cause(s).` :
   `THE A/B COMPARATOR'S DECLARED DIFFERENCES — M2 lane m2-core-admin, 25 November 2026. ${Object.keys(expected.classes).length} ` +
   `class(es), ${total} difference(s), from ${reasons.rules.length} CAUSES, each with a reason written by hand and each pinned by ` +
   `membersSha (the sha256 of its members' sorted key|contentSha lines). A class that gains a member, loses one, or whose content ` +

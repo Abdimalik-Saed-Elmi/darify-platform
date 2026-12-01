@@ -19,7 +19,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const API_ROOT = path.resolve(new URL('.', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), '..', '..');
 const { PrismaClient } = require(path.join(API_ROOT, 'node_modules', '.prisma', 'client-postgres'));
-const { Prisma: MG } = require(path.join(API_ROOT, 'node_modules', '.prisma', 'client'));
+const { Prisma: MG } = require(path.join(API_ROOT, 'node_modules', '@prisma', 'client'));
 const { MongoClient } = require('mongodb');
 
 const models = (process.env.AB_FIXTURE_MODELS || '').split(',').map((s) => s.trim()).filter(Boolean);
