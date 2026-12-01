@@ -1,0 +1,26 @@
+# M2 m2-utility-billing: the model set, IN LOAD ORDER (a parent before anything that points at it).
+# Exactly the rows the 15 utility-billing read routes read, and the core graph they hang from:
+#   UtilityCompanyController (list, by id, assignable-users), UtilityCompanyUsersController (users),
+#   BulkUtilityBillController -> bulk-utility-bill.service (list, by id, context: UtilityCompany,
+#   Supplier, Building, BulkUtilityBill, BulkUtilityBillPayment -> Account, PaymentMethod),
+#   UtilityBillController / UtilityBillReminderController / UtilityPortalController (resolveUtilityContext:
+#   User, UtilityCompany; bills: UtilityBill, UtilityCustomer, Unit, Building; Tenant),
+#   TenantPortalController utility bills (tenantProfileForUser: User -> Tenant; UtilityBill),
+#   companyTimeZone / companyCurrency (Company).
+# AccountTransaction is here because BulkUtilityBillPayment.cashAndBankTransactionId is returned whole
+# by GET /admin/bulk-utility-bills/:billId and names one (the m2-inventory rule for StockBatch).
+Company
+Supplier
+UtilityCompany
+User
+UnitType
+Building
+Unit
+Tenant
+UtilityCustomer
+UtilityBill
+Account
+PaymentMethod
+AccountTransaction
+BulkUtilityBill
+BulkUtilityBillPayment

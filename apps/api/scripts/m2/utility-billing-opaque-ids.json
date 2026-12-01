@@ -1,0 +1,21 @@
+{
+  "note": "M2 m2-utility-billing: every id column of this lane's model set that NO relation backs, declared BY HAND (fixture-lane.ts refuses an undeclared one). A model name = translated to that model's PostgreSQL id; null = outside the fixture, nulled and counted; '(not a reference to a row)' = carried unchanged. Measured on sukaan_b23_test before declaring: 0 Users carry utilityCompanyId or a non-empty utilityCompanyIds, all 3 UtilityCompany rows have an empty assignedBuildingIds, so the join tables user_utility_company and utility_company_building are EMPTY on both sides by construction, not by omission; BulkUtilityBill.createdById is set on 18 of 18, cancelledById on 0; BulkUtilityBillPayment.recordedById and cashAndBankTransactionId on 12 of 12, cancelledById on 0. `renamed`: UtilityCompany/UtilityCustomer/UtilityBill.companyId is `parentCompanyId` in MongoDB (ADR-054, LANE-2 section 4) - m2-core-manager's fieldRenames, unchanged.",
+  "columns": {
+    "Building.propertyId": null,
+    "Building.addressId": null,
+    "Unit.propertyId": null,
+    "Tenant.nationalId": "(not a reference to a row)",
+    "Tenant.personId": null,
+    "AccountTransaction.referenceId": "(not a reference to a row)",
+    "BulkUtilityBill.createdById": "User",
+    "BulkUtilityBill.cancelledById": "User",
+    "BulkUtilityBillPayment.recordedById": "User",
+    "BulkUtilityBillPayment.cancelledById": "User",
+    "BulkUtilityBillPayment.cashAndBankTransactionId": "AccountTransaction"
+  },
+  "renamed": {
+    "UtilityCompany.companyId": "parentCompanyId",
+    "UtilityCustomer.companyId": "parentCompanyId",
+    "UtilityBill.companyId": "parentCompanyId"
+  }
+}
