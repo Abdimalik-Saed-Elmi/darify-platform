@@ -24,8 +24,8 @@ for (const r of refs) {
 
 const all = new Set();
 const passOnly = new Set();
-const identical = new Set();      // status-agreeing in some PASS report: the coverage number
-const agreedBroken = new Set();   // statuses agree but on a 5xx: behaviour preserved, product broken
+const identical = new Set();      // status-agreeing in some PASS report
+const serving = new Set();        // status-agreeing AND no 5xx in some PASS report: the coverage number
 const rows = [];
 
 // A request is status-clean when both sides answered with the SAME code. A route is clean in a
@@ -88,7 +88,7 @@ for (const ref of [...byLane.values()].sort()) {
         lanePass.add(r); passOnly.add(r);
         if (routeClean.get(r)) {
           identical.add(r);
-          if ((routeWorst.get(r) ?? 0) >= 500) agreedBroken.add(r);
+          if ((routeWorst.get(r) ?? 0) < 500) serving.add(r);
         }
       }
     }
@@ -123,7 +123,7 @@ for (const r of rows) {
 
 console.log("\nDISTINCT routes in any committed report:      ", all.size);
 console.log("DISTINCT routes in a committed PASS report:   ", passOnly.size, " (report-level; overcounts declared breakage)");
-console.log("DISTINCT routes ANSWERING IDENTICALLY:        ", identical.size, " <- the coverage number (statuses agree in some PASS report)");
-console.log("  of which both sides agree on a 5xx:         ", agreedBroken.size, " (faithfully broken - each needs an owner ruling, like PR #16)");
+console.log("DISTINCT routes ANSWERING IDENTICALLY:        ", serving.size, " <- the coverage number (statuses agree, and no 5xx, in some PASS report)");
+console.log("  agreed only on a 5xx (excluded):            ", identical.size - serving.size, " (faithfully broken - each needs an owner ruling, like PR #16)");
 console.log("counted by report-level PASS but never status-clean:", passOnly.size - identical.size);
 console.log("sum of per-lane PASS counts (double-counted): ", rows.reduce((a, r) => a + r.pass, 0));
