@@ -8,6 +8,7 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
+import { RECORD_ID_PATTERN } from "@/utils/record-id";
 import { createAuditLog } from "@/lib/audit-log-writer";
 import { PersonDirectoryRuleError, readPerson, recordPerson, searchPersons, type DirectoryActor } from "./person-directory.service";
 
@@ -15,7 +16,9 @@ type User = { id: string; role: string; companyId?: string; email?: string; name
 const userOf = (req: Request) => (req as Request & { user?: User }).user;
 const actorOf = (u: User): DirectoryActor => ({ userId: u.id, role: u.role, companyId: u.companyId ?? null });
 
-const objectId = z.string().regex(/^[0-9a-f]{24}$/i, "must be an id");
+// The id shape of THIS process's database (utils/record-id.ts): MongoDB's ObjectId regex unchanged,
+// PostgreSQL's cuid() - the ObjectId regex refused every real row there (M2 m2-tenancy-people).
+const objectId = z.string().regex(RECORD_ID_PATTERN, "must be an id");
 const optionalText = z.string().trim().max(200).nullable().optional();
 
 const searchQuery = z.object({

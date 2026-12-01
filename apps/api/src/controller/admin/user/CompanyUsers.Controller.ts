@@ -2,6 +2,7 @@ import { Request as ExpressRequest, Response } from "express";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
+import { nullOrUnsetArms } from "@/utils/mongo-filters";
 import type { Prisma } from "@prisma/client";
 import { StaffRole, UserRole } from "@prisma/client";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
@@ -99,9 +100,10 @@ function companyUsersWhere(
   };
 }
 
-/** Exclude utility-company portal accounts (MongoDB may store field as unset). */
+/** Exclude utility-company portal accounts (MongoDB may store field as unset). On PostgreSQL `isSet`
+ *  does not exist and refused the whole query (500); the measured arm is `{ utilityCompanyId: null }`. */
 const NOT_UTILITY_COMPANY_USER: Prisma.UserWhereInput = {
-  OR: [{ utilityCompanyId: { isSet: false } }, { utilityCompanyId: null }],
+  OR: nullOrUnsetArms("utilityCompanyId", "User") as Prisma.UserWhereInput[],
 };
 
 const getCompanyIdOrRespond = (req: Request, res: Response): string | null => {

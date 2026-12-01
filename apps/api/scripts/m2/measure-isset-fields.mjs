@@ -36,7 +36,7 @@
  * set shows here as "set -> NULL". That is a property of a partial fixture and it is still reported
  * as a STOP for that database: the measurement does not explain a figure away.
  *
- * Usage: node scripts/m2/measure-isset-fields.mjs --mongo=<url with db> --pg=<db,db,...> --out=<json>
+ * Usage: node scripts/m2/measure-isset-fields.mjs --mongo=<url with db> --pg=<db,db,...> --out=<json> [--only=Model.field,...]
  */
 import { createRequire } from "node:module";
 import fs from "node:fs";
@@ -76,7 +76,16 @@ const FIELDS = [
   { model: "JournalEntry", field: "bookRef", need: "null", via: "books.service.ts COMPANY_BOOK" },
   { model: "JournalLine", field: "bookRef", need: "null", via: "books.service.ts COMPANY_BOOK" },
   { model: "ExpenseCategory", field: "ledgerAccountId", need: "null", via: "books.service.ts UNLINKED" },
+  // M2 m2-tenancy-people: CompanyUsers.Controller.ts NOT_UTILITY_COMPANY_USER, a raw `{ isSet: false }` arm.
+  { model: "User", field: "utilityCompanyId", need: "null", via: "CompanyUsers.Controller.ts NOT_UTILITY_COMPANY_USER" },
 ];
+// --only=Model.field,Model.field measures a subset (a lane whose model set holds only those); absent = all.
+const ONLY = (flag("only") || "").split(",").filter(Boolean);
+if (ONLY.length) {
+  const unknown = ONLY.filter((k) => !FIELDS.some((f) => `${f.model}.${f.field}` === k));
+  if (unknown.length) { console.error(`--only names an unmeasured field: ${unknown.join(", ")}`); process.exit(2); }
+  FIELDS.splice(0, FIELDS.length, ...FIELDS.filter((f) => ONLY.includes(`${f.model}.${f.field}`)));
+}
 
 const cls = (v) => (v === undefined ? "ABSENT" : v === null ? "NULL" : v === false ? "false" : v === true ? "true" : "set");
 const pgCls = (v) => (v === null ? "NULL" : v === false ? "false" : v === true ? "true" : "set");

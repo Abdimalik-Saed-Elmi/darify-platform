@@ -1,0 +1,5 @@
+DOCUMENT PREMISE, measured on sukaan_b23_test (port 27017) on 1 Dec 2026, before the lane ran:
+Document holds 3 rows; projected on {entityType, tenantId, buildingId, leaseId, category}:
+[{"_id":"6b0323b6616ad62493fb7865","buildingId":"6b0323b5616ad62493fb7857"},{"_id":"6b0323b7616ad62493fb7866","buildingId":"6b0323b5616ad62493fb7857"},{"_id":"6b0323b7616ad62493fb7867","buildingId":"6b0323b5616ad62493fb7857"}]
+No Document names a Tenant, so all 96 tenants/:tenantId/documents requests compare the EMPTY document list (plus the identity-file index) on both sides.
+FACILITY PREMISE: Facility holds 0 rows (source-copy.txt; measure-run1.txt facility|0|0). The facility lists compare the empty answer; /:facilityId compares the not-found answer for a real non-Facility id.

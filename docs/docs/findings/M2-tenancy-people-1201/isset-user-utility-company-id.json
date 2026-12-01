@@ -1,0 +1,51 @@
+{
+  "note": "COMPUTED by scripts/m2/measure-isset-fields.mjs. Nothing here is read off the migrator's source: each figure is a count of documents and of the rows they became.",
+  "takenAt": "2026-12-01T15:52:57.098Z",
+  "mongo": "mongodb://127.0.0.1:27341/m2_tenancy_src?replicaSet=m2ten",
+  "postgresDatabases": [
+    "m2_tenancy_pg"
+  ],
+  "fields": [
+    {
+      "model": "User",
+      "field": "utilityCompanyId",
+      "need": "null",
+      "via": "CompanyUsers.Controller.ts NOT_UTILITY_COMPANY_USER",
+      "source": {
+        "documents": 14,
+        "ABSENT": 14
+      },
+      "postgres": {
+        "m2_tenancy_pg": {
+          "rows": 14,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 14
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "User.utilityCompanyId",
+      "column": "user.utility_company_id",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": false
+      }
+    }
+  ],
+  "verdict": "CLEAN",
+  "exitCode": 0,
+  "counts": {
+    "clean": 1,
+    "stop": 0,
+    "cannotAnswer": 0
+  }
+}

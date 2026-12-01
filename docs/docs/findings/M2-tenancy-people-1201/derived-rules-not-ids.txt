@@ -1,0 +1,6 @@
+25 resolve-id rule(s); 5 (route, pointer) group(s) are NOT id spellings and stay differences:
+  /api/v1/admin/tenants/:tenantId/leases /data/[]/legacyId  (33, field present on the PostgreSQL side only)
+  /api/v1/admin/unit-types/:unitTypeId /data/legacyId  (4, field present on the PostgreSQL side only)
+  /api/v1/admin/unit-types /data/[]/legacyId  (10, field present on the PostgreSQL side only)
+  /api/v1/manager/unit-types/:unitTypeId /data/legacyId  (8, field present on the PostgreSQL side only)
+  /api/v1/manager/unit-types /data/[]/legacyId  (20, field present on the PostgreSQL side only)

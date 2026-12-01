@@ -1,0 +1,11 @@
+{
+  "note": "THE DECLARED DIFFERENCES of M2 lane `m2-tenancy-people` (ticket 46), 1 December 2026: 15 of the ticket's 24 read routes - admin/ and manager/ tenants/:tenantId/documents, unit-types and facilities, admin/ tenants/:tenantId/leases, users and persons - asked through the Company admin and both managers. EVERY difference the comparator found after the 25 derived resolve-id rules is ONE cause, a FIELD THE TRANSLATED SCHEMA ADDS that reaches a frozen response body (ADR-018); it is not a money difference - money is compared exactly, with no epsilon. No HTTP status, order, or other value differs. EVERY CLASS NEEDS A REVIEWER, because a declared difference is not a PASS. Nine routes are UNREACHED and not compared at all (the lane's README says why).",
+  "rules": [
+    {
+      "name": "legacy-id-reaches-the-response-body",
+      "route": "*",
+      "pointers": ["*/legacyId"],
+      "reason": "THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map(\"legacy_id\")` is on every model of schema.postgres.prisma (ADR-055: the ObjectId the row had in MongoDB). Two handler families return whole records: UnitTypeCompanyController listCompanyUnitTypes/getCompanyUnitTypeById (findMany/findFirst with no `select` on UnitType) and LeaseController listLeasesForTenant (findMany on Lease with an `include`, so the Lease row is whole) - so the new column appears on UnitType and Lease rows, and the MongoDB side has no such field at all. The users and persons reads `select` their fields and do NOT carry it. THIS IS m2-leases' and m2-core-manager's FINDING CONFIRMED ON TWO MORE ROUTERS. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (src/lib/prisma-client-options.ts): the MongoDB schema has no such field and a shared global omit naming it makes the MongoDB client refuse to construct; the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. The content is pinned per record (membersSha): each value IS the MongoDB _id of the record it sits on. NEEDS A REVIEWER."
+    }
+  ]
+}
