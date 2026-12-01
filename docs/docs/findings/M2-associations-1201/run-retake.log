@@ -1,0 +1,29 @@
+lane databases: dropped and confirmed absent: m2_associations_src, m2_associations_mongo
+source copied: 146 collection(s) landed
+seed delta: applied 285 document(s) from C:\dev\m2-assoc-wt\apps\api\scripts\m2\seed-delta-associations.ejson (sha256 f1a62759ab36b1294ba426d60b29f6f961303a229992801897f567a99b697a22), every one read back equal
+m2_associations_pg dropped and created from empty
+the PostgreSQL baseline is applied
+raw DDL applied, report at /c/dev/m2-assoc-wt/docs/docs/findings/M2-associations-1201/run/07-raw-ddl.json
+money: every Float carried by this lane has a verdict, and none is transformed
+load 1 applied and measured
+load 2 applied and measured
+load 1 and load 2 agree on every row count AND every in-PostgreSQL checksum (cmp output: 0 byte(s))
+mongo side, http://127.0.0.1:4701/__harness/identity, read from its live connection before any request:
+{"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_associations_mongo","endpoint":"127.0.0.1:27301","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+postgres side, http://127.0.0.1:4702/__harness/identity, read from its live connection before any request:
+{"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"m2_associations_pg","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
+[harness:mongodb] live database identity: provider=mongodb database=m2_associations_mongo 127.0.0.1:27301 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-associations
+[harness:postgresql] live database identity: provider=postgresql database=m2_associations_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-associations
+harness clock on both sides: Date.now() and new Date() frozen at 2026-12-01T12:00:00.000Z by scripts/m2/freeze-clock.cjs (NODE_OPTIONS --require); harness only.
+comparator run 1 exit code: 0
+comparator run 1: report verdict PASS and exit code 0 - the two channels agree
+comparator run 2 exit code: 0
+comparator run 2: report verdict PASS and exit code 0 - the two channels agree
+stable: both runs verdict=PASS, 93 comparisons each, 169 difference(s) identical by key and content sha, every request's URLs and statuses identical
+money tables: FAIL - 15 models, 5881 numeric values compared exactly, 1 different (1 undeclared), 0 row(s) unpaired, 0 stale declaration(s)
+money tables: PASS - 15 models, 5881 numeric values compared exactly, 1 different (0 undeclared), 0 row(s) unpaired, 0 stale declaration(s)
+
+RETAKE-ASSOCIATIONS-PASS: dropdbs source seeddelta pgdb ddl lane serve compare compare2 moneytables
+retake exit code: 0

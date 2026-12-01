@@ -28,6 +28,7 @@
  */
 import { MONEY_POINTERS, NORMALISATION_RULES, type NormalisationRule } from "./normalisation";
 import { CORE_MANAGER_RULES } from "./rules-core-manager";
+import { m2Associations } from "./lane-m2-associations";
 
 /** The principal a request is made as, in MONGODB ids. run.ts resolves each per side. */
 export type Principal = {
@@ -448,7 +449,7 @@ const m2CoreManager: Lane = {
   },
 };
 
-export const LANES: Record<string, Lane> = { m1c, "m2-core-manager": m2CoreManager };
+export const LANES: Record<string, Lane> = { m1c, "m2-core-manager": m2CoreManager, "m2-associations": m2Associations };
 
 export function laneOrDie(name: string): Lane {
   const lane = LANES[name];

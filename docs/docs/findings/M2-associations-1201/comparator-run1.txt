@@ -1,0 +1,573 @@
+left  (MongoDB side):    http://127.0.0.1:4701  provider=mongodb database=m2_associations_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4702  provider=postgresql database=m2_associations_pg server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 36 registrations on each side, 16 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 CompanySettings=1 User=14 Person=8 Address=1 Property=1 Building=4 UnitType=4 Unit=48 Ownership=48 Entitlement=3 EntitlementChange=6 UserModuleAccess=0 BooksSettings=1 Account=5 PaymentMethod=3 LedgerAccount=43 JournalEntry=351 JournalLine=1479 AccountTransaction=178 DocumentNumberCounter=5 Document=3 PostingFailure=0 SmsMessage=1 OutboundMessage=1 Association=2 AssocUnit=26 ParticipationQuota=26 AssocBuildingAttachment=2 AssocSharedPart=2 AssocCommitteeMember=2 AssocBudget=3 AssocBudgetMonth=4 AssocBudgetCancellation=0 LevyRun=3 Levy=36 AssocLevyExclusion=4 LevyPayment=3 LevyAllocation=3 LevyReopening=1 AssocReconciliation=1 AssocReconciliationResolution=0 (equal on both sides)
+
+lane: m2-associations, 93 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 16
+  read routes a request plan reached:              16
+  (reached by more than one plan, reported not hidden) /api/v1/admin/assoc/associations/:associationId/budgets (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/assoc/associations/:associationId/levies (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice (36 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/assoc/associations/:associationId/levy-exclusions (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/associations (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/associations/:associationId (5 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/associations/:associationId/arrears (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/associations/:associationId/building-attachments (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/associations/:associationId/levy-payments (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/associations/:associationId/levy-payments/:levyPaymentId/receipt (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/associations/:associationId/owners/:personId/statement (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/associations/:associationId/period-owners (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/associations/:associationId/reconciliations (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/associations/:associationId/reconciliations/unresolved (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/associations/:associationId/statement (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/associations/buildings/:buildingId/attachments (4 plans)
+
+93 comparisons, 169 difference(s), reported by name and content:
+
+  GET /api/v1/admin/associations/buildings/:buildingId/attachments | attachments of building Waberi Heights | /data/periods/0/committee/(order)
+      left  (MongoDB):    ["6b0ead4a0654e749a84c88a0","6b0ead4a0654e749a84c88a1"]
+      right (PostgreSQL): ["6b0ead4a0654e749a84c88a1","6b0ead4a0654e749a84c88a0"]
+  GET /api/v1/admin/associations/buildings/:buildingId/attachments | attachments of building Waberi Heights | /data/periods/0/sharedParts/(order)
+      left  (MongoDB):    ["6b0ead4a0654e749a84c889e","6b0ead4a0654e749a84c889f"]
+      right (PostgreSQL): ["6b0ead4a0654e749a84c889f","6b0ead4a0654e749a84c889e"]
+  GET /api/v1/admin/associations/:associationId | Waberi Heights Owners Association, as of now | /data/history/quotaSchedules/0/quotas/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01ed6","6afd5938cb73743928a01edc","6afd5939cb73743928a01ee2","6afd5939cb73743928a01ee8","6afd5939cb73743928a01eee","6afd5939cb73743928a01ef4","6afd5939cb73743928a01efa","6afd5939cb73743928a01f01","6afd5939cb73743928a01f07","6afd5939cb73743928a01f0d","6afd5939cb73743928a01f13","6afd5939cb73743928a01f19","6afd598fcb73743928a02bad","6afd598fcb73743928a02bb3"]
+      right (PostgreSQL): ["6afd5939cb73743928a01ee8","6afd5939cb73743928a01f0d","6afd5939cb73743928a01efa","6afd5939cb73743928a01f13","6afd5938cb73743928a01ed6","6afd5938cb73743928a01edc","6afd5939cb73743928a01f07","6afd5939cb73743928a01f01","6afd5939cb73743928a01f19","6afd5939cb73743928a01ef4","6afd598fcb73743928a02bb3","6afd5939cb73743928a01eee","6afd598fcb73743928a02bad","6afd5939cb73743928a01ee2"]
+  GET /api/v1/admin/associations/:associationId | Waberi Heights Owners Association, as of now | /data/history/units/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01ed6","6afd5938cb73743928a01edc","6afd5939cb73743928a01ee2","6afd5939cb73743928a01ee8","6afd5939cb73743928a01eee","6afd5939cb73743928a01ef4","6afd5939cb73743928a01efa","6afd5939cb73743928a01f01","6afd5939cb73743928a01f07","6afd5939cb73743928a01f0d","6afd5939cb73743928a01f13","6afd5939cb73743928a01f19","6afd598fcb73743928a02bad","6afd598fcb73743928a02bb3"]
+      right (PostgreSQL): ["6afd5939cb73743928a01eee","6afd5939cb73743928a01f0d","6afd5939cb73743928a01ef4","6afd598fcb73743928a02bad","6afd5939cb73743928a01f07","6afd5939cb73743928a01ee2","6afd5939cb73743928a01ee8","6afd5938cb73743928a01ed6","6afd5939cb73743928a01efa","6afd5939cb73743928a01f01","6afd5939cb73743928a01f19","6afd598fcb73743928a02bb3","6afd5939cb73743928a01f13","6afd5938cb73743928a01edc"]
+  GET /api/v1/admin/associations/:associationId | Waberi Heights Owners Association, as of 2026-09-15 | /data/history/quotaSchedules/0/quotas/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01ed6","6afd5938cb73743928a01edc","6afd5939cb73743928a01ee2","6afd5939cb73743928a01ee8","6afd5939cb73743928a01eee","6afd5939cb73743928a01ef4","6afd5939cb73743928a01efa","6afd5939cb73743928a01f01","6afd5939cb73743928a01f07","6afd5939cb73743928a01f0d","6afd5939cb73743928a01f13","6afd5939cb73743928a01f19","6afd598fcb73743928a02bad","6afd598fcb73743928a02bb3"]
+      right (PostgreSQL): ["6afd5939cb73743928a01ee8","6afd5939cb73743928a01f0d","6afd5939cb73743928a01efa","6afd5939cb73743928a01f13","6afd5938cb73743928a01ed6","6afd5938cb73743928a01edc","6afd5939cb73743928a01f07","6afd5939cb73743928a01f01","6afd5939cb73743928a01f19","6afd5939cb73743928a01ef4","6afd598fcb73743928a02bb3","6afd5939cb73743928a01eee","6afd598fcb73743928a02bad","6afd5939cb73743928a01ee2"]
+  GET /api/v1/admin/associations/:associationId | Waberi Heights Owners Association, as of 2026-09-15 | /data/history/units/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01ed6","6afd5938cb73743928a01edc","6afd5939cb73743928a01ee2","6afd5939cb73743928a01ee8","6afd5939cb73743928a01eee","6afd5939cb73743928a01ef4","6afd5939cb73743928a01efa","6afd5939cb73743928a01f01","6afd5939cb73743928a01f07","6afd5939cb73743928a01f0d","6afd5939cb73743928a01f13","6afd5939cb73743928a01f19","6afd598fcb73743928a02bad","6afd598fcb73743928a02bb3"]
+      right (PostgreSQL): ["6afd5939cb73743928a01eee","6afd5939cb73743928a01f0d","6afd5939cb73743928a01ef4","6afd598fcb73743928a02bad","6afd5939cb73743928a01f07","6afd5939cb73743928a01ee2","6afd5939cb73743928a01ee8","6afd5938cb73743928a01ed6","6afd5939cb73743928a01efa","6afd5939cb73743928a01f01","6afd5939cb73743928a01f19","6afd598fcb73743928a02bb3","6afd5939cb73743928a01f13","6afd5938cb73743928a01edc"]
+  GET /api/v1/admin/associations/:associationId/building-attachments | Waberi Heights Owners Association: building attachments | /data/periods/0/committee/(order)
+      left  (MongoDB):    ["6b0ead4a0654e749a84c88a0","6b0ead4a0654e749a84c88a1"]
+      right (PostgreSQL): ["6b0ead4a0654e749a84c88a1","6b0ead4a0654e749a84c88a0"]
+  GET /api/v1/admin/associations/:associationId/building-attachments | Waberi Heights Owners Association: building attachments | /data/periods/0/sharedParts/(order)
+      left  (MongoDB):    ["6b0ead4a0654e749a84c889e","6b0ead4a0654e749a84c889f"]
+      right (PostgreSQL): ["6b0ead4a0654e749a84c889f","6b0ead4a0654e749a84c889e"]
+  GET /api/v1/admin/associations/:associationId/period-owners | Waberi Heights Owners Association: owners Sep-Oct 2026 | /data/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01ed6","6afd5938cb73743928a01edc","6afd5939cb73743928a01ee2","6afd5939cb73743928a01ee8","6afd5939cb73743928a01eee","6afd5939cb73743928a01ef4","6afd5939cb73743928a01efa","6afd5939cb73743928a01f01","6afd5939cb73743928a01f07","6afd5939cb73743928a01f0d","6afd5939cb73743928a01f13","6afd5939cb73743928a01f19","6afd598fcb73743928a02bad","6afd598fcb73743928a02bb3"]
+      right (PostgreSQL): ["6afd5939cb73743928a01ee8","6afd5939cb73743928a01f0d","6afd5939cb73743928a01efa","6afd5939cb73743928a01f13","6afd5938cb73743928a01ed6","6afd5938cb73743928a01edc","6afd5939cb73743928a01f07","6afd5939cb73743928a01f01","6afd5939cb73743928a01f19","6afd5939cb73743928a01ef4","6afd598fcb73743928a02bb3","6afd5939cb73743928a01eee","6afd598fcb73743928a02bad","6afd5939cb73743928a01ee2"]
+  GET /api/v1/admin/associations/:associationId/period-owners | Waberi Heights Owners Association: owners Nov 2026 | /data/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01ed6","6afd5938cb73743928a01edc","6afd5939cb73743928a01ee2","6afd5939cb73743928a01ee8","6afd5939cb73743928a01eee","6afd5939cb73743928a01ef4","6afd5939cb73743928a01efa","6afd5939cb73743928a01f01","6afd5939cb73743928a01f07","6afd5939cb73743928a01f0d","6afd5939cb73743928a01f13","6afd5939cb73743928a01f19","6afd598fcb73743928a02bad","6afd598fcb73743928a02bb3"]
+      right (PostgreSQL): ["6afd5939cb73743928a01ee8","6afd5939cb73743928a01f0d","6afd5939cb73743928a01efa","6afd5939cb73743928a01f13","6afd5938cb73743928a01ed6","6afd5938cb73743928a01edc","6afd5939cb73743928a01f07","6afd5939cb73743928a01f01","6afd5939cb73743928a01f19","6afd5939cb73743928a01ef4","6afd598fcb73743928a02bb3","6afd5939cb73743928a01eee","6afd598fcb73743928a02bad","6afd5939cb73743928a01ee2"]
+  GET /api/v1/admin/associations/:associationId/levy-payments | Waberi Heights Owners Association: levy payments | /data/0/allocations/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead510654e749a84c8981"
+  GET /api/v1/admin/associations/:associationId/levy-payments | Waberi Heights Owners Association: levy payments | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead510654e749a84c8980"
+  GET /api/v1/admin/associations/:associationId/levy-payments | Waberi Heights Owners Association: levy payments | /data/1/allocations/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead510654e749a84c897b"
+  GET /api/v1/admin/associations/:associationId/levy-payments | Waberi Heights Owners Association: levy payments | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead510654e749a84c897a"
+  GET /api/v1/admin/associations/:associationId/levy-payments | Waberi Heights Owners Association: levy payments | /data/2/allocations/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead510654e749a84c8975"
+  GET /api/v1/admin/associations/:associationId/levy-payments | Waberi Heights Owners Association: levy payments | /data/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead510654e749a84c8974"
+  GET /api/v1/admin/associations/:associationId/levy-payments | Waberi Heights Owners Association: levy payments, cancelled left out | /data/0/allocations/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead510654e749a84c897b"
+  GET /api/v1/admin/associations/:associationId/levy-payments | Waberi Heights Owners Association: levy payments, cancelled left out | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead510654e749a84c897a"
+  GET /api/v1/admin/associations/:associationId/levy-payments | Waberi Heights Owners Association: levy payments, cancelled left out | /data/1/allocations/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead510654e749a84c8975"
+  GET /api/v1/admin/associations/:associationId/levy-payments | Waberi Heights Owners Association: levy payments, cancelled left out | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead510654e749a84c8974"
+  GET /api/v1/admin/associations/:associationId/reconciliations | Waberi Heights Owners Association: reconciliations | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 400
+  GET /api/v1/admin/associations/:associationId/reconciliations | Waberi Heights Owners Association: reconciliations | /data
+      left  (MongoDB):    [{"id":"6b0ead520654e749a84c898b","companyId":"6afd5935cb73743928a01de2","associationId":"6b0ead497e6eec05b0efcc68","periodStart":"2026-09-01T00:00:00.000Z","periodEnd":"2026-09-30T23:59:59.999Z","bankMinor":66663,"fundMinor":600040,"ownersMinor":533377,"arrearsMinor":533377,"ownerCreditMinor":0,"booksReceivableMinor":533377,"booksOwnerCreditMinor":0,"bookRef":"assoc:6b0ead497e6eec05b0efcc68","boo
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/associations/:associationId/reconciliations | Waberi Heights Owners Association: reconciliations | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "associationId must be an id"
+  GET /api/v1/admin/associations/:associationId/reconciliations | Waberi Heights Owners Association: reconciliations | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/associations/:associationId/reconciliations/unresolved | Waberi Heights Owners Association: unresolved reconciliations | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 400
+  GET /api/v1/admin/associations/:associationId/reconciliations/unresolved | Waberi Heights Owners Association: unresolved reconciliations | /data
+      left  (MongoDB):    []
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/associations/:associationId/reconciliations/unresolved | Waberi Heights Owners Association: unresolved reconciliations | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "associationId must be an id"
+  GET /api/v1/admin/associations/:associationId/reconciliations/unresolved | Waberi Heights Owners Association: unresolved reconciliations | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 400
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data
+      left  (MongoDB):    {"association":{"id":"6b0ead497e6eec05b0efcc68","name":"Waberi Heights Owners Association"},"period":{"from":"2026-08-01T00:00:00.000Z","to":"2026-11-30T23:59:59.999Z"},"currency":"USD","runs":[{"runId":"6b0ead4b0654e749a84c88da","periodStart":"2026-09-01T00:00:00.000Z","periodEnd":"2026-10-31T00:00:00.000Z","status":"ISSUED","budgetMinor":700000,"leviedMinor":600040,"levyCount":12,"excludedMinor"
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "associationId must be an id"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 400
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data
+      left  (MongoDB):    {"association":{"id":"6b0ead497e6eec05b0efcc68","name":"Waberi Heights Owners Association"},"period":{"from":"2026-09-01T00:00:00.000Z","to":"2026-09-30T23:59:59.999Z"},"currency":"USD","runs":[{"runId":"6b0ead4b0654e749a84c88da","periodStart":"2026-09-01T00:00:00.000Z","periodEnd":"2026-10-31T00:00:00.000Z","status":"ISSUED","budgetMinor":700000,"leviedMinor":600040,"levyCount":12,"excludedMinor"
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "associationId must be an id"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/assoc/associations/:associationId/budgets | Waberi Heights Owners Association: budgets | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4b0654e749a84c88d0"
+  GET /api/v1/admin/assoc/associations/:associationId/budgets | Waberi Heights Owners Association: budgets | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4b0654e749a84c88d3"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4c0654e749a84c88dc"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4c0654e749a84c88e0"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies | /data/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4c0654e749a84c88e4"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies | /data/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4c0654e749a84c88e8"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies | /data/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4c0654e749a84c88ec"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies | /data/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4c0654e749a84c88f0"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies | /data/6/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4c0654e749a84c88f4"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies | /data/7/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4d0654e749a84c88f8"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies | /data/8/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4d0654e749a84c88fc"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies | /data/9/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4d0654e749a84c8900"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies | /data/10/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4d0654e749a84c8904"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies | /data/11/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4d0654e749a84c8908"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies | /data/12/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4d0654e749a84c890d"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies | /data/13/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4d0654e749a84c8911"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies | /data/14/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4d0654e749a84c8915"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies | /data/15/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4d0654e749a84c8919"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies | /data/16/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4e0654e749a84c891d"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies | /data/17/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4e0654e749a84c8921"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies | /data/18/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4e0654e749a84c8925"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies | /data/19/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4e0654e749a84c8929"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies | /data/20/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4e0654e749a84c892d"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies | /data/21/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4e0654e749a84c8931"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies | /data/22/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4e0654e749a84c8935"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies | /data/23/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4e0654e749a84c8939"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies | /data/24/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4f0654e749a84c893d"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies | /data/25/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4f0654e749a84c8941"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies of 2026-09-01 | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4c0654e749a84c88dc"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies of 2026-09-01 | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4c0654e749a84c88e0"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies of 2026-09-01 | /data/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4c0654e749a84c88e4"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies of 2026-09-01 | /data/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4c0654e749a84c88e8"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies of 2026-09-01 | /data/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4c0654e749a84c88ec"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies of 2026-09-01 | /data/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4c0654e749a84c88f0"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies of 2026-09-01 | /data/6/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4c0654e749a84c88f4"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies of 2026-09-01 | /data/7/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4d0654e749a84c88f8"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies of 2026-09-01 | /data/8/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4d0654e749a84c88fc"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies of 2026-09-01 | /data/9/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4d0654e749a84c8900"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies of 2026-09-01 | /data/10/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4d0654e749a84c8904"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies of 2026-09-01 | /data/11/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4d0654e749a84c8908"
+  GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions | Waberi Heights Owners Association: levy exclusions | /data/(order)
+      left  (MongoDB):    ["6b0ead4b0654e749a84c88d8","6b0ead4b0654e749a84c88d9"]
+      right (PostgreSQL): ["6b0ead4b0654e749a84c88d9","6b0ead4b0654e749a84c88d8"]
+  GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions | Waberi Heights Owners Association: levy exclusions | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4b0654e749a84c88d8"
+  GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions | Waberi Heights Owners Association: levy exclusions | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4b0654e749a84c88d9"
+  GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions | Waberi Heights Owners Association: levy exclusions of 2026-09-01 | /data/(order)
+      left  (MongoDB):    ["6b0ead4b0654e749a84c88d8","6b0ead4b0654e749a84c88d9"]
+      right (PostgreSQL): ["6b0ead4b0654e749a84c88d9","6b0ead4b0654e749a84c88d8"]
+  GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions | Waberi Heights Owners Association: levy exclusions of 2026-09-01 | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4b0654e749a84c88d8"
+  GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions | Waberi Heights Owners Association: levy exclusions of 2026-09-01 | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4b0654e749a84c88d9"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 400
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data
+      left  (MongoDB):    {"association":{"id":"6b0ead497e6eec05b0efcc68","name":"Waberi Heights Owners Association"},"owner":{"personId":"6afd5936cb73743928a01e33","name":"Abdirahman Warsame Ali","email":"abdirahman.owner@hamarhomes.test","phone":"+252616666886"},"period":{"from":"2026-08-01T00:00:00.000Z","to":"2026-11-30T23:59:59.999Z"},"currency":"USD","openingBalanceMinor":0,"closingBalanceMinor":283620,"totalLeviedMi
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "associationId and personId must be ids"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 400
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data
+      left  (MongoDB):    {"association":{"id":"6b0ead497e6eec05b0efcc68","name":"Waberi Heights Owners Association"},"owner":{"personId":"6afd5937cb73743928a01e7c","name":"Fadumo Ali Nur","email":"fadumo.owner@hamarhomes.test","phone":"+252616666886"},"period":{"from":"2026-08-01T00:00:00.000Z","to":"2026-11-30T23:59:59.999Z"},"currency":"USD","openingBalanceMinor":0,"closingBalanceMinor":94960,"totalLeviedMinor":149940,"
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "associationId and personId must be ids"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 400
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data
+      left  (MongoDB):    {"association":{"id":"6b0ead497e6eec05b0efcc68","name":"Waberi Heights Owners Association"},"owner":{"personId":"6afd5939cb73743928a01efc","name":"Khadija Abdullahi Farah","email":"khadija.owner@hamarhomes.test","phone":"+252616666886"},"period":{"from":"2026-08-01T00:00:00.000Z","to":"2026-11-30T23:59:59.999Z"},"currency":"USD","openingBalanceMinor":0,"closingBalanceMinor":499800,"totalLeviedMino
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "associationId and personId must be ids"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies of owner 6afd5936cb73743928a01e33 | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4c0654e749a84c88dc"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies of owner 6afd5936cb73743928a01e33 | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4c0654e749a84c88e0"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies of owner 6afd5936cb73743928a01e33 | /data/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4c0654e749a84c88e4"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies of owner 6afd5936cb73743928a01e33 | /data/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4c0654e749a84c88e8"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies of owner 6afd5936cb73743928a01e33 | /data/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4d0654e749a84c890d"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies of owner 6afd5936cb73743928a01e33 | /data/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4d0654e749a84c8911"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies of owner 6afd5936cb73743928a01e33 | /data/6/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4d0654e749a84c8915"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Waberi Heights Owners Association: levies of owner 6afd5936cb73743928a01e33 | /data/7/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4d0654e749a84c8919"
+  GET /api/v1/admin/associations/:associationId/levy-payments | Waberi Heights Owners Association: levy payments of owner 6afd5936cb73743928a01e33 | /data/0/allocations/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead510654e749a84c8975"
+  GET /api/v1/admin/associations/:associationId/levy-payments | Waberi Heights Owners Association: levy payments of owner 6afd5936cb73743928a01e33 | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead510654e749a84c8974"
+  GET /api/v1/admin/associations/:associationId | Bakara Plaza Owners Association, as of now | /data/history/quotaSchedules/0/quotas/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01e93","6afd5938cb73743928a01e9a","6afd5938cb73743928a01ea0","6afd5938cb73743928a01ea2","6afd5938cb73743928a01ea4","6afd5938cb73743928a01eab","6afd5938cb73743928a01eb1","6afd5938cb73743928a01eb7","6afd5938cb73743928a01ebd","6afd5938cb73743928a01ec4","6afd5938cb73743928a01eca","6afd5938cb73743928a01ed0"]
+      right (PostgreSQL): ["6afd5938cb73743928a01eca","6afd5938cb73743928a01e9a","6afd5938cb73743928a01ed0","6afd5938cb73743928a01ebd","6afd5938cb73743928a01ec4","6afd5938cb73743928a01ea2","6afd5938cb73743928a01e93","6afd5938cb73743928a01eb1","6afd5938cb73743928a01ea4","6afd5938cb73743928a01ea0","6afd5938cb73743928a01eab","6afd5938cb73743928a01eb7"]
+  GET /api/v1/admin/associations/:associationId | Bakara Plaza Owners Association, as of now | /data/history/units/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01ea4","6afd5938cb73743928a01eab","6afd5938cb73743928a01eb1","6afd5938cb73743928a01eb7","6afd5938cb73743928a01ebd","6afd5938cb73743928a01ec4","6afd5938cb73743928a01eca","6afd5938cb73743928a01ed0","6afd5938cb73743928a01e93","6afd5938cb73743928a01e9a","6afd5938cb73743928a01ea0","6afd5938cb73743928a01ea2"]
+      right (PostgreSQL): ["6afd5938cb73743928a01ea2","6afd5938cb73743928a01eb1","6afd5938cb73743928a01eab","6afd5938cb73743928a01ea4","6afd5938cb73743928a01eb7","6afd5938cb73743928a01ea0","6afd5938cb73743928a01e93","6afd5938cb73743928a01ec4","6afd5938cb73743928a01e9a","6afd5938cb73743928a01ebd","6afd5938cb73743928a01eca","6afd5938cb73743928a01ed0"]
+  GET /api/v1/admin/associations/:associationId | Bakara Plaza Owners Association, as of 2026-09-15 | /data/history/quotaSchedules/0/quotas/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01e93","6afd5938cb73743928a01e9a","6afd5938cb73743928a01ea0","6afd5938cb73743928a01ea2","6afd5938cb73743928a01ea4","6afd5938cb73743928a01eab","6afd5938cb73743928a01eb1","6afd5938cb73743928a01eb7","6afd5938cb73743928a01ebd","6afd5938cb73743928a01ec4","6afd5938cb73743928a01eca","6afd5938cb73743928a01ed0"]
+      right (PostgreSQL): ["6afd5938cb73743928a01eca","6afd5938cb73743928a01e9a","6afd5938cb73743928a01ed0","6afd5938cb73743928a01ebd","6afd5938cb73743928a01ec4","6afd5938cb73743928a01ea2","6afd5938cb73743928a01e93","6afd5938cb73743928a01eb1","6afd5938cb73743928a01ea4","6afd5938cb73743928a01ea0","6afd5938cb73743928a01eab","6afd5938cb73743928a01eb7"]
+  GET /api/v1/admin/associations/:associationId | Bakara Plaza Owners Association, as of 2026-09-15 | /data/history/units/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01ea4","6afd5938cb73743928a01eab","6afd5938cb73743928a01eb1","6afd5938cb73743928a01eb7","6afd5938cb73743928a01ebd","6afd5938cb73743928a01ec4","6afd5938cb73743928a01eca","6afd5938cb73743928a01ed0","6afd5938cb73743928a01e93","6afd5938cb73743928a01e9a","6afd5938cb73743928a01ea0","6afd5938cb73743928a01ea2"]
+      right (PostgreSQL): ["6afd5938cb73743928a01ea2","6afd5938cb73743928a01eb1","6afd5938cb73743928a01eab","6afd5938cb73743928a01ea4","6afd5938cb73743928a01eb7","6afd5938cb73743928a01ea0","6afd5938cb73743928a01e93","6afd5938cb73743928a01ec4","6afd5938cb73743928a01e9a","6afd5938cb73743928a01ebd","6afd5938cb73743928a01eca","6afd5938cb73743928a01ed0"]
+  GET /api/v1/admin/associations/:associationId/period-owners | Bakara Plaza Owners Association: owners Sep-Oct 2026 | /data/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01e93","6afd5938cb73743928a01e9a","6afd5938cb73743928a01ea0","6afd5938cb73743928a01ea2","6afd5938cb73743928a01ea4","6afd5938cb73743928a01eab","6afd5938cb73743928a01eb1","6afd5938cb73743928a01eb7","6afd5938cb73743928a01ebd","6afd5938cb73743928a01ec4","6afd5938cb73743928a01eca","6afd5938cb73743928a01ed0"]
+      right (PostgreSQL): ["6afd5938cb73743928a01eca","6afd5938cb73743928a01e9a","6afd5938cb73743928a01ed0","6afd5938cb73743928a01ebd","6afd5938cb73743928a01ec4","6afd5938cb73743928a01ea2","6afd5938cb73743928a01e93","6afd5938cb73743928a01eb1","6afd5938cb73743928a01ea4","6afd5938cb73743928a01ea0","6afd5938cb73743928a01eab","6afd5938cb73743928a01eb7"]
+  GET /api/v1/admin/associations/:associationId/period-owners | Bakara Plaza Owners Association: owners Nov 2026 | /data/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01e93","6afd5938cb73743928a01e9a","6afd5938cb73743928a01ea0","6afd5938cb73743928a01ea2","6afd5938cb73743928a01ea4","6afd5938cb73743928a01eab","6afd5938cb73743928a01eb1","6afd5938cb73743928a01eb7","6afd5938cb73743928a01ebd","6afd5938cb73743928a01ec4","6afd5938cb73743928a01eca","6afd5938cb73743928a01ed0"]
+      right (PostgreSQL): ["6afd5938cb73743928a01eca","6afd5938cb73743928a01e9a","6afd5938cb73743928a01ed0","6afd5938cb73743928a01ebd","6afd5938cb73743928a01ec4","6afd5938cb73743928a01ea2","6afd5938cb73743928a01e93","6afd5938cb73743928a01eb1","6afd5938cb73743928a01ea4","6afd5938cb73743928a01ea0","6afd5938cb73743928a01eab","6afd5938cb73743928a01eb7"]
+  GET /api/v1/admin/associations/:associationId/arrears | Bakara Plaza Owners Association: arrears as of now | /data/rows/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01ea6","6afd5938cb73743928a01ebf","6afd5938cb73743928a01e95"]
+      right (PostgreSQL): ["6afd5938cb73743928a01ebf","6afd5938cb73743928a01ea6","6afd5938cb73743928a01e95"]
+  GET /api/v1/admin/associations/:associationId/arrears | Bakara Plaza Owners Association: arrears as of 2026-10-01 | /data/rows/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01ea6","6afd5938cb73743928a01ebf","6afd5938cb73743928a01e95"]
+      right (PostgreSQL): ["6afd5938cb73743928a01ebf","6afd5938cb73743928a01ea6","6afd5938cb73743928a01e95"]
+  GET /api/v1/admin/associations/:associationId/reconciliations | Bakara Plaza Owners Association: reconciliations | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 400
+  GET /api/v1/admin/associations/:associationId/reconciliations | Bakara Plaza Owners Association: reconciliations | /data
+      left  (MongoDB):    []
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/associations/:associationId/reconciliations | Bakara Plaza Owners Association: reconciliations | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "associationId must be an id"
+  GET /api/v1/admin/associations/:associationId/reconciliations | Bakara Plaza Owners Association: reconciliations | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/associations/:associationId/reconciliations/unresolved | Bakara Plaza Owners Association: unresolved reconciliations | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 400
+  GET /api/v1/admin/associations/:associationId/reconciliations/unresolved | Bakara Plaza Owners Association: unresolved reconciliations | /data
+      left  (MongoDB):    []
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/associations/:associationId/reconciliations/unresolved | Bakara Plaza Owners Association: unresolved reconciliations | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "associationId must be an id"
+  GET /api/v1/admin/associations/:associationId/reconciliations/unresolved | Bakara Plaza Owners Association: unresolved reconciliations | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 400
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data
+      left  (MongoDB):    {"association":{"id":"6b0ead4a7e6eec05b0efcc69","name":"Bakara Plaza Owners Association"},"period":{"from":"2026-08-01T00:00:00.000Z","to":"2026-11-30T23:59:59.999Z"},"currency":"USD","runs":[{"runId":"6b0ead4f0654e749a84c8946","periodStart":"2026-09-01T00:00:00.000Z","periodEnd":"2026-09-30T00:00:00.000Z","status":"ISSUED","budgetMinor":120001,"leviedMinor":99985,"levyCount":10,"excludedMinor":20
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "associationId must be an id"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 400
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data
+      left  (MongoDB):    {"association":{"id":"6b0ead4a7e6eec05b0efcc69","name":"Bakara Plaza Owners Association"},"period":{"from":"2026-09-01T00:00:00.000Z","to":"2026-09-30T23:59:59.999Z"},"currency":"USD","runs":[{"runId":"6b0ead4f0654e749a84c8946","periodStart":"2026-09-01T00:00:00.000Z","periodEnd":"2026-09-30T00:00:00.000Z","status":"ISSUED","budgetMinor":120001,"leviedMinor":99985,"levyCount":10,"excludedMinor":20
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "associationId must be an id"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/assoc/associations/:associationId/budgets | Bakara Plaza Owners Association: budgets | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4b0654e749a84c88d5"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Bakara Plaza Owners Association: levies | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4f0654e749a84c894b"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Bakara Plaza Owners Association: levies | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4f0654e749a84c894f"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Bakara Plaza Owners Association: levies | /data/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4f0654e749a84c8953"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Bakara Plaza Owners Association: levies | /data/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4f0654e749a84c8957"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Bakara Plaza Owners Association: levies | /data/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead500654e749a84c895b"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Bakara Plaza Owners Association: levies | /data/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead500654e749a84c895f"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Bakara Plaza Owners Association: levies | /data/6/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead500654e749a84c8963"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Bakara Plaza Owners Association: levies | /data/7/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead500654e749a84c8967"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Bakara Plaza Owners Association: levies | /data/8/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead500654e749a84c896b"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Bakara Plaza Owners Association: levies | /data/9/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead500654e749a84c896f"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Bakara Plaza Owners Association: levies of 2026-09-01 | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4f0654e749a84c894b"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Bakara Plaza Owners Association: levies of 2026-09-01 | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4f0654e749a84c894f"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Bakara Plaza Owners Association: levies of 2026-09-01 | /data/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4f0654e749a84c8953"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Bakara Plaza Owners Association: levies of 2026-09-01 | /data/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4f0654e749a84c8957"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Bakara Plaza Owners Association: levies of 2026-09-01 | /data/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead500654e749a84c895b"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Bakara Plaza Owners Association: levies of 2026-09-01 | /data/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead500654e749a84c895f"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Bakara Plaza Owners Association: levies of 2026-09-01 | /data/6/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead500654e749a84c8963"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Bakara Plaza Owners Association: levies of 2026-09-01 | /data/7/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead500654e749a84c8967"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Bakara Plaza Owners Association: levies of 2026-09-01 | /data/8/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead500654e749a84c896b"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Bakara Plaza Owners Association: levies of 2026-09-01 | /data/9/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead500654e749a84c896f"
+  GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions | Bakara Plaza Owners Association: levy exclusions | /data/(order)
+      left  (MongoDB):    ["6b0ead4b0654e749a84c88d7","6b0ead4f0654e749a84c8945"]
+      right (PostgreSQL): ["6b0ead4f0654e749a84c8945","6b0ead4b0654e749a84c88d7"]
+  GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions | Bakara Plaza Owners Association: levy exclusions | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4b0654e749a84c88d7"
+  GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions | Bakara Plaza Owners Association: levy exclusions | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4f0654e749a84c8945"
+  GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions | Bakara Plaza Owners Association: levy exclusions of 2026-09-01 | /data/(order)
+      left  (MongoDB):    ["6b0ead4b0654e749a84c88d7","6b0ead4f0654e749a84c8945"]
+      right (PostgreSQL): ["6b0ead4f0654e749a84c8945","6b0ead4b0654e749a84c88d7"]
+  GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions | Bakara Plaza Owners Association: levy exclusions of 2026-09-01 | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4b0654e749a84c88d7"
+  GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions | Bakara Plaza Owners Association: levy exclusions of 2026-09-01 | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead4f0654e749a84c8945"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 400
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /data
+      left  (MongoDB):    {"association":{"id":"6b0ead4a7e6eec05b0efcc69","name":"Bakara Plaza Owners Association"},"owner":{"personId":"6afd5938cb73743928a01e95","name":"Nimco Abdi Warsame","email":"nimco.owner@hamarhomes.test","phone":"+252616666886"},"period":{"from":"2026-08-01T00:00:00.000Z","to":"2026-11-30T23:59:59.999Z"},"currency":"USD","openingBalanceMinor":0,"closingBalanceMinor":20017,"totalLeviedMinor":20017,"
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "associationId and personId must be ids"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 400
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data
+      left  (MongoDB):    {"association":{"id":"6b0ead4a7e6eec05b0efcc69","name":"Bakara Plaza Owners Association"},"owner":{"personId":"6afd5938cb73743928a01ea6","name":"Mohamed Hassan Abdi","email":"mohamed.owner@hamarhomes.test","phone":"+252616666886"},"period":{"from":"2026-08-01T00:00:00.000Z","to":"2026-11-30T23:59:59.999Z"},"currency":"USD","openingBalanceMinor":0,"closingBalanceMinor":39984,"totalLeviedMinor":3998
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "associationId and personId must be ids"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 400
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data
+      left  (MongoDB):    {"association":{"id":"6b0ead4a7e6eec05b0efcc69","name":"Bakara Plaza Owners Association"},"owner":{"personId":"6afd5938cb73743928a01ebf","name":"Abdikarim Yusuf Hersi","email":"abdikarim.owner@hamarhomes.test","phone":"+252616666886"},"period":{"from":"2026-08-01T00:00:00.000Z","to":"2026-11-30T23:59:59.999Z"},"currency":"USD","openingBalanceMinor":0,"closingBalanceMinor":39984,"totalLeviedMinor":
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "associationId and personId must be ids"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Bakara Plaza Owners Association: levies of owner 6afd5938cb73743928a01e95 | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead500654e749a84c896b"
+  GET /api/v1/admin/assoc/associations/:associationId/levies | Bakara Plaza Owners Association: levies of owner 6afd5938cb73743928a01e95 | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6b0ead500654e749a84c896f"
+
+expected to differ: 0, from C:\dev\m2-assoc-wt\apps\api\scripts\m2\expected-differences-associations.json
+  class as declared     GET /api/v1/admin/assoc/associations/:associationId/budgets /data/[]/legacyId: 3 member(s) - The PostgreSQL schema adds `legacyId` (legacy_id, the MongoDB _id the row was imported from) to every table, and these routes return the whole row (`findMany` with no `select`), so the field APPEARS on PostgreSQL and is absent on MongoDB. An ADR-018 change to a frozen response that the migration itself introduces - declared, not normalised, exactly as m2-core-manager declares it, because normalising it would hide it from whoever decides whether responses may grow a field.
+  class as declared     GET /api/v1/admin/assoc/associations/:associationId/levies /data/[]/legacyId: 68 member(s) - The PostgreSQL schema adds `legacyId` (legacy_id, the MongoDB _id the row was imported from) to every table, and these routes return the whole row (`findMany` with no `select`), so the field APPEARS on PostgreSQL and is absent on MongoDB. An ADR-018 change to a frozen response that the migration itself introduces - declared, not normalised, exactly as m2-core-manager declares it, because normalising it would hide it from whoever decides whether responses may grow a field.
+  class as declared     GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions /data/(order): 4 member(s) - ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover.
+  class as declared     GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions /data/[]/legacyId: 8 member(s) - The PostgreSQL schema adds `legacyId` (legacy_id, the MongoDB _id the row was imported from) to every table, and these routes return the whole row (`findMany` with no `select`), so the field APPEARS on PostgreSQL and is absent on MongoDB. An ADR-018 change to a frozen response that the migration itself introduces - declared, not normalised, exactly as m2-core-manager declares it, because normalising it would hide it from whoever decides whether responses may grow a field.
+  class as declared     GET /api/v1/admin/associations/:associationId /data/history/quotaSchedules/[]/quotas/(order): 4 member(s) - ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover.
+  class as declared     GET /api/v1/admin/associations/:associationId /data/history/units/(order): 4 member(s) - ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover.
+  class as declared     GET /api/v1/admin/associations/:associationId/arrears /data/rows/(order): 2 member(s) - ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover.
+  class as declared     GET /api/v1/admin/associations/:associationId/building-attachments /data/periods/[]/committee/(order): 1 member(s) - ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover.
+  class as declared     GET /api/v1/admin/associations/:associationId/building-attachments /data/periods/[]/sharedParts/(order): 1 member(s) - ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover.
+  class as declared     GET /api/v1/admin/associations/:associationId/levy-payments /data/[]/allocations/[]/legacyId: 6 member(s) - The PostgreSQL schema adds `legacyId` (legacy_id, the MongoDB _id the row was imported from) to every table, and these routes return the whole row (`findMany` with no `select`), so the field APPEARS on PostgreSQL and is absent on MongoDB. An ADR-018 change to a frozen response that the migration itself introduces - declared, not normalised, exactly as m2-core-manager declares it, because normalising it would hide it from whoever decides whether responses may grow a field.
+  class as declared     GET /api/v1/admin/associations/:associationId/levy-payments /data/[]/legacyId: 6 member(s) - The PostgreSQL schema adds `legacyId` (legacy_id, the MongoDB _id the row was imported from) to every table, and these routes return the whole row (`findMany` with no `select`), so the field APPEARS on PostgreSQL and is absent on MongoDB. An ADR-018 change to a frozen response that the migration itself introduces - declared, not normalised, exactly as m2-core-manager declares it, because normalising it would hide it from whoever decides whether responses may grow a field.
+  class as declared     GET /api/v1/admin/associations/:associationId/owners/:personId/statement /(http status): 6 member(s) - PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).
+  class as declared     GET /api/v1/admin/associations/:associationId/owners/:personId/statement /data: 6 member(s) - PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).
+  class as declared     GET /api/v1/admin/associations/:associationId/owners/:personId/statement /error: 6 member(s) - PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).
+  class as declared     GET /api/v1/admin/associations/:associationId/owners/:personId/statement /success: 6 member(s) - PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).
+  class as declared     GET /api/v1/admin/associations/:associationId/period-owners /data/(order): 4 member(s) - ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover.
+  class as declared     GET /api/v1/admin/associations/:associationId/reconciliations /(http status): 2 member(s) - PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).
+  class as declared     GET /api/v1/admin/associations/:associationId/reconciliations /data: 2 member(s) - PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).
+  class as declared     GET /api/v1/admin/associations/:associationId/reconciliations /error: 2 member(s) - PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).
+  class as declared     GET /api/v1/admin/associations/:associationId/reconciliations /success: 2 member(s) - PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).
+  class as declared     GET /api/v1/admin/associations/:associationId/reconciliations/unresolved /(http status): 2 member(s) - PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).
+  class as declared     GET /api/v1/admin/associations/:associationId/reconciliations/unresolved /data: 2 member(s) - PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).
+  class as declared     GET /api/v1/admin/associations/:associationId/reconciliations/unresolved /error: 2 member(s) - PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).
+  class as declared     GET /api/v1/admin/associations/:associationId/reconciliations/unresolved /success: 2 member(s) - PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).
+  class as declared     GET /api/v1/admin/associations/:associationId/statement /(http status): 4 member(s) - PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).
+  class as declared     GET /api/v1/admin/associations/:associationId/statement /data: 4 member(s) - PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).
+  class as declared     GET /api/v1/admin/associations/:associationId/statement /error: 4 member(s) - PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).
+  class as declared     GET /api/v1/admin/associations/:associationId/statement /success: 4 member(s) - PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).
+  class as declared     GET /api/v1/admin/associations/buildings/:buildingId/attachments /data/periods/[]/committee/(order): 1 member(s) - ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover.
+  class as declared     GET /api/v1/admin/associations/buildings/:buildingId/attachments /data/periods/[]/sharedParts/(order): 1 member(s) - ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover.
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: PASS (169 difference(s), every one declared by name AND content)
+exit code: 0  (the report's verdict field says PASS; the two channels agree by construction and the gate asserts it)

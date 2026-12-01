@@ -1,0 +1,3544 @@
+{
+  "base": "http://127.0.0.1:4701",
+  "sourceCopy": "m2_associations_src",
+  "verdict": "SEEDED",
+  "why": null,
+  "steps": [
+    {
+      "name": "seed harness identity, from its live connection",
+      "identity": {
+        "provider": "mongodb",
+        "serverVersion": "MongoDB 8.2.5",
+        "database": "m2_associations_src",
+        "endpoint": "127.0.0.1:27301",
+        "probe": "$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"
+      }
+    },
+    {
+      "name": "assoc entitlement suspended -> active",
+      "method": "PUT",
+      "path": "/api/v1/global/entitlements/companies/6afd5935cb73743928a01de2/assoc",
+      "body": {
+        "status": "active",
+        "reason": "M2 m2-associations lane seed: the association routes are compared, so the module is switched on in the lane copy"
+      },
+      "expected": [
+        200
+      ],
+      "status": 200,
+      "response": {
+        "success": true,
+        "data": {
+          "entitlement": {
+            "id": "6b0329c3616ad62493fb78e5",
+            "companyId": "6afd5935cb73743928a01de2",
+            "capability": "assoc",
+            "source": "manual_override",
+            "status": "active",
+            "startsOn": "2026-11-22T17:43:31.203Z",
+            "endsOn": null,
+            "trialEndsOn": null,
+            "createdAt": "2026-11-22T17:43:31.204Z",
+            "updatedAt": "2026-12-01T11:19:37.536Z"
+          },
+          "change": {
+            "id": "6b0ead490654e749a84c8872",
+            "entitlementId": "6b0329c3616ad62493fb78e5",
+            "companyId": "6afd5935cb73743928a01de2",
+            "capability": "assoc",
+            "fromStatus": "suspended",
+            "toStatus": "active",
+            "fromSource": "manual_override",
+            "toSource": "manual_override",
+            "actorUserId": "6afd58db6fda605c2360ae68",
+            "reason": "M2 m2-associations lane seed: the association routes are compared, so the module is switched on in the lane copy",
+            "paymentRef": null,
+            "at": "2026-12-01T11:19:37.543Z"
+          },
+          "currentUse": {
+            "use": "full",
+            "reason": "ACTIVE",
+            "warning": null
+          }
+        }
+      }
+    },
+    {
+      "name": "attach Waberi Heights as a new association",
+      "method": "POST",
+      "path": "/api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachment",
+      "body": {
+        "effectiveFrom": "2026-08-01",
+        "companyOwnsIt": true,
+        "association": {
+          "name": "Waberi Heights Owners Association",
+          "periodApportionment": "WHOLE_PERIOD"
+        },
+        "votingRule": "BY_QUOTA",
+        "quorumBasisPoints": 5000,
+        "sharedParts": [
+          {
+            "kind": "LIFT",
+            "name": "Main lift"
+          },
+          {
+            "kind": "WATER_PUMP",
+            "name": "Roof pump",
+            "note": "Serves floors 3 and up"
+          }
+        ],
+        "committee": [
+          {
+            "personId": "6afd5936cb73743928a01e33",
+            "office": "CHAIR"
+          },
+          {
+            "personId": "6afd5937cb73743928a01e7c",
+            "office": "TREASURER"
+          }
+        ],
+        "quotaBasis": {
+          "basis": "EQUAL",
+          "units": [
+            {
+              "unitId": "6afd5938cb73743928a01ed6"
+            },
+            {
+              "unitId": "6afd5938cb73743928a01edc"
+            },
+            {
+              "unitId": "6afd5939cb73743928a01ee2"
+            },
+            {
+              "unitId": "6afd5939cb73743928a01ee8"
+            },
+            {
+              "unitId": "6afd5939cb73743928a01eee"
+            },
+            {
+              "unitId": "6afd5939cb73743928a01ef4"
+            },
+            {
+              "unitId": "6afd5939cb73743928a01efa"
+            },
+            {
+              "unitId": "6afd5939cb73743928a01f01"
+            },
+            {
+              "unitId": "6afd5939cb73743928a01f07"
+            },
+            {
+              "unitId": "6afd5939cb73743928a01f0d"
+            },
+            {
+              "unitId": "6afd5939cb73743928a01f13"
+            },
+            {
+              "unitId": "6afd5939cb73743928a01f19"
+            },
+            {
+              "unitId": "6afd598fcb73743928a02bad"
+            },
+            {
+              "unitId": "6afd598fcb73743928a02bb3"
+            }
+          ]
+        }
+      },
+      "expected": [
+        201
+      ],
+      "status": 201,
+      "response": {
+        "success": true,
+        "data": {
+          "id": "6b0ead490654e749a84c8873",
+          "buildingId": "6afd5936cb73743928a01e30",
+          "associationId": "6b0ead497e6eec05b0efcc68",
+          "associationName": "Waberi Heights Owners Association",
+          "effectiveFrom": "2026-08-01T00:00:00.000Z",
+          "effectiveTo": null,
+          "foundedOn": null,
+          "bylawsDatedOn": null,
+          "bylawsDocumentId": null,
+          "votingRule": "BY_QUOTA",
+          "quorumBasisPoints": 5000,
+          "unitCount": 14,
+          "sharedParts": [
+            {
+              "id": "6b0ead4a0654e749a84c889e",
+              "kind": "LIFT",
+              "name": "Main lift",
+              "note": null,
+              "effectiveFrom": "2026-08-01T00:00:00.000Z",
+              "effectiveTo": null
+            },
+            {
+              "id": "6b0ead4a0654e749a84c889f",
+              "kind": "WATER_PUMP",
+              "name": "Roof pump",
+              "note": "Serves floors 3 and up",
+              "effectiveFrom": "2026-08-01T00:00:00.000Z",
+              "effectiveTo": null
+            }
+          ],
+          "committee": [
+            {
+              "id": "6b0ead4a0654e749a84c88a0",
+              "personId": "6afd5936cb73743928a01e33",
+              "name": "Abdirahman Warsame Ali",
+              "office": "CHAIR",
+              "effectiveFrom": "2026-08-01T00:00:00.000Z",
+              "effectiveTo": null
+            },
+            {
+              "id": "6b0ead4a0654e749a84c88a1",
+              "personId": "6afd5937cb73743928a01e7c",
+              "name": "Fadumo Ali Nur",
+              "office": "TREASURER",
+              "effectiveFrom": "2026-08-01T00:00:00.000Z",
+              "effectiveTo": null
+            }
+          ],
+          "ownerPersonId": "72103b06701951470d1fdc5d",
+          "ownerName": "Hamar Homes",
+          "ownerIsCompanySelf": true,
+          "ownerOrigin": "RECORDED"
+        }
+      }
+    },
+    {
+      "name": "attach Bakara Plaza as a new association",
+      "method": "POST",
+      "path": "/api/v1/admin/associations/buildings/6afd5936cb73743928a01e2f/attachment",
+      "body": {
+        "effectiveFrom": "2026-08-01",
+        "companyOwnsIt": true,
+        "association": {
+          "name": "Bakara Plaza Owners Association",
+          "periodApportionment": "PRO_RATA"
+        },
+        "votingRule": "ONE_PER_UNIT",
+        "quotaBasis": {
+          "basis": "EQUAL",
+          "units": [
+            {
+              "unitId": "6afd5938cb73743928a01ea4"
+            },
+            {
+              "unitId": "6afd5938cb73743928a01eab"
+            },
+            {
+              "unitId": "6afd5938cb73743928a01eb1"
+            },
+            {
+              "unitId": "6afd5938cb73743928a01eb7"
+            },
+            {
+              "unitId": "6afd5938cb73743928a01ebd"
+            },
+            {
+              "unitId": "6afd5938cb73743928a01ec4"
+            },
+            {
+              "unitId": "6afd5938cb73743928a01eca"
+            },
+            {
+              "unitId": "6afd5938cb73743928a01ed0"
+            },
+            {
+              "unitId": "6afd5938cb73743928a01e93"
+            },
+            {
+              "unitId": "6afd5938cb73743928a01e9a"
+            },
+            {
+              "unitId": "6afd5938cb73743928a01ea0"
+            },
+            {
+              "unitId": "6afd5938cb73743928a01ea2"
+            }
+          ]
+        }
+      },
+      "expected": [
+        201
+      ],
+      "status": 201,
+      "response": {
+        "success": true,
+        "data": {
+          "id": "6b0ead4a0654e749a84c88a3",
+          "buildingId": "6afd5936cb73743928a01e2f",
+          "associationId": "6b0ead4a7e6eec05b0efcc69",
+          "associationName": "Bakara Plaza Owners Association",
+          "effectiveFrom": "2026-08-01T00:00:00.000Z",
+          "effectiveTo": null,
+          "foundedOn": null,
+          "bylawsDatedOn": null,
+          "bylawsDocumentId": null,
+          "votingRule": "ONE_PER_UNIT",
+          "quorumBasisPoints": null,
+          "unitCount": 12,
+          "sharedParts": [],
+          "committee": [],
+          "ownerPersonId": "72103b06701951470d1fdc5d",
+          "ownerName": "Hamar Homes",
+          "ownerIsCompanySelf": true,
+          "ownerOrigin": "RECORDED"
+        }
+      }
+    },
+    {
+      "name": "a Cash and Bank account of association 1, its own",
+      "method": "POST",
+      "path": "/api/v1/admin/financial/accounts",
+      "body": {
+        "name": "Waberi Heights OA - Salaam Bank",
+        "type": "BANK",
+        "bankName": "Salaam Bank",
+        "accountNumber": "OA-0001",
+        "openingBalance": 0,
+        "openingDate": "2026-08-01"
+      },
+      "expected": [
+        201
+      ],
+      "status": 201,
+      "response": {
+        "success": true,
+        "data": {
+          "id": "6b0ead4a0654e749a84c88c9",
+          "name": "Waberi Heights OA - Salaam Bank",
+          "code": null,
+          "type": "BANK",
+          "balance": 0,
+          "openingBalance": 0,
+          "openingDate": "2026-08-01T00:00:00.000Z",
+          "bankName": "Salaam Bank",
+          "accountNumber": "OA-0001",
+          "description": null,
+          "isActive": true,
+          "isDeleted": false,
+          "createdAt": "2026-12-01T11:19:38.620Z",
+          "updatedAt": "2026-12-01T11:19:38.640Z",
+          "companyId": "6afd5935cb73743928a01de2"
+        },
+        "message": "Cash & Bank Account created"
+      }
+    },
+    {
+      "name": "association 1 banks into it",
+      "method": "PATCH",
+      "path": "/api/v1/admin/associations/6b0ead497e6eec05b0efcc68",
+      "body": {
+        "moneyAccountId": "6b0ead4a0654e749a84c88c9"
+      },
+      "expected": [
+        200
+      ],
+      "status": 200,
+      "response": {
+        "success": true,
+        "data": {
+          "id": "6b0ead497e6eec05b0efcc68",
+          "name": "Waberi Heights Owners Association",
+          "propertyId": null,
+          "periodApportionment": "WHOLE_PERIOD",
+          "moneyAccountId": "6b0ead4a0654e749a84c88c9",
+          "createdAt": "2026-12-01T11:19:37.729Z",
+          "asOf": "2026-12-01T00:00:00.000Z",
+          "quotaSum": 10000,
+          "units": [
+            {
+              "unitId": "6afd5938cb73743928a01ed6",
+              "unitNumber": "101",
+              "floorNumber": 1,
+              "buildingId": "6afd5936cb73743928a01e30",
+              "joinedOn": "2026-08-01T00:00:00.000Z",
+              "quotaBasisPoints": 715,
+              "quotaBasis": "EQUAL",
+              "quotaBasisInputThousandths": 1000,
+              "tookRemainder": true,
+              "owners": [
+                {
+                  "ownershipId": "6afd5938cb73743928a01ed8",
+                  "personId": "6afd5936cb73743928a01e33",
+                  "ownerShare": 10000,
+                  "name": "Abdirahman Warsame Ali",
+                  "since": "2025-08-01T09:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "unitId": "6afd5938cb73743928a01edc",
+              "unitNumber": "102",
+              "floorNumber": 1,
+              "buildingId": "6afd5936cb73743928a01e30",
+              "joinedOn": "2026-08-01T00:00:00.000Z",
+              "quotaBasisPoints": 715,
+              "quotaBasis": "EQUAL",
+              "quotaBasisInputThousandths": 1000,
+              "tookRemainder": true,
+              "owners": [
+                {
+                  "ownershipId": "6afd5938cb73743928a01ede",
+                  "personId": "6afd5936cb73743928a01e33",
+                  "ownerShare": 10000,
+                  "name": "Abdirahman Warsame Ali",
+                  "since": "2025-08-01T09:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "unitId": "6afd5939cb73743928a01ee2",
+              "unitNumber": "103",
+              "floorNumber": 1,
+              "buildingId": "6afd5936cb73743928a01e30",
+              "joinedOn": "2026-08-01T00:00:00.000Z",
+              "quotaBasisPoints": 715,
+              "quotaBasis": "EQUAL",
+              "quotaBasisInputThousandths": 1000,
+              "tookRemainder": true,
+              "owners": [
+                {
+                  "ownershipId": "6afd5939cb73743928a01ee4",
+                  "personId": "6afd5936cb73743928a01e33",
+                  "ownerShare": 10000,
+                  "name": "Abdirahman Warsame Ali",
+                  "since": "2025-08-01T09:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "unitId": "6afd5939cb73743928a01ee8",
+              "unitNumber": "104",
+              "floorNumber": 1,
+              "buildingId": "6afd5936cb73743928a01e30",
+              "joinedOn": "2026-08-01T00:00:00.000Z",
+              "quotaBasisPoints": 715,
+              "quotaBasis": "EQUAL",
+              "quotaBasisInputThousandths": 1000,
+              "tookRemainder": true,
+              "owners": [
+                {
+                  "ownershipId": "6afd5939cb73743928a01eea",
+                  "personId": "6afd5936cb73743928a01e33",
+                  "ownerShare": 10000,
+                  "name": "Abdirahman Warsame Ali",
+                  "since": "2025-08-01T09:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "unitId": "6afd5939cb73743928a01eee",
+              "unitNumber": "201",
+              "floorNumber": 2,
+              "buildingId": "6afd5936cb73743928a01e30",
+              "joinedOn": "2026-08-01T00:00:00.000Z",
+              "quotaBasisPoints": 714,
+              "quotaBasis": "EQUAL",
+              "quotaBasisInputThousandths": 1000,
+              "tookRemainder": false,
+              "owners": [
+                {
+                  "ownershipId": "6afd5939cb73743928a01ef0",
+                  "personId": "6afd5937cb73743928a01e7c",
+                  "ownerShare": 10000,
+                  "name": "Fadumo Ali Nur",
+                  "since": "2025-08-01T09:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "unitId": "6afd5939cb73743928a01ef4",
+              "unitNumber": "202",
+              "floorNumber": 2,
+              "buildingId": "6afd5936cb73743928a01e30",
+              "joinedOn": "2026-08-01T00:00:00.000Z",
+              "quotaBasisPoints": 714,
+              "quotaBasis": "EQUAL",
+              "quotaBasisInputThousandths": 1000,
+              "tookRemainder": false,
+              "owners": [
+                {
+                  "ownershipId": "6afd5939cb73743928a01ef6",
+                  "personId": "6afd5937cb73743928a01e7c",
+                  "ownerShare": 10000,
+                  "name": "Fadumo Ali Nur",
+                  "since": "2025-08-01T09:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "unitId": "6afd5939cb73743928a01efa",
+              "unitNumber": "203",
+              "floorNumber": 2,
+              "buildingId": "6afd5936cb73743928a01e30",
+              "joinedOn": "2026-08-01T00:00:00.000Z",
+              "quotaBasisPoints": 714,
+              "quotaBasis": "EQUAL",
+              "quotaBasisInputThousandths": 1000,
+              "tookRemainder": false,
+              "owners": [
+                {
+                  "ownershipId": "6afd5939cb73743928a01efd",
+                  "personId": "6afd5939cb73743928a01efc",
+                  "ownerShare": 10000,
+                  "name": "Khadija Abdullahi Farah",
+                  "since": "2025-08-01T09:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "unitId": "6afd5939cb73743928a01f01",
+              "unitNumber": "204",
+              "floorNumber": 2,
+              "buildingId": "6afd5936cb73743928a01e30",
+              "joinedOn": "2026-08-01T00:00:00.000Z",
+              "quotaBasisPoints": 714,
+              "quotaBasis": "EQUAL",
+              "quotaBasisInputThousandths": 1000,
+              "tookRemainder": false,
+              "owners": [
+                {
+                  "ownershipId": "6afd5939cb73743928a01f03",
+                  "personId": "6afd5939cb73743928a01efc",
+                  "ownerShare": 10000,
+                  "name": "Khadija Abdullahi Farah",
+                  "since": "2025-08-01T09:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "unitId": "6afd5939cb73743928a01f07",
+              "unitNumber": "301",
+              "floorNumber": 3,
+              "buildingId": "6afd5936cb73743928a01e30",
+              "joinedOn": "2026-08-01T00:00:00.000Z",
+              "quotaBasisPoints": 714,
+              "quotaBasis": "EQUAL",
+              "quotaBasisInputThousandths": 1000,
+              "tookRemainder": false,
+              "owners": [
+                {
+                  "ownershipId": "6afd5939cb73743928a01f09",
+                  "personId": "6afd5939cb73743928a01efc",
+                  "ownerShare": 10000,
+                  "name": "Khadija Abdullahi Farah",
+                  "since": "2025-08-01T09:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "unitId": "6afd5939cb73743928a01f0d",
+              "unitNumber": "302",
+              "floorNumber": 3,
+              "buildingId": "6afd5936cb73743928a01e30",
+              "joinedOn": "2026-08-01T00:00:00.000Z",
+              "quotaBasisPoints": 714,
+              "quotaBasis": "EQUAL",
+              "quotaBasisInputThousandths": 1000,
+              "tookRemainder": false,
+              "owners": [
+                {
+                  "ownershipId": "6afd5939cb73743928a01f0f",
+                  "personId": "6afd5939cb73743928a01efc",
+                  "ownerShare": 10000,
+                  "name": "Khadija Abdullahi Farah",
+                  "since": "2025-08-01T09:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "unitId": "6afd5939cb73743928a01f13",
+              "unitNumber": "303",
+              "floorNumber": 3,
+              "buildingId": "6afd5936cb73743928a01e30",
+              "joinedOn": "2026-08-01T00:00:00.000Z",
+              "quotaBasisPoints": 714,
+              "quotaBasis": "EQUAL",
+              "quotaBasisInputThousandths": 1000,
+              "tookRemainder": false,
+              "owners": [
+                {
+                  "ownershipId": "6afd5939cb73743928a01f15",
+                  "personId": "6afd5939cb73743928a01efc",
+                  "ownerShare": 10000,
+                  "name": "Khadija Abdullahi Farah",
+                  "since": "2025-08-01T09:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "unitId": "6afd5939cb73743928a01f19",
+              "unitNumber": "304",
+              "floorNumber": 3,
+              "buildingId": "6afd5936cb73743928a01e30",
+              "joinedOn": "2026-08-01T00:00:00.000Z",
+              "quotaBasisPoints": 714,
+              "quotaBasis": "EQUAL",
+              "quotaBasisInputThousandths": 1000,
+              "tookRemainder": false,
+              "owners": [
+                {
+                  "ownershipId": "6afd5939cb73743928a01f1b",
+                  "personId": "6afd5939cb73743928a01efc",
+                  "ownerShare": 10000,
+                  "name": "Khadija Abdullahi Farah",
+                  "since": "2025-08-01T09:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "unitId": "6afd598fcb73743928a02bad",
+              "unitNumber": "305",
+              "floorNumber": 3,
+              "buildingId": "6afd5936cb73743928a01e30",
+              "joinedOn": "2026-08-01T00:00:00.000Z",
+              "quotaBasisPoints": 714,
+              "quotaBasis": "EQUAL",
+              "quotaBasisInputThousandths": 1000,
+              "tookRemainder": false,
+              "owners": [
+                {
+                  "ownershipId": "6afd598fcb73743928a02baf",
+                  "personId": "6afd5939cb73743928a01efc",
+                  "ownerShare": 10000,
+                  "name": "Khadija Abdullahi Farah",
+                  "since": "2026-11-01T00:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "unitId": "6afd598fcb73743928a02bb3",
+              "unitNumber": "306",
+              "floorNumber": 3,
+              "buildingId": "6afd5936cb73743928a01e30",
+              "joinedOn": "2026-08-01T00:00:00.000Z",
+              "quotaBasisPoints": 714,
+              "quotaBasis": "EQUAL",
+              "quotaBasisInputThousandths": 1000,
+              "tookRemainder": false,
+              "owners": [
+                {
+                  "ownershipId": "6afd598fcb73743928a02bb5",
+                  "personId": "6afd5939cb73743928a01efc",
+                  "ownerShare": 10000,
+                  "name": "Khadija Abdullahi Farah",
+                  "since": "2026-11-01T00:00:00.000Z"
+                }
+              ]
+            }
+          ],
+          "history": {
+            "units": [
+              {
+                "unitId": "6afd5938cb73743928a01ed6",
+                "effectiveFrom": "2026-08-01T00:00:00.000Z",
+                "effectiveTo": null
+              },
+              {
+                "unitId": "6afd5938cb73743928a01edc",
+                "effectiveFrom": "2026-08-01T00:00:00.000Z",
+                "effectiveTo": null
+              },
+              {
+                "unitId": "6afd5939cb73743928a01ee2",
+                "effectiveFrom": "2026-08-01T00:00:00.000Z",
+                "effectiveTo": null
+              },
+              {
+                "unitId": "6afd5939cb73743928a01ee8",
+                "effectiveFrom": "2026-08-01T00:00:00.000Z",
+                "effectiveTo": null
+              },
+              {
+                "unitId": "6afd5939cb73743928a01eee",
+                "effectiveFrom": "2026-08-01T00:00:00.000Z",
+                "effectiveTo": null
+              },
+              {
+                "unitId": "6afd5939cb73743928a01ef4",
+                "effectiveFrom": "2026-08-01T00:00:00.000Z",
+                "effectiveTo": null
+              },
+              {
+                "unitId": "6afd5939cb73743928a01efa",
+                "effectiveFrom": "2026-08-01T00:00:00.000Z",
+                "effectiveTo": null
+              },
+              {
+                "unitId": "6afd5939cb73743928a01f01",
+                "effectiveFrom": "2026-08-01T00:00:00.000Z",
+                "effectiveTo": null
+              },
+              {
+                "unitId": "6afd5939cb73743928a01f07",
+                "effectiveFrom": "2026-08-01T00:00:00.000Z",
+                "effectiveTo": null
+              },
+              {
+                "unitId": "6afd5939cb73743928a01f0d",
+                "effectiveFrom": "2026-08-01T00:00:00.000Z",
+                "effectiveTo": null
+              },
+              {
+                "unitId": "6afd5939cb73743928a01f13",
+                "effectiveFrom": "2026-08-01T00:00:00.000Z",
+                "effectiveTo": null
+              },
+              {
+                "unitId": "6afd5939cb73743928a01f19",
+                "effectiveFrom": "2026-08-01T00:00:00.000Z",
+                "effectiveTo": null
+              },
+              {
+                "unitId": "6afd598fcb73743928a02bad",
+                "effectiveFrom": "2026-08-01T00:00:00.000Z",
+                "effectiveTo": null
+              },
+              {
+                "unitId": "6afd598fcb73743928a02bb3",
+                "effectiveFrom": "2026-08-01T00:00:00.000Z",
+                "effectiveTo": null
+              }
+            ],
+            "quotaSchedules": [
+              {
+                "version": 1,
+                "effectiveFrom": "2026-08-01T00:00:00.000Z",
+                "effectiveTo": null,
+                "sum": 10000,
+                "basis": "EQUAL",
+                "quotas": [
+                  {
+                    "unitId": "6afd5938cb73743928a01ed6",
+                    "basisPoints": 715,
+                    "basisInputThousandths": 1000,
+                    "tookRemainder": true
+                  },
+                  {
+                    "unitId": "6afd5938cb73743928a01edc",
+                    "basisPoints": 715,
+                    "basisInputThousandths": 1000,
+                    "tookRemainder": true
+                  },
+                  {
+                    "unitId": "6afd5939cb73743928a01ee2",
+                    "basisPoints": 715,
+                    "basisInputThousandths": 1000,
+                    "tookRemainder": true
+                  },
+                  {
+                    "unitId": "6afd5939cb73743928a01ee8",
+                    "basisPoints": 715,
+                    "basisInputThousandths": 1000,
+                    "tookRemainder": true
+                  },
+                  {
+                    "unitId": "6afd5939cb73743928a01eee",
+                    "basisPoints": 714,
+                    "basisInputThousandths": 1000,
+                    "tookRemainder": false
+                  },
+                  {
+                    "unitId": "6afd5939cb73743928a01ef4",
+                    "basisPoints": 714,
+                    "basisInputThousandths": 1000,
+                    "tookRemainder": false
+                  },
+                  {
+                    "unitId": "6afd5939cb73743928a01efa",
+                    "basisPoints": 714,
+                    "basisInputThousandths": 1000,
+                    "tookRemainder": false
+                  },
+                  {
+                    "unitId": "6afd5939cb73743928a01f01",
+                    "basisPoints": 714,
+                    "basisInputThousandths": 1000,
+                    "tookRemainder": false
+                  },
+                  {
+                    "unitId": "6afd5939cb73743928a01f07",
+                    "basisPoints": 714,
+                    "basisInputThousandths": 1000,
+                    "tookRemainder": false
+                  },
+                  {
+                    "unitId": "6afd5939cb73743928a01f0d",
+                    "basisPoints": 714,
+                    "basisInputThousandths": 1000,
+                    "tookRemainder": false
+                  },
+                  {
+                    "unitId": "6afd5939cb73743928a01f13",
+                    "basisPoints": 714,
+                    "basisInputThousandths": 1000,
+                    "tookRemainder": false
+                  },
+                  {
+                    "unitId": "6afd5939cb73743928a01f19",
+                    "basisPoints": 714,
+                    "basisInputThousandths": 1000,
+                    "tookRemainder": false
+                  },
+                  {
+                    "unitId": "6afd598fcb73743928a02bad",
+                    "basisPoints": 714,
+                    "basisInputThousandths": 1000,
+                    "tookRemainder": false
+                  },
+                  {
+                    "unitId": "6afd598fcb73743928a02bb3",
+                    "basisPoints": 714,
+                    "basisInputThousandths": 1000,
+                    "tookRemainder": false
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "association 1 budget, Sep-Oct 2026",
+      "method": "POST",
+      "path": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/budgets",
+      "body": {
+        "periodStart": "2026-09-01",
+        "periodMonths": 2,
+        "totalMinor": 700000,
+        "memo": "Lift service and cleaning"
+      },
+      "expected": [
+        201
+      ],
+      "status": 201,
+      "response": {
+        "success": true,
+        "data": {
+          "id": "6b0ead4b0654e749a84c88d0",
+          "companyId": "6afd5935cb73743928a01de2",
+          "associationId": "6b0ead497e6eec05b0efcc68",
+          "periodStart": "2026-09-01T00:00:00.000Z",
+          "periodEnd": "2026-10-31T00:00:00.000Z",
+          "periodMonths": 2,
+          "totalMinor": 700000,
+          "memo": "Lift service and cleaning",
+          "createdById": "6afd5935cb73743928a01de5",
+          "createdAt": "2026-12-01T11:19:39.367Z",
+          "updatedAt": "2026-12-01T11:19:39.367Z"
+        },
+        "message": "Budget created"
+      }
+    },
+    {
+      "name": "association 1 budget, Nov 2026",
+      "method": "POST",
+      "path": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/budgets",
+      "body": {
+        "periodStart": "2026-11-01",
+        "periodMonths": 1,
+        "totalMinor": 350003,
+        "memo": "Pump repair"
+      },
+      "expected": [
+        201
+      ],
+      "status": 201,
+      "response": {
+        "success": true,
+        "data": {
+          "id": "6b0ead4b0654e749a84c88d3",
+          "companyId": "6afd5935cb73743928a01de2",
+          "associationId": "6b0ead497e6eec05b0efcc68",
+          "periodStart": "2026-11-01T00:00:00.000Z",
+          "periodEnd": "2026-11-30T00:00:00.000Z",
+          "periodMonths": 1,
+          "totalMinor": 350003,
+          "memo": "Pump repair",
+          "createdById": "6afd5935cb73743928a01de5",
+          "createdAt": "2026-12-01T11:19:39.471Z",
+          "updatedAt": "2026-12-01T11:19:39.471Z"
+        },
+        "message": "Budget created"
+      }
+    },
+    {
+      "name": "association 2 budget, Sep 2026",
+      "method": "POST",
+      "path": "/api/v1/admin/assoc/associations/6b0ead4a7e6eec05b0efcc69/budgets",
+      "body": {
+        "periodStart": "2026-09-01",
+        "periodMonths": 1,
+        "totalMinor": 120001,
+        "memo": "Guard and lights"
+      },
+      "expected": [
+        201
+      ],
+      "status": 201,
+      "response": {
+        "success": true,
+        "data": {
+          "id": "6b0ead4b0654e749a84c88d5",
+          "companyId": "6afd5935cb73743928a01de2",
+          "associationId": "6b0ead4a7e6eec05b0efcc69",
+          "periodStart": "2026-09-01T00:00:00.000Z",
+          "periodEnd": "2026-09-30T00:00:00.000Z",
+          "periodMonths": 1,
+          "totalMinor": 120001,
+          "memo": "Guard and lights",
+          "createdById": "6afd5935cb73743928a01de5",
+          "createdAt": "2026-12-01T11:19:39.567Z",
+          "updatedAt": "2026-12-01T11:19:39.567Z"
+        },
+        "message": "Budget created"
+      }
+    },
+    {
+      "name": "association 2 excludes an unowned unit from September",
+      "method": "POST",
+      "path": "/api/v1/admin/assoc/associations/6b0ead4a7e6eec05b0efcc69/levy-exclusions",
+      "body": {
+        "periodStart": "2026-09-01",
+        "unitIds": [
+          "6afd5938cb73743928a01ea0"
+        ],
+        "reason": "Unsold unit; the committee waived September"
+      },
+      "expected": [
+        201
+      ],
+      "status": 201,
+      "response": {
+        "success": true,
+        "data": [
+          {
+            "id": "6b0ead4b0654e749a84c88d7",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead4a7e6eec05b0efcc69",
+            "unitId": "6afd5938cb73743928a01ea0",
+            "periodStart": "2026-09-01T00:00:00.000Z",
+            "reason": "Unsold unit; the committee waived September",
+            "excludedById": "6afd5935cb73743928a01de5",
+            "createdAt": "2026-12-01T11:19:39.680Z"
+          }
+        ],
+        "message": "1 Unit(s) excluded from this period's levy run"
+      }
+    },
+    {
+      "name": "association 1 levy run, 2026-09-01",
+      "method": "POST",
+      "path": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levy-runs",
+      "body": {
+        "periodStart": "2026-09-01"
+      },
+      "expected": [
+        201,
+        400
+      ],
+      "status": 400,
+      "response": {
+        "success": false,
+        "error": "Some Units have no Owner for this period: 6afd598fcb73743928a02bad UNOWNED 2026-09-01..2026-10-31 (shares 0 bp); 6afd598fcb73743928a02bb3 UNOWNED 2026-09-01..2026-10-31 (shares 0 bp). Record the Owner, or record an exclusion of these Units for this period with a reason; nothing was issued.",
+        "details": {
+          "unitIds": [
+            "6afd598fcb73743928a02bad",
+            "6afd598fcb73743928a02bb3"
+          ]
+        }
+      }
+    },
+    {
+      "name": "association 1 excludes the unowned Units the run named, for 2026-09-01",
+      "method": "POST",
+      "path": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levy-exclusions",
+      "body": {
+        "periodStart": "2026-09-01",
+        "unitIds": [
+          "6afd598fcb73743928a02bad",
+          "6afd598fcb73743928a02bb3"
+        ],
+        "reason": "No Owner recorded for this period; the committee excludes these Units"
+      },
+      "expected": [
+        201
+      ],
+      "status": 201,
+      "response": {
+        "success": true,
+        "data": [
+          {
+            "id": "6b0ead4b0654e749a84c88d8",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "unitId": "6afd598fcb73743928a02bad",
+            "periodStart": "2026-09-01T00:00:00.000Z",
+            "reason": "No Owner recorded for this period; the committee excludes these Units",
+            "excludedById": "6afd5935cb73743928a01de5",
+            "createdAt": "2026-12-01T11:19:39.788Z"
+          },
+          {
+            "id": "6b0ead4b0654e749a84c88d9",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "unitId": "6afd598fcb73743928a02bb3",
+            "periodStart": "2026-09-01T00:00:00.000Z",
+            "reason": "No Owner recorded for this period; the committee excludes these Units",
+            "excludedById": "6afd5935cb73743928a01de5",
+            "createdAt": "2026-12-01T11:19:39.803Z"
+          }
+        ],
+        "message": "2 Unit(s) excluded from this period's levy run"
+      }
+    },
+    {
+      "name": "association 1 levy run, 2026-09-01, after the exclusion",
+      "method": "POST",
+      "path": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levy-runs",
+      "body": {
+        "periodStart": "2026-09-01"
+      },
+      "expected": [
+        201
+      ],
+      "status": 201,
+      "response": {
+        "success": true,
+        "data": {
+          "status": "CREATED",
+          "run": {
+            "id": "6b0ead4b0654e749a84c88da",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "budgetId": "6b0ead4b0654e749a84c88d0",
+            "periodStart": "2026-09-01T00:00:00.000Z",
+            "periodEnd": "2026-10-31T00:00:00.000Z",
+            "totalMinor": 700000,
+            "levyCount": 12,
+            "dueDate": "2026-09-05T00:00:00.000Z",
+            "status": "ISSUED",
+            "plannedLevies": [
+              {
+                "unitId": "6afd5938cb73743928a01ed6",
+                "personId": "6afd5936cb73743928a01e33",
+                "amountMinor": 50050,
+                "residualMinor": 0,
+                "unitAmountMinor": 50050,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 610000,
+                "basisPoints": 715,
+                "ownerWeight": 610000
+              },
+              {
+                "unitId": "6afd5938cb73743928a01edc",
+                "personId": "6afd5936cb73743928a01e33",
+                "amountMinor": 50050,
+                "residualMinor": 0,
+                "unitAmountMinor": 50050,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 610000,
+                "basisPoints": 715,
+                "ownerWeight": 610000
+              },
+              {
+                "unitId": "6afd5939cb73743928a01ee2",
+                "personId": "6afd5936cb73743928a01e33",
+                "amountMinor": 50050,
+                "residualMinor": 0,
+                "unitAmountMinor": 50050,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 610000,
+                "basisPoints": 715,
+                "ownerWeight": 610000
+              },
+              {
+                "unitId": "6afd5939cb73743928a01ee8",
+                "personId": "6afd5936cb73743928a01e33",
+                "amountMinor": 50050,
+                "residualMinor": 0,
+                "unitAmountMinor": 50050,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 610000,
+                "basisPoints": 715,
+                "ownerWeight": 610000
+              },
+              {
+                "unitId": "6afd5939cb73743928a01eee",
+                "personId": "6afd5937cb73743928a01e7c",
+                "amountMinor": 49980,
+                "residualMinor": 0,
+                "unitAmountMinor": 49980,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 610000,
+                "basisPoints": 714,
+                "ownerWeight": 610000
+              },
+              {
+                "unitId": "6afd5939cb73743928a01ef4",
+                "personId": "6afd5937cb73743928a01e7c",
+                "amountMinor": 49980,
+                "residualMinor": 0,
+                "unitAmountMinor": 49980,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 610000,
+                "basisPoints": 714,
+                "ownerWeight": 610000
+              },
+              {
+                "unitId": "6afd5939cb73743928a01efa",
+                "personId": "6afd5939cb73743928a01efc",
+                "amountMinor": 49980,
+                "residualMinor": 0,
+                "unitAmountMinor": 49980,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 610000,
+                "basisPoints": 714,
+                "ownerWeight": 610000
+              },
+              {
+                "unitId": "6afd5939cb73743928a01f01",
+                "personId": "6afd5939cb73743928a01efc",
+                "amountMinor": 49980,
+                "residualMinor": 0,
+                "unitAmountMinor": 49980,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 610000,
+                "basisPoints": 714,
+                "ownerWeight": 610000
+              },
+              {
+                "unitId": "6afd5939cb73743928a01f07",
+                "personId": "6afd5939cb73743928a01efc",
+                "amountMinor": 49980,
+                "residualMinor": 0,
+                "unitAmountMinor": 49980,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 610000,
+                "basisPoints": 714,
+                "ownerWeight": 610000
+              },
+              {
+                "unitId": "6afd5939cb73743928a01f0d",
+                "personId": "6afd5939cb73743928a01efc",
+                "amountMinor": 49980,
+                "residualMinor": 0,
+                "unitAmountMinor": 49980,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 610000,
+                "basisPoints": 714,
+                "ownerWeight": 610000
+              },
+              {
+                "unitId": "6afd5939cb73743928a01f13",
+                "personId": "6afd5939cb73743928a01efc",
+                "amountMinor": 49980,
+                "residualMinor": 0,
+                "unitAmountMinor": 49980,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 610000,
+                "basisPoints": 714,
+                "ownerWeight": 610000
+              },
+              {
+                "unitId": "6afd5939cb73743928a01f19",
+                "personId": "6afd5939cb73743928a01efc",
+                "amountMinor": 49980,
+                "residualMinor": 0,
+                "unitAmountMinor": 49980,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 610000,
+                "basisPoints": 714,
+                "ownerWeight": 610000
+              }
+            ],
+            "residualHistory": {
+              "units": [],
+              "owners": {}
+            },
+            "unitAllocations": [
+              {
+                "unitId": "6afd5938cb73743928a01ed6",
+                "basisPoints": 715,
+                "amountMinor": 50050,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5938cb73743928a01edc",
+                "basisPoints": 715,
+                "amountMinor": 50050,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5939cb73743928a01ee2",
+                "basisPoints": 715,
+                "amountMinor": 50050,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5939cb73743928a01ee8",
+                "basisPoints": 715,
+                "amountMinor": 50050,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5939cb73743928a01eee",
+                "basisPoints": 714,
+                "amountMinor": 49980,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5939cb73743928a01ef4",
+                "basisPoints": 714,
+                "amountMinor": 49980,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5939cb73743928a01efa",
+                "basisPoints": 714,
+                "amountMinor": 49980,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5939cb73743928a01f01",
+                "basisPoints": 714,
+                "amountMinor": 49980,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5939cb73743928a01f07",
+                "basisPoints": 714,
+                "amountMinor": 49980,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5939cb73743928a01f0d",
+                "basisPoints": 714,
+                "amountMinor": 49980,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5939cb73743928a01f13",
+                "basisPoints": 714,
+                "amountMinor": 49980,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5939cb73743928a01f19",
+                "basisPoints": 714,
+                "amountMinor": 49980,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd598fcb73743928a02bad",
+                "basisPoints": 714,
+                "amountMinor": 49980,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd598fcb73743928a02bb3",
+                "basisPoints": 714,
+                "amountMinor": 49980,
+                "residualMinor": 0
+              }
+            ],
+            "createdById": "6afd5935cb73743928a01de5",
+            "createdAt": "2026-12-01T11:19:39.910Z",
+            "exclusions": [
+              {
+                "exclusionId": "6b0ead4b0654e749a84c88d8",
+                "unitId": "6afd598fcb73743928a02bad",
+                "reason": "No Owner recorded for this period; the committee excludes these Units",
+                "excludedById": "6afd5935cb73743928a01de5",
+                "excludedAt": "2026-12-01T11:19:39.788Z",
+                "days": [
+                  {
+                    "fromDay": "2026-09-01",
+                    "toDay": "2026-10-31"
+                  }
+                ],
+                "amountMinor": 49980
+              },
+              {
+                "exclusionId": "6b0ead4b0654e749a84c88d9",
+                "unitId": "6afd598fcb73743928a02bb3",
+                "reason": "No Owner recorded for this period; the committee excludes these Units",
+                "excludedById": "6afd5935cb73743928a01de5",
+                "excludedAt": "2026-12-01T11:19:39.803Z",
+                "days": [
+                  {
+                    "fromDay": "2026-09-01",
+                    "toDay": "2026-10-31"
+                  }
+                ],
+                "amountMinor": 49980
+              }
+            ],
+            "excludedMinor": 99960
+          },
+          "levies": [
+            {
+              "id": "6b0ead4c0654e749a84c88dc",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead497e6eec05b0efcc68",
+              "levyRunId": "6b0ead4b0654e749a84c88da",
+              "unitId": "6afd5938cb73743928a01ed6",
+              "personId": "6afd5936cb73743928a01e33",
+              "levyNumber": "LVY-2026-00001",
+              "amountMinor": 50050,
+              "residualMinor": 0,
+              "basisPoints": 715,
+              "ownerWeight": 610000,
+              "dueDate": "2026-09-05T00:00:00.000Z",
+              "periodStart": "2026-09-01T00:00:00.000Z",
+              "periodEnd": "2026-10-31T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:40.235Z",
+              "unitAmountMinor": 50050,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 610000
+            },
+            {
+              "id": "6b0ead4c0654e749a84c88e0",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead497e6eec05b0efcc68",
+              "levyRunId": "6b0ead4b0654e749a84c88da",
+              "unitId": "6afd5938cb73743928a01edc",
+              "personId": "6afd5936cb73743928a01e33",
+              "levyNumber": "LVY-2026-00002",
+              "amountMinor": 50050,
+              "residualMinor": 0,
+              "basisPoints": 715,
+              "ownerWeight": 610000,
+              "dueDate": "2026-09-05T00:00:00.000Z",
+              "periodStart": "2026-09-01T00:00:00.000Z",
+              "periodEnd": "2026-10-31T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:40.405Z",
+              "unitAmountMinor": 50050,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 610000
+            },
+            {
+              "id": "6b0ead4c0654e749a84c88e4",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead497e6eec05b0efcc68",
+              "levyRunId": "6b0ead4b0654e749a84c88da",
+              "unitId": "6afd5939cb73743928a01ee2",
+              "personId": "6afd5936cb73743928a01e33",
+              "levyNumber": "LVY-2026-00003",
+              "amountMinor": 50050,
+              "residualMinor": 0,
+              "basisPoints": 715,
+              "ownerWeight": 610000,
+              "dueDate": "2026-09-05T00:00:00.000Z",
+              "periodStart": "2026-09-01T00:00:00.000Z",
+              "periodEnd": "2026-10-31T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:40.519Z",
+              "unitAmountMinor": 50050,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 610000
+            },
+            {
+              "id": "6b0ead4c0654e749a84c88e8",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead497e6eec05b0efcc68",
+              "levyRunId": "6b0ead4b0654e749a84c88da",
+              "unitId": "6afd5939cb73743928a01ee8",
+              "personId": "6afd5936cb73743928a01e33",
+              "levyNumber": "LVY-2026-00004",
+              "amountMinor": 50050,
+              "residualMinor": 0,
+              "basisPoints": 715,
+              "ownerWeight": 610000,
+              "dueDate": "2026-09-05T00:00:00.000Z",
+              "periodStart": "2026-09-01T00:00:00.000Z",
+              "periodEnd": "2026-10-31T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:40.600Z",
+              "unitAmountMinor": 50050,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 610000
+            },
+            {
+              "id": "6b0ead4c0654e749a84c88ec",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead497e6eec05b0efcc68",
+              "levyRunId": "6b0ead4b0654e749a84c88da",
+              "unitId": "6afd5939cb73743928a01eee",
+              "personId": "6afd5937cb73743928a01e7c",
+              "levyNumber": "LVY-2026-00005",
+              "amountMinor": 49980,
+              "residualMinor": 0,
+              "basisPoints": 714,
+              "ownerWeight": 610000,
+              "dueDate": "2026-09-05T00:00:00.000Z",
+              "periodStart": "2026-09-01T00:00:00.000Z",
+              "periodEnd": "2026-10-31T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:40.761Z",
+              "unitAmountMinor": 49980,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 610000
+            },
+            {
+              "id": "6b0ead4c0654e749a84c88f0",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead497e6eec05b0efcc68",
+              "levyRunId": "6b0ead4b0654e749a84c88da",
+              "unitId": "6afd5939cb73743928a01ef4",
+              "personId": "6afd5937cb73743928a01e7c",
+              "levyNumber": "LVY-2026-00006",
+              "amountMinor": 49980,
+              "residualMinor": 0,
+              "basisPoints": 714,
+              "ownerWeight": 610000,
+              "dueDate": "2026-09-05T00:00:00.000Z",
+              "periodStart": "2026-09-01T00:00:00.000Z",
+              "periodEnd": "2026-10-31T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:40.828Z",
+              "unitAmountMinor": 49980,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 610000
+            },
+            {
+              "id": "6b0ead4c0654e749a84c88f4",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead497e6eec05b0efcc68",
+              "levyRunId": "6b0ead4b0654e749a84c88da",
+              "unitId": "6afd5939cb73743928a01efa",
+              "personId": "6afd5939cb73743928a01efc",
+              "levyNumber": "LVY-2026-00007",
+              "amountMinor": 49980,
+              "residualMinor": 0,
+              "basisPoints": 714,
+              "ownerWeight": 610000,
+              "dueDate": "2026-09-05T00:00:00.000Z",
+              "periodStart": "2026-09-01T00:00:00.000Z",
+              "periodEnd": "2026-10-31T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:40.926Z",
+              "unitAmountMinor": 49980,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 610000
+            },
+            {
+              "id": "6b0ead4d0654e749a84c88f8",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead497e6eec05b0efcc68",
+              "levyRunId": "6b0ead4b0654e749a84c88da",
+              "unitId": "6afd5939cb73743928a01f01",
+              "personId": "6afd5939cb73743928a01efc",
+              "levyNumber": "LVY-2026-00008",
+              "amountMinor": 49980,
+              "residualMinor": 0,
+              "basisPoints": 714,
+              "ownerWeight": 610000,
+              "dueDate": "2026-09-05T00:00:00.000Z",
+              "periodStart": "2026-09-01T00:00:00.000Z",
+              "periodEnd": "2026-10-31T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:41.067Z",
+              "unitAmountMinor": 49980,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 610000
+            },
+            {
+              "id": "6b0ead4d0654e749a84c88fc",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead497e6eec05b0efcc68",
+              "levyRunId": "6b0ead4b0654e749a84c88da",
+              "unitId": "6afd5939cb73743928a01f07",
+              "personId": "6afd5939cb73743928a01efc",
+              "levyNumber": "LVY-2026-00009",
+              "amountMinor": 49980,
+              "residualMinor": 0,
+              "basisPoints": 714,
+              "ownerWeight": 610000,
+              "dueDate": "2026-09-05T00:00:00.000Z",
+              "periodStart": "2026-09-01T00:00:00.000Z",
+              "periodEnd": "2026-10-31T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:41.152Z",
+              "unitAmountMinor": 49980,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 610000
+            },
+            {
+              "id": "6b0ead4d0654e749a84c8900",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead497e6eec05b0efcc68",
+              "levyRunId": "6b0ead4b0654e749a84c88da",
+              "unitId": "6afd5939cb73743928a01f0d",
+              "personId": "6afd5939cb73743928a01efc",
+              "levyNumber": "LVY-2026-00010",
+              "amountMinor": 49980,
+              "residualMinor": 0,
+              "basisPoints": 714,
+              "ownerWeight": 610000,
+              "dueDate": "2026-09-05T00:00:00.000Z",
+              "periodStart": "2026-09-01T00:00:00.000Z",
+              "periodEnd": "2026-10-31T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:41.241Z",
+              "unitAmountMinor": 49980,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 610000
+            },
+            {
+              "id": "6b0ead4d0654e749a84c8904",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead497e6eec05b0efcc68",
+              "levyRunId": "6b0ead4b0654e749a84c88da",
+              "unitId": "6afd5939cb73743928a01f13",
+              "personId": "6afd5939cb73743928a01efc",
+              "levyNumber": "LVY-2026-00011",
+              "amountMinor": 49980,
+              "residualMinor": 0,
+              "basisPoints": 714,
+              "ownerWeight": 610000,
+              "dueDate": "2026-09-05T00:00:00.000Z",
+              "periodStart": "2026-09-01T00:00:00.000Z",
+              "periodEnd": "2026-10-31T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:41.341Z",
+              "unitAmountMinor": 49980,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 610000
+            },
+            {
+              "id": "6b0ead4d0654e749a84c8908",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead497e6eec05b0efcc68",
+              "levyRunId": "6b0ead4b0654e749a84c88da",
+              "unitId": "6afd5939cb73743928a01f19",
+              "personId": "6afd5939cb73743928a01efc",
+              "levyNumber": "LVY-2026-00012",
+              "amountMinor": 49980,
+              "residualMinor": 0,
+              "basisPoints": 714,
+              "ownerWeight": 610000,
+              "dueDate": "2026-09-05T00:00:00.000Z",
+              "periodStart": "2026-09-01T00:00:00.000Z",
+              "periodEnd": "2026-10-31T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:41.444Z",
+              "unitAmountMinor": 49980,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 610000
+            }
+          ]
+        },
+        "message": "12 levies issued"
+      }
+    },
+    {
+      "name": "association 1 levy run, 2026-11-01",
+      "method": "POST",
+      "path": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levy-runs",
+      "body": {
+        "periodStart": "2026-11-01"
+      },
+      "expected": [
+        201,
+        400
+      ],
+      "status": 201,
+      "response": {
+        "success": true,
+        "data": {
+          "status": "CREATED",
+          "run": {
+            "id": "6b0ead4d0654e749a84c890c",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "budgetId": "6b0ead4b0654e749a84c88d3",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "totalMinor": 350003,
+            "levyCount": 14,
+            "dueDate": "2026-11-05T00:00:00.000Z",
+            "status": "ISSUED",
+            "plannedLevies": [
+              {
+                "unitId": "6afd5938cb73743928a01ed6",
+                "personId": "6afd5936cb73743928a01e33",
+                "amountMinor": 25026,
+                "residualMinor": 0,
+                "unitAmountMinor": 25026,
+                "unitResidualMinor": 1,
+                "ownerWeightTotal": 300000,
+                "basisPoints": 715,
+                "ownerWeight": 300000
+              },
+              {
+                "unitId": "6afd5938cb73743928a01edc",
+                "personId": "6afd5936cb73743928a01e33",
+                "amountMinor": 25026,
+                "residualMinor": 0,
+                "unitAmountMinor": 25026,
+                "unitResidualMinor": 1,
+                "ownerWeightTotal": 300000,
+                "basisPoints": 715,
+                "ownerWeight": 300000
+              },
+              {
+                "unitId": "6afd5939cb73743928a01ee2",
+                "personId": "6afd5936cb73743928a01e33",
+                "amountMinor": 25026,
+                "residualMinor": 0,
+                "unitAmountMinor": 25026,
+                "unitResidualMinor": 1,
+                "ownerWeightTotal": 300000,
+                "basisPoints": 715,
+                "ownerWeight": 300000
+              },
+              {
+                "unitId": "6afd5939cb73743928a01ee8",
+                "personId": "6afd5936cb73743928a01e33",
+                "amountMinor": 25025,
+                "residualMinor": 0,
+                "unitAmountMinor": 25025,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 300000,
+                "basisPoints": 715,
+                "ownerWeight": 300000
+              },
+              {
+                "unitId": "6afd5939cb73743928a01eee",
+                "personId": "6afd5937cb73743928a01e7c",
+                "amountMinor": 24990,
+                "residualMinor": 0,
+                "unitAmountMinor": 24990,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 300000,
+                "basisPoints": 714,
+                "ownerWeight": 300000
+              },
+              {
+                "unitId": "6afd5939cb73743928a01ef4",
+                "personId": "6afd5937cb73743928a01e7c",
+                "amountMinor": 24990,
+                "residualMinor": 0,
+                "unitAmountMinor": 24990,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 300000,
+                "basisPoints": 714,
+                "ownerWeight": 300000
+              },
+              {
+                "unitId": "6afd5939cb73743928a01efa",
+                "personId": "6afd5939cb73743928a01efc",
+                "amountMinor": 24990,
+                "residualMinor": 0,
+                "unitAmountMinor": 24990,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 300000,
+                "basisPoints": 714,
+                "ownerWeight": 300000
+              },
+              {
+                "unitId": "6afd5939cb73743928a01f01",
+                "personId": "6afd5939cb73743928a01efc",
+                "amountMinor": 24990,
+                "residualMinor": 0,
+                "unitAmountMinor": 24990,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 300000,
+                "basisPoints": 714,
+                "ownerWeight": 300000
+              },
+              {
+                "unitId": "6afd5939cb73743928a01f07",
+                "personId": "6afd5939cb73743928a01efc",
+                "amountMinor": 24990,
+                "residualMinor": 0,
+                "unitAmountMinor": 24990,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 300000,
+                "basisPoints": 714,
+                "ownerWeight": 300000
+              },
+              {
+                "unitId": "6afd5939cb73743928a01f0d",
+                "personId": "6afd5939cb73743928a01efc",
+                "amountMinor": 24990,
+                "residualMinor": 0,
+                "unitAmountMinor": 24990,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 300000,
+                "basisPoints": 714,
+                "ownerWeight": 300000
+              },
+              {
+                "unitId": "6afd5939cb73743928a01f13",
+                "personId": "6afd5939cb73743928a01efc",
+                "amountMinor": 24990,
+                "residualMinor": 0,
+                "unitAmountMinor": 24990,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 300000,
+                "basisPoints": 714,
+                "ownerWeight": 300000
+              },
+              {
+                "unitId": "6afd5939cb73743928a01f19",
+                "personId": "6afd5939cb73743928a01efc",
+                "amountMinor": 24990,
+                "residualMinor": 0,
+                "unitAmountMinor": 24990,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 300000,
+                "basisPoints": 714,
+                "ownerWeight": 300000
+              },
+              {
+                "unitId": "6afd598fcb73743928a02bad",
+                "personId": "6afd5939cb73743928a01efc",
+                "amountMinor": 24990,
+                "residualMinor": 0,
+                "unitAmountMinor": 24990,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 300000,
+                "basisPoints": 714,
+                "ownerWeight": 300000
+              },
+              {
+                "unitId": "6afd598fcb73743928a02bb3",
+                "personId": "6afd5939cb73743928a01efc",
+                "amountMinor": 24990,
+                "residualMinor": 0,
+                "unitAmountMinor": 24990,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 300000,
+                "basisPoints": 714,
+                "ownerWeight": 300000
+              }
+            ],
+            "residualHistory": {
+              "units": [
+                "6afd5938cb73743928a01ed6",
+                "6afd5938cb73743928a01edc",
+                "6afd5939cb73743928a01ee2"
+              ],
+              "owners": {}
+            },
+            "unitAllocations": [
+              {
+                "unitId": "6afd5938cb73743928a01ed6",
+                "basisPoints": 715,
+                "amountMinor": 25026,
+                "residualMinor": 1
+              },
+              {
+                "unitId": "6afd5938cb73743928a01edc",
+                "basisPoints": 715,
+                "amountMinor": 25026,
+                "residualMinor": 1
+              },
+              {
+                "unitId": "6afd5939cb73743928a01ee2",
+                "basisPoints": 715,
+                "amountMinor": 25026,
+                "residualMinor": 1
+              },
+              {
+                "unitId": "6afd5939cb73743928a01ee8",
+                "basisPoints": 715,
+                "amountMinor": 25025,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5939cb73743928a01eee",
+                "basisPoints": 714,
+                "amountMinor": 24990,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5939cb73743928a01ef4",
+                "basisPoints": 714,
+                "amountMinor": 24990,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5939cb73743928a01efa",
+                "basisPoints": 714,
+                "amountMinor": 24990,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5939cb73743928a01f01",
+                "basisPoints": 714,
+                "amountMinor": 24990,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5939cb73743928a01f07",
+                "basisPoints": 714,
+                "amountMinor": 24990,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5939cb73743928a01f0d",
+                "basisPoints": 714,
+                "amountMinor": 24990,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5939cb73743928a01f13",
+                "basisPoints": 714,
+                "amountMinor": 24990,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5939cb73743928a01f19",
+                "basisPoints": 714,
+                "amountMinor": 24990,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd598fcb73743928a02bad",
+                "basisPoints": 714,
+                "amountMinor": 24990,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd598fcb73743928a02bb3",
+                "basisPoints": 714,
+                "amountMinor": 24990,
+                "residualMinor": 0
+              }
+            ],
+            "createdById": "6afd5935cb73743928a01de5",
+            "createdAt": "2026-12-01T11:19:41.598Z",
+            "exclusions": [],
+            "excludedMinor": 0
+          },
+          "levies": [
+            {
+              "id": "6b0ead4d0654e749a84c890d",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead497e6eec05b0efcc68",
+              "levyRunId": "6b0ead4d0654e749a84c890c",
+              "unitId": "6afd5938cb73743928a01ed6",
+              "personId": "6afd5936cb73743928a01e33",
+              "levyNumber": "LVY-2026-00013",
+              "amountMinor": 25026,
+              "residualMinor": 0,
+              "basisPoints": 715,
+              "ownerWeight": 300000,
+              "dueDate": "2026-11-05T00:00:00.000Z",
+              "periodStart": "2026-11-01T00:00:00.000Z",
+              "periodEnd": "2026-11-30T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:41.654Z",
+              "unitAmountMinor": 25026,
+              "unitResidualMinor": 1,
+              "ownerWeightTotal": 300000
+            },
+            {
+              "id": "6b0ead4d0654e749a84c8911",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead497e6eec05b0efcc68",
+              "levyRunId": "6b0ead4d0654e749a84c890c",
+              "unitId": "6afd5938cb73743928a01edc",
+              "personId": "6afd5936cb73743928a01e33",
+              "levyNumber": "LVY-2026-00014",
+              "amountMinor": 25026,
+              "residualMinor": 0,
+              "basisPoints": 715,
+              "ownerWeight": 300000,
+              "dueDate": "2026-11-05T00:00:00.000Z",
+              "periodStart": "2026-11-01T00:00:00.000Z",
+              "periodEnd": "2026-11-30T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:41.742Z",
+              "unitAmountMinor": 25026,
+              "unitResidualMinor": 1,
+              "ownerWeightTotal": 300000
+            },
+            {
+              "id": "6b0ead4d0654e749a84c8915",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead497e6eec05b0efcc68",
+              "levyRunId": "6b0ead4d0654e749a84c890c",
+              "unitId": "6afd5939cb73743928a01ee2",
+              "personId": "6afd5936cb73743928a01e33",
+              "levyNumber": "LVY-2026-00015",
+              "amountMinor": 25026,
+              "residualMinor": 0,
+              "basisPoints": 715,
+              "ownerWeight": 300000,
+              "dueDate": "2026-11-05T00:00:00.000Z",
+              "periodStart": "2026-11-01T00:00:00.000Z",
+              "periodEnd": "2026-11-30T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:41.819Z",
+              "unitAmountMinor": 25026,
+              "unitResidualMinor": 1,
+              "ownerWeightTotal": 300000
+            },
+            {
+              "id": "6b0ead4d0654e749a84c8919",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead497e6eec05b0efcc68",
+              "levyRunId": "6b0ead4d0654e749a84c890c",
+              "unitId": "6afd5939cb73743928a01ee8",
+              "personId": "6afd5936cb73743928a01e33",
+              "levyNumber": "LVY-2026-00016",
+              "amountMinor": 25025,
+              "residualMinor": 0,
+              "basisPoints": 715,
+              "ownerWeight": 300000,
+              "dueDate": "2026-11-05T00:00:00.000Z",
+              "periodStart": "2026-11-01T00:00:00.000Z",
+              "periodEnd": "2026-11-30T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:41.927Z",
+              "unitAmountMinor": 25025,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 300000
+            },
+            {
+              "id": "6b0ead4e0654e749a84c891d",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead497e6eec05b0efcc68",
+              "levyRunId": "6b0ead4d0654e749a84c890c",
+              "unitId": "6afd5939cb73743928a01eee",
+              "personId": "6afd5937cb73743928a01e7c",
+              "levyNumber": "LVY-2026-00017",
+              "amountMinor": 24990,
+              "residualMinor": 0,
+              "basisPoints": 714,
+              "ownerWeight": 300000,
+              "dueDate": "2026-11-05T00:00:00.000Z",
+              "periodStart": "2026-11-01T00:00:00.000Z",
+              "periodEnd": "2026-11-30T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:42.065Z",
+              "unitAmountMinor": 24990,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 300000
+            },
+            {
+              "id": "6b0ead4e0654e749a84c8921",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead497e6eec05b0efcc68",
+              "levyRunId": "6b0ead4d0654e749a84c890c",
+              "unitId": "6afd5939cb73743928a01ef4",
+              "personId": "6afd5937cb73743928a01e7c",
+              "levyNumber": "LVY-2026-00018",
+              "amountMinor": 24990,
+              "residualMinor": 0,
+              "basisPoints": 714,
+              "ownerWeight": 300000,
+              "dueDate": "2026-11-05T00:00:00.000Z",
+              "periodStart": "2026-11-01T00:00:00.000Z",
+              "periodEnd": "2026-11-30T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:42.257Z",
+              "unitAmountMinor": 24990,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 300000
+            },
+            {
+              "id": "6b0ead4e0654e749a84c8925",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead497e6eec05b0efcc68",
+              "levyRunId": "6b0ead4d0654e749a84c890c",
+              "unitId": "6afd5939cb73743928a01efa",
+              "personId": "6afd5939cb73743928a01efc",
+              "levyNumber": "LVY-2026-00019",
+              "amountMinor": 24990,
+              "residualMinor": 0,
+              "basisPoints": 714,
+              "ownerWeight": 300000,
+              "dueDate": "2026-11-05T00:00:00.000Z",
+              "periodStart": "2026-11-01T00:00:00.000Z",
+              "periodEnd": "2026-11-30T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:42.392Z",
+              "unitAmountMinor": 24990,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 300000
+            },
+            {
+              "id": "6b0ead4e0654e749a84c8929",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead497e6eec05b0efcc68",
+              "levyRunId": "6b0ead4d0654e749a84c890c",
+              "unitId": "6afd5939cb73743928a01f01",
+              "personId": "6afd5939cb73743928a01efc",
+              "levyNumber": "LVY-2026-00020",
+              "amountMinor": 24990,
+              "residualMinor": 0,
+              "basisPoints": 714,
+              "ownerWeight": 300000,
+              "dueDate": "2026-11-05T00:00:00.000Z",
+              "periodStart": "2026-11-01T00:00:00.000Z",
+              "periodEnd": "2026-11-30T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:42.487Z",
+              "unitAmountMinor": 24990,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 300000
+            },
+            {
+              "id": "6b0ead4e0654e749a84c892d",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead497e6eec05b0efcc68",
+              "levyRunId": "6b0ead4d0654e749a84c890c",
+              "unitId": "6afd5939cb73743928a01f07",
+              "personId": "6afd5939cb73743928a01efc",
+              "levyNumber": "LVY-2026-00021",
+              "amountMinor": 24990,
+              "residualMinor": 0,
+              "basisPoints": 714,
+              "ownerWeight": 300000,
+              "dueDate": "2026-11-05T00:00:00.000Z",
+              "periodStart": "2026-11-01T00:00:00.000Z",
+              "periodEnd": "2026-11-30T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:42.603Z",
+              "unitAmountMinor": 24990,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 300000
+            },
+            {
+              "id": "6b0ead4e0654e749a84c8931",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead497e6eec05b0efcc68",
+              "levyRunId": "6b0ead4d0654e749a84c890c",
+              "unitId": "6afd5939cb73743928a01f0d",
+              "personId": "6afd5939cb73743928a01efc",
+              "levyNumber": "LVY-2026-00022",
+              "amountMinor": 24990,
+              "residualMinor": 0,
+              "basisPoints": 714,
+              "ownerWeight": 300000,
+              "dueDate": "2026-11-05T00:00:00.000Z",
+              "periodStart": "2026-11-01T00:00:00.000Z",
+              "periodEnd": "2026-11-30T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:42.715Z",
+              "unitAmountMinor": 24990,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 300000
+            },
+            {
+              "id": "6b0ead4e0654e749a84c8935",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead497e6eec05b0efcc68",
+              "levyRunId": "6b0ead4d0654e749a84c890c",
+              "unitId": "6afd5939cb73743928a01f13",
+              "personId": "6afd5939cb73743928a01efc",
+              "levyNumber": "LVY-2026-00023",
+              "amountMinor": 24990,
+              "residualMinor": 0,
+              "basisPoints": 714,
+              "ownerWeight": 300000,
+              "dueDate": "2026-11-05T00:00:00.000Z",
+              "periodStart": "2026-11-01T00:00:00.000Z",
+              "periodEnd": "2026-11-30T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:42.848Z",
+              "unitAmountMinor": 24990,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 300000
+            },
+            {
+              "id": "6b0ead4e0654e749a84c8939",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead497e6eec05b0efcc68",
+              "levyRunId": "6b0ead4d0654e749a84c890c",
+              "unitId": "6afd5939cb73743928a01f19",
+              "personId": "6afd5939cb73743928a01efc",
+              "levyNumber": "LVY-2026-00024",
+              "amountMinor": 24990,
+              "residualMinor": 0,
+              "basisPoints": 714,
+              "ownerWeight": 300000,
+              "dueDate": "2026-11-05T00:00:00.000Z",
+              "periodStart": "2026-11-01T00:00:00.000Z",
+              "periodEnd": "2026-11-30T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:42.946Z",
+              "unitAmountMinor": 24990,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 300000
+            },
+            {
+              "id": "6b0ead4f0654e749a84c893d",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead497e6eec05b0efcc68",
+              "levyRunId": "6b0ead4d0654e749a84c890c",
+              "unitId": "6afd598fcb73743928a02bad",
+              "personId": "6afd5939cb73743928a01efc",
+              "levyNumber": "LVY-2026-00025",
+              "amountMinor": 24990,
+              "residualMinor": 0,
+              "basisPoints": 714,
+              "ownerWeight": 300000,
+              "dueDate": "2026-11-05T00:00:00.000Z",
+              "periodStart": "2026-11-01T00:00:00.000Z",
+              "periodEnd": "2026-11-30T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:43.063Z",
+              "unitAmountMinor": 24990,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 300000
+            },
+            {
+              "id": "6b0ead4f0654e749a84c8941",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead497e6eec05b0efcc68",
+              "levyRunId": "6b0ead4d0654e749a84c890c",
+              "unitId": "6afd598fcb73743928a02bb3",
+              "personId": "6afd5939cb73743928a01efc",
+              "levyNumber": "LVY-2026-00026",
+              "amountMinor": 24990,
+              "residualMinor": 0,
+              "basisPoints": 714,
+              "ownerWeight": 300000,
+              "dueDate": "2026-11-05T00:00:00.000Z",
+              "periodStart": "2026-11-01T00:00:00.000Z",
+              "periodEnd": "2026-11-30T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:43.213Z",
+              "unitAmountMinor": 24990,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 300000
+            }
+          ]
+        },
+        "message": "14 levies issued"
+      }
+    },
+    {
+      "name": "association 2 levy run, 2026-09-01",
+      "method": "POST",
+      "path": "/api/v1/admin/assoc/associations/6b0ead4a7e6eec05b0efcc69/levy-runs",
+      "body": {
+        "periodStart": "2026-09-01"
+      },
+      "expected": [
+        201,
+        400
+      ],
+      "status": 400,
+      "response": {
+        "success": false,
+        "error": "Some Units have no Owner for this period: 6afd5938cb73743928a01ea2 UNOWNED 2026-09-01..2026-09-30 (shares 0 bp). Record the Owner, or record an exclusion of these Units for this period with a reason; nothing was issued.",
+        "details": {
+          "unitIds": [
+            "6afd5938cb73743928a01ea2"
+          ]
+        }
+      }
+    },
+    {
+      "name": "association 2 excludes the unowned Units the run named, for 2026-09-01",
+      "method": "POST",
+      "path": "/api/v1/admin/assoc/associations/6b0ead4a7e6eec05b0efcc69/levy-exclusions",
+      "body": {
+        "periodStart": "2026-09-01",
+        "unitIds": [
+          "6afd5938cb73743928a01ea2"
+        ],
+        "reason": "No Owner recorded for this period; the committee excludes these Units"
+      },
+      "expected": [
+        201
+      ],
+      "status": 201,
+      "response": {
+        "success": true,
+        "data": [
+          {
+            "id": "6b0ead4f0654e749a84c8945",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead4a7e6eec05b0efcc69",
+            "unitId": "6afd5938cb73743928a01ea2",
+            "periodStart": "2026-09-01T00:00:00.000Z",
+            "reason": "No Owner recorded for this period; the committee excludes these Units",
+            "excludedById": "6afd5935cb73743928a01de5",
+            "createdAt": "2026-12-01T11:19:43.405Z"
+          }
+        ],
+        "message": "1 Unit(s) excluded from this period's levy run"
+      }
+    },
+    {
+      "name": "association 2 levy run, 2026-09-01, after the exclusion",
+      "method": "POST",
+      "path": "/api/v1/admin/assoc/associations/6b0ead4a7e6eec05b0efcc69/levy-runs",
+      "body": {
+        "periodStart": "2026-09-01"
+      },
+      "expected": [
+        201
+      ],
+      "status": 201,
+      "response": {
+        "success": true,
+        "data": {
+          "status": "CREATED",
+          "run": {
+            "id": "6b0ead4f0654e749a84c8946",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead4a7e6eec05b0efcc69",
+            "budgetId": "6b0ead4b0654e749a84c88d5",
+            "periodStart": "2026-09-01T00:00:00.000Z",
+            "periodEnd": "2026-09-30T00:00:00.000Z",
+            "totalMinor": 120001,
+            "levyCount": 10,
+            "dueDate": "2026-09-05T00:00:00.000Z",
+            "status": "ISSUED",
+            "plannedLevies": [
+              {
+                "unitId": "6afd5938cb73743928a01ea4",
+                "personId": "6afd5938cb73743928a01ea6",
+                "amountMinor": 9996,
+                "residualMinor": 0,
+                "unitAmountMinor": 9996,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 300000,
+                "basisPoints": 833,
+                "ownerWeight": 300000
+              },
+              {
+                "unitId": "6afd5938cb73743928a01eab",
+                "personId": "6afd5938cb73743928a01ea6",
+                "amountMinor": 9996,
+                "residualMinor": 0,
+                "unitAmountMinor": 9996,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 300000,
+                "basisPoints": 833,
+                "ownerWeight": 300000
+              },
+              {
+                "unitId": "6afd5938cb73743928a01eb1",
+                "personId": "6afd5938cb73743928a01ea6",
+                "amountMinor": 9996,
+                "residualMinor": 0,
+                "unitAmountMinor": 9996,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 300000,
+                "basisPoints": 833,
+                "ownerWeight": 300000
+              },
+              {
+                "unitId": "6afd5938cb73743928a01eb7",
+                "personId": "6afd5938cb73743928a01ea6",
+                "amountMinor": 9996,
+                "residualMinor": 0,
+                "unitAmountMinor": 9996,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 300000,
+                "basisPoints": 833,
+                "ownerWeight": 300000
+              },
+              {
+                "unitId": "6afd5938cb73743928a01ebd",
+                "personId": "6afd5938cb73743928a01ebf",
+                "amountMinor": 9996,
+                "residualMinor": 0,
+                "unitAmountMinor": 9996,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 300000,
+                "basisPoints": 833,
+                "ownerWeight": 300000
+              },
+              {
+                "unitId": "6afd5938cb73743928a01ec4",
+                "personId": "6afd5938cb73743928a01ebf",
+                "amountMinor": 9996,
+                "residualMinor": 0,
+                "unitAmountMinor": 9996,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 300000,
+                "basisPoints": 833,
+                "ownerWeight": 300000
+              },
+              {
+                "unitId": "6afd5938cb73743928a01eca",
+                "personId": "6afd5938cb73743928a01ebf",
+                "amountMinor": 9996,
+                "residualMinor": 0,
+                "unitAmountMinor": 9996,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 300000,
+                "basisPoints": 833,
+                "ownerWeight": 300000
+              },
+              {
+                "unitId": "6afd5938cb73743928a01ed0",
+                "personId": "6afd5938cb73743928a01ebf",
+                "amountMinor": 9996,
+                "residualMinor": 0,
+                "unitAmountMinor": 9996,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 300000,
+                "basisPoints": 833,
+                "ownerWeight": 300000
+              },
+              {
+                "unitId": "6afd5938cb73743928a01e93",
+                "personId": "6afd5938cb73743928a01e95",
+                "amountMinor": 10009,
+                "residualMinor": 0,
+                "unitAmountMinor": 10009,
+                "unitResidualMinor": 1,
+                "ownerWeightTotal": 300000,
+                "basisPoints": 834,
+                "ownerWeight": 300000
+              },
+              {
+                "unitId": "6afd5938cb73743928a01e9a",
+                "personId": "6afd5938cb73743928a01e95",
+                "amountMinor": 10008,
+                "residualMinor": 0,
+                "unitAmountMinor": 10008,
+                "unitResidualMinor": 0,
+                "ownerWeightTotal": 300000,
+                "basisPoints": 834,
+                "ownerWeight": 300000
+              }
+            ],
+            "residualHistory": {
+              "units": [
+                "6afd5938cb73743928a01e93"
+              ],
+              "owners": {}
+            },
+            "unitAllocations": [
+              {
+                "unitId": "6afd5938cb73743928a01ea4",
+                "basisPoints": 833,
+                "amountMinor": 9996,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5938cb73743928a01eab",
+                "basisPoints": 833,
+                "amountMinor": 9996,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5938cb73743928a01eb1",
+                "basisPoints": 833,
+                "amountMinor": 9996,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5938cb73743928a01eb7",
+                "basisPoints": 833,
+                "amountMinor": 9996,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5938cb73743928a01ebd",
+                "basisPoints": 833,
+                "amountMinor": 9996,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5938cb73743928a01ec4",
+                "basisPoints": 833,
+                "amountMinor": 9996,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5938cb73743928a01eca",
+                "basisPoints": 833,
+                "amountMinor": 9996,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5938cb73743928a01ed0",
+                "basisPoints": 833,
+                "amountMinor": 9996,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5938cb73743928a01e93",
+                "basisPoints": 834,
+                "amountMinor": 10009,
+                "residualMinor": 1
+              },
+              {
+                "unitId": "6afd5938cb73743928a01e9a",
+                "basisPoints": 834,
+                "amountMinor": 10008,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5938cb73743928a01ea0",
+                "basisPoints": 834,
+                "amountMinor": 10008,
+                "residualMinor": 0
+              },
+              {
+                "unitId": "6afd5938cb73743928a01ea2",
+                "basisPoints": 834,
+                "amountMinor": 10008,
+                "residualMinor": 0
+              }
+            ],
+            "createdById": "6afd5935cb73743928a01de5",
+            "createdAt": "2026-12-01T11:19:43.486Z",
+            "exclusions": [
+              {
+                "exclusionId": "6b0ead4b0654e749a84c88d7",
+                "unitId": "6afd5938cb73743928a01ea0",
+                "reason": "Unsold unit; the committee waived September",
+                "excludedById": "6afd5935cb73743928a01de5",
+                "excludedAt": "2026-12-01T11:19:39.680Z",
+                "days": [
+                  {
+                    "fromDay": "2026-09-01",
+                    "toDay": "2026-09-30"
+                  }
+                ],
+                "amountMinor": 10008
+              },
+              {
+                "exclusionId": "6b0ead4f0654e749a84c8945",
+                "unitId": "6afd5938cb73743928a01ea2",
+                "reason": "No Owner recorded for this period; the committee excludes these Units",
+                "excludedById": "6afd5935cb73743928a01de5",
+                "excludedAt": "2026-12-01T11:19:43.405Z",
+                "days": [
+                  {
+                    "fromDay": "2026-09-01",
+                    "toDay": "2026-09-30"
+                  }
+                ],
+                "amountMinor": 10008
+              }
+            ],
+            "excludedMinor": 20016
+          },
+          "levies": [
+            {
+              "id": "6b0ead4f0654e749a84c894b",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead4a7e6eec05b0efcc69",
+              "levyRunId": "6b0ead4f0654e749a84c8946",
+              "unitId": "6afd5938cb73743928a01ea4",
+              "personId": "6afd5938cb73743928a01ea6",
+              "levyNumber": "LVY-2026-00001",
+              "amountMinor": 9996,
+              "residualMinor": 0,
+              "basisPoints": 833,
+              "ownerWeight": 300000,
+              "dueDate": "2026-09-05T00:00:00.000Z",
+              "periodStart": "2026-09-01T00:00:00.000Z",
+              "periodEnd": "2026-09-30T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:43.663Z",
+              "unitAmountMinor": 9996,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 300000
+            },
+            {
+              "id": "6b0ead4f0654e749a84c894f",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead4a7e6eec05b0efcc69",
+              "levyRunId": "6b0ead4f0654e749a84c8946",
+              "unitId": "6afd5938cb73743928a01eab",
+              "personId": "6afd5938cb73743928a01ea6",
+              "levyNumber": "LVY-2026-00002",
+              "amountMinor": 9996,
+              "residualMinor": 0,
+              "basisPoints": 833,
+              "ownerWeight": 300000,
+              "dueDate": "2026-09-05T00:00:00.000Z",
+              "periodStart": "2026-09-01T00:00:00.000Z",
+              "periodEnd": "2026-09-30T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:43.750Z",
+              "unitAmountMinor": 9996,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 300000
+            },
+            {
+              "id": "6b0ead4f0654e749a84c8953",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead4a7e6eec05b0efcc69",
+              "levyRunId": "6b0ead4f0654e749a84c8946",
+              "unitId": "6afd5938cb73743928a01eb1",
+              "personId": "6afd5938cb73743928a01ea6",
+              "levyNumber": "LVY-2026-00003",
+              "amountMinor": 9996,
+              "residualMinor": 0,
+              "basisPoints": 833,
+              "ownerWeight": 300000,
+              "dueDate": "2026-09-05T00:00:00.000Z",
+              "periodStart": "2026-09-01T00:00:00.000Z",
+              "periodEnd": "2026-09-30T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:43.846Z",
+              "unitAmountMinor": 9996,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 300000
+            },
+            {
+              "id": "6b0ead4f0654e749a84c8957",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead4a7e6eec05b0efcc69",
+              "levyRunId": "6b0ead4f0654e749a84c8946",
+              "unitId": "6afd5938cb73743928a01eb7",
+              "personId": "6afd5938cb73743928a01ea6",
+              "levyNumber": "LVY-2026-00004",
+              "amountMinor": 9996,
+              "residualMinor": 0,
+              "basisPoints": 833,
+              "ownerWeight": 300000,
+              "dueDate": "2026-09-05T00:00:00.000Z",
+              "periodStart": "2026-09-01T00:00:00.000Z",
+              "periodEnd": "2026-09-30T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:43.985Z",
+              "unitAmountMinor": 9996,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 300000
+            },
+            {
+              "id": "6b0ead500654e749a84c895b",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead4a7e6eec05b0efcc69",
+              "levyRunId": "6b0ead4f0654e749a84c8946",
+              "unitId": "6afd5938cb73743928a01ebd",
+              "personId": "6afd5938cb73743928a01ebf",
+              "levyNumber": "LVY-2026-00005",
+              "amountMinor": 9996,
+              "residualMinor": 0,
+              "basisPoints": 833,
+              "ownerWeight": 300000,
+              "dueDate": "2026-09-05T00:00:00.000Z",
+              "periodStart": "2026-09-01T00:00:00.000Z",
+              "periodEnd": "2026-09-30T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:44.156Z",
+              "unitAmountMinor": 9996,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 300000
+            },
+            {
+              "id": "6b0ead500654e749a84c895f",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead4a7e6eec05b0efcc69",
+              "levyRunId": "6b0ead4f0654e749a84c8946",
+              "unitId": "6afd5938cb73743928a01ec4",
+              "personId": "6afd5938cb73743928a01ebf",
+              "levyNumber": "LVY-2026-00006",
+              "amountMinor": 9996,
+              "residualMinor": 0,
+              "basisPoints": 833,
+              "ownerWeight": 300000,
+              "dueDate": "2026-09-05T00:00:00.000Z",
+              "periodStart": "2026-09-01T00:00:00.000Z",
+              "periodEnd": "2026-09-30T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:44.314Z",
+              "unitAmountMinor": 9996,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 300000
+            },
+            {
+              "id": "6b0ead500654e749a84c8963",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead4a7e6eec05b0efcc69",
+              "levyRunId": "6b0ead4f0654e749a84c8946",
+              "unitId": "6afd5938cb73743928a01eca",
+              "personId": "6afd5938cb73743928a01ebf",
+              "levyNumber": "LVY-2026-00007",
+              "amountMinor": 9996,
+              "residualMinor": 0,
+              "basisPoints": 833,
+              "ownerWeight": 300000,
+              "dueDate": "2026-09-05T00:00:00.000Z",
+              "periodStart": "2026-09-01T00:00:00.000Z",
+              "periodEnd": "2026-09-30T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:44.400Z",
+              "unitAmountMinor": 9996,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 300000
+            },
+            {
+              "id": "6b0ead500654e749a84c8967",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead4a7e6eec05b0efcc69",
+              "levyRunId": "6b0ead4f0654e749a84c8946",
+              "unitId": "6afd5938cb73743928a01ed0",
+              "personId": "6afd5938cb73743928a01ebf",
+              "levyNumber": "LVY-2026-00008",
+              "amountMinor": 9996,
+              "residualMinor": 0,
+              "basisPoints": 833,
+              "ownerWeight": 300000,
+              "dueDate": "2026-09-05T00:00:00.000Z",
+              "periodStart": "2026-09-01T00:00:00.000Z",
+              "periodEnd": "2026-09-30T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:44.506Z",
+              "unitAmountMinor": 9996,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 300000
+            },
+            {
+              "id": "6b0ead500654e749a84c896b",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead4a7e6eec05b0efcc69",
+              "levyRunId": "6b0ead4f0654e749a84c8946",
+              "unitId": "6afd5938cb73743928a01e93",
+              "personId": "6afd5938cb73743928a01e95",
+              "levyNumber": "LVY-2026-00009",
+              "amountMinor": 10009,
+              "residualMinor": 0,
+              "basisPoints": 834,
+              "ownerWeight": 300000,
+              "dueDate": "2026-09-05T00:00:00.000Z",
+              "periodStart": "2026-09-01T00:00:00.000Z",
+              "periodEnd": "2026-09-30T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:44.643Z",
+              "unitAmountMinor": 10009,
+              "unitResidualMinor": 1,
+              "ownerWeightTotal": 300000
+            },
+            {
+              "id": "6b0ead500654e749a84c896f",
+              "companyId": "6afd5935cb73743928a01de2",
+              "associationId": "6b0ead4a7e6eec05b0efcc69",
+              "levyRunId": "6b0ead4f0654e749a84c8946",
+              "unitId": "6afd5938cb73743928a01e9a",
+              "personId": "6afd5938cb73743928a01e95",
+              "levyNumber": "LVY-2026-00010",
+              "amountMinor": 10008,
+              "residualMinor": 0,
+              "basisPoints": 834,
+              "ownerWeight": 300000,
+              "dueDate": "2026-09-05T00:00:00.000Z",
+              "periodStart": "2026-09-01T00:00:00.000Z",
+              "periodEnd": "2026-09-30T00:00:00.000Z",
+              "createdAt": "2026-12-01T11:19:44.740Z",
+              "unitAmountMinor": 10008,
+              "unitResidualMinor": 0,
+              "ownerWeightTotal": 300000
+            }
+          ]
+        },
+        "message": "10 levies issued"
+      }
+    },
+    {
+      "name": "association 1 levies, read to choose a payer",
+      "method": "GET",
+      "path": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies",
+      "body": null,
+      "expected": [
+        200
+      ],
+      "status": 200,
+      "response": {
+        "success": true,
+        "data": [
+          {
+            "id": "6b0ead4c0654e749a84c88dc",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "levyRunId": "6b0ead4b0654e749a84c88da",
+            "unitId": "6afd5938cb73743928a01ed6",
+            "personId": "6afd5936cb73743928a01e33",
+            "levyNumber": "LVY-2026-00001",
+            "amountMinor": 50050,
+            "residualMinor": 0,
+            "basisPoints": 715,
+            "ownerWeight": 610000,
+            "dueDate": "2026-09-05T00:00:00.000Z",
+            "periodStart": "2026-09-01T00:00:00.000Z",
+            "periodEnd": "2026-10-31T00:00:00.000Z",
+            "createdAt": "2026-12-01T11:19:40.235Z",
+            "unitAmountMinor": 50050,
+            "unitResidualMinor": 0,
+            "ownerWeightTotal": 610000,
+            "reopened": false,
+            "reopenedOn": null,
+            "reopenings": []
+          },
+          {
+            "id": "6b0ead4c0654e749a84c88e0",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "levyRunId": "6b0ead4b0654e749a84c88da",
+            "unitId": "6afd5938cb73743928a01edc",
+            "personId": "6afd5936cb73743928a01e33",
+            "levyNumber": "LVY-2026-00002",
+            "amountMinor": 50050,
+            "residualMinor": 0,
+            "basisPoints": 715,
+            "ownerWeight": 610000,
+            "dueDate": "2026-09-05T00:00:00.000Z",
+            "periodStart": "2026-09-01T00:00:00.000Z",
+            "periodEnd": "2026-10-31T00:00:00.000Z",
+            "createdAt": "2026-12-01T11:19:40.405Z",
+            "unitAmountMinor": 50050,
+            "unitResidualMinor": 0,
+            "ownerWeightTotal": 610000,
+            "reopened": false,
+            "reopenedOn": null,
+            "reopenings": []
+          },
+          {
+            "id": "6b0ead4c0654e749a84c88e4",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "levyRunId": "6b0ead4b0654e749a84c88da",
+            "unitId": "6afd5939cb73743928a01ee2",
+            "personId": "6afd5936cb73743928a01e33",
+            "levyNumber": "LVY-2026-00003",
+            "amountMinor": 50050,
+            "residualMinor": 0,
+            "basisPoints": 715,
+            "ownerWeight": 610000,
+            "dueDate": "2026-09-05T00:00:00.000Z",
+            "periodStart": "2026-09-01T00:00:00.000Z",
+            "periodEnd": "2026-10-31T00:00:00.000Z",
+            "createdAt": "2026-12-01T11:19:40.519Z",
+            "unitAmountMinor": 50050,
+            "unitResidualMinor": 0,
+            "ownerWeightTotal": 610000,
+            "reopened": false,
+            "reopenedOn": null,
+            "reopenings": []
+          },
+          {
+            "id": "6b0ead4c0654e749a84c88e8",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "levyRunId": "6b0ead4b0654e749a84c88da",
+            "unitId": "6afd5939cb73743928a01ee8",
+            "personId": "6afd5936cb73743928a01e33",
+            "levyNumber": "LVY-2026-00004",
+            "amountMinor": 50050,
+            "residualMinor": 0,
+            "basisPoints": 715,
+            "ownerWeight": 610000,
+            "dueDate": "2026-09-05T00:00:00.000Z",
+            "periodStart": "2026-09-01T00:00:00.000Z",
+            "periodEnd": "2026-10-31T00:00:00.000Z",
+            "createdAt": "2026-12-01T11:19:40.600Z",
+            "unitAmountMinor": 50050,
+            "unitResidualMinor": 0,
+            "ownerWeightTotal": 610000,
+            "reopened": false,
+            "reopenedOn": null,
+            "reopenings": []
+          },
+          {
+            "id": "6b0ead4c0654e749a84c88ec",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "levyRunId": "6b0ead4b0654e749a84c88da",
+            "unitId": "6afd5939cb73743928a01eee",
+            "personId": "6afd5937cb73743928a01e7c",
+            "levyNumber": "LVY-2026-00005",
+            "amountMinor": 49980,
+            "residualMinor": 0,
+            "basisPoints": 714,
+            "ownerWeight": 610000,
+            "dueDate": "2026-09-05T00:00:00.000Z",
+            "periodStart": "2026-09-01T00:00:00.000Z",
+            "periodEnd": "2026-10-31T00:00:00.000Z",
+            "createdAt": "2026-12-01T11:19:40.761Z",
+            "unitAmountMinor": 49980,
+            "unitResidualMinor": 0,
+            "ownerWeightTotal": 610000,
+            "reopened": false,
+            "reopenedOn": null,
+            "reopenings": []
+          },
+          {
+            "id": "6b0ead4c0654e749a84c88f0",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "levyRunId": "6b0ead4b0654e749a84c88da",
+            "unitId": "6afd5939cb73743928a01ef4",
+            "personId": "6afd5937cb73743928a01e7c",
+            "levyNumber": "LVY-2026-00006",
+            "amountMinor": 49980,
+            "residualMinor": 0,
+            "basisPoints": 714,
+            "ownerWeight": 610000,
+            "dueDate": "2026-09-05T00:00:00.000Z",
+            "periodStart": "2026-09-01T00:00:00.000Z",
+            "periodEnd": "2026-10-31T00:00:00.000Z",
+            "createdAt": "2026-12-01T11:19:40.828Z",
+            "unitAmountMinor": 49980,
+            "unitResidualMinor": 0,
+            "ownerWeightTotal": 610000,
+            "reopened": false,
+            "reopenedOn": null,
+            "reopenings": []
+          },
+          {
+            "id": "6b0ead4c0654e749a84c88f4",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "levyRunId": "6b0ead4b0654e749a84c88da",
+            "unitId": "6afd5939cb73743928a01efa",
+            "personId": "6afd5939cb73743928a01efc",
+            "levyNumber": "LVY-2026-00007",
+            "amountMinor": 49980,
+            "residualMinor": 0,
+            "basisPoints": 714,
+            "ownerWeight": 610000,
+            "dueDate": "2026-09-05T00:00:00.000Z",
+            "periodStart": "2026-09-01T00:00:00.000Z",
+            "periodEnd": "2026-10-31T00:00:00.000Z",
+            "createdAt": "2026-12-01T11:19:40.926Z",
+            "unitAmountMinor": 49980,
+            "unitResidualMinor": 0,
+            "ownerWeightTotal": 610000,
+            "reopened": false,
+            "reopenedOn": null,
+            "reopenings": []
+          },
+          {
+            "id": "6b0ead4d0654e749a84c88f8",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "levyRunId": "6b0ead4b0654e749a84c88da",
+            "unitId": "6afd5939cb73743928a01f01",
+            "personId": "6afd5939cb73743928a01efc",
+            "levyNumber": "LVY-2026-00008",
+            "amountMinor": 49980,
+            "residualMinor": 0,
+            "basisPoints": 714,
+            "ownerWeight": 610000,
+            "dueDate": "2026-09-05T00:00:00.000Z",
+            "periodStart": "2026-09-01T00:00:00.000Z",
+            "periodEnd": "2026-10-31T00:00:00.000Z",
+            "createdAt": "2026-12-01T11:19:41.067Z",
+            "unitAmountMinor": 49980,
+            "unitResidualMinor": 0,
+            "ownerWeightTotal": 610000,
+            "reopened": false,
+            "reopenedOn": null,
+            "reopenings": []
+          },
+          {
+            "id": "6b0ead4d0654e749a84c88fc",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "levyRunId": "6b0ead4b0654e749a84c88da",
+            "unitId": "6afd5939cb73743928a01f07",
+            "personId": "6afd5939cb73743928a01efc",
+            "levyNumber": "LVY-2026-00009",
+            "amountMinor": 49980,
+            "residualMinor": 0,
+            "basisPoints": 714,
+            "ownerWeight": 610000,
+            "dueDate": "2026-09-05T00:00:00.000Z",
+            "periodStart": "2026-09-01T00:00:00.000Z",
+            "periodEnd": "2026-10-31T00:00:00.000Z",
+            "createdAt": "2026-12-01T11:19:41.152Z",
+            "unitAmountMinor": 49980,
+            "unitResidualMinor": 0,
+            "ownerWeightTotal": 610000,
+            "reopened": false,
+            "reopenedOn": null,
+            "reopenings": []
+          },
+          {
+            "id": "6b0ead4d0654e749a84c8900",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "levyRunId": "6b0ead4b0654e749a84c88da",
+            "unitId": "6afd5939cb73743928a01f0d",
+            "personId": "6afd5939cb73743928a01efc",
+            "levyNumber": "LVY-2026-00010",
+            "amountMinor": 49980,
+            "residualMinor": 0,
+            "basisPoints": 714,
+            "ownerWeight": 610000,
+            "dueDate": "2026-09-05T00:00:00.000Z",
+            "periodStart": "2026-09-01T00:00:00.000Z",
+            "periodEnd": "2026-10-31T00:00:00.000Z",
+            "createdAt": "2026-12-01T11:19:41.241Z",
+            "unitAmountMinor": 49980,
+            "unitResidualMinor": 0,
+            "ownerWeightTotal": 610000,
+            "reopened": false,
+            "reopenedOn": null,
+            "reopenings": []
+          },
+          {
+            "id": "6b0ead4d0654e749a84c8904",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "levyRunId": "6b0ead4b0654e749a84c88da",
+            "unitId": "6afd5939cb73743928a01f13",
+            "personId": "6afd5939cb73743928a01efc",
+            "levyNumber": "LVY-2026-00011",
+            "amountMinor": 49980,
+            "residualMinor": 0,
+            "basisPoints": 714,
+            "ownerWeight": 610000,
+            "dueDate": "2026-09-05T00:00:00.000Z",
+            "periodStart": "2026-09-01T00:00:00.000Z",
+            "periodEnd": "2026-10-31T00:00:00.000Z",
+            "createdAt": "2026-12-01T11:19:41.341Z",
+            "unitAmountMinor": 49980,
+            "unitResidualMinor": 0,
+            "ownerWeightTotal": 610000,
+            "reopened": false,
+            "reopenedOn": null,
+            "reopenings": []
+          },
+          {
+            "id": "6b0ead4d0654e749a84c8908",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "levyRunId": "6b0ead4b0654e749a84c88da",
+            "unitId": "6afd5939cb73743928a01f19",
+            "personId": "6afd5939cb73743928a01efc",
+            "levyNumber": "LVY-2026-00012",
+            "amountMinor": 49980,
+            "residualMinor": 0,
+            "basisPoints": 714,
+            "ownerWeight": 610000,
+            "dueDate": "2026-09-05T00:00:00.000Z",
+            "periodStart": "2026-09-01T00:00:00.000Z",
+            "periodEnd": "2026-10-31T00:00:00.000Z",
+            "createdAt": "2026-12-01T11:19:41.444Z",
+            "unitAmountMinor": 49980,
+            "unitResidualMinor": 0,
+            "ownerWeightTotal": 610000,
+            "reopened": false,
+            "reopenedOn": null,
+            "reopenings": []
+          },
+          {
+            "id": "6b0ead4d0654e749a84c890d",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "levyRunId": "6b0ead4d0654e749a84c890c",
+            "unitId": "6afd5938cb73743928a01ed6",
+            "personId": "6afd5936cb73743928a01e33",
+            "levyNumber": "LVY-2026-00013",
+            "amountMinor": 25026,
+            "residualMinor": 0,
+            "basisPoints": 715,
+            "ownerWeight": 300000,
+            "dueDate": "2026-11-05T00:00:00.000Z",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "createdAt": "2026-12-01T11:19:41.654Z",
+            "unitAmountMinor": 25026,
+            "unitResidualMinor": 1,
+            "ownerWeightTotal": 300000,
+            "reopened": false,
+            "reopenedOn": null,
+            "reopenings": []
+          },
+          {
+            "id": "6b0ead4d0654e749a84c8911",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "levyRunId": "6b0ead4d0654e749a84c890c",
+            "unitId": "6afd5938cb73743928a01edc",
+            "personId": "6afd5936cb73743928a01e33",
+            "levyNumber": "LVY-2026-00014",
+            "amountMinor": 25026,
+            "residualMinor": 0,
+            "basisPoints": 715,
+            "ownerWeight": 300000,
+            "dueDate": "2026-11-05T00:00:00.000Z",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "createdAt": "2026-12-01T11:19:41.742Z",
+            "unitAmountMinor": 25026,
+            "unitResidualMinor": 1,
+            "ownerWeightTotal": 300000,
+            "reopened": false,
+            "reopenedOn": null,
+            "reopenings": []
+          },
+          {
+            "id": "6b0ead4d0654e749a84c8915",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "levyRunId": "6b0ead4d0654e749a84c890c",
+            "unitId": "6afd5939cb73743928a01ee2",
+            "personId": "6afd5936cb73743928a01e33",
+            "levyNumber": "LVY-2026-00015",
+            "amountMinor": 25026,
+            "residualMinor": 0,
+            "basisPoints": 715,
+            "ownerWeight": 300000,
+            "dueDate": "2026-11-05T00:00:00.000Z",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "createdAt": "2026-12-01T11:19:41.819Z",
+            "unitAmountMinor": 25026,
+            "unitResidualMinor": 1,
+            "ownerWeightTotal": 300000,
+            "reopened": false,
+            "reopenedOn": null,
+            "reopenings": []
+          },
+          {
+            "id": "6b0ead4d0654e749a84c8919",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "levyRunId": "6b0ead4d0654e749a84c890c",
+            "unitId": "6afd5939cb73743928a01ee8",
+            "personId": "6afd5936cb73743928a01e33",
+            "levyNumber": "LVY-2026-00016",
+            "amountMinor": 25025,
+            "residualMinor": 0,
+            "basisPoints": 715,
+            "ownerWeight": 300000,
+            "dueDate": "2026-11-05T00:00:00.000Z",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "createdAt": "2026-12-01T11:19:41.927Z",
+            "unitAmountMinor": 25025,
+            "unitResidualMinor": 0,
+            "ownerWeightTotal": 300000,
+            "reopened": false,
+            "reopenedOn": null,
+            "reopenings": []
+          },
+          {
+            "id": "6b0ead4e0654e749a84c891d",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "levyRunId": "6b0ead4d0654e749a84c890c",
+            "unitId": "6afd5939cb73743928a01eee",
+            "personId": "6afd5937cb73743928a01e7c",
+            "levyNumber": "LVY-2026-00017",
+            "amountMinor": 24990,
+            "residualMinor": 0,
+            "basisPoints": 714,
+            "ownerWeight": 300000,
+            "dueDate": "2026-11-05T00:00:00.000Z",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "createdAt": "2026-12-01T11:19:42.065Z",
+            "unitAmountMinor": 24990,
+            "unitResidualMinor": 0,
+            "ownerWeightTotal": 300000,
+            "reopened": false,
+            "reopenedOn": null,
+            "reopenings": []
+          },
+          {
+            "id": "6b0ead4e0654e749a84c8921",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "levyRunId": "6b0ead4d0654e749a84c890c",
+            "unitId": "6afd5939cb73743928a01ef4",
+            "personId": "6afd5937cb73743928a01e7c",
+            "levyNumber": "LVY-2026-00018",
+            "amountMinor": 24990,
+            "residualMinor": 0,
+            "basisPoints": 714,
+            "ownerWeight": 300000,
+            "dueDate": "2026-11-05T00:00:00.000Z",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "createdAt": "2026-12-01T11:19:42.257Z",
+            "unitAmountMinor": 24990,
+            "unitResidualMinor": 0,
+            "ownerWeightTotal": 300000,
+            "reopened": false,
+            "reopenedOn": null,
+            "reopenings": []
+          },
+          {
+            "id": "6b0ead4e0654e749a84c8925",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "levyRunId": "6b0ead4d0654e749a84c890c",
+            "unitId": "6afd5939cb73743928a01efa",
+            "personId": "6afd5939cb73743928a01efc",
+            "levyNumber": "LVY-2026-00019",
+            "amountMinor": 24990,
+            "residualMinor": 0,
+            "basisPoints": 714,
+            "ownerWeight": 300000,
+            "dueDate": "2026-11-05T00:00:00.000Z",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "createdAt": "2026-12-01T11:19:42.392Z",
+            "unitAmountMinor": 24990,
+            "unitResidualMinor": 0,
+            "ownerWeightTotal": 300000,
+            "reopened": false,
+            "reopenedOn": null,
+            "reopenings": []
+          },
+          {
+            "id": "6b0ead4e0654e749a84c8929",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "levyRunId": "6b0ead4d0654e749a84c890c",
+            "unitId": "6afd5939cb73743928a01f01",
+            "personId": "6afd5939cb73743928a01efc",
+            "levyNumber": "LVY-2026-00020",
+            "amountMinor": 24990,
+            "residualMinor": 0,
+            "basisPoints": 714,
+            "ownerWeight": 300000,
+            "dueDate": "2026-11-05T00:00:00.000Z",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "createdAt": "2026-12-01T11:19:42.487Z",
+            "unitAmountMinor": 24990,
+            "unitResidualMinor": 0,
+            "ownerWeightTotal": 300000,
+            "reopened": false,
+            "reopenedOn": null,
+            "reopenings": []
+          },
+          {
+            "id": "6b0ead4e0654e749a84c892d",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "levyRunId": "6b0ead4d0654e749a84c890c",
+            "unitId": "6afd5939cb73743928a01f07",
+            "personId": "6afd5939cb73743928a01efc",
+            "levyNumber": "LVY-2026-00021",
+            "amountMinor": 24990,
+            "residualMinor": 0,
+            "basisPoints": 714,
+            "ownerWeight": 300000,
+            "dueDate": "2026-11-05T00:00:00.000Z",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "createdAt": "2026-12-01T11:19:42.603Z",
+            "unitAmountMinor": 24990,
+            "unitResidualMinor": 0,
+            "ownerWeightTotal": 300000,
+            "reopened": false,
+            "reopenedOn": null,
+            "reopenings": []
+          },
+          {
+            "id": "6b0ead4e0654e749a84c8931",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "levyRunId": "6b0ead4d0654e749a84c890c",
+            "unitId": "6afd5939cb73743928a01f0d",
+            "personId": "6afd5939cb73743928a01efc",
+            "levyNumber": "LVY-2026-00022",
+            "amountMinor": 24990,
+            "residualMinor": 0,
+            "basisPoints": 714,
+            "ownerWeight": 300000,
+            "dueDate": "2026-11-05T00:00:00.000Z",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "createdAt": "2026-12-01T11:19:42.715Z",
+            "unitAmountMinor": 24990,
+            "unitResidualMinor": 0,
+            "ownerWeightTotal": 300000,
+            "reopened": false,
+            "reopenedOn": null,
+            "reopenings": []
+          },
+          {
+            "id": "6b0ead4e0654e749a84c8935",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "levyRunId": "6b0ead4d0654e749a84c890c",
+            "unitId": "6afd5939cb73743928a01f13",
+            "personId": "6afd5939cb73743928a01efc",
+            "levyNumber": "LVY-2026-00023",
+            "amountMinor": 24990,
+            "residualMinor": 0,
+            "basisPoints": 714,
+            "ownerWeight": 300000,
+            "dueDate": "2026-11-05T00:00:00.000Z",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "createdAt": "2026-12-01T11:19:42.848Z",
+            "unitAmountMinor": 24990,
+            "unitResidualMinor": 0,
+            "ownerWeightTotal": 300000,
+            "reopened": false,
+            "reopenedOn": null,
+            "reopenings": []
+          },
+          {
+            "id": "6b0ead4e0654e749a84c8939",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "levyRunId": "6b0ead4d0654e749a84c890c",
+            "unitId": "6afd5939cb73743928a01f19",
+            "personId": "6afd5939cb73743928a01efc",
+            "levyNumber": "LVY-2026-00024",
+            "amountMinor": 24990,
+            "residualMinor": 0,
+            "basisPoints": 714,
+            "ownerWeight": 300000,
+            "dueDate": "2026-11-05T00:00:00.000Z",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "createdAt": "2026-12-01T11:19:42.946Z",
+            "unitAmountMinor": 24990,
+            "unitResidualMinor": 0,
+            "ownerWeightTotal": 300000,
+            "reopened": false,
+            "reopenedOn": null,
+            "reopenings": []
+          },
+          {
+            "id": "6b0ead4f0654e749a84c893d",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "levyRunId": "6b0ead4d0654e749a84c890c",
+            "unitId": "6afd598fcb73743928a02bad",
+            "personId": "6afd5939cb73743928a01efc",
+            "levyNumber": "LVY-2026-00025",
+            "amountMinor": 24990,
+            "residualMinor": 0,
+            "basisPoints": 714,
+            "ownerWeight": 300000,
+            "dueDate": "2026-11-05T00:00:00.000Z",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "createdAt": "2026-12-01T11:19:43.063Z",
+            "unitAmountMinor": 24990,
+            "unitResidualMinor": 0,
+            "ownerWeightTotal": 300000,
+            "reopened": false,
+            "reopenedOn": null,
+            "reopenings": []
+          },
+          {
+            "id": "6b0ead4f0654e749a84c8941",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "levyRunId": "6b0ead4d0654e749a84c890c",
+            "unitId": "6afd598fcb73743928a02bb3",
+            "personId": "6afd5939cb73743928a01efc",
+            "levyNumber": "LVY-2026-00026",
+            "amountMinor": 24990,
+            "residualMinor": 0,
+            "basisPoints": 714,
+            "ownerWeight": 300000,
+            "dueDate": "2026-11-05T00:00:00.000Z",
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T00:00:00.000Z",
+            "createdAt": "2026-12-01T11:19:43.213Z",
+            "unitAmountMinor": 24990,
+            "unitResidualMinor": 0,
+            "ownerWeightTotal": 300000,
+            "reopened": false,
+            "reopenedOn": null,
+            "reopenings": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "owner 1 part-pays",
+      "method": "POST",
+      "path": "/api/v1/admin/associations/6b0ead497e6eec05b0efcc68/levy-payments",
+      "body": {
+        "personId": "6afd5936cb73743928a01e33",
+        "amountMinor": 16683,
+        "paidAt": "2026-09-15T09:00:00.000Z",
+        "accountId": "6b0ead4a0654e749a84c88c9",
+        "notes": "Part payment at the office"
+      },
+      "expected": [
+        201
+      ],
+      "status": 201,
+      "response": {
+        "success": true,
+        "data": {
+          "id": "6b0ead510654e749a84c8974",
+          "companyId": "6afd5935cb73743928a01de2",
+          "associationId": "6b0ead497e6eec05b0efcc68",
+          "personId": "6afd5936cb73743928a01e33",
+          "amountMinor": 16683,
+          "appliedMinor": 16683,
+          "overpaymentMinor": 0,
+          "receiptNumber": "LRC-2026-00001",
+          "paidAt": "2026-09-15T09:00:00.000Z",
+          "accountId": "6b0ead4a0654e749a84c88c9",
+          "paymentMethodId": null,
+          "gatewayReference": null,
+          "applicationOrder": "OLDEST_DUE_FIRST",
+          "status": "PAID",
+          "cancelledAt": null,
+          "cancelReason": null,
+          "cancelledById": null,
+          "replacesLevyPaymentId": null,
+          "notes": "Part payment at the office",
+          "recordedById": "6afd5935cb73743928a01de5",
+          "createdAt": "2026-12-01T11:19:45.177Z",
+          "updatedAt": "2026-12-01T11:19:45.177Z",
+          "allocations": [
+            {
+              "id": "6b0ead510654e749a84c8975",
+              "companyId": "6afd5935cb73743928a01de2",
+              "levyPaymentId": "6b0ead510654e749a84c8974",
+              "levyId": "6b0ead4c0654e749a84c88dc",
+              "amountMinor": 16683,
+              "sequence": 1,
+              "createdAt": "2026-12-01T11:19:45.211Z"
+            }
+          ],
+          "fit": "PART"
+        },
+        "message": "Levy payment recorded"
+      }
+    },
+    {
+      "name": "owner 2 settles September",
+      "method": "POST",
+      "path": "/api/v1/admin/associations/6b0ead497e6eec05b0efcc68/levy-payments",
+      "body": {
+        "personId": "6afd5937cb73743928a01e7c",
+        "amountMinor": 49980,
+        "paidAt": "2026-09-20T09:00:00.000Z",
+        "accountId": "6b0ead4a0654e749a84c88c9",
+        "levyIds": [
+          "6b0ead4c0654e749a84c88ec"
+        ]
+      },
+      "expected": [
+        201
+      ],
+      "status": 201,
+      "response": {
+        "success": true,
+        "data": {
+          "id": "6b0ead510654e749a84c897a",
+          "companyId": "6afd5935cb73743928a01de2",
+          "associationId": "6b0ead497e6eec05b0efcc68",
+          "personId": "6afd5937cb73743928a01e7c",
+          "amountMinor": 49980,
+          "appliedMinor": 49980,
+          "overpaymentMinor": 0,
+          "receiptNumber": "LRC-2026-00002",
+          "paidAt": "2026-09-20T09:00:00.000Z",
+          "accountId": "6b0ead4a0654e749a84c88c9",
+          "paymentMethodId": null,
+          "gatewayReference": null,
+          "applicationOrder": "OLDEST_DUE_FIRST",
+          "status": "PAID",
+          "cancelledAt": null,
+          "cancelReason": null,
+          "cancelledById": null,
+          "replacesLevyPaymentId": null,
+          "notes": null,
+          "recordedById": "6afd5935cb73743928a01de5",
+          "createdAt": "2026-12-01T11:19:45.784Z",
+          "updatedAt": "2026-12-01T11:19:45.784Z",
+          "allocations": [
+            {
+              "id": "6b0ead510654e749a84c897b",
+              "companyId": "6afd5935cb73743928a01de2",
+              "levyPaymentId": "6b0ead510654e749a84c897a",
+              "levyId": "6b0ead4c0654e749a84c88ec",
+              "amountMinor": 49980,
+              "sequence": 1,
+              "createdAt": "2026-12-01T11:19:45.788Z"
+            }
+          ],
+          "fit": "EXACT"
+        },
+        "message": "Levy payment recorded"
+      }
+    },
+    {
+      "name": "owner 2 pays again, in error",
+      "method": "POST",
+      "path": "/api/v1/admin/associations/6b0ead497e6eec05b0efcc68/levy-payments",
+      "body": {
+        "personId": "6afd5937cb73743928a01e7c",
+        "amountMinor": 5000,
+        "paidAt": "2026-11-05T09:00:00.000Z",
+        "accountId": "6b0ead4a0654e749a84c88c9"
+      },
+      "expected": [
+        201
+      ],
+      "status": 201,
+      "response": {
+        "success": true,
+        "data": {
+          "id": "6b0ead510654e749a84c8980",
+          "companyId": "6afd5935cb73743928a01de2",
+          "associationId": "6b0ead497e6eec05b0efcc68",
+          "personId": "6afd5937cb73743928a01e7c",
+          "amountMinor": 5000,
+          "appliedMinor": 5000,
+          "overpaymentMinor": 0,
+          "receiptNumber": "LRC-2026-00003",
+          "paidAt": "2026-11-05T09:00:00.000Z",
+          "accountId": "6b0ead4a0654e749a84c88c9",
+          "paymentMethodId": null,
+          "gatewayReference": null,
+          "applicationOrder": "OLDEST_DUE_FIRST",
+          "status": "PAID",
+          "cancelledAt": null,
+          "cancelReason": null,
+          "cancelledById": null,
+          "replacesLevyPaymentId": null,
+          "notes": null,
+          "recordedById": "6afd5935cb73743928a01de5",
+          "createdAt": "2026-12-01T11:19:45.931Z",
+          "updatedAt": "2026-12-01T11:19:45.931Z",
+          "allocations": [
+            {
+              "id": "6b0ead510654e749a84c8981",
+              "companyId": "6afd5935cb73743928a01de2",
+              "levyPaymentId": "6b0ead510654e749a84c8980",
+              "levyId": "6b0ead4c0654e749a84c88f0",
+              "amountMinor": 5000,
+              "sequence": 1,
+              "createdAt": "2026-12-01T11:19:45.937Z"
+            }
+          ],
+          "fit": "PART"
+        },
+        "message": "Levy payment recorded"
+      }
+    },
+    {
+      "name": "the mistaken payment is cancelled by correction (a reversal, never an edit)",
+      "method": "POST",
+      "path": "/api/v1/admin/associations/6b0ead497e6eec05b0efcc68/levy-payments/6b0ead510654e749a84c8980/correct",
+      "body": {
+        "reason": "Recorded twice; the owner paid once"
+      },
+      "expected": [
+        200,
+        201
+      ],
+      "status": 200,
+      "response": {
+        "success": true,
+        "data": {
+          "cancelled": {
+            "id": "6b0ead510654e749a84c8980",
+            "companyId": "6afd5935cb73743928a01de2",
+            "associationId": "6b0ead497e6eec05b0efcc68",
+            "personId": "6afd5937cb73743928a01e7c",
+            "amountMinor": 5000,
+            "appliedMinor": 5000,
+            "overpaymentMinor": 0,
+            "receiptNumber": "LRC-2026-00003",
+            "paidAt": "2026-11-05T09:00:00.000Z",
+            "accountId": "6b0ead4a0654e749a84c88c9",
+            "paymentMethodId": null,
+            "gatewayReference": null,
+            "applicationOrder": "OLDEST_DUE_FIRST",
+            "status": "CANCELLED",
+            "cancelledAt": "2026-12-01T11:19:46.098Z",
+            "cancelReason": "Recorded twice; the owner paid once",
+            "cancelledById": "6afd5935cb73743928a01de5",
+            "replacesLevyPaymentId": null,
+            "notes": null,
+            "recordedById": "6afd5935cb73743928a01de5",
+            "createdAt": "2026-12-01T11:19:45.931Z",
+            "updatedAt": "2026-12-01T11:19:46.100Z"
+          },
+          "replacement": null
+        },
+        "message": "Levy payment cancelled"
+      }
+    },
+    {
+      "name": "association 1 three-way reconciliation, September",
+      "method": "POST",
+      "path": "/api/v1/admin/associations/6b0ead497e6eec05b0efcc68/reconciliations",
+      "body": {
+        "periodStart": "2026-09-01",
+        "periodEnd": "2026-09-30"
+      },
+      "expected": [
+        200,
+        201
+      ],
+      "status": 201,
+      "response": {
+        "success": true,
+        "data": {
+          "id": "6b0ead520654e749a84c898b",
+          "companyId": "6afd5935cb73743928a01de2",
+          "associationId": "6b0ead497e6eec05b0efcc68",
+          "periodStart": "2026-09-01T00:00:00.000Z",
+          "periodEnd": "2026-09-30T23:59:59.999Z",
+          "bankMinor": 66663,
+          "fundMinor": 600040,
+          "ownersMinor": 533377,
+          "arrearsMinor": 533377,
+          "ownerCreditMinor": 0,
+          "booksReceivableMinor": 533377,
+          "booksOwnerCreditMinor": 0,
+          "bookRef": "assoc:6b0ead497e6eec05b0efcc68",
+          "bookNetMinor": 0,
+          "differenceMinor": 0,
+          "status": "MATCHED",
+          "mismatches": [],
+          "createdAt": "2026-12-01T11:19:46.340Z",
+          "leviedMinor": 600040,
+          "receivedMinor": 66663,
+          "cashRecordMinor": 66663,
+          "booksBankNowMinor": 66663,
+          "foreignCashCount": 0,
+          "overAppliedMinor": 0,
+          "checks": [
+            {
+              "check": "IDENTITY",
+              "ok": true,
+              "line": "bank 666.63 = fund 6000.40 - arrears 5333.77 + owner credit 0.00 (= 666.63); difference 0.00"
+            },
+            {
+              "check": "THREE_WAY",
+              "ok": true,
+              "line": "THREE_WAY: bank 666.63 = fund 6000.40 - arrears 5333.77 + owner credit 0.00 (= 666.63); difference 0.00"
+            },
+            {
+              "check": "RECEIVABLE",
+              "ok": true,
+              "line": "RECEIVABLE: books levies receivable 5333.77 = owners' arrears 5333.77; difference 0.00"
+            },
+            {
+              "check": "OWNER_CREDIT",
+              "ok": true,
+              "line": "OWNER_CREDIT: books owner credit 0.00 = owners' unapplied payments 0.00; difference 0.00"
+            },
+            {
+              "check": "BOOK_BALANCE",
+              "ok": true,
+              "line": "BOOK_BALANCE: the association's Book balances (debits - credits = 0.00)"
+            },
+            {
+              "check": "FUND_LEVIED",
+              "ok": true,
+              "line": "FUND_LEVIED: books fund 6000.40 = levies issued (documents) 6000.40; difference 0.00"
+            },
+            {
+              "check": "BANK_RECEIVED",
+              "ok": true,
+              "line": "BANK_RECEIVED: books bank 666.63 = payments received less cancelled (documents) 666.63; difference 0.00"
+            },
+            {
+              "check": "CASH",
+              "ok": true,
+              "line": "CASH: books bank, every date, now 666.63 = Cash & Bank record of the association's Accounts, now 666.63; difference 0.00"
+            },
+            {
+              "check": "FOREIGN_CASH",
+              "ok": true,
+              "line": "FOREIGN_CASH: 0 Cash & Bank movement(s) on the association's Accounts were not written by a levy payment or its cancellation"
+            },
+            {
+              "check": "OVER_APPLIED",
+              "ok": true,
+              "line": "OVER_APPLIED: levies paid beyond their amount by 0.00"
+            },
+            {
+              "check": "RUN_TOTAL",
+              "ok": true,
+              "line": "RUN_TOTAL: every counted levy run adds up to its budget, and every counted levy stands on one"
+            },
+            {
+              "check": "LEVY_NUMBERS",
+              "ok": true,
+              "line": "LEVY_NUMBERS: every levy-number counter is matched by the Levies 1..lastNumber"
+            }
+          ],
+          "failed": [],
+          "identity": "bank 666.63 = fund 6000.40 - arrears 5333.77 + owner credit 0.00 (= 666.63); difference 0.00"
+        }
+      }
+    }
+  ]
+}
