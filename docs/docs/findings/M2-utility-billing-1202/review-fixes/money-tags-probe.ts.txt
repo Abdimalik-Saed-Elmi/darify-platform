@@ -1,0 +1,16 @@
+const fs = require("fs");
+const A = "C:/dev/m2-dfr-wt/apps/api/scripts/ab-comparator/";
+const { normalisePointer } = require(A + "normalisation");
+const M = require(A + "rules-m2-utility-billing").UTILITY_BILLING_MONEY_POINTERS;
+const r = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+let u = 0;
+const unexpected = new Set(r.judgement.unexpected);
+const plantDiffs = r.differences.filter((d: any) => unexpected.has(d.key));
+for (const d of plantDiffs) {
+  const np = normalisePointer(d.pointer);
+  const t = M[np];
+  console.log((t ? "TAGGED   " : "untagged ") + d.pointer + "  (" + np + ")" + (t ? "  [" + t + "]" : ""));
+  if (!t && !/\(order\)/.test(d.pointer)) u++;
+}
+console.log("undeclared (plant) differences: " + plantDiffs.length + " of " + r.differences.length + "; value differences of the one-cent plant left untagged: " + u);
+process.exit(u ? 1 : 0);

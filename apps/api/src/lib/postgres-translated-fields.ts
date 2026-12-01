@@ -1,5 +1,10 @@
 /*
- * THE THREE FIELDS THE SCHEMA TRANSLATION RENAMED AND THE CALL SITES DID NOT (ticket 53).
+ * ADR-018 COMPATIBILITY SHIM (part 2): rebuilds the FROZEN MongoDB shape of every row on PostgreSQL.
+ * Exit condition: ADR-057 moves the frozen shape into per-route DTO mappers at P4; when every frozen
+ * route serialises through its mapper, this file is deleted and the call sites use the PostgreSQL
+ * names. Until then it is the one place the old names live.
+ *
+ * THE FIELDS THE SCHEMA TRANSLATION RENAMED AND THE CALL SITES DID NOT (ticket 53).
  *
  * The application is typed against the MongoDB client (prisma/schema.prisma) and still names:
  *   1. `parentCompanyId` on UtilityCompany, UtilityCustomer and UtilityBill - ADR-054 renamed it
@@ -7,7 +12,10 @@
  *   2. `User.utilityCompanyIds String[]` - ADR-055 / ticket 18 made it the join table
  *      user_utility_company (relation `utilityCompanyLinks`);
  *   3. `UtilityCompany.assignedBuildingIds String[]` - the join table utility_company_building
- *      (relation `assignedBuildings`).
+ *      (relation `assignedBuildings`);
+ *   4. `PromoCode.companyIds String[]` - the join table promo_code_company (relation `companyLinks`).
+ *      Found by the PR #28 review's DMMF diff, not by the name sweep: a grep finds only the names
+ *      it is given. Hence the COMPLETENESS CHECK below, which is a DMMF diff and needs no names.
  * On PostgreSQL the client refuses any query naming one of them ("Unknown field ... for select
  * statement"), before any scope check runs, so every utility-portal route answered 500 for every
  * principal - where MongoDB answers 403 or 200.
@@ -37,9 +45,15 @@
  *     write is de-duplicated (first occurrence kept).
  *   - A write of an array field through createMany / updateMany cannot be a nested write, and is
  *     REFUSED with a named error rather than silently dropped. The sweep found no such call site.
+ *   - NOT RENAMED: a field name nested inside an orderBy aggregate, e.g. groupBy's
+ *     `orderBy: { _count: { parentCompanyId: "asc" } }`. No call site uses it, and Prisma rejects
+ *     the untranslated name loudly (a thrown validation error, never a wrong answer).
  *
- * The table is CHECKED AGAINST THE SCHEMA when the translator is built: every translated name must
- * exist on the PostgreSQL model and every legacy name must not, or construction throws.
+ * The table is CHECKED AGAINST BOTH SCHEMAS when the translator is built, or construction throws:
+ *   - every translated name exists on the PostgreSQL model and every legacy name does not;
+ *   - COMPLETENESS: every field of a MongoDB model that the PostgreSQL model lacks is either in
+ *     RENAMED_SCALARS / LINK_LISTS or in NOT_TRANSLATED with a ticket reference. A seventh dropped
+ *     field therefore stops the PostgreSQL client from constructing, rather than 500ing one route.
  */
 
 export interface DmmfField {
@@ -70,7 +84,30 @@ export interface LinkList {
 export const LINK_LISTS: Readonly<Record<string, Readonly<Record<string, LinkList>>>> = {
   User: { utilityCompanyIds: { relation: "utilityCompanyLinks", key: "utilityCompanyId" } },
   UtilityCompany: { assignedBuildingIds: { relation: "assignedBuildings", key: "buildingId" } },
+  PromoCode: { companyIds: { relation: "companyLinks", key: "companyId" } },
 };
+
+/**
+ * MongoDB fields deliberately left untranslated, `Model.field` -> the ticket that owns them. A field
+ * here is one the PostgreSQL schema dropped on purpose and no call site may name. Empty today: the
+ * DMMF diff finds exactly the six fields above.
+ */
+export const NOT_TRANSLATED: Readonly<Record<string, string>> = {};
+
+/** Every `Model.field` of `mongo` that `pg` lacks (models absent from `pg` are listed whole). */
+export function missingOnPostgres(pg: readonly DmmfModel[], mongo: readonly DmmfModel[]): string[] {
+  const p = new Map(pg.map((m) => [m.name, new Set(m.fields.map((f) => f.name))]));
+  const out: string[] = [];
+  for (const m of mongo) {
+    const fields = p.get(m.name);
+    if (!fields) {
+      out.push(`${m.name}.*`);
+      continue;
+    }
+    for (const f of m.fields) if (!fields.has(f.name)) out.push(`${m.name}.${f.name}`);
+  }
+  return out.sort();
+}
 
 /** Operations whose result is rows of the model (and so carry its default projection). */
 const ROW_OPERATIONS = new Set([
@@ -97,8 +134,24 @@ export interface Translator {
   result(model: string, operation: string, result: unknown): unknown;
 }
 
-export function buildTranslator(models: readonly DmmfModel[]): Translator {
+export function buildTranslator(models: readonly DmmfModel[], mongoModels: readonly DmmfModel[]): Translator {
   const byName = new Map(models.map((m) => [m.name, m]));
+
+  // COMPLETENESS: a DMMF diff, so it finds fields nobody named.
+  const uncovered = missingOnPostgres(models, mongoModels).filter((mf) => {
+    const [model, field] = mf.split(".");
+    return !(RENAMED_SCALARS[model]?.[field] || LINK_LISTS[model]?.[field] || NOT_TRANSLATED[mf]);
+  });
+  if (uncovered.length) {
+    throw new TranslatedFieldError(
+      `postgres-translated-fields: MongoDB field(s) missing on PostgreSQL with no translation and no NOT_TRANSLATED entry: ${uncovered.join(", ")}`,
+    );
+  }
+  for (const mf of Object.keys(NOT_TRANSLATED)) {
+    if (!missingOnPostgres(models, mongoModels).includes(mf)) {
+      throw new TranslatedFieldError(`postgres-translated-fields: NOT_TRANSLATED names ${mf}, which is not missing on PostgreSQL; the entry is stale`);
+    }
+  }
   const relationTarget = (model: string, field: string): { type: string; isList: boolean } | undefined => {
     const f = byName.get(model)?.fields.find((x) => x.name === field);
     return f && f.kind === "object" ? { type: f.type, isList: f.isList } : undefined;

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildTranslator, TranslatedFieldError, type DmmfModel } from "./postgres-translated-fields";
+import { buildTranslator, missingOnPostgres, TranslatedFieldError, type DmmfModel } from "./postgres-translated-fields";
 
 /*
  * Ticket 53. Two things are pinned here.
@@ -45,19 +45,89 @@ const MODELS: DmmfModel[] = [
   { name: "UtilityCompanyBuilding", fields: [s("utilityCompanyId"), s("buildingId")] },
   { name: "UserUtilityCompany", fields: [s("userId"), s("utilityCompanyId")] },
   { name: "User", fields: [s("id"), s("email"), s("utilityCompanyId"), o("utilityCompanyLinks", "UserUtilityCompany", true), o("utilityCompany", "UtilityCompany", false)] },
+  { name: "PromoCode", fields: [s("id"), s("code"), s("scope"), o("companyLinks", "PromoCodeCompany", true)] },
+  { name: "PromoCodeCompany", fields: [s("promoCodeId"), s("companyId")] },
 ];
-const t = buildTranslator(MODELS);
+/*
+ * The MongoDB side of the same graph: exactly the six fields the real DMMF diff finds missing on
+ * PostgreSQL (missing-on-postgres.txt), on models that otherwise match.
+ */
+const sl = (name: string) => ({ name, kind: "scalar", type: "String", isList: true });
+const MONGO: DmmfModel[] = [
+  { name: "Company", fields: [s("id"), o("utilityCompanies", "UtilityCompany", true)] },
+  { name: "UtilityCompany", fields: [s("id"), s("name"), s("parentCompanyId"), o("parentCompany", "Company", false), sl("assignedBuildingIds"), o("bills", "UtilityBill", true)] },
+  { name: "UtilityCustomer", fields: [s("id"), s("parentCompanyId")] },
+  { name: "UtilityBill", fields: [s("id"), s("parentCompanyId"), s("utilityCompanyId"), o("utilityCompany", "UtilityCompany", false)] },
+  { name: "User", fields: [s("id"), s("email"), s("utilityCompanyId"), sl("utilityCompanyIds"), o("utilityCompany", "UtilityCompany", false)] },
+  { name: "PromoCode", fields: [s("id"), s("code"), s("scope"), sl("companyIds")] },
+];
+const t = buildTranslator(MODELS, MONGO);
+const PROMO_LINKS = { companyLinks: { select: { companyId: true } } };
 const USER_LINKS = { utilityCompanyLinks: { select: { utilityCompanyId: true } } };
 const BUILDINGS = { assignedBuildings: { select: { buildingId: true } } };
 
 describe("the table is checked against the schema", () => {
   it("refuses a schema that still has the legacy name", () => {
     const stale = MODELS.map((m) => (m.name === "UtilityBill" ? { ...m, fields: [...m.fields, s("parentCompanyId")] } : m));
-    expect(() => buildTranslator(stale)).toThrow(TranslatedFieldError);
+    expect(() => buildTranslator(stale, MONGO)).toThrow(TranslatedFieldError);
   });
   it("refuses a schema without the join relation", () => {
     const gone = MODELS.map((m) => (m.name === "User" ? { ...m, fields: m.fields.filter((f) => f.name !== "utilityCompanyLinks") } : m));
-    expect(() => buildTranslator(gone)).toThrow(TranslatedFieldError);
+    expect(() => buildTranslator(gone, MONGO)).toThrow(TranslatedFieldError);
+  });
+});
+
+describe("COMPLETENESS: a MongoDB field PostgreSQL lacks must be translated or excluded by name", () => {
+  it("clean: the six missing fields are exactly the six the table covers", () => {
+    expect(missingOnPostgres(MODELS, MONGO)).toEqual([
+      "PromoCode.companyIds",
+      "User.utilityCompanyIds",
+      "UtilityBill.parentCompanyId",
+      "UtilityCompany.assignedBuildingIds",
+      "UtilityCompany.parentCompanyId",
+      "UtilityCustomer.parentCompanyId",
+    ]);
+    expect(() => buildTranslator(MODELS, MONGO)).not.toThrow();
+  });
+  it("PLANT: a seventh MongoDB field nobody named stops construction, and is named", () => {
+    const planted = MONGO.map((m) => (m.name === "PromoCode" ? { ...m, fields: [...m.fields, s("plantedDroppedField")] } : m));
+    expect(missingOnPostgres(MODELS, planted)).toContain("PromoCode.plantedDroppedField"); // the plant landed
+    expect(() => buildTranslator(MODELS, planted)).toThrow(/PromoCode.plantedDroppedField/);
+  });
+  it("PLANT: a whole MongoDB model PostgreSQL lacks stops construction", () => {
+    expect(() => buildTranslator(MODELS, [...MONGO, { name: "Gone", fields: [s("id")] }])).toThrow(/Gone.*/);
+  });
+});
+
+describe("PromoCode.companyIds <-> promo_code_company (the sixth field, promo-code.service.ts)", () => {
+  it("findUnique with no select (service :20) gets the array back, sorted", () => {
+    expect(t.args("PromoCode", "findUnique", { where: { code: "X" } })).toEqual({ where: { code: "X" }, include: PROMO_LINKS });
+    expect(t.result("PromoCode", "findUnique", { id: "p", code: "X", companyLinks: [{ companyId: "c2" }, { companyId: "c1" }] })).toEqual({
+      id: "p",
+      code: "X",
+      companyIds: ["c1", "c2"],
+    });
+    expect(t.result("PromoCode", "findUnique", { id: "p", companyLinks: [] })).toEqual({ id: "p", companyIds: [] });
+  });
+  it("select, and has/hasSome/isEmpty filters", () => {
+    expect(t.args("PromoCode", "findMany", { select: { id: true, companyIds: true } })).toEqual({ select: { id: true, ...PROMO_LINKS } });
+    expect(t.args("PromoCode", "count", { where: { companyIds: { has: "c" } } })).toEqual({ where: { AND: [{ companyLinks: { some: { companyId: "c" } } }] } });
+    expect(t.args("PromoCode", "count", { where: { companyIds: { hasSome: ["c"] } } })).toEqual({ where: { AND: [{ companyLinks: { some: { companyId: { in: ["c"] } } } }] } });
+    expect(t.args("PromoCode", "count", { where: { companyIds: { isEmpty: false } } })).toEqual({ where: { AND: [{ companyLinks: { some: {} } }] } });
+  });
+  it("create (service :135) and update (service :153) with the array", () => {
+    expect(t.args("PromoCode", "create", { data: { code: "X", companyIds: ["c1", "c1", "c2"] } })).toEqual({
+      data: { code: "X", companyLinks: { create: [{ companyId: "c1" }, { companyId: "c2" }] } },
+      include: PROMO_LINKS,
+    });
+    expect(t.args("PromoCode", "create", { data: { code: "X", companyIds: [] } })).toEqual({ data: { code: "X", companyLinks: { create: [] } }, include: PROMO_LINKS });
+    expect(t.args("PromoCode", "update", { where: { id: "p" }, data: { companyIds: ["c3"] } })).toEqual({
+      where: { id: "p" },
+      data: { companyLinks: { deleteMany: {}, create: [{ companyId: "c3" }] } },
+      include: PROMO_LINKS,
+    });
+    expect(t.args("PromoCode", "update", { where: { id: "p" }, data: { isActive: false } })).toEqual({ where: { id: "p" }, data: { isActive: false }, include: PROMO_LINKS });
+    expect(() => t.args("PromoCode", "updateMany", { where: {}, data: { companyIds: [] } })).toThrow(TranslatedFieldError);
   });
 });
 

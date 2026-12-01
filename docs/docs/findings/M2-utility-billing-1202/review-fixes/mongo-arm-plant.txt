@@ -1,0 +1,7 @@
+MONGO-ARM PLANT: the MongoDB arm's export replaced by an extended client:
+plant landed (grep count): 1
+vitest exit (planted): 1
+plant reverted (grep count): 0; file sha back to the edited version: d76bca2b537860b5ad6dc064660c1f5efbba50b7 = d76bca2b537860b5ad6dc064660c1f5efbba50b7
+vitest exit (reverted): 0
+mongo-arm-plant.vitest.json: success=false passed=4 failed=3 skipped/pending=14
+mongo-arm-reverted.vitest.json: success=true passed=7 failed=0 skipped/pending=14

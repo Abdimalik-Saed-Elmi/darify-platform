@@ -7,8 +7,12 @@
 import type { PrismaClient } from '@prisma/client';
 import { buildTranslator, type DmmfModel } from './postgres-translated-fields';
 
-export function withTranslatedFields(client: PrismaClient, models: readonly DmmfModel[]): unknown {
-  const t = buildTranslator(models);
+export function withTranslatedFields(
+  client: PrismaClient,
+  models: readonly DmmfModel[],
+  mongoModels: readonly DmmfModel[],
+): unknown {
+  const t = buildTranslator(models, mongoModels);
   return client.$extends({
     name: 'postgres-translated-fields',
     query: {

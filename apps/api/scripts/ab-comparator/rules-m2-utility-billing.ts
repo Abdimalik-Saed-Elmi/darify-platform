@@ -90,7 +90,11 @@ export const UTILITY_BILLING_MONEY_POINTERS: Record<string, string> = {
   "/data/providers/[]/fixedAmount": "UtilityCompany.fixedAmount - MONEY (bulk context)",
   "/data/providers/[]/buyingRate": "UtilityCompany.buyingRate - RATE (bulk context)",
   "/data/providers/[]/sellingRate": "computed selling rate - RATE (bulk context)",
-  "/data/providers/[]/margin": "computed utility margin - RATE (bulk context)",
+  // The body nests the margin: `margin: { margin, marginPct, sellingBelowBuying }`. The old tag
+  // "/data/providers/[]/margin" pointed at the OBJECT and matched no leaf (PR #28 review). Computed,
+  // not stored, so no MONEY-VERDICTS entry; the tag's effect is that no mask-volatile rule may touch them.
+  "/data/providers/[]/margin/margin": "computed utility margin (sellingRate - buyingRate) - RATE (bulk context)",
+  "/data/providers/[]/margin/marginPct": "computed utility margin as a percentage of buyingRate - PERCENTAGE (bulk context)",
   "/data/[]/ratePerUnit": "UtilityCompany.ratePerUnit / UtilityBill.ratePerUnit - RATE (lists)",
   "/data/[]/fixedAmount": "UtilityCompany.fixedAmount - MONEY (provider list)",
   "/data/[]/buyingRate": "UtilityCompany.buyingRate - RATE (provider list)",

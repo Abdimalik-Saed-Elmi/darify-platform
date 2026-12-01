@@ -1,0 +1,21 @@
+The 1202 plant's report (plant/comparator-report-planted.json): its UNDECLARED differences (judgement.unexpected), re-tagged with the CURRENT UTILITY_BILLING_MONEY_POINTERS through the comparator's own normalisePointer (probe: money-tags-probe.ts.txt). Before the fix the two margin leaves were untagged:
+TAGGED   /data/2/fixedAmount  (/data/[]/fixedAmount)  [UtilityCompany.fixedAmount - MONEY (provider list)]
+TAGGED   /data/2/fixedAmount  (/data/[]/fixedAmount)  [UtilityCompany.fixedAmount - MONEY (provider list)]
+TAGGED   /data/fixedAmount  (/data/fixedAmount)  [UtilityCompany.fixedAmount - MONEY (provider by id)]
+TAGGED   /data/providers/2/fixedAmount  (/data/providers/[]/fixedAmount)  [UtilityCompany.fixedAmount - MONEY (bulk context)]
+TAGGED   /data/providers/2/margin/margin  (/data/providers/[]/margin/margin)  [computed utility margin (sellingRate - buyingRate) - RATE (bulk context)]
+TAGGED   /data/providers/2/margin/marginPct  (/data/providers/[]/margin/marginPct)  [computed utility margin as a percentage of buyingRate - PERCENTAGE (bulk context)]
+TAGGED   /data/providers/2/sellingRate  (/data/providers/[]/sellingRate)  [computed selling rate - RATE (bulk context)]
+undeclared (plant) differences: 7 of 130; value differences of the one-cent plant left untagged: 0
+exit 0
+
+CONTROL at the committed rules (before the fix):
+TAGGED   /data/2/fixedAmount  (/data/[]/fixedAmount)  [UtilityCompany.fixedAmount - MONEY (provider list)]
+TAGGED   /data/2/fixedAmount  (/data/[]/fixedAmount)  [UtilityCompany.fixedAmount - MONEY (provider list)]
+TAGGED   /data/fixedAmount  (/data/fixedAmount)  [UtilityCompany.fixedAmount - MONEY (provider by id)]
+TAGGED   /data/providers/2/fixedAmount  (/data/providers/[]/fixedAmount)  [UtilityCompany.fixedAmount - MONEY (bulk context)]
+untagged /data/providers/2/margin/margin  (/data/providers/[]/margin/margin)
+untagged /data/providers/2/margin/marginPct  (/data/providers/[]/margin/marginPct)
+TAGGED   /data/providers/2/sellingRate  (/data/providers/[]/sellingRate)  [computed selling rate - RATE (bulk context)]
+undeclared (plant) differences: 7 of 130; value differences of the one-cent plant left untagged: 2
+exit 1

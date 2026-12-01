@@ -72,17 +72,20 @@ if (process.env.NODE_ENV !== 'production') {
 }
 
 /*
- * TICKET 53: on PostgreSQL only, the three field names the schema translation changed
- * (parentCompanyId, User.utilityCompanyIds, UtilityCompany.assignedBuildingIds) are translated at
- * this seam, in lib/postgres-translated-fields.ts, so every caller - route, service, job - reads the
- * translated schema without naming it. On MongoDB the export below is the very client built above,
- * with no extension: `usePostgres` false short-circuits before either module is loaded.
+ * TICKET 53: on PostgreSQL only, the fields the schema translation renamed or turned into join
+ * tables (parentCompanyId, User.utilityCompanyIds, UtilityCompany.assignedBuildingIds,
+ * PromoCode.companyIds) are translated at this seam, in lib/postgres-translated-fields.ts, so every
+ * caller - route, service, job - reads the translated schema without naming it. Both DMMFs are
+ * passed: the translator refuses to build if the MongoDB schema has a field PostgreSQL lacks and
+ * no translation covers. On MongoDB the export below is the very client built above, with no
+ * extension: `usePostgres` false short-circuits before either module is loaded.
  */
 const exported: PrismaClient = usePostgres
   ? (require('./postgres-translated-fields-extension').withTranslatedFields(
       prisma,
       require(require('path').join(__dirname, '..', '..', 'node_modules', '.prisma', 'client-postgres')).Prisma.dmmf
         .datamodel.models,
+      require('@prisma/client').Prisma.dmmf.datamodel.models,
     ) as PrismaClient)
   : prisma;
 
