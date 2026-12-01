@@ -31,7 +31,13 @@ export const getMaintenanceRequestCosts = async (req: Request, res: Response) =>
 
     const [supplies, expenses] = await Promise.all([
       prisma.inventoryUsage.findMany({
-        where: { companyId, maintenanceRequestId: request.id, AND: [notCancelled()] },
+        // InventoryUsage has no cancelledAt column in either schema, so no filter belongs here. The
+        // cancelled-filter this carried failed Prisma's own validation on BOTH providers (Unknown
+        // argument cancelledAt, raised before any database call), so every call of this route
+        // answered 500 - the money review's probe of 1 Dec 2026 proved it on the generated client.
+        // Removing it is a repair: the route answers again, and no cancellation state can hide
+        // here because the model has none.
+        where: { companyId, maintenanceRequestId: request.id },
         orderBy: { usedAt: "desc" },
         select: {
           id: true,
@@ -48,7 +54,7 @@ export const getMaintenanceRequestCosts = async (req: Request, res: Response) =>
         },
       }),
       prisma.expense.findMany({
-        where: { companyId, maintenanceRequestId: request.id },
+        where: { companyId, maintenanceRequestId: request.id, AND: [notCancelled("Expense")] },
         orderBy: { createdAt: "desc" },
         select: {
           id: true,

@@ -42,6 +42,15 @@ Pinned by `apps/api/src/utils/mongo-filters.test.ts`, which also pins the exact 
 The call site is untouched. On MongoDB it behaves as before; on PostgreSQL the helper now throws
 ("names no model") instead of sending a filter on a column that does not exist.
 
+> **Correction and closure (1 December 2026).** Two of this section's sentences were wrong, and the
+> defect is now fixed rather than preserved. Wrong: on MongoDB it did NOT behave as a filter at all —
+> Prisma's validation rejects `cancelledAt` on `InventoryUsage` before any database call, so every
+> call of the /costs route answered 500 on BOTH providers (proved on the generated client by the
+> money review of PR #16). Fixed: by the owner's ruling of 1 December ("fix the missing
+> notCancelled(). An omission is not a decision."), the Expense query now carries
+> `notCancelled("Expense")` and the inventoryUsage query carries no filter. The route answers again;
+> cancelled Expenses are out of the cost. See PR #16.
+
 ## `isSet` is NOT closed by this branch
 
 The helpers are not the whole `isSet` surface. **A site that writes `{ isSet: false }` itself never
