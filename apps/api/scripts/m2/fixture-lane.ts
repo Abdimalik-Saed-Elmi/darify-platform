@@ -214,6 +214,20 @@ const DERIVED_COLUMNS: Record<string, DerivedColumn> = process.env.AB_OPAQUE_ID_
   : {};
 const DERIVATION_PARENTS = new Set(Object.values(DERIVED_COLUMNS).map((d) => d.parentModel));
 
+/*
+ * m2-utility-billing: A COLUMN THE TRANSLATED SCHEMA RENAMED, read from its MongoDB name BY
+ * DECLARATION. `{ "renamed": { "UtilityCompany.companyId": "parentCompanyId" } }` means "the
+ * PostgreSQL column `companyId` is the MongoDB field `parentCompanyId`" (ADR-054: the 3 utility
+ * models' scope column renamed; LANE-2 finding section 4). The value then goes through the
+ * PostgreSQL field's own relation translation exactly as an unrenamed column does. Opt-in: a lane
+ * whose declaration has no `renamed` key loads byte-for-byte as before. m2-core-manager's
+ * migrate-core-manager.mjs `fieldRenames` is the same rule, unchanged.
+ */
+const RENAMED_COLUMNS: Record<string, string> = process.env.AB_OPAQUE_ID_COLUMNS
+  ? ((JSON.parse(fs.readFileSync(process.env.AB_OPAQUE_ID_COLUMNS, "utf8")) as { renamed?: Record<string, string> }).renamed ?? {})
+  : {};
+const sourceNameOf = (model: string, field: string) => RENAMED_COLUMNS[`${model}.${field}`] ?? field;
+
 export type FixtureReport = {
   source: { mongoUrl: string; database: string; takenAt: string };
   mongoSide: { database: string; counts: Record<string, number> };
@@ -392,8 +406,9 @@ export async function loadFixture(options: {
     for (const row of rows) {
       const data: Record<string, unknown> = { legacyId: String(row.id) };
       for (const f of scalars) {
-        if (!(f.name in row)) continue;
-        let value = row[f.name];
+        const src = sourceNameOf(model, f.name);
+        if (!(src in row)) continue;
+        let value = row[src];
         if (value === undefined) continue;
         const opaqueKey = `${model}.${f.name}`;
         if (opaqueKey in OPAQUE_ID_COLUMNS && OPAQUE_ID_COLUMNS[opaqueKey] === null) {

@@ -1,0 +1,4 @@
+plant: bulk_utility_bill_payment legacy_id=6afd5968cb73743928a026e1 amount before=882.6 after=882.61
+table sha256 before=a149d2d0b64482b219e8539121d6fbdb5e25c1e98fb2845e92a2c0eeb4791311 after=9cedb61706175e8b5606876a4b3e3b4fb12908d952170b1f4b4a742a52b15630
+revert: amount=882.6 table sha256=a149d2d0b64482b219e8539121d6fbdb5e25c1e98fb2845e92a2c0eeb4791311 (pre-plant a149d2d0b64482b219e8539121d6fbdb5e25c1e98fb2845e92a2c0eeb4791311)
+REVERTED COMPARE EXIT=0
