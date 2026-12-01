@@ -452,67 +452,6 @@ const m2CoreManager: Lane = {
 };
 
 // =============================================================================================
-// m2-settings - THE 15 READ ROUTES OF global/settings AND utility/settings.
-//
-// TWO PRINCIPALS, each the application's own kind:
-//   - global/* is mounted behind authorize(GLOBAL_ADMIN) (routes/global/index.ts and, again,
-//     settingsRoutes.ts). The principal is the fixture's OWN GLOBAL_ADMIN user, read from the
-//     MongoDB side's User rows - a real platform-level principal, not a role on somebody else.
-//   - utility/* is mounted behind checkRole([UTILITY_ADMIN]) and every one of its six handlers then
-//     calls resolveUtilityContext, which looks the user up BY ID AND ROLE in the database. DECLARED
-//     REDUCTION: the source holds NO user whose role is UTILITY_ADMIN, so no real principal exists.
-//     As the m2-core-manager lane does for its utility routes, the principal is the fixture's ADMIN
-//     user carrying the UTILITY_ADMIN role: the application's own checkRole admits the request and
-//     the handler's own lookup is what answers. What these six routes compare is THE REFUSAL.
-//
-// Every :id is taken from the MongoDB side's own platform_email_templates rows.
-// ======================================================================================const m2Settings: Lane = {
-  name: "m2-settings",
-  fixtureModels: ["Company", "User", "UnitType", "Building", "Unit", "Ownership", "PlatformIntegrationSettings", "PlatformEmailTemplate"],
-  mongoCollections: { PlatformEmailTemplate: "platform_email_templates" },
-  rules: SETTINGS_RULES,
-  moneyPointers: MONEY_POINTERS,
-  plan: async (ctx) => {
-    const out: LogicalRequest[] = [];
-    const users = await ctx.db.collection("User").find({}).sort({ email: 1 }).toArray();
-    const templates = await ctx.db.collection("platform_email_templates").find({}).sort({ _id: 1 }).toArray();
-
-    const globalAdmin = users.find((u) => u.role === "GLOBAL_ADMIN" && !u.isDeleted);
-    if (!globalAdmin) throw new Error("m2-settings: the fixture holds no GLOBAL_ADMIN user, so the global routes have no real principal");
-    const gAs: Principal = { userMongoId: id(globalAdmin._id), role: "GLOBAL_ADMIN" };
-    const gWho = `global admin ${String(globalAdmin.email)}`;
-    const g = (route: string, name: string, template: string, reason: string) =>
-      out.push({ route: `/api/v1/global/settings${route}`, name: `${gWho}: ${name}`, template: `/api/v1/global/settings${template}`, reason, as: gAs });
-
-    g("/system", "system settings", "/system", "A constant object built in the handler: no database read. Compared because a route that answers the same with no data behind it must still be seen to.");
-    g("/health", "system health", "/health", "Three counts read from the database (Company, User, Ownership where isDeleted=false) beside the PROCESS's uptime, memory and the server clock.");
-    g("/export", "system config export", "/export", "A constant object plus exportDate from the server clock, sent as an attachment.");
-    g("/integrations/email", "platform email integration", "/integrations/email", "The singleton PlatformIntegrationSettings row through getOrCreatePlatformIntegrationSettings, projected: no secret leaves the handler, only hasApiKey.");
-    g("/integrations/sms", "platform SMS integration", "/integrations/sms", "The same singleton row, projected to the SMS fields, with cryptoConfigured read from the process environment.");
-    g("/integrations/waafipay", "platform WaafiPay integration", "/integrations/waafipay", "The same singleton row, projected to the WaafiPay fields. This body CAN carry webhookSecret, merchantUid and apiUserId; the fixture's row holds none of them.");
-    g("/integrations/whatsapp", "platform WhatsApp integration", "/integrations/whatsapp", "The same singleton row merged with the in-process WhatsApp Web state; the fixture's status is disconnected, so no session is restored.");
-    g("/email-templates", "platform email templates", "/email-templates", "THE WRITE-ON-READ: ensureDefaultPlatformEmailTemplates runs first and may rewrite a stored default; then the list ordered by type, isActive desc, createdAt. The order is the answer.");
-    g("/email-templates", "platform email templates of type WELCOME", "/email-templates?type=WELCOME", "The same list filtered by type, a filter the database translates.");
-    g("/email-templates", "platform email templates of type CREDENTIALS", "/email-templates?type=CREDENTIALS", "The same list filtered by the other type.");
-    g("/email-templates", "platform email templates, invalid type", "/email-templates?type=NOT_A_TYPE", "The validation refusal (400), which both sides must answer the same.");
-    for (const t of templates) {
-      g("/email-templates/:id", `email template ${String(t.name)}`, `/email-templates/{PlatformEmailTemplate:${id(t._id)}}`, "Every platform email template the fixture holds, one request each.");
-    }
-
-    const admin = users.find((u) => u.role === "ADMIN" && !u.isDeleted);
-    if (!admin) throw new Error("m2-settings: the fixture holds no ADMIN user to carry the utility principal");
-    const uAs: Principal = { userMongoId: id(admin._id), role: "UTILITY_ADMIN" };
-    const uWho = `utility principal (ADMIN ${String(admin.email)} carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user)`;
-    const u = (route: string, name: string, reason: string) =>
-      out.push({ route: `/api/v1/utility${route}`, name: `${uWho}: ${name}`, template: `/api/v1/utility${route}`, reason, as: uAs });
-    const refusal = "resolveUtilityContext answers before any settings table is read: the user is looked up by id AND role UTILITY_ADMIN, and no such row exists. Compares the refusal.";
-    u("/settings", "utility settings", refusal);
-    u("/settings/email", "utility email settings", refusal);
-    u("/settings/sms", "utility SMS settings", refusal);
-    u("/settings/whatsapp", "utility WhatsApp settings", refusal);
-    u("/settings/pdf", "utility PDF settings", refusal);
-    u("/settings/pdf/context", "utility PDF context", refusal);
-=======
 // m2-inventory - THE 18 READ ROUTES OF admin/inventory AND manager/inventory.
 //
 // One router (Inventory.Routes.ts) mounted under two scopes. Every path parameter is taken from the
@@ -602,6 +541,72 @@ const m2Inventory: Lane = {
         add("/items/:itemId/usages", `usages of ${nm}, paged`, `/items/{InventoryItem:${iid}}/usages?skip=1&take=1`, "The same read with database skip/take.");
       }
     }
+    return out;
+  },
+};
+
+// =============================================================================================
+// m2-settings - THE 15 READ ROUTES OF global/settings AND utility/settings.
+//
+// TWO PRINCIPALS, each the application's own kind:
+//   - global/* is mounted behind authorize(GLOBAL_ADMIN) (routes/global/index.ts and, again,
+//     settingsRoutes.ts). The principal is the fixture's OWN GLOBAL_ADMIN user, read from the
+//     MongoDB side's User rows - a real platform-level principal, not a role on somebody else.
+//   - utility/* is mounted behind checkRole([UTILITY_ADMIN]) and every one of its six handlers then
+//     calls resolveUtilityContext, which looks the user up BY ID AND ROLE in the database. DECLARED
+//     REDUCTION: the source holds NO user whose role is UTILITY_ADMIN, so no real principal exists.
+//     As the m2-core-manager lane does for its utility routes, the principal is the fixture's ADMIN
+//     user carrying the UTILITY_ADMIN role: the application's own checkRole admits the request and
+//     the handler's own lookup is what answers. What these six routes compare is THE REFUSAL.
+//
+// Every :id is taken from the MongoDB side's own platform_email_templates rows.
+// =============================================================================================
+const m2Settings: Lane = {
+  name: "m2-settings",
+  fixtureModels: ["Company", "User", "UnitType", "Building", "Unit", "Ownership", "PlatformIntegrationSettings", "PlatformEmailTemplate"],
+  mongoCollections: { PlatformEmailTemplate: "platform_email_templates" },
+  rules: SETTINGS_RULES,
+  moneyPointers: MONEY_POINTERS,
+  plan: async (ctx) => {
+    const out: LogicalRequest[] = [];
+    const users = await ctx.db.collection("User").find({}).sort({ email: 1 }).toArray();
+    const templates = await ctx.db.collection("platform_email_templates").find({}).sort({ _id: 1 }).toArray();
+
+    const globalAdmin = users.find((u) => u.role === "GLOBAL_ADMIN" && !u.isDeleted);
+    if (!globalAdmin) throw new Error("m2-settings: the fixture holds no GLOBAL_ADMIN user, so the global routes have no real principal");
+    const gAs: Principal = { userMongoId: id(globalAdmin._id), role: "GLOBAL_ADMIN" };
+    const gWho = `global admin ${String(globalAdmin.email)}`;
+    const g = (route: string, name: string, template: string, reason: string) =>
+      out.push({ route: `/api/v1/global/settings${route}`, name: `${gWho}: ${name}`, template: `/api/v1/global/settings${template}`, reason, as: gAs });
+
+    g("/system", "system settings", "/system", "A constant object built in the handler: no database read. Compared because a route that answers the same with no data behind it must still be seen to.");
+    g("/health", "system health", "/health", "Three counts read from the database (Company, User, Ownership where isDeleted=false) beside the PROCESS's uptime, memory and the server clock.");
+    g("/export", "system config export", "/export", "A constant object plus exportDate from the server clock, sent as an attachment.");
+    g("/integrations/email", "platform email integration", "/integrations/email", "The singleton PlatformIntegrationSettings row through getOrCreatePlatformIntegrationSettings, projected: no secret leaves the handler, only hasApiKey.");
+    g("/integrations/sms", "platform SMS integration", "/integrations/sms", "The same singleton row, projected to the SMS fields, with cryptoConfigured read from the process environment.");
+    g("/integrations/waafipay", "platform WaafiPay integration", "/integrations/waafipay", "The same singleton row, projected to the WaafiPay fields. This body CAN carry webhookSecret, merchantUid and apiUserId; the fixture's row holds none of them.");
+    g("/integrations/whatsapp", "platform WhatsApp integration", "/integrations/whatsapp", "The same singleton row merged with the in-process WhatsApp Web state; the fixture's status is disconnected, so no session is restored.");
+    g("/email-templates", "platform email templates", "/email-templates", "THE WRITE-ON-READ: ensureDefaultPlatformEmailTemplates runs first and may rewrite a stored default; then the list ordered by type, isActive desc, createdAt. The order is the answer.");
+    g("/email-templates", "platform email templates of type WELCOME", "/email-templates?type=WELCOME", "The same list filtered by type, a filter the database translates.");
+    g("/email-templates", "platform email templates of type CREDENTIALS", "/email-templates?type=CREDENTIALS", "The same list filtered by the other type.");
+    g("/email-templates", "platform email templates, invalid type", "/email-templates?type=NOT_A_TYPE", "The validation refusal (400), which both sides must answer the same.");
+    for (const t of templates) {
+      g("/email-templates/:id", `email template ${String(t.name)}`, `/email-templates/{PlatformEmailTemplate:${id(t._id)}}`, "Every platform email template the fixture holds, one request each.");
+    }
+
+    const admin = users.find((u) => u.role === "ADMIN" && !u.isDeleted);
+    if (!admin) throw new Error("m2-settings: the fixture holds no ADMIN user to carry the utility principal");
+    const uAs: Principal = { userMongoId: id(admin._id), role: "UTILITY_ADMIN" };
+    const uWho = `utility principal (ADMIN ${String(admin.email)} carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user)`;
+    const u = (route: string, name: string, reason: string) =>
+      out.push({ route: `/api/v1/utility${route}`, name: `${uWho}: ${name}`, template: `/api/v1/utility${route}`, reason, as: uAs });
+    const refusal = "resolveUtilityContext answers before any settings table is read: the user is looked up by id AND role UTILITY_ADMIN, and no such row exists. Compares the refusal.";
+    u("/settings", "utility settings", refusal);
+    u("/settings/email", "utility email settings", refusal);
+    u("/settings/sms", "utility SMS settings", refusal);
+    u("/settings/whatsapp", "utility WhatsApp settings", refusal);
+    u("/settings/pdf", "utility PDF settings", refusal);
+    u("/settings/pdf/context", "utility PDF context", refusal);
     return out;
   },
 };

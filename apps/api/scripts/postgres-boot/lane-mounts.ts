@@ -104,7 +104,6 @@ import utilitySettingsIntegrationRoutes from "@/routes/utility/settings-integrat
 import utilityPdfRoutes from "@/routes/utility/pdf.Routes";
 
 // ---- m2-inventory ----------------------------------------------------------------------------
-import inventoryRoutes from "@/routes/admin/inventory/Inventory.Routes";
 
 // ---- m2-associations -------------------------------------------------------------------------
 import associationStatementRoutes from "@/routes/admin/association/AssociationStatement.Routes";
