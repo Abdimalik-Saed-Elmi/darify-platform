@@ -99,6 +99,7 @@ async function main() {
   const url = process.env.DATABASE_URL_POSTGRES;
   if (!url || !/\/m2_shim_probe(\?|$)/.test(url)) die("DATABASE_URL_POSTGRES must name the probe's own database m2_shim_probe");
 
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- a generated client at a runtime path, as fixture-lane.ts loads it
   const pgModule = require(path.join(API, "node_modules", ".prisma", "client-postgres"));
   const control: Client = new pgModule.PrismaClient({ datasourceUrl: url });
   const app: Client = (await import("@/lib/prisma")).default as unknown as Client;

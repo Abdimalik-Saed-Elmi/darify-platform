@@ -35,6 +35,7 @@
  * 2 = could not measure.
  */
 import fs from "fs";
+import os from "os";
 import path from "path";
 import crypto from "crypto";
 import { spawnSync } from "child_process";
@@ -329,7 +330,7 @@ async function measure() {
 let reruns = 0;
 function rerun(): { wholeRow: number; routes: string[] } {
   // The child's REPORT FILE is read, never its stdout: the app's logger writes to stdout on import.
-  const out = path.join(require("os").tmpdir(), `sweep-55-rerun-${process.pid}-${++reruns}.json`);
+  const out = path.join(os.tmpdir(), `sweep-55-rerun-${process.pid}-${++reruns}.json`);
   if (fs.existsSync(out)) fs.unlinkSync(out);
   const r = spawnSync(process.execPath, [require.resolve("ts-node/dist/bin"), "-r", "tsconfig-paths/register", "--transpile-only", __filename, "--out", out], {
     cwd: API,

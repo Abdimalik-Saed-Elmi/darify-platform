@@ -1,0 +1,5 @@
+{
+  "note": "THE DECLARED DIFFERENCES of M2 lane `m2-leases`, after ticket 55 (the ADR-018 response shim, 1 December 2026): NONE. The lane's 24 classes (1865 differences) were all of two causes - legacy-id-reaches-the-response-body and lease-tenant-company-id-reaches-the-response-body, columns the translated schema ADDS - and both are DELETED here, because src/lib/translation-added-omit.ts now hides every column schema.postgres.prisma adds to a model MongoDB has. The re-run with these declarations gone is docs/docs/findings/M2-leases-shim-1202/. The deleted classes are in git history at the merge of the m2-leases lane.",
+  "differences": {},
+  "classes": {}
+}

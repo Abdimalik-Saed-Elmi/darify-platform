@@ -1,0 +1,83 @@
+{
+  "source": {
+    "mongoUrl": "mongodb://127.0.0.1:27331/m2_leases_src?replicaSet=m2lse",
+    "database": "m2_leases_src",
+    "takenAt": "2026-12-01T17:48:05.361Z"
+  },
+  "mongoSide": {
+    "database": "m2_leases_mongo",
+    "counts": {
+      "Company": 1,
+      "User": 14,
+      "Building": 4,
+      "UnitType": 4,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "Invoice": 93,
+      "FinancialPayment": 90,
+      "Document": 3
+    }
+  },
+  "postgresSide": {
+    "database": "m2_leases_pg",
+    "counts": {
+      "Company": 1,
+      "User": 14,
+      "Building": 4,
+      "UnitType": 4,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "Invoice": 93,
+      "FinancialPayment": 90,
+      "Document": 3
+    }
+  },
+  "nulledForeignKeys": [
+    {
+      "model": "Building",
+      "field": "addressId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    },
+    {
+      "model": "Building",
+      "field": "propertyId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    },
+    {
+      "model": "Company",
+      "field": "currentMembershipId",
+      "targetModel": "CompanyMembership",
+      "rows": 1
+    },
+    {
+      "model": "Company",
+      "field": "currentPlanId",
+      "targetModel": "SubscriptionPlan",
+      "rows": 1
+    },
+    {
+      "model": "Unit",
+      "field": "propertyId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 6
+    }
+  ],
+  "idMapSha256": "700a124ef6e20983ffae5e9b184955b1bd43305f682c97c300263b020189e9c5",
+  "idMapRows": 762,
+  "embeddedIds": [],
+  "polymorphicIds": []
+}
