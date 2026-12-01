@@ -241,3 +241,9 @@ relative to its weight** — 5 acceptance criteria for 428 route registrations a
 calls most of the work, against 14 for ticket 41 and 8 for ticket 33. A ticket at the head of the
 critical path with the specification density of a ticket at the tail is where the next review-refusal
 comes from.
+
+---
+
+## Tickets 46-52 (added 1 Dec 2026): the seven Phase 1 lanes, zero edges
+
+The 121 remaining read routes at `origin/main` `071a2248`, as seven lane tickets: 46 tenancy-people (24) · 47 utility-billing (15) · 48 owner-tenant-financials (11) · 49 global-platform (25) · 50 messaging-webhooks (19) · 51 maintenance-suppliers (16) · 52 auth-audit (11). **No ticket 46-52 consumes an artifact another produces, so there are no edges among them** — each creates its own mongod, database and port set, and the route groups are disjoint (asserted by the generator, not by eye). All seven sit on the frontier; two run at a time (RUN.md §8).
