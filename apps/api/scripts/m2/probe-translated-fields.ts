@@ -94,6 +94,42 @@ async function main() {
   }
   const after = await prisma.promoCode.count();
   check(before === after, `rolled back: promo_code rows ${before} before, ${after} after`);
+
+  /*
+   * 3. MERGED STATE (ticket 55's omit + this translator), live: findFirst() with NO select on each of
+   * the three renamed models returns parentCompanyId, no companyId, and no legacyId. UtilityCompany
+   * is read from the lane's real rows; the source holds 0 UtilityCustomer and 0 UtilityBill, so one of
+   * each is created and read back inside a transaction that is always rolled back.
+   */
+  console.log("== 3. merged state: findFirst() with no select on the three renamed models, through src/lib/prisma.ts");
+  const shape = (name: string, row: any, company: string) => {
+    check(row?.parentCompanyId === company, `${name}.findFirst() -> parentCompanyId = the Company id (${company})`);
+    check(!("companyId" in row), `${name}: no companyId key on the row`);
+    check(!("legacyId" in row), `${name}: legacyId hidden by ticket 55's omit`);
+  };
+  const uc = await prisma.utilityCompany.findFirst({ where: { name: "Hamar Homes Water" } });
+  const ucCompany = (await prisma.utilityCompany.findFirst({ where: { id: uc.id }, select: { parentCompanyId: true } })).parentCompanyId;
+  shape("UtilityCompany", uc, ucCompany);
+  check(Array.isArray(uc.assignedBuildingIds), "UtilityCompany row carries assignedBuildingIds (array) with no select");
+  const counts0 = [await prisma.utilityCustomer.count(), await prisma.utilityBill.count()];
+  try {
+    await prisma.$transaction(async (tx: any) => {
+      const cust = await tx.utilityCustomer.create({ data: { houseNo: "P53", customerName: "probe", utilityCompanyId: uc.id, parentCompanyId: ucCompany } });
+      shape("UtilityCustomer", await tx.utilityCustomer.findFirst({ where: { id: cust.id } }), ucCompany);
+      const bill = await tx.utilityBill.create({
+        data: {
+          billNumber: "P53-1", previousReading: 0, currentReading: 1, unitsUsed: 1, ratePerUnit: 1, unitLabel: "m3",
+          usageCost: 1, totalAmount: 1, utilityCompanyId: uc.id, utilityCustomerId: cust.id, parentCompanyId: ucCompany,
+        },
+      });
+      shape("UtilityBill", await tx.utilityBill.findFirst({ where: { id: bill.id } }), ucCompany);
+      throw ROLLBACK;
+    });
+  } catch (e) {
+    if (e !== ROLLBACK) throw e;
+  }
+  const counts1 = [await prisma.utilityCustomer.count(), await prisma.utilityBill.count()];
+  check(JSON.stringify(counts0) === JSON.stringify(counts1), `rolled back: utility_customer/utility_bill rows ${counts0} before, ${counts1} after`);
   await prisma.$disconnect();
   console.log("PROBE-PASS");
   process.exit(0);

@@ -3,6 +3,8 @@ import { PrismaClient, Prisma as MongoPrisma } from '@prisma/client';
 import logger from './logger';
 import { FROZEN_RESPONSE_OMIT, sharedPrismaClientOptions } from './prisma-client-options';
 import { assertShimCoversEveryModel, mergeOmit, translationAddedOmit } from './translation-added-omit';
+// Ticket 53: pure (the translator and a type); imported statically, APPLIED only on the PostgreSQL arm below.
+import { withTranslatedFields } from './postgres-translated-fields-extension';
 // Read once in lib/db-provider.ts so utils/mongo-filters.ts takes the SAME answer as this client.
 import { usePostgres } from './db-provider';
 
@@ -99,14 +101,18 @@ if (process.env.NODE_ENV !== 'production') {
  * caller - route, service, job - reads the translated schema without naming it. Both DMMFs are
  * passed: the translator refuses to build if the MongoDB schema has a field PostgreSQL lacks and
  * no translation covers. On MongoDB the export below is the very client built above, with no
- * extension: `usePostgres` false short-circuits before either module is loaded.
+ * extension: the module is imported but never called there.
+ *
+ * ORDER WITH TICKET 55 (merged): the startup guard has already run above, and the omit is applied
+ * at construction, so this extension wraps a client that already hides the translation-added
+ * columns. The omit never hides the renamed `companyId` (RENAMED_NOT_ADDED, derived from
+ * RENAMED_SCALARS), so the translator still finds it on each row and renames it back.
  */
-const exported: PrismaClient = usePostgres
-  ? (require('./postgres-translated-fields-extension').withTranslatedFields(
+const exported: PrismaClient = PostgresModule
+  ? (withTranslatedFields(
       prisma,
-      require(require('path').join(__dirname, '..', '..', 'node_modules', '.prisma', 'client-postgres')).Prisma.dmmf
-        .datamodel.models,
-      require('@prisma/client').Prisma.dmmf.datamodel.models,
+      PostgresModule.Prisma.dmmf.datamodel.models,
+      MongoPrisma.dmmf.datamodel.models,
     ) as PrismaClient)
   : prisma;
 

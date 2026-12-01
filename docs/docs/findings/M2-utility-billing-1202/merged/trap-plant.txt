@@ -1,0 +1,12 @@
+TRAP PLANT: RENAMED_NOT_ADDED = RENAMED_SCALARS (un-inverted); grep count 1
+tsc exit with the trap (it type-checks, as the reviewer said): 0
+vitest exit (trap): 1
+reverted: grep count 0
+trap report: success=false passed=15 failed=7
+  FAILED: merged state: one source of truth for the renames, in opposite directions RENAMED_NOT_ADDED is exactly the inversion of RENAMED_SCALARS (Postgres -> Mongo vs Mongo -> Postgres)
+  FAILED: merged state: one source of truth for the renames, in opposite directions THE TRAP: passing RENAMED_SCALARS un-inverted would re-hide companyId
+  FAILED: merged state on the REAL clients (i) every RENAMED_SCALARS target is absent from translationAddedOmit(real pg, real mongo) and from the constructed omit
+  FAILED: merged state on the REAL clients (iii) findFirst() with no select on each renamed model returns parentCompanyId (omit, then translator)
+  FAILED: ticket 55: the ADR-018 shim strips exactly the columns the translation added (PostgreSQL client) EVERY column schema.postgres.prisma adds to a model MongoDB has is hidden (oracle: the schema files)
+  FAILED: ticket 55: the ADR-018 shim strips exactly the columns the translation added (PostgreSQL client) RENAMED, NOT ADDED: each excluded pair is the Mongo field under a new name, and is NOT hidden
+  FAILED: translationAddedOmit / mergeOmit (pure) a RENAMED_NOT_ADDED pair is never hidden, even though MongoDB lacks the name
