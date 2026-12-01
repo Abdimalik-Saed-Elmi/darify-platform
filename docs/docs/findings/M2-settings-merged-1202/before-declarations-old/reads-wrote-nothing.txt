@@ -1,0 +1,10 @@
+PostgreSQL: cmp measure-run2.txt measure-after-comparator.txt -> exit 0
+same  Company (Company) source-copy=1 mongo-side=1 sha256=e65b372b027970f3a11abcc040eddf13290735d73ced20972783dbba753eee76
+same  User (User) source-copy=14 mongo-side=14 sha256=bbd978fb7511ba92e20e2eb1efbce5c77cb029a214bec655852dc0410db85b8e
+same  UnitType (UnitType) source-copy=4 mongo-side=4 sha256=611f68fe0da6b599c93219ddb200af33aee7e4febda40698716b9255e9fa73f2
+same  Building (Building) source-copy=4 mongo-side=4 sha256=173512043a4aad88e7feba80a01c1fbdd43bddb3d02e91084f1d8f34a982b776
+same  Unit (Unit) source-copy=48 mongo-side=48 sha256=fe606961b1bd695cd13b6ae0b508e88fffcbff3895e04a4296d910c723fbdd21
+same  Ownership (Ownership) source-copy=48 mongo-side=48 sha256=d2d16476266862b9c6139226131a7a58423ac214af3fe41e5a807c72191a388a
+same  PlatformIntegrationSettings (PlatformIntegrationSettings) source-copy=1 mongo-side=1 sha256=8a11e65cd75fb6fc22e91975edc39d5b7a7b6f888b2e263b5e27a81f50f8823e
+same  PlatformEmailTemplate (platform_email_templates) source-copy=2 mongo-side=2 sha256=012b16cca6e20297322f18d6474043621c00317ef079a240d501a3e315eff53e
+MongoDB collections moved by the comparator's reads: 0 of 8

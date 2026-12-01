@@ -1,0 +1,15 @@
+models: Company,UtilityCompany,User,UnitType,Building,Facility,Unit,StaffAssignment,Ownership,Tenant,Lease,LeaseTenant,RentSchedule,MaintenanceRequest,Document,Account,PaymentMethod,Invoice,FinancialPayment,OwnerLedgerTransaction,UnitFeeSettings,UnitOfMeasure,UtilityCustomer,UtilityBill,PmBuildingAttachment,RentalUnit
+2 resolve-id rule(s); 13 (route, pointer) group(s) are NOT id spellings and stay differences:
+  /api/v1/manager/buildings/:buildingId/location /(http status)  (3, HTTP status)
+  /api/v1/manager/buildings/:buildingId/location /code  (3, field present on the PostgreSQL side only)
+  /api/v1/manager/buildings/:buildingId/location /data  (3, field present on the MongoDB side only)
+  /api/v1/manager/buildings/:buildingId/location /error  (3, field present on the PostgreSQL side only)
+  /api/v1/manager/buildings/:buildingId/location /success  (3, value)
+  /api/v1/manager/owners/:ownerId /data/ownerships/(order)  (2, ARRAY ORDER, by resolved identity)
+  /api/v1/manager/owners/:ownerId/ledger /data/ownerships/(order)  (2, ARRAY ORDER, by resolved identity)
+  /api/v1/manager/units-of-measure /(http status)  (2, HTTP status)
+  /api/v1/manager/units-of-measure /data  (2, field present on the MongoDB side only)
+  /api/v1/manager/units-of-measure /error  (2, field present on the PostgreSQL side only)
+  /api/v1/manager/units-of-measure /success  (2, value)
+  /api/v1/manager/units /data/(order)  (1, ARRAY ORDER, by resolved identity)
+  /api/v1/property-owner/units /data/(order)  (1, ARRAY ORDER, by resolved identity)

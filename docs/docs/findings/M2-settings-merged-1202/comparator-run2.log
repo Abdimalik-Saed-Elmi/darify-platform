@@ -1,0 +1,26 @@
+left  (MongoDB side):    http://127.0.0.1:4721  provider=mongodb database=m2_settings_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4722  provider=postgresql database=m2_settings_pg server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 45 registrations on each side, 15 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 User=14 UnitType=4 Building=4 Unit=48 Ownership=48 PlatformIntegrationSettings=1 PlatformEmailTemplate=2 (equal on both sides)
+
+lane: m2-settings, 19 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 15
+  read routes a request plan reached:              15
+  (reached by more than one plan, reported not hidden) /api/v1/global/settings/email-templates (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/global/settings/email-templates/:id (2 plans)
+
+19 comparisons, 1 difference(s), reported by name and content:
+
+  GET /api/v1/global/settings/email-templates | global admin global@gmail.com: platform email templates | /data/templates/(order)
+      left  (MongoDB):    ["6b032913616ad62493fb78e1","6b032913616ad62493fb78e0"]
+      right (PostgreSQL): ["6b032913616ad62493fb78e0","6b032913616ad62493fb78e1"]
+
+expected to differ: 0, from C:\dev\m2-dfr-wt\apps\api\scripts\m2\expected-differences-settings.json
+  class as declared     GET /api/v1/global/settings/email-templates /data/templates/(order): 1 member(s) - listPlatformEmailTemplates orders by [{ type: asc }, { isActive: desc }, { createdAt: asc }] (services/integration/platform-email-template.service.ts:229). MongoDB stores the enum as its STRING and sorts it lexically: CREDENTIALS before WELCOME. PostgreSQL stores it as a native enum and sorts it in DECLARATION order, and both schema.prisma and schema.postgres.prisma declare `enum PlatformEmailTemplateType { WELCOME CREDENTIALS }` (read back from m2_settings_pg: enum_range = {WELCOME,CREDENTIALS}): WELCOME before CREDENTIALS. Both templates are isActive, so type alone decides, and the unfiltered list comes back reversed. A FROZEN-RESPONSE CHANGE (ADR-018) the migration introduces, not fixed here (product source is out of this lane's scope). The members themselves, compared after sorting by resolved identity, are IDENTICAL field for field (name, type, subject, htmlBody, isDefault, isActive, createdAt, updatedAt); the two type-filtered requests hold one template each and have no order to differ. Not money.
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: PASS (1 difference(s), every one declared by name AND content)
+exit code: 0  (the report's verdict field says PASS; the two channels agree by construction and the gate asserts it)

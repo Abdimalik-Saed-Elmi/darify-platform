@@ -1,0 +1,39 @@
+left  (MongoDB side):    http://127.0.0.1:4751  provider=mongodb database=m2_utb_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4752  provider=postgresql database=m2_utility_pg server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 27 registrations on each side, 15 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 Supplier=5 UtilityCompany=3 User=14 UnitType=4 Building=4 Unit=48 Tenant=32 UtilityCustomer=0 UtilityBill=0 Account=4 PaymentMethod=3 AccountTransaction=173 BulkUtilityBill=18 BulkUtilityBillPayment=12 (equal on both sides)
+
+lane: m2-utility-billing, 52 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 15
+  read routes a request plan reached:              15
+  (reached by more than one plan, reported not hidden) /api/v1/admin/bulk-utility-bills (8 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/bulk-utility-bills/:billId (19 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/utility-companies (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/utility-companies/:utilityCompanyId (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/utility-companies/:utilityCompanyId/users (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/tenant/utility-bills (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/tenant/utility-bills/:billId (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/utility/bills (2 plans)
+
+52 comparisons, 3 difference(s), reported by name and content:
+
+  GET /api/v1/admin/utility-companies | admin ahmed@gmail.com: service providers | /data/(order)
+      left  (MongoDB):    ["6afd5936cb73743928a01e21","6afd5936cb73743928a01e23","6afd5936cb73743928a01e22"]
+      right (PostgreSQL): ["6afd5936cb73743928a01e21","6afd5936cb73743928a01e22","6afd5936cb73743928a01e23"]
+  GET /api/v1/admin/utility-companies | admin ahmed@gmail.com: service providers search | /data/(order)
+      left  (MongoDB):    ["6afd5936cb73743928a01e21","6afd5936cb73743928a01e23","6afd5936cb73743928a01e22"]
+      right (PostgreSQL): ["6afd5936cb73743928a01e21","6afd5936cb73743928a01e22","6afd5936cb73743928a01e23"]
+  GET /api/v1/admin/bulk-utility-bills/context | admin ahmed@gmail.com: bulk bill context | /data/providers/(order)
+      left  (MongoDB):    ["6afd5936cb73743928a01e21","6afd5936cb73743928a01e23","6afd5936cb73743928a01e22"]
+      right (PostgreSQL): ["6afd5936cb73743928a01e21","6afd5936cb73743928a01e22","6afd5936cb73743928a01e23"]
+
+expected to differ: 0, from C:\dev\m2-dfr-wt\apps\api\scripts\m2\expected-differences-utility-billing.json
+  class as declared     GET /api/v1/admin/bulk-utility-bills/context /data/providers/(order): 1 member(s) - POSTGRESQL ORDERS AN ENUM BY ITS DECLARATION, MONGODB BY THE STORED STRING - A NEW FINDING OF THE TICKET 53 RE-RUN, NOT ONE OF ITS THREE FIELDS, AND NOT CHANGED BY IT. Both handlers order EXPLICITLY by [{ type: "asc" }, { name: "asc" }] (UtilityCompanyController.ts:126; bulk-utility-bill.service.ts:359, the bulk-bill context), and `type` is the enum UtilityType, declared ELECTRICITY, WATER, WASTE in schema.postgres.prisma. MongoDB stores the enum as a string and sorts it lexically - ELECTRICITY, WASTE, WATER; PostgreSQL sorts an enum by declaration order - ELECTRICITY, WATER, WASTE. So the source's three in-house providers come back with Water and Waste Collection swapped. Only the ORDER differs: the sort-array rule (reportOrder) compares every member element-for-element against the SAME provider by resolved id, and every one - name, type, ratePerUnit, fixedAmount, buyingRate, supplier, and the context's sellingRate and margin - is identical. The request listing a single provider (type WATER) agrees in order trivially. Because the order is explicit, it is part of the answer ADR-018 freezes, so it is declared rather than sorted away. It is a defect class of the schema translation (10 non-test orderBy sites in src/ sort on a `type` field; which of them are enums is not measured here) and needs its own ticket. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/utility-companies /data/(order): 2 member(s) - POSTGRESQL ORDERS AN ENUM BY ITS DECLARATION, MONGODB BY THE STORED STRING - A NEW FINDING OF THE TICKET 53 RE-RUN, NOT ONE OF ITS THREE FIELDS, AND NOT CHANGED BY IT. Both handlers order EXPLICITLY by [{ type: "asc" }, { name: "asc" }] (UtilityCompanyController.ts:126; bulk-utility-bill.service.ts:359, the bulk-bill context), and `type` is the enum UtilityType, declared ELECTRICITY, WATER, WASTE in schema.postgres.prisma. MongoDB stores the enum as a string and sorts it lexically - ELECTRICITY, WASTE, WATER; PostgreSQL sorts an enum by declaration order - ELECTRICITY, WATER, WASTE. So the source's three in-house providers come back with Water and Waste Collection swapped. Only the ORDER differs: the sort-array rule (reportOrder) compares every member element-for-element against the SAME provider by resolved id, and every one - name, type, ratePerUnit, fixedAmount, buyingRate, supplier, and the context's sellingRate and margin - is identical. The request listing a single provider (type WATER) agrees in order trivially. Because the order is explicit, it is part of the answer ADR-018 freezes, so it is declared rather than sorted away. It is a defect class of the schema translation (10 non-test orderBy sites in src/ sort on a `type` field; which of them are enums is not measured here) and needs its own ticket. NEEDS A REVIEWER.
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: PASS (3 difference(s), every one declared by name AND content)
+exit code: 0  (the report's verdict field says PASS; the two channels agree by construction and the gate asserts it)

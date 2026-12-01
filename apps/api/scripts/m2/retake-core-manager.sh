@@ -50,6 +50,8 @@ export AB_MONGO_BASE="http://127.0.0.1:$HARNESS_MONGO_PORT" AB_POSTGRES_BASE="ht
 export AB_MONGO_URL="mongodb://127.0.0.1:$MONGO_PORT/$MDB?replicaSet=$REPLSET"
 export AB_POSTGRES_URL="$DATABASE_URL_POSTGRES"
 export JWT_SECRET_KEY="m2-core-manager-harness-jwt-secret-key-not-a-real-one"
+# serve-aggregate.ts mounts by HARNESS_LANE (default m1c); serve-both.sh only sets HARNESS_MOUNTS.
+export HARNESS_LANE=m2-core-manager
 
 winpath() { if command -v cygpath > /dev/null 2>&1; then cygpath -w "$1"; else printf '%s' "$1"; fi; }
 say() { printf '%s\n' "$*" >&2; }

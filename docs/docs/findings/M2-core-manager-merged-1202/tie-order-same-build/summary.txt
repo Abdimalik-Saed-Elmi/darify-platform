@@ -1,0 +1,3 @@
+same build, comparator run 1: exit 1  FAIL moved=/api/v1/manager/owners/:ownerId:4,/api/v1/manager/owners/:ownerId/ledger:4,/api/v1/property-owner/units:2 undeclared=0
+same build, comparator run 2: exit 1  FAIL moved=/api/v1/manager/owners/:ownerId:4,/api/v1/manager/owners/:ownerId/ledger:4,/api/v1/property-owner/units:2 undeclared=0
+same build, comparator run 3: exit 1  FAIL moved=/api/v1/manager/owners/:ownerId:4,/api/v1/manager/owners/:ownerId/ledger:4,/api/v1/property-owner/units:2 undeclared=0

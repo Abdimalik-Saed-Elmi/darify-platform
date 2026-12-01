@@ -1,0 +1,22 @@
+{
+  "note": "THE DECLARED DIFFERENCES of M2 lane m2-utility-billing (ticket 47), RE-RUN on the MERGED tree: ticket 55 (PR #27, the ADR-018 omit) and ticket 53 (PR #28, the translator). 15 read routes, 52 requests, 0 status disagreements, 0 5xx. The legacyId cause is GONE (ticket 55 hides the column; its 3 classes / 120 differences deleted). ONE cause remains, enum order (2 classes, 3 differences): UtilityType sorted by declaration on PostgreSQL and by string on MongoDB; order only, every member identical; declared until its own ticket lands. NO money pointer differs, compared exactly with no epsilon. NEEDS A REVIEWER. RECORDED against MongoDB 8.2.5 m2_utb_mongo on 27351 and PostgreSQL 16.16 m2_utility_pg, both loaded by scripts/m2/fixture-lane.ts from the 15 declared collections of sukaan_b23_test.",
+  "differences": {},
+  "classes": {
+    "GET /api/v1/admin/bulk-utility-bills/context /data/providers/(order)": {
+      "reason": "POSTGRESQL ORDERS AN ENUM BY ITS DECLARATION, MONGODB BY THE STORED STRING - A NEW FINDING OF THE TICKET 53 RE-RUN, NOT ONE OF ITS THREE FIELDS, AND NOT CHANGED BY IT. Both handlers order EXPLICITLY by [{ type: \"asc\" }, { name: \"asc\" }] (UtilityCompanyController.ts:126; bulk-utility-bill.service.ts:359, the bulk-bill context), and `type` is the enum UtilityType, declared ELECTRICITY, WATER, WASTE in schema.postgres.prisma. MongoDB stores the enum as a string and sorts it lexically - ELECTRICITY, WASTE, WATER; PostgreSQL sorts an enum by declaration order - ELECTRICITY, WATER, WASTE. So the source's three in-house providers come back with Water and Waste Collection swapped. Only the ORDER differs: the sort-array rule (reportOrder) compares every member element-for-element against the SAME provider by resolved id, and every one - name, type, ratePerUnit, fixedAmount, buyingRate, supplier, and the context's sellingRate and margin - is identical. The request listing a single provider (type WATER) agrees in order trivially. Because the order is explicit, it is part of the answer ADR-018 freezes, so it is declared rather than sorted away. It is a defect class of the schema translation (10 non-test orderBy sites in src/ sort on a `type` field; which of them are enums is not measured here) and needs its own ticket. NEEDS A REVIEWER.",
+      "keyPattern": "GET /api/v1/admin/bulk-utility-bills/context | * | /data/providers/(order)",
+      "membersSha": "6e54dc479d5e8aad4bed0eefbd237cd3d4d670967e1ddd4accc39a9ed837d196",
+      "members": 1,
+      "cause": "enum-order-is-declaration-order-on-postgresql",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/utility-companies /data/(order)": {
+      "reason": "POSTGRESQL ORDERS AN ENUM BY ITS DECLARATION, MONGODB BY THE STORED STRING - A NEW FINDING OF THE TICKET 53 RE-RUN, NOT ONE OF ITS THREE FIELDS, AND NOT CHANGED BY IT. Both handlers order EXPLICITLY by [{ type: \"asc\" }, { name: \"asc\" }] (UtilityCompanyController.ts:126; bulk-utility-bill.service.ts:359, the bulk-bill context), and `type` is the enum UtilityType, declared ELECTRICITY, WATER, WASTE in schema.postgres.prisma. MongoDB stores the enum as a string and sorts it lexically - ELECTRICITY, WASTE, WATER; PostgreSQL sorts an enum by declaration order - ELECTRICITY, WATER, WASTE. So the source's three in-house providers come back with Water and Waste Collection swapped. Only the ORDER differs: the sort-array rule (reportOrder) compares every member element-for-element against the SAME provider by resolved id, and every one - name, type, ratePerUnit, fixedAmount, buyingRate, supplier, and the context's sellingRate and margin - is identical. The request listing a single provider (type WATER) agrees in order trivially. Because the order is explicit, it is part of the answer ADR-018 freezes, so it is declared rather than sorted away. It is a defect class of the schema translation (10 non-test orderBy sites in src/ sort on a `type` field; which of them are enums is not measured here) and needs its own ticket. NEEDS A REVIEWER.",
+      "keyPattern": "GET /api/v1/admin/utility-companies | * | /data/(order)",
+      "membersSha": "cfda7b41fcf446eccd5426a012bd8524fcf6a56a3898dcb7ce02fae65e36789f",
+      "members": 2,
+      "cause": "enum-order-is-declaration-order-on-postgresql",
+      "needsReviewer": true
+    }
+  }
+}
