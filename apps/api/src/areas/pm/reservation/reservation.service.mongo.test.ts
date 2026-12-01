@@ -51,7 +51,11 @@ const now = day("2026-11-07");
  * allowances (CI run 46619478351), on code that had not changed since the file last ran green.
  * Only `Date` is faked: timers stay real, so the driver's heartbeats and timeouts are untouched.
  */
-vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-07T12:00:00Z") });
+vi.useFakeTimers({ toFake: ["Date"] });
+// setSystemTime rather than the `now` option: it moves the clock even when a fake is already
+// installed (the `now` option is ignored on a second useFakeTimers), so this file's declared
+// clock wins under any harness that pins Date before the file loads.
+vi.setSystemTime(new Date("2026-11-07T12:00:00Z"));
 afterAll(() => {
   vi.useRealTimers();
 });
