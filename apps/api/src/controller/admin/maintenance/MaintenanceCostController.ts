@@ -31,7 +31,9 @@ export const getMaintenanceRequestCosts = async (req: Request, res: Response) =>
 
     const [supplies, expenses] = await Promise.all([
       prisma.inventoryUsage.findMany({
-        where: { companyId, maintenanceRequestId: request.id, AND: [notCancelled()] },
+        // InventoryUsage has no cancelledAt column in either schema, so no filter belongs here:
+        // the cancelled-filter this carried matched every row on MongoDB and threw on PostgreSQL.
+        where: { companyId, maintenanceRequestId: request.id },
         orderBy: { usedAt: "desc" },
         select: {
           id: true,
@@ -48,7 +50,7 @@ export const getMaintenanceRequestCosts = async (req: Request, res: Response) =>
         },
       }),
       prisma.expense.findMany({
-        where: { companyId, maintenanceRequestId: request.id },
+        where: { companyId, maintenanceRequestId: request.id, AND: [notCancelled("Expense")] },
         orderBy: { createdAt: "desc" },
         select: {
           id: true,

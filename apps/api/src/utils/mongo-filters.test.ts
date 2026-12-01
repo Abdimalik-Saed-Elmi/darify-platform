@@ -145,15 +145,15 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
     for (const m of fs.readFileSync(file, "utf8").matchAll(CALL)) found.push(`${rel} ${m[1]}(${m[2]})`);
   }
 
-  it("the set of calls is exactly this, and the only one naming no model is the preserved defect", () => {
-    // MaintenanceCostController applies notCancelled() to prisma.inventoryUsage, which has no
-    // cancelledAt column in either schema. Reported, not changed: on PostgreSQL the helper throws
-    // ("names no model", asserted above).
+  it("the set of calls is exactly this, and every one names its model", () => {
+    // The MaintenanceCostController defect is FIXED by the owner's ruling of 1 December 2026:
+    // the Expense query carries notCancelled("Expense"), and the inventoryUsage query carries no
+    // filter at all, because InventoryUsage has no cancelledAt column in either schema.
     expect([...new Set(found)].sort()).toEqual(
       [
         'controller/admin/expense/ExpenseController.ts notCancelled("Expense")',
         'controller/admin/financial/UtilityChargeController.ts nullOrUnset("invoiceId", "UtilityCharge")',
-        "controller/admin/maintenance/MaintenanceCostController.ts notCancelled()",
+        'controller/admin/maintenance/MaintenanceCostController.ts notCancelled("Expense")',
         'services/books/books.service.ts nullOrUnsetArms("bookRef", ["Account", "LedgerAccount", "JournalEntry", "JournalLine"])',
         'services/financial/deposit-settlement.service.ts notTrue("fromSecurityDeposit", "FinancialPayment")',
         'services/financial/invoice.service.ts notTrue("isUtilityOnly", "Invoice")',
