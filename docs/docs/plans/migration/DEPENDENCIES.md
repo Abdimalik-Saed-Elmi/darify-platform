@@ -251,3 +251,7 @@ The 121 remaining read routes at `origin/main` `071a2248`, as seven lane tickets
 ## Ticket 53 (added 1 Dec 2026, from PR #23 review)
 
 53 (port the dead field reads) has no blockers. **Real edges from it:** the completion of 47 (its 11 unreached routes consume the ported code), the status-clean re-run of the earlier utility routes (m2-core-manager-hygiene, m2-settings), and the utility module not qualifying for Phase 2 before it. Nothing else consumes its artifact.
+
+## Ticket 54 (added 1 Dec 2026, from PR #24 review)
+
+54 (the ObjectId-regex sweep) is **blocked by PR #24** - it consumes `src/utils/record-id.ts`, which that branch introduces. Nothing consumes 54 in turn, but every lane whose validators 400 on cuid() ids is quietly wrong until it lands.
