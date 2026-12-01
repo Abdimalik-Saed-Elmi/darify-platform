@@ -1,0 +1,52 @@
+  (per user) got=FAIL  hassan.manager@hamarhomes.test (2 building(s)): user.findFirst(id abdikarim.owner@hamarhomes.test + managerVisibleUsersWhere) [GET /users/:userId]  -> caused by :: The argument to $size must be an array
+  (per user) got=FAIL  hassan.manager@hamarhomes.test (2 building(s)): user.findFirst(id abdimaliksaedelmi@gmail.com + managerVisibleUsersWhere) [GET /users/:userId]  -> caused by :: The argument to $size must be an array
+  (per user) got=FAIL  hassan.manager@hamarhomes.test (2 building(s)): user.findFirst(id abdirahman.owner@hamarhomes.test + managerVisibleUsersWhere) [GET /users/:userId]  -> caused by :: The argument to $size must be an array
+  (per user) got=OK  hassan.manager@hamarhomes.test (2 building(s)): user.findFirst(id ahmed@gmail.com + managerVisibleUsersWhere) [GET /users/:userId]  -> null
+  (per user) got=FAIL  hassan.manager@hamarhomes.test (2 building(s)): user.findFirst(id asha.tenant@hamarhomes.test + managerVisibleUsersWhere) [GET /users/:userId]  -> caused by :: The argument to $size must be an array
+  (per user) got=FAIL  hassan.manager@hamarhomes.test (2 building(s)): user.findFirst(id fadumo.owner@hamarhomes.test + managerVisibleUsersWhere) [GET /users/:userId]  -> caused by :: The argument to $size must be an array
+  (per user) got=OK  hassan.manager@hamarhomes.test (2 building(s)): user.findFirst(id global@gmail.com + managerVisibleUsersWhere) [GET /users/:userId]  -> null
+  (per user) got=OK  hassan.manager@hamarhomes.test (2 building(s)): user.findFirst(id hassan.manager@hamarhomes.test + managerVisibleUsersWhere) [GET /users/:userId]  -> 1 row
+  (per user) got=FAIL  hassan.manager@hamarhomes.test (2 building(s)): user.findFirst(id hodan.tenant@hamarhomes.test + managerVisibleUsersWhere) [GET /users/:userId]  -> caused by :: The argument to $size must be an array
+  (per user) got=FAIL  hassan.manager@hamarhomes.test (2 building(s)): user.findFirst(id khadija.owner@hamarhomes.test + managerVisibleUsersWhere) [GET /users/:userId]  -> caused by :: The argument to $size must be an array
+  (per user) got=FAIL  hassan.manager@hamarhomes.test (2 building(s)): user.findFirst(id mohamed.owner@hamarhomes.test + managerVisibleUsersWhere) [GET /users/:userId]  -> caused by :: The argument to $size must be an array
+  (per user) got=FAIL  hassan.manager@hamarhomes.test (2 building(s)): user.findFirst(id nimco.owner@hamarhomes.test + managerVisibleUsersWhere) [GET /users/:userId]  -> caused by :: The argument to $size must be an array
+  (per user) got=OK  hassan.manager@hamarhomes.test (2 building(s)): user.findFirst(id sahra.manager@hamarhomes.test + managerVisibleUsersWhere) [GET /users/:userId]  -> null
+  (per user) got=FAIL  hassan.manager@hamarhomes.test (2 building(s)): user.findFirst(id yusuf.tenant@hamarhomes.test + managerVisibleUsersWhere) [GET /users/:userId]  -> caused by :: The argument to $size must be an array
+  (per user) got=FAIL  sahra.manager@hamarhomes.test (1 building(s)): user.findFirst(id abdikarim.owner@hamarhomes.test + managerVisibleUsersWhere) [GET /users/:userId]  -> caused by :: The argument to $size must be an array
+  (per user) got=FAIL  sahra.manager@hamarhomes.test (1 building(s)): user.findFirst(id abdimaliksaedelmi@gmail.com + managerVisibleUsersWhere) [GET /users/:userId]  -> caused by :: The argument to $size must be an array
+  (per user) got=FAIL  sahra.manager@hamarhomes.test (1 building(s)): user.findFirst(id abdirahman.owner@hamarhomes.test + managerVisibleUsersWhere) [GET /users/:userId]  -> caused by :: The argument to $size must be an array
+  (per user) got=OK  sahra.manager@hamarhomes.test (1 building(s)): user.findFirst(id ahmed@gmail.com + managerVisibleUsersWhere) [GET /users/:userId]  -> null
+  (per user) got=FAIL  sahra.manager@hamarhomes.test (1 building(s)): user.findFirst(id asha.tenant@hamarhomes.test + managerVisibleUsersWhere) [GET /users/:userId]  -> caused by :: The argument to $size must be an array
+  (per user) got=FAIL  sahra.manager@hamarhomes.test (1 building(s)): user.findFirst(id fadumo.owner@hamarhomes.test + managerVisibleUsersWhere) [GET /users/:userId]  -> caused by :: The argument to $size must be an array
+  (per user) got=OK  sahra.manager@hamarhomes.test (1 building(s)): user.findFirst(id global@gmail.com + managerVisibleUsersWhere) [GET /users/:userId]  -> null
+  (per user) got=OK  sahra.manager@hamarhomes.test (1 building(s)): user.findFirst(id hassan.manager@hamarhomes.test + managerVisibleUsersWhere) [GET /users/:userId]  -> null
+  (per user) got=FAIL  sahra.manager@hamarhomes.test (1 building(s)): user.findFirst(id hodan.tenant@hamarhomes.test + managerVisibleUsersWhere) [GET /users/:userId]  -> caused by :: The argument to $size must be an array
+  (per user) got=FAIL  sahra.manager@hamarhomes.test (1 building(s)): user.findFirst(id khadija.owner@hamarhomes.test + managerVisibleUsersWhere) [GET /users/:userId]  -> caused by :: The argument to $size must be an array
+  (per user) got=FAIL  sahra.manager@hamarhomes.test (1 building(s)): user.findFirst(id mohamed.owner@hamarhomes.test + managerVisibleUsersWhere) [GET /users/:userId]  -> caused by :: The argument to $size must be an array
+  (per user) got=FAIL  sahra.manager@hamarhomes.test (1 building(s)): user.findFirst(id nimco.owner@hamarhomes.test + managerVisibleUsersWhere) [GET /users/:userId]  -> caused by :: The argument to $size must be an array
+  (per user) got=OK  sahra.manager@hamarhomes.test (1 building(s)): user.findFirst(id sahra.manager@hamarhomes.test + managerVisibleUsersWhere) [GET /users/:userId]  -> 1 row
+  (per user) got=FAIL  sahra.manager@hamarhomes.test (1 building(s)): user.findFirst(id yusuf.tenant@hamarhomes.test + managerVisibleUsersWhere) [GET /users/:userId]  -> caused by :: The argument to $size must be an array
+as claimed  expect=FAIL got=FAIL  hassan.manager@hamarhomes.test (2 building(s)): user.findMany(managerVisibleUsersWhere)            [GET /users]  -> caused by :: The argument to $size must be an array
+as claimed  expect=FAIL got=FAIL  hassan.manager@hamarhomes.test (2 building(s)): GET /users/:userId over all 14 User(s): 10 fail with the $size error  -> 10 of 14
+as claimed  expect=FAIL got=FAIL  hassan.manager@hamarhomes.test (2 building(s)): tenant.findMany(managerTenantVisibleWhere)        [GET /tenants]  -> caused by :: The argument to $size must be an array
+as claimed  expect=FAIL got=FAIL  hassan.manager@hamarhomes.test (2 building(s)): tenant.findFirst(id + managerTenantVisibleWhere)  [GET /tenants/:tenantId, /tenants/:tenantId/leases]  -> caused by :: The argument to $size must be an array
+as claimed  expect=OK got=OK  hassan.manager@hamarhomes.test (2 building(s)): control - managerTenantVisibleWhere OR arm 0 alone  -> 22 row(s)
+as claimed  expect=OK got=OK  hassan.manager@hamarhomes.test (2 building(s)): control - managerTenantVisibleWhere OR arm 1 alone  -> 0 row(s)
+as claimed  expect=OK got=OK  hassan.manager@hamarhomes.test (2 building(s)): managerVisibleUsersWhere OR arm 0 alone (control: no some+none pair)  -> 1 row(s)
+as claimed  expect=FAIL got=FAIL  hassan.manager@hamarhomes.test (2 building(s)): managerVisibleUsersWhere OR arm 1 alone (carries its own some+none pair)  -> caused by :: The argument to $size must be an array
+as claimed  expect=FAIL got=FAIL  hassan.manager@hamarhomes.test (2 building(s)): managerVisibleUsersWhere OR arm 2 alone (carries its own some+none pair)  -> caused by :: The argument to $size must be an array
+as claimed  expect=OK got=OK  hassan.manager@hamarhomes.test (2 building(s)): control - arm 2's OR half 0 alone  -> 3 row(s)
+as claimed  expect=OK got=OK  hassan.manager@hamarhomes.test (2 building(s)): control - arm 2's OR half 1 alone  -> 7 row(s)
+as claimed  expect=FAIL got=FAIL  sahra.manager@hamarhomes.test (1 building(s)): user.findMany(managerVisibleUsersWhere)            [GET /users]  -> caused by :: The argument to $size must be an array
+as claimed  expect=FAIL got=FAIL  sahra.manager@hamarhomes.test (1 building(s)): GET /users/:userId over all 14 User(s): 10 fail with the $size error  -> 10 of 14
+as claimed  expect=FAIL got=FAIL  sahra.manager@hamarhomes.test (1 building(s)): tenant.findMany(managerTenantVisibleWhere)        [GET /tenants]  -> caused by :: The argument to $size must be an array
+as claimed  expect=FAIL got=FAIL  sahra.manager@hamarhomes.test (1 building(s)): tenant.findFirst(id + managerTenantVisibleWhere)  [GET /tenants/:tenantId, /tenants/:tenantId/leases]  -> caused by :: The argument to $size must be an array
+as claimed  expect=OK got=OK  sahra.manager@hamarhomes.test (1 building(s)): control - managerTenantVisibleWhere OR arm 0 alone  -> 10 row(s)
+as claimed  expect=OK got=OK  sahra.manager@hamarhomes.test (1 building(s)): control - managerTenantVisibleWhere OR arm 1 alone  -> 0 row(s)
+as claimed  expect=OK got=OK  sahra.manager@hamarhomes.test (1 building(s)): managerVisibleUsersWhere OR arm 0 alone (control: no some+none pair)  -> 1 row(s)
+as claimed  expect=FAIL got=FAIL  sahra.manager@hamarhomes.test (1 building(s)): managerVisibleUsersWhere OR arm 1 alone (carries its own some+none pair)  -> caused by :: The argument to $size must be an array
+as claimed  expect=FAIL got=FAIL  sahra.manager@hamarhomes.test (1 building(s)): managerVisibleUsersWhere OR arm 2 alone (carries its own some+none pair)  -> caused by :: The argument to $size must be an array
+as claimed  expect=OK got=OK  sahra.manager@hamarhomes.test (1 building(s)): control - arm 2's OR half 0 alone  -> 3 row(s)
+as claimed  expect=OK got=OK  sahra.manager@hamarhomes.test (1 building(s)): control - arm 2's OR half 1 alone  -> 7 row(s)
+
+22 form(s); 0 not as claimed. Verdict: every handler form fails on MongoDB and every control answers

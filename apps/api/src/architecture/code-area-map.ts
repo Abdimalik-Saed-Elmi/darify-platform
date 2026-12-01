@@ -48,6 +48,7 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     "src/lib/env-validation.ts",
     "src/utils/money.ts",
     "src/utils/mongo-filters.ts",
+    "src/utils/record-id.ts", // M2 m2-tenancy-people: the id shape per provider, reads db-provider.ts as mongo-filters.ts does
     "src/utils/business-timezone.ts",
     "src/utils/process-zone.ts", // Brief 15 A: the UTC pin
     // generic helpers with no model and no import (they were unmapped, so unchecked)

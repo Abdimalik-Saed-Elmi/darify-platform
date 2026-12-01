@@ -1,0 +1,42 @@
+{
+  "note": "M2 m2-tenancy-people: every id column of this lane's model set that NO relation backs, declared BY HAND (fixture-lane.ts refuses an undeclared one). A model name = translated to that model's PostgreSQL id; null = outside the fixture, nulled and counted; '(not a reference to a row)' = carried unchanged. The core declarations are m2-associations' (associations-opaque-ids.json) and m2-leases' (leases-opaque-ids.json), unchanged where they overlap. `derived`: LeaseTenant.companyId is REQUIRED on PostgreSQL (ADR-054) and carried by 0 of 33 MongoDB documents, so it is taken from the row's own Lease - the m2-leases rule, unchanged.",
+  "columns": {
+    "Building.propertyId": null,
+    "Building.addressId": "Address",
+    "Unit.propertyId": null,
+    "Address.companyId": "Company",
+    "Person.companyId": "Company",
+    "Person.userId": "User",
+    "Person.nationalId": "(not a reference to a row)",
+    "Ownership.companyId": "Company",
+    "Ownership.personId": "Person",
+    "Tenant.nationalId": "(not a reference to a row)",
+    "Tenant.personId": "Person",
+    "FinancialPayment.cancelledById": "User",
+    "Document.uploadedById": "User",
+    "Document.companyId": "Company",
+    "Facility.companyId": "Company",
+    "ManagementMandate.companyId": "Company",
+    "ManagementMandate.unitId": "Unit",
+    "ManagementMandate.ownershipId": "Ownership",
+    "ManagementMandate.representativeOwnerUserId": "User",
+    "ManagementMandate.representativePersonId": "Person",
+    "UnitFeeSettings.companyId": "Company",
+    "UnitFeeSettings.unitId": "Unit",
+    "UnitFeeSettings.mandateId": "ManagementMandate",
+    "RentalProfile.companyId": "Company",
+    "RentalProfile.unitId": "Unit",
+    "RentalUnit.companyId": "Company",
+    "RentalUnit.unitId": "Unit",
+    "RentalUnit.attachedByUserId": "User",
+    "RentalUnit.detachedByUserId": "User",
+    "PmBuildingAttachment.companyId": "Company",
+    "PmBuildingAttachment.buildingId": "Building",
+    "PmBuildingAttachment.attachedByUserId": "User",
+    "PmBuildingAttachment.detachedByUserId": "User",
+    "OwnerLedgerTransaction.referenceId": "(any row of the fixture, by its id)"
+  },
+  "derived": {
+    "LeaseTenant.companyId": { "viaField": "leaseId", "parentModel": "Lease", "parentColumn": "companyId" }
+  }
+}

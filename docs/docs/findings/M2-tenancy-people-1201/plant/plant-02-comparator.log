@@ -1,0 +1,27 @@
+comparator run 1 exit code: 1
+  class as declared     GET /api/v1/manager/unit-types/:unitTypeId /data/legacyId: 8 member(s) - THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map("legacy_id")` is on every model of schema.postgres.prisma (ADR-055: the ObjectId the row had in MongoDB). Two handler families return whole records: UnitTypeCompanyController listCompanyUnitTypes/getCompanyUnitTypeById (findMany/findFirst with no `select` on UnitType) and LeaseController listLeasesForTenant (findMany on Lease with an `include`, so the Lease row is whole) - so the new column appears on UnitType and Lease rows, and the MongoDB side has no such field at all. The users and persons reads `select` their fields and do NOT carry it. THIS IS m2-leases' and m2-core-manager's FINDING CONFIRMED ON TWO MORE ROUTERS. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (src/lib/prisma-client-options.ts): the MongoDB schema has no such field and a shared global omit naming it makes the MongoDB client refuse to construct; the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. The content is pinned per record (membersSha): each value IS the MongoDB _id of the record it sits on. NEEDS A REVIEWER.
+
+UNDECLARED DIFFERENCE(S), which is the gate failing:
+  GET /api/v1/admin/unit-types | admin ahmed@gmail.com: unit types | /data/0/name
+      left "2+1" | right "2+1 PLANTED"
+  GET /api/v1/admin/unit-types | admin ahmed@gmail.com: unit types active only | /data/0/name
+      left "2+1" | right "2+1 PLANTED"
+  GET /api/v1/admin/unit-types/:unitTypeId | admin ahmed@gmail.com: unit type 2+1 | /data/name
+      left "2+1" | right "2+1 PLANTED"
+  GET /api/v1/manager/unit-types | manager hassan.manager@hamarhomes.test (2 building(s)): unit types | /data/0/name
+      left "2+1" | right "2+1 PLANTED"
+  GET /api/v1/manager/unit-types | manager hassan.manager@hamarhomes.test (2 building(s)): unit types active only | /data/0/name
+      left "2+1" | right "2+1 PLANTED"
+  GET /api/v1/manager/unit-types | manager sahra.manager@hamarhomes.test (1 building(s)): unit types | /data/0/name
+      left "2+1" | right "2+1 PLANTED"
+  GET /api/v1/manager/unit-types | manager sahra.manager@hamarhomes.test (1 building(s)): unit types active only | /data/0/name
+      left "2+1" | right "2+1 PLANTED"
+  GET /api/v1/manager/unit-types/:unitTypeId | manager hassan.manager@hamarhomes.test (2 building(s)): unit type 2+1 | /data/name
+      left "2+1" | right "2+1 PLANTED"
+  GET /api/v1/manager/unit-types/:unitTypeId | manager sahra.manager@hamarhomes.test (1 building(s)): unit type 2+1 | /data/name
+      left "2+1" | right "2+1 PLANTED"
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (9 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved, 0 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)
+comparator run 1: FAIL and exit 1 - the channels agree

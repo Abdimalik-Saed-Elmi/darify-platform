@@ -45,6 +45,7 @@ describe("mongo-filters on PostgreSQL: one measured arm per model.field, and no 
     ["LedgerAccount", "bookRef"],
     ["JournalEntry", "bookRef"],
     ["JournalLine", "bookRef"],
+    ["User", "utilityCompanyId"],
   ];
   for (const [model, field] of NULL_COLUMNS) {
     it(`nullOrUnset ${model}.${field} is { ${field}: null } alone`, async () => {
@@ -155,6 +156,7 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
         'controller/admin/expense/ExpenseController.ts notCancelled("Expense")',
         'controller/admin/financial/UtilityChargeController.ts nullOrUnset("invoiceId", "UtilityCharge")',
         'controller/admin/maintenance/MaintenanceCostController.ts notCancelled("Expense")',
+        'controller/admin/user/CompanyUsers.Controller.ts nullOrUnsetArms("utilityCompanyId", "User")',
         'services/books/books.service.ts nullOrUnsetArms("bookRef", ["Account", "LedgerAccount", "JournalEntry", "JournalLine"])',
         'services/financial/deposit-settlement.service.ts notTrue("fromSecurityDeposit", "FinancialPayment")',
         'services/financial/invoice.service.ts notTrue("isUtilityOnly", "Invoice")',
@@ -174,6 +176,6 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
         'services/utility/utility-charge.service.ts nullOrUnset("invoiceId", "UtilityCharge")',
       ].sort(),
     );
-    expect(found.length).toBe(28);
+    expect(found.length).toBe(29);
   });
 });

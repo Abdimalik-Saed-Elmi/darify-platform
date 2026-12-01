@@ -48,6 +48,9 @@ const ABSENT_BECAME_ON_POSTGRES: ReadonlyMap<string, "null" | "false"> = new Map
   ["LedgerAccount.bookRef", "null"],
   ["JournalEntry.bookRef", "null"],
   ["JournalLine.bookRef", "null"],
+  // M2 m2-tenancy-people: measured CLEAN on m2_tenancy_pg (14 of 14 absent -> NULL; nullable, no default),
+  // docs/docs/findings/M2-tenancy-people-1201/isset-user-utility-company-id.json.
+  ["User.utilityCompanyId", "null"],
   ["FinancialPayment.fromSecurityDeposit", "false"],
   ["Invoice.isUtilityOnly", "false"],
   // notTrue needs a null arm here, and that arm ALSO selects an explicit null, which MongoDB's

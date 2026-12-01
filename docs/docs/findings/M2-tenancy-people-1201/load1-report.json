@@ -1,0 +1,103 @@
+{
+  "source": {
+    "mongoUrl": "mongodb://127.0.0.1:27341/m2_tenancy_src?replicaSet=m2ten",
+    "database": "m2_tenancy_src",
+    "takenAt": "2026-12-01T16:38:39.518Z"
+  },
+  "mongoSide": {
+    "database": "m2_tenancy_mongo",
+    "counts": {
+      "Company": 1,
+      "User": 14,
+      "Address": 1,
+      "Person": 8,
+      "Building": 4,
+      "UnitType": 4,
+      "Facility": 0,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "ManagementMandate": 54,
+      "UnitFeeSettings": 41,
+      "RentalProfile": 48,
+      "RentalUnit": 22,
+      "PmBuildingAttachment": 2,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "Invoice": 93,
+      "FinancialPayment": 90,
+      "OwnerLedgerTransaction": 178,
+      "Document": 3
+    }
+  },
+  "postgresSide": {
+    "database": "m2_tenancy_pg",
+    "counts": {
+      "Company": 1,
+      "User": 14,
+      "Address": 1,
+      "Person": 8,
+      "Building": 4,
+      "UnitType": 4,
+      "Facility": 0,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "ManagementMandate": 54,
+      "UnitFeeSettings": 41,
+      "RentalProfile": 48,
+      "RentalUnit": 22,
+      "PmBuildingAttachment": 2,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "Invoice": 93,
+      "FinancialPayment": 90,
+      "OwnerLedgerTransaction": 178,
+      "Document": 3
+    }
+  },
+  "nulledForeignKeys": [
+    {
+      "model": "Building",
+      "field": "propertyId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    },
+    {
+      "model": "Company",
+      "field": "currentMembershipId",
+      "targetModel": "CompanyMembership",
+      "rows": 1
+    },
+    {
+      "model": "Company",
+      "field": "currentPlanId",
+      "targetModel": "SubscriptionPlan",
+      "rows": 1
+    },
+    {
+      "model": "Unit",
+      "field": "propertyId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 6
+    }
+  ],
+  "idMapSha256": "b3c0a7585667e81df7267ba73c108fc8ab7a5816dc77c10c50e81b0b0dd0cc8b",
+  "idMapRows": 1164,
+  "embeddedIds": [],
+  "polymorphicIds": [
+    {
+      "column": "OwnerLedgerTransaction.referenceId",
+      "translated": 168,
+      "carriedUnchanged": 4
+    }
+  ]
+}

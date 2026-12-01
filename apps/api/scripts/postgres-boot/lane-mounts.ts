@@ -34,6 +34,11 @@
  *                      file's own order. `authenticate` is replaced by the header middleware exactly
  *                      as for every other lane. The router's WRITE registrations are mounted too
  *                      (it is imported whole); the comparator issues GETs only and enumerates GETs.
+ *   m2-tenancy-people - M2 lane `m2-tenancy-people` (ticket 46): 19 read routes of admin/ and
+ *                      manager/ unit-assignments, tenants/:tenantId/documents, unit-types and
+ *                      facilities, and admin/ users, tenants, tenants/:tenantId/leases and persons,
+ *                      the application's own routers imported whole. Five of the ticket's 24 (manager
+ *                      reads MongoDB itself answers 500) are NOT mounted; the lane's block says why.
  *
  * WHAT IS HARNESS IN THE m2-core-manager LANE, declared here rather than left to be discovered:
  *
@@ -128,6 +133,16 @@ import {
   listTenantLeaseSchedules,
 } from "@/controller/tenant/TenantPortalController";
 
+// ---- m2-tenancy-people -----------------------------------------------------------------------
+import companyUsersRoutes from "@/routes/admin/user/CompanyUsers.Routes";
+import leaseUnderTenantRoutes from "@/routes/admin/lease/LeaseUnderTenant.Routes";
+import tenantDocumentsRoutes from "@/routes/admin/tenant/TenantDocuments.Routes";
+import facilityCompanyRoutes from "@/routes/admin/facility/FacilityCompany.Routes";
+import unitTypeCompanyRoutes from "@/routes/admin/unit-type/UnitTypeCompany.Routes";
+import personRoutes from "@/routes/admin/person/Person.Routes";
+import tenantRoutes from "@/routes/admin/tenant/Tenant.Routes";
+import unitAssignmentListRoutes from "@/routes/admin/owner/UnitAssignment.Routes";
+
 // ---- m2-utility-billing ----------------------------------------------------------------------
 import utilityCompanyRoutes from "@/routes/admin/utility/UtilityCompany.Routes";
 import bulkUtilityBillRoutes from "@/routes/admin/utility/BulkUtilityBill.Routes";
@@ -142,7 +157,7 @@ import {
 } from "@/controller/utility/UtilityBillReminderController";
 import { getTenantUtilityBill, listTenantUtilityBills } from "@/controller/tenant/TenantPortalController";
 
-export const LANES = ["m1c", "m2-core-manager", "m2-settings", "m2-associations", "m2-associations-seed", "m2-inventory", "m2-leases", "m2-utility-billing"] as const;
+export const LANES = ["m1c", "m2-core-manager", "m2-settings", "m2-associations", "m2-associations-seed", "m2-inventory", "m2-leases", "m2-tenancy-people", "m2-utility-billing"] as const;
 export type Lane = (typeof LANES)[number];
 
 export function mountLane(app: Express, lane: string): void {
@@ -335,6 +350,61 @@ export function mountLane(app: Express, lane: string): void {
     tenant.get("/leases/:leaseId/schedules", listTenantLeaseSchedules);
     tenant.get("/leases/:leaseId/payments", listTenantLeasePayments);
     app.use("/api/v1/tenant", tenant);
+    return;
+  }
+
+  if (lane === "m2-tenancy-people") {
+    /*
+     * M2 lane `m2-tenancy-people` (ticket 46): 19 of the ticket's 24 read routes are mounted.
+     *
+     * admin: src/routes/admin/index.ts:100-108 then :158, :165-177 and :256 - (authenticate: harness),
+     * requireWritableCompany, authorize(ADMIN), then the mounts in that file's own order, each with the
+     * requirePmForWrites that file puts in front of it (a pass-through for a GET, mounted so the chain
+     * is the application's). The routers are imported whole; each registers exactly this lane's GETs
+     * and its own writes (the comparator issues GETs only and enumerates GETs).
+     *
+     * STATUS-LITERAL SITES, MOUNTED AS-IS (review of PR #24, adopted): Tenant.Routes.ts (admin GET
+     * /tenants, GET /tenants/:tenantId) and UnitAssignment.Routes.ts (GET /unit-assignments, admin and
+     * manager) answer the Occupancy question with `LeaseStatus.ACTIVE` (TenantController.ts:70, :435;
+     * UnitAssignmentController.ts:270, :433) where Occupancy is ACTIVE + RENEWED. That literal IS today's
+     * behaviour and Phase 1 ports faithfully; the predicate is ticket 43's. The fixture holds no RENEWED
+     * lease, so a pass here says nothing about the predicate.
+     */
+    const admin = Router();
+    admin.use(requireWritableCompany);
+    admin.use(authorize(UserRole.ADMIN));
+    admin.use("/users", companyUsersRoutes);
+    admin.use("/unit-assignments", requirePmForWrites("/unit-assignments"), unitAssignmentListRoutes);
+    admin.use("/tenants/:tenantId/leases", requirePmForWrites("/tenants/:tenantId/leases"), leaseUnderTenantRoutes);
+    admin.use("/tenants/:tenantId/documents", requirePmForWrites("/tenants/:tenantId/documents"), tenantDocumentsRoutes);
+    admin.use("/tenants", requirePmForWrites("/tenants"), tenantRoutes);
+    admin.use("/facilities", facilityCompanyRoutes);
+    admin.use("/unit-types", unitTypeCompanyRoutes);
+    admin.use("/persons", personRoutes);
+    app.use("/api/v1/admin", admin);
+
+    /*
+     * manager: Manager.Routes.ts:57-60 then :75, :80, :88-89 - the same routers, under the manager scope.
+     *
+     * NOT MOUNTED, and therefore UNREACHED (5): manager GET /users, /users/:userId, /tenants,
+     * /tenants/:tenantId and /tenants/:tenantId/leases. THE OLD SYSTEM ITSELF ANSWERS 500 on every one:
+     * Prisma 6.12's MongoDB connector fails any `OR` that combines `some` and `none` on one relation
+     * ("The argument to $size must be an array, but was of type: missing", MongoDB 8.2.5), and
+     * managerVisibleUsersWhere and managerTenantVisibleWhere / denyIfManagerTenantDenied
+     * (utils/manager-scope.ts) are exactly that shape. PostgreSQL answers them. Matching the old system
+     * would mean making PostgreSQL fail, and repairing MongoDB changes the old system's answer; either is
+     * a product decision, awaiting the owner (issue #25). Evidence:
+     * docs/docs/findings/M2-tenancy-people-1201/mongo-500-evidence/probe-application-filters.txt.
+     */
+    const manager = Router();
+    manager.use(requireWritableCompany);
+    manager.use(checkRole([UserRole.MANAGER]));
+    manager.use(requireManagerScope);
+    manager.use("/unit-assignments", unitAssignmentListRoutes);
+    manager.use("/tenants/:tenantId/documents", tenantDocumentsRoutes);
+    manager.use("/facilities", facilityCompanyRoutes);
+    manager.use("/unit-types", unitTypeCompanyRoutes);
+    app.use("/api/v1/manager", manager);
     return;
   }
 

@@ -1,0 +1,2844 @@
+{
+  "verdict": "PASS",
+  "takenAt": "2026-12-01T15:58:30.694Z",
+  "lane": "m2-tenancy-people",
+  "sides": {
+    "mongo": {
+      "provider": "mongodb",
+      "serverVersion": "MongoDB 8.2.5",
+      "database": "m2_tenancy_mongo",
+      "endpoint": "127.0.0.1:27341",
+      "probe": "$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"
+    },
+    "postgres": {
+      "provider": "postgresql",
+      "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "database": "m2_tenancy_pg",
+      "endpoint": "port 5432",
+      "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"
+    }
+  },
+  "startingPoint": {
+    "mongo": {
+      "Company": 1,
+      "User": 14,
+      "Address": 1,
+      "Person": 8,
+      "Building": 4,
+      "UnitType": 4,
+      "Facility": 0,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "ManagementMandate": 54,
+      "UnitFeeSettings": 41,
+      "RentalProfile": 48,
+      "RentalUnit": 22,
+      "PmBuildingAttachment": 2,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "Invoice": 93,
+      "FinancialPayment": 90,
+      "OwnerLedgerTransaction": 178,
+      "Document": 3
+    },
+    "postgres": {
+      "Company": 1,
+      "User": 14,
+      "Address": 1,
+      "Person": 8,
+      "Building": 4,
+      "UnitType": 4,
+      "Facility": 0,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "ManagementMandate": 54,
+      "UnitFeeSettings": 41,
+      "RentalProfile": 48,
+      "RentalUnit": 22,
+      "PmBuildingAttachment": 2,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "Invoice": 93,
+      "FinancialPayment": 90,
+      "OwnerLedgerTransaction": 178,
+      "Document": 3
+    }
+  },
+  "routeTable": {
+    "registrations": 42,
+    "readRoutes": [
+      "/api/v1/admin/facilities",
+      "/api/v1/admin/facilities/:facilityId",
+      "/api/v1/admin/persons",
+      "/api/v1/admin/persons/:personId",
+      "/api/v1/admin/tenants/:tenantId/documents",
+      "/api/v1/admin/tenants/:tenantId/leases",
+      "/api/v1/admin/unit-types",
+      "/api/v1/admin/unit-types/:unitTypeId",
+      "/api/v1/admin/users",
+      "/api/v1/admin/users/:userId",
+      "/api/v1/manager/facilities",
+      "/api/v1/manager/facilities/:facilityId",
+      "/api/v1/manager/tenants/:tenantId/documents",
+      "/api/v1/manager/unit-types",
+      "/api/v1/manager/unit-types/:unitTypeId"
+    ]
+  },
+  "coverage": {
+    "ok": true,
+    "unplanned": [],
+    "foreign": [],
+    "comparisons": 189
+  },
+  "idResolution": {
+    "how": "the PostgreSQL row's legacy_id, read back from the database by this harness. Ticket 17's no-application-lookup check exempts this path by name: the comparator is declared harness (Lane 2's ruling, 25 November 2026).",
+    "rows": 1164,
+    "nullLegacyIds": 0
+  },
+  "money": {
+    "comparedExactly": true,
+    "epsilonUsed": false,
+    "pointers": {
+      "/data/[]/monthlyRent": "Unit.monthlyRent — MONEY (MONEY-VERDICTS.md)",
+      "/data/monthlyRent": "Unit.monthlyRent — MONEY",
+      "/data/[]/annualRent": "Unit.annualRent — MONEY",
+      "/data/annualRent": "Unit.annualRent — MONEY",
+      "/data/[]/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/[]/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80: 'called a rate; it is a money amount per period, not a price per unit of measure')",
+      "/data/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80)",
+      "/data/[]/rentAmount": "Lease.rentAmount - MONEY (tenant's leases)",
+      "/data/[]/securityDeposit": "Lease.securityDeposit - MONEY (tenant's leases)",
+      "/data/[]/discountAmount": "Lease.discountAmount - MONEY (tenant's leases)",
+      "/data/[]/depositDeductionCleaning": "Lease.depositDeductionCleaning - MONEY (tenant's leases)",
+      "/data/[]/depositDeductionDamages": "Lease.depositDeductionDamages - MONEY (tenant's leases)",
+      "/data/[]/depositDeductionUnpaidRent": "Lease.depositDeductionUnpaidRent - MONEY (tenant's leases)",
+      "/data/[]/depositDeductionOther": "Lease.depositDeductionOther - MONEY (tenant's leases)",
+      "/data/[]/refundAmount": "Lease.refundAmount - MONEY (tenant's leases)"
+    }
+  },
+  "differences": [
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593acb73743928a01f59 | /data/0/legacyId",
+      "contentSha": "aad1e0cd9ad66b853872d8bc727a527d08b66963476bb8538389a29ccc95cd17",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593acb73743928a01f5a"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593acb73743928a01f6a | /data/0/legacyId",
+      "contentSha": "1a4a9a288d9f2ef49c62c30101be895cbc8038ebc6aa6040d89bd367dcae1dad",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593acb73743928a01f6b"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593acb73743928a01f7b | /data/0/legacyId",
+      "contentSha": "d7a97b7c8a09b3add5fee26e47cd04693e7541e3a5f41519b18b30bf0938c85b",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593acb73743928a01f7c"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593acb73743928a01f8b | /data/0/legacyId",
+      "contentSha": "3e5b51582228a09c15b380c633970c8e7d466442602157ed9574a8fcbc92b687",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593acb73743928a01f8c"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593acb73743928a01f9b | /data/0/legacyId",
+      "contentSha": "5160a430f75d62b011dda95248032d01a87fd0f49f96e2f7ddaafbaa45010553",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b032538616ad62493fb7877"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593acb73743928a01f9b | /data/1/legacyId",
+      "contentSha": "4f3d5466241f888c3920095afda47759ec237247a4826a0329531b79cb105284",
+      "pointer": "/data/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593acb73743928a01f9c"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593acb73743928a01fab | /data/0/legacyId",
+      "contentSha": "2daa0fee002fd1bbed7a045e2cf1c2abf3d71ac40b09e1d8d33b7ac6f284f995",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593acb73743928a01fac"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593acb73743928a01fbb | /data/0/legacyId",
+      "contentSha": "6e7b9032af09d38969b486c2ff9571ddd3385874cecdfb8a1dffff4d43f541d2",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593acb73743928a01fbc"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593acb73743928a01fcb | /data/0/legacyId",
+      "contentSha": "86c2bde5e2e7083c7accd3ac772dd2030d4220b4a77c4f754208a0ff1bc7ec25",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593bcb73743928a01fcc"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a01fdb | /data/0/legacyId",
+      "contentSha": "31f96034ce4956d5868ab913605475a1e04e95a93ddc0420dbdb4187770bf8ae",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593bcb73743928a01fdc"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a01feb | /data/0/legacyId",
+      "contentSha": "dd7c42aaf95ce00cf4eebf4e2078774aaa5c6f5f299b312a11661c474b8a7379",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593bcb73743928a01fec"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a01ffb | /data/0/legacyId",
+      "contentSha": "9720b4f186f7ad6de7c193616db7708f2216bd9471e1f630189bc08f25ad41f0",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593bcb73743928a01ffc"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a0200b | /data/0/legacyId",
+      "contentSha": "aa73fb67568422d3c65348e4c02e98c2aea9013423a242ddfbbe38165639d1a5",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593bcb73743928a0200c"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a0201b | /data/0/legacyId",
+      "contentSha": "3c26c54cd6d11c6bca0bc50db48c34f7474597b0c07de8db1515ddb5b74295cb",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593bcb73743928a0201c"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a0202b | /data/0/legacyId",
+      "contentSha": "0aca5db048e00c7035f8256612db116ac3301ade92925ea44d4ba133760b5c17",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593bcb73743928a0202c"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a0203b | /data/0/legacyId",
+      "contentSha": "e315f826679644a25f310f08e1d2d37474a9cf76ad7a03ca6865c1b83f6b7181",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593bcb73743928a0203c"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a0204b | /data/0/legacyId",
+      "contentSha": "b6d48645e171548fea8539897cfade12f9be7397b9f22128d78a88bb4b2b96cc",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593bcb73743928a0204c"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a0205b | /data/0/legacyId",
+      "contentSha": "8addb6fccc9e2cf0af8d8790cc81b4994f4841d8b06f62bfd5a800144789e72b",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593bcb73743928a0205c"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a0206b | /data/0/legacyId",
+      "contentSha": "6550dd4a52de82fd50902877c531946779aa2ec75186cd293157765a031322b3",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593bcb73743928a0206c"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a0207b | /data/0/legacyId",
+      "contentSha": "cc4da9ef694d6c895b70fa2ec8a9171791725e26a19c211c6b10289890a56bfa",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593ccb73743928a0207c"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a0208b | /data/0/legacyId",
+      "contentSha": "39ef6143361142a74ac2ea49121aaccce22627423f22746bc4470d1fc13f8099",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593ccb73743928a0208c"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a0209b | /data/0/legacyId",
+      "contentSha": "99408b93b2d4a340a290ff8a566c58e96fde1e5cc9eb3769f8c56d629b20caca",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593ccb73743928a0209c"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a020ab | /data/0/legacyId",
+      "contentSha": "d074859eb973cac408fb9fbe4487c3d914e4cba5dcd8a5fd3faf578db7ebcb0c",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593ccb73743928a020ac"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a020bb | /data/0/legacyId",
+      "contentSha": "409727a6258ad4a6f79bb0bb52d6612faf76c662cd2a7513e4948630fded7018",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593ccb73743928a020bc"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a020cb | /data/0/legacyId",
+      "contentSha": "9fd9daf61590de71279ae81f80e0fae7ecb583c4fffaf37132f3f9c6b2890a73",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593ccb73743928a020cc"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a020db | /data/0/legacyId",
+      "contentSha": "a3a0a6ba9277f6dfa6619c06c3c39e5b39b55733985b6c7e7f98c8b3b1a41848",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593ccb73743928a020dc"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a020eb | /data/0/legacyId",
+      "contentSha": "0afcb6bdb2e4cfcd93aa953e0e441632540418770d85725e56936e3c5a5a27e9",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593ccb73743928a020ec"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a020fb | /data/0/legacyId",
+      "contentSha": "c8a06a24d6c5db9e930b6bb67b2156af1adefa59a36bc439a39907b97e159550",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593ccb73743928a020fc"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a0210b | /data/0/legacyId",
+      "contentSha": "fcd9a6dd9af7f9f0c5fcb5d9e7bac14da224fcd9774107fab792675f1c2fdf55",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd593ccb73743928a0210c"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd594bcb73743928a02375 | /data/0/legacyId",
+      "contentSha": "6c415a33e2f982da12cb8da0f5edf19990e79404b41bf12af2178b09f98ca6aa",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd594bcb73743928a02376"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd594bcb73743928a02385 | /data/0/legacyId",
+      "contentSha": "96e8ce3d0ecd4183668d6698fa0e9e520101d4de1006c150f2b9fbdf0277eda8",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd594ccb73743928a02386"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd594ccb73743928a02395 | /data/0/legacyId",
+      "contentSha": "2f7b9712e6654259dcf00d9cb0e5e1a2e3320b8ac89248c8795ee1b08b0321a0",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd594ccb73743928a02396"
+    },
+    {
+      "key": "GET /api/v1/admin/tenants/:tenantId/leases | admin ahmed@gmail.com: leases of tenant 6afd594ccb73743928a023a5 | /data/0/legacyId",
+      "contentSha": "e571bed2034e10d56d86c6ca22f4ebe34c26edc0e9163548c768f3e33dd35b61",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd594ccb73743928a023a6"
+    },
+    {
+      "key": "GET /api/v1/admin/unit-types | admin ahmed@gmail.com: unit types | /data/0/legacyId",
+      "contentSha": "6c6e9fc0dd9929ef6ac48381cbcffd6918f32025b569fa85866e99b63d5b474f",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2a"
+    },
+    {
+      "key": "GET /api/v1/admin/unit-types | admin ahmed@gmail.com: unit types | /data/1/legacyId",
+      "contentSha": "c8f2cb2750e947b7a0acbf4c3ef1c1f1427c30d87e36ab0a09083d38ce71aa30",
+      "pointer": "/data/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2b"
+    },
+    {
+      "key": "GET /api/v1/admin/unit-types | admin ahmed@gmail.com: unit types | /data/2/legacyId",
+      "contentSha": "2d8d9b8aa01a620228bbfe1810945b62ca71211b2f0a61ded3a14789931efbc0",
+      "pointer": "/data/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2c"
+    },
+    {
+      "key": "GET /api/v1/admin/unit-types | admin ahmed@gmail.com: unit types | /data/3/legacyId",
+      "contentSha": "9ab9851da98ed18e63383ab594316e51b4ae085e3be11395e6a5838245f69b9d",
+      "pointer": "/data/3/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2d"
+    },
+    {
+      "key": "GET /api/v1/admin/unit-types | admin ahmed@gmail.com: unit types active only | /data/0/legacyId",
+      "contentSha": "6c6e9fc0dd9929ef6ac48381cbcffd6918f32025b569fa85866e99b63d5b474f",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2a"
+    },
+    {
+      "key": "GET /api/v1/admin/unit-types | admin ahmed@gmail.com: unit types active only | /data/1/legacyId",
+      "contentSha": "c8f2cb2750e947b7a0acbf4c3ef1c1f1427c30d87e36ab0a09083d38ce71aa30",
+      "pointer": "/data/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2b"
+    },
+    {
+      "key": "GET /api/v1/admin/unit-types | admin ahmed@gmail.com: unit types active only | /data/2/legacyId",
+      "contentSha": "2d8d9b8aa01a620228bbfe1810945b62ca71211b2f0a61ded3a14789931efbc0",
+      "pointer": "/data/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2c"
+    },
+    {
+      "key": "GET /api/v1/admin/unit-types | admin ahmed@gmail.com: unit types active only | /data/3/legacyId",
+      "contentSha": "9ab9851da98ed18e63383ab594316e51b4ae085e3be11395e6a5838245f69b9d",
+      "pointer": "/data/3/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2d"
+    },
+    {
+      "key": "GET /api/v1/admin/unit-types | admin ahmed@gmail.com: unit types page 2 limit 2 | /data/0/legacyId",
+      "contentSha": "2d8d9b8aa01a620228bbfe1810945b62ca71211b2f0a61ded3a14789931efbc0",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2c"
+    },
+    {
+      "key": "GET /api/v1/admin/unit-types | admin ahmed@gmail.com: unit types page 2 limit 2 | /data/1/legacyId",
+      "contentSha": "9ab9851da98ed18e63383ab594316e51b4ae085e3be11395e6a5838245f69b9d",
+      "pointer": "/data/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2d"
+    },
+    {
+      "key": "GET /api/v1/admin/unit-types/:unitTypeId | admin ahmed@gmail.com: unit type 2+1 | /data/legacyId",
+      "contentSha": "6c6e9fc0dd9929ef6ac48381cbcffd6918f32025b569fa85866e99b63d5b474f",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2a"
+    },
+    {
+      "key": "GET /api/v1/admin/unit-types/:unitTypeId | admin ahmed@gmail.com: unit type 3+1 | /data/legacyId",
+      "contentSha": "c8f2cb2750e947b7a0acbf4c3ef1c1f1427c30d87e36ab0a09083d38ce71aa30",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2b"
+    },
+    {
+      "key": "GET /api/v1/admin/unit-types/:unitTypeId | admin ahmed@gmail.com: unit type 4+1 | /data/legacyId",
+      "contentSha": "2d8d9b8aa01a620228bbfe1810945b62ca71211b2f0a61ded3a14789931efbc0",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2c"
+    },
+    {
+      "key": "GET /api/v1/admin/unit-types/:unitTypeId | admin ahmed@gmail.com: unit type Shop | /data/legacyId",
+      "contentSha": "9ab9851da98ed18e63383ab594316e51b4ae085e3be11395e6a5838245f69b9d",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2d"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types | manager hassan.manager@hamarhomes.test (2 building(s)): unit types | /data/0/legacyId",
+      "contentSha": "6c6e9fc0dd9929ef6ac48381cbcffd6918f32025b569fa85866e99b63d5b474f",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2a"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types | manager hassan.manager@hamarhomes.test (2 building(s)): unit types | /data/1/legacyId",
+      "contentSha": "c8f2cb2750e947b7a0acbf4c3ef1c1f1427c30d87e36ab0a09083d38ce71aa30",
+      "pointer": "/data/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2b"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types | manager hassan.manager@hamarhomes.test (2 building(s)): unit types | /data/2/legacyId",
+      "contentSha": "2d8d9b8aa01a620228bbfe1810945b62ca71211b2f0a61ded3a14789931efbc0",
+      "pointer": "/data/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2c"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types | manager hassan.manager@hamarhomes.test (2 building(s)): unit types | /data/3/legacyId",
+      "contentSha": "9ab9851da98ed18e63383ab594316e51b4ae085e3be11395e6a5838245f69b9d",
+      "pointer": "/data/3/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2d"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types | manager hassan.manager@hamarhomes.test (2 building(s)): unit types active only | /data/0/legacyId",
+      "contentSha": "6c6e9fc0dd9929ef6ac48381cbcffd6918f32025b569fa85866e99b63d5b474f",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2a"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types | manager hassan.manager@hamarhomes.test (2 building(s)): unit types active only | /data/1/legacyId",
+      "contentSha": "c8f2cb2750e947b7a0acbf4c3ef1c1f1427c30d87e36ab0a09083d38ce71aa30",
+      "pointer": "/data/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2b"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types | manager hassan.manager@hamarhomes.test (2 building(s)): unit types active only | /data/2/legacyId",
+      "contentSha": "2d8d9b8aa01a620228bbfe1810945b62ca71211b2f0a61ded3a14789931efbc0",
+      "pointer": "/data/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2c"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types | manager hassan.manager@hamarhomes.test (2 building(s)): unit types active only | /data/3/legacyId",
+      "contentSha": "9ab9851da98ed18e63383ab594316e51b4ae085e3be11395e6a5838245f69b9d",
+      "pointer": "/data/3/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2d"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types | manager hassan.manager@hamarhomes.test (2 building(s)): unit types page 2 limit 2 | /data/0/legacyId",
+      "contentSha": "2d8d9b8aa01a620228bbfe1810945b62ca71211b2f0a61ded3a14789931efbc0",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2c"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types | manager hassan.manager@hamarhomes.test (2 building(s)): unit types page 2 limit 2 | /data/1/legacyId",
+      "contentSha": "9ab9851da98ed18e63383ab594316e51b4ae085e3be11395e6a5838245f69b9d",
+      "pointer": "/data/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2d"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types/:unitTypeId | manager hassan.manager@hamarhomes.test (2 building(s)): unit type 2+1 | /data/legacyId",
+      "contentSha": "6c6e9fc0dd9929ef6ac48381cbcffd6918f32025b569fa85866e99b63d5b474f",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2a"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types/:unitTypeId | manager hassan.manager@hamarhomes.test (2 building(s)): unit type 3+1 | /data/legacyId",
+      "contentSha": "c8f2cb2750e947b7a0acbf4c3ef1c1f1427c30d87e36ab0a09083d38ce71aa30",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2b"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types/:unitTypeId | manager hassan.manager@hamarhomes.test (2 building(s)): unit type 4+1 | /data/legacyId",
+      "contentSha": "2d8d9b8aa01a620228bbfe1810945b62ca71211b2f0a61ded3a14789931efbc0",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2c"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types/:unitTypeId | manager hassan.manager@hamarhomes.test (2 building(s)): unit type Shop | /data/legacyId",
+      "contentSha": "9ab9851da98ed18e63383ab594316e51b4ae085e3be11395e6a5838245f69b9d",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2d"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types | manager sahra.manager@hamarhomes.test (1 building(s)): unit types | /data/0/legacyId",
+      "contentSha": "6c6e9fc0dd9929ef6ac48381cbcffd6918f32025b569fa85866e99b63d5b474f",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2a"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types | manager sahra.manager@hamarhomes.test (1 building(s)): unit types | /data/1/legacyId",
+      "contentSha": "c8f2cb2750e947b7a0acbf4c3ef1c1f1427c30d87e36ab0a09083d38ce71aa30",
+      "pointer": "/data/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2b"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types | manager sahra.manager@hamarhomes.test (1 building(s)): unit types | /data/2/legacyId",
+      "contentSha": "2d8d9b8aa01a620228bbfe1810945b62ca71211b2f0a61ded3a14789931efbc0",
+      "pointer": "/data/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2c"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types | manager sahra.manager@hamarhomes.test (1 building(s)): unit types | /data/3/legacyId",
+      "contentSha": "9ab9851da98ed18e63383ab594316e51b4ae085e3be11395e6a5838245f69b9d",
+      "pointer": "/data/3/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2d"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types | manager sahra.manager@hamarhomes.test (1 building(s)): unit types active only | /data/0/legacyId",
+      "contentSha": "6c6e9fc0dd9929ef6ac48381cbcffd6918f32025b569fa85866e99b63d5b474f",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2a"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types | manager sahra.manager@hamarhomes.test (1 building(s)): unit types active only | /data/1/legacyId",
+      "contentSha": "c8f2cb2750e947b7a0acbf4c3ef1c1f1427c30d87e36ab0a09083d38ce71aa30",
+      "pointer": "/data/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2b"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types | manager sahra.manager@hamarhomes.test (1 building(s)): unit types active only | /data/2/legacyId",
+      "contentSha": "2d8d9b8aa01a620228bbfe1810945b62ca71211b2f0a61ded3a14789931efbc0",
+      "pointer": "/data/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2c"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types | manager sahra.manager@hamarhomes.test (1 building(s)): unit types active only | /data/3/legacyId",
+      "contentSha": "9ab9851da98ed18e63383ab594316e51b4ae085e3be11395e6a5838245f69b9d",
+      "pointer": "/data/3/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2d"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types | manager sahra.manager@hamarhomes.test (1 building(s)): unit types page 2 limit 2 | /data/0/legacyId",
+      "contentSha": "2d8d9b8aa01a620228bbfe1810945b62ca71211b2f0a61ded3a14789931efbc0",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2c"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types | manager sahra.manager@hamarhomes.test (1 building(s)): unit types page 2 limit 2 | /data/1/legacyId",
+      "contentSha": "9ab9851da98ed18e63383ab594316e51b4ae085e3be11395e6a5838245f69b9d",
+      "pointer": "/data/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2d"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types/:unitTypeId | manager sahra.manager@hamarhomes.test (1 building(s)): unit type 2+1 | /data/legacyId",
+      "contentSha": "6c6e9fc0dd9929ef6ac48381cbcffd6918f32025b569fa85866e99b63d5b474f",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2a"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types/:unitTypeId | manager sahra.manager@hamarhomes.test (1 building(s)): unit type 3+1 | /data/legacyId",
+      "contentSha": "c8f2cb2750e947b7a0acbf4c3ef1c1f1427c30d87e36ab0a09083d38ce71aa30",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2b"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types/:unitTypeId | manager sahra.manager@hamarhomes.test (1 building(s)): unit type 4+1 | /data/legacyId",
+      "contentSha": "2d8d9b8aa01a620228bbfe1810945b62ca71211b2f0a61ded3a14789931efbc0",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2c"
+    },
+    {
+      "key": "GET /api/v1/manager/unit-types/:unitTypeId | manager sahra.manager@hamarhomes.test (1 building(s)): unit type Shop | /data/legacyId",
+      "contentSha": "9ab9851da98ed18e63383ab594316e51b4ae085e3be11395e6a5838245f69b9d",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6afd5936cb73743928a01e2d"
+    }
+  ],
+  "judgement": {
+    "unexpected": [],
+    "stale": [],
+    "changed": [],
+    "unhashed": [],
+    "classesChanged": [],
+    "classesStale": [],
+    "classesDeclared": {
+      "GET /api/v1/admin/tenants/:tenantId/leases /data/[]/legacyId": {
+        "members": 33,
+        "reason": "THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map(\"legacy_id\")` is on every model of schema.postgres.prisma (ADR-055: the ObjectId the row had in MongoDB). Two handler families return whole records: UnitTypeCompanyController listCompanyUnitTypes/getCompanyUnitTypeById (findMany/findFirst with no `select` on UnitType) and LeaseController listLeasesForTenant (findMany on Lease with an `include`, so the Lease row is whole) - so the new column appears on UnitType and Lease rows, and the MongoDB side has no such field at all. The users and persons reads `select` their fields and do NOT carry it. THIS IS m2-leases' and m2-core-manager's FINDING CONFIRMED ON TWO MORE ROUTERS. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (src/lib/prisma-client-options.ts): the MongoDB schema has no such field and a shared global omit naming it makes the MongoDB client refuse to construct; the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. The content is pinned per record (membersSha): each value IS the MongoDB _id of the record it sits on. NEEDS A REVIEWER."
+      },
+      "GET /api/v1/admin/unit-types /data/[]/legacyId": {
+        "members": 10,
+        "reason": "THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map(\"legacy_id\")` is on every model of schema.postgres.prisma (ADR-055: the ObjectId the row had in MongoDB). Two handler families return whole records: UnitTypeCompanyController listCompanyUnitTypes/getCompanyUnitTypeById (findMany/findFirst with no `select` on UnitType) and LeaseController listLeasesForTenant (findMany on Lease with an `include`, so the Lease row is whole) - so the new column appears on UnitType and Lease rows, and the MongoDB side has no such field at all. The users and persons reads `select` their fields and do NOT carry it. THIS IS m2-leases' and m2-core-manager's FINDING CONFIRMED ON TWO MORE ROUTERS. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (src/lib/prisma-client-options.ts): the MongoDB schema has no such field and a shared global omit naming it makes the MongoDB client refuse to construct; the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. The content is pinned per record (membersSha): each value IS the MongoDB _id of the record it sits on. NEEDS A REVIEWER."
+      },
+      "GET /api/v1/admin/unit-types/:unitTypeId /data/legacyId": {
+        "members": 4,
+        "reason": "THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map(\"legacy_id\")` is on every model of schema.postgres.prisma (ADR-055: the ObjectId the row had in MongoDB). Two handler families return whole records: UnitTypeCompanyController listCompanyUnitTypes/getCompanyUnitTypeById (findMany/findFirst with no `select` on UnitType) and LeaseController listLeasesForTenant (findMany on Lease with an `include`, so the Lease row is whole) - so the new column appears on UnitType and Lease rows, and the MongoDB side has no such field at all. The users and persons reads `select` their fields and do NOT carry it. THIS IS m2-leases' and m2-core-manager's FINDING CONFIRMED ON TWO MORE ROUTERS. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (src/lib/prisma-client-options.ts): the MongoDB schema has no such field and a shared global omit naming it makes the MongoDB client refuse to construct; the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. The content is pinned per record (membersSha): each value IS the MongoDB _id of the record it sits on. NEEDS A REVIEWER."
+      },
+      "GET /api/v1/manager/unit-types /data/[]/legacyId": {
+        "members": 20,
+        "reason": "THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map(\"legacy_id\")` is on every model of schema.postgres.prisma (ADR-055: the ObjectId the row had in MongoDB). Two handler families return whole records: UnitTypeCompanyController listCompanyUnitTypes/getCompanyUnitTypeById (findMany/findFirst with no `select` on UnitType) and LeaseController listLeasesForTenant (findMany on Lease with an `include`, so the Lease row is whole) - so the new column appears on UnitType and Lease rows, and the MongoDB side has no such field at all. The users and persons reads `select` their fields and do NOT carry it. THIS IS m2-leases' and m2-core-manager's FINDING CONFIRMED ON TWO MORE ROUTERS. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (src/lib/prisma-client-options.ts): the MongoDB schema has no such field and a shared global omit naming it makes the MongoDB client refuse to construct; the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. The content is pinned per record (membersSha): each value IS the MongoDB _id of the record it sits on. NEEDS A REVIEWER."
+      },
+      "GET /api/v1/manager/unit-types/:unitTypeId /data/legacyId": {
+        "members": 8,
+        "reason": "THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map(\"legacy_id\")` is on every model of schema.postgres.prisma (ADR-055: the ObjectId the row had in MongoDB). Two handler families return whole records: UnitTypeCompanyController listCompanyUnitTypes/getCompanyUnitTypeById (findMany/findFirst with no `select` on UnitType) and LeaseController listLeasesForTenant (findMany on Lease with an `include`, so the Lease row is whole) - so the new column appears on UnitType and Lease rows, and the MongoDB side has no such field at all. The users and persons reads `select` their fields and do NOT carry it. THIS IS m2-leases' and m2-core-manager's FINDING CONFIRMED ON TWO MORE ROUTERS. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (src/lib/prisma-client-options.ts): the MongoDB schema has no such field and a shared global omit naming it makes the MongoDB client refuse to construct; the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. The content is pinned per record (membersSha): each value IS the MongoDB _id of the record it sits on. NEEDS A REVIEWER."
+      }
+    }
+  },
+  "staleNormalisationRules": [],
+  "perRequest": [
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593acb73743928a01f59",
+      "left": "/api/v1/admin/tenants/6afd593acb73743928a01f59/leases",
+      "right": "/api/v1/admin/tenants/c98vmsj5sc1pz38sy0p9iqlev/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593acb73743928a01f59",
+      "left": "/api/v1/admin/tenants/6afd593acb73743928a01f59/documents",
+      "right": "/api/v1/admin/tenants/c98vmsj5sc1pz38sy0p9iqlev/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593acb73743928a01f6a",
+      "left": "/api/v1/admin/tenants/6afd593acb73743928a01f6a/leases",
+      "right": "/api/v1/admin/tenants/ct00882jivn5zagv2j79vgmys/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593acb73743928a01f6a",
+      "left": "/api/v1/admin/tenants/6afd593acb73743928a01f6a/documents",
+      "right": "/api/v1/admin/tenants/ct00882jivn5zagv2j79vgmys/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593acb73743928a01f7b",
+      "left": "/api/v1/admin/tenants/6afd593acb73743928a01f7b/leases",
+      "right": "/api/v1/admin/tenants/chn8l7yie43u4by2nd8c8w9nh/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593acb73743928a01f7b",
+      "left": "/api/v1/admin/tenants/6afd593acb73743928a01f7b/documents",
+      "right": "/api/v1/admin/tenants/chn8l7yie43u4by2nd8c8w9nh/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593acb73743928a01f8b",
+      "left": "/api/v1/admin/tenants/6afd593acb73743928a01f8b/leases",
+      "right": "/api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593acb73743928a01f8b",
+      "left": "/api/v1/admin/tenants/6afd593acb73743928a01f8b/documents",
+      "right": "/api/v1/admin/tenants/cqflwe5o5f6cfruj394zgisuz/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593acb73743928a01f9b",
+      "left": "/api/v1/admin/tenants/6afd593acb73743928a01f9b/leases",
+      "right": "/api/v1/admin/tenants/ced0pmma2tyaivvxsjfk71h35/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593acb73743928a01f9b",
+      "left": "/api/v1/admin/tenants/6afd593acb73743928a01f9b/documents",
+      "right": "/api/v1/admin/tenants/ced0pmma2tyaivvxsjfk71h35/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593acb73743928a01fab",
+      "left": "/api/v1/admin/tenants/6afd593acb73743928a01fab/leases",
+      "right": "/api/v1/admin/tenants/cx1vez0pett6y8tb1ky4qv2c0/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593acb73743928a01fab",
+      "left": "/api/v1/admin/tenants/6afd593acb73743928a01fab/documents",
+      "right": "/api/v1/admin/tenants/cx1vez0pett6y8tb1ky4qv2c0/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593acb73743928a01fbb",
+      "left": "/api/v1/admin/tenants/6afd593acb73743928a01fbb/leases",
+      "right": "/api/v1/admin/tenants/ciib5da5xga130ock58hr88q1/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593acb73743928a01fbb",
+      "left": "/api/v1/admin/tenants/6afd593acb73743928a01fbb/documents",
+      "right": "/api/v1/admin/tenants/ciib5da5xga130ock58hr88q1/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593acb73743928a01fcb",
+      "left": "/api/v1/admin/tenants/6afd593acb73743928a01fcb/leases",
+      "right": "/api/v1/admin/tenants/c1t0vliibd9ilp752yu10rcbg/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593acb73743928a01fcb",
+      "left": "/api/v1/admin/tenants/6afd593acb73743928a01fcb/documents",
+      "right": "/api/v1/admin/tenants/c1t0vliibd9ilp752yu10rcbg/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a01fdb",
+      "left": "/api/v1/admin/tenants/6afd593bcb73743928a01fdb/leases",
+      "right": "/api/v1/admin/tenants/ceozuji4lp87kd0gzzf26bwfi/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593bcb73743928a01fdb",
+      "left": "/api/v1/admin/tenants/6afd593bcb73743928a01fdb/documents",
+      "right": "/api/v1/admin/tenants/ceozuji4lp87kd0gzzf26bwfi/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a01feb",
+      "left": "/api/v1/admin/tenants/6afd593bcb73743928a01feb/leases",
+      "right": "/api/v1/admin/tenants/cc1nf0v8ahhxqos3wukj83j55/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593bcb73743928a01feb",
+      "left": "/api/v1/admin/tenants/6afd593bcb73743928a01feb/documents",
+      "right": "/api/v1/admin/tenants/cc1nf0v8ahhxqos3wukj83j55/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a01ffb",
+      "left": "/api/v1/admin/tenants/6afd593bcb73743928a01ffb/leases",
+      "right": "/api/v1/admin/tenants/cfkr4lk33jeczfm6mwcml69h4/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593bcb73743928a01ffb",
+      "left": "/api/v1/admin/tenants/6afd593bcb73743928a01ffb/documents",
+      "right": "/api/v1/admin/tenants/cfkr4lk33jeczfm6mwcml69h4/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a0200b",
+      "left": "/api/v1/admin/tenants/6afd593bcb73743928a0200b/leases",
+      "right": "/api/v1/admin/tenants/c5wj0l7u1vfrq3c39d0m7vtqo/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593bcb73743928a0200b",
+      "left": "/api/v1/admin/tenants/6afd593bcb73743928a0200b/documents",
+      "right": "/api/v1/admin/tenants/c5wj0l7u1vfrq3c39d0m7vtqo/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a0201b",
+      "left": "/api/v1/admin/tenants/6afd593bcb73743928a0201b/leases",
+      "right": "/api/v1/admin/tenants/c8gbh7mgikal1maxa31w5od2k/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593bcb73743928a0201b",
+      "left": "/api/v1/admin/tenants/6afd593bcb73743928a0201b/documents",
+      "right": "/api/v1/admin/tenants/c8gbh7mgikal1maxa31w5od2k/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a0202b",
+      "left": "/api/v1/admin/tenants/6afd593bcb73743928a0202b/leases",
+      "right": "/api/v1/admin/tenants/c4rjfj8e4rk8xhmaptww6b63n/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593bcb73743928a0202b",
+      "left": "/api/v1/admin/tenants/6afd593bcb73743928a0202b/documents",
+      "right": "/api/v1/admin/tenants/c4rjfj8e4rk8xhmaptww6b63n/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a0203b",
+      "left": "/api/v1/admin/tenants/6afd593bcb73743928a0203b/leases",
+      "right": "/api/v1/admin/tenants/c97bh1h1g91yf67hwf9m1msgc/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593bcb73743928a0203b",
+      "left": "/api/v1/admin/tenants/6afd593bcb73743928a0203b/documents",
+      "right": "/api/v1/admin/tenants/c97bh1h1g91yf67hwf9m1msgc/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a0204b",
+      "left": "/api/v1/admin/tenants/6afd593bcb73743928a0204b/leases",
+      "right": "/api/v1/admin/tenants/c11c7zr4h83okmg879yp53rhx/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593bcb73743928a0204b",
+      "left": "/api/v1/admin/tenants/6afd593bcb73743928a0204b/documents",
+      "right": "/api/v1/admin/tenants/c11c7zr4h83okmg879yp53rhx/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a0205b",
+      "left": "/api/v1/admin/tenants/6afd593bcb73743928a0205b/leases",
+      "right": "/api/v1/admin/tenants/cidjuwqt0xh0041xq0usqfvr7/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593bcb73743928a0205b",
+      "left": "/api/v1/admin/tenants/6afd593bcb73743928a0205b/documents",
+      "right": "/api/v1/admin/tenants/cidjuwqt0xh0041xq0usqfvr7/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593bcb73743928a0206b",
+      "left": "/api/v1/admin/tenants/6afd593bcb73743928a0206b/leases",
+      "right": "/api/v1/admin/tenants/c3hp5u1ceqbf8t2tm0s0n2ywo/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593bcb73743928a0206b",
+      "left": "/api/v1/admin/tenants/6afd593bcb73743928a0206b/documents",
+      "right": "/api/v1/admin/tenants/c3hp5u1ceqbf8t2tm0s0n2ywo/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a0207b",
+      "left": "/api/v1/admin/tenants/6afd593ccb73743928a0207b/leases",
+      "right": "/api/v1/admin/tenants/c8hgz62qq8jff6syfgpljvdib/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593ccb73743928a0207b",
+      "left": "/api/v1/admin/tenants/6afd593ccb73743928a0207b/documents",
+      "right": "/api/v1/admin/tenants/c8hgz62qq8jff6syfgpljvdib/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a0208b",
+      "left": "/api/v1/admin/tenants/6afd593ccb73743928a0208b/leases",
+      "right": "/api/v1/admin/tenants/ci5o8t8p6492zaxn07rd5pc97/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593ccb73743928a0208b",
+      "left": "/api/v1/admin/tenants/6afd593ccb73743928a0208b/documents",
+      "right": "/api/v1/admin/tenants/ci5o8t8p6492zaxn07rd5pc97/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a0209b",
+      "left": "/api/v1/admin/tenants/6afd593ccb73743928a0209b/leases",
+      "right": "/api/v1/admin/tenants/cojp5fcqm84x9jxiymin9bndk/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593ccb73743928a0209b",
+      "left": "/api/v1/admin/tenants/6afd593ccb73743928a0209b/documents",
+      "right": "/api/v1/admin/tenants/cojp5fcqm84x9jxiymin9bndk/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a020ab",
+      "left": "/api/v1/admin/tenants/6afd593ccb73743928a020ab/leases",
+      "right": "/api/v1/admin/tenants/cbwbg6ojgncs7amc49erbjkkt/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593ccb73743928a020ab",
+      "left": "/api/v1/admin/tenants/6afd593ccb73743928a020ab/documents",
+      "right": "/api/v1/admin/tenants/cbwbg6ojgncs7amc49erbjkkt/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a020bb",
+      "left": "/api/v1/admin/tenants/6afd593ccb73743928a020bb/leases",
+      "right": "/api/v1/admin/tenants/c8evjp7o3dtnqug88nhlxa71x/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593ccb73743928a020bb",
+      "left": "/api/v1/admin/tenants/6afd593ccb73743928a020bb/documents",
+      "right": "/api/v1/admin/tenants/c8evjp7o3dtnqug88nhlxa71x/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a020cb",
+      "left": "/api/v1/admin/tenants/6afd593ccb73743928a020cb/leases",
+      "right": "/api/v1/admin/tenants/c98py70e1ax0660aozgxyed7u/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593ccb73743928a020cb",
+      "left": "/api/v1/admin/tenants/6afd593ccb73743928a020cb/documents",
+      "right": "/api/v1/admin/tenants/c98py70e1ax0660aozgxyed7u/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a020db",
+      "left": "/api/v1/admin/tenants/6afd593ccb73743928a020db/leases",
+      "right": "/api/v1/admin/tenants/c6hynfki3rbu37i9hj3n69lhl/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593ccb73743928a020db",
+      "left": "/api/v1/admin/tenants/6afd593ccb73743928a020db/documents",
+      "right": "/api/v1/admin/tenants/c6hynfki3rbu37i9hj3n69lhl/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a020eb",
+      "left": "/api/v1/admin/tenants/6afd593ccb73743928a020eb/leases",
+      "right": "/api/v1/admin/tenants/carekwhbqozng96ksswz6ivbb/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593ccb73743928a020eb",
+      "left": "/api/v1/admin/tenants/6afd593ccb73743928a020eb/documents",
+      "right": "/api/v1/admin/tenants/carekwhbqozng96ksswz6ivbb/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a020fb",
+      "left": "/api/v1/admin/tenants/6afd593ccb73743928a020fb/leases",
+      "right": "/api/v1/admin/tenants/cmfuioysf7uwrx3f9t01l5fns/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593ccb73743928a020fb",
+      "left": "/api/v1/admin/tenants/6afd593ccb73743928a020fb/documents",
+      "right": "/api/v1/admin/tenants/cmfuioysf7uwrx3f9t01l5fns/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd593ccb73743928a0210b",
+      "left": "/api/v1/admin/tenants/6afd593ccb73743928a0210b/leases",
+      "right": "/api/v1/admin/tenants/c8v8ucdkj6j7pbcqstprbkaeu/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd593ccb73743928a0210b",
+      "left": "/api/v1/admin/tenants/6afd593ccb73743928a0210b/documents",
+      "right": "/api/v1/admin/tenants/c8v8ucdkj6j7pbcqstprbkaeu/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd594bcb73743928a02375",
+      "left": "/api/v1/admin/tenants/6afd594bcb73743928a02375/leases",
+      "right": "/api/v1/admin/tenants/ciwkfc5q2a2vtfvg7fldiza2o/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd594bcb73743928a02375",
+      "left": "/api/v1/admin/tenants/6afd594bcb73743928a02375/documents",
+      "right": "/api/v1/admin/tenants/ciwkfc5q2a2vtfvg7fldiza2o/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd594bcb73743928a02385",
+      "left": "/api/v1/admin/tenants/6afd594bcb73743928a02385/leases",
+      "right": "/api/v1/admin/tenants/cy679nh5fnomvnhoiw1fngo5z/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd594bcb73743928a02385",
+      "left": "/api/v1/admin/tenants/6afd594bcb73743928a02385/documents",
+      "right": "/api/v1/admin/tenants/cy679nh5fnomvnhoiw1fngo5z/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd594ccb73743928a02395",
+      "left": "/api/v1/admin/tenants/6afd594ccb73743928a02395/leases",
+      "right": "/api/v1/admin/tenants/c5l6y60aglwpir1vqkh0bsu5n/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd594ccb73743928a02395",
+      "left": "/api/v1/admin/tenants/6afd594ccb73743928a02395/documents",
+      "right": "/api/v1/admin/tenants/c5l6y60aglwpir1vqkh0bsu5n/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/leases",
+      "name": "admin ahmed@gmail.com: leases of tenant 6afd594ccb73743928a023a5",
+      "left": "/api/v1/admin/tenants/6afd594ccb73743928a023a5/leases",
+      "right": "/api/v1/admin/tenants/ccec1pnuze14cavd64v008fln/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/tenants/:tenantId/documents",
+      "name": "admin ahmed@gmail.com: documents of tenant 6afd594ccb73743928a023a5",
+      "left": "/api/v1/admin/tenants/6afd594ccb73743928a023a5/documents",
+      "right": "/api/v1/admin/tenants/ccec1pnuze14cavd64v008fln/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/users",
+      "name": "admin ahmed@gmail.com: users",
+      "left": "/api/v1/admin/users",
+      "right": "/api/v1/admin/users",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/users/:userId",
+      "name": "admin ahmed@gmail.com: user abdikarim.owner@hamarhomes.test",
+      "left": "/api/v1/admin/users/6afd5935cb73743928a01dea",
+      "right": "/api/v1/admin/users/clyfw9jaag5sixx565s88ab6d",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/users/:userId",
+      "name": "admin ahmed@gmail.com: user abdimaliksaedelmi@gmail.com",
+      "left": "/api/v1/admin/users/6b0326ec616ad62493fb78ab",
+      "right": "/api/v1/admin/users/ci3fc4xeckcdri5iwe3cyha81",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/users/:userId",
+      "name": "admin ahmed@gmail.com: user abdirahman.owner@hamarhomes.test",
+      "left": "/api/v1/admin/users/6afd5935cb73743928a01de6",
+      "right": "/api/v1/admin/users/cf6ogjxu5fulbt1t4u0zce1j9",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/users/:userId",
+      "name": "admin ahmed@gmail.com: user ahmed@gmail.com",
+      "left": "/api/v1/admin/users/6afd5935cb73743928a01de5",
+      "right": "/api/v1/admin/users/c0aba1qjz9of9g7wh1uz3qvlo",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/users/:userId",
+      "name": "admin ahmed@gmail.com: user asha.tenant@hamarhomes.test",
+      "left": "/api/v1/admin/users/6afd593acb73743928a01f7a",
+      "right": "/api/v1/admin/users/ccea4lrezinxkks07pftdm780",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/users/:userId",
+      "name": "admin ahmed@gmail.com: user fadumo.owner@hamarhomes.test",
+      "left": "/api/v1/admin/users/6afd5935cb73743928a01de7",
+      "right": "/api/v1/admin/users/cnwgjccwt564y1snsdfgag6dy",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/users/:userId",
+      "name": "admin ahmed@gmail.com: user global@gmail.com",
+      "left": "/api/v1/admin/users/6afd58db6fda605c2360ae68",
+      "right": "/api/v1/admin/users/cfj1ztd3xyxyjpo8vqg421kl1",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/users/:userId",
+      "name": "admin ahmed@gmail.com: user hassan.manager@hamarhomes.test",
+      "left": "/api/v1/admin/users/6afd5939cb73743928a01f20",
+      "right": "/api/v1/admin/users/c1ozypunnoe8e8o86z1phogmq",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/users/:userId",
+      "name": "admin ahmed@gmail.com: user hodan.tenant@hamarhomes.test",
+      "left": "/api/v1/admin/users/6afd593acb73743928a01f58",
+      "right": "/api/v1/admin/users/chyowjiwpynjh2bx5yocr25s7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/users/:userId",
+      "name": "admin ahmed@gmail.com: user khadija.owner@hamarhomes.test",
+      "left": "/api/v1/admin/users/6afd5935cb73743928a01de9",
+      "right": "/api/v1/admin/users/cujltrsid771cktzgnkvsvxxg",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/users/:userId",
+      "name": "admin ahmed@gmail.com: user mohamed.owner@hamarhomes.test",
+      "left": "/api/v1/admin/users/6afd5935cb73743928a01de8",
+      "right": "/api/v1/admin/users/c8ila6kdosocpha5isboz1bda",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/users/:userId",
+      "name": "admin ahmed@gmail.com: user nimco.owner@hamarhomes.test",
+      "left": "/api/v1/admin/users/6afd5935cb73743928a01deb",
+      "right": "/api/v1/admin/users/cxtv3kkrlhd8q4ehcqqc581cl",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/users/:userId",
+      "name": "admin ahmed@gmail.com: user sahra.manager@hamarhomes.test",
+      "left": "/api/v1/admin/users/6afd5939cb73743928a01f26",
+      "right": "/api/v1/admin/users/chzbbs5ulvpufu8dl8hvt0yrw",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/users/:userId",
+      "name": "admin ahmed@gmail.com: user yusuf.tenant@hamarhomes.test",
+      "left": "/api/v1/admin/users/6afd593acb73743928a01f69",
+      "right": "/api/v1/admin/users/ck0bssp1ykncgv94reuregt5o",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/unit-types",
+      "name": "admin ahmed@gmail.com: unit types",
+      "left": "/api/v1/admin/unit-types",
+      "right": "/api/v1/admin/unit-types",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 4
+    },
+    {
+      "route": "/api/v1/admin/unit-types",
+      "name": "admin ahmed@gmail.com: unit types active only",
+      "left": "/api/v1/admin/unit-types?isActive=true",
+      "right": "/api/v1/admin/unit-types?isActive=true",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 4
+    },
+    {
+      "route": "/api/v1/admin/unit-types",
+      "name": "admin ahmed@gmail.com: unit types page 2 limit 2",
+      "left": "/api/v1/admin/unit-types?page=2&limit=2",
+      "right": "/api/v1/admin/unit-types?page=2&limit=2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/unit-types",
+      "name": "admin ahmed@gmail.com: unit types search",
+      "left": "/api/v1/admin/unit-types?search=bed",
+      "right": "/api/v1/admin/unit-types?search=bed",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/unit-types/:unitTypeId",
+      "name": "admin ahmed@gmail.com: unit type 2+1",
+      "left": "/api/v1/admin/unit-types/6afd5936cb73743928a01e2a",
+      "right": "/api/v1/admin/unit-types/c8iw2mhlnxg6fikwbaoampeqw",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/unit-types/:unitTypeId",
+      "name": "admin ahmed@gmail.com: unit type 3+1",
+      "left": "/api/v1/admin/unit-types/6afd5936cb73743928a01e2b",
+      "right": "/api/v1/admin/unit-types/cdibq37uwdx74xt4opomd6g7z",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/unit-types/:unitTypeId",
+      "name": "admin ahmed@gmail.com: unit type 4+1",
+      "left": "/api/v1/admin/unit-types/6afd5936cb73743928a01e2c",
+      "right": "/api/v1/admin/unit-types/cfabrmppcs6wbl5dtm24ub6p3",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/unit-types/:unitTypeId",
+      "name": "admin ahmed@gmail.com: unit type Shop",
+      "left": "/api/v1/admin/unit-types/6afd5936cb73743928a01e2d",
+      "right": "/api/v1/admin/unit-types/cj5sl8sb74docsuljotac4s98",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/facilities",
+      "name": "admin ahmed@gmail.com: facilities",
+      "left": "/api/v1/admin/facilities",
+      "right": "/api/v1/admin/facilities",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/facilities",
+      "name": "admin ahmed@gmail.com: facilities search",
+      "left": "/api/v1/admin/facilities?search=gym",
+      "right": "/api/v1/admin/facilities?search=gym",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/facilities/:facilityId",
+      "name": "admin ahmed@gmail.com: facility by a non-facility id",
+      "left": "/api/v1/admin/facilities/6afd5935cb73743928a01de2",
+      "right": "/api/v1/admin/facilities/ccahlpnpxrisdr59plrc3z68r",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/persons",
+      "name": "admin ahmed@gmail.com: persons",
+      "left": "/api/v1/admin/persons",
+      "right": "/api/v1/admin/persons",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/persons",
+      "name": "admin ahmed@gmail.com: persons of kind INDIVIDUAL",
+      "left": "/api/v1/admin/persons?kind=INDIVIDUAL",
+      "right": "/api/v1/admin/persons?kind=INDIVIDUAL",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/persons",
+      "name": "admin ahmed@gmail.com: persons limit 2",
+      "left": "/api/v1/admin/persons?limit=2",
+      "right": "/api/v1/admin/persons?limit=2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/persons",
+      "name": "admin ahmed@gmail.com: persons search",
+      "left": "/api/v1/admin/persons?q=a",
+      "right": "/api/v1/admin/persons?q=a",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/persons",
+      "name": "admin ahmed@gmail.com: persons, invalid kind",
+      "left": "/api/v1/admin/persons?kind=NOT_A_KIND",
+      "right": "/api/v1/admin/persons?kind=NOT_A_KIND",
+      "status": [
+        400,
+        400
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/persons/:personId",
+      "name": "admin ahmed@gmail.com: person 6afd5936cb73743928a01e33",
+      "left": "/api/v1/admin/persons/6afd5936cb73743928a01e33",
+      "right": "/api/v1/admin/persons/cno1jd6yd3r5hcq99ol813t9g",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/persons/:personId",
+      "name": "admin ahmed@gmail.com: person 6afd5937cb73743928a01e7c",
+      "left": "/api/v1/admin/persons/6afd5937cb73743928a01e7c",
+      "right": "/api/v1/admin/persons/csn12vd697z0lmzpymyslx9cg",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/persons/:personId",
+      "name": "admin ahmed@gmail.com: person 6afd5938cb73743928a01e95",
+      "left": "/api/v1/admin/persons/6afd5938cb73743928a01e95",
+      "right": "/api/v1/admin/persons/c9kq44zt3vho98edf35qpc6fm",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/persons/:personId",
+      "name": "admin ahmed@gmail.com: person 6afd5938cb73743928a01ea6",
+      "left": "/api/v1/admin/persons/6afd5938cb73743928a01ea6",
+      "right": "/api/v1/admin/persons/crz9o9xo5hls13zoii7anh1di",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/persons/:personId",
+      "name": "admin ahmed@gmail.com: person 6afd5938cb73743928a01ebf",
+      "left": "/api/v1/admin/persons/6afd5938cb73743928a01ebf",
+      "right": "/api/v1/admin/persons/ccine2idvb9zdef055ldp4ik3",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/persons/:personId",
+      "name": "admin ahmed@gmail.com: person 6afd5939cb73743928a01efc",
+      "left": "/api/v1/admin/persons/6afd5939cb73743928a01efc",
+      "right": "/api/v1/admin/persons/c6s269f5ejx1y8e300m7q91c1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/persons/:personId",
+      "name": "admin ahmed@gmail.com: person 6b0326ed616ad62493fb78ac",
+      "left": "/api/v1/admin/persons/6b0326ed616ad62493fb78ac",
+      "right": "/api/v1/admin/persons/cv2g9nk7gpfkw5a7dd77b3vz6",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/persons/:personId",
+      "name": "admin ahmed@gmail.com: person 72103b06701951470d1fdc5d",
+      "left": "/api/v1/admin/persons/72103b06701951470d1fdc5d",
+      "right": "/api/v1/admin/persons/cs79f2ww9x1y92rln3bqv7eex",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593acb73743928a01f59",
+      "left": "/api/v1/manager/tenants/6afd593acb73743928a01f59/documents",
+      "right": "/api/v1/manager/tenants/c98vmsj5sc1pz38sy0p9iqlev/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593acb73743928a01f6a",
+      "left": "/api/v1/manager/tenants/6afd593acb73743928a01f6a/documents",
+      "right": "/api/v1/manager/tenants/ct00882jivn5zagv2j79vgmys/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593acb73743928a01f7b",
+      "left": "/api/v1/manager/tenants/6afd593acb73743928a01f7b/documents",
+      "right": "/api/v1/manager/tenants/chn8l7yie43u4by2nd8c8w9nh/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593acb73743928a01f8b",
+      "left": "/api/v1/manager/tenants/6afd593acb73743928a01f8b/documents",
+      "right": "/api/v1/manager/tenants/cqflwe5o5f6cfruj394zgisuz/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593acb73743928a01f9b",
+      "left": "/api/v1/manager/tenants/6afd593acb73743928a01f9b/documents",
+      "right": "/api/v1/manager/tenants/ced0pmma2tyaivvxsjfk71h35/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593acb73743928a01fab",
+      "left": "/api/v1/manager/tenants/6afd593acb73743928a01fab/documents",
+      "right": "/api/v1/manager/tenants/cx1vez0pett6y8tb1ky4qv2c0/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593acb73743928a01fbb",
+      "left": "/api/v1/manager/tenants/6afd593acb73743928a01fbb/documents",
+      "right": "/api/v1/manager/tenants/ciib5da5xga130ock58hr88q1/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593acb73743928a01fcb",
+      "left": "/api/v1/manager/tenants/6afd593acb73743928a01fcb/documents",
+      "right": "/api/v1/manager/tenants/c1t0vliibd9ilp752yu10rcbg/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593bcb73743928a01fdb",
+      "left": "/api/v1/manager/tenants/6afd593bcb73743928a01fdb/documents",
+      "right": "/api/v1/manager/tenants/ceozuji4lp87kd0gzzf26bwfi/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593bcb73743928a01feb",
+      "left": "/api/v1/manager/tenants/6afd593bcb73743928a01feb/documents",
+      "right": "/api/v1/manager/tenants/cc1nf0v8ahhxqos3wukj83j55/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593bcb73743928a01ffb",
+      "left": "/api/v1/manager/tenants/6afd593bcb73743928a01ffb/documents",
+      "right": "/api/v1/manager/tenants/cfkr4lk33jeczfm6mwcml69h4/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593bcb73743928a0200b",
+      "left": "/api/v1/manager/tenants/6afd593bcb73743928a0200b/documents",
+      "right": "/api/v1/manager/tenants/c5wj0l7u1vfrq3c39d0m7vtqo/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593bcb73743928a0201b",
+      "left": "/api/v1/manager/tenants/6afd593bcb73743928a0201b/documents",
+      "right": "/api/v1/manager/tenants/c8gbh7mgikal1maxa31w5od2k/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593bcb73743928a0202b",
+      "left": "/api/v1/manager/tenants/6afd593bcb73743928a0202b/documents",
+      "right": "/api/v1/manager/tenants/c4rjfj8e4rk8xhmaptww6b63n/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593bcb73743928a0203b",
+      "left": "/api/v1/manager/tenants/6afd593bcb73743928a0203b/documents",
+      "right": "/api/v1/manager/tenants/c97bh1h1g91yf67hwf9m1msgc/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593bcb73743928a0204b",
+      "left": "/api/v1/manager/tenants/6afd593bcb73743928a0204b/documents",
+      "right": "/api/v1/manager/tenants/c11c7zr4h83okmg879yp53rhx/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593bcb73743928a0205b",
+      "left": "/api/v1/manager/tenants/6afd593bcb73743928a0205b/documents",
+      "right": "/api/v1/manager/tenants/cidjuwqt0xh0041xq0usqfvr7/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593bcb73743928a0206b",
+      "left": "/api/v1/manager/tenants/6afd593bcb73743928a0206b/documents",
+      "right": "/api/v1/manager/tenants/c3hp5u1ceqbf8t2tm0s0n2ywo/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593ccb73743928a0207b",
+      "left": "/api/v1/manager/tenants/6afd593ccb73743928a0207b/documents",
+      "right": "/api/v1/manager/tenants/c8hgz62qq8jff6syfgpljvdib/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593ccb73743928a0208b",
+      "left": "/api/v1/manager/tenants/6afd593ccb73743928a0208b/documents",
+      "right": "/api/v1/manager/tenants/ci5o8t8p6492zaxn07rd5pc97/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593ccb73743928a0209b",
+      "left": "/api/v1/manager/tenants/6afd593ccb73743928a0209b/documents",
+      "right": "/api/v1/manager/tenants/cojp5fcqm84x9jxiymin9bndk/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593ccb73743928a020ab",
+      "left": "/api/v1/manager/tenants/6afd593ccb73743928a020ab/documents",
+      "right": "/api/v1/manager/tenants/cbwbg6ojgncs7amc49erbjkkt/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593ccb73743928a020bb",
+      "left": "/api/v1/manager/tenants/6afd593ccb73743928a020bb/documents",
+      "right": "/api/v1/manager/tenants/c8evjp7o3dtnqug88nhlxa71x/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593ccb73743928a020cb",
+      "left": "/api/v1/manager/tenants/6afd593ccb73743928a020cb/documents",
+      "right": "/api/v1/manager/tenants/c98py70e1ax0660aozgxyed7u/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593ccb73743928a020db",
+      "left": "/api/v1/manager/tenants/6afd593ccb73743928a020db/documents",
+      "right": "/api/v1/manager/tenants/c6hynfki3rbu37i9hj3n69lhl/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593ccb73743928a020eb",
+      "left": "/api/v1/manager/tenants/6afd593ccb73743928a020eb/documents",
+      "right": "/api/v1/manager/tenants/carekwhbqozng96ksswz6ivbb/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593ccb73743928a020fb",
+      "left": "/api/v1/manager/tenants/6afd593ccb73743928a020fb/documents",
+      "right": "/api/v1/manager/tenants/cmfuioysf7uwrx3f9t01l5fns/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd593ccb73743928a0210b",
+      "left": "/api/v1/manager/tenants/6afd593ccb73743928a0210b/documents",
+      "right": "/api/v1/manager/tenants/c8v8ucdkj6j7pbcqstprbkaeu/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd594bcb73743928a02375",
+      "left": "/api/v1/manager/tenants/6afd594bcb73743928a02375/documents",
+      "right": "/api/v1/manager/tenants/ciwkfc5q2a2vtfvg7fldiza2o/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd594bcb73743928a02385",
+      "left": "/api/v1/manager/tenants/6afd594bcb73743928a02385/documents",
+      "right": "/api/v1/manager/tenants/cy679nh5fnomvnhoiw1fngo5z/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd594ccb73743928a02395",
+      "left": "/api/v1/manager/tenants/6afd594ccb73743928a02395/documents",
+      "right": "/api/v1/manager/tenants/c5l6y60aglwpir1vqkh0bsu5n/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): documents of tenant 6afd594ccb73743928a023a5",
+      "left": "/api/v1/manager/tenants/6afd594ccb73743928a023a5/documents",
+      "right": "/api/v1/manager/tenants/ccec1pnuze14cavd64v008fln/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/unit-types",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): unit types",
+      "left": "/api/v1/manager/unit-types",
+      "right": "/api/v1/manager/unit-types",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 4
+    },
+    {
+      "route": "/api/v1/manager/unit-types",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): unit types active only",
+      "left": "/api/v1/manager/unit-types?isActive=true",
+      "right": "/api/v1/manager/unit-types?isActive=true",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 4
+    },
+    {
+      "route": "/api/v1/manager/unit-types",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): unit types page 2 limit 2",
+      "left": "/api/v1/manager/unit-types?page=2&limit=2",
+      "right": "/api/v1/manager/unit-types?page=2&limit=2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/manager/unit-types",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): unit types search",
+      "left": "/api/v1/manager/unit-types?search=bed",
+      "right": "/api/v1/manager/unit-types?search=bed",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/unit-types/:unitTypeId",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): unit type 2+1",
+      "left": "/api/v1/manager/unit-types/6afd5936cb73743928a01e2a",
+      "right": "/api/v1/manager/unit-types/c8iw2mhlnxg6fikwbaoampeqw",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/manager/unit-types/:unitTypeId",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): unit type 3+1",
+      "left": "/api/v1/manager/unit-types/6afd5936cb73743928a01e2b",
+      "right": "/api/v1/manager/unit-types/cdibq37uwdx74xt4opomd6g7z",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/manager/unit-types/:unitTypeId",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): unit type 4+1",
+      "left": "/api/v1/manager/unit-types/6afd5936cb73743928a01e2c",
+      "right": "/api/v1/manager/unit-types/cfabrmppcs6wbl5dtm24ub6p3",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/manager/unit-types/:unitTypeId",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): unit type Shop",
+      "left": "/api/v1/manager/unit-types/6afd5936cb73743928a01e2d",
+      "right": "/api/v1/manager/unit-types/cj5sl8sb74docsuljotac4s98",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/manager/facilities",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): facilities",
+      "left": "/api/v1/manager/facilities",
+      "right": "/api/v1/manager/facilities",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/facilities",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): facilities search",
+      "left": "/api/v1/manager/facilities?search=gym",
+      "right": "/api/v1/manager/facilities?search=gym",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/facilities/:facilityId",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): facility by a non-facility id",
+      "left": "/api/v1/manager/facilities/6afd5935cb73743928a01de2",
+      "right": "/api/v1/manager/facilities/ccahlpnpxrisdr59plrc3z68r",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593acb73743928a01f59",
+      "left": "/api/v1/manager/tenants/6afd593acb73743928a01f59/documents",
+      "right": "/api/v1/manager/tenants/c98vmsj5sc1pz38sy0p9iqlev/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593acb73743928a01f6a",
+      "left": "/api/v1/manager/tenants/6afd593acb73743928a01f6a/documents",
+      "right": "/api/v1/manager/tenants/ct00882jivn5zagv2j79vgmys/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593acb73743928a01f7b",
+      "left": "/api/v1/manager/tenants/6afd593acb73743928a01f7b/documents",
+      "right": "/api/v1/manager/tenants/chn8l7yie43u4by2nd8c8w9nh/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593acb73743928a01f8b",
+      "left": "/api/v1/manager/tenants/6afd593acb73743928a01f8b/documents",
+      "right": "/api/v1/manager/tenants/cqflwe5o5f6cfruj394zgisuz/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593acb73743928a01f9b",
+      "left": "/api/v1/manager/tenants/6afd593acb73743928a01f9b/documents",
+      "right": "/api/v1/manager/tenants/ced0pmma2tyaivvxsjfk71h35/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593acb73743928a01fab",
+      "left": "/api/v1/manager/tenants/6afd593acb73743928a01fab/documents",
+      "right": "/api/v1/manager/tenants/cx1vez0pett6y8tb1ky4qv2c0/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593acb73743928a01fbb",
+      "left": "/api/v1/manager/tenants/6afd593acb73743928a01fbb/documents",
+      "right": "/api/v1/manager/tenants/ciib5da5xga130ock58hr88q1/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593acb73743928a01fcb",
+      "left": "/api/v1/manager/tenants/6afd593acb73743928a01fcb/documents",
+      "right": "/api/v1/manager/tenants/c1t0vliibd9ilp752yu10rcbg/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593bcb73743928a01fdb",
+      "left": "/api/v1/manager/tenants/6afd593bcb73743928a01fdb/documents",
+      "right": "/api/v1/manager/tenants/ceozuji4lp87kd0gzzf26bwfi/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593bcb73743928a01feb",
+      "left": "/api/v1/manager/tenants/6afd593bcb73743928a01feb/documents",
+      "right": "/api/v1/manager/tenants/cc1nf0v8ahhxqos3wukj83j55/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593bcb73743928a01ffb",
+      "left": "/api/v1/manager/tenants/6afd593bcb73743928a01ffb/documents",
+      "right": "/api/v1/manager/tenants/cfkr4lk33jeczfm6mwcml69h4/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593bcb73743928a0200b",
+      "left": "/api/v1/manager/tenants/6afd593bcb73743928a0200b/documents",
+      "right": "/api/v1/manager/tenants/c5wj0l7u1vfrq3c39d0m7vtqo/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593bcb73743928a0201b",
+      "left": "/api/v1/manager/tenants/6afd593bcb73743928a0201b/documents",
+      "right": "/api/v1/manager/tenants/c8gbh7mgikal1maxa31w5od2k/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593bcb73743928a0202b",
+      "left": "/api/v1/manager/tenants/6afd593bcb73743928a0202b/documents",
+      "right": "/api/v1/manager/tenants/c4rjfj8e4rk8xhmaptww6b63n/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593bcb73743928a0203b",
+      "left": "/api/v1/manager/tenants/6afd593bcb73743928a0203b/documents",
+      "right": "/api/v1/manager/tenants/c97bh1h1g91yf67hwf9m1msgc/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593bcb73743928a0204b",
+      "left": "/api/v1/manager/tenants/6afd593bcb73743928a0204b/documents",
+      "right": "/api/v1/manager/tenants/c11c7zr4h83okmg879yp53rhx/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593bcb73743928a0205b",
+      "left": "/api/v1/manager/tenants/6afd593bcb73743928a0205b/documents",
+      "right": "/api/v1/manager/tenants/cidjuwqt0xh0041xq0usqfvr7/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593bcb73743928a0206b",
+      "left": "/api/v1/manager/tenants/6afd593bcb73743928a0206b/documents",
+      "right": "/api/v1/manager/tenants/c3hp5u1ceqbf8t2tm0s0n2ywo/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593ccb73743928a0207b",
+      "left": "/api/v1/manager/tenants/6afd593ccb73743928a0207b/documents",
+      "right": "/api/v1/manager/tenants/c8hgz62qq8jff6syfgpljvdib/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593ccb73743928a0208b",
+      "left": "/api/v1/manager/tenants/6afd593ccb73743928a0208b/documents",
+      "right": "/api/v1/manager/tenants/ci5o8t8p6492zaxn07rd5pc97/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593ccb73743928a0209b",
+      "left": "/api/v1/manager/tenants/6afd593ccb73743928a0209b/documents",
+      "right": "/api/v1/manager/tenants/cojp5fcqm84x9jxiymin9bndk/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593ccb73743928a020ab",
+      "left": "/api/v1/manager/tenants/6afd593ccb73743928a020ab/documents",
+      "right": "/api/v1/manager/tenants/cbwbg6ojgncs7amc49erbjkkt/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593ccb73743928a020bb",
+      "left": "/api/v1/manager/tenants/6afd593ccb73743928a020bb/documents",
+      "right": "/api/v1/manager/tenants/c8evjp7o3dtnqug88nhlxa71x/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593ccb73743928a020cb",
+      "left": "/api/v1/manager/tenants/6afd593ccb73743928a020cb/documents",
+      "right": "/api/v1/manager/tenants/c98py70e1ax0660aozgxyed7u/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593ccb73743928a020db",
+      "left": "/api/v1/manager/tenants/6afd593ccb73743928a020db/documents",
+      "right": "/api/v1/manager/tenants/c6hynfki3rbu37i9hj3n69lhl/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593ccb73743928a020eb",
+      "left": "/api/v1/manager/tenants/6afd593ccb73743928a020eb/documents",
+      "right": "/api/v1/manager/tenants/carekwhbqozng96ksswz6ivbb/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593ccb73743928a020fb",
+      "left": "/api/v1/manager/tenants/6afd593ccb73743928a020fb/documents",
+      "right": "/api/v1/manager/tenants/cmfuioysf7uwrx3f9t01l5fns/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd593ccb73743928a0210b",
+      "left": "/api/v1/manager/tenants/6afd593ccb73743928a0210b/documents",
+      "right": "/api/v1/manager/tenants/c8v8ucdkj6j7pbcqstprbkaeu/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd594bcb73743928a02375",
+      "left": "/api/v1/manager/tenants/6afd594bcb73743928a02375/documents",
+      "right": "/api/v1/manager/tenants/ciwkfc5q2a2vtfvg7fldiza2o/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd594bcb73743928a02385",
+      "left": "/api/v1/manager/tenants/6afd594bcb73743928a02385/documents",
+      "right": "/api/v1/manager/tenants/cy679nh5fnomvnhoiw1fngo5z/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd594ccb73743928a02395",
+      "left": "/api/v1/manager/tenants/6afd594ccb73743928a02395/documents",
+      "right": "/api/v1/manager/tenants/c5l6y60aglwpir1vqkh0bsu5n/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/documents",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): documents of tenant 6afd594ccb73743928a023a5",
+      "left": "/api/v1/manager/tenants/6afd594ccb73743928a023a5/documents",
+      "right": "/api/v1/manager/tenants/ccec1pnuze14cavd64v008fln/documents",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/unit-types",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): unit types",
+      "left": "/api/v1/manager/unit-types",
+      "right": "/api/v1/manager/unit-types",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 4
+    },
+    {
+      "route": "/api/v1/manager/unit-types",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): unit types active only",
+      "left": "/api/v1/manager/unit-types?isActive=true",
+      "right": "/api/v1/manager/unit-types?isActive=true",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 4
+    },
+    {
+      "route": "/api/v1/manager/unit-types",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): unit types page 2 limit 2",
+      "left": "/api/v1/manager/unit-types?page=2&limit=2",
+      "right": "/api/v1/manager/unit-types?page=2&limit=2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/manager/unit-types",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): unit types search",
+      "left": "/api/v1/manager/unit-types?search=bed",
+      "right": "/api/v1/manager/unit-types?search=bed",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/unit-types/:unitTypeId",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): unit type 2+1",
+      "left": "/api/v1/manager/unit-types/6afd5936cb73743928a01e2a",
+      "right": "/api/v1/manager/unit-types/c8iw2mhlnxg6fikwbaoampeqw",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/manager/unit-types/:unitTypeId",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): unit type 3+1",
+      "left": "/api/v1/manager/unit-types/6afd5936cb73743928a01e2b",
+      "right": "/api/v1/manager/unit-types/cdibq37uwdx74xt4opomd6g7z",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/manager/unit-types/:unitTypeId",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): unit type 4+1",
+      "left": "/api/v1/manager/unit-types/6afd5936cb73743928a01e2c",
+      "right": "/api/v1/manager/unit-types/cfabrmppcs6wbl5dtm24ub6p3",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/manager/unit-types/:unitTypeId",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): unit type Shop",
+      "left": "/api/v1/manager/unit-types/6afd5936cb73743928a01e2d",
+      "right": "/api/v1/manager/unit-types/cj5sl8sb74docsuljotac4s98",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/manager/facilities",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): facilities",
+      "left": "/api/v1/manager/facilities",
+      "right": "/api/v1/manager/facilities",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/facilities",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): facilities search",
+      "left": "/api/v1/manager/facilities?search=gym",
+      "right": "/api/v1/manager/facilities?search=gym",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/facilities/:facilityId",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): facility by a non-facility id",
+      "left": "/api/v1/manager/facilities/6afd5935cb73743928a01de2",
+      "right": "/api/v1/manager/facilities/ccahlpnpxrisdr59plrc3z68r",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    }
+  ]
+}

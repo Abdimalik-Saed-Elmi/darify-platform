@@ -1,0 +1,34 @@
+# M2 m2-tenancy-people: the model set, IN LOAD ORDER (a parent before anything that points at it).
+# Exactly the rows the 24 tenancy-people read routes read, and the core graph they hang from:
+#   TenantController listTenants/getTenant (Tenant, User, LeaseTenant, Lease, RentSchedule, Invoice,
+#   FinancialPayment, Document; outstanding.service), TenantDocumentController (Document, Tenant),
+#   LeaseController listLeasesForTenant (Lease, LeaseTenant, Unit, Building), CompanyUsers.Controller
+#   (User, StaffAssignment, Building, Tenant), person-directory (Person, User, Address), UnitType and
+#   Facility controllers, UnitAssignmentController (Ownership, Unit, User, OwnerLedgerTransaction,
+#   Invoice, ManagementMandate, UnitFeeSettings, RentalProfile, Address via building-address-compat),
+#   the manager scope (StaffAssignment, PmBuildingAttachment, RentalUnit), companyTimeZone (Company).
+Company
+User
+Address
+Person
+Building
+UnitType
+Facility
+Unit
+StaffAssignment
+Ownership
+ManagementMandate
+UnitFeeSettings
+RentalProfile
+RentalUnit
+PmBuildingAttachment
+Tenant
+Lease
+LeaseTenant
+RentSchedule
+Account
+PaymentMethod
+Invoice
+FinancialPayment
+OwnerLedgerTransaction
+Document
