@@ -263,3 +263,7 @@ The 121 remaining read routes at `origin/main` `071a2248`, as seven lane tickets
 ## Ticket 57 (added 1 Dec 2026, from PR #28 review)
 
 57 (enums declared in code-unit order) has no blockers; its proof deletes lane 47's two (order) classes. Cheapest before cutover: enum re-declaration is free while P3 databases rebuild from the baseline.
+
+## Ticket 58 (added 1 Dec 2026, from PR #28's merged-tree re-runs)
+
+58 (tied ORDER BY rows are not deterministic) has no blockers. Until it lands, any lane with an (order) class pinned by membersSha can fail on a rebuild through no fault of its own - treat such a failure as ticket 58's subject, not the lane's.
