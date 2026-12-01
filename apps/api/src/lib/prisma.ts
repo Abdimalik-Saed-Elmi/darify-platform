@@ -1,7 +1,8 @@
 import "../utils/process-zone"; // the process zone never decides a day (Brief 15 A)
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, Prisma as MongoPrisma } from '@prisma/client';
 import logger from './logger';
-import { sharedPrismaClientOptions } from './prisma-client-options';
+import { FROZEN_RESPONSE_OMIT, sharedPrismaClientOptions } from './prisma-client-options';
+import { mergeOmit, translationAddedOmit } from './translation-added-omit';
 // Read once in lib/db-provider.ts so utils/mongo-filters.ts takes the SAME answer as this client.
 import { usePostgres } from './db-provider';
 
@@ -20,11 +21,23 @@ import { usePostgres } from './db-provider';
  * `require`, not `import`: on the default path the Postgres client is never loaded, so a missing or
  * half-generated second client cannot affect the app or the suite.
  */
-const PostgresClient = usePostgres
-  ? (require(require('path').join(__dirname, '..', '..', 'node_modules', '.prisma', 'client-postgres'))
-      .PrismaClient as typeof PrismaClient)
+const PostgresModule = usePostgres
+  ? require(require('path').join(__dirname, '..', '..', 'node_modules', '.prisma', 'client-postgres'))
   : null;
+const PostgresClient = PostgresModule ? (PostgresModule.PrismaClient as typeof PrismaClient) : null;
 const ClientCtor: typeof PrismaClient = PostgresClient ?? PrismaClient;
+
+/*
+ * ADR-018 SHIM, PART 2 (ticket 55) - POSTGRES BRANCH ONLY. The columns the translation added
+ * (legacyId on every model, ADR-054's denormalised companyId) are hidden from results, computed from
+ * the two clients' own data models (src/lib/translation-added-omit.ts). The default branch below
+ * never sees this object, so the MongoDB client's options are exactly what they were. The cast is
+ * over the omit value alone: its keys are the POSTGRES client's, which the Mongo-typed constructor
+ * cannot name.
+ */
+export const postgresResponseOmit = PostgresModule
+  ? mergeOmit(FROZEN_RESPONSE_OMIT, translationAddedOmit(PostgresModule.Prisma.dmmf.datamodel, MongoPrisma.dmmf.datamodel))
+  : null;
 
 // Hoisted unchanged from below, so the two construction calls cannot drift apart.
 const logOptions =
@@ -52,6 +65,7 @@ const prisma =
   ((usePostgres
     ? new ClientCtor({
         ...sharedPrismaClientOptions,
+        omit: postgresResponseOmit as unknown as typeof FROZEN_RESPONSE_OMIT,
         datasourceUrl: process.env.DATABASE_URL_POSTGRES,
         log: [...logOptions],
       })
