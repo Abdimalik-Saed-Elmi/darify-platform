@@ -34,6 +34,12 @@ const rows = [];
 export const requestStatusesAgree = (status) =>
   !Array.isArray(status) || status[0] === status[1];
 
+// An owner-ruled route (scripts/owner-ruled-differences.json) counts toward coverage ONLY when a
+// committed PASS report compared it (declared, reviewer-signed). Ruled but never reported is not
+// coverage; serving routes never need the ruling.
+export const countsAsOwnerRuled = (route, { inPass, isServing, isRuled }) =>
+  isRuled && inPass && !isServing;
+
 if (process.argv.includes("--self-test")) {
   const cases = [
     [[200, 200], true],
@@ -50,7 +56,19 @@ if (process.argv.includes("--self-test")) {
       process.exit(1);
     }
   }
-  console.log("self-test PASS (" + cases.length + " cases)");
+  const ruledCases = [
+    [{ inPass: true,  isServing: false, isRuled: true  }, true],  // ruled, compared, mismatched: counts
+    [{ inPass: false, isServing: false, isRuled: true  }, false], // ruled but never in a PASS report: not coverage
+    [{ inPass: true,  isServing: true,  isRuled: true  }, false], // serving needs no ruling
+    [{ inPass: true,  isServing: false, isRuled: false }, false], // mismatched without a ruling: never
+  ];
+  for (const [input, want] of ruledCases) {
+    if (countsAsOwnerRuled("r", input) !== want) {
+      console.error("SELF-TEST FAIL (ruled):", JSON.stringify(input), "want", want);
+      process.exit(1);
+    }
+  }
+  console.log("self-test PASS (" + (cases.length + ruledCases.length) + " cases)");
   process.exit(0);
 }
 
@@ -121,9 +139,21 @@ for (const r of rows) {
   console.log("  +" + String(added).padStart(3), "new  (" + String(mine.size).padStart(3) + " in lane)  " + r.ref);
 }
 
+// Owner-ruled differences: read from the working tree (rulings are global facts, not per-ref).
+let ruled = new Set();
+try {
+  const { readFileSync } = await import("node:fs");
+  const file = JSON.parse(readFileSync(new URL("./owner-ruled-differences.json", import.meta.url), "utf8"));
+  ruled = new Set((file.rulings ?? []).map((r) => r.route));
+} catch { /* no rulings file: nothing is ruled */ }
+const ruledCounted = [...ruled].filter((r) =>
+  countsAsOwnerRuled(r, { inPass: passOnly.has(r), isServing: serving.has(r), isRuled: true }));
+
 console.log("\nDISTINCT routes in any committed report:      ", all.size);
 console.log("DISTINCT routes in a committed PASS report:   ", passOnly.size, " (report-level; overcounts declared breakage)");
-console.log("DISTINCT routes ANSWERING IDENTICALLY:        ", serving.size, " <- the coverage number (statuses agree, and no 5xx, in some PASS report)");
+console.log("DISTINCT routes ANSWERING IDENTICALLY:        ", serving.size, " (statuses agree, and no 5xx, in some PASS report)");
 console.log("  agreed only on a 5xx (excluded):            ", identical.size - serving.size, " (faithfully broken - each needs an owner ruling, like PR #16)");
+console.log("owner-ruled differences counted:              ", ruledCounted.length, " of", ruled.size, "ruled (scripts/owner-ruled-differences.json; counts only with a committed PASS report)");
+console.log("COVERED (identical + owner-ruled):            ", serving.size + ruledCounted.length, " <- the coverage number");
 console.log("counted by report-level PASS but never status-clean:", passOnly.size - identical.size);
 console.log("sum of per-lane PASS counts (double-counted): ", rows.reduce((a, r) => a + r.pass, 0));

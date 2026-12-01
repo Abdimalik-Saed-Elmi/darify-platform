@@ -1,0 +1,30 @@
+{
+  "comment": "Routes whose status difference is excused by an owner ruling. A route here counts toward coverage ONLY when it also appears in a committed PASS report (compared and declared, reviewer-signed) - a ruling without a committed report is not coverage. Each entry names its ruling.",
+  "rulings": [
+    {
+      "route": "/api/v1/manager/users",
+      "ruling": "https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/25",
+      "note": "Live MongoDB answers 500 (Prisma OR some+none); owner ruled 1 Dec 2026 (a): PostgreSQL keeps working."
+    },
+    {
+      "route": "/api/v1/manager/users/:userId",
+      "ruling": "https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/25",
+      "note": "Live MongoDB answers 500 for 10 of 14 users; owner ruled (a)."
+    },
+    {
+      "route": "/api/v1/manager/tenants",
+      "ruling": "https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/25",
+      "note": "Live MongoDB answers 500 via managerTenantVisibleWhere; owner ruled (a)."
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId",
+      "ruling": "https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/25",
+      "note": "Live MongoDB answers 500 via denyIfManagerTenantDenied; owner ruled (a)."
+    },
+    {
+      "route": "/api/v1/manager/tenants/:tenantId/leases",
+      "ruling": "https://github.com/Abdimalik-Saed-Elmi/darify-platform/issues/25",
+      "note": "Live MongoDB answers 500 via the same OR shape in LeaseController; owner ruled (a)."
+    }
+  ]
+}
