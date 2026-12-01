@@ -148,7 +148,8 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
   it("the set of calls is exactly this, and every one names its model", () => {
     // The MaintenanceCostController defect is FIXED by the owner's ruling of 1 December 2026:
     // the Expense query carries notCancelled("Expense"), and the inventoryUsage query carries no
-    // filter at all, because InventoryUsage has no cancelledAt column in either schema.
+    // filter at all - InventoryUsage has no cancelledAt column in either schema, and the old call
+    // failed Prisma's validation on both providers, 500ing the route (money review, 1 Dec 2026).
     expect([...new Set(found)].sort()).toEqual(
       [
         'controller/admin/expense/ExpenseController.ts notCancelled("Expense")',
