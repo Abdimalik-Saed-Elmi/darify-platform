@@ -1,0 +1,211 @@
+{
+  "source": {
+    "mongoUrl": "mongodb://127.0.0.1:27301/m2_associations_src?replicaSet=m2asc",
+    "database": "m2_associations_src",
+    "takenAt": "2026-12-01T13:16:38.565Z"
+  },
+  "mongoSide": {
+    "database": "m2_associations_mongo",
+    "counts": {
+      "Company": 1,
+      "CompanySettings": 1,
+      "User": 14,
+      "Person": 8,
+      "Address": 1,
+      "Property": 1,
+      "Building": 4,
+      "UnitType": 4,
+      "Unit": 48,
+      "Ownership": 48,
+      "Entitlement": 3,
+      "EntitlementChange": 6,
+      "UserModuleAccess": 0,
+      "BooksSettings": 1,
+      "Account": 5,
+      "PaymentMethod": 3,
+      "LedgerAccount": 43,
+      "JournalEntry": 351,
+      "JournalLine": 1479,
+      "AccountTransaction": 178,
+      "DocumentNumberCounter": 5,
+      "Document": 3,
+      "PostingFailure": 0,
+      "SmsMessage": 1,
+      "OutboundMessage": 1,
+      "Association": 2,
+      "AssocUnit": 26,
+      "ParticipationQuota": 26,
+      "AssocBuildingAttachment": 2,
+      "AssocSharedPart": 2,
+      "AssocCommitteeMember": 2,
+      "AssocBudget": 3,
+      "AssocBudgetMonth": 4,
+      "AssocBudgetCancellation": 0,
+      "LevyRun": 3,
+      "Levy": 36,
+      "AssocLevyExclusion": 4,
+      "LevyPayment": 3,
+      "LevyAllocation": 3,
+      "LevyReopening": 1,
+      "AssocReconciliation": 1,
+      "AssocReconciliationResolution": 0
+    }
+  },
+  "postgresSide": {
+    "database": "m2_associations_pg",
+    "counts": {
+      "Company": 1,
+      "CompanySettings": 1,
+      "User": 14,
+      "Person": 8,
+      "Address": 1,
+      "Property": 1,
+      "Building": 4,
+      "UnitType": 4,
+      "Unit": 48,
+      "Ownership": 48,
+      "Entitlement": 3,
+      "EntitlementChange": 6,
+      "UserModuleAccess": 0,
+      "BooksSettings": 1,
+      "Account": 5,
+      "PaymentMethod": 3,
+      "LedgerAccount": 43,
+      "JournalEntry": 351,
+      "JournalLine": 1479,
+      "AccountTransaction": 178,
+      "DocumentNumberCounter": 5,
+      "Document": 3,
+      "PostingFailure": 0,
+      "SmsMessage": 1,
+      "OutboundMessage": 1,
+      "Association": 2,
+      "AssocUnit": 26,
+      "ParticipationQuota": 26,
+      "AssocBuildingAttachment": 2,
+      "AssocSharedPart": 2,
+      "AssocCommitteeMember": 2,
+      "AssocBudget": 3,
+      "AssocBudgetMonth": 4,
+      "AssocBudgetCancellation": 0,
+      "LevyRun": 3,
+      "Levy": 36,
+      "AssocLevyExclusion": 4,
+      "LevyPayment": 3,
+      "LevyAllocation": 3,
+      "LevyReopening": 1,
+      "AssocReconciliation": 1,
+      "AssocReconciliationResolution": 0
+    }
+  },
+  "nulledForeignKeys": [
+    {
+      "model": "Company",
+      "field": "currentMembershipId",
+      "targetModel": "CompanyMembership",
+      "rows": 1
+    },
+    {
+      "model": "Company",
+      "field": "currentPlanId",
+      "targetModel": "SubscriptionPlan",
+      "rows": 1
+    }
+  ],
+  "idMapSha256": "662de272744307e3b6a27bec6f1deb81f136c0cf3dbbf65c9c856a614d07056c",
+  "idMapRows": 2327,
+  "embeddedIds": [
+    {
+      "column": "Account.bookRef",
+      "rewritten": 1,
+      "leftUnresolved": 0
+    },
+    {
+      "column": "AssocReconciliation.bookRef",
+      "rewritten": 1,
+      "leftUnresolved": 0
+    },
+    {
+      "column": "DocumentNumberCounter.period",
+      "rewritten": 3,
+      "leftUnresolved": 0
+    },
+    {
+      "column": "JournalEntry.bookRef",
+      "rewritten": 40,
+      "leftUnresolved": 0
+    },
+    {
+      "column": "JournalEntry.postingKey",
+      "rewritten": 396,
+      "leftUnresolved": 310
+    },
+    {
+      "column": "JournalLine.bookRef",
+      "rewritten": 80,
+      "leftUnresolved": 0
+    },
+    {
+      "column": "JournalLine.fundRef",
+      "rewritten": 78,
+      "leftUnresolved": 0
+    },
+    {
+      "column": "LedgerAccount.bookRef",
+      "rewritten": 7,
+      "leftUnresolved": 0
+    },
+    {
+      "column": "LedgerAccount.uniqueKey",
+      "rewritten": 54,
+      "leftUnresolved": 3
+    },
+    {
+      "column": "LevyRun.exclusions",
+      "rewritten": 12,
+      "leftUnresolved": 0
+    },
+    {
+      "column": "LevyRun.plannedLevies",
+      "rewritten": 72,
+      "leftUnresolved": 0
+    },
+    {
+      "column": "LevyRun.residualHistory",
+      "rewritten": 4,
+      "leftUnresolved": 0
+    },
+    {
+      "column": "LevyRun.unitAllocations",
+      "rewritten": 40,
+      "leftUnresolved": 0
+    }
+  ],
+  "polymorphicIds": [
+    {
+      "column": "AccountTransaction.referenceId",
+      "translated": 9,
+      "carriedUnchanged": 169
+    },
+    {
+      "column": "JournalEntry.sourceId",
+      "translated": 41,
+      "carriedUnchanged": 310
+    },
+    {
+      "column": "JournalLine.ownerId",
+      "translated": 493,
+      "carriedUnchanged": 0
+    },
+    {
+      "column": "JournalLine.supplierId",
+      "translated": 0,
+      "carriedUnchanged": 334
+    },
+    {
+      "column": "OutboundMessage.relatedId",
+      "translated": 0,
+      "carriedUnchanged": 1
+    }
+  ]
+}
