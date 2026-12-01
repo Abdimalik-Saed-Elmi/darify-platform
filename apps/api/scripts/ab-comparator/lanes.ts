@@ -28,6 +28,7 @@
  */
 import { MONEY_POINTERS, NORMALISATION_RULES, type NormalisationRule } from "./normalisation";
 import { CORE_MANAGER_RULES } from "./rules-core-manager";
+import { m2Associations } from "./lane-m2-associations";
 import { INVENTORY_RULES, INVENTORY_MONEY_POINTERS } from "./rules-m2-inventory";
 
 /** The principal a request is made as, in MONGODB ids. run.ts resolves each per side. */
@@ -543,7 +544,7 @@ const m2Inventory: Lane = {
   },
 };
 
-export const LANES: Record<string, Lane> = { m1c, "m2-core-manager": m2CoreManager, "m2-inventory": m2Inventory };
+export const LANES: Record<string, Lane> = { m1c, "m2-core-manager": m2CoreManager, "m2-associations": m2Associations, "m2-inventory": m2Inventory };
 
 export function laneOrDie(name: string): Lane {
   const lane = LANES[name];

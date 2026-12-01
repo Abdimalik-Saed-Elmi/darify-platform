@@ -1,0 +1,183 @@
+{
+  "takenAt": "2026-12-01T13:23:24.182Z",
+  "epsilon": false,
+  "models": [
+    {
+      "model": "AssocBudget",
+      "numericColumns": [
+        "periodMonths",
+        "totalMinor"
+      ],
+      "mongoRows": 3,
+      "postgresRows": 3,
+      "valuesCompared": 6
+    },
+    {
+      "model": "AssocBudgetMonth",
+      "numericColumns": [],
+      "mongoRows": 4,
+      "postgresRows": 4,
+      "valuesCompared": 0
+    },
+    {
+      "model": "LevyRun",
+      "numericColumns": [
+        "totalMinor",
+        "levyCount",
+        "excludedMinor"
+      ],
+      "mongoRows": 3,
+      "postgresRows": 3,
+      "valuesCompared": 9
+    },
+    {
+      "model": "Levy",
+      "numericColumns": [
+        "amountMinor",
+        "residualMinor",
+        "basisPoints",
+        "ownerWeight",
+        "unitAmountMinor",
+        "unitResidualMinor",
+        "ownerWeightTotal"
+      ],
+      "mongoRows": 36,
+      "postgresRows": 36,
+      "valuesCompared": 252
+    },
+    {
+      "model": "AssocLevyExclusion",
+      "numericColumns": [],
+      "mongoRows": 4,
+      "postgresRows": 4,
+      "valuesCompared": 0
+    },
+    {
+      "model": "LevyPayment",
+      "numericColumns": [
+        "amountMinor",
+        "appliedMinor",
+        "overpaymentMinor"
+      ],
+      "mongoRows": 3,
+      "postgresRows": 3,
+      "valuesCompared": 9
+    },
+    {
+      "model": "LevyAllocation",
+      "numericColumns": [
+        "amountMinor",
+        "sequence"
+      ],
+      "mongoRows": 3,
+      "postgresRows": 3,
+      "valuesCompared": 6
+    },
+    {
+      "model": "LevyReopening",
+      "numericColumns": [
+        "amountMinor"
+      ],
+      "mongoRows": 1,
+      "postgresRows": 1,
+      "valuesCompared": 1
+    },
+    {
+      "model": "AssocReconciliation",
+      "numericColumns": [
+        "bankMinor",
+        "fundMinor",
+        "ownersMinor",
+        "arrearsMinor",
+        "ownerCreditMinor",
+        "booksReceivableMinor",
+        "booksOwnerCreditMinor",
+        "bookNetMinor",
+        "differenceMinor",
+        "leviedMinor",
+        "receivedMinor",
+        "cashRecordMinor",
+        "booksBankNowMinor",
+        "foreignCashCount",
+        "overAppliedMinor"
+      ],
+      "mongoRows": 1,
+      "postgresRows": 1,
+      "valuesCompared": 15
+    },
+    {
+      "model": "ParticipationQuota",
+      "numericColumns": [
+        "basisPoints",
+        "version",
+        "basisInputThousandths"
+      ],
+      "mongoRows": 26,
+      "postgresRows": 26,
+      "valuesCompared": 78
+    },
+    {
+      "model": "Account",
+      "numericColumns": [
+        "balance",
+        "openingBalance"
+      ],
+      "mongoRows": 5,
+      "postgresRows": 5,
+      "valuesCompared": 10
+    },
+    {
+      "model": "AccountTransaction",
+      "numericColumns": [
+        "amount",
+        "balanceAfter"
+      ],
+      "mongoRows": 178,
+      "postgresRows": 178,
+      "valuesCompared": 356
+    },
+    {
+      "model": "JournalEntry",
+      "numericColumns": [
+        "number",
+        "totalAmount"
+      ],
+      "mongoRows": 351,
+      "postgresRows": 351,
+      "valuesCompared": 702
+    },
+    {
+      "model": "JournalLine",
+      "numericColumns": [
+        "debit",
+        "credit",
+        "position"
+      ],
+      "mongoRows": 1479,
+      "postgresRows": 1479,
+      "valuesCompared": 4437
+    },
+    {
+      "model": "LedgerAccount",
+      "numericColumns": [],
+      "mongoRows": 43,
+      "postgresRows": 43,
+      "valuesCompared": 0
+    }
+  ],
+  "mismatches": [
+    {
+      "model": "Account",
+      "mongoId": "6afd5936cb73743928a01e10",
+      "field": "balance",
+      "mongo": "20757.399999999998",
+      "postgres": "20757.4",
+      "applicationReadsOnMongo": "20757.4",
+      "declared": false
+    }
+  ],
+  "unpaired": [],
+  "staleDeclarations": [],
+  "verdict": "FAIL",
+  "valuesCompared": 5881
+}

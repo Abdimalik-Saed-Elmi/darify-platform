@@ -1,0 +1,46 @@
+# M2 m2-associations - the model set, IN LOAD ORDER (a parent before anything that points at it).
+# Every model a route of this lane reads, read off the services under src/areas/assoc, the two
+# controller folders and the module gate (platform/access, platform/entitlements), plus the parents
+# their required foreign keys need. Read by retake-associations.sh into AB_FIXTURE_MODELS.
+Company
+CompanySettings
+User
+Person
+Address
+Property
+Building
+UnitType
+Unit
+Ownership
+Entitlement
+EntitlementChange
+UserModuleAccess
+BooksSettings
+Account
+PaymentMethod
+LedgerAccount
+JournalEntry
+JournalLine
+AccountTransaction
+DocumentNumberCounter
+Document
+PostingFailure
+SmsMessage
+OutboundMessage
+Association
+AssocUnit
+ParticipationQuota
+AssocBuildingAttachment
+AssocSharedPart
+AssocCommitteeMember
+AssocBudget
+AssocBudgetMonth
+AssocBudgetCancellation
+LevyRun
+Levy
+AssocLevyExclusion
+LevyPayment
+LevyAllocation
+LevyReopening
+AssocReconciliation
+AssocReconciliationResolution
