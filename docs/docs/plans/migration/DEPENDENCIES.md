@@ -259,3 +259,7 @@ The 121 remaining read routes at `origin/main` `071a2248`, as seven lane tickets
 ## Tickets 55-56 (added 1 Dec 2026, from PR #24 verification)
 
 55 (the ADR-018 response shim) has no blockers; it unblocks deleting the legacyId/companyId declarations across four lanes and keeps future lanes clean. 56 (the rule deriver refuses to shrink) has no blockers; nothing consumes it, but every lane using derive-resolve-id-rules.mjs is exposed until it lands.
+
+## Ticket 57 (added 1 Dec 2026, from PR #28 review)
+
+57 (enums declared in code-unit order) has no blockers; its proof deletes lane 47's two (order) classes. Cheapest before cutover: enum re-declaration is free while P3 databases rebuild from the baseline.
