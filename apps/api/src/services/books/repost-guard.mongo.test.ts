@@ -197,30 +197,77 @@ describe.skipIf(!local)("ruling D: the re-post guard on a real mongod, through c
 
   it("the work a lost claim protects never reaches the database", async () => {
     // The first version of this case asserted the ordering of two lines in its own try block, which
-    // is not a database property. This one looks at what the loser left behind: it claims, then
-    // does its "work" on ANOTHER document, and the probe shows the work of the attempt that was
-    // sent back was rolled back with it.
-    const probe = "000000000000000000000c03";
-    await ensureBooksRepostGuard(prisma, probe);
+    // is not a database property. This one looks at what the loser left behind: each run does its
+    // "work" on its OWN probe document BEFORE claiming, so the attempt that is sent back at the
+    // claim has already written something - and its probe shows that write was rolled back with it.
+    //
+    // THE COLLISION USES THE SAME BARRIER AS THE FIRST CASE (item 7: keep the proof, remove the
+    // dice). The `wait(100)` this replaces was the inverse bet of the one recorded up there: the
+    // winner held the claim for 100ms while the loser's four retries backed off ~100ms in total,
+    // so on the wrong scheduling the loser ran out of attempts and the write conflict escaped
+    // unretried. It failed exactly that way - on correct code - in CI run 45856371781. Now the
+    // probe write opens each snapshot, both bodies meet at the barrier, and they race at the
+    // claim: the loser conflicts structurally, and by its retry the barrier is already released
+    // and the winner has only a commit left to finish, not a timer.
+    const probes = ["000000000000000000000c03", "000000000000000000000c04"];
+    await ensureBooksRepostGuard(prisma, probes[0]);
+    await ensureBooksRepostGuard(prisma, probes[1]);
     let entries = 0;
 
-    const run = () =>
+    let arrived = 0;
+    let release: () => void;
+    const bothArrived = new Promise<void>((r) => {
+      release = r;
+    });
+    const BARRIER_MS = 15_000;
+    const barrier = async () => {
+      arrived += 1;
+      if (arrived >= 2) release!();
+      let timer: NodeJS.Timeout | undefined;
+      try {
+        await Promise.race([
+          bothArrived,
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(
+              () =>
+                reject(
+                  new Error(
+                    `only ${arrived} of 2 transactions reached the barrier in ${BARRIER_MS}ms - the ` +
+                      "collision this test is about never happened, which is a fault in the test's own " +
+                      "setup and is reported as one rather than as a failed assertion about the guard.",
+                  ),
+                ),
+              BARRIER_MS,
+            );
+          }),
+        ]);
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    };
+
+    const run = (probe: string) =>
       withCashAndBankTransaction(
         async (tx) => {
           entries += 1;
-          await claimBooksRepost(tx, A);
-          await wait(100);
+          // The doomed work itself: on this run's own document, before the claim, so a lost claim
+          // has something real to take down with it. It also opens this snapshot, which is what
+          // makes the two claims below a structural conflict rather than a bet on timing.
           await tx.booksRepostGuard.updateMany({ where: { id: probe }, data: { version: { increment: 1 } } });
+          await barrier();
+          await claimBooksRepost(tx, A);
           return true;
         },
         { client: prisma },
       );
 
-    await Promise.all([run(), run()]);
+    await Promise.all([run(probes[0]), run(probes[1])]);
 
     expect(entries).toBeGreaterThan(2); // at least one attempt was sent back
-    // and the probe moved once per COMMITTED run, not once per attempt.
-    expect(await versionOf(probe)).toBe(2);
+    // Each probe moved once per COMMITTED run, not once per attempt: the sent-back attempt's
+    // probe write never reached the database.
+    expect(await versionOf(probes[0])).toBe(1);
+    expect(await versionOf(probes[1])).toBe(1);
     expect(await versionOf(A)).toBe(2);
   });
 });
