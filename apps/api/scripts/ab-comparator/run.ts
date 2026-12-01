@@ -26,7 +26,7 @@
 import crypto from "crypto";
 import fs from "fs";
 import path from "path";
-import { normalisePointer, type NormalisationRule } from "./normalisation";
+import { assertNormalisationRules, normalisePointer, type NormalisationRule } from "./normalisation";
 import {
   judgeCoverage,
   judgeExpectedDifferences,
@@ -49,6 +49,13 @@ const API_ROOT = path.resolve(__dirname, "..", "..");
 const LANE = laneOrDie(process.env.AB_LANE || "m1c");
 const FIXTURE_MODELS = LANE.fixtureModels;
 const NORMALISATION_RULES = LANE.rules;
+// Review of PR #30: a rule set that could sort an explicit order away in silence is refused before anything is fetched.
+try {
+  assertNormalisationRules(NORMALISATION_RULES);
+} catch (e) {
+  console.error(`AB-COMPARATOR CANNOT ANSWER: lane ${LANE.name}: ${(e as Error).message}`);
+  process.exit(2);
+}
 const MONEY_POINTERS = LANE.moneyPointers;
 const argv = process.argv.slice(2);
 const flag = (name: string) => (argv.find((a) => a.startsWith(`--${name}=`)) || "").split("=").slice(1).join("=");
@@ -308,7 +315,7 @@ class Comparison {
           const leftOrder = left.map(keyOf("left"));
           const rightOrder = right.map(keyOf("right"));
           if (JSON.stringify(leftOrder) !== JSON.stringify(rightOrder))
-            this.add(`${pointer}/(order)`, leftOrder, rightOrder, "ARRAY ORDER, by resolved identity");
+            this.add(`${pointer}/(order)`, leftOrder, rightOrder, rule.byValue ? `ARRAY ORDER, by value of ${rule.by}` : "ARRAY ORDER, by resolved identity");
         }
         L = [...left].sort((a, b) => keyOf("left")(a).localeCompare(keyOf("left")(b)));
         R = [...right].sort((a, b) => keyOf("right")(a).localeCompare(keyOf("right")(b)));

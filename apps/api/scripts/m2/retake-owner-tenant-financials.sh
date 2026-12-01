@@ -21,7 +21,7 @@
 #
 #   bash apps/api/scripts/m2/retake-owner-tenant-financials.sh <outdir> [step ...]
 #
-# Steps: mongod replset dropdbs source pgdb ddl lane serve compare compare2 drift stop
+# Steps: mongod replset dropdbs source pgdb ddl lane serve compare compare2 drift moneytables stop
 #
 # THE VERDICT IS THIS SCRIPT'S EXIT CODE: 0 = crossed, 1 = a step answered FAIL, 2 = a step could
 # not answer. Every exit code is captured into a variable on its own line; 2 is never reported as 1.
@@ -32,7 +32,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 API="$(cd "$HERE/../.." && pwd)"
 OUT="${1:?usage: retake-owner-tenant-financials.sh <outdir> [step ...]}"
 shift || true
-STEPS="${*:-mongod replset dropdbs source pgdb ddl lane serve compare compare2 drift stop}"
+STEPS="${*:-mongod replset dropdbs source pgdb ddl lane serve compare compare2 drift moneytables stop}"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 
@@ -261,6 +261,21 @@ if has drift; then
   [ "$mrc" -eq 2 ] && cannot "the MongoDB drift probe could not answer"
   [ "$prc" -eq 0 ] && [ "$mrc" -eq 0 ] || fail "the comparator's reads changed a database (postgres cmp $prc, mongo probe $mrc); see $OUT/reads-wrote-nothing.txt"
   say "drift: neither database was changed by the comparator's reads"
+fi
+
+# -- 7b. money the responses omit: EVERY numeric column of EVERY model of the set, row by row -------
+# compare-money-tables.mjs pairs each MongoDB-side document with the PostgreSQL row whose legacy_id is
+# its _id and compares every Int/BigInt/Float/Decimal exactly. The one declared value is m2-associations'
+# Account.balance one-ulp BSON case, re-verified against the application's own read.
+if has moneytables; then
+  (cd "$API" && M2_MONEY_TABLE_MODELS="$AB_FIXTURE_MODELS" node scripts/m2/compare-money-tables.mjs \
+     "--report=$(winpath "$OUT/money-tables.json")" \
+     "--declared=$(winpath "$HERE/money-tables-declared-owner-tenant-financials.json")") > "$OUT/money-tables.log" 2>&1
+  rc=$?
+  cat "$OUT/money-tables.log" >&2
+  [ "$rc" -eq 2 ] && cannot "the money-table comparison could not answer; see $OUT/money-tables.log"
+  [ "$rc" -eq 0 ] || fail "a money-table value differs undeclared (exit $rc); see $OUT/money-tables.json"
+  say "money tables: every numeric column of the model set equal or declared-and-verified"
 fi
 
 if has stop; then

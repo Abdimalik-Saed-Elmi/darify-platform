@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /*
- * M2 (m2-associations) - MONEY THE COMPARATOR CANNOT SEE, PROVED ROW BY ROW.
+ * M2 (any lane; written for m2-associations, generalised for m2-owner-tenant-financials) - MONEY THE
+ * COMPARATOR CANNOT SEE, PROVED ROW BY ROW.
  *
- * A comparator cannot prove what a response omits, and four of this lane's routes answer
- * `400` on PostgreSQL (the statement, the owner statement, the reconciliation reads), so every money
- * figure THEY would have shown is never compared over HTTP. This compares the TABLES those figures
- * are computed from instead: for every money-bearing model of the lane, every row on the MongoDB side
+ * A comparator cannot prove what a response omits: a money column a route never returns, or every
+ * money figure of a route that does not answer on one side (m2-associations: four routes answering
+ * `400` on PostgreSQL), is never compared over HTTP. This compares the TABLES those figures are
+ * computed from instead: for every model named (M2_MONEY_TABLE_MODELS, comma-separated; unset = the
+ * m2-associations list below, unchanged), every row on the MongoDB side
  * is paired with the PostgreSQL row whose legacy_id is its _id, and EVERY numeric column (Int,
  * BigInt, Float, Decimal) is compared EXACTLY - no epsilon, no rounding, no normalisation.
  *
@@ -18,7 +20,8 @@
  *   node scripts/m2/compare-money-tables.mjs --report=<path> [--declared=<json>]
  *
  * 0 = every row paired and every value equal or declared-and-verified; 1 = not (named in the
- * report); 2 = cannot answer. Environment: AB_MONGO_URL, AB_POSTGRES_URL.
+ * report); 2 = cannot answer. Environment: AB_MONGO_URL, AB_POSTGRES_URL, optional M2_MONEY_TABLE_MODELS.
+ * A lane's exact invocation lives in its retake script's `moneytables` step (retake-owner-tenant-financials.sh).
  */
 import fs from 'node:fs';
 import path from 'node:path';

@@ -1,5 +1,5 @@
 {
-  "takenAt": "2026-12-01T19:48:16.103Z",
+  "takenAt": "2026-12-01T20:05:01.181Z",
   "epsilon": false,
   "models": [
     {
@@ -347,7 +347,7 @@
       "postgres": "20757.4",
       "applicationReadsOnMongo": "20757.4",
       "declared": true,
-      "reason": "Premier Bank's Cash & Bank balance, a Float (MONEY in verdicts.json, scale 1, untransformed). The BSON double is 20757.399999999998; the application's own MongoDB Prisma client READS it as 20757.4 (measured), so every screen on MongoDB already shows 20757.4, and the loader reads through that client, so PostgreSQL holds what the product shows. The one-ulp difference exists only in the raw BSON. A FINDING FOR THE IMPORT: an importer that reads BSON with the driver rather than through Prisma would carry 20757.399999999998, which is NOT what the product displays. Not on any of this lane's 16 response bodies."
+      "reason": "Premier Bank's Cash & Bank balance, a Float (MONEY in verdicts.json, scale 1, untransformed). The BSON double is 20757.399999999998; the application's own MongoDB Prisma client READS it as 20757.4 (measured), so every screen on MongoDB already shows 20757.4, and the loader reads through that client, so PostgreSQL holds what the product shows. The one-ulp difference exists only in the raw BSON. A FINDING FOR THE IMPORT: an importer that reads BSON with the driver rather than through Prisma would carry 20757.399999999998, which is NOT what the product displays. Not on any body of m2-owner-tenant-financials' 11 routes (124 requests per run): the only Account fields those routes return are id, name and type (owner-invoice-payments' `account` select)."
     }
   ],
   "unpaired": [],

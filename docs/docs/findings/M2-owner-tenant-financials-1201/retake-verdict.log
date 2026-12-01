@@ -38,5 +38,7 @@ same  ExpenseCategory source-copy=6 mongo-side=6 sha256=3124c89c035d93d8ebb63ce8
 same  Expense source-copy=20 mongo-side=20 sha256=7c25363fbef2b7c30ee488e59033ead539484e5756df9ae20d1ff1999af87357
 MongoDB collections moved by the comparator's reads: 0 of 32
 drift: neither database was changed by the comparator's reads
+money tables: PASS - 32 models, 5141 numeric values compared exactly, 1 different (0 undeclared), 0 row(s) unpaired, 0 stale declaration(s)
+money tables: every numeric column of the model set equal or declared-and-verified
 
-RETAKE-OWNER-TENANT-FINANCIALS-PASS: compare compare2 drift
+RETAKE-OWNER-TENANT-FINANCIALS-PASS: compare compare2 drift moneytables

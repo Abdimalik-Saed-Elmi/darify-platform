@@ -1,6 +1,6 @@
 {
   "verdict": "PASS",
-  "takenAt": "2026-12-01T19:46:45.058Z",
+  "takenAt": "2026-12-01T20:04:56.431Z",
   "lane": "m2-owner-tenant-financials",
   "sides": {
     "mongo": {
@@ -208,9 +208,9 @@
   "differences": [
     {
       "key": "GET /api/v1/tenant/invoices/:invoiceId | tenant asha.tenant@hamarhomes.test: invoice 6afd594dcb73743928a023c9 | /data/utilityCharges/(order)",
-      "contentSha": "a9959b20dc69305441dfcb06e574cf83cffb751679db2ce8f2f87d503599a121",
+      "contentSha": "10201f8720407332c83a0a2d11272a4e4a4980bd5319b8da6ef9b870371ae903",
       "pointer": "/data/utilityCharges/(order)",
-      "kind": "ARRAY ORDER, by resolved identity",
+      "kind": "ARRAY ORDER, by value of type",
       "left": [
         "ELECTRICITY",
         "WASTE",
@@ -224,9 +224,9 @@
     },
     {
       "key": "GET /api/v1/tenant/invoices/:invoiceId | tenant asha.tenant@hamarhomes.test: invoice 6afd596dcb73743928a027cd | /data/utilityCharges/(order)",
-      "contentSha": "a9959b20dc69305441dfcb06e574cf83cffb751679db2ce8f2f87d503599a121",
+      "contentSha": "10201f8720407332c83a0a2d11272a4e4a4980bd5319b8da6ef9b870371ae903",
       "pointer": "/data/utilityCharges/(order)",
-      "kind": "ARRAY ORDER, by resolved identity",
+      "kind": "ARRAY ORDER, by value of type",
       "left": [
         "ELECTRICITY",
         "WASTE",
@@ -240,9 +240,9 @@
     },
     {
       "key": "GET /api/v1/tenant/invoices/:invoiceId | tenant hodan.tenant@hamarhomes.test: invoice 6afd594ccb73743928a023b5 | /data/utilityCharges/(order)",
-      "contentSha": "a9959b20dc69305441dfcb06e574cf83cffb751679db2ce8f2f87d503599a121",
+      "contentSha": "10201f8720407332c83a0a2d11272a4e4a4980bd5319b8da6ef9b870371ae903",
       "pointer": "/data/utilityCharges/(order)",
-      "kind": "ARRAY ORDER, by resolved identity",
+      "kind": "ARRAY ORDER, by value of type",
       "left": [
         "ELECTRICITY",
         "WASTE",
@@ -256,9 +256,9 @@
     },
     {
       "key": "GET /api/v1/tenant/invoices/:invoiceId | tenant hodan.tenant@hamarhomes.test: invoice 6afd596ccb73743928a027b9 | /data/utilityCharges/(order)",
-      "contentSha": "a9959b20dc69305441dfcb06e574cf83cffb751679db2ce8f2f87d503599a121",
+      "contentSha": "10201f8720407332c83a0a2d11272a4e4a4980bd5319b8da6ef9b870371ae903",
       "pointer": "/data/utilityCharges/(order)",
-      "kind": "ARRAY ORDER, by resolved identity",
+      "kind": "ARRAY ORDER, by value of type",
       "left": [
         "ELECTRICITY",
         "WASTE",
@@ -272,9 +272,9 @@
     },
     {
       "key": "GET /api/v1/tenant/invoices/:invoiceId | tenant yusuf.tenant@hamarhomes.test: invoice 6afd594ccb73743928a023bf | /data/utilityCharges/(order)",
-      "contentSha": "a9959b20dc69305441dfcb06e574cf83cffb751679db2ce8f2f87d503599a121",
+      "contentSha": "10201f8720407332c83a0a2d11272a4e4a4980bd5319b8da6ef9b870371ae903",
       "pointer": "/data/utilityCharges/(order)",
-      "kind": "ARRAY ORDER, by resolved identity",
+      "kind": "ARRAY ORDER, by value of type",
       "left": [
         "ELECTRICITY",
         "WASTE",
@@ -288,9 +288,9 @@
     },
     {
       "key": "GET /api/v1/tenant/invoices/:invoiceId | tenant yusuf.tenant@hamarhomes.test: invoice 6afd596dcb73743928a027c3 | /data/utilityCharges/(order)",
-      "contentSha": "a9959b20dc69305441dfcb06e574cf83cffb751679db2ce8f2f87d503599a121",
+      "contentSha": "10201f8720407332c83a0a2d11272a4e4a4980bd5319b8da6ef9b870371ae903",
       "pointer": "/data/utilityCharges/(order)",
-      "kind": "ARRAY ORDER, by resolved identity",
+      "kind": "ARRAY ORDER, by value of type",
       "left": [
         "ELECTRICITY",
         "WASTE",

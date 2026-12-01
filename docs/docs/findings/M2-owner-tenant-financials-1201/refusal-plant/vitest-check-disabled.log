@@ -1,0 +1,57 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mC:/dev/m2-otf-wt/apps/api[39m
+
+ [31m❯[39m scripts/ab-comparator/normalisation-rules.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 28[2mms[22m[39m
+[31m   [31m×[31m assertNormalisationRules[2m > [22mREFUSES a byValue sort-array rule without reportOrder (the plant)[39m[32m 19[2mms[22m[39m
+[31m     → expected [Function] to throw an error[39m
+[31m   [31m×[31m assertNormalisationRules[2m > [22mnames the offending rule[39m[32m 2[2mms[22m[39m
+[31m     → expected [Function] to throw an error[39m
+   [32m✓[39m assertNormalisationRules[2m > [22maccepts byValue together with reportOrder, and an id-keyed rule with neither[32m 1[2mms[22m[39m
+   [32m✓[39m assertNormalisationRules[2m > [22maccepts the m2-owner-tenant-financials rule set that introduced byValue[32m 0[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m scripts/ab-comparator/normalisation-rules.test.ts[2m > [22massertNormalisationRules[2m > [22mREFUSES a byValue sort-array rule without reportOrder (the plant)
+[31m[1mAssertionError[22m: expected [Function] to throw an error[39m
+
+[32m- Expected:[39m 
+null
+
+[31m+ Received:[39m 
+undefined
+
+[36m [2m❯[22m scripts/ab-comparator/normalisation-rules.test.ts:[2m16:55[22m[39m
+    [90m 14| [39m  it("REFUSES a byValue sort-array rule without reportOrder (the plant…
+    [90m 15| [39m    const planted = { ...base, byValue: true } as unknown as Normalisa…
+    [90m 16| [39m    expect(() => assertNormalisationRules([planted])).toThrow(/byValue…
+    [90m   | [39m                                                      [31m^[39m
+    [90m 17| [39m  })[33m;[39m
+    [90m 18| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m scripts/ab-comparator/normalisation-rules.test.ts[2m > [22massertNormalisationRules[2m > [22mnames the offending rule
+[31m[1mAssertionError[22m: expected [Function] to throw an error[39m
+
+[32m- Expected:[39m 
+null
+
+[31m+ Received:[39m 
+undefined
+
+[36m [2m❯[22m scripts/ab-comparator/normalisation-rules.test.ts:[2m21:55[22m[39m
+    [90m 19| [39m  [34mit[39m([32m"names the offending rule"[39m[33m,[39m () [33m=>[39m {
+    [90m 20| [39m    const planted = { ...base, byValue: true, reportOrder: false } as …
+    [90m 21| [39m    expect(() => assertNormalisationRules([planted])).toThrow(/\/r \/d…
+    [90m   | [39m                                                      [31m^[39m
+    [90m 22| [39m  })[33m;[39m
+    [90m 23| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 23:02:03
+[2m   Duration [22m 1.13s[2m (transform 234ms, setup 54ms, collect 231ms, tests 28ms, environment 0ms, prepare 264ms)[22m
+
