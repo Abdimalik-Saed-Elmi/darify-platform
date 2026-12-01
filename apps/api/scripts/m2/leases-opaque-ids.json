@@ -1,0 +1,16 @@
+{
+  "note": "M2 m2-leases: every id column of this lane's model set that NO relation backs, declared BY HAND (fixture-lane.ts refuses an undeclared one). A model name = translated to that model's PostgreSQL id; null = outside the fixture, nulled and counted; '(not a reference to a row)' = carried unchanged. Measured on sukaan_b23_test before declaring: Tenant.personId is set on 0 of 32 Tenant rows, Person and Address hold 0 rows, FinancialPayment.cancelledById is set on 0 of 90. `derived`: LeaseTenant.companyId is REQUIRED on PostgreSQL (ADR-054) and carried by 0 of 33 MongoDB documents, so it is taken from the row's own Lease - the m2-associations / m2-core-manager rule, unchanged.",
+  "columns": {
+    "Building.propertyId": null,
+    "Building.addressId": null,
+    "Unit.propertyId": null,
+    "Tenant.nationalId": "(not a reference to a row)",
+    "Tenant.personId": null,
+    "FinancialPayment.cancelledById": "User",
+    "Document.uploadedById": "User",
+    "Document.companyId": "Company"
+  },
+  "derived": {
+    "LeaseTenant.companyId": { "viaField": "leaseId", "parentModel": "Lease", "parentColumn": "companyId" }
+  }
+}

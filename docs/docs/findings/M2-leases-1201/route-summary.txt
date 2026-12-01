@@ -1,0 +1,19 @@
+report: C:\dev\m2-lease-out\comparator-report-run1.json
+verdict=PASS  lane=m2-leases  comparisons=711  coverage.unplanned=[]  coverage.foreign=[]
+routes in the route table: 14; compared: 14; identical: 2; declared: 12; unreached: 0
+differences in the report: 1865; declared classes: 24; money-tagged differences: 0
+
+DECLARED  /api/v1/admin/leases  requests=5  status(mongo/pg)={"200/200":5}  requests-with-differences=5  declared-classes=3
+DECLARED  /api/v1/admin/leases/:leaseId  requests=33  status(mongo/pg)={"200/200":33}  requests-with-differences=33  declared-classes=4
+IDENTICAL /api/v1/admin/leases/:leaseId/documents  requests=33  status(mongo/pg)={"200/200":33}  requests-with-differences=0  declared-classes=0
+DECLARED  /api/v1/admin/leases/:leaseId/lease-tenants  requests=33  status(mongo/pg)={"200/200":33}  requests-with-differences=33  declared-classes=2
+DECLARED  /api/v1/admin/leases/:leaseId/schedules  requests=33  status(mongo/pg)={"200/200":33}  requests-with-differences=33  declared-classes=1
+DECLARED  /api/v1/manager/leases  requests=10  status(mongo/pg)={"200/200":10}  requests-with-differences=7  declared-classes=3
+DECLARED  /api/v1/manager/leases/:leaseId  requests=66  status(mongo/pg)={"200/200":32,"403/403":34}  requests-with-differences=32  declared-classes=4
+IDENTICAL /api/v1/manager/leases/:leaseId/documents  requests=66  status(mongo/pg)={"200/200":66}  requests-with-differences=0  declared-classes=0
+DECLARED  /api/v1/manager/leases/:leaseId/lease-tenants  requests=66  status(mongo/pg)={"200/200":66}  requests-with-differences=66  declared-classes=2
+DECLARED  /api/v1/manager/leases/:leaseId/schedules  requests=66  status(mongo/pg)={"200/200":32,"403/403":34}  requests-with-differences=32  declared-classes=1
+DECLARED  /api/v1/tenant/leases  requests=3  status(mongo/pg)={"200/200":3}  requests-with-differences=3  declared-classes=1
+DECLARED  /api/v1/tenant/leases/:leaseId  requests=99  status(mongo/pg)={"404/404":96,"200/200":3}  requests-with-differences=3  declared-classes=1
+DECLARED  /api/v1/tenant/leases/:leaseId/payments  requests=99  status(mongo/pg)={"404/404":96,"200/200":3}  requests-with-differences=3  declared-classes=1
+DECLARED  /api/v1/tenant/leases/:leaseId/schedules  requests=99  status(mongo/pg)={"404/404":96,"200/200":3}  requests-with-differences=3  declared-classes=1

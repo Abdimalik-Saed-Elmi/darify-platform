@@ -1,0 +1,21 @@
+# M2 m2-leases: the model set, IN LOAD ORDER (a parent before anything that points at it).
+# Exactly the rows the 14 lease read routes read, and the core graph they hang from:
+#   Lease.Routes / LeaseTenant / RentSchedule / LeaseDocuments controllers, TenantPortalController,
+#   withCoveringInvoices (Invoice), getOutstandingBreakdownForLease (Invoice), recentPayments and the
+#   tenant payments read (FinancialPayment -> PaymentMethod, Invoice; FinancialPayment.accountId -> Account),
+#   the manager scope (StaffAssignment), the tenant principal (User -> Tenant.userId), companyTimeZone (Company).
+Company
+User
+Building
+UnitType
+Unit
+StaffAssignment
+Tenant
+Lease
+LeaseTenant
+RentSchedule
+Account
+PaymentMethod
+Invoice
+FinancialPayment
+Document
