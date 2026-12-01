@@ -1,0 +1,31 @@
+source: C:\dev\m2-assoc-wt\docs\docs\findings\M2-associations-1201\comparator-report-run1.json (run 1), C:\dev\m2-assoc-wt\docs\docs\findings\M2-associations-1201\comparator-report-run2.json (run 2)
+run 1 verdict field: PASS; run 2 verdict field: PASS; lane: m2-associations
+read routes in the route table (routeTable.readRoutes): 16
+routes compared (readRoutes minus coverage.unplanned): 16
+routes identical (zero differences on every request): 3
+routes with declared differences: 13
+routes unreached (coverage.unplanned): 0 []; coverage.foreign: 0 []
+comparisons (coverage.comparisons): run 1 93, run 2 93
+differences (differences.length): run 1 169, run 2 169; undeclared (judgement.unexpected): 0
+declared classes (judgement.classesDeclared): 30, members 169
+money-tagged differences (differences[].money): 0
+stale normalisation rules: 0; nullLegacyIds: 0; id-resolved rows: 2321
+money tables (money-tables.json): verdict PASS, 15 models, 5881 numeric values compared exactly, 1 different (0 undeclared), 0 unpaired
+
+per route: requests / differences
+    2 /   3  /api/v1/admin/assoc/associations/:associationId/budgets
+    6 /  68  /api/v1/admin/assoc/associations/:associationId/levies
+   36 /   0  /api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice
+    4 /  12  /api/v1/admin/assoc/associations/:associationId/levy-exclusions
+    3 /   0  /api/v1/admin/associations
+    5 /   8  /api/v1/admin/associations/:associationId
+    4 /   2  /api/v1/admin/associations/:associationId/arrears
+    2 /   2  /api/v1/admin/associations/:associationId/building-attachments
+    6 /  12  /api/v1/admin/associations/:associationId/levy-payments
+    3 /   0  /api/v1/admin/associations/:associationId/levy-payments/:levyPaymentId/receipt
+    6 /  24  /api/v1/admin/associations/:associationId/owners/:personId/statement
+    4 /   4  /api/v1/admin/associations/:associationId/period-owners
+    2 /   8  /api/v1/admin/associations/:associationId/reconciliations
+    2 /   8  /api/v1/admin/associations/:associationId/reconciliations/unresolved
+    4 /  16  /api/v1/admin/associations/:associationId/statement
+    4 /   2  /api/v1/admin/associations/buildings/:buildingId/attachments

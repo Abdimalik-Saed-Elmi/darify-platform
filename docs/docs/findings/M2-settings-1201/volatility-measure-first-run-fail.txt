@@ -1,0 +1,21 @@
+# measure-volatile-settings.mjs, FIRST run of this lane's mask step (1 December 2026), BEFORE reads were spaced by traffic: 3 reads 25 ms apart. It FAILED: heapTotal and arrayBuffers did not move. Kept as this probe's negative proof - a declared mask on a pointer that was not measured to vary fails the run.
+# 3 consecutive reads per side per route; declared masks read from rules-m2-settings.ts: 8
+BAD  mongo    /api/v1/global/settings/health: 13 pointer(s), 5 varied between reads of this side: ["/data/memory/external","/data/memory/heapUsed","/data/memory/rss","/data/timestamp","/data/uptime"]
+        declared masks: ["/data/memory/arrayBuffers","/data/memory/external","/data/memory/heapTotal","/data/memory/heapUsed","/data/memory/rss","/data/timestamp","/data/uptime"]
+        mongo /data/memory/external: 9330766 | 9259681 | 9259681
+        mongo /data/memory/heapUsed: 132509216 | 132810640 | 133108536
+        mongo /data/memory/rss: 301764608 | 301780992 | 301780992
+        mongo /data/timestamp: "2026-12-01T12:29:25.799Z" | "2026-12-01T12:29:26.012Z" | "2026-12-01T12:29:26.064Z"
+        mongo /data/uptime: 32.3343367 | 32.547109 | 32.5988649
+BAD  postgres /api/v1/global/settings/health: 13 pointer(s), 5 varied between reads of this side: ["/data/memory/external","/data/memory/heapUsed","/data/memory/rss","/data/timestamp","/data/uptime"]
+        declared masks: ["/data/memory/arrayBuffers","/data/memory/external","/data/memory/heapTotal","/data/memory/heapUsed","/data/memory/rss","/data/timestamp","/data/uptime"]
+        postgres /data/memory/external: 9225186 | 9225226 | 9225226
+        postgres /data/memory/heapUsed: 115635032 | 115811712 | 115965960
+        postgres /data/memory/rss: 327536640 | 327540736 | 327540736
+        postgres /data/timestamp: "2026-12-01T12:29:26.217Z" | "2026-12-01T12:29:26.268Z" | "2026-12-01T12:29:26.348Z"
+        postgres /data/uptime: 32.903535 | 32.9543308 | 33.0340055
+ok   mongo    /api/v1/global/settings/export: 11 pointer(s), 1 varied between reads of this side: ["/exportDate"]
+        mongo /exportDate: "2026-12-01T12:29:26.381Z" | "2026-12-01T12:29:26.412Z" | "2026-12-01T12:29:26.442Z"
+ok   postgres /api/v1/global/settings/export: 11 pointer(s), 1 varied between reads of this side: ["/exportDate"]
+        postgres /exportDate: "2026-12-01T12:29:26.473Z" | "2026-12-01T12:29:26.502Z" | "2026-12-01T12:29:26.534Z"
+MEASURE-VOLATILE FAIL: 2 side/route pair(s) where the measured volatile set is not the declared mask set

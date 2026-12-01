@@ -29,6 +29,9 @@
 import { MONEY_POINTERS, NORMALISATION_RULES, type NormalisationRule } from "./normalisation";
 import { CORE_MANAGER_RULES } from "./rules-core-manager";
 import { m2Leases } from "./lane-m2-leases";
+import { SETTINGS_RULES } from "./rules-m2-settings";
+import { m2Associations } from "./lane-m2-associations";
+import { INVENTORY_RULES, INVENTORY_MONEY_POINTERS } from "./rules-m2-inventory";
 
 /** The principal a request is made as, in MONGODB ids. run.ts resolves each per side. */
 export type Principal = {
@@ -449,7 +452,167 @@ const m2CoreManager: Lane = {
   },
 };
 
-export const LANES: Record<string, Lane> = { m1c, "m2-core-manager": m2CoreManager, "m2-leases": m2Leases };
+// =============================================================================================
+// m2-inventory - THE 18 READ ROUTES OF admin/inventory AND manager/inventory.
+//
+// One router (Inventory.Routes.ts) mounted under two scopes. Every path parameter is taken from the
+// MongoDB side's OWN rows: every InventoryCategory and every InventoryItem the fixture holds, each
+// asked about through the admin AND through every manager. The managers are the fixture's own, each
+// carrying the Buildings his own active StaffAssignments give him, so `requireManagerScope` admits
+// the request on its real terms rather than an empty one. Inventory reads are company-scoped, so
+// the manager's answer is expected to equal the admin's; it is asked anyway, because the scope
+// middleware sits in front of it and a scope that resolved differently would show here.
+// =============================================================================================
+const m2Inventory: Lane = {
+  name: "m2-inventory",
+  fixtureModels: [
+    "Company",
+    "User",
+    "UnitType",
+    "Building",
+    "Unit",
+    "StaffAssignment",
+    "MaintenanceRequest",
+    "Account",
+    "AccountTransaction",
+    "OwnerLedgerTransaction",
+    "UnitOfMeasure",
+    "Supplier",
+    "InventoryCategory",
+    "InventoryItem",
+    "SaleProductCategory",
+    "SaleProduct",
+    "StockBatch",
+    "InventoryUsage",
+    "InventoryStockReceipt",
+    "StockAdjustment",
+    "StockBatchDraw",
+  ],
+  rules: INVENTORY_RULES,
+  moneyPointers: { ...MONEY_POINTERS, ...INVENTORY_MONEY_POINTERS },
+  plan: async (ctx) => {
+    const out: LogicalRequest[] = [];
+    const users = await ctx.db.collection("User").find({}).sort({ email: 1 }).toArray();
+    const assignments = await ctx.db.collection("StaffAssignment").find({}).sort({ _id: 1 }).toArray();
+    const categories = await ctx.db.collection("InventoryCategory").find({}).sort({ _id: 1 }).toArray();
+    const items = await ctx.db.collection("InventoryItem").find({}).sort({ _id: 1 }).toArray();
+
+    const principals: Array<{ prefix: string; who: string; as: Principal }> = [];
+    const admin = users.find((u) => u.role === "ADMIN" && !u.isDeleted);
+    if (!admin) throw new Error("m2-inventory: the fixture holds no ADMIN user, so the admin routes have no real principal");
+    principals.push({ prefix: "/api/v1/admin/inventory", who: `admin ${String(admin.email)}`, as: { userMongoId: id(admin._id), role: "ADMIN" } });
+    for (const m of users.filter((u) => u.role === "MANAGER" && !u.isDeleted)) {
+      const mine = assignments
+        .filter((a) => id(a.userId) === id(m._id) && a.isActive !== false && a.isDeleted !== true)
+        .map((a) => id(a.buildingId));
+      if (!mine.length) continue;
+      principals.push({ prefix: "/api/v1/manager/inventory", who: `manager ${String(m.email)} (${mine.length} building(s))`, as: { userMongoId: id(m._id), role: "MANAGER", buildingMongoIds: mine } });
+    }
+
+    for (const { prefix, who, as } of principals) {
+      const add = (route: string, name: string, template: string, reason: string) =>
+        out.push({ route: `${prefix}${route}`, name: `${who}: ${name}`, template: `${prefix}${template}`, reason, as });
+
+      add("/categories", "categories", "/categories", "The category list: name order, with each category's item count.");
+      add("/categories", "categories incl. inactive", "/categories?includeInactive=true", "The same list with the isDeleted/isActive filter switched off.");
+      add("/categories", "categories search", "/categories?search=pl", "A case-insensitive `contains` on name: a filter the database translates.");
+      for (const c of categories) {
+        add("/categories/:categoryId", `category ${String(c.name)}`, `/categories/{InventoryCategory:${id(c._id)}}`, "Every category in the fixture, one request each.");
+      }
+
+      add("/items", "items", "/items", "The item list with stock statuses and the summary; ensureStockSetup runs first.");
+      add("/items", "items by quantity desc", "/items?sortBy=quantityOnHand&sortOrder=desc", "A database-translated orderBy on a QUANTITY Float.");
+      add("/items", "items low stock", "/items?lowStock=true", "The in-memory low-stock filter over the same rows.");
+      add("/items", "items paged", "/items?skip=1&take=1", "Paging over the in-memory list.");
+      add("/items", "items search", "/items?search=pipe", "A case-insensitive OR of `contains` across name, location and notes.");
+      for (const c of categories) {
+        add("/items", `items in category ${String(c.name)}`, `/items?categoryId={InventoryCategory:${id(c._id)}}`, "The category filter, with the category id resolved per side.");
+      }
+      add("/items/low-stock", "low-stock items", "/items/low-stock", "Active items at or below their minimum, with the shortfall.");
+      add("/items/export", "export CSV", "/items/export", "The CSV file: compared as its text, byte for byte up to the comparator's 2000-character capture.");
+      add("/items/export", "export CSV low stock", "/items/export?lowStock=true", "The CSV with the low-stock filter.");
+
+      for (const it of items) {
+        const iid = id(it._id);
+        const nm = String(it.name);
+        add("/items/:itemId", `item ${nm}`, `/items/{InventoryItem:${iid}}`, "The single-item read, with its suppliers and stock summary.");
+        add("/items/:itemId/batches", `batches of ${nm}`, `/items/{InventoryItem:${iid}}/batches`, "MONEY: the item's Stock Batches with their costs, compared exactly.");
+        add("/items/:itemId/history", `history of ${nm}`, `/items/{InventoryItem:${iid}}/history`, "The stock movement history, merged and ordered across receipts, usages and adjustments.");
+        add("/items/:itemId/usages", `usages of ${nm}`, `/items/{InventoryItem:${iid}}/usages`, "MONEY: usage rows ordered by usedAt desc, with totalCost compared exactly.");
+        add("/items/:itemId/usages", `usages of ${nm}, paged`, `/items/{InventoryItem:${iid}}/usages?skip=1&take=1`, "The same read with database skip/take.");
+      }
+    }
+    return out;
+  },
+};
+
+// =============================================================================================
+// m2-settings - THE 15 READ ROUTES OF global/settings AND utility/settings.
+//
+// TWO PRINCIPALS, each the application's own kind:
+//   - global/* is mounted behind authorize(GLOBAL_ADMIN) (routes/global/index.ts and, again,
+//     settingsRoutes.ts). The principal is the fixture's OWN GLOBAL_ADMIN user, read from the
+//     MongoDB side's User rows - a real platform-level principal, not a role on somebody else.
+//   - utility/* is mounted behind checkRole([UTILITY_ADMIN]) and every one of its six handlers then
+//     calls resolveUtilityContext, which looks the user up BY ID AND ROLE in the database. DECLARED
+//     REDUCTION: the source holds NO user whose role is UTILITY_ADMIN, so no real principal exists.
+//     As the m2-core-manager lane does for its utility routes, the principal is the fixture's ADMIN
+//     user carrying the UTILITY_ADMIN role: the application's own checkRole admits the request and
+//     the handler's own lookup is what answers. What these six routes compare is THE REFUSAL.
+//
+// Every :id is taken from the MongoDB side's own platform_email_templates rows.
+// =============================================================================================
+const m2Settings: Lane = {
+  name: "m2-settings",
+  fixtureModels: ["Company", "User", "UnitType", "Building", "Unit", "Ownership", "PlatformIntegrationSettings", "PlatformEmailTemplate"],
+  mongoCollections: { PlatformEmailTemplate: "platform_email_templates" },
+  rules: SETTINGS_RULES,
+  moneyPointers: MONEY_POINTERS,
+  plan: async (ctx) => {
+    const out: LogicalRequest[] = [];
+    const users = await ctx.db.collection("User").find({}).sort({ email: 1 }).toArray();
+    const templates = await ctx.db.collection("platform_email_templates").find({}).sort({ _id: 1 }).toArray();
+
+    const globalAdmin = users.find((u) => u.role === "GLOBAL_ADMIN" && !u.isDeleted);
+    if (!globalAdmin) throw new Error("m2-settings: the fixture holds no GLOBAL_ADMIN user, so the global routes have no real principal");
+    const gAs: Principal = { userMongoId: id(globalAdmin._id), role: "GLOBAL_ADMIN" };
+    const gWho = `global admin ${String(globalAdmin.email)}`;
+    const g = (route: string, name: string, template: string, reason: string) =>
+      out.push({ route: `/api/v1/global/settings${route}`, name: `${gWho}: ${name}`, template: `/api/v1/global/settings${template}`, reason, as: gAs });
+
+    g("/system", "system settings", "/system", "A constant object built in the handler: no database read. Compared because a route that answers the same with no data behind it must still be seen to.");
+    g("/health", "system health", "/health", "Three counts read from the database (Company, User, Ownership where isDeleted=false) beside the PROCESS's uptime, memory and the server clock.");
+    g("/export", "system config export", "/export", "A constant object plus exportDate from the server clock, sent as an attachment.");
+    g("/integrations/email", "platform email integration", "/integrations/email", "The singleton PlatformIntegrationSettings row through getOrCreatePlatformIntegrationSettings, projected: no secret leaves the handler, only hasApiKey.");
+    g("/integrations/sms", "platform SMS integration", "/integrations/sms", "The same singleton row, projected to the SMS fields, with cryptoConfigured read from the process environment.");
+    g("/integrations/waafipay", "platform WaafiPay integration", "/integrations/waafipay", "The same singleton row, projected to the WaafiPay fields. This body CAN carry webhookSecret, merchantUid and apiUserId; the fixture's row holds none of them.");
+    g("/integrations/whatsapp", "platform WhatsApp integration", "/integrations/whatsapp", "The same singleton row merged with the in-process WhatsApp Web state; the fixture's status is disconnected, so no session is restored.");
+    g("/email-templates", "platform email templates", "/email-templates", "THE WRITE-ON-READ: ensureDefaultPlatformEmailTemplates runs first and may rewrite a stored default; then the list ordered by type, isActive desc, createdAt. The order is the answer.");
+    g("/email-templates", "platform email templates of type WELCOME", "/email-templates?type=WELCOME", "The same list filtered by type, a filter the database translates.");
+    g("/email-templates", "platform email templates of type CREDENTIALS", "/email-templates?type=CREDENTIALS", "The same list filtered by the other type.");
+    g("/email-templates", "platform email templates, invalid type", "/email-templates?type=NOT_A_TYPE", "The validation refusal (400), which both sides must answer the same.");
+    for (const t of templates) {
+      g("/email-templates/:id", `email template ${String(t.name)}`, `/email-templates/{PlatformEmailTemplate:${id(t._id)}}`, "Every platform email template the fixture holds, one request each.");
+    }
+
+    const admin = users.find((u) => u.role === "ADMIN" && !u.isDeleted);
+    if (!admin) throw new Error("m2-settings: the fixture holds no ADMIN user to carry the utility principal");
+    const uAs: Principal = { userMongoId: id(admin._id), role: "UTILITY_ADMIN" };
+    const uWho = `utility principal (ADMIN ${String(admin.email)} carrying UTILITY_ADMIN; the source holds no UTILITY_ADMIN user)`;
+    const u = (route: string, name: string, reason: string) =>
+      out.push({ route: `/api/v1/utility${route}`, name: `${uWho}: ${name}`, template: `/api/v1/utility${route}`, reason, as: uAs });
+    const refusal = "resolveUtilityContext answers before any settings table is read: the user is looked up by id AND role UTILITY_ADMIN, and no such row exists. Compares the refusal.";
+    u("/settings", "utility settings", refusal);
+    u("/settings/email", "utility email settings", refusal);
+    u("/settings/sms", "utility SMS settings", refusal);
+    u("/settings/whatsapp", "utility WhatsApp settings", refusal);
+    u("/settings/pdf", "utility PDF settings", refusal);
+    u("/settings/pdf/context", "utility PDF context", refusal);
+    return out;
+  },
+};
+
+export const LANES: Record<string, Lane> = { m1c, "m2-core-manager": m2CoreManager, "m2-settings": m2Settings, "m2-associations": m2Associations, "m2-inventory": m2Inventory, "m2-leases": m2Leases };
 
 export function laneOrDie(name: string): Lane {
   const lane = LANES[name];
