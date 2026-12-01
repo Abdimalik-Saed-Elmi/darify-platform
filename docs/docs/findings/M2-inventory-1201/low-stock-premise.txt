@@ -1,0 +1,5 @@
+# read-only from mongodb://127.0.0.1:27017/sukaan_b23_test InventoryItem, 2026-12-01T11:22:58.508Z
+6afd5939cb73743928a01f3f|LED bulb 12W|quantityOnHand=57|minimumStockLevel=10|low=false|isActive=true|isDeleted=false
+6afd5939cb73743928a01f41|PVC pipe 1/2 inch (3 m)|quantityOnHand=48|minimumStockLevel=5|low=false|isActive=true|isDeleted=false
+6afd593acb73743928a01f43|Floor cleaner 5 L|quantityOnHand=19|minimumStockLevel=3|low=false|isActive=true|isDeleted=false
+items at or below minimum: 0 of 3

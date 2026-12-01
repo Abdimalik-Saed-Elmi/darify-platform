@@ -1,0 +1,230 @@
+{
+  "note": "THE DECLARED DIFFERENCES of M2 lane m2-inventory, 1 December 2026: the 18 GET routes of admin/inventory and manager/inventory. Every difference the comparator finds must appear here by name AND content (membersSha), or the run fails. FOUR CAUSES (five rules: the isSet cause is split by route so its pointers cannot claim another route), written by hand in scripts/m2/difference-reasons-inventory.json. NONE IS A MONEY DIFFERENCE: every money and rate pointer (StockBatch.totalCost/costPerUnit/enteredCostPerUnit, InventoryUsage.totalCost, the stock value, history row values and draw costs) compared exactly with no epsilon and no normalisation, and none differs. EVERY CLASS NEEDS A REVIEWER. RECORDED AGAINST: MongoDB 8.2.5 m2_inventory_mongo (replica set m2inv, port 27311) and PostgreSQL 16.16 m2_inventory_pg, both loaded by scripts/m2/migrate-inventory.mjs from the lane's own copy (m2_inventory_src) of sukaan_b23_test, 21 collections. 28 class(es), 267 difference(s), from 5 cause(s).",
+  "differences": {},
+  "classes": {
+    "GET /api/v1/admin/inventory/categories /data/[]/legacyId": {
+      "reason": "The translated PostgreSQL schema carries a legacy_id column on every migrated row, and these handlers return the row whole (findMany/findFirst with no select), so the field appears on the PostgreSQL side only. It is an ADR-018 frozen-response violation the migration introduces on every record, declared rather than normalised so it stays visible; the same cause the core-manager lane declared. Not money.",
+      "keyPattern": "GET /api/v1/admin/inventory/categories | * | /data/#/legacyId",
+      "membersSha": "67c9e3fca29472fc530ed8ef44136e7da8a3aae81665b655a3bf0ba7150463bd",
+      "members": 7,
+      "cause": "legacy_id reaches the response body",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/inventory/categories/:categoryId /data/legacyId": {
+      "reason": "The translated PostgreSQL schema carries a legacy_id column on every migrated row, and these handlers return the row whole (findMany/findFirst with no select), so the field appears on the PostgreSQL side only. It is an ADR-018 frozen-response violation the migration introduces on every record, declared rather than normalised so it stays visible; the same cause the core-manager lane declared. Not money.",
+      "keyPattern": "GET /api/v1/admin/inventory/categories/:categoryId | * | /data/legacyId",
+      "membersSha": "a32341e14fcc76663a5894cf944e05cec45c2496f145530886d4f1d988f3e05e",
+      "members": 3,
+      "cause": "legacy_id reaches the response body",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/inventory/items /(http status)": {
+      "reason": "Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.",
+      "keyPattern": "GET /api/v1/admin/inventory/items | * | /(http status)",
+      "membersSha": "5f29591ef43c6aa4253628082c171f65e6b88332aff2aa15d0b7ec2019e2a472",
+      "members": 8,
+      "cause": "isSet: GET /items answers 500 on PostgreSQL",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/inventory/items /data": {
+      "reason": "Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.",
+      "keyPattern": "GET /api/v1/admin/inventory/items | * | /data",
+      "membersSha": "e4ba662cc6717d51ac0077eea4bef41897145e61b0a3a673762668dd44298513",
+      "members": 8,
+      "cause": "isSet: GET /items answers 500 on PostgreSQL",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/inventory/items /error": {
+      "reason": "Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.",
+      "keyPattern": "GET /api/v1/admin/inventory/items | * | /error",
+      "membersSha": "3a0811fbec3f5e25ad870972b094cd33fbcd20040364295d981edd4661ab1667",
+      "members": 8,
+      "cause": "isSet: GET /items answers 500 on PostgreSQL",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/inventory/items /success": {
+      "reason": "Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.",
+      "keyPattern": "GET /api/v1/admin/inventory/items | * | /success",
+      "membersSha": "ba384180c82d4d5001077dec6308688fc3c06665b791b327bc1bb26665401078",
+      "members": 8,
+      "cause": "isSet: GET /items answers 500 on PostgreSQL",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/inventory/items/:itemId /(http status)": {
+      "reason": "Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.",
+      "keyPattern": "GET /api/v1/admin/inventory/items/:itemId | * | /(http status)",
+      "membersSha": "3f73a10c5f44badcb882628b1b1c0e1b15229e969653a9c159a59cfbddd1dec8",
+      "members": 3,
+      "cause": "isSet: GET /items/:itemId answers 500 on PostgreSQL",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/inventory/items/:itemId /data": {
+      "reason": "Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.",
+      "keyPattern": "GET /api/v1/admin/inventory/items/:itemId | * | /data",
+      "membersSha": "6dddab816b3f5443252f8931ae748a73dc905cbd813bd22140d6f5b347c9c2e6",
+      "members": 3,
+      "cause": "isSet: GET /items/:itemId answers 500 on PostgreSQL",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/inventory/items/:itemId /error": {
+      "reason": "Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.",
+      "keyPattern": "GET /api/v1/admin/inventory/items/:itemId | * | /error",
+      "membersSha": "a501e11a29644335d4d8ef8a162ef8eb3c5942ddafa53177186f3a9cc0d08cd4",
+      "members": 3,
+      "cause": "isSet: GET /items/:itemId answers 500 on PostgreSQL",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/inventory/items/:itemId /success": {
+      "reason": "Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.",
+      "keyPattern": "GET /api/v1/admin/inventory/items/:itemId | * | /success",
+      "membersSha": "343d94b10589f85d8fa217f90d36aa3c1c82ccc413ac80ddc58f5a88d0cb0104",
+      "members": 3,
+      "cause": "isSet: GET /items/:itemId answers 500 on PostgreSQL",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/inventory/items/:itemId/batches /data/batches/[]/legacyId": {
+      "reason": "The translated PostgreSQL schema carries a legacy_id column on every migrated row, and these handlers return the row whole (findMany/findFirst with no select), so the field appears on the PostgreSQL side only. It is an ADR-018 frozen-response violation the migration introduces on every record, declared rather than normalised so it stays visible; the same cause the core-manager lane declared. Not money.",
+      "keyPattern": "GET /api/v1/admin/inventory/items/:itemId/batches | * | /data/batches/#/legacyId",
+      "membersSha": "fcd09b5f1143bfb36ef96ea2a2e3ca7f8501be202cb43147ad73896f891eb40d",
+      "members": 6,
+      "cause": "legacy_id reaches the response body",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/inventory/items/:itemId/history /data/rows/[]/id": {
+      "reason": "The stock-history service builds each row's id as `<KIND>:<source row id>` (OPENING, STOCK_IN, USE, LOSS, WRITE_DOWN), so the id half is a MongoDB ObjectId on one side and the derived PostgreSQL id on the other. A resolve-id rule cannot apply to a composite string. Verified for every member of the recording run: the KIND prefix is equal on both sides and the id half resolves through legacy_id to the same record (OPENING/STOCK_IN -> StockBatch, USE -> InventoryUsage, LOSS/WRITE_DOWN -> StockAdjustment; 36 of 36). The id format is the migration's id change, not a different record.",
+      "keyPattern": "GET /api/v1/admin/inventory/items/:itemId/history | * | /data/rows/#/id",
+      "membersSha": "d34c544c33298cf332507589387eea72c9d15559f88c454e3047f367add1d5b6",
+      "members": 12,
+      "cause": "history row id is a composite KIND:<id> string",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/inventory/items/:itemId/history /data/rows/[]/sourceId": {
+      "reason": "sourceId names a StockBatch, an InventoryUsage or a StockAdjustment depending on the row kind, and a resolve-id rule names exactly one model, so it is declared instead. Verified for every member of the recording run: the PostgreSQL value resolves through legacy_id to a row of one of those three models whose legacy_id EQUALS the MongoDB value (36 of 36). Same record, different id format.",
+      "keyPattern": "GET /api/v1/admin/inventory/items/:itemId/history | * | /data/rows/#/sourceId",
+      "membersSha": "408861d07bc2d5e69a5333bc716d4cac1a75f241c86fdebbcfc848de9caafb5f",
+      "members": 12,
+      "cause": "history row sourceId is polymorphic",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/inventory/items/:itemId/usages /data/usages/[]/legacyId": {
+      "reason": "The translated PostgreSQL schema carries a legacy_id column on every migrated row, and these handlers return the row whole (findMany/findFirst with no select), so the field appears on the PostgreSQL side only. It is an ADR-018 frozen-response violation the migration introduces on every record, declared rather than normalised so it stays visible; the same cause the core-manager lane declared. Not money.",
+      "keyPattern": "GET /api/v1/admin/inventory/items/:itemId/usages | * | /data/usages/#/legacyId",
+      "membersSha": "706387e5f944be0de9d2df142108268a64646d4e1fa2bceff4d81944df284bb5",
+      "members": 5,
+      "cause": "legacy_id reaches the response body",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/inventory/categories /data/[]/legacyId": {
+      "reason": "The translated PostgreSQL schema carries a legacy_id column on every migrated row, and these handlers return the row whole (findMany/findFirst with no select), so the field appears on the PostgreSQL side only. It is an ADR-018 frozen-response violation the migration introduces on every record, declared rather than normalised so it stays visible; the same cause the core-manager lane declared. Not money.",
+      "keyPattern": "GET /api/v1/manager/inventory/categories | * | /data/#/legacyId",
+      "membersSha": "0762460b58a35298979afe9b0d875118a2bec95272eae9b367380c5bfdf1498d",
+      "members": 14,
+      "cause": "legacy_id reaches the response body",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/inventory/categories/:categoryId /data/legacyId": {
+      "reason": "The translated PostgreSQL schema carries a legacy_id column on every migrated row, and these handlers return the row whole (findMany/findFirst with no select), so the field appears on the PostgreSQL side only. It is an ADR-018 frozen-response violation the migration introduces on every record, declared rather than normalised so it stays visible; the same cause the core-manager lane declared. Not money.",
+      "keyPattern": "GET /api/v1/manager/inventory/categories/:categoryId | * | /data/legacyId",
+      "membersSha": "a786699aacd10ab17f08e8671c37c64436c59119a0e1f32a9871392bf2eb5214",
+      "members": 6,
+      "cause": "legacy_id reaches the response body",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/inventory/items /(http status)": {
+      "reason": "Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.",
+      "keyPattern": "GET /api/v1/manager/inventory/items | * | /(http status)",
+      "membersSha": "bf6848a9501af570fe25212670d27fa604f4840866d58a4ceef3b9189cfa120b",
+      "members": 16,
+      "cause": "isSet: GET /items answers 500 on PostgreSQL",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/inventory/items /data": {
+      "reason": "Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.",
+      "keyPattern": "GET /api/v1/manager/inventory/items | * | /data",
+      "membersSha": "477519e9265080b4de23cf3fa26e8c1136c9240a388cb890358d22082ab8c987",
+      "members": 16,
+      "cause": "isSet: GET /items answers 500 on PostgreSQL",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/inventory/items /error": {
+      "reason": "Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.",
+      "keyPattern": "GET /api/v1/manager/inventory/items | * | /error",
+      "membersSha": "b0a5310e7ee8f47c2e10ca5a055823b2bd88f5db004aa47fd44768af486be86d",
+      "members": 16,
+      "cause": "isSet: GET /items answers 500 on PostgreSQL",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/inventory/items /success": {
+      "reason": "Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.",
+      "keyPattern": "GET /api/v1/manager/inventory/items | * | /success",
+      "membersSha": "ffe30c92bde9092e751d6a64c6c79db6932b8fe785c687717f3d1d54dee84e9e",
+      "members": 16,
+      "cause": "isSet: GET /items answers 500 on PostgreSQL",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/inventory/items/:itemId /(http status)": {
+      "reason": "Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.",
+      "keyPattern": "GET /api/v1/manager/inventory/items/:itemId | * | /(http status)",
+      "membersSha": "e6b84e401a360ace1f6ceb5e7c2999dd6dff792557aadfae576d6d88df68a3bf",
+      "members": 6,
+      "cause": "isSet: GET /items/:itemId answers 500 on PostgreSQL",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/inventory/items/:itemId /data": {
+      "reason": "Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.",
+      "keyPattern": "GET /api/v1/manager/inventory/items/:itemId | * | /data",
+      "membersSha": "d36a51c7519e4e6945189f37d2ac071e6b33ea1cb8c4493bb04021d052b47967",
+      "members": 6,
+      "cause": "isSet: GET /items/:itemId answers 500 on PostgreSQL",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/inventory/items/:itemId /error": {
+      "reason": "Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.",
+      "keyPattern": "GET /api/v1/manager/inventory/items/:itemId | * | /error",
+      "membersSha": "ea14dad1bd4c91bd7d243716e165b631fded68fa22406bbbdd9f976cceb0b4f7",
+      "members": 6,
+      "cause": "isSet: GET /items/:itemId answers 500 on PostgreSQL",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/inventory/items/:itemId /success": {
+      "reason": "Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.",
+      "keyPattern": "GET /api/v1/manager/inventory/items/:itemId | * | /success",
+      "membersSha": "f9639eddaf7d2c4d6367b64b59e01c4ab86485b58727799ab89dca9b0cc4567b",
+      "members": 6,
+      "cause": "isSet: GET /items/:itemId answers 500 on PostgreSQL",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/inventory/items/:itemId/batches /data/batches/[]/legacyId": {
+      "reason": "The translated PostgreSQL schema carries a legacy_id column on every migrated row, and these handlers return the row whole (findMany/findFirst with no select), so the field appears on the PostgreSQL side only. It is an ADR-018 frozen-response violation the migration introduces on every record, declared rather than normalised so it stays visible; the same cause the core-manager lane declared. Not money.",
+      "keyPattern": "GET /api/v1/manager/inventory/items/:itemId/batches | * | /data/batches/#/legacyId",
+      "membersSha": "50239a26dce87f3b5b702cd72d51c36ac6c78b850eca4002d99396be877527c0",
+      "members": 12,
+      "cause": "legacy_id reaches the response body",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/inventory/items/:itemId/history /data/rows/[]/id": {
+      "reason": "The stock-history service builds each row's id as `<KIND>:<source row id>` (OPENING, STOCK_IN, USE, LOSS, WRITE_DOWN), so the id half is a MongoDB ObjectId on one side and the derived PostgreSQL id on the other. A resolve-id rule cannot apply to a composite string. Verified for every member of the recording run: the KIND prefix is equal on both sides and the id half resolves through legacy_id to the same record (OPENING/STOCK_IN -> StockBatch, USE -> InventoryUsage, LOSS/WRITE_DOWN -> StockAdjustment; 36 of 36). The id format is the migration's id change, not a different record.",
+      "keyPattern": "GET /api/v1/manager/inventory/items/:itemId/history | * | /data/rows/#/id",
+      "membersSha": "858ecd8ec1a89c179aaf2f8eea6c53b23490f978fd858e6b1b7163ebf428d1ba",
+      "members": 24,
+      "cause": "history row id is a composite KIND:<id> string",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/inventory/items/:itemId/history /data/rows/[]/sourceId": {
+      "reason": "sourceId names a StockBatch, an InventoryUsage or a StockAdjustment depending on the row kind, and a resolve-id rule names exactly one model, so it is declared instead. Verified for every member of the recording run: the PostgreSQL value resolves through legacy_id to a row of one of those three models whose legacy_id EQUALS the MongoDB value (36 of 36). Same record, different id format.",
+      "keyPattern": "GET /api/v1/manager/inventory/items/:itemId/history | * | /data/rows/#/sourceId",
+      "membersSha": "6ba9c4b2e73ec4ab69c4a92a02596cccc7612b7c9d7dd47e639e1a553402de01",
+      "members": 24,
+      "cause": "history row sourceId is polymorphic",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/inventory/items/:itemId/usages /data/usages/[]/legacyId": {
+      "reason": "The translated PostgreSQL schema carries a legacy_id column on every migrated row, and these handlers return the row whole (findMany/findFirst with no select), so the field appears on the PostgreSQL side only. It is an ADR-018 frozen-response violation the migration introduces on every record, declared rather than normalised so it stays visible; the same cause the core-manager lane declared. Not money.",
+      "keyPattern": "GET /api/v1/manager/inventory/items/:itemId/usages | * | /data/usages/#/legacyId",
+      "membersSha": "d2c2cc9e8f3516e984675a0fadd924bb300b6eba8b347cd53562875d9f55aa8e",
+      "members": 10,
+      "cause": "legacy_id reaches the response body",
+      "needsReviewer": true
+    }
+  }
+}

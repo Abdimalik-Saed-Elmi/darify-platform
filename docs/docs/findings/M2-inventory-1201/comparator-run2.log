@@ -1,0 +1,866 @@
+left  (MongoDB side):    http://127.0.0.1:4711  provider=mongodb database=m2_inventory_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4712  provider=postgresql database=m2_inventory_pg server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 42 registrations on each side, 18 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 User=14 UnitType=4 Building=4 Unit=48 StaffAssignment=3 MaintenanceRequest=4 Account=4 AccountTransaction=173 OwnerLedgerTransaction=178 UnitOfMeasure=10 Supplier=5 InventoryCategory=3 InventoryItem=3 SaleProductCategory=2 SaleProduct=4 StockBatch=12 InventoryUsage=4 InventoryStockReceipt=3 StockAdjustment=2 StockBatchDraw=25 (equal on both sides)
+
+lane: m2-inventory, 96 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 18
+  read routes a request plan reached:              18
+  (reached by more than one plan, reported not hidden) /api/v1/admin/inventory/categories (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/inventory/categories/:categoryId (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/inventory/items (8 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/inventory/items/:itemId (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/inventory/items/:itemId/batches (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/inventory/items/:itemId/history (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/inventory/items/:itemId/usages (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/inventory/items/export (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/inventory/categories (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/inventory/categories/:categoryId (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/inventory/items (16 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/inventory/items/:itemId (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/inventory/items/:itemId/batches (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/inventory/items/:itemId/history (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/inventory/items/:itemId/usages (12 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/inventory/items/export (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/inventory/items/low-stock (2 plans)
+
+96 comparisons, 267 difference(s), reported by name and content:
+
+  GET /api/v1/admin/inventory/categories | admin ahmed@gmail.com: categories | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3e"
+  GET /api/v1/admin/inventory/categories | admin ahmed@gmail.com: categories | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3c"
+  GET /api/v1/admin/inventory/categories | admin ahmed@gmail.com: categories | /data/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3d"
+  GET /api/v1/admin/inventory/categories | admin ahmed@gmail.com: categories incl. inactive | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3e"
+  GET /api/v1/admin/inventory/categories | admin ahmed@gmail.com: categories incl. inactive | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3c"
+  GET /api/v1/admin/inventory/categories | admin ahmed@gmail.com: categories incl. inactive | /data/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3d"
+  GET /api/v1/admin/inventory/categories | admin ahmed@gmail.com: categories search | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3d"
+  GET /api/v1/admin/inventory/categories/:categoryId | admin ahmed@gmail.com: category Electrical | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3c"
+  GET /api/v1/admin/inventory/categories/:categoryId | admin ahmed@gmail.com: category Plumbing | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3d"
+  GET /api/v1/admin/inventory/categories/:categoryId | admin ahmed@gmail.com: category Cleaning | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3e"
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items | /data
+      left  (MongoDB):    {"items":[{"id":"6afd593acb73743928a01f43","name":"Floor cleaner 5 L","quantityOnHand":19,"minimumStockLevel":3,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:26.017Z","updatedAt":"2026-11-18T07:53:49.818Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3e","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":null,"buyingU
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory items"
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items by quantity desc | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items by quantity desc | /data
+      left  (MongoDB):    {"items":[{"id":"6afd5939cb73743928a01f3f","name":"LED bulb 12W","quantityOnHand":57,"minimumStockLevel":10,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:25.965Z","updatedAt":"2026-11-18T07:53:13.365Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3c","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":"6afd5939cb737439
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items by quantity desc | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory items"
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items by quantity desc | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items low stock | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items low stock | /data
+      left  (MongoDB):    {"items":[],"total":0,"pages":1,"summary":{"total":0,"ok":0,"low":0,"out":0,"expiringSoon":0}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items low stock | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory items"
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items low stock | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items paged | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items paged | /data
+      left  (MongoDB):    {"items":[{"id":"6afd5939cb73743928a01f3f","name":"LED bulb 12W","quantityOnHand":57,"minimumStockLevel":10,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:25.965Z","updatedAt":"2026-11-18T07:53:13.365Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3c","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":"6afd5939cb737439
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items paged | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory items"
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items paged | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items search | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items search | /data
+      left  (MongoDB):    {"items":[{"id":"6afd5939cb73743928a01f41","name":"PVC pipe 1/2 inch (3 m)","quantityOnHand":48,"minimumStockLevel":5,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:25.993Z","updatedAt":"2026-11-18T07:53:13.212Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3d","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":null,"b
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items search | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory items"
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items search | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items in category Electrical | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items in category Electrical | /data
+      left  (MongoDB):    {"items":[{"id":"6afd5939cb73743928a01f3f","name":"LED bulb 12W","quantityOnHand":57,"minimumStockLevel":10,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:25.965Z","updatedAt":"2026-11-18T07:53:13.365Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3c","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":"6afd5939cb737439
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items in category Electrical | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory items"
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items in category Electrical | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items in category Plumbing | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items in category Plumbing | /data
+      left  (MongoDB):    {"items":[{"id":"6afd5939cb73743928a01f41","name":"PVC pipe 1/2 inch (3 m)","quantityOnHand":48,"minimumStockLevel":5,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:25.993Z","updatedAt":"2026-11-18T07:53:13.212Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3d","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":null,"b
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items in category Plumbing | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory items"
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items in category Plumbing | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items in category Cleaning | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items in category Cleaning | /data
+      left  (MongoDB):    {"items":[{"id":"6afd593acb73743928a01f43","name":"Floor cleaner 5 L","quantityOnHand":19,"minimumStockLevel":3,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:26.017Z","updatedAt":"2026-11-18T07:53:49.818Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3e","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":null,"buyingU
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items in category Cleaning | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory items"
+  GET /api/v1/admin/inventory/items | admin ahmed@gmail.com: items in category Cleaning | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/inventory/items/:itemId | admin ahmed@gmail.com: item LED bulb 12W | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/admin/inventory/items/:itemId | admin ahmed@gmail.com: item LED bulb 12W | /data
+      left  (MongoDB):    {"id":"6afd5939cb73743928a01f3f","name":"LED bulb 12W","quantityOnHand":57,"minimumStockLevel":10,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:25.965Z","updatedAt":"2026-11-18T07:53:13.365Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3c","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":"6afd5939cb73743928a01f33",
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/inventory/items/:itemId | admin ahmed@gmail.com: item LED bulb 12W | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory item"
+  GET /api/v1/admin/inventory/items/:itemId | admin ahmed@gmail.com: item LED bulb 12W | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/inventory/items/:itemId/batches | admin ahmed@gmail.com: batches of LED bulb 12W | /data/batches/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f40"
+  GET /api/v1/admin/inventory/items/:itemId/batches | admin ahmed@gmail.com: batches of LED bulb 12W | /data/batches/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5948f58987cef2a92cdd"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/0/id
+      left  (MongoDB):    "LOSS:6afd5969f58987cef2a92ce8"
+      right (PostgreSQL): "LOSS:cwj4zz6vw6y00eb6mptnpgn90"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/0/sourceId
+      left  (MongoDB):    "6afd5969f58987cef2a92ce8"
+      right (PostgreSQL): "cwj4zz6vw6y00eb6mptnpgn90"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/1/id
+      left  (MongoDB):    "USE:6afd5969f58987cef2a92ce7"
+      right (PostgreSQL): "USE:cdo7cmzyls32f5w1gcr40zkcs"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/1/sourceId
+      left  (MongoDB):    "6afd5969f58987cef2a92ce7"
+      right (PostgreSQL): "cdo7cmzyls32f5w1gcr40zkcs"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/2/id
+      left  (MongoDB):    "USE:6afd5948f58987cef2a92cde"
+      right (PostgreSQL): "USE:car4tz7zgag8n2xhn8zttj5va"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/2/sourceId
+      left  (MongoDB):    "6afd5948f58987cef2a92cde"
+      right (PostgreSQL): "car4tz7zgag8n2xhn8zttj5va"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/3/id
+      left  (MongoDB):    "STOCK_IN:6afd5948f58987cef2a92cdd"
+      right (PostgreSQL): "STOCK_IN:cbpmhrtn4we1nlynfavjjyceh"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/3/sourceId
+      left  (MongoDB):    "6afd5948f58987cef2a92cdd"
+      right (PostgreSQL): "cbpmhrtn4we1nlynfavjjyceh"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/4/id
+      left  (MongoDB):    "OPENING:6afd5939cb73743928a01f40"
+      right (PostgreSQL): "OPENING:c6gw17bb56yk9ytcnm5ym4vv4"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/4/sourceId
+      left  (MongoDB):    "6afd5939cb73743928a01f40"
+      right (PostgreSQL): "c6gw17bb56yk9ytcnm5ym4vv4"
+  GET /api/v1/admin/inventory/items/:itemId/usages | admin ahmed@gmail.com: usages of LED bulb 12W | /data/usages/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5969f58987cef2a92ce7"
+  GET /api/v1/admin/inventory/items/:itemId/usages | admin ahmed@gmail.com: usages of LED bulb 12W | /data/usages/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5948f58987cef2a92cde"
+  GET /api/v1/admin/inventory/items/:itemId/usages | admin ahmed@gmail.com: usages of LED bulb 12W, paged | /data/usages/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5948f58987cef2a92cde"
+  GET /api/v1/admin/inventory/items/:itemId | admin ahmed@gmail.com: item PVC pipe 1/2 inch (3 m) | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/admin/inventory/items/:itemId | admin ahmed@gmail.com: item PVC pipe 1/2 inch (3 m) | /data
+      left  (MongoDB):    {"id":"6afd5939cb73743928a01f41","name":"PVC pipe 1/2 inch (3 m)","quantityOnHand":48,"minimumStockLevel":5,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:25.993Z","updatedAt":"2026-11-18T07:53:13.212Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3d","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":null,"buyingUnitS
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/inventory/items/:itemId | admin ahmed@gmail.com: item PVC pipe 1/2 inch (3 m) | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory item"
+  GET /api/v1/admin/inventory/items/:itemId | admin ahmed@gmail.com: item PVC pipe 1/2 inch (3 m) | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/inventory/items/:itemId/batches | admin ahmed@gmail.com: batches of PVC pipe 1/2 inch (3 m) | /data/batches/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f42"
+  GET /api/v1/admin/inventory/items/:itemId/batches | admin ahmed@gmail.com: batches of PVC pipe 1/2 inch (3 m) | /data/batches/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5969f58987cef2a92ce5"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of PVC pipe 1/2 inch (3 m) | /data/rows/0/id
+      left  (MongoDB):    "USE:6afd5969f58987cef2a92ce6"
+      right (PostgreSQL): "USE:cxm2gf2llwo1v8ogrrnrrogxw"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of PVC pipe 1/2 inch (3 m) | /data/rows/0/sourceId
+      left  (MongoDB):    "6afd5969f58987cef2a92ce6"
+      right (PostgreSQL): "cxm2gf2llwo1v8ogrrnrrogxw"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of PVC pipe 1/2 inch (3 m) | /data/rows/1/id
+      left  (MongoDB):    "STOCK_IN:6afd5969f58987cef2a92ce5"
+      right (PostgreSQL): "STOCK_IN:cq7mcbeo75cpddnyb1dslmfm7"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of PVC pipe 1/2 inch (3 m) | /data/rows/1/sourceId
+      left  (MongoDB):    "6afd5969f58987cef2a92ce5"
+      right (PostgreSQL): "cq7mcbeo75cpddnyb1dslmfm7"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of PVC pipe 1/2 inch (3 m) | /data/rows/2/id
+      left  (MongoDB):    "OPENING:6afd5939cb73743928a01f42"
+      right (PostgreSQL): "OPENING:c52jalx6k6cw094t9phr9gu2r"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of PVC pipe 1/2 inch (3 m) | /data/rows/2/sourceId
+      left  (MongoDB):    "6afd5939cb73743928a01f42"
+      right (PostgreSQL): "c52jalx6k6cw094t9phr9gu2r"
+  GET /api/v1/admin/inventory/items/:itemId/usages | admin ahmed@gmail.com: usages of PVC pipe 1/2 inch (3 m) | /data/usages/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5969f58987cef2a92ce6"
+  GET /api/v1/admin/inventory/items/:itemId | admin ahmed@gmail.com: item Floor cleaner 5 L | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/admin/inventory/items/:itemId | admin ahmed@gmail.com: item Floor cleaner 5 L | /data
+      left  (MongoDB):    {"id":"6afd593acb73743928a01f43","name":"Floor cleaner 5 L","quantityOnHand":19,"minimumStockLevel":3,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:26.017Z","updatedAt":"2026-11-18T07:53:49.818Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3e","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":null,"buyingUnitSize":n
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/inventory/items/:itemId | admin ahmed@gmail.com: item Floor cleaner 5 L | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory item"
+  GET /api/v1/admin/inventory/items/:itemId | admin ahmed@gmail.com: item Floor cleaner 5 L | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/admin/inventory/items/:itemId/batches | admin ahmed@gmail.com: batches of Floor cleaner 5 L | /data/batches/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f44"
+  GET /api/v1/admin/inventory/items/:itemId/batches | admin ahmed@gmail.com: batches of Floor cleaner 5 L | /data/batches/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598df58987cef2a92cf2"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of Floor cleaner 5 L | /data/rows/0/id
+      left  (MongoDB):    "WRITE_DOWN:6afd598df58987cef2a92cf4"
+      right (PostgreSQL): "WRITE_DOWN:cc4x6rt1rs8ye3v679o21s8bv"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of Floor cleaner 5 L | /data/rows/0/sourceId
+      left  (MongoDB):    "6afd598df58987cef2a92cf4"
+      right (PostgreSQL): "cc4x6rt1rs8ye3v679o21s8bv"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of Floor cleaner 5 L | /data/rows/1/id
+      left  (MongoDB):    "USE:6afd598df58987cef2a92cf3"
+      right (PostgreSQL): "USE:c6msykkv219u6dmqwz480zkjs"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of Floor cleaner 5 L | /data/rows/1/sourceId
+      left  (MongoDB):    "6afd598df58987cef2a92cf3"
+      right (PostgreSQL): "c6msykkv219u6dmqwz480zkjs"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of Floor cleaner 5 L | /data/rows/2/id
+      left  (MongoDB):    "STOCK_IN:6afd598df58987cef2a92cf2"
+      right (PostgreSQL): "STOCK_IN:cdmogxqqq870bizowt5vmslli"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of Floor cleaner 5 L | /data/rows/2/sourceId
+      left  (MongoDB):    "6afd598df58987cef2a92cf2"
+      right (PostgreSQL): "cdmogxqqq870bizowt5vmslli"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of Floor cleaner 5 L | /data/rows/3/id
+      left  (MongoDB):    "OPENING:6afd593acb73743928a01f44"
+      right (PostgreSQL): "OPENING:cxm0bqal9hsidry392hed099h"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of Floor cleaner 5 L | /data/rows/3/sourceId
+      left  (MongoDB):    "6afd593acb73743928a01f44"
+      right (PostgreSQL): "cxm0bqal9hsidry392hed099h"
+  GET /api/v1/admin/inventory/items/:itemId/usages | admin ahmed@gmail.com: usages of Floor cleaner 5 L | /data/usages/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598df58987cef2a92cf3"
+  GET /api/v1/manager/inventory/categories | manager hassan.manager@hamarhomes.test (2 building(s)): categories | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3e"
+  GET /api/v1/manager/inventory/categories | manager hassan.manager@hamarhomes.test (2 building(s)): categories | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3c"
+  GET /api/v1/manager/inventory/categories | manager hassan.manager@hamarhomes.test (2 building(s)): categories | /data/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3d"
+  GET /api/v1/manager/inventory/categories | manager hassan.manager@hamarhomes.test (2 building(s)): categories incl. inactive | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3e"
+  GET /api/v1/manager/inventory/categories | manager hassan.manager@hamarhomes.test (2 building(s)): categories incl. inactive | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3c"
+  GET /api/v1/manager/inventory/categories | manager hassan.manager@hamarhomes.test (2 building(s)): categories incl. inactive | /data/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3d"
+  GET /api/v1/manager/inventory/categories | manager hassan.manager@hamarhomes.test (2 building(s)): categories search | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3d"
+  GET /api/v1/manager/inventory/categories/:categoryId | manager hassan.manager@hamarhomes.test (2 building(s)): category Electrical | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3c"
+  GET /api/v1/manager/inventory/categories/:categoryId | manager hassan.manager@hamarhomes.test (2 building(s)): category Plumbing | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3d"
+  GET /api/v1/manager/inventory/categories/:categoryId | manager hassan.manager@hamarhomes.test (2 building(s)): category Cleaning | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3e"
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items | /data
+      left  (MongoDB):    {"items":[{"id":"6afd593acb73743928a01f43","name":"Floor cleaner 5 L","quantityOnHand":19,"minimumStockLevel":3,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:26.017Z","updatedAt":"2026-11-18T07:53:49.818Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3e","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":null,"buyingU
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory items"
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items by quantity desc | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items by quantity desc | /data
+      left  (MongoDB):    {"items":[{"id":"6afd5939cb73743928a01f3f","name":"LED bulb 12W","quantityOnHand":57,"minimumStockLevel":10,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:25.965Z","updatedAt":"2026-11-18T07:53:13.365Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3c","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":"6afd5939cb737439
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items by quantity desc | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory items"
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items by quantity desc | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items low stock | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items low stock | /data
+      left  (MongoDB):    {"items":[],"total":0,"pages":1,"summary":{"total":0,"ok":0,"low":0,"out":0,"expiringSoon":0}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items low stock | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory items"
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items low stock | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items paged | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items paged | /data
+      left  (MongoDB):    {"items":[{"id":"6afd5939cb73743928a01f3f","name":"LED bulb 12W","quantityOnHand":57,"minimumStockLevel":10,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:25.965Z","updatedAt":"2026-11-18T07:53:13.365Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3c","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":"6afd5939cb737439
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items paged | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory items"
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items paged | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items search | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items search | /data
+      left  (MongoDB):    {"items":[{"id":"6afd5939cb73743928a01f41","name":"PVC pipe 1/2 inch (3 m)","quantityOnHand":48,"minimumStockLevel":5,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:25.993Z","updatedAt":"2026-11-18T07:53:13.212Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3d","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":null,"b
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items search | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory items"
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items search | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items in category Electrical | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items in category Electrical | /data
+      left  (MongoDB):    {"items":[{"id":"6afd5939cb73743928a01f3f","name":"LED bulb 12W","quantityOnHand":57,"minimumStockLevel":10,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:25.965Z","updatedAt":"2026-11-18T07:53:13.365Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3c","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":"6afd5939cb737439
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items in category Electrical | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory items"
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items in category Electrical | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items in category Plumbing | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items in category Plumbing | /data
+      left  (MongoDB):    {"items":[{"id":"6afd5939cb73743928a01f41","name":"PVC pipe 1/2 inch (3 m)","quantityOnHand":48,"minimumStockLevel":5,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:25.993Z","updatedAt":"2026-11-18T07:53:13.212Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3d","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":null,"b
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items in category Plumbing | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory items"
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items in category Plumbing | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items in category Cleaning | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items in category Cleaning | /data
+      left  (MongoDB):    {"items":[{"id":"6afd593acb73743928a01f43","name":"Floor cleaner 5 L","quantityOnHand":19,"minimumStockLevel":3,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:26.017Z","updatedAt":"2026-11-18T07:53:49.818Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3e","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":null,"buyingU
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items in category Cleaning | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory items"
+  GET /api/v1/manager/inventory/items | manager hassan.manager@hamarhomes.test (2 building(s)): items in category Cleaning | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/inventory/items/:itemId | manager hassan.manager@hamarhomes.test (2 building(s)): item LED bulb 12W | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/inventory/items/:itemId | manager hassan.manager@hamarhomes.test (2 building(s)): item LED bulb 12W | /data
+      left  (MongoDB):    {"id":"6afd5939cb73743928a01f3f","name":"LED bulb 12W","quantityOnHand":57,"minimumStockLevel":10,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:25.965Z","updatedAt":"2026-11-18T07:53:13.365Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3c","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":"6afd5939cb73743928a01f33",
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/inventory/items/:itemId | manager hassan.manager@hamarhomes.test (2 building(s)): item LED bulb 12W | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory item"
+  GET /api/v1/manager/inventory/items/:itemId | manager hassan.manager@hamarhomes.test (2 building(s)): item LED bulb 12W | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/inventory/items/:itemId/batches | manager hassan.manager@hamarhomes.test (2 building(s)): batches of LED bulb 12W | /data/batches/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f40"
+  GET /api/v1/manager/inventory/items/:itemId/batches | manager hassan.manager@hamarhomes.test (2 building(s)): batches of LED bulb 12W | /data/batches/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5948f58987cef2a92cdd"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/0/id
+      left  (MongoDB):    "LOSS:6afd5969f58987cef2a92ce8"
+      right (PostgreSQL): "LOSS:cwj4zz6vw6y00eb6mptnpgn90"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/0/sourceId
+      left  (MongoDB):    "6afd5969f58987cef2a92ce8"
+      right (PostgreSQL): "cwj4zz6vw6y00eb6mptnpgn90"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/1/id
+      left  (MongoDB):    "USE:6afd5969f58987cef2a92ce7"
+      right (PostgreSQL): "USE:cdo7cmzyls32f5w1gcr40zkcs"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/1/sourceId
+      left  (MongoDB):    "6afd5969f58987cef2a92ce7"
+      right (PostgreSQL): "cdo7cmzyls32f5w1gcr40zkcs"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/2/id
+      left  (MongoDB):    "USE:6afd5948f58987cef2a92cde"
+      right (PostgreSQL): "USE:car4tz7zgag8n2xhn8zttj5va"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/2/sourceId
+      left  (MongoDB):    "6afd5948f58987cef2a92cde"
+      right (PostgreSQL): "car4tz7zgag8n2xhn8zttj5va"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/3/id
+      left  (MongoDB):    "STOCK_IN:6afd5948f58987cef2a92cdd"
+      right (PostgreSQL): "STOCK_IN:cbpmhrtn4we1nlynfavjjyceh"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/3/sourceId
+      left  (MongoDB):    "6afd5948f58987cef2a92cdd"
+      right (PostgreSQL): "cbpmhrtn4we1nlynfavjjyceh"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/4/id
+      left  (MongoDB):    "OPENING:6afd5939cb73743928a01f40"
+      right (PostgreSQL): "OPENING:c6gw17bb56yk9ytcnm5ym4vv4"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/4/sourceId
+      left  (MongoDB):    "6afd5939cb73743928a01f40"
+      right (PostgreSQL): "c6gw17bb56yk9ytcnm5ym4vv4"
+  GET /api/v1/manager/inventory/items/:itemId/usages | manager hassan.manager@hamarhomes.test (2 building(s)): usages of LED bulb 12W | /data/usages/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5969f58987cef2a92ce7"
+  GET /api/v1/manager/inventory/items/:itemId/usages | manager hassan.manager@hamarhomes.test (2 building(s)): usages of LED bulb 12W | /data/usages/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5948f58987cef2a92cde"
+  GET /api/v1/manager/inventory/items/:itemId/usages | manager hassan.manager@hamarhomes.test (2 building(s)): usages of LED bulb 12W, paged | /data/usages/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5948f58987cef2a92cde"
+  GET /api/v1/manager/inventory/items/:itemId | manager hassan.manager@hamarhomes.test (2 building(s)): item PVC pipe 1/2 inch (3 m) | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/inventory/items/:itemId | manager hassan.manager@hamarhomes.test (2 building(s)): item PVC pipe 1/2 inch (3 m) | /data
+      left  (MongoDB):    {"id":"6afd5939cb73743928a01f41","name":"PVC pipe 1/2 inch (3 m)","quantityOnHand":48,"minimumStockLevel":5,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:25.993Z","updatedAt":"2026-11-18T07:53:13.212Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3d","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":null,"buyingUnitS
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/inventory/items/:itemId | manager hassan.manager@hamarhomes.test (2 building(s)): item PVC pipe 1/2 inch (3 m) | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory item"
+  GET /api/v1/manager/inventory/items/:itemId | manager hassan.manager@hamarhomes.test (2 building(s)): item PVC pipe 1/2 inch (3 m) | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/inventory/items/:itemId/batches | manager hassan.manager@hamarhomes.test (2 building(s)): batches of PVC pipe 1/2 inch (3 m) | /data/batches/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f42"
+  GET /api/v1/manager/inventory/items/:itemId/batches | manager hassan.manager@hamarhomes.test (2 building(s)): batches of PVC pipe 1/2 inch (3 m) | /data/batches/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5969f58987cef2a92ce5"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/0/id
+      left  (MongoDB):    "USE:6afd5969f58987cef2a92ce6"
+      right (PostgreSQL): "USE:cxm2gf2llwo1v8ogrrnrrogxw"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/0/sourceId
+      left  (MongoDB):    "6afd5969f58987cef2a92ce6"
+      right (PostgreSQL): "cxm2gf2llwo1v8ogrrnrrogxw"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/1/id
+      left  (MongoDB):    "STOCK_IN:6afd5969f58987cef2a92ce5"
+      right (PostgreSQL): "STOCK_IN:cq7mcbeo75cpddnyb1dslmfm7"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/1/sourceId
+      left  (MongoDB):    "6afd5969f58987cef2a92ce5"
+      right (PostgreSQL): "cq7mcbeo75cpddnyb1dslmfm7"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/2/id
+      left  (MongoDB):    "OPENING:6afd5939cb73743928a01f42"
+      right (PostgreSQL): "OPENING:c52jalx6k6cw094t9phr9gu2r"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/2/sourceId
+      left  (MongoDB):    "6afd5939cb73743928a01f42"
+      right (PostgreSQL): "c52jalx6k6cw094t9phr9gu2r"
+  GET /api/v1/manager/inventory/items/:itemId/usages | manager hassan.manager@hamarhomes.test (2 building(s)): usages of PVC pipe 1/2 inch (3 m) | /data/usages/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5969f58987cef2a92ce6"
+  GET /api/v1/manager/inventory/items/:itemId | manager hassan.manager@hamarhomes.test (2 building(s)): item Floor cleaner 5 L | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/inventory/items/:itemId | manager hassan.manager@hamarhomes.test (2 building(s)): item Floor cleaner 5 L | /data
+      left  (MongoDB):    {"id":"6afd593acb73743928a01f43","name":"Floor cleaner 5 L","quantityOnHand":19,"minimumStockLevel":3,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:26.017Z","updatedAt":"2026-11-18T07:53:49.818Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3e","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":null,"buyingUnitSize":n
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/inventory/items/:itemId | manager hassan.manager@hamarhomes.test (2 building(s)): item Floor cleaner 5 L | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory item"
+  GET /api/v1/manager/inventory/items/:itemId | manager hassan.manager@hamarhomes.test (2 building(s)): item Floor cleaner 5 L | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/inventory/items/:itemId/batches | manager hassan.manager@hamarhomes.test (2 building(s)): batches of Floor cleaner 5 L | /data/batches/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f44"
+  GET /api/v1/manager/inventory/items/:itemId/batches | manager hassan.manager@hamarhomes.test (2 building(s)): batches of Floor cleaner 5 L | /data/batches/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598df58987cef2a92cf2"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of Floor cleaner 5 L | /data/rows/0/id
+      left  (MongoDB):    "WRITE_DOWN:6afd598df58987cef2a92cf4"
+      right (PostgreSQL): "WRITE_DOWN:cc4x6rt1rs8ye3v679o21s8bv"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of Floor cleaner 5 L | /data/rows/0/sourceId
+      left  (MongoDB):    "6afd598df58987cef2a92cf4"
+      right (PostgreSQL): "cc4x6rt1rs8ye3v679o21s8bv"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of Floor cleaner 5 L | /data/rows/1/id
+      left  (MongoDB):    "USE:6afd598df58987cef2a92cf3"
+      right (PostgreSQL): "USE:c6msykkv219u6dmqwz480zkjs"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of Floor cleaner 5 L | /data/rows/1/sourceId
+      left  (MongoDB):    "6afd598df58987cef2a92cf3"
+      right (PostgreSQL): "c6msykkv219u6dmqwz480zkjs"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of Floor cleaner 5 L | /data/rows/2/id
+      left  (MongoDB):    "STOCK_IN:6afd598df58987cef2a92cf2"
+      right (PostgreSQL): "STOCK_IN:cdmogxqqq870bizowt5vmslli"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of Floor cleaner 5 L | /data/rows/2/sourceId
+      left  (MongoDB):    "6afd598df58987cef2a92cf2"
+      right (PostgreSQL): "cdmogxqqq870bizowt5vmslli"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of Floor cleaner 5 L | /data/rows/3/id
+      left  (MongoDB):    "OPENING:6afd593acb73743928a01f44"
+      right (PostgreSQL): "OPENING:cxm0bqal9hsidry392hed099h"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of Floor cleaner 5 L | /data/rows/3/sourceId
+      left  (MongoDB):    "6afd593acb73743928a01f44"
+      right (PostgreSQL): "cxm0bqal9hsidry392hed099h"
+  GET /api/v1/manager/inventory/items/:itemId/usages | manager hassan.manager@hamarhomes.test (2 building(s)): usages of Floor cleaner 5 L | /data/usages/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598df58987cef2a92cf3"
+  GET /api/v1/manager/inventory/categories | manager sahra.manager@hamarhomes.test (1 building(s)): categories | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3e"
+  GET /api/v1/manager/inventory/categories | manager sahra.manager@hamarhomes.test (1 building(s)): categories | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3c"
+  GET /api/v1/manager/inventory/categories | manager sahra.manager@hamarhomes.test (1 building(s)): categories | /data/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3d"
+  GET /api/v1/manager/inventory/categories | manager sahra.manager@hamarhomes.test (1 building(s)): categories incl. inactive | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3e"
+  GET /api/v1/manager/inventory/categories | manager sahra.manager@hamarhomes.test (1 building(s)): categories incl. inactive | /data/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3c"
+  GET /api/v1/manager/inventory/categories | manager sahra.manager@hamarhomes.test (1 building(s)): categories incl. inactive | /data/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3d"
+  GET /api/v1/manager/inventory/categories | manager sahra.manager@hamarhomes.test (1 building(s)): categories search | /data/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3d"
+  GET /api/v1/manager/inventory/categories/:categoryId | manager sahra.manager@hamarhomes.test (1 building(s)): category Electrical | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3c"
+  GET /api/v1/manager/inventory/categories/:categoryId | manager sahra.manager@hamarhomes.test (1 building(s)): category Plumbing | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3d"
+  GET /api/v1/manager/inventory/categories/:categoryId | manager sahra.manager@hamarhomes.test (1 building(s)): category Cleaning | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f3e"
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items | /data
+      left  (MongoDB):    {"items":[{"id":"6afd593acb73743928a01f43","name":"Floor cleaner 5 L","quantityOnHand":19,"minimumStockLevel":3,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:26.017Z","updatedAt":"2026-11-18T07:53:49.818Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3e","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":null,"buyingU
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory items"
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items by quantity desc | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items by quantity desc | /data
+      left  (MongoDB):    {"items":[{"id":"6afd5939cb73743928a01f3f","name":"LED bulb 12W","quantityOnHand":57,"minimumStockLevel":10,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:25.965Z","updatedAt":"2026-11-18T07:53:13.365Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3c","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":"6afd5939cb737439
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items by quantity desc | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory items"
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items by quantity desc | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items low stock | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items low stock | /data
+      left  (MongoDB):    {"items":[],"total":0,"pages":1,"summary":{"total":0,"ok":0,"low":0,"out":0,"expiringSoon":0}}
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items low stock | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory items"
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items low stock | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items paged | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items paged | /data
+      left  (MongoDB):    {"items":[{"id":"6afd5939cb73743928a01f3f","name":"LED bulb 12W","quantityOnHand":57,"minimumStockLevel":10,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:25.965Z","updatedAt":"2026-11-18T07:53:13.365Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3c","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":"6afd5939cb737439
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items paged | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory items"
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items paged | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items search | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items search | /data
+      left  (MongoDB):    {"items":[{"id":"6afd5939cb73743928a01f41","name":"PVC pipe 1/2 inch (3 m)","quantityOnHand":48,"minimumStockLevel":5,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:25.993Z","updatedAt":"2026-11-18T07:53:13.212Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3d","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":null,"b
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items search | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory items"
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items search | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items in category Electrical | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items in category Electrical | /data
+      left  (MongoDB):    {"items":[{"id":"6afd5939cb73743928a01f3f","name":"LED bulb 12W","quantityOnHand":57,"minimumStockLevel":10,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:25.965Z","updatedAt":"2026-11-18T07:53:13.365Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3c","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":"6afd5939cb737439
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items in category Electrical | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory items"
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items in category Electrical | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items in category Plumbing | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items in category Plumbing | /data
+      left  (MongoDB):    {"items":[{"id":"6afd5939cb73743928a01f41","name":"PVC pipe 1/2 inch (3 m)","quantityOnHand":48,"minimumStockLevel":5,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:25.993Z","updatedAt":"2026-11-18T07:53:13.212Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3d","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":null,"b
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items in category Plumbing | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory items"
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items in category Plumbing | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items in category Cleaning | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items in category Cleaning | /data
+      left  (MongoDB):    {"items":[{"id":"6afd593acb73743928a01f43","name":"Floor cleaner 5 L","quantityOnHand":19,"minimumStockLevel":3,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:26.017Z","updatedAt":"2026-11-18T07:53:49.818Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3e","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":null,"buyingU
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items in category Cleaning | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory items"
+  GET /api/v1/manager/inventory/items | manager sahra.manager@hamarhomes.test (1 building(s)): items in category Cleaning | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/inventory/items/:itemId | manager sahra.manager@hamarhomes.test (1 building(s)): item LED bulb 12W | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/inventory/items/:itemId | manager sahra.manager@hamarhomes.test (1 building(s)): item LED bulb 12W | /data
+      left  (MongoDB):    {"id":"6afd5939cb73743928a01f3f","name":"LED bulb 12W","quantityOnHand":57,"minimumStockLevel":10,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:25.965Z","updatedAt":"2026-11-18T07:53:13.365Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3c","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":"6afd5939cb73743928a01f33",
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/inventory/items/:itemId | manager sahra.manager@hamarhomes.test (1 building(s)): item LED bulb 12W | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory item"
+  GET /api/v1/manager/inventory/items/:itemId | manager sahra.manager@hamarhomes.test (1 building(s)): item LED bulb 12W | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/inventory/items/:itemId/batches | manager sahra.manager@hamarhomes.test (1 building(s)): batches of LED bulb 12W | /data/batches/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f40"
+  GET /api/v1/manager/inventory/items/:itemId/batches | manager sahra.manager@hamarhomes.test (1 building(s)): batches of LED bulb 12W | /data/batches/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5948f58987cef2a92cdd"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/0/id
+      left  (MongoDB):    "LOSS:6afd5969f58987cef2a92ce8"
+      right (PostgreSQL): "LOSS:cwj4zz6vw6y00eb6mptnpgn90"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/0/sourceId
+      left  (MongoDB):    "6afd5969f58987cef2a92ce8"
+      right (PostgreSQL): "cwj4zz6vw6y00eb6mptnpgn90"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/1/id
+      left  (MongoDB):    "USE:6afd5969f58987cef2a92ce7"
+      right (PostgreSQL): "USE:cdo7cmzyls32f5w1gcr40zkcs"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/1/sourceId
+      left  (MongoDB):    "6afd5969f58987cef2a92ce7"
+      right (PostgreSQL): "cdo7cmzyls32f5w1gcr40zkcs"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/2/id
+      left  (MongoDB):    "USE:6afd5948f58987cef2a92cde"
+      right (PostgreSQL): "USE:car4tz7zgag8n2xhn8zttj5va"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/2/sourceId
+      left  (MongoDB):    "6afd5948f58987cef2a92cde"
+      right (PostgreSQL): "car4tz7zgag8n2xhn8zttj5va"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/3/id
+      left  (MongoDB):    "STOCK_IN:6afd5948f58987cef2a92cdd"
+      right (PostgreSQL): "STOCK_IN:cbpmhrtn4we1nlynfavjjyceh"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/3/sourceId
+      left  (MongoDB):    "6afd5948f58987cef2a92cdd"
+      right (PostgreSQL): "cbpmhrtn4we1nlynfavjjyceh"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/4/id
+      left  (MongoDB):    "OPENING:6afd5939cb73743928a01f40"
+      right (PostgreSQL): "OPENING:c6gw17bb56yk9ytcnm5ym4vv4"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/4/sourceId
+      left  (MongoDB):    "6afd5939cb73743928a01f40"
+      right (PostgreSQL): "c6gw17bb56yk9ytcnm5ym4vv4"
+  GET /api/v1/manager/inventory/items/:itemId/usages | manager sahra.manager@hamarhomes.test (1 building(s)): usages of LED bulb 12W | /data/usages/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5969f58987cef2a92ce7"
+  GET /api/v1/manager/inventory/items/:itemId/usages | manager sahra.manager@hamarhomes.test (1 building(s)): usages of LED bulb 12W | /data/usages/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5948f58987cef2a92cde"
+  GET /api/v1/manager/inventory/items/:itemId/usages | manager sahra.manager@hamarhomes.test (1 building(s)): usages of LED bulb 12W, paged | /data/usages/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5948f58987cef2a92cde"
+  GET /api/v1/manager/inventory/items/:itemId | manager sahra.manager@hamarhomes.test (1 building(s)): item PVC pipe 1/2 inch (3 m) | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/inventory/items/:itemId | manager sahra.manager@hamarhomes.test (1 building(s)): item PVC pipe 1/2 inch (3 m) | /data
+      left  (MongoDB):    {"id":"6afd5939cb73743928a01f41","name":"PVC pipe 1/2 inch (3 m)","quantityOnHand":48,"minimumStockLevel":5,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:25.993Z","updatedAt":"2026-11-18T07:53:13.212Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3d","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":null,"buyingUnitS
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/inventory/items/:itemId | manager sahra.manager@hamarhomes.test (1 building(s)): item PVC pipe 1/2 inch (3 m) | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory item"
+  GET /api/v1/manager/inventory/items/:itemId | manager sahra.manager@hamarhomes.test (1 building(s)): item PVC pipe 1/2 inch (3 m) | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/inventory/items/:itemId/batches | manager sahra.manager@hamarhomes.test (1 building(s)): batches of PVC pipe 1/2 inch (3 m) | /data/batches/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5939cb73743928a01f42"
+  GET /api/v1/manager/inventory/items/:itemId/batches | manager sahra.manager@hamarhomes.test (1 building(s)): batches of PVC pipe 1/2 inch (3 m) | /data/batches/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5969f58987cef2a92ce5"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/0/id
+      left  (MongoDB):    "USE:6afd5969f58987cef2a92ce6"
+      right (PostgreSQL): "USE:cxm2gf2llwo1v8ogrrnrrogxw"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/0/sourceId
+      left  (MongoDB):    "6afd5969f58987cef2a92ce6"
+      right (PostgreSQL): "cxm2gf2llwo1v8ogrrnrrogxw"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/1/id
+      left  (MongoDB):    "STOCK_IN:6afd5969f58987cef2a92ce5"
+      right (PostgreSQL): "STOCK_IN:cq7mcbeo75cpddnyb1dslmfm7"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/1/sourceId
+      left  (MongoDB):    "6afd5969f58987cef2a92ce5"
+      right (PostgreSQL): "cq7mcbeo75cpddnyb1dslmfm7"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/2/id
+      left  (MongoDB):    "OPENING:6afd5939cb73743928a01f42"
+      right (PostgreSQL): "OPENING:c52jalx6k6cw094t9phr9gu2r"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/2/sourceId
+      left  (MongoDB):    "6afd5939cb73743928a01f42"
+      right (PostgreSQL): "c52jalx6k6cw094t9phr9gu2r"
+  GET /api/v1/manager/inventory/items/:itemId/usages | manager sahra.manager@hamarhomes.test (1 building(s)): usages of PVC pipe 1/2 inch (3 m) | /data/usages/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5969f58987cef2a92ce6"
+  GET /api/v1/manager/inventory/items/:itemId | manager sahra.manager@hamarhomes.test (1 building(s)): item Floor cleaner 5 L | /(http status)
+      left  (MongoDB):    200
+      right (PostgreSQL): 500
+  GET /api/v1/manager/inventory/items/:itemId | manager sahra.manager@hamarhomes.test (1 building(s)): item Floor cleaner 5 L | /data
+      left  (MongoDB):    {"id":"6afd593acb73743928a01f43","name":"Floor cleaner 5 L","quantityOnHand":19,"minimumStockLevel":3,"location":null,"notes":null,"isActive":true,"isDeleted":false,"createdAt":"2026-11-18T07:52:26.017Z","updatedAt":"2026-11-18T07:53:49.818Z","companyId":"6afd5935cb73743928a01de2","categoryId":"6afd5939cb73743928a01f3e","baseUnitId":"6afd5939cb73743928a01f32","buyingUnitId":null,"buyingUnitSize":n
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/inventory/items/:itemId | manager sahra.manager@hamarhomes.test (1 building(s)): item Floor cleaner 5 L | /error
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "Failed to fetch inventory item"
+  GET /api/v1/manager/inventory/items/:itemId | manager sahra.manager@hamarhomes.test (1 building(s)): item Floor cleaner 5 L | /success
+      left  (MongoDB):    true
+      right (PostgreSQL): false
+  GET /api/v1/manager/inventory/items/:itemId/batches | manager sahra.manager@hamarhomes.test (1 building(s)): batches of Floor cleaner 5 L | /data/batches/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd593acb73743928a01f44"
+  GET /api/v1/manager/inventory/items/:itemId/batches | manager sahra.manager@hamarhomes.test (1 building(s)): batches of Floor cleaner 5 L | /data/batches/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598df58987cef2a92cf2"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of Floor cleaner 5 L | /data/rows/0/id
+      left  (MongoDB):    "WRITE_DOWN:6afd598df58987cef2a92cf4"
+      right (PostgreSQL): "WRITE_DOWN:cc4x6rt1rs8ye3v679o21s8bv"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of Floor cleaner 5 L | /data/rows/0/sourceId
+      left  (MongoDB):    "6afd598df58987cef2a92cf4"
+      right (PostgreSQL): "cc4x6rt1rs8ye3v679o21s8bv"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of Floor cleaner 5 L | /data/rows/1/id
+      left  (MongoDB):    "USE:6afd598df58987cef2a92cf3"
+      right (PostgreSQL): "USE:c6msykkv219u6dmqwz480zkjs"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of Floor cleaner 5 L | /data/rows/1/sourceId
+      left  (MongoDB):    "6afd598df58987cef2a92cf3"
+      right (PostgreSQL): "c6msykkv219u6dmqwz480zkjs"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of Floor cleaner 5 L | /data/rows/2/id
+      left  (MongoDB):    "STOCK_IN:6afd598df58987cef2a92cf2"
+      right (PostgreSQL): "STOCK_IN:cdmogxqqq870bizowt5vmslli"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of Floor cleaner 5 L | /data/rows/2/sourceId
+      left  (MongoDB):    "6afd598df58987cef2a92cf2"
+      right (PostgreSQL): "cdmogxqqq870bizowt5vmslli"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of Floor cleaner 5 L | /data/rows/3/id
+      left  (MongoDB):    "OPENING:6afd593acb73743928a01f44"
+      right (PostgreSQL): "OPENING:cxm0bqal9hsidry392hed099h"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of Floor cleaner 5 L | /data/rows/3/sourceId
+      left  (MongoDB):    "6afd593acb73743928a01f44"
+      right (PostgreSQL): "cxm0bqal9hsidry392hed099h"
+  GET /api/v1/manager/inventory/items/:itemId/usages | manager sahra.manager@hamarhomes.test (1 building(s)): usages of Floor cleaner 5 L | /data/usages/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598df58987cef2a92cf3"
+
+expected to differ: 0, from C:\dev\m2-inv-wt\apps\api\scripts\m2\expected-differences-inventory.json
+  class as declared     GET /api/v1/admin/inventory/categories /data/[]/legacyId: 7 member(s) - The translated PostgreSQL schema carries a legacy_id column on every migrated row, and these handlers return the row whole (findMany/findFirst with no select), so the field appears on the PostgreSQL side only. It is an ADR-018 frozen-response violation the migration introduces on every record, declared rather than normalised so it stays visible; the same cause the core-manager lane declared. Not money.
+  class as declared     GET /api/v1/admin/inventory/categories/:categoryId /data/legacyId: 3 member(s) - The translated PostgreSQL schema carries a legacy_id column on every migrated row, and these handlers return the row whole (findMany/findFirst with no select), so the field appears on the PostgreSQL side only. It is an ADR-018 frozen-response violation the migration introduces on every record, declared rather than normalised so it stays visible; the same cause the core-manager lane declared. Not money.
+  class as declared     GET /api/v1/admin/inventory/items /(http status): 8 member(s) - Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.
+  class as declared     GET /api/v1/admin/inventory/items /data: 8 member(s) - Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.
+  class as declared     GET /api/v1/admin/inventory/items /error: 8 member(s) - Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.
+  class as declared     GET /api/v1/admin/inventory/items /success: 8 member(s) - Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.
+  class as declared     GET /api/v1/admin/inventory/items/:itemId /(http status): 3 member(s) - Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.
+  class as declared     GET /api/v1/admin/inventory/items/:itemId /data: 3 member(s) - Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.
+  class as declared     GET /api/v1/admin/inventory/items/:itemId /error: 3 member(s) - Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.
+  class as declared     GET /api/v1/admin/inventory/items/:itemId /success: 3 member(s) - Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.
+  class as declared     GET /api/v1/admin/inventory/items/:itemId/batches /data/batches/[]/legacyId: 6 member(s) - The translated PostgreSQL schema carries a legacy_id column on every migrated row, and these handlers return the row whole (findMany/findFirst with no select), so the field appears on the PostgreSQL side only. It is an ADR-018 frozen-response violation the migration introduces on every record, declared rather than normalised so it stays visible; the same cause the core-manager lane declared. Not money.
+  class as declared     GET /api/v1/admin/inventory/items/:itemId/history /data/rows/[]/id: 12 member(s) - The stock-history service builds each row's id as `<KIND>:<source row id>` (OPENING, STOCK_IN, USE, LOSS, WRITE_DOWN), so the id half is a MongoDB ObjectId on one side and the derived PostgreSQL id on the other. A resolve-id rule cannot apply to a composite string. Verified for every member of the recording run: the KIND prefix is equal on both sides and the id half resolves through legacy_id to the same record (OPENING/STOCK_IN -> StockBatch, USE -> InventoryUsage, LOSS/WRITE_DOWN -> StockAdjustment; 36 of 36). The id format is the migration's id change, not a different record.
+  class as declared     GET /api/v1/admin/inventory/items/:itemId/history /data/rows/[]/sourceId: 12 member(s) - sourceId names a StockBatch, an InventoryUsage or a StockAdjustment depending on the row kind, and a resolve-id rule names exactly one model, so it is declared instead. Verified for every member of the recording run: the PostgreSQL value resolves through legacy_id to a row of one of those three models whose legacy_id EQUALS the MongoDB value (36 of 36). Same record, different id format.
+  class as declared     GET /api/v1/admin/inventory/items/:itemId/usages /data/usages/[]/legacyId: 5 member(s) - The translated PostgreSQL schema carries a legacy_id column on every migrated row, and these handlers return the row whole (findMany/findFirst with no select), so the field appears on the PostgreSQL side only. It is an ADR-018 frozen-response violation the migration introduces on every record, declared rather than normalised so it stays visible; the same cause the core-manager lane declared. Not money.
+  class as declared     GET /api/v1/manager/inventory/categories /data/[]/legacyId: 14 member(s) - The translated PostgreSQL schema carries a legacy_id column on every migrated row, and these handlers return the row whole (findMany/findFirst with no select), so the field appears on the PostgreSQL side only. It is an ADR-018 frozen-response violation the migration introduces on every record, declared rather than normalised so it stays visible; the same cause the core-manager lane declared. Not money.
+  class as declared     GET /api/v1/manager/inventory/categories/:categoryId /data/legacyId: 6 member(s) - The translated PostgreSQL schema carries a legacy_id column on every migrated row, and these handlers return the row whole (findMany/findFirst with no select), so the field appears on the PostgreSQL side only. It is an ADR-018 frozen-response violation the migration introduces on every record, declared rather than normalised so it stays visible; the same cause the core-manager lane declared. Not money.
+  class as declared     GET /api/v1/manager/inventory/items /(http status): 16 member(s) - Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.
+  class as declared     GET /api/v1/manager/inventory/items /data: 16 member(s) - Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.
+  class as declared     GET /api/v1/manager/inventory/items /error: 16 member(s) - Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.
+  class as declared     GET /api/v1/manager/inventory/items /success: 16 member(s) - Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.
+  class as declared     GET /api/v1/manager/inventory/items/:itemId /(http status): 6 member(s) - Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.
+  class as declared     GET /api/v1/manager/inventory/items/:itemId /data: 6 member(s) - Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.
+  class as declared     GET /api/v1/manager/inventory/items/:itemId /error: 6 member(s) - Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.
+  class as declared     GET /api/v1/manager/inventory/items/:itemId /success: 6 member(s) - Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run.
+  class as declared     GET /api/v1/manager/inventory/items/:itemId/batches /data/batches/[]/legacyId: 12 member(s) - The translated PostgreSQL schema carries a legacy_id column on every migrated row, and these handlers return the row whole (findMany/findFirst with no select), so the field appears on the PostgreSQL side only. It is an ADR-018 frozen-response violation the migration introduces on every record, declared rather than normalised so it stays visible; the same cause the core-manager lane declared. Not money.
+  class as declared     GET /api/v1/manager/inventory/items/:itemId/history /data/rows/[]/id: 24 member(s) - The stock-history service builds each row's id as `<KIND>:<source row id>` (OPENING, STOCK_IN, USE, LOSS, WRITE_DOWN), so the id half is a MongoDB ObjectId on one side and the derived PostgreSQL id on the other. A resolve-id rule cannot apply to a composite string. Verified for every member of the recording run: the KIND prefix is equal on both sides and the id half resolves through legacy_id to the same record (OPENING/STOCK_IN -> StockBatch, USE -> InventoryUsage, LOSS/WRITE_DOWN -> StockAdjustment; 36 of 36). The id format is the migration's id change, not a different record.
+  class as declared     GET /api/v1/manager/inventory/items/:itemId/history /data/rows/[]/sourceId: 24 member(s) - sourceId names a StockBatch, an InventoryUsage or a StockAdjustment depending on the row kind, and a resolve-id rule names exactly one model, so it is declared instead. Verified for every member of the recording run: the PostgreSQL value resolves through legacy_id to a row of one of those three models whose legacy_id EQUALS the MongoDB value (36 of 36). Same record, different id format.
+  class as declared     GET /api/v1/manager/inventory/items/:itemId/usages /data/usages/[]/legacyId: 10 member(s) - The translated PostgreSQL schema carries a legacy_id column on every migrated row, and these handlers return the row whole (findMany/findFirst with no select), so the field appears on the PostgreSQL side only. It is an ADR-018 frozen-response violation the migration introduces on every record, declared rather than normalised so it stays visible; the same cause the core-manager lane declared. Not money.
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: PASS (267 difference(s), every one declared by name AND content)
+exit code: 0  (the report's verdict field says PASS; the two channels agree by construction and the gate asserts it)
