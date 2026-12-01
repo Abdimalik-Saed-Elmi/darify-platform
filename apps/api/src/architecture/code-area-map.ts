@@ -29,6 +29,9 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
   ...r("kernel",
     "src/lib/prisma.ts",
     "src/lib/prisma-client-options.ts",
+    // Ticket 55: the ADR-018 shim's part 2, the sibling of FROZEN_RESPONSE_OMIT that prisma.ts
+    // imports. Pure client-option machinery with no business meaning, so kernel (kernel may not read platform).
+    "src/lib/translation-added-omit.ts",
     // The one place SUKAAN_DB is read (money review of m2-isset-translation): kernel, beside
     // prisma.ts, because prisma.ts and mongo-filters.ts both import it and kernel may not read
     // platform. Declared here rather than allowlisted - an undeclared kernel file is a map gap,

@@ -1,0 +1,197 @@
+{
+  "gate": "m2-probe-shim-live",
+  "ran": true,
+  "pass": true,
+  "planted": false,
+  "database": "postgresql://***@localhost:5432/m2_shim_probe",
+  "checks": {
+    "control-sees-added": {
+      "pass": true,
+      "detail": {
+        "planted": false,
+        "keys": [
+          "companyId",
+          "createdAt",
+          "endDate",
+          "id",
+          "isActive",
+          "isDeleted",
+          "leaseId",
+          "legacyId",
+          "role",
+          "startDate",
+          "tenantId",
+          "updatedAt"
+        ]
+      }
+    },
+    "app-strips-nested": {
+      "pass": true,
+      "detail": {
+        "leaseKeys": [
+          "additionalNotes",
+          "autoRenew",
+          "billingDay",
+          "billingPeriodMonths",
+          "companyId",
+          "contractNumber",
+          "createdAt",
+          "currency",
+          "deductionNotes",
+          "depositDeductionCleaning",
+          "depositDeductionDamages",
+          "depositDeductionOther",
+          "depositDeductionUnpaidRent",
+          "discountAmount",
+          "discountType",
+          "endDate",
+          "forwardingAddress",
+          "forwardingEmail",
+          "forwardingPhone",
+          "id",
+          "isArchived",
+          "isDeleted",
+          "isHistorical",
+          "leasePeriodMonths",
+          "moveOutDate",
+          "notes",
+          "numberOfMonths",
+          "occupantType",
+          "paymentFrequency",
+          "refundAmount",
+          "refundDate",
+          "refundStatus",
+          "rentAmount",
+          "securityDeposit",
+          "startDate",
+          "status",
+          "tenants",
+          "terminatedAt",
+          "terminationNotes",
+          "terminationReason",
+          "termsAndConditions",
+          "unitId",
+          "updatedAt"
+        ],
+        "tenantKeys": [
+          "createdAt",
+          "endDate",
+          "id",
+          "isActive",
+          "isDeleted",
+          "leaseId",
+          "role",
+          "startDate",
+          "tenantId",
+          "updatedAt"
+        ]
+      }
+    },
+    "app-keeps-originals": {
+      "pass": true,
+      "detail": {
+        "mongoFields": [
+          "id",
+          "role",
+          "startDate",
+          "endDate",
+          "isActive",
+          "isDeleted",
+          "createdAt",
+          "updatedAt",
+          "leaseId",
+          "tenantId"
+        ],
+        "missing": []
+      }
+    },
+    "audit-image-verbatim": {
+      "pass": true,
+      "detail": {
+        "oldData": {
+          "before": {
+            "amount": "12.34",
+            "legacyId": "65aa00000000000000000001",
+            "companyId": "C-image"
+          },
+          "nested": [
+            {
+              "legacyId": "x"
+            }
+          ]
+        },
+        "metadata": {
+          "params": {
+            "legacyId": "gw-legacy",
+            "txAmount": "5.00",
+            "companyId": "gw-company"
+          },
+          "responseCode": "2001"
+        },
+        "rowKeys": [
+          "action",
+          "companyId",
+          "companyName",
+          "createdAt",
+          "description",
+          "entityId",
+          "entityType",
+          "id",
+          "ipAddress",
+          "isDeleted",
+          "metadata",
+          "newData",
+          "oldData",
+          "timestamp",
+          "updatedAt",
+          "userAgent",
+          "userEmail",
+          "userId",
+          "userName",
+          "userRole"
+        ]
+      }
+    },
+    "gateway-verbatim": {
+      "pass": true,
+      "detail": {
+        "rawResponse": {
+          "params": {
+            "legacyId": "gw-legacy",
+            "txAmount": "5.00",
+            "companyId": "gw-company"
+          },
+          "responseCode": "2001"
+        }
+      }
+    },
+    "select-by-name": {
+      "pass": true,
+      "detail": {
+        "legacyId": "65aa000000000000000000b1",
+        "companyId": "probe-company"
+      }
+    },
+    "write-returns-stripped": {
+      "pass": true,
+      "detail": {
+        "returnedKeys": [
+          "createdAt",
+          "endDate",
+          "id",
+          "isActive",
+          "isDeleted",
+          "leaseId",
+          "role",
+          "startDate",
+          "tenantId",
+          "updatedAt"
+        ],
+        "table": {
+          "company_id": "probe-company",
+          "legacy_id": "65aa000000000000000000b1"
+        }
+      }
+    }
+  }
+}

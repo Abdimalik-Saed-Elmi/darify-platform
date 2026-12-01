@@ -34,7 +34,9 @@ OUT="$(cd "$OUT" && pwd)"
 # ---- THIS LANE'S OWN RESOURCES -----------------------------------------------------------------
 MONGO_PORT=27331
 REPLSET=m2lse
-DBPATH="C:/dev/m2-lease-mongo"
+# Overridable so a re-run (ticket 55's proof) starts from a dbpath of its OWN and never clears the
+# leftovers of the lane's first run. The default is unchanged.
+DBPATH="${M2_LEASE_DBPATH:-C:/dev/m2-lease-mongo}"
 PG_CONTAINER="${M2_PG_CONTAINER:-sukaan-pg}"
 PG_USER="${M2_PG_USER:-sukaan}"
 PG_DB=m2_leases_pg

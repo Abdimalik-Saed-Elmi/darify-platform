@@ -1,0 +1,48 @@
+{
+  "pass": false,
+  "only": "translation-added-omit",
+  "noMongo": false,
+  "wholeSuiteTested": false,
+  "declaredSkips": [],
+  "hollowFiles": [],
+  "partlySkipped": [],
+  "ownShard": [
+    "src/architecture/detached-promises.test.ts"
+  ],
+  "shards": 1,
+  "restBuckets": 1,
+  "expectedFiles": 1,
+  "ranFiles": 1,
+  "totalTests": 15,
+  "wallMs": 2893,
+  "shardResults": [
+    {
+      "shard": 1,
+      "label": "rest 1/1",
+      "asked": 1,
+      "exit": 0,
+      "ms": 2893,
+      "json": "C:/Users/hp/AppData/Local/Temp/claude/9038ca9e1ad8ef66/652865d3-99e3-4e45-bb6e-12bda5ce00e1/scratchpad/shards2/shard-rest-1-of-1.json",
+      "success": true,
+      "totalTests": 15,
+      "failedTests": 0,
+      "failedSuites": 0,
+      "pendingTests": 0,
+      "assertionMs": 135,
+      "slowest": [
+        {
+          "file": "src/lib/translation-added-omit.test.ts",
+          "ms": 135
+        }
+      ],
+      "hollow": [],
+      "partial": [],
+      "fileCount": 1
+    }
+  ],
+  "missing": [],
+  "duplicated": [],
+  "notInSuite": [],
+  "broken": [],
+  "reason": "--only=translation-added-omit was used: a narrowed suite is never a pass. Shard verdicts: []"
+}

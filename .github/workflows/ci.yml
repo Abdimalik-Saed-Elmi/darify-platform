@@ -136,6 +136,21 @@ jobs:
             }
             console.log('prisma client ' + req('@prisma/client/package.json').version + ' carries: ' + want.join(', '));
           "
+          # Ticket 55: the SECOND client, from schema.postgres.prisma into its own output
+          # (apps/api/node_modules/.prisma/client-postgres), so the ADR-018 shim's test
+          # (src/lib/translation-added-omit.test.ts) judges the real generated client. That test
+          # FAILS, never skips, without it. Asserted the same way: the client must carry legacyId.
+          pnpm --filter ./apps/api exec prisma generate --schema prisma/schema.postgres.prisma
+          node -e "
+            const path = require('node:path');
+            const pg = require(path.resolve('apps/api/node_modules/.prisma/client-postgres'));
+            const lt = pg.Prisma.dmmf.datamodel.models.find((m) => m.name === 'LeaseTenant');
+            if (!lt || !lt.fields.some((f) => f.name === 'legacyId')) {
+              console.error('::error::the PostgreSQL client was generated without LeaseTenant.legacyId');
+              process.exit(1);
+            }
+            console.log('postgres client carries ' + pg.Prisma.dmmf.datamodel.models.length + ' models, LeaseTenant.legacyId among them');
+          "
 
       # ------------------------------------------------------------------------- the databases
       - name: Install the Postgres client

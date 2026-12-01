@@ -1,0 +1,17 @@
+{
+  "verdict": "PASS",
+  "ddl": "C:\\dev\\m2-shim-wt\\apps\\api\\prisma\\migrations-postgres\\0002_raw_ddl_prisma_cannot_express.sql",
+  "ddlSha256": "d0f30bbcde3aa2b20777100fcb407927e35d2e52f65b1182e1a43c6e4110bf3d",
+  "exceptionsFile": "C:\\dev\\m2-shim-wt\\apps\\api\\scripts\\postgres-boot\\raw-ddl-exceptions.json",
+  "dryRun": false,
+  "counts": {
+    "statements": 52,
+    "applied": 52,
+    "declaredSkip": 0,
+    "failed": 0,
+    "staleExceptions": 0
+  },
+  "declaredSkips": [],
+  "failures": [],
+  "staleExceptions": []
+}

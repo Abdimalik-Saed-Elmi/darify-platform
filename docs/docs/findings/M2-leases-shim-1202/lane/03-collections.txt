@@ -1,0 +1,15 @@
+Company
+User
+Building
+UnitType
+Unit
+StaffAssignment
+Tenant
+Lease
+LeaseTenant
+RentSchedule
+Account
+PaymentMethod
+Invoice
+FinancialPayment
+Document

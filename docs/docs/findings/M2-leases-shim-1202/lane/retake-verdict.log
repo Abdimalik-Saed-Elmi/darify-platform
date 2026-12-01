@@ -1,0 +1,52 @@
+mongod listening on 27331, dbpath C:/dev/m2-shim-lease-mongo
+mongod is PRIMARY of m2lse
+lane databases: dropped and confirmed absent: m2_leases_src, m2_leases_mongo 
+source copied: 15 collection(s) landed
+m2_leases_pg dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carried by this lane has a verdict, and none is transformed
+load 1 applied and measured
+load 2 applied and measured
+load 1 and load 2 agree on every row count AND every in-PostgreSQL checksum
+mongo side, http://127.0.0.1:4731/__harness/identity, read from its live connection before any request:
+{"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_leases_mongo","endpoint":"127.0.0.1:27331","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+postgres side, http://127.0.0.1:4732/__harness/identity, read from its live connection before any request:
+{"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"m2_leases_pg","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
+[harness:mongodb] live database identity: provider=mongodb database=m2_leases_mongo 127.0.0.1:27331 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-leases
+[harness:mongodb] route table: 38 registrations, 16 of them GET
+[harness:postgresql] live database identity: provider=postgresql database=m2_leases_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-leases
+[harness:postgresql] route table: 38 registrations, 16 of them GET
+harness clock on both sides: Date.now() and new Date() frozen at 2026-12-01T12:00:00.000Z by scripts/m2/freeze-clock.cjs (NODE_OPTIONS --require); harness only.
+comparator run 1 exit code: 0
+comparator run 1: report verdict PASS and exit code 0 - the two channels agree
+comparator run 2 exit code: 0
+comparator run 2: report verdict PASS and exit code 0 - the two channels agree
+stable: both runs verdict=PASS, 711 comparisons each, 0 difference(s) identical by key and content sha, every request's URLs and statuses identical
+PostgreSQL: cmp measure-run2.txt measure-after-comparator.txt -> exit 0
+same  Company source-copy=1 mongo-side=1 sha256=e65b372b027970f3a11abcc040eddf13290735d73ced20972783dbba753eee76
+same  User source-copy=14 mongo-side=14 sha256=bbd978fb7511ba92e20e2eb1efbce5c77cb029a214bec655852dc0410db85b8e
+same  Building source-copy=4 mongo-side=4 sha256=173512043a4aad88e7feba80a01c1fbdd43bddb3d02e91084f1d8f34a982b776
+same  UnitType source-copy=4 mongo-side=4 sha256=611f68fe0da6b599c93219ddb200af33aee7e4febda40698716b9255e9fa73f2
+same  Unit source-copy=48 mongo-side=48 sha256=fe606961b1bd695cd13b6ae0b508e88fffcbff3895e04a4296d910c723fbdd21
+same  StaffAssignment source-copy=3 mongo-side=3 sha256=dc8432239fe715131f736b63a1c0c66725ec467d821d231ac35b32ecd5195d95
+same  Tenant source-copy=32 mongo-side=32 sha256=64a967ccd2a1158280bdd17d2998145989331691838f438af02747e44349a085
+same  Lease source-copy=33 mongo-side=33 sha256=474a2e2d79271078d33b07ad3f1ea31d115926def07ae2270312ec3ffa2c8d10
+same  LeaseTenant source-copy=33 mongo-side=33 sha256=9003654410c4e4678c56e33fd3280d165f473cbbbe0eb3d70ca46d5a12a2738f
+same  RentSchedule source-copy=397 mongo-side=397 sha256=45d6351973730bf8b924bf029fc67558051f588187faeef618da3f3218d05340
+same  Account source-copy=4 mongo-side=4 sha256=d891e772b5361c7af602a207cc7dfa0e427e349d80646bc18a755360500363f0
+same  PaymentMethod source-copy=3 mongo-side=3 sha256=05f9dea61ca5e066acb8c7adf562f9f45608f6423c6ece6c7d27a3006e61ff68
+same  Invoice source-copy=93 mongo-side=93 sha256=9e3bda0285f7ab2055bf320277d2bd5873abef64c97c0756809281ec5d8eedc7
+same  FinancialPayment source-copy=90 mongo-side=90 sha256=3b957b450499d8b85f66d79a9792d7e492e18a5a2d40f164ad18fffe5d1e52c1
+same  Document source-copy=3 mongo-side=3 sha256=1ce9d82f5f051a39511e7789f9def5d3914fa886833099815a730e9bbcab22fd
+MongoDB collections moved by the comparator's reads: 0 of 15
+drift: neither database was changed by the comparator's reads
+stop-harness-port: 4731 -> asked the OS to end PID 7292 (and its children)
+stop-harness-port: 4731 is FREE (asked the port, not the exit code)
+stop-harness-port: 4732 -> asked the OS to end PID 17268 (and its children)
+stop-harness-port: 4732 is FREE (asked the port, not the exit code)
+the lane mongod on 27331 is stopped
+
+RETAKE-LEASES-PASS: mongod replset dropdbs source pgdb ddl lane serve compare compare2 drift stop
+RETAKE EXIT CODE: 0
