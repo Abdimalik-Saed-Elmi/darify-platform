@@ -1,0 +1,10 @@
+scripts/m2/measure-order-ties-auth-audit.cjs. Run 1 (eae20b8a, the 119 classes deleted): the four /data/(order) members of GET /api/v1/global/audit-logs, read from comparator-report-run1.json; each id's sort-key value read from the lane's m2_aud_mongo.AuditLog (missing -> null).
+GET /api/v1/global/audit-logs | GLOBAL_ADMIN global@gmail.com: list sortBy action asc | /data/(order)
+   60 vs 60 ids; same ids as a set: true; action value identical at every position: true; distinct action values: 4
+GET /api/v1/global/audit-logs | GLOBAL_ADMIN global@gmail.com: list sortBy entityType desc | /data/(order)
+   60 vs 60 ids; same ids as a set: true; entityType value identical at every position: true; distinct entityType values: 11
+GET /api/v1/global/audit-logs | GLOBAL_ADMIN global@gmail.com: list sortBy userName asc | /data/(order)
+   60 vs 60 ids; same ids as a set: true; userName value identical at every position: true; distinct userName values: 2
+GET /api/v1/global/audit-logs | GLOBAL_ADMIN global@gmail.com: list sortBy userName asc, page 1 of 20 | /data/(order)
+   20 vs 20 ids; same ids as a set: true; userName value identical at every position: true; distinct userName values: 1
+exit 0
