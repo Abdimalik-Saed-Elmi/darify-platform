@@ -1,0 +1,160 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "data": [
+      {
+        "id": "6b107fa1057c533d2d068c05",
+        "unitNumber": "T68-NO-BUILDING",
+        "floorNumber": 1,
+        "unitType": "2+1",
+        "status": "AVAILABLE",
+        "monthlyRent": 350,
+        "buildingId": null,
+        "building": null,
+        "updatedAt": "2026-11-18T07:52:26.386Z",
+        "assignment": null,
+        "activeLease": null,
+        "feeSettings": null
+      },
+      {
+        "id": "6b0323b6616ad62493fb785a",
+        "unitNumber": "Suite 201",
+        "floorNumber": 2,
+        "unitType": "Other",
+        "status": "AVAILABLE",
+        "monthlyRent": null,
+        "buildingId": "6b0323b5616ad62493fb7857",
+        "building": {
+          "id": "6b0323b5616ad62493fb7857",
+          "name": "Afgooye Homes"
+        },
+        "updatedAt": "2026-11-22T17:17:42.131Z",
+        "assignment": null,
+        "activeLease": null,
+        "feeSettings": null
+      },
+      {
+        "id": "6b0323b6616ad62493fb785b",
+        "unitNumber": "Suite 202",
+        "floorNumber": 2,
+        "unitType": "Other",
+        "status": "AVAILABLE",
+        "monthlyRent": null,
+        "buildingId": "6b0323b5616ad62493fb7857",
+        "building": {
+          "id": "6b0323b5616ad62493fb7857",
+          "name": "Afgooye Homes"
+        },
+        "updatedAt": "2026-11-22T17:17:42.131Z",
+        "assignment": null,
+        "activeLease": null,
+        "feeSettings": null
+      },
+      {
+        "id": "6b0323b6616ad62493fb785c",
+        "unitNumber": "Suite 301",
+        "floorNumber": 3,
+        "unitType": "Other",
+        "status": "AVAILABLE",
+        "monthlyRent": null,
+        "buildingId": "6b0323b5616ad62493fb7857",
+        "building": {
+          "id": "6b0323b5616ad62493fb7857",
+          "name": "Afgooye Homes"
+        },
+        "updatedAt": "2026-11-22T17:17:42.131Z",
+        "assignment": null,
+        "activeLease": null,
+        "feeSettings": null
+      },
+      {
+        "id": "6b0323b6616ad62493fb785d",
+        "unitNumber": "Suite 302",
+        "floorNumber": 3,
+        "unitType": "Other",
+        "status": "AVAILABLE",
+        "monthlyRent": null,
+        "buildingId": "6b0323b5616ad62493fb7857",
+        "building": {
+          "id": "6b0323b5616ad62493fb7857",
+          "name": "Afgooye Homes"
+        },
+        "updatedAt": "2026-11-22T17:17:42.131Z",
+        "assignment": null,
+        "activeLease": null,
+        "feeSettings": null
+      },
+      {
+        "id": "6afd5938cb73743928a01ea0",
+        "unitNumber": "G03",
+        "floorNumber": 0,
+        "unitType": "Shop",
+        "status": "OCCUPIED",
+        "monthlyRent": 550,
+        "buildingId": "6afd5936cb73743928a01e2f",
+        "building": {
+          "id": "6afd5936cb73743928a01e2f",
+          "name": "Bakara Plaza"
+        },
+        "updatedAt": "2026-11-18T07:52:27.894Z",
+        "assignment": null,
+        "activeLease": {
+          "id": "6afd593bcb73743928a0205c",
+          "occupantType": "TENANT",
+          "status": "ACTIVE",
+          "rentAmount": 550,
+          "tenant": {
+            "id": "6afd593bcb73743928a0205b",
+            "displayName": "Ayaan Abdi Mohamud",
+            "contactEmail": null,
+            "contactPhone": "+252616666886"
+          }
+        },
+        "feeSettings": null
+      },
+      {
+        "id": "6afd5938cb73743928a01ea2",
+        "unitNumber": "G04",
+        "floorNumber": 0,
+        "unitType": "Shop",
+        "status": "OCCUPIED",
+        "monthlyRent": 550,
+        "buildingId": "6afd5936cb73743928a01e2f",
+        "building": {
+          "id": "6afd5936cb73743928a01e2f",
+          "name": "Bakara Plaza"
+        },
+        "updatedAt": "2026-11-18T07:52:27.985Z",
+        "assignment": null,
+        "activeLease": {
+          "id": "6afd593bcb73743928a0206c",
+          "occupantType": "TENANT",
+          "status": "ACTIVE",
+          "rentAmount": 550,
+          "tenant": {
+            "id": "6afd593bcb73743928a0206b",
+            "displayName": "Abdikadir Osman Ali",
+            "contactEmail": null,
+            "contactPhone": "+252616666886"
+          }
+        },
+        "feeSettings": null
+      }
+    ],
+    "meta": {
+      "assigned": 42,
+      "rental": 31,
+      "ownerOccupied": 0,
+      "vacant": 11,
+      "unassigned": 7,
+      "totalUnits": 49
+    },
+    "pagination": {
+      "page": 1,
+      "limit": 20,
+      "totalItems": 7,
+      "totalPages": 1
+    }
+  }
+}

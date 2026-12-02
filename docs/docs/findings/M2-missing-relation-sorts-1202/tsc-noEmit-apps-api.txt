@@ -1,0 +1,2 @@
+$ npx tsc --noEmit -p apps/api  (3 Dec 2026, fix round for the PR #52 review)
+tsc exit code: 0

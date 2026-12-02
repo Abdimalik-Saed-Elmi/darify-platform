@@ -1,0 +1,79 @@
+{
+  "detector": "scripts/m2/sweep-orderby-nullable.mjs --json --prove (ticket 63's committed sweep)",
+  "ref": "6ffe871e98650dd35d540cc882a1c408d39b4e88",
+  "dirty": true,
+  "detectorPlant_viaOptional": {
+    "base": 4,
+    "planted": 5,
+    "negative": 4,
+    "expectedRise": 1,
+    "ok": true
+  },
+  "viaOptionalSites": [
+    {
+      "file": "src/controller/admin/owner/OwnerProfileController.ts",
+      "line": 269,
+      "endLine": 272,
+      "model": "ownership",
+      "keys": [
+        "name"
+      ],
+      "treatment": "repartition",
+      "paged": true,
+      "ok": false
+    },
+    {
+      "file": "src/controller/admin/owner/UnitAssignmentController.ts",
+      "line": 388,
+      "endLine": 388,
+      "model": "unit",
+      "keys": [
+        "name"
+      ],
+      "treatment": "repartition",
+      "paged": true,
+      "ok": false
+    },
+    {
+      "file": "src/services/financial/bulk-invoice-generate.service.ts",
+      "line": 289,
+      "endLine": 289,
+      "model": "lease",
+      "keys": [
+        "name"
+      ],
+      "treatment": "in-memory-sort-decides",
+      "paged": false,
+      "ok": false
+    },
+    {
+      "file": "src/services/report/occupancy-vacancy.service.ts",
+      "line": 73,
+      "endLine": 73,
+      "model": "unit",
+      "keys": [
+        "name"
+      ],
+      "treatment": "repartition",
+      "paged": false,
+      "ok": false
+    }
+  ],
+  "problems": [
+    "no Ticket 68 comment within -15..+90 lines of src/controller/admin/owner/OwnerProfileController.ts:269",
+    "no Ticket 68 comment within -15..+90 lines of src/controller/admin/owner/UnitAssignmentController.ts:388",
+    "no Ticket 68 comment within -15..+90 lines of src/services/financial/bulk-invoice-generate.service.ts:289",
+    "no Ticket 68 comment within -15..+90 lines of src/services/report/occupancy-vacancy.service.ts:73"
+  ],
+  "plant": {
+    "planted": {
+      "sites": 5,
+      "flipsVerdict": true
+    },
+    "negative": {
+      "problems": 4,
+      "stillPass": true
+    }
+  },
+  "verdict": "FAIL"
+}

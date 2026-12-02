@@ -1,0 +1,4 @@
+m2_tenancy_src: Units=49 missingBuildingId=1 planted=6b10845c59f8cd69e1e0f0aa
+m2_tenancy_mongo: Units=49 missingBuildingId=1 planted=6b10845c59f8cd69e1e0f0aa
+postgres t68_tenancy_pg: Units=49
+postgres planted: unit_number=T68-NO-BUILDING building_id=NULL

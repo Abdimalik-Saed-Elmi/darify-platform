@@ -1,0 +1,7 @@
+IDENTICAL pin-context.json
+IDENTICAL site1-owner-units.json
+IDENTICAL site2-unit-assignments-default.json
+IDENTICAL site2-unit-assignments-page2-limit5.json
+IDENTICAL site2-unit-assignments-unassigned.json
+IDENTICAL site3-bulk-invoice-preview.json
+IDENTICAL site4-occupancy-vacancy.json

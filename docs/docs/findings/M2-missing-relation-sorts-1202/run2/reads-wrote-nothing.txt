@@ -1,0 +1,27 @@
+PostgreSQL: cmp measure-run2.txt measure-after-comparator.txt -> exit 0
+same  Company source-copy=1 mongo-side=1 sha256=e65b372b027970f3a11abcc040eddf13290735d73ced20972783dbba753eee76
+same  User source-copy=14 mongo-side=14 sha256=bbd978fb7511ba92e20e2eb1efbce5c77cb029a214bec655852dc0410db85b8e
+same  Address source-copy=1 mongo-side=1 sha256=19f23b0ee85fb1b3824e3bbb19867d5cdb91c7dde585f8b6f1ced1dfd2c2461e
+same  Person source-copy=8 mongo-side=8 sha256=b8e652a1707e903811b05fd1388ed5f35b68053495e48ba35ea20ec7decbb9c0
+same  Building source-copy=4 mongo-side=4 sha256=173512043a4aad88e7feba80a01c1fbdd43bddb3d02e91084f1d8f34a982b776
+same  UnitType source-copy=4 mongo-side=4 sha256=611f68fe0da6b599c93219ddb200af33aee7e4febda40698716b9255e9fa73f2
+same  Facility source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  Unit source-copy=49 mongo-side=49 sha256=5fb19b1350f1a954731bacc5073af09626d81fa18325d70107d8ddc1b5f2ad9a
+same  StaffAssignment source-copy=3 mongo-side=3 sha256=dc8432239fe715131f736b63a1c0c66725ec467d821d231ac35b32ecd5195d95
+same  Ownership source-copy=48 mongo-side=48 sha256=d2d16476266862b9c6139226131a7a58423ac214af3fe41e5a807c72191a388a
+same  ManagementMandate source-copy=56 mongo-side=56 sha256=6007f811ecea0d152220f9c81f8468b0fd9c630a5e525abe3a3cde5a02b8da6c
+same  UnitFeeSettings source-copy=41 mongo-side=41 sha256=f1f9ad481b5e213ca2c35cdbb8e1da57a80ce4ff626e4d4d8403bb9f3bf3c4bc
+same  RentalProfile source-copy=49 mongo-side=49 sha256=59167dbc05573dfe6853275098bc8d222730fe8ec30d377943eca42829e923f7
+same  RentalUnit source-copy=22 mongo-side=22 sha256=e7d9adb1341f314d168e9937c56bc42b112d051b490e85899c5387d9ecd719c1
+same  PmBuildingAttachment source-copy=2 mongo-side=2 sha256=430406f0686b9838512d80648b84a60820fb2b4778222607a25a092f245955f2
+same  Tenant source-copy=32 mongo-side=32 sha256=64a967ccd2a1158280bdd17d2998145989331691838f438af02747e44349a085
+same  Lease source-copy=33 mongo-side=33 sha256=474a2e2d79271078d33b07ad3f1ea31d115926def07ae2270312ec3ffa2c8d10
+same  LeaseTenant source-copy=33 mongo-side=33 sha256=9003654410c4e4678c56e33fd3280d165f473cbbbe0eb3d70ca46d5a12a2738f
+same  RentSchedule source-copy=397 mongo-side=397 sha256=45d6351973730bf8b924bf029fc67558051f588187faeef618da3f3218d05340
+same  Account source-copy=4 mongo-side=4 sha256=d891e772b5361c7af602a207cc7dfa0e427e349d80646bc18a755360500363f0
+same  PaymentMethod source-copy=3 mongo-side=3 sha256=05f9dea61ca5e066acb8c7adf562f9f45608f6423c6ece6c7d27a3006e61ff68
+same  Invoice source-copy=93 mongo-side=93 sha256=9e3bda0285f7ab2055bf320277d2bd5873abef64c97c0756809281ec5d8eedc7
+same  FinancialPayment source-copy=90 mongo-side=90 sha256=3b957b450499d8b85f66d79a9792d7e492e18a5a2d40f164ad18fffe5d1e52c1
+same  OwnerLedgerTransaction source-copy=178 mongo-side=178 sha256=a626496d7b0a3d1cce5ac6bb794d9eb60b5c518bc1fd4e0ab6b1c50fee76e70d
+same  Document source-copy=3 mongo-side=3 sha256=1ce9d82f5f051a39511e7789f9def5d3914fa886833099815a730e9bbcab22fd
+MongoDB collections moved by the comparator's reads: 0 of 25

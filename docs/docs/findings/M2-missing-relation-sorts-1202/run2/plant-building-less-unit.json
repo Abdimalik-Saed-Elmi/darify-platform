@@ -1,0 +1,12 @@
+{
+  "verdict": "PASS",
+  "db": "m2_tenancy_src",
+  "plantedId": "6b10845c59f8cd69e1e0f0aa",
+  "unitNumber": "T68-NO-BUILDING",
+  "cloneSourceId": "6afd5936cb73743928a01e31",
+  "cloneSourceUnitNumber": "101",
+  "rentalProfileCloned": true,
+  "companyId": "6afd5935cb73743928a01de2",
+  "unitsBefore": 48,
+  "unitsAfter": 49
+}

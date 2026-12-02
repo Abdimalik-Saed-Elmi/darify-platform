@@ -1,0 +1,7 @@
+t68 lane databases dropped, 2 Dec 2026 (after both runs' artifacts were committed/recorded):
+t68_tenancy_pg
+DROP DATABASE
+exit=0
+t68_% databases remaining after the drop:
+(none)
+dbpaths: C:/dev/t68-dbs removed: ls: cannot access 'C:/dev/t68-dbs': No such file or directory
