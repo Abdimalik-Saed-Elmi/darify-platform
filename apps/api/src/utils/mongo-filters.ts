@@ -27,6 +27,9 @@
  *
  * THIS FILE IS NOT THE WHOLE `isSet` SURFACE. A site that writes `{ isSet: false }` itself never
  * calls these helpers, so nothing here can see or refuse it; it still answers 500 on PostgreSQL.
+ * scripts/m2/sweep-inline-isset.mjs finds every such site (three search shapes that must agree);
+ * after M2 ticket 59 seven remain, each on a column with no source rows to measure, named in that
+ * ticket's PR and its follow-up.
  */
 import { usePostgres } from "@/lib/db-provider";
 
@@ -64,6 +67,17 @@ const ABSENT_BECAME_ON_POSTGRES: ReadonlyMap<string, "null" | "false"> = new Map
   // docs/docs/findings/M2-messaging-webhooks-1202/isset/isset-sms-outbound.json.
   ["SmsMessage.relatedEntityType", "null"],
   ["OutboundMessage.relatedType", "null"],
+  // M2 ticket 59 (the inline isSet sites): each measured CLEAN on m2_iis_pg from a planted lane copy
+  // (absent -> NULL, null -> NULL, value -> value; all nullable), docs/docs/findings/M2-inline-isset-1202/measure-clean/.
+  ["ExpenseCategory.ledgerAccountId", "null"],
+  ["SaleProduct.baseUnitId", "null"],
+  ["InventoryItem.baseUnitId", "null"],
+  // DEFAULT COMPLETED on PostgreSQL, but the measured import wrote NULL for an absent status; the one
+  // caller (NOT_VOIDED_SALE) also carries a COMPLETED arm, so either landing is counted.
+  ["PosSale.status", "null"],
+  ["ReservationLink.usedAt", "null"],
+  ["ReservationLink.revokedAt", "null"],
+  ["Company.currentPlanId", "null"],
 ]);
 
 function onPostgres(): boolean {

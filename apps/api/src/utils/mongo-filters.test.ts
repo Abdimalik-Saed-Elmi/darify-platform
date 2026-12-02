@@ -51,6 +51,14 @@ describe("mongo-filters on PostgreSQL: one measured arm per model.field, and no 
     // M2 m2-messaging-webhooks (ticket 50): hidden-traces.ts optionalFieldNotIn on the SMS / outbound logs.
     ["SmsMessage", "relatedEntityType"],
     ["OutboundMessage", "relatedType"],
+    // M2 ticket 59: the inline isSet sites, each measured CLEAN (M2-inline-isset-1202/measure-clean/).
+    ["ExpenseCategory", "ledgerAccountId"],
+    ["SaleProduct", "baseUnitId"],
+    ["InventoryItem", "baseUnitId"],
+    ["PosSale", "status"],
+    ["ReservationLink", "usedAt"],
+    ["ReservationLink", "revokedAt"],
+    ["Company", "currentPlanId"],
   ];
   for (const [model, field] of NULL_COLUMNS) {
     it(`nullOrUnset ${model}.${field} is { ${field}: null } alone`, async () => {
@@ -183,10 +191,62 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
         'services/utility/utility-charge.service.ts nullOrUnset("invoiceId", "UtilityCharge")',
         // M2 m2-messaging-webhooks (ticket 50): a pass-through; its callers are pinned below.
         "areas/platform/access/hidden-traces.ts nullOrUnsetArms(field, model)",
+        // M2 ticket 59: the inline isSet sites the helpers could not see, ported.
+        'services/books/books.service.ts nullOrUnsetArms("ledgerAccountId", "ExpenseCategory")',
+        'services/stock/units-of-measure.service.ts nullOrUnsetArms("baseUnitId", "SaleProduct")',
+        'services/stock/units-of-measure.service.ts nullOrUnsetArms("baseUnitId", "InventoryItem")',
+        'services/shop/shop-account.service.ts nullOrUnsetArms("status", "PosSale")',
+        'areas/pm/reservation/reservation-link.service.ts nullOrUnsetArms("usedAt", "ReservationLink")',
+        'areas/pm/reservation/reservation-link.service.ts nullOrUnsetArms("revokedAt", "ReservationLink")',
+        'prisma/seed.ts nullOrUnsetArms("currentPlanId", "Company")',
       ].sort(),
     );
-    // 29 before the 2 Dec lanes; +3 alarm-feed (ticket 49) +1 hidden-traces pass-through (ticket 50).
-    expect(found.length).toBe(33);
+    // 29 before the 2 Dec lanes; +3 alarm-feed (ticket 49) +1 hidden-traces pass-through (ticket 50)
+    // +7 inline isSet sites (ticket 59).
+    expect(found.length).toBe(40);
+  });
+
+  it("the MongoDB arm of every ticket-59 site is byte-identical to the inline literal it replaced", async () => {
+    const f = await load(undefined);
+    // The exact text each site held at a786a51a, as JSON.
+    const before: Array<[string, string, unknown]> = [
+      ["ledgerAccountId", "ExpenseCategory", [{ ledgerAccountId: null }, { ledgerAccountId: { isSet: false } }]],
+      ["baseUnitId", "SaleProduct", [{ baseUnitId: null }, { baseUnitId: { isSet: false } }]],
+      ["baseUnitId", "InventoryItem", [{ baseUnitId: null }, { baseUnitId: { isSet: false } }]],
+      ["usedAt", "ReservationLink", [{ usedAt: null }, { usedAt: { isSet: false } }]],
+      ["revokedAt", "ReservationLink", [{ revokedAt: null }, { revokedAt: { isSet: false } }]],
+      ["currentPlanId", "Company", [{ currentPlanId: null }, { currentPlanId: { isSet: false } }]],
+    ];
+    for (const [field, model, literal] of before) {
+      expect(JSON.stringify(f.nullOrUnsetArms(field, model))).toBe(JSON.stringify(literal));
+    }
+    // NOT_VOIDED_SALE's literal listed { isSet: false } first; the port reverses the helper's arms.
+    expect(JSON.stringify({ OR: [...f.nullOrUnsetArms("status", "PosSale").reverse(), { status: "COMPLETED" }] })).toBe(
+      JSON.stringify({ OR: [{ status: { isSet: false } }, { status: null }, { status: "COMPLETED" }] }),
+    );
+  });
+
+  it("NOT_VOIDED_SALE on PostgreSQL: NULL or COMPLETED, and no isSet", async () => {
+    const f = await load("postgres");
+    expect({ OR: [...f.nullOrUnsetArms("status", "PosSale").reverse(), { status: "COMPLETED" }] }).toEqual({
+      OR: [{ status: null }, { status: "COMPLETED" }],
+    });
+  });
+
+  it("the sources hold the ported shapes (a reverted site, or a lost .reverse(), fails here)", () => {
+    const read = (p: string) => fs.readFileSync(path.join(SRC, p), "utf8");
+    expect(read("services/shop/shop-account.service.ts")).toContain(
+      'OR: [...nullOrUnsetArms("status", "PosSale").reverse(), { status: PosSaleStatus.COMPLETED }],',
+    );
+    for (const p of [
+      "services/books/books.service.ts",
+      "services/stock/units-of-measure.service.ts",
+      "services/shop/shop-account.service.ts",
+      "areas/pm/reservation/reservation-link.service.ts",
+      "prisma/seed.ts",
+    ]) {
+      expect(read(p).replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, "")).not.toMatch(/isSet\s*:/);
+    }
   });
 
   it("every optionalFieldNotIn call names its model (hidden-traces.ts passes it to nullOrUnsetArms)", () => {

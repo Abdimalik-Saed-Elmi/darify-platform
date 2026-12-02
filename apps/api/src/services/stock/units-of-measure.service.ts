@@ -1,5 +1,6 @@
 import type { Prisma, UnitOfMeasure } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { nullOrUnsetArms } from "@/utils/mongo-filters";
 import { planItemUnits, StockRuleError, type ItemUnits } from "./stock-rules";
 import {
   DEFAULT_UNITS_OF_MEASURE,
@@ -52,8 +53,11 @@ export async function seedUnitsOfMeasure(db: Db, companyId: string): Promise<num
   return created;
 }
 
-/** Matches an optional field that is null or absent (MongoDB keeps the two apart). */
-const baseUnitNotSet = () => [{ baseUnitId: null }, { baseUnitId: { isSet: false } }];
+/*
+ * "No base unit": baseUnitId null or never written (MongoDB keeps the two apart). Each query names its
+ * own model, because the PostgreSQL arm is decided per measured column (utils/mongo-filters.ts; both
+ * measured in M2 ticket 59, docs/docs/findings/M2-inline-isset-1202/measure-clean/09-isset-measure.json).
+ */
 
 /**
  * Give items made before Units of Measure a base unit: Shop Products' old
@@ -93,7 +97,7 @@ export async function mapLegacyItemUnits(
   const nameOf = (id: string) => units.find((u) => u.id === id)!.name;
 
   const products = await db.saleProduct.findMany({
-    where: { companyId, OR: baseUnitNotSet() },
+    where: { companyId, OR: nullOrUnsetArms("baseUnitId", "SaleProduct") },
     select: { id: true, unitOfMeasure: true },
   });
   for (const product of products) {
@@ -105,8 +109,8 @@ export async function mapLegacyItemUnits(
   }
 
   const supplies = await db.inventoryItem.updateMany({
-    where: { companyId, OR: baseUnitNotSet() },
-    data: { baseUnitId: await unitIdFor("piece") },
+    where: { companyId, OR: nullOrUnsetArms("baseUnitId", "InventoryItem") },
+    data:{ baseUnitId: await unitIdFor("piece") },
   });
 
   return { shopProducts: products.length, supplies: supplies.count, unitsCreated };

@@ -4,6 +4,7 @@ import {
   SubscriptionFeatureValueType,
 } from '@prisma/client';
 import prisma from '../lib/prisma';
+import { nullOrUnsetArms } from '../utils/mongo-filters';
 
 type PlanSeed = {
   name: string;
@@ -213,7 +214,8 @@ async function assignStarterTrialToCompanies(starterPlanId: string) {
   const companiesWithoutPlan = await prisma.company.findMany({
     where: {
       isDeleted: false,
-      OR: [{ currentPlanId: null }, { currentPlanId: { isSet: false } }],
+      // Null or never written; Company.currentPlanId measured (M2 ticket 59), no `isSet` on PostgreSQL.
+      OR: nullOrUnsetArms("currentPlanId", "Company"),
     },
     select: { id: true, name: true },
   });

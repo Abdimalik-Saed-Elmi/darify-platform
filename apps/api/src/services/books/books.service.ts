@@ -318,7 +318,9 @@ export async function linkExpenseCategory(
   return ledgerAccountId;
 }
 
-const UNLINKED = { OR: [{ ledgerAccountId: null }, { ledgerAccountId: { isSet: false } }] };
+// Null or never written. On PostgreSQL there is no `isSet`; ExpenseCategory.ledgerAccountId is measured
+// (M2 ticket 59, docs/docs/findings/M2-inline-isset-1202/measure-clean/09-isset-measure.json).
+const UNLINKED = { OR: nullOrUnsetArms("ledgerAccountId", "ExpenseCategory") } satisfies { OR: Prisma.ExpenseCategoryWhereInput[] };
 
 /**
  * Every Expense Category points at an expense Ledger Account, and the built-in
