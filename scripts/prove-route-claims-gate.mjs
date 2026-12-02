@@ -16,17 +16,28 @@ const git = (...a) => execFileSync("git", a, { encoding: "utf8", maxBuffer: 32 *
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "provej-"));
 const GATE = path.resolve("scripts/check-route-claims-have-reports.mjs");
 
+/*
+ * THE PROVER CARRIES ITS OWN GIT IDENTITY (ticket 67's review round). A CI runner has none, and
+ * `commit-tree` refuses an empty ident - so the first CI run of this prover crashed BEFORE any
+ * case ran, a red that proved nothing about the gate. These are throwaway dangling test objects,
+ * never referenced by a branch, so a synthetic tool identity is correct here.
+ */
+const IDENT = {
+  GIT_AUTHOR_NAME: "prove-route-claims-gate", GIT_AUTHOR_EMAIL: "prover@localhost",
+  GIT_COMMITTER_NAME: "prove-route-claims-gate", GIT_COMMITTER_EMAIL: "prover@localhost",
+};
+
 function refWith(files) {
   // A commit containing exactly `files`, built with a temp index so the working tree is untouched.
   const idx = path.join(TMP, `idx-${Math.random().toString(36).slice(2)}`);
-  const env = { ...process.env, GIT_INDEX_FILE: idx };
+  const env = { ...process.env, ...IDENT, GIT_INDEX_FILE: idx };
   const run = (...a) => execFileSync("git", a, { encoding: "utf8", env, maxBuffer: 32 * 1024 * 1024 }).trim();
   for (const [p, content] of Object.entries(files)) {
     const hash = execFileSync("git", ["hash-object", "-w", "--stdin"], { input: content, encoding: "utf8" }).trim();
     run("update-index", "--add", "--cacheinfo", `100644,${hash},${p}`);
   }
   const tree = run("write-tree");
-  return execFileSync("git", ["commit-tree", tree, "-m", "prove-j case"], { encoding: "utf8" }).trim();
+  return execFileSync("git", ["commit-tree", tree, "-m", "prove-j case"], { encoding: "utf8", env: { ...process.env, ...IDENT } }).trim();
 }
 
 function runGate(ref, cwd = process.cwd()) {
