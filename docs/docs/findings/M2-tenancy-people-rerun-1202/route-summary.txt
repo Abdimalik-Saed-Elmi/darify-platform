@@ -1,0 +1,52 @@
+comparator-report-run1.json
+  verdict=PASS lane=m2-tenancy-people routes=24 requests=418 routes-with-status-disagreement=5 routes-with-5xx=5 undeclared=0 classesStale=0 classesDeclared=undefined
+  ok /api/v1/admin/facilities n=2 statuses=200/200
+  ok /api/v1/admin/facilities/:facilityId n=1 statuses=404/404
+  ok /api/v1/admin/persons n=5 statuses=200/200,400/400
+  ok /api/v1/admin/persons/:personId n=8 statuses=200/200,404/404
+  ok /api/v1/admin/tenants n=7 statuses=200/200
+  ok /api/v1/admin/tenants/:tenantId n=32 statuses=200/200
+  ok /api/v1/admin/tenants/:tenantId/documents n=32 statuses=200/200
+  ok /api/v1/admin/tenants/:tenantId/leases n=32 statuses=200/200
+  ok /api/v1/admin/unit-assignments n=6 statuses=200/200
+  ok /api/v1/admin/unit-types n=4 statuses=200/200
+  ok /api/v1/admin/unit-types/:unitTypeId n=4 statuses=200/200
+  ok /api/v1/admin/users n=1 statuses=200/200
+  ok /api/v1/admin/users/:userId n=14 statuses=200/200,404/404
+  ok /api/v1/manager/facilities n=4 statuses=200/200
+  ok /api/v1/manager/facilities/:facilityId n=2 statuses=404/404
+  !! /api/v1/manager/tenants n=14 statuses=500/200,200/200,403/403
+  !! /api/v1/manager/tenants/:tenantId n=64 statuses=500/200,500/403
+  ok /api/v1/manager/tenants/:tenantId/documents n=64 statuses=200/200
+  !! /api/v1/manager/tenants/:tenantId/leases n=64 statuses=500/200,500/403
+  ok /api/v1/manager/unit-assignments n=12 statuses=200/200
+  ok /api/v1/manager/unit-types n=8 statuses=200/200
+  ok /api/v1/manager/unit-types/:unitTypeId n=8 statuses=200/200
+  !! /api/v1/manager/users n=2 statuses=500/200
+  !! /api/v1/manager/users/:userId n=28 statuses=500/404,500/200,404/404,200/200
+comparator-report-run2.json
+  verdict=PASS lane=m2-tenancy-people routes=24 requests=418 routes-with-status-disagreement=5 routes-with-5xx=5 undeclared=0 classesStale=0 classesDeclared=undefined
+  ok /api/v1/admin/facilities n=2 statuses=200/200
+  ok /api/v1/admin/facilities/:facilityId n=1 statuses=404/404
+  ok /api/v1/admin/persons n=5 statuses=200/200,400/400
+  ok /api/v1/admin/persons/:personId n=8 statuses=200/200,404/404
+  ok /api/v1/admin/tenants n=7 statuses=200/200
+  ok /api/v1/admin/tenants/:tenantId n=32 statuses=200/200
+  ok /api/v1/admin/tenants/:tenantId/documents n=32 statuses=200/200
+  ok /api/v1/admin/tenants/:tenantId/leases n=32 statuses=200/200
+  ok /api/v1/admin/unit-assignments n=6 statuses=200/200
+  ok /api/v1/admin/unit-types n=4 statuses=200/200
+  ok /api/v1/admin/unit-types/:unitTypeId n=4 statuses=200/200
+  ok /api/v1/admin/users n=1 statuses=200/200
+  ok /api/v1/admin/users/:userId n=14 statuses=200/200,404/404
+  ok /api/v1/manager/facilities n=4 statuses=200/200
+  ok /api/v1/manager/facilities/:facilityId n=2 statuses=404/404
+  !! /api/v1/manager/tenants n=14 statuses=500/200,200/200,403/403
+  !! /api/v1/manager/tenants/:tenantId n=64 statuses=500/200,500/403
+  ok /api/v1/manager/tenants/:tenantId/documents n=64 statuses=200/200
+  !! /api/v1/manager/tenants/:tenantId/leases n=64 statuses=500/200,500/403
+  ok /api/v1/manager/unit-assignments n=12 statuses=200/200
+  ok /api/v1/manager/unit-types n=8 statuses=200/200
+  ok /api/v1/manager/unit-types/:unitTypeId n=8 statuses=200/200
+  !! /api/v1/manager/users n=2 statuses=500/200
+  !! /api/v1/manager/users/:userId n=28 statuses=500/404,500/200,404/404,200/200
