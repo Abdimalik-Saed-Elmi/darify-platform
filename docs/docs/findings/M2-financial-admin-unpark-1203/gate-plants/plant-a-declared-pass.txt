@@ -1,0 +1,3 @@
+# 52 models, 149 resolved edges checked (declared relations + declared opaque ids)
+#   DEFERRED (admitted by name): Company.currentMembershipId -> CompanyMembership (relation, optional): DEFERRED by declaration, written in pass 2
+# PROVE-LOAD-ORDER-PASS: every resolved edge points at an earlier model, except 1 DEFERRED edge(s) admitted by name above.

@@ -111,6 +111,34 @@ const DERIVED_COLUMNS = SET.derivedColumns;
  * column is exactly where a guess would translate a row into the wrong table's id.
  */
 const POLY = SET.polymorphicIdColumns ?? {};
+/*
+ * DEFERRED EDGES - TICKET 71, BROKEN-81-CAUSES F3. An edge of a GENUINE CYCLE has no load order:
+ * `Company.currentMembershipId -> CompanyMembership` while `CompanyMembership.companyId` points
+ * back and is REQUIRED. Resolved in load order, whichever model loads first has its edge silently
+ * nulled. So a lane may declare such an edge BY NAME (`deferredEdges` in the model set, admitted
+ * by the same name in prove-load-order.mjs): PASS 1 writes the column NULL and remembers the
+ * source value; PASS 2, after EVERY model has loaded, writes the resolved id; and the loader then
+ * VERIFIES each written row reads back the resolved id. A deferred value that resolves to nothing
+ * in pass 2 is a STOP (exit 1), never a silent null - the whole point is that the declaration
+ * replaces the silence with a verdict. A set with no `deferredEdges` key takes EXACTLY the old
+ * path: nothing below runs.
+ *
+ * PLANT: `--plant-dangling-deferred=Model.column` corrupts the FIRST remembered source value for
+ * that declared column to an ObjectId that names no row, so the pass-2 verification is exercised.
+ * It must redden (exit 1).
+ */
+const DEFERRED_EDGES = {};
+for (const [key, spec] of Object.entries(SET.deferredEdges ?? {})) {
+  if (key.startsWith("$")) continue;
+  DEFERRED_EDGES[key] = spec;
+}
+const PLANT_DANGLING = flag("plant-dangling-deferred") || null;
+if (PLANT_DANGLING && !(PLANT_DANGLING in DEFERRED_EDGES)) {
+  process.stderr.write(`M2-MIGRATE CANNOT-ANSWER: --plant-dangling-deferred names no declared deferred edge: ${PLANT_DANGLING}\n`);
+  process.exit(2);
+}
+const deferredPending = []; // { model, field, legacyRow, legacyValue } remembered in pass 1, written in pass 2
+let plantArmed = Boolean(PLANT_DANGLING);
 
 /** The MongoDB field this PostgreSQL field reads from: the declared rename, or the same name. */
 const sourceFieldOf = (model, field) => RENAMES[`${model}.${field}`] || field;
@@ -326,6 +354,24 @@ async function main() {
     }
   }
 
+  /*
+   * A DEFERRED declaration is validated before any row moves (ticket 71): the model and target
+   * must be in the set, the column must be an OPTIONAL scalar (pass 1 writes it NULL), and the
+   * column's own resolution (relation or declared opaque) must agree with the declared target -
+   * otherwise pass 2 would translate through the wrong table's id map.
+   */
+  for (const [key, spec] of Object.entries(DEFERRED_EDGES)) {
+    const [m, field] = key.split(".");
+    if (!MODEL_SET.has(m)) throw new Error(`STOP: deferredEdges names ${key} and ${m} is not in the declared set`);
+    const scalar = pgModels.get(m).fields.find((f) => f.name === field);
+    if (!scalar) throw new Error(`STOP: deferredEdges names ${key} and ${m} has no column ${field}`);
+    if (scalar.isRequired) throw new Error(`STOP: deferredEdges names ${key}, which is REQUIRED - a required column cannot be written NULL in pass 1, so it cannot defer`);
+    if (!MODEL_SET.has(spec?.target)) throw new Error(`STOP: deferredEdges ${key} declares target ${spec?.target}, which is not in the declared set`);
+    const resolvedTarget = relationForeignKeys(m).get(field) ?? OPAQUE[key];
+    if (resolvedTarget !== spec.target)
+      throw new Error(`STOP: deferredEdges ${key} declares target ${spec.target} but the column resolves through ${resolvedTarget ?? "nothing"}`);
+  }
+
   // ---- 1. the MongoDB side: an exact document copy of the source, `_id`s preserved ------------
   // This is the LEFT side of the comparison: the live old system's own documents, read by the
   // application's own handlers through the MongoDB client. It is a copy rather than the source
@@ -413,6 +459,24 @@ async function main() {
           const opaqueKey = `${model}.${f.name}`;
           if (opaqueKey in OPAQUE && OPAQUE[opaqueKey] === null) {
             if (value !== null && value !== undefined) bump(nulled, opaqueKey, model, f.name, "(declared outside the set)");
+            data[f.name] = null;
+            continue;
+          }
+          /*
+           * A DEFERRED EDGE (ticket 71): pass 1 writes NULL and remembers the source value; pass 2,
+           * after every model has loaded, writes the resolved id and verifies it landed. Counted in
+           * the report under `deferredEdges`, never under `nulledForeignKeys` - it is not lost.
+           */
+          if (opaqueKey in DEFERRED_EDGES) {
+            let legacyTarget = hex(value);
+            if (legacyTarget) {
+              if (plantArmed && PLANT_DANGLING === opaqueKey) {
+                plantArmed = false;
+                process.stdout.write(`# PLANT: ${opaqueKey} of ${model} ${legacy} remembered as ffffffffffffffffffffffff (names no row) instead of ${legacyTarget}\n`);
+                legacyTarget = "ffffffffffffffffffffffff";
+              }
+              deferredPending.push({ model, field: f.name, legacyRow: legacy, legacyValue: legacyTarget });
+            }
             data[f.name] = null;
             continue;
           }
@@ -525,6 +589,37 @@ async function main() {
       }
       report.postgresSide.counts[model] = await pg[lower(model)].count();
       report.derivedTables[model] = { from: spec.from, rows: rows.length, landed: report.postgresSide.counts[model] };
+    }
+
+    // ---- 4. PASS 2 (ticket 71): the declared deferred edges, now that every model has loaded --
+    if (Object.keys(DEFERRED_EDGES).length) {
+      const byColumn = new Map();
+      for (const key of Object.keys(DEFERRED_EDGES)) byColumn.set(key, { column: key, target: DEFERRED_EDGES[key].target, rowsHoldingValue: 0, written: 0, verified: 0 });
+      const dangling = [];
+      for (const p of deferredPending) {
+        const key = `${p.model}.${p.field}`;
+        const c = byColumn.get(key);
+        c.rowsHoldingValue += 1;
+        const resolved = idMap.get(DEFERRED_EDGES[key].target)?.get(p.legacyValue);
+        if (!resolved) {
+          dangling.push(`${key}: ${p.model} ${p.legacyRow} holds ${p.legacyValue}, which resolves to no loaded ${DEFERRED_EDGES[key].target}`);
+          continue;
+        }
+        await pg[lower(p.model)].update({ where: { legacyId: p.legacyRow }, data: { [p.field]: resolved } });
+        c.written += 1;
+        // VERIFY: the row reads back the resolved id, from the database rather than this script's memory.
+        const back = await pg[lower(p.model)].findUnique({ where: { legacyId: p.legacyRow }, select: { [p.field]: true } });
+        if (back?.[p.field] !== resolved)
+          throw new Error(`STOP: deferred ${key} of ${p.model} ${p.legacyRow} was written ${resolved} and reads back ${back?.[p.field]}`);
+        c.verified += 1;
+      }
+      if (dangling.length)
+        throw new Error(`STOP: ${dangling.length} deferred value(s) did not resolve in pass 2 - a dangling deferred edge is a verdict, not a null:\n  ${dangling.join("\n  ")}`);
+      report.deferredEdges = [...byColumn.values()].sort((a, b) => a.column.localeCompare(b.column));
+      for (const c of report.deferredEdges) {
+        if (c.rowsHoldingValue !== c.written || c.written !== c.verified)
+          throw new Error(`STOP: deferred ${c.column}: ${c.rowsHoldingValue} value(s) remembered, ${c.written} written, ${c.verified} verified - the three must agree`);
+      }
     }
   } finally {
     await pg.$disconnect();
