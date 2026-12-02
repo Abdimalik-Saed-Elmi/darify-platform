@@ -1,0 +1,875 @@
+left  (MongoDB side):    http://127.0.0.1:4843  provider=mongodb database=m2_associations_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4844  provider=postgresql database=rrw_asc_a1_pg server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 36 registrations on each side, 16 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 CompanySettings=1 User=14 Person=8 Address=1 Property=1 Building=4 UnitType=4 Unit=48 Ownership=48 Entitlement=3 UserModuleAccess=0 BooksSettings=1 Account=5 PaymentMethod=3 LedgerAccount=43 JournalEntry=351 JournalLine=1479 AccountTransaction=178 DocumentNumberCounter=5 Document=3 PostingFailure=0 SmsMessage=1 OutboundMessage=1 Association=2 AssocUnit=26 ParticipationQuota=26 AssocBuildingAttachment=2 AssocSharedPart=2 AssocCommitteeMember=2 AssocBudget=3 AssocBudgetMonth=4 AssocBudgetCancellation=0 LevyRun=3 Levy=36 AssocLevyExclusion=4 LevyPayment=3 LevyAllocation=3 LevyReopening=1 AssocReconciliation=1 AssocReconciliationResolution=0 (equal on both sides)
+
+lane: m2-associations, 93 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 16
+  read routes a request plan reached:              16
+  (reached by more than one plan, reported not hidden) /api/v1/admin/assoc/associations/:associationId/budgets (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/assoc/associations/:associationId/levies (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice (36 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/assoc/associations/:associationId/levy-exclusions (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/associations (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/associations/:associationId (5 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/associations/:associationId/arrears (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/associations/:associationId/building-attachments (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/associations/:associationId/levy-payments (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/associations/:associationId/levy-payments/:levyPaymentId/receipt (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/associations/:associationId/owners/:personId/statement (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/associations/:associationId/period-owners (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/associations/:associationId/reconciliations (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/associations/:associationId/reconciliations/unresolved (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/associations/:associationId/statement (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/associations/buildings/:buildingId/attachments (4 plans)
+
+93 comparisons, 172 difference(s), reported by name and content:
+
+  GET /api/v1/admin/associations/buildings/:buildingId/attachments | attachments of building Waberi Heights | /data/periods/0/committee/(order)
+      left  (MongoDB):    ["6b0ead4a0654e749a84c88a0","6b0ead4a0654e749a84c88a1"]
+      right (PostgreSQL): ["6b0ead4a0654e749a84c88a1","6b0ead4a0654e749a84c88a0"]
+  GET /api/v1/admin/associations/buildings/:buildingId/attachments | attachments of building Waberi Heights | /data/periods/0/sharedParts/(order)
+      left  (MongoDB):    ["6b0ead4a0654e749a84c889e","6b0ead4a0654e749a84c889f"]
+      right (PostgreSQL): ["6b0ead4a0654e749a84c889f","6b0ead4a0654e749a84c889e"]
+  GET /api/v1/admin/associations/:associationId | Waberi Heights Owners Association, as of now | /data/history/quotaSchedules/0/quotas/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01ed6","6afd5938cb73743928a01edc","6afd5939cb73743928a01ee2","6afd5939cb73743928a01ee8","6afd5939cb73743928a01eee","6afd5939cb73743928a01ef4","6afd5939cb73743928a01efa","6afd5939cb73743928a01f01","6afd5939cb73743928a01f07","6afd5939cb73743928a01f0d","6afd5939cb73743928a01f13","6afd5939cb73743928a01f19","6afd598fcb73743928a02bad","6afd598fcb73743928a02bb3"]
+      right (PostgreSQL): ["6afd5939cb73743928a01ee8","6afd5939cb73743928a01f0d","6afd5939cb73743928a01efa","6afd5939cb73743928a01f13","6afd5938cb73743928a01ed6","6afd5938cb73743928a01edc","6afd5939cb73743928a01f07","6afd5939cb73743928a01f01","6afd5939cb73743928a01f19","6afd5939cb73743928a01ef4","6afd598fcb73743928a02bb3","6afd5939cb73743928a01eee","6afd598fcb73743928a02bad","6afd5939cb73743928a01ee2"]
+  GET /api/v1/admin/associations/:associationId | Waberi Heights Owners Association, as of now | /data/history/units/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01ed6","6afd5938cb73743928a01edc","6afd5939cb73743928a01ee2","6afd5939cb73743928a01ee8","6afd5939cb73743928a01eee","6afd5939cb73743928a01ef4","6afd5939cb73743928a01efa","6afd5939cb73743928a01f01","6afd5939cb73743928a01f07","6afd5939cb73743928a01f0d","6afd5939cb73743928a01f13","6afd5939cb73743928a01f19","6afd598fcb73743928a02bad","6afd598fcb73743928a02bb3"]
+      right (PostgreSQL): ["6afd5939cb73743928a01eee","6afd5939cb73743928a01f0d","6afd5939cb73743928a01ef4","6afd598fcb73743928a02bad","6afd5939cb73743928a01f07","6afd5939cb73743928a01ee2","6afd5939cb73743928a01ee8","6afd5938cb73743928a01ed6","6afd5939cb73743928a01efa","6afd5939cb73743928a01f01","6afd5939cb73743928a01f19","6afd598fcb73743928a02bb3","6afd5939cb73743928a01f13","6afd5938cb73743928a01edc"]
+  GET /api/v1/admin/associations/:associationId | Waberi Heights Owners Association, as of 2026-09-15 | /data/history/quotaSchedules/0/quotas/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01ed6","6afd5938cb73743928a01edc","6afd5939cb73743928a01ee2","6afd5939cb73743928a01ee8","6afd5939cb73743928a01eee","6afd5939cb73743928a01ef4","6afd5939cb73743928a01efa","6afd5939cb73743928a01f01","6afd5939cb73743928a01f07","6afd5939cb73743928a01f0d","6afd5939cb73743928a01f13","6afd5939cb73743928a01f19","6afd598fcb73743928a02bad","6afd598fcb73743928a02bb3"]
+      right (PostgreSQL): ["6afd5939cb73743928a01ee8","6afd5939cb73743928a01f0d","6afd5939cb73743928a01efa","6afd5939cb73743928a01f13","6afd5938cb73743928a01ed6","6afd5938cb73743928a01edc","6afd5939cb73743928a01f07","6afd5939cb73743928a01f01","6afd5939cb73743928a01f19","6afd5939cb73743928a01ef4","6afd598fcb73743928a02bb3","6afd5939cb73743928a01eee","6afd598fcb73743928a02bad","6afd5939cb73743928a01ee2"]
+  GET /api/v1/admin/associations/:associationId | Waberi Heights Owners Association, as of 2026-09-15 | /data/history/units/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01ed6","6afd5938cb73743928a01edc","6afd5939cb73743928a01ee2","6afd5939cb73743928a01ee8","6afd5939cb73743928a01eee","6afd5939cb73743928a01ef4","6afd5939cb73743928a01efa","6afd5939cb73743928a01f01","6afd5939cb73743928a01f07","6afd5939cb73743928a01f0d","6afd5939cb73743928a01f13","6afd5939cb73743928a01f19","6afd598fcb73743928a02bad","6afd598fcb73743928a02bb3"]
+      right (PostgreSQL): ["6afd5939cb73743928a01eee","6afd5939cb73743928a01f0d","6afd5939cb73743928a01ef4","6afd598fcb73743928a02bad","6afd5939cb73743928a01f07","6afd5939cb73743928a01ee2","6afd5939cb73743928a01ee8","6afd5938cb73743928a01ed6","6afd5939cb73743928a01efa","6afd5939cb73743928a01f01","6afd5939cb73743928a01f19","6afd598fcb73743928a02bb3","6afd5939cb73743928a01f13","6afd5938cb73743928a01edc"]
+  GET /api/v1/admin/associations/:associationId/building-attachments | Waberi Heights Owners Association: building attachments | /data/periods/0/committee/(order)
+      left  (MongoDB):    ["6b0ead4a0654e749a84c88a0","6b0ead4a0654e749a84c88a1"]
+      right (PostgreSQL): ["6b0ead4a0654e749a84c88a1","6b0ead4a0654e749a84c88a0"]
+  GET /api/v1/admin/associations/:associationId/building-attachments | Waberi Heights Owners Association: building attachments | /data/periods/0/sharedParts/(order)
+      left  (MongoDB):    ["6b0ead4a0654e749a84c889e","6b0ead4a0654e749a84c889f"]
+      right (PostgreSQL): ["6b0ead4a0654e749a84c889f","6b0ead4a0654e749a84c889e"]
+  GET /api/v1/admin/associations/:associationId/period-owners | Waberi Heights Owners Association: owners Sep-Oct 2026 | /data/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01ed6","6afd5938cb73743928a01edc","6afd5939cb73743928a01ee2","6afd5939cb73743928a01ee8","6afd5939cb73743928a01eee","6afd5939cb73743928a01ef4","6afd5939cb73743928a01efa","6afd5939cb73743928a01f01","6afd5939cb73743928a01f07","6afd5939cb73743928a01f0d","6afd5939cb73743928a01f13","6afd5939cb73743928a01f19","6afd598fcb73743928a02bad","6afd598fcb73743928a02bb3"]
+      right (PostgreSQL): ["6afd5939cb73743928a01ee8","6afd5939cb73743928a01f0d","6afd5939cb73743928a01efa","6afd5939cb73743928a01f13","6afd5938cb73743928a01ed6","6afd5938cb73743928a01edc","6afd5939cb73743928a01f07","6afd5939cb73743928a01f01","6afd5939cb73743928a01f19","6afd5939cb73743928a01ef4","6afd598fcb73743928a02bb3","6afd5939cb73743928a01eee","6afd598fcb73743928a02bad","6afd5939cb73743928a01ee2"]
+  GET /api/v1/admin/associations/:associationId/period-owners | Waberi Heights Owners Association: owners Nov 2026 | /data/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01ed6","6afd5938cb73743928a01edc","6afd5939cb73743928a01ee2","6afd5939cb73743928a01ee8","6afd5939cb73743928a01eee","6afd5939cb73743928a01ef4","6afd5939cb73743928a01efa","6afd5939cb73743928a01f01","6afd5939cb73743928a01f07","6afd5939cb73743928a01f0d","6afd5939cb73743928a01f13","6afd5939cb73743928a01f19","6afd598fcb73743928a02bad","6afd598fcb73743928a02bb3"]
+      right (PostgreSQL): ["6afd5939cb73743928a01ee8","6afd5939cb73743928a01f0d","6afd5939cb73743928a01efa","6afd5939cb73743928a01f13","6afd5938cb73743928a01ed6","6afd5938cb73743928a01edc","6afd5939cb73743928a01f07","6afd5939cb73743928a01f01","6afd5939cb73743928a01f19","6afd5939cb73743928a01ef4","6afd598fcb73743928a02bb3","6afd5939cb73743928a01eee","6afd598fcb73743928a02bad","6afd5939cb73743928a01ee2"]
+  GET /api/v1/admin/associations/:associationId/reconciliations | Waberi Heights Owners Association: reconciliations | /data/0/associationId
+      left  (MongoDB):    "6b0ead497e6eec05b0efcc68"
+      right (PostgreSQL): "cb7aemrsy9s5ynivwb0g85bia"
+  GET /api/v1/admin/associations/:associationId/reconciliations | Waberi Heights Owners Association: reconciliations | /data/0/bookRef
+      left  (MongoDB):    "assoc:6b0ead497e6eec05b0efcc68"
+      right (PostgreSQL): "assoc:cb7aemrsy9s5ynivwb0g85bia"
+  GET /api/v1/admin/associations/:associationId/reconciliations | Waberi Heights Owners Association: reconciliations | /data/0/companyId
+      left  (MongoDB):    "6afd5935cb73743928a01de2"
+      right (PostgreSQL): "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/associations/:associationId/reconciliations | Waberi Heights Owners Association: reconciliations | /data/0/id
+      left  (MongoDB):    "6b0ead520654e749a84c898b"
+      right (PostgreSQL): "c8fxtg3k3noefrvcyd0yeoqnv"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/association/id
+      left  (MongoDB):    "6b0ead497e6eec05b0efcc68"
+      right (PostgreSQL): "cb7aemrsy9s5ynivwb0g85bia"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/runId
+      left  (MongoDB):    "6b0ead4b0654e749a84c88da"
+      right (PostgreSQL): "clxiww6pmfsgozct53nyibxbj"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/0/excludedById
+      left  (MongoDB):    "6afd5935cb73743928a01de5"
+      right (PostgreSQL): "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/0/runId
+      left  (MongoDB):    "6b0ead4b0654e749a84c88da"
+      right (PostgreSQL): "clxiww6pmfsgozct53nyibxbj"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/0/unitId
+      left  (MongoDB):    "6afd598fcb73743928a02bad"
+      right (PostgreSQL): "cohk8p058189rqiuh9o20785t"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/1/excludedById
+      left  (MongoDB):    "6afd5935cb73743928a01de5"
+      right (PostgreSQL): "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/1/runId
+      left  (MongoDB):    "6b0ead4b0654e749a84c88da"
+      right (PostgreSQL): "clxiww6pmfsgozct53nyibxbj"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/1/unitId
+      left  (MongoDB):    "6afd598fcb73743928a02bb3"
+      right (PostgreSQL): "cmw9bepaaqboeydymy3ozpci1"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/1/runId
+      left  (MongoDB):    "6b0ead4d0654e749a84c890c"
+      right (PostgreSQL): "c92revfud82ctafe79dilt3hh"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/0/excludedById
+      left  (MongoDB):    "6afd5935cb73743928a01de5"
+      right (PostgreSQL): "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/0/runId
+      left  (MongoDB):    "6b0ead4b0654e749a84c88da"
+      right (PostgreSQL): "clxiww6pmfsgozct53nyibxbj"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/0/unitId
+      left  (MongoDB):    "6afd598fcb73743928a02bad"
+      right (PostgreSQL): "cohk8p058189rqiuh9o20785t"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/1/excludedById
+      left  (MongoDB):    "6afd5935cb73743928a01de5"
+      right (PostgreSQL): "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/1/runId
+      left  (MongoDB):    "6b0ead4b0654e749a84c88da"
+      right (PostgreSQL): "clxiww6pmfsgozct53nyibxbj"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/1/unitId
+      left  (MongoDB):    "6afd598fcb73743928a02bb3"
+      right (PostgreSQL): "cmw9bepaaqboeydymy3ozpci1"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/association/id
+      left  (MongoDB):    "6b0ead497e6eec05b0efcc68"
+      right (PostgreSQL): "cb7aemrsy9s5ynivwb0g85bia"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/runId
+      left  (MongoDB):    "6b0ead4b0654e749a84c88da"
+      right (PostgreSQL): "clxiww6pmfsgozct53nyibxbj"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/0/excludedById
+      left  (MongoDB):    "6afd5935cb73743928a01de5"
+      right (PostgreSQL): "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/0/runId
+      left  (MongoDB):    "6b0ead4b0654e749a84c88da"
+      right (PostgreSQL): "clxiww6pmfsgozct53nyibxbj"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/0/unitId
+      left  (MongoDB):    "6afd598fcb73743928a02bad"
+      right (PostgreSQL): "cohk8p058189rqiuh9o20785t"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/1/excludedById
+      left  (MongoDB):    "6afd5935cb73743928a01de5"
+      right (PostgreSQL): "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/1/runId
+      left  (MongoDB):    "6b0ead4b0654e749a84c88da"
+      right (PostgreSQL): "clxiww6pmfsgozct53nyibxbj"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/1/unitId
+      left  (MongoDB):    "6afd598fcb73743928a02bb3"
+      right (PostgreSQL): "cmw9bepaaqboeydymy3ozpci1"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/0/excludedById
+      left  (MongoDB):    "6afd5935cb73743928a01de5"
+      right (PostgreSQL): "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/0/runId
+      left  (MongoDB):    "6b0ead4b0654e749a84c88da"
+      right (PostgreSQL): "clxiww6pmfsgozct53nyibxbj"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/0/unitId
+      left  (MongoDB):    "6afd598fcb73743928a02bad"
+      right (PostgreSQL): "cohk8p058189rqiuh9o20785t"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/1/excludedById
+      left  (MongoDB):    "6afd5935cb73743928a01de5"
+      right (PostgreSQL): "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/1/runId
+      left  (MongoDB):    "6b0ead4b0654e749a84c88da"
+      right (PostgreSQL): "clxiww6pmfsgozct53nyibxbj"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/1/unitId
+      left  (MongoDB):    "6afd598fcb73743928a02bb3"
+      right (PostgreSQL): "cmw9bepaaqboeydymy3ozpci1"
+  GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions | Waberi Heights Owners Association: levy exclusions | /data/(order)
+      left  (MongoDB):    ["6b0ead4b0654e749a84c88d8","6b0ead4b0654e749a84c88d9"]
+      right (PostgreSQL): ["6b0ead4b0654e749a84c88d9","6b0ead4b0654e749a84c88d8"]
+  GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions | Waberi Heights Owners Association: levy exclusions of 2026-09-01 | /data/(order)
+      left  (MongoDB):    ["6b0ead4b0654e749a84c88d8","6b0ead4b0654e749a84c88d9"]
+      right (PostgreSQL): ["6b0ead4b0654e749a84c88d9","6b0ead4b0654e749a84c88d8"]
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/0/levyId
+      left  (MongoDB):    "6b0ead4c0654e749a84c88dc"
+      right (PostgreSQL): "cf72md0zoqngvl9m8u1xyu72k"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/1/levyId
+      left  (MongoDB):    "6b0ead4c0654e749a84c88e0"
+      right (PostgreSQL): "cqdiwe1tjheo77kvprlmng412"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/2/levyId
+      left  (MongoDB):    "6b0ead4c0654e749a84c88e4"
+      right (PostgreSQL): "ctwf42pdwgwlwba4j0taoieq6"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/3/levyId
+      left  (MongoDB):    "6b0ead4c0654e749a84c88e8"
+      right (PostgreSQL): "cuu9k6emtal64l309h6ybk5qe"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/4/levyId
+      left  (MongoDB):    "6b0ead4d0654e749a84c890d"
+      right (PostgreSQL): "cfft2ruwwopoeak7ceiruiv42"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/5/levyId
+      left  (MongoDB):    "6b0ead4d0654e749a84c8911"
+      right (PostgreSQL): "cot5ujeyraxnl7gkj7i111kuc"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/6/levyId
+      left  (MongoDB):    "6b0ead4d0654e749a84c8915"
+      right (PostgreSQL): "ckx640zzhy1cpbwdotkhix42h"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/7/levyId
+      left  (MongoDB):    "6b0ead4d0654e749a84c8919"
+      right (PostgreSQL): "czzqml2s4rn3ksqbwm19t0v1k"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/association/id
+      left  (MongoDB):    "6b0ead497e6eec05b0efcc68"
+      right (PostgreSQL): "cb7aemrsy9s5ynivwb0g85bia"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/0/levyId
+      left  (MongoDB):    "6b0ead4c0654e749a84c88dc"
+      right (PostgreSQL): "cf72md0zoqngvl9m8u1xyu72k"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/1/levyId
+      left  (MongoDB):    "6b0ead4c0654e749a84c88e0"
+      right (PostgreSQL): "cqdiwe1tjheo77kvprlmng412"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/2/levyId
+      left  (MongoDB):    "6b0ead4c0654e749a84c88e4"
+      right (PostgreSQL): "ctwf42pdwgwlwba4j0taoieq6"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/3/levyId
+      left  (MongoDB):    "6b0ead4c0654e749a84c88e8"
+      right (PostgreSQL): "cuu9k6emtal64l309h6ybk5qe"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/4/allocations/0/levyId
+      left  (MongoDB):    "6b0ead4c0654e749a84c88dc"
+      right (PostgreSQL): "cf72md0zoqngvl9m8u1xyu72k"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/4/paymentId
+      left  (MongoDB):    "6b0ead510654e749a84c8974"
+      right (PostgreSQL): "cav3ak1chqvrifywn4i1oj23w"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/5/levyId
+      left  (MongoDB):    "6b0ead4d0654e749a84c890d"
+      right (PostgreSQL): "cfft2ruwwopoeak7ceiruiv42"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/6/levyId
+      left  (MongoDB):    "6b0ead4d0654e749a84c8911"
+      right (PostgreSQL): "cot5ujeyraxnl7gkj7i111kuc"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/7/levyId
+      left  (MongoDB):    "6b0ead4d0654e749a84c8915"
+      right (PostgreSQL): "ckx640zzhy1cpbwdotkhix42h"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/8/levyId
+      left  (MongoDB):    "6b0ead4d0654e749a84c8919"
+      right (PostgreSQL): "czzqml2s4rn3ksqbwm19t0v1k"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/owner/personId
+      left  (MongoDB):    "6afd5936cb73743928a01e33"
+      right (PostgreSQL): "cno1jd6yd3r5hcq99ol813t9g"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/arrears/levies/0/levyId
+      left  (MongoDB):    "6b0ead4c0654e749a84c88f0"
+      right (PostgreSQL): "c5yo8serabbxof0l00bezdm3i"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/arrears/levies/1/levyId
+      left  (MongoDB):    "6b0ead4e0654e749a84c891d"
+      right (PostgreSQL): "cb0kluni89jtn8b0iq90zfbah"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/arrears/levies/2/levyId
+      left  (MongoDB):    "6b0ead4e0654e749a84c8921"
+      right (PostgreSQL): "coz5zepbfnafa7m83v0dabxc2"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/association/id
+      left  (MongoDB):    "6b0ead497e6eec05b0efcc68"
+      right (PostgreSQL): "cb7aemrsy9s5ynivwb0g85bia"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/0/levyId
+      left  (MongoDB):    "6b0ead4c0654e749a84c88ec"
+      right (PostgreSQL): "cswx8iy0ona0wsckgmmhfgiwp"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/1/levyId
+      left  (MongoDB):    "6b0ead4c0654e749a84c88f0"
+      right (PostgreSQL): "c5yo8serabbxof0l00bezdm3i"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/2/allocations/0/levyId
+      left  (MongoDB):    "6b0ead4c0654e749a84c88ec"
+      right (PostgreSQL): "cswx8iy0ona0wsckgmmhfgiwp"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/2/paymentId
+      left  (MongoDB):    "6b0ead510654e749a84c897a"
+      right (PostgreSQL): "c9dc2n2k88y6qv2oas6jlu319"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/3/levyId
+      left  (MongoDB):    "6b0ead4e0654e749a84c891d"
+      right (PostgreSQL): "cb0kluni89jtn8b0iq90zfbah"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/4/levyId
+      left  (MongoDB):    "6b0ead4e0654e749a84c8921"
+      right (PostgreSQL): "coz5zepbfnafa7m83v0dabxc2"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/5/allocations/0/levyId
+      left  (MongoDB):    "6b0ead4c0654e749a84c88f0"
+      right (PostgreSQL): "c5yo8serabbxof0l00bezdm3i"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/5/paymentId
+      left  (MongoDB):    "6b0ead510654e749a84c8980"
+      right (PostgreSQL): "cgczmqneepexqx2spd1wuey66"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/owner/personId
+      left  (MongoDB):    "6afd5937cb73743928a01e7c"
+      right (PostgreSQL): "csn12vd697z0lmzpymyslx9cg"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/0/levyId
+      left  (MongoDB):    "6b0ead4c0654e749a84c88f4"
+      right (PostgreSQL): "cer7182un2vbiebdj1uf099pb"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/1/levyId
+      left  (MongoDB):    "6b0ead4d0654e749a84c88f8"
+      right (PostgreSQL): "c6btekmi306jqos2p63d5wgmz"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/2/levyId
+      left  (MongoDB):    "6b0ead4d0654e749a84c88fc"
+      right (PostgreSQL): "cehn1h229edq38rplrfqwuqhu"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/3/levyId
+      left  (MongoDB):    "6b0ead4d0654e749a84c8900"
+      right (PostgreSQL): "czng44rpe7cxbsc89nm3xef4k"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/4/levyId
+      left  (MongoDB):    "6b0ead4d0654e749a84c8904"
+      right (PostgreSQL): "cfcjodtrmauitktt26josyv63"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/5/levyId
+      left  (MongoDB):    "6b0ead4d0654e749a84c8908"
+      right (PostgreSQL): "ccib7xizm99065k27z2qdfwrw"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/6/levyId
+      left  (MongoDB):    "6b0ead4e0654e749a84c8925"
+      right (PostgreSQL): "c08nh125naq1xx1o4uptbbmg1"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/7/levyId
+      left  (MongoDB):    "6b0ead4e0654e749a84c8929"
+      right (PostgreSQL): "cmc515tbnspw5ctnxszq70s9d"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/8/levyId
+      left  (MongoDB):    "6b0ead4e0654e749a84c892d"
+      right (PostgreSQL): "c75djriuonoqspiecz4fm3j0w"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/9/levyId
+      left  (MongoDB):    "6b0ead4e0654e749a84c8931"
+      right (PostgreSQL): "cbb1ekflr4qmkdtl13qgs6kcl"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/10/levyId
+      left  (MongoDB):    "6b0ead4e0654e749a84c8935"
+      right (PostgreSQL): "cvw3v8324ywi9c501xb0vm3pe"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/11/levyId
+      left  (MongoDB):    "6b0ead4e0654e749a84c8939"
+      right (PostgreSQL): "c8ejat1rdxm49u5ryo00o4inm"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/12/levyId
+      left  (MongoDB):    "6b0ead4f0654e749a84c893d"
+      right (PostgreSQL): "cmrnta48uyc75zqpuut1hz58j"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/13/levyId
+      left  (MongoDB):    "6b0ead4f0654e749a84c8941"
+      right (PostgreSQL): "ce8749tnvx7i1pzuwhr4f4kaj"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/association/id
+      left  (MongoDB):    "6b0ead497e6eec05b0efcc68"
+      right (PostgreSQL): "cb7aemrsy9s5ynivwb0g85bia"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/0/levyId
+      left  (MongoDB):    "6b0ead4c0654e749a84c88f4"
+      right (PostgreSQL): "cer7182un2vbiebdj1uf099pb"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/1/levyId
+      left  (MongoDB):    "6b0ead4d0654e749a84c88f8"
+      right (PostgreSQL): "c6btekmi306jqos2p63d5wgmz"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/2/levyId
+      left  (MongoDB):    "6b0ead4d0654e749a84c88fc"
+      right (PostgreSQL): "cehn1h229edq38rplrfqwuqhu"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/3/levyId
+      left  (MongoDB):    "6b0ead4d0654e749a84c8900"
+      right (PostgreSQL): "czng44rpe7cxbsc89nm3xef4k"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/4/levyId
+      left  (MongoDB):    "6b0ead4d0654e749a84c8904"
+      right (PostgreSQL): "cfcjodtrmauitktt26josyv63"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/5/levyId
+      left  (MongoDB):    "6b0ead4d0654e749a84c8908"
+      right (PostgreSQL): "ccib7xizm99065k27z2qdfwrw"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/6/levyId
+      left  (MongoDB):    "6b0ead4e0654e749a84c8925"
+      right (PostgreSQL): "c08nh125naq1xx1o4uptbbmg1"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/7/levyId
+      left  (MongoDB):    "6b0ead4e0654e749a84c8929"
+      right (PostgreSQL): "cmc515tbnspw5ctnxszq70s9d"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/8/levyId
+      left  (MongoDB):    "6b0ead4e0654e749a84c892d"
+      right (PostgreSQL): "c75djriuonoqspiecz4fm3j0w"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/9/levyId
+      left  (MongoDB):    "6b0ead4e0654e749a84c8931"
+      right (PostgreSQL): "cbb1ekflr4qmkdtl13qgs6kcl"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/10/levyId
+      left  (MongoDB):    "6b0ead4e0654e749a84c8935"
+      right (PostgreSQL): "cvw3v8324ywi9c501xb0vm3pe"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/11/levyId
+      left  (MongoDB):    "6b0ead4e0654e749a84c8939"
+      right (PostgreSQL): "c8ejat1rdxm49u5ryo00o4inm"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/12/levyId
+      left  (MongoDB):    "6b0ead4f0654e749a84c893d"
+      right (PostgreSQL): "cmrnta48uyc75zqpuut1hz58j"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/13/levyId
+      left  (MongoDB):    "6b0ead4f0654e749a84c8941"
+      right (PostgreSQL): "ce8749tnvx7i1pzuwhr4f4kaj"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/owner/personId
+      left  (MongoDB):    "6afd5939cb73743928a01efc"
+      right (PostgreSQL): "c6s269f5ejx1y8e300m7q91c1"
+  GET /api/v1/admin/associations/:associationId | Bakara Plaza Owners Association, as of now | /data/history/quotaSchedules/0/quotas/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01e93","6afd5938cb73743928a01e9a","6afd5938cb73743928a01ea0","6afd5938cb73743928a01ea2","6afd5938cb73743928a01ea4","6afd5938cb73743928a01eab","6afd5938cb73743928a01eb1","6afd5938cb73743928a01eb7","6afd5938cb73743928a01ebd","6afd5938cb73743928a01ec4","6afd5938cb73743928a01eca","6afd5938cb73743928a01ed0"]
+      right (PostgreSQL): ["6afd5938cb73743928a01eca","6afd5938cb73743928a01e9a","6afd5938cb73743928a01ed0","6afd5938cb73743928a01ebd","6afd5938cb73743928a01ec4","6afd5938cb73743928a01ea2","6afd5938cb73743928a01e93","6afd5938cb73743928a01eb1","6afd5938cb73743928a01ea4","6afd5938cb73743928a01ea0","6afd5938cb73743928a01eab","6afd5938cb73743928a01eb7"]
+  GET /api/v1/admin/associations/:associationId | Bakara Plaza Owners Association, as of now | /data/history/units/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01ea4","6afd5938cb73743928a01eab","6afd5938cb73743928a01eb1","6afd5938cb73743928a01eb7","6afd5938cb73743928a01ebd","6afd5938cb73743928a01ec4","6afd5938cb73743928a01eca","6afd5938cb73743928a01ed0","6afd5938cb73743928a01e93","6afd5938cb73743928a01e9a","6afd5938cb73743928a01ea0","6afd5938cb73743928a01ea2"]
+      right (PostgreSQL): ["6afd5938cb73743928a01ea2","6afd5938cb73743928a01eb1","6afd5938cb73743928a01eab","6afd5938cb73743928a01ea4","6afd5938cb73743928a01eb7","6afd5938cb73743928a01ea0","6afd5938cb73743928a01e93","6afd5938cb73743928a01ec4","6afd5938cb73743928a01e9a","6afd5938cb73743928a01ebd","6afd5938cb73743928a01eca","6afd5938cb73743928a01ed0"]
+  GET /api/v1/admin/associations/:associationId | Bakara Plaza Owners Association, as of 2026-09-15 | /data/history/quotaSchedules/0/quotas/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01e93","6afd5938cb73743928a01e9a","6afd5938cb73743928a01ea0","6afd5938cb73743928a01ea2","6afd5938cb73743928a01ea4","6afd5938cb73743928a01eab","6afd5938cb73743928a01eb1","6afd5938cb73743928a01eb7","6afd5938cb73743928a01ebd","6afd5938cb73743928a01ec4","6afd5938cb73743928a01eca","6afd5938cb73743928a01ed0"]
+      right (PostgreSQL): ["6afd5938cb73743928a01eca","6afd5938cb73743928a01e9a","6afd5938cb73743928a01ed0","6afd5938cb73743928a01ebd","6afd5938cb73743928a01ec4","6afd5938cb73743928a01ea2","6afd5938cb73743928a01e93","6afd5938cb73743928a01eb1","6afd5938cb73743928a01ea4","6afd5938cb73743928a01ea0","6afd5938cb73743928a01eab","6afd5938cb73743928a01eb7"]
+  GET /api/v1/admin/associations/:associationId | Bakara Plaza Owners Association, as of 2026-09-15 | /data/history/units/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01ea4","6afd5938cb73743928a01eab","6afd5938cb73743928a01eb1","6afd5938cb73743928a01eb7","6afd5938cb73743928a01ebd","6afd5938cb73743928a01ec4","6afd5938cb73743928a01eca","6afd5938cb73743928a01ed0","6afd5938cb73743928a01e93","6afd5938cb73743928a01e9a","6afd5938cb73743928a01ea0","6afd5938cb73743928a01ea2"]
+      right (PostgreSQL): ["6afd5938cb73743928a01ea2","6afd5938cb73743928a01eb1","6afd5938cb73743928a01eab","6afd5938cb73743928a01ea4","6afd5938cb73743928a01eb7","6afd5938cb73743928a01ea0","6afd5938cb73743928a01e93","6afd5938cb73743928a01ec4","6afd5938cb73743928a01e9a","6afd5938cb73743928a01ebd","6afd5938cb73743928a01eca","6afd5938cb73743928a01ed0"]
+  GET /api/v1/admin/associations/:associationId/period-owners | Bakara Plaza Owners Association: owners Sep-Oct 2026 | /data/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01e93","6afd5938cb73743928a01e9a","6afd5938cb73743928a01ea0","6afd5938cb73743928a01ea2","6afd5938cb73743928a01ea4","6afd5938cb73743928a01eab","6afd5938cb73743928a01eb1","6afd5938cb73743928a01eb7","6afd5938cb73743928a01ebd","6afd5938cb73743928a01ec4","6afd5938cb73743928a01eca","6afd5938cb73743928a01ed0"]
+      right (PostgreSQL): ["6afd5938cb73743928a01eca","6afd5938cb73743928a01e9a","6afd5938cb73743928a01ed0","6afd5938cb73743928a01ebd","6afd5938cb73743928a01ec4","6afd5938cb73743928a01ea2","6afd5938cb73743928a01e93","6afd5938cb73743928a01eb1","6afd5938cb73743928a01ea4","6afd5938cb73743928a01ea0","6afd5938cb73743928a01eab","6afd5938cb73743928a01eb7"]
+  GET /api/v1/admin/associations/:associationId/period-owners | Bakara Plaza Owners Association: owners Nov 2026 | /data/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01e93","6afd5938cb73743928a01e9a","6afd5938cb73743928a01ea0","6afd5938cb73743928a01ea2","6afd5938cb73743928a01ea4","6afd5938cb73743928a01eab","6afd5938cb73743928a01eb1","6afd5938cb73743928a01eb7","6afd5938cb73743928a01ebd","6afd5938cb73743928a01ec4","6afd5938cb73743928a01eca","6afd5938cb73743928a01ed0"]
+      right (PostgreSQL): ["6afd5938cb73743928a01eca","6afd5938cb73743928a01e9a","6afd5938cb73743928a01ed0","6afd5938cb73743928a01ebd","6afd5938cb73743928a01ec4","6afd5938cb73743928a01ea2","6afd5938cb73743928a01e93","6afd5938cb73743928a01eb1","6afd5938cb73743928a01ea4","6afd5938cb73743928a01ea0","6afd5938cb73743928a01eab","6afd5938cb73743928a01eb7"]
+  GET /api/v1/admin/associations/:associationId/arrears | Bakara Plaza Owners Association: arrears as of now | /data/rows/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01ea6","6afd5938cb73743928a01ebf","6afd5938cb73743928a01e95"]
+      right (PostgreSQL): ["6afd5938cb73743928a01ebf","6afd5938cb73743928a01ea6","6afd5938cb73743928a01e95"]
+  GET /api/v1/admin/associations/:associationId/arrears | Bakara Plaza Owners Association: arrears as of 2026-10-01 | /data/rows/(order)
+      left  (MongoDB):    ["6afd5938cb73743928a01ea6","6afd5938cb73743928a01ebf","6afd5938cb73743928a01e95"]
+      right (PostgreSQL): ["6afd5938cb73743928a01ebf","6afd5938cb73743928a01ea6","6afd5938cb73743928a01e95"]
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/association/id
+      left  (MongoDB):    "6b0ead4a7e6eec05b0efcc69"
+      right (PostgreSQL): "c0uoqsqjhk81qq8w9ohdz5tqc"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/runId
+      left  (MongoDB):    "6b0ead4f0654e749a84c8946"
+      right (PostgreSQL): "cn8wsezebkfjb70codbc3tdd5"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/0/excludedById
+      left  (MongoDB):    "6afd5935cb73743928a01de5"
+      right (PostgreSQL): "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/0/runId
+      left  (MongoDB):    "6b0ead4f0654e749a84c8946"
+      right (PostgreSQL): "cn8wsezebkfjb70codbc3tdd5"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/0/unitId
+      left  (MongoDB):    "6afd5938cb73743928a01ea0"
+      right (PostgreSQL): "cq6b1dxjrkttewvlevi5g2jo4"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/1/excludedById
+      left  (MongoDB):    "6afd5935cb73743928a01de5"
+      right (PostgreSQL): "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/1/runId
+      left  (MongoDB):    "6b0ead4f0654e749a84c8946"
+      right (PostgreSQL): "cn8wsezebkfjb70codbc3tdd5"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/1/unitId
+      left  (MongoDB):    "6afd5938cb73743928a01ea2"
+      right (PostgreSQL): "cg140zsiey528qbthm7va3hdb"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/0/excludedById
+      left  (MongoDB):    "6afd5935cb73743928a01de5"
+      right (PostgreSQL): "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/0/runId
+      left  (MongoDB):    "6b0ead4f0654e749a84c8946"
+      right (PostgreSQL): "cn8wsezebkfjb70codbc3tdd5"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/0/unitId
+      left  (MongoDB):    "6afd5938cb73743928a01ea0"
+      right (PostgreSQL): "cq6b1dxjrkttewvlevi5g2jo4"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/1/excludedById
+      left  (MongoDB):    "6afd5935cb73743928a01de5"
+      right (PostgreSQL): "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/1/runId
+      left  (MongoDB):    "6b0ead4f0654e749a84c8946"
+      right (PostgreSQL): "cn8wsezebkfjb70codbc3tdd5"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/1/unitId
+      left  (MongoDB):    "6afd5938cb73743928a01ea2"
+      right (PostgreSQL): "cg140zsiey528qbthm7va3hdb"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/association/id
+      left  (MongoDB):    "6b0ead4a7e6eec05b0efcc69"
+      right (PostgreSQL): "c0uoqsqjhk81qq8w9ohdz5tqc"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/runId
+      left  (MongoDB):    "6b0ead4f0654e749a84c8946"
+      right (PostgreSQL): "cn8wsezebkfjb70codbc3tdd5"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/0/excludedById
+      left  (MongoDB):    "6afd5935cb73743928a01de5"
+      right (PostgreSQL): "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/0/runId
+      left  (MongoDB):    "6b0ead4f0654e749a84c8946"
+      right (PostgreSQL): "cn8wsezebkfjb70codbc3tdd5"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/0/unitId
+      left  (MongoDB):    "6afd5938cb73743928a01ea0"
+      right (PostgreSQL): "cq6b1dxjrkttewvlevi5g2jo4"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/1/excludedById
+      left  (MongoDB):    "6afd5935cb73743928a01de5"
+      right (PostgreSQL): "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/1/runId
+      left  (MongoDB):    "6b0ead4f0654e749a84c8946"
+      right (PostgreSQL): "cn8wsezebkfjb70codbc3tdd5"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/1/unitId
+      left  (MongoDB):    "6afd5938cb73743928a01ea2"
+      right (PostgreSQL): "cg140zsiey528qbthm7va3hdb"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/shortfall/lines/0/excludedById
+      left  (MongoDB):    "6afd5935cb73743928a01de5"
+      right (PostgreSQL): "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/shortfall/lines/0/runId
+      left  (MongoDB):    "6b0ead4f0654e749a84c8946"
+      right (PostgreSQL): "cn8wsezebkfjb70codbc3tdd5"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/shortfall/lines/0/unitId
+      left  (MongoDB):    "6afd5938cb73743928a01ea0"
+      right (PostgreSQL): "cq6b1dxjrkttewvlevi5g2jo4"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/shortfall/lines/1/excludedById
+      left  (MongoDB):    "6afd5935cb73743928a01de5"
+      right (PostgreSQL): "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/shortfall/lines/1/runId
+      left  (MongoDB):    "6b0ead4f0654e749a84c8946"
+      right (PostgreSQL): "cn8wsezebkfjb70codbc3tdd5"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/shortfall/lines/1/unitId
+      left  (MongoDB):    "6afd5938cb73743928a01ea2"
+      right (PostgreSQL): "cg140zsiey528qbthm7va3hdb"
+  GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions | Bakara Plaza Owners Association: levy exclusions | /data/(order)
+      left  (MongoDB):    ["6b0ead4b0654e749a84c88d7","6b0ead4f0654e749a84c8945"]
+      right (PostgreSQL): ["6b0ead4f0654e749a84c8945","6b0ead4b0654e749a84c88d7"]
+  GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions | Bakara Plaza Owners Association: levy exclusions of 2026-09-01 | /data/(order)
+      left  (MongoDB):    ["6b0ead4b0654e749a84c88d7","6b0ead4f0654e749a84c8945"]
+      right (PostgreSQL): ["6b0ead4f0654e749a84c8945","6b0ead4b0654e749a84c88d7"]
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /data/arrears/levies/0/levyId
+      left  (MongoDB):    "6b0ead500654e749a84c896b"
+      right (PostgreSQL): "cw6pvzuai0poavikd5v1jxf12"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /data/arrears/levies/1/levyId
+      left  (MongoDB):    "6b0ead500654e749a84c896f"
+      right (PostgreSQL): "cj85c5jcv9b2bjlahauy66h6s"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /data/association/id
+      left  (MongoDB):    "6b0ead4a7e6eec05b0efcc69"
+      right (PostgreSQL): "c0uoqsqjhk81qq8w9ohdz5tqc"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /data/lines/0/levyId
+      left  (MongoDB):    "6b0ead500654e749a84c896b"
+      right (PostgreSQL): "cw6pvzuai0poavikd5v1jxf12"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /data/lines/1/levyId
+      left  (MongoDB):    "6b0ead500654e749a84c896f"
+      right (PostgreSQL): "cj85c5jcv9b2bjlahauy66h6s"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /data/owner/personId
+      left  (MongoDB):    "6afd5938cb73743928a01e95"
+      right (PostgreSQL): "c9kq44zt3vho98edf35qpc6fm"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/arrears/levies/0/levyId
+      left  (MongoDB):    "6b0ead4f0654e749a84c894b"
+      right (PostgreSQL): "c4kgm5f6hkbyy47tjqp3fcbjj"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/arrears/levies/1/levyId
+      left  (MongoDB):    "6b0ead4f0654e749a84c894f"
+      right (PostgreSQL): "cx4k0ryuskxno8drcorwfewoj"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/arrears/levies/2/levyId
+      left  (MongoDB):    "6b0ead4f0654e749a84c8953"
+      right (PostgreSQL): "cjpqmgn8eo0vpts2smgmagj2v"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/arrears/levies/3/levyId
+      left  (MongoDB):    "6b0ead4f0654e749a84c8957"
+      right (PostgreSQL): "c8dmifmhizu3roi20w4c7hnl2"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/association/id
+      left  (MongoDB):    "6b0ead4a7e6eec05b0efcc69"
+      right (PostgreSQL): "c0uoqsqjhk81qq8w9ohdz5tqc"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/lines/0/levyId
+      left  (MongoDB):    "6b0ead4f0654e749a84c894b"
+      right (PostgreSQL): "c4kgm5f6hkbyy47tjqp3fcbjj"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/lines/1/levyId
+      left  (MongoDB):    "6b0ead4f0654e749a84c894f"
+      right (PostgreSQL): "cx4k0ryuskxno8drcorwfewoj"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/lines/2/levyId
+      left  (MongoDB):    "6b0ead4f0654e749a84c8953"
+      right (PostgreSQL): "cjpqmgn8eo0vpts2smgmagj2v"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/lines/3/levyId
+      left  (MongoDB):    "6b0ead4f0654e749a84c8957"
+      right (PostgreSQL): "c8dmifmhizu3roi20w4c7hnl2"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/owner/personId
+      left  (MongoDB):    "6afd5938cb73743928a01ea6"
+      right (PostgreSQL): "crz9o9xo5hls13zoii7anh1di"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/arrears/levies/0/levyId
+      left  (MongoDB):    "6b0ead500654e749a84c895b"
+      right (PostgreSQL): "cbepgsdqrzo3h5bf9ypeuhr47"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/arrears/levies/1/levyId
+      left  (MongoDB):    "6b0ead500654e749a84c895f"
+      right (PostgreSQL): "cobvp7cix3ov3lp6y4hbgir22"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/arrears/levies/2/levyId
+      left  (MongoDB):    "6b0ead500654e749a84c8963"
+      right (PostgreSQL): "cmtk6lpdanqegk8v2iq9dvfod"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/arrears/levies/3/levyId
+      left  (MongoDB):    "6b0ead500654e749a84c8967"
+      right (PostgreSQL): "cb5deunohyvgnhmu1erl450uq"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/association/id
+      left  (MongoDB):    "6b0ead4a7e6eec05b0efcc69"
+      right (PostgreSQL): "c0uoqsqjhk81qq8w9ohdz5tqc"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/lines/0/levyId
+      left  (MongoDB):    "6b0ead500654e749a84c895b"
+      right (PostgreSQL): "cbepgsdqrzo3h5bf9ypeuhr47"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/lines/1/levyId
+      left  (MongoDB):    "6b0ead500654e749a84c895f"
+      right (PostgreSQL): "cobvp7cix3ov3lp6y4hbgir22"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/lines/2/levyId
+      left  (MongoDB):    "6b0ead500654e749a84c8963"
+      right (PostgreSQL): "cmtk6lpdanqegk8v2iq9dvfod"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/lines/3/levyId
+      left  (MongoDB):    "6b0ead500654e749a84c8967"
+      right (PostgreSQL): "cb5deunohyvgnhmu1erl450uq"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/owner/personId
+      left  (MongoDB):    "6afd5938cb73743928a01ebf"
+      right (PostgreSQL): "ccine2idvb9zdef055ldp4ik3"
+
+expected to differ: 0, from C:\dev\m2-rrw-wt\apps\api\scripts\m2\expected-differences-associations.json
+  CLASS CLAIMS NOTHING  GET /api/v1/admin/assoc/associations/:associationId/budgets /data/[]/legacyId (pattern GET /api/v1/admin/assoc/associations/:associationId/budgets | * | /data/#/legacyId) - The PostgreSQL schema adds `legacyId` (legacy_id, the MongoDB _id the row was imported from) to every table, and these routes return the whole row (`findMany` with no `select`), so the field APPEARS on PostgreSQL and is absent on MongoDB. An ADR-018 change to a frozen response that the migration itself introduces - declared, not normalised, exactly as m2-core-manager declares it, because normalising it would hide it from whoever decides whether responses may grow a field.
+  CLASS CLAIMS NOTHING  GET /api/v1/admin/assoc/associations/:associationId/levies /data/[]/legacyId (pattern GET /api/v1/admin/assoc/associations/:associationId/levies | * | /data/#/legacyId) - The PostgreSQL schema adds `legacyId` (legacy_id, the MongoDB _id the row was imported from) to every table, and these routes return the whole row (`findMany` with no `select`), so the field APPEARS on PostgreSQL and is absent on MongoDB. An ADR-018 change to a frozen response that the migration itself introduces - declared, not normalised, exactly as m2-core-manager declares it, because normalising it would hide it from whoever decides whether responses may grow a field.
+  class as declared     GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions /data/(order): 4 member(s) - ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover.
+  CLASS CLAIMS NOTHING  GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions /data/[]/legacyId (pattern GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions | * | /data/#/legacyId) - The PostgreSQL schema adds `legacyId` (legacy_id, the MongoDB _id the row was imported from) to every table, and these routes return the whole row (`findMany` with no `select`), so the field APPEARS on PostgreSQL and is absent on MongoDB. An ADR-018 change to a frozen response that the migration itself introduces - declared, not normalised, exactly as m2-core-manager declares it, because normalising it would hide it from whoever decides whether responses may grow a field.
+  class as declared     GET /api/v1/admin/associations/:associationId /data/history/quotaSchedules/[]/quotas/(order): 4 member(s) - ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover.
+  class as declared     GET /api/v1/admin/associations/:associationId /data/history/units/(order): 4 member(s) - ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover.
+  class as declared     GET /api/v1/admin/associations/:associationId/arrears /data/rows/(order): 2 member(s) - ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover.
+  class as declared     GET /api/v1/admin/associations/:associationId/building-attachments /data/periods/[]/committee/(order): 1 member(s) - ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover.
+  class as declared     GET /api/v1/admin/associations/:associationId/building-attachments /data/periods/[]/sharedParts/(order): 1 member(s) - ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover.
+  CLASS CLAIMS NOTHING  GET /api/v1/admin/associations/:associationId/levy-payments /data/[]/allocations/[]/legacyId (pattern GET /api/v1/admin/associations/:associationId/levy-payments | * | /data/#/allocations/#/legacyId) - The PostgreSQL schema adds `legacyId` (legacy_id, the MongoDB _id the row was imported from) to every table, and these routes return the whole row (`findMany` with no `select`), so the field APPEARS on PostgreSQL and is absent on MongoDB. An ADR-018 change to a frozen response that the migration itself introduces - declared, not normalised, exactly as m2-core-manager declares it, because normalising it would hide it from whoever decides whether responses may grow a field.
+  CLASS CLAIMS NOTHING  GET /api/v1/admin/associations/:associationId/levy-payments /data/[]/legacyId (pattern GET /api/v1/admin/associations/:associationId/levy-payments | * | /data/#/legacyId) - The PostgreSQL schema adds `legacyId` (legacy_id, the MongoDB _id the row was imported from) to every table, and these routes return the whole row (`findMany` with no `select`), so the field APPEARS on PostgreSQL and is absent on MongoDB. An ADR-018 change to a frozen response that the migration itself introduces - declared, not normalised, exactly as m2-core-manager declares it, because normalising it would hide it from whoever decides whether responses may grow a field.
+  class as declared     GET /api/v1/admin/associations/:associationId/period-owners /data/(order): 4 member(s) - ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover.
+  class as declared     GET /api/v1/admin/associations/buildings/:buildingId/attachments /data/periods/[]/committee/(order): 1 member(s) - ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover.
+  class as declared     GET /api/v1/admin/associations/buildings/:buildingId/attachments /data/periods/[]/sharedParts/(order): 1 member(s) - ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover.
+
+UNDECLARED DIFFERENCE(S), which is the gate failing:
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /data/arrears/levies/0/levyId
+      left "6b0ead500654e749a84c896b" | right "cw6pvzuai0poavikd5v1jxf12"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /data/arrears/levies/1/levyId
+      left "6b0ead500654e749a84c896f" | right "cj85c5jcv9b2bjlahauy66h6s"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /data/association/id
+      left "6b0ead4a7e6eec05b0efcc69" | right "c0uoqsqjhk81qq8w9ohdz5tqc"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /data/lines/0/levyId
+      left "6b0ead500654e749a84c896b" | right "cw6pvzuai0poavikd5v1jxf12"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /data/lines/1/levyId
+      left "6b0ead500654e749a84c896f" | right "cj85c5jcv9b2bjlahauy66h6s"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /data/owner/personId
+      left "6afd5938cb73743928a01e95" | right "c9kq44zt3vho98edf35qpc6fm"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/arrears/levies/0/levyId
+      left "6b0ead4f0654e749a84c894b" | right "c4kgm5f6hkbyy47tjqp3fcbjj"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/arrears/levies/1/levyId
+      left "6b0ead4f0654e749a84c894f" | right "cx4k0ryuskxno8drcorwfewoj"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/arrears/levies/2/levyId
+      left "6b0ead4f0654e749a84c8953" | right "cjpqmgn8eo0vpts2smgmagj2v"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/arrears/levies/3/levyId
+      left "6b0ead4f0654e749a84c8957" | right "c8dmifmhizu3roi20w4c7hnl2"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/association/id
+      left "6b0ead4a7e6eec05b0efcc69" | right "c0uoqsqjhk81qq8w9ohdz5tqc"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/lines/0/levyId
+      left "6b0ead4f0654e749a84c894b" | right "c4kgm5f6hkbyy47tjqp3fcbjj"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/lines/1/levyId
+      left "6b0ead4f0654e749a84c894f" | right "cx4k0ryuskxno8drcorwfewoj"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/lines/2/levyId
+      left "6b0ead4f0654e749a84c8953" | right "cjpqmgn8eo0vpts2smgmagj2v"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/lines/3/levyId
+      left "6b0ead4f0654e749a84c8957" | right "c8dmifmhizu3roi20w4c7hnl2"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/owner/personId
+      left "6afd5938cb73743928a01ea6" | right "crz9o9xo5hls13zoii7anh1di"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/arrears/levies/0/levyId
+      left "6b0ead500654e749a84c895b" | right "cbepgsdqrzo3h5bf9ypeuhr47"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/arrears/levies/1/levyId
+      left "6b0ead500654e749a84c895f" | right "cobvp7cix3ov3lp6y4hbgir22"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/arrears/levies/2/levyId
+      left "6b0ead500654e749a84c8963" | right "cmtk6lpdanqegk8v2iq9dvfod"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/arrears/levies/3/levyId
+      left "6b0ead500654e749a84c8967" | right "cb5deunohyvgnhmu1erl450uq"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/association/id
+      left "6b0ead4a7e6eec05b0efcc69" | right "c0uoqsqjhk81qq8w9ohdz5tqc"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/lines/0/levyId
+      left "6b0ead500654e749a84c895b" | right "cbepgsdqrzo3h5bf9ypeuhr47"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/lines/1/levyId
+      left "6b0ead500654e749a84c895f" | right "cobvp7cix3ov3lp6y4hbgir22"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/lines/2/levyId
+      left "6b0ead500654e749a84c8963" | right "cmtk6lpdanqegk8v2iq9dvfod"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/lines/3/levyId
+      left "6b0ead500654e749a84c8967" | right "cb5deunohyvgnhmu1erl450uq"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/owner/personId
+      left "6afd5938cb73743928a01ebf" | right "ccine2idvb9zdef055ldp4ik3"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/0/levyId
+      left "6b0ead4c0654e749a84c88dc" | right "cf72md0zoqngvl9m8u1xyu72k"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/1/levyId
+      left "6b0ead4c0654e749a84c88e0" | right "cqdiwe1tjheo77kvprlmng412"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/2/levyId
+      left "6b0ead4c0654e749a84c88e4" | right "ctwf42pdwgwlwba4j0taoieq6"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/3/levyId
+      left "6b0ead4c0654e749a84c88e8" | right "cuu9k6emtal64l309h6ybk5qe"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/4/levyId
+      left "6b0ead4d0654e749a84c890d" | right "cfft2ruwwopoeak7ceiruiv42"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/5/levyId
+      left "6b0ead4d0654e749a84c8911" | right "cot5ujeyraxnl7gkj7i111kuc"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/6/levyId
+      left "6b0ead4d0654e749a84c8915" | right "ckx640zzhy1cpbwdotkhix42h"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/7/levyId
+      left "6b0ead4d0654e749a84c8919" | right "czzqml2s4rn3ksqbwm19t0v1k"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/association/id
+      left "6b0ead497e6eec05b0efcc68" | right "cb7aemrsy9s5ynivwb0g85bia"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/0/levyId
+      left "6b0ead4c0654e749a84c88dc" | right "cf72md0zoqngvl9m8u1xyu72k"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/1/levyId
+      left "6b0ead4c0654e749a84c88e0" | right "cqdiwe1tjheo77kvprlmng412"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/2/levyId
+      left "6b0ead4c0654e749a84c88e4" | right "ctwf42pdwgwlwba4j0taoieq6"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/3/levyId
+      left "6b0ead4c0654e749a84c88e8" | right "cuu9k6emtal64l309h6ybk5qe"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/4/allocations/0/levyId
+      left "6b0ead4c0654e749a84c88dc" | right "cf72md0zoqngvl9m8u1xyu72k"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/4/paymentId
+      left "6b0ead510654e749a84c8974" | right "cav3ak1chqvrifywn4i1oj23w"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/5/levyId
+      left "6b0ead4d0654e749a84c890d" | right "cfft2ruwwopoeak7ceiruiv42"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/6/levyId
+      left "6b0ead4d0654e749a84c8911" | right "cot5ujeyraxnl7gkj7i111kuc"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/7/levyId
+      left "6b0ead4d0654e749a84c8915" | right "ckx640zzhy1cpbwdotkhix42h"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/8/levyId
+      left "6b0ead4d0654e749a84c8919" | right "czzqml2s4rn3ksqbwm19t0v1k"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/owner/personId
+      left "6afd5936cb73743928a01e33" | right "cno1jd6yd3r5hcq99ol813t9g"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/arrears/levies/0/levyId
+      left "6b0ead4c0654e749a84c88f0" | right "c5yo8serabbxof0l00bezdm3i"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/arrears/levies/1/levyId
+      left "6b0ead4e0654e749a84c891d" | right "cb0kluni89jtn8b0iq90zfbah"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/arrears/levies/2/levyId
+      left "6b0ead4e0654e749a84c8921" | right "coz5zepbfnafa7m83v0dabxc2"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/association/id
+      left "6b0ead497e6eec05b0efcc68" | right "cb7aemrsy9s5ynivwb0g85bia"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/0/levyId
+      left "6b0ead4c0654e749a84c88ec" | right "cswx8iy0ona0wsckgmmhfgiwp"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/1/levyId
+      left "6b0ead4c0654e749a84c88f0" | right "c5yo8serabbxof0l00bezdm3i"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/2/allocations/0/levyId
+      left "6b0ead4c0654e749a84c88ec" | right "cswx8iy0ona0wsckgmmhfgiwp"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/2/paymentId
+      left "6b0ead510654e749a84c897a" | right "c9dc2n2k88y6qv2oas6jlu319"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/3/levyId
+      left "6b0ead4e0654e749a84c891d" | right "cb0kluni89jtn8b0iq90zfbah"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/4/levyId
+      left "6b0ead4e0654e749a84c8921" | right "coz5zepbfnafa7m83v0dabxc2"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/5/allocations/0/levyId
+      left "6b0ead4c0654e749a84c88f0" | right "c5yo8serabbxof0l00bezdm3i"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/5/paymentId
+      left "6b0ead510654e749a84c8980" | right "cgczmqneepexqx2spd1wuey66"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/owner/personId
+      left "6afd5937cb73743928a01e7c" | right "csn12vd697z0lmzpymyslx9cg"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/0/levyId
+      left "6b0ead4c0654e749a84c88f4" | right "cer7182un2vbiebdj1uf099pb"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/1/levyId
+      left "6b0ead4d0654e749a84c88f8" | right "c6btekmi306jqos2p63d5wgmz"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/10/levyId
+      left "6b0ead4e0654e749a84c8935" | right "cvw3v8324ywi9c501xb0vm3pe"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/11/levyId
+      left "6b0ead4e0654e749a84c8939" | right "c8ejat1rdxm49u5ryo00o4inm"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/12/levyId
+      left "6b0ead4f0654e749a84c893d" | right "cmrnta48uyc75zqpuut1hz58j"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/13/levyId
+      left "6b0ead4f0654e749a84c8941" | right "ce8749tnvx7i1pzuwhr4f4kaj"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/2/levyId
+      left "6b0ead4d0654e749a84c88fc" | right "cehn1h229edq38rplrfqwuqhu"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/3/levyId
+      left "6b0ead4d0654e749a84c8900" | right "czng44rpe7cxbsc89nm3xef4k"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/4/levyId
+      left "6b0ead4d0654e749a84c8904" | right "cfcjodtrmauitktt26josyv63"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/5/levyId
+      left "6b0ead4d0654e749a84c8908" | right "ccib7xizm99065k27z2qdfwrw"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/6/levyId
+      left "6b0ead4e0654e749a84c8925" | right "c08nh125naq1xx1o4uptbbmg1"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/7/levyId
+      left "6b0ead4e0654e749a84c8929" | right "cmc515tbnspw5ctnxszq70s9d"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/8/levyId
+      left "6b0ead4e0654e749a84c892d" | right "c75djriuonoqspiecz4fm3j0w"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/9/levyId
+      left "6b0ead4e0654e749a84c8931" | right "cbb1ekflr4qmkdtl13qgs6kcl"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/association/id
+      left "6b0ead497e6eec05b0efcc68" | right "cb7aemrsy9s5ynivwb0g85bia"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/0/levyId
+      left "6b0ead4c0654e749a84c88f4" | right "cer7182un2vbiebdj1uf099pb"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/1/levyId
+      left "6b0ead4d0654e749a84c88f8" | right "c6btekmi306jqos2p63d5wgmz"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/10/levyId
+      left "6b0ead4e0654e749a84c8935" | right "cvw3v8324ywi9c501xb0vm3pe"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/11/levyId
+      left "6b0ead4e0654e749a84c8939" | right "c8ejat1rdxm49u5ryo00o4inm"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/12/levyId
+      left "6b0ead4f0654e749a84c893d" | right "cmrnta48uyc75zqpuut1hz58j"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/13/levyId
+      left "6b0ead4f0654e749a84c8941" | right "ce8749tnvx7i1pzuwhr4f4kaj"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/2/levyId
+      left "6b0ead4d0654e749a84c88fc" | right "cehn1h229edq38rplrfqwuqhu"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/3/levyId
+      left "6b0ead4d0654e749a84c8900" | right "czng44rpe7cxbsc89nm3xef4k"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/4/levyId
+      left "6b0ead4d0654e749a84c8904" | right "cfcjodtrmauitktt26josyv63"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/5/levyId
+      left "6b0ead4d0654e749a84c8908" | right "ccib7xizm99065k27z2qdfwrw"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/6/levyId
+      left "6b0ead4e0654e749a84c8925" | right "c08nh125naq1xx1o4uptbbmg1"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/7/levyId
+      left "6b0ead4e0654e749a84c8929" | right "cmc515tbnspw5ctnxszq70s9d"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/8/levyId
+      left "6b0ead4e0654e749a84c892d" | right "c75djriuonoqspiecz4fm3j0w"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/9/levyId
+      left "6b0ead4e0654e749a84c8931" | right "cbb1ekflr4qmkdtl13qgs6kcl"
+  GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/owner/personId
+      left "6afd5939cb73743928a01efc" | right "c6s269f5ejx1y8e300m7q91c1"
+  GET /api/v1/admin/associations/:associationId/reconciliations | Waberi Heights Owners Association: reconciliations | /data/0/associationId
+      left "6b0ead497e6eec05b0efcc68" | right "cb7aemrsy9s5ynivwb0g85bia"
+  GET /api/v1/admin/associations/:associationId/reconciliations | Waberi Heights Owners Association: reconciliations | /data/0/bookRef
+      left "assoc:6b0ead497e6eec05b0efcc68" | right "assoc:cb7aemrsy9s5ynivwb0g85bia"
+  GET /api/v1/admin/associations/:associationId/reconciliations | Waberi Heights Owners Association: reconciliations | /data/0/companyId
+      left "6afd5935cb73743928a01de2" | right "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/admin/associations/:associationId/reconciliations | Waberi Heights Owners Association: reconciliations | /data/0/id
+      left "6b0ead520654e749a84c898b" | right "c8fxtg3k3noefrvcyd0yeoqnv"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/association/id
+      left "6b0ead4a7e6eec05b0efcc69" | right "c0uoqsqjhk81qq8w9ohdz5tqc"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/runId
+      left "6b0ead4f0654e749a84c8946" | right "cn8wsezebkfjb70codbc3tdd5"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/0/excludedById
+      left "6afd5935cb73743928a01de5" | right "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/0/runId
+      left "6b0ead4f0654e749a84c8946" | right "cn8wsezebkfjb70codbc3tdd5"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/0/unitId
+      left "6afd5938cb73743928a01ea0" | right "cq6b1dxjrkttewvlevi5g2jo4"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/1/excludedById
+      left "6afd5935cb73743928a01de5" | right "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/1/runId
+      left "6b0ead4f0654e749a84c8946" | right "cn8wsezebkfjb70codbc3tdd5"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/1/unitId
+      left "6afd5938cb73743928a01ea2" | right "cg140zsiey528qbthm7va3hdb"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/0/excludedById
+      left "6afd5935cb73743928a01de5" | right "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/0/runId
+      left "6b0ead4f0654e749a84c8946" | right "cn8wsezebkfjb70codbc3tdd5"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/0/unitId
+      left "6afd5938cb73743928a01ea0" | right "cq6b1dxjrkttewvlevi5g2jo4"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/1/excludedById
+      left "6afd5935cb73743928a01de5" | right "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/1/runId
+      left "6b0ead4f0654e749a84c8946" | right "cn8wsezebkfjb70codbc3tdd5"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/1/unitId
+      left "6afd5938cb73743928a01ea2" | right "cg140zsiey528qbthm7va3hdb"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/association/id
+      left "6b0ead4a7e6eec05b0efcc69" | right "c0uoqsqjhk81qq8w9ohdz5tqc"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/runId
+      left "6b0ead4f0654e749a84c8946" | right "cn8wsezebkfjb70codbc3tdd5"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/0/excludedById
+      left "6afd5935cb73743928a01de5" | right "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/0/runId
+      left "6b0ead4f0654e749a84c8946" | right "cn8wsezebkfjb70codbc3tdd5"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/0/unitId
+      left "6afd5938cb73743928a01ea0" | right "cq6b1dxjrkttewvlevi5g2jo4"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/1/excludedById
+      left "6afd5935cb73743928a01de5" | right "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/1/runId
+      left "6b0ead4f0654e749a84c8946" | right "cn8wsezebkfjb70codbc3tdd5"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/1/unitId
+      left "6afd5938cb73743928a01ea2" | right "cg140zsiey528qbthm7va3hdb"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/shortfall/lines/0/excludedById
+      left "6afd5935cb73743928a01de5" | right "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/shortfall/lines/0/runId
+      left "6b0ead4f0654e749a84c8946" | right "cn8wsezebkfjb70codbc3tdd5"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/shortfall/lines/0/unitId
+      left "6afd5938cb73743928a01ea0" | right "cq6b1dxjrkttewvlevi5g2jo4"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/shortfall/lines/1/excludedById
+      left "6afd5935cb73743928a01de5" | right "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/shortfall/lines/1/runId
+      left "6b0ead4f0654e749a84c8946" | right "cn8wsezebkfjb70codbc3tdd5"
+  GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/shortfall/lines/1/unitId
+      left "6afd5938cb73743928a01ea2" | right "cg140zsiey528qbthm7va3hdb"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/association/id
+      left "6b0ead497e6eec05b0efcc68" | right "cb7aemrsy9s5ynivwb0g85bia"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/runId
+      left "6b0ead4b0654e749a84c88da" | right "clxiww6pmfsgozct53nyibxbj"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/0/excludedById
+      left "6afd5935cb73743928a01de5" | right "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/0/runId
+      left "6b0ead4b0654e749a84c88da" | right "clxiww6pmfsgozct53nyibxbj"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/0/unitId
+      left "6afd598fcb73743928a02bad" | right "cohk8p058189rqiuh9o20785t"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/1/excludedById
+      left "6afd5935cb73743928a01de5" | right "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/1/runId
+      left "6b0ead4b0654e749a84c88da" | right "clxiww6pmfsgozct53nyibxbj"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/1/unitId
+      left "6afd598fcb73743928a02bb3" | right "cmw9bepaaqboeydymy3ozpci1"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/1/runId
+      left "6b0ead4d0654e749a84c890c" | right "c92revfud82ctafe79dilt3hh"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/0/excludedById
+      left "6afd5935cb73743928a01de5" | right "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/0/runId
+      left "6b0ead4b0654e749a84c88da" | right "clxiww6pmfsgozct53nyibxbj"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/0/unitId
+      left "6afd598fcb73743928a02bad" | right "cohk8p058189rqiuh9o20785t"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/1/excludedById
+      left "6afd5935cb73743928a01de5" | right "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/1/runId
+      left "6b0ead4b0654e749a84c88da" | right "clxiww6pmfsgozct53nyibxbj"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/1/unitId
+      left "6afd598fcb73743928a02bb3" | right "cmw9bepaaqboeydymy3ozpci1"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/association/id
+      left "6b0ead497e6eec05b0efcc68" | right "cb7aemrsy9s5ynivwb0g85bia"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/runId
+      left "6b0ead4b0654e749a84c88da" | right "clxiww6pmfsgozct53nyibxbj"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/0/excludedById
+      left "6afd5935cb73743928a01de5" | right "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/0/runId
+      left "6b0ead4b0654e749a84c88da" | right "clxiww6pmfsgozct53nyibxbj"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/0/unitId
+      left "6afd598fcb73743928a02bad" | right "cohk8p058189rqiuh9o20785t"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/1/excludedById
+      left "6afd5935cb73743928a01de5" | right "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/1/runId
+      left "6b0ead4b0654e749a84c88da" | right "clxiww6pmfsgozct53nyibxbj"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/1/unitId
+      left "6afd598fcb73743928a02bb3" | right "cmw9bepaaqboeydymy3ozpci1"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/0/excludedById
+      left "6afd5935cb73743928a01de5" | right "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/0/runId
+      left "6b0ead4b0654e749a84c88da" | right "clxiww6pmfsgozct53nyibxbj"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/0/unitId
+      left "6afd598fcb73743928a02bad" | right "cohk8p058189rqiuh9o20785t"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/1/excludedById
+      left "6afd5935cb73743928a01de5" | right "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/1/runId
+      left "6b0ead4b0654e749a84c88da" | right "clxiww6pmfsgozct53nyibxbj"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/1/unitId
+      left "6afd598fcb73743928a02bb3" | right "cmw9bepaaqboeydymy3ozpci1"
+
+THESE DECLARED CLASSES CLAIM NOTHING, so they are stale and come out by hand:
+  GET /api/v1/admin/assoc/associations/:associationId/budgets /data/[]/legacyId
+  GET /api/v1/admin/assoc/associations/:associationId/levies /data/[]/legacyId
+  GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions /data/[]/legacyId
+  GET /api/v1/admin/associations/:associationId/levy-payments /data/[]/allocations/[]/legacyId
+  GET /api/v1/admin/associations/:associationId/levy-payments /data/[]/legacyId
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (150 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved, 5 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)

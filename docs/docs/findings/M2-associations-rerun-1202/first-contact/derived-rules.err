@@ -1,0 +1,11 @@
+17 resolve-id rule(s); 10 (route, pointer) group(s) are NOT id spellings and stay differences:
+  /api/v1/admin/assoc/associations/:associationId/levy-exclusions /data/(order)  (4, ARRAY ORDER, by resolved identity)
+  /api/v1/admin/associations/:associationId/arrears /data/rows/(order)  (2, ARRAY ORDER, by resolved identity)
+  /api/v1/admin/associations/:associationId/building-attachments /data/periods/[]/committee/(order)  (1, ARRAY ORDER, by resolved identity)
+  /api/v1/admin/associations/:associationId/building-attachments /data/periods/[]/sharedParts/(order)  (1, ARRAY ORDER, by resolved identity)
+  /api/v1/admin/associations/:associationId /data/history/quotaSchedules/[]/quotas/(order)  (4, ARRAY ORDER, by resolved identity)
+  /api/v1/admin/associations/:associationId /data/history/units/(order)  (4, ARRAY ORDER, by resolved identity)
+  /api/v1/admin/associations/:associationId/period-owners /data/(order)  (4, ARRAY ORDER, by resolved identity)
+  /api/v1/admin/associations/:associationId/reconciliations /data/[]/bookRef  (1, value)
+  /api/v1/admin/associations/buildings/:buildingId/attachments /data/periods/[]/committee/(order)  (1, ARRAY ORDER, by resolved identity)
+  /api/v1/admin/associations/buildings/:buildingId/attachments /data/periods/[]/sharedParts/(order)  (1, ARRAY ORDER, by resolved identity)

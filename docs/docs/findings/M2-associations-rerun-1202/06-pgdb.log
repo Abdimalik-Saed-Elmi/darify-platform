@@ -1,0 +1,3 @@
+NOTICE:  database "rrw_asc_a2_pg" does not exist, skipping
+DROP DATABASE
+CREATE DATABASE

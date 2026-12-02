@@ -1,0 +1,36 @@
+comparator-report-run1.json
+  verdict=PASS lane=m2-associations routes=16 requests=93 routes-with-status-disagreement=0 routes-with-5xx=0 undeclared=0 classesStale=0 classesDeclared=undefined
+  ok /api/v1/admin/assoc/associations/:associationId/budgets n=2 statuses=200/200
+  ok /api/v1/admin/assoc/associations/:associationId/levies n=6 statuses=200/200
+  ok /api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice n=36 statuses=200/200
+  ok /api/v1/admin/assoc/associations/:associationId/levy-exclusions n=4 statuses=200/200
+  ok /api/v1/admin/associations n=3 statuses=200/200
+  ok /api/v1/admin/associations/:associationId n=5 statuses=200/200,404/404
+  ok /api/v1/admin/associations/:associationId/arrears n=4 statuses=200/200
+  ok /api/v1/admin/associations/:associationId/building-attachments n=2 statuses=200/200
+  ok /api/v1/admin/associations/:associationId/levy-payments n=6 statuses=200/200
+  ok /api/v1/admin/associations/:associationId/levy-payments/:levyPaymentId/receipt n=3 statuses=200/200
+  ok /api/v1/admin/associations/:associationId/owners/:personId/statement n=6 statuses=200/200
+  ok /api/v1/admin/associations/:associationId/period-owners n=4 statuses=200/200
+  ok /api/v1/admin/associations/:associationId/reconciliations n=2 statuses=200/200
+  ok /api/v1/admin/associations/:associationId/reconciliations/unresolved n=2 statuses=200/200
+  ok /api/v1/admin/associations/:associationId/statement n=4 statuses=200/200
+  ok /api/v1/admin/associations/buildings/:buildingId/attachments n=4 statuses=200/200
+comparator-report-run2.json
+  verdict=PASS lane=m2-associations routes=16 requests=93 routes-with-status-disagreement=0 routes-with-5xx=0 undeclared=0 classesStale=0 classesDeclared=undefined
+  ok /api/v1/admin/assoc/associations/:associationId/budgets n=2 statuses=200/200
+  ok /api/v1/admin/assoc/associations/:associationId/levies n=6 statuses=200/200
+  ok /api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice n=36 statuses=200/200
+  ok /api/v1/admin/assoc/associations/:associationId/levy-exclusions n=4 statuses=200/200
+  ok /api/v1/admin/associations n=3 statuses=200/200
+  ok /api/v1/admin/associations/:associationId n=5 statuses=200/200,404/404
+  ok /api/v1/admin/associations/:associationId/arrears n=4 statuses=200/200
+  ok /api/v1/admin/associations/:associationId/building-attachments n=2 statuses=200/200
+  ok /api/v1/admin/associations/:associationId/levy-payments n=6 statuses=200/200
+  ok /api/v1/admin/associations/:associationId/levy-payments/:levyPaymentId/receipt n=3 statuses=200/200
+  ok /api/v1/admin/associations/:associationId/owners/:personId/statement n=6 statuses=200/200
+  ok /api/v1/admin/associations/:associationId/period-owners n=4 statuses=200/200
+  ok /api/v1/admin/associations/:associationId/reconciliations n=2 statuses=200/200
+  ok /api/v1/admin/associations/:associationId/reconciliations/unresolved n=2 statuses=200/200
+  ok /api/v1/admin/associations/:associationId/statement n=4 statuses=200/200
+  ok /api/v1/admin/associations/buildings/:buildingId/attachments n=4 statuses=200/200

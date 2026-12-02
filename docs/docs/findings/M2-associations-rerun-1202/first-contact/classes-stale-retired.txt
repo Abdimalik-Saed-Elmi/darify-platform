@@ -1,0 +1,5 @@
+GET /api/v1/admin/assoc/associations/:associationId/budgets /data/[]/legacyId
+GET /api/v1/admin/assoc/associations/:associationId/levies /data/[]/legacyId
+GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions /data/[]/legacyId
+GET /api/v1/admin/associations/:associationId/levy-payments /data/[]/allocations/[]/legacyId
+GET /api/v1/admin/associations/:associationId/levy-payments /data/[]/legacyId

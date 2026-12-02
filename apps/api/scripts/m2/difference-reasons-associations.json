@@ -1,25 +1,6 @@
 {
-  "note": "M2 m2-associations: the reasons for this lane's declared differences, written BY HAND, one per CAUSE. declare-differences.mjs puts each into every class it matches and fails on a class no reason matches or a reason that matches no class. EVERY ONE NEEDS A REVIEWER.",
+  "note": "M2 m2-associations: the reasons for this lane's declared differences, written BY HAND, one per CAUSE. declare-differences.mjs puts each into every class it matches and fails on a class no reason matches or a reason that matches no class. EVERY ONE NEEDS A REVIEWER. RETIRED 2 Dec 2026 (ticket 60): rule objectid-shape-refusal-on-postgresql deleted with its 16 classes - ticket 54 (PR #42) made AssociationStatementController provider-aware. 2 Dec 2026 (ticket 60): rule legacy-id-field-added-by-the-migration deleted with its 5 stale classes (ticket 55 shim); rule book-reference-embeds-the-association-id added for the one new class.",
   "rules": [
-    {
-      "name": "objectid-shape-refusal-on-postgresql",
-      "route": "/api/v1/admin/associations/:associationId/*",
-      "pointers": [
-        "/(http status)",
-        "/data",
-        "/error",
-        "/success"
-      ],
-      "reason": "PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup)."
-    },
-    {
-      "name": "legacy-id-field-added-by-the-migration",
-      "route": "*",
-      "pointers": [
-        "*/legacyId"
-      ],
-      "reason": "The PostgreSQL schema adds `legacyId` (legacy_id, the MongoDB _id the row was imported from) to every table, and these routes return the whole row (`findMany` with no `select`), so the field APPEARS on PostgreSQL and is absent on MongoDB. An ADR-018 change to a frozen response that the migration itself introduces - declared, not normalised, exactly as m2-core-manager declares it, because normalising it would hide it from whoever decides whether responses may grow a field."
-    },
     {
       "name": "order-by-an-id",
       "route": "*",
@@ -27,6 +8,14 @@
         "*/(order)"
       ],
       "reason": "ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover."
+    },
+    {
+      "name": "book-reference-embeds-the-association-id",
+      "route": "/api/v1/admin/associations/:associationId/reconciliations",
+      "pointers": [
+        "/data/[]/bookRef"
+      ],
+      "reason": "NOT AN ID COLUMN, AN ID INSIDE A STRING. AssocReconciliation.bookRef is the Book reference `assoc:<associationId>` (catalogue.ts:100 bookRefPrefix, reconciliation.service.ts:61/209), so it carries the Association id in each engine's own spelling: an ObjectId on MongoDB, the derived surrogate on PostgreSQL. The embedded id names the SAME Association on both sides (the route's /data/#/associationId resolves through legacy_id, rules-m2-associations.ts). A resolve-id rule cannot normalise a prefixed string, so it is declared, never hidden. Not money. Reachable only since ticket 54 (PR #42); first compared in the ticket 60 re-run."
     }
   ]
 }

@@ -1,0 +1,2 @@
+replSetInitiate sent for rrwasc with one member 127.0.0.1:27443
+PRIMARY: setName=rrwasc me=127.0.0.1:27443 - transactions are available
