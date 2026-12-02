@@ -1,0 +1,30 @@
+# 60 — Re-run the 44 already-repaired routes, no code change
+
+**What to run:** Causes C1 and C2 of `docs/docs/findings/BROKEN-81-CAUSES.md`: 28 routes the
+isSet translation (`5b5c8043`) already fixed and 16 routes ticket 53 (PR #28) already fixed —
+none has a committed PASS run since its fix, so the coverage gate rightly refuses to count
+them. The repair is a **re-run with the reports committed**, nothing else. 17 of the 28
+already answer status-clean inside committed FAIL reports; the re-run converts evidence into
+coverage.
+
+**Watch for the second defect:** a route with no run since its fix may hide a further defect
+behind the fixed one (admin dashboard-financials did exactly that). The re-run is the probe;
+commit the PostgreSQL harness log beside each report.
+
+**Blocked by:**
+- **54** for the accounting family — `AccountingController.ts:299` silently drops the
+  `buildingId` filter on a cuid, so the accounting lane cannot PASS honestly before 54 fixes
+  it (a 200/200 with the whole company's money under one building's name is the comparator
+  passing a lie).
+- **58** for the core-manager lane — its merged-tree re-run FAILs only on the moving tie
+  classes.
+- The POS/inventory routes also sit behind **59** (their 500s are A2/A3 inline isSet).
+
+## Acceptance criteria
+
+- [ ] Each affected lane re-run from nothing on the merged tree, two PASS runs, verdicts from
+      exit codes, reports committed under fresh `M2-<lane>-rerun-<MMDD>/` dirs
+- [ ] `node scripts/coverage-across-refs.mjs` counts every re-run route in the COVERED union,
+      quoted with the ref
+- [ ] Any second defect found is named with its own cause entry in BROKEN-81-CAUSES.md
+      (appended, dated), not silently declared

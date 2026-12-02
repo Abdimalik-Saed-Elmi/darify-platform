@@ -28,3 +28,5 @@ site in `process-fault.ts`, which is NOT a validator and must keep its own verdi
 - [ ] Behaviour on MongoDB is unchanged — proven by the comparator on at least one affected
       lane, or by the tests where no lane covers the file
 - [ ] Reviewed in a fresh context (the blast radius is ~21 files of shared validation)
+
+> **Amendment (2 Dec, from BROKEN-81-CAUSES.md):** two sites change this ticket's handling. (1) `AccountingController.ts:299` does NOT refuse a cuid - it silently drops the `buildingId` filter and answers the whole company's money under one building's name, 200/200. It is a validator-class fix here, never a leave-it site. (2) `reservation-link.service.ts:164-165` hides an inline `isSet` behind the regex: do not land the reservation-link changes before ticket 59 covers those sites, or the routes flip from 400 to 500.
