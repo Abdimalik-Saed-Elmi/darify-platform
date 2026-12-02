@@ -69,7 +69,17 @@ export const FINANCIAL_MANAGER_RULES: NormalisationRule[] = [
     kind: "sort-array",
     route: "/api/v1/manager/financial/invoices",
     pointer: "/data/[]/utilityCharges",
-    naturalKey: ["type", "periodEnd"],
+    // TICKET 66: `naturalKey` was this branch's own rule field and main never took it (a value-keyed sort
+    // without a reported order is refused on main since PR #30's review). The handler has since gained
+    // `orderBy: { type: "asc" }` on this include (InvoiceController.ts:99, re-read at ticket 66), so the
+    // array now has an explicit order and main's own shape for it is m2-financial-admin's rule on the same
+    // include: sorted by the value of `type`, the order REPORTED, and a run of equal `type` (the
+    // handler's own ORDER BY key) compared as a set - ticket 58's tiesBy, a true tie on the handler's key.
+    // The reason below is the branch's, unchanged; its "no orderBy" premise is what this note supersedes.
+    by: "type",
+    byValue: true,
+    reportOrder: true,
+    tiesBy: ["type"],
     reason:
       "The utility charges included on each invoice. THE ELEMENTS CARRY NO id: the include's own select returns {type, periodStart, periodEnd, previousReading, currentReading, unitsUsed, amount}, so `by: \"id\"` reads undefined on both sides and the sort is a silent no-op - 1,096 differences across five money and quantity pointers for one fact. Matched on (type, periodEnd) the 81 charges of the narrowed request agree EXACTLY on every field, which is what establishes the differences were order and nothing else. `reportOrder` is deliberately NOT set: `invoiceInclude` gives this array no `orderBy` at all, so its order was never part of the route's answer - unlike /data, which is ordered explicitly and whose order IS reported.",
   },
