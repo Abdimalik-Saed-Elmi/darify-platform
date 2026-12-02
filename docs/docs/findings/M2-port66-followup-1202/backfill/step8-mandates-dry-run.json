@@ -1,0 +1,77 @@
+{
+  "dryRun": true,
+  "units": {
+    "live": 48,
+    "deleted": 0
+  },
+  "planned": {
+    "created": 2,
+    "changed": 0,
+    "closedNow": 0
+  },
+  "mandates": {
+    "live": 0,
+    "deleted": 0
+  },
+  "open": {
+    "live": 0,
+    "deleted": 0
+  },
+  "closed": {
+    "live": 0,
+    "deleted": 0
+  },
+  "origin": {
+    "RECORDED": {
+      "live": 0,
+      "deleted": 0
+    },
+    "BACKFILL": {
+      "live": 0,
+      "deleted": 0
+    },
+    "BACKFILL_ASSUMED": {
+      "live": 0,
+      "deleted": 0
+    }
+  },
+  "feesAreAssumed": {
+    "true": {
+      "live": 0,
+      "deleted": 0
+    },
+    "false": {
+      "live": 0,
+      "deleted": 0
+    }
+  },
+  "periodApportionment": {},
+  "feeRows": {
+    "total": {
+      "live": 0,
+      "deleted": 0
+    },
+    "withMandate": {
+      "live": 0,
+      "deleted": 0
+    },
+    "onOpenMandate": {
+      "live": 0,
+      "deleted": 0
+    },
+    "attached": 0,
+    "moved": 0
+  },
+  "closedMandatesWithTerms": 0,
+  "unitEvents": {
+    "before": 109,
+    "after": 109
+  },
+  "unitHistoryMismatches": {
+    "before": [],
+    "after": []
+  },
+  "index": "not created (dry run)",
+  "notes": [],
+  "problems": []
+}

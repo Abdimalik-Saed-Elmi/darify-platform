@@ -1,0 +1,561 @@
+{
+  "dryRun": false,
+  "units": {
+    "live": 48,
+    "deleted": 0
+  },
+  "planned": {
+    "created": 2,
+    "changed": 0,
+    "closedNow": 0
+  },
+  "mandates": {
+    "live": 54,
+    "deleted": 2
+  },
+  "open": {
+    "live": 48,
+    "deleted": 0
+  },
+  "closed": {
+    "live": 6,
+    "deleted": 2
+  },
+  "origin": {
+    "RECORDED": {
+      "live": 52,
+      "deleted": 2
+    },
+    "BACKFILL": {
+      "live": 0,
+      "deleted": 0
+    },
+    "BACKFILL_ASSUMED": {
+      "live": 2,
+      "deleted": 0
+    }
+  },
+  "feesAreAssumed": {
+    "true": {
+      "live": 0,
+      "deleted": 0
+    },
+    "false": {
+      "live": 54,
+      "deleted": 2
+    }
+  },
+  "periodApportionment": {
+    "WHOLE_PERIOD": 56
+  },
+  "feeRows": {
+    "total": {
+      "live": 40,
+      "deleted": 1
+    },
+    "withMandate": {
+      "live": 40,
+      "deleted": 1
+    },
+    "onOpenMandate": {
+      "live": 40,
+      "deleted": 1
+    },
+    "attached": 0,
+    "moved": 0
+  },
+  "closedMandatesWithTerms": 0,
+  "unitEvents": {
+    "before": 109,
+    "after": 109
+  },
+  "unitHistoryMismatches": {
+    "before": [],
+    "after": []
+  },
+  "index": "CREATED",
+  "notes": [],
+  "problems": [],
+  "perUnit": [
+    {
+      "unitId": "6afd5936cb73743928a01e31",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5936cb73743928a01e38",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5936cb73743928a01e3e",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5937cb73743928a01e44",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5937cb73743928a01e4a",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5937cb73743928a01e50",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5937cb73743928a01e56",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5937cb73743928a01e5c",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5937cb73743928a01e62",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5937cb73743928a01e68",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5937cb73743928a01e6e",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5937cb73743928a01e74",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5937cb73743928a01e7a",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5937cb73743928a01e81",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5937cb73743928a01e87",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5938cb73743928a01e8d",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5938cb73743928a01e93",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5938cb73743928a01e9a",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5938cb73743928a01ea0",
+      "created": 1,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5938cb73743928a01ea2",
+      "created": 1,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5938cb73743928a01ea4",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5938cb73743928a01eab",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5938cb73743928a01eb1",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5938cb73743928a01eb7",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5938cb73743928a01ebd",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5938cb73743928a01ec4",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5938cb73743928a01eca",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5938cb73743928a01ed0",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5938cb73743928a01ed6",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5938cb73743928a01edc",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5939cb73743928a01ee2",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5939cb73743928a01ee8",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5939cb73743928a01eee",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5939cb73743928a01ef4",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5939cb73743928a01efa",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5939cb73743928a01f01",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5939cb73743928a01f07",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5939cb73743928a01f0d",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5939cb73743928a01f13",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd5939cb73743928a01f19",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd598fcb73743928a02bad",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6afd598fcb73743928a02bb3",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6b0323b6616ad62493fb7858",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6b0323b6616ad62493fb7859",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6b0323b6616ad62493fb785a",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6b0323b6616ad62493fb785b",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6b0323b6616ad62493fb785c",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    },
+    {
+      "unitId": "6b0323b6616ad62493fb785d",
+      "created": 0,
+      "changed": 0,
+      "closedNow": 0,
+      "feeRowsAttached": 0,
+      "feeTermsFrozen": 0,
+      "feeRowsMoved": 0,
+      "notes": []
+    }
+  ]
+}
