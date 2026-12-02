@@ -43,8 +43,16 @@ only the ascending half.
 ## 2. The fix at the translation seam (`apps/api/src/lib/postgres-translated-fields.ts`)
 
 The orderBy walk that ticket 53's extension already runs on every PostgreSQL model operation now
-writes `{ sort, nulls }` on every NULLABLE scalar key of the PostgreSQL model. A key is nullable when the
-DMMF says `isRequired === false`, it is a scalar and it is not a list. The rule is `MONGO_NULLS = { asc: "first", desc: "last" }`.
+writes `{ sort, nulls }` on every NULLABLE scalar or enum key of the PostgreSQL model. A key is nullable when
+the DMMF says `isRequired === false`, its kind is `scalar` OR `enum`, and it is not a list.
+**Corrected after the PR #46 review (ff9029b9):** the seam first read kind `scalar` only. The DMMF gives an enum
+field kind `enum`, so the 9 optional enums got no clause, even though Prisma 6.12 accepts `nulls` on them. The 9 are
+UtilityBill.paidMethod, SmsMessage.source, SmsMessage.notificationType, Lease.discountType, Employee.gender,
+PosSale.status, DoubleSaleHold.resolution, EntitlementChange.fromStatus and EntitlementChange.fromSource. The
+sweep counted all 9 as covered, so its claim was false until the fix. No orderBy site sorts on one of them today
+(the review verified this), so runs 1 and 2, taken with the scalar-only seam, compared nothing the correction changes.
+A new exact-output case pins it. Against the old scalar-only filter, that case alone failed (1 failed, 27 passed),
+and the file was restored to its blob afterwards. The rule is `MONGO_NULLS = { asc: "first", desc: "last" }`.
 - The walk reaches a top-level orderBy, an array of orderBys, a relation orderBy (on the related model's
   nullable scalars), a nested `include`/`select` orderBy, and a groupBy's scalar orderBy. A renamed key
   (`parentCompanyId` -> `companyId`) is renamed and gets the clause too.
@@ -60,7 +68,7 @@ DMMF says `isRequired === false`, it is a scalar and it is not a list. The rule 
   NULL, and Prisma has no `nulls` for it. (b) An aggregate inside a groupBy orderBy (`_max: { f }`).
   The sweep lists the call sites: 4 of shape (a), 0 of shape (b).
 - Tests: `postgres-translated-fields.test.ts`, describe `ticket 63: NULL placement on the PostgreSQL
-  arm reproduces MongoDB's` (6 cases, exact outputs). `tsc --noEmit -p apps/api` exit 0.
+  arm reproduces MongoDB's` (7 cases with the enum case, exact outputs). `tsc --noEmit -p apps/api` exit 0.
 
 ## 3. The sweep (`apps/api/scripts/m2/sweep-orderby-nullable.mjs`, at 0bdd92f9)
 
@@ -68,7 +76,8 @@ It uses named searches over `apps/api/src`, reads each value to its balanced end
 and resolves a computed key through the same file's `z.enum`. Dynamic sites and sites with no named model
 are counted apart, never dropped.
 
-- 1,027 files, **406 orderBy sites** (360 non-test). 908 nullable scalar fields, 86 optional to-one relations.
+- 1,027 files, **406 orderBy sites** (360 non-test). 908 nullable fields (scalars AND the 9 optional enums, all of which the seam
+  covers since ff9029b9), 86 optional to-one relations.
 - **On the list: 11 sites (10 non-test)**:
   - NULLABLE (the seam writes NULLS FIRST/LAST): 7 (6 non-test). These are `AuditLogController.ts:122`
     (**lane 52's `{ [sortBy]: sortOrder }`, resolved through its z.enum to `userName`**),
@@ -108,10 +117,23 @@ are counted apart, never dropped.
   record is compared field for field against the same record (content-clean). Drift: neither database
   was changed by the reads. Money tables: PASS, 670 values, 0 different. Audit images: content identical.
 
-## 5. The hold
+## 5. The holds
 
 `scripts/held-routes.json`: the `/api/v1/global/audit-logs` hold (ticket 63) is REMOVED in this change.
 That follows the #39 protocol: the hold goes when the measured re-run is clean.
+
+**Six holds are ADDED for ticket 68** (PR #46 review). Three of the 4 VIA-OPTIONAL sites in section 3 feed
+covered routes:
+- `/api/v1/admin/owners/:ownerId/units` and `/api/v1/manager/owners/:ownerId/units` (`OwnerProfileController.ts:269`);
+- `/api/v1/admin/unit-assignments` and `/api/v1/manager/unit-assignments` (`UnitAssignmentController.ts:388`);
+- `/api/v1/admin/reports/occupancy-vacancy` and `/api/v1/manager/reports/occupancy-vacancy` (`occupancy-vacancy.service.ts:73`).
+
+The failure scenario, named in each hold's note: a building-less Unit (ADR-028) sorts FIRST ascending on
+MongoDB and LAST on PostgreSQL. The LEFT JOIN NULL is something Prisma's `nulls` cannot reach, so the Unit moves
+first to last. Ticket 68 measures MongoDB's missing-relation placement in both directions and fixes the order in
+the services. The fourth site, `bulk-invoice-generate.service.ts:289`, is `getBulkInvoicePreview`
+(`GET /invoices/bulk-generate/preview`). That route is a read that no committed report compares, so it is not
+COVERED and there is nothing to hold.
 
 ## 6. The plant (`plant/plant.txt`, driver `apps/api/scripts/m2/plant-null-ordering.sh`, exit 0)
 
@@ -125,14 +147,28 @@ env: 3,520 tests ran and 0 failed.
 
 ## 7. The gate line (`gate/`)
 
-`node scripts/coverage-across-refs.mjs` at **7dd9453d**, from the repository root. The branch run and the
-control ran at the same time, and `gate/refs-at-quote.txt` and `gate/refs-after-quote.txt` are byte-identical,
-so the refs did not move:
-- **branch (4 holds): COVERED 393**, exit 0
-- control, origin/main's `coverage-across-refs.mjs` with origin/main's `held-routes.json` (5 holds) and
-  `owner-ruled-differences.json`: **COVERED 392**, exit 0. The difference is exactly the released route.
+**The verdict is the ISOLATED quote:** a scratch repository whose only refs are origin/main (c1aa9c4d) and this
+branch. Its objects are borrowed through alternates, so nothing is copied. Each arm runs `coverage-across-refs.mjs` with the
+side files of the commit it names. The reviewer's scratch-repo measure was 365 against 364, and I reproduced it here:
 
-Two earlier quotes are NOT the verdict, and they are recorded so the number's history is honest.
-(a) `coverage-7dd9453d-control-WRONG-no-owner-ruled-file.txt`: the control copy lacked the owner-ruled
-file beside it, so it counted 0 of 0 ruled. (b) 378 (branch) came from before a `git fetch` that brought in
-other workers' refs. A later paired attempt saw a ref from another session move mid-quote (393/392 then too).
+| Arm | Holds | COVERED | Artifact |
+|---|---|---|---|
+| control: origin/main's scripts | 5 | **364** | `gate/coverage-iso-control-main-c1aa9c4d.txt` |
+| branch at 2e06c9b1 (audit-logs released, before the ticket-68 holds) | 4 | **365** (+1) | `gate/coverage-iso-branch-2e06c9b1.txt` |
+| branch at ff9029b9 (plus the six ticket-68 holds) | 10 listed, 9 effective | **360** (+1 - 5) | `gate/coverage-iso-branch-ff9029b9.txt` |
+
+Every arm exited 0. This ticket's contribution is exactly +1, the released audit-logs route: its 3 new
+reports add 0 new routes. The six ticket-68 holds take away 5 on these refs. The sixth,
+`/api/v1/manager/reports/occupancy-vacancy`, is not COVERED on main plus this branch (it is covered only on other
+refs), so its hold is inert here: `gate/held-inert-ff9029b9.txt`.
+
+**Superseded, and marked so inside each file:**
+- `coverage-7dd9453d-branch.txt` (393) and `coverage-7dd9453d-control-main-holds.txt` (392) ran over every local
+  and origin ref on a machine where other sessions' branches move. They measure other people's work as well as
+  this ticket's.
+- `coverage-7dd9453d-control-WRONG-no-owner-ruled-file.txt` (372) is wrong twice over. It lacked the owner-ruled
+  file (0 of 0 ruled). It also ran on a different ref set from the 393 file beside it, because another session's
+  `port/nov26-lane-harnesses` moved from 155 to 159 reports in between (+15 routes). So 393 - 372 = 21 is not
+  "the ruled file plus one hold".
+- `coverage-378-prefetch-branch.txt` (378) was the first branch quote, taken before a `git fetch` brought in other
+  workers' refs. It is committed now, so the 378 is an artifact and not only a sentence.

@@ -1,0 +1,25 @@
+SETUP: a scratch repository whose objects are borrowed (.git/objects/info/alternates -> C:/dev/darify-platform/.git/objects) and whose ONLY refs are origin/main = c1aa9c4d and port/null-ordering = <the head named in this file's name>. Each arm runs scripts/coverage-across-refs.mjs with held-routes.json and owner-ruled-differences.json copied beside it from the named commit, cwd = the scratch repository. Ref list at the run:
+  c1aa9c4d origin/main
+  ff9029b9 port/null-ordering
+Scripts and side files from: ff9029b9
+
+fatal: failed to stat 'port/null-ordering:docs/docs/findings/M2-core-manager-merged-1202/before-declarations-old/attempt2-wrong-harness-lane/compare1/comparator-report.json': Filename too long
+ref                                      reports verdicts   routes PASS-routes
+origin/main                                152    FAIL/PASS    429       429
+port/null-ordering                         155    FAIL/PASS    429       429
+
+incremental contribution, lanes in PASS-route order:
+  +429 new  (429 in lane)  origin/main
+fatal: failed to stat 'port/null-ordering:docs/docs/findings/M2-core-manager-merged-1202/before-declarations-old/attempt2-wrong-harness-lane/compare1/comparator-report.json': Filename too long
+  +  0 new  (429 in lane)  port/null-ordering
+
+DISTINCT routes in any committed report:       429
+DISTINCT routes in a committed PASS report:    429  (report-level; overcounts declared breakage)
+DISTINCT routes ANSWERING IDENTICALLY:         364  (statuses agree, and no 5xx, in some PASS report)
+  agreed only on a 5xx (excluded):             4  (faithfully broken - each needs an owner ruling, like PR #16)
+owner-ruled differences counted:               5  of 5 ruled (scripts/owner-ruled-differences.json; counts only with a committed PASS report)
+held on fix tickets (excluded):                9  of 10 listed (scripts/held-routes.json; declared enum/NULL/collation semantics - tickets 57/63/64)
+COVERED (identical + owner-ruled - held):      360  <- the coverage number
+counted by report-level PASS but never status-clean: 61
+sum of per-lane PASS counts (double-counted):  858
+exit 0

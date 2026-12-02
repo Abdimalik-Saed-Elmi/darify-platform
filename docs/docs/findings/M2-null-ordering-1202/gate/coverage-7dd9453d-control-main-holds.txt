@@ -1,3 +1,5 @@
+SUPERSEDED - NOT THE VERDICT (PR #46 review). This quote was taken over EVERY local and origin ref on a machine where other sessions' branches were moving, so it measures other people's work as well as this ticket's. The verdict is the isolated quote: coverage-iso-*.txt (origin/main + port/null-ordering only).
+----
 ref                                      reports verdicts   routes PASS-routes
 origin                                     152    FAIL/PASS    429       429
 origin/m2-auth-audit                       118    FAIL/PASS    429       429

@@ -1,3 +1,6 @@
+SUPERSEDED - NOT THE VERDICT (PR #46 review). This quote was taken over EVERY local and origin ref on a machine where other sessions' branches were moving, so it measures other people's work as well as this ticket's. The verdict is the isolated quote: coverage-iso-*.txt (origin/main + port/null-ordering only).
+ALSO WRONG FOR A SECOND REASON: this control lacked owner-ruled-differences.json beside the script (0 of 0 ruled), AND it ran on a different ref set from the branch file now beside it (coverage-7dd9453d-branch.txt, 393 - its own paired branch arm was overwritten by that later run): between the two, another session's local branch port/nov26-lane-harnesses moved from 155 to 159 reports (measured by diffing the two files' per-ref tables), worth +15 routes. So 393 - 372 = 21 is NOT 'the ruled file plus one hold'.
+----
 ref                                      reports verdicts   routes PASS-routes
 origin                                     152    FAIL/PASS    429       429
 origin/m2-auth-audit                       118    FAIL/PASS    429       429
