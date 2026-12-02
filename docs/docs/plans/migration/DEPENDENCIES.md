@@ -271,3 +271,7 @@ The 121 remaining read routes at `origin/main` `071a2248`, as seven lane tickets
 ## Tickets 59-60 (added 2 Dec 2026, from BROKEN-81-CAUSES.md)
 
 59 (inline isSet, 19 routes) has no blockers; **54 must not land its reservation-link changes before 59 covers the isSet hiding behind that regex** - the one real cross-edge. 60 (re-run the repaired 44) is blocked by 54 (the AccountingController:299 silent filter drop), 58 (core-manager tie classes) and 59 (the POS/inventory 500s). 60 is pure re-running: the cheapest 44 routes left on the board.
+
+## Ticket 61 (added 2 Dec 2026)
+
+61 (the five ruled routes of ticket 46, under ruling #25a) has no blockers; it is the "46-completion" slot in the owner's 2 Dec work order. Its declared classes need a fresh-context reviewer before landing.
