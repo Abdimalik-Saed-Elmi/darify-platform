@@ -78,7 +78,7 @@ Second defects are appended to `BROKEN-81-CAUSES.md` section 3, dated:
 - after the accounting pass-b commit: **392** at `894fc8fb`;
 - final: see the line below, re-measured at this branch's head.
 
-FINAL_GATE_LINE
+Final, re-measured at `6c178a7d` (this branch, all refs): `COVERED (identical + owner-ruled - held): 392`, with the gate exiting 0.
 
 ## Parked routes
 
