@@ -1,0 +1,4 @@
+money tables: PASS - 45 models, 3827 numeric values compared exactly, 1 different (0 undeclared), 0 row(s) unpaired, 0 stale declaration(s)
+money tables: every numeric column of the model set equal or declared-and-verified
+
+RETAKE-GLOBAL-PLATFORM-PASS: moneytables

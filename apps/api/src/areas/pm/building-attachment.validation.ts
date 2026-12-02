@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { buildingOwnerFields } from "@/areas/core/building-owner.validation";
+import { RECORD_ID_PATTERN } from "@/utils/record-id";
 
 /**
  * Request bodies of Property Management's building attachment API (Brief 16 item 4;
@@ -9,7 +10,14 @@ import { buildingOwnerFields } from "@/areas/core/building-owner.validation";
  * day; the service stores it through core's `toUtcDayKey`. A timestamp is refused rather than cut.
  */
 
-export const OBJECT_ID = /^[a-f0-9]{24}$/i;
+/**
+ * What an id looks like, for the database this process was built for (utils/record-id.ts). On MongoDB
+ * this is exactly the `/^[a-f0-9]{24}$/i` it replaces; on PostgreSQL it is the cuid() shape, so a real
+ * Building's id is no longer answered "Building not found" - M2 lane m2-maintenance-suppliers (ticket 51)
+ * found GET /admin/pm/buildings/:buildingId/attachments answering 200 on MongoDB and 404 on PostgreSQL
+ * for every Building (the m2-tenancy-people precedent on /admin/persons/:personId).
+ */
+export const OBJECT_ID = RECORD_ID_PATTERN;
 
 const unitId = z.string().trim().regex(OBJECT_ID, "Each unit must be a valid id");
 

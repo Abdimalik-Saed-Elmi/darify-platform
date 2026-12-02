@@ -1,0 +1,21 @@
+route summary of comparator-report-run1.json (verdict PASS)
+routes compared: 16 of 16; requests: 114; coverage.unplanned=[] coverage.foreign=[]
+money-tagged differences: 0; money.comparedExactly=true money.epsilonUsed=false
+requests answering 5xx on either side: 0; status disagreements: 0
+
+/api/v1/admin/maintenance-requests                           requests=  9 statuses(mongo/postgres)={"200/200":8,"404/404":1} declared-differences=0  ON DATA; identical
+/api/v1/admin/maintenance-requests/:maintenanceId            requests=  5 statuses(mongo/postgres)={"200/200":4,"404/404":1} declared-differences=0  ON DATA; identical
+/api/v1/admin/maintenance-requests/:maintenanceId/costs      requests=  5 statuses(mongo/postgres)={"200/200":4,"404/404":1} declared-differences=0  ON DATA for 1 of 4 requests (1 InventoryUsage + 1 StockBatchDraw + 1 Expense); 3 requests have no supplies or expenses (empty arrays, zero summary); identical; 200=200 as PR #16 ruled
+/api/v1/admin/supplier-accounts                              requests=  2 statuses(mongo/postgres)={"200/200":2} declared-differences=2  ON DATA; 1 declared class (order, text collation), 2 members; totals compared exactly after the sort
+/api/v1/admin/supplier-accounts/:supplierId                  requests=  6 statuses(mongo/postgres)={"200/200":5,"404/404":1} declared-differences=2  ON DATA (bulk bills, payments, ledger, utilities); 0 SupplierBill/SupplierPayment rows so that arm is empty; 1 declared class (order, ticket-58 ties), 2 members
+/api/v1/admin/suppliers                                      requests=  3 statuses(mongo/postgres)={"200/200":3} declared-differences=2  ON DATA; 1 declared class (order, text collation), 2 members
+/api/v1/admin/reservations                                   requests=  3 statuses(mongo/postgres)={"200/200":3} declared-differences=0  EMPTY PREMISE (0 Reservation rows): [] = [] compared; differences predicted, not measured
+/api/v1/admin/reservations/:reservationId                    requests=  1 statuses(mongo/postgres)={"404/404":1} declared-differences=0  EMPTY PREMISE (0 Reservation rows): only the not-found answer compared; differences predicted, not measured
+/api/v1/admin/pm/buildings/:buildingId/attachments           requests=  5 statuses(mongo/postgres)={"200/200":4,"404/404":1} declared-differences=0  ON DATA for 2 of 4 buildings (1 period each); 2 compare periods=[]; identical AFTER the validator repair (was 200 vs 404)
+/api/v1/manager/maintenance-requests                         requests= 10 statuses(mongo/postgres)={"200/200":5,"403/403":5} declared-differences=0  ON DATA; identical (5 in-scope 200s, 5 out-of-scope 403s)
+/api/v1/manager/maintenance-requests/:maintenanceId          requests= 10 statuses(mongo/postgres)={"200/200":4,"403/403":4,"404/404":2} declared-differences=0  ON DATA; identical
+/api/v1/manager/maintenance-requests/:maintenanceId/costs    requests=  8 statuses(mongo/postgres)={"200/200":4,"403/403":4} declared-differences=0  ON DATA for the one costed request; identical
+/api/v1/manager/suppliers                                    requests=  2 statuses(mongo/postgres)={"200/200":2} declared-differences=2  ON DATA; 1 declared class (order, text collation), 2 members
+/api/v1/tenant/maintenance-requests                          requests=  3 statuses(mongo/postgres)={"200/200":3} declared-differences=0  PARTIAL PREMISE: no MaintenanceRequest was reported by a TENANT (all 4 by the ADMIN login), so all 3 tenants compare [] = []; differences predicted, not measured
+/api/v1/property-owner/maintenance-requests                  requests=  7 statuses(mongo/postgres)={"200/200":7} declared-differences=0  ON DATA for 2 of 7 owners (3 requests visible); 5 owners compare []; identical
+/api/v1/property-owner/maintenance-requests/:maintenanceId   requests= 35 statuses(mongo/postgres)={"404/404":32,"200/200":3} declared-differences=0  ON DATA (3 visible 200s, 32 refusals/not-found 404s); identical
