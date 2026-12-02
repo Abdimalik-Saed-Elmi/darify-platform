@@ -98,7 +98,7 @@ After the control, the file was restored and its hash matches HEAD (`control-unp
 
 ## 5. Excluded: 7 sites with no rows to measure
 
-These columns hold 0 rows in `sukaan_b23_test`, so nothing can be planted and the measurement can only answer NOT-OBSERVED. The sites stay inline and are filed as a follow-up issue:
+These columns hold 0 rows in `sukaan_b23_test`, so nothing can be planted and the measurement can only answer NOT-OBSERVED. The sites stay inline and are filed as **issue #40**:
 
 | Site | Column(s) |
 |---|---|
