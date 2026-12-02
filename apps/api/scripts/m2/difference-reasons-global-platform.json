@@ -1,0 +1,17 @@
+{
+  "note": "M2 lane `m2-global-platform` (ticket 49): the reasons, written BY HAND, one per cause. Read by scripts/m2/declare-differences.mjs (M2_REASONS).",
+  "rules": [
+    {
+      "name": "objectid-regex-refuses-a-postgresql-id-ticket-54",
+      "route": "/api/v1/global/entitlements/companies/:companyId",
+      "pointers": ["/(http status)", "/data", "/error", "/success"],
+      "reason": "UNREACHED - THE ROUTE IS NOT IN THE COVERED UNION. getCompanyEntitlements validates :companyId with z.string().regex(/^[0-9a-f]{24}$/i) (areas/platform/entitlements/entitlement.controller.ts:20, :50), a MongoDB ObjectId shape. A PostgreSQL id is a 25-character cuid, so for the fixture's one real Company the PostgreSQL side answers 400 {success:false, error:\"companyId must be an id\"} where MongoDB answers 200 with the company's modules and change log. The four members are that one request's status, success flag, the data MongoDB returns and the error PostgreSQL returns. This is exactly ticket 54's class (the ObjectId-regex sweep) and is left for that ticket: the port is not fixed here, and the declaration exists only so the run's other 24 routes can be judged. The not-found request (000000000000000000000000, which passes the regex on both sides) answers 200/200 identically, which proves nothing about a real company. A declared 200-vs-400 is not coverage. NEEDS A REVIEWER."
+    },
+    {
+      "name": "tied-order-by-has-no-total-order-ticket-58",
+      "route": "/api/v1/property-owner/dashboard",
+      "pointers": ["/data/ownerships/(order)"],
+      "reason": "TIED ORDER BY ROWS - TICKET 58'S CLASS. getPropertyOwnerDashboard orders the owner's Ownerships by { startDate: \"desc\" } (PropertyOwnerController.ts, the ownership.findMany), and all 48 Ownerships tie on startDate within their owner (8 owner groups, 48 rows; measured on m2_glp_mongo). With no total key, each database returns tied rows in whatever order its physical layout gives. Here one owner's request comes back in a different order. ONLY THE ORDER DIFFERS, and that was MEASURED: the sort-array rule (rules-m2-global-platform.ts) sorts both sides by RESOLVED identity (legacy_id) and then compares every Ownership element by element, its unit included (unitNumber, monthlyRent and annualRent, which are MONEY and tagged), and every one is identical. No money is excused by this class. Bounded and pinned by membersSha. Ticket 58 records that tie order can move between from-nothing PostgreSQL builds, so the member count may differ on another build; both runs of this report were on one build. NEEDS A REVIEWER."
+    }
+  ]
+}

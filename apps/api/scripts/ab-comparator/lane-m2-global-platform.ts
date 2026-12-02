@@ -34,12 +34,12 @@ export const m2GlobalPlatform: Lane = {
   name: "m2-global-platform",
   // EXACTLY scripts/m2/model-set-global-platform.txt, in its order: every model loaded is counted on both sides.
   fixtureModels: [
-    "Company",
-    "CompanySettings",
     "SubscriptionFeatureDefinition",
     "SubscriptionPlan",
     "SubscriptionPlanVersion",
     "SubscriptionPlanFeature",
+    "Company",
+    "CompanySettings",
     "User",
     "CompanyMembership",
     "PromoCode",

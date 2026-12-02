@@ -21,12 +21,15 @@
 #   property-owner/dashboard (Ownership -> Unit; MaintenanceRequest; RentalProfile),
 #   tenant/dashboard (Tenant, LeaseTenant, Lease, RentSchedule, FinancialPayment, MaintenanceRequest,
 #     UtilityBill; rent-schedule.service: CompanySettings, Invoice).
-Company
-CompanySettings
+# The plan models load BEFORE Company: Company.currentPlanId is a foreign key to SubscriptionPlan and
+# was nulled when Company loaded first. Company.currentMembershipId closes a cycle with
+# CompanyMembership.companyId and is set by the loader's declared backfill (global-platform-opaque-ids.json).
 SubscriptionFeatureDefinition
 SubscriptionPlan
 SubscriptionPlanVersion
 SubscriptionPlanFeature
+Company
+CompanySettings
 User
 CompanyMembership
 PromoCode

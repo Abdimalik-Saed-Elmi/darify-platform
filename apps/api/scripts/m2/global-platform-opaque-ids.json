@@ -59,5 +59,8 @@
       "parentModel": "Lease",
       "parentColumn": "companyId"
     }
+  },
+  "backfill": {
+    "Company.currentMembershipId": "CompanyMembership"
   }
 }
