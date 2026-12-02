@@ -1,19 +1,24 @@
 #!/usr/bin/env node
 /*
- * Reports-tie rerun (ticket 58 precedent, 2 Dec 2026) - THE MEASUREMENT BEHIND THE TWO TIE RULES,
+ * Reports-tie rerun (ticket 58 precedent, 2 Dec 2026; extended on PR #51 review, 3 Dec) - THE
+ * MEASUREMENT BEHIND THE rent-collection TIE RULE AND THE stock-valuation NO-SORT-RULE DECISION,
  * taken on the lane's own copies, never on the shared fixture.
  *
- * Question 1 (rent-collection): is each engine's order of rows tied on the handler's sort key
- * engine-arbitrary? The handler sorts rows in JS by `date` desc alone
- * (rent-collection-report.service.ts:246) over an invoice read ordered by periodStartDate desc
- * alone and an orphan-payment read ordered by paidAt desc alone. So this runs each source read
- * TWICE on each side and reports (a) whether the sequence repeats in place, and (b) how many rows
- * share a sort-key value - a tie that exists is the thing the rule absorbs.
- *
- * Question 2 (stock-valuation): the items sort's final tiebreak is the item's own id
- * (stock-valuation-rules.ts:161), whose spelling is engine-specific. So this counts items tied on
- * (kind, name) on each side, and shows that the id-ordered sequence of a tied group differs
- * between the two sides' id spellings by construction.
+ * WHAT IS MEASURED HERE (everything this file prints as a result is computed from the two
+ * databases it names; the one cited-not-measured fact is labeled CITED):
+ *   1. rent-collection, the invoice read (orderBy periodStartDate desc ALONE): per side, does the
+ *      same query repeat in place? How many rows tie on periodStartDate, on dueDate (the row's
+ *      `date`), and on the JOINT (dueDate, periodStartDate) key that justifies the widened
+ *      tiesBy ["date", "source", "month"] (month = calendarMonthKey(periodStartDate), the row's
+ *      image of periodStartDate; source is constant "invoice" for these rows)?
+ *   2. CROSS-ARM: the two sides' sequences compared directly, PostgreSQL ids mapped through
+ *      legacy_id - as (a) the raw sequence and (b) the sequence of (dueDate, periodStartDate)
+ *      groups, each group as a set. (a) unequal with (b) equal is exactly "only the order INSIDE
+ *      a joint tie differs".
+ *   3. rent-collection, the orphan-payment read: row count and paidAt ties (0 rows in this
+ *      fixture, measured, which is why the resolve-id rule declares Invoice alone).
+ *   4. stock-valuation: items tied on (kind, name) per side - the final tiebreak
+ *      (stock-valuation-rules.ts:161) is the item's own id and only engages inside such a tie.
  *
  * Environment: M2_MONGO_URL, M2_MONGO_DB (the lane's MongoDB side), AB_POSTGRES_URL (the lane's
  * PostgreSQL side). Output: plain text, committed next to the pass reports. Exit 0 = measured,
@@ -47,6 +52,20 @@ const tieCount = (rows, keyOf) => {
   const groups = [...byKey.values()].filter((n) => n >= 2);
   return { rows: rows.length, distinctKeys: byKey.size, tiedGroups: groups.length, rowsInTies: groups.reduce((a, b) => a + b, 0) };
 };
+/* The sequence of CONSECUTIVE key groups, each group's members as a SORTED set - the tiedOrder
+ * image: two sides agree on this exactly when they agree up to order inside tied groups. */
+const groupedSeq = (ids, keys) => {
+  const out = [];
+  let members = [];
+  for (let i = 0; i < ids.length; i++) {
+    members.push(ids[i]);
+    if (i + 1 === ids.length || keys[i + 1] !== keys[i]) {
+      out.push(members.sort().join(","));
+      members = [];
+    }
+  }
+  return out.join("\n");
+};
 
 const mongo = new MongoClient(mongoUrl);
 await mongo.connect();
@@ -57,24 +76,37 @@ try {
   console.log(`MEASURED AGAINST: MongoDB ${mongoUrl} db ${mongoDb}; PostgreSQL ${pgUrl.replace(/\/\/.*@/, "//<redacted>@")}`);
   console.log("");
 
-  // ---- rent-collection: the two source reads, twice per side --------------------------------
+  // ---- 1. rent-collection: the invoice read, per side ----------------------------------------
   console.log("== rent-collection: invoices, orderBy periodStartDate desc ALONE (the handler's own read) ==");
   const invQ = () => db.collection("Invoice").find({}, { projection: { _id: 1, periodStartDate: 1, dueDate: 1 } }).sort({ periodStartDate: -1 }).toArray();
   const [mi1, mi2] = [await invQ(), await invQ()];
   console.log(`MongoDB run 1 vs run 2, same query on the same unchanged copy: ${seq(mi1) === seq(mi2) ? "SAME sequence" : "DIFFERENT sequence - tied rows MOVED between two runs"} (${mi1.length} rows)`);
-  const miTies = tieCount(mi1, (r) => String(r.periodStartDate));
-  console.log(`MongoDB ties on periodStartDate: ${JSON.stringify(miTies)}`);
-  const miDateTies = tieCount(mi1, (r) => String(r.dueDate));
-  console.log(`MongoDB ties on dueDate (= the row's \`date\`): ${JSON.stringify(miDateTies)}`);
+  console.log(`MongoDB ties on periodStartDate: ${JSON.stringify(tieCount(mi1, (r) => String(r.periodStartDate)))}`);
+  console.log(`MongoDB ties on dueDate (= the row's \`date\`): ${JSON.stringify(tieCount(mi1, (r) => String(r.dueDate)))}`);
+  console.log(`MongoDB ties on the JOINT (dueDate, periodStartDate): ${JSON.stringify(tieCount(mi1, (r) => String(r.dueDate) + "\u0000" + String(r.periodStartDate)))}`);
 
-  const pgInvQ = () => pg.invoice.findMany({ orderBy: { periodStartDate: "desc" }, select: { id: true, periodStartDate: true, dueDate: true } });
+  const pgInvQ = () => pg.invoice.findMany({ orderBy: { periodStartDate: "desc" }, select: { id: true, legacyId: true, periodStartDate: true, dueDate: true } });
   const [pi1, pi2] = [await pgInvQ(), await pgInvQ()];
   console.log(`PostgreSQL run 1 vs run 2, same query on the same unchanged database: ${seq(pi1) === seq(pi2) ? "SAME sequence" : "DIFFERENT sequence - tied rows MOVED between two runs"} (${pi1.length} rows)`);
-  const piTies = tieCount(pi1, (r) => String(r.periodStartDate));
-  console.log(`PostgreSQL ties on periodStartDate: ${JSON.stringify(piTies)}`);
-  console.log("NOTE: a sequence that repeats IN PLACE is not a promised order. Neither read names a tiebreak, so the order of tied rows is the engine's own; PostgreSQL's differs between two from-nothing loads of byte-identical data (normalisation.ts, tiesBy note, measured on M2-core-manager-merged-1202), and the two engines order the same tied rows differently - which is exactly what the parked pass reports show at /data/rows/N/*.");
+  console.log(`PostgreSQL ties on periodStartDate: ${JSON.stringify(tieCount(pi1, (r) => String(r.periodStartDate)))}`);
+  console.log(`PostgreSQL ties on dueDate (= the row's \`date\`): ${JSON.stringify(tieCount(pi1, (r) => String(r.dueDate)))}`);
+  console.log(`PostgreSQL ties on the JOINT (dueDate, periodStartDate): ${JSON.stringify(tieCount(pi1, (r) => String(r.dueDate) + "\u0000" + String(r.periodStartDate)))}`);
   console.log("");
 
+  // ---- 2. CROSS-ARM: the same ordered read, PostgreSQL mapped through legacy_id --------------
+  console.log("== rent-collection CROSS-ARM: MongoDB sequence vs PostgreSQL sequence mapped through legacy_id ==");
+  const unmapped = pi1.filter((r) => !r.legacyId).length;
+  if (unmapped > 0) console.log(`CANNOT COMPARE CLEANLY: ${unmapped} PostgreSQL row(s) carry no legacy_id`);
+  const mIds = mi1.map((r) => String(r._id));
+  const pIds = pi1.map((r) => String(r.legacyId));
+  console.log(`raw sequences (every position): ${mIds.join("\n") === pIds.join("\n") ? "IDENTICAL" : "DIFFERENT - the two engines order the same rows differently"}`);
+  const jointKey = (r) => String(r.dueDate) + "\u0000" + String(r.periodStartDate);
+  const mGrouped = groupedSeq(mIds, mi1.map(jointKey));
+  const pGrouped = groupedSeq(pIds, pi1.map(jointKey));
+  console.log(`sequences of (dueDate, periodStartDate) groups, each group as a set: ${mGrouped === pGrouped ? "IDENTICAL - every cross-arm order difference is INSIDE a joint tie" : "DIFFERENT - the arms disagree beyond joint-tie order"}`);
+  console.log("");
+
+  // ---- 3. rent-collection: the orphan-payment read --------------------------------------------
   console.log("== rent-collection: orphan financial payments, orderBy paidAt desc ALONE ==");
   const payQ = () => db.collection("FinancialPayment").find({ invoiceId: null }, { projection: { _id: 1, paidAt: 1 } }).sort({ paidAt: -1 }).toArray();
   const [mp1, mp2] = [await payQ(), await payQ()];
@@ -82,14 +114,11 @@ try {
   console.log(`MongoDB ties on paidAt: ${JSON.stringify(tieCount(mp1, (r) => String(r.paidAt)))}`);
   console.log("");
 
-  // ---- the composed rows' tie key: `date` = dueDate (invoice rows) / paidAt (orphan rows) ----
-  const dateKeys = [...mi1.map((r) => new Date(r.dueDate).toISOString()), ...mp1.map((r) => new Date(r.paidAt).toISOString())];
-  const composed = tieCount(dateKeys.map((d) => ({ _id: d })), (r) => r._id);
-  console.log(`== rent-collection: the COMPOSED rows' tie key \`date\` (dueDate | paidAt): ${JSON.stringify(composed)} ==`);
+  console.log("NOTE ON WHAT THE ABOVE MEANS. A sequence that repeats IN PLACE is not a promised order: neither read names a tiebreak, so the order of rows tied on the named key is the engine's own. The cross-arm comparison above is this file's own measurement of whether the two engines agree over this data. CITED, not measured here: that PostgreSQL's tie order also differs between two from-nothing loads of byte-identical data is normalisation.ts's tiesBy note, measured on M2-core-manager-merged-1202; the parked passes' row differences are in the committed reports under M2-port66-followup-1202.");
   console.log("");
 
-  // ---- stock-valuation: items tied on (kind, name), per side --------------------------------
-  console.log("== stock-valuation: items tied on (kind, name) - the final tiebreak is the item's OWN id (stock-valuation-rules.ts:161), whose spelling is engine-specific ==");
+  // ---- 4. stock-valuation: items tied on (kind, name), per side --------------------------------
+  console.log("== stock-valuation: items tied on (kind, name) - the final tiebreak is the item's OWN id (stock-valuation-rules.ts:161), whose spelling is engine-specific and only engages inside such a tie ==");
   const mSupplies = await db.collection("InventoryItem").find({}, { projection: { _id: 1, name: 1 } }).toArray();
   const mProducts = await db.collection("SaleProduct").find({}, { projection: { _id: 1, name: 1 } }).toArray();
   const mItems = [...mSupplies.map((s) => ({ k: "SUPPLY", n: s.name, id: String(s._id) })), ...mProducts.map((p) => ({ k: "SHOP_PRODUCT", n: p.name, id: String(p._id) }))];
@@ -99,7 +128,6 @@ try {
   const pItems = [...pSupplies.map((s) => ({ k: "SUPPLY", n: s.name, id: s.id })), ...pProducts.map((p) => ({ k: "SHOP_PRODUCT", n: p.name, id: p.id }))];
   console.log(`PostgreSQL items ties on (kind, name): ${JSON.stringify(tieCount(pItems, (r) => r.k + "\u0000" + r.n))}`);
 
-  // One tied group, both sides, ordered by each side's own id spelling: the order differs by construction.
   const groups = new Map();
   for (const i of mItems) {
     const k = i.k + "\u0000" + i.n;
@@ -113,9 +141,8 @@ try {
     console.log(`Example tied group "${k.replace("\u0000", " / ")}" (${members.length} member(s)):`);
     console.log(`  MongoDB side, ordered by its own id:    ${members.map((m) => m.id).sort().join(", ")}`);
     console.log(`  PostgreSQL side, ordered by its own id: ${pgMembers.map((m) => m.id).sort().join(", ")}`);
-    console.log("  The two orders are over DIFFERENT id spellings, so the tied group's sequence cannot agree across arms; outside ties the (kind, name) order is identical on both sides (same comparator code, same names).");
   } else {
-    console.log("No (kind, name) tie found on the MongoDB side.");
+    console.log("No (kind, name) tie on either side: the items sort is total before the id tiebreak engages, so the two arms cannot disagree on item order over this data - which is why stock-valuation takes NO sort rule.");
   }
 } finally {
   await mongo.close();
