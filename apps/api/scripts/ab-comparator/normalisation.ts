@@ -67,8 +67,18 @@ export type NormalisationRule =
    * would sort it away in silence. So the combination is unrepresentable in the type below AND refused
    * at load by assertNormalisationRules (run.ts calls it before anything is fetched).
    */
-  | { kind: "sort-array"; route: string; pointer: string; by: string; reason: string; reportOrder?: true; byValue?: undefined }
-  | { kind: "sort-array"; route: string; pointer: string; by: string; reason: string; reportOrder: true; byValue: true }
+  /*
+   * Ticket 58 added `tiesBy`: the ORDER BY keys the handler sorts this array by (field paths of each
+   * element, dotted for a nested field). The order is still reported, but a RUN of consecutive
+   * elements whose `tiesBy` values are all equal is a TIED GROUP and is compared AS A SET: the handler
+   * never asked for an order inside it, and PostgreSQL breaks the tie by physical row layout, which
+   * differs between two from-nothing loads of byte-identical data (M2-core-manager-merged-1202). It
+   * fixes the MEASUREMENT; the product is untouched. See tiedOrder below for what keeps it honest.
+   * `tiesBy` requires `reportOrder` (it refines an order that is reported; without one there is no
+   * order to refine) - the type says so and assertNormalisationRules refuses it at load.
+   */
+  | { kind: "sort-array"; route: string; pointer: string; by: string; reason: string; reportOrder?: undefined; byValue?: undefined; tiesBy?: undefined }
+  | { kind: "sort-array"; route: string; pointer: string; by: string; reason: string; reportOrder: true; byValue?: true; tiesBy?: readonly string[] }
   | { kind: "ordered-array"; route: string; pointer: string; reason: string }
   /*
    * `mask-volatile` (m2-accounting, 25 Nov 2026): the value at this pointer is REPLACED ON BOTH
@@ -271,4 +281,70 @@ export function assertNormalisationRules(rules: readonly NormalisationRule[]): v
       `a sort-array rule with byValue must also set reportOrder: true, or it sorts an explicit (enum) order away in silence - ` +
         bad.map((r) => `${r.route} ${(r as { pointer: string }).pointer}`).join("; "),
     );
+  // Ticket 58: tiesBy refines a REPORTED order, so it needs reportOrder, and it must name a key.
+  const badTies = rules.filter((r) => {
+    const x = r as { kind: string; tiesBy?: unknown; reportOrder?: unknown };
+    if (x.kind !== "sort-array" || x.tiesBy === undefined) return false;
+    return x.reportOrder !== true || !Array.isArray(x.tiesBy) || x.tiesBy.length === 0 || !x.tiesBy.every((k) => typeof k === "string" && k.length > 0);
+  });
+  if (badTies.length)
+    throw new Error(
+      `a sort-array rule with tiesBy must set reportOrder: true and name at least one ORDER BY key - ` +
+        badTies.map((r) => `${r.route} ${(r as { pointer: string }).pointer}`).join("; "),
+    );
+}
+
+/**
+ * TICKET 58: AN ARRAY'S ORDER WITH ITS TIED GROUPS COMPARED AS SETS.
+ *
+ * `identities` is each element's RESOLVED identity (the caller resolves PostgreSQL ids through
+ * legacy_id, exactly as the sort does), `elements` the elements themselves, `tiesBy` the handler's
+ * ORDER BY keys. A run of CONSECUTIVE elements whose tiesBy values are all equal is one tied group;
+ * its identities are sorted and written `{a|b|c}`, a single element is written bare. Two sides whose
+ * canonical sequences are equal agree on every order the handler asked for.
+ *
+ * WHAT KEEPS IT HONEST:
+ *   - only CONSECUTIVE equal keys group, on each side by its OWN values, so an ORDER BY that sorts
+ *     the keys themselves differently (NULLs, collation, an enum) still differs - those are tickets
+ *     63, 64 and 57, and set semantics must never absorb them;
+ *   - group boundaries are in the output, so the same identities grouped differently still differ;
+ *   - the tiesBy values are ALSO compared member-for-member by the caller, as every field is, so a
+ *     wrong key value is a difference of its own;
+ *   - an element missing a tiesBy field is returned in `missing` and the caller reports it, because
+ *     an absent key would silently merge groups;
+ *   - `tiedGroups` counts groups of two or more, and the caller marks the declaration USED only when
+ *     it absorbed at least one, so a tiesBy on a key that never ties is a stale rule and fails the run.
+ */
+export function tiedOrder(
+  elements: readonly unknown[],
+  identities: readonly string[],
+  tiesBy: readonly string[],
+): { order: string[]; tiedGroups: number; missing: number[] } {
+  const valueAt = (el: unknown, path: string): { ok: boolean; v: unknown } => {
+    let cur: unknown = el;
+    for (const part of path.split(".")) {
+      if (!cur || typeof cur !== "object" || !(part in (cur as Record<string, unknown>))) return { ok: false, v: undefined };
+      cur = (cur as Record<string, unknown>)[part];
+    }
+    return { ok: true, v: cur };
+  };
+  const missing: number[] = [];
+  const keys = elements.map((el, i) => {
+    const vs = tiesBy.map((p) => valueAt(el, p));
+    if (vs.some((x) => !x.ok)) missing.push(i);
+    return JSON.stringify(vs.map((x) => (x.ok ? x.v : "(absent)")));
+  });
+  const order: string[] = [];
+  let tiedGroups = 0;
+  for (let i = 0; i < elements.length; ) {
+    let j = i + 1;
+    while (j < elements.length && keys[j] === keys[i]) j++;
+    if (j - i === 1) order.push(identities[i]);
+    else {
+      tiedGroups++;
+      order.push(`{${identities.slice(i, j).slice().sort((a, b) => a.localeCompare(b)).join("|")}}`);
+    }
+    i = j;
+  }
+  return { order, tiedGroups, missing };
 }

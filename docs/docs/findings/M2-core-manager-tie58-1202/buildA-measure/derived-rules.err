@@ -1,0 +1,3 @@
+2 resolve-id rule(s); 2 (route, pointer) group(s) are NOT id spellings and stay differences:
+  /api/v1/manager/units/:unitId/assignment /data/invoices/(ties)  (30, an element lacks a declared tiesBy field (createdAt), so its tied group cannot be established)
+  /api/v1/manager/units /data/(order)  (1, ARRAY ORDER, by resolved identity)

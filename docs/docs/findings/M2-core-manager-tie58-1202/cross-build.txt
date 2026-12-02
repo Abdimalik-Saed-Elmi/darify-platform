@@ -1,0 +1,8 @@
+stable: both runs verdict=PASS, 400 comparisons each, 1 difference(s) identical by key and content sha, every request's URLs and statuses identical
+cross buildA/compare1 vs buildB/compare1: exit 0
+stable: both runs verdict=PASS, 400 comparisons each, 1 difference(s) identical by key and content sha, every request's URLs and statuses identical
+cross buildA/compare2 vs buildB/compare2: exit 0
+stable: both runs verdict=PASS, 400 comparisons each, 1 difference(s) identical by key and content sha, every request's URLs and statuses identical
+cross buildA/compare1 vs buildB/compare2: exit 0
+measure1: build A and build B byte-identical (sorted, cmp exit 0)
+measure2: build A and build B byte-identical (sorted, cmp exit 0)

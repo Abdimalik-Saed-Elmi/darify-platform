@@ -1,0 +1,2 @@
+  { kind: "resolve-id", route: "/api/v1/manager/units-of-measure", pointer: "/data/[]/companyId", model: "Company", reason: "20 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Company row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/units-of-measure", pointer: "/data/[]/id", model: "UnitOfMeasure", reason: "20 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UnitOfMeasure row the MongoDB side names." },

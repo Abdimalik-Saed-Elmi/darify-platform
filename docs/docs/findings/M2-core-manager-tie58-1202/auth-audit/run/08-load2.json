@@ -1,0 +1,79 @@
+{
+  "source": {
+    "mongoUrl": "mongodb://127.0.0.1:27433/m2_aud_src?replicaSet=m2tie58aud",
+    "database": "m2_aud_src",
+    "takenAt": "2026-12-02T10:46:14.457Z"
+  },
+  "mongoSide": {
+    "database": "m2_aud_mongo",
+    "counts": {
+      "Company": 1,
+      "User": 14,
+      "Person": 8,
+      "UnitType": 4,
+      "Building": 4,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "Entitlement": 3,
+      "EntitlementChange": 5,
+      "UserModuleAccess": 0,
+      "AuditLog": 60,
+      "UserInvitation": 0,
+      "ReservationLink": 1
+    }
+  },
+  "postgresSide": {
+    "database": "m2_tie58aud_pg",
+    "counts": {
+      "Company": 1,
+      "User": 14,
+      "Person": 8,
+      "UnitType": 4,
+      "Building": 4,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "Entitlement": 3,
+      "EntitlementChange": 5,
+      "UserModuleAccess": 0,
+      "AuditLog": 60,
+      "UserInvitation": 0,
+      "ReservationLink": 1
+    }
+  },
+  "nulledForeignKeys": [
+    {
+      "model": "Building",
+      "field": "addressId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    },
+    {
+      "model": "Building",
+      "field": "propertyId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    },
+    {
+      "model": "Company",
+      "field": "currentMembershipId",
+      "targetModel": "CompanyMembership",
+      "rows": 1
+    },
+    {
+      "model": "Company",
+      "field": "currentPlanId",
+      "targetModel": "SubscriptionPlan",
+      "rows": 1
+    },
+    {
+      "model": "Unit",
+      "field": "propertyId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 6
+    }
+  ],
+  "idMapSha256": "f31d2f50541eb615de8f630a208fea15175852a67e4b7c806b7e1be477b1459b",
+  "idMapRows": 151,
+  "embeddedIds": [],
+  "polymorphicIds": []
+}

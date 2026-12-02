@@ -1,0 +1,435 @@
+left  (MongoDB side):    http://127.0.0.1:4931  provider=mongodb database=m2_tie58a_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4932  provider=postgresql database=m2_tie58a_pg server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 60 registrations on each side, 27 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 UtilityCompany=3 User=14 UnitType=4 Building=4 Facility=0 Unit=48 StaffAssignment=3 Ownership=48 Tenant=32 Lease=33 LeaseTenant=33 RentSchedule=397 MaintenanceRequest=4 Document=3 Account=4 PaymentMethod=3 Invoice=93 FinancialPayment=90 OwnerLedgerTransaction=178 UnitFeeSettings=41 UnitOfMeasure=10 UtilityCustomer=0 UtilityBill=0 PmBuildingAttachment=2 RentalUnit=22 (equal on both sides)
+
+lane: m2-core-manager, 400 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 27
+  read routes a request plan reached:              27
+  (reached by more than one plan, reported not hidden) /api/v1/manager/buildings (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/buildings/:buildingId (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/buildings/:buildingId/location (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/buildings/:buildingId/maintenance-requests (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/buildings/:buildingId/report (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/buildings/:buildingId/units (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/buildings/:buildingId/units/:unitId (42 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/owners (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/owners/:ownerId (14 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/owners/:ownerId/ledger (14 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/owners/:ownerId/summary (14 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/owners/:ownerId/units (14 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/units (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/units-of-measure (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/units/:unitId (42 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/units/:unitId/assignment (42 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/units/:unitId/fee-settings (42 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/units/:unitId/leases (42 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/units/:unitId/ownerships (42 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/property-owner/units (7 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/property-owner/units/:unitId (48 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/utility/units/:unitId/billing-context (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/utility/units/:unitId/pending-bills (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/utility/units/:unitId/statement-reminder-context (2 plans)
+
+400 comparisons, 71 difference(s), reported by name and content:
+
+  GET /api/v1/manager/units | manager hassan.manager@hamarhomes.test: his units | /data/(order)
+      left  (MongoDB):    ["6afd5936cb73743928a01e31","6afd5936cb73743928a01e38","6afd5936cb73743928a01e3e","6afd5937cb73743928a01e44","6afd5937cb73743928a01e4a","6afd5937cb73743928a01e50","6afd5937cb73743928a01e56","6afd5937cb73743928a01e5c","6afd5937cb73743928a01e62","6afd5937cb73743928a01e68","6afd5937cb73743928a01e6e","6afd5937cb73743928a01e74","6afd5937cb73743928a01e7a","6afd5937cb73743928a01e81","6afd5937cb73743928a0
+      right (PostgreSQL): ["6afd5938cb73743928a01ed6","6afd5938cb73743928a01edc","6afd5939cb73743928a01ee2","6afd5939cb73743928a01ee8","6afd5939cb73743928a01eee","6afd5939cb73743928a01ef4","6afd5939cb73743928a01efa","6afd5939cb73743928a01f01","6afd5939cb73743928a01f07","6afd5939cb73743928a01f0d","6afd5939cb73743928a01f13","6afd5939cb73743928a01f19","6afd598fcb73743928a02bad","6afd598fcb73743928a02bb3","6afd5936cb73743928a0
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/0/companyId
+      left  (MongoDB):    "6afd5935cb73743928a01de2"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/0/id
+      left  (MongoDB):    "6afd5939cb73743928a01f32"
+      right (PostgreSQL): "ckvsk5xv8ps6q0nzwmfo7rc9d"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/1/companyId
+      left  (MongoDB):    "6afd5935cb73743928a01de2"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/1/id
+      left  (MongoDB):    "6afd5939cb73743928a01f33"
+      right (PostgreSQL): "cekox0qc7qgmougw8b3q0m0dg"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/2/companyId
+      left  (MongoDB):    "6afd5935cb73743928a01de2"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/2/id
+      left  (MongoDB):    "6afd5939cb73743928a01f34"
+      right (PostgreSQL): "cvr8n1ye3soyq2o4qw3v5r2ju"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/3/companyId
+      left  (MongoDB):    "6afd5935cb73743928a01de2"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/3/id
+      left  (MongoDB):    "6afd5939cb73743928a01f35"
+      right (PostgreSQL): "cf8jrag23iqzsh3q355k4kq22"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/4/companyId
+      left  (MongoDB):    "6afd5935cb73743928a01de2"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/4/id
+      left  (MongoDB):    "6afd5939cb73743928a01f36"
+      right (PostgreSQL): "cwlqmzienik4akn31zsv5hdpy"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/5/companyId
+      left  (MongoDB):    "6afd5935cb73743928a01de2"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/5/id
+      left  (MongoDB):    "6afd5939cb73743928a01f37"
+      right (PostgreSQL): "caodhvxn4e5grs6daqim6reij"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/6/companyId
+      left  (MongoDB):    "6afd5935cb73743928a01de2"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/6/id
+      left  (MongoDB):    "6afd5939cb73743928a01f38"
+      right (PostgreSQL): "coj6n6ule6gjz8coc7v971e7f"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/7/companyId
+      left  (MongoDB):    "6afd5935cb73743928a01de2"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/7/id
+      left  (MongoDB):    "6afd5939cb73743928a01f39"
+      right (PostgreSQL): "cnd77fr5btn04wivfrytlf1be"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/8/companyId
+      left  (MongoDB):    "6afd5935cb73743928a01de2"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/8/id
+      left  (MongoDB):    "6afd5939cb73743928a01f3a"
+      right (PostgreSQL): "cjuc49d4c0dd0ee3foa1foq8u"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/9/companyId
+      left  (MongoDB):    "6afd5935cb73743928a01de2"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/9/id
+      left  (MongoDB):    "6afd5939cb73743928a01f3b"
+      right (PostgreSQL): "c03ltqrbihhrj5pkgc4ouslqu"
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 101 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1,2]
+      right (PostgreSQL): [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 102 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1,2]
+      right (PostgreSQL): [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 103 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1,2]
+      right (PostgreSQL): [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 104 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1,2]
+      right (PostgreSQL): [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 201 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1,2]
+      right (PostgreSQL): [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 202 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1,2]
+      right (PostgreSQL): [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 203 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1,2]
+      right (PostgreSQL): [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 204 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1,2]
+      right (PostgreSQL): [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 301 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1,2]
+      right (PostgreSQL): [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 302 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1,2]
+      right (PostgreSQL): [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 303 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1]
+      right (PostgreSQL): [0,1]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 401 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1,2]
+      right (PostgreSQL): [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 402 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1,2]
+      right (PostgreSQL): [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 403 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1,2]
+      right (PostgreSQL): [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 101 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1,2]
+      right (PostgreSQL): [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 102 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1,2]
+      right (PostgreSQL): [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 103 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1,2]
+      right (PostgreSQL): [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 104 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1,2]
+      right (PostgreSQL): [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 201 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1,2]
+      right (PostgreSQL): [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 202 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1]
+      right (PostgreSQL): [0,1]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 301 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1,2]
+      right (PostgreSQL): [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 302 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1,2]
+      right (PostgreSQL): [0,1,2]
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/0/companyId
+      left  (MongoDB):    "6afd5935cb73743928a01de2"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/0/id
+      left  (MongoDB):    "6afd5939cb73743928a01f32"
+      right (PostgreSQL): "ckvsk5xv8ps6q0nzwmfo7rc9d"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/1/companyId
+      left  (MongoDB):    "6afd5935cb73743928a01de2"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/1/id
+      left  (MongoDB):    "6afd5939cb73743928a01f33"
+      right (PostgreSQL): "cekox0qc7qgmougw8b3q0m0dg"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/2/companyId
+      left  (MongoDB):    "6afd5935cb73743928a01de2"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/2/id
+      left  (MongoDB):    "6afd5939cb73743928a01f34"
+      right (PostgreSQL): "cvr8n1ye3soyq2o4qw3v5r2ju"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/3/companyId
+      left  (MongoDB):    "6afd5935cb73743928a01de2"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/3/id
+      left  (MongoDB):    "6afd5939cb73743928a01f35"
+      right (PostgreSQL): "cf8jrag23iqzsh3q355k4kq22"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/4/companyId
+      left  (MongoDB):    "6afd5935cb73743928a01de2"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/4/id
+      left  (MongoDB):    "6afd5939cb73743928a01f36"
+      right (PostgreSQL): "cwlqmzienik4akn31zsv5hdpy"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/5/companyId
+      left  (MongoDB):    "6afd5935cb73743928a01de2"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/5/id
+      left  (MongoDB):    "6afd5939cb73743928a01f37"
+      right (PostgreSQL): "caodhvxn4e5grs6daqim6reij"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/6/companyId
+      left  (MongoDB):    "6afd5935cb73743928a01de2"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/6/id
+      left  (MongoDB):    "6afd5939cb73743928a01f38"
+      right (PostgreSQL): "coj6n6ule6gjz8coc7v971e7f"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/7/companyId
+      left  (MongoDB):    "6afd5935cb73743928a01de2"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/7/id
+      left  (MongoDB):    "6afd5939cb73743928a01f39"
+      right (PostgreSQL): "cnd77fr5btn04wivfrytlf1be"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/8/companyId
+      left  (MongoDB):    "6afd5935cb73743928a01de2"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/8/id
+      left  (MongoDB):    "6afd5939cb73743928a01f3a"
+      right (PostgreSQL): "cjuc49d4c0dd0ee3foa1foq8u"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/9/companyId
+      left  (MongoDB):    "6afd5935cb73743928a01de2"
+      right (PostgreSQL): "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/9/id
+      left  (MongoDB):    "6afd5939cb73743928a01f3b"
+      right (PostgreSQL): "c03ltqrbihhrj5pkgc4ouslqu"
+  GET /api/v1/manager/units/:unitId/assignment | manager sahra.manager@hamarhomes.test: assignment of unit 101 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1,2]
+      right (PostgreSQL): [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager sahra.manager@hamarhomes.test: assignment of unit 102 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1,2]
+      right (PostgreSQL): [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager sahra.manager@hamarhomes.test: assignment of unit 103 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1,2]
+      right (PostgreSQL): [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager sahra.manager@hamarhomes.test: assignment of unit 201 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1]
+      right (PostgreSQL): [0,1]
+  GET /api/v1/manager/units/:unitId/assignment | manager sahra.manager@hamarhomes.test: assignment of unit 202 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1]
+      right (PostgreSQL): [0,1]
+  GET /api/v1/manager/units/:unitId/assignment | manager sahra.manager@hamarhomes.test: assignment of unit 203 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1,2]
+      right (PostgreSQL): [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager sahra.manager@hamarhomes.test: assignment of unit G01 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1,2]
+      right (PostgreSQL): [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager sahra.manager@hamarhomes.test: assignment of unit G02 | /data/invoices/(ties)
+      left  (MongoDB):    [0,1,2]
+      right (PostgreSQL): [0,1,2]
+
+expected to differ: 0, from C:\dev\m2-tie-wt\apps\api\scripts\m2\expected-differences-core-manager.json
+  CLASS CLAIMS NOTHING  GET /api/v1/manager/buildings/:buildingId/location /(http status) (pattern GET /api/v1/manager/buildings/:buildingId/location | * | /(http status)) - `GET /manager/buildings/:buildingId/location` answers 200 on MongoDB and 404 BUILDING_NOT_FOUND on PostgreSQL FOR EVERY BUILDING - and the building exists on both sides. THE CAUSE IS APPLICATION CODE THAT VALIDATES AN ID AGAINST THE SHAPE OF AN ObjectId: src/controller/admin/building/BuildingController.ts, getBuildingLocation, `if (typeof buildingId !== "string" || !OBJECT_ID.test(buildingId)) return res.status(404)...`, where OBJECT_ID is /^[0-9a-f]{24}$/i. The derived 25-character id fails that test, so the route refuses the id before it ever reads the database. THIS IS M1c's FINDING REACHED THROUGH A SECOND ROUTER: M1c found it at /api/v1/admin/buildings/:buildingId/location; the same handler is mounted at /api/v1/manager/buildings/:buildingId/location, so one unfixed check breaks the route in every portal that mounts it, which is the part worth the owner's attention. M1c measured 22 such patterns in 21 non-test files under apps/api/src, three of them Zod schemas that reject a non-ObjectId with a 400 rather than a 404. A PORT BLOCKER, not a schema or data problem. Declared rather than worked around, because a comparator that normalised a 404 into a 200 would hide it. Both sides' answers are pinned by content, so the day the PostgreSQL side starts working this class fails and the declaration comes out by hand. NEEDS A REVIEWER.
+  CLASS CLAIMS NOTHING  GET /api/v1/manager/buildings/:buildingId/location /code (pattern GET /api/v1/manager/buildings/:buildingId/location | * | /code) - `GET /manager/buildings/:buildingId/location` answers 200 on MongoDB and 404 BUILDING_NOT_FOUND on PostgreSQL FOR EVERY BUILDING - and the building exists on both sides. THE CAUSE IS APPLICATION CODE THAT VALIDATES AN ID AGAINST THE SHAPE OF AN ObjectId: src/controller/admin/building/BuildingController.ts, getBuildingLocation, `if (typeof buildingId !== "string" || !OBJECT_ID.test(buildingId)) return res.status(404)...`, where OBJECT_ID is /^[0-9a-f]{24}$/i. The derived 25-character id fails that test, so the route refuses the id before it ever reads the database. THIS IS M1c's FINDING REACHED THROUGH A SECOND ROUTER: M1c found it at /api/v1/admin/buildings/:buildingId/location; the same handler is mounted at /api/v1/manager/buildings/:buildingId/location, so one unfixed check breaks the route in every portal that mounts it, which is the part worth the owner's attention. M1c measured 22 such patterns in 21 non-test files under apps/api/src, three of them Zod schemas that reject a non-ObjectId with a 400 rather than a 404. A PORT BLOCKER, not a schema or data problem. Declared rather than worked around, because a comparator that normalised a 404 into a 200 would hide it. Both sides' answers are pinned by content, so the day the PostgreSQL side starts working this class fails and the declaration comes out by hand. NEEDS A REVIEWER.
+  CLASS CLAIMS NOTHING  GET /api/v1/manager/buildings/:buildingId/location /data (pattern GET /api/v1/manager/buildings/:buildingId/location | * | /data) - `GET /manager/buildings/:buildingId/location` answers 200 on MongoDB and 404 BUILDING_NOT_FOUND on PostgreSQL FOR EVERY BUILDING - and the building exists on both sides. THE CAUSE IS APPLICATION CODE THAT VALIDATES AN ID AGAINST THE SHAPE OF AN ObjectId: src/controller/admin/building/BuildingController.ts, getBuildingLocation, `if (typeof buildingId !== "string" || !OBJECT_ID.test(buildingId)) return res.status(404)...`, where OBJECT_ID is /^[0-9a-f]{24}$/i. The derived 25-character id fails that test, so the route refuses the id before it ever reads the database. THIS IS M1c's FINDING REACHED THROUGH A SECOND ROUTER: M1c found it at /api/v1/admin/buildings/:buildingId/location; the same handler is mounted at /api/v1/manager/buildings/:buildingId/location, so one unfixed check breaks the route in every portal that mounts it, which is the part worth the owner's attention. M1c measured 22 such patterns in 21 non-test files under apps/api/src, three of them Zod schemas that reject a non-ObjectId with a 400 rather than a 404. A PORT BLOCKER, not a schema or data problem. Declared rather than worked around, because a comparator that normalised a 404 into a 200 would hide it. Both sides' answers are pinned by content, so the day the PostgreSQL side starts working this class fails and the declaration comes out by hand. NEEDS A REVIEWER.
+  CLASS CLAIMS NOTHING  GET /api/v1/manager/buildings/:buildingId/location /error (pattern GET /api/v1/manager/buildings/:buildingId/location | * | /error) - `GET /manager/buildings/:buildingId/location` answers 200 on MongoDB and 404 BUILDING_NOT_FOUND on PostgreSQL FOR EVERY BUILDING - and the building exists on both sides. THE CAUSE IS APPLICATION CODE THAT VALIDATES AN ID AGAINST THE SHAPE OF AN ObjectId: src/controller/admin/building/BuildingController.ts, getBuildingLocation, `if (typeof buildingId !== "string" || !OBJECT_ID.test(buildingId)) return res.status(404)...`, where OBJECT_ID is /^[0-9a-f]{24}$/i. The derived 25-character id fails that test, so the route refuses the id before it ever reads the database. THIS IS M1c's FINDING REACHED THROUGH A SECOND ROUTER: M1c found it at /api/v1/admin/buildings/:buildingId/location; the same handler is mounted at /api/v1/manager/buildings/:buildingId/location, so one unfixed check breaks the route in every portal that mounts it, which is the part worth the owner's attention. M1c measured 22 such patterns in 21 non-test files under apps/api/src, three of them Zod schemas that reject a non-ObjectId with a 400 rather than a 404. A PORT BLOCKER, not a schema or data problem. Declared rather than worked around, because a comparator that normalised a 404 into a 200 would hide it. Both sides' answers are pinned by content, so the day the PostgreSQL side starts working this class fails and the declaration comes out by hand. NEEDS A REVIEWER.
+  CLASS CLAIMS NOTHING  GET /api/v1/manager/buildings/:buildingId/location /success (pattern GET /api/v1/manager/buildings/:buildingId/location | * | /success) - `GET /manager/buildings/:buildingId/location` answers 200 on MongoDB and 404 BUILDING_NOT_FOUND on PostgreSQL FOR EVERY BUILDING - and the building exists on both sides. THE CAUSE IS APPLICATION CODE THAT VALIDATES AN ID AGAINST THE SHAPE OF AN ObjectId: src/controller/admin/building/BuildingController.ts, getBuildingLocation, `if (typeof buildingId !== "string" || !OBJECT_ID.test(buildingId)) return res.status(404)...`, where OBJECT_ID is /^[0-9a-f]{24}$/i. The derived 25-character id fails that test, so the route refuses the id before it ever reads the database. THIS IS M1c's FINDING REACHED THROUGH A SECOND ROUTER: M1c found it at /api/v1/admin/buildings/:buildingId/location; the same handler is mounted at /api/v1/manager/buildings/:buildingId/location, so one unfixed check breaks the route in every portal that mounts it, which is the part worth the owner's attention. M1c measured 22 such patterns in 21 non-test files under apps/api/src, three of them Zod schemas that reject a non-ObjectId with a 400 rather than a 404. A PORT BLOCKER, not a schema or data problem. Declared rather than worked around, because a comparator that normalised a 404 into a 200 would hide it. Both sides' answers are pinned by content, so the day the PostgreSQL side starts working this class fails and the declaration comes out by hand. NEEDS A REVIEWER.
+  CLASS CLAIMS NOTHING  GET /api/v1/manager/owners/:ownerId /data/ownerships/(order) (pattern GET /api/v1/manager/owners/:ownerId | * | /data/ownerships/(order)) - A LIST WHOSE ORDER BY DOES NOT TOTALLY ORDER IT COMES BACK IN A DIFFERENT ORDER, because the tie is broken by the database's own row order and the migration wrote the rows in a different one. `listOwnershipsForUnit` and the owner reads order by `{ startDate: 'desc' }` alone (src/controller/admin/unit/OwnershipController.ts:63, OwnerController.ts:45, OwnerProfileController.ts:94); khadija.owner's eight ownerships share start dates, so four of the eight swap places. The members are proved identical by resolved identity; only the order of the tied rows differs. IT IS A WEAKER FINDING THAN THE ORDER-BY-AN-ID ONE and the fix is different: the handler never asked for a total order, so the honest readings are either to add a deterministic tie-break (and accept that the old system's order was arbitrary) or to record that the order of tied rows was never part of the contract. It is declared rather than sorted away because an order a handler asked for is part of the answer ADR-018 freezes, and a reader deserves to be told the two systems disagree here even when the disagreement is between two equally arbitrary orders. NEEDS A REVIEWER.
+  CLASS CLAIMS NOTHING  GET /api/v1/manager/owners/:ownerId/ledger /data/ownerships/(order) (pattern GET /api/v1/manager/owners/:ownerId/ledger | * | /data/ownerships/(order)) - A LIST WHOSE ORDER BY DOES NOT TOTALLY ORDER IT COMES BACK IN A DIFFERENT ORDER, because the tie is broken by the database's own row order and the migration wrote the rows in a different one. `listOwnershipsForUnit` and the owner reads order by `{ startDate: 'desc' }` alone (src/controller/admin/unit/OwnershipController.ts:63, OwnerController.ts:45, OwnerProfileController.ts:94); khadija.owner's eight ownerships share start dates, so four of the eight swap places. The members are proved identical by resolved identity; only the order of the tied rows differs. IT IS A WEAKER FINDING THAN THE ORDER-BY-AN-ID ONE and the fix is different: the handler never asked for a total order, so the honest readings are either to add a deterministic tie-break (and accept that the old system's order was arbitrary) or to record that the order of tied rows was never part of the contract. It is declared rather than sorted away because an order a handler asked for is part of the answer ADR-018 freezes, and a reader deserves to be told the two systems disagree here even when the disagreement is between two equally arbitrary orders. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/manager/units /data/(order): 1 member(s) - A LIST ORDERED BY AN ID COLUMN COMES BACK IN A DIFFERENT ORDER, AND ADR-018 FREEZES THE BODY THE ORDER IS PART OF. THIS IS THE SHARPEST FINDING OF THESE EIGHT GROUPS. `listCompanyUnits` orders by `[{ buildingId: 'asc' }, { floorNumber: 'asc' }, { unitNumber: 'asc' }]` (src/controller/admin/unit/UnitCompanyController.ts:198) - the FIRST sort key is a foreign key, and the migration mints a new surrogate id for every row, so the sort key itself changes. Measured here: the manager's 30 units come back as the same 30 rows with Hodan Towers first on MongoDB and Waberi Heights first on PostgreSQL, because ObjectId `6afd...e2e` sorts before `6afd...e30` while the derived id `c0sr0zdwihfk8kfe9u4a5f9al` sorts before `ccsdk4irfywguvtb4sv7rt9ro` the other way round. The nested `units` arrays on `GET /manager/buildings` and `GET /manager/buildings/:buildingId` move for the same reason with no `orderBy` at all. WHAT MAKES IT MORE THAN COSMETIC: the same handler takes `skip`/`take` from the query string (UnitCompanyController.ts:199-200), so A PAGED READ RETURNS A DIFFERENT PAGE OF THE SAME LIST - page 1 of 2 is not the same two units on the two sides, and no amount of data migration can make it so. It cannot be fixed by data and it is not a schema fault: the ORDER BY has to stop being an id, or the order change has to be accepted and ADR-018 amended. It is declared rather than sorted away because the comparator sorts these arrays by RESOLVED identity to compare their members, and a sort that hid the order would have turned the finding into silence. The members are proved identical; only the order differs. NEEDS A REVIEWER.
+  CLASS CLAIMS NOTHING  GET /api/v1/manager/units-of-measure /(http status) (pattern GET /api/v1/manager/units-of-measure | * | /(http status)) - A MONGODB-ONLY PRISMA FILTER IN APPLICATION QUERY CODE MAKES A READ ROUTE 500 ON PostgreSQL. `GET /manager/buildings/:buildingId/report` answers 200 on MongoDB and 500 on PostgreSQL for every building (PrismaClientValidationError, `Unknown argument 'isSet'`, from prisma.expense.aggregate() at src/services/report/dashboard-financials.service.ts:137, where the where-clause carries `{ cancelledAt: { isSet: false } }`), and `GET /manager/units-of-measure` answers 200 with ten rows on MongoDB and 500 `Failed to fetch Units of Measure` on PostgreSQL from the same cause in src/services/stock/units-of-measure.service.ts. `isSet` exists only on the MongoDB connector - it asks whether a document has the field at all - and a relational provider has no such notion, so the query is rejected before it runs. THIS IS M1c's FINDING, AND THE UNITS-OF-MEASURE HALF IS NEW: M1c reached `isSet` through one report service; this reaches it through the STOCK service as well, on a route that has nothing to do with reporting, which is the evidence that the 17 live-query files M1c counted are each their own outage rather than one. ALWAYS THE SAME SHAPE - `OR: [{ f: null }, { f: { isSet: false } }]`, meaning 'null or absent' - and on PostgreSQL a column is always present, so the OR collapses to `{ f: null }`: the translation is mechanical and safe, which is the good news. A PORT BLOCKER, ticket 25 onward. Both sides' answers are pinned by content, so the day a 500 becomes a 200 this class fails. NEEDS A REVIEWER.
+  CLASS CLAIMS NOTHING  GET /api/v1/manager/units-of-measure /data (pattern GET /api/v1/manager/units-of-measure | * | /data) - A MONGODB-ONLY PRISMA FILTER IN APPLICATION QUERY CODE MAKES A READ ROUTE 500 ON PostgreSQL. `GET /manager/buildings/:buildingId/report` answers 200 on MongoDB and 500 on PostgreSQL for every building (PrismaClientValidationError, `Unknown argument 'isSet'`, from prisma.expense.aggregate() at src/services/report/dashboard-financials.service.ts:137, where the where-clause carries `{ cancelledAt: { isSet: false } }`), and `GET /manager/units-of-measure` answers 200 with ten rows on MongoDB and 500 `Failed to fetch Units of Measure` on PostgreSQL from the same cause in src/services/stock/units-of-measure.service.ts. `isSet` exists only on the MongoDB connector - it asks whether a document has the field at all - and a relational provider has no such notion, so the query is rejected before it runs. THIS IS M1c's FINDING, AND THE UNITS-OF-MEASURE HALF IS NEW: M1c reached `isSet` through one report service; this reaches it through the STOCK service as well, on a route that has nothing to do with reporting, which is the evidence that the 17 live-query files M1c counted are each their own outage rather than one. ALWAYS THE SAME SHAPE - `OR: [{ f: null }, { f: { isSet: false } }]`, meaning 'null or absent' - and on PostgreSQL a column is always present, so the OR collapses to `{ f: null }`: the translation is mechanical and safe, which is the good news. A PORT BLOCKER, ticket 25 onward. Both sides' answers are pinned by content, so the day a 500 becomes a 200 this class fails. NEEDS A REVIEWER.
+  CLASS CLAIMS NOTHING  GET /api/v1/manager/units-of-measure /error (pattern GET /api/v1/manager/units-of-measure | * | /error) - A MONGODB-ONLY PRISMA FILTER IN APPLICATION QUERY CODE MAKES A READ ROUTE 500 ON PostgreSQL. `GET /manager/buildings/:buildingId/report` answers 200 on MongoDB and 500 on PostgreSQL for every building (PrismaClientValidationError, `Unknown argument 'isSet'`, from prisma.expense.aggregate() at src/services/report/dashboard-financials.service.ts:137, where the where-clause carries `{ cancelledAt: { isSet: false } }`), and `GET /manager/units-of-measure` answers 200 with ten rows on MongoDB and 500 `Failed to fetch Units of Measure` on PostgreSQL from the same cause in src/services/stock/units-of-measure.service.ts. `isSet` exists only on the MongoDB connector - it asks whether a document has the field at all - and a relational provider has no such notion, so the query is rejected before it runs. THIS IS M1c's FINDING, AND THE UNITS-OF-MEASURE HALF IS NEW: M1c reached `isSet` through one report service; this reaches it through the STOCK service as well, on a route that has nothing to do with reporting, which is the evidence that the 17 live-query files M1c counted are each their own outage rather than one. ALWAYS THE SAME SHAPE - `OR: [{ f: null }, { f: { isSet: false } }]`, meaning 'null or absent' - and on PostgreSQL a column is always present, so the OR collapses to `{ f: null }`: the translation is mechanical and safe, which is the good news. A PORT BLOCKER, ticket 25 onward. Both sides' answers are pinned by content, so the day a 500 becomes a 200 this class fails. NEEDS A REVIEWER.
+  CLASS CLAIMS NOTHING  GET /api/v1/manager/units-of-measure /success (pattern GET /api/v1/manager/units-of-measure | * | /success) - A MONGODB-ONLY PRISMA FILTER IN APPLICATION QUERY CODE MAKES A READ ROUTE 500 ON PostgreSQL. `GET /manager/buildings/:buildingId/report` answers 200 on MongoDB and 500 on PostgreSQL for every building (PrismaClientValidationError, `Unknown argument 'isSet'`, from prisma.expense.aggregate() at src/services/report/dashboard-financials.service.ts:137, where the where-clause carries `{ cancelledAt: { isSet: false } }`), and `GET /manager/units-of-measure` answers 200 with ten rows on MongoDB and 500 `Failed to fetch Units of Measure` on PostgreSQL from the same cause in src/services/stock/units-of-measure.service.ts. `isSet` exists only on the MongoDB connector - it asks whether a document has the field at all - and a relational provider has no such notion, so the query is rejected before it runs. THIS IS M1c's FINDING, AND THE UNITS-OF-MEASURE HALF IS NEW: M1c reached `isSet` through one report service; this reaches it through the STOCK service as well, on a route that has nothing to do with reporting, which is the evidence that the 17 live-query files M1c counted are each their own outage rather than one. ALWAYS THE SAME SHAPE - `OR: [{ f: null }, { f: { isSet: false } }]`, meaning 'null or absent' - and on PostgreSQL a column is always present, so the OR collapses to `{ f: null }`: the translation is mechanical and safe, which is the good news. A PORT BLOCKER, ticket 25 onward. Both sides' answers are pinned by content, so the day a 500 becomes a 200 this class fails. NEEDS A REVIEWER.
+  CLASS CLAIMS NOTHING  GET /api/v1/property-owner/units /data/(order) (pattern GET /api/v1/property-owner/units | * | /data/(order)) - A LIST WHOSE ORDER BY DOES NOT TOTALLY ORDER IT COMES BACK IN A DIFFERENT ORDER, because the tie is broken by the database's own row order and the migration wrote the rows in a different one. `listOwnershipsForUnit` and the owner reads order by `{ startDate: 'desc' }` alone (src/controller/admin/unit/OwnershipController.ts:63, OwnerController.ts:45, OwnerProfileController.ts:94); khadija.owner's eight ownerships share start dates, so four of the eight swap places. The members are proved identical by resolved identity; only the order of the tied rows differs. IT IS A WEAKER FINDING THAN THE ORDER-BY-AN-ID ONE and the fix is different: the handler never asked for a total order, so the honest readings are either to add a deterministic tie-break (and accept that the old system's order was arbitrary) or to record that the order of tied rows was never part of the contract. It is declared rather than sorted away because an order a handler asked for is part of the answer ADR-018 freezes, and a reader deserves to be told the two systems disagree here even when the disagreement is between two equally arbitrary orders. NEEDS A REVIEWER.
+
+UNDECLARED DIFFERENCE(S), which is the gate failing:
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/0/companyId
+      left "6afd5935cb73743928a01de2" | right "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/0/id
+      left "6afd5939cb73743928a01f32" | right "ckvsk5xv8ps6q0nzwmfo7rc9d"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/1/companyId
+      left "6afd5935cb73743928a01de2" | right "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/1/id
+      left "6afd5939cb73743928a01f33" | right "cekox0qc7qgmougw8b3q0m0dg"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/2/companyId
+      left "6afd5935cb73743928a01de2" | right "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/2/id
+      left "6afd5939cb73743928a01f34" | right "cvr8n1ye3soyq2o4qw3v5r2ju"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/3/companyId
+      left "6afd5935cb73743928a01de2" | right "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/3/id
+      left "6afd5939cb73743928a01f35" | right "cf8jrag23iqzsh3q355k4kq22"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/4/companyId
+      left "6afd5935cb73743928a01de2" | right "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/4/id
+      left "6afd5939cb73743928a01f36" | right "cwlqmzienik4akn31zsv5hdpy"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/5/companyId
+      left "6afd5935cb73743928a01de2" | right "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/5/id
+      left "6afd5939cb73743928a01f37" | right "caodhvxn4e5grs6daqim6reij"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/6/companyId
+      left "6afd5935cb73743928a01de2" | right "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/6/id
+      left "6afd5939cb73743928a01f38" | right "coj6n6ule6gjz8coc7v971e7f"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/7/companyId
+      left "6afd5935cb73743928a01de2" | right "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/7/id
+      left "6afd5939cb73743928a01f39" | right "cnd77fr5btn04wivfrytlf1be"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/8/companyId
+      left "6afd5935cb73743928a01de2" | right "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/8/id
+      left "6afd5939cb73743928a01f3a" | right "cjuc49d4c0dd0ee3foa1foq8u"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/9/companyId
+      left "6afd5935cb73743928a01de2" | right "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager hassan.manager@hamarhomes.test: the company's units of measure | /data/9/id
+      left "6afd5939cb73743928a01f3b" | right "c03ltqrbihhrj5pkgc4ouslqu"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/0/companyId
+      left "6afd5935cb73743928a01de2" | right "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/0/id
+      left "6afd5939cb73743928a01f32" | right "ckvsk5xv8ps6q0nzwmfo7rc9d"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/1/companyId
+      left "6afd5935cb73743928a01de2" | right "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/1/id
+      left "6afd5939cb73743928a01f33" | right "cekox0qc7qgmougw8b3q0m0dg"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/2/companyId
+      left "6afd5935cb73743928a01de2" | right "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/2/id
+      left "6afd5939cb73743928a01f34" | right "cvr8n1ye3soyq2o4qw3v5r2ju"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/3/companyId
+      left "6afd5935cb73743928a01de2" | right "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/3/id
+      left "6afd5939cb73743928a01f35" | right "cf8jrag23iqzsh3q355k4kq22"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/4/companyId
+      left "6afd5935cb73743928a01de2" | right "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/4/id
+      left "6afd5939cb73743928a01f36" | right "cwlqmzienik4akn31zsv5hdpy"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/5/companyId
+      left "6afd5935cb73743928a01de2" | right "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/5/id
+      left "6afd5939cb73743928a01f37" | right "caodhvxn4e5grs6daqim6reij"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/6/companyId
+      left "6afd5935cb73743928a01de2" | right "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/6/id
+      left "6afd5939cb73743928a01f38" | right "coj6n6ule6gjz8coc7v971e7f"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/7/companyId
+      left "6afd5935cb73743928a01de2" | right "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/7/id
+      left "6afd5939cb73743928a01f39" | right "cnd77fr5btn04wivfrytlf1be"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/8/companyId
+      left "6afd5935cb73743928a01de2" | right "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/8/id
+      left "6afd5939cb73743928a01f3a" | right "cjuc49d4c0dd0ee3foa1foq8u"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/9/companyId
+      left "6afd5935cb73743928a01de2" | right "c36u4fw80sa5bfyd6h2a5r54q"
+  GET /api/v1/manager/units-of-measure | manager sahra.manager@hamarhomes.test: the company's units of measure | /data/9/id
+      left "6afd5939cb73743928a01f3b" | right "c03ltqrbihhrj5pkgc4ouslqu"
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 101 | /data/invoices/(ties)
+      left [0,1,2] | right [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 101 | /data/invoices/(ties)
+      left [0,1,2] | right [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 102 | /data/invoices/(ties)
+      left [0,1,2] | right [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 102 | /data/invoices/(ties)
+      left [0,1,2] | right [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 103 | /data/invoices/(ties)
+      left [0,1,2] | right [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 103 | /data/invoices/(ties)
+      left [0,1,2] | right [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 104 | /data/invoices/(ties)
+      left [0,1,2] | right [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 104 | /data/invoices/(ties)
+      left [0,1,2] | right [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 201 | /data/invoices/(ties)
+      left [0,1,2] | right [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 201 | /data/invoices/(ties)
+      left [0,1,2] | right [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 202 | /data/invoices/(ties)
+      left [0,1,2] | right [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 202 | /data/invoices/(ties)
+      left [0,1] | right [0,1]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 203 | /data/invoices/(ties)
+      left [0,1,2] | right [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 204 | /data/invoices/(ties)
+      left [0,1,2] | right [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 301 | /data/invoices/(ties)
+      left [0,1,2] | right [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 301 | /data/invoices/(ties)
+      left [0,1,2] | right [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 302 | /data/invoices/(ties)
+      left [0,1,2] | right [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 302 | /data/invoices/(ties)
+      left [0,1,2] | right [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 303 | /data/invoices/(ties)
+      left [0,1] | right [0,1]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 401 | /data/invoices/(ties)
+      left [0,1,2] | right [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 402 | /data/invoices/(ties)
+      left [0,1,2] | right [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager hassan.manager@hamarhomes.test: assignment of unit 403 | /data/invoices/(ties)
+      left [0,1,2] | right [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager sahra.manager@hamarhomes.test: assignment of unit 101 | /data/invoices/(ties)
+      left [0,1,2] | right [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager sahra.manager@hamarhomes.test: assignment of unit 102 | /data/invoices/(ties)
+      left [0,1,2] | right [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager sahra.manager@hamarhomes.test: assignment of unit 103 | /data/invoices/(ties)
+      left [0,1,2] | right [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager sahra.manager@hamarhomes.test: assignment of unit 201 | /data/invoices/(ties)
+      left [0,1] | right [0,1]
+  GET /api/v1/manager/units/:unitId/assignment | manager sahra.manager@hamarhomes.test: assignment of unit 202 | /data/invoices/(ties)
+      left [0,1] | right [0,1]
+  GET /api/v1/manager/units/:unitId/assignment | manager sahra.manager@hamarhomes.test: assignment of unit 203 | /data/invoices/(ties)
+      left [0,1,2] | right [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager sahra.manager@hamarhomes.test: assignment of unit G01 | /data/invoices/(ties)
+      left [0,1,2] | right [0,1,2]
+  GET /api/v1/manager/units/:unitId/assignment | manager sahra.manager@hamarhomes.test: assignment of unit G02 | /data/invoices/(ties)
+      left [0,1,2] | right [0,1,2]
+
+THESE DECLARED CLASSES CLAIM NOTHING, so they are stale and come out by hand:
+  GET /api/v1/manager/buildings/:buildingId/location /(http status)
+  GET /api/v1/manager/buildings/:buildingId/location /code
+  GET /api/v1/manager/buildings/:buildingId/location /data
+  GET /api/v1/manager/buildings/:buildingId/location /error
+  GET /api/v1/manager/buildings/:buildingId/location /success
+  GET /api/v1/manager/owners/:ownerId /data/ownerships/(order)
+  GET /api/v1/manager/owners/:ownerId/ledger /data/ownerships/(order)
+  GET /api/v1/manager/units-of-measure /(http status)
+  GET /api/v1/manager/units-of-measure /data
+  GET /api/v1/manager/units-of-measure /error
+  GET /api/v1/manager/units-of-measure /success
+  GET /api/v1/property-owner/units /data/(order)
+
+NORMALISATION RULES THAT MATCHED NOTHING IN THIS RUN - a rule that matches nothing is not a measurement:
+  sort-array /api/v1/manager/buildings/:buildingId/maintenance-requests /data tiesBy
+  sort-array /api/v1/manager/buildings/:buildingId/units /data tiesBy
+  sort-array /api/v1/manager/buildings /data tiesBy
+  sort-array /api/v1/manager/owners /data tiesBy
+  sort-array /api/v1/manager/units/:unitId/leases /data tiesBy
+  sort-array /api/v1/manager/units/:unitId/ownerships /data tiesBy
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (70 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved, 12 stale class(es), 0 uncompared route(s), 6 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)

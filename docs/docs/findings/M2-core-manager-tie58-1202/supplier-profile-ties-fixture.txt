@@ -1,0 +1,8 @@
+SupplierBill: 0 docs, 0 tied groups
+BulkUtilityBill: 18 docs, 2 tied groups e.g. {"_id":{"companyId":"6afd5935cb73743928a01de2","billDate":"2026-10-03T12:00:00.000Z"},"n":9}
+SupplierPayment: 0 docs, 0 tied groups
+BulkUtilityBillPayment: 12 docs, 2 tied groups e.g. {"_id":{"companyId":"6afd5935cb73743928a01de2","paidAt":"2026-09-10T09:00:00.000Z"},"n":9}
+{"supplierId":"6afd5936cb73743928a01e1c","paidAt":"2026-10-10T09:00:00.000Z","n":2,"distinctAmounts":2,"cancelled":[false]}
+{"supplierId":"6afd5936cb73743928a01e1e","paidAt":"2026-09-10T09:00:00.000Z","n":3,"distinctAmounts":1,"cancelled":[false]}
+{"supplierId":"6afd5936cb73743928a01e1c","paidAt":"2026-09-10T09:00:00.000Z","n":3,"distinctAmounts":3,"cancelled":[false]}
+{"supplierId":"6afd5936cb73743928a01e1d","paidAt":"2026-09-10T09:00:00.000Z","n":3,"distinctAmounts":3,"cancelled":[false]}
