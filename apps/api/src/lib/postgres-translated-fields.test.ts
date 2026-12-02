@@ -289,6 +289,11 @@ describe("ticket 63: NULL placement on the PostgreSQL arm reproduces MongoDB's",
   it("a renamed key is renamed AND gets the clause when the PostgreSQL column is nullable", () => {
     expect((tn.args("UtilityCompany", "findMany", { orderBy: [{ parentCompanyId: "asc" }] }) as { orderBy: unknown }).orderBy).toEqual([{ companyId: ASC }]);
   });
+  it("an OPTIONAL ENUM gets the clause (DMMF kind \"enum\", not \"scalar\"); a required enum does not", () => {
+    const e = (name: string, isRequired: boolean) => ({ name, kind: "enum", type: "PosSaleStatus", isList: false, isRequired });
+    const te = buildTranslator([...NULL_MODELS, { name: "PosSale", fields: [r("id"), e("status", false), e("kind", true)] }], [...MONGO, { name: "AuditLog", fields: [] }, { name: "Building", fields: [] }, { name: "PosSale", fields: [] }]);
+    expect(te.args("PosSale", "findMany", { orderBy: [{ status: "asc" }, { status: "desc" }, { kind: "asc" }] })).toEqual({ orderBy: [{ status: ASC }, { status: DESC }, { kind: "asc" }] });
+  });
   it("a model graph with no isRequired (every inline model above) is untouched - no clause is invented", () => {
     expect((t.args("UtilityCompany", "findMany", { orderBy: { name: "asc" } }) as { orderBy: unknown }).orderBy).toEqual({ name: "asc" });
   });

@@ -74,8 +74,9 @@ export interface DmmfField {
  * docs/docs/findings/M2-null-ordering-1202/). PostgreSQL's default is the opposite on BOTH arms -
  * NULLS LAST ascending, NULLS FIRST descending - so a sort over a nullable column returned different
  * rows on a page (global/audit-logs?sortBy=userName, lane 52). The orderBy walk below therefore
- * writes an explicit `{ sort, nulls }` on every NULLABLE scalar key of the PostgreSQL model
- * (DMMF isRequired === false, not a list), reproducing MongoDB:
+ * writes an explicit `{ sort, nulls }` on every NULLABLE scalar or enum key of the PostgreSQL model
+ * (DMMF kind "scalar" or "enum", isRequired === false, not a list - the DMMF gives an enum field kind
+ * "enum", not "scalar", and Prisma accepts `nulls` on an optional enum), reproducing MongoDB:
  *   asc -> nulls: "first"      desc -> nulls: "last"
  * A key the caller already wrote as `{ sort, nulls }` keeps its `nulls`; `{ sort }` alone gets one.
  * A required column never gets the clause (Prisma rejects `nulls` there, and it cannot hold NULL).
@@ -288,7 +289,7 @@ export function buildTranslator(models: readonly DmmfModel[], mongoModels: reado
 
   // Ticket 63: the nullable scalars of each PostgreSQL model, read from the DMMF once.
   const nullable = new Map(
-    models.map((m) => [m.name, new Set(m.fields.filter((f) => f.kind === "scalar" && !f.isList && f.isRequired === false).map((f) => f.name))]),
+    models.map((m) => [m.name, new Set(m.fields.filter((f) => (f.kind === "scalar" || f.kind === "enum") && !f.isList && f.isRequired === false).map((f) => f.name))]),
   );
   /** A direction on a nullable key, made to sort NULL where MongoDB does (MONGO_NULLS). */
   function nullsLikeMongo(v: unknown): unknown {

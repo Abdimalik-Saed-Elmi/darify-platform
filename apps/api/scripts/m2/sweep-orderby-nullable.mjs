@@ -13,8 +13,11 @@
  *
  * The named searches, in order:
  *   1. NULLABLE FIELDS: every `model.field` in prisma/schema.postgres.prisma declared `Type?` whose
- *      type is a scalar or an enum (not a model) - the DMMF's isRequired === false, which is exactly
- *      what the seam reads. Optional TO-ONE RELATIONS (`rel Model?`) are collected apart.
+ *      type is a scalar or an enum (not a model) - the DMMF's isRequired === false on kind "scalar"
+ *      OR kind "enum", which is what the seam reads. (Until the PR #46 review the seam read kind
+ *      "scalar" only, so the 9 optional enums were counted here as covered while the seam skipped
+ *      them; no orderBy site sorts on one today.) Optional TO-ONE RELATIONS (`rel Model?`) are
+ *      collected apart.
  *   2. ORDERBY SITES: every `orderBy` followed by `:` or `=` in a .ts file under src/ (tests reported
  *      apart), the value read to its balanced end; tagged single-line or multi-line.
  *   3. MODEL: the nearest preceding `.<model>.find*|aggregate|groupBy|count` delegate within 40 lines.

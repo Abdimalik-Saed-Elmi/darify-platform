@@ -1,5 +1,5 @@
 {
-  "note": "M2 lane `m2-auth-audit` (ticket 52): the reasons, written BY HAND, one per cause. Read by scripts/m2/declare-differences.mjs (M2_REASONS). One cause since ticket 63: rows that TIE on a one-key orderBy (ticket 58). The WHERE NULL SORTS rule (null-placement-decides-page-membership) is DELETED - ticket 63 sorts NULL on PostgreSQL where MongoDB does, and the re-run (docs/docs/findings/M2-null-ordering-1202/) found no such difference left.",
+  "note": "M2 lane `m2-auth-audit` (ticket 52): the reasons, written BY HAND, one per cause. Read by scripts/m2/declare-differences.mjs (M2_REASONS). Two causes since ticket 63, BOTH ticket-58 ties: rows that TIE on a one-key orderBy (one-key-orderby-ties), and entity types that tie on count in getAuditLogStats (stats-count-ties-first-seen-order). The WHERE NULL SORTS rule (null-placement-decides-page-membership) is DELETED - ticket 63 sorts NULL on PostgreSQL where MongoDB does, and the re-run (docs/docs/findings/M2-null-ordering-1202/) found no such difference left.",
   "rules": [
     {
       "name": "one-key-orderby-ties",

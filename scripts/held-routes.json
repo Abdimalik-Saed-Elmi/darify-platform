@@ -1,5 +1,5 @@
 {
-  "comment": "Routes whose committed PASS reports carry DECLARED DETERMINISTIC SORT-SEMANTICS differences (enum order, NULL placement, text collation - tickets 57/63/64), or a route whose COVERED standing hides a known live defect behind refusal-only comparisons (the entry names its issue). Per PR #36's review ruling: these are declared breakage of 'preserve Mongo's behaviour', so they are HELD OUT of COVERED until their fix ticket's re-run deletes the classes; the ticket's own deletion-proof PR removes the entry here in the same change. True tie classes (ticket 58: no defined order on either engine, same membership) are NOT held and count normally.",
+  "comment": "Routes whose committed PASS reports carry DECLARED DETERMINISTIC SORT-SEMANTICS differences (enum order, NULL placement, text collation - tickets 57/63/64), or a route whose COVERED standing hides a known live defect behind refusal-only comparisons (the entry names its issue). Per PR #36's review ruling: these are declared breakage of 'preserve Mongo's behaviour', so they are HELD OUT of COVERED until their fix ticket's re-run deletes the classes; the ticket's own deletion-proof PR removes the entry here in the same change. True tie classes (ticket 58: no defined order on either engine, same membership) are NOT held and count normally. Ticket 68 holds (PR #46 review): routes whose sort crosses an optional to-one relation, which the ticket-63 seam cannot express; the fourth VIA-OPTIONAL site, bulk-invoice-generate.service.ts:289 (getBulkInvoicePreview, served by Financial.Routes.ts:151 GET /invoices/bulk-generate/preview), is a read that NO committed report compares, so it is not COVERED and there is nothing to hold - ticket 68 owns it all the same.",
   "holds": [
     {
       "route": "/api/v1/admin/supplier-accounts",
@@ -20,6 +20,36 @@
       "route": "/api/v1/utility/dashboard",
       "ticket": "issue #40 / ticket 59 follow-up",
       "note": "counts on 403-only comparisons while utilityBillPeriodWhere (UtilityPortalController.ts:162) still holds an inline isSet - a real UTILITY_ADMIN with periodMode=month gets 500 on PostgreSQL; held until the column is measured and the site ported"
+    },
+    {
+      "route": "/api/v1/admin/owners/:ownerId/units",
+      "ticket": "68",
+      "note": "TO-ONE RELATION NULL SORT (ticket 63's sweep, VIA-OPTIONAL; PR #46 review): OwnerProfileController.ts:269 `orderBy: [{ unit: { building: { name: 'asc' } } }, { unit: { unitNumber: 'asc' } }]` orders by a REQUIRED field through Unit's OPTIONAL building - a building-less Unit (ADR-028: Unit.building is optional) sorts FIRST ascending on MongoDB and LAST on PostgreSQL - the LEFT JOIN NULL that Prisma's `nulls` cannot reach - so it moves first->last in the list (and across a page boundary where the list is paged). Held until ticket 68 measures MongoDB's missing-relation placement both directions and fixes the order in the service."
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/units",
+      "ticket": "68",
+      "note": "TO-ONE RELATION NULL SORT (ticket 63's sweep, VIA-OPTIONAL; PR #46 review): OwnerProfileController.ts:269 (the same handler under the manager portal) orders by a REQUIRED field through Unit's OPTIONAL building - a building-less Unit (ADR-028: Unit.building is optional) sorts FIRST ascending on MongoDB and LAST on PostgreSQL - the LEFT JOIN NULL that Prisma's `nulls` cannot reach - so it moves first->last in the list (and across a page boundary where the list is paged). Held until ticket 68 measures MongoDB's missing-relation placement both directions and fixes the order in the service."
+    },
+    {
+      "route": "/api/v1/admin/unit-assignments",
+      "ticket": "68",
+      "note": "TO-ONE RELATION NULL SORT (ticket 63's sweep, VIA-OPTIONAL; PR #46 review): UnitAssignmentController.ts:388 `orderBy: [{ building: { name: 'asc' } }, { unitNumber: 'asc' }]` orders by a REQUIRED field through Unit's OPTIONAL building - a building-less Unit (ADR-028: Unit.building is optional) sorts FIRST ascending on MongoDB and LAST on PostgreSQL - the LEFT JOIN NULL that Prisma's `nulls` cannot reach - so it moves first->last in the list (and across a page boundary where the list is paged). Held until ticket 68 measures MongoDB's missing-relation placement both directions and fixes the order in the service."
+    },
+    {
+      "route": "/api/v1/manager/unit-assignments",
+      "ticket": "68",
+      "note": "TO-ONE RELATION NULL SORT (ticket 63's sweep, VIA-OPTIONAL; PR #46 review): UnitAssignmentController.ts:388 (the same handler under the manager portal) orders by a REQUIRED field through Unit's OPTIONAL building - a building-less Unit (ADR-028: Unit.building is optional) sorts FIRST ascending on MongoDB and LAST on PostgreSQL - the LEFT JOIN NULL that Prisma's `nulls` cannot reach - so it moves first->last in the list (and across a page boundary where the list is paged). Held until ticket 68 measures MongoDB's missing-relation placement both directions and fixes the order in the service."
+    },
+    {
+      "route": "/api/v1/admin/reports/occupancy-vacancy",
+      "ticket": "68",
+      "note": "TO-ONE RELATION NULL SORT (ticket 63's sweep, VIA-OPTIONAL; PR #46 review): occupancy-vacancy.service.ts:73 `orderBy: [{ building: { name: 'asc' } }, { unitNumber: 'asc' }]` orders by a REQUIRED field through Unit's OPTIONAL building - a building-less Unit (ADR-028: Unit.building is optional) sorts FIRST ascending on MongoDB and LAST on PostgreSQL - the LEFT JOIN NULL that Prisma's `nulls` cannot reach - so it moves first->last in the list (and across a page boundary where the list is paged). Held until ticket 68 measures MongoDB's missing-relation placement both directions and fixes the order in the service."
+    },
+    {
+      "route": "/api/v1/manager/reports/occupancy-vacancy",
+      "ticket": "68",
+      "note": "TO-ONE RELATION NULL SORT (ticket 63's sweep, VIA-OPTIONAL; PR #46 review): occupancy-vacancy.service.ts:73 (the same service under the manager portal) orders by a REQUIRED field through Unit's OPTIONAL building - a building-less Unit (ADR-028: Unit.building is optional) sorts FIRST ascending on MongoDB and LAST on PostgreSQL - the LEFT JOIN NULL that Prisma's `nulls` cannot reach - so it moves first->last in the list (and across a page boundary where the list is paged). Held until ticket 68 measures MongoDB's missing-relation placement both directions and fixes the order in the service."
     }
   ]
 }
