@@ -1,0 +1,5 @@
+{
+  "note": "M2 lane `m2-global-platform` (ticket 49): the reasons, written BY HAND, one per cause. Starts EMPTY (the ADR-018 shim is on main).",
+  "differences": {},
+  "classes": {}
+}

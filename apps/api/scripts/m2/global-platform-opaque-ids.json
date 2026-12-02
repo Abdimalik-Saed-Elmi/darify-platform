@@ -1,0 +1,63 @@
+{
+  "note": "M2 m2-global-platform (ticket 49): every id column of this lane's model set that NO relation backs, declared BY HAND (fixture-lane.ts refuses an undeclared one). A model name = translated to that model's PostgreSQL id; null = outside the fixture, nulled and counted; '(not a reference to a row)' = carried unchanged; '(any row of the fixture, by its id)' = polymorphic. Precedents: m2-owner-tenant-financials (ticket 48) for the core graph, m2-associations (Entitlement, EntitlementChange), m2-tenancy-people (Address, RentalUnit, RentalProfile). Measured on the lane copy m2_glp_src before declaring: AuditLog.entityId set on 60 of 60, 21 naming a row of the fixture (the rest - USER, RESERVATION_LINK, INVOICE, UNIT_FEE_SETTINGS, PROCESS rows outside it - carried unchanged), AuditLog.userId 25 of 60 (all 25 in the fixture), AuditLog.companyId 19 of 60; SmsMessage.senderId is the sender NAME (\"DEMO\") and providerMessageId the provider's stub reference on the 1 row. PlatformWaafiPayTransaction, PlatformPayment, CompanyOverride, UserModuleAccess, PostingFailure, AlarmSeen and Facility hold 0 rows, so their declarations translate nothing.",
+  "columns": {
+    "Building.propertyId": null,
+    "Building.addressId": "Address",
+    "Unit.propertyId": null,
+    "Address.companyId": "Company",
+    "Tenant.nationalId": "(not a reference to a row)",
+    "Tenant.personId": "Person",
+    "FinancialPayment.cancelledById": "User",
+    "Person.companyId": "Company",
+    "Person.userId": "User",
+    "Person.nationalId": "(not a reference to a row)",
+    "Ownership.personId": "Person",
+    "Ownership.companyId": "Company",
+    "PmBuildingAttachment.companyId": "Company",
+    "PmBuildingAttachment.buildingId": "Building",
+    "PmBuildingAttachment.attachedByUserId": "User",
+    "PmBuildingAttachment.detachedByUserId": "User",
+    "RentalProfile.companyId": "Company",
+    "RentalProfile.unitId": "Unit",
+    "RentalUnit.attachedByUserId": "User",
+    "RentalUnit.companyId": "Company",
+    "RentalUnit.detachedByUserId": "User",
+    "RentalUnit.unitId": "Unit",
+    "Entitlement.companyId": "Company",
+    "EntitlementChange.actorUserId": "User",
+    "EntitlementChange.companyId": "Company",
+    "EntitlementChange.entitlementId": "Entitlement",
+    "Expense.cancelledById": "User",
+    "SubscriptionPlanVersion.createdById": "User",
+    "PlatformWaafiPayTransaction.referenceId": "(not a reference to a row)",
+    "PlatformWaafiPayTransaction.waafiRequestId": "(not a reference to a row)",
+    "PlatformPayment.referenceId": "(not a reference to a row)",
+    "CompanyOverride.createdById": "User",
+    "CompanyOverride.revokedById": "User",
+    "UserModuleAccess.companyId": "Company",
+    "UserModuleAccess.userId": "User",
+    "UserModuleAccess.changedByUserId": "User",
+    "AuditLog.entityId": "(any row of the fixture, by its id)",
+    "AuditLog.userId": "User",
+    "AuditLog.companyId": "Company",
+    "PostingFailure.companyId": "Company",
+    "PostingFailure.sourceId": "(any row of the fixture, by its id)",
+    "AlarmSeen.alarmId": "(any row of the fixture, by its id)",
+    "AlarmSeen.companyId": "Company",
+    "AlarmSeen.seenById": "User",
+    "Facility.companyId": "Company",
+    "SmsMessage.senderId": "(not a reference to a row)",
+    "SmsMessage.providerMessageId": "(not a reference to a row)"
+  },
+  "renamed": {
+    "UtilityCompany.companyId": "parentCompanyId",
+    "UtilityBill.companyId": "parentCompanyId"
+  },
+  "derived": {
+    "LeaseTenant.companyId": {
+      "viaField": "leaseId",
+      "parentModel": "Lease",
+      "parentColumn": "companyId"
+    }
+  }
+}
