@@ -50,6 +50,11 @@
       "route": "/api/v1/manager/reports/occupancy-vacancy",
       "ticket": "68",
       "note": "TO-ONE RELATION NULL SORT (ticket 63's sweep, VIA-OPTIONAL; PR #46 review): occupancy-vacancy.service.ts:73 (the same service under the manager portal) orders by a REQUIRED field through Unit's OPTIONAL building - a building-less Unit (ADR-028: Unit.building is optional) sorts FIRST ascending on MongoDB and LAST on PostgreSQL - the LEFT JOIN NULL that Prisma's `nulls` cannot reach - so it moves first->last in the list (and across a page boundary where the list is paged). Held until ticket 68 measures MongoDB's missing-relation placement both directions and fixes the order in the service."
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices",
+      "ticket": "57",
+      "note": "enum order: orderBy type asc on the utilityCharges include sorts a PostgreSQL enum by declaration order and a MongoDB string alphabetically - 4 /data/[]/utilityCharges/(order) differences measured by the ticket 66 follow-up financial-manager pass-b (docs/docs/findings/M2-port66-followup-1202/financial-manager/pass-b). The route was COVERED via M2-coverage-artifacts-0018; held until ticket 57's fix re-run deletes the class."
     }
   ]
 }
