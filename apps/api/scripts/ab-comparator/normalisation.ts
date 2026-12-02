@@ -55,7 +55,20 @@ export type NormalisationRule =
    * by RESOLVED identity, which then has to be declared like any other difference. Omitted, the rule
    * behaves exactly as it did for M1c, whose 142 are therefore unmoved.
    */
-  | { kind: "sort-array"; route: string; pointer: string; by: string; reason: string; reportOrder?: true }
+  /*
+   * M2 (m2-owner-tenant-financials) added `byValue`: the sort key is a VALUE both sides carry
+   * literally (an enum such as UtilityType on an array that selects no id), so it is compared as a
+   * string on both sides instead of being resolved through legacy_id. Every member is still compared
+   * element-for-element after the sort, the key field included, so a wrong member is still a
+   * difference. Omitted, the rule behaves exactly as it did, so no earlier lane moves.
+   *
+   * `byValue` REQUIRES `reportOrder` (review of PR #30). A value-keyed sort exists for arrays ordered
+   * by an enum, and that order is exactly the ticket-57 class; a byValue sort WITHOUT reportOrder
+   * would sort it away in silence. So the combination is unrepresentable in the type below AND refused
+   * at load by assertNormalisationRules (run.ts calls it before anything is fetched).
+   */
+  | { kind: "sort-array"; route: string; pointer: string; by: string; reason: string; reportOrder?: true; byValue?: undefined }
+  | { kind: "sort-array"; route: string; pointer: string; by: string; reason: string; reportOrder: true; byValue: true }
   | { kind: "ordered-array"; route: string; pointer: string; reason: string }
   /*
    * `mask-volatile` (m2-accounting, 25 Nov 2026): the value at this pointer is REPLACED ON BOTH
@@ -241,4 +254,21 @@ export const MONEY_POINTERS: Record<string, string> = {
 /** A pointer with every array index replaced by `[]`, which is how the rules are keyed. */
 export function normalisePointer(pointer: string): string {
   return pointer.replace(/\/\d+(?=\/|$)/g, "/[]");
+}
+
+/**
+ * REFUSE A RULE SET THAT COULD HIDE AN ORDER (review of PR #30). A `sort-array` rule with `byValue`
+ * must also carry `reportOrder: true`: the type already forbids it, and this refuses it at load for a
+ * rule that reached the list through a cast or plain JavaScript. Throws, naming every offending rule.
+ */
+export function assertNormalisationRules(rules: readonly NormalisationRule[]): void {
+  const bad = rules.filter((r) => {
+    const x = r as { kind: string; byValue?: unknown; reportOrder?: unknown };
+    return x.kind === "sort-array" && x.byValue === true && x.reportOrder !== true;
+  });
+  if (bad.length)
+    throw new Error(
+      `a sort-array rule with byValue must also set reportOrder: true, or it sorts an explicit (enum) order away in silence - ` +
+        bad.map((r) => `${r.route} ${(r as { pointer: string }).pointer}`).join("; "),
+    );
 }

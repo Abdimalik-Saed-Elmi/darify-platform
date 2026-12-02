@@ -1,0 +1,129 @@
+{
+  "source": {
+    "mongoUrl": "mongodb://127.0.0.1:27361/m2_otf_src?replicaSet=m2otf",
+    "database": "m2_otf_src",
+    "takenAt": "2026-12-01T19:37:49.971Z"
+  },
+  "mongoSide": {
+    "database": "m2_otf_mongo",
+    "counts": {
+      "Company": 1,
+      "CompanyPdfSettings": 0,
+      "CompanyWaafiPaySettings": 0,
+      "Supplier": 5,
+      "UtilityCompany": 3,
+      "User": 14,
+      "Person": 8,
+      "UnitType": 4,
+      "Building": 4,
+      "PmBuildingAttachment": 2,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "Invoice": 93,
+      "UtilityCharge": 175,
+      "UtilityCustomer": 0,
+      "UtilityBill": 0,
+      "FinancialPayment": 90,
+      "WaafiPayTransaction": 0,
+      "OwnerInvoice": 19,
+      "OwnerInvoiceLine": 118,
+      "OwnerInvoicePayment": 8,
+      "OwnerLedgerTransaction": 178,
+      "MaintenanceRequest": 4,
+      "ExpenseCategory": 6,
+      "Expense": 20
+    }
+  },
+  "postgresSide": {
+    "database": "m2_ownerfin_pg",
+    "counts": {
+      "Company": 1,
+      "CompanyPdfSettings": 0,
+      "CompanyWaafiPaySettings": 0,
+      "Supplier": 5,
+      "UtilityCompany": 3,
+      "User": 14,
+      "Person": 8,
+      "UnitType": 4,
+      "Building": 4,
+      "PmBuildingAttachment": 2,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "Invoice": 93,
+      "UtilityCharge": 175,
+      "UtilityCustomer": 0,
+      "UtilityBill": 0,
+      "FinancialPayment": 90,
+      "WaafiPayTransaction": 0,
+      "OwnerInvoice": 19,
+      "OwnerInvoiceLine": 118,
+      "OwnerInvoicePayment": 8,
+      "OwnerLedgerTransaction": 178,
+      "MaintenanceRequest": 4,
+      "ExpenseCategory": 6,
+      "Expense": 20
+    }
+  },
+  "nulledForeignKeys": [
+    {
+      "model": "Building",
+      "field": "addressId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    },
+    {
+      "model": "Building",
+      "field": "propertyId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    },
+    {
+      "model": "Company",
+      "field": "currentMembershipId",
+      "targetModel": "CompanyMembership",
+      "rows": 1
+    },
+    {
+      "model": "Company",
+      "field": "currentPlanId",
+      "targetModel": "SubscriptionPlan",
+      "rows": 1
+    },
+    {
+      "model": "ExpenseCategory",
+      "field": "ledgerAccountId",
+      "targetModel": "LedgerAccount",
+      "rows": 6
+    },
+    {
+      "model": "Unit",
+      "field": "propertyId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 6
+    }
+  ],
+  "idMapSha256": "bb90c30fe0222e25c953d5d4279551dedef8fbcad198b0a30cda9b2546dd1ebe",
+  "idMapRows": 1353,
+  "embeddedIds": [],
+  "polymorphicIds": [
+    {
+      "column": "OwnerLedgerTransaction.referenceId",
+      "translated": 171,
+      "carriedUnchanged": 1
+    }
+  ]
+}

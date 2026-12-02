@@ -1,0 +1,27 @@
+comparator run 1 exit code: 1
+      right (PostgreSQL): ["ELECTRICITY","WATER","WASTE"]
+  GET /api/v1/tenant/invoices/:invoiceId | tenant hodan.tenant@hamarhomes.test: invoice 6afd594ccb73743928a023b5 | /data/utilityCharges/(order)
+      left  (MongoDB):    ["ELECTRICITY","WASTE","WATER"]
+      right (PostgreSQL): ["ELECTRICITY","WATER","WASTE"]
+  GET /api/v1/tenant/invoices/:invoiceId | tenant hodan.tenant@hamarhomes.test: invoice 6afd596ccb73743928a027b9 | /data/utilityCharges/(order)
+      left  (MongoDB):    ["ELECTRICITY","WASTE","WATER"]
+      right (PostgreSQL): ["ELECTRICITY","WATER","WASTE"]
+  GET /api/v1/tenant/invoices/:invoiceId | tenant yusuf.tenant@hamarhomes.test: invoice 6afd594ccb73743928a023bf | /data/utilityCharges/(order)
+      left  (MongoDB):    ["ELECTRICITY","WASTE","WATER"]
+      right (PostgreSQL): ["ELECTRICITY","WATER","WASTE"]
+  GET /api/v1/tenant/invoices/:invoiceId | tenant yusuf.tenant@hamarhomes.test: invoice 6afd596dcb73743928a027c3 | /data/utilityCharges/(order)
+      left  (MongoDB):    ["ELECTRICITY","WASTE","WATER"]
+      right (PostgreSQL): ["ELECTRICITY","WATER","WASTE"]
+
+expected to differ: 0, from C:\dev\m2-otf-wt\apps\api\scripts\m2\expected-differences-owner-tenant-financials.json
+  CLASS MOVED           GET /api/v1/tenant/invoices/:invoiceId /data/utilityCharges/(order): 6 member(s) recorded, 6 found; membersSha recorded 88da9ff102c68d58…, found 4a140d5da67bf735…
+
+A DECLARED CLASS HAS MOVED - its membership or its content is not what was recorded:
+  GET /api/v1/tenant/invoices/:invoiceId /data/utilityCharges/(order)
+      recorded 6 member(s), membersSha 88da9ff102c68d58fc4c8a86c9fdd3afb79016b4c51da37833529e5a726ab81a
+      found    6 member(s), membersSha 4a140d5da67bf7356868b321653dcb6bfad726d8cb773a5f274093d21c8bc854
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (0 undeclared, 0 stale, 0 changed, 0 unhashed, 1 class(es) moved, 0 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)
+comparator run 1: FAIL and exit 1 - the channels agree

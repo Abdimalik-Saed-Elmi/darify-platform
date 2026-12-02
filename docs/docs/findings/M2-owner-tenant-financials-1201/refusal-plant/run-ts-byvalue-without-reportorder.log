@@ -1,0 +1,1 @@
+AB-COMPARATOR CANNOT ANSWER: lane m2-owner-tenant-financials: a sort-array rule with byValue must also set reportOrder: true, or it sorts an explicit (enum) order away in silence - /api/v1/tenant/invoices/:invoiceId /data/utilityCharges
