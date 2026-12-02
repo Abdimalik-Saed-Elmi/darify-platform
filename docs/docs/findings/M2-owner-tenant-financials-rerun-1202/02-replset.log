@@ -1,0 +1,2 @@
+replSetInitiate sent for rrwotf with one member 127.0.0.1:27449
+PRIMARY: setName=rrwotf me=127.0.0.1:27449 - transactions are available

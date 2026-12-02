@@ -1,0 +1,31 @@
+left  (MongoDB side):    http://127.0.0.1:4849  provider=mongodb database=m2_otf_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4850  provider=postgresql database=rrw_otf_a1_pg server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 13 registrations on each side, 11 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 CompanyPdfSettings=0 CompanyWaafiPaySettings=0 Supplier=5 UtilityCompany=3 User=14 Person=8 UnitType=4 Building=4 PmBuildingAttachment=2 Unit=48 StaffAssignment=3 Ownership=48 Tenant=32 Lease=33 LeaseTenant=33 RentSchedule=397 Account=4 PaymentMethod=3 Invoice=93 UtilityCharge=175 UtilityCustomer=0 UtilityBill=0 FinancialPayment=90 WaafiPayTransaction=0 OwnerInvoice=19 OwnerInvoiceLine=118 OwnerInvoicePayment=8 OwnerLedgerTransaction=178 MaintenanceRequest=4 ExpenseCategory=6 Expense=20 (equal on both sides)
+
+lane: m2-owner-tenant-financials, 124 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 11
+  read routes a request plan reached:              11
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financials (10 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/property-owner/financials (7 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/property-owner/owner-invoice-payments (7 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/property-owner/owner-invoice-payments/:paymentId (22 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/property-owner/owner-invoices (14 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/property-owner/owner-invoices/:ownerInvoiceId (33 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/property-owner/pdf-context (7 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/tenant/invoices (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/tenant/invoices/:invoiceId (15 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/tenant/invoices/:invoiceId/waafi-status/:referenceId (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/tenant/payments (3 plans)
+
+124 comparisons, 0 difference(s), reported by name and content:
+
+
+expected to differ: 0, from C:\dev\m2-rrw-wt\apps\api\scripts\m2\expected-differences-owner-tenant-financials.json
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: PASS (0 difference(s), every one declared by name AND content)
+exit code: 0  (the report's verdict field says PASS; the two channels agree by construction and the gate asserts it)
