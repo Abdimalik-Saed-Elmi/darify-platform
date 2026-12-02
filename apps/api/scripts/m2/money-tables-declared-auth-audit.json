@@ -1,0 +1,4 @@
+{
+  "note": "M2 m2-auth-audit (ticket 52): money-table values that differ between the BSON document and the PostgreSQL row, declared one by one. NONE is declared: this lane starts empty, and compare-money-tables.mjs fails by name on any value that differs.",
+  "declared": []
+}

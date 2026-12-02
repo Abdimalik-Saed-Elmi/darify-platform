@@ -35,6 +35,11 @@
       "route": "/api/v1/global/settings/email-templates",
       "ticket": "57",
       "note": "enum order on PlatformEmailTemplateType (m2-settings lane) - found by the full declarations sweep, 2 Dec"
+    },
+    {
+      "route": "/api/v1/global/audit-logs",
+      "ticket": "63",
+      "note": "NULL placement on sortBy userName (lane 52)"
     }
   ]
 }

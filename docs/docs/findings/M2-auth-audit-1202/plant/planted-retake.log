@@ -1,0 +1,27 @@
+comparator run 1 exit code: 1
+UNDECLARED DIFFERENCE(S), which is the gate failing:
+  GET /api/v1/admin/audit-logs | ADMIN ahmed@gmail.com: company list limit 100 | /data/0/description
+      left "Updated fee settings for unit 6b0323b6616ad62493fb7859" | right "Updated fee settings for unit 6b0323b6616ad62493fb7859 [PLANT]"
+  GET /api/v1/admin/audit-logs | ADMIN ahmed@gmail.com: company list since 2026-01-01 | /data/0/description
+      left "Updated fee settings for unit 6b0323b6616ad62493fb7859" | right "Updated fee settings for unit 6b0323b6616ad62493fb7859 [PLANT]"
+  GET /api/v1/admin/audit-logs | ADMIN ahmed@gmail.com: company list, defaults | /data/0/description
+      left "Updated fee settings for unit 6b0323b6616ad62493fb7859" | right "Updated fee settings for unit 6b0323b6616ad62493fb7859 [PLANT]"
+  GET /api/v1/global/audit-logs/:id | GLOBAL_ADMIN global@gmail.com: audit log 6b0327b2616ad62493fb78df | /data/description
+      left "Updated fee settings for unit 6b0323b6616ad62493fb7859" | right "Updated fee settings for unit 6b0323b6616ad62493fb7859 [PLANT]"
+  GET /api/v1/global/audit-logs/entity/:entityType/:entityId | GLOBAL_ADMIN global@gmail.com: entity UNIT_FEE_SETTINGS/6b0327b2616ad62493fb78de | /data/0/description
+      left "Updated fee settings for unit 6b0323b6616ad62493fb7859" | right "Updated fee settings for unit 6b0323b6616ad62493fb7859 [PLANT]"
+  GET /api/v1/global/audit-logs/user/:userId | GLOBAL_ADMIN global@gmail.com: user ahmed@gmail.com | /data/0/description
+      left "Updated fee settings for unit 6b0323b6616ad62493fb7859" | right "Updated fee settings for unit 6b0323b6616ad62493fb7859 [PLANT]"
+
+A DECLARED CLASS HAS MOVED - its membership or its content is not what was recorded:
+  GET /api/v1/global/audit-logs /data/(order)
+      recorded 4 member(s), membersSha aec0695144600e8b7d74bcd262d27f36d2c9746bcfe27a5cd1d46bba81262eca
+      found    4 member(s), membersSha 96cb2c5fc85fab1c07e3aa2535176b2e261f56f06080f9d105362ca3846b6b08
+  GET /api/v1/global/audit-logs /data/[]/description
+      recorded 19 member(s), membersSha 75fcf8abcc5eed08d5d53ae8c10ba188ebfcd54edef856a20c78a3153e9a46c9
+      found    26 member(s), membersSha 933239beb4a6aea1198fc1d7829fe1d65c74d61771bfa0800d6664a25cee8213
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (6 undeclared, 0 stale, 0 changed, 0 unhashed, 2 class(es) moved, 0 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)
+comparator run 1: FAIL and exit 1 - the channels agree

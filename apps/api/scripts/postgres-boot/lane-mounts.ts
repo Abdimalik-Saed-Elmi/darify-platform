@@ -40,6 +40,9 @@
  *                      unit-types and facilities, and admin/ persons, the application's own routers
  *                      imported whole. Five manager reads answer 500 on MongoDB itself; they are
  *                      mounted under the owner's ruling #25(a) and their difference is declared.
+ *   m2-auth-audit    - M2 lane `m2-auth-audit` (ticket 52): the 11 read routes of auth/ (check,
+ *                      profile, invitation/:token, reservation-link/:token - the handlers by import,
+ *                      no rate limiter) and global/ and admin/ audit-logs (their routers whole).
  *
  * WHAT IS HARNESS IN THE m2-core-manager LANE, declared here rather than left to be discovered:
  *
@@ -230,7 +233,16 @@ import {
   listPropertyOwnerMaintenanceRequests,
 } from "@/controller/property-owner/PropertyOwnerController";
 
-export const LANES = ["m1c", "m2-core-manager", "m2-settings", "m2-associations", "m2-associations-seed", "m2-inventory", "m2-leases", "m2-tenancy-people", "m2-utility-billing", "m2-owner-tenant-financials", "m2-global-platform", "m2-messaging-webhooks", "m2-maintenance-suppliers"] as const;
+
+
+// ---- m2-auth-audit ---------------------------------------------------------------------------
+import { checkAuth, getProfile } from "@/controller/auth/AuthController";
+import { checkInvitation } from "@/controller/auth/InvitationController";
+import { viewReservationLink } from "@/controller/public/ReservationLinkPageController";
+import globalAuditRoutes from "@/routes/global/auditRoutes";
+import adminAuditRoutes from "@/routes/admin/audit/Audit.Routes";
+
+export const LANES = ["m1c", "m2-core-manager", "m2-settings", "m2-associations", "m2-associations-seed", "m2-inventory", "m2-leases", "m2-tenancy-people", "m2-utility-billing", "m2-owner-tenant-financials", "m2-global-platform", "m2-messaging-webhooks", "m2-maintenance-suppliers", "m2-auth-audit"] as const;
 export type Lane = (typeof LANES)[number];
 
 export function mountLane(app: Express, lane: string): void {
@@ -748,6 +760,47 @@ export function mountLane(app: Express, lane: string): void {
     propertyOwner.get("/maintenance-requests", listPropertyOwnerMaintenanceRequests);
     propertyOwner.get("/maintenance-requests/:maintenanceId", getPropertyOwnerMaintenanceById);
     app.use("/api/v1/property-owner", propertyOwner);
+    return;
+  }
+
+  if (lane === "m2-auth-audit") {
+    /*
+     * M2 lane `m2-auth-audit` (ticket 52): the 11 read routes of auth/check, auth/invitation,
+     * auth/profile, auth/reservation-link, global/audit-logs and admin/audit-logs.
+     *
+     * auth: authRoutes.ts:99, :145, :148 and :153 register four GETs on a router that also holds
+     * login, OTP, logout, refresh and the invitation accept - so it is BUILT HERE, as m2-core-manager
+     * built the portals: the APPLICATION'S OWN HANDLER FUNCTIONS, by import, at THE APPLICATION'S OWN
+     * PATHS. What is harness, declared:
+     *   - `authenticate` (profile) and `optionalAuth` (check) are the JWT check, replaced by the
+     *     header middleware exactly as `authenticate` is in every lane. So the unauthenticated arm of
+     *     checkAuth (no req.user) is UNREACHED through the harness; it reads no database.
+     *   - the three rate limiters (authLimiter, reservationLinkLimiter, profileLimiter) are NOT
+     *     mounted. A limiter reads no database and would answer the same on both sides; mounted, it
+     *     would make run 2's answers depend on how soon after run 1 it ran (10 per 15 minutes).
+     * global: routes/global/index.ts:49 (authenticate: harness), :52 authorize(GLOBAL_ADMIN), then :84
+     * auditRoutes.ts IMPORTED WHOLE (its DELETE /:id is mounted too; the comparator issues and
+     * enumerates GETs only - the m2-settings precedent).
+     * admin: routes/admin/index.ts:100 (authenticate: harness), :101 requireWritableCompany,
+     * :104 authorize(ADMIN), then :238 Audit.Routes.ts imported whole (two GETs).
+     */
+    const auth = Router();
+    auth.get("/invitation/:token", checkInvitation);
+    auth.get("/reservation-link/:token", viewReservationLink);
+    auth.get("/profile", getProfile);
+    auth.get("/check", checkAuth);
+    app.use("/api/v1/auth", auth);
+
+    const global = Router();
+    global.use(authorize(UserRole.GLOBAL_ADMIN));
+    global.use("/audit-logs", globalAuditRoutes);
+    app.use("/api/v1/global", global);
+
+    const admin = Router();
+    admin.use(requireWritableCompany);
+    admin.use(authorize(UserRole.ADMIN));
+    admin.use("/audit-logs", adminAuditRoutes);
+    app.use("/api/v1/admin", admin);
     return;
   }
 

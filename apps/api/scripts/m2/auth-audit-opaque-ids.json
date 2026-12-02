@@ -1,0 +1,29 @@
+{
+  "note": "M2 m2-auth-audit (ticket 52): every id column of this lane's model set that NO relation backs, declared BY HAND (fixture-lane.ts refuses an undeclared one). A model name = translated to that model's PostgreSQL id; null = outside the fixture, nulled and counted; '(not a reference to a row)' = carried unchanged. AuditLog.entityId is carried UNCHANGED: an audit-log row is a verbatim record (ticket 52, section 4) and its entityId is a free String naming any entity of any area, so it is never rewritten; AuditLog.userId and companyId are @db.ObjectId columns naming a User and the Company and are translated as every other lane translates them (the load report counts any that could not be, and a nulled one would be a changed record - see the findings README). ReservationLink.usedReservationId names a Reservation, which this lane does not load: nulled and counted. UserInvitation holds 0 rows, so its declarations translate nothing. Precedents: m2-associations (Entitlement, EntitlementChange, UserModuleAccess), m2-owner-tenant-financials (Person, Building, Unit).",
+  "columns": {
+    "Building.propertyId": null,
+    "Building.addressId": null,
+    "Unit.propertyId": null,
+    "Person.companyId": "Company",
+    "Person.userId": "User",
+    "Person.nationalId": "(not a reference to a row)",
+    "Entitlement.companyId": "Company",
+    "EntitlementChange.entitlementId": "Entitlement",
+    "EntitlementChange.companyId": "Company",
+    "EntitlementChange.actorUserId": "User",
+    "UserModuleAccess.companyId": "Company",
+    "UserModuleAccess.userId": "User",
+    "UserModuleAccess.changedByUserId": "User",
+    "AuditLog.entityId": "(not a reference to a row)",
+    "AuditLog.userId": "User",
+    "AuditLog.companyId": "Company",
+    "UserInvitation.userId": "User",
+    "UserInvitation.companyId": "Company",
+    "UserInvitation.createdById": "User",
+    "ReservationLink.companyId": "Company",
+    "ReservationLink.unitId": "Unit",
+    "ReservationLink.personId": "Person",
+    "ReservationLink.usedReservationId": null,
+    "ReservationLink.createdById": "User"
+  }
+}

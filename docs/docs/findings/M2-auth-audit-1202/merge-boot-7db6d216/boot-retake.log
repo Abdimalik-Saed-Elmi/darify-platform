@@ -1,0 +1,28 @@
+Boot of both harness sides for lane m2-auth-audit at the merge commit 7db6d216 (origin/main ee17b0d3 merged into m2-auth-audit), from nothing:
+bash apps/api/scripts/m2/retake-auth-audit.sh <outdir> mongod replset dropdbs source pgdb ddl lane serve   (lane dbpath removed first)
+tsc does not cover postgres-boot; this boot is the proof the merged lane-mounts.ts mounts this lane.
+
+mongod listening on 27401, dbpath C:/dev/m2-aud-mongo
+mongod is PRIMARY of m2aud
+lane databases: dropped and confirmed absent: m2_aud_src, m2_aud_mongo 
+source copied: 13 collection(s) landed
+m2_authaudit_pg dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carried by this lane has a verdict, and none is transformed
+load 1 applied and measured
+load 2 applied and measured
+load 1 and load 2 agree on every row count AND every in-PostgreSQL checksum
+mongo side, http://127.0.0.1:4801/__harness/identity, read from its live connection before any request:
+{"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_aud_mongo","endpoint":"127.0.0.1:27401","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+postgres side, http://127.0.0.1:4802/__harness/identity, read from its live connection before any request:
+{"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"m2_authaudit_pg","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
+[harness:mongodb] live database identity: provider=mongodb database=m2_aud_mongo 127.0.0.1:27401 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-auth-audit
+[harness:mongodb] route table: 14 registrations, 13 of them GET
+[harness:postgresql] live database identity: provider=postgresql database=m2_authaudit_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-auth-audit
+[harness:postgresql] route table: 14 registrations, 13 of them GET
+harness clock on both sides: Date.now() and new Date() frozen at 2026-12-01T12:00:00.000Z by scripts/m2/freeze-clock.cjs (NODE_OPTIONS --require); harness only.
+
+RETAKE-AUTH-AUDIT-PASS: mongod replset dropdbs source pgdb ddl lane serve
+BOOT-EXIT-CODE 0
