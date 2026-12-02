@@ -1,0 +1,104 @@
+{
+  "lane": "m2-auth-audit",
+  "model": "AuditLog",
+  "key": "userName",
+  "M1_mongo_prisma": {
+    "asc": {
+      "rows": 60,
+      "pattern": "NULLx43 VALUEx17",
+      "page1": [
+        "6b032538616ad62493fb7887",
+        "6b02f0422b0eeb970a698bca",
+        "6b045888701a5336ef0436d4",
+        "6b045a93416cd266f253cdfa",
+        "6b02f29a616ad62493fb7853",
+        "6b045a691a0e7f9f6cfad482",
+        "6b0458888ca0424bd6b0e6cb",
+        "6b045adc1ed6b03b5faa4174",
+        "6b03299f616ad62493fb78e4",
+        "6b04566d7ddb4e6de6bd204f",
+        "6b045a933295a86e42e69cb5",
+        "6afddd8ceaed154dd3c71c6f",
+        "6b045ad81ed6b03b5faa4172",
+        "6b045a696013ae94f3f596b8",
+        "6b045adb1ed6b03b5faa4173",
+        "6b045b4e07828ebae189b76b",
+        "6b045ade1ed6b03b5faa4175",
+        "6b04566ee00098d2ddb50168",
+        "6b0326b4616ad62493fb78aa",
+        "6b02f0432b0eeb970a698bcb"
+      ]
+    },
+    "desc": {
+      "rows": 60,
+      "pattern": "VALUEx17 NULLx43",
+      "page1": [
+        "6b03276a616ad62493fb78d9",
+        "6b0326ed616ad62493fb78ad",
+        "6b0327a1616ad62493fb78dd",
+        "6b032754616ad62493fb78cf",
+        "6b032746616ad62493fb78c3",
+        "6b02f1292b0eeb970a698bf0",
+        "6b03277d616ad62493fb78da",
+        "6b0327b2616ad62493fb78df",
+        "6b032719616ad62493fb78c0",
+        "6b02f14b2b0eeb970a698bf2",
+        "6b032751616ad62493fb78cc",
+        "6b03274a616ad62493fb78c6",
+        "6b0323b7616ad62493fb7876",
+        "6b032757616ad62493fb78d2",
+        "6b032785616ad62493fb78db",
+        "6b0323b6616ad62493fb7864",
+        "6b03274e616ad62493fb78c9",
+        "6b032538616ad62493fb7887",
+        "6b02f0422b0eeb970a698bca",
+        "6b0326b4616ad62493fb78aa"
+      ]
+    }
+  },
+  "M2_mongo_driver": {
+    "missing": 43,
+    "explicitNull": 0,
+    "string": 17,
+    "asc": "MISSINGx43 VALUEx17",
+    "desc": "VALUEx17 MISSINGx43"
+  },
+  "M3_mongo_scratch_secondary_key_k_asc": {
+    "asc": [
+      "missing",
+      "null",
+      "empty",
+      "a",
+      "b"
+    ],
+    "desc": [
+      "b",
+      "a",
+      "empty",
+      "missing",
+      "null"
+    ]
+  },
+  "P1_postgres_bare_default": {
+    "asc": {
+      "rows": 60,
+      "pattern": "VALUEx17 NULLx43"
+    },
+    "desc": {
+      "rows": 60,
+      "pattern": "NULLx43 VALUEx17"
+    }
+  },
+  "P2_postgres_app_client": {
+    "asc": {
+      "rows": 60,
+      "pattern": "NULLx43 VALUEx17"
+    },
+    "desc": {
+      "rows": 60,
+      "pattern": "VALUEx17 NULLx43"
+    }
+  },
+  "mismatches": [],
+  "verdict": "PASS"
+}
