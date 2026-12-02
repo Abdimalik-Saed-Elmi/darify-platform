@@ -1,0 +1,13 @@
+Company
+User
+core_persons
+UnitType
+Building
+Unit
+StaffAssignment
+platform_entitlements
+platform_entitlement_changes
+platform_user_module_access
+AuditLog
+platform_user_invitations
+pm_reservation_links

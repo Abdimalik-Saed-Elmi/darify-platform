@@ -1,0 +1,8 @@
+SETUP: a scratch repository whose objects are borrowed (.git/objects/info/alternates -> C:/dev/darify-platform/.git/objects) and whose ONLY refs are origin/main = c1aa9c4d and port/null-ordering = <the head named in this file's name>. Each arm runs scripts/coverage-across-refs.mjs with held-routes.json and owner-ruled-differences.json copied beside it from the named commit, cwd = the scratch repository. Ref list at the run:
+  c1aa9c4d origin/main
+  ff9029b9 port/null-ordering
+Scripts from ff9029b9, plus ONE added line printing the listed holds that are NOT serving on these refs (cov-list.mjs).
+
+held on fix tickets (excluded):                9  of 10 listed (scripts/held-routes.json; declared enum/NULL/collation semantics - tickets 57/63/64)
+HELD-INERT (listed, not serving here): /api/v1/manager/reports/occupancy-vacancy
+COVERED (identical + owner-ruled - held):      360  <- the coverage number

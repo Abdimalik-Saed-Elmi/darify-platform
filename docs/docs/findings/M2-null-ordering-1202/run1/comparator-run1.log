@@ -1,0 +1,55 @@
+left  (MongoDB side):    http://127.0.0.1:4801  provider=mongodb database=m2_aud_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4802  provider=postgresql database=m2_authaudit_pg server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 14 registrations on each side, 11 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 User=14 Person=8 UnitType=4 Building=4 Unit=48 StaffAssignment=3 Entitlement=3 UserModuleAccess=0 AuditLog=60 UserInvitation=0 ReservationLink=1 (equal on both sides)
+
+lane: m2-auth-audit, 159 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 11
+  read routes a request plan reached:              11
+  (reached by more than one plan, reported not hidden) /api/v1/admin/audit-logs (7 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/auth/check (14 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/auth/invitation/:token (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/auth/profile (14 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/auth/reservation-link/:token (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/global/audit-logs (15 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/global/audit-logs/:id (61 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/global/audit-logs/entity/:entityType/:entityId (26 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/global/audit-logs/stats (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/global/audit-logs/user/:userId (15 plans)
+
+159 comparisons, 6 difference(s), reported by name and content:
+
+  GET /api/v1/global/audit-logs | GLOBAL_ADMIN global@gmail.com: list sortBy action asc | /data/(order)
+      left  (MongoDB):    ["6b0323b7616ad62493fb7876","6b02f1292b0eeb970a698bf0","6b03276a616ad62493fb78d9","6b02f29a616ad62493fb7853","6b0323b6616ad62493fb7864","6b0327b2616ad62493fb78df","6b032538616ad62493fb7887","6b0326b4616ad62493fb78aa","6b0326ed616ad62493fb78ad","6b032719616ad62493fb78c0","6b03299f616ad62493fb78e4","6b0327a1616ad62493fb78dd","6b02f0422b0eeb970a698bca","6b02f0432b0eeb970a698bcb","6b049023752c0fbc96a1
+      right (PostgreSQL): ["6b03276a616ad62493fb78d9","6b0327b2616ad62493fb78df","6b0327a1616ad62493fb78dd","6b02f1292b0eeb970a698bf0","6b03299f616ad62493fb78e4","6b02f29a616ad62493fb7853","6b0323b6616ad62493fb7864","6b0323b7616ad62493fb7876","6b032538616ad62493fb7887","6b0326b4616ad62493fb78aa","6b0326ed616ad62493fb78ad","6b032719616ad62493fb78c0","6b02f0422b0eeb970a698bca","6b02f0432b0eeb970a698bcb","6b04a3a6dd304bb6ad45
+  GET /api/v1/global/audit-logs | GLOBAL_ADMIN global@gmail.com: list sortBy entityType desc | /data/(order)
+      left  (MongoDB):    ["6b02f0422b0eeb970a698bca","6b02f0432b0eeb970a698bcb","6b0326ed616ad62493fb78ad","6b0327a1616ad62493fb78dd","6b0327b2616ad62493fb78df","6b03277d616ad62493fb78da","6b032785616ad62493fb78db","6afddd8ceaed154dd3c71c6f","6b03299f616ad62493fb78e4","6b045ade1ed6b03b5faa4175","6b045adc1ed6b03b5faa4174","6b045adb1ed6b03b5faa4173","6b045ad81ed6b03b5faa4172","6b02f29a616ad62493fb7853","6b049023752c0fbc96a1
+      right (PostgreSQL): ["6b0326ed616ad62493fb78ad","6b02f0422b0eeb970a698bca","6b02f0432b0eeb970a698bcb","6b0327a1616ad62493fb78dd","6b0327b2616ad62493fb78df","6b03277d616ad62493fb78da","6b032785616ad62493fb78db","6b045adc1ed6b03b5faa4174","6b045ad81ed6b03b5faa4172","6b03299f616ad62493fb78e4","6b045adb1ed6b03b5faa4173","6b045ade1ed6b03b5faa4175","6afddd8ceaed154dd3c71c6f","6b02f29a616ad62493fb7853","6b04a3a6dd304bb6ad45
+  GET /api/v1/global/audit-logs | GLOBAL_ADMIN global@gmail.com: list sortBy userName asc | /data/(order)
+      left  (MongoDB):    ["6afddd8ceaed154dd3c71c6f","6b02f0422b0eeb970a698bca","6b02f0432b0eeb970a698bcb","6b0460be4de52818978f48f8","6b0484695144519201ed71a0","6b02f29a616ad62493fb7853","6b048469b3f4cc4dc34833db","6b045a93416cd266f253cdfa","6b032538616ad62493fb7887","6b0326b4616ad62493fb78aa","6b04855d6ba1157afc244c2c","6b04855d533878591fa52fa7","6b048f627e51a9547d4d78f0","6b048f6260290b3dcb1ab855","6b049023752c0fbc96a1
+      right (PostgreSQL): ["6b04a3a6dd304bb6ad451ae2","6b02f0422b0eeb970a698bca","6b02f0432b0eeb970a698bcb","6b0460be4de52818978f48f8","6b0484695144519201ed71a0","6b048469b3f4cc4dc34833db","6b04855d6ba1157afc244c2c","6b04855d533878591fa52fa7","6b048f627e51a9547d4d78f0","6b048f6260290b3dcb1ab855","6b049023752c0fbc96a1c119","6b049023ebd66562da6158f0","6b04903de1930ca93ff17a4b","6b04903d4a2b18424bbe57da","6b04a284546a667123f7
+  GET /api/v1/global/audit-logs | GLOBAL_ADMIN global@gmail.com: list sortBy userName asc, page 1 of 20 | /data/(order)
+      left  (MongoDB):    ["6b032538616ad62493fb7887","6b02f0422b0eeb970a698bca","6b045888701a5336ef0436d4","6b045a93416cd266f253cdfa","6b02f29a616ad62493fb7853","6b045a691a0e7f9f6cfad482","6b0458888ca0424bd6b0e6cb","6b045adc1ed6b03b5faa4174","6b03299f616ad62493fb78e4","6b04566d7ddb4e6de6bd204f","6b045a933295a86e42e69cb5","6afddd8ceaed154dd3c71c6f","6b045ad81ed6b03b5faa4172","6b045a696013ae94f3f596b8","6b045adb1ed6b03b5faa
+      right (PostgreSQL): ["6b045a93416cd266f253cdfa","6b045ade1ed6b03b5faa4175","6b045888701a5336ef0436d4","6b045a691a0e7f9f6cfad482","6b045ad81ed6b03b5faa4172","6b045adc1ed6b03b5faa4174","6b04566d7ddb4e6de6bd204f","6b0458888ca0424bd6b0e6cb","6b045a696013ae94f3f596b8","6afddd8ceaed154dd3c71c6f","6b02f29a616ad62493fb7853","6b045a933295a86e42e69cb5","6b02f0432b0eeb970a698bcb","6b045adb1ed6b03b5faa4173","6b02f0422b0eeb970a69
+  GET /api/v1/global/audit-logs/stats | GLOBAL_ADMIN global@gmail.com: stats | /data/entityTypeStats/(order)
+      left  (MongoDB):    ["PROCESS","OWNERSHIP","SUBSCRIPTION_PLAN","USER","PM_BUILDING_ATTACHMENT","UNIT","UNIT_FEE_SETTINGS","RESERVATION_LINK","BUILDING","LEASE","INVOICE"]
+      right (PostgreSQL): ["PROCESS","OWNERSHIP","SUBSCRIPTION_PLAN","USER","PM_BUILDING_ATTACHMENT","UNIT","UNIT_FEE_SETTINGS","INVOICE","RESERVATION_LINK","BUILDING","LEASE"]
+  GET /api/v1/global/audit-logs/stats | GLOBAL_ADMIN global@gmail.com: stats since 2026-01-01 | /data/entityTypeStats/(order)
+      left  (MongoDB):    ["PROCESS","OWNERSHIP","SUBSCRIPTION_PLAN","USER","PM_BUILDING_ATTACHMENT","UNIT","UNIT_FEE_SETTINGS","RESERVATION_LINK","BUILDING","LEASE","INVOICE"]
+      right (PostgreSQL): ["PROCESS","OWNERSHIP","SUBSCRIPTION_PLAN","USER","PM_BUILDING_ATTACHMENT","UNIT","UNIT_FEE_SETTINGS","INVOICE","RESERVATION_LINK","BUILDING","LEASE"]
+
+expected to differ: 0, from C:\dev\m2-nul-wt\apps\api\scripts\m2\expected-differences-auth-audit.json
+  CLASS MOVED           GET /api/v1/global/audit-logs /data/(order): 4 member(s) recorded, 4 found; membersSha recorded aec0695144600e8b…, found d69e45aca3712a56…
+  class as declared     GET /api/v1/global/audit-logs/stats /data/entityTypeStats/(order): 2 member(s) - TIES - TICKET 58. getAuditLogStats reads AuditLog with findMany and NO orderBy (AuditLogController.ts:316-320), counts entityType into a Map in first-seen order, and sorts by count alone: entity types with EQUAL counts keep the engines' unspecified row order (four of them rotate: RESERVATION_LINK, INVOICE, BUILDING, LEASE). Sorted BY VALUE on entityType (sort-array byValue), every count is compared against the same entityType's count and is identical; only the order of equal counts differs. Both requests (no range, and since 2026-01-01) - all 60 rows fall in the range.
+
+A DECLARED CLASS HAS MOVED - its membership or its content is not what was recorded:
+  GET /api/v1/global/audit-logs /data/(order)
+      recorded 4 member(s), membersSha aec0695144600e8b7d74bcd262d27f36d2c9746bcfe27a5cd1d46bba81262eca
+      found    4 member(s), membersSha d69e45aca3712a5670c2c41e94e75eb1bd61dac4ed7712d32b781a1e26791bf2
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (0 undeclared, 0 stale, 0 changed, 0 unhashed, 1 class(es) moved, 0 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)

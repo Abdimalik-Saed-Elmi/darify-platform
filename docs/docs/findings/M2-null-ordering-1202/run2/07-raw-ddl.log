@@ -1,0 +1,70 @@
+  applied         ALTER TABLE "financial_payment" ADD CONSTRAINT "financial_payment_discount_value_agrees_with_discount_type"
+  applied         ALTER TABLE "lease" ADD CONSTRAINT "lease_discount_amount_agrees_with_discount_type"
+  applied         ALTER TABLE "promo_code" ADD CONSTRAINT "promo_code_discount_value_agrees_with_discount_type"
+  applied         ALTER TABLE "unit_fee_settings" ADD CONSTRAINT "unit_fee_settings_service_fee_value_agrees_with_service_fee_typ"
+  applied         ALTER TABLE "company_override" ADD CONSTRAINT "company_override_kind_agrees_with_value"
+  applied         DROP INDEX "company_email_key"
+  applied         CREATE UNIQUE INDEX "company_email_live_key"
+  applied         DROP INDEX "employee_company_id_employee_code_key"
+  applied         CREATE UNIQUE INDEX "employee_company_id_employee_code_live_key"
+  applied         DROP INDEX "expense_category_name_company_id_key"
+  applied         CREATE UNIQUE INDEX "expense_category_name_company_id_live_key"
+  applied         DROP INDEX "facility_company_id_name_key"
+  applied         CREATE UNIQUE INDEX "facility_company_id_name_live_key"
+  applied         DROP INDEX "inventory_category_name_company_id_key"
+  applied         CREATE UNIQUE INDEX "inventory_category_name_company_id_live_key"
+  applied         DROP INDEX "invoice_company_id_invoice_number_key"
+  applied         CREATE UNIQUE INDEX "invoice_company_id_invoice_number_live_key"
+  applied         DROP INDEX "lease_tenant_lease_id_tenant_id_key"
+  applied         CREATE UNIQUE INDEX "lease_tenant_lease_id_tenant_id_live_key"
+  applied         DROP INDEX "payment_method_company_id_name_key"
+  applied         CREATE UNIQUE INDEX "payment_method_company_id_name_live_key"
+  applied         DROP INDEX "payroll_company_id_year_month_key"
+  applied         CREATE UNIQUE INDEX "payroll_company_id_year_month_live_key"
+  applied         DROP INDEX "pos_sale_company_id_sale_number_key"
+  applied         CREATE UNIQUE INDEX "pos_sale_company_id_sale_number_live_key"
+  applied         DROP INDEX "promo_code_code_key"
+  applied         CREATE UNIQUE INDEX "promo_code_code_live_key"
+  applied         DROP INDEX "sale_product_category_name_company_id_key"
+  applied         CREATE UNIQUE INDEX "sale_product_category_name_company_id_live_key"
+  applied         DROP INDEX "staff_assignment_user_id_building_id_role_key"
+  applied         CREATE UNIQUE INDEX "staff_assignment_user_id_building_id_role_live_key"
+  applied         DROP INDEX "subscription_plan_name_key"
+  applied         CREATE UNIQUE INDEX "subscription_plan_name_live_key"
+  applied         DROP INDEX "unit_building_id_unit_number_key"
+  applied         CREATE UNIQUE INDEX "unit_building_id_unit_number_live_key"
+  applied         DROP INDEX "unit_type_company_id_name_key"
+  applied         CREATE UNIQUE INDEX "unit_type_company_id_name_live_key"
+  applied         DROP INDEX "user_email_key"
+  applied         CREATE UNIQUE INDEX "user_email_live_key"
+  applied         ALTER TABLE "lease" ADD CONSTRAINT "lease_id_company_id_key"
+  applied         ALTER TABLE "payroll" ADD CONSTRAINT "payroll_id_company_id_key"
+  applied         ALTER TABLE "salary_structure" ADD CONSTRAINT "salary_structure_id_company_id_key"
+  applied         ALTER TABLE "utility_company" ADD CONSTRAINT "utility_company_id_company_id_key"
+  applied         ALTER TABLE "lease_tenant" ADD CONSTRAINT "lease_tenant_scope_agrees_with_lease"
+  applied         ALTER TABLE "payroll_line" ADD CONSTRAINT "payroll_line_scope_agrees_with_payroll"
+  applied         ALTER TABLE "salary_structure_allowance" ADD CONSTRAINT "salary_structure_allowance_scope_agrees_with_salary_structure"
+  applied         ALTER TABLE "salary_structure_deduction" ADD CONSTRAINT "salary_structure_deduction_scope_agrees_with_salary_structure"
+  applied         ALTER TABLE "utility_company_integration_settings" ADD CONSTRAINT "utility_company_integration_settings_scope_agrees_with_utility_"
+  applied         ALTER TABLE "utility_company_pdf_settings" ADD CONSTRAINT "utility_company_pdf_settings_scope_agrees_with_utility_company"
+  applied         ALTER TABLE "utility_company_sms_settings" ADD CONSTRAINT "utility_company_sms_settings_scope_agrees_with_utility_company"
+  applied         ALTER TABLE "utility_company_whats_app_settings" ADD CONSTRAINT "utility_company_whats_app_settings_scope_agrees_with_utility_co"
+  applied         ALTER TABLE "books_repost_guards" ADD CONSTRAINT "books_repost_guards_id_is_its_company"
+
+{
+  "verdict": "PASS",
+  "ddl": "C:\\dev\\m2-nul-wt\\apps\\api\\prisma\\migrations-postgres\\0002_raw_ddl_prisma_cannot_express.sql",
+  "ddlSha256": "d0f30bbcde3aa2b20777100fcb407927e35d2e52f65b1182e1a43c6e4110bf3d",
+  "exceptionsFile": "C:\\dev\\m2-nul-wt\\apps\\api\\scripts\\postgres-boot\\raw-ddl-exceptions.json",
+  "dryRun": false,
+  "counts": {
+    "statements": 52,
+    "applied": 52,
+    "declaredSkip": 0,
+    "failed": 0,
+    "staleExceptions": 0
+  },
+  "declaredSkips": [],
+  "failures": [],
+  "staleExceptions": []
+}

@@ -1,0 +1,14 @@
+HEAD 382a67c53b9780c6e48e557b8e0d6c3bb2ebe9f3; HEAD:src/lib/postgres-translated-fields.ts = a1c0d9f1163a8d3c0f70b64bc2f8d30d5378c3b5; working file = a1c0d9f1163a8d3c0f70b64bc2f8d30d5378c3b5
+gate on the CLEAN tree: exit 0, verdict.json pass = true
+90:export const MONGO_NULLS: Readonly<Record<"asc" | "desc", "first" | "last">> = { asc: "last", desc: "last" };
+planted blob = 51067f37442d584399d486dbfdffc3938d94e8f7 (differs from HEAD's)
+gate on the PLANTED tree: exit 1
+verdict.json pass = false
+failed tests:
+postgres-translated-fields.test.ts > ticket 63: NULL placement on the PostgreSQL arm reproduces MongoDB's lane 52's shape: { [sortBy]: sortOrder } on a nullable key, both directions
+postgres-translated-fields.test.ts > ticket 63: NULL placement on the PostgreSQL arm reproduces MongoDB's a required key is left exactly as written (Prisma rejects nulls there)
+postgres-translated-fields.test.ts > ticket 63: NULL placement on the PostgreSQL arm reproduces MongoDB's relation orderBy, a nested include's orderBy and a groupBy reach the clause; aggregates pass through
+postgres-translated-fields.test.ts > ticket 63: NULL placement on the PostgreSQL arm reproduces MongoDB's a renamed key is renamed AND gets the clause when the PostgreSQL column is nullable
+restored blob = a1c0d9f1163a8d3c0f70b64bc2f8d30d5378c3b5
+PLANT-NULL-ORDERING-PASS: the NULLS-LAST plant reddened the gate in ticket 63's tests only; file restored to HEAD's blob
+plant exit 0

@@ -61,7 +61,34 @@ export interface DmmfField {
   kind: string;
   type: string;
   isList: boolean;
+  /**
+   * Ticket 63. Prisma's DMMF carries it on every field; a field is NULLABLE only when this is
+   * explicitly `false`, so an inline test model that omits it is treated as required (no NULLS clause).
+   */
+  isRequired?: boolean;
 }
+
+/*
+ * TICKET 63 - WHERE NULL SORTS. MongoDB orders null and missing values BELOW every other value, on
+ * both directions: FIRST on ascending, LAST on descending (measured on both arms, see
+ * docs/docs/findings/M2-null-ordering-1202/). PostgreSQL's default is the opposite on BOTH arms -
+ * NULLS LAST ascending, NULLS FIRST descending - so a sort over a nullable column returned different
+ * rows on a page (global/audit-logs?sortBy=userName, lane 52). The orderBy walk below therefore
+ * writes an explicit `{ sort, nulls }` on every NULLABLE scalar or enum key of the PostgreSQL model
+ * (DMMF kind "scalar" or "enum", isRequired === false, not a list - the DMMF gives an enum field kind
+ * "enum", not "scalar", and Prisma accepts `nulls` on an optional enum), reproducing MongoDB:
+ *   asc -> nulls: "first"      desc -> nulls: "last"
+ * A key the caller already wrote as `{ sort, nulls }` keeps its `nulls`; `{ sort }` alone gets one.
+ * A required column never gets the clause (Prisma rejects `nulls` there, and it cannot hold NULL).
+ *
+ * NOT EXPRESSIBLE, carried rather than hidden (Prisma 6.12 accepts `nulls` only on an optional
+ * scalar of the model or of a related model):
+ *   - a REQUIRED field reached through an OPTIONAL to-one relation (`orderBy: { building: { name } }`
+ *     where the relation is absent): PostgreSQL's LEFT JOIN yields NULL and sorts it by the default.
+ *   - an aggregate inside a groupBy orderBy (`_max: { f: "asc" }`, `_count`): passed through as is.
+ * The sweep (scripts/m2/sweep-orderby-nullable.mjs) lists the call sites of both shapes.
+ */
+export const MONGO_NULLS: Readonly<Record<"asc" | "desc", "first" | "last">> = { asc: "first", desc: "last" };
 export interface DmmfModel {
   name: string;
   fields: readonly DmmfField[];
@@ -260,6 +287,17 @@ export function buildTranslator(models: readonly DmmfModel[], mongoModels: reado
     return out;
   }
 
+  // Ticket 63: the nullable scalars of each PostgreSQL model, read from the DMMF once.
+  const nullable = new Map(
+    models.map((m) => [m.name, new Set(m.fields.filter((f) => (f.kind === "scalar" || f.kind === "enum") && !f.isList && f.isRequired === false).map((f) => f.name))]),
+  );
+  /** A direction on a nullable key, made to sort NULL where MongoDB does (MONGO_NULLS). */
+  function nullsLikeMongo(v: unknown): unknown {
+    if (v === "asc" || v === "desc") return { sort: v, nulls: MONGO_NULLS[v] };
+    if (isObj(v) && (v.sort === "asc" || v.sort === "desc") && v.nulls === undefined) return { ...v, nulls: MONGO_NULLS[v.sort] };
+    return v;
+  }
+
   function orderBy(model: string, o: unknown): unknown {
     if (Array.isArray(o)) return o.map((x) => orderBy(model, x));
     if (!isObj(o)) return o;
@@ -267,7 +305,12 @@ export function buildTranslator(models: readonly DmmfModel[], mongoModels: reado
     for (const [k, v] of Object.entries(o)) {
       if (linkOf(model, k)) throw new TranslatedFieldError(`postgres-translated-fields: cannot order by ${model}.${k} on PostgreSQL`);
       const rel = relationTarget(model, k);
-      out[rel ? k : renameOf(model, k)] = rel && k !== "_count" ? orderBy(rel.type, v) : v;
+      if (rel) {
+        out[k] = k !== "_count" ? orderBy(rel.type, v) : v;
+        continue;
+      }
+      const key = renameOf(model, k);
+      out[key] = nullable.get(model)?.has(key) ? nullsLikeMongo(v) : v;
     }
     return out;
   }
