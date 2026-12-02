@@ -17,11 +17,6 @@
       "note": "text collation order on listSuppliers under the manager portal, which also has take: 500 (lane 51, m2-maintenance-suppliers)"
     },
     {
-      "route": "/api/v1/global/audit-logs",
-      "ticket": "63",
-      "note": "NULL placement on sortBy userName (lane 52)"
-    },
-    {
       "route": "/api/v1/utility/dashboard",
       "ticket": "issue #40 / ticket 59 follow-up",
       "note": "counts on 403-only comparisons while utilityBillPeriodWhere (UtilityPortalController.ts:162) still holds an inline isSet - a real UTILITY_ADMIN with periodMode=month gets 500 on PostgreSQL; held until the column is measured and the site ported"
