@@ -1,0 +1,11 @@
+HEAD:prisma/migrations-postgres/0001_prisma_baseline.sql = c94352c90659246eae40a59743c15bd71953cdb8; working = c94352c90659246eae40a59743c15bd71953cdb8
+clean exit=1
+plant 1 (unsort UtilityType) LANDED: c94352c90659246eae40a59743c15bd71953cdb8 -> 5d809774f0239ea21ab35bd775d7560cff27f854
+planted-unsorted exit=1
+plant 1 REVERTED: blob = HEAD c94352c90659246eae40a59743c15bd71953cdb8
+plant 2 (drop WATER from UtilityType, still sorted) LANDED: c94352c90659246eae40a59743c15bd71953cdb8 -> 6c638e71da302cab0a94e48e1dacec3dd5cfd276
+planted-valueset exit=1
+plant 2 REVERTED: blob = HEAD c94352c90659246eae40a59743c15bd71953cdb8
+clean {"pass":false,"ranFiles":1,"totalTests":6,"broken":[]}
+planted-unsorted {"pass":false,"ranFiles":1,"totalTests":6,"broken":["rest 1/4: exit 1; the JSON reporter says success: false; 1 failed tests; 2 failed suites"]}
+planted-valueset {"pass":false,"ranFiles":1,"totalTests":6,"broken":["rest 1/4: exit 1; the JSON reporter says success: false; 1 failed tests; 2 failed suites"]}

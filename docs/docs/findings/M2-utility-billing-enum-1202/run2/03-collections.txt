@@ -1,0 +1,15 @@
+Company
+Supplier
+UtilityCompany
+User
+UnitType
+Building
+Unit
+Tenant
+UtilityCustomer
+UtilityBill
+Account
+PaymentMethod
+AccountTransaction
+BulkUtilityBill
+BulkUtilityBillPayment

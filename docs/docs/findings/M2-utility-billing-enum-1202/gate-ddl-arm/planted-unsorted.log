@@ -1,0 +1,56 @@
+SUITE SHARDS: 1 test files in 1 shards, run one at a time (-3 on their own by measurement, the rest dealt across 4).
+Reports in C:/dev/m2-enum-wt/docs/docs/findings/M2-utility-billing-enum-1202/gate-ddl-arm/planted-unsorted
+--only=postgres-enums-sorted IS THE PROVING HATCH: this run is forced to fail whatever the shards say, because a narrowed suite must never read as a pass. The broken field of verdict.json carries the per-shard verdict.
+
+=== shard 1 of 1: rest 1/4  (1 files) ===============
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mC:/dev/m2-enum-wt/apps/api[39m
+
+ [31m❯[39m src/lib/postgres-enums-sorted.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 35[2mms[22m[39m
+[31m   [31m×[31m ticket 57: every PostgreSQL enum is declared in code-unit order[2m > [22mTHE DDL: every CREATE TYPE ... AS ENUM in 0001_prisma_baseline.sql is sorted, and carries exactly the schema enum's values[39m[32m 17[2mms[22m[39m
+[31m     → CREATE TYPE "UtilityType" declares [ELECTRICITY, WATER, WASTE], code-unit order is [ELECTRICITY, WASTE, WATER]: expected [ Array(1) ] to deeply equal [][39m
+   [32m✓[39m ticket 57: every PostgreSQL enum is declared in code-unit order[2m > [22mthe DDL check is not vacuous: an unsorted CREATE TYPE is caught by name[32m 1[2mms[22m[39m
+   [32m✓[39m ticket 57: every PostgreSQL enum is declared in code-unit order[2m > [22mthe parser saw every enum block in the file, each with values (a gate that reads nothing passes)[32m 4[2mms[22m[39m
+   [32m✓[39m ticket 57: every PostgreSQL enum is declared in code-unit order[2m > [22mevery value is ASCII, so code-unit order IS MongoDB's binary (UTF-8 byte) order[32m 11[2mms[22m[39m
+   [32m✓[39m ticket 57: every PostgreSQL enum is declared in code-unit order[2m > [22mEVERY enum is declared sorted (the failure names the enum and the order it should have)[32m 1[2mms[22m[39m
+   [32m✓[39m ticket 57: every PostgreSQL enum is declared in code-unit order[2m > [22mthe check is not vacuous: an unsorted enum, a @map out of order, and case order are each caught[32m 0[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/lib/postgres-enums-sorted.test.ts[2m > [22mticket 57: every PostgreSQL enum is declared in code-unit order[2m > [22mTHE DDL: every CREATE TYPE ... AS ENUM in 0001_prisma_baseline.sql is sorted, and carries exactly the schema enum's values
+[31m[1mAssertionError[22m: CREATE TYPE "UtilityType" declares [ELECTRICITY, WATER, WASTE], code-unit order is [ELECTRICITY, WASTE, WATER]: expected [ Array(1) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "CREATE TYPE \"UtilityType\" declares [ELECTRICITY, WATER, WASTE], code-unit order is [ELECTRICITY, WASTE, WATER]",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m src/lib/postgres-enums-sorted.test.ts:[2m84:39[22m[39m
+    [90m 82| [39m        .map((d) => `CREATE TYPE "${d.name}" values [${d.stored.join("…
+    [90m 83| [39m    ][33m;[39m
+    [90m 84| [39m    [34mexpect[39m(report[33m,[39m report[33m.[39m[34mjoin[39m([32m"\n"[39m))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   | [39m                                      [31m^[39m
+    [90m 85| [39m  })[33m;[39m
+    [90m 86| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m5 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 10:22:24
+[2m   Duration [22m 695ms[2m (transform 62ms, setup 46ms, collect 45ms, tests 35ms, environment 0ms, prepare 185ms)[22m
+
+JSON report written to C:/dev/m2-enum-wt/docs/docs/findings/M2-utility-billing-enum-1202/gate-ddl-arm/planted-unsorted/shard-rest-1-of-4.json
+
+================================================================================================
+SUITE SHARDS - 1 shards
+================================================================================================
+exit  JSON      files  tests  failed  skipped   duration  assert   shard
+   1     false      1      6       1        0       1.6s      0s   rest 1/4
+TOTAL: 1 files run of 1 in the suite, 6 tests, 1.6s
+
+SUITE SHARDS: FAILED - --only=postgres-enums-sorted was used: a narrowed suite is never a pass. Shard verdicts: ["rest 1/4: exit 1; the JSON reporter says success: false; 1 failed tests; 2 failed suites"]

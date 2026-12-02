@@ -1,0 +1,50 @@
+{
+  "pass": false,
+  "only": "postgres-enums-sorted",
+  "noMongo": false,
+  "wholeSuiteTested": false,
+  "declaredSkips": [],
+  "hollowFiles": [],
+  "partlySkipped": [],
+  "ownShard": [
+    "src/architecture/detached-promises.test.ts"
+  ],
+  "shards": 1,
+  "restBuckets": 4,
+  "expectedFiles": 1,
+  "ranFiles": 1,
+  "totalTests": 4,
+  "wallMs": 1823,
+  "shardResults": [
+    {
+      "shard": 1,
+      "label": "rest 1/4",
+      "asked": 1,
+      "exit": 1,
+      "ms": 1823,
+      "json": "C:/dev/m2-enum-wt/docs/docs/findings/M2-utility-billing-enum-1202/gate/only-planted/shard-rest-1-of-4.json",
+      "success": false,
+      "totalTests": 4,
+      "failedTests": 1,
+      "failedSuites": 2,
+      "pendingTests": 0,
+      "assertionMs": 37,
+      "slowest": [
+        {
+          "file": "src/lib/postgres-enums-sorted.test.ts",
+          "ms": 37
+        }
+      ],
+      "hollow": [],
+      "partial": [],
+      "fileCount": 1
+    }
+  ],
+  "missing": [],
+  "duplicated": [],
+  "notInSuite": [],
+  "broken": [
+    "rest 1/4: exit 1; the JSON reporter says success: false; 1 failed tests; 2 failed suites"
+  ],
+  "reason": "--only=postgres-enums-sorted was used: a narrowed suite is never a pass. Shard verdicts: [\"rest 1/4: exit 1; the JSON reporter says success: false; 1 failed tests; 2 failed suites\"]"
+}
