@@ -13,7 +13,10 @@ Lane READMEs cite their comparator reports relative to themselves (`comparator-r
 sits next to the README. The gate's path regex demanded a `dir/` prefix (bare filenames were
 invisible) and resolved every cited path from the repo root (`plant/…` was probed at
 `<root>/plant/…`). Fixed: the prefix is optional, and a cited path resolves against the citing
-document's own directory first, the repo root second. A second latent fault fixed alongside:
+document's own directory first, the repo root second. A citation that crosses into ANOTHER lane's
+directory must be root-qualified (`docs/docs/findings/<lane>/…`): the citation regex does not carry
+a leading `../`, so a `../<other-lane>/…` spelling is not read as its author meant it and fails
+safe. A second latent fault fixed alongside:
 run from a subdirectory, `git ls-tree` with no pathspec lists only that subdirectory, so the gate
 judged a fraction of the corpus with full confidence — every git call now runs from the repo
 toplevel, resolved once.
@@ -37,7 +40,7 @@ toplevel, resolved once.
 | 13 | M2-leases-1201 | 14 | GATE-MISREAD | cites `comparator-report-run1.json` and `comparator-report-undeclared.json`, committed beside it |
 | 14 | M2-maintenance-suppliers-1202 | 16 | GATE-MISREAD | cites `comparator-report-undeclared.json` and `plant/comparator-report-planted.json`, committed |
 | 15 | M2-owner-tenant-financials-1201 | 11 | GATE-MISREAD | cites run1/undeclared/plant reports, committed beside it |
-| 16 | M2-port66-1202 | 19 | CLAIM-UNBACKED (misworded) | the "19" are postingKeys measured from ticket 66's pass-b comparator log, not routes compared — no comparator ran in that lane (its own table says "not run"); reworded so it no longer reads as a route-coverage claim |
+| 16 | M2-port66-1202 | 19 | CLAIM-UNBACKED (misworded) | the 19 are postingKeys measured from ticket 66's pass-b comparator log (`docs/docs/findings/M2-accounting-port66-1202/pass-b/comparator-run1.log`); never a route-coverage claim — a regex false positive; reworded |
 | 17 | M2-tenancy-people-1201 | 19 | GATE-MISREAD | cites run1/undeclared reports, committed beside it |
 | 18 | M2-tenancy-people-ruled-1202 | 24 | GATE-MISREAD | cites `retake/comparator-report-run1.json`, committed at the doc-relative path |
 | 19 | M2-utility-billing-1201 | 15 | GATE-MISREAD | cites run1/undeclared (committed beside it) and planted/reverted (in `plant/`) |

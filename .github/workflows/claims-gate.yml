@@ -30,6 +30,9 @@ jobs:
         with:
           node-version: "22"
 
+      - name: prove-route-claims-gate (plants both directions, incl. doc-relative resolution)
+        run: node scripts/prove-route-claims-gate.mjs
+
       - name: check-route-claims-have-reports
         run: node scripts/check-route-claims-have-reports.mjs --json claims-gate-report.json
 

@@ -29,10 +29,10 @@ function refWith(files) {
   return execFileSync("git", ["commit-tree", tree, "-m", "prove-j case"], { encoding: "utf8" }).trim();
 }
 
-function runGate(ref) {
+function runGate(ref, cwd = process.cwd()) {
   const out = path.join(TMP, `r-${Math.random().toString(36).slice(2)}.json`);
   let code = 0;
-  try { execFileSync("node", [GATE, "--ref", ref, "--json", out], { encoding: "utf8", stdio: "pipe" }); }
+  try { execFileSync("node", [GATE, "--ref", ref, "--json", out], { encoding: "utf8", stdio: "pipe", cwd }); }
   catch (e) { code = e.status ?? 99; }
   const rep = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out, "utf8")) : null;
   return { code, verdict: rep?.verdict ?? "NO REPORT", why: rep?.why };
@@ -70,12 +70,37 @@ const cases = [
     files: { "apps/api/README.txt": "nothing to scan\n" },
     want: { code: 2, verdict: "could_not_run" },
   },
+  /*
+   * TICKET 67's CASES. The four below pin the doc-relative resolution: revert `resolveCited` to
+   * root-only (or re-demand the dir/ prefix) and at least one of them goes red.
+   */
+  {
+    name: "ticket 67: a BARE filename citation, report beside the doc -> pass",
+    files: { "docs/findings/lane-a/README.md": "# lane-a\n\n23 read routes compared.\nReport: comparator-report-run1.json\n", "docs/findings/lane-a/comparator-report-run1.json": REPORT },
+    want: { code: 0, verdict: "pass" },
+  },
+  {
+    name: "ticket 67: a doc-relative subdir citation (plant/...) beside the doc -> pass",
+    files: { "docs/findings/lane-a/README.md": "# lane-a\n\n23 read routes compared.\nPlant: plant/x-comparator-report.json\n", "docs/findings/lane-a/plant/x-comparator-report.json": REPORT },
+    want: { code: 0, verdict: "pass" },
+  },
+  {
+    name: "ticket 67: a bare filename existing only in ANOTHER lane's directory -> fail",
+    files: { "docs/findings/lane-a/README.md": "# lane-a\n\n23 read routes compared.\nReport: comparator-report-run1.json\n", "docs/findings/lane-b/comparator-report-run1.json": REPORT },
+    want: { code: 1, verdict: "fail" },
+  },
+  {
+    name: "ticket 67: a planted ref judged from a SUBDIRECTORY cwd -> fail, not a shrunken pass",
+    files: { "docs/findings/lane-a/README.md": "# lane-a\n\n23 read routes compared.\nReport: comparator-report-run1.json\n" },
+    cwd: path.resolve("docs"),
+    want: { code: 1, verdict: "fail" },
+  },
 ];
 
 let pass = 0;
 for (const c of cases) {
   const ref = refWith(c.files);
-  const got = runGate(ref);
+  const got = runGate(ref, c.cwd);
   const ok = got.code === c.want.code && got.verdict === c.want.verdict;
   console.log(`${ok ? "PASS" : "FAIL"}  ${c.name}`);
   if (!ok) console.log(`        wanted exit ${c.want.code}/${c.want.verdict}, got exit ${got.code}/${got.verdict}  ${got.why ?? ""}`);
