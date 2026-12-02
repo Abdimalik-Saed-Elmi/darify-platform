@@ -1,0 +1,17 @@
+{
+  "note": "M2 m2-messaging-webhooks (ticket 50): every id column of this lane's model set that NO relation backs, declared BY HAND (fixture-lane.ts refuses an undeclared one). A model name = translated to that model's PostgreSQL id; null = outside the fixture, nulled and counted; '(not a reference to a row)' = carried unchanged. Core-graph declarations are m2-owner-tenant-financials' (ticket 48); Entitlement/UserModuleAccess are m2-associations'.",
+  "columns": {
+    "Building.propertyId": null,
+    "Building.addressId": null,
+    "Unit.propertyId": null,
+    "Tenant.nationalId": "(not a reference to a row)",
+    "Tenant.personId": "Person",
+    "Person.companyId": "Company",
+    "Person.userId": "User",
+    "Person.nationalId": "(not a reference to a row)",
+    "Entitlement.companyId": "Company",
+    "UserModuleAccess.companyId": "Company",
+    "UserModuleAccess.userId": "User",
+    "UserModuleAccess.changedByUserId": "User"
+  }
+}
