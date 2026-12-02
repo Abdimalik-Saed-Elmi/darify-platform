@@ -134,5 +134,12 @@ committed after review, as the cause evidence; the pid files were not.
   - `lane-mounts.ts` merged with no conflict, and CI on the merge ref proves it.
 - The stale `legacyId`/`companyId` comments in `rules-m2-tenancy-people.ts` were corrected.
 - The `/manager/tenants` class reason was reworded as above. A reason is text: `membersSha` is unchanged.
-- The coverage line was re-quoted against the current gate, which includes `scripts/held-routes.json`. See
-  `coverage-after-merge-*.txt`.
+- The coverage line was re-quoted against the current gate, which includes `scripts/held-routes.json`.
+  - On the branch @ b0bc58c3 (`coverage-after-merged-port-ticket-46-ruled-routes-b0bc58c3.txt`):
+    owner-ruled 5 of 5, held 3 of 3, **COVERED 363**.
+  - On origin/main f047ea96, with the same refs minus this branch
+    (`coverage-before-merged-origin-main-f047ea96.txt`): owner-ruled 0 of 5, held 3 of 3, **COVERED 358**.
+  - That is up exactly 5.
+  - The first pair, 361 to 366 (`coverage-before-origin-main-4f4e4f9c.txt`,
+    `coverage-after-port-ticket-46-ruled-routes-96c944d5.txt`), was taken before the held-routes gate
+    existed and is superseded.
