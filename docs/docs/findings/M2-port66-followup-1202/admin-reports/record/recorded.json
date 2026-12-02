@@ -1,0 +1,252 @@
+{
+  "note": "RECORDED by run.ts --record. Every class needs a real reason written by hand before it is a declaration rather than a list.",
+  "differences": {},
+  "classes": {
+    "GET /api/v1/admin/reports/building-performance /data/[]/buildingId": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/building-performance | * | /data/#/buildingId",
+      "membersSha": "8fd444891d67ea8aa9ae0cd39f1be389ab217db63c1ad03a5df793336d4c0595",
+      "members": 12
+    },
+    "GET /api/v1/admin/reports/communication/sms-by-building /(http status)": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/communication/sms-by-building | * | /(http status)",
+      "membersSha": "3983b93827d24bbb7c3295be513c751bb9e47821b4a713198585518b28b12e32",
+      "members": 1
+    },
+    "GET /api/v1/admin/reports/communication/sms-by-building /data": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/communication/sms-by-building | * | /data",
+      "membersSha": "1e0095290d4db0455e419ab4084dd75196bdb5cf8b58640af37806564504bd83",
+      "members": 1
+    },
+    "GET /api/v1/admin/reports/communication/sms-by-building /message": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/communication/sms-by-building | * | /message",
+      "membersSha": "01ca8952f8196833ab42df1a51d2c58c23e88bd36a7d9e02ee89464e2fda2dca",
+      "members": 1
+    },
+    "GET /api/v1/admin/reports/communication/sms-by-building /meta": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/communication/sms-by-building | * | /meta",
+      "membersSha": "90101d1158ff383f667eaa1903f651f997171a0bcc1e7f3e169c4a029d115da4",
+      "members": 1
+    },
+    "GET /api/v1/admin/reports/communication/sms-by-building /success": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/communication/sms-by-building | * | /success",
+      "membersSha": "9375eae86bd46d5fd9d680492fa9dbb27e06182dc5de1f4e014abb7475527766",
+      "members": 1
+    },
+    "GET /api/v1/admin/reports/expense-analysis /data/byBuilding/[]/buildingId": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/expense-analysis | * | /data/byBuilding/#/buildingId",
+      "membersSha": "18fafa623498745f0e6b433d018fdf49dc3ab0f44dc7db41a42115423d9c1fc7",
+      "members": 12
+    },
+    "GET /api/v1/admin/reports/expense-analysis /data/byCategory/[]/categoryId": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/expense-analysis | * | /data/byCategory/#/categoryId",
+      "membersSha": "2134c4af16f19d6bf1bc862fe6040940a04831c1240efc823de32c1541a92b2b",
+      "members": 23
+    },
+    "GET /api/v1/admin/reports/expenses /data/byCategory/[]/categoryId": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/expenses | * | /data/byCategory/#/categoryId",
+      "membersSha": "47720423e490bef84ecd0c0a053229c2545344a3a4d031ce8ea120bb3d5d0caa",
+      "members": 18
+    },
+    "GET /api/v1/admin/reports/expenses /data/rows/[]/id": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/expenses | * | /data/rows/#/id",
+      "membersSha": "116b03b63bc9ca779f7fd9e29077928b6486a91a84670f59114caed90106b8c4",
+      "members": 60
+    },
+    "GET /api/v1/admin/reports/maintenance-costs /data/byBuilding/[]/buildingId": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/maintenance-costs | * | /data/byBuilding/#/buildingId",
+      "membersSha": "64832615e02fb701a42913bfb9298f17775da7a912c6fdaa659c3e824232bffa",
+      "members": 2
+    },
+    "GET /api/v1/admin/reports/maintenance-costs /data/byCategory/[]/categoryId": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/maintenance-costs | * | /data/byCategory/#/categoryId",
+      "membersSha": "53089037abbf8f8ada1f83e5ae178555255e93d3ee3ce0c4746ef77cbda8b805",
+      "members": 2
+    },
+    "GET /api/v1/admin/reports/maintenance-costs /data/rows/[]/id": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/maintenance-costs | * | /data/rows/#/id",
+      "membersSha": "b330c15f67c449052638abdd0b5cfdefde12b69c19734395d1477e74bc1a1bd7",
+      "members": 2
+    },
+    "GET /api/v1/admin/reports/rent-collection /data/rows/[]/apartment": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/rent-collection | * | /data/rows/#/apartment",
+      "membersSha": "3b07fa07573af2389ee727a5f39dbd913c09b265763776395709141f9c0e0087",
+      "members": 372
+    },
+    "GET /api/v1/admin/reports/rent-collection /data/rows/[]/buildingName": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/rent-collection | * | /data/rows/#/buildingName",
+      "membersSha": "a7bd7afda6ddd6598687f1c0308c800f701ccb0daf3cd3d6e299cbf8759601be",
+      "members": 166
+    },
+    "GET /api/v1/admin/reports/rent-collection /data/rows/[]/charges/ELECTRICITY": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/rent-collection | * | /data/rows/#/charges/ELECTRICITY",
+      "membersSha": "f2d03f12a48c84289b23fdd229ef00829152ebc7d0c001a4500b2832627985eb",
+      "members": 238
+    },
+    "GET /api/v1/admin/reports/rent-collection /data/rows/[]/charges/RENT": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/rent-collection | * | /data/rows/#/charges/RENT",
+      "membersSha": "9956fe6b004b689f27b96bd9c13726dee9ce260c7f35b4627edac75807ee11bf",
+      "members": 327
+    },
+    "GET /api/v1/admin/reports/rent-collection /data/rows/[]/charges/SECURITY_DEPOSIT": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/rent-collection | * | /data/rows/#/charges/SECURITY_DEPOSIT",
+      "membersSha": "375a99bf180bf0d2001cfdb1800420576b5d4ccc41787fe3acd55be1344321dc",
+      "members": 131
+    },
+    "GET /api/v1/admin/reports/rent-collection /data/rows/[]/charges/WASTE": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/rent-collection | * | /data/rows/#/charges/WASTE",
+      "membersSha": "f06cccded32ebf56ebc5cab1f6bcade4e1448a2745313438e5e9699b157b26eb",
+      "members": 26
+    },
+    "GET /api/v1/admin/reports/rent-collection /data/rows/[]/charges/WATER": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/rent-collection | * | /data/rows/#/charges/WATER",
+      "membersSha": "65446a81a0b096133a5bd3cef1735d1246d615b495cc035888750f84191533e4",
+      "members": 212
+    },
+    "GET /api/v1/admin/reports/rent-collection /data/rows/[]/collected/ELECTRICITY": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/rent-collection | * | /data/rows/#/collected/ELECTRICITY",
+      "membersSha": "69b50ddf2e19a2b09dffe35bd66aaa0ea77be2642ed82602bc49403ab5ee2163",
+      "members": 225
+    },
+    "GET /api/v1/admin/reports/rent-collection /data/rows/[]/collected/RENT": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/rent-collection | * | /data/rows/#/collected/RENT",
+      "membersSha": "4239616b3a9c225f4f15233b91b77ad0e60c0e6d5f6ed4f78e9eec98b183b3ad",
+      "members": 333
+    },
+    "GET /api/v1/admin/reports/rent-collection /data/rows/[]/collected/SECURITY_DEPOSIT": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/rent-collection | * | /data/rows/#/collected/SECURITY_DEPOSIT",
+      "membersSha": "e983ca85cb10d3bc6ba5bafbdebdbb5e3763ca85e265e43be6ac723bbcc887c5",
+      "members": 131
+    },
+    "GET /api/v1/admin/reports/rent-collection /data/rows/[]/collected/WASTE": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/rent-collection | * | /data/rows/#/collected/WASTE",
+      "membersSha": "06f6f4a958929e8f42b990a05abd3b7d56577b51a9bbf5e0c20f34e46f254840",
+      "members": 76
+    },
+    "GET /api/v1/admin/reports/rent-collection /data/rows/[]/collected/WATER": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/rent-collection | * | /data/rows/#/collected/WATER",
+      "membersSha": "086cee0e026c7fbebf852584a78cb4aed37bc44da6c3b13cea0edc6c8a8df189",
+      "members": 204
+    },
+    "GET /api/v1/admin/reports/rent-collection /data/rows/[]/collectedRent": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/rent-collection | * | /data/rows/#/collectedRent",
+      "membersSha": "d3b0288f8ec7a7f5d5c554ba0cba3826547934cb320cb1460bb23b24d6e3def9",
+      "members": 333
+    },
+    "GET /api/v1/admin/reports/rent-collection /data/rows/[]/collectedSecurityDeposit": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/rent-collection | * | /data/rows/#/collectedSecurityDeposit",
+      "membersSha": "9c87a222675df2eedca269a126eef2a34b29514a1d1fbeda26d2f4f4a37a8995",
+      "members": 131
+    },
+    "GET /api/v1/admin/reports/rent-collection /data/rows/[]/id": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/rent-collection | * | /data/rows/#/id",
+      "membersSha": "940c0d368e207503477ede4a81dd2f5c423d59dcee54259a1ee93b08aa64eb16",
+      "members": 442
+    },
+    "GET /api/v1/admin/reports/rent-collection /data/rows/[]/invoiceNumber": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/rent-collection | * | /data/rows/#/invoiceNumber",
+      "membersSha": "be5b18253be59a58dc72437ba8cc324995b35544b4e0a916c20f7bea687ecb41",
+      "members": 372
+    },
+    "GET /api/v1/admin/reports/rent-collection /data/rows/[]/paidAmount": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/rent-collection | * | /data/rows/#/paidAmount",
+      "membersSha": "1acf10a0073bfffc3460b3ba54b1305d4d5640b301cfbff5d40fc255c54d2a75",
+      "members": 354
+    },
+    "GET /api/v1/admin/reports/rent-collection /data/rows/[]/paymentMethod": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/rent-collection | * | /data/rows/#/paymentMethod",
+      "membersSha": "853f1b18aebccc939fc4f5640fafac9dba65c9f9bac73b5e9f4be91a2cdee041",
+      "members": 235
+    },
+    "GET /api/v1/admin/reports/rent-collection /data/rows/[]/rentAmount": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/rent-collection | * | /data/rows/#/rentAmount",
+      "membersSha": "8117f354fea874f708a46453344a90c19b1b22c46fb71a5c83b0223397c427a3",
+      "members": 327
+    },
+    "GET /api/v1/admin/reports/rent-collection /data/rows/[]/securityDepositAmount": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/rent-collection | * | /data/rows/#/securityDepositAmount",
+      "membersSha": "7ef6e26340c0a05d2df48589cd9068cd42000c1f84a8f5f9da1784f27e1bd88a",
+      "members": 131
+    },
+    "GET /api/v1/admin/reports/rent-collection /data/rows/[]/status": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/rent-collection | * | /data/rows/#/status",
+      "membersSha": "6d87223a1dbf24d03b928bf330f48e4944e45d41e8cf78210c0905323e395151",
+      "members": 55
+    },
+    "GET /api/v1/admin/reports/rent-collection /data/rows/[]/tenant": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/rent-collection | * | /data/rows/#/tenant",
+      "membersSha": "2358e8a855810da3f1237896043865b2797b8ef7d17b63faeea16b2cd961acb6",
+      "members": 372
+    },
+    "GET /api/v1/admin/reports/rent-collection /data/rows/[]/totalAmount": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/rent-collection | * | /data/rows/#/totalAmount",
+      "membersSha": "b4561f4984772fb006305fb462e4b42f9b70dbc1625e7556ab35ee24475fc85a",
+      "members": 364
+    },
+    "GET /api/v1/admin/reports/rent-collection /data/rows/[]/unitNumber": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/rent-collection | * | /data/rows/#/unitNumber",
+      "membersSha": "d9f2e2acacccd96254842092faa876e90efe952082c6c6734200e3a48b9c8848",
+      "members": 362
+    },
+    "GET /api/v1/admin/reports/rent-collection /data/rows/[]/unpaidAmount": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/rent-collection | * | /data/rows/#/unpaidAmount",
+      "membersSha": "2865a6aea0d7ba3d91697a8e21013559d915cb05f3c3aa61aa7b76538064bb71",
+      "members": 67
+    },
+    "GET /api/v1/admin/reports/stock-valuation /data/items/[]/batches/[]/batchId": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/stock-valuation | * | /data/items/#/batches/#/batchId",
+      "membersSha": "6771849712380e2c549df5622368de300df7c645e8130e7a567952a1396044b4",
+      "members": 32
+    },
+    "GET /api/v1/admin/reports/stock-valuation /data/items/[]/itemId": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/stock-valuation | * | /data/items/#/itemId",
+      "membersSha": "7fc9c66f33da60b9ef9e484049025cb4c802d8fb401c37c315aa9b468e4e6538",
+      "members": 21
+    },
+    "GET /api/v1/admin/reports/utility-profit /data/rows/[]/buildingId": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/utility-profit | * | /data/rows/#/buildingId",
+      "membersSha": "091c41ce1b1c37915d4e0520dbbf13fc97374fb80315076afba6bb4a9ba5e7c3",
+      "members": 63
+    }
+  }
+}
