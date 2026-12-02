@@ -1,0 +1,20 @@
+{
+ "route": "/api/v1/manager/sms/recipients",
+ "name": "manager sahra.manager@hamarhomes.test (1 building(s)): sms recipients search=Abdi",
+ "left": {
+  "url": "/api/v1/manager/sms/recipients?search=Abdi",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": []
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/sms/recipients?search=Abdi",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": []
+  }
+ }
+}

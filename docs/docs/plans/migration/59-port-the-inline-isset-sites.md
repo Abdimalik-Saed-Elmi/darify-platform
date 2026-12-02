@@ -35,3 +35,5 @@ land together).
 - [ ] tsc clean AND the harness boots; the touched routes' lanes re-run status-clean or the
       failure named
 - [ ] Reviewed in a fresh context (shared service code beside money reads)
+
+> **Amendment (2 Dec, from PR #35):** `alarm-feed.service.ts`'s three inline `isSet` sites are already ported (lane 49, the nullOrUnsetArms pattern, AuditLog.companyId measured CLEAN). The sweep must not double-count them; its baseline is main AFTER PR #35 lands.

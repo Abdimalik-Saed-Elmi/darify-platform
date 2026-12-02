@@ -1,0 +1,178 @@
+{
+ "route": "/api/v1/admin/sms/recipients",
+ "name": "admin ahmed@gmail.com: sms recipients, default",
+ "left": {
+  "url": "/api/v1/admin/sms/recipients",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [
+    {
+     "id": "6afd5935cb73743928a01dea",
+     "name": "Abdikarim Yusuf Hersi",
+     "email": "abdikarim.owner@hamarhomes.test",
+     "role": "PROPERTY_OWNER"
+    },
+    {
+     "id": "6b0326ec616ad62493fb78ab",
+     "name": "Abdimalik Said Elmi",
+     "email": "abdimaliksaedelmi@gmail.com",
+     "role": "PROPERTY_OWNER"
+    },
+    {
+     "id": "6afd5935cb73743928a01de6",
+     "name": "Abdirahman Warsame Ali",
+     "email": "abdirahman.owner@hamarhomes.test",
+     "role": "PROPERTY_OWNER"
+    },
+    {
+     "id": "6afd5935cb73743928a01de5",
+     "name": "Ahmed",
+     "email": "ahmed@gmail.com",
+     "role": "ADMIN"
+    },
+    {
+     "id": "6afd593acb73743928a01f7a",
+     "name": "Asha Ahmed Jama",
+     "email": "asha.tenant@hamarhomes.test",
+     "role": "TENANT"
+    },
+    {
+     "id": "6afd5935cb73743928a01de7",
+     "name": "Fadumo Ali Nur",
+     "email": "fadumo.owner@hamarhomes.test",
+     "role": "PROPERTY_OWNER"
+    },
+    {
+     "id": "6afd5939cb73743928a01f20",
+     "name": "Hassan Abdi Warsame",
+     "email": "hassan.manager@hamarhomes.test",
+     "role": "MANAGER"
+    },
+    {
+     "id": "6afd593acb73743928a01f58",
+     "name": "Hodan Abdi Farah",
+     "email": "hodan.tenant@hamarhomes.test",
+     "role": "TENANT"
+    },
+    {
+     "id": "6afd5935cb73743928a01de9",
+     "name": "Khadija Abdullahi Farah",
+     "email": "khadija.owner@hamarhomes.test",
+     "role": "PROPERTY_OWNER"
+    },
+    {
+     "id": "6afd5935cb73743928a01de8",
+     "name": "Mohamed Hassan Abdi",
+     "email": "mohamed.owner@hamarhomes.test",
+     "role": "PROPERTY_OWNER"
+    },
+    {
+     "id": "6afd5935cb73743928a01deb",
+     "name": "Nimco Abdi Warsame",
+     "email": "nimco.owner@hamarhomes.test",
+     "role": "PROPERTY_OWNER"
+    },
+    {
+     "id": "6afd5939cb73743928a01f26",
+     "name": "Sahra Mohamed Ali",
+     "email": "sahra.manager@hamarhomes.test",
+     "role": "MANAGER"
+    },
+    {
+     "id": "6afd593acb73743928a01f69",
+     "name": "Yusuf Omar Mohamud",
+     "email": "yusuf.tenant@hamarhomes.test",
+     "role": "TENANT"
+    }
+   ]
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/sms/recipients",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [
+    {
+     "id": "clyfw9jaag5sixx565s88ab6d",
+     "name": "Abdikarim Yusuf Hersi",
+     "email": "abdikarim.owner@hamarhomes.test",
+     "role": "PROPERTY_OWNER"
+    },
+    {
+     "id": "ci3fc4xeckcdri5iwe3cyha81",
+     "name": "Abdimalik Said Elmi",
+     "email": "abdimaliksaedelmi@gmail.com",
+     "role": "PROPERTY_OWNER"
+    },
+    {
+     "id": "cf6ogjxu5fulbt1t4u0zce1j9",
+     "name": "Abdirahman Warsame Ali",
+     "email": "abdirahman.owner@hamarhomes.test",
+     "role": "PROPERTY_OWNER"
+    },
+    {
+     "id": "c0aba1qjz9of9g7wh1uz3qvlo",
+     "name": "Ahmed",
+     "email": "ahmed@gmail.com",
+     "role": "ADMIN"
+    },
+    {
+     "id": "ccea4lrezinxkks07pftdm780",
+     "name": "Asha Ahmed Jama",
+     "email": "asha.tenant@hamarhomes.test",
+     "role": "TENANT"
+    },
+    {
+     "id": "cnwgjccwt564y1snsdfgag6dy",
+     "name": "Fadumo Ali Nur",
+     "email": "fadumo.owner@hamarhomes.test",
+     "role": "PROPERTY_OWNER"
+    },
+    {
+     "id": "c1ozypunnoe8e8o86z1phogmq",
+     "name": "Hassan Abdi Warsame",
+     "email": "hassan.manager@hamarhomes.test",
+     "role": "MANAGER"
+    },
+    {
+     "id": "chyowjiwpynjh2bx5yocr25s7",
+     "name": "Hodan Abdi Farah",
+     "email": "hodan.tenant@hamarhomes.test",
+     "role": "TENANT"
+    },
+    {
+     "id": "cujltrsid771cktzgnkvsvxxg",
+     "name": "Khadija Abdullahi Farah",
+     "email": "khadija.owner@hamarhomes.test",
+     "role": "PROPERTY_OWNER"
+    },
+    {
+     "id": "c8ila6kdosocpha5isboz1bda",
+     "name": "Mohamed Hassan Abdi",
+     "email": "mohamed.owner@hamarhomes.test",
+     "role": "PROPERTY_OWNER"
+    },
+    {
+     "id": "cxtv3kkrlhd8q4ehcqqc581cl",
+     "name": "Nimco Abdi Warsame",
+     "email": "nimco.owner@hamarhomes.test",
+     "role": "PROPERTY_OWNER"
+    },
+    {
+     "id": "chzbbs5ulvpufu8dl8hvt0yrw",
+     "name": "Sahra Mohamed Ali",
+     "email": "sahra.manager@hamarhomes.test",
+     "role": "MANAGER"
+    },
+    {
+     "id": "ck0bssp1ykncgv94reuregt5o",
+     "name": "Yusuf Omar Mohamud",
+     "email": "yusuf.tenant@hamarhomes.test",
+     "role": "TENANT"
+    }
+   ]
+  }
+ }
+}

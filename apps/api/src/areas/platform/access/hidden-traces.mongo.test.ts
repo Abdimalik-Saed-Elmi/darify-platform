@@ -49,7 +49,7 @@ describe.skipIf(!local)("hidden traces on a real mongod (brief 9 SW)", () => {
     // The naive form drops the never-written row: this is why optionalFieldNotIn exists.
     const naive = await db.smsMessage.findMany({ where: { companyId: C, NOT: [{ relatedEntityType: { in: ["ASSOC_ASSOCIATION"] } }] }, select: { body: true } });
     expect(naive.map((r) => r.body).sort()).toEqual(["null", "pm"]);
-    const rows = await db.smsMessage.findMany({ where: { companyId: C, AND: [optionalFieldNotIn<Prisma.SmsMessageWhereInput>("relatedEntityType", ["ASSOC_ASSOCIATION"])] }, select: { body: true } });
+    const rows = await db.smsMessage.findMany({ where: { companyId: C, AND: [optionalFieldNotIn<Prisma.SmsMessageWhereInput>("relatedEntityType", ["ASSOC_ASSOCIATION"], "SmsMessage")] }, select: { body: true } });
     expect(rows.map((r) => r.body).sort()).toEqual(["never written", "null", "pm"]);
     // And the field stays out of whole-row reads (FROZEN_RESPONSE_OMIT).
     const whole = await db.smsMessage.findFirst({ where: { companyId: C, body: "assoc" } });
@@ -62,7 +62,7 @@ describe.skipIf(!local)("hidden traces on a real mongod (brief 9 SW)", () => {
       { companyId: new ObjectId(C), channel: "SMS", to: "x", body: "never written", status: "SENT", createdAt: new Date() },
       { companyId: new ObjectId(C), channel: "SMS", to: "x", body: "assoc", status: "SENT", relatedType: "ASSOC_ASSOCIATION", createdAt: new Date() },
     ]);
-    const msgs = await db.outboundMessage.findMany({ where: { companyId: C, AND: [optionalFieldNotIn<Prisma.OutboundMessageWhereInput>("relatedType", ["ASSOC_ASSOCIATION"])] }, select: { body: true } });
+    const msgs = await db.outboundMessage.findMany({ where: { companyId: C, AND: [optionalFieldNotIn<Prisma.OutboundMessageWhereInput>("relatedType", ["ASSOC_ASSOCIATION"], "OutboundMessage")] }, select: { body: true } });
     expect(msgs.map((m) => m.body)).toEqual(["never written"]);
 
     await raw.collection("AuditLog").insertMany([

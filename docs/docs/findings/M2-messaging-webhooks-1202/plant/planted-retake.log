@@ -1,0 +1,28 @@
+comparator run 1 exit code: 1
+  (reached by more than one plan, reported not hidden) /api/v1/manager/sms/recipients (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/webhooks/hormuud/dlr (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/webhooks/waafipay/callback (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/webhooks/waafipay/platform (2 plans)
+
+70 comparisons, 2 difference(s), reported by name and content:
+
+  GET /api/v1/admin/sms/messages | admin ahmed@gmail.com: sms log, default | /data/0/senderId
+      left  (MongoDB):    "DEMO"
+      right (PostgreSQL): "DEMO-PLANT"
+  GET /api/v1/admin/sms/messages | admin ahmed@gmail.com: sms log status=SENT | /data/0/senderId
+      left  (MongoDB):    "DEMO"
+      right (PostgreSQL): "DEMO-PLANT"
+
+expected to differ: 0, from C:\dev\m2-msg-wt\apps\api\scripts\m2\expected-differences-messaging-webhooks.json
+
+UNDECLARED DIFFERENCE(S), which is the gate failing:
+  GET /api/v1/admin/sms/messages | admin ahmed@gmail.com: sms log status=SENT | /data/0/senderId
+      left "DEMO" | right "DEMO-PLANT"
+  GET /api/v1/admin/sms/messages | admin ahmed@gmail.com: sms log, default | /data/0/senderId
+      left "DEMO" | right "DEMO-PLANT"
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (2 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved, 0 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)
+comparator run 1: FAIL and exit 1 - the channels agree
+PLANTED RETAKE EXIT=1

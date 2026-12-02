@@ -1,0 +1,30 @@
+{
+ "route": "/api/v1/manager/sms/messages",
+ "name": "manager sahra.manager@hamarhomes.test (1 building(s)): sms log page 2 limit 1",
+ "left": {
+  "url": "/api/v1/manager/sms/messages?page=2&limit=1",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [],
+   "pagination": {
+    "page": 2,
+    "limit": 1,
+    "total": 0
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/sms/messages?page=2&limit=1",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [],
+   "pagination": {
+    "page": 2,
+    "limit": 1,
+    "total": 0
+   }
+  }
+ }
+}

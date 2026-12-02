@@ -1,0 +1,30 @@
+{
+ "route": "/api/v1/admin/sms/messages",
+ "name": "admin ahmed@gmail.com: sms log status=FAILED",
+ "left": {
+  "url": "/api/v1/admin/sms/messages?status=FAILED",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [],
+   "pagination": {
+    "page": 1,
+    "limit": 25,
+    "total": 0
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/sms/messages?status=FAILED",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [],
+   "pagination": {
+    "page": 1,
+    "limit": 25,
+    "total": 0
+   }
+  }
+ }
+}

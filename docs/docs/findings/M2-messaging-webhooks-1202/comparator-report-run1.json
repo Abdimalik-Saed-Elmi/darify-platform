@@ -1,0 +1,897 @@
+{
+  "verdict": "PASS",
+  "takenAt": "2026-12-02T03:25:30.114Z",
+  "lane": "m2-messaging-webhooks",
+  "sides": {
+    "mongo": {
+      "provider": "mongodb",
+      "serverVersion": "MongoDB 8.2.5",
+      "database": "m2_msg_mongo",
+      "endpoint": "127.0.0.1:27381",
+      "probe": "$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"
+    },
+    "postgres": {
+      "provider": "postgresql",
+      "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "database": "m2_messaging_pg",
+      "endpoint": "port 5432",
+      "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"
+    }
+  },
+  "startingPoint": {
+    "mongo": {
+      "Company": 1,
+      "User": 14,
+      "Person": 8,
+      "UnitType": 4,
+      "Building": 4,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Entitlement": 3,
+      "UserModuleAccess": 0,
+      "PlatformIntegrationSettings": 1,
+      "CompanySmsSettings": 1,
+      "CompanyWaafiPaySettings": 0,
+      "SmsBatch": 0,
+      "SmsMessage": 1,
+      "OutboundMessage": 1
+    },
+    "postgres": {
+      "Company": 1,
+      "User": 14,
+      "Person": 8,
+      "UnitType": 4,
+      "Building": 4,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Entitlement": 3,
+      "UserModuleAccess": 0,
+      "PlatformIntegrationSettings": 1,
+      "CompanySmsSettings": 1,
+      "CompanyWaafiPaySettings": 0,
+      "SmsBatch": 0,
+      "SmsMessage": 1,
+      "OutboundMessage": 1
+    }
+  },
+  "routeTable": {
+    "registrations": 27,
+    "readRoutes": [
+      "/api/v1/admin/automation/jobs",
+      "/api/v1/admin/communication/alerts",
+      "/api/v1/admin/communication/monitor",
+      "/api/v1/admin/messages",
+      "/api/v1/admin/messages/:id",
+      "/api/v1/admin/sms/analytics",
+      "/api/v1/admin/sms/batches",
+      "/api/v1/admin/sms/messages",
+      "/api/v1/admin/sms/recipients",
+      "/api/v1/global/notifications/messages",
+      "/api/v1/global/notifications/messages/:threadId",
+      "/api/v1/manager/communication",
+      "/api/v1/manager/sms/analytics",
+      "/api/v1/manager/sms/batches",
+      "/api/v1/manager/sms/messages",
+      "/api/v1/manager/sms/recipients",
+      "/api/v1/webhooks/hormuud/dlr",
+      "/api/v1/webhooks/waafipay/callback",
+      "/api/v1/webhooks/waafipay/platform"
+    ]
+  },
+  "coverage": {
+    "ok": true,
+    "unplanned": [],
+    "foreign": [],
+    "comparisons": 70
+  },
+  "idResolution": {
+    "how": "the PostgreSQL row's legacy_id, read back from the database by this harness. Ticket 17's no-application-lookup check exempts this path by name: the comparator is declared harness (Lane 2's ruling, 25 November 2026).",
+    "rows": 584,
+    "nullLegacyIds": 0
+  },
+  "money": {
+    "comparedExactly": true,
+    "epsilonUsed": false,
+    "pointers": {
+      "/data/[]/monthlyRent": "Unit.monthlyRent — MONEY (MONEY-VERDICTS.md)",
+      "/data/monthlyRent": "Unit.monthlyRent — MONEY",
+      "/data/[]/annualRent": "Unit.annualRent — MONEY",
+      "/data/annualRent": "Unit.annualRent — MONEY",
+      "/data/[]/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/[]/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80: 'called a rate; it is a money amount per period, not a price per unit of measure')",
+      "/data/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80)"
+    }
+  },
+  "differences": [],
+  "judgement": {
+    "unexpected": [],
+    "stale": [],
+    "changed": [],
+    "unhashed": [],
+    "classesChanged": [],
+    "classesStale": [],
+    "classesDeclared": {}
+  },
+  "staleNormalisationRules": [],
+  "perRequest": [
+    {
+      "route": "/api/v1/admin/sms/messages",
+      "name": "admin ahmed@gmail.com: sms log, default",
+      "left": "/api/v1/admin/sms/messages",
+      "right": "/api/v1/admin/sms/messages",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sms/messages",
+      "name": "admin ahmed@gmail.com: sms log status=SENT",
+      "left": "/api/v1/admin/sms/messages?status=SENT",
+      "right": "/api/v1/admin/sms/messages?status=SENT",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sms/messages",
+      "name": "admin ahmed@gmail.com: sms log status=FAILED",
+      "left": "/api/v1/admin/sms/messages?status=FAILED",
+      "right": "/api/v1/admin/sms/messages?status=FAILED",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sms/messages",
+      "name": "admin ahmed@gmail.com: sms log page 2 limit 1",
+      "left": "/api/v1/admin/sms/messages?page=2&limit=1",
+      "right": "/api/v1/admin/sms/messages?page=2&limit=1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sms/messages",
+      "name": "admin ahmed@gmail.com: sms log batchId that does not exist",
+      "left": "/api/v1/admin/sms/messages?batchId=000000000000000000000000",
+      "right": "/api/v1/admin/sms/messages?batchId=000000000000000000000000",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sms/messages",
+      "name": "admin ahmed@gmail.com: sms log status invalid",
+      "left": "/api/v1/admin/sms/messages?status=BOGUS",
+      "right": "/api/v1/admin/sms/messages?status=BOGUS",
+      "status": [
+        400,
+        400
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sms/batches",
+      "name": "admin ahmed@gmail.com: sms batches, default",
+      "left": "/api/v1/admin/sms/batches",
+      "right": "/api/v1/admin/sms/batches",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sms/batches",
+      "name": "admin ahmed@gmail.com: sms batches page 2 limit 1",
+      "left": "/api/v1/admin/sms/batches?page=2&limit=1",
+      "right": "/api/v1/admin/sms/batches?page=2&limit=1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sms/analytics",
+      "name": "admin ahmed@gmail.com: sms analytics, default",
+      "left": "/api/v1/admin/sms/analytics",
+      "right": "/api/v1/admin/sms/analytics",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sms/analytics",
+      "name": "admin ahmed@gmail.com: sms analytics days=7",
+      "left": "/api/v1/admin/sms/analytics?days=7",
+      "right": "/api/v1/admin/sms/analytics?days=7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sms/analytics",
+      "name": "admin ahmed@gmail.com: sms analytics days=90",
+      "left": "/api/v1/admin/sms/analytics?days=90",
+      "right": "/api/v1/admin/sms/analytics?days=90",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sms/analytics",
+      "name": "admin ahmed@gmail.com: sms analytics days=0",
+      "left": "/api/v1/admin/sms/analytics?days=0",
+      "right": "/api/v1/admin/sms/analytics?days=0",
+      "status": [
+        400,
+        400
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sms/recipients",
+      "name": "admin ahmed@gmail.com: sms recipients, default",
+      "left": "/api/v1/admin/sms/recipients",
+      "right": "/api/v1/admin/sms/recipients",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sms/recipients",
+      "name": "admin ahmed@gmail.com: sms recipients search=Abdi",
+      "left": "/api/v1/admin/sms/recipients?search=Abdi",
+      "right": "/api/v1/admin/sms/recipients?search=Abdi",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sms/recipients",
+      "name": "admin ahmed@gmail.com: sms recipients limit 1",
+      "left": "/api/v1/admin/sms/recipients?limit=1",
+      "right": "/api/v1/admin/sms/recipients?limit=1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/communication/alerts",
+      "name": "admin ahmed@gmail.com: communication alerts",
+      "left": "/api/v1/admin/communication/alerts",
+      "right": "/api/v1/admin/communication/alerts",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/communication/monitor",
+      "name": "admin ahmed@gmail.com: communication monitor, default",
+      "left": "/api/v1/admin/communication/monitor",
+      "right": "/api/v1/admin/communication/monitor",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/communication/monitor",
+      "name": "admin ahmed@gmail.com: communication monitor limit 1",
+      "left": "/api/v1/admin/communication/monitor?limit=1",
+      "right": "/api/v1/admin/communication/monitor?limit=1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/messages",
+      "name": "admin ahmed@gmail.com: outbound messages, default",
+      "left": "/api/v1/admin/messages",
+      "right": "/api/v1/admin/messages",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/messages",
+      "name": "admin ahmed@gmail.com: outbound messages channel=SMS",
+      "left": "/api/v1/admin/messages?channel=SMS",
+      "right": "/api/v1/admin/messages?channel=SMS",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/messages",
+      "name": "admin ahmed@gmail.com: outbound messages status=SENT",
+      "left": "/api/v1/admin/messages?status=SENT",
+      "right": "/api/v1/admin/messages?status=SENT",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/messages",
+      "name": "admin ahmed@gmail.com: outbound messages search=Hodan",
+      "left": "/api/v1/admin/messages?search=Hodan",
+      "right": "/api/v1/admin/messages?search=Hodan",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/messages",
+      "name": "admin ahmed@gmail.com: outbound messages page 2 limit 1",
+      "left": "/api/v1/admin/messages?page=2&limit=1",
+      "right": "/api/v1/admin/messages?page=2&limit=1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/messages",
+      "name": "admin ahmed@gmail.com: outbound messages from 2026-11-01 to 2026-11-30",
+      "left": "/api/v1/admin/messages?from=2026-11-01&to=2026-11-30",
+      "right": "/api/v1/admin/messages?from=2026-11-01&to=2026-11-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/messages/:id",
+      "name": "admin ahmed@gmail.com: outbound message 6b02f29a616ad62493fb7852",
+      "left": "/api/v1/admin/messages/6b02f29a616ad62493fb7852",
+      "right": "/api/v1/admin/messages/c7mq97pxzhxme710n9puqxerx",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/messages/:id",
+      "name": "admin ahmed@gmail.com: outbound message that does not exist",
+      "left": "/api/v1/admin/messages/000000000000000000000000",
+      "right": "/api/v1/admin/messages/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/automation/jobs",
+      "name": "admin ahmed@gmail.com: automation jobs",
+      "left": "/api/v1/admin/automation/jobs",
+      "right": "/api/v1/admin/automation/jobs",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/notifications/messages",
+      "name": "admin ahmed@gmail.com: global inbox as ADMIN",
+      "left": "/api/v1/global/notifications/messages",
+      "right": "/api/v1/global/notifications/messages",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/messages",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): sms log, default",
+      "left": "/api/v1/manager/sms/messages",
+      "right": "/api/v1/manager/sms/messages",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/messages",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): sms log status=SENT",
+      "left": "/api/v1/manager/sms/messages?status=SENT",
+      "right": "/api/v1/manager/sms/messages?status=SENT",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/messages",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): sms log status=FAILED",
+      "left": "/api/v1/manager/sms/messages?status=FAILED",
+      "right": "/api/v1/manager/sms/messages?status=FAILED",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/messages",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): sms log page 2 limit 1",
+      "left": "/api/v1/manager/sms/messages?page=2&limit=1",
+      "right": "/api/v1/manager/sms/messages?page=2&limit=1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/messages",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): sms log batchId that does not exist",
+      "left": "/api/v1/manager/sms/messages?batchId=000000000000000000000000",
+      "right": "/api/v1/manager/sms/messages?batchId=000000000000000000000000",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/messages",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): sms log status invalid",
+      "left": "/api/v1/manager/sms/messages?status=BOGUS",
+      "right": "/api/v1/manager/sms/messages?status=BOGUS",
+      "status": [
+        400,
+        400
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/batches",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): sms batches, default",
+      "left": "/api/v1/manager/sms/batches",
+      "right": "/api/v1/manager/sms/batches",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/batches",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): sms batches page 2 limit 1",
+      "left": "/api/v1/manager/sms/batches?page=2&limit=1",
+      "right": "/api/v1/manager/sms/batches?page=2&limit=1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/analytics",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): sms analytics, default",
+      "left": "/api/v1/manager/sms/analytics",
+      "right": "/api/v1/manager/sms/analytics",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/analytics",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): sms analytics days=7",
+      "left": "/api/v1/manager/sms/analytics?days=7",
+      "right": "/api/v1/manager/sms/analytics?days=7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/analytics",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): sms analytics days=90",
+      "left": "/api/v1/manager/sms/analytics?days=90",
+      "right": "/api/v1/manager/sms/analytics?days=90",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/analytics",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): sms analytics days=0",
+      "left": "/api/v1/manager/sms/analytics?days=0",
+      "right": "/api/v1/manager/sms/analytics?days=0",
+      "status": [
+        400,
+        400
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/recipients",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): sms recipients, default",
+      "left": "/api/v1/manager/sms/recipients",
+      "right": "/api/v1/manager/sms/recipients",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/recipients",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): sms recipients search=Abdi",
+      "left": "/api/v1/manager/sms/recipients?search=Abdi",
+      "right": "/api/v1/manager/sms/recipients?search=Abdi",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/recipients",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): sms recipients limit 1",
+      "left": "/api/v1/manager/sms/recipients?limit=1",
+      "right": "/api/v1/manager/sms/recipients?limit=1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/communication",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): manager communication",
+      "left": "/api/v1/manager/communication",
+      "right": "/api/v1/manager/communication",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sms/messages",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): admin sms log as MANAGER",
+      "left": "/api/v1/admin/sms/messages",
+      "right": "/api/v1/admin/sms/messages",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/messages",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): sms log, default",
+      "left": "/api/v1/manager/sms/messages",
+      "right": "/api/v1/manager/sms/messages",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/messages",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): sms log status=SENT",
+      "left": "/api/v1/manager/sms/messages?status=SENT",
+      "right": "/api/v1/manager/sms/messages?status=SENT",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/messages",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): sms log status=FAILED",
+      "left": "/api/v1/manager/sms/messages?status=FAILED",
+      "right": "/api/v1/manager/sms/messages?status=FAILED",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/messages",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): sms log page 2 limit 1",
+      "left": "/api/v1/manager/sms/messages?page=2&limit=1",
+      "right": "/api/v1/manager/sms/messages?page=2&limit=1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/messages",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): sms log batchId that does not exist",
+      "left": "/api/v1/manager/sms/messages?batchId=000000000000000000000000",
+      "right": "/api/v1/manager/sms/messages?batchId=000000000000000000000000",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/messages",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): sms log status invalid",
+      "left": "/api/v1/manager/sms/messages?status=BOGUS",
+      "right": "/api/v1/manager/sms/messages?status=BOGUS",
+      "status": [
+        400,
+        400
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/batches",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): sms batches, default",
+      "left": "/api/v1/manager/sms/batches",
+      "right": "/api/v1/manager/sms/batches",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/batches",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): sms batches page 2 limit 1",
+      "left": "/api/v1/manager/sms/batches?page=2&limit=1",
+      "right": "/api/v1/manager/sms/batches?page=2&limit=1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/analytics",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): sms analytics, default",
+      "left": "/api/v1/manager/sms/analytics",
+      "right": "/api/v1/manager/sms/analytics",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/analytics",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): sms analytics days=7",
+      "left": "/api/v1/manager/sms/analytics?days=7",
+      "right": "/api/v1/manager/sms/analytics?days=7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/analytics",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): sms analytics days=90",
+      "left": "/api/v1/manager/sms/analytics?days=90",
+      "right": "/api/v1/manager/sms/analytics?days=90",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/analytics",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): sms analytics days=0",
+      "left": "/api/v1/manager/sms/analytics?days=0",
+      "right": "/api/v1/manager/sms/analytics?days=0",
+      "status": [
+        400,
+        400
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/recipients",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): sms recipients, default",
+      "left": "/api/v1/manager/sms/recipients",
+      "right": "/api/v1/manager/sms/recipients",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/recipients",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): sms recipients search=Abdi",
+      "left": "/api/v1/manager/sms/recipients?search=Abdi",
+      "right": "/api/v1/manager/sms/recipients?search=Abdi",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/sms/recipients",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): sms recipients limit 1",
+      "left": "/api/v1/manager/sms/recipients?limit=1",
+      "right": "/api/v1/manager/sms/recipients?limit=1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/communication",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): manager communication",
+      "left": "/api/v1/manager/communication",
+      "right": "/api/v1/manager/communication",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sms/messages",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): admin sms log as MANAGER",
+      "left": "/api/v1/admin/sms/messages",
+      "right": "/api/v1/admin/sms/messages",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/notifications/messages",
+      "name": "global admin global@gmail.com: global inbox",
+      "left": "/api/v1/global/notifications/messages",
+      "right": "/api/v1/global/notifications/messages",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/notifications/messages/:threadId",
+      "name": "global admin global@gmail.com: thread 000000000000000000000000",
+      "left": "/api/v1/global/notifications/messages/000000000000000000000000",
+      "right": "/api/v1/global/notifications/messages/000000000000000000000000",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/webhooks/hormuud/dlr",
+      "name": "gateway: DLR without token",
+      "left": "/api/v1/webhooks/hormuud/dlr",
+      "right": "/api/v1/webhooks/hormuud/dlr",
+      "status": [
+        400,
+        400
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/webhooks/hormuud/dlr",
+      "name": "gateway: DLR with a token no settings row holds",
+      "left": "/api/v1/webhooks/hormuud/dlr?token=not-a-webhook-token-of-any-row&MessageID=STUB-1&DLRStatus=Delivered",
+      "right": "/api/v1/webhooks/hormuud/dlr?token=not-a-webhook-token-of-any-row&MessageID=STUB-1&DLRStatus=Delivered",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/webhooks/waafipay/callback",
+      "name": "gateway: WaafiPay callback without token",
+      "left": "/api/v1/webhooks/waafipay/callback",
+      "right": "/api/v1/webhooks/waafipay/callback",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/webhooks/waafipay/callback",
+      "name": "gateway: WaafiPay callback with a token no settings row holds",
+      "left": "/api/v1/webhooks/waafipay/callback?token=not-a-webhook-token-of-any-row&referenceId=no-such-reference",
+      "right": "/api/v1/webhooks/waafipay/callback?token=not-a-webhook-token-of-any-row&referenceId=no-such-reference",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/webhooks/waafipay/platform",
+      "name": "gateway: platform callback without token",
+      "left": "/api/v1/webhooks/waafipay/platform",
+      "right": "/api/v1/webhooks/waafipay/platform",
+      "status": [
+        401,
+        401
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/webhooks/waafipay/platform",
+      "name": "gateway: platform callback with a token",
+      "left": "/api/v1/webhooks/waafipay/platform?token=not-a-webhook-token-of-any-row",
+      "right": "/api/v1/webhooks/waafipay/platform?token=not-a-webhook-token-of-any-row",
+      "status": [
+        401,
+        401
+      ],
+      "differences": 0
+    }
+  ]
+}

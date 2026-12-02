@@ -181,7 +181,7 @@ export const listSmsMessages = async (req: Request, res: Response) => {
       ...(status ? { status } : {}),
       ...(batchId ? { batchId } : {}),
       // ----- brief 9 SW -----
-      ...(hiddenRelated.length ? { AND: [optionalFieldNotIn<Prisma.SmsMessageWhereInput>("relatedEntityType", hiddenRelated)] } : {}),
+      ...(hiddenRelated.length ? { AND: [optionalFieldNotIn<Prisma.SmsMessageWhereInput>("relatedEntityType", hiddenRelated, "SmsMessage")] } : {}),
       // ----- end brief 9 SW -----
     };
     // Round 10 H2: a building manager reads only the messages of their Buildings (service-layer scope).

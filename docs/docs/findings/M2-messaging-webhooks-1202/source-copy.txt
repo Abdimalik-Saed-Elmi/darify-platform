@@ -1,0 +1,21 @@
+# read mongodb://127.0.0.1:27017/sukaan_b23_test -> write mongodb://127.0.0.1:27381/m2_msg_src
+Company|read=1|wroteAndReadBack=1|landed
+User|read=14|wroteAndReadBack=14|landed
+core_persons|read=8|wroteAndReadBack=8|landed
+UnitType|read=4|wroteAndReadBack=4|landed
+Building|read=4|wroteAndReadBack=4|landed
+Unit|read=48|wroteAndReadBack=48|landed
+StaffAssignment|read=3|wroteAndReadBack=3|landed
+Tenant|read=32|wroteAndReadBack=32|landed
+Lease|read=33|wroteAndReadBack=33|landed
+LeaseTenant|read=33|wroteAndReadBack=33|landed
+RentSchedule|read=397|wroteAndReadBack=397|landed
+platform_entitlements|read=3|wroteAndReadBack=3|landed
+platform_user_module_access|read=0|wroteAndReadBack=0|landed
+PlatformIntegrationSettings|read=1|wroteAndReadBack=1|landed
+CompanySmsSettings|read=1|wroteAndReadBack=1|landed
+company_waafipay_settings|read=0|wroteAndReadBack=0|landed
+SmsBatch|read=0|wroteAndReadBack=0|landed
+SmsMessage|read=1|wroteAndReadBack=1|landed
+OutboundMessage|read=1|wroteAndReadBack=1|landed
+# every collection landed, asserted by a count read back from the target.

@@ -1,0 +1,28 @@
+{
+ "route": "/api/v1/manager/sms/messages",
+ "name": "manager hassan.manager@hamarhomes.test (2 building(s)): sms log status invalid",
+ "left": {
+  "url": "/api/v1/manager/sms/messages?status=BOGUS",
+  "status": 400,
+  "body": {
+   "success": false,
+   "error": {
+    "status": [
+     "Invalid option: expected one of \"PENDING\"|\"SENT\"|\"DELIVERED\"|\"FAILED\""
+    ]
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/sms/messages?status=BOGUS",
+  "status": 400,
+  "body": {
+   "success": false,
+   "error": {
+    "status": [
+     "Invalid option: expected one of \"PENDING\"|\"SENT\"|\"DELIVERED\"|\"FAILED\""
+    ]
+   }
+  }
+ }
+}

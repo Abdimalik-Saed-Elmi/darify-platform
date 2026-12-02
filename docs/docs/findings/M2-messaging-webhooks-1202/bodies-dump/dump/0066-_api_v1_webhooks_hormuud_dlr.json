@@ -1,0 +1,18 @@
+{
+ "route": "/api/v1/webhooks/hormuud/dlr",
+ "name": "gateway: DLR with a token no settings row holds",
+ "left": {
+  "url": "/api/v1/webhooks/hormuud/dlr?token=not-a-webhook-token-of-any-row&MessageID=STUB-1&DLRStatus=Delivered",
+  "status": 403,
+  "body": {
+   "(unparseable body)": "forbidden"
+  }
+ },
+ "right": {
+  "url": "/api/v1/webhooks/hormuud/dlr?token=not-a-webhook-token-of-any-row&MessageID=STUB-1&DLRStatus=Delivered",
+  "status": 403,
+  "body": {
+   "(unparseable body)": "forbidden"
+  }
+ }
+}

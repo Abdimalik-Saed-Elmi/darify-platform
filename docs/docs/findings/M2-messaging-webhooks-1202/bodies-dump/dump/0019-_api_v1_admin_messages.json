@@ -1,0 +1,76 @@
+{
+ "route": "/api/v1/admin/messages",
+ "name": "admin ahmed@gmail.com: outbound messages, default",
+ "left": {
+  "url": "/api/v1/admin/messages",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [
+    {
+     "id": "6b02f29a616ad62493fb7852",
+     "channel": "SMS",
+     "to": "252616666886",
+     "subject": null,
+     "body": "Hamar Homes: Abdirahman, unit 304 at Hodan Towers is offered to you from 2026-12-01, holding deposit USD 500.00. See the terms: http://127.0.0.1:3000/reservation-link/[one-time link, not kept in this log] This link reserves nothing until the deposit is paid, and ends 2026-11-25 at 16:48.",
+     "status": "SENT",
+     "error": null,
+     "relatedType": "RESERVATION_LINK",
+     "relatedId": "6b02f29a616ad62493fb7850",
+     "providerMessageId": "STUB-1795355290187",
+     "createdAt": "2026-11-22T13:48:10.201Z",
+     "updatedAt": "2026-11-22T13:48:10.201Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "sentById": "6afd5935cb73743928a01de5",
+     "sentBy": {
+      "id": "6afd5935cb73743928a01de5",
+      "name": "Ahmed",
+      "email": "ahmed@gmail.com"
+     }
+    }
+   ],
+   "pagination": {
+    "page": 1,
+    "limit": 25,
+    "total": 1,
+    "totalPages": 1
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/messages",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [
+    {
+     "id": "c7mq97pxzhxme710n9puqxerx",
+     "channel": "SMS",
+     "to": "252616666886",
+     "subject": null,
+     "body": "Hamar Homes: Abdirahman, unit 304 at Hodan Towers is offered to you from 2026-12-01, holding deposit USD 500.00. See the terms: http://127.0.0.1:3000/reservation-link/[one-time link, not kept in this log] This link reserves nothing until the deposit is paid, and ends 2026-11-25 at 16:48.",
+     "status": "SENT",
+     "error": null,
+     "relatedType": "RESERVATION_LINK",
+     "relatedId": "6b02f29a616ad62493fb7850",
+     "providerMessageId": "STUB-1795355290187",
+     "createdAt": "2026-11-22T13:48:10.201Z",
+     "updatedAt": "2026-11-22T13:48:10.201Z",
+     "companyId": "ccahlpnpxrisdr59plrc3z68r",
+     "sentById": "c0aba1qjz9of9g7wh1uz3qvlo",
+     "sentBy": {
+      "id": "c0aba1qjz9of9g7wh1uz3qvlo",
+      "name": "Ahmed",
+      "email": "ahmed@gmail.com"
+     }
+    }
+   ],
+   "pagination": {
+    "page": 1,
+    "limit": 25,
+    "total": 1,
+    "totalPages": 1
+   }
+  }
+ }
+}

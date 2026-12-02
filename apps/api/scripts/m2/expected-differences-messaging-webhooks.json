@@ -1,0 +1,5 @@
+{
+  "note": "M2 lane `m2-messaging-webhooks` (ticket 50): EMPTY BY CONSTRUCTION. Every difference this lane finds is either derived (resolve-id rules) or declared by hand here with its reason. The three webhook routes return gateway responses - a difference on one is a FAIL to investigate, never declared.",
+  "differences": {},
+  "classes": {}
+}
