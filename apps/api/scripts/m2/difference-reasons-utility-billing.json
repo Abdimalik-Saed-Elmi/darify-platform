@@ -1,21 +1,4 @@
 {
   "note": "THE DECLARED DIFFERENCE REASONS of M2 lane m2-utility-billing (ticket 47), RE-RUN on the MERGED tree (ticket 55 / PR #27 + ticket 53 / PR #28). The legacy-id rule is DELETED: ticket 55's omit hides legacyId on PostgreSQL, so the 120 legacyId differences no longer occur, and declare-differences.mjs fails a rule that matches nothing. One cause remains: enum order (its own ticket; declared until it lands).",
-  "rules": [
-    {
-      "name": "enum-order-is-declaration-order-on-postgresql",
-      "route": "/api/v1/admin/utility-companies",
-      "pointers": [
-        "/data/(order)"
-      ],
-      "reason": "POSTGRESQL ORDERS AN ENUM BY ITS DECLARATION, MONGODB BY THE STORED STRING - A NEW FINDING OF THE TICKET 53 RE-RUN, NOT ONE OF ITS THREE FIELDS, AND NOT CHANGED BY IT. Both handlers order EXPLICITLY by [{ type: \"asc\" }, { name: \"asc\" }] (UtilityCompanyController.ts:126; bulk-utility-bill.service.ts:359, the bulk-bill context), and `type` is the enum UtilityType, declared ELECTRICITY, WATER, WASTE in schema.postgres.prisma. MongoDB stores the enum as a string and sorts it lexically - ELECTRICITY, WASTE, WATER; PostgreSQL sorts an enum by declaration order - ELECTRICITY, WATER, WASTE. So the source's three in-house providers come back with Water and Waste Collection swapped. Only the ORDER differs: the sort-array rule (reportOrder) compares every member element-for-element against the SAME provider by resolved id, and every one - name, type, ratePerUnit, fixedAmount, buyingRate, supplier, and the context's sellingRate and margin - is identical. The request listing a single provider (type WATER) agrees in order trivially. Because the order is explicit, it is part of the answer ADR-018 freezes, so it is declared rather than sorted away. It is a defect class of the schema translation (10 non-test orderBy sites in src/ sort on a `type` field; which of them are enums is not measured here) and needs its own ticket. NEEDS A REVIEWER."
-    },
-    {
-      "name": "enum-order-is-declaration-order-on-postgresql",
-      "route": "/api/v1/admin/bulk-utility-bills/context",
-      "pointers": [
-        "/data/providers/(order)"
-      ],
-      "reason": "POSTGRESQL ORDERS AN ENUM BY ITS DECLARATION, MONGODB BY THE STORED STRING - A NEW FINDING OF THE TICKET 53 RE-RUN, NOT ONE OF ITS THREE FIELDS, AND NOT CHANGED BY IT. Both handlers order EXPLICITLY by [{ type: \"asc\" }, { name: \"asc\" }] (UtilityCompanyController.ts:126; bulk-utility-bill.service.ts:359, the bulk-bill context), and `type` is the enum UtilityType, declared ELECTRICITY, WATER, WASTE in schema.postgres.prisma. MongoDB stores the enum as a string and sorts it lexically - ELECTRICITY, WASTE, WATER; PostgreSQL sorts an enum by declaration order - ELECTRICITY, WATER, WASTE. So the source's three in-house providers come back with Water and Waste Collection swapped. Only the ORDER differs: the sort-array rule (reportOrder) compares every member element-for-element against the SAME provider by resolved id, and every one - name, type, ratePerUnit, fixedAmount, buyingRate, supplier, and the context's sellingRate and margin - is identical. The request listing a single provider (type WATER) agrees in order trivially. Because the order is explicit, it is part of the answer ADR-018 freezes, so it is declared rather than sorted away. It is a defect class of the schema translation (10 non-test orderBy sites in src/ sort on a `type` field; which of them are enums is not measured here) and needs its own ticket. NEEDS A REVIEWER."
-    }
-  ]
+  "rules": []
 }

@@ -1,0 +1,48 @@
+{
+  "pass": false,
+  "only": "postgres-enums-sorted",
+  "noMongo": false,
+  "wholeSuiteTested": false,
+  "declaredSkips": [],
+  "hollowFiles": [],
+  "partlySkipped": [],
+  "ownShard": [
+    "src/architecture/detached-promises.test.ts"
+  ],
+  "shards": 1,
+  "restBuckets": 4,
+  "expectedFiles": 1,
+  "ranFiles": 1,
+  "totalTests": 6,
+  "wallMs": 1653,
+  "shardResults": [
+    {
+      "shard": 1,
+      "label": "rest 1/4",
+      "asked": 1,
+      "exit": 0,
+      "ms": 1653,
+      "json": "C:/dev/m2-enum-wt/docs/docs/findings/M2-utility-billing-enum-1202/gate-ddl-arm/clean/shard-rest-1-of-4.json",
+      "success": true,
+      "totalTests": 6,
+      "failedTests": 0,
+      "failedSuites": 0,
+      "pendingTests": 0,
+      "assertionMs": 18,
+      "slowest": [
+        {
+          "file": "src/lib/postgres-enums-sorted.test.ts",
+          "ms": 18
+        }
+      ],
+      "hollow": [],
+      "partial": [],
+      "fileCount": 1
+    }
+  ],
+  "missing": [],
+  "duplicated": [],
+  "notInSuite": [],
+  "broken": [],
+  "reason": "--only=postgres-enums-sorted was used: a narrowed suite is never a pass. Shard verdicts: []"
+}

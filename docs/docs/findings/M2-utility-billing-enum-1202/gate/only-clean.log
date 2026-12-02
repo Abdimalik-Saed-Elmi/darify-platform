@@ -1,0 +1,26 @@
+SUITE SHARDS: 1 test files in 1 shards, run one at a time (-3 on their own by measurement, the rest dealt across 4).
+Reports in C:/dev/m2-enum-wt/docs/docs/findings/M2-utility-billing-enum-1202/gate/only-clean
+--only=postgres-enums-sorted IS THE PROVING HATCH: this run is forced to fail whatever the shards say, because a narrowed suite must never read as a pass. The broken field of verdict.json carries the per-shard verdict.
+
+=== shard 1 of 1: rest 1/4  (1 files) ===============
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mC:/dev/m2-enum-wt/apps/api[39m
+
+ [32m✓[39m src/lib/postgres-enums-sorted.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 08:50:53
+[2m   Duration [22m 1.10s[2m (transform 124ms, setup 103ms, collect 40ms, tests 21ms, environment 0ms, prepare 369ms)[22m
+
+JSON report written to C:/dev/m2-enum-wt/docs/docs/findings/M2-utility-billing-enum-1202/gate/only-clean/shard-rest-1-of-4.json
+
+================================================================================================
+SUITE SHARDS - 1 shards
+================================================================================================
+exit  JSON      files  tests  failed  skipped   duration  assert   shard
+   0      true      1      4       0        0       2.2s      0s   rest 1/4
+TOTAL: 1 files run of 1 in the suite, 4 tests, 2.2s
+
+SUITE SHARDS: FAILED - --only=postgres-enums-sorted was used: a narrowed suite is never a pass. Shard verdicts: []
+only-clean exit=1

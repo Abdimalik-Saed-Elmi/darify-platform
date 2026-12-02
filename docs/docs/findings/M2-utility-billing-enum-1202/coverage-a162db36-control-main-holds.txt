@@ -1,0 +1,89 @@
+CONTROL: scripts/held-routes.json = origin/main's (1b23a9361134b55bccbfe1df010d60f5b4dba860); everything else identical
+ref                                      reports verdicts   routes PASS-routes
+origin/m2-auth-audit                       118    FAIL/PASS    429       429
+origin                                     111    FAIL/PASS    418       418
+origin/main                                111    FAIL/PASS    418       418
+origin/port/enum-code-unit-order           118    FAIL/PASS    418       418
+origin/m2-maintenance-suppliers            107    FAIL/PASS    413       413
+origin/port/ticket-46-ruled-routes         105    FAIL/PASS    402       402
+origin/m2-global-platform                  101    FAIL/PASS    397       397
+origin/measure/broken-81-causes             88    FAIL/PASS    353       353
+origin/m2-messaging-webhooks                48    PASS/FAIL    154       127
+origin/m2-owner-tenant-financials           26    PASS/FAIL    108       108
+origin/m2-tenancy-people                    20    PASS/FAIL     97        97
+origin/port/adr-018-shim                    22    PASS/FAIL     97        97
+origin/port/dead-field-reads                39    PASS/FAIL    124        97
+origin/m2-utility-billing                   14    PASS/FAIL     78        78
+origin/m2-leases                             9    PASS/FAIL     63        63
+origin/m2-settings                           6    PASS          49        49
+origin/m2-associations                       4    PASS          34        34
+origin/m2-core-admin-retake-0735             1    PASS          34        34
+origin/land-0800                             1    PASS          28        28
+origin/m2-coverage-lane3                     1    PASS          28        28
+origin/m2-financial-admin-hygiene-1126       8    FAIL/PASS     28        28
+origin/m2-hrm-branches                       4    PASS          28        28
+origin/m2-sales-settings                     3    PASS          28        28
+origin/m2-accounting-hygiene-1126            8    FAIL/PASS     27        27
+origin/m2-core-manager-hygiene-1126         11    FAIL/PASS     27        27
+origin/m2-isset-translation-proof            4    PASS/FAIL     23        23
+origin/m2-reports-admin                      3    PASS          23        23
+origin/m2-reports-manager                    6    FAIL/PASS     23        23
+origin/m2-pos                                3    PASS          22        22
+origin/m2-inventory                          2    PASS          18        18
+m2-global-auth-0918                          2    FAIL          28         0
+m2-inventory-supply-0918                     2    FAIL          28         0
+origin/m2-accounting-retake-lane3            2    FAIL          27         0
+origin/m2-cm-order-control-lane3             3    FAIL          27         0
+origin/m2-core-manager-retake-lane3          2    FAIL          27         0
+origin/m2-financial-admin-retake-0818        2    FAIL          28         0
+origin/m2-financial-manager-retake-0818      2    FAIL          28         0
+
+incremental contribution, lanes in PASS-route order:
+  +429 new  (429 in lane)  origin/m2-auth-audit
+  +  0 new  (418 in lane)  origin
+  +  0 new  (418 in lane)  origin/main
+  +  0 new  (418 in lane)  origin/port/enum-code-unit-order
+  +  0 new  (413 in lane)  origin/m2-maintenance-suppliers
+  +  0 new  (402 in lane)  origin/port/ticket-46-ruled-routes
+  +  0 new  (397 in lane)  origin/m2-global-platform
+  +  0 new  (353 in lane)  origin/measure/broken-81-causes
+  +  0 new  (127 in lane)  origin/m2-messaging-webhooks
+  +  0 new  (108 in lane)  origin/m2-owner-tenant-financials
+  +  0 new  ( 97 in lane)  origin/m2-tenancy-people
+  +  0 new  ( 97 in lane)  origin/port/adr-018-shim
+  +  0 new  ( 97 in lane)  origin/port/dead-field-reads
+  +  0 new  ( 78 in lane)  origin/m2-utility-billing
+  +  0 new  ( 63 in lane)  origin/m2-leases
+  +  0 new  ( 49 in lane)  origin/m2-settings
+  +  0 new  ( 34 in lane)  origin/m2-associations
+  +  0 new  ( 34 in lane)  origin/m2-core-admin-retake-0735
+  +  0 new  ( 28 in lane)  origin/land-0800
+  +  0 new  ( 28 in lane)  origin/m2-coverage-lane3
+  +  0 new  ( 28 in lane)  origin/m2-financial-admin-hygiene-1126
+  +  0 new  ( 28 in lane)  origin/m2-hrm-branches
+  +  0 new  ( 28 in lane)  origin/m2-sales-settings
+  +  0 new  ( 27 in lane)  origin/m2-accounting-hygiene-1126
+  +  0 new  ( 27 in lane)  origin/m2-core-manager-hygiene-1126
+  +  0 new  ( 23 in lane)  origin/m2-isset-translation-proof
+  +  0 new  ( 23 in lane)  origin/m2-reports-admin
+  + 23 new  ( 23 in lane)  origin/m2-reports-manager
+  +  0 new  ( 22 in lane)  origin/m2-pos
+  +  0 new  ( 18 in lane)  origin/m2-inventory
+  +  0 new  (  0 in lane)  m2-global-auth-0918
+  +  0 new  (  0 in lane)  m2-inventory-supply-0918
+  +  0 new  (  0 in lane)  origin/m2-accounting-retake-lane3
+  +  0 new  (  0 in lane)  origin/m2-cm-order-control-lane3
+  +  0 new  (  0 in lane)  origin/m2-core-manager-retake-lane3
+  +  0 new  (  0 in lane)  origin/m2-financial-admin-retake-0818
+  +  0 new  (  0 in lane)  origin/m2-financial-manager-retake-0818
+
+DISTINCT routes in any committed report:       452
+DISTINCT routes in a committed PASS report:    452  (report-level; overcounts declared breakage)
+DISTINCT routes ANSWERING IDENTICALLY:         361  (statuses agree, and no 5xx, in some PASS report)
+  agreed only on a 5xx (excluded):             4  (faithfully broken - each needs an owner ruling, like PR #16)
+owner-ruled differences counted:               5  of 5 ruled (scripts/owner-ruled-differences.json; counts only with a committed PASS report)
+held on fix tickets (excluded):                7  of 7 listed (scripts/held-routes.json; declared enum/NULL/collation semantics - tickets 57/63/64)
+COVERED (identical + owner-ruled - held):      359  <- the coverage number
+counted by report-level PASS but never status-clean: 87
+sum of per-lane PASS counts (double-counted):  4335
+exit=0

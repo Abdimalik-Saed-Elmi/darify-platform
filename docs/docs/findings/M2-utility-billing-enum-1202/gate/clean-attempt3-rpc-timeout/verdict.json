@@ -1,0 +1,175 @@
+{
+  "pass": false,
+  "noMongo": false,
+  "wholeSuiteTested": false,
+  "declaredSkips": [],
+  "hollowFiles": [],
+  "partlySkipped": [],
+  "ownShard": [
+    "src/architecture/detached-promises.test.ts"
+  ],
+  "shards": 5,
+  "restBuckets": 4,
+  "expectedFiles": 324,
+  "ranFiles": 324,
+  "totalTests": 3469,
+  "wallMs": 788781,
+  "shardResults": [
+    {
+      "shard": 1,
+      "label": "own  src/architecture/detached-promises.test.ts",
+      "asked": 1,
+      "exit": 1,
+      "ms": 74192,
+      "json": "C:/dev/m2-enum-wt/docs/docs/findings/M2-utility-billing-enum-1202/gate/clean/shard-own-src-architecture-detached-promises-test-ts.json",
+      "success": true,
+      "totalTests": 10,
+      "failedTests": 0,
+      "failedSuites": 0,
+      "pendingTests": 0,
+      "assertionMs": 66194,
+      "slowest": [
+        {
+          "file": "src/architecture/detached-promises.test.ts",
+          "ms": 66194
+        }
+      ],
+      "hollow": [],
+      "partial": [],
+      "fileCount": 1
+    },
+    {
+      "shard": 2,
+      "label": "rest 1/4",
+      "asked": 81,
+      "exit": 1,
+      "ms": 201620,
+      "json": "C:/dev/m2-enum-wt/docs/docs/findings/M2-utility-billing-enum-1202/gate/clean/shard-rest-1-of-4.json",
+      "success": true,
+      "totalTests": 787,
+      "failedTests": 0,
+      "failedSuites": 0,
+      "pendingTests": 0,
+      "assertionMs": 88967,
+      "slowest": [
+        {
+          "file": "src/areas/sales/double-sale.mongo.test.ts",
+          "ms": 21473
+        },
+        {
+          "file": "src/routes/admin/pm-write-route-count.test.ts",
+          "ms": 20057
+        },
+        {
+          "file": "src/architecture/composition-root.test.ts",
+          "ms": 11991
+        }
+      ],
+      "hollow": [],
+      "partial": [],
+      "fileCount": 81
+    },
+    {
+      "shard": 3,
+      "label": "rest 2/4",
+      "asked": 81,
+      "exit": 0,
+      "ms": 178085,
+      "json": "C:/dev/m2-enum-wt/docs/docs/findings/M2-utility-billing-enum-1202/gate/clean/shard-rest-2-of-4.json",
+      "success": true,
+      "totalTests": 799,
+      "failedTests": 0,
+      "failedSuites": 0,
+      "pendingTests": 0,
+      "assertionMs": 196242,
+      "slowest": [
+        {
+          "file": "src/lib/partial-unique-indexes.mongo.test.ts",
+          "ms": 63870
+        },
+        {
+          "file": "src/lib/counter-floor-survey.mongo.test.ts",
+          "ms": 26612
+        },
+        {
+          "file": "src/services/financial/bulk-invoice-m14.mongo.test.ts",
+          "ms": 24726
+        }
+      ],
+      "hollow": [],
+      "partial": [],
+      "fileCount": 81
+    },
+    {
+      "shard": 4,
+      "label": "rest 3/4",
+      "asked": 81,
+      "exit": 1,
+      "ms": 189034,
+      "json": "C:/dev/m2-enum-wt/docs/docs/findings/M2-utility-billing-enum-1202/gate/clean/shard-rest-3-of-4.json",
+      "success": true,
+      "totalTests": 1032,
+      "failedTests": 0,
+      "failedSuites": 0,
+      "pendingTests": 0,
+      "assertionMs": 95459,
+      "slowest": [
+        {
+          "file": "src/architecture/user-email-write-sites.test.ts",
+          "ms": 16201
+        },
+        {
+          "file": "src/areas/platform/owner-login/owner-login.mongo.test.ts",
+          "ms": 12706
+        },
+        {
+          "file": "src/areas/sales/deal.service.mongo.test.ts",
+          "ms": 11961
+        }
+      ],
+      "hollow": [],
+      "partial": [],
+      "fileCount": 81
+    },
+    {
+      "shard": 5,
+      "label": "rest 4/4",
+      "asked": 80,
+      "exit": 0,
+      "ms": 145850,
+      "json": "C:/dev/m2-enum-wt/docs/docs/findings/M2-utility-billing-enum-1202/gate/clean/shard-rest-4-of-4.json",
+      "success": true,
+      "totalTests": 841,
+      "failedTests": 0,
+      "failedSuites": 0,
+      "pendingTests": 0,
+      "assertionMs": 163904,
+      "slowest": [
+        {
+          "file": "src/areas/assoc/levy-run.mongo.test.ts",
+          "ms": 62591
+        },
+        {
+          "file": "src/areas/core/unit-handover.mongo.test.ts",
+          "ms": 33070
+        },
+        {
+          "file": "src/areas/pm/reservation/reservation.service.mongo.test.ts",
+          "ms": 13700
+        }
+      ],
+      "hollow": [],
+      "partial": [],
+      "fileCount": 80
+    }
+  ],
+  "missing": [],
+  "duplicated": [],
+  "notInSuite": [],
+  "broken": [
+    "own  src/architecture/detached-promises.test.ts: exit 1",
+    "rest 1/4: exit 1",
+    "rest 3/4: exit 1"
+  ],
+  "reason": "own  src/architecture/detached-promises.test.ts: exit 1 | rest 1/4: exit 1 | rest 3/4: exit 1"
+}

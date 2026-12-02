@@ -1,0 +1,83 @@
+{
+  "source": {
+    "mongoUrl": "mongodb://127.0.0.1:27351/m2_utb_src?replicaSet=m2utb",
+    "database": "m2_utb_src",
+    "takenAt": "2026-12-02T06:05:34.216Z"
+  },
+  "mongoSide": {
+    "database": "m2_utb_mongo",
+    "counts": {
+      "Company": 1,
+      "Supplier": 5,
+      "UtilityCompany": 3,
+      "User": 14,
+      "UnitType": 4,
+      "Building": 4,
+      "Unit": 48,
+      "Tenant": 32,
+      "UtilityCustomer": 0,
+      "UtilityBill": 0,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "AccountTransaction": 173,
+      "BulkUtilityBill": 18,
+      "BulkUtilityBillPayment": 12
+    }
+  },
+  "postgresSide": {
+    "database": "m2_utility_pg",
+    "counts": {
+      "Company": 1,
+      "Supplier": 5,
+      "UtilityCompany": 3,
+      "User": 14,
+      "UnitType": 4,
+      "Building": 4,
+      "Unit": 48,
+      "Tenant": 32,
+      "UtilityCustomer": 0,
+      "UtilityBill": 0,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "AccountTransaction": 173,
+      "BulkUtilityBill": 18,
+      "BulkUtilityBillPayment": 12
+    }
+  },
+  "nulledForeignKeys": [
+    {
+      "model": "Building",
+      "field": "addressId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    },
+    {
+      "model": "Building",
+      "field": "propertyId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    },
+    {
+      "model": "Company",
+      "field": "currentMembershipId",
+      "targetModel": "CompanyMembership",
+      "rows": 1
+    },
+    {
+      "model": "Company",
+      "field": "currentPlanId",
+      "targetModel": "SubscriptionPlan",
+      "rows": 1
+    },
+    {
+      "model": "Unit",
+      "field": "propertyId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 6
+    }
+  ],
+  "idMapSha256": "a226fec67bdc053dc5e3b427327a4b3aa5aac2b1242f39a102e8c92ca1405bde",
+  "idMapRows": 321,
+  "embeddedIds": [],
+  "polymorphicIds": []
+}
