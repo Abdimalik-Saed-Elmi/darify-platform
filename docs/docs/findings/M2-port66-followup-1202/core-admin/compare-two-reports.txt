@@ -1,0 +1,3 @@
+node scripts/m2/compare-two-reports.mjs <core-admin/pass-a/comparator-report-run1.json> <core-admin/pass-b/comparator-report-run1.json>   (from apps/api)
+stable: both runs verdict=PASS, 503 comparisons each, 1060 difference(s) identical by key and content sha, every request's URLs and statuses identical
+COMPARE-TWO-REPORTS-EXIT-CODE 0
