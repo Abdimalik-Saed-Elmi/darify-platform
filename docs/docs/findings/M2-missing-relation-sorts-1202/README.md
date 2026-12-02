@@ -122,6 +122,14 @@ Still held, note updated to say the CODE FIX LANDED here and only the lane re-ru
   reports lanes are parked and a sibling worker is unparking them concurrently; their re-run is
   theirs.
 
-## 6. The gate
+## 6. The gate (`gate/`, `node scripts/coverage-across-refs.mjs` from this worktree)
 
-See the PR body for the COVERED line, quoted with its ref, from `node scripts/coverage-across-refs.mjs`.
+At 1f6cb146 (origin/main 17ee09a1 at the quote, `gate/refs-at-quote.txt`):
+
+> `COVERED (identical + owner-ruled - held):      429  <- the coverage number` (held 9 of 9)
+
+Control in the same cycle, with origin/main's held-routes.json swapped in (11 holds, this ticket's
+two releases undone) and nothing else changed: **427** - so the two released holds are worth
+exactly +2, on top of the 427 the gate reads with the sibling's reports-lane work (PR #51) in.
+Both full outputs are committed (`gate/coverage-branch-1f6cb146.txt`,
+`gate/coverage-control-main-holds.txt`).
