@@ -13,11 +13,12 @@ import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { describeCompanyEntitlements, EntitlementRuleError, setEntitlement } from "./entitlement.service";
 import { listCompanyModuleAccess, ModuleAccessRuleError, setUserModuleAccess } from "./user-module-access.service";
+import { recordIdPattern } from "@/utils/record-id";
 
 type User = { id: string; role: string; companyId?: string; email?: string; name?: string };
 const userOf = (req: Request) => (req as Request & { user?: User }).user;
 
-const objectId = z.string().regex(/^[0-9a-f]{24}$/i, "must be an id");
+const objectId = z.string().regex(recordIdPattern(/^[0-9a-f]{24}$/i), "must be an id");
 const isoDate = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "must be YYYY-MM-DD")

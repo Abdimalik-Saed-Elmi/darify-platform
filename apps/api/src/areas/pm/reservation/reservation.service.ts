@@ -71,6 +71,7 @@ import {
 import { planHoldingDepositForfeit, planHoldingDepositReceipt, planHoldingDepositRefund } from "./reservation-posting-plans";
 import { claimUnitLetting, ensureUnitLettingGuard } from "./unit-letting-guard";
 import { consumeReservationLink, quotedByReservationLink } from "./reservation-link.service";
+import { recordIdPattern } from "@/utils/record-id";
 
 type Db = Prisma.TransactionClient;
 /** The Prisma client (or a test stand-in): queries plus `$transaction`. */
@@ -97,7 +98,7 @@ export type Attribution = { companyId: string; byUserId?: string | null; occurre
 export type ReservationView = Reservation & { holdLive: boolean };
 export type ReservationDetail = ReservationView & { events: ReservationEvent[] };
 
-const OBJECT_ID = /^[0-9a-f]{24}$/i;
+const OBJECT_ID = recordIdPattern(/^[0-9a-f]{24}$/i);
 
 /** The Lease statuses a conversion may name: the Lease is being made or is running, not ended. */
 const CONVERTIBLE_LEASE_STATUSES = new Set(["PENDING", "ACTIVE"]);

@@ -1,12 +1,13 @@
 import { z } from "zod";
 import { reminderChannelSchema } from "./FinancialValidation";
+import { recordIdPattern } from "@/utils/record-id";
 
 const monthKey = z
   .string()
   .trim()
   .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Month must be YYYY-MM");
 
-const objectId = z.string().trim().regex(/^[a-f\d]{24}$/i, "Invalid id");
+const objectId = z.string().trim().regex(recordIdPattern(/^[a-f\d]{24}$/i), "Invalid id");
 
 /** "yyyy-MM-dd" → UTC midnight (Owner Invoice dates are calendar days). */
 const calendarDay = z

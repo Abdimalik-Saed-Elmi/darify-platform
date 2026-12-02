@@ -40,6 +40,7 @@ import { recordSaleOnTitleChain } from "./title/title-chain.service";
 import { assertSalesRecordInScope, type SalesRecordScope } from "./record-scope";
 // ----- end brief 9 SA -----
 import { transitionListing } from "./listing.service";
+import { recordIdPattern } from "@/utils/record-id";
 import {
   assertTransition,
   dealPaperKind,
@@ -65,6 +66,8 @@ type Db = Prisma.TransactionClient;
 export type SalesDb = Db & TransactionRunner;
 
 const defaultDb = () => prisma as unknown as SalesDb;
+// The id shape of THIS process's database (utils/record-id.ts): this file's own regex on MongoDB, cuid() on PostgreSQL.
+const OBJECT_ID = recordIdPattern(/^[0-9a-f]{24}$/i);
 
 /** The Deal moved between being read and being written: another change got there first (409). */
 export class DealStateChanged extends Error {
@@ -135,7 +138,7 @@ async function dealTransaction<T>(work: (tx: Db) => Promise<T>, options: { clien
 // ----- end brief 9 SA -----
 
 async function findPerson(db: Db, companyId: string, personId: unknown, who: string): Promise<string> {
-  if (typeof personId !== "string" || !/^[0-9a-f]{24}$/i.test(personId)) throw new DealRuleError(`Choose the ${who}`);
+  if (typeof personId !== "string" || !OBJECT_ID.test(personId)) throw new DealRuleError(`Choose the ${who}`);
   const person = await db.person.findFirst({ where: { id: personId, companyId, isDeleted: false }, select: { id: true, isCompanySelf: true } });
   if (!person) throw new DealRuleError(`The ${who} was not found`);
   // brief 16 P3-A (ledger review F3): the Company's own Person may be a seller, never a buyer.
@@ -205,7 +208,7 @@ export async function openOffer(
 ): Promise<Deal> {
   const now = input.now ?? new Date();
   const { companyId } = input;
-  if (typeof input.listingId !== "string" || !/^[0-9a-f]{24}$/i.test(input.listingId)) throw new DealRuleError("Choose the listing");
+  if (typeof input.listingId !== "string" || !OBJECT_ID.test(input.listingId)) throw new DealRuleError("Choose the listing");
   const listing = await db.listing.findFirst({ where: { id: input.listingId, companyId } });
   if (!listing) throw new NotFoundError("Listing not found");
   if (input.scope) await assertSalesRecordInScope(db, input.scope, { unitId: listing.unitId, what: `listing ${listing.id}` });

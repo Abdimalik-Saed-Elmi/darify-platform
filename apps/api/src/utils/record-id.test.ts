@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 /*
@@ -29,6 +31,61 @@ describe("record-id on MongoDB: exactly the ObjectId regex it replaced", () => {
       expect(RECORD_ID_PATTERN.test(OBJECT_ID.toUpperCase())).toBe(true);
       expect(RECORD_ID_PATTERN.test(CUID)).toBe(false);
     });
+  }
+});
+
+/*
+ * TICKET 54: EVERY MIGRATED SITE, PINNED. scripts/objectid-sweep/pins.json holds each site's MongoDB
+ * regex as it stood at origin/main 85af1bd1. Three things per site: the file still wraps exactly
+ * those literals in recordIdPattern(...); on MongoDB recordIdPattern hands back THAT object, source
+ * and flags byte-identical; on PostgreSQL it accepts a cuid and refuses an ObjectId.
+ */
+type Pin = { file: string; patterns: { source: string; flags: string }[] };
+const REPO_ROOT = path.resolve(__dirname, "..", "..", "..", "..");
+const PINS: Pin[] = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "apps/api/scripts/objectid-sweep/pins.json"), "utf8")).pins;
+const WRAPPED_LITERAL = /recordIdPattern\(\/((?:\\.|[^/\n\\])+)\/([a-z]*)\)/g;
+
+describe("ticket 54: every migrated site wraps exactly its own pinned regex", () => {
+  it("the pin table is not empty", () => {
+    expect(PINS.length).toBeGreaterThanOrEqual(17);
+  });
+  for (const pin of PINS) {
+    it(pin.file, async () => {
+      const text = fs.readFileSync(path.join(REPO_ROOT, pin.file), "utf8");
+      const found = [...text.matchAll(WRAPPED_LITERAL)].map((m) => ({ source: m[1], flags: m[2] }));
+      expect(found).toEqual(pin.patterns);
+
+      const mongo = await load("mongo");
+      for (const p of pin.patterns) {
+        const site = new RegExp(p.source, p.flags);
+        const got = mongo.recordIdPattern(site);
+        expect(got).toBe(site);
+        expect(got.source).toBe(p.source);
+        expect(got.flags).toBe(p.flags);
+        expect(got.test(OBJECT_ID)).toBe(true);
+        expect(got.test(CUID)).toBe(false);
+      }
+
+      const postgres = await load("postgres");
+      for (const p of pin.patterns) {
+        const got = postgres.recordIdPattern(new RegExp(p.source, p.flags));
+        expect(got.test(CUID)).toBe(true);
+        expect(got.test(OBJECT_ID)).toBe(false);
+        expect(got.test("")).toBe(false);
+      }
+    });
+  }
+});
+
+describe("ticket 54: recordIdPattern refuses a site pattern that is not an anchored 24-hex ObjectId", () => {
+  const notObjectIds = [/.*/, /^.*$/, /^[0-9a-f]+$/i, /[0-9a-f]{24}/i, /^[0-9a-z]{24}$/i, /^[0-9a-f]{23,25}$/i, /^\w{24}$/];
+  for (const env of ["mongo", "postgres"]) {
+    for (const bad of notObjectIds) {
+      it(`SUKAAN_DB=${env}: ${String(bad)} throws`, async () => {
+        const { recordIdPattern } = await load(env);
+        expect(() => recordIdPattern(bad)).toThrow(/is not an anchored 24-hex ObjectId pattern/);
+      });
+    }
   }
 });
 

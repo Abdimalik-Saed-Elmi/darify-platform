@@ -9,6 +9,7 @@ import { levyArrears, sendLevyArrearsReminders } from "./levy-arrears.service";
 import { correctLevyPaymentNow, LevyPaymentError, listLevyPayments, recordLevyPaymentNow } from "./levy-payments.service";
 import { AccessRefused, accessRefusalBody } from "@/areas/platform/access/access-refusal"; // brief 9 integration: layer 4 is SW's refusal
 import { getLevyReceipt } from "./levy-printables";
+import { recordIdPattern } from "@/utils/record-id";
 
 /**
  * HTTP for levy payments and arrears (brief 8, section D), in the pattern of
@@ -22,7 +23,7 @@ const db = () => prisma as unknown as Db;
 const userId = (req: Request) => (req as { user?: { id: string } }).user?.id ?? null;
 
 const minor = z.number().int().positive();
-const objectId = z.string().regex(/^[a-f0-9]{24}$/i, "Not an id");
+const objectId = z.string().regex(recordIdPattern(/^[a-f0-9]{24}$/i), "Not an id");
 
 export const levyPaymentCreateSchema = z.object({
   personId: objectId,

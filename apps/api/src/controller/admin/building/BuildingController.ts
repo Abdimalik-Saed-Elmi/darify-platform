@@ -56,6 +56,7 @@ import {
 // The function now lives in src/utils/uploaded-image-url.ts (the unit photographs use it too); it is
 // re-exported here under the same name so existing imports and tests are unchanged.
 import { browserUrlForUploadedImage } from "@/utils/uploaded-image-url";
+import { recordIdPattern } from "@/utils/record-id";
 export { browserUrlForUploadedImage };
 // ----- end brief 17 -----
 
@@ -187,7 +188,7 @@ function buildingDataFromBody(body: ReturnType<typeof buildingCreateSchema.parse
 }
 
 // ----- brief 17 -----
-const OBJECT_ID = /^[a-f0-9]{24}$/i;
+const OBJECT_ID = recordIdPattern(/^[a-f0-9]{24}$/i);
 
 /** A refused pin as the 400 it is (the words and the code); null when the error is not a pin refusal. */
 function pinRefusal(e: unknown, res: Response) {

@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { HandoverRefused, type HandoverTarget } from "@/areas/core/unit-handover";
 import { recordUnitRoleChange } from "@/areas/core/unit-history.service";
 import { changeMembership } from "@/areas/assoc/association.service";
+import { recordIdPattern } from "@/utils/record-id";
 
 /**
  * The association's side of the unit handover (brief 8 section I). assoc reads only its own tables
@@ -24,7 +25,7 @@ import { changeMembership } from "@/areas/assoc/association.service";
  */
 type Db = Prisma.TransactionClient;
 
-const OBJECT_ID = /^[0-9a-f]{24}$/i;
+const OBJECT_ID = recordIdPattern(/^[0-9a-f]{24}$/i);
 
 async function theAssociation(db: Db, companyId: string, associationId: string | undefined) {
   if (!associationId) throw new HandoverRefused("ASSOCIATION_REQUIRED", "Name the Association the Unit is handed over to.");

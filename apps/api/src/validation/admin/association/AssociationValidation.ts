@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { quotaBasisPointsField } from "@/areas/core/quota.validation";
+import { recordIdPattern } from "@/utils/record-id";
 /*
  * THE SCHEMA OWNS ITS OWN LIST OF BASIS NAMES, and does not import it from the assoc area.
  *
@@ -16,7 +17,7 @@ import { quotaBasisPointsField } from "@/areas/core/quota.validation";
  */
 export const QUOTA_BASIS_NAMES = ["AREA", "EQUAL", "VALUE"] as const;
 
-const objectId = (label: string) => z.string().trim().regex(/^[a-f0-9]{24}$/i, `${label} must be a valid id`);
+const objectId = (label: string) => z.string().trim().regex(recordIdPattern(/^[a-f0-9]{24}$/i), `${label} must be a valid id`);
 
 const quota = z.object({
   unitId: objectId("Unit"),
