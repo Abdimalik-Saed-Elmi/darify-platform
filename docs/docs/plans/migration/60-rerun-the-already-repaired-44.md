@@ -28,3 +28,5 @@ commit the PostgreSQL harness log beside each report.
       quoted with the ref
 - [ ] Any second defect found is named with its own cause entry in BROKEN-81-CAUSES.md
       (appended, dated), not silently declared
+
+> **Amendment (2 Dec, from PR #38 review):** main's m2-tenancy-people lane is now SELF-STALE — its ten legacyId/companyId classes match nothing since the shim, so a re-run of the lane as committed on main would FAIL on classesStale. PR #38 carries the corrected declarations; after it lands, the main lane's re-run belongs to this wave. Also from #38: the unordered staffAssignmentListSelect (CompanyUsers.Controller.ts:134-146) feeds admin /users, /users/:userId and the manager-users declared class - a tie-flip there moves a pinned class (red, never false-green); it is on ticket 58's list too.

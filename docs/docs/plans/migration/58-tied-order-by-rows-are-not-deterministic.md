@@ -34,3 +34,5 @@ classes, not a product defect either side would show a user twice the same way.
       re-recorded with the ruling that re-shaped them
 
 > **Amendment (2 Dec, from PR #37 review):** the sweep must also catch JS SORTS OVER UNORDERED READS — `getSupplierProfile` sorts in JS on a shared `billDate` after a findMany with no orderBy (`supplier-bill.service.ts` ~:595), and its `statement` and `payments` arrays sit downstream of the same unordered reads. An orderBy-only sweep misses this whole shape.
+
+> **Amendment (2 Dec, from PR #38 review):** `staffAssignmentListSelect` (CompanyUsers.Controller.ts:134-146) is another unordered read whose tie order is pinned inside declared classes on three routes; the sweep lists it.
