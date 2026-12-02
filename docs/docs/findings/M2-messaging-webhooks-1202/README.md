@@ -46,7 +46,7 @@ Runbook: `apps/api/scripts/m2/retake-messaging-webhooks.sh`, copied from `retake
   - MongoDB: `{"ResponseCode":…,"ResponseMessage":…,"Data":{…}}`
   - PostgreSQL: `{"Data": {…}, "ResponseCode": …, "ResponseMessage": …}`
 - **The values are equal.** No lane route returns this column, so the comparator could not see it; this was measured at table level.
-- **It is not declared.** Under ticket 50 a byte difference in a stored gateway payload is a FAIL to investigate. The likely fix is `@db.Json` (or text) for verbatim provider payloads in `schema.postgres.prisma`. That is a schema decision across lanes (WaafiPayTransaction.rawResponse is the same shape), so it is **parked for an owner ruling**. It was not fixed here.
+- **It is not declared.** Under ticket 50 a byte difference in a stored gateway payload is a FAIL to investigate. The likely fix is `@db.Json` (or text) for verbatim provider payloads in `schema.postgres.prisma`. That is a schema decision across lanes (WaafiPayTransaction.rawResponse is the same shape), so it is **parked to ticket 62**, where the verbatim-record rule already decides the fix. It was not fixed here.
 
 ## Security
 - **Redaction kept.** The reservation-token redaction `reservation-link/[one-time link, not kept in this log]` comes back exactly as stored: 16 occurrences across the 70 dumped bodies, and no other reservation-link form (`bodies-dump/redaction-scan.txt`, computed from the committed `bodies-dump/dump/`).
