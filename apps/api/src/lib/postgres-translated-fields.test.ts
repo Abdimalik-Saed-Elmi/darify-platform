@@ -244,3 +244,52 @@ describe("UtilityCompany.assignedBuildingIds <-> utility_company_building", () =
     });
   });
 });
+
+/*
+ * TICKET 63 - WHERE NULL SORTS. MongoDB was measured (docs/docs/findings/M2-null-ordering-1202/
+ * measure-both-directions.json) to sort null/missing FIRST ascending and LAST descending; PostgreSQL's
+ * default is the reverse on both. The PostgreSQL arm's orderBy walk writes `{ sort, nulls }` on every
+ * NULLABLE scalar key (DMMF isRequired === false). Every case asserts an exact output, so a walk that
+ * writes NULLS LAST on ascending (the planted regression), drops the clause, or puts it on a required
+ * key fails here. The MongoDB arm is pinned unextended by the first describe in this file.
+ */
+describe("ticket 63: NULL placement on the PostgreSQL arm reproduces MongoDB's", () => {
+  const n = (name: string) => ({ name, kind: "scalar", type: "String", isList: false, isRequired: false });
+  const r = (name: string) => ({ name, kind: "scalar", type: "String", isList: false, isRequired: true });
+  const NULL_MODELS: DmmfModel[] = [
+    ...MODELS.map((m) => (m.name === "UtilityCompany" ? { ...m, fields: m.fields.map((f) => (f.name === "companyId" ? { ...f, isRequired: false } : f)) } : m)),
+    { name: "AuditLog", fields: [r("id"), r("action"), n("userName"), r("timestamp"), n("buildingId"), o("building", "Building", false), { name: "tags", kind: "scalar", type: "String", isList: true, isRequired: false }] },
+    { name: "Building", fields: [r("id"), r("name"), n("code"), o("logs", "AuditLog", true)] },
+  ];
+  const tn = buildTranslator(NULL_MODELS, [...MONGO, { name: "AuditLog", fields: [] }, { name: "Building", fields: [] }]);
+  const ASC = { sort: "asc", nulls: "first" };
+  const DESC = { sort: "desc", nulls: "last" };
+
+  it("lane 52's shape: { [sortBy]: sortOrder } on a nullable key, both directions", () => {
+    expect(tn.args("AuditLog", "findMany", { skip: 0, take: 20, orderBy: { userName: "asc" } })).toEqual({ skip: 0, take: 20, orderBy: { userName: ASC } });
+    expect(tn.args("AuditLog", "findMany", { orderBy: { userName: "desc" } })).toEqual({ orderBy: { userName: DESC } });
+  });
+  it("a required key is left exactly as written (Prisma rejects nulls there)", () => {
+    expect(tn.args("AuditLog", "findMany", { orderBy: { timestamp: "desc" } })).toEqual({ orderBy: { timestamp: "desc" } });
+    expect(tn.args("AuditLog", "findMany", { orderBy: [{ action: "asc" }, { userName: "asc" }] })).toEqual({ orderBy: [{ action: "asc" }, { userName: ASC }] });
+  });
+  it("an explicit nulls is kept; a bare { sort } gets MongoDB's", () => {
+    expect(tn.args("AuditLog", "findMany", { orderBy: { userName: { sort: "asc", nulls: "last" } } })).toEqual({ orderBy: { userName: { sort: "asc", nulls: "last" } } });
+    expect(tn.args("AuditLog", "findMany", { orderBy: { userName: { sort: "desc" } } })).toEqual({ orderBy: { userName: DESC } });
+  });
+  it("relation orderBy, a nested include's orderBy and a groupBy reach the clause; aggregates pass through", () => {
+    expect(tn.args("AuditLog", "findMany", { orderBy: { building: { code: "asc", name: "asc" } } })).toEqual({ orderBy: { building: { code: ASC, name: "asc" } } });
+    expect(tn.args("Building", "findUnique", { where: { id: "b" }, include: { logs: { orderBy: { userName: "desc" } } } })).toEqual({
+      where: { id: "b" },
+      include: { logs: { orderBy: { userName: DESC } } },
+    });
+    expect(tn.args("AuditLog", "groupBy", { by: ["userName"], orderBy: { userName: "asc" }, _count: true })).toEqual({ by: ["userName"], orderBy: { userName: ASC }, _count: true });
+    expect(tn.args("AuditLog", "groupBy", { by: ["userName"], orderBy: { _max: { userName: "asc" } } })).toEqual({ by: ["userName"], orderBy: { _max: { userName: "asc" } } });
+  });
+  it("a renamed key is renamed AND gets the clause when the PostgreSQL column is nullable", () => {
+    expect((tn.args("UtilityCompany", "findMany", { orderBy: [{ parentCompanyId: "asc" }] }) as { orderBy: unknown }).orderBy).toEqual([{ companyId: ASC }]);
+  });
+  it("a model graph with no isRequired (every inline model above) is untouched - no clause is invented", () => {
+    expect((t.args("UtilityCompany", "findMany", { orderBy: { name: "asc" } }) as { orderBy: unknown }).orderBy).toEqual({ name: "asc" });
+  });
+});
