@@ -1,0 +1,13 @@
+{
+  "note": "PosSale.status BY VALUE, m2_iis_plant_src (27411) vs m2_iis_pg, joined on legacy_id; the value class 'set' in 09-isset-measure.json split into COMPLETED / VOIDED",
+  "sourceDocuments": 10,
+  "pgRows": 10,
+  "sourceToColumn": {
+    "ABSENT -> NULL": 1,
+    "NULL -> NULL": 1,
+    "COMPLETED -> COMPLETED": 6,
+    "VOIDED -> VOIDED": 2
+  },
+  "valueChanged": 0,
+  "verdict": "CLEAN"
+}

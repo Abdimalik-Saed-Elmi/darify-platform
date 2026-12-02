@@ -1,0 +1,7 @@
+ExpenseCategory.ledgerAccountId: before {"set":6} after {"ABSENT":1,"NULL":1,"set":4}
+SaleProduct.baseUnitId: before {"set":4} after {"ABSENT":1,"NULL":1,"set":2}
+InventoryItem.baseUnitId: before {"set":3} after {"ABSENT":1,"NULL":1,"set":1}
+PosSale.status: before {"set":10} after {"ABSENT":1,"NULL":1,"set":8}
+ReservationLink.usedAt: before {"ABSENT":1} after {"ABSENT":1}
+ReservationLink.revokedAt: before {"ABSENT":1} after {"ABSENT":1}
+Company.currentPlanId: before {"set":1} after {"ABSENT":1}
