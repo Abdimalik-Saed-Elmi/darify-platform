@@ -1,11 +1,12 @@
-node scripts/coverage-across-refs.mjs on the pushed branch (origin/m2-global-platform at 104b3dda), exit 0, plus one appended line per route of this lane: serving.has(route) from the script's own set.
+node scripts/coverage-across-refs.mjs on the pushed branch (origin/m2-global-platform at 6bb836a4), exit 0, plus one appended line per route of this lane: serving.has(route) from the script's own set.
 ref                                      reports verdicts   routes PASS-routes
+origin                                      93    FAIL/PASS    372       372
+origin/main                                 93    FAIL/PASS    372       372
+origin/m2-auth-audit                        93    FAIL/PASS    364       364
 m2-maintenance-suppliers                    88    FAIL/PASS    353       353
-origin                                      88    FAIL/PASS    353       353
-origin/main                                 88    FAIL/PASS    353       353
 origin/measure/broken-81-causes             88    FAIL/PASS    353       353
-origin/m2-global-platform                   49    PASS/FAIL    160       133
-origin/m2-messaging-webhooks                47    PASS/FAIL    154       127
+origin/m2-global-platform                   51    PASS/FAIL    160       133
+origin/m2-messaging-webhooks                48    PASS/FAIL    154       127
 origin/m2-owner-tenant-financials           26    PASS/FAIL    108       108
 origin/m2-tenancy-people                    20    PASS/FAIL     97        97
 origin/port/adr-018-shim                    22    PASS/FAIL     97        97
@@ -36,12 +37,13 @@ origin/m2-financial-admin-retake-0818        2    FAIL          28         0
 origin/m2-financial-manager-retake-0818      2    FAIL          28         0
 
 incremental contribution, lanes in PASS-route order:
-  +353 new  (353 in lane)  m2-maintenance-suppliers
-  +  0 new  (353 in lane)  origin
-  +  0 new  (353 in lane)  origin/main
+  +372 new  (372 in lane)  origin
+  +  0 new  (372 in lane)  origin/main
+  + 11 new  (364 in lane)  origin/m2-auth-audit
+  + 16 new  (369 in lane)  m2-maintenance-suppliers
   +  0 new  (353 in lane)  origin/measure/broken-81-causes
   + 25 new  (133 in lane)  origin/m2-global-platform
-  + 19 new  (127 in lane)  origin/m2-messaging-webhooks
+  +  0 new  (127 in lane)  origin/m2-messaging-webhooks
   +  0 new  (108 in lane)  origin/m2-owner-tenant-financials
   +  0 new  ( 97 in lane)  origin/m2-tenancy-people
   +  0 new  ( 97 in lane)  origin/port/adr-018-shim
@@ -71,14 +73,14 @@ incremental contribution, lanes in PASS-route order:
   +  0 new  (  0 in lane)  origin/m2-financial-admin-retake-0818
   +  0 new  (  0 in lane)  origin/m2-financial-manager-retake-0818
 
-DISTINCT routes in any committed report:       420
-DISTINCT routes in a committed PASS report:    420  (report-level; overcounts declared breakage)
-DISTINCT routes ANSWERING IDENTICALLY:         334  (statuses agree, and no 5xx, in some PASS report)
+DISTINCT routes in any committed report:       431
+DISTINCT routes in a committed PASS report:    431  (report-level; overcounts declared breakage)
+DISTINCT routes ANSWERING IDENTICALLY:         345  (statuses agree, and no 5xx, in some PASS report)
   agreed only on a 5xx (excluded):             4  (faithfully broken - each needs an owner ruling, like PR #16)
 owner-ruled differences counted:               0  of 5 ruled (scripts/owner-ruled-differences.json; counts only with a committed PASS report)
-COVERED (identical + owner-ruled):             334  <- the coverage number
+COVERED (identical + owner-ruled):             345  <- the coverage number
 counted by report-level PASS but never status-clean: 82
-sum of per-lane PASS counts (double-counted):  2632
+sum of per-lane PASS counts (double-counted):  3034
 MINE COVERED   /api/v1/global/plans
 MINE COVERED   /api/v1/global/plans/for-sale
 MINE COVERED   /api/v1/global/plans/features
