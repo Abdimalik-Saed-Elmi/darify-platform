@@ -1,0 +1,16 @@
+Company
+User
+core_persons
+LedgerAccount
+ExpenseCategory
+UnitOfMeasure
+InventoryCategory
+InventoryItem
+SaleProductCategory
+SaleProduct
+UnitType
+Building
+Unit
+Tenant
+PosSale
+pm_reservation_links

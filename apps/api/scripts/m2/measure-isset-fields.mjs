@@ -83,6 +83,13 @@ const FIELDS = [
   // M2 m2-messaging-webhooks (ticket 50): hidden-traces.ts optionalFieldNotIn, the null-or-absent arms of the SMS and outbound-message log filters.
   { model: "SmsMessage", field: "relatedEntityType", need: "null", via: "hidden-traces.ts optionalFieldNotIn (SmsAdminController listSmsMessages)" },
   { model: "OutboundMessage", field: "relatedType", need: "null", via: "hidden-traces.ts optionalFieldNotIn (OutboundMessageController list/get)" },
+  // M2 ticket 59 (inline isSet port). ExpenseCategory.ledgerAccountId (books.service.ts UNLINKED) is above.
+  { model: "SaleProduct", field: "baseUnitId", need: "null", via: "units-of-measure.service.ts baseUnitNotSet (mapLegacyItemUnits)" },
+  { model: "InventoryItem", field: "baseUnitId", need: "null", via: "units-of-measure.service.ts baseUnitNotSet (mapLegacyItemUnits)" },
+  { model: "PosSale", field: "status", need: "null", via: "shop-account.service.ts NOT_VOIDED_SALE (unset / null / COMPLETED)" },
+  { model: "ReservationLink", field: "usedAt", need: "null", via: "reservation-link.service.ts NOT_USED" },
+  { model: "ReservationLink", field: "revokedAt", need: "null", via: "reservation-link.service.ts NOT_REVOKED" },
+  { model: "Company", field: "currentPlanId", need: "null", via: "prisma/seed.ts assignStarterTrialToCompanies" },
 ];
 // --only=Model.field,Model.field measures a subset (a lane whose model set holds only those); absent = all.
 const ONLY = (flag("only") || "").split(",").filter(Boolean);

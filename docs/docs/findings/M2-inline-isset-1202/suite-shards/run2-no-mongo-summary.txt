@@ -1,0 +1,51 @@
+SUITE SHARDS - 5 shards
+================================================================================================
+exit  JSON      files  tests  failed  skipped   duration  assert   shard
+   1      true      1     10       0        0      84.8s     72s   own  src/architecture/detached-promises.test.ts
+   0      true     81    764       0       26     158.3s    103s   rest 1/4
+          slowest file here: 49.9s  src/routes/admin/pm-write-route-count.test.ts
+          ^ a candidate for OWN_SHARD if this shard ever disagrees with its own reporter
+   1     false     81    810       1       72     180.6s     52s   rest 2/4
+   1     false     81   1034       2       38     182.2s     76s   rest 3/4
+          slowest file here: 22.1s  src/architecture/user-email-write-sites.test.ts
+          ^ a candidate for OWN_SHARD if this shard ever disagrees with its own reporter
+   0      true     80    841       0       64     175.2s     59s   rest 4/4
+TOTAL: 324 files run of 324 in the suite, 3459 tests, 781.1s
+
+DECLARED: --no-mongo. 28 mongo suite(s) ran nothing and are excused by the declaration. THIS IS NOT THE WHOLE SUITE, and verdict.json records it as noMongo: true.
+  NOT TESTED:   src/areas/assoc/assoc-statements-fund.mongo.test.ts
+  NOT TESTED:   src/areas/assoc/association.mongo.test.ts
+  NOT TESTED:   src/areas/assoc/building-attachment.mongo.test.ts
+  NOT TESTED:   src/areas/assoc/levy-payments.mongo.test.ts
+  NOT TESTED:   src/areas/assoc/levy-run-cancel-race.mongo.test.ts
+  NOT TESTED:   src/areas/assoc/levy-run.mongo.test.ts
+  NOT TESTED:   src/areas/assoc/quota-basis.mongo.test.ts
+  NOT TESTED:   src/areas/core/person-company-self.mongo.test.ts
+  NOT TESTED:   src/areas/core/unit-handover.mongo.test.ts
+  NOT TESTED:   src/areas/platform/access/hidden-traces.mongo.test.ts
+  NOT TESTED:   src/areas/pm/building-attachment.concurrent.mongo.test.ts
+  NOT TESTED:   src/areas/pm/mandate/mandate.mongo.test.ts
+  NOT TESTED:   src/areas/pm/reservation/reservation-link.service.mongo.test.ts
+  NOT TESTED:   src/areas/pm/reservation/reservation.service.mongo.test.ts
+  NOT TESTED:   src/areas/sales/building-attachment.concurrent.mongo.test.ts
+  NOT TESTED:   src/areas/sales/building-attachment.mongo.test.ts
+  NOT TESTED:   src/areas/sales/deal.service.mongo.test.ts
+  NOT TESTED:   src/areas/sales/double-sale.mongo.test.ts
+  NOT TESTED:   src/areas/sales/role-tables.mongo.test.ts
+  NOT TESTED:   src/areas/utility/bill-index.mongo.test.ts
+  NOT TESTED:   src/controller/auth/invitation.mongo.test.ts
+  NOT TESTED:   src/controller/global/company/company-delete.mongo.test.ts
+  NOT TESTED:   src/controller/global/user/user-delete.mongo.test.ts
+  NOT TESTED:   src/lib/counter-floor-survey.mongo.test.ts
+  NOT TESTED:   src/services/books/repost-guard.mongo.test.ts
+  NOT TESTED:   src/services/financial/bulk-invoice-m14.mongo.test.ts
+  NOT TESTED:   src/services/financial/business-day.mongo.test.ts
+  NOT TESTED:   src/services/financial/gateway-overpayment-survey.mongo.test.ts
+  partly skipped: src/lib/partial-unique-indexes.mongo.test.ts - 5 ran, 23 skipped
+  partly skipped: src/areas/platform/owner-login/owner-login.mongo.test.ts - 2 ran, 6 skipped
+  own  src/architecture/detached-promises.test.ts: exit 1
+  rest 2/4: exit 1; the JSON reporter says success: false; 1 failed tests; 2 failed suites
+  rest 3/4: exit 1; the JSON reporter says success: false; 2 failed tests; 2 failed suites
+
+SUITE SHARDS: FAILED - own  src/architecture/detached-promises.test.ts: exit 1 | rest 2/4: exit 1; the JSON reporter says success: false; 1 failed tests; 2 failed suites | rest 3/4: exit 1; the JSON reporter says success: false; 2 failed tests; 2 failed suites
+suite-shards --no-mongo EXIT=1

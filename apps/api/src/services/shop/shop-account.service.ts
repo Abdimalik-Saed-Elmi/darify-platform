@@ -18,6 +18,7 @@ import {
 import { ShopSaleRuleError } from "./shop-sale-rules";
 import { assertBooksOpenFor } from "@/services/books/books.service";
 import { postShopAccountPaymentBooks, reverseShopSaleBooks } from "./shop-postings.service";
+import { nullOrUnsetArms } from "@/utils/mongo-filters";
 
 /**
  * Shop Accounts: what Tenants owe on Shop sales, the payments that clear it,
@@ -32,9 +33,17 @@ import { postShopAccountPaymentBooks, reverseShopSaleBooks } from "./shop-postin
  * and a void never leaves the Shop Account in credit.
  */
 
-/** Sales that count: not voided (sales from before voiding have no status). */
+/**
+ * Sales that count: not voided (sales from before voiding have no status).
+ * Status never written, null, or COMPLETED. On PostgreSQL there is no `isSet`; PosSale.status is
+ * measured (M2 ticket 59: absent became NULL, and both enum values kept their value -
+ * docs/docs/findings/M2-inline-isset-1202/measure-clean/). The column's DEFAULT is COMPLETED, so a
+ * sale an import wrote without a status is COMPLETED or NULL, and both arms are here.
+ * `.reverse()` keeps the MongoDB arm byte-identical to what it was ({ isSet: false } first); on
+ * PostgreSQL the helper returns one arm and the reverse is a no-op.
+ */
 export const NOT_VOIDED_SALE: Prisma.PosSaleWhereInput = {
-  OR: [{ status: { isSet: false } }, { status: null }, { status: PosSaleStatus.COMPLETED }],
+  OR: [...nullOrUnsetArms("status", "PosSale").reverse(), { status: PosSaleStatus.COMPLETED }],
 };
 
 /** A Tenant's Shop Account balance: Σ owed on non-voided sales − Σ Shop Account payments. */

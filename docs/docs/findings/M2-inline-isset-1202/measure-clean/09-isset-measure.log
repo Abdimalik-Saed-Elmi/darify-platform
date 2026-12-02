@@ -1,0 +1,7 @@
+CLEAN         ExpenseCategory.ledgerAccountId (null)  source={"documents":6,"ABSENT":1,"NULL":1,"set":4}  m2_iis_pg={"ABSENT -> NULL":1,"NULL -> NULL":1,"set -> set":4}  
+CLEAN         SaleProduct.baseUnitId (null)  source={"documents":4,"ABSENT":1,"NULL":1,"set":2}  m2_iis_pg={"ABSENT -> NULL":1,"NULL -> NULL":1,"set -> set":2}  
+CLEAN         InventoryItem.baseUnitId (null)  source={"documents":3,"ABSENT":1,"NULL":1,"set":1}  m2_iis_pg={"ABSENT -> NULL":1,"NULL -> NULL":1,"set -> set":1}  
+CLEAN         PosSale.status (null)  source={"documents":10,"ABSENT":1,"NULL":1,"set":8}  m2_iis_pg={"ABSENT -> NULL":1,"NULL -> NULL":1,"set -> set":8}  
+CLEAN         ReservationLink.usedAt (null)  source={"documents":1,"ABSENT":1}  m2_iis_pg={"ABSENT -> NULL":1}  
+CLEAN         ReservationLink.revokedAt (null)  source={"documents":1,"ABSENT":1}  m2_iis_pg={"ABSENT -> NULL":1}  
+CLEAN         Company.currentPlanId (null)  source={"documents":1,"ABSENT":1}  m2_iis_pg={"ABSENT -> NULL":1}  
