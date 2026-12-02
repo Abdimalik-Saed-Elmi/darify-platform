@@ -1,7 +1,8 @@
-THE POLYMORPHIC itemId MEASUREMENT behind the stock-valuation resolve-id rule (model: [InventoryItem, SaleProduct]).
-Input: every /data/items/[]/itemId difference of derive-input/comparator-report-run1.json; each PostgreSQL value looked up as InventoryItem then SaleProduct, legacy_id compared to the MongoDB value.
-{
- "inventoryItem legacy-MATCH": 18,
- "saleProduct legacy-MATCH": 24
-}
+$ AB_POSTGRES_URL=postgresql://sukaan:sukaan@localhost:5432/rpt_tie_reports_manager node scripts/m2/probe-itemid-models.mjs docs/docs/findings/M2-reports-tie-1202/reports-manager/derive-input/comparator-report-run1.json
+Input: comparator-report-run1.json - 42 difference(s) at .../data/items/[]/itemId.
+Each PostgreSQL value looked up as InventoryItem then SaleProduct; that row's legacy_id compared to the MongoDB value.
+InventoryItem (legacy_id matches): 18
+SaleProduct   (legacy_id matches): 24
+unresolved: 0
+mismatched: 0
 exit 0

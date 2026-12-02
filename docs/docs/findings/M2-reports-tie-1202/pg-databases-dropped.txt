@@ -1,4 +1,4 @@
-The reports-tie rerun's scratch PostgreSQL databases, dropped from sukaan-pg when both lanes' evidence was committed (2 Dec 2026).
+The reports-tie rerun's scratch PostgreSQL databases, dropped from sukaan-pg when both lanes' evidence was committed (first round 2 Dec 2026; re-dropped 3 Dec 2026 after the PR #51 review re-runs, pass-c/pass-d).
 
 $ docker exec sukaan-pg psql -U sukaan -d postgres -c "DROP DATABASE IF EXISTS rpt_tie_admin_reports WITH (FORCE)" -c "DROP DATABASE IF EXISTS rpt_tie_reports_manager WITH (FORCE)"
 DROP DATABASE

@@ -1,0 +1,3 @@
+DROP DATABASE
+NOTICE:  database "rpt_tie_reports_manager" does not exist, skipping
+CREATE DATABASE

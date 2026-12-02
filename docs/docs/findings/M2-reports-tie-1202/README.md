@@ -17,20 +17,27 @@ file's own `${VAR:-default}` pattern, so a rerun does not collide with a sibling
 Both measurements are in each lane's `ties-measurement.txt`
 (`scripts/m2/measure-report-ties.mjs`, run against the lane's own copies while they were live).
 
-**rent-collection - a real cross-engine tie.** The handler sorts rows in JavaScript by `date` desc
-ALONE (rent-collection-report.service.ts:246), a stable sort over the concatenation of an invoice
-read ordered by `periodStartDate` desc alone and an orphan-payment read ordered by `paidAt` desc
-alone. Measured on the lane copy: 93 invoice rows carry only 4 distinct dates - 92 of 93 rows sit
-in 3 tied groups - and 0 orphan payments exist. Each engine's sequence repeats in place (two runs,
-same order, both engines), but a sequence that repeats in place is not a promised order: neither
-read names a tiebreak, PostgreSQL's tie order differs between two from-nothing loads of
-byte-identical data (normalisation.ts, tiesBy note, measured on M2-core-manager-merged-1202), and
-the two engines order the same tied rows differently - the parked pass reports' thousands of
-`/data/rows/N/*` differences are exactly that. **Rule taken: the PR #43 `tiesBy` precedent, no
-product change** - `sort-array` by the RESOLVED row id with `reportOrder: true` and
-`tiesBy: ["date"]`: membership and every field of every member (money included) still compared
-exactly, the order still reported, rows tied on the handler's own sort key compared as a set. The
-response is not paged, so no tie group is cut.
+**rent-collection - a real cross-engine tie, narrower than it first looked.** The handler sorts
+rows in JavaScript by `date` desc ALONE (rent-collection-report.service.ts:246), a STABLE sort
+over the concatenation of an invoice read ordered by `periodStartDate` desc alone and an
+orphan-payment read ordered by `paidAt` desc alone, payments appended AFTER invoices. So within a
+`date` tie the order is not wholly engine-arbitrary: invoice rows precede payment rows and arrive
+in `periodStartDate` desc order; only rows tied on ALL of (date, source, month) fall to engine
+order (`month` = calendarMonthKey(periodStartDate) at :199, the row's own image of the inner sort
+key). Measured on the lane copy (`ties-measurement.txt`): 93 invoice rows, 4 distinct dueDates and
+4 distinct periodStartDates, 92 of 93 rows in 3 JOINT (dueDate, periodStartDate) tied groups on
+BOTH sides; 0 orphan payments; each engine's sequence repeats in place across two runs of the same
+query; and CROSS-ARM (PostgreSQL ids mapped through legacy_id) the raw sequences DIFFER while the
+sequences of joint-tie groups-as-sets are IDENTICAL - every cross-arm order difference is inside a
+joint tie. (Cited, not measured by this script: PostgreSQL's tie order also differs between two
+from-nothing loads of byte-identical data - normalisation.ts's tiesBy note, measured on
+M2-core-manager-merged-1202.) **Rule taken: the PR #43 `tiesBy` precedent, no product change** -
+`sort-array` by the RESOLVED row id with `reportOrder: true` and
+`tiesBy: ["date", "source", "month"]` (widened from `["date"]` on PR #51's review, so a
+PostgreSQL arm that lost the `periodStartDate` desc orderBy, or sorted payments before invoices,
+is still a difference): membership and every field of every member (money included) still compared
+exactly, the order still reported, rows tied on the full key compared as a set. The response is
+not paged, so no tie group is cut.
 
 **stock-valuation /data/items - NOT a tie; an id spelling.** Characterised first, as required: its
 sort is `(kind, name.localeCompare, itemId)` (stock-valuation-rules.ts:157-162). The final tiebreak
@@ -41,9 +48,12 @@ differences is at `/data/items/N/itemId` and nothing else: pure id spellings. A 
 here first and THE COMPARATOR ITSELF NAMED IT STALE (`record/derive-input-report.json`,
 `staleNormalisationRules`), which is the measurement and the gate agreeing. **Rule taken: a
 polymorphic `resolve-id` alone** - a SUPPLY item is an InventoryItem and a SHOP_PRODUCT item is a
-SaleProduct (stock.service.ts:182,198); all 21 PostgreSQL values resolve through legacy_id to the
-row the MongoDB side names, 9 as InventoryItem and 12 as SaleProduct, 0 unresolved, 0 mismatched
-(`record/itemid-models-probe.txt`).
+SaleProduct (stock.service.ts:182,198); every PostgreSQL value at the pointer resolves through
+legacy_id to the row the MongoDB side names - 9 InventoryItem + 12 SaleProduct on admin-reports,
+18 + 24 on reports-manager, `unresolved: 0` and `mismatched: 0` printed explicitly - measured by
+the committed `scripts/m2/probe-itemid-models.mjs` (the deriver refuses a two-model pointer by
+design), output in each lane's `itemid-models-probe.txt`, reproduced against a fresh
+from-nothing load (which also proves the surrogate ids are load-stable).
 
 **rent-collection row ids.** After the tie rule paired rows by resolved identity, the remaining 442
 differences were id spellings; `derive-resolve-id-rules.mjs` derived `/data/rows/[]/id -> Invoice`
@@ -53,11 +63,14 @@ was never seen and is not declared.
 
 ## The runs
 
-Each lane: a record/derive phase (admin-reports only - the rules are per lane but the
-characterisation is of the shared handlers and fixture; reports-manager's record phase confirmed
-its own numbers), then TWO full from-nothing retakes. Verdicts are exit codes and the reports' own
-verdict fields, agreeing (`retake-port66-lane.sh` refuses a disagreement); nothing was grepped from
-prose.
+Each lane first ran a from-nothing derive phase: admin-reports a `--record` run plus a plain
+comparator run (`record/`), reports-manager a plain comparator run (`derive-input/`) - each the
+input to its own lane's rule derivation. Then each lane ran TWO full from-nothing retakes per
+rule version: pass-a/pass-b under `tiesBy: ["date"]`, and pass-c/pass-d after PR #51's review
+widened the key to `["date", "source", "month"]` (the earlier passes remain committed as the
+narrow rule's evidence; the current rule is proved by pass-c/pass-d). Verdicts are exit codes and
+the reports' own verdict fields, agreeing (`retake-port66-lane.sh` refuses a disagreement);
+nothing was grepped from prose.
 
 | lane | run | RETAKE exit | comparator runs 1 and 2 (exit codes) | report verdicts (both runs) |
 | --- | --- | --- | --- | --- |
@@ -65,6 +78,10 @@ prose.
 | admin-reports | pass-b | 0 | 0, 0 | PASS, PASS (same judgement) |
 | reports-manager | pass-a | 0 | 0, 0 | PASS, PASS (10 declared difference members: the sms classes; classesStale empty; stale rules empty) |
 | reports-manager | pass-b | 0 | 0, 0 | PASS, PASS (same judgement) |
+| admin-reports | pass-c (widened key) | 0 | 0, 0 | PASS, PASS (5 declared sms diffs; classesStale empty; stale rules empty - the widened tiesBy absorbed real ties) |
+| admin-reports | pass-d (widened key) | 0 | 0, 0 | PASS, PASS (same judgement) |
+| reports-manager | pass-c (widened key) | 0 | 0, 0 | PASS, PASS (10 declared sms members; classesStale empty; stale rules empty) |
+| reports-manager | pass-d (widened key) | 0 | 0, 0 | PASS, PASS (same judgement) |
 
 sms-by-building stays as it was: its 5 declared classes per lane carry the #32 (a) owner ruling,
 needsReviewer true, untouched here; they count now that a PASS report commits.
