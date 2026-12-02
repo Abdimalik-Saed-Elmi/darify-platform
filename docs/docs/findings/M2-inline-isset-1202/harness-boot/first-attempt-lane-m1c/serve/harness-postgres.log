@@ -1,0 +1,11 @@
+[08:17:41] ⚠ ⚠️  JWT_SECRET_KEY appears to be weak. Consider using a stronger secret.
+[08:17:41] ✓ ✅ JWT_SECRET_KEY validated successfully
+(node:16968) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[harness:postgresql] live database identity: provider=postgresql database=m2_iis_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m1c
+[harness:postgresql] route table: 18 registrations, 8 of them GET
+[harness:postgresql] LISTENING on http://127.0.0.1:4812
+[harness:postgresql] GET /__harness/identity -> 200 | served from: provider=postgresql database=m2_iis_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /__harness/identity -> 200 | served from: provider=postgresql database=m2_iis_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/inventory/items -> 404 | served from: provider=postgresql database=m2_iis_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`

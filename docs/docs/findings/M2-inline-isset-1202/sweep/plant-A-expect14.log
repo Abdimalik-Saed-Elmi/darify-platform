@@ -1,0 +1,16 @@
+ref a786a51a5bb5b5c671d0469ca44d3427b5f5bae9  files 705  S1 14  S2 14  S3 14  agree=true expect=14
+  areas/assoc/association.service.ts:47  const OPEN = { OR: [{ effectiveTo: null }, { effectiveTo: { isSet: false } }] };
+  areas/assoc/building-attachment.service.ts:88  const OPEN = { OR: [{ effectiveTo: null }, { effectiveTo: { isSet: false } }] };
+  areas/assoc/levy-run.service.ts:264  const openOrAfter = (to: string, day: Date) => [{ [to]: null }, { [to]: { isSet: false } }, { [to]: { gt: day } }];
+  areas/platform/onboarding/user-invitation.service.ts:72  const STILL_OPEN = { OR: [{ acceptedAt: null }, { acceptedAt: { isSet: false } }] };
+  areas/pm/reservation/reservation-link.service.ts:164  const NOT_USED = { OR: [{ usedAt: null }, { usedAt: { isSet: false } }] };
+  areas/pm/reservation/reservation-link.service.ts:165  const NOT_REVOKED = { OR: [{ revokedAt: null }, { revokedAt: { isSet: false } }] };
+  areas/sales/inventory-item.service.ts:40  db.salesInventoryItem.findFirst({ where: { companyId, unitId, OR: [{ effectiveTo: null }, { effectiveTo: { isSet: false } }] }, orderBy: { effectiveFrom: "desc" } });
+  areas/sales/title/title-chain.service.ts:375  where: { id: last.id, OR: [{ relinquishedOn: null }, { relinquishedOn: { isSet: false } }] },
+  controller/utility/UtilityPortalController.ts:162  { billingPeriodStart: { isSet: false } },
+  prisma/seed.ts:216  OR: [{ currentPlanId: null }, { currentPlanId: { isSet: false } }],
+  services/books/books.service.ts:321  const UNLINKED = { OR: [{ ledgerAccountId: null }, { ledgerAccountId: { isSet: false } }] };
+  services/shop/shop-account.service.ts:314  const PLANTED_N_PLUS_1 = { OR: [{ plantedField: null }, { plantedField: { isSet: false } }] };
+  services/shop/shop-account.service.ts:37  OR: [{ status: { isSet: false } }, { status: null }, { status: PosSaleStatus.COMPLETED }],
+  services/stock/units-of-measure.service.ts:56  const baseUnitNotSet = () => [{ baseUnitId: null }, { baseUnitId: { isSet: false } }];
+expect14 EXIT=0

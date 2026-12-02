@@ -1,0 +1,166 @@
+{
+  "note": "WRITTEN by scripts/m2/plant-isset-source.mjs",
+  "from": "m2_iis_src",
+  "to": "m2_iis_plant_src",
+  "documentsCopied": 186,
+  "plants": [
+    {
+      "model": "ExpenseCategory",
+      "field": "ledgerAccountId",
+      "before": {
+        "set": 6
+      },
+      "after": {
+        "ABSENT": 1,
+        "NULL": 1,
+        "set": 4
+      },
+      "documents": [
+        {
+          "_id": "6afd5936cb73743928a01e0a",
+          "planted": "ABSENT",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd5936cb73743928a01e0b",
+          "planted": "NULL",
+          "landedByValue": true
+        }
+      ]
+    },
+    {
+      "model": "SaleProduct",
+      "field": "baseUnitId",
+      "before": {
+        "set": 4
+      },
+      "after": {
+        "ABSENT": 1,
+        "NULL": 1,
+        "set": 2
+      },
+      "documents": [
+        {
+          "_id": "6afd593acb73743928a01f47",
+          "planted": "ABSENT",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd593acb73743928a01f49",
+          "planted": "NULL",
+          "landedByValue": true
+        }
+      ]
+    },
+    {
+      "model": "InventoryItem",
+      "field": "baseUnitId",
+      "before": {
+        "set": 3
+      },
+      "after": {
+        "ABSENT": 1,
+        "NULL": 1,
+        "set": 1
+      },
+      "documents": [
+        {
+          "_id": "6afd5939cb73743928a01f3f",
+          "planted": "ABSENT",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd5939cb73743928a01f41",
+          "planted": "NULL",
+          "landedByValue": true
+        }
+      ]
+    },
+    {
+      "model": "PosSale",
+      "field": "status",
+      "before": {
+        "set": 10
+      },
+      "after": {
+        "ABSENT": 1,
+        "NULL": 1,
+        "set": 8
+      },
+      "documents": [
+        {
+          "_id": "6afd5948f58987cef2a92cdf",
+          "planted": "ABSENT",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd5949f58987cef2a92ce2",
+          "planted": "NULL",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd5969f58987cef2a92cea",
+          "planted": "set",
+          "landedByValue": true
+        },
+        {
+          "_id": "6afd5969f58987cef2a92ced",
+          "planted": "set",
+          "landedByValue": true
+        }
+      ]
+    },
+    {
+      "model": "ReservationLink",
+      "field": "usedAt",
+      "before": {
+        "ABSENT": 1
+      },
+      "after": {
+        "ABSENT": 1
+      },
+      "documents": [
+        {
+          "_id": "6b02f29a616ad62493fb7850",
+          "planted": "ABSENT",
+          "landedByValue": true
+        }
+      ]
+    },
+    {
+      "model": "ReservationLink",
+      "field": "revokedAt",
+      "before": {
+        "ABSENT": 1
+      },
+      "after": {
+        "ABSENT": 1
+      },
+      "documents": [
+        {
+          "_id": "6b02f29a616ad62493fb7850",
+          "planted": "ABSENT",
+          "landedByValue": true
+        }
+      ]
+    },
+    {
+      "model": "Company",
+      "field": "currentPlanId",
+      "before": {
+        "set": 1
+      },
+      "after": {
+        "ABSENT": 1
+      },
+      "documents": [
+        {
+          "_id": "6afd5935cb73743928a01de2",
+          "planted": "ABSENT",
+          "landedByValue": true
+        }
+      ]
+    }
+  ],
+  "verdict": "PLANTED"
+}

@@ -34,6 +34,7 @@ import crypto from "crypto";
 import type { Prisma, ReservationLink } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { NotFoundError } from "@/utils/errors";
+import { nullOrUnsetArms } from "@/utils/mongo-filters";
 import { companyCurrency } from "@/services/company-currency";
 import { assertPmRecordInScope, type PmRecordScope } from "../record-scope";
 import { assertUnitsInPm } from "../pm-unit-scope";
@@ -162,8 +163,11 @@ const TOKEN = /^[0-9a-f]{64}$/;
  * found exactly this; FakePrisma is kinder and matches either way). In code the same care is
  * `!row.usedAt`, never `row.usedAt === null`.
  */
-const NOT_USED = { OR: [{ usedAt: null }, { usedAt: { isSet: false } }] };
-const NOT_REVOKED = { OR: [{ revokedAt: null }, { revokedAt: { isSet: false } }] };
+// On PostgreSQL there is no `isSet`: both columns are measured (M2 ticket 59, absent became NULL,
+// docs/docs/findings/M2-inline-isset-1202/measure-clean/09-isset-measure.json) and utils/mongo-filters.ts
+// gives the measured arm. On MongoDB the arms are unchanged: `{ f: null }` then `{ f: { isSet: false } }`.
+const NOT_USED = { OR: nullOrUnsetArms("usedAt", "ReservationLink") };
+const NOT_REVOKED = { OR: nullOrUnsetArms("revokedAt", "ReservationLink") };
 const STILL_OPEN = { AND: [NOT_USED, NOT_REVOKED] };
 
 export type ReservationLinkStatus = "OPEN" | "USED" | "REVOKED" | "EXPIRED";

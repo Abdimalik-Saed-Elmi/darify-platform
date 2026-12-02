@@ -1,0 +1,303 @@
+{
+  "note": "COMPUTED by scripts/m2/sweep-inline-isset.mjs over apps/api/src (*.test.ts and utils/mongo-filters.ts excluded, comments blanked).",
+  "ref": "e0e56e4ad9d4d8de06a950f387023bacb8b9c71a",
+  "srcChangesAgainstRef": [
+    "M apps/api/src/areas/pm/reservation/reservation-link.service.ts",
+    " M apps/api/src/prisma/seed.ts",
+    " M apps/api/src/services/books/books.service.ts",
+    " M apps/api/src/services/shop/shop-account.service.ts",
+    " M apps/api/src/services/stock/units-of-measure.service.ts",
+    " M apps/api/src/utils/mongo-filters.ts"
+  ],
+  "filesScanned": 705,
+  "searches": {
+    "S1_literal": {
+      "sites": 13,
+      "files": 12,
+      "notInAst": [],
+      "astNotFound": []
+    },
+    "S2_object": {
+      "sites": 13,
+      "files": 12,
+      "notInAst": [],
+      "astNotFound": []
+    },
+    "S3_ast": {
+      "sites": 13,
+      "files": 12
+    }
+  },
+  "sites": [
+    {
+      "site": "areas/assoc/association.service.ts:47",
+      "binding": "OPEN",
+      "line": "const OPEN = { OR: [{ effectiveTo: null }, { effectiveTo: { isSet: false } }] };"
+    },
+    {
+      "site": "areas/assoc/building-attachment.service.ts:88",
+      "binding": "OPEN",
+      "line": "const OPEN = { OR: [{ effectiveTo: null }, { effectiveTo: { isSet: false } }] };"
+    },
+    {
+      "site": "areas/assoc/levy-run.service.ts:264",
+      "binding": "openOrAfter",
+      "line": "const openOrAfter = (to: string, day: Date) => [{ [to]: null }, { [to]: { isSet: false } }, { [to]: { gt: day } }];"
+    },
+    {
+      "site": "areas/platform/onboarding/user-invitation.service.ts:72",
+      "binding": "STILL_OPEN",
+      "line": "const STILL_OPEN = { OR: [{ acceptedAt: null }, { acceptedAt: { isSet: false } }] };"
+    },
+    {
+      "site": "areas/pm/reservation/reservation-link.service.ts:164",
+      "binding": "NOT_USED",
+      "line": "const NOT_USED = { OR: [{ usedAt: null }, { usedAt: { isSet: false } }] };"
+    },
+    {
+      "site": "areas/pm/reservation/reservation-link.service.ts:165",
+      "binding": "NOT_REVOKED",
+      "line": "const NOT_REVOKED = { OR: [{ revokedAt: null }, { revokedAt: { isSet: false } }] };"
+    },
+    {
+      "site": "areas/sales/inventory-item.service.ts:40",
+      "binding": "activeInventoryItem",
+      "line": "db.salesInventoryItem.findFirst({ where: { companyId, unitId, OR: [{ effectiveTo: null }, { effectiveTo: { isSet: false } }] }, orderBy: { effectiveFrom: \"desc\" } });"
+    },
+    {
+      "site": "areas/sales/title/title-chain.service.ts:375",
+      "binding": "ended",
+      "line": "where: { id: last.id, OR: [{ relinquishedOn: null }, { relinquishedOn: { isSet: false } }] },"
+    },
+    {
+      "site": "controller/utility/UtilityPortalController.ts:162",
+      "binding": "utilityBillPeriodWhere",
+      "line": "{ billingPeriodStart: { isSet: false } },"
+    },
+    {
+      "site": "prisma/seed.ts:216",
+      "binding": "companiesWithoutPlan",
+      "line": "OR: [{ currentPlanId: null }, { currentPlanId: { isSet: false } }],"
+    },
+    {
+      "site": "services/books/books.service.ts:321",
+      "binding": "UNLINKED",
+      "line": "const UNLINKED = { OR: [{ ledgerAccountId: null }, { ledgerAccountId: { isSet: false } }] };"
+    },
+    {
+      "site": "services/shop/shop-account.service.ts:37",
+      "binding": "NOT_VOIDED_SALE",
+      "line": "OR: [{ status: { isSet: false } }, { status: null }, { status: PosSaleStatus.COMPLETED }],"
+    },
+    {
+      "site": "services/stock/units-of-measure.service.ts:56",
+      "binding": "baseUnitNotSet",
+      "line": "const baseUnitNotSet = () => [{ baseUnitId: null }, { baseUnitId: { isSet: false } }];"
+    }
+  ],
+  "perFile": {
+    "areas/assoc/association.service.ts": 1,
+    "areas/assoc/building-attachment.service.ts": 1,
+    "areas/assoc/levy-run.service.ts": 1,
+    "areas/platform/onboarding/user-invitation.service.ts": 1,
+    "areas/pm/reservation/reservation-link.service.ts": 2,
+    "areas/sales/inventory-item.service.ts": 1,
+    "areas/sales/title/title-chain.service.ts": 1,
+    "controller/utility/UtilityPortalController.ts": 1,
+    "prisma/seed.ts": 1,
+    "services/books/books.service.ts": 1,
+    "services/shop/shop-account.service.ts": 1,
+    "services/stock/units-of-measure.service.ts": 1
+  },
+  "references": [
+    {
+      "binding": "OPEN",
+      "definedIn": "areas/assoc/association.service.ts",
+      "use": "areas/assoc/association.service.ts:340",
+      "text": "...OPEN"
+    },
+    {
+      "binding": "OPEN",
+      "definedIn": "areas/assoc/association.service.ts",
+      "use": "areas/assoc/association.service.ts:498",
+      "text": "...OPEN"
+    },
+    {
+      "binding": "OPEN",
+      "definedIn": "areas/assoc/association.service.ts",
+      "use": "areas/assoc/association.service.ts:526",
+      "text": "...OPEN"
+    },
+    {
+      "binding": "OPEN",
+      "definedIn": "areas/assoc/association.service.ts",
+      "use": "areas/assoc/association.service.ts:576",
+      "text": "...OPEN"
+    },
+    {
+      "binding": "OPEN",
+      "definedIn": "areas/assoc/building-attachment.service.ts",
+      "use": "areas/assoc/building-attachment.service.ts:357",
+      "text": "...OPEN"
+    },
+    {
+      "binding": "OPEN",
+      "definedIn": "areas/assoc/building-attachment.service.ts",
+      "use": "areas/assoc/building-attachment.service.ts:550",
+      "text": "...OPEN"
+    },
+    {
+      "binding": "OPEN",
+      "definedIn": "areas/assoc/building-attachment.service.ts",
+      "use": "areas/assoc/building-attachment.service.ts:561",
+      "text": "...OPEN"
+    },
+    {
+      "binding": "OPEN",
+      "definedIn": "areas/assoc/building-attachment.service.ts",
+      "use": "areas/assoc/building-attachment.service.ts:564",
+      "text": "...OPEN"
+    },
+    {
+      "binding": "openOrAfter",
+      "definedIn": "areas/assoc/levy-run.service.ts",
+      "use": "areas/assoc/levy-run.service.ts:265",
+      "text": "openOrAfter("
+    },
+    {
+      "binding": "STILL_OPEN",
+      "definedIn": "areas/platform/onboarding/user-invitation.service.ts",
+      "use": "areas/platform/onboarding/user-invitation.service.ts:87",
+      "text": "...STILL_OPEN"
+    },
+    {
+      "binding": "STILL_OPEN",
+      "definedIn": "areas/platform/onboarding/user-invitation.service.ts",
+      "use": "areas/platform/onboarding/user-invitation.service.ts:149",
+      "text": "...STILL_OPEN"
+    },
+    {
+      "binding": "NOT_USED",
+      "definedIn": "areas/pm/reservation/reservation-link.service.ts",
+      "use": "areas/pm/reservation/reservation-link.service.ts:166",
+      "text": "[NOT_USED,"
+    },
+    {
+      "binding": "NOT_REVOKED",
+      "definedIn": "areas/pm/reservation/reservation-link.service.ts",
+      "use": "areas/pm/reservation/reservation-link.service.ts:166",
+      "text": ", NOT_REVOKED]"
+    },
+    {
+      "binding": "activeInventoryItem",
+      "definedIn": "areas/sales/inventory-item.service.ts",
+      "use": "areas/sales/inventory-item.service.ts:60",
+      "text": "activeInventoryItem("
+    },
+    {
+      "binding": "utilityBillPeriodWhere",
+      "definedIn": "controller/utility/UtilityPortalController.ts",
+      "use": "controller/utility/UtilityPortalController.ts:153",
+      "text": "utilityBillPeriodWhere("
+    },
+    {
+      "binding": "utilityBillPeriodWhere",
+      "definedIn": "controller/utility/UtilityPortalController.ts",
+      "use": "controller/utility/UtilityPortalController.ts:203",
+      "text": "utilityBillPeriodWhere("
+    },
+    {
+      "binding": "UNLINKED",
+      "definedIn": "services/books/books.service.ts",
+      "use": "services/books/books.service.ts:330",
+      "text": "...UNLINKED"
+    },
+    {
+      "binding": "NOT_VOIDED_SALE",
+      "definedIn": "services/shop/shop-account.service.ts",
+      "use": "services/shop/shop-account.service.ts:48",
+      "text": "...NOT_VOIDED_SALE"
+    },
+    {
+      "binding": "NOT_VOIDED_SALE",
+      "definedIn": "services/shop/shop-account.service.ts",
+      "use": "services/shop/shop-account.service.ts:69",
+      "text": "...NOT_VOIDED_SALE"
+    },
+    {
+      "binding": "baseUnitNotSet",
+      "definedIn": "services/stock/units-of-measure.service.ts",
+      "use": "services/stock/units-of-measure.service.ts:96",
+      "text": "baseUnitNotSet("
+    },
+    {
+      "binding": "baseUnitNotSet",
+      "definedIn": "services/stock/units-of-measure.service.ts",
+      "use": "services/stock/units-of-measure.service.ts:108",
+      "text": "baseUnitNotSet("
+    },
+    {
+      "binding": "activeInventoryItem",
+      "definedIn": "areas/sales/inventory-item.service.ts",
+      "use": "areas/sales/building-attachment.service.ts:12",
+      "text": "imported"
+    },
+    {
+      "binding": "activeInventoryItem",
+      "definedIn": "areas/sales/inventory-item.service.ts",
+      "use": "areas/sales/building-attachment.service.ts:185",
+      "text": "imported"
+    },
+    {
+      "binding": "activeInventoryItem",
+      "definedIn": "areas/sales/inventory-item.service.ts",
+      "use": "areas/sales/building-attachment.service.ts:313",
+      "text": "imported"
+    },
+    {
+      "binding": "activeInventoryItem",
+      "definedIn": "areas/sales/inventory-item.service.ts",
+      "use": "areas/sales/listing.service.ts:2",
+      "text": "imported"
+    },
+    {
+      "binding": "activeInventoryItem",
+      "definedIn": "areas/sales/inventory-item.service.ts",
+      "use": "areas/sales/listing.service.ts:65",
+      "text": "imported"
+    },
+    {
+      "binding": "activeInventoryItem",
+      "definedIn": "areas/sales/inventory-item.service.ts",
+      "use": "areas/sales/listing.service.ts:141",
+      "text": "imported"
+    },
+    {
+      "binding": "activeInventoryItem",
+      "definedIn": "areas/sales/inventory-item.service.ts",
+      "use": "areas/sales/unit-handover-source.ts:3",
+      "text": "imported"
+    },
+    {
+      "binding": "activeInventoryItem",
+      "definedIn": "areas/sales/inventory-item.service.ts",
+      "use": "areas/sales/unit-handover-source.ts:29",
+      "text": "imported"
+    },
+    {
+      "binding": "NOT_VOIDED_SALE",
+      "definedIn": "services/shop/shop-account.service.ts",
+      "use": "controller/admin/pos/PosController.ts:14",
+      "text": "imported"
+    },
+    {
+      "binding": "NOT_VOIDED_SALE",
+      "definedIn": "services/shop/shop-account.service.ts",
+      "use": "controller/admin/pos/PosController.ts:346",
+      "text": "imported"
+    }
+  ],
+  "agree": true,
+  "expect": 13,
+  "verdict": "AGREE"
+}

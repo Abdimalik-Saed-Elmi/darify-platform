@@ -1,5 +1,6 @@
 import type { Prisma, UnitOfMeasure } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { nullOrUnsetArms } from "@/utils/mongo-filters";
 import { planItemUnits, StockRuleError, type ItemUnits } from "./stock-rules";
 import {
   DEFAULT_UNITS_OF_MEASURE,
@@ -52,9 +53,6 @@ export async function seedUnitsOfMeasure(db: Db, companyId: string): Promise<num
   return created;
 }
 
-/** Matches an optional field that is null or absent (MongoDB keeps the two apart). */
-const baseUnitNotSet = () => [{ baseUnitId: null }, { baseUnitId: { isSet: false } }];
-
 /**
  * Give items made before Units of Measure a base unit: Shop Products' old
  * free-text unit is mapped onto the list (creating a unit if nothing matches),
@@ -93,7 +91,7 @@ export async function mapLegacyItemUnits(
   const nameOf = (id: string) => units.find((u) => u.id === id)!.name;
 
   const products = await db.saleProduct.findMany({
-    where: { companyId, OR: baseUnitNotSet() },
+    where: { companyId, OR: nullOrUnsetArms("baseUnitId", "SaleProduct") },
     select: { id: true, unitOfMeasure: true },
   });
   for (const product of products) {
@@ -105,7 +103,7 @@ export async function mapLegacyItemUnits(
   }
 
   const supplies = await db.inventoryItem.updateMany({
-    where: { companyId, OR: baseUnitNotSet() },
+    where: { companyId, OR: nullOrUnsetArms("baseUnitId", "InventoryItem") },
     data: { baseUnitId: await unitIdFor("piece") },
   });
 

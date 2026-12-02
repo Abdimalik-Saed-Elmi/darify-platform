@@ -1,0 +1,271 @@
+{
+  "note": "COMPUTED by scripts/m2/measure-isset-fields.mjs. Nothing here is read off the migrator's source: each figure is a count of documents and of the rows they became.",
+  "takenAt": "2026-12-02T08:04:41.618Z",
+  "mongo": "mongodb://127.0.0.1:27411/m2_iis_plant_src?replicaSet=m2iis",
+  "postgresDatabases": [
+    "m2_iis_pg"
+  ],
+  "fields": [
+    {
+      "model": "ExpenseCategory",
+      "field": "ledgerAccountId",
+      "need": "null",
+      "via": "books.service.ts UNLINKED",
+      "source": {
+        "documents": 6,
+        "ABSENT": 1,
+        "NULL": 1,
+        "set": 4
+      },
+      "postgres": {
+        "m2_iis_pg": {
+          "rows": 6,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 1,
+            "NULL -> NULL": 1,
+            "set -> set": 4
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "ExpenseCategory.ledgerAccountId",
+      "column": "expense_category.ledger_account_id",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": true
+      }
+    },
+    {
+      "model": "SaleProduct",
+      "field": "baseUnitId",
+      "need": "null",
+      "via": "units-of-measure.service.ts baseUnitNotSet (mapLegacyItemUnits)",
+      "source": {
+        "documents": 4,
+        "ABSENT": 1,
+        "NULL": 1,
+        "set": 2
+      },
+      "postgres": {
+        "m2_iis_pg": {
+          "rows": 4,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 1,
+            "NULL -> NULL": 1,
+            "set -> set": 2
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "SaleProduct.baseUnitId",
+      "column": "sale_product.base_unit_id",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": true
+      }
+    },
+    {
+      "model": "InventoryItem",
+      "field": "baseUnitId",
+      "need": "null",
+      "via": "units-of-measure.service.ts baseUnitNotSet (mapLegacyItemUnits)",
+      "source": {
+        "documents": 3,
+        "ABSENT": 1,
+        "NULL": 1,
+        "set": 1
+      },
+      "postgres": {
+        "m2_iis_pg": {
+          "rows": 3,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 1,
+            "NULL -> NULL": 1,
+            "set -> set": 1
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "InventoryItem.baseUnitId",
+      "column": "inventory_item.base_unit_id",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": true
+      }
+    },
+    {
+      "model": "PosSale",
+      "field": "status",
+      "need": "null",
+      "via": "shop-account.service.ts NOT_VOIDED_SALE (unset / null / COMPLETED)",
+      "source": {
+        "documents": 10,
+        "ABSENT": 1,
+        "NULL": 1,
+        "set": 8
+      },
+      "postgres": {
+        "m2_iis_pg": {
+          "rows": 10,
+          "databaseDefault": "'COMPLETED'::\"PosSaleStatus\"",
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 1,
+            "NULL -> NULL": 1,
+            "set -> set": 8
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "PosSale.status",
+      "column": "pos_sale.status",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": "COMPLETED"
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": true
+      }
+    },
+    {
+      "model": "ReservationLink",
+      "field": "usedAt",
+      "need": "null",
+      "via": "reservation-link.service.ts NOT_USED",
+      "source": {
+        "documents": 1,
+        "ABSENT": 1
+      },
+      "postgres": {
+        "m2_iis_pg": {
+          "rows": 1,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 1
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "pm_reservation_links.usedAt",
+      "column": "pm_reservation_links.used_at",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": false
+      }
+    },
+    {
+      "model": "ReservationLink",
+      "field": "revokedAt",
+      "need": "null",
+      "via": "reservation-link.service.ts NOT_REVOKED",
+      "source": {
+        "documents": 1,
+        "ABSENT": 1
+      },
+      "postgres": {
+        "m2_iis_pg": {
+          "rows": 1,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 1
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "pm_reservation_links.revokedAt",
+      "column": "pm_reservation_links.revoked_at",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": false
+      }
+    },
+    {
+      "model": "Company",
+      "field": "currentPlanId",
+      "need": "null",
+      "via": "prisma/seed.ts assignStarterTrialToCompanies",
+      "source": {
+        "documents": 1,
+        "ABSENT": 1
+      },
+      "postgres": {
+        "m2_iis_pg": {
+          "rows": 1,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 1
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "Company.currentPlanId",
+      "column": "company.current_plan_id",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": false
+      }
+    }
+  ],
+  "verdict": "CLEAN",
+  "exitCode": 0,
+  "counts": {
+    "clean": 7,
+    "stop": 0,
+    "cannotAnswer": 0
+  }
+}

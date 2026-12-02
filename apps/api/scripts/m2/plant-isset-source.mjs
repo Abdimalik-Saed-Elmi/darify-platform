@@ -17,7 +17,7 @@
  * It asserts each plant landed BY VALUE (reads the document back) and prints the per-collection
  * state counts before and after, so the plant is seen to have moved them.
  *
- * Usage: node scripts/m2/plant-isset-source.mjs --url=<mongodb url, no db> --from=<db> --to=<db> --out=<json>
+ * Usage: node scripts/m2/plant-isset-source.mjs --url=<mongodb url, no db> --from=<db> --to=<db> --out=<json> [--only=Model.field,...]
  */
 import { createRequire } from "node:module";
 import fs from "node:fs";
@@ -53,7 +53,26 @@ const PLANTS = [
   { model: "JournalEntry", field: "bookRef", values: ["assoc:planted"] },
   { model: "JournalLine", field: "bookRef", values: ["assoc:planted"] },
   { model: "ExpenseCategory", field: "ledgerAccountId", values: [] },
+  // M2 ticket 59 (inline isSet port): units-of-measure.service.ts baseUnitNotSet, shop-account.service.ts
+  // NOT_VOIDED_SALE (status is an enum: both values planted), reservation-link.service.ts NOT_USED /
+  // NOT_REVOKED, seed.ts assignStarterTrialToCompanies.
+  { model: "SaleProduct", field: "baseUnitId", values: [] },
+  { model: "InventoryItem", field: "baseUnitId", values: [] },
+  { model: "PosSale", field: "status", values: ["COMPLETED", "VOIDED"] },
+  { model: "ReservationLink", field: "usedAt", values: [WHEN] },
+  { model: "ReservationLink", field: "revokedAt", values: [WHEN] },
+  { model: "Company", field: "currentPlanId", values: [] },
 ];
+// --only=Model.field,... plants a subset (a lane whose model set holds only those); absent = all.
+const ONLY = (flag("only") || "").split(",").filter(Boolean);
+if (ONLY.length) {
+  const unknown = ONLY.filter((k) => !PLANTS.some((p) => `${p.model}.${p.field}` === k));
+  if (unknown.length) {
+    console.error(`--only names an unplanted field: ${unknown.join(", ")}`);
+    process.exit(2);
+  }
+  PLANTS.splice(0, PLANTS.length, ...PLANTS.filter((p) => ONLY.includes(`${p.model}.${p.field}`)));
+}
 
 const models = new Map(Prisma.dmmf.datamodel.models.map((m) => [m.name, m]));
 const cls = (v) => (v === undefined ? "ABSENT" : v === null ? "NULL" : v === false ? "false" : v === true ? "true" : "set");

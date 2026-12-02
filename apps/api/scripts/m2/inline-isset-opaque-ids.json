@@ -1,0 +1,19 @@
+{
+  "note": "M2 ticket 59 (the inline isSet measurement lane): every id column of this lane's model set that NO relation backs, declared BY HAND (fixture-lane.ts refuses an undeclared one). A model name = translated to that model's PostgreSQL id; null = outside the fixture, nulled and counted; '(not a reference to a row)' = carried unchanged. None of these is a measured column: the measured columns (ExpenseCategory.ledgerAccountId, SaleProduct.baseUnitId, InventoryItem.baseUnitId, PosSale.status, ReservationLink.usedAt/revokedAt, Company.currentPlanId) are relation-backed or not ids, and their targets are in the model set. Precedents: m2-associations, m2-maintenance-suppliers (LedgerAccount), m2-auth-audit (ReservationLink).",
+  "columns": {
+    "LedgerAccount.companyId": "Company",
+    "LedgerAccount.cashAndBankAccountId": null,
+    "Tenant.nationalId": "(not a reference to a row)",
+    "Tenant.personId": "Person",
+    "PosSale.cashAndBankTransactionId": null,
+    "PosSale.voidCashAndBankTransactionId": null,
+    "ReservationLink.companyId": "Company",
+    "ReservationLink.unitId": "Unit",
+    "ReservationLink.personId": "Person",
+    "ReservationLink.usedReservationId": null,
+    "ReservationLink.createdById": "User",
+    "Person.companyId": "Company",
+    "Person.userId": "User",
+    "Person.nationalId": "(not a reference to a row)"
+  }
+}

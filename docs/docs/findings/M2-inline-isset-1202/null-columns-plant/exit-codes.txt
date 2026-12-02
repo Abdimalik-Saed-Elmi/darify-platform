@@ -1,0 +1,7 @@
+1 with row: exit 0
+row removed: 0 remaining mentions (comment lines only expected 0)
+2 row removed: exit 1
+FAILED: mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere nullOrUnset PosSale.status is { status: null } alone | Error: mongo-filters nullOrUnset("status", "PosSale"): no measured PostgreSQL translation for PosSale.status. What the import writes where MongoDB never wrote it has to be measured (scripts/m2/measure-isset-fields.mjs) b
+FAILED: mongo-filters: every call site in src is pinned to the model it names NOT_VOIDED_SALE on PostgreSQL: NULL or COMPLETED, and no isSet | Error: mongo-filters nullOrUnset("status", "PosSale"): no measured PostgreSQL translation for PosSale.status. What the import writes where MongoDB never wrote it has to be measured (scripts/m2/measure-isset-fields.mjs) b
+restored: hash-object 6a9d89216d2f1ef7a41ca9968e9045ab12c6af0e, before plant 6a9d89216d2f1ef7a41ca9968e9045ab12c6af0e, equal=yes
+3 restored: exit 0
