@@ -1,5 +1,5 @@
 {
-  "comment": "Routes whose committed PASS reports carry DECLARED DETERMINISTIC SORT-SEMANTICS differences (enum order, NULL placement, text collation - tickets 57/63/64). Per PR #36's review ruling: these are declared breakage of 'preserve Mongo's behaviour', so they are HELD OUT of COVERED until their fix ticket's re-run deletes the classes; the ticket's own deletion-proof PR removes the entry here in the same change. True tie classes (ticket 58: no defined order on either engine, same membership) are NOT held and count normally.",
+  "comment": "Routes whose committed PASS reports carry DECLARED DETERMINISTIC SORT-SEMANTICS differences (enum order, NULL placement, text collation - tickets 57/63/64), or a route whose COVERED standing hides a known live defect behind refusal-only comparisons (the entry names its issue). Per PR #36's review ruling: these are declared breakage of 'preserve Mongo's behaviour', so they are HELD OUT of COVERED until their fix ticket's re-run deletes the classes; the ticket's own deletion-proof PR removes the entry here in the same change. True tie classes (ticket 58: no defined order on either engine, same membership) are NOT held and count normally.",
   "holds": [
     {
       "route": "/api/v1/tenant/invoices/:invoiceId",
@@ -30,6 +30,11 @@
       "route": "/api/v1/global/audit-logs",
       "ticket": "63",
       "note": "NULL placement on sortBy userName (lane 52)"
+    },
+    {
+      "route": "/api/v1/utility/dashboard",
+      "ticket": "issue #40 / ticket 59 follow-up",
+      "note": "counts on 403-only comparisons while utilityBillPeriodWhere (UtilityPortalController.ts:162) still holds an inline isSet - a real UTILITY_ADMIN with periodMode=month gets 500 on PostgreSQL; held until the column is measured and the site ported"
     }
   ]
 }
