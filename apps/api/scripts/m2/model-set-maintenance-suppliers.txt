@@ -1,0 +1,59 @@
+# M2 m2-maintenance-suppliers (ticket 51): the model set, IN LOAD ORDER (a parent before anything that points at it).
+# Exactly the rows the 16 read routes read, and the core graph they hang from:
+#   MaintenanceCompanyController (MaintenanceRequest -> Building, Unit, User reportedBy/assignedTo; manager
+#     scope: StaffAssignment), MaintenanceCostController (InventoryUsage -> Unit, InventoryItem, User;
+#     Expense -> ExpenseCategory, Account, Unit; StockBatchDraw costs a usage),
+#   tenant maintenance (tenantProfileForUser: Tenant), property-owner maintenance (scope: Ownership -> Unit),
+#   SupplierController (Supplier), supplier-bill.service listSupplierAccounts / getSupplierProfile
+#     (SupplierBill, SupplierPayment, BulkUtilityBill, BulkUtilityBillPayment, Expense, StockBatch,
+#     ExpenseCategory, Building, Account, UtilityCompany, LedgerAccount, JournalLine; the utility tenant side:
+#     UtilityCharge, Invoice, FinancialPayment, Tenant, Unit, Account),
+#   reservation.service listReservations / getReservation (Reservation, ReservationEvent, Unit, Company
+#     time zone), building-attachment.service readPmBuildingPeriods (Building, PmBuildingAttachment, Unit,
+#     RentalUnit, PmBuildingOwner -> Person).
+# (InventoryCategory is loaded because InventoryItem.categoryId is REQUIRED, and UnitOfMeasure so that
+# InventoryItem.baseUnitId/buyingUnitId translate instead of being nulled; LedgerAccount loads before
+# ExpenseCategory so that ExpenseCategory.ledgerAccountId translates instead of being nulled.)
+# Reservation, ReservationEvent, SupplierBill and SupplierPayment hold 0 rows in the source; they are here so
+# those reads are answered from a loaded (empty) table, not from a table left out.
+Company
+Supplier
+UtilityCompany
+User
+Person
+UnitType
+Building
+PmBuildingAttachment
+PmBuildingOwner
+Unit
+RentalUnit
+StaffAssignment
+Ownership
+Tenant
+Lease
+LeaseTenant
+RentSchedule
+Account
+PaymentMethod
+AccountTransaction
+LedgerAccount
+Invoice
+UtilityCharge
+FinancialPayment
+ExpenseCategory
+MaintenanceRequest
+Expense
+UnitOfMeasure
+InventoryCategory
+InventoryItem
+StockBatch
+InventoryUsage
+StockBatchDraw
+SupplierBill
+SupplierPayment
+BulkUtilityBill
+BulkUtilityBillPayment
+JournalEntry
+JournalLine
+Reservation
+ReservationEvent
