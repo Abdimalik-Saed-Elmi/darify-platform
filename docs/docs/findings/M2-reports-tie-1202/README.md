@@ -63,8 +63,8 @@ prose.
 | --- | --- | --- | --- | --- |
 | admin-reports | pass-a | 0 | 0, 0 | PASS, PASS (5 declared differences: the sms classes; classesStale empty; stale rules empty) |
 | admin-reports | pass-b | 0 | 0, 0 | PASS, PASS (same judgement) |
-| reports-manager | pass-a | TBD | TBD | TBD |
-| reports-manager | pass-b | TBD | TBD | TBD |
+| reports-manager | pass-a | 0 | 0, 0 | PASS, PASS (10 declared difference members: the sms classes; classesStale empty; stale rules empty) |
+| reports-manager | pass-b | 0 | 0, 0 | PASS, PASS (same judgement) |
 
 sms-by-building stays as it was: its 5 declared classes per lane carry the #32 (a) owner ruling,
 needsReviewer true, untouched here; they count now that a PASS report commits.
@@ -74,10 +74,14 @@ nothing here touches them and COVERED subtracts them.
 
 ## The gate
 
-Quoted from `node scripts/coverage-across-refs.mjs` run from this worktree (output committed as
-`coverage-gate.txt`):
+Quoted from `node scripts/coverage-across-refs.mjs` run from this worktree at `865d051d` (the
+reports-manager pass-b commit; output committed as `coverage-gate.txt`, gate exit 0):
 
-> TBD
+> COVERED (identical + owner-ruled - held):      427  <- the coverage number
+
+That is **+18 over PR #48's final 409**: the 10 admin/reports and 10 manager/reports routes join
+the union, minus occupancy-vacancy x2, which stay HELD under ticket 68 and are subtracted by the
+gate (11 of 11 listed holds excluded, unchanged).
 
 ## Money
 
