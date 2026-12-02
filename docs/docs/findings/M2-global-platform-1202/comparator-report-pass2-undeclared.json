@@ -1,0 +1,2277 @@
+{
+  "verdict": "FAIL",
+  "takenAt": "2026-12-02T03:27:41.562Z",
+  "lane": "m2-global-platform",
+  "sides": {
+    "mongo": {
+      "provider": "mongodb",
+      "serverVersion": "MongoDB 8.2.5",
+      "database": "m2_glp_mongo",
+      "endpoint": "127.0.0.1:27371",
+      "probe": "$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"
+    },
+    "postgres": {
+      "provider": "postgresql",
+      "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "database": "m2_global_pg",
+      "endpoint": "port 5432",
+      "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"
+    }
+  },
+  "startingPoint": {
+    "mongo": {
+      "SubscriptionFeatureDefinition": 15,
+      "SubscriptionPlan": 4,
+      "SubscriptionPlanVersion": 4,
+      "SubscriptionPlanFeature": 45,
+      "Company": 1,
+      "CompanySettings": 1,
+      "User": 14,
+      "CompanyMembership": 1,
+      "PromoCode": 0,
+      "PlatformWaafiPayTransaction": 0,
+      "PlatformPayment": 0,
+      "PromoCodeUsage": 0,
+      "CompanyOverride": 0,
+      "Entitlement": 3,
+      "EntitlementChange": 5,
+      "UserModuleAccess": 0,
+      "AuditLog": 60,
+      "PostingFailure": 0,
+      "AlarmSeen": 0,
+      "Person": 8,
+      "Address": 1,
+      "UnitType": 4,
+      "Building": 4,
+      "PmBuildingAttachment": 2,
+      "Unit": 48,
+      "RentalUnit": 22,
+      "RentalProfile": 48,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "Invoice": 93,
+      "UtilityCompany": 3,
+      "UtilityBill": 0,
+      "FinancialPayment": 90,
+      "Facility": 0,
+      "MaintenanceRequest": 4,
+      "ExpenseCategory": 6,
+      "Expense": 20,
+      "SmsBatch": 0,
+      "SmsMessage": 1
+    },
+    "postgres": {
+      "SubscriptionFeatureDefinition": 15,
+      "SubscriptionPlan": 4,
+      "SubscriptionPlanVersion": 4,
+      "SubscriptionPlanFeature": 45,
+      "Company": 1,
+      "CompanySettings": 1,
+      "User": 14,
+      "CompanyMembership": 1,
+      "PromoCode": 0,
+      "PlatformWaafiPayTransaction": 0,
+      "PlatformPayment": 0,
+      "PromoCodeUsage": 0,
+      "CompanyOverride": 0,
+      "Entitlement": 3,
+      "EntitlementChange": 5,
+      "UserModuleAccess": 0,
+      "AuditLog": 60,
+      "PostingFailure": 0,
+      "AlarmSeen": 0,
+      "Person": 8,
+      "Address": 1,
+      "UnitType": 4,
+      "Building": 4,
+      "PmBuildingAttachment": 2,
+      "Unit": 48,
+      "RentalUnit": 22,
+      "RentalProfile": 48,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "Invoice": 93,
+      "UtilityCompany": 3,
+      "UtilityBill": 0,
+      "FinancialPayment": 90,
+      "Facility": 0,
+      "MaintenanceRequest": 4,
+      "ExpenseCategory": 6,
+      "Expense": 20,
+      "SmsBatch": 0,
+      "SmsMessage": 1
+    }
+  },
+  "routeTable": {
+    "registrations": 47,
+    "readRoutes": [
+      "/api/v1/admin/alarms",
+      "/api/v1/admin/dashboard",
+      "/api/v1/admin/module-access",
+      "/api/v1/global/alarms",
+      "/api/v1/global/dashboard/overview",
+      "/api/v1/global/dashboard/platform",
+      "/api/v1/global/entitlements/companies/:companyId",
+      "/api/v1/global/payments",
+      "/api/v1/global/payments/:id",
+      "/api/v1/global/payments/export",
+      "/api/v1/global/plans",
+      "/api/v1/global/plans/:id",
+      "/api/v1/global/plans/features",
+      "/api/v1/global/plans/for-sale",
+      "/api/v1/global/promo-codes",
+      "/api/v1/global/promo-codes/:id/usages",
+      "/api/v1/global/reports/companies-financials",
+      "/api/v1/global/reports/platform-summary",
+      "/api/v1/global/selling/:companyId/billing",
+      "/api/v1/global/selling/:companyId/overrides",
+      "/api/v1/global/user/get",
+      "/api/v1/global/user/get-by-id/:id",
+      "/api/v1/manager/dashboard",
+      "/api/v1/property-owner/dashboard",
+      "/api/v1/tenant/dashboard"
+    ]
+  },
+  "coverage": {
+    "ok": true,
+    "unplanned": [],
+    "foreign": [],
+    "comparisons": 71
+  },
+  "idResolution": {
+    "how": "the PostgreSQL row's legacy_id, read back from the database by this harness. Ticket 17's no-application-lookup check exempts this path by name: the comparator is declared harness (Lane 2's ruling, 25 November 2026).",
+    "rows": 1060,
+    "nullLegacyIds": 0
+  },
+  "money": {
+    "comparedExactly": true,
+    "epsilonUsed": false,
+    "pointers": {
+      "/data/[]/monthlyRent": "Unit.monthlyRent — MONEY (MONEY-VERDICTS.md)",
+      "/data/monthlyRent": "Unit.monthlyRent — MONEY",
+      "/data/[]/annualRent": "Unit.annualRent — MONEY",
+      "/data/annualRent": "Unit.annualRent — MONEY",
+      "/data/[]/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/[]/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80: 'called a rate; it is a money amount per period, not a price per unit of measure')",
+      "/data/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80)"
+    }
+  },
+  "differences": [
+    {
+      "key": "GET /api/v1/global/dashboard/overview | global admin global@gmail.com: overview | /data/saasBilling/companiesByPlan/0/planId",
+      "contentSha": "9fba793939fde9321502fde58f1a3c1d724e42eabfa433d7b750f82df874e2e9",
+      "pointer": "/data/saasBilling/companiesByPlan/0/planId",
+      "kind": "value",
+      "left": "6afd58db6fda605c2360ae57",
+      "right": "cp2aob0efo86tmrv0xd3w71z8"
+    },
+    {
+      "key": "GET /api/v1/global/selling/:companyId/billing | global admin global@gmail.com: billing of Hamar Homes | /data/plan/id",
+      "contentSha": "9fba793939fde9321502fde58f1a3c1d724e42eabfa433d7b750f82df874e2e9",
+      "pointer": "/data/plan/id",
+      "kind": "value",
+      "left": "6afd58db6fda605c2360ae57",
+      "right": "cp2aob0efo86tmrv0xd3w71z8"
+    },
+    {
+      "key": "GET /api/v1/global/selling/:companyId/overrides | global admin global@gmail.com: overrides of Hamar Homes | /data/billing/plan/id",
+      "contentSha": "9fba793939fde9321502fde58f1a3c1d724e42eabfa433d7b750f82df874e2e9",
+      "pointer": "/data/billing/plan/id",
+      "kind": "value",
+      "left": "6afd58db6fda605c2360ae57",
+      "right": "cp2aob0efo86tmrv0xd3w71z8"
+    },
+    {
+      "key": "GET /api/v1/global/selling/:companyId/overrides | global admin global@gmail.com: overrides of Hamar Homes incl. revoked | /data/billing/plan/id",
+      "contentSha": "9fba793939fde9321502fde58f1a3c1d724e42eabfa433d7b750f82df874e2e9",
+      "pointer": "/data/billing/plan/id",
+      "kind": "value",
+      "left": "6afd58db6fda605c2360ae57",
+      "right": "cp2aob0efo86tmrv0xd3w71z8"
+    },
+    {
+      "key": "GET /api/v1/global/entitlements/companies/:companyId | global admin global@gmail.com: entitlements of Hamar Homes | /(http status)",
+      "contentSha": "16d30165d160567030b83b0f5c461cc4190beef31a4a636d7f08b27105fa3b6a",
+      "pointer": "/(http status)",
+      "kind": "HTTP status",
+      "left": 200,
+      "right": 400
+    },
+    {
+      "key": "GET /api/v1/global/entitlements/companies/:companyId | global admin global@gmail.com: entitlements of Hamar Homes | /data",
+      "contentSha": "41f2551962f1b69952708089ca3f4b3659541b1646e038e66b29d023c99073cf",
+      "pointer": "/data",
+      "kind": "field present on the MongoDB side only",
+      "left": [
+        {
+          "capability": "assoc",
+          "name": "Association Management",
+          "entitlement": {
+            "id": "6b0329c3616ad62493fb78e5",
+            "companyId": "6afd5935cb73743928a01de2",
+            "capability": "assoc",
+            "source": "manual_override",
+            "status": "suspended",
+            "startsOn": "2026-11-22T17:43:31.203Z",
+            "endsOn": null,
+            "trialEndsOn": null,
+            "createdAt": "2026-11-22T17:43:31.204Z",
+            "updatedAt": "2026-11-22T17:48:19.211Z"
+          },
+          "currentUse": {
+            "use": "none",
+            "reason": "SUSPENDED",
+            "warning": null
+          },
+          "changes": [
+            {
+              "id": "6b0329c3616ad62493fb78e6",
+              "entitlementId": "6b0329c3616ad62493fb78e5",
+              "companyId": "6afd5935cb73743928a01de2",
+              "capability": "assoc",
+              "fromStatus": null,
+              "toStatus": "active",
+              "fromSource": null,
+              "toSource": "manual_override",
+              "actorUserId": "6afd58db6fda605c2360ae68",
+              "reason": "Without Reason",
+              "paymentRef": null,
+              "at": "2026-11-22T17:43:31.207Z"
+            },
+            {
+              "id": "6b032ae3616ad62493fb78e9",
+              "entitlementId": "6b0329c3616ad62493fb78e5",
+              "companyId": "6afd5935cb73743928a01de2",
+              "capability": "assoc",
+              "fromStatus": "active",
+              "toStatus": "suspended",
+              "fromSource": "manual_override",
+              "toSource": "manual_override",
+              "actorUserId": "6afd58db6fda605c2360ae68",
+              "reason": "No reason",
+              "paymentRef": null,
+              "at": "2026-11-22T17:48:19.215Z"
+            }
+          ]
+        },
+        {
+          "capability": "sales",
+          "name": "Real Estate",
+          "entitlement": {
+            "id": "6b0329c3616ad62493fb78e7",
+            "companyId": "6afd5935cb73743928a01de2",
+            "capability": "sales",
+            "source": "manual_override",
+            "status": "suspended",
+            "startsOn": "2026-11-22T17:43:31.292Z",
+            "endsOn": null,
+            "trialEndsOn": null,
+            "createdAt": "2026-11-22T17:43:31.294Z",
+            "updatedAt": "2026-11-22T17:48:19.308Z"
+          },
+          "currentUse": {
+            "use": "none",
+            "reason": "SUSPENDED",
+            "warning": null
+          },
+          "changes": [
+            {
+              "id": "6b0329c3616ad62493fb78e8",
+              "entitlementId": "6b0329c3616ad62493fb78e7",
+              "companyId": "6afd5935cb73743928a01de2",
+              "capability": "sales",
+              "fromStatus": null,
+              "toStatus": "active",
+              "fromSource": null,
+              "toSource": "manual_override",
+              "actorUserId": "6afd58db6fda605c2360ae68",
+              "reason": "Without Reason",
+              "paymentRef": null,
+              "at": "2026-11-22T17:43:31.298Z"
+            },
+            {
+              "id": "6b032ae3616ad62493fb78ea",
+              "entitlementId": "6b0329c3616ad62493fb78e7",
+              "companyId": "6afd5935cb73743928a01de2",
+              "capability": "sales",
+              "fromStatus": "active",
+              "toStatus": "suspended",
+              "fromSource": "manual_override",
+              "toSource": "manual_override",
+              "actorUserId": "6afd58db6fda605c2360ae68",
+              "reason": "No reason",
+              "paymentRef": null,
+              "at": "2026-11-22T17:48:19.313Z"
+            }
+          ]
+        }
+      ],
+      "right": "(absent)"
+    },
+    {
+      "key": "GET /api/v1/global/entitlements/companies/:companyId | global admin global@gmail.com: entitlements of Hamar Homes | /error",
+      "contentSha": "29f363894eaebdb5ec237f78c87e775f06f24de33ff48dc3a35ae3655be48e75",
+      "pointer": "/error",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "companyId must be an id"
+    },
+    {
+      "key": "GET /api/v1/global/entitlements/companies/:companyId | global admin global@gmail.com: entitlements of Hamar Homes | /success",
+      "contentSha": "f5888edd7f74acce0726e7b9ed00da163c170a6b8435771cc842b26fa41f0ab0",
+      "pointer": "/success",
+      "kind": "value",
+      "left": true,
+      "right": false
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdikarim.owner@hamarhomes.test: dashboard | /data/ownerships/0/id",
+      "contentSha": "a699643d16e08d9682af10968ba1ca405b50fa3a40c0686b15898516249cd496",
+      "pointer": "/data/ownerships/0/id",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01ec0",
+      "right": "ctpvx4r3e28t3uhhuhejr4z8o"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdikarim.owner@hamarhomes.test: dashboard | /data/ownerships/0/unit/id",
+      "contentSha": "73d03f1aa0d9756e55a797db65bef36f1567a25e788402c113cf2d0b8dd64bfe",
+      "pointer": "/data/ownerships/0/unit/id",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01ebd",
+      "right": "ca94q4l7hjxm8qk387z5aop4g"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdikarim.owner@hamarhomes.test: dashboard | /data/ownerships/0/unit/unitTypeId",
+      "contentSha": "49b95a6049bcb3a1481e03bc43e5f43bd7890e3e99b18473dd7f9c7f74465deb",
+      "pointer": "/data/ownerships/0/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2b",
+      "right": "cdibq37uwdx74xt4opomd6g7z"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdikarim.owner@hamarhomes.test: dashboard | /data/ownerships/1/id",
+      "contentSha": "9eef7a9223baa336ba9366620cf53dead203a0fa7e81dca375d84325c11e7a5b",
+      "pointer": "/data/ownerships/1/id",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01ec6",
+      "right": "cr0574gfps4tyyglsaasi71f8"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdikarim.owner@hamarhomes.test: dashboard | /data/ownerships/1/unit/id",
+      "contentSha": "832164cb0a6e245973a10cf64c04d2b90fd517768da930ac1f9bffcc771e96cd",
+      "pointer": "/data/ownerships/1/unit/id",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01ec4",
+      "right": "cboo9hl153ao2uo7pbmfwdkqh"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdikarim.owner@hamarhomes.test: dashboard | /data/ownerships/1/unit/unitTypeId",
+      "contentSha": "49b95a6049bcb3a1481e03bc43e5f43bd7890e3e99b18473dd7f9c7f74465deb",
+      "pointer": "/data/ownerships/1/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2b",
+      "right": "cdibq37uwdx74xt4opomd6g7z"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdikarim.owner@hamarhomes.test: dashboard | /data/ownerships/2/id",
+      "contentSha": "9309eb86823afad58364b2ccc2e2f34849a94480e604a36b45831129205a4480",
+      "pointer": "/data/ownerships/2/id",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01ecc",
+      "right": "co5lzbxx1qbcjtyzmp4gy7jeo"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdikarim.owner@hamarhomes.test: dashboard | /data/ownerships/2/unit/id",
+      "contentSha": "37321979a67223f0408df474fd6662dfb15dd91cac8b5d8dfefb17fc111044b4",
+      "pointer": "/data/ownerships/2/unit/id",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01eca",
+      "right": "c1sxcbo2ykm8rfwika2vy1awl"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdikarim.owner@hamarhomes.test: dashboard | /data/ownerships/2/unit/unitTypeId",
+      "contentSha": "49b95a6049bcb3a1481e03bc43e5f43bd7890e3e99b18473dd7f9c7f74465deb",
+      "pointer": "/data/ownerships/2/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2b",
+      "right": "cdibq37uwdx74xt4opomd6g7z"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdikarim.owner@hamarhomes.test: dashboard | /data/ownerships/3/id",
+      "contentSha": "a48ce50034335577db88f568ce82007e2b5208bdf6d54558f8d7aaba89134d22",
+      "pointer": "/data/ownerships/3/id",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01ed2",
+      "right": "ci58y5tz6wz0xchb457h1anr6"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdikarim.owner@hamarhomes.test: dashboard | /data/ownerships/3/unit/id",
+      "contentSha": "3e5e78b6f4957231233a8c2693086fc5bdeb9f8455b2fdaa0d18ad9ff5219931",
+      "pointer": "/data/ownerships/3/unit/id",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01ed0",
+      "right": "c6u5fsfts4rquy58j9gbhx1k5"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdikarim.owner@hamarhomes.test: dashboard | /data/ownerships/3/unit/unitTypeId",
+      "contentSha": "49b95a6049bcb3a1481e03bc43e5f43bd7890e3e99b18473dd7f9c7f74465deb",
+      "pointer": "/data/ownerships/3/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2b",
+      "right": "cdibq37uwdx74xt4opomd6g7z"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdimaliksaedelmi@gmail.com: dashboard | /data/ownerships/0/id",
+      "contentSha": "d44592cfaad50bc4ed303ad0fc0b48f36818dbd41224c11d0611bb945e8d6a3e",
+      "pointer": "/data/ownerships/0/id",
+      "kind": "value",
+      "left": "6b03276a616ad62493fb78d3",
+      "right": "ckymcledlk1hhz5w34pxpaunv"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdimaliksaedelmi@gmail.com: dashboard | /data/ownerships/0/unit/id",
+      "contentSha": "157bb7332f6a82f7ebad839d4171d57f54d7bb38d9f8111d8810e302b0b60024",
+      "pointer": "/data/ownerships/0/unit/id",
+      "kind": "value",
+      "left": "6b0323b6616ad62493fb7858",
+      "right": "ccwxj02dr69ff7rz1owu38jvu"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdimaliksaedelmi@gmail.com: dashboard | /data/ownerships/1/id",
+      "contentSha": "6efd660c57074565fa145d58dde8c52b3f389e512277d45a57198b0cedfbb786",
+      "pointer": "/data/ownerships/1/id",
+      "kind": "value",
+      "left": "6b03276a616ad62493fb78d6",
+      "right": "cbzbcjimu48dc2bhnttcqm5bm"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdimaliksaedelmi@gmail.com: dashboard | /data/ownerships/1/unit/id",
+      "contentSha": "3af073e9b4f148ae2dbfb9ee2de35a3b6d9e23df91e101d0cbbd8e7f5ca89747",
+      "pointer": "/data/ownerships/1/unit/id",
+      "kind": "value",
+      "left": "6b0323b6616ad62493fb7859",
+      "right": "ch3jabghjd2iq1bo8wxkcywlk"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/0/id",
+      "contentSha": "f7cf5b1330766572458d4dae21f38163657d1cf03e2d7bd8bada98d3fb5948fb",
+      "pointer": "/data/ownerships/0/id",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e34",
+      "right": "ctwd4ow60shvx2mcmhocjzvam"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/0/unit/id",
+      "contentSha": "7bfac215db133a8e501145130d8c20211f0313118e96786ad2bcde74fa62e86d",
+      "pointer": "/data/ownerships/0/unit/id",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e31",
+      "right": "csufeiihx3t74r88mfkntqx6s"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/0/unit/unitTypeId",
+      "contentSha": "6292cb997c2fc0945d8a2c61ab3b45206ac8d65ad351406b476ec042602e642d",
+      "pointer": "/data/ownerships/0/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2a",
+      "right": "c8iw2mhlnxg6fikwbaoampeqw"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/1/id",
+      "contentSha": "f56fc6047d6b1854d471478ff719e5478342601f32d73deea38eab7e1299a77f",
+      "pointer": "/data/ownerships/1/id",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e3a",
+      "right": "c5utjfh9em95ekyrcebtmspww"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/1/unit/id",
+      "contentSha": "d94d2065a861431b6414f0be9f70f16330be7042ffbbde6f4bc8b098f4525b4f",
+      "pointer": "/data/ownerships/1/unit/id",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e38",
+      "right": "cu6islcam22mpo9u11iquv4gv"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/1/unit/unitTypeId",
+      "contentSha": "6292cb997c2fc0945d8a2c61ab3b45206ac8d65ad351406b476ec042602e642d",
+      "pointer": "/data/ownerships/1/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2a",
+      "right": "c8iw2mhlnxg6fikwbaoampeqw"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/2/id",
+      "contentSha": "2ea36af5079e5f03f64291eadb0bf87217c04a0bf0645dcbe562b756fe218b6d",
+      "pointer": "/data/ownerships/2/id",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e40",
+      "right": "cnjnklttdeygwyf4zbrr2cc6k"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/2/unit/id",
+      "contentSha": "30a1065bf352e9a7e91130a4ac791e9f9ee94a2c28ce7514c2084ac7b980a83d",
+      "pointer": "/data/ownerships/2/unit/id",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e3e",
+      "right": "cy6gwziqd4evhbo1qht0wzin6"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/2/unit/unitTypeId",
+      "contentSha": "6292cb997c2fc0945d8a2c61ab3b45206ac8d65ad351406b476ec042602e642d",
+      "pointer": "/data/ownerships/2/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2a",
+      "right": "c8iw2mhlnxg6fikwbaoampeqw"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/3/id",
+      "contentSha": "4eea6051d97da8006225de9467f64decf343efb943c60877d246816da5ee1c3f",
+      "pointer": "/data/ownerships/3/id",
+      "kind": "value",
+      "left": "6afd5937cb73743928a01e46",
+      "right": "cf5x6ec3zff7txwpc4spw45fp"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/3/unit/id",
+      "contentSha": "56ece71c03d6c06d9db13718f973f7f2635b7a786233f105a9e654450b94444b",
+      "pointer": "/data/ownerships/3/unit/id",
+      "kind": "value",
+      "left": "6afd5937cb73743928a01e44",
+      "right": "cmbvrx78lu93zdm7gpwa7fmzs"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/3/unit/unitTypeId",
+      "contentSha": "6292cb997c2fc0945d8a2c61ab3b45206ac8d65ad351406b476ec042602e642d",
+      "pointer": "/data/ownerships/3/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2a",
+      "right": "c8iw2mhlnxg6fikwbaoampeqw"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/4/id",
+      "contentSha": "37216e07f5f4a969d25d90d0b6cab32f935c0d6b9b48c47a57b6732696c6b4e5",
+      "pointer": "/data/ownerships/4/id",
+      "kind": "value",
+      "left": "6afd5937cb73743928a01e4c",
+      "right": "co0ske6tpbkai804gibwgvjl2"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/4/unit/id",
+      "contentSha": "1f21f5e163408aff8dca1ca0cb4ab714e5d9a48f46fb6b9dc353433fe8c3601c",
+      "pointer": "/data/ownerships/4/unit/id",
+      "kind": "value",
+      "left": "6afd5937cb73743928a01e4a",
+      "right": "cmg49oj79k0wa15zu1x7ngkgu"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/4/unit/unitTypeId",
+      "contentSha": "49b95a6049bcb3a1481e03bc43e5f43bd7890e3e99b18473dd7f9c7f74465deb",
+      "pointer": "/data/ownerships/4/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2b",
+      "right": "cdibq37uwdx74xt4opomd6g7z"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/5/id",
+      "contentSha": "f7d07a0fbfb5ef0d237ea881ad23088c32e3845a0c9c066f548550fc11b5425e",
+      "pointer": "/data/ownerships/5/id",
+      "kind": "value",
+      "left": "6afd5937cb73743928a01e52",
+      "right": "cwk2amwei4bmuyd7k743cjxzr"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/5/unit/id",
+      "contentSha": "b9420fdb29a56bd2a91b44778a0827f1936bcfa585e99841187f5c0c5d3b88d4",
+      "pointer": "/data/ownerships/5/unit/id",
+      "kind": "value",
+      "left": "6afd5937cb73743928a01e50",
+      "right": "c1ufni64hi92p50ekse26vgx4"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/5/unit/unitTypeId",
+      "contentSha": "49b95a6049bcb3a1481e03bc43e5f43bd7890e3e99b18473dd7f9c7f74465deb",
+      "pointer": "/data/ownerships/5/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2b",
+      "right": "cdibq37uwdx74xt4opomd6g7z"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/6/id",
+      "contentSha": "b3f3a65accec82a3e30a85892f42c6092331d5efaceb203a0991a1966f89cc20",
+      "pointer": "/data/ownerships/6/id",
+      "kind": "value",
+      "left": "6afd5937cb73743928a01e58",
+      "right": "cgwc5sqal3mkq1mmnnbi38l13"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/6/unit/id",
+      "contentSha": "a219c6da53fe155af2c13c484e7f15804ab12d33685662940da0add35d8b81cc",
+      "pointer": "/data/ownerships/6/unit/id",
+      "kind": "value",
+      "left": "6afd5937cb73743928a01e56",
+      "right": "ce4pvd6xesuzwbpsyx3usitw3"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/6/unit/unitTypeId",
+      "contentSha": "49b95a6049bcb3a1481e03bc43e5f43bd7890e3e99b18473dd7f9c7f74465deb",
+      "pointer": "/data/ownerships/6/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2b",
+      "right": "cdibq37uwdx74xt4opomd6g7z"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/7/id",
+      "contentSha": "ed79fb7e6c4d81214d59b897096be21c07f7b08966776b7f4af37f0fffdf63b0",
+      "pointer": "/data/ownerships/7/id",
+      "kind": "value",
+      "left": "6afd5937cb73743928a01e5e",
+      "right": "cwa153ogvp85d7ogpd64ax816"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/7/unit/id",
+      "contentSha": "b3d612fbd492680fd2cbd9573e643a736ee81fb7b6d5c10fdd1291b8d97c17b2",
+      "pointer": "/data/ownerships/7/unit/id",
+      "kind": "value",
+      "left": "6afd5937cb73743928a01e5c",
+      "right": "cgqi8ev43cw4qhcvd7bowoqns"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/7/unit/unitTypeId",
+      "contentSha": "49b95a6049bcb3a1481e03bc43e5f43bd7890e3e99b18473dd7f9c7f74465deb",
+      "pointer": "/data/ownerships/7/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2b",
+      "right": "cdibq37uwdx74xt4opomd6g7z"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/8/id",
+      "contentSha": "caa4ace14cbe18bba7707cebe8ecdb5b81a976a49762f90446a3131f32c64c75",
+      "pointer": "/data/ownerships/8/id",
+      "kind": "value",
+      "left": "6afd5937cb73743928a01e64",
+      "right": "clui4br6umx1kkbh9gahgakej"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/8/unit/id",
+      "contentSha": "30a535ff26ec7c12b1a7419597ca81b69a58eb85a17734b2a835cb8f18ac22d8",
+      "pointer": "/data/ownerships/8/unit/id",
+      "kind": "value",
+      "left": "6afd5937cb73743928a01e62",
+      "right": "c6e93nxn36ojx1pf5590lw36k"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/8/unit/unitTypeId",
+      "contentSha": "49b95a6049bcb3a1481e03bc43e5f43bd7890e3e99b18473dd7f9c7f74465deb",
+      "pointer": "/data/ownerships/8/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2b",
+      "right": "cdibq37uwdx74xt4opomd6g7z"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/9/id",
+      "contentSha": "3db88577eac0fef8569d654e22e9998d71ac1437822d2cf5773a249a342a429b",
+      "pointer": "/data/ownerships/9/id",
+      "kind": "value",
+      "left": "6afd5937cb73743928a01e6a",
+      "right": "czz4dxnako1glmby5jev35gzh"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/9/unit/id",
+      "contentSha": "cd9cddbb3a0f7f216af31e7eeac3b182b0c20ad395b036e7e83877cfddbf5cdf",
+      "pointer": "/data/ownerships/9/unit/id",
+      "kind": "value",
+      "left": "6afd5937cb73743928a01e68",
+      "right": "c99wmr6vklyg30evjvul30sk1"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/9/unit/unitTypeId",
+      "contentSha": "49b95a6049bcb3a1481e03bc43e5f43bd7890e3e99b18473dd7f9c7f74465deb",
+      "pointer": "/data/ownerships/9/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2b",
+      "right": "cdibq37uwdx74xt4opomd6g7z"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/10/id",
+      "contentSha": "808db9dabb7d6315425f8ba8b368a5a3d2c117946acd04a6e69de5ca30cce53d",
+      "pointer": "/data/ownerships/10/id",
+      "kind": "value",
+      "left": "6afd5937cb73743928a01e70",
+      "right": "c4ndsw1n9jfvvoxjhggivygm4"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/10/unit/id",
+      "contentSha": "a6c5dc08c7f80c2547ddb828049d945e789841fe138f049138002fca876c09e9",
+      "pointer": "/data/ownerships/10/unit/id",
+      "kind": "value",
+      "left": "6afd5937cb73743928a01e6e",
+      "right": "cczuaqg8f92ude68c93j8seru"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/10/unit/unitTypeId",
+      "contentSha": "49b95a6049bcb3a1481e03bc43e5f43bd7890e3e99b18473dd7f9c7f74465deb",
+      "pointer": "/data/ownerships/10/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2b",
+      "right": "cdibq37uwdx74xt4opomd6g7z"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/11/id",
+      "contentSha": "66d2b18131e848ab75552196b78b7dcad6fbf4964fdc75c67065f6fedd636dcc",
+      "pointer": "/data/ownerships/11/id",
+      "kind": "value",
+      "left": "6afd5937cb73743928a01e76",
+      "right": "c25po1wnofd9788f1krz1cq09"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/11/unit/id",
+      "contentSha": "ef52d5ae44986f978fecaa40995cf7033e0f8bb8eed0373efc748632229bfd9c",
+      "pointer": "/data/ownerships/11/unit/id",
+      "kind": "value",
+      "left": "6afd5937cb73743928a01e74",
+      "right": "ctx0bdrsk5s9b0myh10ecr3c6"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/11/unit/unitTypeId",
+      "contentSha": "49b95a6049bcb3a1481e03bc43e5f43bd7890e3e99b18473dd7f9c7f74465deb",
+      "pointer": "/data/ownerships/11/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2b",
+      "right": "cdibq37uwdx74xt4opomd6g7z"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/12/id",
+      "contentSha": "be4739aecc9650e4f5e4b00e6fb6a8c18fcbf4a57f0e7c69ace75ad41f994164",
+      "pointer": "/data/ownerships/12/id",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01ed8",
+      "right": "c4cs7fub9mrzjippaab7ygxvd"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/12/unit/id",
+      "contentSha": "3cb8bd06202faeecbc0213113c800647db6dc7f87d239e8f816e7b62b7e01f8b",
+      "pointer": "/data/ownerships/12/unit/id",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01ed6",
+      "right": "c8ks9z3ar1g1wmixxwt595zwu"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/12/unit/unitTypeId",
+      "contentSha": "6292cb997c2fc0945d8a2c61ab3b45206ac8d65ad351406b476ec042602e642d",
+      "pointer": "/data/ownerships/12/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2a",
+      "right": "c8iw2mhlnxg6fikwbaoampeqw"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/13/id",
+      "contentSha": "eaeacca54733b18b77e6e165908ef09d92ccc05556617bf481fa0f79a7d4cbc9",
+      "pointer": "/data/ownerships/13/id",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01ede",
+      "right": "c5ryx4fab5he6yx9yona5ydby"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/13/unit/id",
+      "contentSha": "92e1a29843c0e5b55c408ccab951acea42c5ae108d6b6f504a10c42d4e3e3916",
+      "pointer": "/data/ownerships/13/unit/id",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01edc",
+      "right": "ccaojez574xus2a24qztmilsi"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/13/unit/unitTypeId",
+      "contentSha": "6292cb997c2fc0945d8a2c61ab3b45206ac8d65ad351406b476ec042602e642d",
+      "pointer": "/data/ownerships/13/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2a",
+      "right": "c8iw2mhlnxg6fikwbaoampeqw"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/14/id",
+      "contentSha": "2bf2bd3f33d9a06b63c9c6b61fc2dc9731bad99987fcedb1d2bd711bf4ed9336",
+      "pointer": "/data/ownerships/14/id",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01ee4",
+      "right": "c8nn4ifg9xvaihcc2k4hnpkjs"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/14/unit/id",
+      "contentSha": "b2a8a027e3857569b7adeb27ad9538f4d8c2a81b2758cf55326578ae39750c65",
+      "pointer": "/data/ownerships/14/unit/id",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01ee2",
+      "right": "ct1yihjmeu8gso1um2ip2ovf2"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/14/unit/unitTypeId",
+      "contentSha": "6292cb997c2fc0945d8a2c61ab3b45206ac8d65ad351406b476ec042602e642d",
+      "pointer": "/data/ownerships/14/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2a",
+      "right": "c8iw2mhlnxg6fikwbaoampeqw"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/15/id",
+      "contentSha": "cb10e6b560e8f3dcbd90c62cd44a967bf94270914b5188c0d58420bb6d0ba14b",
+      "pointer": "/data/ownerships/15/id",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01eea",
+      "right": "cxb1uawvepse2c95zbdja6hv1"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/15/unit/id",
+      "contentSha": "4f204ece8bd9f2ff7ff16f1ea08bba577216c209f75291da663c5a2c9ff088dd",
+      "pointer": "/data/ownerships/15/unit/id",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01ee8",
+      "right": "c2k1n7zqwyis5mqnp0ghs7ge9"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/15/unit/unitTypeId",
+      "contentSha": "6292cb997c2fc0945d8a2c61ab3b45206ac8d65ad351406b476ec042602e642d",
+      "pointer": "/data/ownerships/15/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2a",
+      "right": "c8iw2mhlnxg6fikwbaoampeqw"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/0/id",
+      "contentSha": "67fc1ca7f8648f1b2d36bccfac4268f248a05a93cd9491454517d8865d3a4c2d",
+      "pointer": "/data/ownerships/0/id",
+      "kind": "value",
+      "left": "6afd5937cb73743928a01e7d",
+      "right": "cybzbgkf4rn95objkubs2qx95"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/0/unit/id",
+      "contentSha": "4fb3b961929fb7194a12269cdbc9f399dbcb4f47c78f55f9121e3d005e3c4d55",
+      "pointer": "/data/ownerships/0/unit/id",
+      "kind": "value",
+      "left": "6afd5937cb73743928a01e7a",
+      "right": "c0uxz25imbajwe13yxcvalwob"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/0/unit/unitTypeId",
+      "contentSha": "e692fae35a03799f24535a386ae951d476d07c9851997e88c3f1df2f827a443a",
+      "pointer": "/data/ownerships/0/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2c",
+      "right": "cfabrmppcs6wbl5dtm24ub6p3"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/1/id",
+      "contentSha": "dd0798b69fb11c5a4124d094ba685010191ddb342c61dbbaae0ddfc9d7f4ec9c",
+      "pointer": "/data/ownerships/1/id",
+      "kind": "value",
+      "left": "6afd5937cb73743928a01e83",
+      "right": "chbyfw2ll6c3b0ze1ch1hi2u8"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/1/unit/id",
+      "contentSha": "b2bfe2992eef845cc4b51a81fd2ca7d42978dd7556d86052953ec874932108ee",
+      "pointer": "/data/ownerships/1/unit/id",
+      "kind": "value",
+      "left": "6afd5937cb73743928a01e81",
+      "right": "cwtl043gv7qnas1d5fr0vp61d"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/1/unit/unitTypeId",
+      "contentSha": "e692fae35a03799f24535a386ae951d476d07c9851997e88c3f1df2f827a443a",
+      "pointer": "/data/ownerships/1/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2c",
+      "right": "cfabrmppcs6wbl5dtm24ub6p3"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/2/id",
+      "contentSha": "8c7aaf0a4c05b3a49a7cfeec3a288e8f238c6cbcbd26fc0c51a0888ff6997c4a",
+      "pointer": "/data/ownerships/2/id",
+      "kind": "value",
+      "left": "6afd5937cb73743928a01e89",
+      "right": "c0ix61ld9bahcun1amj2hfn7g"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/2/unit/id",
+      "contentSha": "86c7935636e243524b51c0cfad120862114e1cecffd0995682c4475f465e8b8e",
+      "pointer": "/data/ownerships/2/unit/id",
+      "kind": "value",
+      "left": "6afd5937cb73743928a01e87",
+      "right": "cb5tpzli13q1by2a7haiqvrsb"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/2/unit/unitTypeId",
+      "contentSha": "e692fae35a03799f24535a386ae951d476d07c9851997e88c3f1df2f827a443a",
+      "pointer": "/data/ownerships/2/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2c",
+      "right": "cfabrmppcs6wbl5dtm24ub6p3"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/3/id",
+      "contentSha": "9033027b13035f07ef70bdd128a12cb19e119c8d4add515679dd7c437100b4bd",
+      "pointer": "/data/ownerships/3/id",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01e8f",
+      "right": "cfmeqp9fxxga2qwaw7up8eow2"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/3/unit/id",
+      "contentSha": "d488ffef9500ce71199f04a5f173c923e4ad6fe42032a52a794e82ba40d0589f",
+      "pointer": "/data/ownerships/3/unit/id",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01e8d",
+      "right": "cu5de940fc4n7a42fpjq2546o"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/3/unit/unitTypeId",
+      "contentSha": "e692fae35a03799f24535a386ae951d476d07c9851997e88c3f1df2f827a443a",
+      "pointer": "/data/ownerships/3/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2c",
+      "right": "cfabrmppcs6wbl5dtm24ub6p3"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/4/id",
+      "contentSha": "07e64e2d16efe7e575b7f9f0b0be6225e52f75e88e86cb5ce27862cae9f7f144",
+      "pointer": "/data/ownerships/4/id",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01ef0",
+      "right": "coqroa7aa0uegegziabmglbmj"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/4/unit/id",
+      "contentSha": "01be2c3cb20b265a434fbe2524e0f038f401c2d70fff6dd18807277597bc324c",
+      "pointer": "/data/ownerships/4/unit/id",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01eee",
+      "right": "cnhfgijs1q5yho5y7j3wqcna8"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/4/unit/unitTypeId",
+      "contentSha": "49b95a6049bcb3a1481e03bc43e5f43bd7890e3e99b18473dd7f9c7f74465deb",
+      "pointer": "/data/ownerships/4/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2b",
+      "right": "cdibq37uwdx74xt4opomd6g7z"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/5/id",
+      "contentSha": "e2dabbf0b5b3dcd74bd8c2b140f4111e650a5e6020085fa99372333ede95429c",
+      "pointer": "/data/ownerships/5/id",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01ef6",
+      "right": "c4rbppb6ywieifgkkpwctrnq9"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/5/unit/id",
+      "contentSha": "ef529e8c1445c474ebf07bbcea9d7442973df213b7749e6124bbf694c4e368a9",
+      "pointer": "/data/ownerships/5/unit/id",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01ef4",
+      "right": "cmr4lbyfx9knll9chx6bcyrlc"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/5/unit/unitTypeId",
+      "contentSha": "49b95a6049bcb3a1481e03bc43e5f43bd7890e3e99b18473dd7f9c7f74465deb",
+      "pointer": "/data/ownerships/5/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2b",
+      "right": "cdibq37uwdx74xt4opomd6g7z"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/(order)",
+      "contentSha": "b8f3493afb7c7dc60a81b126491a6efbaeb53a5983df9ebb577a9260b8182cfe",
+      "pointer": "/data/ownerships/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6afd598fcb73743928a02baf",
+        "6afd598fcb73743928a02bb5",
+        "6afd5939cb73743928a01efd",
+        "6afd5939cb73743928a01f03",
+        "6afd5939cb73743928a01f09",
+        "6afd5939cb73743928a01f0f",
+        "6afd5939cb73743928a01f15",
+        "6afd5939cb73743928a01f1b"
+      ],
+      "right": [
+        "6afd598fcb73743928a02baf",
+        "6afd598fcb73743928a02bb5",
+        "6afd5939cb73743928a01f09",
+        "6afd5939cb73743928a01f0f",
+        "6afd5939cb73743928a01efd",
+        "6afd5939cb73743928a01f1b",
+        "6afd5939cb73743928a01f15",
+        "6afd5939cb73743928a01f03"
+      ]
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/0/id",
+      "contentSha": "06682a4d5cc22045fa2e2afc1179db281bc6bd9d047c1a5cb9ec6662d5be7044",
+      "pointer": "/data/ownerships/0/id",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01efd",
+      "right": "c0vns5oc9z9hnhkl91skgfbi4"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/0/unit/id",
+      "contentSha": "4b119fdfa821e5f75dee20962d13a6e83e61177c76524a54919fb2c8f206ed7f",
+      "pointer": "/data/ownerships/0/unit/id",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01efa",
+      "right": "c32w5dxjbd4tzcydbvad9xmjt"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/0/unit/unitTypeId",
+      "contentSha": "49b95a6049bcb3a1481e03bc43e5f43bd7890e3e99b18473dd7f9c7f74465deb",
+      "pointer": "/data/ownerships/0/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2b",
+      "right": "cdibq37uwdx74xt4opomd6g7z"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/1/id",
+      "contentSha": "6569d95873d7fd6e191a97cd2f6c22cc0fe4d2578d558ac52ffd3607923a1dbc",
+      "pointer": "/data/ownerships/1/id",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01f03",
+      "right": "cji2j1gsp8uhc6ifq78a8fa1x"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/1/unit/id",
+      "contentSha": "4e29e1d8b7bfb8733c7a7ab2979dccd8ff1d231faded6051c6e22fdb485c7b8c",
+      "pointer": "/data/ownerships/1/unit/id",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01f01",
+      "right": "cgg05m4txbatiljqhldk3p5de"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/1/unit/unitTypeId",
+      "contentSha": "49b95a6049bcb3a1481e03bc43e5f43bd7890e3e99b18473dd7f9c7f74465deb",
+      "pointer": "/data/ownerships/1/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2b",
+      "right": "cdibq37uwdx74xt4opomd6g7z"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/2/id",
+      "contentSha": "ebd29c7c796a1b76a5e565190fc7ade2bde070fc8f5eb40bc07392aa378bf122",
+      "pointer": "/data/ownerships/2/id",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01f09",
+      "right": "coprk04jin2hv0p30uag0d19g"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/2/unit/id",
+      "contentSha": "2207a8364cf4d1bc40920699bcd044745485952a04ae27352e3900026a254d46",
+      "pointer": "/data/ownerships/2/unit/id",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01f07",
+      "right": "ccazh58d2dle2bfy3rw71774q"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/2/unit/unitTypeId",
+      "contentSha": "e692fae35a03799f24535a386ae951d476d07c9851997e88c3f1df2f827a443a",
+      "pointer": "/data/ownerships/2/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2c",
+      "right": "cfabrmppcs6wbl5dtm24ub6p3"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/3/id",
+      "contentSha": "b5ca190310a9214f0c95532acf5deb17fec3fd4498e3e67428f065378ccaf99b",
+      "pointer": "/data/ownerships/3/id",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01f0f",
+      "right": "cq1mvvsum61fwx2zcv869d5sb"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/3/unit/id",
+      "contentSha": "eb97e6f3545888a4f9d1f1954b8179e608e42a672c49b5b5cf3b92c1a317b7fa",
+      "pointer": "/data/ownerships/3/unit/id",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01f0d",
+      "right": "c305zbds7kgvwfulod0xt2lus"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/3/unit/unitTypeId",
+      "contentSha": "e692fae35a03799f24535a386ae951d476d07c9851997e88c3f1df2f827a443a",
+      "pointer": "/data/ownerships/3/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2c",
+      "right": "cfabrmppcs6wbl5dtm24ub6p3"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/4/id",
+      "contentSha": "19531b69090fd300f6dcf01a07c5b57c37b6e5efdfb39d61cbe28ba6bd9b1f48",
+      "pointer": "/data/ownerships/4/id",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01f15",
+      "right": "cukt1tmkmlz4dok4p8z4zlozw"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/4/unit/id",
+      "contentSha": "f37b5539b56b99bce6ba4eff1ebd1f7e82e25f9b6c53c3881ccb74f6cf095753",
+      "pointer": "/data/ownerships/4/unit/id",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01f13",
+      "right": "c5wi6t4f97xsso37bxc54t5fv"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/4/unit/unitTypeId",
+      "contentSha": "e692fae35a03799f24535a386ae951d476d07c9851997e88c3f1df2f827a443a",
+      "pointer": "/data/ownerships/4/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2c",
+      "right": "cfabrmppcs6wbl5dtm24ub6p3"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/5/id",
+      "contentSha": "d85b728847a87c837ff66688145165e9f648bad2f4ca5080a959c7e88b3acbd5",
+      "pointer": "/data/ownerships/5/id",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01f1b",
+      "right": "cslh7qmje78n0bmef2n9dx1pa"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/5/unit/id",
+      "contentSha": "0599e1d6697765558b35828fd753bf6a1c55c4509fca18340db9264f04007a2c",
+      "pointer": "/data/ownerships/5/unit/id",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01f19",
+      "right": "clkslxls59ymznk0ay1xagpen"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/5/unit/unitTypeId",
+      "contentSha": "e692fae35a03799f24535a386ae951d476d07c9851997e88c3f1df2f827a443a",
+      "pointer": "/data/ownerships/5/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2c",
+      "right": "cfabrmppcs6wbl5dtm24ub6p3"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/6/id",
+      "contentSha": "54855afd0dbede1085f39ca215b7fc5733feeab69fe1399690deb6d4a278e9e6",
+      "pointer": "/data/ownerships/6/id",
+      "kind": "value",
+      "left": "6afd598fcb73743928a02baf",
+      "right": "cxw2ec5f4qfk1n49zqmnsrt38"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/6/unit/id",
+      "contentSha": "6a2df8c28e29f6cb653fb36cb066ddef54fb011ea5f6fdadbd62f2214f9457c7",
+      "pointer": "/data/ownerships/6/unit/id",
+      "kind": "value",
+      "left": "6afd598fcb73743928a02bad",
+      "right": "cohk8p058189rqiuh9o20785t"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/6/unit/unitTypeId",
+      "contentSha": "e692fae35a03799f24535a386ae951d476d07c9851997e88c3f1df2f827a443a",
+      "pointer": "/data/ownerships/6/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2c",
+      "right": "cfabrmppcs6wbl5dtm24ub6p3"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/7/id",
+      "contentSha": "a0ebfa78b82c9610b43853f755ad5f56685d552b9d7456556f9856e60f805b8d",
+      "pointer": "/data/ownerships/7/id",
+      "kind": "value",
+      "left": "6afd598fcb73743928a02bb5",
+      "right": "ciivcyr6iymg2jcu04ft1wjw2"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/7/unit/id",
+      "contentSha": "f14c6480ac42a79b7318938bb79fb1f7cf9752d53dd8b0130603cb9c967ca43f",
+      "pointer": "/data/ownerships/7/unit/id",
+      "kind": "value",
+      "left": "6afd598fcb73743928a02bb3",
+      "right": "cmw9bepaaqboeydymy3ozpci1"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner mohamed.owner@hamarhomes.test: dashboard | /data/ownerships/0/id",
+      "contentSha": "c52d35e54ccb137b1f71c2a1516c6424d97200761ff4f7c9fde037106e5f895c",
+      "pointer": "/data/ownerships/0/id",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01ea7",
+      "right": "c9pylm25e1u7ks2eb5exe3tq1"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner mohamed.owner@hamarhomes.test: dashboard | /data/ownerships/0/unit/id",
+      "contentSha": "8b8db5cf63bb99d9bb94de358aeb7c45450ef00e5e5599fc539dcb42f0b15755",
+      "pointer": "/data/ownerships/0/unit/id",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01ea4",
+      "right": "cpnkwwroy9ut4gsm6durg3nn0"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner mohamed.owner@hamarhomes.test: dashboard | /data/ownerships/0/unit/unitTypeId",
+      "contentSha": "6292cb997c2fc0945d8a2c61ab3b45206ac8d65ad351406b476ec042602e642d",
+      "pointer": "/data/ownerships/0/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2a",
+      "right": "c8iw2mhlnxg6fikwbaoampeqw"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner mohamed.owner@hamarhomes.test: dashboard | /data/ownerships/1/id",
+      "contentSha": "74fd3301f80d77e6785e544317937dd5571aacc391192a1bb23454a0c7d64d87",
+      "pointer": "/data/ownerships/1/id",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01ead",
+      "right": "c3dyw2rh286wlmq1qx4necs82"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner mohamed.owner@hamarhomes.test: dashboard | /data/ownerships/1/unit/id",
+      "contentSha": "b479bf2b7f7d3ae65e15ea6db16c48129f8d361bcedcf56ff245a8e37cd54e87",
+      "pointer": "/data/ownerships/1/unit/id",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01eab",
+      "right": "cx4rxlyvwn0fr37d6rsiq8iby"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner mohamed.owner@hamarhomes.test: dashboard | /data/ownerships/1/unit/unitTypeId",
+      "contentSha": "6292cb997c2fc0945d8a2c61ab3b45206ac8d65ad351406b476ec042602e642d",
+      "pointer": "/data/ownerships/1/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2a",
+      "right": "c8iw2mhlnxg6fikwbaoampeqw"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner mohamed.owner@hamarhomes.test: dashboard | /data/ownerships/2/id",
+      "contentSha": "a7d28785276fd399f6ee98ccc9446663c6d3437038fe8975b521d90205835537",
+      "pointer": "/data/ownerships/2/id",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01eb3",
+      "right": "ciiiem8x6mru291g6eanw6vie"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner mohamed.owner@hamarhomes.test: dashboard | /data/ownerships/2/unit/id",
+      "contentSha": "cb3008b051cb7d34bc943bd6866fe82ad5e3cb985db425aafc057b7c84ed65c8",
+      "pointer": "/data/ownerships/2/unit/id",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01eb1",
+      "right": "cl4ias1pkovpom4sfzhqlba2u"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner mohamed.owner@hamarhomes.test: dashboard | /data/ownerships/2/unit/unitTypeId",
+      "contentSha": "6292cb997c2fc0945d8a2c61ab3b45206ac8d65ad351406b476ec042602e642d",
+      "pointer": "/data/ownerships/2/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2a",
+      "right": "c8iw2mhlnxg6fikwbaoampeqw"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner mohamed.owner@hamarhomes.test: dashboard | /data/ownerships/3/id",
+      "contentSha": "762e5746910194fa198b5d14534b6509a24456895d10b463d5f1560b0a1946fa",
+      "pointer": "/data/ownerships/3/id",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01eb9",
+      "right": "ch1nrk9w1i5j67rzrwcxptrcx"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner mohamed.owner@hamarhomes.test: dashboard | /data/ownerships/3/unit/id",
+      "contentSha": "dba93d6f32f7c693d62a8a4f39f3ae288fab53f0aab6d10f655408a86a719b69",
+      "pointer": "/data/ownerships/3/unit/id",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01eb7",
+      "right": "czuqu5celaodneyhham2qle4a"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner mohamed.owner@hamarhomes.test: dashboard | /data/ownerships/3/unit/unitTypeId",
+      "contentSha": "6292cb997c2fc0945d8a2c61ab3b45206ac8d65ad351406b476ec042602e642d",
+      "pointer": "/data/ownerships/3/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2a",
+      "right": "c8iw2mhlnxg6fikwbaoampeqw"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner nimco.owner@hamarhomes.test: dashboard | /data/ownerships/0/id",
+      "contentSha": "08fc00e835f6b28d939900203ad988f24c5c02deb5d6dc1c6a5c7d5a13ea3df6",
+      "pointer": "/data/ownerships/0/id",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01e96",
+      "right": "cft77h53dl4xu120wrs6v4rug"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner nimco.owner@hamarhomes.test: dashboard | /data/ownerships/0/unit/id",
+      "contentSha": "11c075a26f719691e77e9d47bbb4d996eb4bb231e334707e3bf987c604b6e93a",
+      "pointer": "/data/ownerships/0/unit/id",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01e93",
+      "right": "chozicwzk4cec7n0th659w0wj"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner nimco.owner@hamarhomes.test: dashboard | /data/ownerships/0/unit/unitTypeId",
+      "contentSha": "7dbb5e6fa6843d007804fb924a90aafd7341767bdb5200e43ea7c442024b18d2",
+      "pointer": "/data/ownerships/0/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2d",
+      "right": "cj5sl8sb74docsuljotac4s98"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner nimco.owner@hamarhomes.test: dashboard | /data/ownerships/1/id",
+      "contentSha": "383c71b4931c96d6af9adfbbec3e421184ad91f5fdef8e57bb2b772611c2201b",
+      "pointer": "/data/ownerships/1/id",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01e9c",
+      "right": "c50mbw48u4lngmkd3sp2yvk9l"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner nimco.owner@hamarhomes.test: dashboard | /data/ownerships/1/unit/id",
+      "contentSha": "86193f5731356de658f8ef987032fab8f68c5ebe87de3dadc4c68cb4c741ddbf",
+      "pointer": "/data/ownerships/1/unit/id",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01e9a",
+      "right": "c5lgminow9b2joy7jedxth2ya"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner nimco.owner@hamarhomes.test: dashboard | /data/ownerships/1/unit/unitTypeId",
+      "contentSha": "7dbb5e6fa6843d007804fb924a90aafd7341767bdb5200e43ea7c442024b18d2",
+      "pointer": "/data/ownerships/1/unit/unitTypeId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e2d",
+      "right": "cj5sl8sb74docsuljotac4s98"
+    }
+  ],
+  "judgement": {
+    "unexpected": [
+      "GET /api/v1/global/dashboard/overview | global admin global@gmail.com: overview | /data/saasBilling/companiesByPlan/0/planId",
+      "GET /api/v1/global/entitlements/companies/:companyId | global admin global@gmail.com: entitlements of Hamar Homes | /(http status)",
+      "GET /api/v1/global/entitlements/companies/:companyId | global admin global@gmail.com: entitlements of Hamar Homes | /data",
+      "GET /api/v1/global/entitlements/companies/:companyId | global admin global@gmail.com: entitlements of Hamar Homes | /error",
+      "GET /api/v1/global/entitlements/companies/:companyId | global admin global@gmail.com: entitlements of Hamar Homes | /success",
+      "GET /api/v1/global/selling/:companyId/billing | global admin global@gmail.com: billing of Hamar Homes | /data/plan/id",
+      "GET /api/v1/global/selling/:companyId/overrides | global admin global@gmail.com: overrides of Hamar Homes | /data/billing/plan/id",
+      "GET /api/v1/global/selling/:companyId/overrides | global admin global@gmail.com: overrides of Hamar Homes incl. revoked | /data/billing/plan/id",
+      "GET /api/v1/property-owner/dashboard | owner abdikarim.owner@hamarhomes.test: dashboard | /data/ownerships/0/id",
+      "GET /api/v1/property-owner/dashboard | owner abdikarim.owner@hamarhomes.test: dashboard | /data/ownerships/0/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner abdikarim.owner@hamarhomes.test: dashboard | /data/ownerships/0/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner abdikarim.owner@hamarhomes.test: dashboard | /data/ownerships/1/id",
+      "GET /api/v1/property-owner/dashboard | owner abdikarim.owner@hamarhomes.test: dashboard | /data/ownerships/1/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner abdikarim.owner@hamarhomes.test: dashboard | /data/ownerships/1/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner abdikarim.owner@hamarhomes.test: dashboard | /data/ownerships/2/id",
+      "GET /api/v1/property-owner/dashboard | owner abdikarim.owner@hamarhomes.test: dashboard | /data/ownerships/2/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner abdikarim.owner@hamarhomes.test: dashboard | /data/ownerships/2/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner abdikarim.owner@hamarhomes.test: dashboard | /data/ownerships/3/id",
+      "GET /api/v1/property-owner/dashboard | owner abdikarim.owner@hamarhomes.test: dashboard | /data/ownerships/3/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner abdikarim.owner@hamarhomes.test: dashboard | /data/ownerships/3/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner abdimaliksaedelmi@gmail.com: dashboard | /data/ownerships/0/id",
+      "GET /api/v1/property-owner/dashboard | owner abdimaliksaedelmi@gmail.com: dashboard | /data/ownerships/0/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner abdimaliksaedelmi@gmail.com: dashboard | /data/ownerships/1/id",
+      "GET /api/v1/property-owner/dashboard | owner abdimaliksaedelmi@gmail.com: dashboard | /data/ownerships/1/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/0/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/0/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/0/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/1/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/1/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/1/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/10/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/10/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/10/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/11/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/11/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/11/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/12/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/12/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/12/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/13/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/13/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/13/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/14/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/14/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/14/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/15/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/15/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/15/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/2/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/2/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/2/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/3/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/3/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/3/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/4/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/4/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/4/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/5/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/5/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/5/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/6/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/6/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/6/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/7/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/7/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/7/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/8/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/8/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/8/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/9/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/9/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner abdirahman.owner@hamarhomes.test: dashboard | /data/ownerships/9/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/0/id",
+      "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/0/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/0/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/1/id",
+      "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/1/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/1/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/2/id",
+      "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/2/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/2/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/3/id",
+      "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/3/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/3/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/4/id",
+      "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/4/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/4/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/5/id",
+      "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/5/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner fadumo.owner@hamarhomes.test: dashboard | /data/ownerships/5/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/(order)",
+      "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/0/id",
+      "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/0/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/0/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/1/id",
+      "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/1/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/1/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/2/id",
+      "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/2/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/2/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/3/id",
+      "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/3/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/3/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/4/id",
+      "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/4/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/4/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/5/id",
+      "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/5/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/5/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/6/id",
+      "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/6/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/6/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/7/id",
+      "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/7/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner mohamed.owner@hamarhomes.test: dashboard | /data/ownerships/0/id",
+      "GET /api/v1/property-owner/dashboard | owner mohamed.owner@hamarhomes.test: dashboard | /data/ownerships/0/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner mohamed.owner@hamarhomes.test: dashboard | /data/ownerships/0/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner mohamed.owner@hamarhomes.test: dashboard | /data/ownerships/1/id",
+      "GET /api/v1/property-owner/dashboard | owner mohamed.owner@hamarhomes.test: dashboard | /data/ownerships/1/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner mohamed.owner@hamarhomes.test: dashboard | /data/ownerships/1/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner mohamed.owner@hamarhomes.test: dashboard | /data/ownerships/2/id",
+      "GET /api/v1/property-owner/dashboard | owner mohamed.owner@hamarhomes.test: dashboard | /data/ownerships/2/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner mohamed.owner@hamarhomes.test: dashboard | /data/ownerships/2/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner mohamed.owner@hamarhomes.test: dashboard | /data/ownerships/3/id",
+      "GET /api/v1/property-owner/dashboard | owner mohamed.owner@hamarhomes.test: dashboard | /data/ownerships/3/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner mohamed.owner@hamarhomes.test: dashboard | /data/ownerships/3/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner nimco.owner@hamarhomes.test: dashboard | /data/ownerships/0/id",
+      "GET /api/v1/property-owner/dashboard | owner nimco.owner@hamarhomes.test: dashboard | /data/ownerships/0/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner nimco.owner@hamarhomes.test: dashboard | /data/ownerships/0/unit/unitTypeId",
+      "GET /api/v1/property-owner/dashboard | owner nimco.owner@hamarhomes.test: dashboard | /data/ownerships/1/id",
+      "GET /api/v1/property-owner/dashboard | owner nimco.owner@hamarhomes.test: dashboard | /data/ownerships/1/unit/id",
+      "GET /api/v1/property-owner/dashboard | owner nimco.owner@hamarhomes.test: dashboard | /data/ownerships/1/unit/unitTypeId"
+    ],
+    "stale": [],
+    "changed": [],
+    "unhashed": [],
+    "classesChanged": [],
+    "classesStale": [],
+    "classesDeclared": {}
+  },
+  "staleNormalisationRules": [],
+  "perRequest": [
+    {
+      "route": "/api/v1/global/plans",
+      "name": "global admin global@gmail.com: every plan with its matrix",
+      "left": "/api/v1/global/plans",
+      "right": "/api/v1/global/plans",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/plans/for-sale",
+      "name": "global admin global@gmail.com: plans for sale",
+      "left": "/api/v1/global/plans/for-sale",
+      "right": "/api/v1/global/plans/for-sale",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/plans/features",
+      "name": "global admin global@gmail.com: feature definitions",
+      "left": "/api/v1/global/plans/features",
+      "right": "/api/v1/global/plans/features",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/plans/:id",
+      "name": "global admin global@gmail.com: plan Starter",
+      "left": "/api/v1/global/plans/6afd58da6fda605c2360ae35",
+      "right": "/api/v1/global/plans/cqbt7z6bg0tkupvdhhhoxffde",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/plans/:id",
+      "name": "global admin global@gmail.com: plan Professional",
+      "left": "/api/v1/global/plans/6afd58da6fda605c2360ae46",
+      "right": "/api/v1/global/plans/cxxyju42lyuoo3pmz7p1fukcr",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/plans/:id",
+      "name": "global admin global@gmail.com: plan Enterprise",
+      "left": "/api/v1/global/plans/6afd58db6fda605c2360ae57",
+      "right": "/api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/plans/:id",
+      "name": "global admin global@gmail.com: plan Unlimited",
+      "left": "/api/v1/global/plans/6b03299f616ad62493fb78e2",
+      "right": "/api/v1/global/plans/c1wkj3a9qlyysnxf9ci2bmy8o",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/plans/:id",
+      "name": "global admin global@gmail.com: plan that does not exist",
+      "left": "/api/v1/global/plans/000000000000000000000000",
+      "right": "/api/v1/global/plans/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/payments",
+      "name": "global admin global@gmail.com: payments, default paging",
+      "left": "/api/v1/global/payments",
+      "right": "/api/v1/global/payments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/payments",
+      "name": "global admin global@gmail.com: payments page 1 limit 2",
+      "left": "/api/v1/global/payments?page=1&limit=2",
+      "right": "/api/v1/global/payments?page=1&limit=2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/payments",
+      "name": "global admin global@gmail.com: payments status PAID",
+      "left": "/api/v1/global/payments?status=PAID",
+      "right": "/api/v1/global/payments?status=PAID",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/payments",
+      "name": "global admin global@gmail.com: payments invalid status",
+      "left": "/api/v1/global/payments?status=NOPE",
+      "right": "/api/v1/global/payments?status=NOPE",
+      "status": [
+        400,
+        400
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/payments/export",
+      "name": "global admin global@gmail.com: payments CSV",
+      "left": "/api/v1/global/payments/export",
+      "right": "/api/v1/global/payments/export",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/payments/export",
+      "name": "global admin global@gmail.com: payments CSV status PAID",
+      "left": "/api/v1/global/payments/export?status=PAID",
+      "right": "/api/v1/global/payments/export?status=PAID",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/payments/:id",
+      "name": "global admin global@gmail.com: payment that does not exist",
+      "left": "/api/v1/global/payments/000000000000000000000000",
+      "right": "/api/v1/global/payments/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/dashboard/overview",
+      "name": "global admin global@gmail.com: overview",
+      "left": "/api/v1/global/dashboard/overview",
+      "right": "/api/v1/global/dashboard/overview",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/global/dashboard/platform",
+      "name": "global admin global@gmail.com: platform",
+      "left": "/api/v1/global/dashboard/platform",
+      "right": "/api/v1/global/dashboard/platform",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/promo-codes",
+      "name": "global admin global@gmail.com: promo codes",
+      "left": "/api/v1/global/promo-codes",
+      "right": "/api/v1/global/promo-codes",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/promo-codes/:id/usages",
+      "name": "global admin global@gmail.com: usages of a promo code that does not exist",
+      "left": "/api/v1/global/promo-codes/000000000000000000000000/usages",
+      "right": "/api/v1/global/promo-codes/000000000000000000000000/usages",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/reports/platform-summary",
+      "name": "global admin global@gmail.com: platform summary",
+      "left": "/api/v1/global/reports/platform-summary",
+      "right": "/api/v1/global/reports/platform-summary",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/reports/companies-financials",
+      "name": "global admin global@gmail.com: companies financials, default range",
+      "left": "/api/v1/global/reports/companies-financials",
+      "right": "/api/v1/global/reports/companies-financials",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/reports/companies-financials",
+      "name": "global admin global@gmail.com: companies financials 2026",
+      "left": "/api/v1/global/reports/companies-financials?from=2026-01-01&to=2026-12-31",
+      "right": "/api/v1/global/reports/companies-financials?from=2026-01-01&to=2026-12-31",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/reports/companies-financials",
+      "name": "global admin global@gmail.com: companies financials quarterly 2025-2026",
+      "left": "/api/v1/global/reports/companies-financials?from=2025-01-01&to=2026-12-31&granularity=quarterly",
+      "right": "/api/v1/global/reports/companies-financials?from=2025-01-01&to=2026-12-31&granularity=quarterly",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/selling/:companyId/billing",
+      "name": "global admin global@gmail.com: billing of Hamar Homes",
+      "left": "/api/v1/global/selling/6afd5935cb73743928a01de2/billing",
+      "right": "/api/v1/global/selling/ccahlpnpxrisdr59plrc3z68r/billing",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/global/selling/:companyId/overrides",
+      "name": "global admin global@gmail.com: overrides of Hamar Homes",
+      "left": "/api/v1/global/selling/6afd5935cb73743928a01de2/overrides",
+      "right": "/api/v1/global/selling/ccahlpnpxrisdr59plrc3z68r/overrides",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/global/selling/:companyId/overrides",
+      "name": "global admin global@gmail.com: overrides of Hamar Homes incl. revoked",
+      "left": "/api/v1/global/selling/6afd5935cb73743928a01de2/overrides?includeRevoked=true",
+      "right": "/api/v1/global/selling/ccahlpnpxrisdr59plrc3z68r/overrides?includeRevoked=true",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/global/entitlements/companies/:companyId",
+      "name": "global admin global@gmail.com: entitlements of Hamar Homes",
+      "left": "/api/v1/global/entitlements/companies/6afd5935cb73743928a01de2",
+      "right": "/api/v1/global/entitlements/companies/ccahlpnpxrisdr59plrc3z68r",
+      "status": [
+        200,
+        400
+      ],
+      "differences": 4
+    },
+    {
+      "route": "/api/v1/global/selling/:companyId/billing",
+      "name": "global admin global@gmail.com: billing of a company that does not exist",
+      "left": "/api/v1/global/selling/000000000000000000000000/billing",
+      "right": "/api/v1/global/selling/000000000000000000000000/billing",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/selling/:companyId/overrides",
+      "name": "global admin global@gmail.com: overrides of a company that does not exist",
+      "left": "/api/v1/global/selling/000000000000000000000000/overrides",
+      "right": "/api/v1/global/selling/000000000000000000000000/overrides",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/entitlements/companies/:companyId",
+      "name": "global admin global@gmail.com: entitlements of a company that does not exist",
+      "left": "/api/v1/global/entitlements/companies/000000000000000000000000",
+      "right": "/api/v1/global/entitlements/companies/000000000000000000000000",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get",
+      "name": "global admin global@gmail.com: global users",
+      "left": "/api/v1/global/user/get",
+      "right": "/api/v1/global/user/get",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user abdikarim.owner@hamarhomes.test",
+      "left": "/api/v1/global/user/get-by-id/6afd5935cb73743928a01dea",
+      "right": "/api/v1/global/user/get-by-id/clyfw9jaag5sixx565s88ab6d",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user abdimaliksaedelmi@gmail.com",
+      "left": "/api/v1/global/user/get-by-id/6b0326ec616ad62493fb78ab",
+      "right": "/api/v1/global/user/get-by-id/ci3fc4xeckcdri5iwe3cyha81",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user abdirahman.owner@hamarhomes.test",
+      "left": "/api/v1/global/user/get-by-id/6afd5935cb73743928a01de6",
+      "right": "/api/v1/global/user/get-by-id/cf6ogjxu5fulbt1t4u0zce1j9",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user ahmed@gmail.com",
+      "left": "/api/v1/global/user/get-by-id/6afd5935cb73743928a01de5",
+      "right": "/api/v1/global/user/get-by-id/c0aba1qjz9of9g7wh1uz3qvlo",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user asha.tenant@hamarhomes.test",
+      "left": "/api/v1/global/user/get-by-id/6afd593acb73743928a01f7a",
+      "right": "/api/v1/global/user/get-by-id/ccea4lrezinxkks07pftdm780",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user fadumo.owner@hamarhomes.test",
+      "left": "/api/v1/global/user/get-by-id/6afd5935cb73743928a01de7",
+      "right": "/api/v1/global/user/get-by-id/cnwgjccwt564y1snsdfgag6dy",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user global@gmail.com",
+      "left": "/api/v1/global/user/get-by-id/6afd58db6fda605c2360ae68",
+      "right": "/api/v1/global/user/get-by-id/cfj1ztd3xyxyjpo8vqg421kl1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user hassan.manager@hamarhomes.test",
+      "left": "/api/v1/global/user/get-by-id/6afd5939cb73743928a01f20",
+      "right": "/api/v1/global/user/get-by-id/c1ozypunnoe8e8o86z1phogmq",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user hodan.tenant@hamarhomes.test",
+      "left": "/api/v1/global/user/get-by-id/6afd593acb73743928a01f58",
+      "right": "/api/v1/global/user/get-by-id/chyowjiwpynjh2bx5yocr25s7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user khadija.owner@hamarhomes.test",
+      "left": "/api/v1/global/user/get-by-id/6afd5935cb73743928a01de9",
+      "right": "/api/v1/global/user/get-by-id/cujltrsid771cktzgnkvsvxxg",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user mohamed.owner@hamarhomes.test",
+      "left": "/api/v1/global/user/get-by-id/6afd5935cb73743928a01de8",
+      "right": "/api/v1/global/user/get-by-id/c8ila6kdosocpha5isboz1bda",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user nimco.owner@hamarhomes.test",
+      "left": "/api/v1/global/user/get-by-id/6afd5935cb73743928a01deb",
+      "right": "/api/v1/global/user/get-by-id/cxtv3kkrlhd8q4ehcqqc581cl",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user sahra.manager@hamarhomes.test",
+      "left": "/api/v1/global/user/get-by-id/6afd5939cb73743928a01f26",
+      "right": "/api/v1/global/user/get-by-id/chzbbs5ulvpufu8dl8hvt0yrw",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user yusuf.tenant@hamarhomes.test",
+      "left": "/api/v1/global/user/get-by-id/6afd593acb73743928a01f69",
+      "right": "/api/v1/global/user/get-by-id/ck0bssp1ykncgv94reuregt5o",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user that does not exist",
+      "left": "/api/v1/global/user/get-by-id/000000000000000000000000",
+      "right": "/api/v1/global/user/get-by-id/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/alarms",
+      "name": "global admin global@gmail.com: platform alarms",
+      "left": "/api/v1/global/alarms",
+      "right": "/api/v1/global/alarms",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/alarms",
+      "name": "global admin global@gmail.com: platform alarms limit 2",
+      "left": "/api/v1/global/alarms?limit=2",
+      "right": "/api/v1/global/alarms?limit=2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/alarms",
+      "name": "admin ahmed@gmail.com: company alarms",
+      "left": "/api/v1/admin/alarms",
+      "right": "/api/v1/admin/alarms",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/alarms",
+      "name": "admin ahmed@gmail.com: company alarms limit 2",
+      "left": "/api/v1/admin/alarms?limit=2",
+      "right": "/api/v1/admin/alarms?limit=2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/dashboard",
+      "name": "admin ahmed@gmail.com: dashboard",
+      "left": "/api/v1/admin/dashboard",
+      "right": "/api/v1/admin/dashboard",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/dashboard",
+      "name": "admin ahmed@gmail.com: dashboard of Afgooye Homes",
+      "left": "/api/v1/admin/dashboard?buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/admin/dashboard?buildingId=cju1xrebi86apfbde6j8in4d2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/dashboard",
+      "name": "admin ahmed@gmail.com: dashboard of Bakara Plaza",
+      "left": "/api/v1/admin/dashboard?buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/admin/dashboard?buildingId=cr1wjvcbi9b6u9ss4ikml5dv7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/dashboard",
+      "name": "admin ahmed@gmail.com: dashboard of Hodan Towers",
+      "left": "/api/v1/admin/dashboard?buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/dashboard?buildingId=cly3qbwqh7s4uxqlvis1gg9ah",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/dashboard",
+      "name": "admin ahmed@gmail.com: dashboard of Waberi Heights",
+      "left": "/api/v1/admin/dashboard?buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/admin/dashboard?buildingId=ccwwmoe4l09mbf6a3kjqwx3tt",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/module-access",
+      "name": "admin ahmed@gmail.com: module access",
+      "left": "/api/v1/admin/module-access",
+      "right": "/api/v1/admin/module-access",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/dashboard",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): dashboard",
+      "left": "/api/v1/manager/dashboard",
+      "right": "/api/v1/manager/dashboard",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/dashboard",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): dashboard of building 6afd5936cb73743928a01e2e",
+      "left": "/api/v1/manager/dashboard?buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/manager/dashboard?buildingId=cly3qbwqh7s4uxqlvis1gg9ah",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/dashboard",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): dashboard of building 6afd5936cb73743928a01e30",
+      "left": "/api/v1/manager/dashboard?buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/manager/dashboard?buildingId=ccwwmoe4l09mbf6a3kjqwx3tt",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/dashboard",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): dashboard",
+      "left": "/api/v1/manager/dashboard",
+      "right": "/api/v1/manager/dashboard",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/dashboard",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): dashboard of building 6afd5936cb73743928a01e2f",
+      "left": "/api/v1/manager/dashboard?buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/manager/dashboard?buildingId=cr1wjvcbi9b6u9ss4ikml5dv7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/dashboard",
+      "name": "tenant asha.tenant@hamarhomes.test: dashboard",
+      "left": "/api/v1/tenant/dashboard",
+      "right": "/api/v1/tenant/dashboard",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/dashboard",
+      "name": "tenant hodan.tenant@hamarhomes.test: dashboard",
+      "left": "/api/v1/tenant/dashboard",
+      "right": "/api/v1/tenant/dashboard",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/dashboard",
+      "name": "tenant yusuf.tenant@hamarhomes.test: dashboard",
+      "left": "/api/v1/tenant/dashboard",
+      "right": "/api/v1/tenant/dashboard",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/dashboard",
+      "name": "owner abdikarim.owner@hamarhomes.test: dashboard",
+      "left": "/api/v1/property-owner/dashboard",
+      "right": "/api/v1/property-owner/dashboard",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 12
+    },
+    {
+      "route": "/api/v1/property-owner/dashboard",
+      "name": "owner abdimaliksaedelmi@gmail.com: dashboard",
+      "left": "/api/v1/property-owner/dashboard",
+      "right": "/api/v1/property-owner/dashboard",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 4
+    },
+    {
+      "route": "/api/v1/property-owner/dashboard",
+      "name": "owner abdirahman.owner@hamarhomes.test: dashboard",
+      "left": "/api/v1/property-owner/dashboard",
+      "right": "/api/v1/property-owner/dashboard",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 48
+    },
+    {
+      "route": "/api/v1/property-owner/dashboard",
+      "name": "owner fadumo.owner@hamarhomes.test: dashboard",
+      "left": "/api/v1/property-owner/dashboard",
+      "right": "/api/v1/property-owner/dashboard",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 18
+    },
+    {
+      "route": "/api/v1/property-owner/dashboard",
+      "name": "owner khadija.owner@hamarhomes.test: dashboard",
+      "left": "/api/v1/property-owner/dashboard",
+      "right": "/api/v1/property-owner/dashboard",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 24
+    },
+    {
+      "route": "/api/v1/property-owner/dashboard",
+      "name": "owner mohamed.owner@hamarhomes.test: dashboard",
+      "left": "/api/v1/property-owner/dashboard",
+      "right": "/api/v1/property-owner/dashboard",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 12
+    },
+    {
+      "route": "/api/v1/property-owner/dashboard",
+      "name": "owner nimco.owner@hamarhomes.test: dashboard",
+      "left": "/api/v1/property-owner/dashboard",
+      "right": "/api/v1/property-owner/dashboard",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 6
+    }
+  ]
+}

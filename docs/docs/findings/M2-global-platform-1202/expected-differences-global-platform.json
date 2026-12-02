@@ -1,0 +1,46 @@
+{
+  "note": "M2 lane `m2-global-platform` (ticket 49): the reasons, written BY HAND, one per cause. Read by scripts/m2/declare-differences.mjs (M2_REASONS). 5 class(es), 5 difference(s), from 2 cause(s).",
+  "differences": {},
+  "classes": {
+    "GET /api/v1/global/entitlements/companies/:companyId /(http status)": {
+      "reason": "UNREACHED - THE ROUTE IS NOT IN THE COVERED UNION. getCompanyEntitlements validates :companyId with z.string().regex(/^[0-9a-f]{24}$/i) (areas/platform/entitlements/entitlement.controller.ts:20, :50), a MongoDB ObjectId shape. A PostgreSQL id is a 25-character cuid, so for the fixture's one real Company the PostgreSQL side answers 400 {success:false, error:\"companyId must be an id\"} where MongoDB answers 200 with the company's modules and change log. The four members are that one request's status, success flag, the data MongoDB returns and the error PostgreSQL returns. This is exactly ticket 54's class (the ObjectId-regex sweep) and is left for that ticket: the port is not fixed here, and the declaration exists only so the run's other 24 routes can be judged. The not-found request (000000000000000000000000, which passes the regex on both sides) answers 200/200 identically, which proves nothing about a real company. A declared 200-vs-400 is not coverage. NEEDS A REVIEWER.",
+      "keyPattern": "GET /api/v1/global/entitlements/companies/:companyId | * | /(http status)",
+      "membersSha": "a85bfe2c1977b3556c28103f4f0118e3b15cbd6b6f4ef43a9d2dd1667edd288d",
+      "members": 1,
+      "cause": "objectid-regex-refuses-a-postgresql-id-ticket-54",
+      "needsReviewer": true
+    },
+    "GET /api/v1/global/entitlements/companies/:companyId /data": {
+      "reason": "UNREACHED - THE ROUTE IS NOT IN THE COVERED UNION. getCompanyEntitlements validates :companyId with z.string().regex(/^[0-9a-f]{24}$/i) (areas/platform/entitlements/entitlement.controller.ts:20, :50), a MongoDB ObjectId shape. A PostgreSQL id is a 25-character cuid, so for the fixture's one real Company the PostgreSQL side answers 400 {success:false, error:\"companyId must be an id\"} where MongoDB answers 200 with the company's modules and change log. The four members are that one request's status, success flag, the data MongoDB returns and the error PostgreSQL returns. This is exactly ticket 54's class (the ObjectId-regex sweep) and is left for that ticket: the port is not fixed here, and the declaration exists only so the run's other 24 routes can be judged. The not-found request (000000000000000000000000, which passes the regex on both sides) answers 200/200 identically, which proves nothing about a real company. A declared 200-vs-400 is not coverage. NEEDS A REVIEWER.",
+      "keyPattern": "GET /api/v1/global/entitlements/companies/:companyId | * | /data",
+      "membersSha": "a9d58086ace586a3ced138e3e975469e47e88d257aab65e1e5372863bba12f49",
+      "members": 1,
+      "cause": "objectid-regex-refuses-a-postgresql-id-ticket-54",
+      "needsReviewer": true
+    },
+    "GET /api/v1/global/entitlements/companies/:companyId /error": {
+      "reason": "UNREACHED - THE ROUTE IS NOT IN THE COVERED UNION. getCompanyEntitlements validates :companyId with z.string().regex(/^[0-9a-f]{24}$/i) (areas/platform/entitlements/entitlement.controller.ts:20, :50), a MongoDB ObjectId shape. A PostgreSQL id is a 25-character cuid, so for the fixture's one real Company the PostgreSQL side answers 400 {success:false, error:\"companyId must be an id\"} where MongoDB answers 200 with the company's modules and change log. The four members are that one request's status, success flag, the data MongoDB returns and the error PostgreSQL returns. This is exactly ticket 54's class (the ObjectId-regex sweep) and is left for that ticket: the port is not fixed here, and the declaration exists only so the run's other 24 routes can be judged. The not-found request (000000000000000000000000, which passes the regex on both sides) answers 200/200 identically, which proves nothing about a real company. A declared 200-vs-400 is not coverage. NEEDS A REVIEWER.",
+      "keyPattern": "GET /api/v1/global/entitlements/companies/:companyId | * | /error",
+      "membersSha": "f1e11656cdb0899d25f97e09ba866d7b54133a93a309af00419b81799c17cfce",
+      "members": 1,
+      "cause": "objectid-regex-refuses-a-postgresql-id-ticket-54",
+      "needsReviewer": true
+    },
+    "GET /api/v1/global/entitlements/companies/:companyId /success": {
+      "reason": "UNREACHED - THE ROUTE IS NOT IN THE COVERED UNION. getCompanyEntitlements validates :companyId with z.string().regex(/^[0-9a-f]{24}$/i) (areas/platform/entitlements/entitlement.controller.ts:20, :50), a MongoDB ObjectId shape. A PostgreSQL id is a 25-character cuid, so for the fixture's one real Company the PostgreSQL side answers 400 {success:false, error:\"companyId must be an id\"} where MongoDB answers 200 with the company's modules and change log. The four members are that one request's status, success flag, the data MongoDB returns and the error PostgreSQL returns. This is exactly ticket 54's class (the ObjectId-regex sweep) and is left for that ticket: the port is not fixed here, and the declaration exists only so the run's other 24 routes can be judged. The not-found request (000000000000000000000000, which passes the regex on both sides) answers 200/200 identically, which proves nothing about a real company. A declared 200-vs-400 is not coverage. NEEDS A REVIEWER.",
+      "keyPattern": "GET /api/v1/global/entitlements/companies/:companyId | * | /success",
+      "membersSha": "63cc935ed9bb59a10904440d91c6cec1f9ebb02d2420a2ccb91e65b9444e48b5",
+      "members": 1,
+      "cause": "objectid-regex-refuses-a-postgresql-id-ticket-54",
+      "needsReviewer": true
+    },
+    "GET /api/v1/property-owner/dashboard /data/ownerships/(order)": {
+      "reason": "TIED ORDER BY ROWS - TICKET 58'S CLASS. getPropertyOwnerDashboard orders the owner's Ownerships by { startDate: \"desc\" } (PropertyOwnerController.ts, the ownership.findMany), and all 48 Ownerships tie on startDate within their owner (8 owner groups, 48 rows; measured on m2_glp_mongo). With no total key, each database returns tied rows in whatever order its physical layout gives. Here one owner's request comes back in a different order. ONLY THE ORDER DIFFERS, and that was MEASURED: the sort-array rule (rules-m2-global-platform.ts) sorts both sides by RESOLVED identity (legacy_id) and then compares every Ownership element by element, its unit included (unitNumber, monthlyRent and annualRent, which are MONEY and tagged), and every one is identical. No money is excused by this class. Bounded and pinned by membersSha. Ticket 58 records that tie order can move between from-nothing PostgreSQL builds, so the member count may differ on another build; both runs of this report were on one build. NEEDS A REVIEWER.",
+      "keyPattern": "GET /api/v1/property-owner/dashboard | * | /data/ownerships/(order)",
+      "membersSha": "9af5e11672138d642242e3d9cacbbc4a4a25e27e379fc843600fb65e9095dcd3",
+      "members": 1,
+      "cause": "tied-order-by-has-no-total-order-ticket-58",
+      "needsReviewer": true
+    }
+  }
+}

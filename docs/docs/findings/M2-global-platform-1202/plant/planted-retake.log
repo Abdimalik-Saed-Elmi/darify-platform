@@ -1,0 +1,27 @@
+comparator run 1 exit code: 1
+      left 399 | right 399.01
+  GET /api/v1/global/dashboard/platform | global admin global@gmail.com: platform | /data/usage/biggestByBuildings/0/paysNow
+      left 399 | right 399.01
+  GET /api/v1/global/dashboard/platform | global admin global@gmail.com: platform | /data/usage/perCompany/0/paysNow
+      left 399 | right 399.01
+  GET /api/v1/global/plans | global admin global@gmail.com: every plan with its matrix | /data/plans/2/versions/0/monthlyPrice
+      left 399 | right 399.01
+  GET /api/v1/global/plans/:id | global admin global@gmail.com: plan Enterprise | /data/versions/0/monthlyPrice
+      left 399 | right 399.01
+  GET /api/v1/global/selling/:companyId/billing | global admin global@gmail.com: billing of Hamar Homes | /data/effectiveMonthly
+      left 399 | right 399.01
+  GET /api/v1/global/selling/:companyId/billing | global admin global@gmail.com: billing of Hamar Homes | /data/pinned/monthlyPrice
+      left 399 | right 399.01
+  GET /api/v1/global/selling/:companyId/overrides | global admin global@gmail.com: overrides of Hamar Homes | /data/billing/effectiveMonthly
+      left 399 | right 399.01
+  GET /api/v1/global/selling/:companyId/overrides | global admin global@gmail.com: overrides of Hamar Homes | /data/billing/pinned/monthlyPrice
+      left 399 | right 399.01
+  GET /api/v1/global/selling/:companyId/overrides | global admin global@gmail.com: overrides of Hamar Homes incl. revoked | /data/billing/effectiveMonthly
+      left 399 | right 399.01
+  GET /api/v1/global/selling/:companyId/overrides | global admin global@gmail.com: overrides of Hamar Homes incl. revoked | /data/billing/pinned/monthlyPrice
+      left 399 | right 399.01
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (13 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved, 0 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)
+comparator run 1: FAIL and exit 1 - the channels agree
