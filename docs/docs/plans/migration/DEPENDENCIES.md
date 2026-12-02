@@ -287,3 +287,7 @@ The 121 remaining read routes at `origin/main` `071a2248`, as seven lane tickets
 ## Ticket 64 (added 2 Dec 2026, from lane 51)
 
 64 (text collation matches Mongo) has no blockers; its proof deletes lane 51's 3 collation classes. Fourth sibling of the ordering family: 57 enums, 58 ties, 63 NULLs, 64 collation.
+
+## Ticket 65 (added 2 Dec 2026, from PR #39 review)
+
+65 (the translator learns to sort) is blocked by PR #39 - it must reproduce the sorted schema byte-identically. Until it lands, the documented regenerate path unsorts 62 enums; the enum gate is the net.
