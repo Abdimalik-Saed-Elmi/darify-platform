@@ -55,6 +55,9 @@ With it in the set, fee-settings is **200/200 on 42 of 42**. `assignment` is 200
   measured its ticket-57 enum-order breakage. The gate holds by route, so that route is now in `scripts/held-routes.json`
   (PR #48 review, blocking 1).
 - **Final, after the review fixes: `COVERED (identical + owner-ruled - held): 409` at `ce3e145a`** (11 of 11 listed holds excluded), gate exit 0. The output is in `coverage-gate-final.txt`.
+- The `ce3e145a` measurement ran before the push, so its union listed 189 reports for this branch — one short of
+  the 190 that include core-admin pass-b. `coverage-gate-final.txt` holds the post-push re-measurement at `77aa62cc`:
+  190 reports, same **409**, gate exit 0 (PR #48 verification, note 1).
 
 ## Parked / walls / open work
 
@@ -91,7 +94,9 @@ With it in the set, fee-settings is **200/200 on 42 of 42**. `assignment` is 200
 - **m1c:**
   - `prove-m1c-unmoved.sh` now pins `{readRoutes: 6, uncompared: 0, comparisons: 66, differences: 0}`.
   - `expected-differences.json`'s note states why it declares no class.
-  - The prover itself was **not run** in this round: it boots M1c's own databases on M1c's own ports.
+  - The prover itself was **not run** in this round: it boots M1c's own databases on M1c's own ports. The pins are
+    **restated from pass-b's committed report, not yet re-proved on those databases** — run it once when they are
+    next up (PR #48 verification, note 3).
 - **RETIRED notes and dead causes:**
   - A RETIRED note was added to `difference-reasons-{admin-reports,reports-manager,hrm-branches,pos}.json`.
   - Causes that now match no remaining class were pruned (measured: a cause no class names): 2, 9, 3 and 2 of them.
@@ -105,4 +110,6 @@ With it in the set, fee-settings is **200/200 on 42 of 42**. `assignment` is 200
   and accounting pass-a it was written after the run, and re-running it reproduces the committed output byte for byte.
 - **Scratch PostgreSQL databases:** dropped from sukaan-pg (`pg-databases-dropped.txt`).
 - **Parking code:** `park-routes-port66.ts` and lane-mounts' `routerParking` had no callers, so they were deleted. A boot
-  proves lane-mounts still compiles and mounts: `admin-reports/boot-after-parking-deleted`.
+  proves lane-mounts still compiles and mounts: `admin-reports/boot-after-parking-deleted`. That boot ran on the
+  working tree at `7307ac1f`, before the deletion was committed in `ce3e145a`; the only code change in that commit is
+  the deletion itself (PR #48 verification, note 2).

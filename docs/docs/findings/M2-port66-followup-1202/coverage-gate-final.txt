@@ -3,12 +3,13 @@ origin                                     164    FAIL/PASS    429       429
 origin/fix/67-claims-gate                  164    FAIL/PASS    429       429
 origin/m2-auth-audit                       118    FAIL/PASS    429       429
 origin/main                                164    FAIL/PASS    429       429
+origin/plant/67-red-proof                  164    FAIL/PASS    429       429
 origin/port/inline-isset                   125    FAIL/PASS    429       429
 origin/port/nov26-lane-harnesses           161    FAIL/PASS    429       429
 origin/port/null-ordering                  155    FAIL/PASS    429       429
 origin/port/objectid-regex-sweep           125    FAIL/PASS    429       429
 origin/port/tied-order-determinism         136    FAIL/PASS    429       429
-origin/rerun/port66-followup               189    FAIL/PASS    452       429
+origin/rerun/port66-followup               190    FAIL/PASS    452       429
 origin/rerun/repaired-wave                 152    FAIL/PASS    429       429
 origin/port/enum-code-unit-order           118    FAIL/PASS    418       418
 origin/m2-maintenance-suppliers            107    FAIL/PASS    413       413
@@ -50,6 +51,7 @@ incremental contribution, lanes in PASS-route order:
   +  0 new  (429 in lane)  origin/fix/67-claims-gate
   +  0 new  (429 in lane)  origin/m2-auth-audit
   +  0 new  (429 in lane)  origin/main
+  +  0 new  (429 in lane)  origin/plant/67-red-proof
   +  0 new  (429 in lane)  origin/port/inline-isset
   +  0 new  (429 in lane)  origin/port/nov26-lane-harnesses
   +  0 new  (429 in lane)  origin/port/null-ordering
@@ -100,5 +102,5 @@ owner-ruled differences counted:               9  of 9 ruled (scripts/owner-rule
 held on fix tickets (excluded):                11  of 11 listed (scripts/held-routes.json; declared enum/NULL/collation semantics - tickets 57/63/64)
 COVERED (identical + owner-ruled - held):      409  <- the coverage number
 counted by report-level PASS but never status-clean: 38
-sum of per-lane PASS counts (double-counted):  7789
-gate exit 0 at ce3e145a
+sum of per-lane PASS counts (double-counted):  8218
+gate exit 0 at 77aa62cc (post-push re-measurement)
