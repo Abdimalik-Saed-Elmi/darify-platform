@@ -1,0 +1,55 @@
+retired 52 class(es) named stale by ../../docs/docs/findings/M2-port66-followup-1202/pos/pass-a/comparator-report-run1.json (verdict FAIL, lane m2-pos, takenAt 2026-12-02T17:32:27.926Z):
+  GET /api/v1/admin/pos/ledger /(http status)
+  GET /api/v1/admin/pos/ledger /data
+  GET /api/v1/admin/pos/ledger /error
+  GET /api/v1/admin/pos/ledger /success
+  GET /api/v1/admin/pos/ledger/:tenantId /(http status)
+  GET /api/v1/admin/pos/ledger/:tenantId /data
+  GET /api/v1/admin/pos/ledger/:tenantId /error
+  GET /api/v1/admin/pos/ledger/:tenantId /success
+  GET /api/v1/admin/pos/products /(http status)
+  GET /api/v1/admin/pos/products /data
+  GET /api/v1/admin/pos/products /error
+  GET /api/v1/admin/pos/products /success
+  GET /api/v1/admin/pos/products/:productId /(http status)
+  GET /api/v1/admin/pos/products/:productId /data
+  GET /api/v1/admin/pos/products/:productId /error
+  GET /api/v1/admin/pos/products/:productId /success
+  GET /api/v1/admin/pos/products/:productId/batches /data/batches/[]/legacyId
+  GET /api/v1/admin/pos/products/categories /data/[]/legacyId
+  GET /api/v1/admin/pos/sales /(http status)
+  GET /api/v1/admin/pos/sales /data
+  GET /api/v1/admin/pos/sales /data/sales/[]/legacyId
+  GET /api/v1/admin/pos/sales /data/sales/[]/lineItems/[]/legacyId
+  GET /api/v1/admin/pos/sales /error
+  GET /api/v1/admin/pos/sales /success
+  GET /api/v1/admin/pos/sales/:saleId /data/legacyId
+  GET /api/v1/admin/pos/sales/:saleId /data/lineItems/[]/legacyId
+  GET /api/v1/manager/pos/ledger /(http status)
+  GET /api/v1/manager/pos/ledger /data
+  GET /api/v1/manager/pos/ledger /error
+  GET /api/v1/manager/pos/ledger /success
+  GET /api/v1/manager/pos/ledger/:tenantId /(http status)
+  GET /api/v1/manager/pos/ledger/:tenantId /data
+  GET /api/v1/manager/pos/ledger/:tenantId /error
+  GET /api/v1/manager/pos/ledger/:tenantId /success
+  GET /api/v1/manager/pos/products /(http status)
+  GET /api/v1/manager/pos/products /data
+  GET /api/v1/manager/pos/products /error
+  GET /api/v1/manager/pos/products /success
+  GET /api/v1/manager/pos/products/:productId /(http status)
+  GET /api/v1/manager/pos/products/:productId /data
+  GET /api/v1/manager/pos/products/:productId /error
+  GET /api/v1/manager/pos/products/:productId /success
+  GET /api/v1/manager/pos/products/:productId/batches /data/batches/[]/legacyId
+  GET /api/v1/manager/pos/products/categories /data/[]/legacyId
+  GET /api/v1/manager/pos/sales /(http status)
+  GET /api/v1/manager/pos/sales /data
+  GET /api/v1/manager/pos/sales /data/sales/[]/legacyId
+  GET /api/v1/manager/pos/sales /data/sales/[]/lineItems/[]/legacyId
+  GET /api/v1/manager/pos/sales /error
+  GET /api/v1/manager/pos/sales /success
+  GET /api/v1/manager/pos/sales/:saleId /data/legacyId
+  GET /api/v1/manager/pos/sales/:saleId /data/lineItems/[]/legacyId
+2 class(es) remain declared
+retire exit 0
