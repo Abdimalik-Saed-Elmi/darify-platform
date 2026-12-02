@@ -14,8 +14,16 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 export P66_MONGO_PORT="${P66_MONGO_PORT:-27461}" P66_REPLSET="${P66_REPLSET:-m2p66b}"
 export P66_HARNESS_MONGO_PORT="${P66_HARNESS_MONGO_PORT:-4861}" P66_HARNESS_PG_PORT="${P66_HARNESS_PG_PORT:-4862}"
 export P66_DBPATH="C:/dev/m2-p66b-$LANE-mongo"
+BOOT_STEPS="mongod replset dropdbs source pgdb ddl lane serve stop"
+if [ "$LANE" = core-manager ]; then
+  # retake-core-manager.sh predates the port66 driver: its own M2_CM_* names and steps (no source/lane step).
+  export M2_CM_MONGO_PORT="$P66_MONGO_PORT" M2_CM_REPLSET="$P66_REPLSET" M2_CM_DBPATH="$P66_DBPATH" \
+    M2_CM_HARNESS_MONGO_PORT="$P66_HARNESS_MONGO_PORT" M2_CM_HARNESS_PG_PORT="$P66_HARNESS_PG_PORT" \
+    M2_CM_MONGO_DB=m2_p66b_core_manager_mongo M2_CM_PG_DB=m2_p66b_core_manager_pg
+  BOOT_STEPS="mongod replset pgdb ddl migrate serve stop"
+fi
 mkdir -p "$OUT"
-if [ "$MODE" = boot ]; then STEPS="mongod replset dropdbs source pgdb ddl lane serve stop"; LOG="$OUT/boot-retake.log"; KEY=BOOT-EXIT-CODE
+if [ "$MODE" = boot ]; then STEPS="$BOOT_STEPS"; LOG="$OUT/boot-retake.log"; KEY=BOOT-EXIT-CODE
 else STEPS="$*"; LOG="$OUT/retake-verdict.log"; KEY=RETAKE-EXIT-CODE; fi
 {
   echo "lane $LANE, mode $MODE, at $(git -C "$HERE" rev-parse --short HEAD), $(date -u +%Y-%m-%dT%H:%M:%SZ)"
