@@ -1,0 +1,27 @@
+# M2 m2-auth-audit (ticket 52): the model set, IN LOAD ORDER (a parent before anything that points at it).
+# Exactly the rows the 11 read routes read, and the core graph they hang from:
+#   checkAuth (no read - req.user only), getProfile (User + Company COMPANY_AUTH_SELECT; StaffAssignment
+#     via resolveStaffBuildingIdsForUser; Company.currentMembership via resolveCompanyAccess),
+#   checkInvitation (UserInvitation by tokenHash), viewReservationLink (ReservationLink by tokenHash ->
+#     Company, Unit, Person, Building),
+#   global AuditLogController (AuditLog only), admin AdminAuditController (AuditLog; hiddenAuditEntityTypes
+#     -> companyMayUse -> Entitlement; userMayEnter -> UserModuleAccess).
+# CompanyMembership is NOT loaded, on purpose: Company.currentMembershipId and CompanyMembership.companyId
+# point at each other (a cycle this loader cannot order), so loading it would resolve the membership on the
+# MongoDB side and null it on the PostgreSQL side - a fixture artifact, not a difference. Left out, BOTH
+# sides answer currentMembership = null (the MongoDB side's reference dangles; the PostgreSQL side's is
+# nulled and counted in the load report). The membership branch of resolveCompanyAccess is therefore
+# UNREACHED on both sides, declared in the findings README.
+Company
+User
+Person
+UnitType
+Building
+Unit
+StaffAssignment
+Entitlement
+EntitlementChange
+UserModuleAccess
+AuditLog
+UserInvitation
+ReservationLink

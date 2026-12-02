@@ -1,0 +1,4 @@
+UPDATE audit_log SET description = 'Updated fee settings for unit 6b0323b6616ad62493fb7859' (the literal original) WHERE legacy_id='6b0327b2616ad62493fb78df':
+Updated fee settings for unit 6b0323b6616ad62493fb7859
+UPDATE 1
+cmp measure-run2.txt measure-reverted.txt -> exit 0

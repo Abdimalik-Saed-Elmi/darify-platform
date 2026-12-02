@@ -1,0 +1,9 @@
+UPDATE audit_log SET description = description || ' [PLANT]' WHERE legacy_id='6b0327b2616ad62493fb78df' -> UPDATE 1, RETURNING:
+6b0327b2616ad62493fb78df|Updated fee settings for unit 6b0323b6616ad62493fb7859 [PLANT]
+read back:
+Updated fee settings for unit 6b0323b6616ad62493fb7859 [PLANT]
+1c1
+< audit_log|60|60|50172d36fb2e099ffeaf68337f4e15131f7310af064209510a36cb532e77d3e8
+---
+> audit_log|60|60|7d78fc33aa785d736dbd5149cc78289fdc2fbd9775b0fab79c90566f05b25918
+--- diff measure-run2.txt measure-planted.txt above: exit 1 (exactly one table checksum must move: audit_log)
