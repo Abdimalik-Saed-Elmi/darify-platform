@@ -1,0 +1,7 @@
+AuditLog rows: 60 on the MongoDB side, 0 unpaired with a PostgreSQL row by legacy_id
+old_data: MongoDB field absent 50, explicit null 2 | PostgreSQL SQL NULL 0, JSON null 52 | 8 MongoDB image(s) with a value: key order identical 2, REORDERED 6, value differs 0
+new_data: MongoDB field absent 34, explicit null 0 | PostgreSQL SQL NULL 0, JSON null 34 | 26 MongoDB image(s) with a value: key order identical 7, REORDERED 19, value differs 0
+metadata: MongoDB field absent 9, explicit null 0 | PostgreSQL SQL NULL 0, JSON null 9 | 51 MongoDB image(s) with a value: key order identical 10, REORDERED 41, value differs 0
+rows with at least one reordered image: 55
+verdict: every image's content is identical; key order is NOT preserved by jsonb on the rows counted above - recorded under ticket 62, parked nothing
+measure exit 0

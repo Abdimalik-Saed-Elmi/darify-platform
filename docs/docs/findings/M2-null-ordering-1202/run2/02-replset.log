@@ -1,0 +1,2 @@
+replSetInitiate sent for m2aud with one member 127.0.0.1:27401
+PRIMARY: setName=m2aud me=127.0.0.1:27401 - transactions are available
