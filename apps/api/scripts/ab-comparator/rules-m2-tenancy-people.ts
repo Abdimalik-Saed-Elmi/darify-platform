@@ -4,19 +4,34 @@
  *
  * EMPTY ON THE FIRST RUN BY CONSTRUCTION, then filled ONLY with what this lane's own run produced:
  * `resolve-id` rules DERIVED by scripts/m2/derive-resolve-id-rules.mjs from the first undeclared run,
- * never written by hand (the m2-leases method, unchanged). 64 rules in two derivations: the first
+ * never written by hand (the m2-leases method, unchanged). 68 rules in three derivations (the third,
+ * 4 rules, ticket 61's - below): the first
  * undeclared run (404 differences, 15 routes) gave 25; after the review of PR #24 mounted four more
  * routes, the second undeclared run - with those 25 already applied - left 3282 differences and gave 39
- * more. The 10 groups that are not id spellings are `legacyId` (9) and LeaseTenant's ADR-054
- * `companyId` (1), and stay differences.
- * No sort-array or ordered-array rule was needed: no order differed anywhere.
+ * more. The 10 groups that were not id spellings then - `legacyId` (9) and LeaseTenant's ADR-054
+ * `companyId` (1) - were declared by ticket 46 and are GONE since ticket 55's ADR-018 shim (97dfc41a,
+ * 85028b41) hides both from PostgreSQL results; ticket 61 removed those declarations as stale.
+ * No sort-array or ordered-array rule was needed on ticket 46's 19 routes: no order differed there.
+ * Ticket 61 (ruling #25a) mounted five manager routes; on the one manager read where BOTH sides answer
+ * 200 with an array of related rows - a manager's own GET /users/:userId - PostgreSQL returned
+ * hassan.manager's two StaffAssignments in OPPOSITE orders in two consecutive comparator runs against
+ * the same database, and MongoDB in one. `staffAssignments` is a `select` with NO `orderBy`
+ * (CompanyUsers.Controller.ts:134-150): the handler never promised an order. One sort-array rule, by
+ * RESOLVED id (rules-core-manager.ts's treatment of the same include), then the resolve-id rules for
+ * that route re-derived by the script from a run with the sort applied.
  *
  * WHAT IS DELIBERATELY NOT HERE: money (compared exactly, no epsilon, never normalised); `legacyId`
- * (an ADR-018 field the migration adds, DECLARED as a difference); timestamps.
+ * and the ADR-054 `companyId` (fields the migration adds - hidden from results by ticket 55's shim, never
+ * normalised here, so a regression of the shim surfaces as an undeclared difference); timestamps.
  */
 import type { NormalisationRule } from "./normalisation";
 
 export const TENANCY_PEOPLE_RULES: NormalisationRule[] = [
+  { kind: "sort-array", route: "/api/v1/manager/users/:userId", pointer: "/data/staffAssignments", by: "id", reason: "Compared by RESOLVED identity, so a wrong member cannot hide behind the sort. `staffAssignments` is a `select` with NO `orderBy` (CompanyUsers.Controller.ts:134-150): the handler never promised an order, and PostgreSQL returned hassan.manager's two rows in opposite orders across two runs on one database (ticket 61). reportOrder is therefore NOT set. The admin form carries the same unordered select and has not been seen to flip; it is left as ticket 46 measured it." },
+  { kind: "resolve-id", route: "/api/v1/manager/users/:userId", pointer: "/data/id", model: "User", reason: "2 id(s) on this route; every PostgreSQL value resolves through legacy_id to the User row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/users/:userId", pointer: "/data/staffAssignments/[]/building/id", model: "Building", reason: "3 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Building row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/users/:userId", pointer: "/data/staffAssignments/[]/buildingId", model: "Building", reason: "3 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Building row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/users/:userId", pointer: "/data/staffAssignments/[]/id", model: "StaffAssignment", reason: "3 id(s) on this route; every PostgreSQL value resolves through legacy_id to the StaffAssignment row the MongoDB side names." },
   { kind: "resolve-id", route: "/api/v1/admin/persons/:personId", pointer: "/data/id", model: "Person", reason: "7 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Person row the MongoDB side names." },
   { kind: "resolve-id", route: "/api/v1/admin/persons", pointer: "/data/[]/id", model: "Person", reason: "23 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Person row the MongoDB side names." },
   { kind: "resolve-id", route: "/api/v1/admin/tenants/:tenantId/leases", pointer: "/data/[]/companyId", model: "Company", reason: "33 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Company row the MongoDB side names." },
