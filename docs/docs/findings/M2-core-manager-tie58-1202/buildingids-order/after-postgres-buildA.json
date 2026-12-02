@@ -1,0 +1,22 @@
+{
+  "ticket": 58,
+  "side": "postgres",
+  "readsPerUser": 60,
+  "users": [
+    {
+      "user": "6afd5939cb73743928a01f20",
+      "reads": 60,
+      "defaultBuildingTally": {
+        "6afd5936cb73743928a01e2e": 60
+      },
+      "distinctOrders": [
+        [
+          "6afd5936cb73743928a01e2e",
+          "6afd5936cb73743928a01e30"
+        ]
+      ],
+      "stable": true
+    }
+  ],
+  "verdict": "PASS"
+}

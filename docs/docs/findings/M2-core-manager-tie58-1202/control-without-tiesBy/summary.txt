@@ -1,0 +1,12 @@
+A (order) diffs 11 B (order) diffs 11
+identical in both: 6 only in A: 5 only in B: 5
+ A-only GET /api/v1/manager/owners/:ownerId | manager hassan.manager@hamarhomes.test: owner abdirahman.owner@hamarhomes.test | /data/ownerships/(order)#8057ed
+ A-only GET /api/v1/manager/owners/:ownerId/ledger | manager hassan.manager@hamarhomes.test: ledger of owner abdirahman.owner@hamarhomes.test | /data/ownershi
+ A-only GET /api/v1/manager/owners/:ownerId | manager sahra.manager@hamarhomes.test: owner abdirahman.owner@hamarhomes.test | /data/ownerships/(order)#8057ed7
+ A-only GET /api/v1/manager/owners/:ownerId/ledger | manager sahra.manager@hamarhomes.test: ledger of owner abdirahman.owner@hamarhomes.test | /data/ownership
+ A-only GET /api/v1/property-owner/units | owner abdirahman.owner@hamarhomes.test: his own units | /data/(order)#8057ed72c7fb890d05d7a3951ca15f574f794d802c275
+ B-only GET /api/v1/manager/owners/:ownerId | manager hassan.manager@hamarhomes.test: owner abdirahman.owner@hamarhomes.test | /data/ownerships/(order)#6275c1
+ B-only GET /api/v1/manager/owners/:ownerId/ledger | manager hassan.manager@hamarhomes.test: ledger of owner abdirahman.owner@hamarhomes.test | /data/ownershi
+ B-only GET /api/v1/manager/owners/:ownerId | manager sahra.manager@hamarhomes.test: owner abdirahman.owner@hamarhomes.test | /data/ownerships/(order)#6275c1d
+ B-only GET /api/v1/manager/owners/:ownerId/ledger | manager sahra.manager@hamarhomes.test: ledger of owner abdirahman.owner@hamarhomes.test | /data/ownership
+ B-only GET /api/v1/property-owner/units | owner abdirahman.owner@hamarhomes.test: his own units | /data/(order)#6275c1ddd5ff797896472f66baf557534ed7232c0a7a2

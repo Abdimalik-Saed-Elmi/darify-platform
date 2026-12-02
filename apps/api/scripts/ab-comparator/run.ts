@@ -26,7 +26,7 @@
 import crypto from "crypto";
 import fs from "fs";
 import path from "path";
-import { assertNormalisationRules, normalisePointer, type NormalisationRule } from "./normalisation";
+import { assertNormalisationRules, normalisePointer, tiedOrder, type NormalisationRule } from "./normalisation";
 import {
   judgeCoverage,
   judgeExpectedDifferences,
@@ -311,7 +311,20 @@ class Comparison {
          * turn a real change into silence. M1c's two sort-array rules do not set it, so M1c's run is
          * unmoved.
          */
-        if (rule.reportOrder) {
+        if (rule.reportOrder && rule.tiesBy) {
+          /*
+           * Ticket 58: the order, with each run of rows tied on the handler's ORDER BY keys compared
+           * as a set (tiedOrder in normalisation.ts). The declaration counts as used only when it
+           * absorbed a tie of two or more, so a tiesBy that never ties fails the run as stale.
+           */
+          const lt = tiedOrder(left, left.map(keyOf("left")), rule.tiesBy);
+          const rt = tiedOrder(right, right.map(keyOf("right")), rule.tiesBy);
+          if (lt.tiedGroups + rt.tiedGroups > 0) this.rulesUsed.add(`${ruleKey(rule)} tiesBy`);
+          if (lt.missing.length || rt.missing.length)
+            this.add(`${pointer}/(ties)`, lt.missing, rt.missing, `an element lacks a declared tiesBy field (${rule.tiesBy.join(", ")}), so its tied group cannot be established`);
+          if (JSON.stringify(lt.order) !== JSON.stringify(rt.order))
+            this.add(`${pointer}/(order)`, lt.order, rt.order, `ARRAY ORDER, by resolved identity, rows tied on ${rule.tiesBy.join(", ")} compared as sets`);
+        } else if (rule.reportOrder) {
           const leftOrder = left.map(keyOf("left"));
           const rightOrder = right.map(keyOf("right"));
           if (JSON.stringify(leftOrder) !== JSON.stringify(rightOrder))
@@ -613,7 +626,8 @@ async function main() {
 
   // A rule that matched nothing is a stale rule, and a stale rule is how an allowlist stops being
   // a measurement.
-  const staleRules = NORMALISATION_RULES.map(ruleKey).filter((k) => !rulesUsed.has(k));
+  // Ticket 58: a tiesBy is a declaration of its own - stale when no tie of two or more was absorbed.
+  const staleRules = NORMALISATION_RULES.flatMap((r) => (r.kind === "sort-array" && r.tiesBy ? [ruleKey(r), `${ruleKey(r)} tiesBy`] : [ruleKey(r)])).filter((k) => !rulesUsed.has(k));
 
   // ---- the judgement -------------------------------------------------------------------------
   console.log(`${perRequest.length} comparisons, ${found.length} difference(s), reported by name and content:\n`);

@@ -43,14 +43,16 @@ mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 
 # ---- THIS LANE'S OWN RESOURCES -----------------------------------------------------------------
-MONGO_PORT=27401
-REPLSET=m2aud
-DBPATH="C:/dev/m2-aud-mongo"
+# Ticket 58: each can be overridden (M2_AUD_MONGO_PORT, M2_AUD_REPLSET, M2_AUD_DBPATH, M2_AUD_PG_DB,
+# M2_AUD_HARNESS_MONGO_PORT, M2_AUD_HARNESS_PG_PORT); unset, the driver uses exactly what it always did.
+MONGO_PORT="${M2_AUD_MONGO_PORT:-27401}"
+REPLSET="${M2_AUD_REPLSET:-m2aud}"
+DBPATH="${M2_AUD_DBPATH:-C:/dev/m2-aud-mongo}"
 PG_CONTAINER="${M2_PG_CONTAINER:-sukaan-pg}"
 PG_USER="${M2_PG_USER:-sukaan}"
-PG_DB=m2_authaudit_pg
-HARNESS_MONGO_PORT=4801
-HARNESS_PG_PORT=4802
+PG_DB="${M2_AUD_PG_DB:-m2_authaudit_pg}"
+HARNESS_MONGO_PORT="${M2_AUD_HARNESS_MONGO_PORT:-4801}"
+HARNESS_PG_PORT="${M2_AUD_HARNESS_PG_PORT:-4802}"
 MONGOD="/c/Program Files/MongoDB/Server/8.2/bin/mongod.exe"
 
 LANE_MONGO="mongodb://127.0.0.1:$MONGO_PORT"
@@ -138,10 +140,10 @@ if has pgdb; then
     -c "DROP DATABASE IF EXISTS $PG_DB WITH (FORCE)" -c "CREATE DATABASE $PG_DB" > "$OUT/05-pgdb.log" 2>&1
   rc=$?
   [ "$rc" -eq 0 ] || cannot "could not drop and create $PG_DB (exit $rc); see $OUT/05-pgdb.log"
-  docker cp "$(winpath "$API/prisma/migrations-postgres/0001_prisma_baseline.sql")" "$PG_CONTAINER:/tmp/m2aud-0001.sql" > "$OUT/06-cp.log" 2>&1
+  docker cp "$(winpath "$API/prisma/migrations-postgres/0001_prisma_baseline.sql")" "$PG_CONTAINER:/tmp/$PG_DB-0001.sql" > "$OUT/06-cp.log" 2>&1
   rc=$?
   [ "$rc" -eq 0 ] || cannot "could not copy the baseline into $PG_CONTAINER (exit $rc)"
-  docker exec "$PG_CONTAINER" psql -U "$PG_USER" -d "$PG_DB" -v ON_ERROR_STOP=1 -f /tmp/m2aud-0001.sql > "$OUT/06-baseline.log" 2>&1
+  docker exec "$PG_CONTAINER" psql -U "$PG_USER" -d "$PG_DB" -v ON_ERROR_STOP=1 -f "/tmp/$PG_DB-0001.sql" > "$OUT/06-baseline.log" 2>&1
   rc=$?
   [ "$rc" -eq 0 ] || cannot "the baseline did not apply (exit $rc); see $OUT/06-baseline.log"
   say "$PG_DB dropped, created from empty, baseline applied"
@@ -161,7 +163,7 @@ load() {
 }
 measure() {
   docker exec "$PG_CONTAINER" psql -U "$PG_USER" -d "$PG_DB" -t -A -F'|' -v ON_ERROR_STOP=1 \
-    -f /tmp/m2aud-measure.sql > "$OUT/$1" 2> "$OUT/$1.err"
+    -f "/tmp/$PG_DB-measure.sql" > "$OUT/$1" 2> "$OUT/$1.err"
 }
 if has lane; then
   node "$(winpath "$HERE/assert-money-verdicts.mjs")" $MODEL_ARGS > "$OUT/08-money-verdicts.json" 2> "$OUT/08-money-verdicts.err"
@@ -172,7 +174,7 @@ if has lane; then
   node "$(winpath "$HERE/render-measure-sql.mjs")" $MODEL_ARGS > "$OUT/measure.sql" 2> "$OUT/measure-render.err"
   rc=$?
   [ "$rc" -eq 0 ] || cannot "rendering the measurement SQL failed (exit $rc); see $OUT/measure-render.err"
-  docker cp "$(winpath "$OUT/measure.sql")" "$PG_CONTAINER:/tmp/m2aud-measure.sql" > /dev/null 2>&1
+  docker cp "$(winpath "$OUT/measure.sql")" "$PG_CONTAINER:/tmp/$PG_DB-measure.sql" > /dev/null 2>&1
   rc=$?
   [ "$rc" -eq 0 ] || cannot "could not copy the measurement SQL into $PG_CONTAINER"
   for N in 1 2; do
