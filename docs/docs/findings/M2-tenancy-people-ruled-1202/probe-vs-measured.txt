@@ -1,0 +1,46 @@
+== comparator-report-run1.json
+GET /manager/users/:userId: 28 of 28 (manager, user) pairs agree with the probe; MongoDB 500 on 20 (per manager: hassan.manager@hamarhomes.test 10, sahra.manager@hamarhomes.test 10)
+GET /manager/users: MongoDB 500 on 2 of 2 (both managers, every request)
+GET /manager/tenants/:tenantId: MongoDB 500 on 64 of 64 (both managers, every request)
+GET /manager/tenants/:tenantId/leases: MongoDB 500 on 64 of 64 (both managers, every request)
+GET /manager/tenants (probe-predicted) manager hassan.manager@hamarhomes.test (2 building(s)): tenants: MongoDB 500, PostgreSQL 200
+GET /manager/tenants (not in the probe)  manager hassan.manager@hamarhomes.test (2 building(s)): tenants page 2 limit 10: MongoDB 500, PostgreSQL 200
+GET /manager/tenants (not in the probe)  manager hassan.manager@hamarhomes.test (2 building(s)): tenants leaseStatus active: MongoDB 500, PostgreSQL 200
+GET /manager/tenants (not in the probe)  manager hassan.manager@hamarhomes.test (2 building(s)): tenants leaseStatus ended: MongoDB 200, PostgreSQL 200
+GET /manager/tenants (not in the probe)  manager hassan.manager@hamarhomes.test (2 building(s)): tenants leaseStatus no_lease: MongoDB 200, PostgreSQL 200
+GET /manager/tenants (not in the probe)  manager hassan.manager@hamarhomes.test (2 building(s)): tenants search: MongoDB 500, PostgreSQL 200
+GET /manager/tenants (not in the probe)  manager hassan.manager@hamarhomes.test (2 building(s)): tenants of one building: MongoDB 403, PostgreSQL 403
+GET /manager/tenants (probe-predicted) manager sahra.manager@hamarhomes.test (1 building(s)): tenants: MongoDB 500, PostgreSQL 200
+GET /manager/tenants (not in the probe)  manager sahra.manager@hamarhomes.test (1 building(s)): tenants page 2 limit 10: MongoDB 500, PostgreSQL 200
+GET /manager/tenants (not in the probe)  manager sahra.manager@hamarhomes.test (1 building(s)): tenants leaseStatus active: MongoDB 500, PostgreSQL 200
+GET /manager/tenants (not in the probe)  manager sahra.manager@hamarhomes.test (1 building(s)): tenants leaseStatus ended: MongoDB 200, PostgreSQL 200
+GET /manager/tenants (not in the probe)  manager sahra.manager@hamarhomes.test (1 building(s)): tenants leaseStatus no_lease: MongoDB 200, PostgreSQL 200
+GET /manager/tenants (not in the probe)  manager sahra.manager@hamarhomes.test (1 building(s)): tenants search: MongoDB 500, PostgreSQL 200
+GET /manager/tenants (not in the probe)  manager sahra.manager@hamarhomes.test (1 building(s)): tenants of one building: MongoDB 403, PostgreSQL 403
+every probe prediction held
+exit=0
+== comparator-report-run2.json
+GET /manager/users/:userId: 28 of 28 (manager, user) pairs agree with the probe; MongoDB 500 on 20 (per manager: hassan.manager@hamarhomes.test 10, sahra.manager@hamarhomes.test 10)
+GET /manager/users: MongoDB 500 on 2 of 2 (both managers, every request)
+GET /manager/tenants/:tenantId: MongoDB 500 on 64 of 64 (both managers, every request)
+GET /manager/tenants/:tenantId/leases: MongoDB 500 on 64 of 64 (both managers, every request)
+GET /manager/tenants (probe-predicted) manager hassan.manager@hamarhomes.test (2 building(s)): tenants: MongoDB 500, PostgreSQL 200
+GET /manager/tenants (not in the probe)  manager hassan.manager@hamarhomes.test (2 building(s)): tenants page 2 limit 10: MongoDB 500, PostgreSQL 200
+GET /manager/tenants (not in the probe)  manager hassan.manager@hamarhomes.test (2 building(s)): tenants leaseStatus active: MongoDB 500, PostgreSQL 200
+GET /manager/tenants (not in the probe)  manager hassan.manager@hamarhomes.test (2 building(s)): tenants leaseStatus ended: MongoDB 200, PostgreSQL 200
+GET /manager/tenants (not in the probe)  manager hassan.manager@hamarhomes.test (2 building(s)): tenants leaseStatus no_lease: MongoDB 200, PostgreSQL 200
+GET /manager/tenants (not in the probe)  manager hassan.manager@hamarhomes.test (2 building(s)): tenants search: MongoDB 500, PostgreSQL 200
+GET /manager/tenants (not in the probe)  manager hassan.manager@hamarhomes.test (2 building(s)): tenants of one building: MongoDB 403, PostgreSQL 403
+GET /manager/tenants (probe-predicted) manager sahra.manager@hamarhomes.test (1 building(s)): tenants: MongoDB 500, PostgreSQL 200
+GET /manager/tenants (not in the probe)  manager sahra.manager@hamarhomes.test (1 building(s)): tenants page 2 limit 10: MongoDB 500, PostgreSQL 200
+GET /manager/tenants (not in the probe)  manager sahra.manager@hamarhomes.test (1 building(s)): tenants leaseStatus active: MongoDB 500, PostgreSQL 200
+GET /manager/tenants (not in the probe)  manager sahra.manager@hamarhomes.test (1 building(s)): tenants leaseStatus ended: MongoDB 200, PostgreSQL 200
+GET /manager/tenants (not in the probe)  manager sahra.manager@hamarhomes.test (1 building(s)): tenants leaseStatus no_lease: MongoDB 200, PostgreSQL 200
+GET /manager/tenants (not in the probe)  manager sahra.manager@hamarhomes.test (1 building(s)): tenants search: MongoDB 500, PostgreSQL 200
+GET /manager/tenants (not in the probe)  manager sahra.manager@hamarhomes.test (1 building(s)): tenants of one building: MongoDB 403, PostgreSQL 403
+every probe prediction held
+exit=0
+== NEGATIVE CONTROL: the probe with ONE prediction flipped (sahra -> ahmed@gmail.com OK->FAIL)
+MISMATCHES (1):
+  /users/:userId sahra.manager@hamarhomes.test -> ahmed@gmail.com: probe FAIL, measured MongoDB 404
+exit=1

@@ -1,0 +1,29 @@
+requests served by the MongoDB side across both comparator runs: 842
+(a) 500 lines, per route template (both runs): total 316
+      /api/v1/manager/tenants                        x16
+      /api/v1/manager/tenants/:tenantId              x128
+      /api/v1/manager/tenants/:tenantId/leases       x128
+      /api/v1/manager/users                          x4
+      /api/v1/manager/users/:userId                  x40
+(c) declared HTTP-status members: 158 per run x 2 runs = 316
+(b) Prisma error blocks in the whole log: 316
+      by class: {"PrismaClientKnownRequestError":316}
+      carrying "The argument to $size must be an array": 316
+      by invocation:
+        prisma.tenant.findFirst() at src/utils/manager-scope.ts:269:39  x256
+        prisma.tenant.findMany() at src/controller/admin/tenant/TenantController.ts:156:21  x16
+        prisma.user.findFirst() at src/controller/admin/user/CompanyUsers.Controller.ts:337:36  x40
+        prisma.user.findMany() at src/controller/admin/user/CompanyUsers.Controller.ts:311:37  x4
+      by the handler's own log label:
+        Error fetching company user:  x40
+        Error fetching company users:  x4
+        Error fetching tenant:  x128
+        Error listing leases for tenant:  x128
+        Error listing tenants:  x16
+every 500 is accounted for by the ruled $size crash: 316 500s = 2 x 158 declared = 316 error blocks, all PrismaClientKnownRequestError with the $size message, no other error kind in the log
+exit=0
+
+== NEGATIVE CONTROL: a copy of the log with ONE $size message replaced by another error text
+NOT SHOWN (1):
+  an error block that is not the ruled crash: PrismaClientKnownRequestError at src/utils/manager-scope.ts:269:39
+exit=1

@@ -1,0 +1,88 @@
+{
+ "/tenants/:tenantId/leases": {
+  "requests": 64,
+  "mongo": {
+   "500": 64
+  },
+  "postgres": {
+   "200": 32,
+   "403 BUILDING_ACCESS_DENIED": 32
+  },
+  "checked": 32,
+  "rowsSeen": 32,
+  "narrowed": [
+   "leases of tenant 6afd593acb73743928a01f9b via manager hassan.manager@hamarhomes.test (2 building(s)): 1 admin lease(s) not shown, building(s) Afgooye Homes; shown: Hodan Towers"
+  ]
+ },
+ "/tenants/:tenantId": {
+  "requests": 64,
+  "mongo": {
+   "500": 64
+  },
+  "postgres": {
+   "200": 32,
+   "403 BUILDING_ACCESS_DENIED": 32
+  },
+  "checked": 32,
+  "rowsSeen": 0
+ },
+ "/tenants": {
+  "requests": 14,
+  "mongo": {
+   "200": 4,
+   "403": 2,
+   "500": 8
+  },
+  "postgres": {
+   "200": 12,
+   "403 BUILDING_ACCESS_DENIED": 2
+  },
+  "checked": 106,
+  "rowsSeen": 106,
+  "totals": [
+   "hassan.manager@hamarhomes.test (2 building(s)) tenants: 22 row(s)",
+   "hassan.manager@hamarhomes.test (2 building(s)) tenants page 2 limit 10: 10 row(s)",
+   "hassan.manager@hamarhomes.test (2 building(s)) tenants leaseStatus active: 22 row(s)",
+   "hassan.manager@hamarhomes.test (2 building(s)) tenants leaseStatus ended: 0 row(s)",
+   "hassan.manager@hamarhomes.test (2 building(s)) tenants leaseStatus no_lease: 0 row(s)",
+   "hassan.manager@hamarhomes.test (2 building(s)) tenants search: 22 row(s)",
+   "sahra.manager@hamarhomes.test (1 building(s)) tenants: 10 row(s)",
+   "sahra.manager@hamarhomes.test (1 building(s)) tenants page 2 limit 10: 0 row(s)",
+   "sahra.manager@hamarhomes.test (1 building(s)) tenants leaseStatus active: 10 row(s)",
+   "sahra.manager@hamarhomes.test (1 building(s)) tenants leaseStatus ended: 0 row(s)",
+   "sahra.manager@hamarhomes.test (1 building(s)) tenants leaseStatus no_lease: 0 row(s)",
+   "sahra.manager@hamarhomes.test (1 building(s)) tenants search: 10 row(s)"
+  ]
+ },
+ "/users": {
+  "requests": 2,
+  "mongo": {
+   "500": 2
+  },
+  "postgres": {
+   "200": 2
+  },
+  "checked": 11,
+  "rowsSeen": 11,
+  "totals": [
+   "hassan.manager@hamarhomes.test (2 building(s)) users: 7 row(s)",
+   "sahra.manager@hamarhomes.test (1 building(s)) users: 4 row(s)"
+  ]
+ },
+ "/users/:userId": {
+  "requests": 28,
+  "mongo": {
+   "200": 2,
+   "404": 6,
+   "500": 20
+  },
+  "postgres": {
+   "200": 11,
+   "404 User not found": 17
+  },
+  "checked": 11,
+  "rowsSeen": 0
+ }
+}
+every manager PostgreSQL 200 equals the admin answer for the same record/rows
+exit=0

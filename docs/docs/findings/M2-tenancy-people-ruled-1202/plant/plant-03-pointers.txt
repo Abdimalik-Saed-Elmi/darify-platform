@@ -1,0 +1,16 @@
+report verdict=FAIL
+differences naming /name on a unit-types route: 9
+  route GET /api/v1/admin/unit-types
+  route GET /api/v1/admin/unit-types/:unitTypeId
+  route GET /api/v1/manager/unit-types
+  route GET /api/v1/manager/unit-types/:unitTypeId
+  GET /api/v1/admin/unit-types | admin ahmed@gmail.com: unit types | /data/0/name  left="2+1" right="2+1 PLANTED"
+  GET /api/v1/admin/unit-types | admin ahmed@gmail.com: unit types active only | /data/0/name  left="2+1" right="2+1 PLANTED"
+  GET /api/v1/admin/unit-types/:unitTypeId | admin ahmed@gmail.com: unit type 2+1 | /data/name  left="2+1" right="2+1 PLANTED"
+  GET /api/v1/manager/unit-types | manager hassan.manager@hamarhomes.test (2 building(s)): unit types | /data/0/name  left="2+1" right="2+1 PLANTED"
+  GET /api/v1/manager/unit-types | manager hassan.manager@hamarhomes.test (2 building(s)): unit types active only | /data/0/name  left="2+1" right="2+1 PLANTED"
+  GET /api/v1/manager/unit-types/:unitTypeId | manager hassan.manager@hamarhomes.test (2 building(s)): unit type 2+1 | /data/name  left="2+1" right="2+1 PLANTED"
+  GET /api/v1/manager/unit-types | manager sahra.manager@hamarhomes.test (1 building(s)): unit types | /data/0/name  left="2+1" right="2+1 PLANTED"
+  GET /api/v1/manager/unit-types | manager sahra.manager@hamarhomes.test (1 building(s)): unit types active only | /data/0/name  left="2+1" right="2+1 PLANTED"
+  GET /api/v1/manager/unit-types/:unitTypeId | manager sahra.manager@hamarhomes.test (1 building(s)): unit type 2+1 | /data/name  left="2+1" right="2+1 PLANTED"
+undeclared: 9
