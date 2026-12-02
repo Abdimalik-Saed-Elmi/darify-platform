@@ -275,3 +275,7 @@ The 121 remaining read routes at `origin/main` `071a2248`, as seven lane tickets
 ## Ticket 61 (added 2 Dec 2026)
 
 61 (the five ruled routes of ticket 46, under ruling #25a) has no blockers; it is the "46-completion" slot in the owner's 2 Dec work order. Its declared classes need a fresh-context reviewer before landing.
+
+## Ticket 62 (added 2 Dec 2026, from lane 50)
+
+62 (verbatim Json columns keep their bytes) has no blockers; cheapest before cutover, like 57. Lane 50 parked its providerResponse finding on it.
