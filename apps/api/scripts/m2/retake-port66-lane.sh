@@ -136,7 +136,7 @@ if has source; then
   rc=$?
   [ "$rc" -eq 0 ] || cannot "could not read the MongoDB collection names out of the DMMF (exit $rc); see $OUT/03-collections.err"
   COLS="$(tr -d '\r' < "$OUT/03-collections.txt" | tr '\n' ' ')"
-  M2_SOURCE_MONGO_URI="mongodb://127.0.0.1:27017" M2_SOURCE_MONGO_DB="sukaan_b23_test" \
+  M2_SOURCE_MONGO_URI="${P66_SOURCE_MONGO_URI:-mongodb://127.0.0.1:27017}" M2_SOURCE_MONGO_DB="sukaan_b23_test" \
     node "$(winpath "$HERE/copy-source-collections.mjs")" $COLS > "$OUT/04-source-copy.txt" 2>&1
   rc=$?
   [ "$rc" -eq 0 ] || fail "the source copy did not land for every collection (exit $rc); see $OUT/04-source-copy.txt"

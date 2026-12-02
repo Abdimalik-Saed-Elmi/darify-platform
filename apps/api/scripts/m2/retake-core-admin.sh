@@ -53,7 +53,8 @@ MONGOD="/c/Program Files/MongoDB/Server/8.2/bin/mongod.exe"
 
 LANE_MONGO="mongodb://127.0.0.1:$MONGO_PORT"
 # copy-source-collections.mjs: the shared fixture is READ, the lane's own mongod is written.
-export M2_SOURCE_MONGO_URI="mongodb://127.0.0.1:27017"
+# P66_SOURCE_MONGO_URI: the shared fixture, unless it is down (2 Dec 2026: a read-only copy of its dbpath, see the ticket-66 README).
+export M2_SOURCE_MONGO_URI="${P66_SOURCE_MONGO_URI:-mongodb://127.0.0.1:27017}"
 export M2_SOURCE_MONGO_DB="sukaan_b23_test"
 export M2_LANE_MONGO_URI="$LANE_MONGO"
 export M2_LANE_MONGO_SRC_DB="m2_p66_core_admin_src"
