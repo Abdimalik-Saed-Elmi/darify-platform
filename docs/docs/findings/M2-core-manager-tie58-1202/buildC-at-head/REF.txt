@@ -1,0 +1,9 @@
+ref (git rev-parse HEAD, before the driver started): 972b0fc51e495cb8e410bed0bdaf54a75ee95913
+tracked changes (git status --porcelain --untracked-files=no): 0
+apps/api/scripts/ab-comparator/rules-core-manager.ts hash-object 40cb76235883e0d4a1d7092e7abe272624e58146 HEAD 40cb76235883e0d4a1d7092e7abe272624e58146
+apps/api/scripts/ab-comparator/normalisation.ts hash-object 39d96c8271238de605e4c6e66d6cd0f2f55af506 HEAD 39d96c8271238de605e4c6e66d6cd0f2f55af506
+apps/api/scripts/ab-comparator/run.ts hash-object 42b56d7c2ea5d988fedfb0b675cc4abad291dfc0 HEAD 42b56d7c2ea5d988fedfb0b675cc4abad291dfc0
+apps/api/scripts/m2/expected-differences-core-manager.json hash-object 1b3bf4474a297828f243e9ea17d5eb826c751287 HEAD 1b3bf4474a297828f243e9ea17d5eb826c751287
+apps/api/src/utils/staff-assignment.ts hash-object 3aa2161bda5516efdc371d37f934d3465ab829ef HEAD 3aa2161bda5516efdc371d37f934d3465ab829ef
+started 2026-12-02T11:08:44Z
+driver exit 0; finished 2026-12-02T11:11:17Z; ref after 972b0fc51e495cb8e410bed0bdaf54a75ee95913; tracked changes after 0

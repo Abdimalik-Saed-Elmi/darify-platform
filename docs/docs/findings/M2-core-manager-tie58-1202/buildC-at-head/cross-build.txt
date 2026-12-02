@@ -1,0 +1,4 @@
+stable: both runs verdict=PASS, 400 comparisons each, 1 difference(s) identical by key and content sha, every request's URLs and statuses identical
+cross buildA/compare1 vs buildC-at-head/run/compare1: exit 0
+stable: both runs verdict=PASS, 400 comparisons each, 1 difference(s) identical by key and content sha, every request's URLs and statuses identical
+cross buildB/compare1 vs buildC-at-head/run/compare1: exit 0

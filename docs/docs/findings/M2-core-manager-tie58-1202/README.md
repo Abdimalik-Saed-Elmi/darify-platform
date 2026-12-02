@@ -10,9 +10,10 @@ Base: `origin/main` 8f8a8b50. Branch `port/tied-order-determinism`. Every number
 | sweep, the fixed tree | `sweep-at-head-with-fix.json` | PASS, exit 0 |
 | build A, comparator run 1 / run 2 | `buildA/compare1`, `buildA/compare2`, `buildA-retake-verdict.log` | PASS exit 0 / PASS exit 0, stable |
 | build B (from nothing), run 1 / run 2 | `buildB/compare1`, `buildB/compare2`, `buildB-retake-verdict.log` | PASS exit 0 / PASS exit 0, stable |
+| build C, FROM NOTHING AT COMMIT 972b0fc5 (clean tree, hash trail of the judged files), run 1 / run 2 | `buildC-at-head/REF.txt`, `buildC-at-head/run/`, `buildC-at-head/retake-verdict.log` | PASS exit 0 / PASS exit 0, stable; identical to A and B (`buildC-at-head/cross-build.txt`, exit 0) |
 | A against B, report for report | `cross-build.txt` | exit 0 (A1/B1, A2/B2, A1/B2) |
 | A and B data | `cross-build.txt` | sorted in-PostgreSQL measures byte-identical (`cmp` exit 0) |
-| CONTROL: both builds without `tiesBy` | `control-without-tiesBy/summary.txt` | 5 requests' `(order)` content differs between A and B |
+| CONTROL: both builds without `tiesBy` (hash trail: `control-without-tiesBy/hash-trail.txt`) | `control-without-tiesBy/summary.txt` | 5 requests' `(order)` content differs between A and B |
 | Mongo's buildingIds order | `buildingids-order/fixture-27017.json`, `lane-copy-buildA.json` | PASS, exit 0 |
 | default building before / after the fix | `buildingids-order/{before,after}-{postgres,mongo}-buildA.json` | PG FAIL (55/5) then PASS (60/0); Mongo PASS both |
 | auth-audit lane (52) from nothing, `/auth/profile` buildingIds ORDER reported | `auth-audit/README.md` | RETAKE PASS exit 0; runs 1 and 2 PASS exit 0; 0 buildingIds differences |
