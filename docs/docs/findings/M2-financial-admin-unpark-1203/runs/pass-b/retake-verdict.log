@@ -1,0 +1,63 @@
+lane financial-admin, mode full, at 49288881, 2026-12-02T23:38:47Z
+bash apps/api/scripts/m2/retake-financial-admin.sh <outdir> (default steps)   (dbpath C:/dev/fa-dbs/fa-unpark-financial-admin-mongo, mongod 27391, harness 4871/4872, pg fa_unpark_financial_admin_pg)
+
+mongod listening on 27391, dbpath C:/dev/fa-dbs/fa-unpark-financial-admin-mongo
+mongod is PRIMARY of fap66
+lane databases: dropped and confirmed absent: m2_p66_financial_admin_src, m2_p66_financial_admin_mongo 
+source copied: 50 collection(s) landed
+fa_unpark_financial_admin_pg dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carried by this lane has a verdict (exit 0)
+load order: every resolved edge points at an earlier model (exit 0)
+load 1 applied and measured
+load 2 applied and measured
+load 1 and load 2 agree on every row count AND every in-PostgreSQL checksum
+legacy_id coverage equals the source document count for all 52 tables
+mongo side, http://127.0.0.1:4871/__harness/identity, read from its live connection before any request:
+{"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_p66_financial_admin_mongo","endpoint":"127.0.0.1:27391","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+postgres side, http://127.0.0.1:4872/__harness/identity, read from its live connection before any request:
+{"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"fa_unpark_financial_admin_pg","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
+[harness:mongodb] live database identity: provider=mongodb database=m2_p66_financial_admin_mongo 127.0.0.1:27391 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-financial-admin
+[harness:mongodb] route table: 65 registrations, 30 of them GET
+[harness:postgresql] live database identity: provider=postgresql database=fa_unpark_financial_admin_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-financial-admin
+[harness:postgresql] route table: 65 registrations, 30 of them GET
+harness clock on both sides: Date.now() and new Date() frozen at 2026-12-01T12:00:00.000Z by scripts/m2/freeze-clock.cjs (NODE_OPTIONS --require); harness only.
+comparator run 1 exit code: 1
+  GET /api/v1/admin/financial/invoices /data/[]/utilityCharges/[]
+      recorded 9 member(s), membersSha bf68662936afc3b01b676f76c4fb8120fddfaa117cbc98a573956c49604f21ad
+      found    11 member(s), membersSha 3997c98184d24d9c1112fbbec295deb8a6d65e0d9c0944c0e0a7a4e08b033b91
+  GET /api/v1/admin/financial/invoices /data/[]/utilityCharges/[]/amount
+      recorded 31 member(s), membersSha ec7e6184f6e033917adaee35ce1dabe9bfeaf9ee36143c92c0e3fd5bb161a0f0
+      found    33 member(s), membersSha ae82a153329248f63e156ef0f97e47276874e39b7822ac90ef3285932e37948c
+  GET /api/v1/admin/financial/invoices /data/[]/utilityCharges/[]/currentReading
+      recorded 31 member(s), membersSha ae23efa2992ac68de8f4293922e9110740068ac00008954a6d558f94bb007dc2
+      found    33 member(s), membersSha 7196a986b37b2f4ba01696a9adc302b08dab98b1f40cb4804d6c36acfc146fce
+  GET /api/v1/admin/financial/invoices /data/[]/utilityCharges/[]/previousReading
+      recorded 8 member(s), membersSha 75971da595cd57bd66dc62c9a1e9bae6b36e10a518f0fb43d692ef3c489abf6d
+      found    11 member(s), membersSha 870aeab48caaa5f456693b60dd175ef5456b2155becfd2bbb18e78a19a024fa1
+  GET /api/v1/admin/financial/invoices /data/[]/utilityCharges/[]/unitsUsed
+      recorded 31 member(s), membersSha aa42ee824c28f3decaf0444c8a6a336970790a6338e68ec55ada90d3d9322d4d
+      found    33 member(s), membersSha 2f0a5c4eec6923289bcaa7a2d6280d0fb8d68dae91cff979b13becd885ca9791
+  GET /api/v1/admin/financial/invoices /data/[]/utilityCharges/length
+      recorded 9 member(s), membersSha 2f40cf1e09e5c560e1e6fe4636f0123cbc4fa4f94c22f5fa7e5c45dd622651c5
+      found    9 member(s), membersSha 9935ee0ae97035c43e413cb9450e3e297358451483f99ce348ee94a9b8e63068
+  GET /api/v1/admin/financial/invoices /data/[]/waterAmount
+      recorded 21 member(s), membersSha 995de4371b28fa747c7ac8b7152cc256587d01521579d64cbda7b70e8e111242
+      found    23 member(s), membersSha 1ea1a4e40366614bdb30957b35a045bb2418e2853c6741b8d9faf733b8ee6e71
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (8 undeclared, 0 stale, 0 changed, 0 unhashed, 40 class(es) moved, 0 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)
+comparator run 1: FAIL and exit 1 - the channels agree
+RETAKE-EXIT-CODE 1
+driver exited before stop; running its stop step
+stop-harness-port: 4871 -> asked the OS to end PID 20264 (and its children)
+stop-harness-port: 4871 is FREE (asked the port, not the exit code)
+stop-harness-port: 4872 -> asked the OS to end PID 3556 (and its children)
+stop-harness-port: 4872 is FREE (asked the port, not the exit code)
+the lane mongod on 27391 is stopped
+
+RETAKE-FINANCIAL-ADMIN-PASS: stop
+dbpath C:/dev/fa-dbs/fa-unpark-financial-admin-mongo removed
