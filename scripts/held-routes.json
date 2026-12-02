@@ -22,11 +22,6 @@
       "note": "text collation order on listSuppliers under the manager portal, which also has take: 500 (lane 51, m2-maintenance-suppliers)"
     },
     {
-      "route": "/api/v1/global/settings/email-templates",
-      "ticket": "57",
-      "note": "enum order on PlatformEmailTemplateType (m2-settings lane) - found by the full declarations sweep, 2 Dec"
-    },
-    {
       "route": "/api/v1/global/audit-logs",
       "ticket": "63",
       "note": "NULL placement on sortBy userName (lane 52)"

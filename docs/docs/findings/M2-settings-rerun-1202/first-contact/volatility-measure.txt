@@ -1,0 +1,22 @@
+# 3 reads per side per route, 40 GETs of /api/v1/global/settings/email-templates to the same side between consecutive reads; declared masks read from rules-m2-settings.ts: 8
+ok   mongo    /api/v1/global/settings/health: 13 pointer(s), 7 varied between reads of this side: ["/data/memory/arrayBuffers","/data/memory/external","/data/memory/heapTotal","/data/memory/heapUsed","/data/memory/rss","/data/timestamp","/data/uptime"]
+        mongo /data/memory/arrayBuffers: 23425856 | 23662716 | 23444442
+        mongo /data/memory/external: 27639005 | 27858177 | 27639903
+        mongo /data/memory/heapTotal: 372084736 | 378638336 | 383094784
+        mongo /data/memory/heapUsed: 337869120 | 347362112 | 345050512
+        mongo /data/memory/rss: 441131008 | 447967232 | 452788224
+        mongo /data/timestamp: "2026-12-02T11:06:43.039Z" | "2026-12-02T11:06:43.666Z" | "2026-12-02T11:06:44.260Z"
+        mongo /data/uptime: 38.451719 | 39.0785053 | 39.6725014
+BAD  postgres /api/v1/global/settings/health: 13 pointer(s), 6 varied between reads of this side: ["/data/memory/arrayBuffers","/data/memory/external","/data/memory/heapUsed","/data/memory/rss","/data/timestamp","/data/uptime"]
+        declared masks: ["/data/memory/arrayBuffers","/data/memory/external","/data/memory/heapTotal","/data/memory/heapUsed","/data/memory/rss","/data/timestamp","/data/uptime"]
+        postgres /data/memory/arrayBuffers: 23362219 | 23487831 | 23469243
+        postgres /data/memory/external: 27557640 | 27683292 | 27664704
+        postgres /data/memory/heapUsed: 181835912 | 186442328 | 188496368
+        postgres /data/memory/rss: 394330112 | 395399168 | 396058624
+        postgres /data/timestamp: "2026-12-02T11:06:44.292Z" | "2026-12-02T11:06:44.804Z" | "2026-12-02T11:06:45.253Z"
+        postgres /data/uptime: 39.8210208 | 40.332807 | 40.7821209
+ok   mongo    /api/v1/global/settings/export: 11 pointer(s), 1 varied between reads of this side: ["/exportDate"]
+        mongo /exportDate: "2026-12-02T11:06:45.256Z" | "2026-12-02T11:06:46.144Z" | "2026-12-02T11:06:46.801Z"
+ok   postgres /api/v1/global/settings/export: 11 pointer(s), 1 varied between reads of this side: ["/exportDate"]
+        postgres /exportDate: "2026-12-02T11:06:46.804Z" | "2026-12-02T11:06:47.221Z" | "2026-12-02T11:06:47.644Z"
+MEASURE-VOLATILE FAIL: 1 side/route pair(s) where the measured volatile set is not the declared mask set
