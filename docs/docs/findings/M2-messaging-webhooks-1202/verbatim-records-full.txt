@@ -1,0 +1,19 @@
+STORED GATEWAY PAYLOADS, table level (no lane route returns providerResponse/dlrPayload, so the comparator cannot see them):
+postgres m2_messaging_pg sms_message (column types):
+provider_response jsonb
+dlr_payload jsonb
+postgres provider_response::text / dlr_payload::text:
+6b02f29a616ad62493fb7851 {"Data": {"MessageID": "STUB-1795355290187", "Description": "accepted by the local stub"}, "ResponseCode": "200", "ResponseMessage": "Sent (local stub, nothing left this machine)"} null
+mongodb m2_msg_mongo SmsMessage providerResponse / dlrPayload (JSON.stringify, stored key order):
+6b02f29a616ad62493fb7851 {"ResponseCode":"200","ResponseMessage":"Sent (local stub, nothing left this machine)","Data":{"MessageID":"STUB-1795355290187","Description":"accepted by the local stub"}} (absent)
+VERDICT: providerResponse DIFFERS IN BYTES (key order: jsonb canonicalises object keys by length then bytes; values equal). dlrPayload absent -> NULL. A FAIL to investigate under ticket 50's verbatim-record rule; not declared.
+
+WEBHOOK RESPONSES and in-body payloads, from the dumped bodies of a non-verdict run (--dump-bodies):
+providerResponse | admin ahmed@gmail.com: sms log, default | BYTE-IDENTICAL | 
+providerResponse | admin ahmed@gmail.com: sms log status=SENT | BYTE-IDENTICAL | 
+/api/v1/webhooks/hormuud/dlr | gateway: DLR without token | 400/400 | BYTE-IDENTICAL | {"(unparseable body)":"missing token"}
+/api/v1/webhooks/hormuud/dlr | gateway: DLR with a token no settings row holds | 403/403 | BYTE-IDENTICAL | {"(unparseable body)":"forbidden"}
+/api/v1/webhooks/waafipay/callback | gateway: WaafiPay callback without token | 403/403 | BYTE-IDENTICAL | {"(unparseable body)":"forbidden"}
+/api/v1/webhooks/waafipay/callback | gateway: WaafiPay callback with a token no settings row holds | 403/403 | BYTE-IDENTICAL | {"(unparseable body)":"forbidden"}
+/api/v1/webhooks/waafipay/platform | gateway: platform callback without token | 401/401 | BYTE-IDENTICAL | {"success":false,"error":"Invalid webhook token"}
+/api/v1/webhooks/waafipay/platform | gateway: platform callback with a token | 401/401 | BYTE-IDENTICAL | {"success":false,"error":"Invalid webhook token"}

@@ -56,6 +56,11 @@ const ABSENT_BECAME_ON_POSTGRES: ReadonlyMap<string, "null" | "false"> = new Map
   // notTrue needs a null arm here, and that arm ALSO selects an explicit null, which MongoDB's
   // notTrue excludes: exact only while no document holds an explicit null.
   ["FinancialPayment.fromHoldingDeposit", "null"],
+  // M2 m2-messaging-webhooks (ticket 50): hidden-traces.ts optionalFieldNotIn. Both nullable, no default;
+  // measured on m2_messaging_pg with planted absent / explicit-null / value documents,
+  // docs/docs/findings/M2-messaging-webhooks-1202/isset/isset-sms-outbound.json.
+  ["SmsMessage.relatedEntityType", "null"],
+  ["OutboundMessage.relatedType", "null"],
 ]);
 
 function onPostgres(): boolean {
