@@ -10,6 +10,8 @@ import {
 import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
+import { usePostgres } from "@/lib/db-provider";
+import { mongoMissingRelationOrder } from "@/lib/missing-relation-sort";
 import { assertUnitInCompany } from "@/utils/unit-access";
 import { denyIfManagerBuildingDenied, managerBuildingIdFilter, managerUnitIdsOutsidePm } from "@/utils/manager-scope";
 import {
@@ -380,11 +382,14 @@ export const listUnitAssignments = async (req: Request, res: Response) => {
         : {}),
     };
 
-    const [units, totalItems] = await Promise.all([
+    const [fetched, totalItems] = await Promise.all([
       prisma.unit.findMany({
         where,
-        skip,
-        take: limit,
+        // Ticket 68: this sort crosses Unit's OPTIONAL building, and PostgreSQL's LEFT JOIN NULL
+        // sorts opposite to MongoDB's missing relation on both directions (measured; Prisma has
+        // no `nulls` for a relation's field - measurement arm P3). On PostgreSQL the page is
+        // cut AFTER the repartition below; the MongoDB arm pages in the query, exactly as before.
+        ...(usePostgres ? {} : { skip, take: limit }),
         orderBy: [{ building: { name: "asc" } }, { unitNumber: "asc" }],
         select: {
           id: true,
@@ -445,6 +450,10 @@ export const listUnitAssignments = async (req: Request, res: Response) => {
       }),
       prisma.unit.count({ where }),
     ]);
+    // Ticket 68: building-less Units move, as one stable block, to where MongoDB sorts them.
+    const units = usePostgres
+      ? mongoMissingRelationOrder(fetched, (u) => u.buildingId === null, "asc").slice(skip, skip + limit)
+      : fetched;
 
     await reconcileOwnershipOccupancy({
       companyId,

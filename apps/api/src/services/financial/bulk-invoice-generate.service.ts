@@ -288,6 +288,15 @@ export async function getBulkInvoicePreview(
     },
     orderBy: [{ unit: { building: { name: "asc" } } }, { unit: { unitNumber: "asc" } }],
   });
+  // Ticket 68: this orderBy crosses Unit's OPTIONAL building, where PostgreSQL's LEFT JOIN NULL
+  // sorts opposite to MongoDB's missing relation (measured both directions; Prisma has no `nulls`
+  // for a relation's field - measurement arm P3). UNLIKE the ticket's other three sites, the
+  // response order here is NOT the database's: `selectedLeases` below re-sorts in memory, with
+  // ADR-028's building-less Units placed explicitly, identically on both arms. The database order
+  // reaches the output only through `leaseByUnit`'s first-wins tie - and leases OF ONE UNIT share
+  // every key of this orderBy, so their relative order is a tie on BOTH engines (ticket 58's
+  // class, not this one). No repartition is needed at this site; the sweep lists it as covered
+  // by this comment's reasoning, and the measurement's M3 lease arm pins the engine behaviour.
 
   // One row per unit: prefer ACTIVE over PENDING, then latest startDate.
   const leaseByUnit = new Map<string, (typeof leases)[number]>();

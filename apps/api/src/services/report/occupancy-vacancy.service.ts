@@ -10,6 +10,8 @@ import {
 import type { ReportScope } from "./types";
 import { readRentalProfiles, rentalValuesFor } from "@/areas/pm/rental-profile/rental-profile.service";
 import { unitIdsOutsidePm } from "@/areas/pm/pm-unit-scope";
+import { usePostgres } from "@/lib/db-provider";
+import { mongoMissingRelationOrder } from "@/lib/missing-relation-sort";
 
 export type OccupancyVacancyRow = {
   id: string;
@@ -50,7 +52,7 @@ export async function getOccupancyVacancyReport(
     ...(outsidePm.length ? { id: { notIn: outsidePm } } : {}),
   };
 
-  const units = await prisma.unit.findMany({
+  const fetched = await prisma.unit.findMany({
     where: unitWhere,
     include: {
       building: { select: { name: true } },
@@ -72,6 +74,14 @@ export async function getOccupancyVacancyReport(
     },
     orderBy: [{ building: { name: "asc" } }, { unitNumber: "asc" }],
   });
+  // Ticket 68: this sort crosses Unit's OPTIONAL building, and PostgreSQL's LEFT JOIN NULL sorts
+  // opposite to MongoDB's missing relation on both directions (measured; Prisma has no `nulls`
+  // for a relation's field - measurement arm P3). The report's rows are the database's order, so
+  // on PostgreSQL the building-less Units move, as one stable block, to where MongoDB sorts them.
+  // The MongoDB arm is untouched.
+  const units = usePostgres
+    ? mongoMissingRelationOrder(fetched, (u) => u.buildingId === null, "asc")
+    : fetched;
 
   const counts: Record<Occupancy, number> = {
     RENTED: 0,
