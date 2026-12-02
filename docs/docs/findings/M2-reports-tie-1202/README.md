@@ -91,8 +91,9 @@ nothing here touches them and COVERED subtracts them.
 
 ## The gate
 
-Quoted from `node scripts/coverage-across-refs.mjs` run from this worktree at `865d051d` (the
-reports-manager pass-b commit; output committed as `coverage-gate.txt`, gate exit 0):
+Quoted from `node scripts/coverage-across-refs.mjs` run from this worktree at `79c1dfc1` (the
+pass-c/pass-d evidence commit; output committed as `coverage-gate.txt`, gate exit 0 - the first
+round's run at `865d051d` gave the same number):
 
 > COVERED (identical + owner-ruled - held):      427  <- the coverage number
 

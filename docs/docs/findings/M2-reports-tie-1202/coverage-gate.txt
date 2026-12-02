@@ -1,18 +1,18 @@
 ref                                      reports verdicts   routes PASS-routes
-rerun/reports-tie-rules                    199    FAIL/PASS    452       452
+origin/rerun/reports-tie-rules             199    FAIL/PASS    452       452
 origin                                     190    FAIL/PASS    452       429
 origin/fix/67-claims-gate                  164    FAIL/PASS    429       429
 origin/m2-auth-audit                       118    FAIL/PASS    429       429
 origin/main                                190    FAIL/PASS    452       429
 origin/plant/67-red-proof                  164    FAIL/PASS    429       429
 origin/port/inline-isset                   125    FAIL/PASS    429       429
+origin/port/missing-relation-sorts         198    FAIL/PASS    452       429
 origin/port/nov26-lane-harnesses           161    FAIL/PASS    429       429
 origin/port/null-ordering                  155    FAIL/PASS    429       429
 origin/port/objectid-regex-sweep           125    FAIL/PASS    429       429
 origin/port/tied-order-determinism         136    FAIL/PASS    429       429
 origin/rerun/port66-followup               190    FAIL/PASS    452       429
 origin/rerun/repaired-wave                 152    FAIL/PASS    429       429
-port/missing-relation-sorts                194    FAIL/PASS    452       429
 origin/port/enum-code-unit-order           118    FAIL/PASS    418       418
 origin/m2-maintenance-suppliers            107    FAIL/PASS    413       413
 origin/port/ticket-46-ruled-routes         105    FAIL/PASS    402       402
@@ -49,20 +49,20 @@ origin/m2-financial-admin-retake-0818        2    FAIL          28         0
 origin/m2-financial-manager-retake-0818      2    FAIL          28         0
 
 incremental contribution, lanes in PASS-route order:
-  +452 new  (452 in lane)  rerun/reports-tie-rules
+  +452 new  (452 in lane)  origin/rerun/reports-tie-rules
   +  0 new  (429 in lane)  origin
   +  0 new  (429 in lane)  origin/fix/67-claims-gate
   +  0 new  (429 in lane)  origin/m2-auth-audit
   +  0 new  (429 in lane)  origin/main
   +  0 new  (429 in lane)  origin/plant/67-red-proof
   +  0 new  (429 in lane)  origin/port/inline-isset
+  +  0 new  (429 in lane)  origin/port/missing-relation-sorts
   +  0 new  (429 in lane)  origin/port/nov26-lane-harnesses
   +  0 new  (429 in lane)  origin/port/null-ordering
   +  0 new  (429 in lane)  origin/port/objectid-regex-sweep
   +  0 new  (429 in lane)  origin/port/tied-order-determinism
   +  0 new  (429 in lane)  origin/rerun/port66-followup
   +  0 new  (429 in lane)  origin/rerun/repaired-wave
-  +  0 new  (429 in lane)  port/missing-relation-sorts
   +  0 new  (418 in lane)  origin/port/enum-code-unit-order
   +  0 new  (413 in lane)  origin/m2-maintenance-suppliers
   +  0 new  (402 in lane)  origin/port/ticket-46-ruled-routes
