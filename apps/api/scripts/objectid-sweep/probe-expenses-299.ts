@@ -26,6 +26,7 @@ import type { Request, Response } from "express";
 import prisma from "@/lib/prisma";
 import { usePostgres } from "@/lib/db-provider";
 import { getExpensesBreakdown } from "@/controller/admin/accounting/AccountingController";
+import { registerBooksModulePorts } from "@/routes/books-module-ports";
 
 const FROM = "2026-08-01";
 const TO = "2026-11-30";
@@ -58,6 +59,7 @@ async function call(companyId: string, query: Record<string, string>): Promise<A
 }
 
 async function main() {
+  registerBooksModulePorts(); // as src/index.ts does at boot: the report reads the pm subledger through it
   const argv = process.argv.slice(2);
   const expect = argv[argv.indexOf("--expect") + 1];
   if (!usePostgres || (expect !== "broken" && expect !== "fixed")) {

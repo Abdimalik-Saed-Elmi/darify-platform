@@ -1,0 +1,757 @@
+{
+  "ticket": 54,
+  "ref": "58f4433f79ae0814acff7a346a1f202c2f6b62f1",
+  "dirtyTree": false,
+  "dirtyPaths": [],
+  "scope": "git ls-files (tracked + untracked, not ignored) under apps/ and packages/, code files only",
+  "filesScanned": 2397,
+  "searches": {
+    "S1": {
+      "files": 30,
+      "matches": 34,
+      "perFile": {
+        "apps/api/scripts/golden-master/canonical.ts": 2,
+        "apps/api/scripts/m2/fixture-lane.ts": 1,
+        "apps/api/src/areas/assoc/building-attachment.guard.test.ts": 1,
+        "apps/api/src/areas/assoc/levy-payment.controller.ts": 1,
+        "apps/api/src/areas/assoc/unit-handover-target.ts": 1,
+        "apps/api/src/areas/core/building-owner.validation.ts": 1,
+        "apps/api/src/areas/core/person-company-self.test.ts": 1,
+        "apps/api/src/areas/platform/entitlements/entitlement.controller.ts": 1,
+        "apps/api/src/areas/platform/owner-login/owner-login.controller.ts": 1,
+        "apps/api/src/areas/pm/building-attachment.validation.ts": 1,
+        "apps/api/src/areas/pm/reservation/reservation-link.service.test.ts": 1,
+        "apps/api/src/areas/pm/reservation/reservation-link.service.ts": 1,
+        "apps/api/src/areas/pm/reservation/reservation.service.ts": 1,
+        "apps/api/src/areas/sales/deal.service.ts": 1,
+        "apps/api/src/areas/sales/sales.validation.ts": 1,
+        "apps/api/src/areas/sales/unit-handover-source.ts": 1,
+        "apps/api/src/areas/utility/bill-index.mongo.test.ts": 1,
+        "apps/api/src/controller/admin/accounting/AccountingController.ts": 1,
+        "apps/api/src/controller/admin/association/AssociationStatementController.ts": 1,
+        "apps/api/src/controller/admin/building/BuildingBusinessesController.ts": 1,
+        "apps/api/src/controller/admin/building/BuildingController.ts": 1,
+        "apps/api/src/controller/admin/lease/reservation-link-route.test.ts": 1,
+        "apps/api/src/lib/counter-floor-survey.ts": 1,
+        "apps/api/src/lib/process-fault.ts": 1,
+        "apps/api/src/utils/record-id.test.ts": 2,
+        "apps/api/src/utils/record-id.ts": 3,
+        "apps/api/src/validation/admin/association/AssociationValidation.ts": 1,
+        "apps/api/src/validation/admin/association/BuildingAttachmentValidation.ts": 1,
+        "apps/api/src/validation/admin/financial/OwnerInvoiceValidation.ts": 1,
+        "apps/web/harness/dom-snapshot.mjs": 1
+      }
+    },
+    "S2": {
+      "files": 0,
+      "matches": 0,
+      "perFile": {}
+    },
+    "S2all": {
+      "files": 37,
+      "matches": 64,
+      "perFile": {
+        "apps/api/scripts/ab-comparator/expected-differences-judge.ts": 1,
+        "apps/api/scripts/golden-master/canonical.ts": 1,
+        "apps/api/scripts/m2/declare-differences.mjs": 1,
+        "apps/api/scripts/postgres-boot/assert-postgres-client.js": 1,
+        "apps/api/src/architecture/architecture-negative.test.ts": 2,
+        "apps/api/src/architecture/brief11-s5-kernel.test.ts": 1,
+        "apps/api/src/architecture/brief17-p21-slice7.test.ts": 1,
+        "apps/api/src/architecture/brief9-gu-kernel.test.ts": 1,
+        "apps/api/src/architecture/code-area-map.ts": 1,
+        "apps/api/src/architecture/money-writers.ts": 2,
+        "apps/api/src/architecture/prisma-schema.ts": 1,
+        "apps/api/src/architecture/unmapped-files.test.ts": 1,
+        "apps/api/src/areas/assoc/assoc-single-writer.test.ts": 4,
+        "apps/api/src/areas/assoc/b11-r7.test.ts": 2,
+        "apps/api/src/areas/assoc/building-attachment-single-writer.test.ts": 3,
+        "apps/api/src/areas/core/ownership-single-writer.test.ts": 2,
+        "apps/api/src/areas/pm/building-attachment-single-writer.test.ts": 3,
+        "apps/api/src/areas/pm/building-owner-single-writer.test.ts": 3,
+        "apps/api/src/areas/sales/building-attachment-single-writer.test.ts": 3,
+        "apps/api/src/areas/sales/deal-papers-private.test.ts": 2,
+        "apps/api/src/lib/counter-floor-survey.mongo.test.ts": 4,
+        "apps/api/src/lib/digitalocean-spaces.private.test.ts": 1,
+        "apps/api/src/lib/process-fault.ts": 2,
+        "apps/api/src/routes/admin/module-switch-proof.test.ts": 1,
+        "apps/api/src/routes/admin/sales/unit-two-roles.test.ts": 1,
+        "apps/api/src/services/books/books.service.known-bugs.test.ts": 1,
+        "apps/api/src/services/integration/email-template.service.ts": 2,
+        "apps/api/src/utils/record-id.test.ts": 2,
+        "apps/api/src/utils/record-id.ts": 1,
+        "apps/api/src/utils/tenant-identity-files.ts": 1,
+        "apps/web/app/dashboard/admin/financial/_components/ReceiptSendDialog.tsx": 2,
+        "apps/web/app/dashboard/admin/financial/_components/ReminderDialog.tsx": 2,
+        "apps/web/app/dashboard/admin/settings/email-templates/_components/EmailTemplatesPage.tsx": 2,
+        "apps/web/app/dashboard/global/(pages)/settings/email-templates/_components/EmailTemplatesPage.tsx": 2,
+        "apps/web/harness/dom-snapshot.mjs": 1,
+        "apps/web/harness/plant.mjs": 1,
+        "apps/web/lib/association-levy-documents.test.tsx": 2
+      }
+    },
+    "S3": {
+      "files": 30,
+      "matches": 35,
+      "perFile": {
+        "apps/api/scripts/golden-master/canonical.ts": 2,
+        "apps/api/scripts/m2/fixture-lane.ts": 1,
+        "apps/api/src/areas/assoc/building-attachment.guard.test.ts": 1,
+        "apps/api/src/areas/assoc/levy-payment.controller.ts": 1,
+        "apps/api/src/areas/assoc/unit-handover-target.ts": 1,
+        "apps/api/src/areas/core/building-owner.validation.ts": 1,
+        "apps/api/src/areas/core/person-company-self.test.ts": 1,
+        "apps/api/src/areas/platform/entitlements/entitlement.controller.ts": 1,
+        "apps/api/src/areas/platform/owner-login/owner-login.controller.ts": 1,
+        "apps/api/src/areas/pm/building-attachment.validation.ts": 1,
+        "apps/api/src/areas/pm/reservation/reservation-link.service.test.ts": 1,
+        "apps/api/src/areas/pm/reservation/reservation-link.service.ts": 1,
+        "apps/api/src/areas/pm/reservation/reservation.service.ts": 1,
+        "apps/api/src/areas/sales/deal.service.ts": 1,
+        "apps/api/src/areas/sales/sales.validation.ts": 1,
+        "apps/api/src/areas/sales/unit-handover-source.ts": 1,
+        "apps/api/src/areas/utility/bill-index.mongo.test.ts": 1,
+        "apps/api/src/controller/admin/accounting/AccountingController.ts": 1,
+        "apps/api/src/controller/admin/association/AssociationStatementController.ts": 1,
+        "apps/api/src/controller/admin/building/BuildingBusinessesController.ts": 1,
+        "apps/api/src/controller/admin/building/BuildingController.ts": 1,
+        "apps/api/src/controller/admin/lease/reservation-link-route.test.ts": 1,
+        "apps/api/src/lib/counter-floor-survey.ts": 1,
+        "apps/api/src/lib/process-fault.ts": 1,
+        "apps/api/src/utils/record-id.test.ts": 2,
+        "apps/api/src/utils/record-id.ts": 4,
+        "apps/api/src/validation/admin/association/AssociationValidation.ts": 1,
+        "apps/api/src/validation/admin/association/BuildingAttachmentValidation.ts": 1,
+        "apps/api/src/validation/admin/financial/OwnerInvoiceValidation.ts": 1,
+        "apps/web/harness/dom-snapshot.mjs": 1
+      }
+    },
+    "S4": {
+      "files": 44,
+      "matches": 55,
+      "perFile": {
+        "apps/api/scripts/golden-master/canonical.ts": 2,
+        "apps/api/scripts/golden-master/expected-differences-judge.test.ts": 1,
+        "apps/api/scripts/m2/fixture-lane.ts": 1,
+        "apps/api/src/areas/assoc/building-attachment.guard.test.ts": 1,
+        "apps/api/src/areas/assoc/levy-payment.controller.ts": 1,
+        "apps/api/src/areas/assoc/unit-handover-target.ts": 1,
+        "apps/api/src/areas/core/building-owner.validation.ts": 1,
+        "apps/api/src/areas/core/person-company-self.test.ts": 1,
+        "apps/api/src/areas/platform/company-colours.ts": 1,
+        "apps/api/src/areas/platform/entitlements/entitlement.controller.ts": 1,
+        "apps/api/src/areas/platform/onboarding/user-invitation.service.test.ts": 1,
+        "apps/api/src/areas/platform/owner-login/owner-login.controller.ts": 1,
+        "apps/api/src/areas/pm/building-attachment.validation.ts": 1,
+        "apps/api/src/areas/pm/reservation/reservation-link.service.mongo.test.ts": 2,
+        "apps/api/src/areas/pm/reservation/reservation-link.service.test.ts": 4,
+        "apps/api/src/areas/pm/reservation/reservation-link.service.ts": 2,
+        "apps/api/src/areas/pm/reservation/reservation.service.ts": 1,
+        "apps/api/src/areas/sales/deal.service.ts": 1,
+        "apps/api/src/areas/sales/sales.validation.ts": 1,
+        "apps/api/src/areas/sales/unit-handover-source.ts": 1,
+        "apps/api/src/areas/utility/bill-index.mongo.test.ts": 1,
+        "apps/api/src/controller/admin/accounting/AccountingController.ts": 1,
+        "apps/api/src/controller/admin/association/AssociationStatementController.ts": 1,
+        "apps/api/src/controller/admin/building/BuildingBusinessesController.ts": 1,
+        "apps/api/src/controller/admin/building/BuildingController.ts": 1,
+        "apps/api/src/controller/admin/lease/reservation-link-log.test.ts": 1,
+        "apps/api/src/controller/admin/lease/reservation-link-route.test.ts": 2,
+        "apps/api/src/controller/auth/InvitationController.ts": 1,
+        "apps/api/src/lib/counter-floor-survey.ts": 1,
+        "apps/api/src/lib/process-fault.ts": 2,
+        "apps/api/src/services/books/books.service.known-bugs.test.ts": 1,
+        "apps/api/src/utils/record-id.test.ts": 2,
+        "apps/api/src/utils/record-id.ts": 3,
+        "apps/api/src/validation/admin/association/AssociationValidation.ts": 1,
+        "apps/api/src/validation/admin/association/BuildingAttachmentValidation.ts": 1,
+        "apps/api/src/validation/admin/financial/OwnerInvoiceValidation.ts": 1,
+        "apps/web/app/dashboard/admin/settings/pdf/_components/PdfSettingsPage.tsx": 1,
+        "apps/web/app/dashboard/utility/settings/pdf/_components/PdfSettingsPage.tsx": 1,
+        "apps/web/components/pdf-html/PdfBrandingEditorColumn.tsx": 1,
+        "apps/web/components/pdf-html/shared/helpers.ts": 1,
+        "apps/web/harness/dom-snapshot.mjs": 1,
+        "apps/web/lib/company-colours.test.ts": 1,
+        "apps/web/lib/company-colours.ts": 1,
+        "apps/web/lib/company-theme-foreground.test.ts": 1
+      }
+    },
+    "S5": {
+      "files": 29,
+      "matches": 30,
+      "perFile": {
+        "apps/api/scripts/golden-master/canonical.ts": 2,
+        "apps/api/scripts/m2/fixture-lane.ts": 1,
+        "apps/api/src/areas/assoc/building-attachment.guard.test.ts": 1,
+        "apps/api/src/areas/assoc/levy-payment.controller.ts": 1,
+        "apps/api/src/areas/assoc/unit-handover-target.ts": 1,
+        "apps/api/src/areas/core/building-owner.validation.ts": 1,
+        "apps/api/src/areas/core/person-company-self.test.ts": 1,
+        "apps/api/src/areas/platform/entitlements/entitlement.controller.ts": 1,
+        "apps/api/src/areas/platform/owner-login/owner-login.controller.ts": 1,
+        "apps/api/src/areas/pm/reservation/reservation-link.service.test.ts": 1,
+        "apps/api/src/areas/pm/reservation/reservation-link.service.ts": 1,
+        "apps/api/src/areas/pm/reservation/reservation.service.ts": 1,
+        "apps/api/src/areas/sales/deal.service.ts": 1,
+        "apps/api/src/areas/sales/sales.validation.ts": 1,
+        "apps/api/src/areas/sales/unit-handover-source.ts": 1,
+        "apps/api/src/areas/utility/bill-index.mongo.test.ts": 1,
+        "apps/api/src/controller/admin/accounting/AccountingController.ts": 1,
+        "apps/api/src/controller/admin/association/AssociationStatementController.ts": 1,
+        "apps/api/src/controller/admin/building/BuildingBusinessesController.ts": 1,
+        "apps/api/src/controller/admin/building/BuildingController.ts": 1,
+        "apps/api/src/controller/admin/lease/reservation-link-route.test.ts": 1,
+        "apps/api/src/lib/counter-floor-survey.ts": 1,
+        "apps/api/src/lib/process-fault.ts": 1,
+        "apps/api/src/utils/record-id.test.ts": 1,
+        "apps/api/src/utils/record-id.ts": 1,
+        "apps/api/src/validation/admin/association/AssociationValidation.ts": 1,
+        "apps/api/src/validation/admin/association/BuildingAttachmentValidation.ts": 1,
+        "apps/api/src/validation/admin/financial/OwnerInvoiceValidation.ts": 1,
+        "apps/web/harness/dom-snapshot.mjs": 1
+      }
+    }
+  },
+  "sites": [
+    {
+      "file": "apps/api/scripts/golden-master/canonical.ts",
+      "line": 30,
+      "text": "const OBJECT_ID = /^[0-9a-f]{24}$/;",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/^[0-9a-f]{24}$/",
+        "acceptsUpper": false,
+        "anchored": true
+      },
+      "class": "verdict:harness-mask"
+    },
+    {
+      "file": "apps/api/scripts/golden-master/canonical.ts",
+      "line": 31,
+      "text": "const OBJECT_ID_IN_TEXT = /\\b[0-9a-f]{24}\\b/g;",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/\\b[0-9a-f]{24}\\b/g",
+        "acceptsUpper": false,
+        "anchored": true
+      },
+      "class": "verdict:harness-mask"
+    },
+    {
+      "file": "apps/api/scripts/m2/fixture-lane.ts",
+      "line": 347,
+      "text": "v.replace(/[a-f0-9]{24}/gi, (hex) => {",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/[a-f0-9]{24}/gi",
+        "acceptsUpper": true,
+        "anchored": false
+      },
+      "class": "verdict:harness-fixture-translation"
+    },
+    {
+      "file": "apps/api/src/areas/assoc/building-attachment.guard.test.ts",
+      "line": 97,
+      "text": "expect(done.associationId).toMatch(/^[0-9a-f]{24}$/);",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/^[0-9a-f]{24}$/",
+        "acceptsUpper": false,
+        "anchored": true
+      },
+      "class": "verdict:test-assertion-fakeprisma"
+    },
+    {
+      "file": "apps/api/src/areas/assoc/levy-payment.controller.ts",
+      "line": 26,
+      "text": "const objectId = z.string().regex(recordIdPattern(/^[a-f0-9]{24}$/i), \"Not an id\");",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/^[a-f0-9]{24}$/i",
+        "acceptsUpper": true,
+        "anchored": true
+      },
+      "class": "wrapped"
+    },
+    {
+      "file": "apps/api/src/areas/assoc/unit-handover-target.ts",
+      "line": 28,
+      "text": "const OBJECT_ID = recordIdPattern(/^[0-9a-f]{24}$/i);",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/^[0-9a-f]{24}$/i",
+        "acceptsUpper": true,
+        "anchored": true
+      },
+      "class": "wrapped"
+    },
+    {
+      "file": "apps/api/src/areas/core/building-owner.validation.ts",
+      "line": 24,
+      "text": "const OBJECT_ID = recordIdPattern(/^[a-f0-9]{24}$/i);",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/^[a-f0-9]{24}$/i",
+        "acceptsUpper": true,
+        "anchored": true
+      },
+      "class": "wrapped"
+    },
+    {
+      "file": "apps/api/src/areas/core/person-company-self.test.ts",
+      "line": 60,
+      "text": "expect(id).toMatch(/^[0-9a-f]{24}$/);",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/^[0-9a-f]{24}$/",
+        "acceptsUpper": false,
+        "anchored": true
+      },
+      "class": "verdict:test-assertion-fakeprisma"
+    },
+    {
+      "file": "apps/api/src/areas/platform/entitlements/entitlement.controller.ts",
+      "line": 21,
+      "text": "const objectId = z.string().regex(recordIdPattern(/^[0-9a-f]{24}$/i), \"must be an id\");",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/^[0-9a-f]{24}$/i",
+        "acceptsUpper": true,
+        "anchored": true
+      },
+      "class": "wrapped"
+    },
+    {
+      "file": "apps/api/src/areas/platform/owner-login/owner-login.controller.ts",
+      "line": 19,
+      "text": "const objectId = z.string().regex(recordIdPattern(/^[0-9a-f]{24}$/i), \"must be an id\");",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/^[0-9a-f]{24}$/i",
+        "acceptsUpper": true,
+        "anchored": true
+      },
+      "class": "wrapped"
+    },
+    {
+      "file": "apps/api/src/areas/pm/building-attachment.validation.ts",
+      "line": 15,
+      "text": "* this is exactly the `/^[a-f0-9]{24}$/i` it replaces; on PostgreSQL it is the cuid() shape, so a real",
+      "searches": [
+        "S1",
+        "S3"
+      ],
+      "class": "verdict:comment"
+    },
+    {
+      "file": "apps/api/src/areas/pm/reservation/reservation-link.service.test.ts",
+      "line": 574,
+      "text": "expect(text).not.toMatch(/[0-9a-f]{24}/);",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/[0-9a-f]{24}/",
+        "acceptsUpper": false,
+        "anchored": false
+      },
+      "class": "verdict:test-assertion-leak-check"
+    },
+    {
+      "file": "apps/api/src/areas/pm/reservation/reservation-link.service.ts",
+      "line": 155,
+      "text": "const OBJECT_ID = recordIdPattern(/^[0-9a-f]{24}$/i);",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/^[0-9a-f]{24}$/i",
+        "acceptsUpper": true,
+        "anchored": true
+      },
+      "class": "wrapped"
+    },
+    {
+      "file": "apps/api/src/areas/pm/reservation/reservation.service.ts",
+      "line": 101,
+      "text": "const OBJECT_ID = recordIdPattern(/^[0-9a-f]{24}$/i);",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/^[0-9a-f]{24}$/i",
+        "acceptsUpper": true,
+        "anchored": true
+      },
+      "class": "wrapped"
+    },
+    {
+      "file": "apps/api/src/areas/sales/deal.service.ts",
+      "line": 70,
+      "text": "const OBJECT_ID = recordIdPattern(/^[0-9a-f]{24}$/i);",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/^[0-9a-f]{24}$/i",
+        "acceptsUpper": true,
+        "anchored": true
+      },
+      "class": "wrapped"
+    },
+    {
+      "file": "apps/api/src/areas/sales/sales.validation.ts",
+      "line": 52,
+      "text": "const objectId = z.string().trim().regex(recordIdPattern(/^[0-9a-fA-F]{24}$/), \"Not a valid id\");",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/^[0-9a-fA-F]{24}$/",
+        "acceptsUpper": true,
+        "anchored": true
+      },
+      "class": "wrapped"
+    },
+    {
+      "file": "apps/api/src/areas/sales/unit-handover-source.ts",
+      "line": 16,
+      "text": "const OBJECT_ID = recordIdPattern(/^[0-9a-f]{24}$/i);",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/^[0-9a-f]{24}$/i",
+        "acceptsUpper": true,
+        "anchored": true
+      },
+      "class": "wrapped"
+    },
+    {
+      "file": "apps/api/src/areas/utility/bill-index.mongo.test.ts",
+      "line": 208,
+      "text": "expect(dupes[0].unitId, \"a real 24-character id, not [object Object]\").toMatch(/^[0-9a-f]{24}$/);",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/^[0-9a-f]{24}$/",
+        "acceptsUpper": false,
+        "anchored": true
+      },
+      "class": "verdict:test-assertion-mongo-only"
+    },
+    {
+      "file": "apps/api/src/controller/admin/accounting/AccountingController.ts",
+      "line": 52,
+      "text": "const BUILDING_ID_PATTERN = recordIdPattern(/^[a-f0-9]{24}$/i);",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/^[a-f0-9]{24}$/i",
+        "acceptsUpper": true,
+        "anchored": true
+      },
+      "class": "wrapped"
+    },
+    {
+      "file": "apps/api/src/controller/admin/association/AssociationStatementController.ts",
+      "line": 20,
+      "text": "const objectId = recordIdPattern(/^[a-f0-9]{24}$/i);",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/^[a-f0-9]{24}$/i",
+        "acceptsUpper": true,
+        "anchored": true
+      },
+      "class": "wrapped"
+    },
+    {
+      "file": "apps/api/src/controller/admin/building/BuildingBusinessesController.ts",
+      "line": 19,
+      "text": "const OBJECT_ID = recordIdPattern(/^[a-f0-9]{24}$/i);",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/^[a-f0-9]{24}$/i",
+        "acceptsUpper": true,
+        "anchored": true
+      },
+      "class": "wrapped"
+    },
+    {
+      "file": "apps/api/src/controller/admin/building/BuildingController.ts",
+      "line": 191,
+      "text": "const OBJECT_ID = recordIdPattern(/^[a-f0-9]{24}$/i);",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/^[a-f0-9]{24}$/i",
+        "acceptsUpper": true,
+        "anchored": true
+      },
+      "class": "wrapped"
+    },
+    {
+      "file": "apps/api/src/controller/admin/lease/reservation-link-route.test.ts",
+      "line": 390,
+      "text": "expect(text).not.toMatch(/[0-9a-f]{24}/);",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/[0-9a-f]{24}/",
+        "acceptsUpper": false,
+        "anchored": false
+      },
+      "class": "verdict:test-assertion-leak-check"
+    },
+    {
+      "file": "apps/api/src/lib/counter-floor-survey.ts",
+      "line": 164,
+      "text": "const OBJECT_ID = /^[0-9a-f]{24}$/;",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/^[0-9a-f]{24}$/",
+        "acceptsUpper": false,
+        "anchored": true
+      },
+      "class": "verdict:mongo-driver-tool"
+    },
+    {
+      "file": "apps/api/src/lib/process-fault.ts",
+      "line": 301,
+      "text": ".replace(/[0-9a-f]{24}/gi, \"<id>\")",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/[0-9a-f]{24}/gi",
+        "acceptsUpper": true,
+        "anchored": false
+      },
+      "class": "verdict:log-normalisation"
+    },
+    {
+      "file": "apps/api/src/utils/record-id.test.ts",
+      "line": 28,
+      "text": "expect(RECORD_ID_PATTERN.source).toBe(\"^[0-9a-f]{24}$\");",
+      "searches": [
+        "S1",
+        "S3"
+      ],
+      "class": "verdict:pin-test"
+    },
+    {
+      "file": "apps/api/src/utils/record-id.test.ts",
+      "line": 81,
+      "text": "const notObjectIds = [/.*/, /^.*$/, /^[0-9a-f]+$/i, /[0-9a-f]{24}/i, /^[0-9a-z]{24}$/i, /^[0-9a-f]{23,25}$/i, /^\\w{24}$/];",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/[0-9a-f]{24}/i",
+        "acceptsUpper": true,
+        "anchored": false
+      },
+      "class": "verdict:pin-test"
+    },
+    {
+      "file": "apps/api/src/utils/record-id.ts",
+      "line": 4,
+      "text": "* A hand-written `/^[0-9a-f]{24}$/i` is a MongoDB ObjectId, and ADR-055 translated `@db.ObjectId` to",
+      "searches": [
+        "S1",
+        "S3"
+      ],
+      "class": "kernel"
+    },
+    {
+      "file": "apps/api/src/utils/record-id.ts",
+      "line": 17,
+      "text": "const MONGO_OBJECT_ID = /^[0-9a-f]{24}$/i;",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/^[0-9a-f]{24}$/i",
+        "acceptsUpper": true,
+        "anchored": true
+      },
+      "class": "kernel"
+    },
+    {
+      "file": "apps/api/src/utils/record-id.ts",
+      "line": 18,
+      "text": "const POSTGRES_CUID = /^c[a-z0-9]{24}$/;",
+      "searches": [
+        "S3"
+      ],
+      "class": "kernel"
+    },
+    {
+      "file": "apps/api/src/utils/record-id.ts",
+      "line": 27,
+      "text": "* ways - `/^[a-f0-9]{24}$/i`, `/^[0-9a-fA-F]{24}$/`, `/^[a-f\\d]{24}$/i` - so on MongoDB this hands",
+      "searches": [
+        "S1",
+        "S3"
+      ],
+      "class": "kernel"
+    },
+    {
+      "file": "apps/api/src/validation/admin/association/AssociationValidation.ts",
+      "line": 20,
+      "text": "const objectId = (label: string) => z.string().trim().regex(recordIdPattern(/^[a-f0-9]{24}$/i), `${label} must be a valid id`);",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/^[a-f0-9]{24}$/i",
+        "acceptsUpper": true,
+        "anchored": true
+      },
+      "class": "wrapped"
+    },
+    {
+      "file": "apps/api/src/validation/admin/association/BuildingAttachmentValidation.ts",
+      "line": 11,
+      "text": "const objectId = (label: string) => z.string().trim().regex(recordIdPattern(/^[a-f0-9]{24}$/i), `${label} must be a valid id`);",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/^[a-f0-9]{24}$/i",
+        "acceptsUpper": true,
+        "anchored": true
+      },
+      "class": "wrapped"
+    },
+    {
+      "file": "apps/api/src/validation/admin/financial/OwnerInvoiceValidation.ts",
+      "line": 10,
+      "text": "const objectId = z.string().trim().regex(recordIdPattern(/^[a-f\\d]{24}$/i), \"Invalid id\");",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/^[a-f\\d]{24}$/i",
+        "acceptsUpper": true,
+        "anchored": true
+      },
+      "class": "wrapped"
+    },
+    {
+      "file": "apps/web/harness/dom-snapshot.mjs",
+      "line": 454,
+      "text": "s = s.replace(/\\b[0-9a-f]{24}\\b/g, (m) => {",
+      "searches": [
+        "S1",
+        "S3",
+        "S5"
+      ],
+      "behaviour": {
+        "pattern": "/\\b[0-9a-f]{24}\\b/g",
+        "acceptsUpper": false,
+        "anchored": true
+      },
+      "class": "verdict:harness-mask"
+    }
+  ],
+  "counts": {
+    "sites": 35,
+    "wrapped": 17,
+    "kernel": 4,
+    "verdict": 14,
+    "unclassified": 0,
+    "staleVerdicts": 0
+  },
+  "unclassified": [],
+  "staleVerdicts": [],
+  "verdict": "PASS"
+}

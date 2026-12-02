@@ -1,0 +1,113 @@
+{
+  "ticket": 54,
+  "ref": "58f4433f79ae0814acff7a346a1f202c2f6b62f1",
+  "verdict": "PROVED",
+  "results": [
+    {
+      "step": "baseline",
+      "cwd": "C:/dev/m2-oid-wt",
+      "exit": 0,
+      "verdict": "PASS",
+      "problems": []
+    },
+    {
+      "step": "baseline",
+      "cwd": "C:\\dev\\m2-oid-wt\\apps\\api",
+      "exit": 0,
+      "verdict": "PASS",
+      "problems": []
+    },
+    {
+      "step": "planted A-regexp-ctor-unseen-spelling",
+      "file": "apps/api/src/areas/core/t54-plant-a-unseen.ts",
+      "cwd": "C:/dev/m2-oid-wt",
+      "exit": 1,
+      "verdict": "FAIL",
+      "perSearch": {
+        "S1": 0,
+        "S2": 1,
+        "S2all": 1,
+        "S3": 1,
+        "S4": 1,
+        "S5": 1
+      },
+      "problems": []
+    },
+    {
+      "step": "planted A-regexp-ctor-unseen-spelling",
+      "file": "apps/api/src/areas/core/t54-plant-a-unseen.ts",
+      "cwd": "C:\\dev\\m2-oid-wt\\apps\\api",
+      "exit": 1,
+      "verdict": "FAIL",
+      "perSearch": {
+        "S1": 0,
+        "S2": 1,
+        "S2all": 1,
+        "S3": 1,
+        "S4": 1,
+        "S5": 1
+      },
+      "problems": []
+    },
+    {
+      "step": "reverted A-regexp-ctor-unseen-spelling",
+      "cwd": "C:/dev/m2-oid-wt",
+      "exit": 0,
+      "verdict": "PASS",
+      "problems": []
+    },
+    {
+      "step": "reverted A-regexp-ctor-unseen-spelling",
+      "cwd": "C:\\dev\\m2-oid-wt\\apps\\api",
+      "exit": 0,
+      "verdict": "PASS",
+      "problems": []
+    },
+    {
+      "step": "planted B-no-quantifier-24",
+      "file": "apps/api/src/controller/t54-plant-b-split.ts",
+      "cwd": "C:/dev/m2-oid-wt",
+      "exit": 1,
+      "verdict": "FAIL",
+      "perSearch": {
+        "S1": 0,
+        "S2": 0,
+        "S2all": 0,
+        "S3": 0,
+        "S4": 1,
+        "S5": 1
+      },
+      "problems": []
+    },
+    {
+      "step": "planted B-no-quantifier-24",
+      "file": "apps/api/src/controller/t54-plant-b-split.ts",
+      "cwd": "C:\\dev\\m2-oid-wt\\apps\\api",
+      "exit": 1,
+      "verdict": "FAIL",
+      "perSearch": {
+        "S1": 0,
+        "S2": 0,
+        "S2all": 0,
+        "S3": 0,
+        "S4": 1,
+        "S5": 1
+      },
+      "problems": []
+    },
+    {
+      "step": "reverted B-no-quantifier-24",
+      "cwd": "C:/dev/m2-oid-wt",
+      "exit": 0,
+      "verdict": "PASS",
+      "problems": []
+    },
+    {
+      "step": "reverted B-no-quantifier-24",
+      "cwd": "C:\\dev\\m2-oid-wt\\apps\\api",
+      "exit": 0,
+      "verdict": "PASS",
+      "problems": []
+    }
+  ]
+}

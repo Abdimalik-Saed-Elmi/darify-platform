@@ -1,0 +1,43 @@
+{
+  "ticket": 54,
+  "route": "GET /api/v1/admin/buildings/:buildingId/location (BuildingController getBuildingLocation)",
+  "harness": "scripts/postgres-boot/serve-aggregate.ts, lane m1c",
+  "bootLog": [
+    "[harness:postgresql] live database identity: provider=postgresql database=t54_oid_harness_pg port 5432 server=\"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit\" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`",
+    "[harness:postgresql] lane: m1c",
+    "[harness:postgresql] route table: 18 registrations, 8 of them GET",
+    "[harness:postgresql] LISTENING on http://127.0.0.1:4741",
+    "[harness:postgresql] GET /__harness/identity -> 200 | served from: provider=postgresql database=t54_oid_harness_pg port 5432 server=\"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit\" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`",
+    "[harness:postgresql] GET /api/v1/admin/buildings/cetgmdvv6s2hi923ngz6oefky/location -> 404 | served from: provider=postgresql database=t54_oid_harness_pg port 5432 server=\"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit\" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`",
+    "[harness:postgresql] GET /api/v1/admin/buildings/cjbg3ueo1apou4hhq0fx7y4ip/location -> 404 | served from: provider=postgresql database=t54_oid_harness_pg port 5432 server=\"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit\" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`"
+  ],
+  "identity": {
+    "status": 200,
+    "body": "{\"provider\":\"postgresql\",\"serverVersion\":\"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit\",\"database\":\"t54_oid_harness_pg\",\"endpoint\":\"port 5432\",\"probe\":\"SELECT version() AS server_version, current_database() AS database, inet_ser"
+  },
+  "buildingControllerBlob": "92ced2ea9abdbf5c731c9076bf3c38d294ee54b4",
+  "expect": 404,
+  "answers": {
+    "Afgooye Homes": {
+      "status": 404,
+      "body": "{\"success\":false,\"error\":\"Building not found\",\"code\":\"BUILDING_NOT_FOUND\"}"
+    },
+    "Bakara Plaza": {
+      "status": 404,
+      "body": "{\"success\":false,\"error\":\"Building not found\",\"code\":\"BUILDING_NOT_FOUND\"}"
+    },
+    "Hodan Towers": {
+      "status": 404,
+      "body": "{\"success\":false,\"error\":\"Building not found\",\"code\":\"BUILDING_NOT_FOUND\"}"
+    },
+    "Waberi Heights": {
+      "status": 404,
+      "body": "{\"success\":false,\"error\":\"Building not found\",\"code\":\"BUILDING_NOT_FOUND\"}"
+    }
+  },
+  "malformed": {
+    "status": 404,
+    "body": "{\"success\":false,\"error\":\"Building not found\",\"code\":\"BUILDING_NOT_FOUND\"}"
+  },
+  "verdict": "HOLDS"
+}
