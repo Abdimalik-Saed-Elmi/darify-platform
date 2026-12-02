@@ -1,0 +1,3 @@
+lane financial-admin, mode full, at b9205839, 2026-12-02T23:59:27Z
+bash apps/api/scripts/m2/retake-financial-admin.sh <outdir> (default steps)   (dbpath C:/dev/fa-dbs/fa-unpark-financial-admin-mongo, mongod 27391, harness 4871/4872, pg fa_unpark_financial_admin_pg)
+

@@ -1,0 +1,2 @@
+replSetInitiate sent for fap66 with one member 127.0.0.1:27391
+PRIMARY: setName=fap66 me=127.0.0.1:27391 - transactions are available
