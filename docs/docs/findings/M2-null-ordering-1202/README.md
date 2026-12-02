@@ -112,3 +112,27 @@ are counted apart, never dropped.
 
 `scripts/held-routes.json`: the `/api/v1/global/audit-logs` hold (ticket 63) is REMOVED in this change.
 That follows the #39 protocol: the hold goes when the measured re-run is clean.
+
+## 6. The plant (`plant/plant.txt`, driver `apps/api/scripts/m2/plant-null-ordering.sh`, exit 0)
+
+The gate is `scripts/suite-shards.js --no-mongo` (declared; `verdict.json` says `noMongo: true` and names
+every skipped mongo suite). An earlier undeclared run went red only because the 28 mongo suites had no
+env: 3,520 tests ran and 0 failed.
+- CLEAN at 382a67c5 (working blob = HEAD's a1c0d9f1): exit 0, `pass: true`.
+- PLANTED (`MONGO_NULLS = { asc: "last", desc: "last" }`, blob 51067f37): exit 1, `pass: false`. The
+  failures are exactly 4 tests, all in `ticket 63: NULL placement ...`, and nothing else.
+- RESTORED: blob a1c0d9f1 again (`git hash-object` against `git rev-parse HEAD:<file>`).
+
+## 7. The gate line (`gate/`)
+
+`node scripts/coverage-across-refs.mjs` at **7dd9453d**, from the repository root. The branch run and the
+control ran at the same time, and `gate/refs-at-quote.txt` and `gate/refs-after-quote.txt` are byte-identical,
+so the refs did not move:
+- **branch (4 holds): COVERED 393**, exit 0
+- control, origin/main's `coverage-across-refs.mjs` with origin/main's `held-routes.json` (5 holds) and
+  `owner-ruled-differences.json`: **COVERED 392**, exit 0. The difference is exactly the released route.
+
+Two earlier quotes are NOT the verdict, and they are recorded so the number's history is honest.
+(a) `coverage-7dd9453d-control-WRONG-no-owner-ruled-file.txt`: the control copy lacked the owner-ruled
+file beside it, so it counted 0 of 0 ruled. (b) 378 (branch) came from before a `git fetch` that brought in
+other workers' refs. A later paired attempt saw a ref from another session move mid-quote (393/392 then too).
