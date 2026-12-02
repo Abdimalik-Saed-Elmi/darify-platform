@@ -1,14 +1,5 @@
 {
-  "note": "M2 lane `m2-owner-tenant-financials` (ticket 48): the reasons, written BY HAND, one per cause. Read by scripts/m2/declare-differences.mjs (M2_REASONS). 1 class(es), 6 difference(s), from 1 cause(s).",
+  "note": "M2 lane `m2-owner-tenant-financials` (ticket 48): the reasons, written BY HAND, one per cause. Read by scripts/m2/declare-differences.mjs (M2_REASONS). 0 class(es): the one enum-order class (1 class, 6 differences, UtilityType on utilityCharges) is DELETED by ticket 57, which declares every PostgreSQL enum in code-unit order. Lane 48 has NOT been re-run against this deletion; that re-run is deferred to ticket 60's wave.",
   "differences": {},
-  "classes": {
-    "GET /api/v1/tenant/invoices/:invoiceId /data/utilityCharges/(order)": {
-      "reason": "POSTGRESQL ORDERS AN ENUM BY ITS DECLARATION, MONGODB BY THE STORED STRING - TICKET 57, LANE 47'S (order) CLASS SEEN THROUGH ONE MORE ROUTE. getTenantInvoice selects the invoice's utilityCharges with an EXPLICIT orderBy { type: \"asc\" } (TenantInvoiceController.ts:147), and `type` is the enum UtilityType, declared ELECTRICITY, WATER, WASTE in schema.postgres.prisma. MongoDB stores the enum as a string and sorts it lexically - ELECTRICITY, WASTE, WATER; PostgreSQL sorts by declaration - ELECTRICITY, WATER, WASTE. So on the 6 invoice-detail requests whose invoice carries both a WATER and a WASTE charge, those two charges come back swapped. ONLY THE ORDER DIFFERS, and that is MEASURED, not assumed: the select carries no id, so the sort-array rule keys on `type` BY VALUE (byValue, rules-m2-owner-tenant-financials.ts) and then compares every charge element-for-element against the charge of the SAME type - type, periodStart, periodEnd, previousReading, currentReading, unitsUsed AND amount (a MONEY leaf, tagged) - and every one is identical. No money value is excused by this class: the swapped amounts are compared exactly after the sort. BOUNDED: 6 members, pinned by membersSha. Because the order is explicit it is part of the answer ADR-018 freezes, so it is declared rather than sorted away; the port fix is ticket 57 (declare every PostgreSQL enum in code-unit order), after which this class must disappear. NEEDS A REVIEWER.",
-      "keyPattern": "GET /api/v1/tenant/invoices/:invoiceId | * | /data/utilityCharges/(order)",
-      "membersSha": "4a140d5da67bf7356868b321653dcb6bfad726d8cb773a5f274093d21c8bc854",
-      "members": 6,
-      "cause": "enum-order-is-declaration-order-on-postgresql",
-      "needsReviewer": true
-    }
-  }
+  "classes": {}
 }

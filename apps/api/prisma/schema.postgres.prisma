@@ -12,6 +12,14 @@
 // database swap with behaviour literally unchanged. Ticket 34 expands the minor-unit
 // columns beside these floats, and ticket 39 drops the floats.
 //
+// Every enum declares its values in CODE-UNIT order of the stored value (the @map value
+// where there is one), on purpose (ticket 57). PostgreSQL sorts an enum column by
+// declaration order; MongoDB sorts the same stored string by binary order. Declaring in
+// binary order makes every orderBy on an enum field sort as MongoDB does, with no call-site
+// edit. A value's /// comment travels with it. src/lib/postgres-enums-sorted.test.ts fails
+// on any enum declared out of order. The translator in sukaan-docs does not yet sort; this
+// file was re-sorted after it, and the gate is what holds the order.
+//
 // What Prisma cannot express lives beside this file in
 // migrations-postgres/0001_postgres_baseline_raw_ddl.sql: the four polymorphic CHECK
 // constraints, the 18 partial unique indexes over live rows, and the composite foreign
@@ -150,8 +158,8 @@ model Company {
 // ==================== UTILITY SUB-COMPANIES ====================
 enum UtilityType {
   ELECTRICITY
-  WATER
   WASTE
+  WATER
 }
 
 model UtilityCompany {
@@ -213,16 +221,16 @@ model UtilityCompany {
 /// this system - a `UtilityCompany` has no accounts and nothing posts a journal entry for a utility
 /// bill - so pointing a provider's receipt at the company's books would claim a link that is not there.
 enum UtilityBillPaidMethod {
-  CASH
   BANK
+  CASH
   MOBILE
 }
 
 enum UtilityBillStatus {
-  DRAFT
-  SENT
-  PAID
   CANCELLED
+  DRAFT
+  PAID
+  SENT
 }
 
 model UtilityCustomer {
@@ -474,9 +482,9 @@ model UtilityCompanyPdfSettings {
 }
 
 enum BuildingKind {
-  RESIDENTIAL
   COMMERCIAL
   MIXED_USE
+  RESIDENTIAL
 }
 
 /// Derived Occupancy cache — see utils/occupancy.ts. Written only by
@@ -485,8 +493,8 @@ enum BuildingKind {
 /// and is never written.
 enum UnitStatus {
   AVAILABLE
-  OCCUPIED
   MAINTENANCE
+  OCCUPIED
 }
 
 /// Derived Occupancy cache on Ownership (RENTAL = rented) — see
@@ -530,93 +538,95 @@ model RentalProfile {
 }
 
 enum LeaseOccupantType {
-  TENANT
   OWNER
+  TENANT
 }
 
 enum FeeAmountType {
-  PERCENTAGE
   FIXED
+  PERCENTAGE
 }
 
 enum OwnerLedgerType {
-  RENT_INCOME
-  SERVICE_FEE
-  OTHER_FEE
-  /// Owner Top-up: money an Owner puts into their Owner Ledger (credit).
-  OWNER_TOP_UP
-  /// Owner Payout: money the Company pays out to an Owner (debit).
-  OWNER_PAYOUT
-  /// Owner Charge: an Owner-chargeable Expense on the Owner's Unit (debit).
-  OWNER_CHARGE
   /// Damage deduction: part of a Security Deposit kept at move-out for damage to the Owner's Unit (credit).
   DAMAGE_DEDUCTION
+  /// Legacy name, converted by scripts/migrate-owner-ledger-types.ts.
+  /// Kept only so un-migrated rows still load; never write it.
+  DEPOSIT
+  OTHER_FEE
+  /// Owner Charge: an Owner-chargeable Expense on the Owner's Unit (debit).
+  OWNER_CHARGE
   /// Owner Invoice Payment taken from the Owner balance (debit). Soft-deleted when the payment is cancelled.
   OWNER_INVOICE_PAYMENT
-  /// Legacy names, converted by scripts/migrate-owner-ledger-types.ts.
-  /// Kept only so un-migrated rows still load; never write these.
-  DEPOSIT
+  /// Owner Payout: money the Company pays out to an Owner (debit).
+  OWNER_PAYOUT
+  /// Owner Top-up: money an Owner puts into their Owner Ledger (credit).
+  OWNER_TOP_UP
+  RENT_INCOME
+  SERVICE_FEE
+  /// Legacy name, converted by scripts/migrate-owner-ledger-types.ts.
+  /// Kept only so un-migrated rows still load; never write it.
   WITHDRAWAL
 }
 
 enum MaintenanceStatus {
-  OPEN
-  IN_PROGRESS
-  COMPLETED
   CANCELLED
+  COMPLETED
+  IN_PROGRESS
+  OPEN
 }
 
 enum MaintenancePriority {
+  HIGH
   LOW
   MEDIUM
-  HIGH
   URGENT
 }
 
 enum NotificationType {
   GENERAL
-  SYSTEM
+  LEASE_EXPIRED
+  LEASE_EXPIRING
   MAINTENANCE
-  MAINTENANCE_CREATED
   MAINTENANCE_ASSIGNED
-  MAINTENANCE_STATUS_CHANGED
+  MAINTENANCE_CREATED
   MAINTENANCE_IDLE
+  MAINTENANCE_STATUS_CHANGED
+  OPERATIONAL_ALERT
   RENT_DUE_REMINDER
   RENT_OVERDUE
   RENT_PAYMENT_RECEIVED
-  LEASE_EXPIRING
-  LEASE_EXPIRED
-  OPERATIONAL_ALERT
+  SYSTEM
 }
 
 enum NotificationChannel {
-  IN_APP
   EMAIL
-  SMS
+  IN_APP
   PUSH
+  SMS
 }
 
 enum NotificationDeliveryStatus {
+  FAILED
   QUEUED
   SENT
-  FAILED
   SKIPPED
 }
 
 enum SmsOutboundStatus {
-  PENDING
-  SENT
   DELIVERED
   FAILED
+  PENDING
+  SENT
 }
 
 enum SmsRecipientScope {
   ALL_TENANTS
   BUILDING_TENANTS
-  OWNERS
-  STAFF
   MANUAL
+  OWNERS
   SELECTED_USERS
+  STAFF
 }
 
 enum SmsMessageSource {
@@ -632,51 +642,51 @@ enum OutboundMessageChannel {
 }
 
 enum OutboundMessageStatus {
+  FAILED
   PENDING
   PROCESSING
   SENT
-  FAILED
 }
 
 enum LeaseStatus {
-  PENDING
   ACTIVE
-  EXPIRED
-  TERMINATED
-  RENEWED
   CANCELLED
+  EXPIRED
+  PENDING
+  RENEWED
+  TERMINATED
 }
 
 enum PaymentFrequency {
-  WEEKLY
+  ANNUALLY
+  CUSTOM
   MONTHLY
   QUARTERLY
   SEMI_ANNUALLY
-  ANNUALLY
-  CUSTOM
+  WEEKLY
 }
 
 /**
  * Company-wide billing period alignment standard.
  */
 enum BillingPeriodStandard {
-  LEASE_MONTHS
   CALENDAR
+  LEASE_MONTHS
 }
 
 enum RentScheduleStatus {
-  PENDING
+  OVERDUE
   PAID
   PARTIALLY_PAID
-  OVERDUE
+  PENDING
   WAIVED
 }
 
 enum LeaseTenantRole {
-  PRIMARY
   CO_TENANT
   GUARANTOR
   OCCUPANT
+  PRIMARY
 }
 
 enum StaffRole {
@@ -747,8 +757,8 @@ model User {
 }
 
 enum UserRole {
-  GLOBAL_ADMIN
   ADMIN
+  GLOBAL_ADMIN
   MANAGER
   PROPERTY_OWNER
   TENANT
@@ -1093,12 +1103,12 @@ model UnitFeeSettings {
 // ==================== MANAGEMENT MANDATE (pm; Phase 0 step 8) ====================
 /// Where a Mandate came from (ADR-023). A record of provenance, not a link.
 enum MandateOrigin {
-  /// Written by application code (a change of Owner, a Unit's first fee terms).
-  RECORDED
   /// Written by the step 8 backfill, mirroring a recorded Ownership.
   BACKFILL
   /// Written by the step 8 backfill with the Company as Representative Owner only because no Owner was recorded.
   BACKFILL_ASSUMED
+  /// Written by application code (a change of Owner, a Unit's first fee terms).
+  RECORDED
 }
 
 /// The Management Mandate (ADR-007, ADR-023, ADR-025, ADR-046; CONTEXT.md): the agreement under which the
@@ -1474,8 +1484,8 @@ model PlatformIntegrationSettings {
 }
 
 enum PlatformEmailTemplateType {
-  WELCOME
   CREDENTIALS
+  WELCOME
 }
 
 /// Platform-scoped HTML email templates (company onboarding welcome + admin credentials).
@@ -1714,22 +1724,22 @@ model Tenant {
 }
 
 enum UnitEventType {
-  OWNERSHIP_BEGAN
-  OWNERSHIP_ENDED
-  LEASED
-  LEASE_TERMINATED
-  LEASE_RENEWED
-  /// Brief 8 F: a Module attached its role to the Unit (src/areas/core/unit-roles.ts).
-  ROLE_ATTACHED
-  /// Brief 8 F: a Module detached its role from the Unit. The role row is kept, never deleted.
-  ROLE_DETACHED
   CORRECTION
-  /// Brief 8 H: a title evidence chain, owner or piece of evidence was recorded or changed (module "sales").
-  TITLE_EVIDENCE_RECORDED
   /// Brief 8 H: a sale was held as a possible double sale (on the sold Unit and every Unit it matched).
   DOUBLE_SALE_HOLD_RAISED
   /// Brief 8 H: a double-sale hold was resolved, cleared or upheld, by a named person on a date.
   DOUBLE_SALE_HOLD_RESOLVED
+  LEASED
+  LEASE_RENEWED
+  LEASE_TERMINATED
+  OWNERSHIP_BEGAN
+  OWNERSHIP_ENDED
+  /// Brief 8 F: a Module attached its role to the Unit (src/areas/core/unit-roles.ts).
+  ROLE_ATTACHED
+  /// Brief 8 F: a Module detached its role from the Unit. The role row is kept, never deleted.
+  ROLE_DETACHED
+  /// Brief 8 H: a title evidence chain, owner or piece of evidence was recorded or changed (module "sales").
+  TITLE_EVIDENCE_RECORDED
 }
 
 /// Who wrote a Unit Event. A record of provenance, not a link: it stores no id (as PersonOrigin).
@@ -1786,12 +1796,12 @@ enum PersonKind {
 
 /// Where a Person came from. A record of provenance, not a link: it stores no id.
 enum PersonOrigin {
-  /// Backfilled from one Tenant profile.
-  BACKFILL_TENANT
-  /// Backfilled from one owner User (role PROPERTY_OWNER).
-  BACKFILL_OWNER_USER
   /// Backfilled for the Company itself (the organisation Person).
   BACKFILL_COMPANY
+  /// Backfilled from one owner User (role PROPERTY_OWNER).
+  BACKFILL_OWNER_USER
+  /// Backfilled from one Tenant profile.
+  BACKFILL_TENANT
   /// Created by application code after the backfill.
   RECORDED
 }
@@ -2041,25 +2051,28 @@ model Expense {
 // ==================== FINANCIAL MODULE ====================
 /// Kind of Money Account (a place the Company holds money).
 enum AccountType {
-  /// Cash box
-  CASH
-  /// Mobile-money wallet (EVC, eDahab)
-  MOBILE_MONEY
+  /// Legacy accounting type — no longer offered in the UI; kept for existing rows.
+  ASSET
   /// Bank account
   BANK
-  /// Legacy accounting types — no longer offered in the UI; kept for existing rows.
-  ASSET
-  LIABILITY
-  INCOME
+  /// Cash box
+  CASH
+  /// Legacy accounting type — no longer offered in the UI; kept for existing rows.
   EXPENSE
+  /// Legacy accounting type — no longer offered in the UI; kept for existing rows.
+  INCOME
+  /// Legacy accounting type — no longer offered in the UI; kept for existing rows.
+  LIABILITY
+  /// Mobile-money wallet (EVC, eDahab)
+  MOBILE_MONEY
 }
 
 enum InvoiceStatus {
-  PENDING
-  PARTIALLY_PAID
-  PAID
-  OVERDUE
   CANCELLED
+  OVERDUE
+  PAID
+  PARTIALLY_PAID
+  PENDING
 }
 
 enum FinancialPaymentStatus {
@@ -2069,8 +2082,8 @@ enum FinancialPaymentStatus {
 }
 
 enum DiscountType {
-  NONE
   FIXED
+  NONE
   PERCENTAGE
 }
 
@@ -2370,8 +2383,8 @@ model FinancialPayment {
 // ==================== OWNER INVOICES (ADR 0004) ====================
 /// Where an Owner Invoice Payment came from: the Owner's Owner Ledger balance, or a Cash & Bank Account.
 enum OwnerInvoicePaymentSource {
-  OWNER_BALANCE
   ACCOUNT
+  OWNER_BALANCE
 }
 
 /// A bill the Company issues to an Owner for one period: one Owner Service Charge
@@ -2555,8 +2568,8 @@ enum HrmAmountType {
 }
 
 enum Gender {
-  MALE
   FEMALE
+  MALE
   OTHER
 }
 
@@ -2565,24 +2578,24 @@ enum SalaryAdvanceRepaymentType {
 }
 
 enum SalaryAdvanceStatus {
-  PENDING
   APPROVED
-  PAID
-  REPAID
   CANCELLED
+  PAID
+  PENDING
+  REPAID
 }
 
 enum PayrollStatus {
-  DRAFT
-  PROCESSED
-  PAID
   CANCELLED
+  DRAFT
+  PAID
+  PROCESSED
 }
 
 enum PayrollLineStatus {
   DRAFT
-  PROCESSED
   PAID
+  PROCESSED
 }
 
 model Designation {
@@ -2911,42 +2924,42 @@ model Payslip {
 // ==================== PLATFORM SUBSCRIPTION & BILLING ====================
 enum SubscriptionFeatureValueType {
   BOOLEAN
+  CURRENCY
   NUMBER
   TEXT
-  CURRENCY
   UNLIMITED
 }
 
 enum MembershipStatus {
   ACTIVE
-  EXPIRING_SOON
-  EXPIRED
   CANCELLED
+  EXPIRED
+  EXPIRING_SOON
 }
 
 enum PlatformPaymentType {
-  SUBSCRIPTION
-  SETUP
-  ONE_TIME
   ADD_ON
+  ONE_TIME
+  SETUP
+  SUBSCRIPTION
 }
 
 enum PlatformPaymentStatus {
-  PENDING
-  PAID
-  FAILED
   CANCELLED
+  FAILED
+  PAID
+  PENDING
 }
 
 enum PlatformPaymentMethod {
   MANUAL
-  WAAFIPAY
   OTHER
+  WAAFIPAY
 }
 
 enum PromoDiscountType {
-  PERCENTAGE
   FIXED
+  PERCENTAGE
 }
 
 enum PromoScope {
@@ -3345,22 +3358,22 @@ model CompanyWaafiPaySettings {
 }
 
 enum WaafiPayEnvironment {
-  SANDBOX
   PRODUCTION
+  SANDBOX
 }
 
 enum WaafiPayTransactionStatus {
-  PENDING
-  PROCESSING
-  COMPLETED
-  FAILED
-  CANCELLED
-  REFUNDED
   /// Terminal. The signed HPP webhook reported an approval whose amount or currency is not the
   /// transaction's, so no payment was recorded (M1, round 4 Q4-4). No path records a payment for it
   /// afterwards; a later approval only appends a WAAFI_APPROVAL_REFUSED PostingFailure row.
   /// Set on WaafiPayTransaction only; PlatformWaafiPayTransaction never uses it.
   AMOUNT_REFUSED
+  CANCELLED
+  COMPLETED
+  FAILED
+  PENDING
+  PROCESSING
+  REFUNDED
 }
 
 /// Tracks in-flight and completed WaafiPay invoice payments.
@@ -3414,8 +3427,8 @@ model WaafiPayWebhookEvent {
 
 enum EmailTemplateType {
   INVOICE
-  RECEIPT
   OTHER
+  RECEIPT
 }
 
 /// Company-scoped HTML email templates (invoice reminders, payment receipts, general).
@@ -3605,8 +3618,8 @@ model UnitOfMeasure {
 
 /// What a Stock Batch holds: a Supply (InventoryItem) or a Shop Product (SaleProduct).
 enum StockItemKind {
-  SUPPLY
   SHOP_PRODUCT
+  SUPPLY
 }
 
 enum StockBatchSource {
@@ -3697,10 +3710,10 @@ model Supplier {
 }
 
 enum SupplierBillStatus {
-  UNPAID
-  PART_PAID
-  PAID
   CANCELLED
+  PAID
+  PART_PAID
+  UNPAID
 }
 
 /// A bill a Supplier sends the Company for goods or services bought on credit
@@ -3818,10 +3831,10 @@ model StockBatchDraw {
 }
 
 enum StockAdjustmentKind {
-  /// Stock taken out of a batch (damaged, expired, missing...), via a StockBatchDraw.
-  QUANTITY_LOSS
   /// The batch's cost per unit lowered for the quantity it still holds.
   COST_WRITE_DOWN
+  /// Stock taken out of a batch (damaged, expired, missing...), via a StockBatchDraw.
+  QUANTITY_LOSS
 }
 
 enum StockAdjustmentReason {
@@ -3962,9 +3975,9 @@ model SaleProductStockReceipt {
 
 // ==================== POS / SALES TERMINAL ====================
 enum PosSalePaymentStatus {
+  CUSTOMER_ACCOUNT
   PAID
   PARTIAL_PAID
-  CUSTOMER_ACCOUNT
 }
 
 /// A Shop sale is COMPLETED until an admin voids it (a Reversal): it then stays
@@ -4143,10 +4156,10 @@ model PosTenantPayment {
 
 enum LedgerAccountKind {
   ASSET
-  LIABILITY
   EQUITY
-  REVENUE
   EXPENSE
+  LIABILITY
+  REVENUE
 }
 
 /// One heading in a Company's Chart of Accounts. Built-in ones carry a stable
@@ -4407,10 +4420,10 @@ model BooksSettings {
 }
 
 enum BulkUtilityBillStatus {
-  UNPAID
-  PART_PAID
-  PAID
   CANCELLED
+  PAID
+  PART_PAID
+  UNPAID
 }
 
 /// A bill the Company receives from the Supplier of an in-house Utility Provider
@@ -4556,9 +4569,9 @@ model SalesInventoryItem {
 enum ListingState {
   DRAFT
   LISTED
+  SOLD
   UNDER_OFFER
   WITHDRAWN
-  SOLD
 }
 
 /// A sales listing of the Unit of one inventory item (src/areas/sales/listing-rules.ts).
@@ -4597,10 +4610,10 @@ model Listing {
 /// Association now; step 8's Management Mandate uses the same enum and the same core function
 /// (src/areas/core/ownership-period.ts), so the platform has one answer, not two.
 enum PeriodApportionment {
-  /// The Owner(s) holding the Unit on the period's first day owe the whole period (the default).
-  WHOLE_PERIOD
   /// Each Owner owes for the days they held the Unit.
   PRO_RATA
+  /// The Owner(s) holding the Unit on the period's first day owe the whole period (the default).
+  WHOLE_PERIOD
 }
 
 /// A building (or site) whose floors or flats belong to different Owners, run as one Association.
@@ -4728,14 +4741,14 @@ model ParticipationQuota {
 /// The Deal pipeline (deal-rules.ts). LISTED is the start of every Deal and is never stored on a
 /// Deal: the first DealEvent records LISTED -> OFFER.
 enum SalesDealState {
+  CLOSED
+  CLOSING
+  FALLEN_THROUGH
+  FORFEITED
   LISTED
   OFFER
   RESERVATION
-  CLOSING
-  CLOSED
   WITHDRAWN
-  FALLEN_THROUGH
-  FORFEITED
 }
 
 /// One buyer's deal on one Listing. Its state changes only by a named transition, written with a
@@ -4943,8 +4956,8 @@ model AssocReconciliation {
 // ===== brief 8 section D =====
 /// A levy payment's state. A correction cancels it by a Reversal; nothing is deleted.
 enum LevyPaymentStatus {
-  PAID
   CANCELLED
+  PAID
 }
 
 /// A payment by an owner (a Person) to an association, applied to that owner's
@@ -5064,22 +5077,22 @@ enum TitleDatePrecision {
 }
 
 enum TitleAcquisition {
-  PURCHASE
-  INHERITANCE
-  GIFT
   ALLOCATION
+  GIFT
+  INHERITANCE
   OTHER
+  PURCHASE
 }
 
 enum TitleEvidenceKind {
-  SALE_DEED
-  WITNESS
-  ELDERS_APPROVAL
-  MUNICIPAL_APPROVAL
-  TAX_RECEIPT
   COORDINATE_SURVEY
+  ELDERS_APPROVAL
   IDENTITY_DOCUMENT
+  MUNICIPAL_APPROVAL
   OTHER
+  SALE_DEED
+  TAX_RECEIPT
+  WITNESS
 }
 
 enum DoubleSaleHoldStatus {
@@ -5219,22 +5232,22 @@ model DoubleSaleHold {
 
 /// Where an Entitlement came from (ADR-043). Phase 0's PM backfill would be `grandfathered`; it is not built tonight.
 enum EntitlementSource {
-  plan
   add_on
-  trial
-  manual_override
   grandfathered
+  manual_override
+  plan
+  trial
 }
 
 /// The six statuses (ADR-043). All are defined; Phase 0 WRITES only `active` and `read_only`.
 /// What the Company can use right now is never stored: it is derived (src/areas/platform/entitlements/current-use.ts).
 enum EntitlementStatus {
-  trial
   active
+  archived
   past_due
   read_only
   suspended
-  archived
+  trial
 }
 
 /// One per Company per capability: what the Company is entitled to. Written only by platform
@@ -5436,10 +5449,10 @@ model AssocBudgetCancellation {
 /// (R10-R6): the deposit moved to Forfeited Holding Deposits, owed to owners. Only HELD is in the
 /// one-per-Unit index (src/lib/partial-unique-indexes.ts).
 enum PmReservationState {
-  HELD
-  REFUNDED
   CONVERTED
   FORFEITED
+  HELD
+  REFUNDED
 }
 
 /// A Property Management reservation: a prospective tenant (a core Person, R10-D4) holds a Unit until a
@@ -5683,8 +5696,8 @@ enum SalesSellMode {
 
 /// Whether the Company sells on its own account or for somebody else.
 enum SalesCapacity {
-  PRINCIPAL
   AGENT
+  PRINCIPAL
 }
 
 /// WHY AN ATTACHMENT HAS NO OWNER, WHEN IT HAS NONE.
@@ -5698,13 +5711,13 @@ enum SalesCapacity {
 /// whose owner a bug had dropped. Both showed nothing, and the screen made the row vanish, so a
 /// pre-existing blank and a defect were indistinguishable. A reviewer found it.
 enum BuildingOwnerOrigin {
+  /// The row predates the owner field, so nobody has ever been asked. This is NOT "the owner is
+  /// unknown" and NOT "the owner went missing": it is a question that was never put.
+  NOT_ASKED
   /// Somebody was asked and answered: the owner is on record - the dated `PmBuildingOwner` row for
   /// Property Management, `ownerPersonId` for the other two. **The only value a new attachment is ever
   /// written with.**
   RECORDED
-  /// The row predates the owner field, so nobody has ever been asked. This is NOT "the owner is
-  /// unknown" and NOT "the owner went missing": it is a question that was never put.
-  NOT_ASKED
 }
 
 /// PM'S BUILDING OWNER - the only owner money is computed from, so the only one with dates.
@@ -5859,21 +5872,21 @@ enum AssocVotingRule {
 }
 
 enum AssocSharedPartKind {
-  LIFT
-  STAIRS
-  ROOF
-  WATER_PUMP
   GENERATOR
-  GUARD_HOUSE
   GROUNDS
+  GUARD_HOUSE
+  LIFT
   OTHER
+  ROOF
+  STAIRS
+  WATER_PUMP
 }
 
 enum AssocCommitteeOffice {
   CHAIR
-  TREASURER
-  SECRETARY
   MEMBER
+  SECRETARY
+  TREASURER
 }
 
 /// assoc's building attachment: the Building is run by this Association over the period, with the
