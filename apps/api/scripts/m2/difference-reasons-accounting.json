@@ -1,0 +1,102 @@
+{
+  "note": "THE DECLARED DIFFERENCES OF M2 WORKER `m2-accounting`, BY CAUSE AND NOT BY CLASS. `run.ts --record` writes one class per (route, pointer) shape with `reason: \"TO BE WRITTEN BY HAND\"`; scripts/m2/declare-differences.mjs fills those reasons in from here and REFUSES to leave one unwritten or to keep one that matched nothing. Four causes account for every class, and four reasons a person wrote are worth more than sixty copies of a sentence. EVERY ONE OF THESE GOES TO A REVIEWER: the owner's unlock is that a BYTE-IDENTICAL read route needs no human verdict, and its other half is that a DECLARED DIFFERENCE IS NOT A PASS - somebody decided the difference was acceptable, and that decision is a human verdict again.",
+  "rules": [
+    {
+      "name": "an-inline-isset-site-the-translation-never-reached-makes-the-postgresql-side-500",
+      "route": "/api/v1/admin/accounting/chart",
+      "pointers": [
+        "/(http status)",
+        "/data",
+        "/error",
+        "/success"
+      ],
+      "needsReviewer": true,
+      "reason": "THE isSet TRANSLATION DID NOT REACH THIS ROUTE, AND THE SITE IS NOT ONE OF THE TWO THAT WERE EXPECTED TO REMAIN. After `m2-isset-translation` (0d33822a) was merged into this lane on 26 Nov 2026, twelve of the fifteen routes that answered 500 on PostgreSQL answer 200. These three still answer 500 with `PrismaClientValidationError: Unknown argument `isSet`` from `db.expenseCategory.findMany()` in `ensureExpenseCategoriesLinked` (services/books/books.service.ts:329), whose where clause spreads the module constant `UNLINKED = { OR: [{ ledgerAccountId: null }, { ledgerAccountId: { isSet: false } }] }` (books.service.ts:321). That constant is WRITTEN INLINE and never calls the helpers in utils/mongo-filters.ts, so the translation - which changed the helpers and 18 call sites - never saw it. It is reached from `ensureChartOfAccounts` (books.service.ts:254), which the chart, the postable ledger accounts and the opening balances all call first. It is neither shop-account.service.ts:37 nor units-of-measure.service.ts:56, the two inline sites the translation branch named as remaining: it is a THIRD, and 20 lines under src/ still read `isSet: false` outside the helpers. A FOURTH CONSEQUENCE THAT IS NOT A DIFFERENCE AND SO IS IN NO CLASS: `GET /expenses/categories` calls the same function inside a try/catch (ExpenseController.ts:108-112), so on PostgreSQL the error is logged and swallowed, the route answers 200 identically, and the lazy linking of old Expense Categories to Ledger Accounts SILENTLY DOES NOT RUN. Not fixed here: it is an application change on the money path. `/data` is absent and `/error` present on the PostgreSQL side, and `/success` is false - a 500 through this API envelope.",
+      "soWhat": "These three routes still cannot be said to answer: MongoDB 200 with records (47, 36 and 7), PostgreSQL 500. The chart, the ledger account balances and the opening balances have still never been compared."
+    },
+    {
+      "name": "an-inline-isset-site-the-translation-never-reached-makes-the-postgresql-side-500",
+      "route": "/api/v1/admin/accounting/ledger-accounts",
+      "pointers": [
+        "/(http status)",
+        "/data",
+        "/error",
+        "/success"
+      ],
+      "needsReviewer": true,
+      "reason": "THE isSet TRANSLATION DID NOT REACH THIS ROUTE, AND THE SITE IS NOT ONE OF THE TWO THAT WERE EXPECTED TO REMAIN. After `m2-isset-translation` (0d33822a) was merged into this lane on 26 Nov 2026, twelve of the fifteen routes that answered 500 on PostgreSQL answer 200. These three still answer 500 with `PrismaClientValidationError: Unknown argument `isSet`` from `db.expenseCategory.findMany()` in `ensureExpenseCategoriesLinked` (services/books/books.service.ts:329), whose where clause spreads the module constant `UNLINKED = { OR: [{ ledgerAccountId: null }, { ledgerAccountId: { isSet: false } }] }` (books.service.ts:321). That constant is WRITTEN INLINE and never calls the helpers in utils/mongo-filters.ts, so the translation - which changed the helpers and 18 call sites - never saw it. It is reached from `ensureChartOfAccounts` (books.service.ts:254), which the chart, the postable ledger accounts and the opening balances all call first. It is neither shop-account.service.ts:37 nor units-of-measure.service.ts:56, the two inline sites the translation branch named as remaining: it is a THIRD, and 20 lines under src/ still read `isSet: false` outside the helpers. A FOURTH CONSEQUENCE THAT IS NOT A DIFFERENCE AND SO IS IN NO CLASS: `GET /expenses/categories` calls the same function inside a try/catch (ExpenseController.ts:108-112), so on PostgreSQL the error is logged and swallowed, the route answers 200 identically, and the lazy linking of old Expense Categories to Ledger Accounts SILENTLY DOES NOT RUN. Not fixed here: it is an application change on the money path. `/data` is absent and `/error` present on the PostgreSQL side, and `/success` is false - a 500 through this API envelope.",
+      "soWhat": "These three routes still cannot be said to answer: MongoDB 200 with records (47, 36 and 7), PostgreSQL 500. The chart, the ledger account balances and the opening balances have still never been compared."
+    },
+    {
+      "name": "an-inline-isset-site-the-translation-never-reached-makes-the-postgresql-side-500",
+      "route": "/api/v1/admin/accounting/opening-balances",
+      "pointers": [
+        "/(http status)",
+        "/data",
+        "/error",
+        "/success"
+      ],
+      "needsReviewer": true,
+      "reason": "THE isSet TRANSLATION DID NOT REACH THIS ROUTE, AND THE SITE IS NOT ONE OF THE TWO THAT WERE EXPECTED TO REMAIN. After `m2-isset-translation` (0d33822a) was merged into this lane on 26 Nov 2026, twelve of the fifteen routes that answered 500 on PostgreSQL answer 200. These three still answer 500 with `PrismaClientValidationError: Unknown argument `isSet`` from `db.expenseCategory.findMany()` in `ensureExpenseCategoriesLinked` (services/books/books.service.ts:329), whose where clause spreads the module constant `UNLINKED = { OR: [{ ledgerAccountId: null }, { ledgerAccountId: { isSet: false } }] }` (books.service.ts:321). That constant is WRITTEN INLINE and never calls the helpers in utils/mongo-filters.ts, so the translation - which changed the helpers and 18 call sites - never saw it. It is reached from `ensureChartOfAccounts` (books.service.ts:254), which the chart, the postable ledger accounts and the opening balances all call first. It is neither shop-account.service.ts:37 nor units-of-measure.service.ts:56, the two inline sites the translation branch named as remaining: it is a THIRD, and 20 lines under src/ still read `isSet: false` outside the helpers. A FOURTH CONSEQUENCE THAT IS NOT A DIFFERENCE AND SO IS IN NO CLASS: `GET /expenses/categories` calls the same function inside a try/catch (ExpenseController.ts:108-112), so on PostgreSQL the error is logged and swallowed, the route answers 200 identically, and the lazy linking of old Expense Categories to Ledger Accounts SILENTLY DOES NOT RUN. Not fixed here: it is an application change on the money path. `/data` is absent and `/error` present on the PostgreSQL side, and `/success` is false - a 500 through this API envelope.",
+      "soWhat": "These three routes still cannot be said to answer: MongoDB 200 with records (47, 36 and 7), PostgreSQL 500. The chart, the ledger account balances and the opening balances have still never been compared."
+    },
+    {
+      "name": "a-column-the-translated-schema-renamed-and-the-application-was-never-told-makes-the-postgresql-side-500",
+      "route": "/api/v1/admin/accounting/reports/health-check",
+      "pointers": [
+        "/(http status)",
+        "/data",
+        "/error",
+        "/success"
+      ],
+      "needsReviewer": true,
+      "reason": "THE SECOND DEFECT, FROM BEHIND THE FIRST. Until 26 Nov 2026 the books health check answered 500 on PostgreSQL with `Unknown argument `isSet``. With `m2-isset-translation` merged that no longer fails, the handler runs further, and it now answers 500 with `PrismaClientValidationError: Unknown argument `parentCompanyId`. Did you mean `parentCompany`?` from `db.utilityCompany.findMany({ where: { parentCompanyId: companyId } })` at services/utility/utility-books-adapter.ts:32, reached through pm-books-adapter.ts:238 `supplierUtilityCollections`, books-subledgers.service.ts:114 `supplierUtilityBalances` and accounting-reports.service.ts:254 `getBooksHealthCheck`. The translated schema (schema.postgres.prisma) names that column `companyId` on UtilityCompany where schema.prisma names it `parentCompanyId`, and the application was never told: 30 non-test files under src/ still say `parentCompanyId`. DECLARED, NOT FIXED. What the PostgreSQL side does not show is the health check itself: on MongoDB it answers 13 rows with `mismatches: 3` and a tolerance of 0.01, and none of that has ever been compared.",
+      "soWhat": "The books health check still does not answer on PostgreSQL. REVIEWER: is `UtilityCompany.companyId` the name the schema keeps (then 30 files change), or does the schema take `parentCompanyId` back?"
+    },
+    {
+      "name": "the-migration-carried-posting-key-verbatim-so-the-active-entry-is-not-found",
+      "route": "*",
+      "pointers": [
+        "/data/openingBalancesConfirmed",
+        "/data/openingEntryId"
+      ],
+      "needsReviewer": true,
+      "reason": "THE MIGRATION CARRIED `JournalEntry.postingKey` VERBATIM, AND IT IS A STRING BUILT FROM IDS. `activePostingKey` (services/books/books.service.ts:110) is `${companyId}:${source.type}:${source.id}`, and `findActiveJournalEntry` (books.service.ts:597) finds an event's active entry by exactly that string. In the migrated PostgreSQL database all 311 of 311 journal_entry rows hold a posting_key that still carries the MongoDB ObjectIds (measured: `posting_key ~ '[0-9a-f]{24}'` is 311 of 311; the opening entry's is `6afd5935cb73743928a01de2:OPENING_BALANCES:6afd5935cb73743928a01de2` while its company_id and source_id are both `c36u4fw80sa5bfyd6h2a5r54q`), and the application on PostgreSQL builds the key from the surrogate ids, so the lookup matches nothing. WHAT A READ SHOWS: `booksMeta` (accounting-reports.service.ts:54) and the Books Start change preview (books-start-change.service.ts:101) call `findActiveOpeningEntry`, get null, and answer `openingBalancesConfirmed: false` and `openingEntryId: null` where MongoDB answers true and the entry's id - on the balance sheet, the trial balance, the profit and loss, the expenses report and the change preview. Every money figure on those reports is identical; the port says the Opening Balances were never confirmed. WHAT A READ DOES NOT SHOW, AND IT IS THE LARGER HALF: postingKey is the idempotency key (`posting the same event twice returns the existing entry`, books.service.ts:48 and :574, and it is @unique). Against migrated data, re-posting an event that was posted before the migration finds no existing entry and nothing in the unique index to collide with. No route in this lane writes, so that is NOT MEASURED here; it is read from the code and from the 311. The cause is in the data migration (model-set-accounting.json translates `sourceId` through `discriminatedIdColumns` and has no rule for a string that EMBEDS ids), not in the application.",
+      "soWhat": "Money identical; the confirmed flag and the opening entry id are wrong on PostgreSQL on five routes. REVIEWER: this is declared so the lane can show the money underneath, NOT because it is acceptable - should the migration rebuild posting_key from the translated ids, and must any posting path be allowed near a migrated database before it does?"
+    },
+    {
+      "name": "legacy-id-is-a-column-the-postgresql-side-has-and-mongodb-never-had",
+      "route": "*",
+      "pointers": [
+        "*legacyId"
+      ],
+      "needsReviewer": true,
+      "reason": "A FIELD PRESENT ON THE POSTGRESQL SIDE ONLY, and it is there by design. ADR-055 adds `legacy_id` to every migrated table to carry the ObjectId the row had in MongoDB, so a row can be traced back; schema.postgres.prisma says of it `Written once by the import (T-IMPORT) and never looked up by application code`. The handlers here do not select it - they `include` whole related records, and Prisma returns every scalar of an included model, so the new column rides out in the body. The MongoDB side has no such field, hence `(absent)` on the left. IT IS A DIFFERENCE AND IT IS DECLARED RATHER THAN NORMALISED AWAY, because the honest statement is that THE PORT RETURNS A FIELD THE OLD SYSTEM DID NOT: any client that enumerates keys, hashes a record or round-trips it sees one more field than before. The reviewer's question is whether that is acceptable or whether these reads must project it out, and that is not a question the comparator can answer. M1c declared the same shape on its own two routes.",
+      "soWhat": "Identical in every value both sides carry; the difference is one extra key per record on the PostgreSQL side."
+    },
+    {
+      "name": "journal-entry-source-id-points-at-an-aggregate-this-worker-does-not-load",
+      "route": "*",
+      "pointers": [
+        "/data/sourceId",
+        "/data/source/id",
+        "/data/source/parentId",
+        "/data/lines/[]/source/id",
+        "/data/lines/[]/source/parentId"
+      ],
+      "needsReviewer": true,
+      "reason": "`JournalEntry.sourceId` is the record an entry was posted FROM, and WHICH TABLE that is depends on `sourceType` - the polymorphic column model-set-accounting.json's `discriminatedIdColumns` had to be told about. That declaration translates the twelve kinds whose table is in this worker's 53-table set, and the comparator's `resolve-id` rule names those same twelve, so an INVOICE, PAYMENT, EXPENSE, OWNER_INVOICE, OWNER_PAYOUT, SHOP_SALE, TRANSFER or BULK_UTILITY_BILL entry resolves and is proved identical. SEVEN KINDS POINT OUTSIDE THE SET - STOCK_IN and STOCK_OPENING at StockBatch, STOCK_ADJUSTMENT at StockAdjustment, SUPPLY_USAGE at InventoryUsage, SHOP_ACCOUNT_PAYMENT at PosTenantPayment, PAYROLL_LINE at PayrollLine, SALARY_ADVANCE and ADVANCE_RECOVERY at SalaryAdvance, and the three HOLDING_DEPOSIT kinds at Reservation - and those are the stock, shop-account, payroll and reservation aggregates, which are OTHER WORKERS' GROUPS. Their rows keep the MongoDB ObjectId on the PostgreSQL side (counted in the migration report's `unresolvedDiscriminated`: 30 of 311 entries) and the comparator says so in the only honest words available - `UNRESOLVED: the PostgreSQL id has no legacy_id in the fixture, so WHICH record it is cannot be established`. THE DIFFERENCE IS A PROPERTY OF THIS WORKER'S FIXTURE, NOT OF THE PORT, and it closes when those aggregates are migrated: a run over the whole schema resolves these the same way it resolves the other twelve. It is NOT papered over with a rule that would claim to have resolved them.",
+      "soWhat": "The entry, its lines, its debits and its credits are identical; only the id of the out-of-set source record differs, and it differs because that record is not here."
+    },
+    {
+      "name": "a-ui-link-embeds-the-party-s-row-id",
+      "route": "*",
+      "pointers": [
+        "/data/parties/rows/[]/href"
+      ],
+      "needsReviewer": true,
+      "reason": "`/dashboard/admin/tenants/<id>` - the account history builds a dashboard link per party and interpolates the party's row id into it (accounting.service.ts accountParties: `href: id ? '/dashboard/admin/' + PATH[by] + '/' + id : null`). The id itself is PROVED IDENTICAL one pointer away, at `/data/parties/rows/[]/id`, where a resolve-id rule resolves it through its legacy_id for all three kinds of party (Tenant, User, Supplier). The href is a STRING THAT CONTAINS that id, and no normalisation rule in this comparator resolves an id inside a URL - deliberately, because a rule that reached inside strings looking for ids could paper over a changed link as easily as a changed id. So the surrogate key shows through, 87 times, on the one pointer where it is cosmetic. The reviewer's question is the general one every surrogate key raises: whether any client has stored these URLs. ADR-055 answers it for ids in general and this is the same answer, but it is the reviewer's to give.",
+      "soWhat": "The party, its name, its balance and its line count are identical; the link's path segment is the PostgreSQL id instead of the ObjectId, and the id is separately proved to denote the same record."
+    }
+  ]
+}

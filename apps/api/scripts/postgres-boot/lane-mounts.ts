@@ -43,6 +43,10 @@
  *   m2-auth-audit    - M2 lane `m2-auth-audit` (ticket 52): the 11 read routes of auth/ (check,
  *                      profile, invitation/:token, reservation-link/:token - the handlers by import,
  *                      no rate limiter) and global/ and admin/ audit-logs (their routers whole).
+ *   m2-accounting    - ticket 66, ported from origin/m2-accounting-hygiene-1126: the 27 read routes of
+ *                      admin/accounting (17), admin/expenses (5) and manager/expenses (5).
+ *   m2-core-admin, m2-financial-admin, m2-financial-manager, m2-admin-reports, m2-reports-manager,
+ *   m2-hrm-branches, m2-pos - ticket 66, each ported from its own Nov-26 branch (named in its block).
  *
  * WHAT IS HARNESS IN THE m2-core-manager LANE, declared here rather than left to be discovered:
  *
@@ -242,7 +246,119 @@ import { viewReservationLink } from "@/controller/public/ReservationLinkPageCont
 import globalAuditRoutes from "@/routes/global/auditRoutes";
 import adminAuditRoutes from "@/routes/admin/audit/Audit.Routes";
 
-export const LANES = ["m1c", "m2-core-manager", "m2-settings", "m2-associations", "m2-associations-seed", "m2-inventory", "m2-leases", "m2-tenancy-people", "m2-utility-billing", "m2-owner-tenant-financials", "m2-global-platform", "m2-messaging-webhooks", "m2-maintenance-suppliers", "m2-auth-audit"] as const;
+// ---- m2-accounting (ticket 66: ported from origin/m2-accounting-hygiene-1126, 8044d740) -------
+import {
+  getBalanceSheet,
+  getBooksSettings,
+  getChart,
+  getExpensesBreakdown,
+  getHealthCheck,
+  getJournalEntry,
+  getLedgerAccountHistoryHandler,
+  getLedgerAccounts,
+  getManualJournals,
+  getOpeningBalancesHandler,
+  getProfitAndLoss,
+  getSplitProblems,
+  getSystemStartChangePreview,
+  getSystemStartPreview,
+  getTenantBalances,
+  getTenantReceivable,
+  getTrialBalance,
+} from "@/controller/admin/accounting/AccountingController";
+import {
+  getExpenseById,
+  getExpenseCategories,
+  getExpenseCategoryById,
+  getExpenseSummaryByCategory,
+  getExpenses,
+} from "@/controller/admin/expense/ExpenseController";
+
+/**
+ * The 17 reads of `Accounting.Routes.ts`, at its own paths and in its own registration order, with
+ * its 12 write registrations left out. `mergeParams: true` as the application's own Router has it.
+ */
+function accountingReadRoutes(): Router {
+  const r = Router({ mergeParams: true });
+  r.get("/settings", getBooksSettings);
+  r.get("/system-start/preview", getSystemStartPreview);
+  r.get("/system-start/change-preview", getSystemStartChangePreview);
+  r.get("/chart", getChart);
+  r.get("/tenant-balances", getTenantBalances);
+  r.get("/tenant-receivable", getTenantReceivable);
+  r.get("/split-problems", getSplitProblems);
+  r.get("/ledger-accounts", getLedgerAccounts);
+  r.get("/ledger-accounts/:ledgerAccountId/history", getLedgerAccountHistoryHandler);
+  r.get("/journal-entries/:entryId", getJournalEntry);
+  r.get("/manual-journals", getManualJournals);
+  r.get("/opening-balances", getOpeningBalancesHandler);
+  r.get("/reports/balance-sheet", getBalanceSheet);
+  r.get("/reports/profit-and-loss", getProfitAndLoss);
+  r.get("/reports/expenses", getExpensesBreakdown);
+  r.get("/reports/trial-balance", getTrialBalance);
+  r.get("/reports/health-check", getHealthCheck);
+  return r;
+}
+
+/**
+ * The 5 reads of `Expense.Routes.ts`, at its own paths and in its own registration order - the
+ * static `/categories` and `/summary-by-category` BEFORE `/:expenseId`, which is why the real file
+ * says "register before /:expenseId" on two of its own lines.
+ */
+function expenseReadRoutes(): Router {
+  const r = Router({ mergeParams: true });
+  r.get("/categories", getExpenseCategories);
+  r.get("/categories/:categoryId", getExpenseCategoryById);
+  r.get("/summary-by-category", getExpenseSummaryByCategory);
+  r.get("/", getExpenses);
+  r.get("/:expenseId", getExpenseById);
+  return r;
+}
+
+// ---- m2-core-admin (ticket 66: ported from origin/m2-core-admin-retake-0735, 6002c6a3) --------
+import buildingBusinessesRoutes from "@/routes/admin/building/BuildingBusinesses.Routes";
+import { unitHistoryRoutes } from "@/routes/admin/unit/UnitHandover.Routes";
+import reservationUnderUnitRoutes from "@/routes/admin/lease/ReservationUnderUnit.Routes";
+import globalBillingRoutes from "@/routes/global/billingRoutes";
+import * as coreAdminCompanyController from "@/controller/global/company/CompanyController";
+import { getCompanyTimeZoneOptions } from "@/controller/admin/setting/CompanyProfileController";
+
+// ---- ticket 66: m2-financial-admin, m2-financial-manager, m2-admin-reports, m2-reports-manager,
+// ---- m2-hrm-branches, m2-pos (each ported from its own Nov-26 branch; see each block) ----------
+import financialRoutes from "@/routes/admin/financial/Financial.Routes";
+import { ownerPaymentsRouter } from "@/routes/admin/owner/UnitAssignment.Routes";
+import reportRoutes from "@/routes/admin/report/Report.Routes";
+import hrmRoutes from "@/routes/admin/hrm/Hrm.Routes";
+import branchRoutes from "@/routes/admin/branch/Branch.Routes";
+import branchUserRoutes from "@/routes/admin/branch/BranchUsers.Routes";
+import branchReportRoutes from "@/routes/admin/branch/BranchReport.Routes";
+import posRoutes from "@/routes/admin/pos/Pos.Routes";
+
+/**
+ * TICKET 66: the application's own router, re-registered route by route IN ITS OWN ORDER with each
+ * route's own handler stack, LESS the parked paths (each parked on its issue - see
+ * ab-comparator/park-routes-port66.ts). A router with a non-route layer, or a parked path the router
+ * does not hold, is a boot failure.
+ */
+function routerParking(router: Router, parked: readonly string[], lane: string): Router {
+  type RouteLayer = { route?: { path: string; methods: Record<string, boolean>; stack: Array<{ handle: (...args: never[]) => unknown }> } };
+  const stack = (router as unknown as { stack: RouteLayer[] }).stack;
+  const out = Router();
+  const seen = new Set<string>();
+  for (const l of stack) {
+    if (!l.route) throw new Error(`${lane}: the router has a non-route layer; parking by copy would drop it`);
+    if (parked.includes(l.route.path)) {
+      seen.add(l.route.path);
+      continue;
+    }
+    for (const method of Object.keys(l.route.methods))
+      (out as unknown as Record<string, (p: string, ...h: unknown[]) => void>)[method](l.route.path, ...l.route.stack.map((h) => h.handle));
+  }
+  for (const p of parked) if (!seen.has(p)) throw new Error(`${lane}: parked path ${p} is not on the router`);
+  return out;
+}
+
+export const LANES = ["m1c", "m2-core-manager", "m2-settings", "m2-associations", "m2-associations-seed", "m2-inventory", "m2-leases", "m2-tenancy-people", "m2-utility-billing", "m2-owner-tenant-financials", "m2-global-platform", "m2-messaging-webhooks", "m2-maintenance-suppliers", "m2-auth-audit", "m2-accounting", "m2-core-admin", "m2-financial-admin", "m2-financial-manager", "m2-admin-reports", "m2-reports-manager", "m2-hrm-branches", "m2-pos"] as const;
 export type Lane = (typeof LANES)[number];
 
 export function mountLane(app: Express, lane: string): void {
@@ -801,6 +917,202 @@ export function mountLane(app: Express, lane: string): void {
     admin.use(authorize(UserRole.ADMIN));
     admin.use("/audit-logs", adminAuditRoutes);
     app.use("/api/v1/admin", admin);
+    return;
+  }
+
+  if (lane === "m2-accounting") {
+    /*
+     * M2 lane `m2-accounting`, PORTED BY TICKET 66 from origin/m2-accounting-hygiene-1126 (8044d740):
+     * the 27 read routes of admin/accounting (17), admin/expenses (5) and manager/expenses (5), at
+     * the paths routes/admin/index.ts:216 and :228 and routes/manager/Manager.Routes.ts:102 mount
+     * them (line numbers re-read on main at ticket 66; unchanged). Its block, unchanged:
+     *
+     * `authenticate` is replaced as in every lane; everything else is the application's own, in its
+     * own order: requireWritableCompany + authorize(ADMIN) on the admin portal, and
+     * requireWritableCompany + checkRole([MANAGER]) + requireManagerScope on the manager portal.
+     * requirePmForWrites("/expenses") is mounted on the admin expenses mount as admin/index.ts:216
+     * mounts it (a pass-through for reads); Manager.Routes.ts:102 mounts /expenses WITHOUT it, and
+     * this lane reproduces that asymmetry. The two routers are BUILT from the application's own
+     * handler functions because importing them whole would mount 19 money WRITE routes. ONE
+     * expenseReadRoutes instance is mounted twice, as the application mounts one Expense.Routes.ts
+     * twice. registerBooksModulePorts() is the application's own composition root (src/index.ts):
+     * without it four accounting routes 500 on BOTH sides, which is identical and proves nothing.
+     *
+     * NOT PORTED: the branch's `accountingCoveragePlantTarget` hook in serve-aggregate.ts, which only
+     * the coverage PLANT used. Ticket 66 runs retakes, not plants; serve-aggregate.ts is untouched.
+     */
+    registerBooksModulePorts();
+    const expenses = expenseReadRoutes();
+
+    const admin = Router();
+    admin.use(requireWritableCompany);
+    admin.use(authorize(UserRole.ADMIN));
+    admin.use("/expenses", requirePmForWrites("/expenses"), expenses); // admin/index.ts:216
+    admin.use("/accounting", accountingReadRoutes()); //                   admin/index.ts:228
+    app.use("/api/v1/admin", admin);
+
+    const manager = Router();
+    manager.use(requireWritableCompany);
+    manager.use(checkRole([UserRole.MANAGER]));
+    manager.use(requireManagerScope);
+    manager.use("/expenses", expenses); //                          Manager.Routes.ts:102, NO pm gate
+    app.use("/api/v1/manager", manager);
+    return;
+  }
+
+  if (lane === "m2-core-admin") {
+    /*
+     * M2 lane `m2-core-admin`, PORTED BY TICKET 66 from origin/m2-core-admin-retake-0735 (6002c6a3),
+     * where it was `mountCoreAdmin` in serve-aggregate.ts (selected by HARNESS_MOUNTS, before this
+     * file existed). The same routers at the same paths in the same order, by import rather than by
+     * that function's `require` - nothing else. Like that function it mounts each router DIRECTLY on
+     * the app, with no portal-level middleware (only `authenticate` is replaced, by the header
+     * middleware every lane uses), which is what the lane's 34-of-34 PASS was taken against.
+     * Paths re-read on main at ticket 66: routes/admin/index.ts:148-219 and routes/global/index.ts:56-67.
+     */
+    app.use("/api/v1/admin/units/:unitId/leases", requirePmForWrites("/units/:unitId/leases"), leaseUnderUnitRoutes);
+    app.use("/api/v1/admin/units/:unitId/reservations", requirePmForWrites("/units/:unitId/reservations"), reservationUnderUnitRoutes);
+    app.use("/api/v1/admin/units/:unitId/ownerships", ownershipUnderUnitRoutes);
+    app.use("/api/v1/admin/units/:unitId/history", unitHistoryRoutes);
+    app.use("/api/v1/admin/units/:unitId/assignment", requirePmForWrites("/units/:unitId/assignment"), unitAssignmentRoutes);
+    app.use("/api/v1/admin/units/:unitId/fee-settings", requirePmForWrites("/units/:unitId/fee-settings"), unitFeeSettingsRoutes);
+    app.use("/api/v1/admin/units", unitCompanyRoutes);
+
+    app.use("/api/v1/admin/owners", ownerRoutes);
+    app.use("/api/v1/admin/units-of-measure", unitsOfMeasureRoutes);
+
+    app.use("/api/v1/admin/buildings/:buildingId/businesses", buildingBusinessesRoutes);
+    app.use("/api/v1/admin/buildings", buildingCoreRoutes);
+    app.use("/api/v1/admin/buildings/:buildingId/units", buildingUnitsRoutes);
+    app.use(
+      "/api/v1/admin/buildings/:buildingId/maintenance-requests",
+      requirePmForWrites("/buildings/:buildingId/maintenance-requests"),
+      buildingMaintenanceRoutes,
+    );
+
+    app.use("/api/v1/global/companies", globalBillingRoutes);
+
+    const globalCompany = Router();
+    globalCompany.get("/company/timezones", getCompanyTimeZoneOptions); // global/index.ts:56
+    globalCompany.get("/company/get", coreAdminCompanyController.getAllCompanies); // :57
+    globalCompany.get("/company/get-by-id/:id", coreAdminCompanyController.getCompanyById); // :58
+    globalCompany.get("/company/report/:id", coreAdminCompanyController.getCompanyReport); // :64
+    globalCompany.get("/company/analytics/:id", coreAdminCompanyController.getCompanyAnalytics); // :65
+    globalCompany.get("/company/analytics", coreAdminCompanyController.getAllCompaniesAnalytics); // :66
+    globalCompany.get("/company/branches/:id", coreAdminCompanyController.getCompanyBranches); // :67
+    app.use("/api/v1/global", globalCompany);
+    return;
+  }
+
+  if (lane === "m2-financial-admin") {
+    /*
+     * M2 lane `m2-financial-admin`, PORTED BY TICKET 66 from origin/m2-financial-admin-hygiene-1126
+     * (43cb50c4), unchanged: the 28 read routes of admin/financial, the application's own routers
+     * imported whole, at routes/admin/index.ts:224-225 (re-read on main), behind requireWritableCompany
+     * and authorize(ADMIN). Their write registrations are mounted too; the comparator issues GETs only.
+     */
+    const admin = Router();
+    admin.use(requireWritableCompany);
+    admin.use(authorize(UserRole.ADMIN));
+    admin.use("/financial/owner-payments", ownerPaymentsRouter); // admin/index.ts:224
+    admin.use("/financial", financialRoutes); // admin/index.ts:225
+    app.use("/api/v1/admin", admin);
+    return;
+  }
+
+  if (lane === "m2-financial-manager") {
+    /*
+     * M2 lane `m2-financial-manager`, PORTED BY TICKET 66 from origin/m2-financial-manager-retake-0818
+     * (d76831b1), unchanged: the same two routers under the manager portal, Manager.Routes.ts:107-108
+     * (re-read on main), behind requireWritableCompany, checkRole([MANAGER]) and requireManagerScope.
+     */
+    const manager = Router();
+    manager.use(requireWritableCompany);
+    manager.use(checkRole([UserRole.MANAGER]));
+    manager.use(requireManagerScope);
+    manager.use("/financial/owner-payments", ownerPaymentsRouter);
+    manager.use("/financial", financialRoutes);
+    app.use("/api/v1/manager", manager);
+    return;
+  }
+
+  if (lane === "m2-admin-reports") {
+    /*
+     * M2 lane `m2-admin-reports`, PORTED BY TICKET 66 from origin/m2-reports-admin (a4585f77),
+     * unchanged: Report.Routes.ts (23 GETs and nothing else) imported whole at routes/admin/index.ts:241,
+     * behind requireWritableCompany and authorize(ADMIN), with registerBooksModulePorts() as src/index.ts
+     * calls it (the reports closure reaches books.service.ts). The branch's coverage-plant hook
+     * (`mountedReportRoutes`) is NOT ported: ticket 66 runs retakes, not plants.
+     */
+    registerBooksModulePorts();
+    const admin = Router();
+    admin.use(requireWritableCompany);
+    admin.use(authorize(UserRole.ADMIN));
+    // TICKET 66: GET /communication/sms-by-building PARKED on issue #32 (cause E); not mounted, not planned.
+    admin.use("/reports", routerParking(reportRoutes, ["/communication/sms-by-building"], lane)); // admin/index.ts:241
+    app.use("/api/v1/admin", admin);
+    return;
+  }
+
+  if (lane === "m2-reports-manager") {
+    /*
+     * M2 lane `m2-reports-manager`, PORTED BY TICKET 66 from origin/m2-reports-manager (1653688e),
+     * unchanged: the same Report.Routes.ts under the manager portal's own chain.
+     */
+    const manager = Router();
+    manager.use(requireWritableCompany);
+    manager.use(checkRole([UserRole.MANAGER]));
+    manager.use(requireManagerScope);
+    // TICKET 66: GET /communication/sms-by-building PARKED on issue #32 (cause E); not mounted, not planned.
+    manager.use("/reports", routerParking(reportRoutes, ["/communication/sms-by-building"], lane));
+    app.use("/api/v1/manager", manager);
+    return;
+  }
+
+  if (lane === "m2-hrm-branches") {
+    /*
+     * M2 lane `m2-hrm-branches`, PORTED BY TICKET 66 from origin/m2-hrm-branches (dd2d600b),
+     * unchanged: admin/branches (with its users, reports, units and maintenance-requests children) and
+     * admin/hrm, at routes/admin/index.ts:204-210 and :226 (re-read on main), behind
+     * requireWritableCompany and authorize(ADMIN), with registerBooksModulePorts().
+     */
+    registerBooksModulePorts();
+    const admin = Router();
+    admin.use(requireWritableCompany);
+    admin.use(authorize(UserRole.ADMIN));
+    admin.use("/branches/:branchId/users", branchUserRoutes); // admin/index.ts:204
+    admin.use("/branches/:branchId/reports", branchReportRoutes); // admin/index.ts:205
+    admin.use("/branches/:branchId/units", buildingUnitsRoutes); // admin/index.ts:206
+    admin.use(
+      "/branches/:branchId/maintenance-requests",
+      requirePmForWrites("/branches/:branchId/maintenance-requests"),
+      buildingMaintenanceRoutes,
+    ); // admin/index.ts:207
+    admin.use("/branches", branchRoutes); // admin/index.ts:210
+    admin.use("/hrm", hrmRoutes); // admin/index.ts:226
+    app.use("/api/v1/admin", admin);
+    return;
+  }
+
+  if (lane === "m2-pos") {
+    /*
+     * M2 lane `m2-pos`, PORTED BY TICKET 66 from origin/m2-pos (6627d3de), unchanged: Pos.Routes.ts
+     * under the admin portal (routes/admin/index.ts:222) and the manager portal (Manager.Routes.ts, the
+     * same router instance), each in its own chain, with registerBooksModulePorts().
+     */
+    registerBooksModulePorts();
+    const admin = Router();
+    admin.use(requireWritableCompany);
+    admin.use(authorize(UserRole.ADMIN));
+    admin.use("/pos", posRoutes); // routes/admin/index.ts:222
+    app.use("/api/v1/admin", admin);
+
+    const manager = Router();
+    manager.use(requireWritableCompany);
+    manager.use(checkRole([UserRole.MANAGER]));
+    manager.use(requireManagerScope);
+    manager.use("/pos", posRoutes); // Manager.Routes.ts
+    app.use("/api/v1/manager", manager);
     return;
   }
 

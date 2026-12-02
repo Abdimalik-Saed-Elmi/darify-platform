@@ -84,6 +84,72 @@
       "match": "const notObjectIds = [/.*/, /^.*$/,",
       "class": "pin-test-negative-plants",
       "reason": "The patterns recordIdPattern must REFUSE (accepts-anything, unanchored, m flag, wrong class). They exist to throw; none is used as a validator."
+    },
+    {
+      "file": "apps/api/scripts/ab-comparator/lane-m2-accounting.ts",
+      "match": "// exercise a path: the handler validates `buildingId` with /^[a-f0-9]{24}$/i, which is the",
+      "class": "comment",
+      "reason": "Ticket 66: a comment copied byte-for-byte from the Nov-26 m2-accounting lane, naming the ObjectId regex the expenses-report handler used before PR #42 (the :299 fix). Not a site; the handler now reads RECORD_ID_PATTERN."
+    },
+    {
+      "file": "apps/api/scripts/ab-comparator/lane-m2-accounting.ts",
+      "match": "The handler accepts `buildingId` ONLY when it matches /^[a-f0-9]{24}$/i",
+      "class": "comment",
+      "reason": "Ticket 66: a request plan's reason STRING copied from the Nov-26 lane, naming the regex PR #42 replaced. Text, never compiled; not a site."
+    },
+    {
+      "file": "apps/api/scripts/ab-comparator/lane-m2-financial-manager.ts",
+      "match": "(validation/admin/financial/OwnerInvoiceValidation.ts:9,30). A `cuid()` is",
+      "class": "comment",
+      "reason": "Ticket 66: a request plan's reason STRING copied from the Nov-26 m2-financial-manager lane, quoting the validator ticket 54 replaced (OwnerInvoiceValidation.ts). Text, never compiled; not a site."
+    },
+    {
+      "file": "apps/api/scripts/m2/measure-embedded-ids-port66.mjs",
+      "match": "const HEX = /[0-9a-f]{24}/gi;",
+      "class": "harness-fixture-translation",
+      "reason": "Ticket 66: the measurement of which Mongo fixture string columns embed ObjectIds (the input of the embedded-id rewrite). It reads the Mongo fixture only, so it must match ObjectIds; harness, never product code."
+    },
+    {
+      "file": "apps/api/scripts/m2/migrate-accounting.mjs",
+      "match": "str.replace(/[0-9a-f]{24}/gi, (tok) => {",
+      "class": "harness-fixture-translation",
+      "reason": "Ticket 66: the lane-owned loader of m2-accounting (its Nov-26 branch's migrate-core-manager.mjs) rewrites Mongo hex ids EMBEDDED in declared string columns (P66_EMBEDDED_IDS: LedgerAccount.uniqueKey, JournalEntry.postingKey) into the row's derived PostgreSQL id. Its INPUT is the Mongo fixture, so it must match ObjectIds and must not become provider-aware - the fixture-lane.ts rewriteEmbedded verdict, same reason."
+    },
+    {
+      "file": "apps/api/scripts/m2/migrate-admin-reports.mjs",
+      "match": "str.replace(/[0-9a-f]{24}/gi, (tok) => {",
+      "class": "harness-fixture-translation",
+      "reason": "Ticket 66: the lane-owned loader of m2-admin-reports (its Nov-26 branch's migrate-core-manager.mjs) rewrites Mongo hex ids EMBEDDED in declared string columns (P66_EMBEDDED_IDS: LedgerAccount.uniqueKey, JournalEntry.postingKey) into the row's derived PostgreSQL id. Its INPUT is the Mongo fixture, so it must match ObjectIds and must not become provider-aware - the fixture-lane.ts rewriteEmbedded verdict, same reason."
+    },
+    {
+      "file": "apps/api/scripts/m2/migrate-financial-admin.mjs",
+      "match": "str.replace(/[0-9a-f]{24}/gi, (tok) => {",
+      "class": "harness-fixture-translation",
+      "reason": "Ticket 66: the lane-owned loader of m2-financial-admin (its Nov-26 branch's migrate-core-manager.mjs) rewrites Mongo hex ids EMBEDDED in declared string columns (P66_EMBEDDED_IDS: LedgerAccount.uniqueKey, JournalEntry.postingKey) into the row's derived PostgreSQL id. Its INPUT is the Mongo fixture, so it must match ObjectIds and must not become provider-aware - the fixture-lane.ts rewriteEmbedded verdict, same reason."
+    },
+    {
+      "file": "apps/api/scripts/m2/migrate-financial-manager.mjs",
+      "match": "str.replace(/[0-9a-f]{24}/gi, (tok) => {",
+      "class": "harness-fixture-translation",
+      "reason": "Ticket 66: the lane-owned loader of m2-financial-manager (its Nov-26 branch's migrate-core-manager.mjs) rewrites Mongo hex ids EMBEDDED in declared string columns (P66_EMBEDDED_IDS: LedgerAccount.uniqueKey, JournalEntry.postingKey) into the row's derived PostgreSQL id. Its INPUT is the Mongo fixture, so it must match ObjectIds and must not become provider-aware - the fixture-lane.ts rewriteEmbedded verdict, same reason."
+    },
+    {
+      "file": "apps/api/scripts/m2/migrate-hrm-branches.mjs",
+      "match": "str.replace(/[0-9a-f]{24}/gi, (tok) => {",
+      "class": "harness-fixture-translation",
+      "reason": "Ticket 66: the lane-owned loader of m2-hrm-branches (its Nov-26 branch's migrate-core-manager.mjs) rewrites Mongo hex ids EMBEDDED in declared string columns (P66_EMBEDDED_IDS: LedgerAccount.uniqueKey, JournalEntry.postingKey) into the row's derived PostgreSQL id. Its INPUT is the Mongo fixture, so it must match ObjectIds and must not become provider-aware - the fixture-lane.ts rewriteEmbedded verdict, same reason."
+    },
+    {
+      "file": "apps/api/scripts/m2/migrate-pos.mjs",
+      "match": "str.replace(/[0-9a-f]{24}/gi, (tok) => {",
+      "class": "harness-fixture-translation",
+      "reason": "Ticket 66: the lane-owned loader of m2-pos (its Nov-26 branch's migrate-core-manager.mjs) rewrites Mongo hex ids EMBEDDED in declared string columns (P66_EMBEDDED_IDS: LedgerAccount.uniqueKey, JournalEntry.postingKey) into the row's derived PostgreSQL id. Its INPUT is the Mongo fixture, so it must match ObjectIds and must not become provider-aware - the fixture-lane.ts rewriteEmbedded verdict, same reason."
+    },
+    {
+      "file": "apps/api/scripts/m2/migrate-reports-manager.mjs",
+      "match": "str.replace(/[0-9a-f]{24}/gi, (tok) => {",
+      "class": "harness-fixture-translation",
+      "reason": "Ticket 66: the lane-owned loader of m2-reports-manager (its Nov-26 branch's migrate-core-manager.mjs) rewrites Mongo hex ids EMBEDDED in declared string columns (P66_EMBEDDED_IDS: LedgerAccount.uniqueKey, JournalEntry.postingKey) into the row's derived PostgreSQL id. Its INPUT is the Mongo fixture, so it must match ObjectIds and must not become provider-aware - the fixture-lane.ts rewriteEmbedded verdict, same reason."
     }
   ]
 }

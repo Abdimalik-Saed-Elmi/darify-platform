@@ -110,3 +110,13 @@ two data-state routes the cheaper decision is a data step, not a ruling.
 
 Each route belongs to one cause. Where a route had two causes stacked (isSet first, then `parentCompanyId`;
 isSet first, then the enum order), it is filed under the cause still standing at `fdced52d`.
+
+## 3. Second defects found by ticket 66 (appended 2 December 2026)
+
+Found while porting the Nov-26 lanes onto main, on routes that now answer 200 on PostgreSQL where
+they answered 500 when their lanes were taken. Each is declared in its lane, never silently.
+
+| # | Defect | Mechanism | Where it was seen | Status |
+|---|---|---|---|---|
+| **F1** | Money summed from Floats in an engine-dependent order | `GET /admin/accounting/chart` totals each Ledger Account's journal lines as JavaScript doubles; the lines arrive in ObjectId order on MongoDB and in PostgreSQL's own order, and Float addition is not associative, so 4 account totals differ in their last binary digits, measured per value: 32611.46 vs 32611.45999999999 (3 ulps), 2565.4 vs 2565.400000000001 (2 ulps), 5170.1 vs 5170.099999999999 (1 ulp), 5254 vs 5253.999999999999 (1 ulp). (Corrected 2 Dec 2026 on PR #47 review: first written as "one ulp" for all four.). Not a cent wrong when rounded; unrounded money on the wire on both sides. | m2-accounting port, `M2-accounting-port66-1202/contact-2-loader-repaired` | Declared at the leaf pointers (`chart /data/groups/[]/accounts/[]/credit` and `/debit`, pinned by membersSha). The fix is ADR-010/ADR-056's integer minor units, not a lane. |
+| **F2** | Ids embedded inside string keys, carried verbatim by a lane-owned loader (a **migration** finding, not a product one) | `LedgerAccount.uniqueKey` = `${companyId}:${systemKey}` (chart-of-accounts.ts:115) and `JournalEntry.postingKey` = `${companyId}:${type}:${sourceId}` (books.service.ts:110). Verbatim on PostgreSQL, `ensureChartOfAccounts` found no existing key and the first `GET /chart` re-seeded every built-in Ledger Account (36 new rows; 660 undeclared differences on first contact), and `findActiveJournalEntry` found no opening entry. m2-associations met the same thing and main's fixture-lane.ts carries `rewriteEmbedded`; the Nov-26 loaders predate it. | m2-accounting port, `M2-accounting-port66-1202/first-contact` | The lane-owned loaders gained an opt-in, measured rewrite (`P66_EMBEDDED_IDS`, `measure-embedded-ids-port66.mjs`). **For the import (M1b / T-import): every string column that embeds an id must be translated by declaration.** |

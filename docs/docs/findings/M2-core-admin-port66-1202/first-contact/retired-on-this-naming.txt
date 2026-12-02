@@ -1,0 +1,51 @@
+retired 49 class(es) named stale by C:\dev\m2-p66-wt\docs\docs\findings\M2-core-admin-port66-1202\first-contact\comparator-report-run1.json (verdict FAIL, lane m2-core-admin, takenAt 2026-12-02T13:40:46.519Z):
+  GET /api/v1/admin/buildings /data/[]/legacyId
+  GET /api/v1/admin/buildings/:buildingId /data/legacyId
+  GET /api/v1/admin/buildings/:buildingId/businesses /(http status)
+  GET /api/v1/admin/buildings/:buildingId/businesses /code
+  GET /api/v1/admin/buildings/:buildingId/businesses /data
+  GET /api/v1/admin/buildings/:buildingId/businesses /error
+  GET /api/v1/admin/buildings/:buildingId/businesses /success
+  GET /api/v1/admin/buildings/:buildingId/location /(http status)
+  GET /api/v1/admin/buildings/:buildingId/location /code
+  GET /api/v1/admin/buildings/:buildingId/location /data
+  GET /api/v1/admin/buildings/:buildingId/location /error
+  GET /api/v1/admin/buildings/:buildingId/location /success
+  GET /api/v1/admin/buildings/:buildingId/maintenance-requests /data/[]/legacyId
+  GET /api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId /data/legacyId
+  GET /api/v1/admin/buildings/:buildingId/report /(http status)
+  GET /api/v1/admin/buildings/:buildingId/report /data
+  GET /api/v1/admin/buildings/:buildingId/report /error
+  GET /api/v1/admin/buildings/:buildingId/report /success
+  GET /api/v1/admin/buildings/:buildingId/units /data/[]/legacyId
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId /data/legacyId
+  GET /api/v1/admin/owners/:ownerId /data/ownerships/[]/legacyId
+  GET /api/v1/admin/units /data/[]/legacyId
+  GET /api/v1/admin/units-of-measure /(http status)
+  GET /api/v1/admin/units-of-measure /data
+  GET /api/v1/admin/units-of-measure /error
+  GET /api/v1/admin/units-of-measure /success
+  GET /api/v1/admin/units/:unitId /data/legacyId
+  GET /api/v1/admin/units/:unitId/fee-settings /data/legacyId
+  GET /api/v1/admin/units/:unitId/leases /data/[]/legacyId
+  GET /api/v1/admin/units/:unitId/leases /data/[]/tenants/[]/companyId
+  GET /api/v1/admin/units/:unitId/leases /data/[]/tenants/[]/legacyId
+  GET /api/v1/admin/units/:unitId/ownerships /data/[]/legacyId
+  GET /api/v1/admin/units/:unitId/reservations/links /(http status)
+  GET /api/v1/admin/units/:unitId/reservations/links /data
+  GET /api/v1/admin/units/:unitId/reservations/links /error
+  GET /api/v1/admin/units/:unitId/reservations/links /success
+  GET /api/v1/global/companies/:id/memberships /data/[]/legacyId
+  GET /api/v1/global/company/branches/:id /data/branches/[]/legacyId
+  GET /api/v1/global/company/branches/:id /data/buildings/[]/legacyId
+  GET /api/v1/global/company/get /data/[]/buildings/[]/legacyId
+  GET /api/v1/global/company/get /data/[]/documents/[]/legacyId
+  GET /api/v1/global/company/get /data/[]/legacyId
+  GET /api/v1/global/company/get /data/[]/users/[]/legacyId
+  GET /api/v1/global/company/get /data/[]/users/[]/utilityCompanyIds
+  GET /api/v1/global/company/get-by-id/:id /data/buildings/[]/legacyId
+  GET /api/v1/global/company/get-by-id/:id /data/documents/[]/legacyId
+  GET /api/v1/global/company/get-by-id/:id /data/legacyId
+  GET /api/v1/global/company/get-by-id/:id /data/users/[]/legacyId
+  GET /api/v1/global/company/get-by-id/:id /data/users/[]/utilityCompanyIds
+57 class(es) remain declared

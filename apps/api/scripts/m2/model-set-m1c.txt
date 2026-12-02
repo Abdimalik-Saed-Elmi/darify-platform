@@ -1,0 +1,5 @@
+# M2 ticket 66: M1c's model set, its loader's four DEFAULT models (scripts/ab-comparator/fixture.ts), in load order.
+Company
+Building
+UnitType
+Unit

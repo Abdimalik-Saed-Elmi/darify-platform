@@ -1,0 +1,7 @@
+{
+  "note": "M2 m2-accounting (ticket 66): the string columns whose content embeds the id of a fixture row AND which the application reads BY that id, rewritten by migrate-accounting.mjs's ticket-66 addition. Measured by measure-embedded-ids-port66.mjs on m2_p66_accounting_src (docs/docs/findings/M2-accounting-port66-1202/embedded-ids-measured.json). NOT declared, measured and left verbatim: AuditLog.description (8 of 60 rows - free text a person reads, never looked up) and UnitEvent.sourceRef (109 of 109 - read by no route of this lane).",
+  "columns": {
+    "LedgerAccount.uniqueKey": "`${companyId}:${systemKey}` / `:cash:${accountId}` / `:custom:${id}` (chart-of-accounts.ts:115-117). ensureChartOfAccounts compares the existing keys with keys built from the TRANSLATED Company id; verbatim, none matched and the first GET re-seeded every built-in account on PostgreSQL (first-contact report). 36 of 36 rows.",
+    "JournalEntry.postingKey": "Embeds the Company and the source record's id; the posting idempotency guard looks entries up by keys built from translated ids (the m2-associations declaration of the same column). 311 of 311 rows."
+  }
+}

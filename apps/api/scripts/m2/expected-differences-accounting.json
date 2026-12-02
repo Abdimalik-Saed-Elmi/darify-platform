@@ -1,0 +1,70 @@
+{
+  "note": "THE A/B COMPARATOR'S DECLARED DIFFERENCES — M2 lane m2-accounting, 25 November 2026. 40 class(es), 525 difference(s), from 8 CAUSES, each with a reason written by hand and each pinned by membersSha (the sha256 of its members' sorted key|contentSha lines). A class that gains a member, loses one, or whose content changes anywhere fails the run and the report names both hashes. EVERY CLASS HERE NEEDS A REVIEWER: a declared difference is not a PASS - somebody decided the difference was acceptable, and that is a human verdict again. RECORDED AGAINST: MongoDB 8.2.5 database m2_core_admin_mongo (replica set m2core, port 27201), PostgreSQL 16.16 database m2_core_admin_pg, both loaded by scripts/ab-comparator/fixture.ts from 33 collections of m2_core_admin_src (631 rows), the lane's own copy of sukaan_b23_test; monorepo main 0a0ee64d. See scripts/m2/difference-reasons.json for the reasons as a person wrote them.",
+  "differences": {},
+  "classes": {
+    "GET /api/v1/admin/accounting/journal-entries/:entryId /data/source/id": {
+      "reason": "`JournalEntry.sourceId` is the record an entry was posted FROM, and WHICH TABLE that is depends on `sourceType` - the polymorphic column model-set-accounting.json's `discriminatedIdColumns` had to be told about. That declaration translates the twelve kinds whose table is in this worker's 53-table set, and the comparator's `resolve-id` rule names those same twelve, so an INVOICE, PAYMENT, EXPENSE, OWNER_INVOICE, OWNER_PAYOUT, SHOP_SALE, TRANSFER or BULK_UTILITY_BILL entry resolves and is proved identical. SEVEN KINDS POINT OUTSIDE THE SET - STOCK_IN and STOCK_OPENING at StockBatch, STOCK_ADJUSTMENT at StockAdjustment, SUPPLY_USAGE at InventoryUsage, SHOP_ACCOUNT_PAYMENT at PosTenantPayment, PAYROLL_LINE at PayrollLine, SALARY_ADVANCE and ADVANCE_RECOVERY at SalaryAdvance, and the three HOLDING_DEPOSIT kinds at Reservation - and those are the stock, shop-account, payroll and reservation aggregates, which are OTHER WORKERS' GROUPS. Their rows keep the MongoDB ObjectId on the PostgreSQL side (counted in the migration report's `unresolvedDiscriminated`: 30 of 311 entries) and the comparator says so in the only honest words available - `UNRESOLVED: the PostgreSQL id has no legacy_id in the fixture, so WHICH record it is cannot be established`. THE DIFFERENCE IS A PROPERTY OF THIS WORKER'S FIXTURE, NOT OF THE PORT, and it closes when those aggregates are migrated: a run over the whole schema resolves these the same way it resolves the other twelve. It is NOT papered over with a rule that would claim to have resolved them.",
+      "keyPattern": "GET /api/v1/admin/accounting/journal-entries/:entryId | * | /data/source/id",
+      "membersSha": "7f7a0713476f42429e233cf7e45460af10e358b98fce3809a76eb5b62d021ef1",
+      "members": 7,
+      "cause": "journal-entry-source-id-points-at-an-aggregate-this-worker-does-not-load",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/accounting/journal-entries/:entryId /data/sourceId": {
+      "reason": "`JournalEntry.sourceId` is the record an entry was posted FROM, and WHICH TABLE that is depends on `sourceType` - the polymorphic column model-set-accounting.json's `discriminatedIdColumns` had to be told about. That declaration translates the twelve kinds whose table is in this worker's 53-table set, and the comparator's `resolve-id` rule names those same twelve, so an INVOICE, PAYMENT, EXPENSE, OWNER_INVOICE, OWNER_PAYOUT, SHOP_SALE, TRANSFER or BULK_UTILITY_BILL entry resolves and is proved identical. SEVEN KINDS POINT OUTSIDE THE SET - STOCK_IN and STOCK_OPENING at StockBatch, STOCK_ADJUSTMENT at StockAdjustment, SUPPLY_USAGE at InventoryUsage, SHOP_ACCOUNT_PAYMENT at PosTenantPayment, PAYROLL_LINE at PayrollLine, SALARY_ADVANCE and ADVANCE_RECOVERY at SalaryAdvance, and the three HOLDING_DEPOSIT kinds at Reservation - and those are the stock, shop-account, payroll and reservation aggregates, which are OTHER WORKERS' GROUPS. Their rows keep the MongoDB ObjectId on the PostgreSQL side (counted in the migration report's `unresolvedDiscriminated`: 30 of 311 entries) and the comparator says so in the only honest words available - `UNRESOLVED: the PostgreSQL id has no legacy_id in the fixture, so WHICH record it is cannot be established`. THE DIFFERENCE IS A PROPERTY OF THIS WORKER'S FIXTURE, NOT OF THE PORT, and it closes when those aggregates are migrated: a run over the whole schema resolves these the same way it resolves the other twelve. It is NOT papered over with a rule that would claim to have resolved them.",
+      "keyPattern": "GET /api/v1/admin/accounting/journal-entries/:entryId | * | /data/sourceId",
+      "membersSha": "e68d28ec2f9befd79e87c1c8723a441b166b3f07c10617cd6d98802923cb867c",
+      "members": 7,
+      "cause": "journal-entry-source-id-points-at-an-aggregate-this-worker-does-not-load",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history /data/lines/[]/source/id": {
+      "reason": "`JournalEntry.sourceId` is the record an entry was posted FROM, and WHICH TABLE that is depends on `sourceType` - the polymorphic column model-set-accounting.json's `discriminatedIdColumns` had to be told about. That declaration translates the twelve kinds whose table is in this worker's 53-table set, and the comparator's `resolve-id` rule names those same twelve, so an INVOICE, PAYMENT, EXPENSE, OWNER_INVOICE, OWNER_PAYOUT, SHOP_SALE, TRANSFER or BULK_UTILITY_BILL entry resolves and is proved identical. SEVEN KINDS POINT OUTSIDE THE SET - STOCK_IN and STOCK_OPENING at StockBatch, STOCK_ADJUSTMENT at StockAdjustment, SUPPLY_USAGE at InventoryUsage, SHOP_ACCOUNT_PAYMENT at PosTenantPayment, PAYROLL_LINE at PayrollLine, SALARY_ADVANCE and ADVANCE_RECOVERY at SalaryAdvance, and the three HOLDING_DEPOSIT kinds at Reservation - and those are the stock, shop-account, payroll and reservation aggregates, which are OTHER WORKERS' GROUPS. Their rows keep the MongoDB ObjectId on the PostgreSQL side (counted in the migration report's `unresolvedDiscriminated`: 30 of 311 entries) and the comparator says so in the only honest words available - `UNRESOLVED: the PostgreSQL id has no legacy_id in the fixture, so WHICH record it is cannot be established`. THE DIFFERENCE IS A PROPERTY OF THIS WORKER'S FIXTURE, NOT OF THE PORT, and it closes when those aggregates are migrated: a run over the whole schema resolves these the same way it resolves the other twelve. It is NOT papered over with a rule that would claim to have resolved them.",
+      "keyPattern": "GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | * | /data/lines/#/source/id",
+      "membersSha": "a3fb15cb8ec2727f61cd4195d8f0caf2b04a35557fe24fca7d8ba0fb2669a712",
+      "members": 60,
+      "cause": "journal-entry-source-id-points-at-an-aggregate-this-worker-does-not-load",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history /data/parties/rows/[]/href": {
+      "reason": "`/dashboard/admin/tenants/<id>` - the account history builds a dashboard link per party and interpolates the party's row id into it (accounting.service.ts accountParties: `href: id ? '/dashboard/admin/' + PATH[by] + '/' + id : null`). The id itself is PROVED IDENTICAL one pointer away, at `/data/parties/rows/[]/id`, where a resolve-id rule resolves it through its legacy_id for all three kinds of party (Tenant, User, Supplier). The href is a STRING THAT CONTAINS that id, and no normalisation rule in this comparator resolves an id inside a URL - deliberately, because a rule that reached inside strings looking for ids could paper over a changed link as easily as a changed id. So the surrogate key shows through, 87 times, on the one pointer where it is cosmetic. The reviewer's question is the general one every surrogate key raises: whether any client has stored these URLs. ADR-055 answers it for ids in general and this is the same answer, but it is the reviewer's to give.",
+      "keyPattern": "GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | * | /data/parties/rows/#/href",
+      "membersSha": "ad392ef1e4110e2b199de00261f41db05a896073785b8c95f285c0d75350abb2",
+      "members": 87,
+      "cause": "a-ui-link-embeds-the-party-s-row-id",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/accounting/chart /data/groups/[]/accounts/[]/credit": {
+      "reason": "MONEY, DECLARED AT THE LEAF AND PINNED BY membersSha (2 members, exact values) - A SECOND DEFECT, appended to docs/docs/findings/BROKEN-81-CAUSES.md (section 3, 2 Dec 2026). Two Ledger Accounts' credit totals differ in their last binary digits, MEASURED (ticket 66 review): 32611.46 on MongoDB vs 32611.45999999999 on PostgreSQL is 3 ulps apart; 2565.4 vs 2565.400000000001 is 2 ulps apart. The chart sums each account's journal lines as JavaScript doubles, and floating-point addition is not associative: the lines reach the sum in a different order on the two engines (MongoDB returns them in ObjectId order, PostgreSQL in its own), so the same 1,399 Float amounts add up to values a few ulps apart. Neither is a cent wrong when rounded; both are unrounded money on the wire. This is the ADR-010/ADR-056 condition (money still a Float) surfacing through a database swap, first visible now that the chart answers 200 on PostgreSQL (on the Nov-26 branch it answered 500). It is NOT normalised and NOT compared within an epsilon - money never is; it is declared, so any further drift fails the run. NEEDS A REVIEWER, and its fix is the integer-minor-units conversion, not this lane.",
+      "keyPattern": "GET /api/v1/admin/accounting/chart | * | /data/groups/#/accounts/#/credit",
+      "membersSha": "44deec3af56d9b28d0f972efb003c04231f5d0fbf7105d67c47b4ae69b9f055b",
+      "members": 2,
+      "cause": "ticket-66-float-summation-order-money",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/accounting/chart /data/groups/[]/accounts/[]/debit": {
+      "reason": "MONEY, DECLARED AT THE LEAF AND PINNED BY membersSha (2 members, exact values) - the same second defect as the credit class above (BROKEN-81-CAUSES.md section 3): 5170.1 vs 5170.099999999999 and 5254 vs 5253.999999999999, two accounts' debit totals each 1 ulp apart (measured) because the same Float journal-line amounts are summed in a different order on the two engines. Not a cent wrong when rounded; unrounded money on the wire on both sides. Never normalised, never within an epsilon. NEEDS A REVIEWER.",
+      "keyPattern": "GET /api/v1/admin/accounting/chart | * | /data/groups/#/accounts/#/debit",
+      "membersSha": "4e42bb184b05c4661f115ee0b9cd0bb9d599277bd339d321c76094a1d0e70ac7",
+      "members": 2,
+      "cause": "ticket-66-float-summation-order-money",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/accounting/journal-entries/:entryId /data/postingKey": {
+      "reason": "AN ID'S SPELLING INSIDE A STRING, which no resolve-id rule can see (a rule resolves a WHOLE value). `postingKey` is `${companyId}:${sourceType}:${sourceId}` (books.service.ts:110). The lane's loader now translates the ids embedded in it (migrate-accounting.mjs ticket-66 addition, embedded-ids-accounting.json - without it the Nov-26 declarations recorded that `findActiveJournalEntry` found NO opening entry on PostgreSQL), so each of the 19 compared entries carries the MongoDB ids on one side and the same rows' PostgreSQL ids on the other, in the same positions: the same key, spelled per engine. NOT EVERY ID IS TRANSLATED: in 7 of the 19 (STOCK_IN, SUPPLY_USAGE, PAYROLL_LINE, STOCK_ADJUSTMENT, SHOP_ACCOUNT_PAYMENT, SALARY_ADVANCE, ADVANCE_RECOVERY) the source record lives in a table outside this lane's 53-model set, so its id keeps its MongoDB spelling on BOTH sides and only the Company prefix differs - the loader's own report counts those as leftUnresolved (30 tokens over all 311 keys, pass-b 08-load2.json). The translated key is what the application itself would write on PostgreSQL. Pinned by membersSha (19 members, one per sourceType); a key naming a DIFFERENT row would change the content and fail. NEEDS A REVIEWER.",
+      "keyPattern": "GET /api/v1/admin/accounting/journal-entries/:entryId | * | /data/postingKey",
+      "membersSha": "5f55133935b3d8854fd9e9280859fd08929b661cb73f3a0cbbecd369b3095f2d",
+      "members": 19,
+      "cause": "ticket-66-id-embedded-in-a-string-key",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/accounting/reports/health-check /data/rows/[]/key": {
+      "reason": "AN ID'S SPELLING INSIDE A STRING, the same cause as /journal-entries/:entryId /data/postingKey: the health check's per-subledger row key is `cash:${cashAndBankAccountId}`, so each of the 4 Cash & Bank rows carries the Account's MongoDB id on one side and the same Account's PostgreSQL id on the other (the rows' ledgerAccountId at the same index resolves through legacy_id by a derived resolve-id rule, rules-accounting-port66.ts). Pinned by membersSha (4 members). NEEDS A REVIEWER.",
+      "keyPattern": "GET /api/v1/admin/accounting/reports/health-check | * | /data/rows/#/key",
+      "membersSha": "e545e5aada8c168a1bd623c7cb504c06070fc438ddc401404f8c75b3d03f8a48",
+      "members": 4,
+      "cause": "ticket-66-id-embedded-in-a-string-key",
+      "needsReviewer": true
+    }
+  }
+}

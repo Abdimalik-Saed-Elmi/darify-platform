@@ -1,0 +1,7 @@
+{
+  "note": "M2 m2-reports-manager (ticket 66): the string columns whose content embeds the id of a fixture row AND which the application reads BY that id, rewritten by migrate-reports-manager.mjs's ticket-66 addition. Measured by measure-embedded-ids-port66.mjs on sukaan_b23_test, read-only (docs/docs/findings/M2-reports-manager-port66-1202/embedded-ids-measured.json). The same two columns, for the same reason, as m2-accounting's embedded-ids-accounting.json (BROKEN-81-CAUSES.md F2); any other column measured there is free text or read by no route of this lane, and is left verbatim.",
+  "columns": {
+    "LedgerAccount.uniqueKey": "`${companyId}:${systemKey}` / `:cash:${accountId}` / `:custom:${id}` (chart-of-accounts.ts:115-117): verbatim, ensureChartOfAccounts re-seeds the whole chart on PostgreSQL (the m2-accounting port's first contact).",
+    "JournalEntry.postingKey": "Embeds the Company and the source record's id; findActiveJournalEntry reads an entry by a key built from translated ids (books.service.ts:110, :601)."
+  }
+}

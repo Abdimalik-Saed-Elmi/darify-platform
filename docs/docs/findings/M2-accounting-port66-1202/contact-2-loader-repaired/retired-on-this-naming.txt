@@ -1,0 +1,34 @@
+retired 32 class(es) named stale by C:\dev\m2-p66-wt\docs\docs\findings\M2-accounting-port66-1202\contact-2-loader-repaired\comparator-report-run1.json (verdict FAIL, lane m2-accounting, takenAt 2026-12-02T12:57:28.425Z):
+  GET /api/v1/admin/accounting/chart /(http status)
+  GET /api/v1/admin/accounting/chart /data
+  GET /api/v1/admin/accounting/chart /error
+  GET /api/v1/admin/accounting/chart /success
+  GET /api/v1/admin/accounting/journal-entries/:entryId /data/legacyId
+  GET /api/v1/admin/accounting/ledger-accounts /(http status)
+  GET /api/v1/admin/accounting/ledger-accounts /data
+  GET /api/v1/admin/accounting/ledger-accounts /error
+  GET /api/v1/admin/accounting/ledger-accounts /success
+  GET /api/v1/admin/accounting/opening-balances /(http status)
+  GET /api/v1/admin/accounting/opening-balances /data
+  GET /api/v1/admin/accounting/opening-balances /error
+  GET /api/v1/admin/accounting/opening-balances /success
+  GET /api/v1/admin/accounting/reports/balance-sheet /data/openingBalancesConfirmed
+  GET /api/v1/admin/accounting/reports/expenses /data/openingBalancesConfirmed
+  GET /api/v1/admin/accounting/reports/health-check /(http status)
+  GET /api/v1/admin/accounting/reports/health-check /data
+  GET /api/v1/admin/accounting/reports/health-check /error
+  GET /api/v1/admin/accounting/reports/health-check /success
+  GET /api/v1/admin/accounting/reports/profit-and-loss /data/openingBalancesConfirmed
+  GET /api/v1/admin/accounting/reports/trial-balance /data/openingBalancesConfirmed
+  GET /api/v1/admin/accounting/system-start/change-preview /data/openingBalancesConfirmed
+  GET /api/v1/admin/expenses /data/expenses/[]/legacyId
+  GET /api/v1/admin/expenses/:expenseId /data/category/legacyId
+  GET /api/v1/admin/expenses/:expenseId /data/legacyId
+  GET /api/v1/admin/expenses/categories /data/[]/legacyId
+  GET /api/v1/admin/expenses/categories/:categoryId /data/legacyId
+  GET /api/v1/manager/expenses /data/expenses/[]/legacyId
+  GET /api/v1/manager/expenses/:expenseId /data/category/legacyId
+  GET /api/v1/manager/expenses/:expenseId /data/legacyId
+  GET /api/v1/manager/expenses/categories /data/[]/legacyId
+  GET /api/v1/manager/expenses/categories/:categoryId /data/legacyId
+8 class(es) remain declared
