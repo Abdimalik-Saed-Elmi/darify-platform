@@ -10,6 +10,10 @@
 #
 #   bash apps/api/scripts/m2/retake-core-manager.sh <outdir> [step ...]
 #
+# Ticket 58: every resource above can be overridden (M2_CM_MONGO_PORT, M2_CM_REPLSET, M2_CM_DBPATH,
+# M2_CM_MONGO_DB, M2_CM_PG_DB, M2_CM_HARNESS_MONGO_PORT, M2_CM_HARNESS_PG_PORT) so two from-nothing
+# builds can be taken side by side; unset, the driver uses exactly the resources it always did.
+#
 # Steps: mongod replset pgdb ddl migrate serve compare compare2 stop
 #   migrate  = the lane's OWN runner, run-core-manager.sh (migration twice, measured in PostgreSQL,
 #              cmp run 1 vs run 2, legacy_id coverage) - its exit code is that step's verdict
@@ -28,15 +32,15 @@ STEPS="${*:-mongod replset pgdb ddl migrate serve compare compare2 stop}"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 
-MONGO_PORT=27253
-REPLSET=m2cm53
-DBPATH="C:/dev/m2-cm53-mongo"
-MDB=m2_core_manager_mongo_t53
+MONGO_PORT="${M2_CM_MONGO_PORT:-27253}"
+REPLSET="${M2_CM_REPLSET:-m2cm53}"
+DBPATH="${M2_CM_DBPATH:-C:/dev/m2-cm53-mongo}"
+MDB="${M2_CM_MONGO_DB:-m2_core_manager_mongo_t53}"
 PG_CONTAINER="${M2_PG_CONTAINER:-sukaan-pg}"
 PG_USER="${M2_PG_USER:-sukaan}"
-PG_DB=m2_core_manager_pg_t53
-HARNESS_MONGO_PORT=4791
-HARNESS_PG_PORT=4792
+PG_DB="${M2_CM_PG_DB:-m2_core_manager_pg_t53}"
+HARNESS_MONGO_PORT="${M2_CM_HARNESS_MONGO_PORT:-4791}"
+HARNESS_PG_PORT="${M2_CM_HARNESS_PG_PORT:-4792}"
 MONGOD="/c/Program Files/MongoDB/Server/8.2/bin/mongod.exe"
 
 export M2_LANE_MONGO_HOST="127.0.0.1:$MONGO_PORT" M2_LANE_REPLSET="$REPLSET"
@@ -83,10 +87,10 @@ if has pgdb; then
     -c "DROP DATABASE IF EXISTS $PG_DB WITH (FORCE)" -c "CREATE DATABASE $PG_DB" > "$OUT/03-pgdb.log" 2>&1
   rc=$?
   [ "$rc" -eq 0 ] || cannot "could not drop and create $PG_DB (exit $rc)"
-  docker cp "$(winpath "$API/prisma/migrations-postgres/0001_prisma_baseline.sql")" "$PG_CONTAINER:/tmp/m2cm53-0001.sql" > /dev/null 2>&1
+  docker cp "$(winpath "$API/prisma/migrations-postgres/0001_prisma_baseline.sql")" "$PG_CONTAINER:/tmp/$PG_DB-0001.sql" > /dev/null 2>&1
   rc=$?
   [ "$rc" -eq 0 ] || cannot "could not copy the baseline (exit $rc)"
-  docker exec "$PG_CONTAINER" psql -U "$PG_USER" -d "$PG_DB" -v ON_ERROR_STOP=1 -q -f /tmp/m2cm53-0001.sql > "$OUT/03-baseline.log" 2>&1
+  docker exec "$PG_CONTAINER" psql -U "$PG_USER" -d "$PG_DB" -v ON_ERROR_STOP=1 -q -f "/tmp/$PG_DB-0001.sql" > "$OUT/03-baseline.log" 2>&1
   rc=$?
   [ "$rc" -eq 0 ] || cannot "the baseline did not apply (exit $rc)"
   say "$PG_DB dropped, created from empty, baseline applied"

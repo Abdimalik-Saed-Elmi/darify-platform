@@ -35,7 +35,7 @@ node "$(winpath "$HERE/render-measure.mjs")" > "$OUT/measure-core-manager.sql" 2
 rc=$?
 [ "$rc" -eq 0 ] || cannot "rendering measure-core-manager.sql failed (exit $rc); see $OUT/00-render.log"
 
-docker cp "$(winpath "$OUT/measure-core-manager.sql")" "$PG_CONTAINER:/tmp/m2cm-measure.sql" > /dev/null 2>&1
+docker cp "$(winpath "$OUT/measure-core-manager.sql")" "$PG_CONTAINER:/tmp/$PG_DB-measure.sql" > /dev/null 2>&1
 rc=$?
 [ "$rc" -eq 0 ] || cannot "could not copy the measurement SQL into $PG_CONTAINER (exit $rc)"
 
@@ -46,7 +46,7 @@ for N in 1 2; do
   rc=$?
   [ "$rc" -eq 0 ] || fail "migration run $N failed (exit $rc); see $OUT/03-run$N.log"
 
-  docker exec "$PG_CONTAINER" psql -U "$PG_USER" -d "$PG_DB" -t -A -F'|' -f /tmp/m2cm-measure.sql \
+  docker exec "$PG_CONTAINER" psql -U "$PG_USER" -d "$PG_DB" -t -A -F'|' -f "/tmp/$PG_DB-measure.sql" \
     > "$OUT/05-measure$N.txt" 2> "$OUT/05-measure$N.err"
   rc=$?
   [ "$rc" -eq 0 ] || fail "measuring after run $N failed (exit $rc); see $OUT/05-measure$N.err"

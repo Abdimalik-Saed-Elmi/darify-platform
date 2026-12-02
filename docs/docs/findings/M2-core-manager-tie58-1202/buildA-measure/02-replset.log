@@ -1,0 +1,2 @@
+replSetInitiate sent for m2tie58a with one member 127.0.0.1:27431
+PRIMARY: setName=m2tie58a me=127.0.0.1:27431 - transactions are available

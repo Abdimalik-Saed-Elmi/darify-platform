@@ -1,0 +1,4 @@
+stop-harness-port: 4933 -> asked the OS to end PID 4720 (and its children)
+stop-harness-port: 4933 is FREE (asked the port, not the exit code)
+stop-harness-port: 4934 -> asked the OS to end PID 17384 (and its children)
+stop-harness-port: 4934 is FREE (asked the port, not the exit code)

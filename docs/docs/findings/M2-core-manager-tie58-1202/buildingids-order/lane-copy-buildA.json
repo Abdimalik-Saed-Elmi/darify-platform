@@ -1,0 +1,70 @@
+{
+  "ticket": 58,
+  "db": "m2_tie58a_mongo",
+  "readsPerUser": 12,
+  "usersWithTwoOrMore": 1,
+  "stableAcrossReads": true,
+  "summary": {
+    "createdAtAsc": {
+      "reproducesAll": true,
+      "reproduced": 1
+    },
+    "idAsc": {
+      "reproducesAll": true,
+      "reproduced": 1
+    },
+    "buildingIdAsc": {
+      "reproducesAll": true,
+      "reproduced": 1
+    },
+    "natural": {
+      "reproducesAll": true,
+      "reproduced": 1
+    }
+  },
+  "verdict": "PASS",
+  "users": [
+    {
+      "userId": "6afd5939cb73743928a01f20",
+      "rows": 2,
+      "plan": "COLLSCAN",
+      "rowsDetail": [
+        {
+          "_id": "6afd5939cb73743928a01f21",
+          "buildingId": "6afd5936cb73743928a01e2e",
+          "createdAt": "2026-11-18T07:52:25.791Z"
+        },
+        {
+          "_id": "6afd5939cb73743928a01f22",
+          "buildingId": "6afd5936cb73743928a01e30",
+          "createdAt": "2026-11-18T07:52:25.798Z"
+        }
+      ],
+      "stableAcrossReads": true,
+      "distinctOrders": 1,
+      "findAgrees": true,
+      "observed": [
+        "6afd5936cb73743928a01e2e",
+        "6afd5936cb73743928a01e30"
+      ],
+      "candidates": {
+        "createdAtAsc": {
+          "reproduces": true,
+          "tiesOnKey": false
+        },
+        "idAsc": {
+          "reproduces": true,
+          "tiesOnKey": false
+        },
+        "buildingIdAsc": {
+          "reproduces": true,
+          "tiesOnKey": false
+        },
+        "natural": {
+          "reproduces": true,
+          "tiesOnKey": false
+        }
+      }
+    }
+  ]
+}
