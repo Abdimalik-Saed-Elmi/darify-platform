@@ -1,0 +1,50 @@
+{
+ "route": "/api/v1/admin/communication/monitor",
+ "name": "admin ahmed@gmail.com: communication monitor limit 1",
+ "left": {
+  "url": "/api/v1/admin/communication/monitor?limit=1",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "recent": [
+     {
+      "id": "6b02f29a616ad62493fb7851",
+      "toPhone": "252616666886",
+      "status": "SENT",
+      "createdAt": "2026-11-22T13:48:10.135Z",
+      "failureReason": null,
+      "buildingId": null,
+      "batchId": null,
+      "source": "MANUAL_NOTIFICATION"
+     }
+    ],
+    "recentFailures": [],
+    "recentBatches": []
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/communication/monitor?limit=1",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "recent": [
+     {
+      "id": "cppgtfk6nh0ljnhu3qnis86t8",
+      "toPhone": "252616666886",
+      "status": "SENT",
+      "createdAt": "2026-11-22T13:48:10.135Z",
+      "failureReason": null,
+      "buildingId": null,
+      "batchId": null,
+      "source": "MANUAL_NOTIFICATION"
+     }
+    ],
+    "recentFailures": [],
+    "recentBatches": []
+   }
+  }
+ }
+}

@@ -78,6 +78,9 @@ const FIELDS = [
   { model: "ExpenseCategory", field: "ledgerAccountId", need: "null", via: "books.service.ts UNLINKED" },
   // M2 m2-tenancy-people: CompanyUsers.Controller.ts NOT_UTILITY_COMPANY_USER, a raw `{ isSet: false }` arm.
   { model: "User", field: "utilityCompanyId", need: "null", via: "CompanyUsers.Controller.ts NOT_UTILITY_COMPANY_USER" },
+  // M2 m2-messaging-webhooks (ticket 50): hidden-traces.ts optionalFieldNotIn, the null-or-absent arms of the SMS and outbound-message log filters.
+  { model: "SmsMessage", field: "relatedEntityType", need: "null", via: "hidden-traces.ts optionalFieldNotIn (SmsAdminController listSmsMessages)" },
+  { model: "OutboundMessage", field: "relatedType", need: "null", via: "hidden-traces.ts optionalFieldNotIn (OutboundMessageController list/get)" },
 ];
 // --only=Model.field,Model.field measures a subset (a lane whose model set holds only those); absent = all.
 const ONLY = (flag("only") || "").split(",").filter(Boolean);

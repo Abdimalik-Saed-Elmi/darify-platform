@@ -12,6 +12,7 @@
  */
 import { MODULE_CATALOGUE, SWITCHED_CAPABILITIES } from "../entitlements/catalogue";
 import { companyMayUse } from "./module-access";
+import { nullOrUnsetArms } from "@/utils/mongo-filters";
 
 async function hiddenCapabilities(companyId: string): Promise<(typeof SWITCHED_CAPABILITIES)[number][]> {
   const out: (typeof SWITCHED_CAPABILITIES)[number][] = [];
@@ -37,7 +38,13 @@ export async function hiddenSmsRelatedEntityTypes(companyId: string): Promise<st
  * also drops rows that never had the field, which on SmsMessage and OutboundMessage is every row
  * written before brief 9 (and every PM row). So the three cases are named explicitly. Put it inside
  * `AND: [...]` so it never collides with a caller's own `OR`.
+ *
+ * M2 m2-messaging-webhooks (ticket 50): the "null or never written" arms come from
+ * utils/mongo-filters.ts nullOrUnsetArms, so on PostgreSQL (which has no `isSet` and refused the
+ * whole query, answering 500) the arm is `{ field: null }` - from the committed measurement of
+ * `model.field`, never from a rule. On MongoDB the three arms are the same three as before (OR is
+ * order-free). `model` is the Prisma model filtered; a field name is not a column.
  */
-export function optionalFieldNotIn<W>(field: string, values: readonly string[]): W {
-  return { OR: [{ [field]: { isSet: false } }, { [field]: null }, { [field]: { notIn: [...values] } }] } as W;
+export function optionalFieldNotIn<W>(field: string, values: readonly string[], model: string): W {
+  return { OR: [...nullOrUnsetArms(field, model), { [field]: { notIn: [...values] } }] } as W;
 }

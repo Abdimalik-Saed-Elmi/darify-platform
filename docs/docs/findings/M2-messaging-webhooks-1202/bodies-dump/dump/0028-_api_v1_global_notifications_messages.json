@@ -1,0 +1,30 @@
+{
+ "route": "/api/v1/global/notifications/messages",
+ "name": "admin ahmed@gmail.com: global inbox as ADMIN",
+ "left": {
+  "url": "/api/v1/global/notifications/messages",
+  "status": 403,
+  "body": {
+   "success": false,
+   "error": "Access denied. Insufficient permissions.",
+   "code": "INSUFFICIENT_PERMISSIONS",
+   "required": [
+    "GLOBAL_ADMIN"
+   ],
+   "current": "ADMIN"
+  }
+ },
+ "right": {
+  "url": "/api/v1/global/notifications/messages",
+  "status": 403,
+  "body": {
+   "success": false,
+   "error": "Access denied. Insufficient permissions.",
+   "code": "INSUFFICIENT_PERMISSIONS",
+   "required": [
+    "GLOBAL_ADMIN"
+   ],
+   "current": "ADMIN"
+  }
+ }
+}

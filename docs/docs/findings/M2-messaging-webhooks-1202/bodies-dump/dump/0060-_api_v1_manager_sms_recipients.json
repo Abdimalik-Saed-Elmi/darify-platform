@@ -1,0 +1,20 @@
+{
+ "route": "/api/v1/manager/sms/recipients",
+ "name": "manager sahra.manager@hamarhomes.test (1 building(s)): sms recipients limit 1",
+ "left": {
+  "url": "/api/v1/manager/sms/recipients?limit=1",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": []
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/sms/recipients?limit=1",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": []
+  }
+ }
+}

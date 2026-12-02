@@ -1,0 +1,32 @@
+# M2 m2-messaging-webhooks (ticket 50): the model set, IN LOAD ORDER (a parent before anything that points at it).
+# Exactly the rows the 19 read routes read, and the core graph they hang from:
+#   SmsAdminController (Building, CompanySmsSettings, SmsBatch, SmsMessage, User) and the services it
+#     calls: sms-analytics.service (SmsMessage, SmsBatch, CompanySmsSettings, User, StaffAssignment),
+#     sms-manager-scope (StaffAssignment, User), sms-recipient-resolve (Tenant, Lease, User);
+#   hidden-traces -> module-access (Entitlement, UserModuleAccess) for the SMS / outbound-message lists;
+#   communication-alerts.service (SmsMessage, RentSchedule, CompanySmsSettings, SmsBatch);
+#   OutboundMessageController (OutboundMessage, Tenant);
+#   ManagerController.getManagerCommunication -> getDashboardCommunicationSnapshot (SmsMessage, Lease, RentSchedule);
+#   the webhooks: HormuudWebhookController (CompanySmsSettings, SmsMessage), WaafiPayWebhookController
+#     (CompanyWaafiPaySettings), PlatformWaafiPayWebhookController (PlatformIntegrationSettings - LOADED so
+#     getOrCreatePlatformIntegrationSettings FINDS its row and creates nothing on a GET).
+# global/notifications and admin/automation/jobs read no table.
+Company
+User
+Person
+UnitType
+Building
+Unit
+StaffAssignment
+Tenant
+Lease
+LeaseTenant
+RentSchedule
+Entitlement
+UserModuleAccess
+PlatformIntegrationSettings
+CompanySmsSettings
+CompanyWaafiPaySettings
+SmsBatch
+SmsMessage
+OutboundMessage
