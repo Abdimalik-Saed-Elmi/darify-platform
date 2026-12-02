@@ -340,7 +340,7 @@ import posRoutes from "@/routes/admin/pos/Pos.Routes";
  * ab-comparator/park-routes-port66.ts). A router with a non-route layer, or a parked path the router
  * does not hold, is a boot failure.
  */
-function routerParking(router: Router, parked: readonly string[], lane: string): Router {
+export function routerParking(router: Router, parked: readonly string[], lane: string): Router {
   type RouteLayer = { route?: { path: string; methods: Record<string, boolean>; stack: Array<{ handle: (...args: never[]) => unknown }> } };
   const stack = (router as unknown as { stack: RouteLayer[] }).stack;
   const out = Router();
@@ -1048,8 +1048,8 @@ export function mountLane(app: Express, lane: string): void {
     const admin = Router();
     admin.use(requireWritableCompany);
     admin.use(authorize(UserRole.ADMIN));
-    // TICKET 66: GET /communication/sms-by-building PARKED on issue #32 (cause E); not mounted, not planned.
-    admin.use("/reports", routerParking(reportRoutes, ["/communication/sms-by-building"], lane)); // admin/index.ts:241
+    // TICKET 66 follow-up: GET /communication/sms-by-building is mounted again - OWNER-RULED #32 (a) (scripts/owner-ruled-differences.json); its 500-vs-200 is declared, needsReviewer.
+    admin.use("/reports", reportRoutes); // admin/index.ts:241
     app.use("/api/v1/admin", admin);
     return;
   }
@@ -1063,8 +1063,8 @@ export function mountLane(app: Express, lane: string): void {
     manager.use(requireWritableCompany);
     manager.use(checkRole([UserRole.MANAGER]));
     manager.use(requireManagerScope);
-    // TICKET 66: GET /communication/sms-by-building PARKED on issue #32 (cause E); not mounted, not planned.
-    manager.use("/reports", routerParking(reportRoutes, ["/communication/sms-by-building"], lane));
+    // TICKET 66 follow-up: GET /communication/sms-by-building is mounted again - OWNER-RULED #32 (a) (scripts/owner-ruled-differences.json); its 500-vs-200 is declared, needsReviewer.
+    manager.use("/reports", reportRoutes);
     app.use("/api/v1/manager", manager);
     return;
   }
