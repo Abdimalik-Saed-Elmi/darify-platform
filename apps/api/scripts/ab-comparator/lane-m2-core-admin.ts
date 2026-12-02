@@ -512,6 +512,7 @@ import fsCoreAdmin from "fs";
 import pathCoreAdmin from "path";
 import type { Lane } from "./lanes";
 import { MONEY_POINTERS as M1C_MONEY_POINTERS } from "./normalisation";
+import { CORE_ADMIN_PORT66_RULES } from "./rules-core-admin-port66";
 
 const CORE_ADMIN_MODEL_SET = fsCoreAdmin
   .readFileSync(pathCoreAdmin.resolve(__dirname, "..", "m2", "model-set-core-admin.txt"), "utf8")
@@ -530,7 +531,7 @@ export const m2CoreAdmin: Lane = {
   name: "m2-core-admin",
   fixtureModels: CORE_ADMIN_FIXTURE_MODELS,
   mongoCollections: CORE_ADMIN_MONGO_COLLECTIONS,
-  rules: RULES,
+  rules: [...RULES, ...CORE_ADMIN_PORT66_RULES], // the branch's RULES, then ticket 66's derived id rules
   moneyPointers: { ...M1C_MONEY_POINTERS, ...MONEY },
   plan: async () => {
     const mongoUrl = process.env.AB_MONGO_URL;

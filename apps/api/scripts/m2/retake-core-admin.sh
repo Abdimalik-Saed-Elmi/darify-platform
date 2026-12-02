@@ -19,7 +19,13 @@
 #
 #   bash apps/api/scripts/m2/retake-core-admin.sh <outdir> [step ...]
 #
-# Steps: mongod replset dropdbs source pgdb ddl lane serve compare compare2 drift stop
+# Steps: mongod replset dropdbs source pgdb ddl lane serve compare drift stop
+#
+# ONE COMPARATOR PASS PER FROM-NOTHING RETAKE, as the branch ran it (its retake-core-admin.sh:30): the
+# lane's reads WRITE (93 UnitEvent rows on PostgreSQL in one pass, the declared drift), so a second pass
+# over the same databases finds the starting point gone and CANNOT ANSWER (measured at ticket 66:
+# "UnitEvent mongo=109 postgres=202"). Stability is proved instead by TWO FROM-NOTHING RETAKES whose
+# reports compare-two-reports.mjs finds identical. `compare2` stays available as a step, not a default.
 #
 # THE VERDICT IS THIS SCRIPT'S EXIT CODE: 0 = crossed, 1 = a step answered FAIL, 2 = a step could
 # not answer. Every exit code is captured into a variable on its own line; 2 is never reported as 1.
@@ -30,7 +36,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 API="$(cd "$HERE/../.." && pwd)"
 OUT="${1:?usage: retake-core-admin.sh <outdir> [step ...]}"
 shift || true
-STEPS="${*:-mongod replset dropdbs source pgdb ddl lane serve compare compare2 drift stop}"
+STEPS="${*:-mongod replset dropdbs source pgdb ddl lane serve compare drift stop}"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 
