@@ -1,0 +1,3054 @@
+{
+  "verdict": "PASS",
+  "takenAt": "2026-11-26T05:03:30.320Z",
+  "lane": "m2-sales-settings",
+  "sides": {
+    "mongo": {
+      "provider": "mongodb",
+      "serverVersion": "MongoDB 8.2.5",
+      "database": "m2_sales_settings_mongo",
+      "endpoint": "127.0.0.1:27224",
+      "probe": "$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"
+    },
+    "postgres": {
+      "provider": "postgresql",
+      "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "database": "m2_sales_settings_pg",
+      "endpoint": "port 5432",
+      "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"
+    }
+  },
+  "startingPoint": {
+    "mongo": {
+      "Company": 1,
+      "User": 14,
+      "Person": 10,
+      "Building": 4,
+      "Unit": 48,
+      "Property": 1,
+      "Address": 2,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "Document": 3,
+      "SalesBuildingAttachment": 1,
+      "SalesInventoryItem": 9,
+      "Listing": 8,
+      "Deal": 6,
+      "DealEvent": 15,
+      "TitleChain": 4,
+      "TitleLink": 6,
+      "TitleEvidence": 6,
+      "DoubleSaleHold": 2,
+      "EmailTemplate": 4,
+      "CompanySettings": 1,
+      "CompanySmsSettings": 1,
+      "CompanyPdfSettings": 1,
+      "ScheduledDemoMessage": 1
+    },
+    "postgres": {
+      "Company": 1,
+      "User": 14,
+      "Person": 10,
+      "Building": 4,
+      "Unit": 48,
+      "Property": 1,
+      "Address": 2,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "Document": 3,
+      "SalesBuildingAttachment": 1,
+      "SalesInventoryItem": 9,
+      "Listing": 8,
+      "Deal": 6,
+      "DealEvent": 15,
+      "TitleChain": 4,
+      "TitleLink": 6,
+      "TitleEvidence": 6,
+      "DoubleSaleHold": 2,
+      "EmailTemplate": 4,
+      "CompanySettings": 1,
+      "CompanySmsSettings": 1,
+      "CompanyPdfSettings": 1,
+      "ScheduledDemoMessage": 1
+    }
+  },
+  "routeTable": {
+    "registrations": 30,
+    "readRoutes": [
+      "/api/v1/admin/sales/buildings/:buildingId/attachments",
+      "/api/v1/admin/sales/deals",
+      "/api/v1/admin/sales/deals/:dealId",
+      "/api/v1/admin/sales/listings",
+      "/api/v1/admin/sales/listings/:listingId",
+      "/api/v1/admin/sales/title/chains/:chainId",
+      "/api/v1/admin/sales/title/chains/:chainId/completeness",
+      "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+      "/api/v1/admin/sales/title/holds",
+      "/api/v1/admin/sales/title/holds/:holdId",
+      "/api/v1/admin/sales/title/holds/:holdId/print",
+      "/api/v1/admin/sales/title/rules",
+      "/api/v1/admin/sales/title/units/:unitId/chain",
+      "/api/v1/admin/sales/units/:unitId/inventory-items",
+      "/api/v1/admin/settings/automation",
+      "/api/v1/admin/settings/company-profile",
+      "/api/v1/admin/settings/company-profile/timezones",
+      "/api/v1/admin/settings/email",
+      "/api/v1/admin/settings/email-templates",
+      "/api/v1/admin/settings/email-templates/:id",
+      "/api/v1/admin/settings/job-demo",
+      "/api/v1/admin/settings/lease-terms",
+      "/api/v1/admin/settings/notifications",
+      "/api/v1/admin/settings/pdf",
+      "/api/v1/admin/settings/pdf/context",
+      "/api/v1/admin/settings/sms",
+      "/api/v1/admin/settings/waafipay",
+      "/api/v1/admin/settings/whatsapp"
+    ]
+  },
+  "coverage": {
+    "ok": true,
+    "unplanned": [],
+    "foreign": [],
+    "comparisons": 121
+  },
+  "idResolution": {
+    "how": "the PostgreSQL row's legacy_id, read back from the database by this harness. Ticket 17's no-application-lookup check exempts this path by name: the comparator is declared harness (Lane 2's ruling, 25 November 2026).",
+    "rows": 155,
+    "nullLegacyIds": 0
+  },
+  "money": {
+    "comparedExactly": true,
+    "epsilonUsed": false,
+    "pointers": {
+      "/data/[]/agreedPriceMinor": "MONEY, integer minor units - Deal.agreedPriceMinor (Int), and the same figure inside DealEvent.facts (Json). COLUMN / stored JSON.",
+      "/data/[]/askingPriceMinor": "MONEY, integer minor units - Listing.askingPriceMinor / SalesBuildingAttachment.askingPriceMinor (schema: Int; ADR-010). COLUMN.",
+      "/data/[]/depositMinor": "MONEY, integer minor units - Deal.depositMinor (Int): the holding deposit, the figure the books posted (SALES_DEPOSIT_RECEIVED). COLUMN.",
+      "/data/[]/offerPriceMinor": "MONEY, integer minor units - Deal.offerPriceMinor (Int), and the same figure inside DealEvent.facts (Json). COLUMN / stored JSON.",
+      "/data/agreedPriceMinor": "MONEY, integer minor units - Deal.agreedPriceMinor (Int), and the same figure inside DealEvent.facts (Json). COLUMN / stored JSON.",
+      "/data/askingPriceMinor": "MONEY, integer minor units - Listing.askingPriceMinor / SalesBuildingAttachment.askingPriceMinor (schema: Int; ADR-010). COLUMN.",
+      "/data/depositMinor": "MONEY, integer minor units - Deal.depositMinor (Int): the holding deposit, the figure the books posted (SALES_DEPOSIT_RECEIVED). COLUMN.",
+      "/data/events/[]/facts/agreedPriceMinor": "MONEY, integer minor units - Deal.agreedPriceMinor (Int), and the same figure inside DealEvent.facts (Json). COLUMN / stored JSON.",
+      "/data/events/[]/facts/amountMinor": "MONEY, integer minor units - DealEvent.facts.amountMinor (Json): the amount of the deposit movement the event records. STORED JSON, not a column of its own - a plant on Deal.depositMinor does not move it.",
+      "/data/events/[]/facts/askingPriceMinor": "MONEY, integer minor units - Listing.askingPriceMinor / SalesBuildingAttachment.askingPriceMinor (schema: Int; ADR-010). COLUMN.",
+      "/data/events/[]/facts/offerPriceMinor": "MONEY, integer minor units - Deal.offerPriceMinor (Int), and the same figure inside DealEvent.facts (Json). COLUMN / stored JSON.",
+      "/data/offerPriceMinor": "MONEY, integer minor units - Deal.offerPriceMinor (Int), and the same figure inside DealEvent.facts (Json). COLUMN / stored JSON.",
+      "/data/periods/[]/askingPriceMinor": "MONEY, integer minor units - Listing.askingPriceMinor / SalesBuildingAttachment.askingPriceMinor (schema: Int; ADR-010). COLUMN.",
+      "/data/periods/[]/costMinor": "MONEY, integer minor units - SalesBuildingAttachment.costMinor (Int): what the Building cost the seller. COLUMN.",
+      "/data/periods/[]/soldTotalMinor": "MONEY, integer minor units - COMPUTED, in no column: areas/sales/building-attachment.service.ts sums the agreed price of the CLOSED Deals of the period's Units. It is 0 on every row of this fixture because no Deal is CLOSED (both closings raised a double-sale hold), so it was compared at zero only and NO PLANT CAN REACH IT here.",
+      "/data/[]/askingPrice": "MONEY AS TEXT - areas/sales/sales.controller.ts `view()`: `formatMoney(askingPriceMinor / 100, currency)`, e.g. \"$98,500.75\". COMPUTED from Listing.askingPriceMinor on every read, by a DIVISION in floating point and a formatter. A plant on the column must redden this too, and does (see the plant).",
+      "/data/askingPrice": "MONEY AS TEXT - areas/sales/sales.controller.ts `view()`: `formatMoney(askingPriceMinor / 100, currency)`, e.g. \"$98,500.75\". COMPUTED from Listing.askingPriceMinor on every read, by a DIVISION in floating point and a formatter. A plant on the column must redden this too, and does (see the plant).",
+      "/data/bankDetails": "MONEY AS TEXT - CompanyPdfSettings.pdfBankDetails as the effective document context returns it: \"... Late fee after the 5th: $25.00\". STORED text.",
+      "/data/effective/bankDetails": "MONEY AS TEXT - CompanyPdfSettings.pdfBankDetails as the effective document context returns it: \"... Late fee after the 5th: $25.00\". STORED text.",
+      "/data/events/[]/note": "MONEY AS TEXT (where a person writes it) - a free-text note: DealEvent.note \"Full asking, less 500.20\" and TitleEvidence.note \"Transfer tax paid: USD 1,275.50\". STORED text.",
+      "/data/evidence/[]/note": "MONEY AS TEXT (where a person writes it) - a free-text note: DealEvent.note \"Full asking, less 500.20\" and TitleEvidence.note \"Transfer tax paid: USD 1,275.50\". STORED text.",
+      "/data/htmlBody": "MONEY AS TEXT (where a template author writes it) - EmailTemplate.htmlBody, stored text. The seeded template carries \"A late fee of $25.00 applies after the 5th\". STORED, never computed on this route.",
+      "/data/jobs/[]/message": "MONEY AS TEXT - ScheduledDemoMessage.message, stored text: \"Rent of $450.00 is due on the 5th\". STORED.",
+      "/data/settings/pdfBankDetails": "MONEY AS TEXT - CompanyPdfSettings.pdfBankDetails, stored text.",
+      "/data/templates/[]/htmlBody": "MONEY AS TEXT (where a template author writes it) - EmailTemplate.htmlBody, stored text. The seeded template carries \"A late fee of $25.00 applies after the 5th\". STORED, never computed on this route."
+    }
+  },
+  "differences": [
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, default | /data/0/legacyId",
+      "contentSha": "5820d2d6fffe76174678d7e65e38f0df93d9ea9fcad1b6a587ac93bf2b0f973a",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d3e"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, default | /data/1/legacyId",
+      "contentSha": "503bba4ba1830af30d6d04bfdbb669f324a03594b50adb05620025493a079c2d",
+      "pointer": "/data/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d3c"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, default | /data/2/legacyId",
+      "contentSha": "0f70315df1de5f798e24b1ad075f95cbdeb113fbc6ec05ecaea8c7f9aaa9dc78",
+      "pointer": "/data/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d3a"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, default | /data/3/legacyId",
+      "contentSha": "7b3016782aa0cbc021584b7d4a61b777ea5b9189717c44118e22da8eb4e29cd8",
+      "pointer": "/data/3/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d38"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, default | /data/4/legacyId",
+      "contentSha": "e834ceeff82ec0f9be33952f9f7125ab953ef36a08eac920b62852de470e0f01",
+      "pointer": "/data/4/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d36"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, default | /data/5/legacyId",
+      "contentSha": "44492d047ce6c7e8ff019b9b1617f0eba91d7161afe70b2b6d3a2de8726e40f7",
+      "pointer": "/data/5/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d34"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, default | /data/6/legacyId",
+      "contentSha": "bf6a58515eb5275fe1c90eb9d421566ae5f7079a9bedc6dc607165710f3f930b",
+      "pointer": "/data/6/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d32"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, default | /data/7/legacyId",
+      "contentSha": "5e6604e1f7c24bcbd88abec5438e1ef3d2534c7287d62e0399e47ed0fa4b894b",
+      "pointer": "/data/7/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d30"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings in state DRAFT | /data/0/legacyId",
+      "contentSha": "7b3016782aa0cbc021584b7d4a61b777ea5b9189717c44118e22da8eb4e29cd8",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d38"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings in state LISTED | /data/0/legacyId",
+      "contentSha": "5820d2d6fffe76174678d7e65e38f0df93d9ea9fcad1b6a587ac93bf2b0f973a",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d3e"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings in state LISTED | /data/1/legacyId",
+      "contentSha": "e834ceeff82ec0f9be33952f9f7125ab953ef36a08eac920b62852de470e0f01",
+      "pointer": "/data/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d36"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings in state LISTED | /data/2/legacyId",
+      "contentSha": "44492d047ce6c7e8ff019b9b1617f0eba91d7161afe70b2b6d3a2de8726e40f7",
+      "pointer": "/data/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d34"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings in state LISTED | /data/3/legacyId",
+      "contentSha": "bf6a58515eb5275fe1c90eb9d421566ae5f7079a9bedc6dc607165710f3f930b",
+      "pointer": "/data/3/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d32"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings in state UNDER_OFFER | /data/0/legacyId",
+      "contentSha": "503bba4ba1830af30d6d04bfdbb669f324a03594b50adb05620025493a079c2d",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d3c"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings in state UNDER_OFFER | /data/1/legacyId",
+      "contentSha": "5e6604e1f7c24bcbd88abec5438e1ef3d2534c7287d62e0399e47ed0fa4b894b",
+      "pointer": "/data/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d30"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings in state WITHDRAWN | /data/0/legacyId",
+      "contentSha": "0f70315df1de5f798e24b1ad075f95cbdeb113fbc6ec05ecaea8c7f9aaa9dc78",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d3a"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, open=true | /data/0/legacyId",
+      "contentSha": "5820d2d6fffe76174678d7e65e38f0df93d9ea9fcad1b6a587ac93bf2b0f973a",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d3e"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, open=true | /data/1/legacyId",
+      "contentSha": "503bba4ba1830af30d6d04bfdbb669f324a03594b50adb05620025493a079c2d",
+      "pointer": "/data/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d3c"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, open=true | /data/2/legacyId",
+      "contentSha": "7b3016782aa0cbc021584b7d4a61b777ea5b9189717c44118e22da8eb4e29cd8",
+      "pointer": "/data/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d38"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, open=true | /data/3/legacyId",
+      "contentSha": "e834ceeff82ec0f9be33952f9f7125ab953ef36a08eac920b62852de470e0f01",
+      "pointer": "/data/3/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d36"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, open=true | /data/4/legacyId",
+      "contentSha": "44492d047ce6c7e8ff019b9b1617f0eba91d7161afe70b2b6d3a2de8726e40f7",
+      "pointer": "/data/4/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d34"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, open=true | /data/5/legacyId",
+      "contentSha": "bf6a58515eb5275fe1c90eb9d421566ae5f7079a9bedc6dc607165710f3f930b",
+      "pointer": "/data/5/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d32"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, open=true | /data/6/legacyId",
+      "contentSha": "5e6604e1f7c24bcbd88abec5438e1ef3d2534c7287d62e0399e47ed0fa4b894b",
+      "pointer": "/data/6/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d30"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, open=false | /data/0/legacyId",
+      "contentSha": "5820d2d6fffe76174678d7e65e38f0df93d9ea9fcad1b6a587ac93bf2b0f973a",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d3e"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, open=false | /data/1/legacyId",
+      "contentSha": "503bba4ba1830af30d6d04bfdbb669f324a03594b50adb05620025493a079c2d",
+      "pointer": "/data/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d3c"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, open=false | /data/2/legacyId",
+      "contentSha": "0f70315df1de5f798e24b1ad075f95cbdeb113fbc6ec05ecaea8c7f9aaa9dc78",
+      "pointer": "/data/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d3a"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, open=false | /data/3/legacyId",
+      "contentSha": "7b3016782aa0cbc021584b7d4a61b777ea5b9189717c44118e22da8eb4e29cd8",
+      "pointer": "/data/3/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d38"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, open=false | /data/4/legacyId",
+      "contentSha": "e834ceeff82ec0f9be33952f9f7125ab953ef36a08eac920b62852de470e0f01",
+      "pointer": "/data/4/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d36"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, open=false | /data/5/legacyId",
+      "contentSha": "44492d047ce6c7e8ff019b9b1617f0eba91d7161afe70b2b6d3a2de8726e40f7",
+      "pointer": "/data/5/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d34"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, open=false | /data/6/legacyId",
+      "contentSha": "bf6a58515eb5275fe1c90eb9d421566ae5f7079a9bedc6dc607165710f3f930b",
+      "pointer": "/data/6/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d32"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, open=false | /data/7/legacyId",
+      "contentSha": "5e6604e1f7c24bcbd88abec5438e1ef3d2534c7287d62e0399e47ed0fa4b894b",
+      "pointer": "/data/7/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d30"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, page 1 limit 3 | /data/0/legacyId",
+      "contentSha": "5820d2d6fffe76174678d7e65e38f0df93d9ea9fcad1b6a587ac93bf2b0f973a",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d3e"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, page 1 limit 3 | /data/1/legacyId",
+      "contentSha": "503bba4ba1830af30d6d04bfdbb669f324a03594b50adb05620025493a079c2d",
+      "pointer": "/data/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d3c"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, page 1 limit 3 | /data/2/legacyId",
+      "contentSha": "0f70315df1de5f798e24b1ad075f95cbdeb113fbc6ec05ecaea8c7f9aaa9dc78",
+      "pointer": "/data/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d3a"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, page 2 limit 3 | /data/0/legacyId",
+      "contentSha": "7b3016782aa0cbc021584b7d4a61b777ea5b9189717c44118e22da8eb4e29cd8",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d38"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, page 2 limit 3 | /data/1/legacyId",
+      "contentSha": "e834ceeff82ec0f9be33952f9f7125ab953ef36a08eac920b62852de470e0f01",
+      "pointer": "/data/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d36"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, page 2 limit 3 | /data/2/legacyId",
+      "contentSha": "44492d047ce6c7e8ff019b9b1617f0eba91d7161afe70b2b6d3a2de8726e40f7",
+      "pointer": "/data/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d34"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, page 3 limit 3 | /data/0/legacyId",
+      "contentSha": "bf6a58515eb5275fe1c90eb9d421566ae5f7079a9bedc6dc607165710f3f930b",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d32"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings, page 3 limit 3 | /data/1/legacyId",
+      "contentSha": "5e6604e1f7c24bcbd88abec5438e1ef3d2534c7287d62e0399e47ed0fa4b894b",
+      "pointer": "/data/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d30"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings of Waberi Heights 203 | /data/0/legacyId",
+      "contentSha": "5e6604e1f7c24bcbd88abec5438e1ef3d2534c7287d62e0399e47ed0fa4b894b",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d30"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings of Waberi Heights 204 | /data/0/legacyId",
+      "contentSha": "bf6a58515eb5275fe1c90eb9d421566ae5f7079a9bedc6dc607165710f3f930b",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d32"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings of Waberi Heights 303 | /data/0/legacyId",
+      "contentSha": "44492d047ce6c7e8ff019b9b1617f0eba91d7161afe70b2b6d3a2de8726e40f7",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d34"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings of Waberi Heights 304 | /data/0/legacyId",
+      "contentSha": "e834ceeff82ec0f9be33952f9f7125ab953ef36a08eac920b62852de470e0f01",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d36"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings of Waberi Heights 305 | /data/0/legacyId",
+      "contentSha": "7b3016782aa0cbc021584b7d4a61b777ea5b9189717c44118e22da8eb4e29cd8",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d38"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings of Waberi Heights 306 | /data/0/legacyId",
+      "contentSha": "0f70315df1de5f798e24b1ad075f95cbdeb113fbc6ec05ecaea8c7f9aaa9dc78",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d3a"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings of Bakara Plaza 104 | /data/0/legacyId",
+      "contentSha": "503bba4ba1830af30d6d04bfdbb669f324a03594b50adb05620025493a079c2d",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d3c"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings | listings of Bakara Plaza 204 | /data/0/legacyId",
+      "contentSha": "5820d2d6fffe76174678d7e65e38f0df93d9ea9fcad1b6a587ac93bf2b0f973a",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d3e"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings/:listingId | listing of Waberi Heights 203 (UNDER_OFFER) bf5d30 | /data/legacyId",
+      "contentSha": "5e6604e1f7c24bcbd88abec5438e1ef3d2534c7287d62e0399e47ed0fa4b894b",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d30"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings/:listingId | listing of Waberi Heights 204 (LISTED) bf5d32 | /data/legacyId",
+      "contentSha": "bf6a58515eb5275fe1c90eb9d421566ae5f7079a9bedc6dc607165710f3f930b",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d32"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings/:listingId | listing of Waberi Heights 303 (LISTED) bf5d34 | /data/legacyId",
+      "contentSha": "44492d047ce6c7e8ff019b9b1617f0eba91d7161afe70b2b6d3a2de8726e40f7",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d34"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings/:listingId | listing of Waberi Heights 304 (LISTED) bf5d36 | /data/legacyId",
+      "contentSha": "e834ceeff82ec0f9be33952f9f7125ab953ef36a08eac920b62852de470e0f01",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d36"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings/:listingId | listing of Waberi Heights 305 (DRAFT) bf5d38 | /data/legacyId",
+      "contentSha": "7b3016782aa0cbc021584b7d4a61b777ea5b9189717c44118e22da8eb4e29cd8",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d38"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings/:listingId | listing of Waberi Heights 306 (WITHDRAWN) bf5d3a | /data/legacyId",
+      "contentSha": "0f70315df1de5f798e24b1ad075f95cbdeb113fbc6ec05ecaea8c7f9aaa9dc78",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d3a"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings/:listingId | listing of Bakara Plaza 104 (UNDER_OFFER) bf5d3c | /data/legacyId",
+      "contentSha": "503bba4ba1830af30d6d04bfdbb669f324a03594b50adb05620025493a079c2d",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d3c"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/listings/:listingId | listing of Bakara Plaza 204 (LISTED) bf5d3e | /data/legacyId",
+      "contentSha": "5820d2d6fffe76174678d7e65e38f0df93d9ea9fcad1b6a587ac93bf2b0f973a",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d3e"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/units/:unitId/inventory-items | inventory periods of Waberi Heights 203 | /data/0/legacyId",
+      "contentSha": "1de7afd917de0cef4f7210fbcb4cfd4cb825fcf5b5c404c1969f965df46dec70",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6900691122c93bf5d17"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/units/:unitId/inventory-items | inventory periods of Waberi Heights 204 | /data/0/legacyId",
+      "contentSha": "d8bcbc163d2f1cb58f90392b388de9c0ed4417b1ebf177ababadc36e680e481e",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6900691122c93bf5d19"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/units/:unitId/inventory-items | inventory periods of Waberi Heights 303 | /data/0/legacyId",
+      "contentSha": "a81460757591d8452afd73448042ab6e692c9646d4d9e4c91ae6b2fd3c17cdfc",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6900691122c93bf5d1b"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/units/:unitId/inventory-items | inventory periods of Waberi Heights 304 | /data/0/legacyId",
+      "contentSha": "f1278f139b4c342410278dd8f7488b840481c8a1ad04a6074a7b74b6b04c47ce",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6900691122c93bf5d1d"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/units/:unitId/inventory-items | inventory periods of Waberi Heights 305 | /data/0/legacyId",
+      "contentSha": "1725598b4169b6f8a667dc1c65ae2d1a2e39c0578db8404f2a2b86270af81b5d",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6900691122c93bf5d1f"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/units/:unitId/inventory-items | inventory periods of Waberi Heights 306 | /data/0/legacyId",
+      "contentSha": "3ff95cd52d062de5553996e46c77110b25aa67d5e5fe0e07ab4350906706eceb",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6900691122c93bf5d21"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/units/:unitId/inventory-items | inventory periods of Bakara Plaza 104 | /data/0/legacyId",
+      "contentSha": "4407d0bd2b581aa6cbf877d6ef47e76b21da77323384532b67a0edcbf6621124",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6900691122c93bf5d25"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/units/:unitId/inventory-items | inventory periods of Bakara Plaza 204 | /data/0/legacyId",
+      "contentSha": "a34a25c919c0eb2b7d50a392afafb380a328cee04535ef4446d957291f19c628",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6900691122c93bf5d28"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/units/:unitId/inventory-items | inventory periods of Bakara Plaza 204 | /data/1/legacyId",
+      "contentSha": "1a253c6afd59e6d9c15735afeba363b2f22ed163659ae97fdd7bfcd1ef5e4f6e",
+      "pointer": "/data/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d2d"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals | deals, default | /data/0/legacyId",
+      "contentSha": "b7d90762ee06d30d1bbe07c737cdcb176a67ca5cfaf293fcbc8958f5344601bb",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6940691122c93bf5d94"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals | deals, default | /data/1/legacyId",
+      "contentSha": "076c7020db54181ffecee6f315b34e32cd2cbd21480b32e2db9a4f07c12d3480",
+      "pointer": "/data/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6940691122c93bf5d89"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals | deals, default | /data/2/legacyId",
+      "contentSha": "eb417ba17e17bfd775dc6fcf59dfe63e6de0a41489666a27280cd2b9a683be6c",
+      "pointer": "/data/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6930691122c93bf5d7d"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals | deals, default | /data/3/legacyId",
+      "contentSha": "a5147f7d95a99571bb5e7e63bd8cdd29997fc2fc02e08619fb078e1c5d130c20",
+      "pointer": "/data/3/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6930691122c93bf5d71"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals | deals, default | /data/4/legacyId",
+      "contentSha": "1e808a0edc49a9ec6857cd4cab8082edaccbeb1f4b595c293c2835a638f00d7d",
+      "pointer": "/data/4/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d68"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals | deals, default | /data/5/legacyId",
+      "contentSha": "cb44616f100d95b4b9d15fad398df8b91163a6920a1fdab238c0e8213ea5ba4f",
+      "pointer": "/data/5/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d66"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals | deals in state CLOSING | /data/0/legacyId",
+      "contentSha": "b7d90762ee06d30d1bbe07c737cdcb176a67ca5cfaf293fcbc8958f5344601bb",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6940691122c93bf5d94"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals | deals in state FALLEN_THROUGH | /data/0/legacyId",
+      "contentSha": "eb417ba17e17bfd775dc6fcf59dfe63e6de0a41489666a27280cd2b9a683be6c",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6930691122c93bf5d7d"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals | deals in state FORFEITED | /data/0/legacyId",
+      "contentSha": "076c7020db54181ffecee6f315b34e32cd2cbd21480b32e2db9a4f07c12d3480",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6940691122c93bf5d89"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals | deals in state OFFER | /data/0/legacyId",
+      "contentSha": "cb44616f100d95b4b9d15fad398df8b91163a6920a1fdab238c0e8213ea5ba4f",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d66"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals | deals in state RESERVATION | /data/0/legacyId",
+      "contentSha": "1e808a0edc49a9ec6857cd4cab8082edaccbeb1f4b595c293c2835a638f00d7d",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d68"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals | deals in state WITHDRAWN | /data/0/legacyId",
+      "contentSha": "a5147f7d95a99571bb5e7e63bd8cdd29997fc2fc02e08619fb078e1c5d130c20",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6930691122c93bf5d71"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals | deals on the listing of Waberi Heights 304 bf5d66 | /data/0/legacyId",
+      "contentSha": "cb44616f100d95b4b9d15fad398df8b91163a6920a1fdab238c0e8213ea5ba4f",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d66"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals | deals on unit Waberi Heights 304 bf5d66 | /data/0/legacyId",
+      "contentSha": "cb44616f100d95b4b9d15fad398df8b91163a6920a1fdab238c0e8213ea5ba4f",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d66"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals/:dealId | deal on Waberi Heights 304 (OFFER) bf5d66 | /data/events/0/legacyId",
+      "contentSha": "6e7d78c1ca4accae63a6a905e561ef47bd8bdab9dc921995cc120c3bafff2283",
+      "pointer": "/data/events/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d67"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals/:dealId | deal on Waberi Heights 304 (OFFER) bf5d66 | /data/legacyId",
+      "contentSha": "cb44616f100d95b4b9d15fad398df8b91163a6920a1fdab238c0e8213ea5ba4f",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d66"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/deals/:dealId/double-sale | double-sale preview of the deal on Waberi Heights 304 bf5d66 | /data/matches/0/key",
+      "contentSha": "abaff969fa98342dd2af9c75d1a3a66f9fe5118fd14bbd1ce9dddcd9a869f9f4",
+      "pointer": "/data/matches/0/key",
+      "kind": "value",
+      "left": "NO_TITLE_CHAIN:6afd5939cb73743928a01f19",
+      "right": "NO_TITLE_CHAIN:cswipjuvllu50l73e3cwl53ye"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/deals/:dealId/double-sale | double-sale preview of the deal on Waberi Heights 304 bf5d66 | /data/record/matches/0/key",
+      "contentSha": "abaff969fa98342dd2af9c75d1a3a66f9fe5118fd14bbd1ce9dddcd9a869f9f4",
+      "pointer": "/data/record/matches/0/key",
+      "kind": "value",
+      "left": "NO_TITLE_CHAIN:6afd5939cb73743928a01f19",
+      "right": "NO_TITLE_CHAIN:cswipjuvllu50l73e3cwl53ye"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals | deals on the listing of Waberi Heights 203 bf5d68 | /data/0/legacyId",
+      "contentSha": "1e808a0edc49a9ec6857cd4cab8082edaccbeb1f4b595c293c2835a638f00d7d",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d68"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals | deals on unit Waberi Heights 203 bf5d68 | /data/0/legacyId",
+      "contentSha": "1e808a0edc49a9ec6857cd4cab8082edaccbeb1f4b595c293c2835a638f00d7d",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d68"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals/:dealId | deal on Waberi Heights 203 (RESERVATION) bf5d68 | /data/events/0/legacyId",
+      "contentSha": "01da02190988851cdd26f73406f7ad62b1b9e2b5a85010523b1a4e6834b66a4f",
+      "pointer": "/data/events/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d69"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals/:dealId | deal on Waberi Heights 203 (RESERVATION) bf5d68 | /data/events/1/legacyId",
+      "contentSha": "cc782dad1d57334f66d888595eb2564f739502ee06bb0e15aa2e67a9b1e49f5c",
+      "pointer": "/data/events/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6930691122c93bf5d70"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals/:dealId | deal on Waberi Heights 203 (RESERVATION) bf5d68 | /data/legacyId",
+      "contentSha": "1e808a0edc49a9ec6857cd4cab8082edaccbeb1f4b595c293c2835a638f00d7d",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d68"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/deals/:dealId/double-sale | double-sale preview of the deal on Waberi Heights 203 bf5d68 | /data/holds/0/legacyId",
+      "contentSha": "b97c312685d4b275e05e6089147744a739b38117d55d364a0e23a976600e61e6",
+      "pointer": "/data/holds/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6950691122c93bf5d9c"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/deals/:dealId/double-sale | double-sale preview of the deal on Waberi Heights 203 bf5d68 | /data/matches/0/key",
+      "contentSha": "ca6fb418685594c57c1fd48e81085560ab84f7ad079cfd8bd57b03c9755a404b",
+      "pointer": "/data/matches/0/key",
+      "kind": "value",
+      "left": "SELLER_NOT_TITLE_HOLDER:6afd5939cb73743928a01efc:6b07b6920691122c93bf5d51",
+      "right": "SELLER_NOT_TITLE_HOLDER:cgvfi6cloge04tv3zcf9p3u6w:caerqyzf532p5gz76e93caco0"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/deals/:dealId/double-sale | double-sale preview of the deal on Waberi Heights 203 bf5d68 | /data/matches/1/key",
+      "contentSha": "71c63c2c7a18c35b1204d6c86417d212a4a9e9f9699d697e6fa7ff6602df15e4",
+      "pointer": "/data/matches/1/key",
+      "kind": "value",
+      "left": "SHARED_PRIOR_OWNER:6b07b6910691122c93bf5d46:6b07b6920691122c93bf5d4f:6b07b6920691122c93bf5d53|NO_SALE",
+      "right": "SHARED_PRIOR_OWNER:cgbmy1abaiqgokqzhovxgnsh5:c4maauyk8sadkvzxx1zhee2zu:c208zzcigt3nb0s2wx71nwid9|NO_SALE"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/deals/:dealId/double-sale | double-sale preview of the deal on Waberi Heights 203 bf5d68 | /data/matches/1/summary",
+      "contentSha": "0c02bab8fd6ab822d6a17646fca4e89f4d7110208f59fe20f1dd8700a7d6b1ae",
+      "pointer": "/data/matches/1/summary",
+      "kind": "value",
+      "left": "Mohamed Hassan Abdi is an owner on both chains (two Person records with the same phone number and no identity number to tell them apart): here 2014-06-15 to 2026-03-02, there 2009-01-01 to 2026-02-10; gave up on 2026-03-02 and 2026-02-10, within 30 days, on chain 6b07b6910691122c93bf5d46 (unit 204). That unit is in no live or closed sale.",
+      "right": "Mohamed Hassan Abdi is an owner on both chains (two Person records with the same phone number and no identity number to tell them apart): here 2014-06-15 to 2026-03-02, there 2009-01-01 to 2026-02-10; gave up on 2026-03-02 and 2026-02-10, within 30 days, on chain cgbmy1abaiqgokqzhovxgnsh5 (unit 204). That unit is in no live or closed sale."
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/deals/:dealId/double-sale | double-sale preview of the deal on Waberi Heights 203 bf5d68 | /data/record/matches/0/key",
+      "contentSha": "ca6fb418685594c57c1fd48e81085560ab84f7ad079cfd8bd57b03c9755a404b",
+      "pointer": "/data/record/matches/0/key",
+      "kind": "value",
+      "left": "SELLER_NOT_TITLE_HOLDER:6afd5939cb73743928a01efc:6b07b6920691122c93bf5d51",
+      "right": "SELLER_NOT_TITLE_HOLDER:cgvfi6cloge04tv3zcf9p3u6w:caerqyzf532p5gz76e93caco0"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/deals/:dealId/double-sale | double-sale preview of the deal on Waberi Heights 203 bf5d68 | /data/record/matches/1/key",
+      "contentSha": "71c63c2c7a18c35b1204d6c86417d212a4a9e9f9699d697e6fa7ff6602df15e4",
+      "pointer": "/data/record/matches/1/key",
+      "kind": "value",
+      "left": "SHARED_PRIOR_OWNER:6b07b6910691122c93bf5d46:6b07b6920691122c93bf5d4f:6b07b6920691122c93bf5d53|NO_SALE",
+      "right": "SHARED_PRIOR_OWNER:cgbmy1abaiqgokqzhovxgnsh5:c4maauyk8sadkvzxx1zhee2zu:c208zzcigt3nb0s2wx71nwid9|NO_SALE"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/deals/:dealId/double-sale | double-sale preview of the deal on Waberi Heights 203 bf5d68 | /data/record/matches/1/summary",
+      "contentSha": "0c02bab8fd6ab822d6a17646fca4e89f4d7110208f59fe20f1dd8700a7d6b1ae",
+      "pointer": "/data/record/matches/1/summary",
+      "kind": "value",
+      "left": "Mohamed Hassan Abdi is an owner on both chains (two Person records with the same phone number and no identity number to tell them apart): here 2014-06-15 to 2026-03-02, there 2009-01-01 to 2026-02-10; gave up on 2026-03-02 and 2026-02-10, within 30 days, on chain 6b07b6910691122c93bf5d46 (unit 204). That unit is in no live or closed sale.",
+      "right": "Mohamed Hassan Abdi is an owner on both chains (two Person records with the same phone number and no identity number to tell them apart): here 2014-06-15 to 2026-03-02, there 2009-01-01 to 2026-02-10; gave up on 2026-03-02 and 2026-02-10, within 30 days, on chain cgbmy1abaiqgokqzhovxgnsh5 (unit 204). That unit is in no live or closed sale."
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals | deals on the listing of Waberi Heights 204 bf5d71 | /data/0/legacyId",
+      "contentSha": "a5147f7d95a99571bb5e7e63bd8cdd29997fc2fc02e08619fb078e1c5d130c20",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6930691122c93bf5d71"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals | deals on unit Waberi Heights 204 bf5d71 | /data/0/legacyId",
+      "contentSha": "a5147f7d95a99571bb5e7e63bd8cdd29997fc2fc02e08619fb078e1c5d130c20",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6930691122c93bf5d71"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals/:dealId | deal on Waberi Heights 204 (WITHDRAWN) bf5d71 | /data/events/0/legacyId",
+      "contentSha": "14e6e095ae796030eb6570327df6421a30301c945708e133b02aeb00ea25322a",
+      "pointer": "/data/events/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6930691122c93bf5d72"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals/:dealId | deal on Waberi Heights 204 (WITHDRAWN) bf5d71 | /data/events/1/legacyId",
+      "contentSha": "cfcbec9991a796056b781db18c5aa055f3e6a4536d78d6b32c26eea6963cac1b",
+      "pointer": "/data/events/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6930691122c93bf5d77"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals/:dealId | deal on Waberi Heights 204 (WITHDRAWN) bf5d71 | /data/events/2/legacyId",
+      "contentSha": "03c12263989b3eb175259c40dce50d889e35cf79c40fd74f196c3028a888b365",
+      "pointer": "/data/events/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6930691122c93bf5d7c"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals/:dealId | deal on Waberi Heights 204 (WITHDRAWN) bf5d71 | /data/legacyId",
+      "contentSha": "a5147f7d95a99571bb5e7e63bd8cdd29997fc2fc02e08619fb078e1c5d130c20",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6930691122c93bf5d71"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/deals/:dealId/double-sale | double-sale preview of the deal on Waberi Heights 204 bf5d71 | /data/matches/0/key",
+      "contentSha": "a308fd8edd04c574bf99dacbf3c659b3db6dff7e9d95f762474de5214fcb169c",
+      "pointer": "/data/matches/0/key",
+      "kind": "value",
+      "left": "SELLER_NOT_TITLE_HOLDER:6afd5939cb73743928a01efc:6b07b6920691122c93bf5d55",
+      "right": "SELLER_NOT_TITLE_HOLDER:cgvfi6cloge04tv3zcf9p3u6w:cue31o22w6dceuykbhuodoscs"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/deals/:dealId/double-sale | double-sale preview of the deal on Waberi Heights 204 bf5d71 | /data/matches/1/key",
+      "contentSha": "3d165a4f33ccd06a75284523937b9061a303e2a84c0b731b68b8a8dd18968bb7",
+      "pointer": "/data/matches/1/key",
+      "kind": "value",
+      "left": "SHARED_PRIOR_OWNER:6b07b6910691122c93bf5d44:6b07b6920691122c93bf5d53:6b07b6920691122c93bf5d4f|6b07b6920691122c93bf5d68:LIVE",
+      "right": "SHARED_PRIOR_OWNER:cr2amorkpqqy32ngvww534bvt:c208zzcigt3nb0s2wx71nwid9:c4maauyk8sadkvzxx1zhee2zu|cn1nw1w0l96s7bzwv954k8brv:LIVE"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/deals/:dealId/double-sale | double-sale preview of the deal on Waberi Heights 204 bf5d71 | /data/matches/1/summary",
+      "contentSha": "976943d6e58fc244ab495bba3d4404a747c64344f161cf2ec7890e21dbe275da",
+      "pointer": "/data/matches/1/summary",
+      "kind": "value",
+      "left": "Khadija Abdullahi Farah is an owner on both chains (two Person records with the same phone number and no identity number to tell them apart): here 2009-01-01 to 2026-02-10, there 2014-06-15 to 2026-03-02; gave up on 2026-02-10 and 2026-03-02, within 30 days, on chain 6b07b6910691122c93bf5d44 (unit 203). That unit is in deal 6b07b6920691122c93bf5d68 (Reservation) to Abdirahman Warsame Ali.",
+      "right": "Khadija Abdullahi Farah is an owner on both chains (two Person records with the same phone number and no identity number to tell them apart): here 2009-01-01 to 2026-02-10, there 2014-06-15 to 2026-03-02; gave up on 2026-02-10 and 2026-03-02, within 30 days, on chain cr2amorkpqqy32ngvww534bvt (unit 203). That unit is in deal cn1nw1w0l96s7bzwv954k8brv (Reservation) to Abdirahman Warsame Ali."
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/deals/:dealId/double-sale | double-sale preview of the deal on Waberi Heights 204 bf5d71 | /data/record/matches/0/key",
+      "contentSha": "a308fd8edd04c574bf99dacbf3c659b3db6dff7e9d95f762474de5214fcb169c",
+      "pointer": "/data/record/matches/0/key",
+      "kind": "value",
+      "left": "SELLER_NOT_TITLE_HOLDER:6afd5939cb73743928a01efc:6b07b6920691122c93bf5d55",
+      "right": "SELLER_NOT_TITLE_HOLDER:cgvfi6cloge04tv3zcf9p3u6w:cue31o22w6dceuykbhuodoscs"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/deals/:dealId/double-sale | double-sale preview of the deal on Waberi Heights 204 bf5d71 | /data/record/matches/1/key",
+      "contentSha": "3d165a4f33ccd06a75284523937b9061a303e2a84c0b731b68b8a8dd18968bb7",
+      "pointer": "/data/record/matches/1/key",
+      "kind": "value",
+      "left": "SHARED_PRIOR_OWNER:6b07b6910691122c93bf5d44:6b07b6920691122c93bf5d53:6b07b6920691122c93bf5d4f|6b07b6920691122c93bf5d68:LIVE",
+      "right": "SHARED_PRIOR_OWNER:cr2amorkpqqy32ngvww534bvt:c208zzcigt3nb0s2wx71nwid9:c4maauyk8sadkvzxx1zhee2zu|cn1nw1w0l96s7bzwv954k8brv:LIVE"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/deals/:dealId/double-sale | double-sale preview of the deal on Waberi Heights 204 bf5d71 | /data/record/matches/1/summary",
+      "contentSha": "976943d6e58fc244ab495bba3d4404a747c64344f161cf2ec7890e21dbe275da",
+      "pointer": "/data/record/matches/1/summary",
+      "kind": "value",
+      "left": "Khadija Abdullahi Farah is an owner on both chains (two Person records with the same phone number and no identity number to tell them apart): here 2009-01-01 to 2026-02-10, there 2014-06-15 to 2026-03-02; gave up on 2026-02-10 and 2026-03-02, within 30 days, on chain 6b07b6910691122c93bf5d44 (unit 203). That unit is in deal 6b07b6920691122c93bf5d68 (Reservation) to Abdirahman Warsame Ali.",
+      "right": "Khadija Abdullahi Farah is an owner on both chains (two Person records with the same phone number and no identity number to tell them apart): here 2009-01-01 to 2026-02-10, there 2014-06-15 to 2026-03-02; gave up on 2026-02-10 and 2026-03-02, within 30 days, on chain cr2amorkpqqy32ngvww534bvt (unit 203). That unit is in deal cn1nw1w0l96s7bzwv954k8brv (Reservation) to Abdirahman Warsame Ali."
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals | deals on the listing of Waberi Heights 303 bf5d7d | /data/0/legacyId",
+      "contentSha": "eb417ba17e17bfd775dc6fcf59dfe63e6de0a41489666a27280cd2b9a683be6c",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6930691122c93bf5d7d"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals | deals on unit Waberi Heights 303 bf5d7d | /data/0/legacyId",
+      "contentSha": "eb417ba17e17bfd775dc6fcf59dfe63e6de0a41489666a27280cd2b9a683be6c",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6930691122c93bf5d7d"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals/:dealId | deal on Waberi Heights 303 (FALLEN_THROUGH) bf5d7d | /data/events/0/legacyId",
+      "contentSha": "4f85ae2935a7aa965964835acc192e6b47fe2ad15771ba4d244f6527a4d5c883",
+      "pointer": "/data/events/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6930691122c93bf5d7e"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals/:dealId | deal on Waberi Heights 303 (FALLEN_THROUGH) bf5d7d | /data/events/1/legacyId",
+      "contentSha": "a7b8d248c0e6564ad2462e9a37e66ccb6672ae23e0e53b8da676012c750f3788",
+      "pointer": "/data/events/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6930691122c93bf5d83"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals/:dealId | deal on Waberi Heights 303 (FALLEN_THROUGH) bf5d7d | /data/events/2/legacyId",
+      "contentSha": "aba7c6b1b077e358bf5d96718368bc866f8f6528d68d2fd6ee0cdfe2e2ade4ba",
+      "pointer": "/data/events/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6930691122c93bf5d88"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals/:dealId | deal on Waberi Heights 303 (FALLEN_THROUGH) bf5d7d | /data/legacyId",
+      "contentSha": "eb417ba17e17bfd775dc6fcf59dfe63e6de0a41489666a27280cd2b9a683be6c",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6930691122c93bf5d7d"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/deals/:dealId/double-sale | double-sale preview of the deal on Waberi Heights 303 bf5d7d | /data/matches/0/key",
+      "contentSha": "d59bed9e5e03c32794642c83210e0636826e107617d0cfa67370955ea0102e23",
+      "pointer": "/data/matches/0/key",
+      "kind": "value",
+      "left": "NO_TITLE_CHAIN:6afd5939cb73743928a01f13:EMPTY",
+      "right": "NO_TITLE_CHAIN:cbzc8hw76phgygqhabwtj2a45:EMPTY"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/deals/:dealId/double-sale | double-sale preview of the deal on Waberi Heights 303 bf5d7d | /data/record/matches/0/key",
+      "contentSha": "d59bed9e5e03c32794642c83210e0636826e107617d0cfa67370955ea0102e23",
+      "pointer": "/data/record/matches/0/key",
+      "kind": "value",
+      "left": "NO_TITLE_CHAIN:6afd5939cb73743928a01f13:EMPTY",
+      "right": "NO_TITLE_CHAIN:cbzc8hw76phgygqhabwtj2a45:EMPTY"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals | deals on the listing of Bakara Plaza 204 bf5d89 | /data/0/legacyId",
+      "contentSha": "076c7020db54181ffecee6f315b34e32cd2cbd21480b32e2db9a4f07c12d3480",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6940691122c93bf5d89"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals | deals on unit Bakara Plaza 204 bf5d89 | /data/0/legacyId",
+      "contentSha": "076c7020db54181ffecee6f315b34e32cd2cbd21480b32e2db9a4f07c12d3480",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6940691122c93bf5d89"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals/:dealId | deal on Bakara Plaza 204 (FORFEITED) bf5d89 | /data/events/0/legacyId",
+      "contentSha": "4aef8570c5e915288a8eae62f0ebbea5f7e8b1d8ffa9a9b760dd160f8ea76acc",
+      "pointer": "/data/events/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6940691122c93bf5d8a"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals/:dealId | deal on Bakara Plaza 204 (FORFEITED) bf5d89 | /data/events/1/legacyId",
+      "contentSha": "d3fe45286ad65adfd8dd751bfba455ff129b191cbf472e2bd466f768219d1934",
+      "pointer": "/data/events/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6940691122c93bf5d8f"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals/:dealId | deal on Bakara Plaza 204 (FORFEITED) bf5d89 | /data/events/2/legacyId",
+      "contentSha": "fc1050fcc80ba70fb0154c0dea5d3287af3ee7698beb0b1281c291fb1bda93b3",
+      "pointer": "/data/events/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6940691122c93bf5d93"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals/:dealId | deal on Bakara Plaza 204 (FORFEITED) bf5d89 | /data/legacyId",
+      "contentSha": "076c7020db54181ffecee6f315b34e32cd2cbd21480b32e2db9a4f07c12d3480",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6940691122c93bf5d89"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/deals/:dealId/double-sale | double-sale preview of the deal on Bakara Plaza 204 bf5d89 | /data/matches/0/key",
+      "contentSha": "968a6a07476769dee182894c8b227835ff956e010f0ce40665bbd40ba11a2484",
+      "pointer": "/data/matches/0/key",
+      "kind": "value",
+      "left": "NO_TITLE_CHAIN:6afd5938cb73743928a01ed0",
+      "right": "NO_TITLE_CHAIN:c9jjvczjt5i51150vul734e7g"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/deals/:dealId/double-sale | double-sale preview of the deal on Bakara Plaza 204 bf5d89 | /data/record/matches/0/key",
+      "contentSha": "968a6a07476769dee182894c8b227835ff956e010f0ce40665bbd40ba11a2484",
+      "pointer": "/data/record/matches/0/key",
+      "kind": "value",
+      "left": "NO_TITLE_CHAIN:6afd5938cb73743928a01ed0",
+      "right": "NO_TITLE_CHAIN:c9jjvczjt5i51150vul734e7g"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals | deals on the listing of Bakara Plaza 104 bf5d94 | /data/0/legacyId",
+      "contentSha": "b7d90762ee06d30d1bbe07c737cdcb176a67ca5cfaf293fcbc8958f5344601bb",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6940691122c93bf5d94"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals | deals on unit Bakara Plaza 104 bf5d94 | /data/0/legacyId",
+      "contentSha": "b7d90762ee06d30d1bbe07c737cdcb176a67ca5cfaf293fcbc8958f5344601bb",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6940691122c93bf5d94"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals/:dealId | deal on Bakara Plaza 104 (CLOSING) bf5d94 | /data/events/0/legacyId",
+      "contentSha": "2f1a33a90ccf927b5ba27b2ee12a37565ab799b57201a7f67d32d54e4af0180e",
+      "pointer": "/data/events/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6940691122c93bf5d95"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals/:dealId | deal on Bakara Plaza 104 (CLOSING) bf5d94 | /data/events/1/legacyId",
+      "contentSha": "25961b81823bf2d7d9c4ed009427f5c4c1599e7c5cdc9b034343329964341e66",
+      "pointer": "/data/events/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6950691122c93bf5d9a"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals/:dealId | deal on Bakara Plaza 104 (CLOSING) bf5d94 | /data/events/2/legacyId",
+      "contentSha": "6e1b9f5b366a2113e9a679a032450ccdd16a543d38bdeb6f767afae518730ceb",
+      "pointer": "/data/events/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6950691122c93bf5d9b"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/deals/:dealId | deal on Bakara Plaza 104 (CLOSING) bf5d94 | /data/legacyId",
+      "contentSha": "b7d90762ee06d30d1bbe07c737cdcb176a67ca5cfaf293fcbc8958f5344601bb",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6940691122c93bf5d94"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/deals/:dealId/double-sale | double-sale preview of the deal on Bakara Plaza 104 bf5d94 | /data/holds/0/legacyId",
+      "contentSha": "ecf0f35b65720d417a4aa386a3822f7d9b68fd733d74e44bf89fb48f52cdaf04",
+      "pointer": "/data/holds/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6950691122c93bf5da0"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/deals/:dealId/double-sale | double-sale preview of the deal on Bakara Plaza 104 bf5d94 | /data/matches/0/key",
+      "contentSha": "ac5ef3397143495e1221796e05acd27903fe2c1dd47f3b49bdb3fff8e7466ed4",
+      "pointer": "/data/matches/0/key",
+      "kind": "value",
+      "left": "SELLER_NOT_TITLE_HOLDER:6afd5938cb73743928a01ea6:6b07b6920691122c93bf5d57",
+      "right": "SELLER_NOT_TITLE_HOLDER:c85tw14mixzi40rrhk1ii2vbb:c4uhdwpqt7vuloucq48qwh5kg"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/deals/:dealId/double-sale | double-sale preview of the deal on Bakara Plaza 104 bf5d94 | /data/record/matches/0/key",
+      "contentSha": "ac5ef3397143495e1221796e05acd27903fe2c1dd47f3b49bdb3fff8e7466ed4",
+      "pointer": "/data/record/matches/0/key",
+      "kind": "value",
+      "left": "SELLER_NOT_TITLE_HOLDER:6afd5938cb73743928a01ea6:6b07b6920691122c93bf5d57",
+      "right": "SELLER_NOT_TITLE_HOLDER:c85tw14mixzi40rrhk1ii2vbb:c4uhdwpqt7vuloucq48qwh5kg"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/units/:unitId/chain | title chain of Waberi Heights 203 | /data/address/legacyId",
+      "contentSha": "111459c47a4f6017687e4bab46fe4c95afb695a174eb86ccc1432803156e36ba",
+      "pointer": "/data/address/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d43"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/units/:unitId/chain | title chain of Waberi Heights 203 | /data/chain/legacyId",
+      "contentSha": "e252f929e193ae8d0a48fbc90e822256e179b5904133be786100c60651bde4b4",
+      "pointer": "/data/chain/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d44"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/units/:unitId/chain | title chain of Waberi Heights 203 | /data/evidence/0/legacyId",
+      "contentSha": "250fb9b8a51e7cc827776c1207f6904b116158a753c337d3121c1495b03245c3",
+      "pointer": "/data/evidence/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d5a"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/units/:unitId/chain | title chain of Waberi Heights 203 | /data/evidence/1/legacyId",
+      "contentSha": "5cb58b986a11adf7c0f81b4394e8e1905e6ff2a069dac53cd59edb952dc7ba17",
+      "pointer": "/data/evidence/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d5c"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/units/:unitId/chain | title chain of Waberi Heights 203 | /data/evidence/2/legacyId",
+      "contentSha": "ba22ee382dee22472abd77d82c17068dfd85702507773ec5ddc024659bc0d2ab",
+      "pointer": "/data/evidence/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d5e"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/units/:unitId/chain | title chain of Waberi Heights 203 | /data/evidence/3/legacyId",
+      "contentSha": "7854235b5c9830212dddf0fbd7caa195dc96f26d7b2539ab74f822745fe293d8",
+      "pointer": "/data/evidence/3/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d60"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/units/:unitId/chain | title chain of Waberi Heights 203 | /data/links/0/legacyId",
+      "contentSha": "0b5109f0d62ad5ae95b0f61a5f24dfd43a6126d929e0f216f7a9f80213366ed8",
+      "pointer": "/data/links/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d4d"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/units/:unitId/chain | title chain of Waberi Heights 203 | /data/links/1/legacyId",
+      "contentSha": "a5a9d118a9d28e48df7d1079c99e830ee8f53aa327a18b724ee9791264cd1c95",
+      "pointer": "/data/links/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d4f"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/units/:unitId/chain | title chain of Waberi Heights 203 | /data/links/2/legacyId",
+      "contentSha": "6032774565c1800a5f3fe02de926643d6efbc8a51252d4a5324454d1f52cab3f",
+      "pointer": "/data/links/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d51"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/chains/:chainId | title chain Waberi Heights 203 by id | /data/address/legacyId",
+      "contentSha": "111459c47a4f6017687e4bab46fe4c95afb695a174eb86ccc1432803156e36ba",
+      "pointer": "/data/address/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d43"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/chains/:chainId | title chain Waberi Heights 203 by id | /data/chain/legacyId",
+      "contentSha": "e252f929e193ae8d0a48fbc90e822256e179b5904133be786100c60651bde4b4",
+      "pointer": "/data/chain/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d44"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/chains/:chainId | title chain Waberi Heights 203 by id | /data/evidence/0/legacyId",
+      "contentSha": "250fb9b8a51e7cc827776c1207f6904b116158a753c337d3121c1495b03245c3",
+      "pointer": "/data/evidence/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d5a"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/chains/:chainId | title chain Waberi Heights 203 by id | /data/evidence/1/legacyId",
+      "contentSha": "5cb58b986a11adf7c0f81b4394e8e1905e6ff2a069dac53cd59edb952dc7ba17",
+      "pointer": "/data/evidence/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d5c"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/chains/:chainId | title chain Waberi Heights 203 by id | /data/evidence/2/legacyId",
+      "contentSha": "ba22ee382dee22472abd77d82c17068dfd85702507773ec5ddc024659bc0d2ab",
+      "pointer": "/data/evidence/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d5e"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/chains/:chainId | title chain Waberi Heights 203 by id | /data/evidence/3/legacyId",
+      "contentSha": "7854235b5c9830212dddf0fbd7caa195dc96f26d7b2539ab74f822745fe293d8",
+      "pointer": "/data/evidence/3/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d60"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/chains/:chainId | title chain Waberi Heights 203 by id | /data/links/0/legacyId",
+      "contentSha": "0b5109f0d62ad5ae95b0f61a5f24dfd43a6126d929e0f216f7a9f80213366ed8",
+      "pointer": "/data/links/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d4d"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/chains/:chainId | title chain Waberi Heights 203 by id | /data/links/1/legacyId",
+      "contentSha": "a5a9d118a9d28e48df7d1079c99e830ee8f53aa327a18b724ee9791264cd1c95",
+      "pointer": "/data/links/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d4f"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/chains/:chainId | title chain Waberi Heights 203 by id | /data/links/2/legacyId",
+      "contentSha": "6032774565c1800a5f3fe02de926643d6efbc8a51252d4a5324454d1f52cab3f",
+      "pointer": "/data/links/2/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d51"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/units/:unitId/chain | title chain of Waberi Heights 204 | /data/chain/legacyId",
+      "contentSha": "4b72689dfb74a0a5337c3f63fb831bad790565c306d6ca7de390c9792f765674",
+      "pointer": "/data/chain/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d46"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/units/:unitId/chain | title chain of Waberi Heights 204 | /data/evidence/0/legacyId",
+      "contentSha": "1b0e62ff172b2d25e4480d21e316370e218f94f04ba4cd9bf5b768e4fb3bf0c6",
+      "pointer": "/data/evidence/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d62"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/units/:unitId/chain | title chain of Waberi Heights 204 | /data/links/0/legacyId",
+      "contentSha": "dcc1a640faaa4b14b7e5b35456997af9c62c3372e080a0147811210d206e3dc0",
+      "pointer": "/data/links/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d53"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/units/:unitId/chain | title chain of Waberi Heights 204 | /data/links/1/legacyId",
+      "contentSha": "ec1fe6e5fce080e687ba264b42d6b645698c5e7a3b01eebdc96ef573b16bdfbc",
+      "pointer": "/data/links/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d55"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/chains/:chainId | title chain Waberi Heights 204 by id | /data/chain/legacyId",
+      "contentSha": "4b72689dfb74a0a5337c3f63fb831bad790565c306d6ca7de390c9792f765674",
+      "pointer": "/data/chain/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6910691122c93bf5d46"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/chains/:chainId | title chain Waberi Heights 204 by id | /data/evidence/0/legacyId",
+      "contentSha": "1b0e62ff172b2d25e4480d21e316370e218f94f04ba4cd9bf5b768e4fb3bf0c6",
+      "pointer": "/data/evidence/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d62"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/chains/:chainId | title chain Waberi Heights 204 by id | /data/links/0/legacyId",
+      "contentSha": "dcc1a640faaa4b14b7e5b35456997af9c62c3372e080a0147811210d206e3dc0",
+      "pointer": "/data/links/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d53"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/chains/:chainId | title chain Waberi Heights 204 by id | /data/links/1/legacyId",
+      "contentSha": "ec1fe6e5fce080e687ba264b42d6b645698c5e7a3b01eebdc96ef573b16bdfbc",
+      "pointer": "/data/links/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d55"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/units/:unitId/chain | title chain of Waberi Heights 303 | /data/chain/legacyId",
+      "contentSha": "72bbc6dc162dff680816802aba89f1cd2e2fb1a9dbe3ea9e91c2ad5f405b4fa4",
+      "pointer": "/data/chain/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d48"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/chains/:chainId | title chain Waberi Heights 303 by id | /data/chain/legacyId",
+      "contentSha": "72bbc6dc162dff680816802aba89f1cd2e2fb1a9dbe3ea9e91c2ad5f405b4fa4",
+      "pointer": "/data/chain/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d48"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/units/:unitId/chain | title chain of Bakara Plaza 104 | /data/chain/legacyId",
+      "contentSha": "364f7fec397d97652968ca27d5bc061a8794905794358934cf3371d5f64dfb1b",
+      "pointer": "/data/chain/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d4a"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/units/:unitId/chain | title chain of Bakara Plaza 104 | /data/evidence/0/legacyId",
+      "contentSha": "112c67d17f4495dbb2e49678fdbcb52c785a7b7402a1efacc31549712d8e1ce8",
+      "pointer": "/data/evidence/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d64"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/units/:unitId/chain | title chain of Bakara Plaza 104 | /data/links/0/legacyId",
+      "contentSha": "2f6c5315f07ba283b7df52604f82688d5fab08b4b89fb61e5622c4e550ad0bde",
+      "pointer": "/data/links/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d57"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/chains/:chainId | title chain Bakara Plaza 104 by id | /data/chain/legacyId",
+      "contentSha": "364f7fec397d97652968ca27d5bc061a8794905794358934cf3371d5f64dfb1b",
+      "pointer": "/data/chain/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d4a"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/chains/:chainId | title chain Bakara Plaza 104 by id | /data/evidence/0/legacyId",
+      "contentSha": "112c67d17f4495dbb2e49678fdbcb52c785a7b7402a1efacc31549712d8e1ce8",
+      "pointer": "/data/evidence/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d64"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/chains/:chainId | title chain Bakara Plaza 104 by id | /data/links/0/legacyId",
+      "contentSha": "2f6c5315f07ba283b7df52604f82688d5fab08b4b89fb61e5622c4e550ad0bde",
+      "pointer": "/data/links/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6920691122c93bf5d57"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/holds | holds, default | /data/0/legacyId",
+      "contentSha": "b97c312685d4b275e05e6089147744a739b38117d55d364a0e23a976600e61e6",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6950691122c93bf5d9c"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/holds | holds, default | /data/1/legacyId",
+      "contentSha": "ecf0f35b65720d417a4aa386a3822f7d9b68fd733d74e44bf89fb48f52cdaf04",
+      "pointer": "/data/1/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6950691122c93bf5da0"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/holds | holds with status OPEN | /data/0/legacyId",
+      "contentSha": "ecf0f35b65720d417a4aa386a3822f7d9b68fd733d74e44bf89fb48f52cdaf04",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6950691122c93bf5da0"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/holds | holds with status RESOLVED | /data/0/legacyId",
+      "contentSha": "b97c312685d4b275e05e6089147744a739b38117d55d364a0e23a976600e61e6",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6950691122c93bf5d9c"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/holds | holds on unit of Waberi Heights 203 (RESOLVED) bf5d9c | /data/0/legacyId",
+      "contentSha": "b97c312685d4b275e05e6089147744a739b38117d55d364a0e23a976600e61e6",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6950691122c93bf5d9c"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/holds | holds on deal of Waberi Heights 203 (RESOLVED) bf5d9c | /data/0/legacyId",
+      "contentSha": "b97c312685d4b275e05e6089147744a739b38117d55d364a0e23a976600e61e6",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6950691122c93bf5d9c"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/holds/:holdId | hold Waberi Heights 203 (RESOLVED) bf5d9c | /data/legacyId",
+      "contentSha": "b97c312685d4b275e05e6089147744a739b38117d55d364a0e23a976600e61e6",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6950691122c93bf5d9c"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/holds/:holdId/print | hold Waberi Heights 203 (RESOLVED) bf5d9c, printed | /(unparseable body)",
+      "contentSha": "b30f8f0981b3a88c45dd1afd7ee6f67a9c26e62219a85e05231b4cb95dfbb863",
+      "pointer": "/(unparseable body)",
+      "kind": "value",
+      "left": "POSSIBLE DOUBLE SALE: SALE HELD\n\nHold: 6b07b6950691122c93bf5d9c\nRaised: 2026-11-26T04:33:25.324Z\nStatus: RESOLVED (UPHELD)\n\nTHIS SALE\n  Deal 6b07b6920691122c93bf5d68 (RESERVATION), unit 203\n  Buyer: Abdirahman Warsame Ali [no identity number]\n  Seller (current owner on the chain): Hamar Homes [no identity number]\n  Title chain 6b07b6910691122c93bf5d44, completeness 45/100\n  Plot no.: WBR-203   Parcel no.: P-11873\n  Described as: Second floor, east corner, Waberi Heights\n  Address: Jidka Sodonka, Waberi, Mogadishu, Somalia\n  Coordinates: 2.03711, 45.33412 (+/- 8.5 m)\n  Owners, oldest first:\n    1. Xaaji Cumar Maxamed Jaamac [ID SO1962004417]: from 1998-01-01 to 2014-06-01\n    2. Mohamed Hassan Abdi: from 2014-06-15 to 2026-03-02\n    3. Hamar Homes: from 2026-03-02 to now\n\nWHAT MATCHED\n  1. [SELLER_NOT_TITLE_HOLDER] The seller on this deal, Khadija Abdullahi Farah, does not hold the title of unit 203: the chain's current owner is Hamar Homes (owner 3).\n  2. [SHARED_PRIOR_OWNER] Mohamed Hassan Abdi is an owner on both chains (two Person records with the same phone number and no identity number to tell them apart): here 2014-06-15 to 2026-03-02, there 2009-01-01 to 2026-02-10; gave up on 2026-03-02 and 2026-02-10, within 30 days, on chain 6b07b6910691122c93bf5d46 (unit 204). That unit is in no live or closed sale.\n\nOTHER SIDE 1: unit 203\n  Title chain 6b07b6910691122c93bf5d44, completeness 45/100\n  Plot no.: WBR-203   Parcel no.: P-11873\n  Described as: Second floor, east corner, Waberi Heights\n  Address: Jidka Sodonka, Waberi, Mogadishu, Somalia\n  Coordinates: 2.03711, 45.33412 (+/- 8.5 m)\n  Owners, oldest first:\n    1. Xaaji Cumar Maxamed Jaamac [ID SO1962004417]: from 1998-01-01 to 2014-06-01\n    2. Mohamed Hassan Abdi: from 2014-06-15 to 2026-03-02\n    3. Hamar Homes: from 2026-03-02 to now\n  No sale recorded on that unit.\n\nOTHER SIDE 2: unit 204\n  Title chain 6b07b6910691122c93bf5d46, completeness 45/100\n  Plot no.: WBR-204   Parcel no.: P-11874\n  Described as: -\n ",
+      "right": "POSSIBLE DOUBLE SALE: SALE HELD\n\nHold: c72k3qg89dvoqcycbc6xvajw4\nRaised: 2026-11-26T04:33:25.324Z\nStatus: RESOLVED (UPHELD)\n\nTHIS SALE\n  Deal 6b07b6920691122c93bf5d68 (RESERVATION), unit 203\n  Buyer: Abdirahman Warsame Ali [no identity number]\n  Seller (current owner on the chain): Hamar Homes [no identity number]\n  Title chain 6b07b6910691122c93bf5d44, completeness 45/100\n  Plot no.: WBR-203   Parcel no.: P-11873\n  Described as: Second floor, east corner, Waberi Heights\n  Address: Jidka Sodonka, Waberi, Mogadishu, Somalia\n  Coordinates: 2.03711, 45.33412 (+/- 8.5 m)\n  Owners, oldest first:\n    1. Xaaji Cumar Maxamed Jaamac [ID SO1962004417]: from 1998-01-01 to 2014-06-01\n    2. Mohamed Hassan Abdi: from 2014-06-15 to 2026-03-02\n    3. Hamar Homes: from 2026-03-02 to now\n\nWHAT MATCHED\n  1. [SELLER_NOT_TITLE_HOLDER] The seller on this deal, Khadija Abdullahi Farah, does not hold the title of unit 203: the chain's current owner is Hamar Homes (owner 3).\n  2. [SHARED_PRIOR_OWNER] Mohamed Hassan Abdi is an owner on both chains (two Person records with the same phone number and no identity number to tell them apart): here 2014-06-15 to 2026-03-02, there 2009-01-01 to 2026-02-10; gave up on 2026-03-02 and 2026-02-10, within 30 days, on chain 6b07b6910691122c93bf5d46 (unit 204). That unit is in no live or closed sale.\n\nOTHER SIDE 1: unit 203\n  Title chain 6b07b6910691122c93bf5d44, completeness 45/100\n  Plot no.: WBR-203   Parcel no.: P-11873\n  Described as: Second floor, east corner, Waberi Heights\n  Address: Jidka Sodonka, Waberi, Mogadishu, Somalia\n  Coordinates: 2.03711, 45.33412 (+/- 8.5 m)\n  Owners, oldest first:\n    1. Xaaji Cumar Maxamed Jaamac [ID SO1962004417]: from 1998-01-01 to 2014-06-01\n    2. Mohamed Hassan Abdi: from 2014-06-15 to 2026-03-02\n    3. Hamar Homes: from 2026-03-02 to now\n  No sale recorded on that unit.\n\nOTHER SIDE 2: unit 204\n  Title chain 6b07b6910691122c93bf5d46, completeness 45/100\n  Plot no.: WBR-204   Parcel no.: P-11874\n  Described as: -\n"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/holds/:holdId/print | hold Waberi Heights 203 (RESOLVED) bf5d9c, printed as json | /data/text",
+      "contentSha": "4e484d94146373673fe0ad043ba97662ebc4661232ce7fc0a4b8c40ebd60f0ce",
+      "pointer": "/data/text",
+      "kind": "value",
+      "left": "POSSIBLE DOUBLE SALE: SALE HELD\n\nHold: 6b07b6950691122c93bf5d9c\nRaised: 2026-11-26T04:33:25.324Z\nStatus: RESOLVED (UPHELD)\n\nTHIS SALE\n  Deal 6b07b6920691122c93bf5d68 (RESERVATION), unit 203\n  Buyer: Abdirahman Warsame Ali [no identity number]\n  Seller (current owner on the chain): Hamar Homes [no identity number]\n  Title chain 6b07b6910691122c93bf5d44, completeness 45/100\n  Plot no.: WBR-203   Parcel no.: P-11873\n  Described as: Second floor, east corner, Waberi Heights\n  Address: Jidka Sodonka, Waberi, Mogadishu, Somalia\n  Coordinates: 2.03711, 45.33412 (+/- 8.5 m)\n  Owners, oldest first:\n    1. Xaaji Cumar Maxamed Jaamac [ID SO1962004417]: from 1998-01-01 to 2014-06-01\n    2. Mohamed Hassan Abdi: from 2014-06-15 to 2026-03-02\n    3. Hamar Homes: from 2026-03-02 to now\n\nWHAT MATCHED\n  1. [SELLER_NOT_TITLE_HOLDER] The seller on this deal, Khadija Abdullahi Farah, does not hold the title of unit 203: the chain's current owner is Hamar Homes (owner 3).\n  2. [SHARED_PRIOR_OWNER] Mohamed Hassan Abdi is an owner on both chains (two Person records with the same phone number and no identity number to tell them apart): here 2014-06-15 to 2026-03-02, there 2009-01-01 to 2026-02-10; gave up on 2026-03-02 and 2026-02-10, within 30 days, on chain 6b07b6910691122c93bf5d46 (unit 204). That unit is in no live or closed sale.\n\nOTHER SIDE 1: unit 203\n  Title chain 6b07b6910691122c93bf5d44, completeness 45/100\n  Plot no.: WBR-203   Parcel no.: P-11873\n  Described as: Second floor, east corner, Waberi Heights\n  Address: Jidka Sodonka, Waberi, Mogadishu, Somalia\n  Coordinates: 2.03711, 45.33412 (+/- 8.5 m)\n  Owners, oldest first:\n    1. Xaaji Cumar Maxamed Jaamac [ID SO1962004417]: from 1998-01-01 to 2014-06-01\n    2. Mohamed Hassan Abdi: from 2014-06-15 to 2026-03-02\n    3. Hamar Homes: from 2026-03-02 to now\n  No sale recorded on that unit.\n\nOTHER SIDE 2: unit 204\n  Title chain 6b07b6910691122c93bf5d46, completeness 45/100\n  Plot no.: WBR-204   Parcel no.: P-11874\n  Described as: -\n  Address: -\n  Coordinates: 2.03712, 45.33415 (+/- 12 m)\n  Owners, oldest first:\n    1. Khadija Abdullahi Farah: from 2009-01-01 to 2026-02-10\n    2. Hamar Homes: from 2026-02-10 to now\n  Deal 6b07b6930691122c93bf5d71 (WITHDRAWN, dead), buyer Fadumo Ali Nur [no identity number]\n    2026-11-04: LISTED -> OFFER\n    2026-11-06: OFFER -> RESERVATION\n    2026-11-09: RESERVATION -> WITHDRAWN\n\nRESOLUTION\n  UPHELD on 2026-11-26 by user 6afd5935cb73743928a01de5\n  The seller could not show authority to sell unit 203; the sale stays refused until the company signs.",
+      "right": "POSSIBLE DOUBLE SALE: SALE HELD\n\nHold: c72k3qg89dvoqcycbc6xvajw4\nRaised: 2026-11-26T04:33:25.324Z\nStatus: RESOLVED (UPHELD)\n\nTHIS SALE\n  Deal 6b07b6920691122c93bf5d68 (RESERVATION), unit 203\n  Buyer: Abdirahman Warsame Ali [no identity number]\n  Seller (current owner on the chain): Hamar Homes [no identity number]\n  Title chain 6b07b6910691122c93bf5d44, completeness 45/100\n  Plot no.: WBR-203   Parcel no.: P-11873\n  Described as: Second floor, east corner, Waberi Heights\n  Address: Jidka Sodonka, Waberi, Mogadishu, Somalia\n  Coordinates: 2.03711, 45.33412 (+/- 8.5 m)\n  Owners, oldest first:\n    1. Xaaji Cumar Maxamed Jaamac [ID SO1962004417]: from 1998-01-01 to 2014-06-01\n    2. Mohamed Hassan Abdi: from 2014-06-15 to 2026-03-02\n    3. Hamar Homes: from 2026-03-02 to now\n\nWHAT MATCHED\n  1. [SELLER_NOT_TITLE_HOLDER] The seller on this deal, Khadija Abdullahi Farah, does not hold the title of unit 203: the chain's current owner is Hamar Homes (owner 3).\n  2. [SHARED_PRIOR_OWNER] Mohamed Hassan Abdi is an owner on both chains (two Person records with the same phone number and no identity number to tell them apart): here 2014-06-15 to 2026-03-02, there 2009-01-01 to 2026-02-10; gave up on 2026-03-02 and 2026-02-10, within 30 days, on chain 6b07b6910691122c93bf5d46 (unit 204). That unit is in no live or closed sale.\n\nOTHER SIDE 1: unit 203\n  Title chain 6b07b6910691122c93bf5d44, completeness 45/100\n  Plot no.: WBR-203   Parcel no.: P-11873\n  Described as: Second floor, east corner, Waberi Heights\n  Address: Jidka Sodonka, Waberi, Mogadishu, Somalia\n  Coordinates: 2.03711, 45.33412 (+/- 8.5 m)\n  Owners, oldest first:\n    1. Xaaji Cumar Maxamed Jaamac [ID SO1962004417]: from 1998-01-01 to 2014-06-01\n    2. Mohamed Hassan Abdi: from 2014-06-15 to 2026-03-02\n    3. Hamar Homes: from 2026-03-02 to now\n  No sale recorded on that unit.\n\nOTHER SIDE 2: unit 204\n  Title chain 6b07b6910691122c93bf5d46, completeness 45/100\n  Plot no.: WBR-204   Parcel no.: P-11874\n  Described as: -\n  Address: -\n  Coordinates: 2.03712, 45.33415 (+/- 12 m)\n  Owners, oldest first:\n    1. Khadija Abdullahi Farah: from 2009-01-01 to 2026-02-10\n    2. Hamar Homes: from 2026-02-10 to now\n  Deal 6b07b6930691122c93bf5d71 (WITHDRAWN, dead), buyer Fadumo Ali Nur [no identity number]\n    2026-11-04: LISTED -> OFFER\n    2026-11-06: OFFER -> RESERVATION\n    2026-11-09: RESERVATION -> WITHDRAWN\n\nRESOLUTION\n  UPHELD on 2026-11-26 by user cdg9uhd7c08ipon07xeby0g0u\n  The seller could not show authority to sell unit 203; the sale stays refused until the company signs."
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/holds | holds on unit of Bakara Plaza 104 (OPEN) bf5da0 | /data/0/legacyId",
+      "contentSha": "ecf0f35b65720d417a4aa386a3822f7d9b68fd733d74e44bf89fb48f52cdaf04",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6950691122c93bf5da0"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/holds | holds on deal of Bakara Plaza 104 (OPEN) bf5da0 | /data/0/legacyId",
+      "contentSha": "ecf0f35b65720d417a4aa386a3822f7d9b68fd733d74e44bf89fb48f52cdaf04",
+      "pointer": "/data/0/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6950691122c93bf5da0"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/holds/:holdId | hold Bakara Plaza 104 (OPEN) bf5da0 | /data/legacyId",
+      "contentSha": "ecf0f35b65720d417a4aa386a3822f7d9b68fd733d74e44bf89fb48f52cdaf04",
+      "pointer": "/data/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6950691122c93bf5da0"
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/holds/:holdId/print | hold Bakara Plaza 104 (OPEN) bf5da0, printed | /(unparseable body)",
+      "contentSha": "5feb2567e3d0896b3d2fc0926333a0a394a445c62e13f5b3e15b469df1d53a20",
+      "pointer": "/(unparseable body)",
+      "kind": "value",
+      "left": "POSSIBLE DOUBLE SALE: SALE HELD\n\nHold: 6b07b6950691122c93bf5da0\nRaised: 2026-11-26T04:33:25.591Z\nStatus: OPEN\n\nTHIS SALE\n  Deal 6b07b6940691122c93bf5d94 (CLOSING), unit 104\n  Buyer: Abdikarim Yusuf Hersi [no identity number]\n  Seller (current owner on the chain): Hamar Homes [no identity number]\n  Title chain 6b07b6920691122c93bf5d4a, completeness 40/100\n  Plot no.: BKR-104   Parcel no.: P-20417\n  Described as: -\n  Address: -\n  Coordinates: 2.04388, 45.31807 (+/- 5.25 m)\n  Owners, oldest first:\n    1. Hamar Homes: from 2021-09-01 to now\n\nWHAT MATCHED\n  1. [SELLER_NOT_TITLE_HOLDER] The seller on this deal, Mohamed Hassan Abdi, does not hold the title of unit 104: the chain's current owner is Hamar Homes (owner 1).\n\nOTHER SIDE 1: unit 104\n  Title chain 6b07b6920691122c93bf5d4a, completeness 40/100\n  Plot no.: BKR-104   Parcel no.: P-20417\n  Described as: -\n  Address: -\n  Coordinates: 2.04388, 45.31807 (+/- 5.25 m)\n  Owners, oldest first:\n    1. Hamar Homes: from 2021-09-01 to now\n  No sale recorded on that unit.\n\nTO RESOLVE\n  Take this record to both parties. Record the outcome (CLEARED or UPHELD), the date and what\n  the parties established. Until then the sale cannot close. Retrying the close does not clear it.",
+      "right": "POSSIBLE DOUBLE SALE: SALE HELD\n\nHold: c8k368s07v5c7zsilm75cwqym\nRaised: 2026-11-26T04:33:25.591Z\nStatus: OPEN\n\nTHIS SALE\n  Deal 6b07b6940691122c93bf5d94 (CLOSING), unit 104\n  Buyer: Abdikarim Yusuf Hersi [no identity number]\n  Seller (current owner on the chain): Hamar Homes [no identity number]\n  Title chain 6b07b6920691122c93bf5d4a, completeness 40/100\n  Plot no.: BKR-104   Parcel no.: P-20417\n  Described as: -\n  Address: -\n  Coordinates: 2.04388, 45.31807 (+/- 5.25 m)\n  Owners, oldest first:\n    1. Hamar Homes: from 2021-09-01 to now\n\nWHAT MATCHED\n  1. [SELLER_NOT_TITLE_HOLDER] The seller on this deal, Mohamed Hassan Abdi, does not hold the title of unit 104: the chain's current owner is Hamar Homes (owner 1).\n\nOTHER SIDE 1: unit 104\n  Title chain 6b07b6920691122c93bf5d4a, completeness 40/100\n  Plot no.: BKR-104   Parcel no.: P-20417\n  Described as: -\n  Address: -\n  Coordinates: 2.04388, 45.31807 (+/- 5.25 m)\n  Owners, oldest first:\n    1. Hamar Homes: from 2021-09-01 to now\n  No sale recorded on that unit.\n\nTO RESOLVE\n  Take this record to both parties. Record the outcome (CLEARED or UPHELD), the date and what\n  the parties established. Until then the sale cannot close. Retrying the close does not clear it."
+    },
+    {
+      "key": "GET /api/v1/admin/sales/title/holds/:holdId/print | hold Bakara Plaza 104 (OPEN) bf5da0, printed as json | /data/text",
+      "contentSha": "5feb2567e3d0896b3d2fc0926333a0a394a445c62e13f5b3e15b469df1d53a20",
+      "pointer": "/data/text",
+      "kind": "value",
+      "left": "POSSIBLE DOUBLE SALE: SALE HELD\n\nHold: 6b07b6950691122c93bf5da0\nRaised: 2026-11-26T04:33:25.591Z\nStatus: OPEN\n\nTHIS SALE\n  Deal 6b07b6940691122c93bf5d94 (CLOSING), unit 104\n  Buyer: Abdikarim Yusuf Hersi [no identity number]\n  Seller (current owner on the chain): Hamar Homes [no identity number]\n  Title chain 6b07b6920691122c93bf5d4a, completeness 40/100\n  Plot no.: BKR-104   Parcel no.: P-20417\n  Described as: -\n  Address: -\n  Coordinates: 2.04388, 45.31807 (+/- 5.25 m)\n  Owners, oldest first:\n    1. Hamar Homes: from 2021-09-01 to now\n\nWHAT MATCHED\n  1. [SELLER_NOT_TITLE_HOLDER] The seller on this deal, Mohamed Hassan Abdi, does not hold the title of unit 104: the chain's current owner is Hamar Homes (owner 1).\n\nOTHER SIDE 1: unit 104\n  Title chain 6b07b6920691122c93bf5d4a, completeness 40/100\n  Plot no.: BKR-104   Parcel no.: P-20417\n  Described as: -\n  Address: -\n  Coordinates: 2.04388, 45.31807 (+/- 5.25 m)\n  Owners, oldest first:\n    1. Hamar Homes: from 2021-09-01 to now\n  No sale recorded on that unit.\n\nTO RESOLVE\n  Take this record to both parties. Record the outcome (CLEARED or UPHELD), the date and what\n  the parties established. Until then the sale cannot close. Retrying the close does not clear it.",
+      "right": "POSSIBLE DOUBLE SALE: SALE HELD\n\nHold: c8k368s07v5c7zsilm75cwqym\nRaised: 2026-11-26T04:33:25.591Z\nStatus: OPEN\n\nTHIS SALE\n  Deal 6b07b6940691122c93bf5d94 (CLOSING), unit 104\n  Buyer: Abdikarim Yusuf Hersi [no identity number]\n  Seller (current owner on the chain): Hamar Homes [no identity number]\n  Title chain 6b07b6920691122c93bf5d4a, completeness 40/100\n  Plot no.: BKR-104   Parcel no.: P-20417\n  Described as: -\n  Address: -\n  Coordinates: 2.04388, 45.31807 (+/- 5.25 m)\n  Owners, oldest first:\n    1. Hamar Homes: from 2021-09-01 to now\n\nWHAT MATCHED\n  1. [SELLER_NOT_TITLE_HOLDER] The seller on this deal, Mohamed Hassan Abdi, does not hold the title of unit 104: the chain's current owner is Hamar Homes (owner 1).\n\nOTHER SIDE 1: unit 104\n  Title chain 6b07b6920691122c93bf5d4a, completeness 40/100\n  Plot no.: BKR-104   Parcel no.: P-20417\n  Described as: -\n  Address: -\n  Coordinates: 2.04388, 45.31807 (+/- 5.25 m)\n  Owners, oldest first:\n    1. Hamar Homes: from 2021-09-01 to now\n  No sale recorded on that unit.\n\nTO RESOLVE\n  Take this record to both parties. Record the outcome (CLEARED or UPHELD), the date and what\n  the parties established. Until then the sale cannot close. Retrying the close does not clear it."
+    },
+    {
+      "key": "GET /api/v1/admin/settings/email-templates | email templates | /data/templates/(order)",
+      "contentSha": "67c162868676453c4ac5bd1edcc48ef8b83a73ded0c1dfbcfc9627c831ecf7b5",
+      "pointer": "/data/templates/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6b032631616ad62493fb7893",
+        "6b032631616ad62493fb7895",
+        "6b032631616ad62493fb7894",
+        "6b07b6950691122c93bf5da4"
+      ],
+      "right": [
+        "6b032631616ad62493fb7893",
+        "6b032631616ad62493fb7894",
+        "6b07b6950691122c93bf5da4",
+        "6b032631616ad62493fb7895"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/settings/pdf | pdf settings | /data/settings/legacyId",
+      "contentSha": "029420e743896a6242c3ab40a2abe86f6f730ddb5cfdf36ed699e3a0e4775be0",
+      "pointer": "/data/settings/legacyId",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": "6b07b6950691122c93bf5da2"
+    }
+  ],
+  "judgement": {
+    "unexpected": [],
+    "stale": [],
+    "changed": [],
+    "unhashed": [],
+    "classesChanged": [],
+    "classesStale": [],
+    "classesDeclared": {
+      "GET /api/v1/admin/sales/deals /data/[]/legacyId": {
+        "members": 24,
+        "reason": "A FIELD PRESENT ON THE POSTGRESQL SIDE ONLY, AND ADR-018 FREEZES RESPONSE BODIES. ADR-055 adds `legacy_id` to every migrated table to carry the ObjectId the row had in MongoDB; schema.postgres.prisma says of it `Written once by the import (T-IMPORT) and never looked up by application code`. The sales handlers do not select it - they return WHOLE ROWS (`findMany` / `findFirst` with no `select`: listings, deals and their events, inventory periods, title chains with their links, evidence and address, double-sale holds) and GET /settings/pdf returns the whole CompanyPdfSettings row through `toPublicPdfSettings`, so every column the table has reaches the body, and on PostgreSQL that now includes this one. Every value was checked by the comparator's own id resolution to be the MongoDB `_id` of the same record, so the DATA is right; what differs is that the API now publishes a migration column, by name, on 9 of this lane's 28 routes. The earlier lanes declared the same cause on their routes; it is one decision, not one per lane. THE QUESTION FOR THE REVIEWER: is `legacyId` in a response body acceptable under ADR-018 (clients ignore unknown fields) or must the PostgreSQL client strip it at the boundary - once, for all 149 models - before any route is called ported?"
+      },
+      "GET /api/v1/admin/sales/deals/:dealId /data/events/[]/legacyId": {
+        "members": 15,
+        "reason": "A FIELD PRESENT ON THE POSTGRESQL SIDE ONLY, AND ADR-018 FREEZES RESPONSE BODIES. ADR-055 adds `legacy_id` to every migrated table to carry the ObjectId the row had in MongoDB; schema.postgres.prisma says of it `Written once by the import (T-IMPORT) and never looked up by application code`. The sales handlers do not select it - they return WHOLE ROWS (`findMany` / `findFirst` with no `select`: listings, deals and their events, inventory periods, title chains with their links, evidence and address, double-sale holds) and GET /settings/pdf returns the whole CompanyPdfSettings row through `toPublicPdfSettings`, so every column the table has reaches the body, and on PostgreSQL that now includes this one. Every value was checked by the comparator's own id resolution to be the MongoDB `_id` of the same record, so the DATA is right; what differs is that the API now publishes a migration column, by name, on 9 of this lane's 28 routes. The earlier lanes declared the same cause on their routes; it is one decision, not one per lane. THE QUESTION FOR THE REVIEWER: is `legacyId` in a response body acceptable under ADR-018 (clients ignore unknown fields) or must the PostgreSQL client strip it at the boundary - once, for all 149 models - before any route is called ported?"
+      },
+      "GET /api/v1/admin/sales/deals/:dealId /data/legacyId": {
+        "members": 6,
+        "reason": "A FIELD PRESENT ON THE POSTGRESQL SIDE ONLY, AND ADR-018 FREEZES RESPONSE BODIES. ADR-055 adds `legacy_id` to every migrated table to carry the ObjectId the row had in MongoDB; schema.postgres.prisma says of it `Written once by the import (T-IMPORT) and never looked up by application code`. The sales handlers do not select it - they return WHOLE ROWS (`findMany` / `findFirst` with no `select`: listings, deals and their events, inventory periods, title chains with their links, evidence and address, double-sale holds) and GET /settings/pdf returns the whole CompanyPdfSettings row through `toPublicPdfSettings`, so every column the table has reaches the body, and on PostgreSQL that now includes this one. Every value was checked by the comparator's own id resolution to be the MongoDB `_id` of the same record, so the DATA is right; what differs is that the API now publishes a migration column, by name, on 9 of this lane's 28 routes. The earlier lanes declared the same cause on their routes; it is one decision, not one per lane. THE QUESTION FOR THE REVIEWER: is `legacyId` in a response body acceptable under ADR-018 (clients ignore unknown fields) or must the PostgreSQL client strip it at the boundary - once, for all 149 models - before any route is called ported?"
+      },
+      "GET /api/v1/admin/sales/listings /data/[]/legacyId": {
+        "members": 47,
+        "reason": "A FIELD PRESENT ON THE POSTGRESQL SIDE ONLY, AND ADR-018 FREEZES RESPONSE BODIES. ADR-055 adds `legacy_id` to every migrated table to carry the ObjectId the row had in MongoDB; schema.postgres.prisma says of it `Written once by the import (T-IMPORT) and never looked up by application code`. The sales handlers do not select it - they return WHOLE ROWS (`findMany` / `findFirst` with no `select`: listings, deals and their events, inventory periods, title chains with their links, evidence and address, double-sale holds) and GET /settings/pdf returns the whole CompanyPdfSettings row through `toPublicPdfSettings`, so every column the table has reaches the body, and on PostgreSQL that now includes this one. Every value was checked by the comparator's own id resolution to be the MongoDB `_id` of the same record, so the DATA is right; what differs is that the API now publishes a migration column, by name, on 9 of this lane's 28 routes. The earlier lanes declared the same cause on their routes; it is one decision, not one per lane. THE QUESTION FOR THE REVIEWER: is `legacyId` in a response body acceptable under ADR-018 (clients ignore unknown fields) or must the PostgreSQL client strip it at the boundary - once, for all 149 models - before any route is called ported?"
+      },
+      "GET /api/v1/admin/sales/listings/:listingId /data/legacyId": {
+        "members": 8,
+        "reason": "A FIELD PRESENT ON THE POSTGRESQL SIDE ONLY, AND ADR-018 FREEZES RESPONSE BODIES. ADR-055 adds `legacy_id` to every migrated table to carry the ObjectId the row had in MongoDB; schema.postgres.prisma says of it `Written once by the import (T-IMPORT) and never looked up by application code`. The sales handlers do not select it - they return WHOLE ROWS (`findMany` / `findFirst` with no `select`: listings, deals and their events, inventory periods, title chains with their links, evidence and address, double-sale holds) and GET /settings/pdf returns the whole CompanyPdfSettings row through `toPublicPdfSettings`, so every column the table has reaches the body, and on PostgreSQL that now includes this one. Every value was checked by the comparator's own id resolution to be the MongoDB `_id` of the same record, so the DATA is right; what differs is that the API now publishes a migration column, by name, on 9 of this lane's 28 routes. The earlier lanes declared the same cause on their routes; it is one decision, not one per lane. THE QUESTION FOR THE REVIEWER: is `legacyId` in a response body acceptable under ADR-018 (clients ignore unknown fields) or must the PostgreSQL client strip it at the boundary - once, for all 149 models - before any route is called ported?"
+      },
+      "GET /api/v1/admin/sales/title/chains/:chainId /data/address/legacyId": {
+        "members": 1,
+        "reason": "A FIELD PRESENT ON THE POSTGRESQL SIDE ONLY, AND ADR-018 FREEZES RESPONSE BODIES. ADR-055 adds `legacy_id` to every migrated table to carry the ObjectId the row had in MongoDB; schema.postgres.prisma says of it `Written once by the import (T-IMPORT) and never looked up by application code`. The sales handlers do not select it - they return WHOLE ROWS (`findMany` / `findFirst` with no `select`: listings, deals and their events, inventory periods, title chains with their links, evidence and address, double-sale holds) and GET /settings/pdf returns the whole CompanyPdfSettings row through `toPublicPdfSettings`, so every column the table has reaches the body, and on PostgreSQL that now includes this one. Every value was checked by the comparator's own id resolution to be the MongoDB `_id` of the same record, so the DATA is right; what differs is that the API now publishes a migration column, by name, on 9 of this lane's 28 routes. The earlier lanes declared the same cause on their routes; it is one decision, not one per lane. THE QUESTION FOR THE REVIEWER: is `legacyId` in a response body acceptable under ADR-018 (clients ignore unknown fields) or must the PostgreSQL client strip it at the boundary - once, for all 149 models - before any route is called ported?"
+      },
+      "GET /api/v1/admin/sales/title/chains/:chainId /data/chain/legacyId": {
+        "members": 4,
+        "reason": "A FIELD PRESENT ON THE POSTGRESQL SIDE ONLY, AND ADR-018 FREEZES RESPONSE BODIES. ADR-055 adds `legacy_id` to every migrated table to carry the ObjectId the row had in MongoDB; schema.postgres.prisma says of it `Written once by the import (T-IMPORT) and never looked up by application code`. The sales handlers do not select it - they return WHOLE ROWS (`findMany` / `findFirst` with no `select`: listings, deals and their events, inventory periods, title chains with their links, evidence and address, double-sale holds) and GET /settings/pdf returns the whole CompanyPdfSettings row through `toPublicPdfSettings`, so every column the table has reaches the body, and on PostgreSQL that now includes this one. Every value was checked by the comparator's own id resolution to be the MongoDB `_id` of the same record, so the DATA is right; what differs is that the API now publishes a migration column, by name, on 9 of this lane's 28 routes. The earlier lanes declared the same cause on their routes; it is one decision, not one per lane. THE QUESTION FOR THE REVIEWER: is `legacyId` in a response body acceptable under ADR-018 (clients ignore unknown fields) or must the PostgreSQL client strip it at the boundary - once, for all 149 models - before any route is called ported?"
+      },
+      "GET /api/v1/admin/sales/title/chains/:chainId /data/evidence/[]/legacyId": {
+        "members": 6,
+        "reason": "A FIELD PRESENT ON THE POSTGRESQL SIDE ONLY, AND ADR-018 FREEZES RESPONSE BODIES. ADR-055 adds `legacy_id` to every migrated table to carry the ObjectId the row had in MongoDB; schema.postgres.prisma says of it `Written once by the import (T-IMPORT) and never looked up by application code`. The sales handlers do not select it - they return WHOLE ROWS (`findMany` / `findFirst` with no `select`: listings, deals and their events, inventory periods, title chains with their links, evidence and address, double-sale holds) and GET /settings/pdf returns the whole CompanyPdfSettings row through `toPublicPdfSettings`, so every column the table has reaches the body, and on PostgreSQL that now includes this one. Every value was checked by the comparator's own id resolution to be the MongoDB `_id` of the same record, so the DATA is right; what differs is that the API now publishes a migration column, by name, on 9 of this lane's 28 routes. The earlier lanes declared the same cause on their routes; it is one decision, not one per lane. THE QUESTION FOR THE REVIEWER: is `legacyId` in a response body acceptable under ADR-018 (clients ignore unknown fields) or must the PostgreSQL client strip it at the boundary - once, for all 149 models - before any route is called ported?"
+      },
+      "GET /api/v1/admin/sales/title/chains/:chainId /data/links/[]/legacyId": {
+        "members": 6,
+        "reason": "A FIELD PRESENT ON THE POSTGRESQL SIDE ONLY, AND ADR-018 FREEZES RESPONSE BODIES. ADR-055 adds `legacy_id` to every migrated table to carry the ObjectId the row had in MongoDB; schema.postgres.prisma says of it `Written once by the import (T-IMPORT) and never looked up by application code`. The sales handlers do not select it - they return WHOLE ROWS (`findMany` / `findFirst` with no `select`: listings, deals and their events, inventory periods, title chains with their links, evidence and address, double-sale holds) and GET /settings/pdf returns the whole CompanyPdfSettings row through `toPublicPdfSettings`, so every column the table has reaches the body, and on PostgreSQL that now includes this one. Every value was checked by the comparator's own id resolution to be the MongoDB `_id` of the same record, so the DATA is right; what differs is that the API now publishes a migration column, by name, on 9 of this lane's 28 routes. The earlier lanes declared the same cause on their routes; it is one decision, not one per lane. THE QUESTION FOR THE REVIEWER: is `legacyId` in a response body acceptable under ADR-018 (clients ignore unknown fields) or must the PostgreSQL client strip it at the boundary - once, for all 149 models - before any route is called ported?"
+      },
+      "GET /api/v1/admin/sales/title/deals/:dealId/double-sale /data/holds/[]/legacyId": {
+        "members": 2,
+        "reason": "A FIELD PRESENT ON THE POSTGRESQL SIDE ONLY, AND ADR-018 FREEZES RESPONSE BODIES. ADR-055 adds `legacy_id` to every migrated table to carry the ObjectId the row had in MongoDB; schema.postgres.prisma says of it `Written once by the import (T-IMPORT) and never looked up by application code`. The sales handlers do not select it - they return WHOLE ROWS (`findMany` / `findFirst` with no `select`: listings, deals and their events, inventory periods, title chains with their links, evidence and address, double-sale holds) and GET /settings/pdf returns the whole CompanyPdfSettings row through `toPublicPdfSettings`, so every column the table has reaches the body, and on PostgreSQL that now includes this one. Every value was checked by the comparator's own id resolution to be the MongoDB `_id` of the same record, so the DATA is right; what differs is that the API now publishes a migration column, by name, on 9 of this lane's 28 routes. The earlier lanes declared the same cause on their routes; it is one decision, not one per lane. THE QUESTION FOR THE REVIEWER: is `legacyId` in a response body acceptable under ADR-018 (clients ignore unknown fields) or must the PostgreSQL client strip it at the boundary - once, for all 149 models - before any route is called ported?"
+      },
+      "GET /api/v1/admin/sales/title/deals/:dealId/double-sale /data/matches/[]/key": {
+        "members": 8,
+        "reason": "A DOUBLE-SALE MATCH'S `key` AND `summary` ARE STRINGS BUILT OUT OF ROW IDS, COMPUTED ON EVERY READ, so on PostgreSQL they carry cuids where MongoDB carries ObjectIds: `SELLER_NOT_TITLE_HOLDER:<sellerPersonId>:<titleLinkId>`, `SHARED_PRIOR_OWNER:<titleChainId>:<titleLinkId>:<titleLinkId>|NO_SALE`, and a sentence ending `on chain <titleChainId> (unit 204)`. No normalisation rule can resolve an id out of the middle of a string, and none was written to: these are declared. Everything else in the preview - the match kinds, the dates, the sequences, every id that is a FIELD (resolved by rule, each to its own model) - is identical. THE DIFFERENCE ITSELF IS HARMLESS TO A READER; WHAT IT REVEALS IS NOT, AND IT IS A MONEY PATH. The STORED hold (`sales_title_holds.matches`, `.record`, Json) was migrated verbatim, so its keys still carry MongoDB ObjectIds on the PostgreSQL side - and `assertNoDoubleSale` (areas/sales/double-sale.ts) decides whether a CLEARED hold still covers a match by `cleared.has(m.key)`, and finds an existing hold by a fingerprint of those keys. MEASURED on these two servers (docs/docs/findings/M2-sales-settings-0707/hold-keys-live-vs-stored.json): on MongoDB the keys the check computes now are the keys the stored hold carries, 2 of 2 and 1 of 1; on PostgreSQL, 0 of 2 and 0 of 1. So after migration a hold that was CLEARED no longer covers the match it cleared: the next check on that Deal finds every match `uncovered`, computes a fingerprint no stored hold has, RAISES A NEW HOLD and blocks a sale a person already cleared. The read routes of this lane cannot show that (it happens on POST /double-sale and POST /deals/:id/close, which are writes and not in M2, and this fixture's resolved hold is UPHELD, not CLEARED). AND THE COMPARATOR CANNOT SEE THE STORED HALF AT ALL: GET /holds and GET /holds/:holdId return that Json as stored, the same bytes on both sides, and are identical at those pointers - identical, and on PostgreSQL pointing at no row (459 quoted 24-hex strings inside 177 rows of 7 Json columns, counted inside PostgreSQL: docs/docs/findings/M2-sales-settings-0707/objectids-inside-postgres-json.txt). THE QUESTION FOR THE REVIEWER: must T-IMPORT rewrite the ids inside `sales_title_holds.matches` / `.record` (and `fingerprint`, which is a hash of them), or must the key stop being built from row ids? Until one is decided, a migrated company's cleared holds do not clear."
+      },
+      "GET /api/v1/admin/sales/title/deals/:dealId/double-sale /data/matches/[]/summary": {
+        "members": 2,
+        "reason": "A DOUBLE-SALE MATCH'S `key` AND `summary` ARE STRINGS BUILT OUT OF ROW IDS, COMPUTED ON EVERY READ, so on PostgreSQL they carry cuids where MongoDB carries ObjectIds: `SELLER_NOT_TITLE_HOLDER:<sellerPersonId>:<titleLinkId>`, `SHARED_PRIOR_OWNER:<titleChainId>:<titleLinkId>:<titleLinkId>|NO_SALE`, and a sentence ending `on chain <titleChainId> (unit 204)`. No normalisation rule can resolve an id out of the middle of a string, and none was written to: these are declared. Everything else in the preview - the match kinds, the dates, the sequences, every id that is a FIELD (resolved by rule, each to its own model) - is identical. THE DIFFERENCE ITSELF IS HARMLESS TO A READER; WHAT IT REVEALS IS NOT, AND IT IS A MONEY PATH. The STORED hold (`sales_title_holds.matches`, `.record`, Json) was migrated verbatim, so its keys still carry MongoDB ObjectIds on the PostgreSQL side - and `assertNoDoubleSale` (areas/sales/double-sale.ts) decides whether a CLEARED hold still covers a match by `cleared.has(m.key)`, and finds an existing hold by a fingerprint of those keys. MEASURED on these two servers (docs/docs/findings/M2-sales-settings-0707/hold-keys-live-vs-stored.json): on MongoDB the keys the check computes now are the keys the stored hold carries, 2 of 2 and 1 of 1; on PostgreSQL, 0 of 2 and 0 of 1. So after migration a hold that was CLEARED no longer covers the match it cleared: the next check on that Deal finds every match `uncovered`, computes a fingerprint no stored hold has, RAISES A NEW HOLD and blocks a sale a person already cleared. The read routes of this lane cannot show that (it happens on POST /double-sale and POST /deals/:id/close, which are writes and not in M2, and this fixture's resolved hold is UPHELD, not CLEARED). AND THE COMPARATOR CANNOT SEE THE STORED HALF AT ALL: GET /holds and GET /holds/:holdId return that Json as stored, the same bytes on both sides, and are identical at those pointers - identical, and on PostgreSQL pointing at no row (459 quoted 24-hex strings inside 177 rows of 7 Json columns, counted inside PostgreSQL: docs/docs/findings/M2-sales-settings-0707/objectids-inside-postgres-json.txt). THE QUESTION FOR THE REVIEWER: must T-IMPORT rewrite the ids inside `sales_title_holds.matches` / `.record` (and `fingerprint`, which is a hash of them), or must the key stop being built from row ids? Until one is decided, a migrated company's cleared holds do not clear."
+      },
+      "GET /api/v1/admin/sales/title/deals/:dealId/double-sale /data/record/matches/[]/key": {
+        "members": 8,
+        "reason": "A DOUBLE-SALE MATCH'S `key` AND `summary` ARE STRINGS BUILT OUT OF ROW IDS, COMPUTED ON EVERY READ, so on PostgreSQL they carry cuids where MongoDB carries ObjectIds: `SELLER_NOT_TITLE_HOLDER:<sellerPersonId>:<titleLinkId>`, `SHARED_PRIOR_OWNER:<titleChainId>:<titleLinkId>:<titleLinkId>|NO_SALE`, and a sentence ending `on chain <titleChainId> (unit 204)`. No normalisation rule can resolve an id out of the middle of a string, and none was written to: these are declared. Everything else in the preview - the match kinds, the dates, the sequences, every id that is a FIELD (resolved by rule, each to its own model) - is identical. THE DIFFERENCE ITSELF IS HARMLESS TO A READER; WHAT IT REVEALS IS NOT, AND IT IS A MONEY PATH. The STORED hold (`sales_title_holds.matches`, `.record`, Json) was migrated verbatim, so its keys still carry MongoDB ObjectIds on the PostgreSQL side - and `assertNoDoubleSale` (areas/sales/double-sale.ts) decides whether a CLEARED hold still covers a match by `cleared.has(m.key)`, and finds an existing hold by a fingerprint of those keys. MEASURED on these two servers (docs/docs/findings/M2-sales-settings-0707/hold-keys-live-vs-stored.json): on MongoDB the keys the check computes now are the keys the stored hold carries, 2 of 2 and 1 of 1; on PostgreSQL, 0 of 2 and 0 of 1. So after migration a hold that was CLEARED no longer covers the match it cleared: the next check on that Deal finds every match `uncovered`, computes a fingerprint no stored hold has, RAISES A NEW HOLD and blocks a sale a person already cleared. The read routes of this lane cannot show that (it happens on POST /double-sale and POST /deals/:id/close, which are writes and not in M2, and this fixture's resolved hold is UPHELD, not CLEARED). AND THE COMPARATOR CANNOT SEE THE STORED HALF AT ALL: GET /holds and GET /holds/:holdId return that Json as stored, the same bytes on both sides, and are identical at those pointers - identical, and on PostgreSQL pointing at no row (459 quoted 24-hex strings inside 177 rows of 7 Json columns, counted inside PostgreSQL: docs/docs/findings/M2-sales-settings-0707/objectids-inside-postgres-json.txt). THE QUESTION FOR THE REVIEWER: must T-IMPORT rewrite the ids inside `sales_title_holds.matches` / `.record` (and `fingerprint`, which is a hash of them), or must the key stop being built from row ids? Until one is decided, a migrated company's cleared holds do not clear."
+      },
+      "GET /api/v1/admin/sales/title/deals/:dealId/double-sale /data/record/matches/[]/summary": {
+        "members": 2,
+        "reason": "A DOUBLE-SALE MATCH'S `key` AND `summary` ARE STRINGS BUILT OUT OF ROW IDS, COMPUTED ON EVERY READ, so on PostgreSQL they carry cuids where MongoDB carries ObjectIds: `SELLER_NOT_TITLE_HOLDER:<sellerPersonId>:<titleLinkId>`, `SHARED_PRIOR_OWNER:<titleChainId>:<titleLinkId>:<titleLinkId>|NO_SALE`, and a sentence ending `on chain <titleChainId> (unit 204)`. No normalisation rule can resolve an id out of the middle of a string, and none was written to: these are declared. Everything else in the preview - the match kinds, the dates, the sequences, every id that is a FIELD (resolved by rule, each to its own model) - is identical. THE DIFFERENCE ITSELF IS HARMLESS TO A READER; WHAT IT REVEALS IS NOT, AND IT IS A MONEY PATH. The STORED hold (`sales_title_holds.matches`, `.record`, Json) was migrated verbatim, so its keys still carry MongoDB ObjectIds on the PostgreSQL side - and `assertNoDoubleSale` (areas/sales/double-sale.ts) decides whether a CLEARED hold still covers a match by `cleared.has(m.key)`, and finds an existing hold by a fingerprint of those keys. MEASURED on these two servers (docs/docs/findings/M2-sales-settings-0707/hold-keys-live-vs-stored.json): on MongoDB the keys the check computes now are the keys the stored hold carries, 2 of 2 and 1 of 1; on PostgreSQL, 0 of 2 and 0 of 1. So after migration a hold that was CLEARED no longer covers the match it cleared: the next check on that Deal finds every match `uncovered`, computes a fingerprint no stored hold has, RAISES A NEW HOLD and blocks a sale a person already cleared. The read routes of this lane cannot show that (it happens on POST /double-sale and POST /deals/:id/close, which are writes and not in M2, and this fixture's resolved hold is UPHELD, not CLEARED). AND THE COMPARATOR CANNOT SEE THE STORED HALF AT ALL: GET /holds and GET /holds/:holdId return that Json as stored, the same bytes on both sides, and are identical at those pointers - identical, and on PostgreSQL pointing at no row (459 quoted 24-hex strings inside 177 rows of 7 Json columns, counted inside PostgreSQL: docs/docs/findings/M2-sales-settings-0707/objectids-inside-postgres-json.txt). THE QUESTION FOR THE REVIEWER: must T-IMPORT rewrite the ids inside `sales_title_holds.matches` / `.record` (and `fingerprint`, which is a hash of them), or must the key stop being built from row ids? Until one is decided, a migrated company's cleared holds do not clear."
+      },
+      "GET /api/v1/admin/sales/title/holds /data/[]/legacyId": {
+        "members": 8,
+        "reason": "A FIELD PRESENT ON THE POSTGRESQL SIDE ONLY, AND ADR-018 FREEZES RESPONSE BODIES. ADR-055 adds `legacy_id` to every migrated table to carry the ObjectId the row had in MongoDB; schema.postgres.prisma says of it `Written once by the import (T-IMPORT) and never looked up by application code`. The sales handlers do not select it - they return WHOLE ROWS (`findMany` / `findFirst` with no `select`: listings, deals and their events, inventory periods, title chains with their links, evidence and address, double-sale holds) and GET /settings/pdf returns the whole CompanyPdfSettings row through `toPublicPdfSettings`, so every column the table has reaches the body, and on PostgreSQL that now includes this one. Every value was checked by the comparator's own id resolution to be the MongoDB `_id` of the same record, so the DATA is right; what differs is that the API now publishes a migration column, by name, on 9 of this lane's 28 routes. The earlier lanes declared the same cause on their routes; it is one decision, not one per lane. THE QUESTION FOR THE REVIEWER: is `legacyId` in a response body acceptable under ADR-018 (clients ignore unknown fields) or must the PostgreSQL client strip it at the boundary - once, for all 149 models - before any route is called ported?"
+      },
+      "GET /api/v1/admin/sales/title/holds/:holdId /data/legacyId": {
+        "members": 2,
+        "reason": "A FIELD PRESENT ON THE POSTGRESQL SIDE ONLY, AND ADR-018 FREEZES RESPONSE BODIES. ADR-055 adds `legacy_id` to every migrated table to carry the ObjectId the row had in MongoDB; schema.postgres.prisma says of it `Written once by the import (T-IMPORT) and never looked up by application code`. The sales handlers do not select it - they return WHOLE ROWS (`findMany` / `findFirst` with no `select`: listings, deals and their events, inventory periods, title chains with their links, evidence and address, double-sale holds) and GET /settings/pdf returns the whole CompanyPdfSettings row through `toPublicPdfSettings`, so every column the table has reaches the body, and on PostgreSQL that now includes this one. Every value was checked by the comparator's own id resolution to be the MongoDB `_id` of the same record, so the DATA is right; what differs is that the API now publishes a migration column, by name, on 9 of this lane's 28 routes. The earlier lanes declared the same cause on their routes; it is one decision, not one per lane. THE QUESTION FOR THE REVIEWER: is `legacyId` in a response body acceptable under ADR-018 (clients ignore unknown fields) or must the PostgreSQL client strip it at the boundary - once, for all 149 models - before any route is called ported?"
+      },
+      "GET /api/v1/admin/sales/title/holds/:holdId/print /(unparseable body)": {
+        "members": 2,
+        "reason": "THE PAPER OF A HOLD IS PLAIN TEXT WITH TWO ROW IDS PRINTED IN IT, and text is compared as one value. `renderHoldText` prints `Hold: <hold id>` and, on a resolved hold, `UPHELD on <day> by user <resolvedByUserId>`. Those two are COLUMNS, so they were translated, so the two sides print different ids there: read line by line, 2 of the paper's 53 lines differ and they are exactly those two (the open hold differs on the first alone). `/(unparseable body)` is the comparator's name for a body that is not JSON - the text/plain answer - and `/data/text` is the same paper inside `?format=json`. THE OTHER 51 LINES ARE IDENTICAL, AND THAT IS THE PART TO READ TWICE: they are rendered from the hold's stored `record` Json, which the migration carried verbatim, so on PostgreSQL the paper names the hold by a cuid and the title chains inside it by MongoDB ObjectIds (see the cause above). A printed hold is a document a person signs against. THE QUESTION FOR THE REVIEWER: is a row id fit to print on a legal paper at all (it changes at migration, so a hold printed before and after carries two different numbers), and if it stays, which id does the paper carry after T-IMPORT - the new one, the legacy one, or both?"
+      },
+      "GET /api/v1/admin/sales/title/holds/:holdId/print /data/text": {
+        "members": 2,
+        "reason": "THE PAPER OF A HOLD IS PLAIN TEXT WITH TWO ROW IDS PRINTED IN IT, and text is compared as one value. `renderHoldText` prints `Hold: <hold id>` and, on a resolved hold, `UPHELD on <day> by user <resolvedByUserId>`. Those two are COLUMNS, so they were translated, so the two sides print different ids there: read line by line, 2 of the paper's 53 lines differ and they are exactly those two (the open hold differs on the first alone). `/(unparseable body)` is the comparator's name for a body that is not JSON - the text/plain answer - and `/data/text` is the same paper inside `?format=json`. THE OTHER 51 LINES ARE IDENTICAL, AND THAT IS THE PART TO READ TWICE: they are rendered from the hold's stored `record` Json, which the migration carried verbatim, so on PostgreSQL the paper names the hold by a cuid and the title chains inside it by MongoDB ObjectIds (see the cause above). A printed hold is a document a person signs against. THE QUESTION FOR THE REVIEWER: is a row id fit to print on a legal paper at all (it changes at migration, so a hold printed before and after carries two different numbers), and if it stays, which id does the paper carry after T-IMPORT - the new one, the legacy one, or both?"
+      },
+      "GET /api/v1/admin/sales/title/units/:unitId/chain /data/address/legacyId": {
+        "members": 1,
+        "reason": "A FIELD PRESENT ON THE POSTGRESQL SIDE ONLY, AND ADR-018 FREEZES RESPONSE BODIES. ADR-055 adds `legacy_id` to every migrated table to carry the ObjectId the row had in MongoDB; schema.postgres.prisma says of it `Written once by the import (T-IMPORT) and never looked up by application code`. The sales handlers do not select it - they return WHOLE ROWS (`findMany` / `findFirst` with no `select`: listings, deals and their events, inventory periods, title chains with their links, evidence and address, double-sale holds) and GET /settings/pdf returns the whole CompanyPdfSettings row through `toPublicPdfSettings`, so every column the table has reaches the body, and on PostgreSQL that now includes this one. Every value was checked by the comparator's own id resolution to be the MongoDB `_id` of the same record, so the DATA is right; what differs is that the API now publishes a migration column, by name, on 9 of this lane's 28 routes. The earlier lanes declared the same cause on their routes; it is one decision, not one per lane. THE QUESTION FOR THE REVIEWER: is `legacyId` in a response body acceptable under ADR-018 (clients ignore unknown fields) or must the PostgreSQL client strip it at the boundary - once, for all 149 models - before any route is called ported?"
+      },
+      "GET /api/v1/admin/sales/title/units/:unitId/chain /data/chain/legacyId": {
+        "members": 4,
+        "reason": "A FIELD PRESENT ON THE POSTGRESQL SIDE ONLY, AND ADR-018 FREEZES RESPONSE BODIES. ADR-055 adds `legacy_id` to every migrated table to carry the ObjectId the row had in MongoDB; schema.postgres.prisma says of it `Written once by the import (T-IMPORT) and never looked up by application code`. The sales handlers do not select it - they return WHOLE ROWS (`findMany` / `findFirst` with no `select`: listings, deals and their events, inventory periods, title chains with their links, evidence and address, double-sale holds) and GET /settings/pdf returns the whole CompanyPdfSettings row through `toPublicPdfSettings`, so every column the table has reaches the body, and on PostgreSQL that now includes this one. Every value was checked by the comparator's own id resolution to be the MongoDB `_id` of the same record, so the DATA is right; what differs is that the API now publishes a migration column, by name, on 9 of this lane's 28 routes. The earlier lanes declared the same cause on their routes; it is one decision, not one per lane. THE QUESTION FOR THE REVIEWER: is `legacyId` in a response body acceptable under ADR-018 (clients ignore unknown fields) or must the PostgreSQL client strip it at the boundary - once, for all 149 models - before any route is called ported?"
+      },
+      "GET /api/v1/admin/sales/title/units/:unitId/chain /data/evidence/[]/legacyId": {
+        "members": 6,
+        "reason": "A FIELD PRESENT ON THE POSTGRESQL SIDE ONLY, AND ADR-018 FREEZES RESPONSE BODIES. ADR-055 adds `legacy_id` to every migrated table to carry the ObjectId the row had in MongoDB; schema.postgres.prisma says of it `Written once by the import (T-IMPORT) and never looked up by application code`. The sales handlers do not select it - they return WHOLE ROWS (`findMany` / `findFirst` with no `select`: listings, deals and their events, inventory periods, title chains with their links, evidence and address, double-sale holds) and GET /settings/pdf returns the whole CompanyPdfSettings row through `toPublicPdfSettings`, so every column the table has reaches the body, and on PostgreSQL that now includes this one. Every value was checked by the comparator's own id resolution to be the MongoDB `_id` of the same record, so the DATA is right; what differs is that the API now publishes a migration column, by name, on 9 of this lane's 28 routes. The earlier lanes declared the same cause on their routes; it is one decision, not one per lane. THE QUESTION FOR THE REVIEWER: is `legacyId` in a response body acceptable under ADR-018 (clients ignore unknown fields) or must the PostgreSQL client strip it at the boundary - once, for all 149 models - before any route is called ported?"
+      },
+      "GET /api/v1/admin/sales/title/units/:unitId/chain /data/links/[]/legacyId": {
+        "members": 6,
+        "reason": "A FIELD PRESENT ON THE POSTGRESQL SIDE ONLY, AND ADR-018 FREEZES RESPONSE BODIES. ADR-055 adds `legacy_id` to every migrated table to carry the ObjectId the row had in MongoDB; schema.postgres.prisma says of it `Written once by the import (T-IMPORT) and never looked up by application code`. The sales handlers do not select it - they return WHOLE ROWS (`findMany` / `findFirst` with no `select`: listings, deals and their events, inventory periods, title chains with their links, evidence and address, double-sale holds) and GET /settings/pdf returns the whole CompanyPdfSettings row through `toPublicPdfSettings`, so every column the table has reaches the body, and on PostgreSQL that now includes this one. Every value was checked by the comparator's own id resolution to be the MongoDB `_id` of the same record, so the DATA is right; what differs is that the API now publishes a migration column, by name, on 9 of this lane's 28 routes. The earlier lanes declared the same cause on their routes; it is one decision, not one per lane. THE QUESTION FOR THE REVIEWER: is `legacyId` in a response body acceptable under ADR-018 (clients ignore unknown fields) or must the PostgreSQL client strip it at the boundary - once, for all 149 models - before any route is called ported?"
+      },
+      "GET /api/v1/admin/sales/units/:unitId/inventory-items /data/[]/legacyId": {
+        "members": 9,
+        "reason": "A FIELD PRESENT ON THE POSTGRESQL SIDE ONLY, AND ADR-018 FREEZES RESPONSE BODIES. ADR-055 adds `legacy_id` to every migrated table to carry the ObjectId the row had in MongoDB; schema.postgres.prisma says of it `Written once by the import (T-IMPORT) and never looked up by application code`. The sales handlers do not select it - they return WHOLE ROWS (`findMany` / `findFirst` with no `select`: listings, deals and their events, inventory periods, title chains with their links, evidence and address, double-sale holds) and GET /settings/pdf returns the whole CompanyPdfSettings row through `toPublicPdfSettings`, so every column the table has reaches the body, and on PostgreSQL that now includes this one. Every value was checked by the comparator's own id resolution to be the MongoDB `_id` of the same record, so the DATA is right; what differs is that the API now publishes a migration column, by name, on 9 of this lane's 28 routes. The earlier lanes declared the same cause on their routes; it is one decision, not one per lane. THE QUESTION FOR THE REVIEWER: is `legacyId` in a response body acceptable under ADR-018 (clients ignore unknown fields) or must the PostgreSQL client strip it at the boundary - once, for all 149 models - before any route is called ported?"
+      },
+      "GET /api/v1/admin/settings/email-templates /data/templates/(order)": {
+        "members": 1,
+        "reason": "THE SAME FOUR TEMPLATES COME BACK IN A DIFFERENT ORDER, DETERMINISTICALLY, AND THIS IS NOT NOISE. `listEmailTemplates` (services/integration/email-template.service.ts:384) orders by `[{ type: asc }, { isActive: desc }, { createdAt: asc }]`, and `type` is the ENUM `EmailTemplateType`. MongoDB stores an enum as its STRING and sorts it alphabetically: INVOICE, OTHER, RECEIPT. PostgreSQL stores it as a NATIVE ENUM and sorts it by DECLARATION order, which was read out of pg_enum.enumsortorder: INVOICE, RECEIPT, OTHER. So MongoDB answers [Invoice Reminder, General Notice, Payment Receipt, Deposit received] and PostgreSQL answers [Invoice Reminder, Payment Receipt, Deposit received, General Notice]. THIS IS NOT THE OWNER'S `(order)` RULING: that ruling narrows to membership where the ORDER BY does not totally order the list and the old order was arbitrary. Here the first sort key alone separates the rows that moved, both sides are stable and repeatable, and the difference would survive any tiebreak - so it is NOT narrowed and is declared as an order difference. The members themselves are compared element-for-element by resolved identity and are identical. (Separately, and not the cause here: the ORDER BY has no id tiebreak, so two templates of one type and one activity created in the same millisecond would be in arbitrary order on both sides. No two rows of this fixture tie.) THE REACH IS WIDER THAN THIS ROUTE: every `orderBy` on an enum column in the application changes its meaning on PostgreSQL the same way; this lane measured the one in its 28 routes. THE QUESTION FOR THE REVIEWER: is the settings screen's template order part of what ADR-018 freezes? If yes, the port must either order by the enum's text (`type::text`) or declare the enum in alphabetical order - and the second changes every other reader of that enum. If no, say so once, for every enum-ordered read, rather than lane by lane."
+      },
+      "GET /api/v1/admin/settings/pdf /data/settings/legacyId": {
+        "members": 1,
+        "reason": "A FIELD PRESENT ON THE POSTGRESQL SIDE ONLY, AND ADR-018 FREEZES RESPONSE BODIES. ADR-055 adds `legacy_id` to every migrated table to carry the ObjectId the row had in MongoDB; schema.postgres.prisma says of it `Written once by the import (T-IMPORT) and never looked up by application code`. The sales handlers do not select it - they return WHOLE ROWS (`findMany` / `findFirst` with no `select`: listings, deals and their events, inventory periods, title chains with their links, evidence and address, double-sale holds) and GET /settings/pdf returns the whole CompanyPdfSettings row through `toPublicPdfSettings`, so every column the table has reaches the body, and on PostgreSQL that now includes this one. Every value was checked by the comparator's own id resolution to be the MongoDB `_id` of the same record, so the DATA is right; what differs is that the API now publishes a migration column, by name, on 9 of this lane's 28 routes. The earlier lanes declared the same cause on their routes; it is one decision, not one per lane. THE QUESTION FOR THE REVIEWER: is `legacyId` in a response body acceptable under ADR-018 (clients ignore unknown fields) or must the PostgreSQL client strip it at the boundary - once, for all 149 models - before any route is called ported?"
+      }
+    }
+  },
+  "staleNormalisationRules": [],
+  "perRequest": [
+    {
+      "route": "/api/v1/admin/sales/listings",
+      "name": "listings, default",
+      "left": "/api/v1/admin/sales/listings",
+      "right": "/api/v1/admin/sales/listings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 8
+    },
+    {
+      "route": "/api/v1/admin/sales/listings",
+      "name": "listings in state DRAFT",
+      "left": "/api/v1/admin/sales/listings?state=DRAFT",
+      "right": "/api/v1/admin/sales/listings?state=DRAFT",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/listings",
+      "name": "listings in state LISTED",
+      "left": "/api/v1/admin/sales/listings?state=LISTED",
+      "right": "/api/v1/admin/sales/listings?state=LISTED",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 4
+    },
+    {
+      "route": "/api/v1/admin/sales/listings",
+      "name": "listings in state UNDER_OFFER",
+      "left": "/api/v1/admin/sales/listings?state=UNDER_OFFER",
+      "right": "/api/v1/admin/sales/listings?state=UNDER_OFFER",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/sales/listings",
+      "name": "listings in state WITHDRAWN",
+      "left": "/api/v1/admin/sales/listings?state=WITHDRAWN",
+      "right": "/api/v1/admin/sales/listings?state=WITHDRAWN",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/listings",
+      "name": "listings, open=true",
+      "left": "/api/v1/admin/sales/listings?open=true",
+      "right": "/api/v1/admin/sales/listings?open=true",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 7
+    },
+    {
+      "route": "/api/v1/admin/sales/listings",
+      "name": "listings, open=false",
+      "left": "/api/v1/admin/sales/listings?open=false",
+      "right": "/api/v1/admin/sales/listings?open=false",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 8
+    },
+    {
+      "route": "/api/v1/admin/sales/listings",
+      "name": "listings, page 1 limit 3",
+      "left": "/api/v1/admin/sales/listings?page=1&limit=3",
+      "right": "/api/v1/admin/sales/listings?page=1&limit=3",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 3
+    },
+    {
+      "route": "/api/v1/admin/sales/listings",
+      "name": "listings, page 2 limit 3",
+      "left": "/api/v1/admin/sales/listings?page=2&limit=3",
+      "right": "/api/v1/admin/sales/listings?page=2&limit=3",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 3
+    },
+    {
+      "route": "/api/v1/admin/sales/listings",
+      "name": "listings, page 3 limit 3",
+      "left": "/api/v1/admin/sales/listings?page=3&limit=3",
+      "right": "/api/v1/admin/sales/listings?page=3&limit=3",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/sales/listings",
+      "name": "listings of Waberi Heights 203",
+      "left": "/api/v1/admin/sales/listings?unitId=6afd5939cb73743928a01efa",
+      "right": "/api/v1/admin/sales/listings?unitId=cv99fuw0pr9hoqgz8dtqigk2v",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/listings",
+      "name": "listings of Waberi Heights 204",
+      "left": "/api/v1/admin/sales/listings?unitId=6afd5939cb73743928a01f01",
+      "right": "/api/v1/admin/sales/listings?unitId=c26g8uoh8mniwe4847brftofm",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/listings",
+      "name": "listings of Waberi Heights 303",
+      "left": "/api/v1/admin/sales/listings?unitId=6afd5939cb73743928a01f13",
+      "right": "/api/v1/admin/sales/listings?unitId=cbzc8hw76phgygqhabwtj2a45",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/listings",
+      "name": "listings of Waberi Heights 304",
+      "left": "/api/v1/admin/sales/listings?unitId=6afd5939cb73743928a01f19",
+      "right": "/api/v1/admin/sales/listings?unitId=cswipjuvllu50l73e3cwl53ye",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/listings",
+      "name": "listings of Waberi Heights 305",
+      "left": "/api/v1/admin/sales/listings?unitId=6afd598fcb73743928a02bad",
+      "right": "/api/v1/admin/sales/listings?unitId=cmnd2y2kue9yz9sx335bbmce9",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/listings",
+      "name": "listings of Waberi Heights 306",
+      "left": "/api/v1/admin/sales/listings?unitId=6afd598fcb73743928a02bb3",
+      "right": "/api/v1/admin/sales/listings?unitId=cwn79hqwc3iimfg667l6ckboa",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/listings",
+      "name": "listings of Bakara Plaza 104",
+      "left": "/api/v1/admin/sales/listings?unitId=6afd5938cb73743928a01eb7",
+      "right": "/api/v1/admin/sales/listings?unitId=ck2duj03zexo6dykuykuohwek",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/listings",
+      "name": "listings of Bakara Plaza 204",
+      "left": "/api/v1/admin/sales/listings?unitId=6afd5938cb73743928a01ed0",
+      "right": "/api/v1/admin/sales/listings?unitId=c9jjvczjt5i51150vul734e7g",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/listings/:listingId",
+      "name": "listing of Waberi Heights 203 (UNDER_OFFER) bf5d30",
+      "left": "/api/v1/admin/sales/listings/6b07b6910691122c93bf5d30",
+      "right": "/api/v1/admin/sales/listings/ce7vx8zb65zmrytyvy89dfmtu",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/listings/:listingId",
+      "name": "listing of Waberi Heights 204 (LISTED) bf5d32",
+      "left": "/api/v1/admin/sales/listings/6b07b6910691122c93bf5d32",
+      "right": "/api/v1/admin/sales/listings/c9j375xi3yk2l39f7lfdi2rmy",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/listings/:listingId",
+      "name": "listing of Waberi Heights 303 (LISTED) bf5d34",
+      "left": "/api/v1/admin/sales/listings/6b07b6910691122c93bf5d34",
+      "right": "/api/v1/admin/sales/listings/cmkg980b5ukzytm28nuzta6df",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/listings/:listingId",
+      "name": "listing of Waberi Heights 304 (LISTED) bf5d36",
+      "left": "/api/v1/admin/sales/listings/6b07b6910691122c93bf5d36",
+      "right": "/api/v1/admin/sales/listings/cu8jgr6lqfn0p6h0o684bc5do",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/listings/:listingId",
+      "name": "listing of Waberi Heights 305 (DRAFT) bf5d38",
+      "left": "/api/v1/admin/sales/listings/6b07b6910691122c93bf5d38",
+      "right": "/api/v1/admin/sales/listings/cwsejjw5lzv35go13iobw7ufg",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/listings/:listingId",
+      "name": "listing of Waberi Heights 306 (WITHDRAWN) bf5d3a",
+      "left": "/api/v1/admin/sales/listings/6b07b6910691122c93bf5d3a",
+      "right": "/api/v1/admin/sales/listings/cg7x8293gx918ylfmub2cqucl",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/listings/:listingId",
+      "name": "listing of Bakara Plaza 104 (UNDER_OFFER) bf5d3c",
+      "left": "/api/v1/admin/sales/listings/6b07b6910691122c93bf5d3c",
+      "right": "/api/v1/admin/sales/listings/cc3pou45cpg4g5cbogfo8bek6",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/listings/:listingId",
+      "name": "listing of Bakara Plaza 204 (LISTED) bf5d3e",
+      "left": "/api/v1/admin/sales/listings/6b07b6910691122c93bf5d3e",
+      "right": "/api/v1/admin/sales/listings/csgv3smybpbglhwx5dr0wk5im",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/listings/:listingId",
+      "name": "a listing that does not exist",
+      "left": "/api/v1/admin/sales/listings/6afd5935cb73743928a01de2",
+      "right": "/api/v1/admin/sales/listings/c36u4fw80sa5bfyd6h2a5r54q",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sales/units/:unitId/inventory-items",
+      "name": "inventory periods of Waberi Heights 203",
+      "left": "/api/v1/admin/sales/units/6afd5939cb73743928a01efa/inventory-items",
+      "right": "/api/v1/admin/sales/units/cv99fuw0pr9hoqgz8dtqigk2v/inventory-items",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/units/:unitId/inventory-items",
+      "name": "inventory periods of Waberi Heights 204",
+      "left": "/api/v1/admin/sales/units/6afd5939cb73743928a01f01/inventory-items",
+      "right": "/api/v1/admin/sales/units/c26g8uoh8mniwe4847brftofm/inventory-items",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/units/:unitId/inventory-items",
+      "name": "inventory periods of Waberi Heights 303",
+      "left": "/api/v1/admin/sales/units/6afd5939cb73743928a01f13/inventory-items",
+      "right": "/api/v1/admin/sales/units/cbzc8hw76phgygqhabwtj2a45/inventory-items",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/units/:unitId/inventory-items",
+      "name": "inventory periods of Waberi Heights 304",
+      "left": "/api/v1/admin/sales/units/6afd5939cb73743928a01f19/inventory-items",
+      "right": "/api/v1/admin/sales/units/cswipjuvllu50l73e3cwl53ye/inventory-items",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/units/:unitId/inventory-items",
+      "name": "inventory periods of Waberi Heights 305",
+      "left": "/api/v1/admin/sales/units/6afd598fcb73743928a02bad/inventory-items",
+      "right": "/api/v1/admin/sales/units/cmnd2y2kue9yz9sx335bbmce9/inventory-items",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/units/:unitId/inventory-items",
+      "name": "inventory periods of Waberi Heights 306",
+      "left": "/api/v1/admin/sales/units/6afd598fcb73743928a02bb3/inventory-items",
+      "right": "/api/v1/admin/sales/units/cwn79hqwc3iimfg667l6ckboa/inventory-items",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/units/:unitId/inventory-items",
+      "name": "inventory periods of Bakara Plaza 104",
+      "left": "/api/v1/admin/sales/units/6afd5938cb73743928a01eb7/inventory-items",
+      "right": "/api/v1/admin/sales/units/ck2duj03zexo6dykuykuohwek/inventory-items",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/units/:unitId/inventory-items",
+      "name": "inventory periods of Bakara Plaza 204",
+      "left": "/api/v1/admin/sales/units/6afd5938cb73743928a01ed0/inventory-items",
+      "right": "/api/v1/admin/sales/units/c9jjvczjt5i51150vul734e7g/inventory-items",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/sales/units/:unitId/inventory-items",
+      "name": "inventory periods of Hodan Towers 101 (never in sales)",
+      "left": "/api/v1/admin/sales/units/6afd5936cb73743928a01e31/inventory-items",
+      "right": "/api/v1/admin/sales/units/cc2cc5pqbbrase35i3b7jpdp5/inventory-items",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sales/buildings/:buildingId/attachments",
+      "name": "sales attachments of Afgooye Homes",
+      "left": "/api/v1/admin/sales/buildings/6b0323b5616ad62493fb7857/attachments",
+      "right": "/api/v1/admin/sales/buildings/cetgmdvv6s2hi923ngz6oefky/attachments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sales/buildings/:buildingId/attachments",
+      "name": "sales attachments of Bakara Plaza",
+      "left": "/api/v1/admin/sales/buildings/6afd5936cb73743928a01e2f/attachments",
+      "right": "/api/v1/admin/sales/buildings/cjbg3ueo1apou4hhq0fx7y4ip/attachments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sales/buildings/:buildingId/attachments",
+      "name": "sales attachments of Hodan Towers",
+      "left": "/api/v1/admin/sales/buildings/6afd5936cb73743928a01e2e/attachments",
+      "right": "/api/v1/admin/sales/buildings/ccsdk4irfywguvtb4sv7rt9ro/attachments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sales/buildings/:buildingId/attachments",
+      "name": "sales attachments of Waberi Heights",
+      "left": "/api/v1/admin/sales/buildings/6afd5936cb73743928a01e30/attachments",
+      "right": "/api/v1/admin/sales/buildings/c0sr0zdwihfk8kfe9u4a5f9al/attachments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sales/deals",
+      "name": "deals, default",
+      "left": "/api/v1/admin/sales/deals",
+      "right": "/api/v1/admin/sales/deals",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 6
+    },
+    {
+      "route": "/api/v1/admin/sales/deals",
+      "name": "deals in state CLOSING",
+      "left": "/api/v1/admin/sales/deals?state=CLOSING",
+      "right": "/api/v1/admin/sales/deals?state=CLOSING",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/deals",
+      "name": "deals in state FALLEN_THROUGH",
+      "left": "/api/v1/admin/sales/deals?state=FALLEN_THROUGH",
+      "right": "/api/v1/admin/sales/deals?state=FALLEN_THROUGH",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/deals",
+      "name": "deals in state FORFEITED",
+      "left": "/api/v1/admin/sales/deals?state=FORFEITED",
+      "right": "/api/v1/admin/sales/deals?state=FORFEITED",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/deals",
+      "name": "deals in state OFFER",
+      "left": "/api/v1/admin/sales/deals?state=OFFER",
+      "right": "/api/v1/admin/sales/deals?state=OFFER",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/deals",
+      "name": "deals in state RESERVATION",
+      "left": "/api/v1/admin/sales/deals?state=RESERVATION",
+      "right": "/api/v1/admin/sales/deals?state=RESERVATION",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/deals",
+      "name": "deals in state WITHDRAWN",
+      "left": "/api/v1/admin/sales/deals?state=WITHDRAWN",
+      "right": "/api/v1/admin/sales/deals?state=WITHDRAWN",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/deals",
+      "name": "deals on the listing of Waberi Heights 304 bf5d66",
+      "left": "/api/v1/admin/sales/deals?listingId=6b07b6910691122c93bf5d36",
+      "right": "/api/v1/admin/sales/deals?listingId=cu8jgr6lqfn0p6h0o684bc5do",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/deals",
+      "name": "deals on unit Waberi Heights 304 bf5d66",
+      "left": "/api/v1/admin/sales/deals?unitId=6afd5939cb73743928a01f19",
+      "right": "/api/v1/admin/sales/deals?unitId=cswipjuvllu50l73e3cwl53ye",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/deals/:dealId",
+      "name": "deal on Waberi Heights 304 (OFFER) bf5d66",
+      "left": "/api/v1/admin/sales/deals/6b07b6920691122c93bf5d66",
+      "right": "/api/v1/admin/sales/deals/cafi3u7tl7rcrzen6qtyrqnyx",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+      "name": "double-sale preview of the deal on Waberi Heights 304 bf5d66",
+      "left": "/api/v1/admin/sales/title/deals/6b07b6920691122c93bf5d66/double-sale",
+      "right": "/api/v1/admin/sales/title/deals/cafi3u7tl7rcrzen6qtyrqnyx/double-sale",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/sales/deals",
+      "name": "deals on the listing of Waberi Heights 203 bf5d68",
+      "left": "/api/v1/admin/sales/deals?listingId=6b07b6910691122c93bf5d30",
+      "right": "/api/v1/admin/sales/deals?listingId=ce7vx8zb65zmrytyvy89dfmtu",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/deals",
+      "name": "deals on unit Waberi Heights 203 bf5d68",
+      "left": "/api/v1/admin/sales/deals?unitId=6afd5939cb73743928a01efa",
+      "right": "/api/v1/admin/sales/deals?unitId=cv99fuw0pr9hoqgz8dtqigk2v",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/deals/:dealId",
+      "name": "deal on Waberi Heights 203 (RESERVATION) bf5d68",
+      "left": "/api/v1/admin/sales/deals/6b07b6920691122c93bf5d68",
+      "right": "/api/v1/admin/sales/deals/cn1nw1w0l96s7bzwv954k8brv",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 3
+    },
+    {
+      "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+      "name": "double-sale preview of the deal on Waberi Heights 203 bf5d68",
+      "left": "/api/v1/admin/sales/title/deals/6b07b6920691122c93bf5d68/double-sale",
+      "right": "/api/v1/admin/sales/title/deals/cn1nw1w0l96s7bzwv954k8brv/double-sale",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 7
+    },
+    {
+      "route": "/api/v1/admin/sales/deals",
+      "name": "deals on the listing of Waberi Heights 204 bf5d71",
+      "left": "/api/v1/admin/sales/deals?listingId=6b07b6910691122c93bf5d32",
+      "right": "/api/v1/admin/sales/deals?listingId=c9j375xi3yk2l39f7lfdi2rmy",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/deals",
+      "name": "deals on unit Waberi Heights 204 bf5d71",
+      "left": "/api/v1/admin/sales/deals?unitId=6afd5939cb73743928a01f01",
+      "right": "/api/v1/admin/sales/deals?unitId=c26g8uoh8mniwe4847brftofm",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/deals/:dealId",
+      "name": "deal on Waberi Heights 204 (WITHDRAWN) bf5d71",
+      "left": "/api/v1/admin/sales/deals/6b07b6930691122c93bf5d71",
+      "right": "/api/v1/admin/sales/deals/cum17pi8ynjri2f8odqg6k97w",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 4
+    },
+    {
+      "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+      "name": "double-sale preview of the deal on Waberi Heights 204 bf5d71",
+      "left": "/api/v1/admin/sales/title/deals/6b07b6930691122c93bf5d71/double-sale",
+      "right": "/api/v1/admin/sales/title/deals/cum17pi8ynjri2f8odqg6k97w/double-sale",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 6
+    },
+    {
+      "route": "/api/v1/admin/sales/deals",
+      "name": "deals on the listing of Waberi Heights 303 bf5d7d",
+      "left": "/api/v1/admin/sales/deals?listingId=6b07b6910691122c93bf5d34",
+      "right": "/api/v1/admin/sales/deals?listingId=cmkg980b5ukzytm28nuzta6df",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/deals",
+      "name": "deals on unit Waberi Heights 303 bf5d7d",
+      "left": "/api/v1/admin/sales/deals?unitId=6afd5939cb73743928a01f13",
+      "right": "/api/v1/admin/sales/deals?unitId=cbzc8hw76phgygqhabwtj2a45",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/deals/:dealId",
+      "name": "deal on Waberi Heights 303 (FALLEN_THROUGH) bf5d7d",
+      "left": "/api/v1/admin/sales/deals/6b07b6930691122c93bf5d7d",
+      "right": "/api/v1/admin/sales/deals/c0pzk3uqhoc8lq35e7wxr6j38",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 4
+    },
+    {
+      "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+      "name": "double-sale preview of the deal on Waberi Heights 303 bf5d7d",
+      "left": "/api/v1/admin/sales/title/deals/6b07b6930691122c93bf5d7d/double-sale",
+      "right": "/api/v1/admin/sales/title/deals/c0pzk3uqhoc8lq35e7wxr6j38/double-sale",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/sales/deals",
+      "name": "deals on the listing of Bakara Plaza 204 bf5d89",
+      "left": "/api/v1/admin/sales/deals?listingId=6b07b6910691122c93bf5d3e",
+      "right": "/api/v1/admin/sales/deals?listingId=csgv3smybpbglhwx5dr0wk5im",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/deals",
+      "name": "deals on unit Bakara Plaza 204 bf5d89",
+      "left": "/api/v1/admin/sales/deals?unitId=6afd5938cb73743928a01ed0",
+      "right": "/api/v1/admin/sales/deals?unitId=c9jjvczjt5i51150vul734e7g",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/deals/:dealId",
+      "name": "deal on Bakara Plaza 204 (FORFEITED) bf5d89",
+      "left": "/api/v1/admin/sales/deals/6b07b6940691122c93bf5d89",
+      "right": "/api/v1/admin/sales/deals/c8syzkttwwfn3buqpi0th3yiy",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 4
+    },
+    {
+      "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+      "name": "double-sale preview of the deal on Bakara Plaza 204 bf5d89",
+      "left": "/api/v1/admin/sales/title/deals/6b07b6940691122c93bf5d89/double-sale",
+      "right": "/api/v1/admin/sales/title/deals/c8syzkttwwfn3buqpi0th3yiy/double-sale",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/sales/deals",
+      "name": "deals on the listing of Bakara Plaza 104 bf5d94",
+      "left": "/api/v1/admin/sales/deals?listingId=6b07b6910691122c93bf5d3c",
+      "right": "/api/v1/admin/sales/deals?listingId=cc3pou45cpg4g5cbogfo8bek6",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/deals",
+      "name": "deals on unit Bakara Plaza 104 bf5d94",
+      "left": "/api/v1/admin/sales/deals?unitId=6afd5938cb73743928a01eb7",
+      "right": "/api/v1/admin/sales/deals?unitId=ck2duj03zexo6dykuykuohwek",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/deals/:dealId",
+      "name": "deal on Bakara Plaza 104 (CLOSING) bf5d94",
+      "left": "/api/v1/admin/sales/deals/6b07b6940691122c93bf5d94",
+      "right": "/api/v1/admin/sales/deals/cc0vaxeuj1on9s7za8petvib3",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 4
+    },
+    {
+      "route": "/api/v1/admin/sales/title/deals/:dealId/double-sale",
+      "name": "double-sale preview of the deal on Bakara Plaza 104 bf5d94",
+      "left": "/api/v1/admin/sales/title/deals/6b07b6940691122c93bf5d94/double-sale",
+      "right": "/api/v1/admin/sales/title/deals/cc0vaxeuj1on9s7za8petvib3/double-sale",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 3
+    },
+    {
+      "route": "/api/v1/admin/sales/deals/:dealId",
+      "name": "a deal that does not exist",
+      "left": "/api/v1/admin/sales/deals/6afd5935cb73743928a01de2",
+      "right": "/api/v1/admin/sales/deals/c36u4fw80sa5bfyd6h2a5r54q",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sales/title/rules",
+      "name": "title rules",
+      "left": "/api/v1/admin/sales/title/rules",
+      "right": "/api/v1/admin/sales/title/rules",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sales/title/units/:unitId/chain",
+      "name": "title chain of Waberi Heights 203",
+      "left": "/api/v1/admin/sales/title/units/6afd5939cb73743928a01efa/chain",
+      "right": "/api/v1/admin/sales/title/units/cv99fuw0pr9hoqgz8dtqigk2v/chain",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 9
+    },
+    {
+      "route": "/api/v1/admin/sales/title/chains/:chainId",
+      "name": "title chain Waberi Heights 203 by id",
+      "left": "/api/v1/admin/sales/title/chains/6b07b6910691122c93bf5d44",
+      "right": "/api/v1/admin/sales/title/chains/cr2amorkpqqy32ngvww534bvt",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 9
+    },
+    {
+      "route": "/api/v1/admin/sales/title/chains/:chainId/completeness",
+      "name": "completeness of the chain of Waberi Heights 203",
+      "left": "/api/v1/admin/sales/title/chains/6b07b6910691122c93bf5d44/completeness",
+      "right": "/api/v1/admin/sales/title/chains/cr2amorkpqqy32ngvww534bvt/completeness",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sales/title/units/:unitId/chain",
+      "name": "title chain of Waberi Heights 204",
+      "left": "/api/v1/admin/sales/title/units/6afd5939cb73743928a01f01/chain",
+      "right": "/api/v1/admin/sales/title/units/c26g8uoh8mniwe4847brftofm/chain",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 4
+    },
+    {
+      "route": "/api/v1/admin/sales/title/chains/:chainId",
+      "name": "title chain Waberi Heights 204 by id",
+      "left": "/api/v1/admin/sales/title/chains/6b07b6910691122c93bf5d46",
+      "right": "/api/v1/admin/sales/title/chains/cgbmy1abaiqgokqzhovxgnsh5",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 4
+    },
+    {
+      "route": "/api/v1/admin/sales/title/chains/:chainId/completeness",
+      "name": "completeness of the chain of Waberi Heights 204",
+      "left": "/api/v1/admin/sales/title/chains/6b07b6910691122c93bf5d46/completeness",
+      "right": "/api/v1/admin/sales/title/chains/cgbmy1abaiqgokqzhovxgnsh5/completeness",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sales/title/units/:unitId/chain",
+      "name": "title chain of Waberi Heights 303",
+      "left": "/api/v1/admin/sales/title/units/6afd5939cb73743928a01f13/chain",
+      "right": "/api/v1/admin/sales/title/units/cbzc8hw76phgygqhabwtj2a45/chain",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/title/chains/:chainId",
+      "name": "title chain Waberi Heights 303 by id",
+      "left": "/api/v1/admin/sales/title/chains/6b07b6920691122c93bf5d48",
+      "right": "/api/v1/admin/sales/title/chains/c95cp86ylbd7m2my1skjdzy9y",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/title/chains/:chainId/completeness",
+      "name": "completeness of the chain of Waberi Heights 303",
+      "left": "/api/v1/admin/sales/title/chains/6b07b6920691122c93bf5d48/completeness",
+      "right": "/api/v1/admin/sales/title/chains/c95cp86ylbd7m2my1skjdzy9y/completeness",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sales/title/units/:unitId/chain",
+      "name": "title chain of Bakara Plaza 104",
+      "left": "/api/v1/admin/sales/title/units/6afd5938cb73743928a01eb7/chain",
+      "right": "/api/v1/admin/sales/title/units/ck2duj03zexo6dykuykuohwek/chain",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 3
+    },
+    {
+      "route": "/api/v1/admin/sales/title/chains/:chainId",
+      "name": "title chain Bakara Plaza 104 by id",
+      "left": "/api/v1/admin/sales/title/chains/6b07b6920691122c93bf5d4a",
+      "right": "/api/v1/admin/sales/title/chains/chdqvhqr230yzynrngr45ht6m",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 3
+    },
+    {
+      "route": "/api/v1/admin/sales/title/chains/:chainId/completeness",
+      "name": "completeness of the chain of Bakara Plaza 104",
+      "left": "/api/v1/admin/sales/title/chains/6b07b6920691122c93bf5d4a/completeness",
+      "right": "/api/v1/admin/sales/title/chains/chdqvhqr230yzynrngr45ht6m/completeness",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sales/title/units/:unitId/chain",
+      "name": "title chain of Hodan Towers 101 (none recorded)",
+      "left": "/api/v1/admin/sales/title/units/6afd5936cb73743928a01e31/chain",
+      "right": "/api/v1/admin/sales/title/units/cc2cc5pqbbrase35i3b7jpdp5/chain",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sales/title/chains/:chainId",
+      "name": "a title chain that does not exist",
+      "left": "/api/v1/admin/sales/title/chains/6afd5935cb73743928a01de2",
+      "right": "/api/v1/admin/sales/title/chains/c36u4fw80sa5bfyd6h2a5r54q",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sales/title/chains/:chainId/completeness",
+      "name": "completeness of a chain that does not exist",
+      "left": "/api/v1/admin/sales/title/chains/6afd5935cb73743928a01de2/completeness",
+      "right": "/api/v1/admin/sales/title/chains/c36u4fw80sa5bfyd6h2a5r54q/completeness",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sales/title/holds",
+      "name": "holds, default",
+      "left": "/api/v1/admin/sales/title/holds",
+      "right": "/api/v1/admin/sales/title/holds",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/sales/title/holds",
+      "name": "holds with status OPEN",
+      "left": "/api/v1/admin/sales/title/holds?status=OPEN",
+      "right": "/api/v1/admin/sales/title/holds?status=OPEN",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/title/holds",
+      "name": "holds with status RESOLVED",
+      "left": "/api/v1/admin/sales/title/holds?status=RESOLVED",
+      "right": "/api/v1/admin/sales/title/holds?status=RESOLVED",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/title/holds",
+      "name": "holds on unit of Waberi Heights 203 (RESOLVED) bf5d9c",
+      "left": "/api/v1/admin/sales/title/holds?unitId=6afd5939cb73743928a01efa",
+      "right": "/api/v1/admin/sales/title/holds?unitId=cv99fuw0pr9hoqgz8dtqigk2v",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/title/holds",
+      "name": "holds on deal of Waberi Heights 203 (RESOLVED) bf5d9c",
+      "left": "/api/v1/admin/sales/title/holds?dealId=6b07b6920691122c93bf5d68",
+      "right": "/api/v1/admin/sales/title/holds?dealId=cn1nw1w0l96s7bzwv954k8brv",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/title/holds/:holdId",
+      "name": "hold Waberi Heights 203 (RESOLVED) bf5d9c",
+      "left": "/api/v1/admin/sales/title/holds/6b07b6950691122c93bf5d9c",
+      "right": "/api/v1/admin/sales/title/holds/c72k3qg89dvoqcycbc6xvajw4",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+      "name": "hold Waberi Heights 203 (RESOLVED) bf5d9c, printed",
+      "left": "/api/v1/admin/sales/title/holds/6b07b6950691122c93bf5d9c/print",
+      "right": "/api/v1/admin/sales/title/holds/c72k3qg89dvoqcycbc6xvajw4/print",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+      "name": "hold Waberi Heights 203 (RESOLVED) bf5d9c, printed as json",
+      "left": "/api/v1/admin/sales/title/holds/6b07b6950691122c93bf5d9c/print?format=json",
+      "right": "/api/v1/admin/sales/title/holds/c72k3qg89dvoqcycbc6xvajw4/print?format=json",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/title/holds",
+      "name": "holds on unit of Bakara Plaza 104 (OPEN) bf5da0",
+      "left": "/api/v1/admin/sales/title/holds?unitId=6afd5938cb73743928a01eb7",
+      "right": "/api/v1/admin/sales/title/holds?unitId=ck2duj03zexo6dykuykuohwek",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/title/holds",
+      "name": "holds on deal of Bakara Plaza 104 (OPEN) bf5da0",
+      "left": "/api/v1/admin/sales/title/holds?dealId=6b07b6940691122c93bf5d94",
+      "right": "/api/v1/admin/sales/title/holds?dealId=cc0vaxeuj1on9s7za8petvib3",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/title/holds/:holdId",
+      "name": "hold Bakara Plaza 104 (OPEN) bf5da0",
+      "left": "/api/v1/admin/sales/title/holds/6b07b6950691122c93bf5da0",
+      "right": "/api/v1/admin/sales/title/holds/c8k368s07v5c7zsilm75cwqym",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+      "name": "hold Bakara Plaza 104 (OPEN) bf5da0, printed",
+      "left": "/api/v1/admin/sales/title/holds/6b07b6950691122c93bf5da0/print",
+      "right": "/api/v1/admin/sales/title/holds/c8k368s07v5c7zsilm75cwqym/print",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+      "name": "hold Bakara Plaza 104 (OPEN) bf5da0, printed as json",
+      "left": "/api/v1/admin/sales/title/holds/6b07b6950691122c93bf5da0/print?format=json",
+      "right": "/api/v1/admin/sales/title/holds/c8k368s07v5c7zsilm75cwqym/print?format=json",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/sales/title/holds/:holdId",
+      "name": "a hold that does not exist",
+      "left": "/api/v1/admin/sales/title/holds/6afd5935cb73743928a01de2",
+      "right": "/api/v1/admin/sales/title/holds/c36u4fw80sa5bfyd6h2a5r54q",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/sales/title/holds/:holdId/print",
+      "name": "printing a hold that does not exist",
+      "left": "/api/v1/admin/sales/title/holds/6afd5935cb73743928a01de2/print",
+      "right": "/api/v1/admin/sales/title/holds/c36u4fw80sa5bfyd6h2a5r54q/print",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/settings/company-profile",
+      "name": "company profile",
+      "left": "/api/v1/admin/settings/company-profile",
+      "right": "/api/v1/admin/settings/company-profile",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/settings/company-profile/timezones",
+      "name": "time zone options",
+      "left": "/api/v1/admin/settings/company-profile/timezones",
+      "right": "/api/v1/admin/settings/company-profile/timezones",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/settings/notifications",
+      "name": "notification settings",
+      "left": "/api/v1/admin/settings/notifications",
+      "right": "/api/v1/admin/settings/notifications",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/settings/email",
+      "name": "email settings",
+      "left": "/api/v1/admin/settings/email",
+      "right": "/api/v1/admin/settings/email",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/settings/email-templates",
+      "name": "email templates",
+      "left": "/api/v1/admin/settings/email-templates",
+      "right": "/api/v1/admin/settings/email-templates",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/settings/automation",
+      "name": "automation settings",
+      "left": "/api/v1/admin/settings/automation",
+      "right": "/api/v1/admin/settings/automation",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/settings/lease-terms",
+      "name": "lease terms settings",
+      "left": "/api/v1/admin/settings/lease-terms",
+      "right": "/api/v1/admin/settings/lease-terms",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/settings/sms",
+      "name": "sms settings",
+      "left": "/api/v1/admin/settings/sms",
+      "right": "/api/v1/admin/settings/sms",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/settings/whatsapp",
+      "name": "whatsapp settings",
+      "left": "/api/v1/admin/settings/whatsapp",
+      "right": "/api/v1/admin/settings/whatsapp",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/settings/pdf",
+      "name": "pdf settings",
+      "left": "/api/v1/admin/settings/pdf",
+      "right": "/api/v1/admin/settings/pdf",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/settings/pdf/context",
+      "name": "pdf context",
+      "left": "/api/v1/admin/settings/pdf/context",
+      "right": "/api/v1/admin/settings/pdf/context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/settings/waafipay",
+      "name": "waafipay settings",
+      "left": "/api/v1/admin/settings/waafipay",
+      "right": "/api/v1/admin/settings/waafipay",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/settings/job-demo",
+      "name": "job demo list",
+      "left": "/api/v1/admin/settings/job-demo",
+      "right": "/api/v1/admin/settings/job-demo",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/settings/email-templates/:id",
+      "name": "email template Professional Invoice Reminder fb7893",
+      "left": "/api/v1/admin/settings/email-templates/6b032631616ad62493fb7893",
+      "right": "/api/v1/admin/settings/email-templates/cezb24rgv8uibjh8c6wrji1go",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/settings/email-templates/:id",
+      "name": "email template Professional Payment Receipt fb7894",
+      "left": "/api/v1/admin/settings/email-templates/6b032631616ad62493fb7894",
+      "right": "/api/v1/admin/settings/email-templates/cme3biqjsfkod6dzeb341puve",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/settings/email-templates/:id",
+      "name": "email template Professional General Notice fb7895",
+      "left": "/api/v1/admin/settings/email-templates/6b032631616ad62493fb7895",
+      "right": "/api/v1/admin/settings/email-templates/cxsjy45zsojqrsi1tyw1b8lc9",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/settings/email-templates/:id",
+      "name": "email template Deposit received bf5da4",
+      "left": "/api/v1/admin/settings/email-templates/6b07b6950691122c93bf5da4",
+      "right": "/api/v1/admin/settings/email-templates/c8srmjw0479rsle5bhz7e4z0f",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/settings/email-templates/:id",
+      "name": "an email template that does not exist",
+      "left": "/api/v1/admin/settings/email-templates/6afd5935cb73743928a01de2",
+      "right": "/api/v1/admin/settings/email-templates/c36u4fw80sa5bfyd6h2a5r54q",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    }
+  ]
+}

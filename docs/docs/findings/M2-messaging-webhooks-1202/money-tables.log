@@ -1,0 +1,2 @@
+money tables: PASS - 19 models, 1861 numeric values compared exactly, 0 different (0 undeclared), 0 row(s) unpaired, 0 stale declaration(s)
+compare-money-tables.mjs exit 0

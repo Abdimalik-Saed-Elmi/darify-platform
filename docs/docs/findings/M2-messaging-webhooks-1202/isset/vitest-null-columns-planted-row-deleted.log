@@ -1,0 +1,56 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mC:/dev/m2-msg-wt/apps/api[39m
+
+ [31m❯[39m src/utils/mongo-filters.test.ts [2m([22m[2m28 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 661[2mms[22m[39m
+   [32m✓[39m mongo-filters on MongoDB: exactly what it returned before, model named or not[2m > [22mSUKAAN_DB=undefined[32m 37[2mms[22m[39m
+   [32m✓[39m mongo-filters on MongoDB: exactly what it returned before, model named or not[2m > [22mSUKAAN_DB=mongo[32m 6[2mms[22m[39m
+   [32m✓[39m mongo-filters on MongoDB: exactly what it returned before, model named or not[2m > [22mSUKAAN_DB=MONGO[32m 5[2mms[22m[39m
+   [32m✓[39m mongo-filters on MongoDB: exactly what it returned before, model named or not[2m > [22mSUKAAN_DB=anything-else[32m 4[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mnullOrUnset Expense.cancelledAt is { cancelledAt: null } alone[32m 4[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mnullOrUnset UtilityCharge.invoiceId is { invoiceId: null } alone[32m 4[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mnullOrUnset InventoryItem.stockOpenedAt is { stockOpenedAt: null } alone[32m 4[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mnullOrUnset SaleProduct.stockOpenedAt is { stockOpenedAt: null } alone[32m 4[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mnullOrUnset Account.bookRef is { bookRef: null } alone[32m 4[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mnullOrUnset LedgerAccount.bookRef is { bookRef: null } alone[32m 4[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mnullOrUnset JournalEntry.bookRef is { bookRef: null } alone[32m 5[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mnullOrUnset JournalLine.bookRef is { bookRef: null } alone[32m 4[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mnullOrUnset User.utilityCompanyId is { utilityCompanyId: null } alone[32m 4[2mms[22m[39m
+[31m   [31m×[31m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mnullOrUnset SmsMessage.relatedEntityType is { relatedEntityType: null } alone[39m[32m 11[2mms[22m[39m
+[31m     → mongo-filters nullOrUnset("relatedEntityType", "SmsMessage"): no measured PostgreSQL translation for SmsMessage.relatedEntityType. What the import writes where MongoDB never wrote it has to be measured (scripts/m2/measure-isset-fields.mjs) before it is added to utils/mongo-filters.ts.[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mnullOrUnset OutboundMessage.relatedType is { relatedType: null } alone[32m 4[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mnotCancelled is Expense.cancelledAt[32m 4[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22ma DEFAULT false column gets { f: false } alone - no null arm[32m 5[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mfromHoldingDeposit, nullable with no default, gets the null arm[32m 4[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mthe arms for several models at once[32m 5[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: what it refuses[2m > [22ma call that names no model[32m 7[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: what it refuses[2m > [22ma measured field NAME on a model that was not measured[32m 6[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: what it refuses[2m > [22man unknown field, and every name Object.prototype would lend[32m 8[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: what it refuses[2m > [22mnullOrUnset on a column where absent is not NULL[32m 5[2mms[22m[39m
+   [32m✓[39m mongo-filters: the provider is the one the client was built from[2m > [22mloaded for MongoDB, then SUKAAN_DB says postgres: throws, and does not emit { f: null } alone[32m 5[2mms[22m[39m
+   [32m✓[39m mongo-filters: the provider is the one the client was built from[2m > [22mloaded for PostgreSQL, then SUKAAN_DB unset: throws, and does not emit isSet[32m 5[2mms[22m[39m
+   [32m✓[39m mongo-filters: the provider is the one the client was built from[2m > [22mlib/prisma.ts takes the provider from lib/db-provider.ts and no longer reads SUKAAN_DB itself[32m 2[2mms[22m[39m
+   [32m✓[39m mongo-filters: every call site in src is pinned to the model it names[2m > [22mthe set of calls is exactly this, and every one names its model[32m 1[2mms[22m[39m
+   [33m[2m✓[22m[39m mongo-filters: every call site in src is pinned to the model it names[2m > [22mevery optionalFieldNotIn call names its model (hidden-traces.ts passes it to nullOrUnsetArms) [33m 499[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/utils/mongo-filters.test.ts[2m > [22mmongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mnullOrUnset SmsMessage.relatedEntityType is { relatedEntityType: null } alone
+[31m[1mError[22m: mongo-filters nullOrUnset("relatedEntityType", "SmsMessage"): no measured PostgreSQL translation for SmsMessage.relatedEntityType. What the import writes where MongoDB never wrote it has to be measured (scripts/m2/measure-isset-fields.mjs) before it is added to utils/mongo-filters.ts.[39m
+[36m [2m❯[22m measured src/utils/mongo-filters.ts:[2m89:13[22m[39m
+    [90m 87| [39m    [35mconst[39m got [33m=[39m [33mABSENT_BECAME_ON_POSTGRES[39m[33m.[39m[35mget[39m([32m`[39m[36m${[39mm[36m}[39m[32m.[39m[36m${[39mfield[36m}[39m[32m`[39m)[33m;[39m
+    [90m 88| [39m    [35mif[39m (got [33m===[39m undefined) {
+    [90m 89| [39m      [35mthrow[39m [35mnew[39m [33mError[39m(
+    [90m   | [39m            [31m^[39m
+    [90m 90| [39m        `mongo-filters ${helper}("${field}", "${m}"): no measured Post…
+    [90m 91| [39m          "What the import writes where MongoDB never wrote it has to …
+[90m [2m❯[22m Module.nullOrUnset src/utils/mongo-filters.ts:[2m133:9[22m[39m
+[90m [2m❯[22m src/utils/mongo-filters.test.ts:[2m56:16[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m27 passed[39m[22m[90m (28)[39m
+[2m   Start at [22m 07:01:08
+[2m   Duration [22m 2.34s[2m (transform 113ms, setup 43ms, collect 602ms, tests 661ms, environment 0ms, prepare 349ms)[22m
+

@@ -1,0 +1,54 @@
+{
+ "route": "/api/v1/manager/communication",
+ "name": "manager sahra.manager@hamarhomes.test (1 building(s)): manager communication",
+ "left": {
+  "url": "/api/v1/manager/communication",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "today": {
+     "total": 0,
+     "delivered": 0,
+     "failed": 0,
+     "pendingOrSent": 0,
+     "deliveryRatePct": null
+    },
+    "monthToDate": {
+     "total": 0,
+     "delivered": 0,
+     "failed": 0,
+     "pendingOrSent": 0,
+     "deliveryRatePct": null
+    },
+    "recentBatches": [],
+    "recentFailures": []
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/communication",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "today": {
+     "total": 0,
+     "delivered": 0,
+     "failed": 0,
+     "pendingOrSent": 0,
+     "deliveryRatePct": null
+    },
+    "monthToDate": {
+     "total": 0,
+     "delivered": 0,
+     "failed": 0,
+     "pendingOrSent": 0,
+     "deliveryRatePct": null
+    },
+    "recentBatches": [],
+    "recentFailures": []
+   }
+  }
+ }
+}

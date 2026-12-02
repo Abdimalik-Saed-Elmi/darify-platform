@@ -1,0 +1,63 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mC:/dev/m2-msg-wt/apps/api[39m
+
+ [31m❯[39m src/utils/mongo-filters.test.ts [2m([22m[2m26 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 1146[2mms[22m[39m
+   [32m✓[39m mongo-filters on MongoDB: exactly what it returned before, model named or not[2m > [22mSUKAAN_DB=undefined[32m 38[2mms[22m[39m
+   [32m✓[39m mongo-filters on MongoDB: exactly what it returned before, model named or not[2m > [22mSUKAAN_DB=mongo[32m 6[2mms[22m[39m
+   [32m✓[39m mongo-filters on MongoDB: exactly what it returned before, model named or not[2m > [22mSUKAAN_DB=MONGO[32m 7[2mms[22m[39m
+   [32m✓[39m mongo-filters on MongoDB: exactly what it returned before, model named or not[2m > [22mSUKAAN_DB=anything-else[32m 7[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mnullOrUnset Expense.cancelledAt is { cancelledAt: null } alone[32m 6[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mnullOrUnset UtilityCharge.invoiceId is { invoiceId: null } alone[32m 6[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mnullOrUnset InventoryItem.stockOpenedAt is { stockOpenedAt: null } alone[32m 6[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mnullOrUnset SaleProduct.stockOpenedAt is { stockOpenedAt: null } alone[32m 5[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mnullOrUnset Account.bookRef is { bookRef: null } alone[32m 6[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mnullOrUnset LedgerAccount.bookRef is { bookRef: null } alone[32m 6[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mnullOrUnset JournalEntry.bookRef is { bookRef: null } alone[32m 5[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mnullOrUnset JournalLine.bookRef is { bookRef: null } alone[32m 5[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mnullOrUnset User.utilityCompanyId is { utilityCompanyId: null } alone[32m 4[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mnotCancelled is Expense.cancelledAt[32m 4[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22ma DEFAULT false column gets { f: false } alone - no null arm[32m 5[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mfromHoldingDeposit, nullable with no default, gets the null arm[32m 5[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: one measured arm per model.field, and no isSet anywhere[2m > [22mthe arms for several models at once[32m 5[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: what it refuses[2m > [22ma call that names no model[32m 7[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: what it refuses[2m > [22ma measured field NAME on a model that was not measured[32m 6[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: what it refuses[2m > [22man unknown field, and every name Object.prototype would lend[32m 8[2mms[22m[39m
+   [32m✓[39m mongo-filters on PostgreSQL: what it refuses[2m > [22mnullOrUnset on a column where absent is not NULL[32m 5[2mms[22m[39m
+   [32m✓[39m mongo-filters: the provider is the one the client was built from[2m > [22mloaded for MongoDB, then SUKAAN_DB says postgres: throws, and does not emit { f: null } alone[32m 5[2mms[22m[39m
+   [32m✓[39m mongo-filters: the provider is the one the client was built from[2m > [22mloaded for PostgreSQL, then SUKAAN_DB unset: throws, and does not emit isSet[32m 5[2mms[22m[39m
+   [32m✓[39m mongo-filters: the provider is the one the client was built from[2m > [22mlib/prisma.ts takes the provider from lib/db-provider.ts and no longer reads SUKAAN_DB itself[32m 2[2mms[22m[39m
+   [32m✓[39m mongo-filters: every call site in src is pinned to the model it names[2m > [22mthe set of calls is exactly this, and every one names its model[32m 0[2mms[22m[39m
+[31m   [31m×[31m mongo-filters: every call site in src is pinned to the model it names[2m > [22mevery optionalFieldNotIn call names its model (hidden-traces.ts passes it to nullOrUnsetArms)[39m[33m 980[2mms[22m[39m
+[31m     → expected [ …(3) ] to deeply equal [ …(3) ][39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/utils/mongo-filters.test.ts[2m > [22mmongo-filters: every call site in src is pinned to the model it names[2m > [22mevery optionalFieldNotIn call names its model (hidden-traces.ts passes it to nullOrUnsetArms)
+[31m[1mAssertionError[22m: expected [ …(3) ] to deeply equal [ …(3) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "controller/admin/message/OutboundMessageController.ts OutboundMessage.relatedType",[22m
+[2m    "controller/admin/message/OutboundMessageController.ts OutboundMessage.relatedType",[22m
+[32m-   "controller/admin/sms/SmsAdminController.ts SmsMessage.relatedEntityType",[39m
+[31m+   "controller/admin/sms/SmsAdminController.ts OutboundMessage.relatedEntityType",[39m
+[2m  ][22m
+
+[36m [2m❯[22m src/utils/mongo-filters.test.ts:[2m195:26[22m[39m
+    [90m193| [39m      for (const m of text.matchAll(OFN)) sites.push(`${rel} ${m[2]}.$…
+    [90m194| [39m    }
+    [90m195| [39m    [34mexpect[39m(sites[33m.[39m[34msort[39m())[33m.[39m[34mtoEqual[39m(
+    [90m   | [39m                         [31m^[39m
+    [90m196| [39m      [
+    [90m197| [39m        "controller/admin/message/OutboundMessageController.ts Outboun…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m25 passed[39m[22m[90m (26)[39m
+[2m   Start at [22m 06:16:58
+[2m   Duration [22m 3.23s[2m (transform 130ms, setup 232ms, collect 800ms, tests 1.15s, environment 0ms, prepare 330ms)[22m
+

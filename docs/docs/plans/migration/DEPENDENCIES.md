@@ -267,3 +267,23 @@ The 121 remaining read routes at `origin/main` `071a2248`, as seven lane tickets
 ## Ticket 58 (added 1 Dec 2026, from PR #28's merged-tree re-runs)
 
 58 (tied ORDER BY rows are not deterministic) has no blockers. Until it lands, any lane with an (order) class pinned by membersSha can fail on a rebuild through no fault of its own - treat such a failure as ticket 58's subject, not the lane's.
+
+## Tickets 59-60 (added 2 Dec 2026, from BROKEN-81-CAUSES.md)
+
+59 (inline isSet, 19 routes) has no blockers; **54 must not land its reservation-link changes before 59 covers the isSet hiding behind that regex** - the one real cross-edge. 60 (re-run the repaired 44) is blocked by 54 (the AccountingController:299 silent filter drop), 58 (core-manager tie classes) and 59 (the POS/inventory 500s). 60 is pure re-running: the cheapest 44 routes left on the board.
+
+## Ticket 61 (added 2 Dec 2026)
+
+61 (the five ruled routes of ticket 46, under ruling #25a) has no blockers; it is the "46-completion" slot in the owner's 2 Dec work order. Its declared classes need a fresh-context reviewer before landing.
+
+## Ticket 62 (added 2 Dec 2026, from lane 50)
+
+62 (verbatim Json columns keep their bytes) has no blockers; cheapest before cutover, like 57. Lane 50 parked its providerResponse finding on it.
+
+## Ticket 63 (added 2 Dec 2026, from lane 52)
+
+63 (NULL ordering on sorts) has no blockers; its proof deletes lane 52's 119 declared classes. Distinct from 57 (enum order) and 58 (tie instability); one site can suffer all three.
+
+## Ticket 64 (added 2 Dec 2026, from lane 51)
+
+64 (text collation matches Mongo) has no blockers; its proof deletes lane 51's 3 collation classes. Fourth sibling of the ordering family: 57 enums, 58 ties, 63 NULLs, 64 collation.

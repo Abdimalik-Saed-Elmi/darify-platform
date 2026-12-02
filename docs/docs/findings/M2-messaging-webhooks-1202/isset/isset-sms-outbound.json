@@ -1,0 +1,93 @@
+{
+  "note": "COMPUTED by scripts/m2/measure-isset-fields.mjs. Nothing here is read off the migrator's source: each figure is a count of documents and of the rows they became.",
+  "takenAt": "2026-12-02T03:18:33.818Z",
+  "mongo": "mongodb://127.0.0.1:27381/m2_msg_src?directConnection=true",
+  "postgresDatabases": [
+    "m2_messaging_pg"
+  ],
+  "fields": [
+    {
+      "model": "SmsMessage",
+      "field": "relatedEntityType",
+      "need": "null",
+      "via": "hidden-traces.ts optionalFieldNotIn (SmsAdminController listSmsMessages)",
+      "source": {
+        "documents": 3,
+        "set": 1,
+        "ABSENT": 1,
+        "NULL": 1
+      },
+      "postgres": {
+        "m2_messaging_pg": {
+          "rows": 3,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "set -> set": 1,
+            "ABSENT -> NULL": 1,
+            "NULL -> NULL": 1
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "SmsMessage.relatedEntityType",
+      "column": "sms_message.related_entity_type",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": true
+      }
+    },
+    {
+      "model": "OutboundMessage",
+      "field": "relatedType",
+      "need": "null",
+      "via": "hidden-traces.ts optionalFieldNotIn (OutboundMessageController list/get)",
+      "source": {
+        "documents": 3,
+        "set": 1,
+        "ABSENT": 1,
+        "NULL": 1
+      },
+      "postgres": {
+        "m2_messaging_pg": {
+          "rows": 3,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "set -> set": 1,
+            "ABSENT -> NULL": 1,
+            "NULL -> NULL": 1
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "OutboundMessage.relatedType",
+      "column": "outbound_message.related_type",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": true
+      }
+    }
+  ],
+  "verdict": "CLEAN",
+  "exitCode": 0,
+  "counts": {
+    "clean": 2,
+    "stop": 0,
+    "cannotAnswer": 0
+  }
+}

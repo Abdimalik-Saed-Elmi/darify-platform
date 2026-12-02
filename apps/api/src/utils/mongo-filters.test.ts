@@ -48,6 +48,9 @@ describe("mongo-filters on PostgreSQL: one measured arm per model.field, and no 
     ["User", "utilityCompanyId"],
     // M2 m2-global-platform (ticket 49): alarm-feed.service.ts platform alarms; measured CLEAN (isset-auditlog-company-id.json).
     ["AuditLog", "companyId"],
+    // M2 m2-messaging-webhooks (ticket 50): hidden-traces.ts optionalFieldNotIn on the SMS / outbound logs.
+    ["SmsMessage", "relatedEntityType"],
+    ["OutboundMessage", "relatedType"],
   ];
   for (const [model, field] of NULL_COLUMNS) {
     it(`nullOrUnset ${model}.${field} is { ${field}: null } alone`, async () => {
@@ -178,8 +181,32 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
         'services/stock/stock.service.ts nullOrUnsetArms("stockOpenedAt", ["InventoryItem", "SaleProduct"])',
         'services/utility/utility-charge.service.ts notTrue("isUtilityOnly", "Invoice")',
         'services/utility/utility-charge.service.ts nullOrUnset("invoiceId", "UtilityCharge")',
+        // M2 m2-messaging-webhooks (ticket 50): a pass-through; its callers are pinned below.
+        "areas/platform/access/hidden-traces.ts nullOrUnsetArms(field, model)",
       ].sort(),
     );
-    expect(found.length).toBe(32);
+    // 29 before the 2 Dec lanes; +3 alarm-feed (ticket 49) +1 hidden-traces pass-through (ticket 50).
+    expect(found.length).toBe(33);
+  });
+
+  it("every optionalFieldNotIn call names its model (hidden-traces.ts passes it to nullOrUnsetArms)", () => {
+    const OFN = /\boptionalFieldNotIn<[^>]*>\(\s*"([^"]+)"\s*,\s*[^,()]+,\s*"([^"]+)"\s*\)/g;
+    const sites: string[] = [];
+    let any = 0;
+    for (const file of walk(SRC)) {
+      const rel = path.relative(SRC, file).split(path.sep).join("/");
+      const text = fs.readFileSync(file, "utf8");
+      // every CALL (a call is typed with its Prisma where-input; the definition is `<W>`)
+      any += (text.match(/\boptionalFieldNotIn<Prisma\./g) || []).length;
+      for (const m of text.matchAll(OFN)) sites.push(`${rel} ${m[2]}.${m[1]}`);
+    }
+    expect(sites.sort()).toEqual(
+      [
+        "controller/admin/message/OutboundMessageController.ts OutboundMessage.relatedType",
+        "controller/admin/message/OutboundMessageController.ts OutboundMessage.relatedType",
+        "controller/admin/sms/SmsAdminController.ts SmsMessage.relatedEntityType",
+      ].sort(),
+    );
+    expect(any).toBe(sites.length);
   });
 });

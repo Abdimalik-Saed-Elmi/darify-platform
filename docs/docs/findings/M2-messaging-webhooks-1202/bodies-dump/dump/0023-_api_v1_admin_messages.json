@@ -1,0 +1,32 @@
+{
+ "route": "/api/v1/admin/messages",
+ "name": "admin ahmed@gmail.com: outbound messages page 2 limit 1",
+ "left": {
+  "url": "/api/v1/admin/messages?page=2&limit=1",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [],
+   "pagination": {
+    "page": 2,
+    "limit": 1,
+    "total": 1,
+    "totalPages": 1
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/messages?page=2&limit=1",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [],
+   "pagination": {
+    "page": 2,
+    "limit": 1,
+    "total": 1,
+    "totalPages": 1
+   }
+  }
+ }
+}

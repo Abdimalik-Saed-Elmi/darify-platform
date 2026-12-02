@@ -1,0 +1,34 @@
+{
+ "route": "/api/v1/admin/sms/recipients",
+ "name": "admin ahmed@gmail.com: sms recipients limit 1",
+ "left": {
+  "url": "/api/v1/admin/sms/recipients?limit=1",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [
+    {
+     "id": "6afd5935cb73743928a01dea",
+     "name": "Abdikarim Yusuf Hersi",
+     "email": "abdikarim.owner@hamarhomes.test",
+     "role": "PROPERTY_OWNER"
+    }
+   ]
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/sms/recipients?limit=1",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [
+    {
+     "id": "clyfw9jaag5sixx565s88ab6d",
+     "name": "Abdikarim Yusuf Hersi",
+     "email": "abdikarim.owner@hamarhomes.test",
+     "role": "PROPERTY_OWNER"
+    }
+   ]
+  }
+ }
+}

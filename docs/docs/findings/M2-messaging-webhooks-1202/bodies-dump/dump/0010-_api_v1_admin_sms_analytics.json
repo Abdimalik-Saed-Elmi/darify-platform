@@ -1,0 +1,124 @@
+{
+ "route": "/api/v1/admin/sms/analytics",
+ "name": "admin ahmed@gmail.com: sms analytics days=7",
+ "left": {
+  "url": "/api/v1/admin/sms/analytics?days=7",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rangeDays": 7,
+    "total": 0,
+    "delivered": 0,
+    "failed": 0,
+    "pendingOrSent": 0,
+    "deliveryRatePct": null,
+    "timeline": [
+     {
+      "date": "2026-11-25",
+      "total": 0,
+      "delivered": 0,
+      "failed": 0
+     },
+     {
+      "date": "2026-11-26",
+      "total": 0,
+      "delivered": 0,
+      "failed": 0
+     },
+     {
+      "date": "2026-11-27",
+      "total": 0,
+      "delivered": 0,
+      "failed": 0
+     },
+     {
+      "date": "2026-11-28",
+      "total": 0,
+      "delivered": 0,
+      "failed": 0
+     },
+     {
+      "date": "2026-11-29",
+      "total": 0,
+      "delivered": 0,
+      "failed": 0
+     },
+     {
+      "date": "2026-11-30",
+      "total": 0,
+      "delivered": 0,
+      "failed": 0
+     },
+     {
+      "date": "2026-12-01",
+      "total": 0,
+      "delivered": 0,
+      "failed": 0
+     }
+    ],
+    "recentBatches": []
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/sms/analytics?days=7",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rangeDays": 7,
+    "total": 0,
+    "delivered": 0,
+    "failed": 0,
+    "pendingOrSent": 0,
+    "deliveryRatePct": null,
+    "timeline": [
+     {
+      "date": "2026-11-25",
+      "total": 0,
+      "delivered": 0,
+      "failed": 0
+     },
+     {
+      "date": "2026-11-26",
+      "total": 0,
+      "delivered": 0,
+      "failed": 0
+     },
+     {
+      "date": "2026-11-27",
+      "total": 0,
+      "delivered": 0,
+      "failed": 0
+     },
+     {
+      "date": "2026-11-28",
+      "total": 0,
+      "delivered": 0,
+      "failed": 0
+     },
+     {
+      "date": "2026-11-29",
+      "total": 0,
+      "delivered": 0,
+      "failed": 0
+     },
+     {
+      "date": "2026-11-30",
+      "total": 0,
+      "delivered": 0,
+      "failed": 0
+     },
+     {
+      "date": "2026-12-01",
+      "total": 0,
+      "delivered": 0,
+      "failed": 0
+     }
+    ],
+    "recentBatches": []
+   }
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "route": "/api/v1/webhooks/waafipay/callback",
+ "name": "gateway: WaafiPay callback without token",
+ "left": {
+  "url": "/api/v1/webhooks/waafipay/callback",
+  "status": 403,
+  "body": {
+   "(unparseable body)": "forbidden"
+  }
+ },
+ "right": {
+  "url": "/api/v1/webhooks/waafipay/callback",
+  "status": 403,
+  "body": {
+   "(unparseable body)": "forbidden"
+  }
+ }
+}

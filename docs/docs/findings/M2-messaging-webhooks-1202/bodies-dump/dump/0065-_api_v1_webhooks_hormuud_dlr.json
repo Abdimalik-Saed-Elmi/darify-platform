@@ -1,0 +1,18 @@
+{
+ "route": "/api/v1/webhooks/hormuud/dlr",
+ "name": "gateway: DLR without token",
+ "left": {
+  "url": "/api/v1/webhooks/hormuud/dlr",
+  "status": 400,
+  "body": {
+   "(unparseable body)": "missing token"
+  }
+ },
+ "right": {
+  "url": "/api/v1/webhooks/hormuud/dlr",
+  "status": 400,
+  "body": {
+   "(unparseable body)": "missing token"
+  }
+ }
+}

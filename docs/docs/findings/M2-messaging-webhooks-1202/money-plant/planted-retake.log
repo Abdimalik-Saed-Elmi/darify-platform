@@ -1,0 +1,4 @@
+money tables: FAIL - 19 models, 1861 numeric values compared exactly, 1 different (1 undeclared), 0 row(s) unpaired, 0 stale declaration(s)
+compare-money-tables.mjs exit 1
+RETAKE-MESSAGING-WEBHOOKS-FAIL: a money-table value differs (exit 1); see /c/dev/m2-msg-out/mtplant/money-tables.json
+PLANTED EXIT=1
