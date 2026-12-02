@@ -1,0 +1,34 @@
+{
+ "route": "/api/v1/manager/sms/recipients",
+ "name": "manager hassan.manager@hamarhomes.test (2 building(s)): sms recipients search=Abdi",
+ "left": {
+  "url": "/api/v1/manager/sms/recipients?search=Abdi",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [
+    {
+     "id": "6afd593acb73743928a01f58",
+     "name": "Hodan Abdi Farah",
+     "email": "hodan.tenant@hamarhomes.test",
+     "role": "TENANT"
+    }
+   ]
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/sms/recipients?search=Abdi",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [
+    {
+     "id": "chyowjiwpynjh2bx5yocr25s7",
+     "name": "Hodan Abdi Farah",
+     "email": "hodan.tenant@hamarhomes.test",
+     "role": "TENANT"
+    }
+   ]
+  }
+ }
+}

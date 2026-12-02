@@ -1,0 +1,30 @@
+{
+ "route": "/api/v1/manager/sms/batches",
+ "name": "manager hassan.manager@hamarhomes.test (2 building(s)): sms batches page 2 limit 1",
+ "left": {
+  "url": "/api/v1/manager/sms/batches?page=2&limit=1",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [],
+   "pagination": {
+    "page": 2,
+    "limit": 1,
+    "total": 0
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/sms/batches?page=2&limit=1",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [],
+   "pagination": {
+    "page": 2,
+    "limit": 1,
+    "total": 0
+   }
+  }
+ }
+}

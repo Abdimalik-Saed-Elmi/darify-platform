@@ -1,0 +1,30 @@
+{
+ "route": "/api/v1/admin/sms/messages",
+ "name": "manager hassan.manager@hamarhomes.test (2 building(s)): admin sms log as MANAGER",
+ "left": {
+  "url": "/api/v1/admin/sms/messages",
+  "status": 403,
+  "body": {
+   "success": false,
+   "error": "Access denied. Insufficient permissions.",
+   "code": "INSUFFICIENT_PERMISSIONS",
+   "required": [
+    "ADMIN"
+   ],
+   "current": "MANAGER"
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/sms/messages",
+  "status": 403,
+  "body": {
+   "success": false,
+   "error": "Access denied. Insufficient permissions.",
+   "code": "INSUFFICIENT_PERMISSIONS",
+   "required": [
+    "ADMIN"
+   ],
+   "current": "MANAGER"
+  }
+ }
+}

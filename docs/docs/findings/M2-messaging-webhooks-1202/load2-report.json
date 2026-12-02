@@ -1,0 +1,97 @@
+{
+  "source": {
+    "mongoUrl": "mongodb://127.0.0.1:27381/m2_msg_src?replicaSet=m2msg",
+    "database": "m2_msg_src",
+    "takenAt": "2026-12-02T03:21:33.398Z"
+  },
+  "mongoSide": {
+    "database": "m2_msg_mongo",
+    "counts": {
+      "Company": 1,
+      "User": 14,
+      "Person": 8,
+      "UnitType": 4,
+      "Building": 4,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Entitlement": 3,
+      "UserModuleAccess": 0,
+      "PlatformIntegrationSettings": 1,
+      "CompanySmsSettings": 1,
+      "CompanyWaafiPaySettings": 0,
+      "SmsBatch": 0,
+      "SmsMessage": 1,
+      "OutboundMessage": 1
+    }
+  },
+  "postgresSide": {
+    "database": "m2_messaging_pg",
+    "counts": {
+      "Company": 1,
+      "User": 14,
+      "Person": 8,
+      "UnitType": 4,
+      "Building": 4,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Entitlement": 3,
+      "UserModuleAccess": 0,
+      "PlatformIntegrationSettings": 1,
+      "CompanySmsSettings": 1,
+      "CompanyWaafiPaySettings": 0,
+      "SmsBatch": 0,
+      "SmsMessage": 1,
+      "OutboundMessage": 1
+    }
+  },
+  "nulledForeignKeys": [
+    {
+      "model": "Building",
+      "field": "addressId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    },
+    {
+      "model": "Building",
+      "field": "propertyId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    },
+    {
+      "model": "Company",
+      "field": "currentMembershipId",
+      "targetModel": "CompanyMembership",
+      "rows": 1
+    },
+    {
+      "model": "Company",
+      "field": "currentPlanId",
+      "targetModel": "SubscriptionPlan",
+      "rows": 1
+    },
+    {
+      "model": "Unit",
+      "field": "propertyId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 6
+    }
+  ],
+  "idMapSha256": "2da1a5e3790eaf4bff32b85f20c33ee42053aa90ce460f1603014678eca902b1",
+  "idMapRows": 584,
+  "embeddedIds": [],
+  "polymorphicIds": [
+    {
+      "column": "OutboundMessage.relatedId",
+      "translated": 0,
+      "carriedUnchanged": 1
+    }
+  ]
+}

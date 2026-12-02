@@ -1,0 +1,204 @@
+{
+  "takenAt": "2026-12-02T04:00:25.649Z",
+  "epsilon": false,
+  "models": [
+    {
+      "model": "Company",
+      "numericColumns": [
+        "maxBuildings"
+      ],
+      "mongoRows": 1,
+      "postgresRows": 1,
+      "valuesCompared": 1
+    },
+    {
+      "model": "User",
+      "numericColumns": [],
+      "mongoRows": 14,
+      "postgresRows": 14,
+      "valuesCompared": 0
+    },
+    {
+      "model": "Person",
+      "numericColumns": [],
+      "mongoRows": 8,
+      "postgresRows": 8,
+      "valuesCompared": 0
+    },
+    {
+      "model": "UnitType",
+      "numericColumns": [
+        "rooms",
+        "bathrooms",
+        "laundryRooms",
+        "kitchens",
+        "unitSizeSm",
+        "serviceChargeRate"
+      ],
+      "mongoRows": 4,
+      "postgresRows": 4,
+      "valuesCompared": 24
+    },
+    {
+      "model": "Building",
+      "numericColumns": [
+        "floors",
+        "totalUnits",
+        "yearBuilt",
+        "yearRenovated",
+        "parkingSpaces"
+      ],
+      "mongoRows": 4,
+      "postgresRows": 4,
+      "valuesCompared": 20
+    },
+    {
+      "model": "Unit",
+      "numericColumns": [
+        "floorNumber",
+        "sizeSqm",
+        "sizeSqft",
+        "rooms",
+        "bathrooms",
+        "laundryRooms",
+        "kitchens",
+        "monthlyRent",
+        "dailyRent",
+        "weeklyRent",
+        "biAnnualRent",
+        "annualRent",
+        "serviceChargeOverride"
+      ],
+      "mongoRows": 48,
+      "postgresRows": 48,
+      "valuesCompared": 624
+    },
+    {
+      "model": "StaffAssignment",
+      "numericColumns": [],
+      "mongoRows": 3,
+      "postgresRows": 3,
+      "valuesCompared": 0
+    },
+    {
+      "model": "Tenant",
+      "numericColumns": [],
+      "mongoRows": 32,
+      "postgresRows": 32,
+      "valuesCompared": 0
+    },
+    {
+      "model": "Lease",
+      "numericColumns": [
+        "rentAmount",
+        "billingPeriodMonths",
+        "billingDay",
+        "securityDeposit",
+        "leasePeriodMonths",
+        "numberOfMonths",
+        "discountAmount",
+        "depositDeductionCleaning",
+        "depositDeductionDamages",
+        "depositDeductionUnpaidRent",
+        "depositDeductionOther",
+        "refundAmount"
+      ],
+      "mongoRows": 33,
+      "postgresRows": 33,
+      "valuesCompared": 396
+    },
+    {
+      "model": "LeaseTenant",
+      "numericColumns": [],
+      "mongoRows": 33,
+      "postgresRows": 33,
+      "valuesCompared": 0
+    },
+    {
+      "model": "RentSchedule",
+      "numericColumns": [
+        "expectedAmount",
+        "paidAmount"
+      ],
+      "mongoRows": 397,
+      "postgresRows": 397,
+      "valuesCompared": 794
+    },
+    {
+      "model": "Entitlement",
+      "numericColumns": [],
+      "mongoRows": 3,
+      "postgresRows": 3,
+      "valuesCompared": 0
+    },
+    {
+      "model": "UserModuleAccess",
+      "numericColumns": [],
+      "mongoRows": 0,
+      "postgresRows": 0,
+      "valuesCompared": 0
+    },
+    {
+      "model": "PlatformIntegrationSettings",
+      "numericColumns": [
+        "smtpPort",
+        "expiringSoonDays"
+      ],
+      "mongoRows": 1,
+      "postgresRows": 1,
+      "valuesCompared": 2
+    },
+    {
+      "model": "CompanySmsSettings",
+      "numericColumns": [],
+      "mongoRows": 1,
+      "postgresRows": 1,
+      "valuesCompared": 0
+    },
+    {
+      "model": "CompanyWaafiPaySettings",
+      "numericColumns": [],
+      "mongoRows": 0,
+      "postgresRows": 0,
+      "valuesCompared": 0
+    },
+    {
+      "model": "SmsBatch",
+      "numericColumns": [
+        "recipientCount"
+      ],
+      "mongoRows": 0,
+      "postgresRows": 0,
+      "valuesCompared": 0
+    },
+    {
+      "model": "SmsMessage",
+      "numericColumns": [],
+      "mongoRows": 1,
+      "postgresRows": 1,
+      "valuesCompared": 0
+    },
+    {
+      "model": "OutboundMessage",
+      "numericColumns": [],
+      "mongoRows": 1,
+      "postgresRows": 1,
+      "valuesCompared": 0
+    }
+  ],
+  "mismatches": [
+    {
+      "model": "RentSchedule",
+      "mongoId": "6afd593acb73743928a01f5c",
+      "field": "paidAmount",
+      "mongo": "350",
+      "postgres": "350.01",
+      "applicationReadsOnMongo": "350",
+      "declared": false
+    }
+  ],
+  "unpaired": [],
+  "staleDeclarations": [],
+  "verdict": "FAIL",
+  "valuesCompared": 1861
+}

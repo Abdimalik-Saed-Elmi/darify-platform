@@ -82,7 +82,7 @@ export const listOutboundMessages = async (req: Request, res: Response) => {
     const where: Prisma.OutboundMessageWhereInput = {
       companyId,
       // ----- brief 9 SW -----
-      ...(hiddenRelated.length ? { AND: [optionalFieldNotIn<Prisma.OutboundMessageWhereInput>("relatedType", hiddenRelated)] } : {}),
+      ...(hiddenRelated.length ? { AND: [optionalFieldNotIn<Prisma.OutboundMessageWhereInput>("relatedType", hiddenRelated, "OutboundMessage")] } : {}),
       // ----- end brief 9 SW -----
       ...(channel ? { channel } : {}),
       ...(status ? { status } : {}),
@@ -147,7 +147,7 @@ export const getOutboundMessage = async (req: Request, res: Response) => {
     const hiddenRelated = await hiddenSmsRelatedEntityTypes(companyId);
     // ----- end brief 9 SW -----
     const row = await prisma.outboundMessage.findFirst({
-      where: { id: parsed.data.id, companyId, ...(hiddenRelated.length ? { AND: [optionalFieldNotIn<Prisma.OutboundMessageWhereInput>("relatedType", hiddenRelated)] } : {}) },
+      where: { id: parsed.data.id, companyId, ...(hiddenRelated.length ? { AND: [optionalFieldNotIn<Prisma.OutboundMessageWhereInput>("relatedType", hiddenRelated, "OutboundMessage")] } : {}) },
       ...messageInclude,
     });
 

@@ -1,0 +1,8 @@
+6b02f29a616ad62493fb7851|DEMO-PLANT
+UPDATE 1
+6b02f29a616ad62493fb7851|DEMO-PLANT
+14c14
+< sms_message|1|1|6ed1e103d594d9579122d41da37c383e35c984d809c781d76f493d0823fa4f24
+---
+> sms_message|1|1|f748d137d6325198d155c7b768c1da024b6e2e3e68ef3d321d9a438992d2d5ae
+diff measure-run2.txt measure-planted.txt exit=1 (only sms_message may move)

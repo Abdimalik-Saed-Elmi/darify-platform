@@ -1,0 +1,20 @@
+{
+ "route": "/api/v1/admin/messages/:id",
+ "name": "admin ahmed@gmail.com: outbound message that does not exist",
+ "left": {
+  "url": "/api/v1/admin/messages/000000000000000000000000",
+  "status": 404,
+  "body": {
+   "success": false,
+   "error": "Message not found"
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/messages/000000000000000000000000",
+  "status": 404,
+  "body": {
+   "success": false,
+   "error": "Message not found"
+  }
+ }
+}

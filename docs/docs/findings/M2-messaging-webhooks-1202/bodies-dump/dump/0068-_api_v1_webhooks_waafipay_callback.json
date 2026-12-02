@@ -1,0 +1,18 @@
+{
+ "route": "/api/v1/webhooks/waafipay/callback",
+ "name": "gateway: WaafiPay callback with a token no settings row holds",
+ "left": {
+  "url": "/api/v1/webhooks/waafipay/callback?token=not-a-webhook-token-of-any-row&referenceId=no-such-reference",
+  "status": 403,
+  "body": {
+   "(unparseable body)": "forbidden"
+  }
+ },
+ "right": {
+  "url": "/api/v1/webhooks/waafipay/callback?token=not-a-webhook-token-of-any-row&referenceId=no-such-reference",
+  "status": 403,
+  "body": {
+   "(unparseable body)": "forbidden"
+  }
+ }
+}

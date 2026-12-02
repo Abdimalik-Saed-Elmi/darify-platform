@@ -1,0 +1,36 @@
+left  (MongoDB side):    http://127.0.0.1:4781  provider=mongodb database=m2_msg_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4782  provider=postgresql database=m2_messaging_pg server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 27 registrations on each side, 19 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 User=14 Person=8 UnitType=4 Building=4 Unit=48 StaffAssignment=3 Tenant=32 Lease=33 LeaseTenant=33 RentSchedule=397 Entitlement=3 UserModuleAccess=0 PlatformIntegrationSettings=1 CompanySmsSettings=1 CompanyWaafiPaySettings=0 SmsBatch=0 SmsMessage=1 OutboundMessage=1 (equal on both sides)
+
+lane: m2-messaging-webhooks, 70 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 19
+  read routes a request plan reached:              19
+  (reached by more than one plan, reported not hidden) /api/v1/admin/communication/monitor (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/messages (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/messages/:id (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/sms/analytics (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/sms/batches (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/sms/messages (8 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/sms/recipients (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/global/notifications/messages (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/communication (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/sms/analytics (8 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/sms/batches (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/sms/messages (12 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/sms/recipients (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/webhooks/hormuud/dlr (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/webhooks/waafipay/callback (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/webhooks/waafipay/platform (2 plans)
+
+70 comparisons, 0 difference(s), reported by name and content:
+
+
+expected to differ: 0, from C:\dev\m2-msg-wt\apps\api\scripts\m2\expected-differences-messaging-webhooks.json
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: PASS (0 difference(s), every one declared by name AND content)
+exit code: 0  (the report's verdict field says PASS; the two channels agree by construction and the gate asserts it)

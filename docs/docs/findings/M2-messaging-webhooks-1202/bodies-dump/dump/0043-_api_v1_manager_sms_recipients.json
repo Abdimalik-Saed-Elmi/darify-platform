@@ -1,0 +1,34 @@
+{
+ "route": "/api/v1/manager/sms/recipients",
+ "name": "manager hassan.manager@hamarhomes.test (2 building(s)): sms recipients limit 1",
+ "left": {
+  "url": "/api/v1/manager/sms/recipients?limit=1",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [
+    {
+     "id": "6afd593acb73743928a01f7a",
+     "name": "Asha Ahmed Jama",
+     "email": "asha.tenant@hamarhomes.test",
+     "role": "TENANT"
+    }
+   ]
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/sms/recipients?limit=1",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [
+    {
+     "id": "ccea4lrezinxkks07pftdm780",
+     "name": "Asha Ahmed Jama",
+     "email": "asha.tenant@hamarhomes.test",
+     "role": "TENANT"
+    }
+   ]
+  }
+ }
+}

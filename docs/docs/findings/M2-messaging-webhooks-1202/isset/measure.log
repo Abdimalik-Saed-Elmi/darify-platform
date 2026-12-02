@@ -1,0 +1,2 @@
+CLEAN         SmsMessage.relatedEntityType (null)  source={"documents":3,"set":1,"ABSENT":1,"NULL":1}  m2_messaging_pg={"set -> set":1,"ABSENT -> NULL":1,"NULL -> NULL":1}  
+CLEAN         OutboundMessage.relatedType (null)  source={"documents":3,"set":1,"ABSENT":1,"NULL":1}  m2_messaging_pg={"set -> set":1,"ABSENT -> NULL":1,"NULL -> NULL":1}  

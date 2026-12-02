@@ -1,0 +1,20 @@
+{
+ "route": "/api/v1/webhooks/waafipay/platform",
+ "name": "gateway: platform callback with a token",
+ "left": {
+  "url": "/api/v1/webhooks/waafipay/platform?token=not-a-webhook-token-of-any-row",
+  "status": 401,
+  "body": {
+   "success": false,
+   "error": "Invalid webhook token"
+  }
+ },
+ "right": {
+  "url": "/api/v1/webhooks/waafipay/platform?token=not-a-webhook-token-of-any-row",
+  "status": 401,
+  "body": {
+   "success": false,
+   "error": "Invalid webhook token"
+  }
+ }
+}

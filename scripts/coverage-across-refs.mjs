@@ -40,6 +40,13 @@ export const requestStatusesAgree = (status) =>
 export const countsAsOwnerRuled = (route, { inPass, isServing, isRuled }) =>
   isRuled && inPass && !isServing;
 
+// A held route (scripts/held-routes.json) carries a DECLARED deterministic sort-semantics
+// difference (enum order / NULL placement / collation - tickets 57/63/64): declared breakage
+// of "preserve Mongo's behaviour", excluded from COVERED until the fix ticket's re-run
+// deletes the classes. Tie classes (ticket 58) are never held.
+export const countsAsCovered = (route, { isServing, isRuledCounted, isHeld }) =>
+  (isServing || isRuledCounted) && !isHeld;
+
 if (process.argv.includes("--self-test")) {
   const cases = [
     [[200, 200], true],
@@ -68,7 +75,20 @@ if (process.argv.includes("--self-test")) {
       process.exit(1);
     }
   }
-  console.log("self-test PASS (" + (cases.length + ruledCases.length) + " cases)");
+  const heldCases = [
+    [{ isServing: true,  isRuledCounted: false, isHeld: false }, true],  // clean route counts
+    [{ isServing: true,  isRuledCounted: false, isHeld: true  }, false], // held: declared sort-semantics breakage
+    [{ isServing: false, isRuledCounted: true,  isHeld: false }, true],  // owner-ruled counts
+    [{ isServing: false, isRuledCounted: true,  isHeld: true  }, false], // held beats ruled
+    [{ isServing: false, isRuledCounted: false, isHeld: false }, false], // neither: never
+  ];
+  for (const [input, want] of heldCases) {
+    if (countsAsCovered("r", input) !== want) {
+      console.error("SELF-TEST FAIL (held):", JSON.stringify(input), "want", want);
+      process.exit(1);
+    }
+  }
+  console.log("self-test PASS (" + (cases.length + ruledCases.length + heldCases.length) + " cases)");
   process.exit(0);
 }
 
@@ -149,11 +169,24 @@ try {
 const ruledCounted = [...ruled].filter((r) =>
   countsAsOwnerRuled(r, { inPass: passOnly.has(r), isServing: serving.has(r), isRuled: true }));
 
+// Held routes: declared deterministic sort-semantics breakage (tickets 57/63/64).
+let held = new Set();
+try {
+  const { readFileSync } = await import("node:fs");
+  const file = JSON.parse(readFileSync(new URL("./held-routes.json", import.meta.url), "utf8"));
+  held = new Set((file.holds ?? []).map((h) => h.route));
+} catch { /* no holds file: nothing is held */ }
+const ruledSet = new Set(ruledCounted);
+const coveredRoutes = [...new Set([...serving, ...ruledSet])].filter((r) =>
+  countsAsCovered(r, { isServing: serving.has(r), isRuledCounted: ruledSet.has(r), isHeld: held.has(r) }));
+const heldOut = [...held].filter((r) => serving.has(r) || ruledSet.has(r));
+
 console.log("\nDISTINCT routes in any committed report:      ", all.size);
 console.log("DISTINCT routes in a committed PASS report:   ", passOnly.size, " (report-level; overcounts declared breakage)");
 console.log("DISTINCT routes ANSWERING IDENTICALLY:        ", serving.size, " (statuses agree, and no 5xx, in some PASS report)");
 console.log("  agreed only on a 5xx (excluded):            ", identical.size - serving.size, " (faithfully broken - each needs an owner ruling, like PR #16)");
 console.log("owner-ruled differences counted:              ", ruledCounted.length, " of", ruled.size, "ruled (scripts/owner-ruled-differences.json; counts only with a committed PASS report)");
-console.log("COVERED (identical + owner-ruled):            ", serving.size + ruledCounted.length, " <- the coverage number");
+console.log("held on fix tickets (excluded):               ", heldOut.length, " of", held.size, "listed (scripts/held-routes.json; declared enum/NULL/collation semantics - tickets 57/63/64)");
+console.log("COVERED (identical + owner-ruled - held):     ", coveredRoutes.length, " <- the coverage number");
 console.log("counted by report-level PASS but never status-clean:", passOnly.size - identical.size);
 console.log("sum of per-lane PASS counts (double-counted): ", rows.reduce((a, r) => a + r.pass, 0));
