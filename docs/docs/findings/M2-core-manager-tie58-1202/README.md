@@ -63,3 +63,10 @@ The two uom id rules were DERIVED (`buildA-measure/derived-rules.txt`, model set
 ## Resources
 
 mongod 27431/27432 (replsets m2tie58a/b), dbpaths set aside as `C:/dev/m2-tie58{a,b}-mongo.set-aside-ticket58-1202`, PostgreSQL `m2_tie58a_pg`/`m2_tie58b_pg`, harness 4931-4934. Auth-audit: 27433, `m2_tie58aud_pg`, 4935/4936. The drivers take these through new env overrides; unset, they use exactly the resources they always did.
+
+## Not covered, recorded (from the review of PR #43)
+
+- **`groupBy` is a shape this sweep does NOT cover.** apps/api/src has 33 `.groupBy(` call sites (grep at 874bbdcd, tests excluded). A Prisma `groupBy` without `orderBy` returns its groups in no specified order, and some push them straight into a response, e.g. occupancy.service.ts:150. They are not in A-D: A only sees an `orderBy`, D1 only `findMany`. That shape is a ticket-60 amendment on main, written by the coordinator.
+- **`ownerships[0]` pre-fill consumer:** apps/web/app/dashboard/building_manager/owners/[id]/edit/page.tsx:175 reads `owner.ownerships?.[0]?.unit?.buildingId` as the edit dialog's default building. Those ownerships are the `startDate desc` list whose tied rows ticket 58 now compares as a SET. So position 0 within a tie is still product-nondeterministic on PostgreSQL: the same class as `buildingIds[0]`, with the impact limited to a dialog pre-fill. Recorded, not fixed.
+- **The exact-createdAt tie in resolveStaffBuildingIdsForUser:** `id asc` makes the order total but cannot reproduce MongoDB when two rows share a millisecond (ObjectId order vs derived-id order). The fixture has none. Whether production does is owner issue #44.
+- **The sweep's seen-for-real FAIL:** the run that reported staffAssignmentListSelect MISSING (exit 1) printed to the terminal only, and its output was not saved, so it is GONE. What survives is that the `fixedBy` arm is checked in both directions by committed reports (`sweep-at-8f8a8b50.json`: found; `sweep-at-head-with-fix.json`: absent).

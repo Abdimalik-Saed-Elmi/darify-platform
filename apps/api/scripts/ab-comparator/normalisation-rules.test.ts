@@ -59,6 +59,18 @@ describe("tiedOrder (ticket 58)", () => {
     expect(canon(mongo).tiedGroups).toBe(0);
   });
 
+  it("a ONE-SIDED tie (PostgreSQL ties, MongoDB distinct) is REPORTED, never set-compared", () => {
+    const mongo = [own("A", "2025-02-01"), own("B", "2025-01-01")];
+    const pg = [own("A", "2025-01-01"), own("B", "2025-01-01")];
+    expect(canon(mongo)).toMatchObject({ order: ["A", "B"], tiedGroups: 0 });
+    expect(canon(pg)).toMatchObject({ order: ["{A|B}"], tiedGroups: 1 });
+    expect(canon(mongo).order).not.toEqual(canon(pg).order);
+    // the mirror: MongoDB ties, PostgreSQL distinct, in the order that would match if ties were ignored
+    const mongoTied = [own("A", "2025-01-01"), own("B", "2025-01-01")];
+    const pgDistinct = [own("A", "2025-02-01"), own("B", "2025-01-01")];
+    expect(canon(mongoTied).order).not.toEqual(canon(pgDistinct).order);
+  });
+
   it("keys SORTED differently (a NULL first on one side - ticket 63) still differ", () => {
     const mongo = [own("N", null), own("A", "2025-01-01"), own("B", "2025-01-01")];
     const pg = [own("A", "2025-01-01"), own("B", "2025-01-01"), own("N", null)];

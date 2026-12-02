@@ -1,0 +1,7 @@
+THE CONTROL'S ONE EDITED FILE: apps/api/scripts/ab-comparator/rules-core-manager.ts (the only file the control changed; run by hand on 2 Dec, before commit 874bbdcd)
+before the control  (git hash-object, recorded to the session scratchpad before the edit): 40cb76235883e0d4a1d7092e7abe272624e58146
+control variant     (recomputed now: 874bbdcd's blob through the control's own sed, tiesBy left: 0): 90f0d7e8221307985d258ab9d4cf25be61c1b455
+after the restore   (git hash-object, compared equal to 'before' at the time - 'rules restored, hash matches'): 40cb76235883e0d4a1d7092e7abe272624e58146
+committed           (git rev-parse 874bbdcd:apps/api/scripts/ab-comparator/rules-core-manager.ts): 40cb76235883e0d4a1d7092e7abe272624e58146
+the control's sed: s/reportOrder: true, tiesBy: \["startDate"\], /reportOrder: true, /
+LIMIT: the four PASS runs and the control were taken on the uncommitted working tree (10:33-10:39Z) before 874bbdcd (10:49Z); the only file-level trail recorded at run time is this one. The re-take FROM a commit is ../buildC-at-head/.

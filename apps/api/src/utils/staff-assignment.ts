@@ -13,7 +13,11 @@ import prisma from "@/lib/prisma";
  * copy). PostgreSQL broke the tie by physical row layout and was NOT stable within one database - 55 vs
  * 5 in 60 reads on a fresh core-manager build - so a manager's default building could change between two
  * logins. `createdAt` ascending is MongoDB's observed order on the fixture and is carried value-for-value
- * by the migration, so both sides answer it; `id` breaks an exact `createdAt` tie so the order is total.
+ * by the migration, so both sides answer it wherever createdAt differs. `id` only makes the order TOTAL;
+ * it does NOT reproduce MongoDB when two rows share a createdAt millisecond: MongoDB's `id` is the
+ * ObjectId (insertion order), PostgreSQL's is a derived/cuid id whose order is unrelated, so in that exact
+ * tie the two sides can name different default buildings - deterministically now, but not alike. The
+ * fixture has no such tie; whether production does is owner issue #44.
  * Measured: docs/docs/findings/M2-core-manager-tie58-1202/buildingids-order/.
  */
 export async function resolveStaffBuildingIdsForUser(
