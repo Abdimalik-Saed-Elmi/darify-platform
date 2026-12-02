@@ -1,0 +1,39 @@
+{
+  "note": "COMPUTED by scripts/m2/probe-inline-isset-boot.cjs. 'no base unit' = null or absent (Mongo) / NULL (PostgreSQL).",
+  "company": {
+    "mongo": "6afd5935cb73743928a01de2",
+    "postgres": "ccahlpnpxrisdr59plrc3z68r"
+  },
+  "noBaseUnitBefore": {
+    "mongo": {
+      "SaleProduct": 2,
+      "InventoryItem": 2
+    },
+    "postgres": {
+      "SaleProduct": 2,
+      "InventoryItem": 2
+    }
+  },
+  "request": "GET /api/v1/admin/inventory/items",
+  "mongo": {
+    "status": 404,
+    "bodyHead": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot GET /api/v1/admin/inventory/items</pre>\n</body>\n</html>\n"
+  },
+  "postgres": {
+    "status": 404,
+    "bodyHead": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot GET /api/v1/admin/inventory/items</pre>\n</body>\n</html>\n"
+  },
+  "noBaseUnitAfter": {
+    "mongo": {
+      "SaleProduct": 2,
+      "InventoryItem": 2
+    },
+    "postgres": {
+      "SaleProduct": 2,
+      "InventoryItem": 2
+    }
+  },
+  "plantedPresent": true,
+  "selectedAll": false,
+  "verdict": "FAIL"
+}

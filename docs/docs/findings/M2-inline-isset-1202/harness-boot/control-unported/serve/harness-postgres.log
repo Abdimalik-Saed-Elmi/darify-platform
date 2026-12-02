@@ -1,0 +1,48 @@
+[08:21:23] ⚠ ⚠️  JWT_SECRET_KEY appears to be weak. Consider using a stronger secret.
+[08:21:23] ✓ ✅ JWT_SECRET_KEY validated successfully
+(node:14448) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[harness:postgresql] live database identity: provider=postgresql database=m2_iis_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-inventory
+[harness:postgresql] route table: 42 registrations, 20 of them GET
+[harness:postgresql] LISTENING on http://127.0.0.1:4812
+[harness:postgresql] GET /__harness/identity -> 200 | served from: provider=postgresql database=m2_iis_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[90m[08:21:32][0m [41m[37m[1m ERROR [0m ❌ [31mError fetching inventory items:[0m
+[31mPrismaClientValidationError: 
+Invalid `db.saleProduct.findMany()` invocation in
+C:\dev\m2-iis-wt\apps\api\src\services\stock\units-of-measure.service.ts:95:41
+
+  92 };
+  93 const nameOf = (id: string) => units.find((u) => u.id === id)!.name;
+  94 
+→ 95 const products = await db.saleProduct.findMany({
+       where: {
+         companyId: "ccahlpnpxrisdr59plrc3z68r",
+         OR: [
+           {
+             baseUnitId: null
+           },
+           {
+             baseUnitId: {
+               isSet: false
+             }
+           }
+         ]
+       },
+       select: {
+         id: true,
+         unitOfMeasure: true
+       }
+     })
+
+Unknown argument `isSet`. Available options are marked with ?.
+    at Dn (C:\dev\m2-iis-wt\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:32:1363)
+    at ri.handleRequestError (C:\dev\m2-iis-wt\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:7102)
+    at ri.handleAndLogRequestError (C:\dev\m2-iis-wt\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6784)
+    at ri.request (C:\dev\m2-iis-wt\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:6491)
+    at async Array.$allOperations (C:\dev\m2-iis-wt\apps\api\src\lib\postgres-translated-fields-extension.ts:21:26)
+    at async l (C:\dev\m2-iis-wt\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9812)
+    at async mapLegacyItemUnits (C:\dev\m2-iis-wt\apps\api\src\services\stock\units-of-measure.service.ts:95:20)
+    at async ensureStockSetup (C:\dev\m2-iis-wt\apps\api\src\services\stock\units-of-measure.service.ts:126:3)
+    at async getInventoryItems (C:\dev\m2-iis-wt\apps\api\src\controller\admin\inventory\InventoryController.ts:325:5)[0m
+[harness:postgresql] GET /api/v1/admin/inventory/items -> 500 | served from: provider=postgresql database=m2_iis_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`

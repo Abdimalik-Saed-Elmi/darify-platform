@@ -1,0 +1,39 @@
+{
+  "note": "COMPUTED by scripts/m2/probe-inline-isset-boot.cjs. 'no base unit' = null or absent (Mongo) / NULL (PostgreSQL).",
+  "company": {
+    "mongo": "6afd5935cb73743928a01de2",
+    "postgres": "ccahlpnpxrisdr59plrc3z68r"
+  },
+  "noBaseUnitBefore": {
+    "mongo": {
+      "SaleProduct": 2,
+      "InventoryItem": 2
+    },
+    "postgres": {
+      "SaleProduct": 2,
+      "InventoryItem": 2
+    }
+  },
+  "request": "GET /api/v1/admin/inventory/items",
+  "mongo": {
+    "status": 200,
+    "bodyHead": "{\"success\":true,\"data\":{\"items\":[{\"id\":\"6afd593acb73743928a01f43\",\"name\":\"Floor cleaner 5 L\",\"quantityOnHand\":19,\"minimumStockLevel\":3,\"location\":null,\"notes\":null,\"isActive\":true,\"isDeleted\":false,\"createdAt\":\"2026-11-18T07:52:26.017Z\",\"updatedAt\":\"2026-11-18T07:53:49.818Z\",\"companyId\":\"6afd5935cb7"
+  },
+  "postgres": {
+    "status": 500,
+    "bodyHead": "{\"success\":false,\"error\":\"Failed to fetch inventory items\"}"
+  },
+  "noBaseUnitAfter": {
+    "mongo": {
+      "SaleProduct": 0,
+      "InventoryItem": 0
+    },
+    "postgres": {
+      "SaleProduct": 2,
+      "InventoryItem": 2
+    }
+  },
+  "plantedPresent": true,
+  "selectedAll": false,
+  "verdict": "FAIL"
+}
