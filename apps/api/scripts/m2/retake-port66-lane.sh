@@ -172,8 +172,11 @@ measure() {
 }
 if has lane; then
   [ -f "$MIGRATOR" ] || cannot "no lane-owned loader at $MIGRATOR"
+  # The exact command, recorded next to its output (ticket 66 follow-up review).
+  printf 'cd apps/api && node scripts/m2/assert-money-verdicts.mjs %s > <outdir>/08-money-verdicts.json\n' "$ALL_MODELS" > "$OUT/08-money-verdicts-command.txt"
   node "$(winpath "$HERE/assert-money-verdicts.mjs")" $ALL_MODELS > "$OUT/08-money-verdicts.json" 2> "$OUT/08-money-verdicts.err"
   rc=$?
+  printf 'exit %s\n' "$rc" >> "$OUT/08-money-verdicts-command.txt"
   [ "$rc" -eq 2 ] && cannot "the money gate could not answer; see $OUT/08-money-verdicts.err"
   [ "$rc" -eq 0 ] || fail "a Float in the model set has no money verdict (exit $rc); see $OUT/08-money-verdicts.json"
   say "money gate: every Float carried by this lane has a verdict (exit 0)"

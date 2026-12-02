@@ -1,0 +1,12 @@
+# 2026-12-02T18:34:14Z - this follow-up's scratch PostgreSQL databases in sukaan-pg, dropped after the runs (PR #48 review, cleanup 10)
+DROP m2_p66_m1c_pg exit 0
+DROP m2_p66_financial_admin_pg exit 0
+DROP m2_p66_financial_manager_pg exit 0
+DROP m2_p66_reports_manager_pg exit 0
+DROP m2_p66_hrm_branches_pg exit 0
+DROP m2_p66_pos_pg exit 0
+DROP m2_p66b_core_manager_pg exit 0
+DROP m2_p66_accounting_pg exit 0
+DROP m2_p66_core_admin_pg exit 0
+DROP m2_p66_admin_reports_pg exit 0
+remaining matching m2_p66%: 0

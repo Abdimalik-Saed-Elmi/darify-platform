@@ -44,7 +44,7 @@ import { m2AdminReports } from "./lane-m2-admin-reports";
 import { m2ReportsManager } from "./lane-m2-reports-manager";
 import { m2HrmBranches } from "./lane-m2-hrm-branches";
 import { m2Pos } from "./lane-m2-pos";
-// Ticket 66 follow-up: sms-by-building is OWNER-RULED (#32 (a), scripts/owner-ruled-differences.json), so it is no longer parked; park-routes-port66.ts stays for the next parked route.
+// Ticket 66 follow-up: sms-by-building is OWNER-RULED (#32 (a), scripts/owner-ruled-differences.json), so it is no longer parked. The parking mechanism (park-routes-port66.ts, lane-mounts routerParking) was deleted on PR #48 review: nothing parks a route now; recover it from git history if one is parked again.
 import { SETTINGS_RULES } from "./rules-m2-settings";
 import { m2Associations } from "./lane-m2-associations";
 import { INVENTORY_RULES, INVENTORY_MONEY_POINTERS } from "./rules-m2-inventory";
