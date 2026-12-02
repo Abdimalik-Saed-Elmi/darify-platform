@@ -23,7 +23,11 @@
 #
 #   bash apps/api/scripts/m2/retake-auth-audit.sh <outdir> [step ...]
 #
-# Steps: mongod replset dropdbs source pgdb ddl lane serve compare compare2 drift moneytables stop
+# Steps: mongod replset dropdbs source pgdb ddl lane serve compare compare2 drift moneytables images stop
+#
+# `images` (this lane's own step): measure-audit-images-auth-audit.mjs, the AuditLog images row by row
+# via legacy_id - content and key order - into <outdir>/audit-images.txt. Reordering is RECORDED (ticket
+# 62), never failed; a content difference or an unpaired row fails.
 #
 # THE VERDICT IS THIS SCRIPT'S EXIT CODE: 0 = crossed, 1 = a step answered FAIL, 2 = a step could
 # not answer. Every exit code is captured into a variable on its own line; 2 is never reported as 1.
@@ -34,7 +38,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 API="$(cd "$HERE/../.." && pwd)"
 OUT="${1:?usage: retake-auth-audit.sh <outdir> [step ...]}"
 shift || true
-STEPS="${*:-mongod replset dropdbs source pgdb ddl lane serve compare compare2 drift moneytables stop}"
+STEPS="${*:-mongod replset dropdbs source pgdb ddl lane serve compare compare2 drift moneytables images stop}"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 
@@ -278,6 +282,17 @@ if has moneytables; then
   [ "$rc" -eq 2 ] && cannot "the money-table comparison could not answer; see $OUT/money-tables.log"
   [ "$rc" -eq 0 ] || fail "a money-table value differs undeclared (exit $rc); see $OUT/money-tables.json"
   say "money tables: every numeric column of the model set equal or declared-and-verified"
+fi
+
+# -- 7c. the audit-log images: verbatim records, measured row by row (ticket 62) ------------------
+if has images; then
+  (cd "$API" && node scripts/m2/measure-audit-images-auth-audit.mjs) > "$OUT/audit-images.txt" 2>&1
+  rc=$?
+  printf 'measure exit %s\n' "$rc" >> "$OUT/audit-images.txt"
+  cat "$OUT/audit-images.txt" >&2
+  [ "$rc" -eq 2 ] && cannot "the audit-image measurement could not answer; see $OUT/audit-images.txt"
+  [ "$rc" -eq 0 ] || fail "an audit image's content differs or a row is unpaired (exit $rc); see $OUT/audit-images.txt"
+  say "audit images: every image's content identical (key order recorded, ticket 62)"
 fi
 
 if has stop; then

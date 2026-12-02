@@ -15,6 +15,11 @@
       "route": "/api/v1/tenant/invoices/:invoiceId",
       "ticket": "57",
       "note": "enum order on utilityCharges (lane 48)"
+    },
+    {
+      "route": "/api/v1/global/audit-logs",
+      "ticket": "63",
+      "note": "NULL placement on sortBy userName (lane 52)"
     }
   ]
 }

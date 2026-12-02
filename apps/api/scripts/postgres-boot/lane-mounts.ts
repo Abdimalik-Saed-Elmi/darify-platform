@@ -611,11 +611,11 @@ export function mountLane(app: Express, lane: string): void {
      *   - the three rate limiters (authLimiter, reservationLinkLimiter, profileLimiter) are NOT
      *     mounted. A limiter reads no database and would answer the same on both sides; mounted, it
      *     would make run 2's answers depend on how soon after run 1 it ran (10 per 15 minutes).
-     * global: routes/global/index.ts:73-84 - (authenticate: harness), authorize(GLOBAL_ADMIN), then
+     * global: routes/global/index.ts:49 (authenticate: harness), :52 authorize(GLOBAL_ADMIN), then :84
      * auditRoutes.ts IMPORTED WHOLE (its DELETE /:id is mounted too; the comparator issues and
      * enumerates GETs only - the m2-settings precedent).
-     * admin: routes/admin/index.ts:98-102 then :238 - (authenticate: harness), requireWritableCompany,
-     * authorize(ADMIN), then Audit.Routes.ts imported whole (two GETs).
+     * admin: routes/admin/index.ts:100 (authenticate: harness), :101 requireWritableCompany,
+     * :104 authorize(ADMIN), then :238 Audit.Routes.ts imported whole (two GETs).
      */
     const auth = Router();
     auth.get("/invitation/:token", checkInvitation);

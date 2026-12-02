@@ -1,3 +1,4 @@
+mongod listening on 27401, dbpath C:/dev/m2-aud-mongo
 mongod is PRIMARY of m2aud
 lane databases: dropped and confirmed absent: m2_aud_src, m2_aud_mongo 
 source copied: 13 collection(s) landed
@@ -41,5 +42,19 @@ MongoDB collections moved by the comparator's reads: 0 of 13
 drift: neither database was changed by the comparator's reads
 money tables: PASS - 13 models, 670 numeric values compared exactly, 0 different (0 undeclared), 0 row(s) unpaired, 0 stale declaration(s)
 money tables: every numeric column of the model set equal or declared-and-verified
+AuditLog rows: 60 on the MongoDB side, 0 unpaired with a PostgreSQL row by legacy_id
+old_data: MongoDB field absent 50, explicit null 2 | PostgreSQL SQL NULL 0, JSON null 52 | 8 MongoDB image(s) with a value: key order identical 2, REORDERED 6, value differs 0
+new_data: MongoDB field absent 34, explicit null 0 | PostgreSQL SQL NULL 0, JSON null 34 | 26 MongoDB image(s) with a value: key order identical 7, REORDERED 19, value differs 0
+metadata: MongoDB field absent 9, explicit null 0 | PostgreSQL SQL NULL 0, JSON null 9 | 51 MongoDB image(s) with a value: key order identical 10, REORDERED 41, value differs 0
+rows with at least one reordered image: 55
+verdict: every image's content is identical; key order is NOT preserved by jsonb on the rows counted above - recorded under ticket 62, parked nothing
+measure exit 0
+audit images: every image's content identical (key order recorded, ticket 62)
+stop-harness-port: 4801 -> asked the OS to end PID 7836 (and its children)
+stop-harness-port: 4801 is FREE (asked the port, not the exit code)
+stop-harness-port: 4802 -> asked the OS to end PID 13752 (and its children)
+stop-harness-port: 4802 is FREE (asked the port, not the exit code)
+the lane mongod on 27401 is stopped
 
-RETAKE-AUTH-AUDIT-PASS: replset dropdbs source pgdb ddl lane serve compare compare2 drift moneytables
+RETAKE-AUTH-AUDIT-PASS: mongod replset dropdbs source pgdb ddl lane serve compare compare2 drift moneytables images stop
+RETAKE-EXIT-CODE 0

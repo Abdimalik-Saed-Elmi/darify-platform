@@ -2,7 +2,7 @@
   "source": {
     "mongoUrl": "mongodb://127.0.0.1:27401/m2_aud_src?replicaSet=m2aud",
     "database": "m2_aud_src",
-    "takenAt": "2026-12-02T04:18:54.733Z"
+    "takenAt": "2026-12-02T05:25:35.202Z"
   },
   "mongoSide": {
     "database": "m2_aud_mongo",

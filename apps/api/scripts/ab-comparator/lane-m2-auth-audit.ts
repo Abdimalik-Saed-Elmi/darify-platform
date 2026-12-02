@@ -33,7 +33,12 @@ const MALFORMED_TOKEN = "not-a-token";
 
 export const m2AuthAudit: Lane = {
   name: "m2-auth-audit",
-  // EXACTLY scripts/m2/model-set-auth-audit.txt, in its order: every model loaded is counted on both sides.
+  // scripts/m2/model-set-auth-audit.txt, in its order, MINUS ONE: EntitlementChange - the
+  // m2-associations precedent (lane-m2-associations.ts:50-55), unchanged. It is still LOADED (the
+  // loader takes its collection from the client's DMMF) and is in the in-PostgreSQL checksum proof and
+  // the drift probe, but no route of this lane reads it and no id in any answer names one. Naming its
+  // collection here would put the append-only log's raw collection name outside the area register,
+  // which ADR-043's gate refuses (src/architecture/entitlement-change-append-only.test.ts).
   fixtureModels: [
     "Company",
     "User",
@@ -43,7 +48,6 @@ export const m2AuthAudit: Lane = {
     "Unit",
     "StaffAssignment",
     "Entitlement",
-    "EntitlementChange",
     "UserModuleAccess",
     "AuditLog",
     "UserInvitation",
@@ -52,7 +56,6 @@ export const m2AuthAudit: Lane = {
   mongoCollections: {
     Person: "core_persons",
     Entitlement: "platform_entitlements",
-    EntitlementChange: "platform_entitlement_changes",
     UserModuleAccess: "platform_user_module_access",
     UserInvitation: "platform_user_invitations",
     ReservationLink: "pm_reservation_links",
