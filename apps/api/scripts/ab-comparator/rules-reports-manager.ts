@@ -1,0 +1,108 @@
+/*
+ * THE NORMALISATION ALLOWLIST for M2 worker `m2-reports-manager` - the 23 read routes of the group
+ * `manager/reports`.
+ *
+ * It started EMPTY and was filled only with pointers this lane's own recording run produced, under
+ * the standing rule about rules: a rule written before the difference is seen is a guess, and a rule
+ * that matches nothing FAILS the run (run.ts's `staleRules`).
+ *
+ * WHAT THIS FILE MAY NOT CONTAIN: a money pointer. Money is never normalised and never compared
+ * within an epsilon; its pointers are in scripts/m2/money-pointers-reports-manager.json.
+ *
+ * WHAT IS NOT HERE, AND WHY THAT IS A STATEMENT. Nine of the 23 routes answer 500 on the PostgreSQL
+ * side, so no id of theirs was ever seen on both sides and there is no rule for any of them. When
+ * those routes are fixed, THEIR IDS WILL ARRIVE AS UNDECLARED DIFFERENCES and the rules will have to
+ * be generated then. An absent rule here is not a route with nothing to normalise.
+ */
+import type { NormalisationRule } from "./normalisation";
+
+const R = "/api/v1/manager/reports";
+const READ_FROM_THE_DATA =
+  "The model was read out of the data by scripts/m2/generate-resolve-id-rules.mjs: the MongoDB side's value at this pointer is the _id of a document in that collection and of no other.";
+
+export const REPORTS_MANAGER_RULES: NormalisationRule[] = [
+  // ---- THE resolve-id RULES, GENERATED, WITH EVERY MODEL READ OUT OF THE DATA ------------------
+  // 14 rule(s), 0 pointer(s) a person had to decide - and then ONE the generator got half right,
+  // which is the first rule under "overdue" below.
+  { kind: "resolve-id", route: `${R}/account-statement`, pointer: "/data/account/id", model: "Account", reason: `The id of the Account the statement is of. ${READ_FROM_THE_DATA}` },
+  { kind: "resolve-id", route: `${R}/maintenance-summary`, pointer: "/data/topBuildings/[]/buildingId", model: "Building", reason: `The id of a Building in the top-buildings list. ${READ_FROM_THE_DATA}` },
+  { kind: "resolve-id", route: `${R}/occupancy`, pointer: "/data/snapshot/buildings/[]/buildingId", model: "Building", reason: `The id of a Building in the occupancy snapshot. ${READ_FROM_THE_DATA}` },
+  { kind: "resolve-id", route: `${R}/occupancy-vacancy`, pointer: "/data/rows/[]/id", model: "Unit", reason: `The id of a Unit: one row per unit the scope admits. ${READ_FROM_THE_DATA}` },
+  { kind: "resolve-id", route: `${R}/outstanding`, pointer: "/data/byBuilding/[]/buildingId", model: "Building", reason: `The id of a Building in the by-building totals. ${READ_FROM_THE_DATA}` },
+  { kind: "resolve-id", route: `${R}/outstanding`, pointer: "/data/byLease/[]/buildingId", model: "Building", reason: `The id of the Building a lease's unit stands in. ${READ_FROM_THE_DATA}` },
+  { kind: "resolve-id", route: `${R}/outstanding`, pointer: "/data/byLease/[]/leaseId", model: "Lease", reason: `The id of a Lease with an outstanding balance. ${READ_FROM_THE_DATA}` },
+  { kind: "resolve-id", route: `${R}/tenant-history`, pointer: "/data/leases/[]/id", model: "Lease", reason: `The id of one of the tenant's Leases. ${READ_FROM_THE_DATA}` },
+  { kind: "resolve-id", route: `${R}/tenant-history`, pointer: "/data/recentPayments/[]/id", model: "FinancialPayment", reason: `The id of one of the tenant's 20 most recent FinancialPayments. ${READ_FROM_THE_DATA}` },
+  { kind: "resolve-id", route: `${R}/tenant-history`, pointer: "/data/tenant/id", model: "Tenant", reason: `The id of the Tenant the history is of. ${READ_FROM_THE_DATA}` },
+  { kind: "resolve-id", route: `${R}/tenant-statement`, pointer: "/data/tenant/id", model: "Tenant", reason: `The id of the Tenant the statement is of. ${READ_FROM_THE_DATA}` },
+
+  /*
+   * ---- GET /reports/overdue: A FIELD THAT HOLDS TWO KINDS OF ID, AND A LIST WITH NO ORDER ------
+   *
+   * `/data/rows/[]/scheduleId` IS NOT ONE KIND OF ID. A row built from an overdue INVOICE carries
+   * `scheduleId: inv.id` (services/report/overdue.service.ts:144) and a row built from an overdue
+   * RENT SCHEDULE carries `scheduleId: s.id` (:172). The generator sampled six ids, all six were
+   * invoices, and it wrote `model: "Invoice"` - which then reported every schedule row as "resolves
+   * to a RentSchedule, declared to be an Invoice". Measured on this lane's run: hassan's 22 rows are
+   * 6 invoices and 16 schedules, sahra's 11 are 5 and 6. `models` says ONE OF THESE; each id is
+   * still resolved through legacy_id and must still denote the same record.
+   */
+  {
+    kind: "resolve-id",
+    route: `${R}/overdue`,
+    pointer: "/data/rows/[]/scheduleId",
+    // TICKET 66: the branch spelled a list as `model: "Invoice", models: [...]`; main's resolve-id takes the
+    // list in `model` itself (normalisation.ts, the same check: one of these models AND legacy_id equal).
+    model: ["Invoice", "RentSchedule"],
+    reason:
+      "The id of the overdue thing the row is built from: an Invoice on an invoice row, a RentSchedule on a schedule row (overdue.service.ts:144, :172). One response field, two kinds of row id - resolved through legacy_id either way, so a row naming a DIFFERENT invoice or schedule is still a difference.",
+  },
+  { kind: "resolve-id", route: `${R}/overdue`, pointer: "/data/rows/[]/leaseId", model: "Lease", reason: `The id of the Lease the overdue row belongs to. ${READ_FROM_THE_DATA} (The handler writes \`inv.leaseId ?? inv.id\`, so an invoice with no lease would put an INVOICE id here; no row of this fixture does, and one that did would be reported.)` },
+  { kind: "resolve-id", route: `${R}/overdue`, pointer: "/data/rows/[]/buildingId", model: "Building", reason: `The id of the Building the overdue unit stands in. ${READ_FROM_THE_DATA}` },
+  /*
+   * THE NARROWING, UNDER THE OWNER'S RULING OF 26 NOVEMBER: "Stop comparing (order) on a list whose
+   * ORDER BY does not totally order it. If the old system's order was arbitrary, comparing it is
+   * comparing noise - and an oracle that fails on noise teaches people to ignore it."
+   *
+   * Both queries behind this list are `orderBy: { dueDate: "asc" }` (overdue.service.ts:81, :119)
+   * and the rows are then concatenated, invoices first. MEASURED on this lane's run, with every id
+   * resolved through legacy_id:
+   *
+   *     hassan, both buildings        22 rows, 2 distinct dueDates   22 of 22 members in common    2 of 22 in the same position
+   *     hassan, one building          14 rows, 2 distinct dueDates   14 of 14 members in common    1 of 14 in the same position
+   *     sahra  (two requests)         11 rows, 3 distinct dueDates   11 of 11 members in common    5 of 11 in the same position
+   *
+   * Twenty-two rows on two due dates is not an order, it is two heaps. So the comparison here is
+   * narrowed to MEMBERSHIP: sorted by the RESOLVED id and then compared record for record, so a
+   * missing row, an extra row, or a row whose amounts differ is still a difference. `reportOrder` is
+   * deliberately NOT set. What is given up is the sequence, which neither engine promised; nothing
+   * in this list is paged (no skip, no take), so membership cannot be cut differently by the order.
+   * The application defect it leaves standing - an overdue report whose rows shuffle between
+   * requests - is reported as a finding; the fix is an id tiebreak.
+   */
+  {
+    kind: "sort-array",
+    route: `${R}/overdue`,
+    pointer: "/data/rows",
+    by: "scheduleId",
+    reason:
+      "NARROWED TO MEMBERSHIP under the owner's ruling on order. `orderBy: { dueDate: \"asc\" }` over 22 rows sharing 2 due dates is not a total order: 22 of 22 members in common and 2 of 22 in the same position. Sorted by the RESOLVED row id, then compared record for record; unpaged, so the order cannot change which rows are returned.",
+  },
+
+  /*
+   * ---- GET /reports/communication/sms-export: THE CSV, READ AS ROWS -----------------------------
+   *
+   * The body is `text/csv` and its first column is the SmsMessage id. run.ts now reads a CSV body
+   * as `{ "(csv)": [{header: value}] }`, so the id resolves like any other and every other column is
+   * compared exactly. The model was read by hand out of the handler rather than by the generator,
+   * which only sees JSON: `streamSmsExportRows` selects from `prisma.smsMessage`
+   * (services/communication/communication-report.service.ts:382).
+   */
+  {
+    kind: "resolve-id",
+    route: `${R}/communication/sms-export`,
+    pointer: "/(csv)/[]/id",
+    model: "SmsMessage",
+    reason: "The first column of the CSV export: the SmsMessage's own id (communication-report.service.ts:382 reads prisma.smsMessage). Resolved through legacy_id, so an export naming a different message is still a difference.",
+  },
+];

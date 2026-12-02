@@ -1,0 +1,35 @@
+# M2 m2-core-admin (ticket 66: ported from origin/m2-core-admin-retake-0735, 6002c6a3): the model set, IN LOAD ORDER,
+# exactly the AB_FIXTURE_MODELS that branch's retake-core-admin.sh:67 and run-core-admin.sh:43 declare, one per line.
+SubscriptionPlan
+SubscriptionFeatureDefinition
+Company
+CompanySettings
+User
+SubscriptionPlanVersion
+SubscriptionPlanFeature
+CompanyMembership
+Person
+Address
+Property
+Building
+UnitType
+Facility
+Unit
+UnitOfMeasure
+UnitEvent
+Ownership
+ManagementMandate
+UnitFeeSettings
+Tenant
+Lease
+LeaseTenant
+StaffAssignment
+Document
+MaintenanceRequest
+RentalProfile
+RentalUnit
+Reservation
+ReservationLink
+UnitLettingGuard
+PmBuildingAttachment
+PmBuildingOwner

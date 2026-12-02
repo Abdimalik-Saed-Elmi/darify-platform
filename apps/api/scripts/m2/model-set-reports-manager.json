@@ -1,0 +1,219 @@
+{
+  "note": "THE DECLARED TABLE SET for M2 worker `m2-reports-manager` (26 November 2026), in LOAD ORDER: a parent before anything that points at it. It is `model-set-financial-manager.json` (the money lane through a manager's scope, whose 40 tables the report group reads almost all of) EXTENDED by the tables only the 23 read routes of `manager/reports` reach: Expense / ExpenseCategory / Supplier (expenses, expense-analysis, maintenance-costs, building-performance, dashboard-financials), BulkUtilityBill / BulkUtilityBillPayment (utility-profit), the stock tables and their two item tables (stock-valuation), SmsBatch / SmsMessage / OutboundMessage (the five communication reports), Property / Address / Person (a unit's place name falls back to its Property; Building, Unit, Ownership and Tenant point at them through relation-less id columns) and BooksSettings. The models were taken from `prisma.<model>` in each route's controller and in the services those controllers import, and the closure under REQUIRED foreign keys is ASSERTED on every run by scripts/m2/migrate-core-manager.mjs, which refuses to start if one leaves this set.",
+  "lane": "m2-reports-manager",
+  "models": [
+    "Company",
+    "CompanySettings",
+    "Address",
+    "Property",
+    "Supplier",
+    "UtilityCompany",
+    "User",
+    "Person",
+    "UnitType",
+    "Building",
+    "Facility",
+    "Unit",
+    "StaffAssignment",
+    "Ownership",
+    "Tenant",
+    "Lease",
+    "LeaseTenant",
+    "RentSchedule",
+    "MaintenanceRequest",
+    "Document",
+    "Account",
+    "LedgerAccount",
+    "PaymentMethod",
+    "BankDeposit",
+    "Invoice",
+    "InvoiceReminder",
+    "FinancialPayment",
+    "AccountTransaction",
+    "OwnerInvoice",
+    "OwnerInvoiceLine",
+    "OwnerLedgerTransaction",
+    "OwnerInvoicePayment",
+    "UtilityCharge",
+    "UnitFeeSettings",
+    "UnitOfMeasure",
+    "UtilityCustomer",
+    "UtilityBill",
+    "PmBuildingAttachment",
+    "RentalUnit",
+    "RentalProfile",
+    "JournalEntry",
+    "JournalLine",
+    "WaafiPayTransaction",
+    "DocumentNumberCounter",
+    "BooksSettings",
+    "ExpenseCategory",
+    "Expense",
+    "BulkUtilityBill",
+    "BulkUtilityBillPayment",
+    "InventoryCategory",
+    "InventoryItem",
+    "SaleProductCategory",
+    "SaleProduct",
+    "StockBatch",
+    "StockAdjustment",
+    "StockBatchDraw",
+    "SmsBatch",
+    "SmsMessage",
+    "OutboundMessage"
+  ],
+  "declaredReductions": {
+    "$comment": "What this set LEAVES OUT, with the reason, because a fixture decides what the comparison can prove.",
+    "UnitLettingGuard": "Its PostgreSQL `id` is `String @id` with NO default and IS the Unit's id (schema.postgres.prisma:5610-5620), so a surrogate id derived from its own legacy ObjectId would be the one wrong value in the table. None of the 23 read routes reads it - it is written inside the lease and reservation write transactions to close a race natively - so it is left out rather than loaded with a wrong id.",
+    "ManagementMandate": "UnitFeeSettings.mandateId is an OPTIONAL relation to it; no report service reads a mandate, so the column is nulled and the nulling is COUNTED in the migration report (nulledForeignKeys).",
+    "InventoryUsage / PosSale / PosSaleLineItem / InventoryStockReceipt": "The far ends of a stock draw. stock-valuation.service.ts reads batches, draws and adjustments and the two item tables; it never follows a draw to the usage or sale that caused it.",
+    "UnitEvent / Notification / HRM / assoc / sales": "Reached by no import of the 23 handlers that reads them (unit-history.service is imported only through write paths).",
+    "UserUtilityCompany / UtilityCompanyBuilding": "The two join tables ADR-055 / ticket 18 made out of MongoDB ObjectId arrays. They carry the utility portal's scope, which is the `m2-core-manager` lane's, not this one's: no route of `manager/reports` reads `User.utilityCompanyIds` or `UtilityCompany.assignedBuildingIds`."
+  },
+  "opaqueIdColumns": {
+    "$comment": "Every `*Id` / `*Ids` String scalar that NO declared relation backs, by name. A model name means `resolve it through that model's id map`; `null` means its target is outside this set, so the column is nulled and the nulling is counted; `false` means CARRY IT ACROSS UNTOUCHED - it is not a row id of this database. Inherited from model-set-financial-manager.json and extended for the report group's own tables. ONE `false` HERE REACHES A RESPONSE BODY AND IS A DECLARED WEAKNESS, NOT A PASS: `AccountTransaction.referenceId` is printed by GET /reports/account-statement as each row's `reference` (services/report/account-statement.service.ts), so with the column carried verbatim both sides print the same MongoDB ObjectId and the pointer compares identical BY CONSTRUCTION. See the lane's findings document.",
+    "UnitType.companyId": "Company",
+    "Building.companyId": "Company",
+    "Building.propertyId": "Property",
+    "Building.addressId": "Address",
+    "Facility.companyId": "Company",
+    "Unit.companyId": "Company",
+    "Unit.propertyId": "Property",
+    "Ownership.companyId": "Company",
+    "Ownership.personId": "Person",
+    "Tenant.nationalId": false,
+    "Tenant.personId": "Person",
+    "Document.companyId": "Company",
+    "Document.uploadedById": "User",
+    "LedgerAccount.companyId": "Company",
+    "LedgerAccount.cashAndBankAccountId": "Account",
+    "FinancialPayment.cancelledById": "User",
+    "AccountTransaction.referenceId": false,
+    "OwnerInvoice.cancelledById": "User",
+    "OwnerInvoice.createdById": "User",
+    "OwnerInvoiceLine.unitTypeId": "UnitType",
+    "OwnerInvoiceLine.buildingId": "Building",
+    "OwnerInvoicePayment.ownerLedgerTransactionId": "OwnerLedgerTransaction",
+    "OwnerInvoicePayment.cancelledById": "User",
+    "UtilityCharge.companyId": "Company",
+    "UtilityCharge.unitId": "Unit",
+    "UtilityCharge.leaseId": "Lease",
+    "UtilityCharge.tenantId": "Tenant",
+    "UtilityCharge.utilityCompanyId": "UtilityCompany",
+    "UtilityCharge.createdById": "User",
+    "PmBuildingAttachment.companyId": "Company",
+    "PmBuildingAttachment.buildingId": "Building",
+    "PmBuildingAttachment.attachedByUserId": "User",
+    "PmBuildingAttachment.detachedByUserId": "User",
+    "RentalUnit.companyId": "Company",
+    "RentalUnit.unitId": "Unit",
+    "RentalUnit.attachedByUserId": "User",
+    "RentalUnit.detachedByUserId": "User",
+    "RentalProfile.companyId": "Company",
+    "RentalProfile.unitId": "Unit",
+    "JournalEntry.companyId": "Company",
+    "JournalEntry.sourceId": false,
+    "JournalEntry.reversalOfId": "JournalEntry",
+    "JournalEntry.reversedById": "JournalEntry",
+    "JournalEntry.createdById": "User",
+    "JournalLine.companyId": "Company",
+    "JournalLine.buildingId": "Building",
+    "JournalLine.unitId": "Unit",
+    "JournalLine.ownerId": "User",
+    "JournalLine.supplierId": "Supplier",
+    "WaafiPayTransaction.referenceId": false,
+    "WaafiPayTransaction.waafiRequestId": false,
+    "WaafiPayTransaction.invoiceId": "Invoice",
+    "WaafiPayTransaction.tenantId": "Tenant",
+    "WaafiPayTransaction.financialPaymentId": "FinancialPayment",
+    "WaafiPayTransaction.initiatedByUserId": "User",
+    "DocumentNumberCounter.companyId": "Company",
+    "Address.companyId": "Company",
+    "Property.companyId": "Company",
+    "Person.companyId": "Company",
+    "Person.userId": "User",
+    "Person.nationalId": false,
+    "BooksSettings.companyId": "Company",
+    "Expense.cancelledById": "User",
+    "BulkUtilityBill.cancelledById": "User",
+    "BulkUtilityBill.createdById": "User",
+    "BulkUtilityBillPayment.cashAndBankTransactionId": "AccountTransaction",
+    "BulkUtilityBillPayment.cancelledById": "User",
+    "BulkUtilityBillPayment.recordedById": "User",
+    "StockBatch.paidFromAccountId": "Account",
+    "StockBatch.cashAndBankTransactionId": "AccountTransaction",
+    "SmsMessage.senderId": false,
+    "SmsMessage.providerMessageId": false,
+    "OutboundMessage.providerMessageId": false
+  },
+  "polymorphicIdColumns": {
+    "$comment": "A row id whose TARGET MODEL is decided by a sibling column, per row. `opaqueIdColumns` has only two words for such a column - translate through one model, or carry verbatim - and both are wrong. Carried verbatim, `owner_ledger_transaction.reference_id` still held the MongoDB ObjectId while the FinancialPayment it points at now has a `cuid()`, so `owner-ledger.service`'s lookup by {referenceType: FINANCIAL_PAYMENT, referenceId: payment.id} matched nothing and GET /payments answered `\"ownerAccount\": null` on the PostgreSQL side against a real owner-account block of money figures on the MongoDB side. A SILENT NULL ON A MONEY READ. A referenceType with no entry here is carried verbatim AND COUNTED in the migration's own report under `polymorphicCarriedVerbatim`, never silently. The real fix is the polymorphic split with a CHECK constraint that the owner has now ruled on three times; until that ticket runs, a data migration has to be TOLD the mapping.",
+    "OwnerLedgerTransaction.referenceId": {
+      "typeField": "referenceType",
+      "targets": {
+        "FINANCIAL_PAYMENT": "FinancialPayment",
+        "OWNER_INVOICE_PAYMENT": "OwnerInvoicePayment"
+      },
+      "declaredCarriedVerbatim": "SUPPLY_USAGE (1 row), EXPENSE (1 row) and the OWNER_PAYOUT / OWNER_TOP_UP rows whose referenceId is null point at models outside this set, so they keep the ObjectId and are counted. OWNER_INVOICE_PAYMENT (2 rows) is a GENUINE CYCLE: OwnerInvoicePayment.ownerLedgerTransactionId points back at this table, and of the two only one direction can load first. It is declared here so that a run which resolves it later is a change somebody made, not a change that happened."
+    },
+    "StockBatch.itemId": {
+      "typeField": "itemKind",
+      "targets": {
+        "SUPPLY": "InventoryItem",
+        "SHOP_PRODUCT": "SaleProduct"
+      },
+      "why": "The stock item a batch belongs to: an InventoryItem when itemKind is SUPPLY, a SaleProduct when it is SHOP_PRODUCT. GET /reports/stock-valuation groups batches by this id and then reads the items by it (services/report/stock-valuation.service.ts), so carried verbatim the PostgreSQL side would name no item at all - a silently emptier valuation."
+    },
+    "StockBatchDraw.itemId": {
+      "typeField": "itemKind",
+      "targets": {
+        "SUPPLY": "InventoryItem",
+        "SHOP_PRODUCT": "SaleProduct"
+      },
+      "why": "As StockBatch.itemId."
+    },
+    "StockAdjustment.itemId": {
+      "typeField": "itemKind",
+      "targets": {
+        "SUPPLY": "InventoryItem",
+        "SHOP_PRODUCT": "SaleProduct"
+      },
+      "why": "As StockBatch.itemId."
+    },
+    "StockBatchDraw.sourceId": {
+      "typeField": "sourceType",
+      "targets": {
+        "STOCK_ADJUSTMENT": "StockAdjustment"
+      },
+      "declaredCarriedVerbatim": "SUPPLY_USAGE (InventoryUsage), SHOP_SALE_LINE (PosSaleLineItem) and SHOP_SALE_VOID point at models outside this set: no route of manager/reports reads them, so those draws keep the ObjectId and are COUNTED in the migration report."
+    },
+    "OutboundMessage.relatedId": {
+      "typeField": "relatedType",
+      "targets": {
+        "INVOICE": "Invoice",
+        "PAYMENT": "FinancialPayment",
+        "OWNER_INVOICE": "OwnerInvoice"
+      },
+      "why": "GET /reports/communication/rent-reminder-effectiveness reads the reminders' relatedId and then looks FinancialPayments up BY it as an invoice id (services/communication/communication-report.service.ts:255-290). Carried verbatim it would match nothing on PostgreSQL and every reminder would read as unrecovered.",
+      "declaredCarriedVerbatim": "RESERVATION_LINK (the only kind the live source holds, 1 row) points at pm_reservation_links, outside this set."
+    }
+  },
+  "fieldRenames": {
+    "$comment": "A field the TRANSLATED schema RENAMED, postgres name -> mongo name. Carried over from model-set-core-manager.json, where the migration refusing to run is what found them: a migration that matched on name alone would have left the NOT NULL column unset and been told only `Argument parentCompany is missing`.",
+    "UtilityCompany.companyId": "parentCompanyId",
+    "UtilityCustomer.companyId": "parentCompanyId",
+    "UtilityBill.companyId": "parentCompanyId"
+  },
+  "derivedColumns": {
+    "$comment": "A column the TRANSLATED schema ADDED, with no field in the MongoDB schema to carry it. It is filled from a declared source rather than guessed, and a required column that reaches the migration with neither a source field nor an entry here is a STOP.",
+    "LeaseTenant.companyId": {
+      "fromRelation": "leaseId",
+      "ofModel": "Lease",
+      "takeField": "companyId",
+      "why": "ADR-054 / ticket 19, recorded in schema.postgres.prisma: the Company scope is denormalised onto lease_tenant so the guard is one rule over one column, and its agreement with lease.company_id is enforced by a composite foreign key in the raw DDL rather than by application code. MongoDB's LeaseTenant has no such field, so the value is taken from the Lease this row belongs to - which is exactly what the composite foreign key requires it to be."
+    }
+  },
+  "derivedTables": {
+    "$comment": "Tables that exist on the PostgreSQL side ONLY. This lane declares none: see declaredReductions for the two join tables it leaves to the m2-core-manager lane."
+  }
+}

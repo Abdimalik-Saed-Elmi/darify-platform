@@ -36,6 +36,14 @@ import { m2GlobalPlatform } from "./lane-m2-global-platform";
 import { m2MessagingWebhooks } from "./lane-m2-messaging-webhooks";
 import { m2MaintenanceSuppliers } from "./lane-m2-maintenance-suppliers";
 import { m2AuthAudit } from "./lane-m2-auth-audit";
+import { m2Accounting } from "./lane-m2-accounting";
+import { m2CoreAdmin } from "./lane-m2-core-admin";
+import { m2FinancialAdmin } from "./lane-m2-financial-admin";
+import { m2FinancialManager } from "./lane-m2-financial-manager";
+import { m2AdminReports } from "./lane-m2-admin-reports";
+import { m2ReportsManager } from "./lane-m2-reports-manager";
+import { m2HrmBranches } from "./lane-m2-hrm-branches";
+import { m2Pos } from "./lane-m2-pos";
 import { SETTINGS_RULES } from "./rules-m2-settings";
 import { m2Associations } from "./lane-m2-associations";
 import { INVENTORY_RULES, INVENTORY_MONEY_POINTERS } from "./rules-m2-inventory";
@@ -619,7 +627,7 @@ const m2Settings: Lane = {
   },
 };
 
-export const LANES: Record<string, Lane> = { m1c, "m2-core-manager": m2CoreManager, "m2-settings": m2Settings, "m2-associations": m2Associations, "m2-inventory": m2Inventory, "m2-leases": m2Leases, "m2-tenancy-people": m2TenancyPeople, "m2-utility-billing": m2UtilityBilling, "m2-owner-tenant-financials": m2OwnerTenantFinancials, "m2-global-platform": m2GlobalPlatform, "m2-messaging-webhooks": m2MessagingWebhooks, "m2-maintenance-suppliers": m2MaintenanceSuppliers, "m2-auth-audit": m2AuthAudit };
+export const LANES: Record<string, Lane> = { m1c, "m2-core-manager": m2CoreManager, "m2-settings": m2Settings, "m2-associations": m2Associations, "m2-inventory": m2Inventory, "m2-leases": m2Leases, "m2-tenancy-people": m2TenancyPeople, "m2-utility-billing": m2UtilityBilling, "m2-owner-tenant-financials": m2OwnerTenantFinancials, "m2-global-platform": m2GlobalPlatform, "m2-messaging-webhooks": m2MessagingWebhooks, "m2-maintenance-suppliers": m2MaintenanceSuppliers, "m2-auth-audit": m2AuthAudit, "m2-accounting": m2Accounting, "m2-core-admin": m2CoreAdmin, "m2-financial-admin": m2FinancialAdmin, "m2-financial-manager": m2FinancialManager, "m2-admin-reports": m2AdminReports, "m2-reports-manager": m2ReportsManager, "m2-hrm-branches": m2HrmBranches, "m2-pos": m2Pos };
 
 export function laneOrDie(name: string): Lane {
   const lane = LANES[name];

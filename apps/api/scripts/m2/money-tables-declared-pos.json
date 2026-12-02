@@ -1,0 +1,4 @@
+{
+  "note": "M2 m2-pos (ticket 66): money-table values that differ between the BSON document and the PostgreSQL row, declared one by one, each held by compare-money-tables.mjs only while the APPLICATION'S OWN MongoDB Prisma client reads the row as the PostgreSQL value. Declared EMPTY on first contact: nothing is declared before the comparison names it.",
+  "declared": []
+}

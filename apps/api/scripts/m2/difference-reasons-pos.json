@@ -1,0 +1,27 @@
+{
+  "note": "The hand-written reasons for the m2-pos lane's declared differences, ONE PER CAUSE. declare-differences.mjs writes them into expected-differences-pos.json; it never touches membersSha or members.",
+  "declarationNote": "Three causes. Two of them are the port answering differently (a 500, and an extra field); one is order noise the owner ruled out of the comparison. A DECLARED DIFFERENCE IS NOT A PASS: every class here sends its route to a reviewer.",
+  "rules": [
+    {
+      "name": "isset-makes-the-postgresql-side-500",
+      "route": "/api/v1/*/pos/*",
+      "pointers": ["/(http status)", "/data", "/error", "/success"],
+      "needsReviewer": true,
+      "reason": "THE PORT ANSWERS 500 WHERE MONGODB ANSWERS 200 (and, on one request per mount, 500 where MongoDB answers 404), AND IT IS DECLARED, NOT FIXED: the fix is another worker's, on m2-isset-translation. One cause, read out of the PostgreSQL harness log rather than inferred: all 42 PrismaClientValidationErrors of a pass are `Unknown argument isSet`, at four call sites. (1) services/shop/shop-account.service.ts:37 NOT_VOIDED_SALE = OR[{ status: { isSet: false } }, { status: null }, { status: COMPLETED }], written LITERALLY there and not through utils/mongo-filters.ts - so a fix confined to mongo-filters.ts does not reach it. It is read by getShopAccountBalance (:47, posSale.aggregate) on every GET /ledger/:tenantId that finds its tenant, by listShopAccounts (:67, posSale.groupBy) on every GET /ledger, and by listPosSales (PosController.ts:409, posSale.count) on GET /sales?status=COMPLETED only. (2) services/stock/units-of-measure.service.ts:95, saleProduct.findMany({ where: { companyId, OR: baseUnitNotSet() } }), reached from GET /products and GET /products/:productId BEFORE the product is looked up - which is why a product that does not exist answers 404 on MongoDB and 500 on PostgreSQL. ROUTES HIT, per mount: /ledger (2 of 2 requests), /ledger/:tenantId (10 of 11; the eleventh is the matched 404), /products (3 of 3), /products/:productId (5 of 5), /sales (1 of 14). Nothing about the DATA under these routes is compared by this lane: /ledger, /ledger/:tenantId, /products and /products/:productId are four routes per mount whose money - balances, owed totals, selling prices, stock on hand - this run cannot vouch for. THE QUESTION FOR A REVIEWER: when m2-isset-translation lands, do these five routes per mount go identical with no other change - and does that fix cover the LITERAL isSet in shop-account.service.ts:37 and baseUnitNotSet() in units-of-measure, or only the three helpers in utils/mongo-filters.ts?"
+    },
+    {
+      "name": "the-postgresql-side-returns-legacy-id",
+      "route": "/api/v1/*/pos/*",
+      "pointers": ["*/legacyId", "/data/legacyId"],
+      "needsReviewer": true,
+      "reason": "THE POSTGRESQL SIDE RETURNS A FIELD THE MONGODB SIDE DOES NOT HAVE: `legacyId`. Every table in schema.postgres.prisma carries legacy_id (the ObjectId the row had in MongoDB), and every handler that returns a record whole now returns it: GET /sales and /sales/:saleId (PosSale through `include: saleInclude`, and each line item, whose `omit` names totalCost and costMissing but not legacyId), GET /products/:productId/batches (StockBatch) and GET /products/categories (SaleProductCategory). It is the same cause the hrm lane declared, on four more routes per mount. It is not money and not wrong data: the value on every row is exactly the MongoDB id of the same record, which is what the resolve-id rules beside it already prove. But ADR-018 freezes every existing response, and src/lib/prisma-client-options.ts FROZEN_RESPONSE_OMIT - the one named place that hides a field Phase 0 added - does not list legacyId. THE QUESTION FOR A REVIEWER: is legacyId to be omitted globally (one line per model in FROZEN_RESPONSE_OMIT, after which these classes must go stale and fail the run), or is a client seeing a new `legacyId` key acceptable under ADR-018?"
+    },
+    {
+      "name": "order-on-a-money-sort-with-ties-is-noise",
+      "route": "/api/v1/*/pos/sales",
+      "pointers": ["/data/sales/(order)"],
+      "needsReviewer": true,
+      "reason": "NARROWED TO MEMBERSHIP UNDER THE OWNER'S RULING, AND THE NARROWING IS RECORDED HERE: 'Stop comparing order on a list whose ORDER BY does not totally order it - if the old system's order was arbitrary, comparing it is comparing noise.' listPosSales orders by exactly one key (PosController.ts:406, orderBy: { [orderField]: orderDir }) with no id tiebreak. Two request plans per mount sort by a money Float: sortBy=grandTotal (13.5 three times and 16.5 twice among the 10 source sales) and sortBy=amountOwed (0 five times, 13.5 twice). Within a tie each database returns its own order, and the two differ. The MEMBERS of both lists are compared element for element and are identical; only the order inside the ties differs, and it is emitted once per plan at /data/sales/(order). The other twelve plans on this route sort by soldAt, which has 10 distinct values, and their order IS compared and is identical. SEPARATELY, AS THE BRIEF ASKS: this is a PAGED read (skip/take, default take 50) with no id tiebreak, so with a tie across a page boundary a row can appear on two pages or on none - on MongoDB today as much as on PostgreSQL. THE QUESTION FOR A REVIEWER: does listPosSales get an id tiebreak (orderBy: [{ [orderField]: orderDir }, { id: 'asc' }]) before the cutover, which would make this declaration stale and the paging deterministic?"
+    }
+  ]
+}
