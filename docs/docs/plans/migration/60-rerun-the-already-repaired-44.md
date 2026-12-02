@@ -30,3 +30,5 @@ commit the PostgreSQL harness log beside each report.
       (appended, dated), not silently declared
 
 > **Amendment (2 Dec, from PR #38 review):** main's m2-tenancy-people lane is now SELF-STALE — its ten legacyId/companyId classes match nothing since the shim, so a re-run of the lane as committed on main would FAIL on classesStale. PR #38 carries the corrected declarations; after it lands, the main lane's re-run belongs to this wave. Also from #38: the unordered staffAssignmentListSelect (CompanyUsers.Controller.ts:134-146) feeds admin /users, /users/:userId and the manager-users declared class - a tie-flip there moves a pinned class (red, never false-green); it is on ticket 58's list too.
+
+> **Amendment (2 Dec, from PR #43 review):** `groupBy` is a sweep shape nobody covers — 33 call sites, almost none with orderBy, e.g. `occupancy.service.ts:150` pushes unordered groups straight into a response array. Lanes re-running under this ticket treat an (order) flake on a groupBy-fed route as this shape, and the sweep gains it when ticket 58's machinery next runs.
