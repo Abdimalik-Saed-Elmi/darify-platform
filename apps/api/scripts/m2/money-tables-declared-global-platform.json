@@ -1,0 +1,4 @@
+{
+  "note": "M2 m2-global-platform (ticket 49): money-table values that differ between the BSON document and the PostgreSQL row, declared one by one. Starts empty; a value is declared here only after compare-money-tables.mjs names it.",
+  "declared": []
+}
