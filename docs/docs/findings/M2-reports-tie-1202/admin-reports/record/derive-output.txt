@@ -1,0 +1,9 @@
+  { kind: "resolve-id", route: "/api/v1/admin/reports/rent-collection", pointer: "/data/rows/[]/id", model: "Invoice", reason: "442 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Invoice row the MongoDB side names." },
+1 resolve-id rule(s); 6 (route, pointer) group(s) are NOT id spellings and stay differences:
+  /api/v1/admin/reports/communication/sms-by-building /(http status)  (1, HTTP status)
+  /api/v1/admin/reports/communication/sms-by-building /data  (1, field present on the PostgreSQL side only)
+  /api/v1/admin/reports/communication/sms-by-building /message  (1, field present on the MongoDB side only)
+  /api/v1/admin/reports/communication/sms-by-building /meta  (1, field present on the PostgreSQL side only)
+  /api/v1/admin/reports/communication/sms-by-building /success  (1, value)
+  /api/v1/admin/reports/stock-valuation /data/items/[]/itemId  (21, value)
+exit 0

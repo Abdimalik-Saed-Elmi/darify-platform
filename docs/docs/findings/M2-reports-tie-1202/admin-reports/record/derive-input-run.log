@@ -1,0 +1,2383 @@
+left  (MongoDB side):    http://127.0.0.1:4871  provider=mongodb database=m2_p66_admin_reports_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4872  provider=postgresql database=rpt_tie_admin_reports server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 25 registrations on each side, 23 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 CompanySettings=1 Address=1 Property=1 Supplier=5 InventoryCategory=3 UnitOfMeasure=10 SaleProductCategory=2 InventoryItem=3 SaleProduct=4 UtilityCompany=3 User=14 Person=8 Account=4 AccountTransaction=173 PaymentMethod=3 Facility=0 UnitType=4 Building=4 Unit=48 StaffAssignment=3 Ownership=48 ManagementMandate=56 UnitFeeSettings=41 Tenant=32 UtilityCustomer=0 UtilityBill=0 Lease=33 LeaseTenant=33 RentSchedule=397 Invoice=93 FinancialPayment=90 LedgerAccount=36 BooksSettings=1 ExpenseCategory=6 MaintenanceRequest=4 Expense=20 OwnerInvoice=19 OwnerInvoiceLine=118 OwnerLedgerTransaction=178 BankDeposit=3 DocumentNumberCounter=2 Entitlement=3 EntitlementChange=5 UserModuleAccess=0 PlatformIntegrationSettings=1 AuditLog=60 PostingFailure=0 PmBuildingAttachment=2 RentalProfile=48 RentalUnit=22 UnitEvent=109 BulkUtilityBill=18 UtilityCharge=175 PosSale=10 PosSaleLineItem=19 StockBatch=12 StockAdjustment=2 InventoryUsage=4 StockBatchDraw=25 SmsBatch=0 SmsMessage=1 OutboundMessage=1 SupplierBill=0 OwnerInvoicePayment=8 BulkUtilityBillPayment=12 JournalEntry=311 JournalLine=1399 (equal on both sides)
+
+lane: m2-admin-reports, 224 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 23
+  read routes a request plan reached:              23
+  (reached by more than one plan, reported not hidden) /api/v1/admin/reports/account-statement (9 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/reports/building-performance (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/reports/communication/rent-reminder-effectiveness (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/reports/communication/sms-by-building (5 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/reports/communication/sms-delivery (7 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/reports/communication/sms-export (7 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/reports/communication/sms-failed (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/reports/dashboard-financials (8 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/reports/expense-analysis (8 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/reports/expenses (13 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/reports/lease-analytics (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/reports/maintenance-costs (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/reports/maintenance-summary (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/reports/monthly-income (9 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/reports/occupancy (8 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/reports/occupancy-vacancy (5 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/reports/outstanding (5 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/reports/overdue (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/reports/rent-collection (13 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/reports/stock-valuation (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/reports/tenant-history (37 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/reports/tenant-statement (35 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/reports/utility-profit (9 plans)
+
+224 comparisons, 468 difference(s), reported by name and content:
+
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/0/id
+      left  (MongoDB):    "6afd593ccb73743928a0211c"
+      right (PostgreSQL): "cf9o7mj6uyj7ufi9o3lfp94xm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/1/id
+      left  (MongoDB):    "6afd593dcb73743928a02121"
+      right (PostgreSQL): "c639t82s2bk7qq1sliseb4r3g"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/2/id
+      left  (MongoDB):    "6afd593dcb73743928a02126"
+      right (PostgreSQL): "chw1637nb13crojyslk2ltuji"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/3/id
+      left  (MongoDB):    "6afd593dcb73743928a0212b"
+      right (PostgreSQL): "chhj04qa46u5j05o12zhyot4s"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/4/id
+      left  (MongoDB):    "6afd593dcb73743928a02130"
+      right (PostgreSQL): "cotrx15ln0jmgppkigsdj26jb"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/5/id
+      left  (MongoDB):    "6afd593dcb73743928a02135"
+      right (PostgreSQL): "ct56fq6szelytw0qtdn8q9hs1"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/6/id
+      left  (MongoDB):    "6afd593dcb73743928a0213a"
+      right (PostgreSQL): "ctm6cphugob43cekhwan17gw5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/7/id
+      left  (MongoDB):    "6afd593dcb73743928a0213f"
+      right (PostgreSQL): "c6u17wg4egybzwkha1neya8hz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/8/id
+      left  (MongoDB):    "6afd593dcb73743928a02144"
+      right (PostgreSQL): "c085uvhuftw3fe85jhdqipbbr"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/9/id
+      left  (MongoDB):    "6afd593dcb73743928a02149"
+      right (PostgreSQL): "c0vpkqtkpusqgncksfcwun2hn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/10/id
+      left  (MongoDB):    "6afd593dcb73743928a0214e"
+      right (PostgreSQL): "cpca2lerbwfxnxxjjmmas8wo9"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/11/id
+      left  (MongoDB):    "6afd593dcb73743928a02153"
+      right (PostgreSQL): "cbbzni5wz3niw3w9xnkkhcrgl"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/12/id
+      left  (MongoDB):    "6afd593ecb73743928a02158"
+      right (PostgreSQL): "csbluzc5mv1r2m9llqnvfnoyw"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/13/id
+      left  (MongoDB):    "6afd593ecb73743928a0215d"
+      right (PostgreSQL): "ckegjja6taqck9ohz0jzeb3wp"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/14/id
+      left  (MongoDB):    "6afd593ecb73743928a02162"
+      right (PostgreSQL): "c05l3y5hpha7p6ec5lmrihgd1"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/15/id
+      left  (MongoDB):    "6afd593ecb73743928a02167"
+      right (PostgreSQL): "camw9ewifc8vfr9qap172m2og"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/16/id
+      left  (MongoDB):    "6afd593ecb73743928a0216c"
+      right (PostgreSQL): "cidcikcs0t6ab7jjm4bpspqvh"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/17/id
+      left  (MongoDB):    "6afd593ecb73743928a02171"
+      right (PostgreSQL): "cyvxwinfwvhljt2qcpih5eapw"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/18/id
+      left  (MongoDB):    "6afd593ecb73743928a02176"
+      right (PostgreSQL): "coaiepi2h3m63gx0utcrjagp0"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/19/id
+      left  (MongoDB):    "6afd593ecb73743928a0217b"
+      right (PostgreSQL): "c7q7u2hwglbckrvyfoaws2zai"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/20/id
+      left  (MongoDB):    "6afd593ecb73743928a02180"
+      right (PostgreSQL): "coshmooyyk1qnlu0550gkkwtm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/21/id
+      left  (MongoDB):    "6afd593ecb73743928a02185"
+      right (PostgreSQL): "cch2vkccawxyl6tlel13rt1pm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/22/id
+      left  (MongoDB):    "6afd593ecb73743928a0218a"
+      right (PostgreSQL): "cv04rfi6b8nrl4rllqzr2fxpx"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/23/id
+      left  (MongoDB):    "6afd593ecb73743928a0218f"
+      right (PostgreSQL): "c644dy8mhlec0urazh57u52ij"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/24/id
+      left  (MongoDB):    "6afd593ecb73743928a02194"
+      right (PostgreSQL): "calv1w890x0t3nfudj0x0nu48"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/25/id
+      left  (MongoDB):    "6afd593fcb73743928a02199"
+      right (PostgreSQL): "c3k2b3msn5fujpxy6bz8aj67s"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/26/id
+      left  (MongoDB):    "6afd593fcb73743928a0219e"
+      right (PostgreSQL): "c7xf3ss9pi81tb0nsup83biur"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/27/id
+      left  (MongoDB):    "6afd593fcb73743928a021a3"
+      right (PostgreSQL): "cutjaorulen8p52e3t0akfoze"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/28/id
+      left  (MongoDB):    "6afd594ccb73743928a023b5"
+      right (PostgreSQL): "cl1oe76gwvlc7jmfzb7rpv8hx"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/29/id
+      left  (MongoDB):    "6afd594ccb73743928a023bf"
+      right (PostgreSQL): "cxxll29tikth65mhnfrfesfwm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/30/id
+      left  (MongoDB):    "6afd594dcb73743928a023c9"
+      right (PostgreSQL): "cee734vtg88fyz67ykp4n0pxv"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/31/id
+      left  (MongoDB):    "6afd594dcb73743928a023d3"
+      right (PostgreSQL): "c2k1kqk8hotvsjq9hdturrrer"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/32/id
+      left  (MongoDB):    "6afd594dcb73743928a023dd"
+      right (PostgreSQL): "clbqt4vlv3wx7r5i2ju9xopxm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/33/id
+      left  (MongoDB):    "6afd594dcb73743928a023e7"
+      right (PostgreSQL): "co5avdss0aorkru5bxc94vevs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/34/id
+      left  (MongoDB):    "6afd594ecb73743928a023ef"
+      right (PostgreSQL): "cc0yp7v3x4eax237lf90dig26"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/35/id
+      left  (MongoDB):    "6afd594ecb73743928a023f7"
+      right (PostgreSQL): "chsuglhvft13gy5xqnw7c0ean"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/36/id
+      left  (MongoDB):    "6afd594ecb73743928a02401"
+      right (PostgreSQL): "ce4x0vjp1w4swh4yocaebiiu6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/37/id
+      left  (MongoDB):    "6afd594ecb73743928a0240b"
+      right (PostgreSQL): "cnwml1btijr8f40ngyo7e4nlq"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/38/id
+      left  (MongoDB):    "6afd594fcb73743928a02415"
+      right (PostgreSQL): "cn1yxlzgcje53ff9vp8n8eabs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/39/id
+      left  (MongoDB):    "6afd594fcb73743928a0241f"
+      right (PostgreSQL): "cqbuecmsflecsnpy4kqrackrz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/40/id
+      left  (MongoDB):    "6afd594fcb73743928a02429"
+      right (PostgreSQL): "c8gaeclhh7g0wf76a80w4w1ow"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/41/id
+      left  (MongoDB):    "6afd5950cb73743928a02433"
+      right (PostgreSQL): "cbnsg2ldw59obd3b0jzkexnmn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/42/id
+      left  (MongoDB):    "6afd5950cb73743928a0243d"
+      right (PostgreSQL): "c7oqby5iycfyuiy36flqwyifs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/43/id
+      left  (MongoDB):    "6afd5950cb73743928a02447"
+      right (PostgreSQL): "c659c6s6azypvzfbyifg2b7v3"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/44/id
+      left  (MongoDB):    "6afd5950cb73743928a02451"
+      right (PostgreSQL): "cy0uaacqhbr7giq7eykmx2a96"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/45/id
+      left  (MongoDB):    "6afd5951cb73743928a02459"
+      right (PostgreSQL): "ctypv8795jju2hhazjl6nt9fs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/46/id
+      left  (MongoDB):    "6afd5951cb73743928a02461"
+      right (PostgreSQL): "cce8qird3h1j5cqjyi8139kyo"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/47/id
+      left  (MongoDB):    "6afd5951cb73743928a0246b"
+      right (PostgreSQL): "cj8556renxvbnzlnwa341szyf"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/48/id
+      left  (MongoDB):    "6afd5952cb73743928a02475"
+      right (PostgreSQL): "cz2io1e9bgi3gal7r7tx7nxdp"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/49/id
+      left  (MongoDB):    "6afd5952cb73743928a0247f"
+      right (PostgreSQL): "czj34xcna2fudx4kwifvahku6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/50/id
+      left  (MongoDB):    "6afd5952cb73743928a02489"
+      right (PostgreSQL): "ckwb9uage0k3v975l88qe5en8"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/51/id
+      left  (MongoDB):    "6afd5953cb73743928a02493"
+      right (PostgreSQL): "cqzxnhh091yd9siugnhapy675"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/52/id
+      left  (MongoDB):    "6afd5953cb73743928a0249d"
+      right (PostgreSQL): "clqeqmgq7vpthnpd653cfd87v"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/53/id
+      left  (MongoDB):    "6afd5953cb73743928a024a7"
+      right (PostgreSQL): "c6j9fq7hdgh2u9jeeitipmlbu"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/54/id
+      left  (MongoDB):    "6afd5954cb73743928a024b1"
+      right (PostgreSQL): "cuaqb4q265cy4v3oq8eyd4zo9"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/55/id
+      left  (MongoDB):    "6afd5954cb73743928a024bb"
+      right (PostgreSQL): "cqkod4ayhrkl0l078mblide2s"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/56/id
+      left  (MongoDB):    "6afd5954cb73743928a024c5"
+      right (PostgreSQL): "cbxr7h1wcgp3njfw4egulceb8"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/57/id
+      left  (MongoDB):    "6afd5955cb73743928a024ca"
+      right (PostgreSQL): "c9cu8pls5idr4qqi350dj8ofb"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/58/id
+      left  (MongoDB):    "6afd5955cb73743928a024cf"
+      right (PostgreSQL): "cf8x3j23pmukvz5v3lbe0yw8m"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/59/id
+      left  (MongoDB):    "6afd5955cb73743928a024d4"
+      right (PostgreSQL): "cwegae74xmwp1xyreyd546726"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/60/id
+      left  (MongoDB):    "6afd596ccb73743928a027b9"
+      right (PostgreSQL): "cmtuzvtvmd24fa7uhc1383lyd"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/61/id
+      left  (MongoDB):    "6afd596dcb73743928a027c3"
+      right (PostgreSQL): "chhhtfuf2tihjblu45fevpqm5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/62/id
+      left  (MongoDB):    "6afd596dcb73743928a027cd"
+      right (PostgreSQL): "ckw4h8avhzei2bd5du51xmrdq"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/63/id
+      left  (MongoDB):    "6afd596ecb73743928a027d7"
+      right (PostgreSQL): "cavw16d8vophasqckri8h6xir"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/64/id
+      left  (MongoDB):    "6afd596ecb73743928a027e1"
+      right (PostgreSQL): "cr2fcpomvemp3ioywwsqxz147"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/65/id
+      left  (MongoDB):    "6afd596fcb73743928a027eb"
+      right (PostgreSQL): "cca9x5y83qb54lkdupfhfy2r6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/66/id
+      left  (MongoDB):    "6afd596fcb73743928a027f3"
+      right (PostgreSQL): "ckszbtjsxc77l89p5dxef44gn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/67/id
+      left  (MongoDB):    "6afd5970cb73743928a027fb"
+      right (PostgreSQL): "ciokjoxhm5n6os5ljajzdjpyt"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/68/id
+      left  (MongoDB):    "6afd5970cb73743928a02805"
+      right (PostgreSQL): "cxkujmb04lq692vmpdpafszgm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/69/id
+      left  (MongoDB):    "6afd5970cb73743928a0280f"
+      right (PostgreSQL): "cnssv8lkekzb8lh45lmxvdj4m"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/70/id
+      left  (MongoDB):    "6afd5970cb73743928a02819"
+      right (PostgreSQL): "cr0a8t15rsd0t3cn2g4zuknjm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/71/id
+      left  (MongoDB):    "6afd5971cb73743928a02823"
+      right (PostgreSQL): "c54skwtepnwri1upj9c2aohao"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/72/id
+      left  (MongoDB):    "6afd5971cb73743928a0282d"
+      right (PostgreSQL): "c8zee8efxaqgurqmm7eqbvv56"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/73/id
+      left  (MongoDB):    "6afd5971cb73743928a02837"
+      right (PostgreSQL): "cel1gbamw6iibu4trha8pqxgf"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/74/id
+      left  (MongoDB):    "6afd5972cb73743928a02841"
+      right (PostgreSQL): "cb6eju7kqp3moo7ah42ywxgm4"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/75/id
+      left  (MongoDB):    "6afd5972cb73743928a0284b"
+      right (PostgreSQL): "cv5ebozaz542gc6skeinlme5a"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/76/id
+      left  (MongoDB):    "6afd5972cb73743928a02855"
+      right (PostgreSQL): "cypmsqa0rcss8gzdlhrfvmnvg"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/77/id
+      left  (MongoDB):    "6afd5972cb73743928a0285d"
+      right (PostgreSQL): "csk9zv6vw8agwul6rygf87ub5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/78/id
+      left  (MongoDB):    "6afd5973cb73743928a02865"
+      right (PostgreSQL): "cykenq7qcapo6jmuba4kjqwg0"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/79/id
+      left  (MongoDB):    "6afd5973cb73743928a0286f"
+      right (PostgreSQL): "cdqcdekn884ms9a3ibf6c65g7"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/80/id
+      left  (MongoDB):    "6afd5973cb73743928a02879"
+      right (PostgreSQL): "c7tf7lw51pqz3o9ko8ar9zaau"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/81/id
+      left  (MongoDB):    "6afd5974cb73743928a02883"
+      right (PostgreSQL): "cyjcrhibq1heih2e24c01kx8l"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/82/id
+      left  (MongoDB):    "6afd5974cb73743928a0288d"
+      right (PostgreSQL): "c5bx170dtasjjpnyomg9mbslr"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/83/id
+      left  (MongoDB):    "6afd5974cb73743928a02897"
+      right (PostgreSQL): "c9jruph4pxdwnkarrlrsaiaog"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/84/id
+      left  (MongoDB):    "6afd5975cb73743928a028a1"
+      right (PostgreSQL): "cw0rj4vsatrncr6qstym73eh6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/85/id
+      left  (MongoDB):    "6afd5975cb73743928a028ab"
+      right (PostgreSQL): "cjqh4hjt3xzrnfs4oktw50elt"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/86/id
+      left  (MongoDB):    "6afd5975cb73743928a028b5"
+      right (PostgreSQL): "c5b32xtu0ljvrn3vc3yn9s4c5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/87/id
+      left  (MongoDB):    "6afd5976cb73743928a028bf"
+      right (PostgreSQL): "cyv2ak0c65hr6a77ao1arreuz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/88/id
+      left  (MongoDB):    "6afd5976cb73743928a028c9"
+      right (PostgreSQL): "c118czhroibqr4aukbtdnajce"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/89/id
+      left  (MongoDB):    "6afd5976cb73743928a028d3"
+      right (PostgreSQL): "cznoaxcocw9agdau9kbc1ci93"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/90/id
+      left  (MongoDB):    "6afd5976cb73743928a028dd"
+      right (PostgreSQL): "cg5o7s6oiflv0rovxubzeh4xz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/91/id
+      left  (MongoDB):    "6afd5977cb73743928a028e7"
+      right (PostgreSQL): "c5vfafrv9vmwng7qnu5tx0k5q"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/92/id
+      left  (MongoDB):    "6b0325de616ad62493fb7888"
+      right (PostgreSQL): "cztay8na9qaer5xxb35vg8b5r"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/0/id
+      left  (MongoDB):    "6afd596ccb73743928a027b9"
+      right (PostgreSQL): "cmtuzvtvmd24fa7uhc1383lyd"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/1/id
+      left  (MongoDB):    "6afd596dcb73743928a027c3"
+      right (PostgreSQL): "chhhtfuf2tihjblu45fevpqm5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/2/id
+      left  (MongoDB):    "6afd596dcb73743928a027cd"
+      right (PostgreSQL): "ckw4h8avhzei2bd5du51xmrdq"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/3/id
+      left  (MongoDB):    "6afd596ecb73743928a027d7"
+      right (PostgreSQL): "cavw16d8vophasqckri8h6xir"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/4/id
+      left  (MongoDB):    "6afd596ecb73743928a027e1"
+      right (PostgreSQL): "cr2fcpomvemp3ioywwsqxz147"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/5/id
+      left  (MongoDB):    "6afd596fcb73743928a027eb"
+      right (PostgreSQL): "cca9x5y83qb54lkdupfhfy2r6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/6/id
+      left  (MongoDB):    "6afd596fcb73743928a027f3"
+      right (PostgreSQL): "ckszbtjsxc77l89p5dxef44gn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/7/id
+      left  (MongoDB):    "6afd5970cb73743928a027fb"
+      right (PostgreSQL): "ciokjoxhm5n6os5ljajzdjpyt"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/8/id
+      left  (MongoDB):    "6afd5970cb73743928a02805"
+      right (PostgreSQL): "cxkujmb04lq692vmpdpafszgm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/9/id
+      left  (MongoDB):    "6afd5970cb73743928a0280f"
+      right (PostgreSQL): "cnssv8lkekzb8lh45lmxvdj4m"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/10/id
+      left  (MongoDB):    "6afd5970cb73743928a02819"
+      right (PostgreSQL): "cr0a8t15rsd0t3cn2g4zuknjm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/11/id
+      left  (MongoDB):    "6afd5971cb73743928a02823"
+      right (PostgreSQL): "c54skwtepnwri1upj9c2aohao"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/12/id
+      left  (MongoDB):    "6afd5971cb73743928a0282d"
+      right (PostgreSQL): "c8zee8efxaqgurqmm7eqbvv56"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/13/id
+      left  (MongoDB):    "6afd5971cb73743928a02837"
+      right (PostgreSQL): "cel1gbamw6iibu4trha8pqxgf"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/14/id
+      left  (MongoDB):    "6afd5972cb73743928a02841"
+      right (PostgreSQL): "cb6eju7kqp3moo7ah42ywxgm4"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/15/id
+      left  (MongoDB):    "6afd5972cb73743928a0284b"
+      right (PostgreSQL): "cv5ebozaz542gc6skeinlme5a"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/16/id
+      left  (MongoDB):    "6afd5972cb73743928a02855"
+      right (PostgreSQL): "cypmsqa0rcss8gzdlhrfvmnvg"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/17/id
+      left  (MongoDB):    "6afd5972cb73743928a0285d"
+      right (PostgreSQL): "csk9zv6vw8agwul6rygf87ub5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/18/id
+      left  (MongoDB):    "6afd5973cb73743928a02865"
+      right (PostgreSQL): "cykenq7qcapo6jmuba4kjqwg0"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/19/id
+      left  (MongoDB):    "6afd5973cb73743928a0286f"
+      right (PostgreSQL): "cdqcdekn884ms9a3ibf6c65g7"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/20/id
+      left  (MongoDB):    "6afd5973cb73743928a02879"
+      right (PostgreSQL): "c7tf7lw51pqz3o9ko8ar9zaau"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/21/id
+      left  (MongoDB):    "6afd5974cb73743928a02883"
+      right (PostgreSQL): "cyjcrhibq1heih2e24c01kx8l"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/22/id
+      left  (MongoDB):    "6afd5974cb73743928a0288d"
+      right (PostgreSQL): "c5bx170dtasjjpnyomg9mbslr"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/23/id
+      left  (MongoDB):    "6afd5974cb73743928a02897"
+      right (PostgreSQL): "c9jruph4pxdwnkarrlrsaiaog"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/24/id
+      left  (MongoDB):    "6afd5975cb73743928a028a1"
+      right (PostgreSQL): "cw0rj4vsatrncr6qstym73eh6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/25/id
+      left  (MongoDB):    "6afd5975cb73743928a028ab"
+      right (PostgreSQL): "cjqh4hjt3xzrnfs4oktw50elt"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/26/id
+      left  (MongoDB):    "6afd5975cb73743928a028b5"
+      right (PostgreSQL): "c5b32xtu0ljvrn3vc3yn9s4c5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/27/id
+      left  (MongoDB):    "6afd5976cb73743928a028bf"
+      right (PostgreSQL): "cyv2ak0c65hr6a77ao1arreuz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/28/id
+      left  (MongoDB):    "6afd5976cb73743928a028c9"
+      right (PostgreSQL): "c118czhroibqr4aukbtdnajce"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/29/id
+      left  (MongoDB):    "6afd5976cb73743928a028d3"
+      right (PostgreSQL): "cznoaxcocw9agdau9kbc1ci93"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/30/id
+      left  (MongoDB):    "6afd5976cb73743928a028dd"
+      right (PostgreSQL): "cg5o7s6oiflv0rovxubzeh4xz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/31/id
+      left  (MongoDB):    "6afd5977cb73743928a028e7"
+      right (PostgreSQL): "c5vfafrv9vmwng7qnu5tx0k5q"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/0/id
+      left  (MongoDB):    "6afd594ccb73743928a023b5"
+      right (PostgreSQL): "cl1oe76gwvlc7jmfzb7rpv8hx"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/1/id
+      left  (MongoDB):    "6afd594ccb73743928a023bf"
+      right (PostgreSQL): "cxxll29tikth65mhnfrfesfwm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/2/id
+      left  (MongoDB):    "6afd594dcb73743928a023c9"
+      right (PostgreSQL): "cee734vtg88fyz67ykp4n0pxv"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/3/id
+      left  (MongoDB):    "6afd594dcb73743928a023d3"
+      right (PostgreSQL): "c2k1kqk8hotvsjq9hdturrrer"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/4/id
+      left  (MongoDB):    "6afd594dcb73743928a023dd"
+      right (PostgreSQL): "clbqt4vlv3wx7r5i2ju9xopxm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/5/id
+      left  (MongoDB):    "6afd594dcb73743928a023e7"
+      right (PostgreSQL): "co5avdss0aorkru5bxc94vevs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/6/id
+      left  (MongoDB):    "6afd594ecb73743928a023ef"
+      right (PostgreSQL): "cc0yp7v3x4eax237lf90dig26"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/7/id
+      left  (MongoDB):    "6afd594ecb73743928a023f7"
+      right (PostgreSQL): "chsuglhvft13gy5xqnw7c0ean"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/8/id
+      left  (MongoDB):    "6afd594ecb73743928a02401"
+      right (PostgreSQL): "ce4x0vjp1w4swh4yocaebiiu6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/9/id
+      left  (MongoDB):    "6afd594ecb73743928a0240b"
+      right (PostgreSQL): "cnwml1btijr8f40ngyo7e4nlq"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/10/id
+      left  (MongoDB):    "6afd594fcb73743928a02415"
+      right (PostgreSQL): "cn1yxlzgcje53ff9vp8n8eabs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/11/id
+      left  (MongoDB):    "6afd594fcb73743928a0241f"
+      right (PostgreSQL): "cqbuecmsflecsnpy4kqrackrz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/12/id
+      left  (MongoDB):    "6afd594fcb73743928a02429"
+      right (PostgreSQL): "c8gaeclhh7g0wf76a80w4w1ow"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/13/id
+      left  (MongoDB):    "6afd5950cb73743928a02433"
+      right (PostgreSQL): "cbnsg2ldw59obd3b0jzkexnmn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/14/id
+      left  (MongoDB):    "6afd5950cb73743928a0243d"
+      right (PostgreSQL): "c7oqby5iycfyuiy36flqwyifs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/15/id
+      left  (MongoDB):    "6afd5950cb73743928a02447"
+      right (PostgreSQL): "c659c6s6azypvzfbyifg2b7v3"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/16/id
+      left  (MongoDB):    "6afd5950cb73743928a02451"
+      right (PostgreSQL): "cy0uaacqhbr7giq7eykmx2a96"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/17/id
+      left  (MongoDB):    "6afd5951cb73743928a02459"
+      right (PostgreSQL): "ctypv8795jju2hhazjl6nt9fs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/18/id
+      left  (MongoDB):    "6afd5951cb73743928a02461"
+      right (PostgreSQL): "cce8qird3h1j5cqjyi8139kyo"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/19/id
+      left  (MongoDB):    "6afd5951cb73743928a0246b"
+      right (PostgreSQL): "cj8556renxvbnzlnwa341szyf"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/20/id
+      left  (MongoDB):    "6afd5952cb73743928a02475"
+      right (PostgreSQL): "cz2io1e9bgi3gal7r7tx7nxdp"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/21/id
+      left  (MongoDB):    "6afd5952cb73743928a0247f"
+      right (PostgreSQL): "czj34xcna2fudx4kwifvahku6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/22/id
+      left  (MongoDB):    "6afd5952cb73743928a02489"
+      right (PostgreSQL): "ckwb9uage0k3v975l88qe5en8"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/23/id
+      left  (MongoDB):    "6afd5953cb73743928a02493"
+      right (PostgreSQL): "cqzxnhh091yd9siugnhapy675"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/24/id
+      left  (MongoDB):    "6afd5953cb73743928a0249d"
+      right (PostgreSQL): "clqeqmgq7vpthnpd653cfd87v"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/25/id
+      left  (MongoDB):    "6afd5953cb73743928a024a7"
+      right (PostgreSQL): "c6j9fq7hdgh2u9jeeitipmlbu"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/26/id
+      left  (MongoDB):    "6afd5954cb73743928a024b1"
+      right (PostgreSQL): "cuaqb4q265cy4v3oq8eyd4zo9"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/27/id
+      left  (MongoDB):    "6afd5954cb73743928a024bb"
+      right (PostgreSQL): "cqkod4ayhrkl0l078mblide2s"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/28/id
+      left  (MongoDB):    "6afd5954cb73743928a024c5"
+      right (PostgreSQL): "cbxr7h1wcgp3njfw4egulceb8"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/29/id
+      left  (MongoDB):    "6afd5955cb73743928a024ca"
+      right (PostgreSQL): "c9cu8pls5idr4qqi350dj8ofb"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/30/id
+      left  (MongoDB):    "6afd5955cb73743928a024cf"
+      right (PostgreSQL): "cf8x3j23pmukvz5v3lbe0yw8m"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/31/id
+      left  (MongoDB):    "6afd5955cb73743928a024d4"
+      right (PostgreSQL): "cwegae74xmwp1xyreyd546726"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PARTIALLY_PAID | /data/rows/0/id
+      left  (MongoDB):    "6afd5951cb73743928a02459"
+      right (PostgreSQL): "ctypv8795jju2hhazjl6nt9fs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PARTIALLY_PAID | /data/rows/1/id
+      left  (MongoDB):    "6afd596dcb73743928a027c3"
+      right (PostgreSQL): "chhhtfuf2tihjblu45fevpqm5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PARTIALLY_PAID | /data/rows/2/id
+      left  (MongoDB):    "6afd5971cb73743928a02823"
+      right (PostgreSQL): "c54skwtepnwri1upj9c2aohao"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PARTIALLY_PAID | /data/rows/3/id
+      left  (MongoDB):    "6afd5973cb73743928a0286f"
+      right (PostgreSQL): "cdqcdekn884ms9a3ibf6c65g7"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PARTIALLY_PAID | /data/rows/4/id
+      left  (MongoDB):    "6afd5974cb73743928a02897"
+      right (PostgreSQL): "c9jruph4pxdwnkarrlrsaiaog"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PARTIALLY_PAID | /data/rows/5/id
+      left  (MongoDB):    "6afd5976cb73743928a028c9"
+      right (PostgreSQL): "c118czhroibqr4aukbtdnajce"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/0/id
+      left  (MongoDB):    "6afd593ccb73743928a0211c"
+      right (PostgreSQL): "cf9o7mj6uyj7ufi9o3lfp94xm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/1/id
+      left  (MongoDB):    "6afd593dcb73743928a02121"
+      right (PostgreSQL): "c639t82s2bk7qq1sliseb4r3g"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/2/id
+      left  (MongoDB):    "6afd593dcb73743928a02126"
+      right (PostgreSQL): "chw1637nb13crojyslk2ltuji"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/3/id
+      left  (MongoDB):    "6afd593dcb73743928a0212b"
+      right (PostgreSQL): "chhj04qa46u5j05o12zhyot4s"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/4/id
+      left  (MongoDB):    "6afd593dcb73743928a02130"
+      right (PostgreSQL): "cotrx15ln0jmgppkigsdj26jb"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/5/id
+      left  (MongoDB):    "6afd593dcb73743928a02135"
+      right (PostgreSQL): "ct56fq6szelytw0qtdn8q9hs1"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/6/id
+      left  (MongoDB):    "6afd593dcb73743928a0213a"
+      right (PostgreSQL): "ctm6cphugob43cekhwan17gw5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/7/id
+      left  (MongoDB):    "6afd593dcb73743928a0213f"
+      right (PostgreSQL): "c6u17wg4egybzwkha1neya8hz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/8/id
+      left  (MongoDB):    "6afd593dcb73743928a02144"
+      right (PostgreSQL): "c085uvhuftw3fe85jhdqipbbr"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/9/id
+      left  (MongoDB):    "6afd593dcb73743928a02149"
+      right (PostgreSQL): "c0vpkqtkpusqgncksfcwun2hn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/10/id
+      left  (MongoDB):    "6afd593dcb73743928a0214e"
+      right (PostgreSQL): "cpca2lerbwfxnxxjjmmas8wo9"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/11/id
+      left  (MongoDB):    "6afd593dcb73743928a02153"
+      right (PostgreSQL): "cbbzni5wz3niw3w9xnkkhcrgl"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/12/id
+      left  (MongoDB):    "6afd593ecb73743928a02158"
+      right (PostgreSQL): "csbluzc5mv1r2m9llqnvfnoyw"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/13/id
+      left  (MongoDB):    "6afd593ecb73743928a0215d"
+      right (PostgreSQL): "ckegjja6taqck9ohz0jzeb3wp"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/14/id
+      left  (MongoDB):    "6afd593ecb73743928a02162"
+      right (PostgreSQL): "c05l3y5hpha7p6ec5lmrihgd1"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/15/id
+      left  (MongoDB):    "6afd593ecb73743928a02167"
+      right (PostgreSQL): "camw9ewifc8vfr9qap172m2og"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/16/id
+      left  (MongoDB):    "6afd593ecb73743928a0216c"
+      right (PostgreSQL): "cidcikcs0t6ab7jjm4bpspqvh"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/17/id
+      left  (MongoDB):    "6afd593ecb73743928a02171"
+      right (PostgreSQL): "cyvxwinfwvhljt2qcpih5eapw"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/18/id
+      left  (MongoDB):    "6afd593ecb73743928a02176"
+      right (PostgreSQL): "coaiepi2h3m63gx0utcrjagp0"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/19/id
+      left  (MongoDB):    "6afd593ecb73743928a0217b"
+      right (PostgreSQL): "c7q7u2hwglbckrvyfoaws2zai"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/20/id
+      left  (MongoDB):    "6afd593ecb73743928a02180"
+      right (PostgreSQL): "coshmooyyk1qnlu0550gkkwtm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/21/id
+      left  (MongoDB):    "6afd593ecb73743928a02185"
+      right (PostgreSQL): "cch2vkccawxyl6tlel13rt1pm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/22/id
+      left  (MongoDB):    "6afd593ecb73743928a0218a"
+      right (PostgreSQL): "cv04rfi6b8nrl4rllqzr2fxpx"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/23/id
+      left  (MongoDB):    "6afd593ecb73743928a0218f"
+      right (PostgreSQL): "c644dy8mhlec0urazh57u52ij"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/24/id
+      left  (MongoDB):    "6afd593ecb73743928a02194"
+      right (PostgreSQL): "calv1w890x0t3nfudj0x0nu48"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/25/id
+      left  (MongoDB):    "6afd593fcb73743928a02199"
+      right (PostgreSQL): "c3k2b3msn5fujpxy6bz8aj67s"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/26/id
+      left  (MongoDB):    "6afd593fcb73743928a0219e"
+      right (PostgreSQL): "c7xf3ss9pi81tb0nsup83biur"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/27/id
+      left  (MongoDB):    "6afd593fcb73743928a021a3"
+      right (PostgreSQL): "cutjaorulen8p52e3t0akfoze"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/28/id
+      left  (MongoDB):    "6afd594ccb73743928a023b5"
+      right (PostgreSQL): "cl1oe76gwvlc7jmfzb7rpv8hx"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/29/id
+      left  (MongoDB):    "6afd594ccb73743928a023bf"
+      right (PostgreSQL): "cxxll29tikth65mhnfrfesfwm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/30/id
+      left  (MongoDB):    "6afd594dcb73743928a023c9"
+      right (PostgreSQL): "cee734vtg88fyz67ykp4n0pxv"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/31/id
+      left  (MongoDB):    "6afd594dcb73743928a023d3"
+      right (PostgreSQL): "c2k1kqk8hotvsjq9hdturrrer"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/32/id
+      left  (MongoDB):    "6afd594dcb73743928a023dd"
+      right (PostgreSQL): "clbqt4vlv3wx7r5i2ju9xopxm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/33/id
+      left  (MongoDB):    "6afd594dcb73743928a023e7"
+      right (PostgreSQL): "co5avdss0aorkru5bxc94vevs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/34/id
+      left  (MongoDB):    "6afd594ecb73743928a023ef"
+      right (PostgreSQL): "cc0yp7v3x4eax237lf90dig26"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/35/id
+      left  (MongoDB):    "6afd594ecb73743928a023f7"
+      right (PostgreSQL): "chsuglhvft13gy5xqnw7c0ean"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/36/id
+      left  (MongoDB):    "6afd594ecb73743928a02401"
+      right (PostgreSQL): "ce4x0vjp1w4swh4yocaebiiu6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/37/id
+      left  (MongoDB):    "6afd594ecb73743928a0240b"
+      right (PostgreSQL): "cnwml1btijr8f40ngyo7e4nlq"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/38/id
+      left  (MongoDB):    "6afd594fcb73743928a02415"
+      right (PostgreSQL): "cn1yxlzgcje53ff9vp8n8eabs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/39/id
+      left  (MongoDB):    "6afd594fcb73743928a0241f"
+      right (PostgreSQL): "cqbuecmsflecsnpy4kqrackrz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/40/id
+      left  (MongoDB):    "6afd594fcb73743928a02429"
+      right (PostgreSQL): "c8gaeclhh7g0wf76a80w4w1ow"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/41/id
+      left  (MongoDB):    "6afd5950cb73743928a02433"
+      right (PostgreSQL): "cbnsg2ldw59obd3b0jzkexnmn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/42/id
+      left  (MongoDB):    "6afd5950cb73743928a0243d"
+      right (PostgreSQL): "c7oqby5iycfyuiy36flqwyifs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/43/id
+      left  (MongoDB):    "6afd5950cb73743928a02447"
+      right (PostgreSQL): "c659c6s6azypvzfbyifg2b7v3"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/44/id
+      left  (MongoDB):    "6afd5950cb73743928a02451"
+      right (PostgreSQL): "cy0uaacqhbr7giq7eykmx2a96"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/45/id
+      left  (MongoDB):    "6afd5951cb73743928a02459"
+      right (PostgreSQL): "ctypv8795jju2hhazjl6nt9fs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/46/id
+      left  (MongoDB):    "6afd5951cb73743928a02461"
+      right (PostgreSQL): "cce8qird3h1j5cqjyi8139kyo"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/47/id
+      left  (MongoDB):    "6afd5951cb73743928a0246b"
+      right (PostgreSQL): "cj8556renxvbnzlnwa341szyf"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/48/id
+      left  (MongoDB):    "6afd5952cb73743928a02475"
+      right (PostgreSQL): "cz2io1e9bgi3gal7r7tx7nxdp"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/49/id
+      left  (MongoDB):    "6afd5952cb73743928a0247f"
+      right (PostgreSQL): "czj34xcna2fudx4kwifvahku6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/50/id
+      left  (MongoDB):    "6afd5952cb73743928a02489"
+      right (PostgreSQL): "ckwb9uage0k3v975l88qe5en8"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/51/id
+      left  (MongoDB):    "6afd5953cb73743928a02493"
+      right (PostgreSQL): "cqzxnhh091yd9siugnhapy675"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/52/id
+      left  (MongoDB):    "6afd5953cb73743928a0249d"
+      right (PostgreSQL): "clqeqmgq7vpthnpd653cfd87v"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/53/id
+      left  (MongoDB):    "6afd5953cb73743928a024a7"
+      right (PostgreSQL): "c6j9fq7hdgh2u9jeeitipmlbu"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/54/id
+      left  (MongoDB):    "6afd5954cb73743928a024b1"
+      right (PostgreSQL): "cuaqb4q265cy4v3oq8eyd4zo9"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/55/id
+      left  (MongoDB):    "6afd5954cb73743928a024bb"
+      right (PostgreSQL): "cqkod4ayhrkl0l078mblide2s"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/56/id
+      left  (MongoDB):    "6afd5954cb73743928a024c5"
+      right (PostgreSQL): "cbxr7h1wcgp3njfw4egulceb8"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/57/id
+      left  (MongoDB):    "6afd5955cb73743928a024ca"
+      right (PostgreSQL): "c9cu8pls5idr4qqi350dj8ofb"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/58/id
+      left  (MongoDB):    "6afd5955cb73743928a024cf"
+      right (PostgreSQL): "cf8x3j23pmukvz5v3lbe0yw8m"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/59/id
+      left  (MongoDB):    "6afd5955cb73743928a024d4"
+      right (PostgreSQL): "cwegae74xmwp1xyreyd546726"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/60/id
+      left  (MongoDB):    "6afd596ccb73743928a027b9"
+      right (PostgreSQL): "cmtuzvtvmd24fa7uhc1383lyd"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/61/id
+      left  (MongoDB):    "6afd596dcb73743928a027c3"
+      right (PostgreSQL): "chhhtfuf2tihjblu45fevpqm5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/62/id
+      left  (MongoDB):    "6afd596ecb73743928a027d7"
+      right (PostgreSQL): "cavw16d8vophasqckri8h6xir"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/63/id
+      left  (MongoDB):    "6afd596ecb73743928a027e1"
+      right (PostgreSQL): "cr2fcpomvemp3ioywwsqxz147"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/64/id
+      left  (MongoDB):    "6afd596fcb73743928a027eb"
+      right (PostgreSQL): "cca9x5y83qb54lkdupfhfy2r6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/65/id
+      left  (MongoDB):    "6afd5970cb73743928a027fb"
+      right (PostgreSQL): "ciokjoxhm5n6os5ljajzdjpyt"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/66/id
+      left  (MongoDB):    "6afd5970cb73743928a02805"
+      right (PostgreSQL): "cxkujmb04lq692vmpdpafszgm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/67/id
+      left  (MongoDB):    "6afd5970cb73743928a0280f"
+      right (PostgreSQL): "cnssv8lkekzb8lh45lmxvdj4m"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/68/id
+      left  (MongoDB):    "6afd5970cb73743928a02819"
+      right (PostgreSQL): "cr0a8t15rsd0t3cn2g4zuknjm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/69/id
+      left  (MongoDB):    "6afd5971cb73743928a02823"
+      right (PostgreSQL): "c54skwtepnwri1upj9c2aohao"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/70/id
+      left  (MongoDB):    "6afd5971cb73743928a0282d"
+      right (PostgreSQL): "c8zee8efxaqgurqmm7eqbvv56"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/71/id
+      left  (MongoDB):    "6afd5971cb73743928a02837"
+      right (PostgreSQL): "cel1gbamw6iibu4trha8pqxgf"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/72/id
+      left  (MongoDB):    "6afd5972cb73743928a02841"
+      right (PostgreSQL): "cb6eju7kqp3moo7ah42ywxgm4"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/73/id
+      left  (MongoDB):    "6afd5972cb73743928a02855"
+      right (PostgreSQL): "cypmsqa0rcss8gzdlhrfvmnvg"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/74/id
+      left  (MongoDB):    "6afd5973cb73743928a02865"
+      right (PostgreSQL): "cykenq7qcapo6jmuba4kjqwg0"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/75/id
+      left  (MongoDB):    "6afd5973cb73743928a0286f"
+      right (PostgreSQL): "cdqcdekn884ms9a3ibf6c65g7"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/76/id
+      left  (MongoDB):    "6afd5973cb73743928a02879"
+      right (PostgreSQL): "c7tf7lw51pqz3o9ko8ar9zaau"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/77/id
+      left  (MongoDB):    "6afd5974cb73743928a02883"
+      right (PostgreSQL): "cyjcrhibq1heih2e24c01kx8l"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/78/id
+      left  (MongoDB):    "6afd5974cb73743928a0288d"
+      right (PostgreSQL): "c5bx170dtasjjpnyomg9mbslr"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/79/id
+      left  (MongoDB):    "6afd5974cb73743928a02897"
+      right (PostgreSQL): "c9jruph4pxdwnkarrlrsaiaog"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/80/id
+      left  (MongoDB):    "6afd5975cb73743928a028a1"
+      right (PostgreSQL): "cw0rj4vsatrncr6qstym73eh6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/81/id
+      left  (MongoDB):    "6afd5975cb73743928a028ab"
+      right (PostgreSQL): "cjqh4hjt3xzrnfs4oktw50elt"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/82/id
+      left  (MongoDB):    "6afd5975cb73743928a028b5"
+      right (PostgreSQL): "c5b32xtu0ljvrn3vc3yn9s4c5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/83/id
+      left  (MongoDB):    "6afd5976cb73743928a028c9"
+      right (PostgreSQL): "c118czhroibqr4aukbtdnajce"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/84/id
+      left  (MongoDB):    "6afd5976cb73743928a028d3"
+      right (PostgreSQL): "cznoaxcocw9agdau9kbc1ci93"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/85/id
+      left  (MongoDB):    "6afd5976cb73743928a028dd"
+      right (PostgreSQL): "cg5o7s6oiflv0rovxubzeh4xz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/86/id
+      left  (MongoDB):    "6afd5977cb73743928a028e7"
+      right (PostgreSQL): "c5vfafrv9vmwng7qnu5tx0k5q"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/87/id
+      left  (MongoDB):    "6b0325de616ad62493fb7888"
+      right (PostgreSQL): "cztay8na9qaer5xxb35vg8b5r"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status OVERDUE | /data/rows/0/id
+      left  (MongoDB):    "6afd596dcb73743928a027cd"
+      right (PostgreSQL): "ckw4h8avhzei2bd5du51xmrdq"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status OVERDUE | /data/rows/1/id
+      left  (MongoDB):    "6afd596fcb73743928a027f3"
+      right (PostgreSQL): "ckszbtjsxc77l89p5dxef44gn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status OVERDUE | /data/rows/2/id
+      left  (MongoDB):    "6afd5972cb73743928a0284b"
+      right (PostgreSQL): "cv5ebozaz542gc6skeinlme5a"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status OVERDUE | /data/rows/3/id
+      left  (MongoDB):    "6afd5972cb73743928a0285d"
+      right (PostgreSQL): "csk9zv6vw8agwul6rygf87ub5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status OVERDUE | /data/rows/4/id
+      left  (MongoDB):    "6afd5976cb73743928a028bf"
+      right (PostgreSQL): "cyv2ak0c65hr6a77ao1arreuz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status UNPAID | /data/rows/0/id
+      left  (MongoDB):    "6afd596dcb73743928a027cd"
+      right (PostgreSQL): "ckw4h8avhzei2bd5du51xmrdq"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status UNPAID | /data/rows/1/id
+      left  (MongoDB):    "6afd596fcb73743928a027f3"
+      right (PostgreSQL): "ckszbtjsxc77l89p5dxef44gn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status UNPAID | /data/rows/2/id
+      left  (MongoDB):    "6afd5972cb73743928a0284b"
+      right (PostgreSQL): "cv5ebozaz542gc6skeinlme5a"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status UNPAID | /data/rows/3/id
+      left  (MongoDB):    "6afd5972cb73743928a0285d"
+      right (PostgreSQL): "csk9zv6vw8agwul6rygf87ub5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status UNPAID | /data/rows/4/id
+      left  (MongoDB):    "6afd5976cb73743928a028bf"
+      right (PostgreSQL): "cyv2ak0c65hr6a77ao1arreuz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/0/id
+      left  (MongoDB):    "6afd593ccb73743928a0211c"
+      right (PostgreSQL): "cf9o7mj6uyj7ufi9o3lfp94xm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/1/id
+      left  (MongoDB):    "6afd593dcb73743928a02121"
+      right (PostgreSQL): "c639t82s2bk7qq1sliseb4r3g"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/2/id
+      left  (MongoDB):    "6afd593dcb73743928a02126"
+      right (PostgreSQL): "chw1637nb13crojyslk2ltuji"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/3/id
+      left  (MongoDB):    "6afd593dcb73743928a0212b"
+      right (PostgreSQL): "chhj04qa46u5j05o12zhyot4s"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/4/id
+      left  (MongoDB):    "6afd593dcb73743928a02130"
+      right (PostgreSQL): "cotrx15ln0jmgppkigsdj26jb"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/5/id
+      left  (MongoDB):    "6afd593dcb73743928a02135"
+      right (PostgreSQL): "ct56fq6szelytw0qtdn8q9hs1"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/6/id
+      left  (MongoDB):    "6afd593dcb73743928a0213a"
+      right (PostgreSQL): "ctm6cphugob43cekhwan17gw5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/7/id
+      left  (MongoDB):    "6afd593dcb73743928a0213f"
+      right (PostgreSQL): "c6u17wg4egybzwkha1neya8hz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/8/id
+      left  (MongoDB):    "6afd593dcb73743928a02144"
+      right (PostgreSQL): "c085uvhuftw3fe85jhdqipbbr"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/9/id
+      left  (MongoDB):    "6afd593dcb73743928a02149"
+      right (PostgreSQL): "c0vpkqtkpusqgncksfcwun2hn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/10/id
+      left  (MongoDB):    "6afd593dcb73743928a0214e"
+      right (PostgreSQL): "cpca2lerbwfxnxxjjmmas8wo9"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/11/id
+      left  (MongoDB):    "6afd593dcb73743928a02153"
+      right (PostgreSQL): "cbbzni5wz3niw3w9xnkkhcrgl"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/12/id
+      left  (MongoDB):    "6afd593ecb73743928a02158"
+      right (PostgreSQL): "csbluzc5mv1r2m9llqnvfnoyw"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/13/id
+      left  (MongoDB):    "6afd593ecb73743928a0215d"
+      right (PostgreSQL): "ckegjja6taqck9ohz0jzeb3wp"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/14/id
+      left  (MongoDB):    "6afd593ecb73743928a02162"
+      right (PostgreSQL): "c05l3y5hpha7p6ec5lmrihgd1"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/15/id
+      left  (MongoDB):    "6afd593ecb73743928a02167"
+      right (PostgreSQL): "camw9ewifc8vfr9qap172m2og"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/16/id
+      left  (MongoDB):    "6afd593ecb73743928a0216c"
+      right (PostgreSQL): "cidcikcs0t6ab7jjm4bpspqvh"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/17/id
+      left  (MongoDB):    "6afd593ecb73743928a02171"
+      right (PostgreSQL): "cyvxwinfwvhljt2qcpih5eapw"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/18/id
+      left  (MongoDB):    "6afd593ecb73743928a02176"
+      right (PostgreSQL): "coaiepi2h3m63gx0utcrjagp0"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/19/id
+      left  (MongoDB):    "6afd593ecb73743928a0217b"
+      right (PostgreSQL): "c7q7u2hwglbckrvyfoaws2zai"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/20/id
+      left  (MongoDB):    "6afd593ecb73743928a02180"
+      right (PostgreSQL): "coshmooyyk1qnlu0550gkkwtm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/21/id
+      left  (MongoDB):    "6afd593ecb73743928a02185"
+      right (PostgreSQL): "cch2vkccawxyl6tlel13rt1pm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/22/id
+      left  (MongoDB):    "6afd593ecb73743928a0218a"
+      right (PostgreSQL): "cv04rfi6b8nrl4rllqzr2fxpx"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/23/id
+      left  (MongoDB):    "6afd593ecb73743928a0218f"
+      right (PostgreSQL): "c644dy8mhlec0urazh57u52ij"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/24/id
+      left  (MongoDB):    "6afd593ecb73743928a02194"
+      right (PostgreSQL): "calv1w890x0t3nfudj0x0nu48"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/25/id
+      left  (MongoDB):    "6afd593fcb73743928a02199"
+      right (PostgreSQL): "c3k2b3msn5fujpxy6bz8aj67s"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/26/id
+      left  (MongoDB):    "6afd593fcb73743928a0219e"
+      right (PostgreSQL): "c7xf3ss9pi81tb0nsup83biur"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/27/id
+      left  (MongoDB):    "6afd593fcb73743928a021a3"
+      right (PostgreSQL): "cutjaorulen8p52e3t0akfoze"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/28/id
+      left  (MongoDB):    "6afd594ccb73743928a023b5"
+      right (PostgreSQL): "cl1oe76gwvlc7jmfzb7rpv8hx"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/29/id
+      left  (MongoDB):    "6afd594ccb73743928a023bf"
+      right (PostgreSQL): "cxxll29tikth65mhnfrfesfwm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/30/id
+      left  (MongoDB):    "6afd594dcb73743928a023c9"
+      right (PostgreSQL): "cee734vtg88fyz67ykp4n0pxv"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/31/id
+      left  (MongoDB):    "6afd594dcb73743928a023d3"
+      right (PostgreSQL): "c2k1kqk8hotvsjq9hdturrrer"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/32/id
+      left  (MongoDB):    "6afd594dcb73743928a023dd"
+      right (PostgreSQL): "clbqt4vlv3wx7r5i2ju9xopxm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/33/id
+      left  (MongoDB):    "6afd594dcb73743928a023e7"
+      right (PostgreSQL): "co5avdss0aorkru5bxc94vevs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/34/id
+      left  (MongoDB):    "6afd594ecb73743928a023ef"
+      right (PostgreSQL): "cc0yp7v3x4eax237lf90dig26"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/35/id
+      left  (MongoDB):    "6afd594ecb73743928a023f7"
+      right (PostgreSQL): "chsuglhvft13gy5xqnw7c0ean"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/36/id
+      left  (MongoDB):    "6afd594ecb73743928a02401"
+      right (PostgreSQL): "ce4x0vjp1w4swh4yocaebiiu6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/37/id
+      left  (MongoDB):    "6afd594ecb73743928a0240b"
+      right (PostgreSQL): "cnwml1btijr8f40ngyo7e4nlq"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/38/id
+      left  (MongoDB):    "6afd594fcb73743928a02415"
+      right (PostgreSQL): "cn1yxlzgcje53ff9vp8n8eabs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/39/id
+      left  (MongoDB):    "6afd594fcb73743928a0241f"
+      right (PostgreSQL): "cqbuecmsflecsnpy4kqrackrz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/40/id
+      left  (MongoDB):    "6afd594fcb73743928a02429"
+      right (PostgreSQL): "c8gaeclhh7g0wf76a80w4w1ow"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/41/id
+      left  (MongoDB):    "6afd5950cb73743928a02433"
+      right (PostgreSQL): "cbnsg2ldw59obd3b0jzkexnmn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/42/id
+      left  (MongoDB):    "6afd5950cb73743928a0243d"
+      right (PostgreSQL): "c7oqby5iycfyuiy36flqwyifs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/43/id
+      left  (MongoDB):    "6afd5950cb73743928a02447"
+      right (PostgreSQL): "c659c6s6azypvzfbyifg2b7v3"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/44/id
+      left  (MongoDB):    "6afd5950cb73743928a02451"
+      right (PostgreSQL): "cy0uaacqhbr7giq7eykmx2a96"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/45/id
+      left  (MongoDB):    "6afd5951cb73743928a02459"
+      right (PostgreSQL): "ctypv8795jju2hhazjl6nt9fs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/46/id
+      left  (MongoDB):    "6afd5951cb73743928a02461"
+      right (PostgreSQL): "cce8qird3h1j5cqjyi8139kyo"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/47/id
+      left  (MongoDB):    "6afd5951cb73743928a0246b"
+      right (PostgreSQL): "cj8556renxvbnzlnwa341szyf"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/48/id
+      left  (MongoDB):    "6afd5952cb73743928a02475"
+      right (PostgreSQL): "cz2io1e9bgi3gal7r7tx7nxdp"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/49/id
+      left  (MongoDB):    "6afd5952cb73743928a0247f"
+      right (PostgreSQL): "czj34xcna2fudx4kwifvahku6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/50/id
+      left  (MongoDB):    "6afd5952cb73743928a02489"
+      right (PostgreSQL): "ckwb9uage0k3v975l88qe5en8"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/51/id
+      left  (MongoDB):    "6afd5953cb73743928a02493"
+      right (PostgreSQL): "cqzxnhh091yd9siugnhapy675"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/52/id
+      left  (MongoDB):    "6afd5953cb73743928a0249d"
+      right (PostgreSQL): "clqeqmgq7vpthnpd653cfd87v"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/53/id
+      left  (MongoDB):    "6afd5953cb73743928a024a7"
+      right (PostgreSQL): "c6j9fq7hdgh2u9jeeitipmlbu"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/54/id
+      left  (MongoDB):    "6afd5954cb73743928a024b1"
+      right (PostgreSQL): "cuaqb4q265cy4v3oq8eyd4zo9"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/55/id
+      left  (MongoDB):    "6afd5954cb73743928a024bb"
+      right (PostgreSQL): "cqkod4ayhrkl0l078mblide2s"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/56/id
+      left  (MongoDB):    "6afd5954cb73743928a024c5"
+      right (PostgreSQL): "cbxr7h1wcgp3njfw4egulceb8"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/57/id
+      left  (MongoDB):    "6afd5955cb73743928a024ca"
+      right (PostgreSQL): "c9cu8pls5idr4qqi350dj8ofb"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/58/id
+      left  (MongoDB):    "6afd5955cb73743928a024cf"
+      right (PostgreSQL): "cf8x3j23pmukvz5v3lbe0yw8m"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/59/id
+      left  (MongoDB):    "6afd5955cb73743928a024d4"
+      right (PostgreSQL): "cwegae74xmwp1xyreyd546726"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/60/id
+      left  (MongoDB):    "6afd596ccb73743928a027b9"
+      right (PostgreSQL): "cmtuzvtvmd24fa7uhc1383lyd"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/61/id
+      left  (MongoDB):    "6afd596dcb73743928a027c3"
+      right (PostgreSQL): "chhhtfuf2tihjblu45fevpqm5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/62/id
+      left  (MongoDB):    "6afd596ecb73743928a027d7"
+      right (PostgreSQL): "cavw16d8vophasqckri8h6xir"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/63/id
+      left  (MongoDB):    "6afd596ecb73743928a027e1"
+      right (PostgreSQL): "cr2fcpomvemp3ioywwsqxz147"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/64/id
+      left  (MongoDB):    "6afd596fcb73743928a027eb"
+      right (PostgreSQL): "cca9x5y83qb54lkdupfhfy2r6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/65/id
+      left  (MongoDB):    "6afd5970cb73743928a027fb"
+      right (PostgreSQL): "ciokjoxhm5n6os5ljajzdjpyt"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/66/id
+      left  (MongoDB):    "6afd5970cb73743928a02805"
+      right (PostgreSQL): "cxkujmb04lq692vmpdpafszgm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/67/id
+      left  (MongoDB):    "6afd5970cb73743928a0280f"
+      right (PostgreSQL): "cnssv8lkekzb8lh45lmxvdj4m"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/68/id
+      left  (MongoDB):    "6afd5970cb73743928a02819"
+      right (PostgreSQL): "cr0a8t15rsd0t3cn2g4zuknjm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/69/id
+      left  (MongoDB):    "6afd5971cb73743928a02823"
+      right (PostgreSQL): "c54skwtepnwri1upj9c2aohao"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/70/id
+      left  (MongoDB):    "6afd5971cb73743928a0282d"
+      right (PostgreSQL): "c8zee8efxaqgurqmm7eqbvv56"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/71/id
+      left  (MongoDB):    "6afd5971cb73743928a02837"
+      right (PostgreSQL): "cel1gbamw6iibu4trha8pqxgf"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/72/id
+      left  (MongoDB):    "6afd5972cb73743928a02841"
+      right (PostgreSQL): "cb6eju7kqp3moo7ah42ywxgm4"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/73/id
+      left  (MongoDB):    "6afd5972cb73743928a02855"
+      right (PostgreSQL): "cypmsqa0rcss8gzdlhrfvmnvg"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/74/id
+      left  (MongoDB):    "6afd5973cb73743928a02865"
+      right (PostgreSQL): "cykenq7qcapo6jmuba4kjqwg0"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/75/id
+      left  (MongoDB):    "6afd5973cb73743928a0286f"
+      right (PostgreSQL): "cdqcdekn884ms9a3ibf6c65g7"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/76/id
+      left  (MongoDB):    "6afd5973cb73743928a02879"
+      right (PostgreSQL): "c7tf7lw51pqz3o9ko8ar9zaau"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/77/id
+      left  (MongoDB):    "6afd5974cb73743928a02883"
+      right (PostgreSQL): "cyjcrhibq1heih2e24c01kx8l"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/78/id
+      left  (MongoDB):    "6afd5974cb73743928a0288d"
+      right (PostgreSQL): "c5bx170dtasjjpnyomg9mbslr"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/79/id
+      left  (MongoDB):    "6afd5974cb73743928a02897"
+      right (PostgreSQL): "c9jruph4pxdwnkarrlrsaiaog"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/80/id
+      left  (MongoDB):    "6afd5975cb73743928a028a1"
+      right (PostgreSQL): "cw0rj4vsatrncr6qstym73eh6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/81/id
+      left  (MongoDB):    "6afd5975cb73743928a028ab"
+      right (PostgreSQL): "cjqh4hjt3xzrnfs4oktw50elt"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/82/id
+      left  (MongoDB):    "6afd5975cb73743928a028b5"
+      right (PostgreSQL): "c5b32xtu0ljvrn3vc3yn9s4c5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/83/id
+      left  (MongoDB):    "6afd5976cb73743928a028c9"
+      right (PostgreSQL): "c118czhroibqr4aukbtdnajce"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/84/id
+      left  (MongoDB):    "6afd5976cb73743928a028d3"
+      right (PostgreSQL): "cznoaxcocw9agdau9kbc1ci93"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/85/id
+      left  (MongoDB):    "6afd5976cb73743928a028dd"
+      right (PostgreSQL): "cg5o7s6oiflv0rovxubzeh4xz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/86/id
+      left  (MongoDB):    "6afd5977cb73743928a028e7"
+      right (PostgreSQL): "c5vfafrv9vmwng7qnu5tx0k5q"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/87/id
+      left  (MongoDB):    "6b0325de616ad62493fb7888"
+      right (PostgreSQL): "cztay8na9qaer5xxb35vg8b5r"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Afgooye Homes | /data/rows/0/id
+      left  (MongoDB):    "6b0325de616ad62493fb7888"
+      right (PostgreSQL): "cztay8na9qaer5xxb35vg8b5r"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/0/id
+      left  (MongoDB):    "6afd593dcb73743928a02135"
+      right (PostgreSQL): "ct56fq6szelytw0qtdn8q9hs1"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/1/id
+      left  (MongoDB):    "6afd593dcb73743928a0213a"
+      right (PostgreSQL): "ctm6cphugob43cekhwan17gw5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/2/id
+      left  (MongoDB):    "6afd593dcb73743928a0213f"
+      right (PostgreSQL): "c6u17wg4egybzwkha1neya8hz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/3/id
+      left  (MongoDB):    "6afd593ecb73743928a0216c"
+      right (PostgreSQL): "cidcikcs0t6ab7jjm4bpspqvh"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/4/id
+      left  (MongoDB):    "6afd593ecb73743928a02171"
+      right (PostgreSQL): "cyvxwinfwvhljt2qcpih5eapw"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/5/id
+      left  (MongoDB):    "6afd593ecb73743928a02176"
+      right (PostgreSQL): "coaiepi2h3m63gx0utcrjagp0"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/6/id
+      left  (MongoDB):    "6afd593ecb73743928a0217b"
+      right (PostgreSQL): "c7q7u2hwglbckrvyfoaws2zai"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/7/id
+      left  (MongoDB):    "6afd593ecb73743928a02180"
+      right (PostgreSQL): "coshmooyyk1qnlu0550gkkwtm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/8/id
+      left  (MongoDB):    "6afd594dcb73743928a023e7"
+      right (PostgreSQL): "co5avdss0aorkru5bxc94vevs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/9/id
+      left  (MongoDB):    "6afd594ecb73743928a023ef"
+      right (PostgreSQL): "cc0yp7v3x4eax237lf90dig26"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/10/id
+      left  (MongoDB):    "6afd594ecb73743928a023f7"
+      right (PostgreSQL): "chsuglhvft13gy5xqnw7c0ean"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/11/id
+      left  (MongoDB):    "6afd5950cb73743928a02451"
+      right (PostgreSQL): "cy0uaacqhbr7giq7eykmx2a96"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/12/id
+      left  (MongoDB):    "6afd5951cb73743928a02459"
+      right (PostgreSQL): "ctypv8795jju2hhazjl6nt9fs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/13/id
+      left  (MongoDB):    "6afd5951cb73743928a02461"
+      right (PostgreSQL): "cce8qird3h1j5cqjyi8139kyo"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/14/id
+      left  (MongoDB):    "6afd5951cb73743928a0246b"
+      right (PostgreSQL): "cj8556renxvbnzlnwa341szyf"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/15/id
+      left  (MongoDB):    "6afd5952cb73743928a02475"
+      right (PostgreSQL): "cz2io1e9bgi3gal7r7tx7nxdp"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/16/id
+      left  (MongoDB):    "6afd5954cb73743928a024c5"
+      right (PostgreSQL): "cbxr7h1wcgp3njfw4egulceb8"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/17/id
+      left  (MongoDB):    "6afd5955cb73743928a024cf"
+      right (PostgreSQL): "cf8x3j23pmukvz5v3lbe0yw8m"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/18/id
+      left  (MongoDB):    "6afd596fcb73743928a027eb"
+      right (PostgreSQL): "cca9x5y83qb54lkdupfhfy2r6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/19/id
+      left  (MongoDB):    "6afd596fcb73743928a027f3"
+      right (PostgreSQL): "ckszbtjsxc77l89p5dxef44gn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/20/id
+      left  (MongoDB):    "6afd5970cb73743928a027fb"
+      right (PostgreSQL): "ciokjoxhm5n6os5ljajzdjpyt"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/21/id
+      left  (MongoDB):    "6afd5972cb73743928a02855"
+      right (PostgreSQL): "cypmsqa0rcss8gzdlhrfvmnvg"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/22/id
+      left  (MongoDB):    "6afd5972cb73743928a0285d"
+      right (PostgreSQL): "csk9zv6vw8agwul6rygf87ub5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/23/id
+      left  (MongoDB):    "6afd5973cb73743928a02865"
+      right (PostgreSQL): "cykenq7qcapo6jmuba4kjqwg0"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/24/id
+      left  (MongoDB):    "6afd5973cb73743928a0286f"
+      right (PostgreSQL): "cdqcdekn884ms9a3ibf6c65g7"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/25/id
+      left  (MongoDB):    "6afd5973cb73743928a02879"
+      right (PostgreSQL): "c7tf7lw51pqz3o9ko8ar9zaau"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/26/id
+      left  (MongoDB):    "6afd5976cb73743928a028c9"
+      right (PostgreSQL): "c118czhroibqr4aukbtdnajce"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/27/id
+      left  (MongoDB):    "6afd5976cb73743928a028dd"
+      right (PostgreSQL): "cg5o7s6oiflv0rovxubzeh4xz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/0/id
+      left  (MongoDB):    "6afd593ccb73743928a0211c"
+      right (PostgreSQL): "cf9o7mj6uyj7ufi9o3lfp94xm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/1/id
+      left  (MongoDB):    "6afd593dcb73743928a02121"
+      right (PostgreSQL): "c639t82s2bk7qq1sliseb4r3g"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/2/id
+      left  (MongoDB):    "6afd593dcb73743928a02126"
+      right (PostgreSQL): "chw1637nb13crojyslk2ltuji"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/3/id
+      left  (MongoDB):    "6afd593dcb73743928a0212b"
+      right (PostgreSQL): "chhj04qa46u5j05o12zhyot4s"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/4/id
+      left  (MongoDB):    "6afd593dcb73743928a02130"
+      right (PostgreSQL): "cotrx15ln0jmgppkigsdj26jb"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/5/id
+      left  (MongoDB):    "6afd593dcb73743928a02144"
+      right (PostgreSQL): "c085uvhuftw3fe85jhdqipbbr"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/6/id
+      left  (MongoDB):    "6afd593dcb73743928a02149"
+      right (PostgreSQL): "c0vpkqtkpusqgncksfcwun2hn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/7/id
+      left  (MongoDB):    "6afd593dcb73743928a0214e"
+      right (PostgreSQL): "cpca2lerbwfxnxxjjmmas8wo9"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/8/id
+      left  (MongoDB):    "6afd593dcb73743928a02153"
+      right (PostgreSQL): "cbbzni5wz3niw3w9xnkkhcrgl"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/9/id
+      left  (MongoDB):    "6afd593ecb73743928a02158"
+      right (PostgreSQL): "csbluzc5mv1r2m9llqnvfnoyw"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/10/id
+      left  (MongoDB):    "6afd593ecb73743928a0215d"
+      right (PostgreSQL): "ckegjja6taqck9ohz0jzeb3wp"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/11/id
+      left  (MongoDB):    "6afd593ecb73743928a02162"
+      right (PostgreSQL): "c05l3y5hpha7p6ec5lmrihgd1"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/12/id
+      left  (MongoDB):    "6afd593ecb73743928a02167"
+      right (PostgreSQL): "camw9ewifc8vfr9qap172m2og"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/13/id
+      left  (MongoDB):    "6afd594ccb73743928a023b5"
+      right (PostgreSQL): "cl1oe76gwvlc7jmfzb7rpv8hx"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/14/id
+      left  (MongoDB):    "6afd594ccb73743928a023bf"
+      right (PostgreSQL): "cxxll29tikth65mhnfrfesfwm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/15/id
+      left  (MongoDB):    "6afd594dcb73743928a023c9"
+      right (PostgreSQL): "cee734vtg88fyz67ykp4n0pxv"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/16/id
+      left  (MongoDB):    "6afd594dcb73743928a023d3"
+      right (PostgreSQL): "c2k1kqk8hotvsjq9hdturrrer"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/17/id
+      left  (MongoDB):    "6afd594dcb73743928a023dd"
+      right (PostgreSQL): "clbqt4vlv3wx7r5i2ju9xopxm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/18/id
+      left  (MongoDB):    "6afd594ecb73743928a02401"
+      right (PostgreSQL): "ce4x0vjp1w4swh4yocaebiiu6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/19/id
+      left  (MongoDB):    "6afd594ecb73743928a0240b"
+      right (PostgreSQL): "cnwml1btijr8f40ngyo7e4nlq"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/20/id
+      left  (MongoDB):    "6afd594fcb73743928a02415"
+      right (PostgreSQL): "cn1yxlzgcje53ff9vp8n8eabs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/21/id
+      left  (MongoDB):    "6afd594fcb73743928a0241f"
+      right (PostgreSQL): "cqbuecmsflecsnpy4kqrackrz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/22/id
+      left  (MongoDB):    "6afd594fcb73743928a02429"
+      right (PostgreSQL): "c8gaeclhh7g0wf76a80w4w1ow"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/23/id
+      left  (MongoDB):    "6afd5950cb73743928a02433"
+      right (PostgreSQL): "cbnsg2ldw59obd3b0jzkexnmn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/24/id
+      left  (MongoDB):    "6afd5950cb73743928a0243d"
+      right (PostgreSQL): "c7oqby5iycfyuiy36flqwyifs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/25/id
+      left  (MongoDB):    "6afd5950cb73743928a02447"
+      right (PostgreSQL): "c659c6s6azypvzfbyifg2b7v3"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/26/id
+      left  (MongoDB):    "6afd5955cb73743928a024ca"
+      right (PostgreSQL): "c9cu8pls5idr4qqi350dj8ofb"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/27/id
+      left  (MongoDB):    "6afd596ccb73743928a027b9"
+      right (PostgreSQL): "cmtuzvtvmd24fa7uhc1383lyd"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/28/id
+      left  (MongoDB):    "6afd596dcb73743928a027c3"
+      right (PostgreSQL): "chhhtfuf2tihjblu45fevpqm5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/29/id
+      left  (MongoDB):    "6afd596dcb73743928a027cd"
+      right (PostgreSQL): "ckw4h8avhzei2bd5du51xmrdq"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/30/id
+      left  (MongoDB):    "6afd596ecb73743928a027d7"
+      right (PostgreSQL): "cavw16d8vophasqckri8h6xir"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/31/id
+      left  (MongoDB):    "6afd596ecb73743928a027e1"
+      right (PostgreSQL): "cr2fcpomvemp3ioywwsqxz147"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/32/id
+      left  (MongoDB):    "6afd5970cb73743928a02805"
+      right (PostgreSQL): "cxkujmb04lq692vmpdpafszgm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/33/id
+      left  (MongoDB):    "6afd5970cb73743928a0280f"
+      right (PostgreSQL): "cnssv8lkekzb8lh45lmxvdj4m"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/34/id
+      left  (MongoDB):    "6afd5970cb73743928a02819"
+      right (PostgreSQL): "cr0a8t15rsd0t3cn2g4zuknjm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/35/id
+      left  (MongoDB):    "6afd5971cb73743928a02823"
+      right (PostgreSQL): "c54skwtepnwri1upj9c2aohao"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/36/id
+      left  (MongoDB):    "6afd5971cb73743928a0282d"
+      right (PostgreSQL): "c8zee8efxaqgurqmm7eqbvv56"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/37/id
+      left  (MongoDB):    "6afd5971cb73743928a02837"
+      right (PostgreSQL): "cel1gbamw6iibu4trha8pqxgf"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/38/id
+      left  (MongoDB):    "6afd5972cb73743928a02841"
+      right (PostgreSQL): "cb6eju7kqp3moo7ah42ywxgm4"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/39/id
+      left  (MongoDB):    "6afd5972cb73743928a0284b"
+      right (PostgreSQL): "cv5ebozaz542gc6skeinlme5a"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/40/id
+      left  (MongoDB):    "6afd5976cb73743928a028d3"
+      right (PostgreSQL): "cznoaxcocw9agdau9kbc1ci93"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/0/id
+      left  (MongoDB):    "6afd593ecb73743928a02185"
+      right (PostgreSQL): "cch2vkccawxyl6tlel13rt1pm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/1/id
+      left  (MongoDB):    "6afd593ecb73743928a0218a"
+      right (PostgreSQL): "cv04rfi6b8nrl4rllqzr2fxpx"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/2/id
+      left  (MongoDB):    "6afd593ecb73743928a0218f"
+      right (PostgreSQL): "c644dy8mhlec0urazh57u52ij"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/3/id
+      left  (MongoDB):    "6afd593ecb73743928a02194"
+      right (PostgreSQL): "calv1w890x0t3nfudj0x0nu48"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/4/id
+      left  (MongoDB):    "6afd593fcb73743928a02199"
+      right (PostgreSQL): "c3k2b3msn5fujpxy6bz8aj67s"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/5/id
+      left  (MongoDB):    "6afd593fcb73743928a0219e"
+      right (PostgreSQL): "c7xf3ss9pi81tb0nsup83biur"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/6/id
+      left  (MongoDB):    "6afd593fcb73743928a021a3"
+      right (PostgreSQL): "cutjaorulen8p52e3t0akfoze"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/7/id
+      left  (MongoDB):    "6afd5952cb73743928a0247f"
+      right (PostgreSQL): "czj34xcna2fudx4kwifvahku6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/8/id
+      left  (MongoDB):    "6afd5952cb73743928a02489"
+      right (PostgreSQL): "ckwb9uage0k3v975l88qe5en8"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/9/id
+      left  (MongoDB):    "6afd5953cb73743928a02493"
+      right (PostgreSQL): "cqzxnhh091yd9siugnhapy675"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/10/id
+      left  (MongoDB):    "6afd5953cb73743928a0249d"
+      right (PostgreSQL): "clqeqmgq7vpthnpd653cfd87v"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/11/id
+      left  (MongoDB):    "6afd5953cb73743928a024a7"
+      right (PostgreSQL): "c6j9fq7hdgh2u9jeeitipmlbu"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/12/id
+      left  (MongoDB):    "6afd5954cb73743928a024b1"
+      right (PostgreSQL): "cuaqb4q265cy4v3oq8eyd4zo9"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/13/id
+      left  (MongoDB):    "6afd5954cb73743928a024bb"
+      right (PostgreSQL): "cqkod4ayhrkl0l078mblide2s"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/14/id
+      left  (MongoDB):    "6afd5955cb73743928a024d4"
+      right (PostgreSQL): "cwegae74xmwp1xyreyd546726"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/15/id
+      left  (MongoDB):    "6afd5974cb73743928a02883"
+      right (PostgreSQL): "cyjcrhibq1heih2e24c01kx8l"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/16/id
+      left  (MongoDB):    "6afd5974cb73743928a0288d"
+      right (PostgreSQL): "c5bx170dtasjjpnyomg9mbslr"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/17/id
+      left  (MongoDB):    "6afd5974cb73743928a02897"
+      right (PostgreSQL): "c9jruph4pxdwnkarrlrsaiaog"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/18/id
+      left  (MongoDB):    "6afd5975cb73743928a028a1"
+      right (PostgreSQL): "cw0rj4vsatrncr6qstym73eh6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/19/id
+      left  (MongoDB):    "6afd5975cb73743928a028ab"
+      right (PostgreSQL): "cjqh4hjt3xzrnfs4oktw50elt"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/20/id
+      left  (MongoDB):    "6afd5975cb73743928a028b5"
+      right (PostgreSQL): "c5b32xtu0ljvrn3vc3yn9s4c5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/21/id
+      left  (MongoDB):    "6afd5976cb73743928a028bf"
+      right (PostgreSQL): "cyv2ak0c65hr6a77ao1arreuz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/22/id
+      left  (MongoDB):    "6afd5977cb73743928a028e7"
+      right (PostgreSQL): "c5vfafrv9vmwng7qnu5tx0k5q"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, SUPPLY | /data/items/0/itemId
+      left  (MongoDB):    "6afd5939cb73743928a01f3f"
+      right (PostgreSQL): "can3ugt8d9kcfckjwpy0xxu94"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, SUPPLY | /data/items/1/itemId
+      left  (MongoDB):    "6afd5939cb73743928a01f41"
+      right (PostgreSQL): "ckxi8k5a2zpm8mvg7hwtqrxtm"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, SUPPLY | /data/items/2/itemId
+      left  (MongoDB):    "6afd593acb73743928a01f43"
+      right (PostgreSQL): "c3k4c1kbkkknwotm0d2quys1q"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, SHOP_PRODUCT | /data/items/0/itemId
+      left  (MongoDB):    "6afd593acb73743928a01f47"
+      right (PostgreSQL): "cou78g4vzynin6v69olixrx6r"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, SHOP_PRODUCT | /data/items/1/itemId
+      left  (MongoDB):    "6afd593acb73743928a01f49"
+      right (PostgreSQL): "c2vwchmb3rqxcjra0ghqpx68l"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, SHOP_PRODUCT | /data/items/2/itemId
+      left  (MongoDB):    "6afd593acb73743928a01f4b"
+      right (PostgreSQL): "c9wz9ecaf6ioq0an6zng3r9z7"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, SHOP_PRODUCT | /data/items/3/itemId
+      left  (MongoDB):    "6afd593acb73743928a01f4d"
+      right (PostgreSQL): "c0wqsec6y5dhjsxvjua1gvu4n"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, ALL | /data/items/0/itemId
+      left  (MongoDB):    "6afd5939cb73743928a01f3f"
+      right (PostgreSQL): "can3ugt8d9kcfckjwpy0xxu94"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, ALL | /data/items/1/itemId
+      left  (MongoDB):    "6afd5939cb73743928a01f41"
+      right (PostgreSQL): "ckxi8k5a2zpm8mvg7hwtqrxtm"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, ALL | /data/items/2/itemId
+      left  (MongoDB):    "6afd593acb73743928a01f43"
+      right (PostgreSQL): "c3k4c1kbkkknwotm0d2quys1q"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, ALL | /data/items/3/itemId
+      left  (MongoDB):    "6afd593acb73743928a01f47"
+      right (PostgreSQL): "cou78g4vzynin6v69olixrx6r"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, ALL | /data/items/4/itemId
+      left  (MongoDB):    "6afd593acb73743928a01f49"
+      right (PostgreSQL): "c2vwchmb3rqxcjra0ghqpx68l"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, ALL | /data/items/5/itemId
+      left  (MongoDB):    "6afd593acb73743928a01f4b"
+      right (PostgreSQL): "c9wz9ecaf6ioq0an6zng3r9z7"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, ALL | /data/items/6/itemId
+      left  (MongoDB):    "6afd593acb73743928a01f4d"
+      right (PostgreSQL): "c0wqsec6y5dhjsxvjua1gvu4n"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-08-31, ALL | /data/items/0/itemId
+      left  (MongoDB):    "6afd5939cb73743928a01f3f"
+      right (PostgreSQL): "can3ugt8d9kcfckjwpy0xxu94"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-08-31, ALL | /data/items/1/itemId
+      left  (MongoDB):    "6afd5939cb73743928a01f41"
+      right (PostgreSQL): "ckxi8k5a2zpm8mvg7hwtqrxtm"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-08-31, ALL | /data/items/2/itemId
+      left  (MongoDB):    "6afd593acb73743928a01f43"
+      right (PostgreSQL): "c3k4c1kbkkknwotm0d2quys1q"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-08-31, ALL | /data/items/3/itemId
+      left  (MongoDB):    "6afd593acb73743928a01f47"
+      right (PostgreSQL): "cou78g4vzynin6v69olixrx6r"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-08-31, ALL | /data/items/4/itemId
+      left  (MongoDB):    "6afd593acb73743928a01f49"
+      right (PostgreSQL): "c2vwchmb3rqxcjra0ghqpx68l"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-08-31, ALL | /data/items/5/itemId
+      left  (MongoDB):    "6afd593acb73743928a01f4b"
+      right (PostgreSQL): "c9wz9ecaf6ioq0an6zng3r9z7"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-08-31, ALL | /data/items/6/itemId
+      left  (MongoDB):    "6afd593acb73743928a01f4d"
+      right (PostgreSQL): "c0wqsec6y5dhjsxvjua1gvu4n"
+  GET /api/v1/admin/reports/communication/sms-by-building | communication/sms-by-building, whole fixture | /(http status)
+      left  (MongoDB):    500
+      right (PostgreSQL): 200
+  GET /api/v1/admin/reports/communication/sms-by-building | communication/sms-by-building, whole fixture | /data
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): {"rows":[{"buildingId":null,"label":"Unassigned / company-wide","total":1,"delivered":0,"failed":0,"pendingOrSent":1}]}
+  GET /api/v1/admin/reports/communication/sms-by-building | communication/sms-by-building, whole fixture | /message
+      left  (MongoDB):    "Internal server error"
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/admin/reports/communication/sms-by-building | communication/sms-by-building, whole fixture | /meta
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-30T23:59:59.999Z"}}
+  GET /api/v1/admin/reports/communication/sms-by-building | communication/sms-by-building, whole fixture | /success
+      left  (MongoDB):    false
+      right (PostgreSQL): true
+
+expected to differ: 0, from C:\dev\rpt-tie-wt\apps\api\scripts\m2\expected-differences-admin-reports.json
+  class as declared     GET /api/v1/admin/reports/communication/sms-by-building /(http status): 1 member(s) - OWNER-RULED: issue #32 ruling (a), 2 Dec 2026, registered in scripts/owner-ruled-differences.json - PostgreSQL keeps working where live MongoDB panics; this 500-vs-200 is the ruled difference. THE REVERSE OF EVERY OTHER DIFFERENCE IN THIS LANE: THE OLD SYSTEM ANSWERS 500 AND THE PORT ANSWERS 200. On the company-wide request (no buildingId) the MongoDB side's Prisma QUERY ENGINE PANICS - `PrismaClientRustPanicError ... thread 'tokio-runtime-worker' panicked at query-engine/connectors/mongodb-query-connector/src/root_queries/aggregate.rs:96:95: called Option::unwrap() on a None value` - inside `prisma.smsMessage.groupBy({ by: ['buildingId'] })` at services/communication/communication-report.service.ts:175. The fixture's one SmsMessage has NO buildingId field at all (never written, not null), so the group key is absent and the MongoDB connector unwraps nothing. It reproduced on every one of this lane's passes. PostgreSQL has the column on every row, groups the message under NULL, and answers 200 with one row: `Unassigned / company-wide, total 1`. The four per-building requests filter that message out and answer 200 with an empty list on both sides. THIS IS A DEFECT IN THE OLD SYSTEM, not in the port: SMS-by-building has answered 500 in production for any range holding a message sent without a building, which is every company-wide notification. THE QUESTION FOR THE REVIEWER: is the PostgreSQL answer the one the report was meant to give - is `Unassigned / company-wide` with the message counted the intended reading of a message with no building? The handler's own label for a null group says yes; nobody has ever seen it rendered from the old system.
+  class as declared     GET /api/v1/admin/reports/communication/sms-by-building /data: 1 member(s) - OWNER-RULED: issue #32 ruling (a), 2 Dec 2026, registered in scripts/owner-ruled-differences.json - PostgreSQL keeps working where live MongoDB panics; this 500-vs-200 is the ruled difference. THE REVERSE OF EVERY OTHER DIFFERENCE IN THIS LANE: THE OLD SYSTEM ANSWERS 500 AND THE PORT ANSWERS 200. On the company-wide request (no buildingId) the MongoDB side's Prisma QUERY ENGINE PANICS - `PrismaClientRustPanicError ... thread 'tokio-runtime-worker' panicked at query-engine/connectors/mongodb-query-connector/src/root_queries/aggregate.rs:96:95: called Option::unwrap() on a None value` - inside `prisma.smsMessage.groupBy({ by: ['buildingId'] })` at services/communication/communication-report.service.ts:175. The fixture's one SmsMessage has NO buildingId field at all (never written, not null), so the group key is absent and the MongoDB connector unwraps nothing. It reproduced on every one of this lane's passes. PostgreSQL has the column on every row, groups the message under NULL, and answers 200 with one row: `Unassigned / company-wide, total 1`. The four per-building requests filter that message out and answer 200 with an empty list on both sides. THIS IS A DEFECT IN THE OLD SYSTEM, not in the port: SMS-by-building has answered 500 in production for any range holding a message sent without a building, which is every company-wide notification. THE QUESTION FOR THE REVIEWER: is the PostgreSQL answer the one the report was meant to give - is `Unassigned / company-wide` with the message counted the intended reading of a message with no building? The handler's own label for a null group says yes; nobody has ever seen it rendered from the old system.
+  class as declared     GET /api/v1/admin/reports/communication/sms-by-building /message: 1 member(s) - OWNER-RULED: issue #32 ruling (a), 2 Dec 2026, registered in scripts/owner-ruled-differences.json - PostgreSQL keeps working where live MongoDB panics; this 500-vs-200 is the ruled difference. THE REVERSE OF EVERY OTHER DIFFERENCE IN THIS LANE: THE OLD SYSTEM ANSWERS 500 AND THE PORT ANSWERS 200. On the company-wide request (no buildingId) the MongoDB side's Prisma QUERY ENGINE PANICS - `PrismaClientRustPanicError ... thread 'tokio-runtime-worker' panicked at query-engine/connectors/mongodb-query-connector/src/root_queries/aggregate.rs:96:95: called Option::unwrap() on a None value` - inside `prisma.smsMessage.groupBy({ by: ['buildingId'] })` at services/communication/communication-report.service.ts:175. The fixture's one SmsMessage has NO buildingId field at all (never written, not null), so the group key is absent and the MongoDB connector unwraps nothing. It reproduced on every one of this lane's passes. PostgreSQL has the column on every row, groups the message under NULL, and answers 200 with one row: `Unassigned / company-wide, total 1`. The four per-building requests filter that message out and answer 200 with an empty list on both sides. THIS IS A DEFECT IN THE OLD SYSTEM, not in the port: SMS-by-building has answered 500 in production for any range holding a message sent without a building, which is every company-wide notification. THE QUESTION FOR THE REVIEWER: is the PostgreSQL answer the one the report was meant to give - is `Unassigned / company-wide` with the message counted the intended reading of a message with no building? The handler's own label for a null group says yes; nobody has ever seen it rendered from the old system.
+  class as declared     GET /api/v1/admin/reports/communication/sms-by-building /meta: 1 member(s) - OWNER-RULED: issue #32 ruling (a), 2 Dec 2026, registered in scripts/owner-ruled-differences.json - PostgreSQL keeps working where live MongoDB panics; this 500-vs-200 is the ruled difference. THE REVERSE OF EVERY OTHER DIFFERENCE IN THIS LANE: THE OLD SYSTEM ANSWERS 500 AND THE PORT ANSWERS 200. On the company-wide request (no buildingId) the MongoDB side's Prisma QUERY ENGINE PANICS - `PrismaClientRustPanicError ... thread 'tokio-runtime-worker' panicked at query-engine/connectors/mongodb-query-connector/src/root_queries/aggregate.rs:96:95: called Option::unwrap() on a None value` - inside `prisma.smsMessage.groupBy({ by: ['buildingId'] })` at services/communication/communication-report.service.ts:175. The fixture's one SmsMessage has NO buildingId field at all (never written, not null), so the group key is absent and the MongoDB connector unwraps nothing. It reproduced on every one of this lane's passes. PostgreSQL has the column on every row, groups the message under NULL, and answers 200 with one row: `Unassigned / company-wide, total 1`. The four per-building requests filter that message out and answer 200 with an empty list on both sides. THIS IS A DEFECT IN THE OLD SYSTEM, not in the port: SMS-by-building has answered 500 in production for any range holding a message sent without a building, which is every company-wide notification. THE QUESTION FOR THE REVIEWER: is the PostgreSQL answer the one the report was meant to give - is `Unassigned / company-wide` with the message counted the intended reading of a message with no building? The handler's own label for a null group says yes; nobody has ever seen it rendered from the old system.
+  class as declared     GET /api/v1/admin/reports/communication/sms-by-building /success: 1 member(s) - OWNER-RULED: issue #32 ruling (a), 2 Dec 2026, registered in scripts/owner-ruled-differences.json - PostgreSQL keeps working where live MongoDB panics; this 500-vs-200 is the ruled difference. THE REVERSE OF EVERY OTHER DIFFERENCE IN THIS LANE: THE OLD SYSTEM ANSWERS 500 AND THE PORT ANSWERS 200. On the company-wide request (no buildingId) the MongoDB side's Prisma QUERY ENGINE PANICS - `PrismaClientRustPanicError ... thread 'tokio-runtime-worker' panicked at query-engine/connectors/mongodb-query-connector/src/root_queries/aggregate.rs:96:95: called Option::unwrap() on a None value` - inside `prisma.smsMessage.groupBy({ by: ['buildingId'] })` at services/communication/communication-report.service.ts:175. The fixture's one SmsMessage has NO buildingId field at all (never written, not null), so the group key is absent and the MongoDB connector unwraps nothing. It reproduced on every one of this lane's passes. PostgreSQL has the column on every row, groups the message under NULL, and answers 200 with one row: `Unassigned / company-wide, total 1`. The four per-building requests filter that message out and answer 200 with an empty list on both sides. THIS IS A DEFECT IN THE OLD SYSTEM, not in the port: SMS-by-building has answered 500 in production for any range holding a message sent without a building, which is every company-wide notification. THE QUESTION FOR THE REVIEWER: is the PostgreSQL answer the one the report was meant to give - is `Unassigned / company-wide` with the message counted the intended reading of a message with no building? The handler's own label for a null group says yes; nobody has ever seen it rendered from the old system.
+
+UNDECLARED DIFFERENCE(S), which is the gate failing:
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/0/id
+      left "6afd594ccb73743928a023b5" | right "cl1oe76gwvlc7jmfzb7rpv8hx"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/1/id
+      left "6afd594ccb73743928a023bf" | right "cxxll29tikth65mhnfrfesfwm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/10/id
+      left "6afd594fcb73743928a02415" | right "cn1yxlzgcje53ff9vp8n8eabs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/11/id
+      left "6afd594fcb73743928a0241f" | right "cqbuecmsflecsnpy4kqrackrz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/12/id
+      left "6afd594fcb73743928a02429" | right "c8gaeclhh7g0wf76a80w4w1ow"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/13/id
+      left "6afd5950cb73743928a02433" | right "cbnsg2ldw59obd3b0jzkexnmn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/14/id
+      left "6afd5950cb73743928a0243d" | right "c7oqby5iycfyuiy36flqwyifs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/15/id
+      left "6afd5950cb73743928a02447" | right "c659c6s6azypvzfbyifg2b7v3"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/16/id
+      left "6afd5950cb73743928a02451" | right "cy0uaacqhbr7giq7eykmx2a96"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/17/id
+      left "6afd5951cb73743928a02459" | right "ctypv8795jju2hhazjl6nt9fs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/18/id
+      left "6afd5951cb73743928a02461" | right "cce8qird3h1j5cqjyi8139kyo"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/19/id
+      left "6afd5951cb73743928a0246b" | right "cj8556renxvbnzlnwa341szyf"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/2/id
+      left "6afd594dcb73743928a023c9" | right "cee734vtg88fyz67ykp4n0pxv"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/20/id
+      left "6afd5952cb73743928a02475" | right "cz2io1e9bgi3gal7r7tx7nxdp"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/21/id
+      left "6afd5952cb73743928a0247f" | right "czj34xcna2fudx4kwifvahku6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/22/id
+      left "6afd5952cb73743928a02489" | right "ckwb9uage0k3v975l88qe5en8"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/23/id
+      left "6afd5953cb73743928a02493" | right "cqzxnhh091yd9siugnhapy675"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/24/id
+      left "6afd5953cb73743928a0249d" | right "clqeqmgq7vpthnpd653cfd87v"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/25/id
+      left "6afd5953cb73743928a024a7" | right "c6j9fq7hdgh2u9jeeitipmlbu"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/26/id
+      left "6afd5954cb73743928a024b1" | right "cuaqb4q265cy4v3oq8eyd4zo9"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/27/id
+      left "6afd5954cb73743928a024bb" | right "cqkod4ayhrkl0l078mblide2s"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/28/id
+      left "6afd5954cb73743928a024c5" | right "cbxr7h1wcgp3njfw4egulceb8"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/29/id
+      left "6afd5955cb73743928a024ca" | right "c9cu8pls5idr4qqi350dj8ofb"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/3/id
+      left "6afd594dcb73743928a023d3" | right "c2k1kqk8hotvsjq9hdturrrer"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/30/id
+      left "6afd5955cb73743928a024cf" | right "cf8x3j23pmukvz5v3lbe0yw8m"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/31/id
+      left "6afd5955cb73743928a024d4" | right "cwegae74xmwp1xyreyd546726"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/4/id
+      left "6afd594dcb73743928a023dd" | right "clbqt4vlv3wx7r5i2ju9xopxm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/5/id
+      left "6afd594dcb73743928a023e7" | right "co5avdss0aorkru5bxc94vevs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/6/id
+      left "6afd594ecb73743928a023ef" | right "cc0yp7v3x4eax237lf90dig26"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/7/id
+      left "6afd594ecb73743928a023f7" | right "chsuglhvft13gy5xqnw7c0ean"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/8/id
+      left "6afd594ecb73743928a02401" | right "ce4x0vjp1w4swh4yocaebiiu6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, custom September | /data/rows/9/id
+      left "6afd594ecb73743928a0240b" | right "cnwml1btijr8f40ngyo7e4nlq"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/0/id
+      left "6afd596ccb73743928a027b9" | right "cmtuzvtvmd24fa7uhc1383lyd"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/1/id
+      left "6afd596dcb73743928a027c3" | right "chhhtfuf2tihjblu45fevpqm5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/10/id
+      left "6afd5970cb73743928a02819" | right "cr0a8t15rsd0t3cn2g4zuknjm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/11/id
+      left "6afd5971cb73743928a02823" | right "c54skwtepnwri1upj9c2aohao"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/12/id
+      left "6afd5971cb73743928a0282d" | right "c8zee8efxaqgurqmm7eqbvv56"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/13/id
+      left "6afd5971cb73743928a02837" | right "cel1gbamw6iibu4trha8pqxgf"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/14/id
+      left "6afd5972cb73743928a02841" | right "cb6eju7kqp3moo7ah42ywxgm4"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/15/id
+      left "6afd5972cb73743928a0284b" | right "cv5ebozaz542gc6skeinlme5a"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/16/id
+      left "6afd5972cb73743928a02855" | right "cypmsqa0rcss8gzdlhrfvmnvg"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/17/id
+      left "6afd5972cb73743928a0285d" | right "csk9zv6vw8agwul6rygf87ub5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/18/id
+      left "6afd5973cb73743928a02865" | right "cykenq7qcapo6jmuba4kjqwg0"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/19/id
+      left "6afd5973cb73743928a0286f" | right "cdqcdekn884ms9a3ibf6c65g7"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/2/id
+      left "6afd596dcb73743928a027cd" | right "ckw4h8avhzei2bd5du51xmrdq"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/20/id
+      left "6afd5973cb73743928a02879" | right "c7tf7lw51pqz3o9ko8ar9zaau"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/21/id
+      left "6afd5974cb73743928a02883" | right "cyjcrhibq1heih2e24c01kx8l"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/22/id
+      left "6afd5974cb73743928a0288d" | right "c5bx170dtasjjpnyomg9mbslr"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/23/id
+      left "6afd5974cb73743928a02897" | right "c9jruph4pxdwnkarrlrsaiaog"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/24/id
+      left "6afd5975cb73743928a028a1" | right "cw0rj4vsatrncr6qstym73eh6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/25/id
+      left "6afd5975cb73743928a028ab" | right "cjqh4hjt3xzrnfs4oktw50elt"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/26/id
+      left "6afd5975cb73743928a028b5" | right "c5b32xtu0ljvrn3vc3yn9s4c5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/27/id
+      left "6afd5976cb73743928a028bf" | right "cyv2ak0c65hr6a77ao1arreuz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/28/id
+      left "6afd5976cb73743928a028c9" | right "c118czhroibqr4aukbtdnajce"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/29/id
+      left "6afd5976cb73743928a028d3" | right "cznoaxcocw9agdau9kbc1ci93"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/3/id
+      left "6afd596ecb73743928a027d7" | right "cavw16d8vophasqckri8h6xir"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/30/id
+      left "6afd5976cb73743928a028dd" | right "cg5o7s6oiflv0rovxubzeh4xz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/31/id
+      left "6afd5977cb73743928a028e7" | right "c5vfafrv9vmwng7qnu5tx0k5q"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/4/id
+      left "6afd596ecb73743928a027e1" | right "cr2fcpomvemp3ioywwsqxz147"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/5/id
+      left "6afd596fcb73743928a027eb" | right "cca9x5y83qb54lkdupfhfy2r6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/6/id
+      left "6afd596fcb73743928a027f3" | right "ckszbtjsxc77l89p5dxef44gn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/7/id
+      left "6afd5970cb73743928a027fb" | right "ciokjoxhm5n6os5ljajzdjpyt"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/8/id
+      left "6afd5970cb73743928a02805" | right "cxkujmb04lq692vmpdpafszgm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, month 2026-10 | /data/rows/9/id
+      left "6afd5970cb73743928a0280f" | right "cnssv8lkekzb8lh45lmxvdj4m"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/0/id
+      left "6afd593ccb73743928a0211c" | right "cf9o7mj6uyj7ufi9o3lfp94xm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/1/id
+      left "6afd593dcb73743928a02121" | right "c639t82s2bk7qq1sliseb4r3g"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/10/id
+      left "6afd593dcb73743928a0214e" | right "cpca2lerbwfxnxxjjmmas8wo9"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/11/id
+      left "6afd593dcb73743928a02153" | right "cbbzni5wz3niw3w9xnkkhcrgl"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/12/id
+      left "6afd593ecb73743928a02158" | right "csbluzc5mv1r2m9llqnvfnoyw"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/13/id
+      left "6afd593ecb73743928a0215d" | right "ckegjja6taqck9ohz0jzeb3wp"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/14/id
+      left "6afd593ecb73743928a02162" | right "c05l3y5hpha7p6ec5lmrihgd1"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/15/id
+      left "6afd593ecb73743928a02167" | right "camw9ewifc8vfr9qap172m2og"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/16/id
+      left "6afd593ecb73743928a0216c" | right "cidcikcs0t6ab7jjm4bpspqvh"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/17/id
+      left "6afd593ecb73743928a02171" | right "cyvxwinfwvhljt2qcpih5eapw"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/18/id
+      left "6afd593ecb73743928a02176" | right "coaiepi2h3m63gx0utcrjagp0"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/19/id
+      left "6afd593ecb73743928a0217b" | right "c7q7u2hwglbckrvyfoaws2zai"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/2/id
+      left "6afd593dcb73743928a02126" | right "chw1637nb13crojyslk2ltuji"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/20/id
+      left "6afd593ecb73743928a02180" | right "coshmooyyk1qnlu0550gkkwtm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/21/id
+      left "6afd593ecb73743928a02185" | right "cch2vkccawxyl6tlel13rt1pm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/22/id
+      left "6afd593ecb73743928a0218a" | right "cv04rfi6b8nrl4rllqzr2fxpx"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/23/id
+      left "6afd593ecb73743928a0218f" | right "c644dy8mhlec0urazh57u52ij"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/24/id
+      left "6afd593ecb73743928a02194" | right "calv1w890x0t3nfudj0x0nu48"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/25/id
+      left "6afd593fcb73743928a02199" | right "c3k2b3msn5fujpxy6bz8aj67s"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/26/id
+      left "6afd593fcb73743928a0219e" | right "c7xf3ss9pi81tb0nsup83biur"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/27/id
+      left "6afd593fcb73743928a021a3" | right "cutjaorulen8p52e3t0akfoze"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/28/id
+      left "6afd594ccb73743928a023b5" | right "cl1oe76gwvlc7jmfzb7rpv8hx"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/29/id
+      left "6afd594ccb73743928a023bf" | right "cxxll29tikth65mhnfrfesfwm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/3/id
+      left "6afd593dcb73743928a0212b" | right "chhj04qa46u5j05o12zhyot4s"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/30/id
+      left "6afd594dcb73743928a023c9" | right "cee734vtg88fyz67ykp4n0pxv"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/31/id
+      left "6afd594dcb73743928a023d3" | right "c2k1kqk8hotvsjq9hdturrrer"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/32/id
+      left "6afd594dcb73743928a023dd" | right "clbqt4vlv3wx7r5i2ju9xopxm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/33/id
+      left "6afd594dcb73743928a023e7" | right "co5avdss0aorkru5bxc94vevs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/34/id
+      left "6afd594ecb73743928a023ef" | right "cc0yp7v3x4eax237lf90dig26"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/35/id
+      left "6afd594ecb73743928a023f7" | right "chsuglhvft13gy5xqnw7c0ean"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/36/id
+      left "6afd594ecb73743928a02401" | right "ce4x0vjp1w4swh4yocaebiiu6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/37/id
+      left "6afd594ecb73743928a0240b" | right "cnwml1btijr8f40ngyo7e4nlq"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/38/id
+      left "6afd594fcb73743928a02415" | right "cn1yxlzgcje53ff9vp8n8eabs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/39/id
+      left "6afd594fcb73743928a0241f" | right "cqbuecmsflecsnpy4kqrackrz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/4/id
+      left "6afd593dcb73743928a02130" | right "cotrx15ln0jmgppkigsdj26jb"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/40/id
+      left "6afd594fcb73743928a02429" | right "c8gaeclhh7g0wf76a80w4w1ow"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/41/id
+      left "6afd5950cb73743928a02433" | right "cbnsg2ldw59obd3b0jzkexnmn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/42/id
+      left "6afd5950cb73743928a0243d" | right "c7oqby5iycfyuiy36flqwyifs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/43/id
+      left "6afd5950cb73743928a02447" | right "c659c6s6azypvzfbyifg2b7v3"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/44/id
+      left "6afd5950cb73743928a02451" | right "cy0uaacqhbr7giq7eykmx2a96"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/45/id
+      left "6afd5951cb73743928a02459" | right "ctypv8795jju2hhazjl6nt9fs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/46/id
+      left "6afd5951cb73743928a02461" | right "cce8qird3h1j5cqjyi8139kyo"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/47/id
+      left "6afd5951cb73743928a0246b" | right "cj8556renxvbnzlnwa341szyf"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/48/id
+      left "6afd5952cb73743928a02475" | right "cz2io1e9bgi3gal7r7tx7nxdp"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/49/id
+      left "6afd5952cb73743928a0247f" | right "czj34xcna2fudx4kwifvahku6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/5/id
+      left "6afd593dcb73743928a02135" | right "ct56fq6szelytw0qtdn8q9hs1"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/50/id
+      left "6afd5952cb73743928a02489" | right "ckwb9uage0k3v975l88qe5en8"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/51/id
+      left "6afd5953cb73743928a02493" | right "cqzxnhh091yd9siugnhapy675"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/52/id
+      left "6afd5953cb73743928a0249d" | right "clqeqmgq7vpthnpd653cfd87v"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/53/id
+      left "6afd5953cb73743928a024a7" | right "c6j9fq7hdgh2u9jeeitipmlbu"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/54/id
+      left "6afd5954cb73743928a024b1" | right "cuaqb4q265cy4v3oq8eyd4zo9"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/55/id
+      left "6afd5954cb73743928a024bb" | right "cqkod4ayhrkl0l078mblide2s"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/56/id
+      left "6afd5954cb73743928a024c5" | right "cbxr7h1wcgp3njfw4egulceb8"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/57/id
+      left "6afd5955cb73743928a024ca" | right "c9cu8pls5idr4qqi350dj8ofb"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/58/id
+      left "6afd5955cb73743928a024cf" | right "cf8x3j23pmukvz5v3lbe0yw8m"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/59/id
+      left "6afd5955cb73743928a024d4" | right "cwegae74xmwp1xyreyd546726"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/6/id
+      left "6afd593dcb73743928a0213a" | right "ctm6cphugob43cekhwan17gw5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/60/id
+      left "6afd596ccb73743928a027b9" | right "cmtuzvtvmd24fa7uhc1383lyd"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/61/id
+      left "6afd596dcb73743928a027c3" | right "chhhtfuf2tihjblu45fevpqm5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/62/id
+      left "6afd596dcb73743928a027cd" | right "ckw4h8avhzei2bd5du51xmrdq"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/63/id
+      left "6afd596ecb73743928a027d7" | right "cavw16d8vophasqckri8h6xir"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/64/id
+      left "6afd596ecb73743928a027e1" | right "cr2fcpomvemp3ioywwsqxz147"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/65/id
+      left "6afd596fcb73743928a027eb" | right "cca9x5y83qb54lkdupfhfy2r6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/66/id
+      left "6afd596fcb73743928a027f3" | right "ckszbtjsxc77l89p5dxef44gn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/67/id
+      left "6afd5970cb73743928a027fb" | right "ciokjoxhm5n6os5ljajzdjpyt"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/68/id
+      left "6afd5970cb73743928a02805" | right "cxkujmb04lq692vmpdpafszgm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/69/id
+      left "6afd5970cb73743928a0280f" | right "cnssv8lkekzb8lh45lmxvdj4m"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/7/id
+      left "6afd593dcb73743928a0213f" | right "c6u17wg4egybzwkha1neya8hz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/70/id
+      left "6afd5970cb73743928a02819" | right "cr0a8t15rsd0t3cn2g4zuknjm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/71/id
+      left "6afd5971cb73743928a02823" | right "c54skwtepnwri1upj9c2aohao"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/72/id
+      left "6afd5971cb73743928a0282d" | right "c8zee8efxaqgurqmm7eqbvv56"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/73/id
+      left "6afd5971cb73743928a02837" | right "cel1gbamw6iibu4trha8pqxgf"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/74/id
+      left "6afd5972cb73743928a02841" | right "cb6eju7kqp3moo7ah42ywxgm4"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/75/id
+      left "6afd5972cb73743928a0284b" | right "cv5ebozaz542gc6skeinlme5a"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/76/id
+      left "6afd5972cb73743928a02855" | right "cypmsqa0rcss8gzdlhrfvmnvg"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/77/id
+      left "6afd5972cb73743928a0285d" | right "csk9zv6vw8agwul6rygf87ub5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/78/id
+      left "6afd5973cb73743928a02865" | right "cykenq7qcapo6jmuba4kjqwg0"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/79/id
+      left "6afd5973cb73743928a0286f" | right "cdqcdekn884ms9a3ibf6c65g7"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/8/id
+      left "6afd593dcb73743928a02144" | right "c085uvhuftw3fe85jhdqipbbr"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/80/id
+      left "6afd5973cb73743928a02879" | right "c7tf7lw51pqz3o9ko8ar9zaau"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/81/id
+      left "6afd5974cb73743928a02883" | right "cyjcrhibq1heih2e24c01kx8l"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/82/id
+      left "6afd5974cb73743928a0288d" | right "c5bx170dtasjjpnyomg9mbslr"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/83/id
+      left "6afd5974cb73743928a02897" | right "c9jruph4pxdwnkarrlrsaiaog"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/84/id
+      left "6afd5975cb73743928a028a1" | right "cw0rj4vsatrncr6qstym73eh6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/85/id
+      left "6afd5975cb73743928a028ab" | right "cjqh4hjt3xzrnfs4oktw50elt"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/86/id
+      left "6afd5975cb73743928a028b5" | right "c5b32xtu0ljvrn3vc3yn9s4c5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/87/id
+      left "6afd5976cb73743928a028bf" | right "cyv2ak0c65hr6a77ao1arreuz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/88/id
+      left "6afd5976cb73743928a028c9" | right "c118czhroibqr4aukbtdnajce"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/89/id
+      left "6afd5976cb73743928a028d3" | right "cznoaxcocw9agdau9kbc1ci93"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/9/id
+      left "6afd593dcb73743928a02149" | right "c0vpkqtkpusqgncksfcwun2hn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/90/id
+      left "6afd5976cb73743928a028dd" | right "cg5o7s6oiflv0rovxubzeh4xz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/91/id
+      left "6afd5977cb73743928a028e7" | right "c5vfafrv9vmwng7qnu5tx0k5q"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026 | /data/rows/92/id
+      left "6b0325de616ad62493fb7888" | right "cztay8na9qaer5xxb35vg8b5r"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Afgooye Homes | /data/rows/0/id
+      left "6b0325de616ad62493fb7888" | right "cztay8na9qaer5xxb35vg8b5r"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/0/id
+      left "6afd593dcb73743928a02135" | right "ct56fq6szelytw0qtdn8q9hs1"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/1/id
+      left "6afd593dcb73743928a0213a" | right "ctm6cphugob43cekhwan17gw5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/10/id
+      left "6afd594ecb73743928a023f7" | right "chsuglhvft13gy5xqnw7c0ean"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/11/id
+      left "6afd5950cb73743928a02451" | right "cy0uaacqhbr7giq7eykmx2a96"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/12/id
+      left "6afd5951cb73743928a02459" | right "ctypv8795jju2hhazjl6nt9fs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/13/id
+      left "6afd5951cb73743928a02461" | right "cce8qird3h1j5cqjyi8139kyo"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/14/id
+      left "6afd5951cb73743928a0246b" | right "cj8556renxvbnzlnwa341szyf"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/15/id
+      left "6afd5952cb73743928a02475" | right "cz2io1e9bgi3gal7r7tx7nxdp"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/16/id
+      left "6afd5954cb73743928a024c5" | right "cbxr7h1wcgp3njfw4egulceb8"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/17/id
+      left "6afd5955cb73743928a024cf" | right "cf8x3j23pmukvz5v3lbe0yw8m"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/18/id
+      left "6afd596fcb73743928a027eb" | right "cca9x5y83qb54lkdupfhfy2r6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/19/id
+      left "6afd596fcb73743928a027f3" | right "ckszbtjsxc77l89p5dxef44gn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/2/id
+      left "6afd593dcb73743928a0213f" | right "c6u17wg4egybzwkha1neya8hz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/20/id
+      left "6afd5970cb73743928a027fb" | right "ciokjoxhm5n6os5ljajzdjpyt"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/21/id
+      left "6afd5972cb73743928a02855" | right "cypmsqa0rcss8gzdlhrfvmnvg"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/22/id
+      left "6afd5972cb73743928a0285d" | right "csk9zv6vw8agwul6rygf87ub5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/23/id
+      left "6afd5973cb73743928a02865" | right "cykenq7qcapo6jmuba4kjqwg0"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/24/id
+      left "6afd5973cb73743928a0286f" | right "cdqcdekn884ms9a3ibf6c65g7"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/25/id
+      left "6afd5973cb73743928a02879" | right "c7tf7lw51pqz3o9ko8ar9zaau"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/26/id
+      left "6afd5976cb73743928a028c9" | right "c118czhroibqr4aukbtdnajce"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/27/id
+      left "6afd5976cb73743928a028dd" | right "cg5o7s6oiflv0rovxubzeh4xz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/3/id
+      left "6afd593ecb73743928a0216c" | right "cidcikcs0t6ab7jjm4bpspqvh"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/4/id
+      left "6afd593ecb73743928a02171" | right "cyvxwinfwvhljt2qcpih5eapw"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/5/id
+      left "6afd593ecb73743928a02176" | right "coaiepi2h3m63gx0utcrjagp0"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/6/id
+      left "6afd593ecb73743928a0217b" | right "c7q7u2hwglbckrvyfoaws2zai"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/7/id
+      left "6afd593ecb73743928a02180" | right "coshmooyyk1qnlu0550gkkwtm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/8/id
+      left "6afd594dcb73743928a023e7" | right "co5avdss0aorkru5bxc94vevs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Bakara Plaza | /data/rows/9/id
+      left "6afd594ecb73743928a023ef" | right "cc0yp7v3x4eax237lf90dig26"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/0/id
+      left "6afd593ccb73743928a0211c" | right "cf9o7mj6uyj7ufi9o3lfp94xm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/1/id
+      left "6afd593dcb73743928a02121" | right "c639t82s2bk7qq1sliseb4r3g"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/10/id
+      left "6afd593ecb73743928a0215d" | right "ckegjja6taqck9ohz0jzeb3wp"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/11/id
+      left "6afd593ecb73743928a02162" | right "c05l3y5hpha7p6ec5lmrihgd1"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/12/id
+      left "6afd593ecb73743928a02167" | right "camw9ewifc8vfr9qap172m2og"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/13/id
+      left "6afd594ccb73743928a023b5" | right "cl1oe76gwvlc7jmfzb7rpv8hx"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/14/id
+      left "6afd594ccb73743928a023bf" | right "cxxll29tikth65mhnfrfesfwm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/15/id
+      left "6afd594dcb73743928a023c9" | right "cee734vtg88fyz67ykp4n0pxv"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/16/id
+      left "6afd594dcb73743928a023d3" | right "c2k1kqk8hotvsjq9hdturrrer"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/17/id
+      left "6afd594dcb73743928a023dd" | right "clbqt4vlv3wx7r5i2ju9xopxm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/18/id
+      left "6afd594ecb73743928a02401" | right "ce4x0vjp1w4swh4yocaebiiu6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/19/id
+      left "6afd594ecb73743928a0240b" | right "cnwml1btijr8f40ngyo7e4nlq"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/2/id
+      left "6afd593dcb73743928a02126" | right "chw1637nb13crojyslk2ltuji"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/20/id
+      left "6afd594fcb73743928a02415" | right "cn1yxlzgcje53ff9vp8n8eabs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/21/id
+      left "6afd594fcb73743928a0241f" | right "cqbuecmsflecsnpy4kqrackrz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/22/id
+      left "6afd594fcb73743928a02429" | right "c8gaeclhh7g0wf76a80w4w1ow"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/23/id
+      left "6afd5950cb73743928a02433" | right "cbnsg2ldw59obd3b0jzkexnmn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/24/id
+      left "6afd5950cb73743928a0243d" | right "c7oqby5iycfyuiy36flqwyifs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/25/id
+      left "6afd5950cb73743928a02447" | right "c659c6s6azypvzfbyifg2b7v3"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/26/id
+      left "6afd5955cb73743928a024ca" | right "c9cu8pls5idr4qqi350dj8ofb"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/27/id
+      left "6afd596ccb73743928a027b9" | right "cmtuzvtvmd24fa7uhc1383lyd"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/28/id
+      left "6afd596dcb73743928a027c3" | right "chhhtfuf2tihjblu45fevpqm5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/29/id
+      left "6afd596dcb73743928a027cd" | right "ckw4h8avhzei2bd5du51xmrdq"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/3/id
+      left "6afd593dcb73743928a0212b" | right "chhj04qa46u5j05o12zhyot4s"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/30/id
+      left "6afd596ecb73743928a027d7" | right "cavw16d8vophasqckri8h6xir"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/31/id
+      left "6afd596ecb73743928a027e1" | right "cr2fcpomvemp3ioywwsqxz147"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/32/id
+      left "6afd5970cb73743928a02805" | right "cxkujmb04lq692vmpdpafszgm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/33/id
+      left "6afd5970cb73743928a0280f" | right "cnssv8lkekzb8lh45lmxvdj4m"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/34/id
+      left "6afd5970cb73743928a02819" | right "cr0a8t15rsd0t3cn2g4zuknjm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/35/id
+      left "6afd5971cb73743928a02823" | right "c54skwtepnwri1upj9c2aohao"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/36/id
+      left "6afd5971cb73743928a0282d" | right "c8zee8efxaqgurqmm7eqbvv56"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/37/id
+      left "6afd5971cb73743928a02837" | right "cel1gbamw6iibu4trha8pqxgf"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/38/id
+      left "6afd5972cb73743928a02841" | right "cb6eju7kqp3moo7ah42ywxgm4"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/39/id
+      left "6afd5972cb73743928a0284b" | right "cv5ebozaz542gc6skeinlme5a"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/4/id
+      left "6afd593dcb73743928a02130" | right "cotrx15ln0jmgppkigsdj26jb"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/40/id
+      left "6afd5976cb73743928a028d3" | right "cznoaxcocw9agdau9kbc1ci93"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/5/id
+      left "6afd593dcb73743928a02144" | right "c085uvhuftw3fe85jhdqipbbr"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/6/id
+      left "6afd593dcb73743928a02149" | right "c0vpkqtkpusqgncksfcwun2hn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/7/id
+      left "6afd593dcb73743928a0214e" | right "cpca2lerbwfxnxxjjmmas8wo9"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/8/id
+      left "6afd593dcb73743928a02153" | right "cbbzni5wz3niw3w9xnkkhcrgl"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Hodan Towers | /data/rows/9/id
+      left "6afd593ecb73743928a02158" | right "csbluzc5mv1r2m9llqnvfnoyw"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/0/id
+      left "6afd593ecb73743928a02185" | right "cch2vkccawxyl6tlel13rt1pm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/1/id
+      left "6afd593ecb73743928a0218a" | right "cv04rfi6b8nrl4rllqzr2fxpx"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/10/id
+      left "6afd5953cb73743928a0249d" | right "clqeqmgq7vpthnpd653cfd87v"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/11/id
+      left "6afd5953cb73743928a024a7" | right "c6j9fq7hdgh2u9jeeitipmlbu"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/12/id
+      left "6afd5954cb73743928a024b1" | right "cuaqb4q265cy4v3oq8eyd4zo9"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/13/id
+      left "6afd5954cb73743928a024bb" | right "cqkod4ayhrkl0l078mblide2s"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/14/id
+      left "6afd5955cb73743928a024d4" | right "cwegae74xmwp1xyreyd546726"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/15/id
+      left "6afd5974cb73743928a02883" | right "cyjcrhibq1heih2e24c01kx8l"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/16/id
+      left "6afd5974cb73743928a0288d" | right "c5bx170dtasjjpnyomg9mbslr"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/17/id
+      left "6afd5974cb73743928a02897" | right "c9jruph4pxdwnkarrlrsaiaog"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/18/id
+      left "6afd5975cb73743928a028a1" | right "cw0rj4vsatrncr6qstym73eh6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/19/id
+      left "6afd5975cb73743928a028ab" | right "cjqh4hjt3xzrnfs4oktw50elt"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/2/id
+      left "6afd593ecb73743928a0218f" | right "c644dy8mhlec0urazh57u52ij"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/20/id
+      left "6afd5975cb73743928a028b5" | right "c5b32xtu0ljvrn3vc3yn9s4c5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/21/id
+      left "6afd5976cb73743928a028bf" | right "cyv2ak0c65hr6a77ao1arreuz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/22/id
+      left "6afd5977cb73743928a028e7" | right "c5vfafrv9vmwng7qnu5tx0k5q"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/3/id
+      left "6afd593ecb73743928a02194" | right "calv1w890x0t3nfudj0x0nu48"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/4/id
+      left "6afd593fcb73743928a02199" | right "c3k2b3msn5fujpxy6bz8aj67s"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/5/id
+      left "6afd593fcb73743928a0219e" | right "c7xf3ss9pi81tb0nsup83biur"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/6/id
+      left "6afd593fcb73743928a021a3" | right "cutjaorulen8p52e3t0akfoze"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/7/id
+      left "6afd5952cb73743928a0247f" | right "czj34xcna2fudx4kwifvahku6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/8/id
+      left "6afd5952cb73743928a02489" | right "ckwb9uage0k3v975l88qe5en8"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, building Waberi Heights | /data/rows/9/id
+      left "6afd5953cb73743928a02493" | right "cqzxnhh091yd9siugnhapy675"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status OVERDUE | /data/rows/0/id
+      left "6afd596dcb73743928a027cd" | right "ckw4h8avhzei2bd5du51xmrdq"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status OVERDUE | /data/rows/1/id
+      left "6afd596fcb73743928a027f3" | right "ckszbtjsxc77l89p5dxef44gn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status OVERDUE | /data/rows/2/id
+      left "6afd5972cb73743928a0284b" | right "cv5ebozaz542gc6skeinlme5a"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status OVERDUE | /data/rows/3/id
+      left "6afd5972cb73743928a0285d" | right "csk9zv6vw8agwul6rygf87ub5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status OVERDUE | /data/rows/4/id
+      left "6afd5976cb73743928a028bf" | right "cyv2ak0c65hr6a77ao1arreuz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/0/id
+      left "6afd593ccb73743928a0211c" | right "cf9o7mj6uyj7ufi9o3lfp94xm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/1/id
+      left "6afd593dcb73743928a02121" | right "c639t82s2bk7qq1sliseb4r3g"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/10/id
+      left "6afd593dcb73743928a0214e" | right "cpca2lerbwfxnxxjjmmas8wo9"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/11/id
+      left "6afd593dcb73743928a02153" | right "cbbzni5wz3niw3w9xnkkhcrgl"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/12/id
+      left "6afd593ecb73743928a02158" | right "csbluzc5mv1r2m9llqnvfnoyw"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/13/id
+      left "6afd593ecb73743928a0215d" | right "ckegjja6taqck9ohz0jzeb3wp"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/14/id
+      left "6afd593ecb73743928a02162" | right "c05l3y5hpha7p6ec5lmrihgd1"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/15/id
+      left "6afd593ecb73743928a02167" | right "camw9ewifc8vfr9qap172m2og"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/16/id
+      left "6afd593ecb73743928a0216c" | right "cidcikcs0t6ab7jjm4bpspqvh"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/17/id
+      left "6afd593ecb73743928a02171" | right "cyvxwinfwvhljt2qcpih5eapw"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/18/id
+      left "6afd593ecb73743928a02176" | right "coaiepi2h3m63gx0utcrjagp0"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/19/id
+      left "6afd593ecb73743928a0217b" | right "c7q7u2hwglbckrvyfoaws2zai"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/2/id
+      left "6afd593dcb73743928a02126" | right "chw1637nb13crojyslk2ltuji"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/20/id
+      left "6afd593ecb73743928a02180" | right "coshmooyyk1qnlu0550gkkwtm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/21/id
+      left "6afd593ecb73743928a02185" | right "cch2vkccawxyl6tlel13rt1pm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/22/id
+      left "6afd593ecb73743928a0218a" | right "cv04rfi6b8nrl4rllqzr2fxpx"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/23/id
+      left "6afd593ecb73743928a0218f" | right "c644dy8mhlec0urazh57u52ij"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/24/id
+      left "6afd593ecb73743928a02194" | right "calv1w890x0t3nfudj0x0nu48"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/25/id
+      left "6afd593fcb73743928a02199" | right "c3k2b3msn5fujpxy6bz8aj67s"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/26/id
+      left "6afd593fcb73743928a0219e" | right "c7xf3ss9pi81tb0nsup83biur"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/27/id
+      left "6afd593fcb73743928a021a3" | right "cutjaorulen8p52e3t0akfoze"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/28/id
+      left "6afd594ccb73743928a023b5" | right "cl1oe76gwvlc7jmfzb7rpv8hx"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/29/id
+      left "6afd594ccb73743928a023bf" | right "cxxll29tikth65mhnfrfesfwm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/3/id
+      left "6afd593dcb73743928a0212b" | right "chhj04qa46u5j05o12zhyot4s"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/30/id
+      left "6afd594dcb73743928a023c9" | right "cee734vtg88fyz67ykp4n0pxv"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/31/id
+      left "6afd594dcb73743928a023d3" | right "c2k1kqk8hotvsjq9hdturrrer"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/32/id
+      left "6afd594dcb73743928a023dd" | right "clbqt4vlv3wx7r5i2ju9xopxm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/33/id
+      left "6afd594dcb73743928a023e7" | right "co5avdss0aorkru5bxc94vevs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/34/id
+      left "6afd594ecb73743928a023ef" | right "cc0yp7v3x4eax237lf90dig26"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/35/id
+      left "6afd594ecb73743928a023f7" | right "chsuglhvft13gy5xqnw7c0ean"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/36/id
+      left "6afd594ecb73743928a02401" | right "ce4x0vjp1w4swh4yocaebiiu6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/37/id
+      left "6afd594ecb73743928a0240b" | right "cnwml1btijr8f40ngyo7e4nlq"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/38/id
+      left "6afd594fcb73743928a02415" | right "cn1yxlzgcje53ff9vp8n8eabs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/39/id
+      left "6afd594fcb73743928a0241f" | right "cqbuecmsflecsnpy4kqrackrz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/4/id
+      left "6afd593dcb73743928a02130" | right "cotrx15ln0jmgppkigsdj26jb"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/40/id
+      left "6afd594fcb73743928a02429" | right "c8gaeclhh7g0wf76a80w4w1ow"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/41/id
+      left "6afd5950cb73743928a02433" | right "cbnsg2ldw59obd3b0jzkexnmn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/42/id
+      left "6afd5950cb73743928a0243d" | right "c7oqby5iycfyuiy36flqwyifs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/43/id
+      left "6afd5950cb73743928a02447" | right "c659c6s6azypvzfbyifg2b7v3"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/44/id
+      left "6afd5950cb73743928a02451" | right "cy0uaacqhbr7giq7eykmx2a96"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/45/id
+      left "6afd5951cb73743928a02459" | right "ctypv8795jju2hhazjl6nt9fs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/46/id
+      left "6afd5951cb73743928a02461" | right "cce8qird3h1j5cqjyi8139kyo"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/47/id
+      left "6afd5951cb73743928a0246b" | right "cj8556renxvbnzlnwa341szyf"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/48/id
+      left "6afd5952cb73743928a02475" | right "cz2io1e9bgi3gal7r7tx7nxdp"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/49/id
+      left "6afd5952cb73743928a0247f" | right "czj34xcna2fudx4kwifvahku6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/5/id
+      left "6afd593dcb73743928a02135" | right "ct56fq6szelytw0qtdn8q9hs1"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/50/id
+      left "6afd5952cb73743928a02489" | right "ckwb9uage0k3v975l88qe5en8"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/51/id
+      left "6afd5953cb73743928a02493" | right "cqzxnhh091yd9siugnhapy675"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/52/id
+      left "6afd5953cb73743928a0249d" | right "clqeqmgq7vpthnpd653cfd87v"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/53/id
+      left "6afd5953cb73743928a024a7" | right "c6j9fq7hdgh2u9jeeitipmlbu"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/54/id
+      left "6afd5954cb73743928a024b1" | right "cuaqb4q265cy4v3oq8eyd4zo9"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/55/id
+      left "6afd5954cb73743928a024bb" | right "cqkod4ayhrkl0l078mblide2s"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/56/id
+      left "6afd5954cb73743928a024c5" | right "cbxr7h1wcgp3njfw4egulceb8"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/57/id
+      left "6afd5955cb73743928a024ca" | right "c9cu8pls5idr4qqi350dj8ofb"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/58/id
+      left "6afd5955cb73743928a024cf" | right "cf8x3j23pmukvz5v3lbe0yw8m"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/59/id
+      left "6afd5955cb73743928a024d4" | right "cwegae74xmwp1xyreyd546726"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/6/id
+      left "6afd593dcb73743928a0213a" | right "ctm6cphugob43cekhwan17gw5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/60/id
+      left "6afd596ccb73743928a027b9" | right "cmtuzvtvmd24fa7uhc1383lyd"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/61/id
+      left "6afd596dcb73743928a027c3" | right "chhhtfuf2tihjblu45fevpqm5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/62/id
+      left "6afd596ecb73743928a027d7" | right "cavw16d8vophasqckri8h6xir"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/63/id
+      left "6afd596ecb73743928a027e1" | right "cr2fcpomvemp3ioywwsqxz147"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/64/id
+      left "6afd596fcb73743928a027eb" | right "cca9x5y83qb54lkdupfhfy2r6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/65/id
+      left "6afd5970cb73743928a027fb" | right "ciokjoxhm5n6os5ljajzdjpyt"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/66/id
+      left "6afd5970cb73743928a02805" | right "cxkujmb04lq692vmpdpafszgm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/67/id
+      left "6afd5970cb73743928a0280f" | right "cnssv8lkekzb8lh45lmxvdj4m"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/68/id
+      left "6afd5970cb73743928a02819" | right "cr0a8t15rsd0t3cn2g4zuknjm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/69/id
+      left "6afd5971cb73743928a02823" | right "c54skwtepnwri1upj9c2aohao"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/7/id
+      left "6afd593dcb73743928a0213f" | right "c6u17wg4egybzwkha1neya8hz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/70/id
+      left "6afd5971cb73743928a0282d" | right "c8zee8efxaqgurqmm7eqbvv56"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/71/id
+      left "6afd5971cb73743928a02837" | right "cel1gbamw6iibu4trha8pqxgf"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/72/id
+      left "6afd5972cb73743928a02841" | right "cb6eju7kqp3moo7ah42ywxgm4"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/73/id
+      left "6afd5972cb73743928a02855" | right "cypmsqa0rcss8gzdlhrfvmnvg"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/74/id
+      left "6afd5973cb73743928a02865" | right "cykenq7qcapo6jmuba4kjqwg0"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/75/id
+      left "6afd5973cb73743928a0286f" | right "cdqcdekn884ms9a3ibf6c65g7"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/76/id
+      left "6afd5973cb73743928a02879" | right "c7tf7lw51pqz3o9ko8ar9zaau"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/77/id
+      left "6afd5974cb73743928a02883" | right "cyjcrhibq1heih2e24c01kx8l"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/78/id
+      left "6afd5974cb73743928a0288d" | right "c5bx170dtasjjpnyomg9mbslr"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/79/id
+      left "6afd5974cb73743928a02897" | right "c9jruph4pxdwnkarrlrsaiaog"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/8/id
+      left "6afd593dcb73743928a02144" | right "c085uvhuftw3fe85jhdqipbbr"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/80/id
+      left "6afd5975cb73743928a028a1" | right "cw0rj4vsatrncr6qstym73eh6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/81/id
+      left "6afd5975cb73743928a028ab" | right "cjqh4hjt3xzrnfs4oktw50elt"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/82/id
+      left "6afd5975cb73743928a028b5" | right "c5b32xtu0ljvrn3vc3yn9s4c5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/83/id
+      left "6afd5976cb73743928a028c9" | right "c118czhroibqr4aukbtdnajce"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/84/id
+      left "6afd5976cb73743928a028d3" | right "cznoaxcocw9agdau9kbc1ci93"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/85/id
+      left "6afd5976cb73743928a028dd" | right "cg5o7s6oiflv0rovxubzeh4xz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/86/id
+      left "6afd5977cb73743928a028e7" | right "c5vfafrv9vmwng7qnu5tx0k5q"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/87/id
+      left "6b0325de616ad62493fb7888" | right "cztay8na9qaer5xxb35vg8b5r"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID | /data/rows/9/id
+      left "6afd593dcb73743928a02149" | right "c0vpkqtkpusqgncksfcwun2hn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/0/id
+      left "6afd593ccb73743928a0211c" | right "cf9o7mj6uyj7ufi9o3lfp94xm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/1/id
+      left "6afd593dcb73743928a02121" | right "c639t82s2bk7qq1sliseb4r3g"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/10/id
+      left "6afd593dcb73743928a0214e" | right "cpca2lerbwfxnxxjjmmas8wo9"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/11/id
+      left "6afd593dcb73743928a02153" | right "cbbzni5wz3niw3w9xnkkhcrgl"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/12/id
+      left "6afd593ecb73743928a02158" | right "csbluzc5mv1r2m9llqnvfnoyw"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/13/id
+      left "6afd593ecb73743928a0215d" | right "ckegjja6taqck9ohz0jzeb3wp"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/14/id
+      left "6afd593ecb73743928a02162" | right "c05l3y5hpha7p6ec5lmrihgd1"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/15/id
+      left "6afd593ecb73743928a02167" | right "camw9ewifc8vfr9qap172m2og"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/16/id
+      left "6afd593ecb73743928a0216c" | right "cidcikcs0t6ab7jjm4bpspqvh"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/17/id
+      left "6afd593ecb73743928a02171" | right "cyvxwinfwvhljt2qcpih5eapw"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/18/id
+      left "6afd593ecb73743928a02176" | right "coaiepi2h3m63gx0utcrjagp0"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/19/id
+      left "6afd593ecb73743928a0217b" | right "c7q7u2hwglbckrvyfoaws2zai"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/2/id
+      left "6afd593dcb73743928a02126" | right "chw1637nb13crojyslk2ltuji"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/20/id
+      left "6afd593ecb73743928a02180" | right "coshmooyyk1qnlu0550gkkwtm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/21/id
+      left "6afd593ecb73743928a02185" | right "cch2vkccawxyl6tlel13rt1pm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/22/id
+      left "6afd593ecb73743928a0218a" | right "cv04rfi6b8nrl4rllqzr2fxpx"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/23/id
+      left "6afd593ecb73743928a0218f" | right "c644dy8mhlec0urazh57u52ij"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/24/id
+      left "6afd593ecb73743928a02194" | right "calv1w890x0t3nfudj0x0nu48"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/25/id
+      left "6afd593fcb73743928a02199" | right "c3k2b3msn5fujpxy6bz8aj67s"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/26/id
+      left "6afd593fcb73743928a0219e" | right "c7xf3ss9pi81tb0nsup83biur"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/27/id
+      left "6afd593fcb73743928a021a3" | right "cutjaorulen8p52e3t0akfoze"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/28/id
+      left "6afd594ccb73743928a023b5" | right "cl1oe76gwvlc7jmfzb7rpv8hx"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/29/id
+      left "6afd594ccb73743928a023bf" | right "cxxll29tikth65mhnfrfesfwm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/3/id
+      left "6afd593dcb73743928a0212b" | right "chhj04qa46u5j05o12zhyot4s"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/30/id
+      left "6afd594dcb73743928a023c9" | right "cee734vtg88fyz67ykp4n0pxv"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/31/id
+      left "6afd594dcb73743928a023d3" | right "c2k1kqk8hotvsjq9hdturrrer"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/32/id
+      left "6afd594dcb73743928a023dd" | right "clbqt4vlv3wx7r5i2ju9xopxm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/33/id
+      left "6afd594dcb73743928a023e7" | right "co5avdss0aorkru5bxc94vevs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/34/id
+      left "6afd594ecb73743928a023ef" | right "cc0yp7v3x4eax237lf90dig26"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/35/id
+      left "6afd594ecb73743928a023f7" | right "chsuglhvft13gy5xqnw7c0ean"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/36/id
+      left "6afd594ecb73743928a02401" | right "ce4x0vjp1w4swh4yocaebiiu6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/37/id
+      left "6afd594ecb73743928a0240b" | right "cnwml1btijr8f40ngyo7e4nlq"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/38/id
+      left "6afd594fcb73743928a02415" | right "cn1yxlzgcje53ff9vp8n8eabs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/39/id
+      left "6afd594fcb73743928a0241f" | right "cqbuecmsflecsnpy4kqrackrz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/4/id
+      left "6afd593dcb73743928a02130" | right "cotrx15ln0jmgppkigsdj26jb"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/40/id
+      left "6afd594fcb73743928a02429" | right "c8gaeclhh7g0wf76a80w4w1ow"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/41/id
+      left "6afd5950cb73743928a02433" | right "cbnsg2ldw59obd3b0jzkexnmn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/42/id
+      left "6afd5950cb73743928a0243d" | right "c7oqby5iycfyuiy36flqwyifs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/43/id
+      left "6afd5950cb73743928a02447" | right "c659c6s6azypvzfbyifg2b7v3"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/44/id
+      left "6afd5950cb73743928a02451" | right "cy0uaacqhbr7giq7eykmx2a96"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/45/id
+      left "6afd5951cb73743928a02459" | right "ctypv8795jju2hhazjl6nt9fs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/46/id
+      left "6afd5951cb73743928a02461" | right "cce8qird3h1j5cqjyi8139kyo"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/47/id
+      left "6afd5951cb73743928a0246b" | right "cj8556renxvbnzlnwa341szyf"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/48/id
+      left "6afd5952cb73743928a02475" | right "cz2io1e9bgi3gal7r7tx7nxdp"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/49/id
+      left "6afd5952cb73743928a0247f" | right "czj34xcna2fudx4kwifvahku6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/5/id
+      left "6afd593dcb73743928a02135" | right "ct56fq6szelytw0qtdn8q9hs1"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/50/id
+      left "6afd5952cb73743928a02489" | right "ckwb9uage0k3v975l88qe5en8"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/51/id
+      left "6afd5953cb73743928a02493" | right "cqzxnhh091yd9siugnhapy675"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/52/id
+      left "6afd5953cb73743928a0249d" | right "clqeqmgq7vpthnpd653cfd87v"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/53/id
+      left "6afd5953cb73743928a024a7" | right "c6j9fq7hdgh2u9jeeitipmlbu"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/54/id
+      left "6afd5954cb73743928a024b1" | right "cuaqb4q265cy4v3oq8eyd4zo9"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/55/id
+      left "6afd5954cb73743928a024bb" | right "cqkod4ayhrkl0l078mblide2s"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/56/id
+      left "6afd5954cb73743928a024c5" | right "cbxr7h1wcgp3njfw4egulceb8"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/57/id
+      left "6afd5955cb73743928a024ca" | right "c9cu8pls5idr4qqi350dj8ofb"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/58/id
+      left "6afd5955cb73743928a024cf" | right "cf8x3j23pmukvz5v3lbe0yw8m"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/59/id
+      left "6afd5955cb73743928a024d4" | right "cwegae74xmwp1xyreyd546726"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/6/id
+      left "6afd593dcb73743928a0213a" | right "ctm6cphugob43cekhwan17gw5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/60/id
+      left "6afd596ccb73743928a027b9" | right "cmtuzvtvmd24fa7uhc1383lyd"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/61/id
+      left "6afd596dcb73743928a027c3" | right "chhhtfuf2tihjblu45fevpqm5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/62/id
+      left "6afd596ecb73743928a027d7" | right "cavw16d8vophasqckri8h6xir"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/63/id
+      left "6afd596ecb73743928a027e1" | right "cr2fcpomvemp3ioywwsqxz147"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/64/id
+      left "6afd596fcb73743928a027eb" | right "cca9x5y83qb54lkdupfhfy2r6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/65/id
+      left "6afd5970cb73743928a027fb" | right "ciokjoxhm5n6os5ljajzdjpyt"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/66/id
+      left "6afd5970cb73743928a02805" | right "cxkujmb04lq692vmpdpafszgm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/67/id
+      left "6afd5970cb73743928a0280f" | right "cnssv8lkekzb8lh45lmxvdj4m"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/68/id
+      left "6afd5970cb73743928a02819" | right "cr0a8t15rsd0t3cn2g4zuknjm"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/69/id
+      left "6afd5971cb73743928a02823" | right "c54skwtepnwri1upj9c2aohao"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/7/id
+      left "6afd593dcb73743928a0213f" | right "c6u17wg4egybzwkha1neya8hz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/70/id
+      left "6afd5971cb73743928a0282d" | right "c8zee8efxaqgurqmm7eqbvv56"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/71/id
+      left "6afd5971cb73743928a02837" | right "cel1gbamw6iibu4trha8pqxgf"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/72/id
+      left "6afd5972cb73743928a02841" | right "cb6eju7kqp3moo7ah42ywxgm4"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/73/id
+      left "6afd5972cb73743928a02855" | right "cypmsqa0rcss8gzdlhrfvmnvg"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/74/id
+      left "6afd5973cb73743928a02865" | right "cykenq7qcapo6jmuba4kjqwg0"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/75/id
+      left "6afd5973cb73743928a0286f" | right "cdqcdekn884ms9a3ibf6c65g7"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/76/id
+      left "6afd5973cb73743928a02879" | right "c7tf7lw51pqz3o9ko8ar9zaau"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/77/id
+      left "6afd5974cb73743928a02883" | right "cyjcrhibq1heih2e24c01kx8l"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/78/id
+      left "6afd5974cb73743928a0288d" | right "c5bx170dtasjjpnyomg9mbslr"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/79/id
+      left "6afd5974cb73743928a02897" | right "c9jruph4pxdwnkarrlrsaiaog"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/8/id
+      left "6afd593dcb73743928a02144" | right "c085uvhuftw3fe85jhdqipbbr"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/80/id
+      left "6afd5975cb73743928a028a1" | right "cw0rj4vsatrncr6qstym73eh6"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/81/id
+      left "6afd5975cb73743928a028ab" | right "cjqh4hjt3xzrnfs4oktw50elt"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/82/id
+      left "6afd5975cb73743928a028b5" | right "c5b32xtu0ljvrn3vc3yn9s4c5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/83/id
+      left "6afd5976cb73743928a028c9" | right "c118czhroibqr4aukbtdnajce"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/84/id
+      left "6afd5976cb73743928a028d3" | right "cznoaxcocw9agdau9kbc1ci93"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/85/id
+      left "6afd5976cb73743928a028dd" | right "cg5o7s6oiflv0rovxubzeh4xz"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/86/id
+      left "6afd5977cb73743928a028e7" | right "c5vfafrv9vmwng7qnu5tx0k5q"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/87/id
+      left "6b0325de616ad62493fb7888" | right "cztay8na9qaer5xxb35vg8b5r"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PAID_OR_PARTIAL | /data/rows/9/id
+      left "6afd593dcb73743928a02149" | right "c0vpkqtkpusqgncksfcwun2hn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PARTIALLY_PAID | /data/rows/0/id
+      left "6afd5951cb73743928a02459" | right "ctypv8795jju2hhazjl6nt9fs"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PARTIALLY_PAID | /data/rows/1/id
+      left "6afd596dcb73743928a027c3" | right "chhhtfuf2tihjblu45fevpqm5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PARTIALLY_PAID | /data/rows/2/id
+      left "6afd5971cb73743928a02823" | right "c54skwtepnwri1upj9c2aohao"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PARTIALLY_PAID | /data/rows/3/id
+      left "6afd5973cb73743928a0286f" | right "cdqcdekn884ms9a3ibf6c65g7"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PARTIALLY_PAID | /data/rows/4/id
+      left "6afd5974cb73743928a02897" | right "c9jruph4pxdwnkarrlrsaiaog"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status PARTIALLY_PAID | /data/rows/5/id
+      left "6afd5976cb73743928a028c9" | right "c118czhroibqr4aukbtdnajce"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status UNPAID | /data/rows/0/id
+      left "6afd596dcb73743928a027cd" | right "ckw4h8avhzei2bd5du51xmrdq"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status UNPAID | /data/rows/1/id
+      left "6afd596fcb73743928a027f3" | right "ckszbtjsxc77l89p5dxef44gn"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status UNPAID | /data/rows/2/id
+      left "6afd5972cb73743928a0284b" | right "cv5ebozaz542gc6skeinlme5a"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status UNPAID | /data/rows/3/id
+      left "6afd5972cb73743928a0285d" | right "csk9zv6vw8agwul6rygf87ub5"
+  GET /api/v1/admin/reports/rent-collection | rent collection, year 2026, status UNPAID | /data/rows/4/id
+      left "6afd5976cb73743928a028bf" | right "cyv2ak0c65hr6a77ao1arreuz"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-08-31, ALL | /data/items/0/itemId
+      left "6afd5939cb73743928a01f3f" | right "can3ugt8d9kcfckjwpy0xxu94"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-08-31, ALL | /data/items/1/itemId
+      left "6afd5939cb73743928a01f41" | right "ckxi8k5a2zpm8mvg7hwtqrxtm"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-08-31, ALL | /data/items/2/itemId
+      left "6afd593acb73743928a01f43" | right "c3k4c1kbkkknwotm0d2quys1q"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-08-31, ALL | /data/items/3/itemId
+      left "6afd593acb73743928a01f47" | right "cou78g4vzynin6v69olixrx6r"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-08-31, ALL | /data/items/4/itemId
+      left "6afd593acb73743928a01f49" | right "c2vwchmb3rqxcjra0ghqpx68l"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-08-31, ALL | /data/items/5/itemId
+      left "6afd593acb73743928a01f4b" | right "c9wz9ecaf6ioq0an6zng3r9z7"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-08-31, ALL | /data/items/6/itemId
+      left "6afd593acb73743928a01f4d" | right "c0wqsec6y5dhjsxvjua1gvu4n"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, ALL | /data/items/0/itemId
+      left "6afd5939cb73743928a01f3f" | right "can3ugt8d9kcfckjwpy0xxu94"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, ALL | /data/items/1/itemId
+      left "6afd5939cb73743928a01f41" | right "ckxi8k5a2zpm8mvg7hwtqrxtm"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, ALL | /data/items/2/itemId
+      left "6afd593acb73743928a01f43" | right "c3k4c1kbkkknwotm0d2quys1q"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, ALL | /data/items/3/itemId
+      left "6afd593acb73743928a01f47" | right "cou78g4vzynin6v69olixrx6r"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, ALL | /data/items/4/itemId
+      left "6afd593acb73743928a01f49" | right "c2vwchmb3rqxcjra0ghqpx68l"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, ALL | /data/items/5/itemId
+      left "6afd593acb73743928a01f4b" | right "c9wz9ecaf6ioq0an6zng3r9z7"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, ALL | /data/items/6/itemId
+      left "6afd593acb73743928a01f4d" | right "c0wqsec6y5dhjsxvjua1gvu4n"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, SHOP_PRODUCT | /data/items/0/itemId
+      left "6afd593acb73743928a01f47" | right "cou78g4vzynin6v69olixrx6r"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, SHOP_PRODUCT | /data/items/1/itemId
+      left "6afd593acb73743928a01f49" | right "c2vwchmb3rqxcjra0ghqpx68l"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, SHOP_PRODUCT | /data/items/2/itemId
+      left "6afd593acb73743928a01f4b" | right "c9wz9ecaf6ioq0an6zng3r9z7"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, SHOP_PRODUCT | /data/items/3/itemId
+      left "6afd593acb73743928a01f4d" | right "c0wqsec6y5dhjsxvjua1gvu4n"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, SUPPLY | /data/items/0/itemId
+      left "6afd5939cb73743928a01f3f" | right "can3ugt8d9kcfckjwpy0xxu94"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, SUPPLY | /data/items/1/itemId
+      left "6afd5939cb73743928a01f41" | right "ckxi8k5a2zpm8mvg7hwtqrxtm"
+  GET /api/v1/admin/reports/stock-valuation | stock valuation as of 2026-11-30, SUPPLY | /data/items/2/itemId
+      left "6afd593acb73743928a01f43" | right "c3k4c1kbkkknwotm0d2quys1q"
+
+NORMALISATION RULES THAT MATCHED NOTHING IN THIS RUN - a rule that matches nothing is not a measurement:
+  sort-array /api/v1/admin/reports/stock-valuation /data/items tiesBy
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (463 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved, 0 stale class(es), 0 uncompared route(s), 1 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)

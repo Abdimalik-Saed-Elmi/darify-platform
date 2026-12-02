@@ -1,0 +1,20 @@
+MEASURED AGAINST: MongoDB mongodb://127.0.0.1:27361/?replicaSet=m2p66 db m2_p66_admin_reports_mongo; PostgreSQL postgresql://<redacted>@localhost:5432/rpt_tie_admin_reports
+
+== rent-collection: invoices, orderBy periodStartDate desc ALONE (the handler's own read) ==
+MongoDB run 1 vs run 2, same query on the same unchanged copy: SAME sequence (93 rows)
+MongoDB ties on periodStartDate: {"rows":93,"distinctKeys":4,"tiedGroups":3,"rowsInTies":92}
+MongoDB ties on dueDate (= the row's `date`): {"rows":93,"distinctKeys":4,"tiedGroups":3,"rowsInTies":92}
+PostgreSQL run 1 vs run 2, same query on the same unchanged database: SAME sequence (93 rows)
+PostgreSQL ties on periodStartDate: {"rows":93,"distinctKeys":4,"tiedGroups":3,"rowsInTies":92}
+NOTE: a sequence that repeats IN PLACE is not a promised order. Neither read names a tiebreak, so the order of tied rows is the engine's own; PostgreSQL's differs between two from-nothing loads of byte-identical data (normalisation.ts, tiesBy note, measured on M2-core-manager-merged-1202), and the two engines order the same tied rows differently - which is exactly what the parked pass reports show at /data/rows/N/*.
+
+== rent-collection: orphan financial payments, orderBy paidAt desc ALONE ==
+MongoDB run 1 vs run 2: SAME sequence (0 rows)
+MongoDB ties on paidAt: {"rows":0,"distinctKeys":0,"tiedGroups":0,"rowsInTies":0}
+
+== rent-collection: the COMPOSED rows' tie key `date` (dueDate | paidAt): {"rows":93,"distinctKeys":4,"tiedGroups":3,"rowsInTies":92} ==
+
+== stock-valuation: items tied on (kind, name) - the final tiebreak is the item's OWN id (stock-valuation-rules.ts:161), whose spelling is engine-specific ==
+MongoDB items ties on (kind, name): {"rows":7,"distinctKeys":7,"tiedGroups":0,"rowsInTies":0}
+PostgreSQL items ties on (kind, name): {"rows":7,"distinctKeys":7,"tiedGroups":0,"rowsInTies":0}
+No (kind, name) tie found on the MongoDB side.
