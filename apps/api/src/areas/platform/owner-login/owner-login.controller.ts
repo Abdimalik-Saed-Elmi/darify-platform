@@ -11,11 +11,12 @@ import prisma from "@/lib/prisma";
 import logger from "@/utils/logger";
 import { createAuditLog } from "@/lib/audit-log-writer";
 import { giveOwnerLogin, OwnerLoginRuleError } from "./owner-login.service";
+import { recordIdPattern } from "@/utils/record-id";
 
 type User = { id: string; role: string; companyId?: string; email?: string; name?: string };
 const userOf = (req: Request) => (req as Request & { user?: User }).user;
 
-const objectId = z.string().regex(/^[0-9a-f]{24}$/i, "must be an id");
+const objectId = z.string().regex(recordIdPattern(/^[0-9a-f]{24}$/i), "must be an id");
 
 /** The same rules as an owner created on the owners screen (OwnerValidation.ownerCreateSchema). */
 const giveBody = z.object({

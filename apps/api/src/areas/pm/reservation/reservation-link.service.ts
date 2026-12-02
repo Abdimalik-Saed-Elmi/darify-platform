@@ -41,6 +41,7 @@ import { assertUnitsInPm } from "../pm-unit-scope";
 import { getZonedParts, resolveCompanyTimeZone, zonedTimeToUtc } from "@/utils/business-timezone";
 import { companyToday, minorToMajor, parseHoldDates, positiveMinor, ReservationRuleError, utcDayOf } from "./reservation-rules";
 import { defaultLinkDelivery, LINK_CHANNELS, withoutLinkToken, type LinkChannel, type LinkDelivery } from "./reservation-link-delivery";
+import { recordIdPattern } from "@/utils/record-id";
 
 type Db = Prisma.TransactionClient;
 
@@ -152,7 +153,7 @@ export class ReservationLinkChanged extends Error {
   }
 }
 
-const OBJECT_ID = /^[0-9a-f]{24}$/i;
+const OBJECT_ID = recordIdPattern(/^[0-9a-f]{24}$/i);
 const TOKEN = /^[0-9a-f]{64}$/;
 
 /**

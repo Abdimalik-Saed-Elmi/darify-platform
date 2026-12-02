@@ -1,0 +1,23 @@
+{
+  "about": "Ticket 54: every site migrated to recordIdPattern(), with the MongoDB regex it held at origin/main 85af1bd1 (source and flags, byte for byte). src/utils/record-id.test.ts asserts each file still wraps exactly these literals and that recordIdPattern hands each back unchanged on MongoDB; scripts/objectid-sweep/sweep.test.ts asserts these are exactly the files the sweep finds wrapped.",
+  "ref": "85af1bd11050bb4005e991f6855f0e809afa7d38",
+  "pins": [
+    { "file": "apps/api/src/areas/assoc/levy-payment.controller.ts", "patterns": [{ "source": "^[a-f0-9]{24}$", "flags": "i" }] },
+    { "file": "apps/api/src/areas/assoc/unit-handover-target.ts", "patterns": [{ "source": "^[0-9a-f]{24}$", "flags": "i" }] },
+    { "file": "apps/api/src/areas/core/building-owner.validation.ts", "patterns": [{ "source": "^[a-f0-9]{24}$", "flags": "i" }] },
+    { "file": "apps/api/src/areas/platform/entitlements/entitlement.controller.ts", "patterns": [{ "source": "^[0-9a-f]{24}$", "flags": "i" }] },
+    { "file": "apps/api/src/areas/platform/owner-login/owner-login.controller.ts", "patterns": [{ "source": "^[0-9a-f]{24}$", "flags": "i" }] },
+    { "file": "apps/api/src/areas/pm/reservation/reservation-link.service.ts", "patterns": [{ "source": "^[0-9a-f]{24}$", "flags": "i" }] },
+    { "file": "apps/api/src/areas/pm/reservation/reservation.service.ts", "patterns": [{ "source": "^[0-9a-f]{24}$", "flags": "i" }] },
+    { "file": "apps/api/src/areas/sales/deal.service.ts", "patterns": [{ "source": "^[0-9a-f]{24}$", "flags": "i" }] },
+    { "file": "apps/api/src/areas/sales/sales.validation.ts", "patterns": [{ "source": "^[0-9a-fA-F]{24}$", "flags": "" }] },
+    { "file": "apps/api/src/areas/sales/unit-handover-source.ts", "patterns": [{ "source": "^[0-9a-f]{24}$", "flags": "i" }] },
+    { "file": "apps/api/src/controller/admin/accounting/AccountingController.ts", "patterns": [{ "source": "^[a-f0-9]{24}$", "flags": "i" }] },
+    { "file": "apps/api/src/controller/admin/association/AssociationStatementController.ts", "patterns": [{ "source": "^[a-f0-9]{24}$", "flags": "i" }] },
+    { "file": "apps/api/src/controller/admin/building/BuildingBusinessesController.ts", "patterns": [{ "source": "^[a-f0-9]{24}$", "flags": "i" }] },
+    { "file": "apps/api/src/controller/admin/building/BuildingController.ts", "patterns": [{ "source": "^[a-f0-9]{24}$", "flags": "i" }] },
+    { "file": "apps/api/src/validation/admin/association/AssociationValidation.ts", "patterns": [{ "source": "^[a-f0-9]{24}$", "flags": "i" }] },
+    { "file": "apps/api/src/validation/admin/association/BuildingAttachmentValidation.ts", "patterns": [{ "source": "^[a-f0-9]{24}$", "flags": "i" }] },
+    { "file": "apps/api/src/validation/admin/financial/OwnerInvoiceValidation.ts", "patterns": [{ "source": "^[a-f\\d]{24}$", "flags": "i" }] }
+  ]
+}

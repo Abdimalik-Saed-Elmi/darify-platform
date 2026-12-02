@@ -4,6 +4,7 @@ import logger from "@/utils/logger";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { BuildingNotFoundError } from "@/areas/core/building-role.service";
 import { readBuildingBusinesses, type BuildingBusinessActor, type BuildingBusinessesDeps } from "@/areas/core/building-businesses";
+import { recordIdPattern } from "@/utils/record-id";
 
 /**
  * `GET /buildings/:buildingId/businesses` over HTTP (Brief 16 item 6; BRIEF-16-contracts.md section
@@ -15,7 +16,7 @@ import { readBuildingBusinesses, type BuildingBusinessActor, type BuildingBusine
  * A read: no transaction and no audit row. A new endpoint: no existing response changes (ADR-018).
  */
 
-const OBJECT_ID = /^[a-f0-9]{24}$/i;
+const OBJECT_ID = recordIdPattern(/^[a-f0-9]{24}$/i);
 
 export function makeBuildingBusinessesHandler(deps: BuildingBusinessesDeps) {
   return async (req: Request, res: Response) => {

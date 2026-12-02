@@ -6,6 +6,7 @@ import logger from "@/utils/logger";
 import { getAssocOwnerStatement } from "@/areas/assoc/owner-statement.service";
 import { getAssociationStatement } from "@/areas/assoc/association-statement.service"; // brief 11 S11 (R7-AS-1)
 import { listAssocReconciliations, listUnresolvedMismatches, resolveMismatch, runAssocReconciliation } from "@/areas/assoc/reconciliation.service";
+import { recordIdPattern } from "@/utils/record-id";
 
 /**
  * Association owner statements and the three-way reconciliation (brief 8 section E).
@@ -16,7 +17,7 @@ import { listAssocReconciliations, listUnresolvedMismatches, resolveMismatch, ru
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD");
 const periodQuery = z.object({ from: day, to: day });
 const periodBody = z.object({ periodStart: day, periodEnd: day });
-const objectId = /^[a-f0-9]{24}$/i;
+const objectId = recordIdPattern(/^[a-f0-9]{24}$/i);
 
 /** A period of whole UTC days, both inclusive. */
 function period(from: string, to: string): { start: Date; end: Date } | null {

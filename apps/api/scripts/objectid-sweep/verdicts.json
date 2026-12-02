@@ -1,0 +1,89 @@
+{
+  "about": "Ticket 54: every 24-hex ObjectId site the sweep finds that is NOT an input validator carries a written verdict here instead of a blind rewrite to recordIdPattern(). `match` is a substring of the site's line; a verdict that matches no site is stale and fails the sweep.",
+  "verdicts": [
+    {
+      "file": "apps/api/src/lib/process-fault.ts",
+      "match": ".replace(/[0-9a-f]{24}/gi, \"<id>\")",
+      "class": "log-normalisation",
+      "reason": "Not a validator: it refuses nothing. It normalises a fault message into a fingerprint so the same fault with different ids groups as one. Kept as is (ticket 54's amendment). Consequence on PostgreSQL, recorded not fixed: a cuid in a message is not replaced by <id> (its digits still become <n>), so one fault seen with N different cuids can fingerprint as up to N groups. Follow-up candidate: add the cuid shape to the normaliser - an observability change, not a behaviour change of any route."
+    },
+    {
+      "file": "apps/api/src/lib/counter-floor-survey.ts",
+      "match": "const OBJECT_ID = /^[0-9a-f]{24}$/;",
+      "class": "mongo-driver-tool",
+      "reason": "A cutover survey that reads MongoDB through the `mongodb` driver (import type { Db } from \"mongodb\") and validates an operator-written explanations file against the Company ids THAT database holds. Its ids are ObjectIds by construction; recordIdPattern would make a PostgreSQL-built process refuse the very ids the survey reads. Lowercase-only, no i flag - left exactly as written."
+    },
+    {
+      "file": "apps/api/scripts/golden-master/canonical.ts",
+      "match": "const OBJECT_ID = /^[0-9a-f]{24}$/;",
+      "class": "harness-mask",
+      "reason": "Golden-master mask-register R1: rewrites MongoDB ObjectIds in recorded snapshots to <collection>#<n>. A masking rule of a Mongo-recorded oracle, not a validator."
+    },
+    {
+      "file": "apps/api/scripts/golden-master/canonical.ts",
+      "match": "const OBJECT_ID_IN_TEXT = /\\b[0-9a-f]{24}\\b/g;",
+      "class": "harness-mask",
+      "reason": "Mask-register R1 applied to ids embedded in strings. Same verdict as OBJECT_ID above."
+    },
+    {
+      "file": "apps/api/scripts/m2/fixture-lane.ts",
+      "match": "v.replace(/[a-f0-9]{24}/gi, (hex) => {",
+      "class": "harness-fixture-translation",
+      "reason": "The A/B fixture loader translates Mongo hex ids embedded in strings into the row's PostgreSQL id. It must match ObjectIds (its INPUT is the Mongo fixture), so it must not become provider-aware."
+    },
+    {
+      "file": "apps/web/harness/dom-snapshot.mjs",
+      "match": "s.replace(/\\b[0-9a-f]{24}\\b/g, (m) => {",
+      "class": "harness-mask",
+      "reason": "The web DOM-snapshot harness masks ObjectIds in rendered pages. A snapshot mask, not a validator; outside apps/api."
+    },
+    {
+      "file": "apps/api/src/areas/assoc/building-attachment.guard.test.ts",
+      "match": "expect(done.associationId).toMatch(/^[0-9a-f]{24}$/);",
+      "class": "test-assertion-fakeprisma",
+      "reason": "Asserts the id the FakePrisma minted is ObjectId-shaped. A test of its own fixture, never runs against PostgreSQL."
+    },
+    {
+      "file": "apps/api/src/areas/core/person-company-self.test.ts",
+      "match": "expect(id).toMatch(/^[0-9a-f]{24}$/);",
+      "class": "test-assertion-fakeprisma",
+      "reason": "Asserts companySelfPersonId() derives an ObjectId from the Company id, on the FakePrisma. Whether that derivation is right on PostgreSQL is a question about person.service, not about a validator; out of this ticket."
+    },
+    {
+      "file": "apps/api/src/areas/utility/bill-index.mongo.test.ts",
+      "match": "toMatch(/^[0-9a-f]{24}$/);",
+      "class": "test-assertion-mongo-only",
+      "reason": "A .mongo.test.ts run against a real mongod only: the ids it reads are ObjectIds by construction."
+    },
+    {
+      "file": "apps/api/src/areas/pm/reservation/reservation-link.service.test.ts",
+      "match": "expect(text).not.toMatch(/[0-9a-f]{24}/);",
+      "class": "test-assertion-leak-check",
+      "reason": "Asserts the public link page leaks no id. On FakePrisma ids are ObjectIds, so the check is sound where it runs. Recorded weakness: it would not see a cuid leaking on a PostgreSQL fixture. Not touched here because ticket 59 is editing the reservation-link files; follow-up candidate."
+    },
+    {
+      "file": "apps/api/src/controller/admin/lease/reservation-link-route.test.ts",
+      "match": "expect(text).not.toMatch(/[0-9a-f]{24}/);",
+      "class": "test-assertion-leak-check",
+      "reason": "The route-level twin of the reservation-link leak check above. Same verdict, same follow-up."
+    },
+    {
+      "file": "apps/api/src/areas/pm/building-attachment.validation.ts",
+      "match": "this is exactly the `/^[a-f0-9]{24}$/i` it replaces",
+      "class": "comment",
+      "reason": "A comment naming the regex PR #37 replaced. The site itself reads RECORD_ID_PATTERN."
+    },
+    {
+      "file": "apps/api/src/utils/record-id.test.ts",
+      "match": "expect(RECORD_ID_PATTERN.source).toBe(\"^[0-9a-f]{24}$\");",
+      "class": "pin-test",
+      "reason": "The pin of RECORD_ID_PATTERN's MongoDB arm, source byte for byte. (Each migrated site's pin is in pins.json, which is JSON and outside the sweep's code scope.)"
+    },
+    {
+      "file": "apps/api/src/utils/record-id.test.ts",
+      "match": "const notObjectIds = [/.*/, /^.*$/,",
+      "class": "pin-test-negative-plants",
+      "reason": "The patterns recordIdPattern must REFUSE (accepts-anything, unanchored, m flag, wrong class). They exist to throw; none is used as a validator."
+    }
+  ]
+}

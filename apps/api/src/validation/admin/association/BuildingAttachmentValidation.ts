@@ -1,13 +1,14 @@
 import { z } from "zod";
 import { buildingOwnerFields } from "@/areas/core/building-owner.validation";
 import { quotaBasisSchema, quotaLineSchema } from "./AssociationValidation";
+import { recordIdPattern } from "@/utils/record-id";
 
 /**
  * Brief 16 item 4: the bodies of the association building-attachment routes (BRIEF-16-contracts.md
  * 3.2). Every date is `YYYY-MM-DD` and becomes that day's UTC midnight (the association day key).
  */
 
-const objectId = (label: string) => z.string().trim().regex(/^[a-f0-9]{24}$/i, `${label} must be a valid id`);
+const objectId = (label: string) => z.string().trim().regex(recordIdPattern(/^[a-f0-9]{24}$/i), `${label} must be a valid id`);
 
 const day = z
   .string()

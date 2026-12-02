@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { buildingOwnerFields } from "@/areas/core/building-owner.validation";
 import { LISTING_STATES } from "@/areas/sales/listing-rules";
+import { recordIdPattern } from "@/utils/record-id";
 
 /** Request bodies of the sales API (brief 8 F), in the zod pattern of src/validation/**. */
 
@@ -48,7 +49,7 @@ const dayKey = z
   .transform((s) => new Date(`${s}T00:00:00.000Z`));
 const nonNegativeMinor = z.number().int("Money is a whole number of cents").min(0, "Money cannot be negative").max(Number.MAX_SAFE_INTEGER);
 const words = z.string().trim().max(2000).optional().nullable();
-const objectId = z.string().trim().regex(/^[0-9a-fA-F]{24}$/, "Not a valid id");
+const objectId = z.string().trim().regex(recordIdPattern(/^[0-9a-fA-F]{24}$/), "Not a valid id");
 
 // Ledger review F3: there is NO `currency` here. The currency of a Building's sales period is the
 // Company's (ADR-010: one currency per Company), read by the controller on the tick the way a

@@ -46,6 +46,10 @@ import {
   setLedgerAccountOpening,
   updateLedgerAccount,
 } from "@/services/books/accounting.service";
+import { recordIdPattern } from "@/utils/record-id";
+
+// The id shape of THIS process's database (utils/record-id.ts): this file's own regex on MongoDB, cuid() on PostgreSQL.
+const BUILDING_ID_PATTERN = recordIdPattern(/^[a-f0-9]{24}$/i);
 
 /** Accounting (admin only): Chart of Accounts, account history, Manual Journals, Books settings. */
 
@@ -296,7 +300,11 @@ export const getExpensesBreakdown = handle("load the Expenses report", async (re
   const from = dayParam(req.query.from, `${today.slice(0, 8)}01`);
   const to = dayParam(req.query.to, today);
   if (from > to) throw new JournalRuleError("The period starts after it ends");
-  const buildingId = typeof req.query.buildingId === "string" && /^[a-f0-9]{24}$/i.test(req.query.buildingId) ? req.query.buildingId : null;
+  // Ticket 54 (BROKEN-81-CAUSES cause B): the hand-written ObjectId regex here refused every cuid, and
+  // a refused id is not a 400 - it falls to null and the report answers the WHOLE company's expenses
+  // under one building's name, 200 on both databases. BUILDING_ID_PATTERN is this line's own regex on
+  // MongoDB (unchanged) and cuid() on PostgreSQL, so a real Building's id filters on both.
+  const buildingId = typeof req.query.buildingId === "string" && BUILDING_ID_PATTERN.test(req.query.buildingId) ? req.query.buildingId : null;
   const data = await getExpensesBreakdownReport(prisma as unknown as Prisma.TransactionClient, companyId, {
     from: businessDayBound(from, false, tz)!,
     to: businessDayBound(to, true, tz)!,

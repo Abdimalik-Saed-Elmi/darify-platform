@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { HandoverRefused, type HandoverSource } from "@/areas/core/unit-handover";
 import { activeInventoryItem, detachInventoryItem } from "@/areas/sales/inventory-item.service";
+import { recordIdPattern } from "@/utils/record-id";
 
 /**
  * sales' side of the unit handover (brief 8 section I): the closed sale, and the detach of the
@@ -12,7 +13,7 @@ import { activeInventoryItem, detachInventoryItem } from "@/areas/sales/inventor
  */
 type Db = Prisma.TransactionClient;
 
-const OBJECT_ID = /^[0-9a-f]{24}$/i;
+const OBJECT_ID = recordIdPattern(/^[0-9a-f]{24}$/i);
 
 export const salesHandoverSource: HandoverSource = {
   module: "sales",

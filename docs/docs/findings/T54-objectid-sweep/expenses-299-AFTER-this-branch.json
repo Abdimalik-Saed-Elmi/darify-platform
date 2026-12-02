@@ -1,0 +1,61 @@
+{
+  "ticket": 54,
+  "site": "AccountingController.ts getExpensesBreakdown (was :299)",
+  "database": "t54_oid_acct_pg_after",
+  "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+  "controllerBlob": "8f2d709000767f06db85ec17c6ea65ef7b88731c",
+  "expect": "fixed",
+  "unfiltered": {
+    "status": 200,
+    "total": 12332.1,
+    "companyTotalOnMongo": 12332.1
+  },
+  "malformedId": {
+    "status": 200,
+    "total": 12332.1,
+    "answeredBuildingId": null
+  },
+  "cases": [
+    {
+      "name": "Afgooye Homes",
+      "buildingId": "cetgmdvv6s2hi923ngz6oefky",
+      "mongoTotal": 0,
+      "status": 200,
+      "total": 0,
+      "answeredBuildingId": "cetgmdvv6s2hi923ngz6oefky",
+      "matchesMongo": true,
+      "widenedToCompany": false
+    },
+    {
+      "name": "Bakara Plaza",
+      "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "mongoTotal": 2406.5,
+      "status": 200,
+      "total": 2406.5,
+      "answeredBuildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+      "matchesMongo": true,
+      "widenedToCompany": false
+    },
+    {
+      "name": "Hodan Towers",
+      "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+      "mongoTotal": 2941.2,
+      "status": 200,
+      "total": 2941.2,
+      "answeredBuildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+      "matchesMongo": true,
+      "widenedToCompany": false
+    },
+    {
+      "name": "Waberi Heights",
+      "buildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+      "mongoTotal": 1957.3,
+      "status": 200,
+      "total": 1957.3,
+      "answeredBuildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+      "matchesMongo": true,
+      "widenedToCompany": false
+    }
+  ],
+  "verdict": "HOLDS"
+}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { recordIdPattern } from "@/utils/record-id";
 
 /**
  * THE OWNER FIELD, for every door that brings a building into a business (the owner's ruling of
@@ -20,7 +21,7 @@ import { z } from "zod";
  * at the edge, in the request's own words, and if the service's rule changes it changes first.
  */
 
-const OBJECT_ID = /^[a-f0-9]{24}$/i;
+const OBJECT_ID = recordIdPattern(/^[a-f0-9]{24}$/i);
 
 /** The owner the form chose: a core Person of this company (searched across the whole company). */
 export const ownerPersonIdField = z.string().trim().regex(OBJECT_ID, "Choose the owner from the list, or add them");
