@@ -1,0 +1,5 @@
+REVERT: amount set back to the literal 120 (not 120.01 minus 0.01)
+6afd5968cb73743928a0270f|120
+UPDATE 1
+measure exit 0
+cmp measure-run2-of-the-plant-build.txt measure-reverted.txt -> exit 0

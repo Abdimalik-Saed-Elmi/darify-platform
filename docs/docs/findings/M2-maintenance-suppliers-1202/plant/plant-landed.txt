@@ -1,0 +1,16 @@
+PLANT: expense legacy_id 6afd5968cb73743928a0270f (the Expense on maintenance request 6afd5968cb73743928a0270e), PostgreSQL side only, amount 120 -> 120.01
+before:
+6afd5968cb73743928a0270f|120
+UPDATE ... RETURNING:
+6afd5968cb73743928a0270f|120.01
+UPDATE 1
+read back:
+6afd5968cb73743928a0270f|120.01
+
+
+in-PostgreSQL table checksums that moved against measure-run2-of-the-plant-build.txt (diff; the only lines expected are the expense table's):
+8c8
+< expense|20|20|8f3b1654fd464cdb6d4839d262adbf87af89a36ef266ea43f2ec6c18d088e150
+---
+> expense|20|20|fff5dc08e67d5d575ff44545a0b51282a35436f27b166becdf4d60b8d6e14d85
+diff exit 1 (1 = differs)

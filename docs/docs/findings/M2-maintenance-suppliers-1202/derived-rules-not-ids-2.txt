@@ -1,0 +1,5 @@
+7 resolve-id rule(s); 4 (route, pointer) group(s) are NOT id spellings and stay differences:
+  /api/v1/admin/supplier-accounts/:supplierId /data/bills/(order)  (2, ARRAY ORDER, by resolved identity)
+  /api/v1/admin/supplier-accounts /data/rows/(order)  (2, ARRAY ORDER, by resolved identity)
+  /api/v1/admin/suppliers /data/(order)  (2, ARRAY ORDER, by resolved identity)
+  /api/v1/manager/suppliers /data/(order)  (2, ARRAY ORDER, by resolved identity)

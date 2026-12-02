@@ -1,0 +1,53 @@
+{
+  "note": "COMPUTED by scripts/m2/measure-isset-fields.mjs. Nothing here is read off the migrator's source: each figure is a count of documents and of the rows they became.",
+  "takenAt": "2026-12-02T03:02:20.278Z",
+  "mongo": "mongodb://127.0.0.1:27371/m2_glp_src?replicaSet=m2glp",
+  "postgresDatabases": [
+    "m2_global_pg"
+  ],
+  "fields": [
+    {
+      "model": "AuditLog",
+      "field": "companyId",
+      "need": "null",
+      "via": "alarm-feed.service.ts listPlatformAlarms / unseenPlatformAlarms / markAlarmSeen",
+      "source": {
+        "documents": 60,
+        "ABSENT": 41,
+        "set": 19
+      },
+      "postgres": {
+        "m2_global_pg": {
+          "rows": 60,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "ABSENT -> NULL": 41,
+            "set -> set": 19
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "AuditLog.companyId",
+      "column": "audit_log.company_id",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": false
+      }
+    }
+  ],
+  "verdict": "CLEAN",
+  "exitCode": 0,
+  "counts": {
+    "clean": 1,
+    "stop": 0,
+    "cannotAnswer": 0
+  }
+}

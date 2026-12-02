@@ -1,0 +1,22 @@
+database m2_mnt_mongo
+whole-table rows: MaintenanceRequest(isDeleted=false)=4 Supplier=5 SupplierBill=0 SupplierPayment=0 BulkUtilityBill=18 BulkUtilityBillPayment=12 JournalLine(supplierId set)=334 Reservation=0 ReservationEvent=0 PmBuildingAttachment=2
+request 6afd5968cb73743928a0270e building=6afd5936cb73743928a01e2e unit=6afd5937cb73743928a01e4a reportedBy=ADMIN: InventoryUsage=1 StockBatchDraw=1 Expense=1 (cancelled 0)
+request 6afd598dcb73743928a02b09 building=6afd5936cb73743928a01e2f unit=- reportedBy=ADMIN: InventoryUsage=0 StockBatchDraw=0 Expense=0 (cancelled 0)
+request 6afd598dcb73743928a02b0a building=6afd5936cb73743928a01e30 unit=6afd5939cb73743928a01ee2 reportedBy=ADMIN: InventoryUsage=0 StockBatchDraw=0 Expense=0 (cancelled 0)
+request 6afd598dcb73743928a02b0b building=6afd5936cb73743928a01e2e unit=6afd5937cb73743928a01e81 reportedBy=ADMIN: InventoryUsage=0 StockBatchDraw=0 Expense=0 (cancelled 0)
+building 6afd5936cb73743928a01e2e: PmBuildingAttachment=1
+building 6afd5936cb73743928a01e2f: PmBuildingAttachment=0
+building 6afd5936cb73743928a01e30: PmBuildingAttachment=0
+building 6b0323b5616ad62493fb7857: PmBuildingAttachment=1
+manager hassan.manager@hamarhomes.test: buildings=2 MaintenanceRequest in scope=3
+manager sahra.manager@hamarhomes.test: buildings=1 MaintenanceRequest in scope=1
+tenant asha.tenant@hamarhomes.test: Tenant row=yes MaintenanceRequest reported by him=0
+tenant hodan.tenant@hamarhomes.test: Tenant row=yes MaintenanceRequest reported by him=0
+tenant yusuf.tenant@hamarhomes.test: Tenant row=yes MaintenanceRequest reported by him=0
+owner abdikarim.owner@hamarhomes.test: active owned units=4 MaintenanceRequest visible=0
+owner abdimaliksaedelmi@gmail.com: active owned units=2 MaintenanceRequest visible=0
+owner abdirahman.owner@hamarhomes.test: active owned units=16 MaintenanceRequest visible=2
+owner fadumo.owner@hamarhomes.test: active owned units=6 MaintenanceRequest visible=1
+owner khadija.owner@hamarhomes.test: active owned units=8 MaintenanceRequest visible=0
+owner mohamed.owner@hamarhomes.test: active owned units=4 MaintenanceRequest visible=0
+owner nimco.owner@hamarhomes.test: active owned units=2 MaintenanceRequest visible=0

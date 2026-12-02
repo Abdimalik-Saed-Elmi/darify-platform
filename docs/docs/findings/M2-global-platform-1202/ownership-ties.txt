@@ -1,0 +1,22 @@
+source: mongodb://127.0.0.1:27017 database sukaan_b23_test; measured 2026-12-02T04:08:54.288Z
+Ownership rows: 48; under the dashboard's filter (isDeleted false, isActive true): 42
+
+GROUPED BY ownerId (the dashboard's scope): 7 group(s)
+  abdikarim.owner@hamarhomes.test          rows= 4  startDate desc: 2025-08-01 x4  rows in a tie: 4
+  abdimaliksaedelmi@gmail.com              rows= 2  startDate desc: 2026-11-22 x2  rows in a tie: 2
+  abdirahman.owner@hamarhomes.test         rows=16  startDate desc: 2025-08-01 x16  rows in a tie: 16
+  fadumo.owner@hamarhomes.test             rows= 6  startDate desc: 2025-08-01 x6  rows in a tie: 6
+  khadija.owner@hamarhomes.test            rows= 8  startDate desc: 2026-11-01 x2, 2025-08-01 x6  rows in a tie: 8
+  mohamed.owner@hamarhomes.test            rows= 4  startDate desc: 2025-08-01 x4  rows in a tie: 4
+  nimco.owner@hamarhomes.test              rows= 2  startDate desc: 2025-08-01 x2  rows in a tie: 2
+  => 7 of 7 group(s) contain a tie; 42 of 42 row(s) sit in a tie
+
+GROUPED BY personId (for comparison only): 7 group(s)
+  6afd5936cb73743928a01e33                 rows=16  startDate desc: 2025-08-01 x16  rows in a tie: 16
+  6afd5937cb73743928a01e7c                 rows= 6  startDate desc: 2025-08-01 x6  rows in a tie: 6
+  6afd5938cb73743928a01e95                 rows= 2  startDate desc: 2025-08-01 x2  rows in a tie: 2
+  6afd5938cb73743928a01ea6                 rows= 4  startDate desc: 2025-08-01 x4  rows in a tie: 4
+  6afd5938cb73743928a01ebf                 rows= 4  startDate desc: 2025-08-01 x4  rows in a tie: 4
+  6afd5939cb73743928a01efc                 rows= 8  startDate desc: 2026-11-01 x2, 2025-08-01 x6  rows in a tie: 8
+  6b0326ed616ad62493fb78ac                 rows= 2  startDate desc: 2026-11-22 x2  rows in a tie: 2
+  => 7 of 7 group(s) contain a tie; 42 of 42 row(s) sit in a tie
