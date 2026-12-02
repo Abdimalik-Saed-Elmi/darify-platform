@@ -1,0 +1,441 @@
+{
+  "takenAt": "2026-12-02T23:39:30.411Z",
+  "epsilon": false,
+  "models": [
+    {
+      "model": "Company",
+      "numericColumns": [
+        "maxBuildings"
+      ],
+      "mongoRows": 1,
+      "postgresRows": 1,
+      "valuesCompared": 1
+    },
+    {
+      "model": "CompanySettings",
+      "numericColumns": [
+        "rentReminderDays",
+        "leaseExpiryReminderDays",
+        "maintenanceIdleHours",
+        "autoInvoiceDayOfMonth",
+        "autoInvoiceHour",
+        "invoiceDueDay",
+        "minimumLeaseLength",
+        "smtpPort"
+      ],
+      "mongoRows": 1,
+      "postgresRows": 1,
+      "valuesCompared": 8
+    },
+    {
+      "model": "UtilityCompany",
+      "numericColumns": [
+        "ratePerUnit",
+        "fixedAmount",
+        "buyingRate"
+      ],
+      "mongoRows": 3,
+      "postgresRows": 3,
+      "valuesCompared": 9
+    },
+    {
+      "model": "User",
+      "numericColumns": [],
+      "mongoRows": 14,
+      "postgresRows": 14,
+      "valuesCompared": 0
+    },
+    {
+      "model": "UnitType",
+      "numericColumns": [
+        "rooms",
+        "bathrooms",
+        "laundryRooms",
+        "kitchens",
+        "unitSizeSm",
+        "serviceChargeRate"
+      ],
+      "mongoRows": 4,
+      "postgresRows": 4,
+      "valuesCompared": 24
+    },
+    {
+      "model": "Building",
+      "numericColumns": [
+        "floors",
+        "totalUnits",
+        "yearBuilt",
+        "yearRenovated",
+        "parkingSpaces"
+      ],
+      "mongoRows": 4,
+      "postgresRows": 4,
+      "valuesCompared": 20
+    },
+    {
+      "model": "Facility",
+      "numericColumns": [],
+      "mongoRows": 0,
+      "postgresRows": 0,
+      "valuesCompared": 0
+    },
+    {
+      "model": "Unit",
+      "numericColumns": [
+        "floorNumber",
+        "sizeSqm",
+        "sizeSqft",
+        "rooms",
+        "bathrooms",
+        "laundryRooms",
+        "kitchens",
+        "monthlyRent",
+        "dailyRent",
+        "weeklyRent",
+        "biAnnualRent",
+        "annualRent",
+        "serviceChargeOverride"
+      ],
+      "mongoRows": 48,
+      "postgresRows": 48,
+      "valuesCompared": 624
+    },
+    {
+      "model": "StaffAssignment",
+      "numericColumns": [],
+      "mongoRows": 3,
+      "postgresRows": 3,
+      "valuesCompared": 0
+    },
+    {
+      "model": "Ownership",
+      "numericColumns": [
+        "ownerShare",
+        "ownerShareParts"
+      ],
+      "mongoRows": 48,
+      "postgresRows": 48,
+      "valuesCompared": 96
+    },
+    {
+      "model": "Tenant",
+      "numericColumns": [],
+      "mongoRows": 32,
+      "postgresRows": 32,
+      "valuesCompared": 0
+    },
+    {
+      "model": "Lease",
+      "numericColumns": [
+        "rentAmount",
+        "billingPeriodMonths",
+        "billingDay",
+        "securityDeposit",
+        "leasePeriodMonths",
+        "numberOfMonths",
+        "discountAmount",
+        "depositDeductionCleaning",
+        "depositDeductionDamages",
+        "depositDeductionUnpaidRent",
+        "depositDeductionOther",
+        "refundAmount"
+      ],
+      "mongoRows": 33,
+      "postgresRows": 33,
+      "valuesCompared": 396
+    },
+    {
+      "model": "LeaseTenant",
+      "numericColumns": [],
+      "mongoRows": 33,
+      "postgresRows": 33,
+      "valuesCompared": 0
+    },
+    {
+      "model": "RentSchedule",
+      "numericColumns": [
+        "expectedAmount",
+        "paidAmount"
+      ],
+      "mongoRows": 397,
+      "postgresRows": 397,
+      "valuesCompared": 794
+    },
+    {
+      "model": "MaintenanceRequest",
+      "numericColumns": [],
+      "mongoRows": 4,
+      "postgresRows": 4,
+      "valuesCompared": 0
+    },
+    {
+      "model": "Document",
+      "numericColumns": [
+        "fileSize"
+      ],
+      "mongoRows": 3,
+      "postgresRows": 3,
+      "valuesCompared": 3
+    },
+    {
+      "model": "Account",
+      "numericColumns": [
+        "balance",
+        "openingBalance"
+      ],
+      "mongoRows": 4,
+      "postgresRows": 4,
+      "valuesCompared": 8
+    },
+    {
+      "model": "LedgerAccount",
+      "numericColumns": [],
+      "mongoRows": 36,
+      "postgresRows": 36,
+      "valuesCompared": 0
+    },
+    {
+      "model": "PaymentMethod",
+      "numericColumns": [],
+      "mongoRows": 3,
+      "postgresRows": 3,
+      "valuesCompared": 0
+    },
+    {
+      "model": "BankDeposit",
+      "numericColumns": [
+        "amount"
+      ],
+      "mongoRows": 3,
+      "postgresRows": 3,
+      "valuesCompared": 3
+    },
+    {
+      "model": "Invoice",
+      "numericColumns": [
+        "totalAmount",
+        "rentAmount",
+        "securityDepositAmount",
+        "waterAmount",
+        "electricityAmount",
+        "wasteAmount",
+        "paidAmount",
+        "balance"
+      ],
+      "mongoRows": 93,
+      "postgresRows": 93,
+      "valuesCompared": 744
+    },
+    {
+      "model": "InvoiceReminder",
+      "numericColumns": [],
+      "mongoRows": 0,
+      "postgresRows": 0,
+      "valuesCompared": 0
+    },
+    {
+      "model": "FinancialPayment",
+      "numericColumns": [
+        "amount",
+        "billedAmount",
+        "discountValue",
+        "allocatedRent",
+        "allocatedDeposit",
+        "allocatedWater",
+        "allocatedElectricity",
+        "allocatedWaste"
+      ],
+      "mongoRows": 90,
+      "postgresRows": 90,
+      "valuesCompared": 720
+    },
+    {
+      "model": "AccountTransaction",
+      "numericColumns": [
+        "amount",
+        "balanceAfter"
+      ],
+      "mongoRows": 173,
+      "postgresRows": 173,
+      "valuesCompared": 346
+    },
+    {
+      "model": "OwnerInvoice",
+      "numericColumns": [
+        "unitCount",
+        "totalAmount",
+        "paidAmount",
+        "balance"
+      ],
+      "mongoRows": 19,
+      "postgresRows": 19,
+      "valuesCompared": 76
+    },
+    {
+      "model": "OwnerInvoiceLine",
+      "numericColumns": [
+        "rate",
+        "amount",
+        "sortOrder"
+      ],
+      "mongoRows": 118,
+      "postgresRows": 118,
+      "valuesCompared": 354
+    },
+    {
+      "model": "OwnerLedgerTransaction",
+      "numericColumns": [
+        "amount",
+        "runningBalance"
+      ],
+      "mongoRows": 178,
+      "postgresRows": 178,
+      "valuesCompared": 356
+    },
+    {
+      "model": "OwnerInvoicePayment",
+      "numericColumns": [
+        "amount",
+        "invoiceBalanceAfter",
+        "ownerBalanceAfter"
+      ],
+      "mongoRows": 8,
+      "postgresRows": 8,
+      "valuesCompared": 24
+    },
+    {
+      "model": "UtilityCharge",
+      "numericColumns": [
+        "previousReading",
+        "currentReading",
+        "unitsUsed",
+        "ratePerUnit",
+        "amount"
+      ],
+      "mongoRows": 175,
+      "postgresRows": 175,
+      "valuesCompared": 875
+    },
+    {
+      "model": "UnitFeeSettings",
+      "numericColumns": [
+        "serviceFeeValue"
+      ],
+      "mongoRows": 41,
+      "postgresRows": 41,
+      "valuesCompared": 41
+    },
+    {
+      "model": "UnitOfMeasure",
+      "numericColumns": [],
+      "mongoRows": 10,
+      "postgresRows": 10,
+      "valuesCompared": 0
+    },
+    {
+      "model": "UtilityCustomer",
+      "numericColumns": [],
+      "mongoRows": 0,
+      "postgresRows": 0,
+      "valuesCompared": 0
+    },
+    {
+      "model": "UtilityBill",
+      "numericColumns": [
+        "previousReading",
+        "currentReading",
+        "unitsUsed",
+        "ratePerUnit",
+        "usageCost",
+        "previousBalance",
+        "totalAmount",
+        "paidAmount"
+      ],
+      "mongoRows": 0,
+      "postgresRows": 0,
+      "valuesCompared": 0
+    },
+    {
+      "model": "PmBuildingAttachment",
+      "numericColumns": [],
+      "mongoRows": 2,
+      "postgresRows": 2,
+      "valuesCompared": 0
+    },
+    {
+      "model": "RentalUnit",
+      "numericColumns": [],
+      "mongoRows": 22,
+      "postgresRows": 22,
+      "valuesCompared": 0
+    },
+    {
+      "model": "RentalProfile",
+      "numericColumns": [
+        "monthlyRent",
+        "dailyRent",
+        "weeklyRent",
+        "biAnnualRent",
+        "annualRent",
+        "serviceChargeOverride"
+      ],
+      "mongoRows": 48,
+      "postgresRows": 48,
+      "valuesCompared": 288
+    },
+    {
+      "model": "JournalEntry",
+      "numericColumns": [
+        "number",
+        "totalAmount"
+      ],
+      "mongoRows": 311,
+      "postgresRows": 311,
+      "valuesCompared": 622
+    },
+    {
+      "model": "JournalLine",
+      "numericColumns": [
+        "debit",
+        "credit",
+        "position"
+      ],
+      "mongoRows": 1399,
+      "postgresRows": 1399,
+      "valuesCompared": 4197
+    },
+    {
+      "model": "WaafiPayTransaction",
+      "numericColumns": [
+        "amount"
+      ],
+      "mongoRows": 0,
+      "postgresRows": 0,
+      "valuesCompared": 0
+    },
+    {
+      "model": "DocumentNumberCounter",
+      "numericColumns": [
+        "lastNumber"
+      ],
+      "mongoRows": 2,
+      "postgresRows": 2,
+      "valuesCompared": 2
+    }
+  ],
+  "mismatches": [
+    {
+      "model": "Account",
+      "mongoId": "6afd5936cb73743928a01e10",
+      "field": "balance",
+      "mongo": "20757.399999999998",
+      "postgres": "20757.4",
+      "applicationReadsOnMongo": "20757.4",
+      "declared": false
+    }
+  ],
+  "unpaired": [],
+  "staleDeclarations": [],
+  "verdict": "FAIL",
+  "valuesCompared": 10631
+}
