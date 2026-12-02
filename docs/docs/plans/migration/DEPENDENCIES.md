@@ -291,3 +291,7 @@ The 121 remaining read routes at `origin/main` `071a2248`, as seven lane tickets
 ## Ticket 65 (added 2 Dec 2026, from PR #39 review)
 
 65 (the translator learns to sort) is blocked by PR #39 - it must reproduce the sorted schema byte-identically. Until it lands, the documented regenerate path unsorts 62 enums; the enum gate is the net.
+
+## Ticket 66 (added 2 Dec 2026, from ticket 60's wall)
+
+66 (port the Nov-26 lane harnesses onto main) has no blockers and owns the last big block: ~50 routes whose lanes never reached main's harness. It subsumes ticket 60's unrunnable remainder (core-manager now unblocked by #43 runs here too). PR #45's review verifies the stuck-list facts first.
