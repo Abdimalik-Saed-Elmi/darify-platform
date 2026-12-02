@@ -3,12 +3,15 @@
 # serve-aggregate.ts.
 #
 # `run.ts` and `serve-aggregate.ts` are shared. The brief's condition is that M1c's existing pass -
-# 6 routes, exit 0, 142 declared differences - must still pass, and that it be PROVED rather than
+# 6 routes, exit 0, (now) 0 declared differences - must still pass, and that it be PROVED rather than
 # asserted. So this boots M1c's own two harness servers on M1c's own ports against M1c's own two
 # databases, with NOTHING set that this worker introduced (no HARNESS_LANE, no AB_LANE), and
 # requires:
 #
-#   exit code 0, report verdict PASS, 6 read routes, 0 uncompared routes, 142 differences.
+#   exit code 0, report verdict PASS, 6 read routes, 0 uncompared routes, 66 comparisons, 0 differences.
+#   RESTATED 2 Dec 2026 (ticket 66 follow-up): main repaired the three causes of the original 142 (legacy_id in
+#   the body, ObjectId-shape id checks, isSet). m1c pass-b from nothing (findings/M2-port66-followup-1202/m1c/pass-b)
+#   answers PASS with 66 comparisons and 0 differences; its 13 classes were retired on that report's own classesStale.
 #
 # Every one of those five is read from the comparator's JSON report or its exit code, never from its
 # prose, and every exit code is captured into a variable on its own line.
@@ -82,10 +85,11 @@ const got = {
   lane: r.lane,
   readRoutes: r.routeTable.readRoutes.length,
   uncompared: r.coverage.unplanned.length,
+  comparisons: r.coverage.comparisons,
   differences: r.differences.length,
 };
 console.log(JSON.stringify(got));
-const want = { verdict: "PASS", lane: "m1c", readRoutes: 6, uncompared: 0, differences: 142 };
+const want = { verdict: "PASS", lane: "m1c", readRoutes: 6, uncompared: 0, comparisons: 66, differences: 0 };
 let bad = 0;
 for (const k of Object.keys(want)) {
   if (got[k] !== want[k]) { console.error("M1C MOVED: " + k + " is " + JSON.stringify(got[k]) + " and M1c certified " + JSON.stringify(want[k])); bad++; }
@@ -97,5 +101,5 @@ cat "$OUT/m1c-numbers.txt" >&2
 [ "$rc" -eq 0 ] || fail "M1c's own numbers moved; see $OUT/m1c-numbers.txt"
 
 say ""
-say "M1C-REPROOF-PASS: exit 0, verdict PASS, lane m1c, 6 read routes, 0 uncompared, 142 differences."
+say "M1C-REPROOF-PASS: exit 0, verdict PASS, lane m1c, 6 read routes, 0 uncompared, 66 comparisons, 0 differences."
 exit 0
