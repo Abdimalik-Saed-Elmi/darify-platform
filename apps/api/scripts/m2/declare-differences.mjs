@@ -98,7 +98,10 @@ if (unmatched.length || stale.length) {
 
 const total = Object.values(expected.classes).reduce((a, c) => a + c.members, 0);
 // m2-inventory: a lane's own reasons file may carry the note, so another lane's provenance is not stamped on it.
-expected.note = typeof reasons.note === 'string' ? `${reasons.note} ${Object.keys(expected.classes).length} class(es), ${total} difference(s), from ${reasons.rules.length} cause(s).` :
+// A cause is a rule NAME (klass.cause = rule.name): one cause may need several rules when it reaches
+// several route shapes (m2-maintenance-suppliers' collation cause), so causes are counted by name, not by rule.
+const causeCount = new Set(reasons.rules.map((r) => r.name)).size;
+expected.note = typeof reasons.note === 'string' ? `${reasons.note} ${Object.keys(expected.classes).length} class(es), ${total} difference(s), from ${causeCount} cause(s) in ${reasons.rules.length} reason rule(s).` :
   `THE A/B COMPARATOR'S DECLARED DIFFERENCES — M2 lane m2-core-admin, 25 November 2026. ${Object.keys(expected.classes).length} ` +
   `class(es), ${total} difference(s), from ${reasons.rules.length} CAUSES, each with a reason written by hand and each pinned by ` +
   `membersSha (the sha256 of its members' sorted key|contentSha lines). A class that gains a member, loses one, or whose content ` +
@@ -113,4 +116,4 @@ if (checkOnly) {
   process.exit(0);
 }
 fs.writeFileSync(file, `${JSON.stringify(expected, null, 2)}\n`);
-console.log(`\n# wrote ${Object.keys(expected.classes).length} class(es), ${total} difference(s), ${reasons.rules.length} cause(s) to ${file}`);
+console.log(`\n# wrote ${Object.keys(expected.classes).length} class(es), ${total} difference(s), ${causeCount} cause(s) in ${reasons.rules.length} reason rule(s) to ${file}`);
