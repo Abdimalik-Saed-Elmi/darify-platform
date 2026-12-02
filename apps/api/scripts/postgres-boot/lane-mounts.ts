@@ -34,11 +34,12 @@
  *                      file's own order. `authenticate` is replaced by the header middleware exactly
  *                      as for every other lane. The router's WRITE registrations are mounted too
  *                      (it is imported whole); the comparator issues GETs only and enumerates GETs.
- *   m2-tenancy-people - M2 lane `m2-tenancy-people` (ticket 46): 19 read routes of admin/ and
- *                      manager/ unit-assignments, tenants/:tenantId/documents, unit-types and
- *                      facilities, and admin/ users, tenants, tenants/:tenantId/leases and persons,
- *                      the application's own routers imported whole. Five of the ticket's 24 (manager
- *                      reads MongoDB itself answers 500) are NOT mounted; the lane's block says why.
+ *   m2-tenancy-people - M2 lane `m2-tenancy-people` (tickets 46 and 61): all 24 read routes of
+ *                      admin/ and manager/ unit-assignments, tenants, tenants/:tenantId,
+ *                      tenants/:tenantId/leases, tenants/:tenantId/documents, users, users/:userId,
+ *                      unit-types and facilities, and admin/ persons, the application's own routers
+ *                      imported whole. Five manager reads answer 500 on MongoDB itself; they are
+ *                      mounted under the owner's ruling #25(a) and their difference is declared.
  *   m2-auth-audit    - M2 lane `m2-auth-audit` (ticket 52): the 11 read routes of auth/ (check,
  *                      profile, invitation/:token, reservation-link/:token - the handlers by import,
  *                      no rate limiter) and global/ and admin/ audit-logs (their routers whole).
@@ -439,7 +440,7 @@ export function mountLane(app: Express, lane: string): void {
 
   if (lane === "m2-tenancy-people") {
     /*
-     * M2 lane `m2-tenancy-people` (ticket 46): 19 of the ticket's 24 read routes are mounted.
+     * M2 lane `m2-tenancy-people` (tickets 46 and 61): all 24 of the ticket's read routes are mounted.
      *
      * admin: src/routes/admin/index.ts:100-108 then :158, :165-177 and :256 - (authenticate: harness),
      * requireWritableCompany, authorize(ADMIN), then the mounts in that file's own order, each with the
@@ -468,24 +469,29 @@ export function mountLane(app: Express, lane: string): void {
     app.use("/api/v1/admin", admin);
 
     /*
-     * manager: Manager.Routes.ts:57-60 then :75, :80, :88-89 - the same routers, under the manager scope.
+     * manager: Manager.Routes.ts:59-62 then :68, :75, :79-80, :87-89 - the same routers, under the
+     * manager scope, in that file's own order.
      *
-     * NOT MOUNTED, and therefore UNREACHED (5): manager GET /users, /users/:userId, /tenants,
-     * /tenants/:tenantId and /tenants/:tenantId/leases. THE OLD SYSTEM ITSELF ANSWERS 500 on every one:
-     * Prisma 6.12's MongoDB connector fails any `OR` that combines `some` and `none` on one relation
-     * ("The argument to $size must be an array, but was of type: missing", MongoDB 8.2.5), and
-     * managerVisibleUsersWhere and managerTenantVisibleWhere / denyIfManagerTenantDenied
-     * (utils/manager-scope.ts) are exactly that shape. PostgreSQL answers them. Matching the old system
-     * would mean making PostgreSQL fail, and repairing MongoDB changes the old system's answer; either is
-     * a product decision, awaiting the owner (issue #25). Evidence:
-     * docs/docs/findings/M2-tenancy-people-1201/mongo-500-evidence/probe-application-filters.txt.
+     * MOUNTED UNDER THE OWNER'S RULING #25(a) (ticket 61): manager GET /users, /users/:userId,
+     * /tenants, /tenants/:tenantId and /tenants/:tenantId/leases. THE OLD SYSTEM ITSELF ANSWERS 500
+     * on them: Prisma 6.12's MongoDB connector fails any `OR` that combines `some` and `none` on one
+     * relation ("The argument to $size must be an array, but was of type: missing", MongoDB 8.2.5),
+     * and managerVisibleUsersWhere and managerTenantVisibleWhere / denyIfManagerTenantDenied
+     * (utils/manager-scope.ts) are exactly that shape. PostgreSQL answers them. Ticket 46 left them
+     * unmounted pending a product decision; the owner ruled (a) on issue #25: PostgreSQL keeps
+     * working, and the 500-vs-200 is a DECLARED, REVIEWED difference
+     * (scripts/m2/expected-differences-tenancy-people.json, needsReviewer). Evidence of which
+     * principals 500: docs/docs/findings/M2-tenancy-people-1201/mongo-500-evidence/probe-application-filters.txt.
      */
     const manager = Router();
     manager.use(requireWritableCompany);
     manager.use(checkRole([UserRole.MANAGER]));
     manager.use(requireManagerScope);
+    manager.use("/users", companyUsersRoutes);
     manager.use("/unit-assignments", unitAssignmentListRoutes);
+    manager.use("/tenants/:tenantId/leases", leaseUnderTenantRoutes);
     manager.use("/tenants/:tenantId/documents", tenantDocumentsRoutes);
+    manager.use("/tenants", tenantRoutes);
     manager.use("/facilities", facilityCompanyRoutes);
     manager.use("/unit-types", unitTypeCompanyRoutes);
     app.use("/api/v1/manager", manager);
