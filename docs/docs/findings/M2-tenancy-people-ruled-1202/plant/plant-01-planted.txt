@@ -1,0 +1,2 @@
+name=2+1 PLANTED
+unit_type_checksum=458d69b372805bdff03bece7c934f96f6ca3c2f3545e9e8eaad0447a679d83a2

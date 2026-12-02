@@ -1,0 +1,27 @@
+# read mongodb://127.0.0.1:27017/sukaan_b23_test -> write mongodb://127.0.0.1:27341/m2_tenancy_src
+Company|read=1|wroteAndReadBack=1|landed
+User|read=14|wroteAndReadBack=14|landed
+core_addresses|read=1|wroteAndReadBack=1|landed
+core_persons|read=8|wroteAndReadBack=8|landed
+Building|read=4|wroteAndReadBack=4|landed
+UnitType|read=4|wroteAndReadBack=4|landed
+Facility|read=0|wroteAndReadBack=0|landed
+Unit|read=48|wroteAndReadBack=48|landed
+StaffAssignment|read=3|wroteAndReadBack=3|landed
+Ownership|read=48|wroteAndReadBack=48|landed
+pm_management_mandates|read=54|wroteAndReadBack=54|landed
+UnitFeeSettings|read=41|wroteAndReadBack=41|landed
+pm_rental_profiles|read=48|wroteAndReadBack=48|landed
+pm_rental_units|read=22|wroteAndReadBack=22|landed
+pm_building_attachments|read=2|wroteAndReadBack=2|landed
+Tenant|read=32|wroteAndReadBack=32|landed
+Lease|read=33|wroteAndReadBack=33|landed
+LeaseTenant|read=33|wroteAndReadBack=33|landed
+RentSchedule|read=397|wroteAndReadBack=397|landed
+Account|read=4|wroteAndReadBack=4|landed
+PaymentMethod|read=3|wroteAndReadBack=3|landed
+Invoice|read=93|wroteAndReadBack=93|landed
+FinancialPayment|read=90|wroteAndReadBack=90|landed
+OwnerLedgerTransaction|read=178|wroteAndReadBack=178|landed
+Document|read=3|wroteAndReadBack=3|landed
+# every collection landed, asserted by a count read back from the target.

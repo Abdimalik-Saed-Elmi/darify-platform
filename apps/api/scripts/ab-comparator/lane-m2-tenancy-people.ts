@@ -2,11 +2,13 @@
  * M2 lane `m2-tenancy-people` (ticket 46) - THE READ ROUTES OF admin/ AND manager/ tenants, users,
  * unit-types and facilities, and admin/persons. The shape is lane-m2-leases.ts's.
  *
- *   /api/v1/admin/tenants                              /api/v1/admin/tenants/:tenantId
+ *   /api/v1/admin/tenants                              /api/v1/manager/tenants                    (#25a)
+ *   /api/v1/admin/tenants/:tenantId                    /api/v1/manager/tenants/:tenantId          (#25a)
  *   /api/v1/admin/tenants/:tenantId/documents          /api/v1/manager/tenants/:tenantId/documents
- *   /api/v1/admin/tenants/:tenantId/leases
+ *   /api/v1/admin/tenants/:tenantId/leases             /api/v1/manager/tenants/:tenantId/leases   (#25a)
  *   /api/v1/admin/unit-assignments                     /api/v1/manager/unit-assignments
- *   /api/v1/admin/users                                /api/v1/admin/users/:userId
+ *   /api/v1/admin/users                                /api/v1/manager/users                      (#25a)
+ *   /api/v1/admin/users/:userId                        /api/v1/manager/users/:userId              (#25a)
  *   /api/v1/admin/unit-types                           /api/v1/manager/unit-types
  *   /api/v1/admin/unit-types/:unitTypeId               /api/v1/manager/unit-types/:unitTypeId
  *   /api/v1/admin/facilities                           /api/v1/manager/facilities
@@ -18,9 +20,13 @@
  * is today's behaviour and Phase 1 ports faithfully. The fixture holds no RENEWED lease, so a pass
  * here says nothing about the predicate.
  *
- * UNREACHED, and not mounted (lane-mounts.ts says why), five of the ticket's 24: manager /users,
- * /users/:userId, /tenants, /tenants/:tenantId, /tenants/:tenantId/leases - the OLD SYSTEM answers 500
- * on MongoDB (Prisma's `OR` of `some` + `none` on one relation) and PostgreSQL answers.
+ * COMPARED UNDER THE OWNER'S RULING #25(a) (ticket 61), five of the ticket's 24, marked (#25a) above:
+ * manager /users, /users/:userId, /tenants, /tenants/:tenantId, /tenants/:tenantId/leases. The OLD
+ * SYSTEM answers 500 on MongoDB (Prisma's `OR` of `some` + `none` on one relation) and PostgreSQL
+ * answers. Ticket 46 parked them; the owner ruled PostgreSQL keeps working and the 500-vs-200 is a
+ * declared, reviewed difference (scripts/m2/expected-differences-tenancy-people.json). They are asked
+ * exactly as the admin forms are, through every manager, so the probe's per-principal prediction
+ * (mongo-500-evidence/probe-application-filters.txt) is checkable request by request.
  *
  * THE PLAN IS BUILT FROM THE MongoDB SIDE'S OWN ROWS: every Tenant, User, Person, UnitType the fixture
  * holds is asked about through EVERY principal - so a tenant outside a manager's buildings is asked too,
@@ -116,17 +122,18 @@ export const m2TenancyPeople: Lane = {
       const add = (route: string, name: string, template: string, reason: string) =>
         out.push({ route: `${prefix}${route}`, name: `${who}: ${name}`, template: `${prefix}${template}`, reason, as });
 
-      // ---- tenants: the nested reads (the list and the single read are unreached; so is the
-      // manager's /leases, which MongoDB itself answers 500) ---------------------------------------
+      // ---- tenants: the nested reads. The manager forms of /:tenantId and /:tenantId/leases are
+      // ruling #25(a)'s: MongoDB answers 500 (denyIfManagerTenantDenied), PostgreSQL answers --------
       for (const t of tenants) {
         const tid = id(t._id);
-        if (scope === "admin") add("/tenants/:tenantId/leases", `leases of tenant ${tid}`, `/tenants/{Tenant:${tid}}/leases`, "The tenant's leases through LeaseTenant, with unit and building, for every Tenant the fixture holds.");
+        add("/tenants/:tenantId/leases", `leases of tenant ${tid}`, `/tenants/{Tenant:${tid}}/leases`, "The tenant's leases through LeaseTenant, with unit and building, for every Tenant the fixture holds.");
         add("/tenants/:tenantId/documents", `documents of tenant ${tid}`, `/tenants/{Tenant:${tid}}/documents`, "The tenant's Document rows and identity-file index. listTenantDocuments has NO manager-scope check (TenantDocumentController.ts:41-60), so the manager form answers for a tenant outside his buildings too - preserved, not changed.");
-        if (scope === "admin") add("/tenants/:tenantId", `tenant ${tid}`, `/tenants/{Tenant:${tid}}`, "STATUS-LITERAL SITE (ticket 43): the single-tenant read, whose contract rent sums the leases whose status is the literal ACTIVE (TenantController.ts:435). Every Tenant the fixture holds.");
+        add("/tenants/:tenantId", `tenant ${tid}`, `/tenants/{Tenant:${tid}}`, "STATUS-LITERAL SITE (ticket 43): the single-tenant read, whose contract rent sums the leases whose status is the literal ACTIVE (TenantController.ts:435). Every Tenant the fixture holds.");
       }
 
-      // ---- admin tenant list (STATUS-LITERAL SITE, ticket 43: leaseStatus filters on ACTIVE) ------
-      if (scope === "admin") {
+      // ---- tenant list (STATUS-LITERAL SITE, ticket 43: leaseStatus filters on ACTIVE). The manager
+      // form is ruling #25(a)'s: managerTenantVisibleWhere (TenantController.ts:145) 500s on MongoDB ---
+      {
         add("/tenants", "tenants", "/tenants", "The tenant list, default paging, with each tenant's outstanding breakdown.");
         add("/tenants", "tenants page 2 limit 10", "/tenants?page=2&limit=10", "Database skip/take on top of the order.");
         add("/tenants", "tenants leaseStatus active", "/tenants?leaseStatus=active", "STATUS-LITERAL SITE: `some` LeaseTenant whose lease status is the literal ACTIVE (TenantController.ts:70).");
@@ -144,10 +151,11 @@ export const m2TenancyPeople: Lane = {
       add("/unit-assignments", "unit assignments VACANT", "/unit-assignments?occupancyType=VACANT", "STATUS-LITERAL SITE: the derived-occupancy filter, the other side.");
       add("/unit-assignments", "unit assignments page 2 limit 5", "/unit-assignments?page=2&limit=5", "Paging on top of the order and scope.");
 
-      // ---- users: the Company's logins (a User is a login, never the identity of a human). Admin
-      // only: the manager forms are unreached (MongoDB answers 500 on managerVisibleUsersWhere) ----
-      if (scope === "admin") add("/users", "users", "/users", "The Company's User list through companyUsersWhere (roles, and NOT_UTILITY_COMPANY_USER - the isSet arm translated through utils/mongo-filters.ts): the row set itself is the answer.");
-      for (const u of scope === "admin" ? users : []) {
+      // ---- users: the Company's logins (a User is a login, never the identity of a human). The
+      // manager forms are ruling #25(a)'s: managerVisibleUsersWhere 500s on MongoDB for the list and
+      // for most ids (the probe: 10 of 14 Users, per manager) --------------------------------------
+      add("/users", "users", "/users", "The Company's User list through companyUsersWhere (roles, and NOT_UTILITY_COMPANY_USER - the isSet arm translated through utils/mongo-filters.ts): the row set itself is the answer.");
+      for (const u of users) {
         const uid = id(u._id);
         add("/users/:userId", `user ${String(u.email)}`, `/users/{User:${uid}}`, "Every User the fixture holds, the GLOBAL_ADMIN among them: a role companyUsersWhere excludes answers the refusal, and both sides must agree on which.");
       }
