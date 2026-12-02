@@ -23,23 +23,23 @@
     },
     {
       "route": "/api/v1/admin/owners/:ownerId/units",
-      "ticket": "68",
-      "note": "TO-ONE RELATION NULL SORT (ticket 63 sweep, VIA-OPTIONAL). THE CODE FIX LANDED (ticket 68 PR): the site repartitions on the PostgreSQL arm via src/lib/missing-relation-sort.ts, measured both directions and proven on the m2-tenancy-people lane re-run with a planted building-less Unit (docs/docs/findings/M2-missing-relation-sorts-1202). ONLY THE LANE RE-RUN IS OWED: this route is carried by the m2-core-admin lane, whose declaration set pins member counts to the fixture's 48 Units and whose declared drift is exact-sized, so a planted 49th Unit invalidates those declarations wholesale - the re-run is that lane's own re-record cycle. Held until it is clean."
+      "ticket": "69",
+      "note": "TO-ONE RELATION NULL SORT (ticket 63 sweep, VIA-OPTIONAL). TICKET 68 LANDED THE CODE FIX (PR #52: src/lib/missing-relation-sort.ts + the site, measured both directions, Mongo arm pinned by bytes, proven on m2-tenancy-people with a planted building-less Unit). ONLY THE LANE RE-RUN IS OWED, and TICKET 69 owns it (docs/docs/plans/migration/69-planted-rerun-releases-the-last-four-holds.md; PR #52 review ruling, 3 Dec 2026): carried by the m2-core-admin lane, whose declaration set pins member counts to the fixture's 48 Units and whose declared drift is exact-sized, so the planted re-run is that lane's own re-record cycle. Held until ticket 69's planted re-run of this route's lane is clean."
     },
     {
       "route": "/api/v1/manager/owners/:ownerId/units",
-      "ticket": "68",
-      "note": "TO-ONE RELATION NULL SORT (ticket 63 sweep, VIA-OPTIONAL). THE CODE FIX LANDED (ticket 68 PR): the site repartitions on the PostgreSQL arm via src/lib/missing-relation-sort.ts, measured both directions and proven on the m2-tenancy-people lane re-run with a planted building-less Unit (docs/docs/findings/M2-missing-relation-sorts-1202). ONLY THE LANE RE-RUN IS OWED: this route is carried by the m2-core-manager lane, whose declaration set is pinned to the fixture's Units the same way as m2-core-admin's - the re-run is that lane's own re-record cycle. Held until it is clean. (The manager scope filters buildingId IN the manager's buildings, which a building-less Unit never matches, so the defect could only ever surface through the admin portal; the fix is the shared site's.)"
+      "ticket": "69",
+      "note": "TO-ONE RELATION NULL SORT (ticket 63 sweep, VIA-OPTIONAL). TICKET 68 LANDED THE CODE FIX (PR #52: src/lib/missing-relation-sort.ts + the site, measured both directions, Mongo arm pinned by bytes, proven on m2-tenancy-people with a planted building-less Unit). ONLY THE LANE RE-RUN IS OWED, and TICKET 69 owns it (docs/docs/plans/migration/69-planted-rerun-releases-the-last-four-holds.md; PR #52 review ruling, 3 Dec 2026): carried by the m2-core-manager lane (same pinned-to-48-Units declaration shape; the manager scope filters buildingId IN the manager's buildings, so only the admin arm can exercise the defect - the fix is the shared site's). Held until ticket 69's planted re-run of this route's lane is clean."
     },
     {
       "route": "/api/v1/admin/reports/occupancy-vacancy",
-      "ticket": "68",
-      "note": "TO-ONE RELATION NULL SORT (ticket 63 sweep, VIA-OPTIONAL). THE CODE FIX LANDED (ticket 68 PR): the site repartitions on the PostgreSQL arm via src/lib/missing-relation-sort.ts, measured both directions and proven on the m2-tenancy-people lane re-run with a planted building-less Unit (docs/docs/findings/M2-missing-relation-sorts-1202). ONLY THE LANE RE-RUN IS OWED: this route is carried by the m2-admin-reports lane, which is parked and being unparked by a concurrent worker - the planted re-run belongs to that lane's owner. Held until it is clean."
+      "ticket": "69",
+      "note": "TO-ONE RELATION NULL SORT (ticket 63 sweep, VIA-OPTIONAL). TICKET 68 LANDED THE CODE FIX (PR #52: src/lib/missing-relation-sort.ts + the site, measured both directions, Mongo arm pinned by bytes, proven on m2-tenancy-people with a planted building-less Unit). ONLY THE LANE RE-RUN IS OWED, and TICKET 69 owns it (docs/docs/plans/migration/69-planted-rerun-releases-the-last-four-holds.md; PR #52 review ruling, 3 Dec 2026): carried by the m2-admin-reports lane, whose current evidence PR #51 owns - the planted re-run builds on its landed state. Held until ticket 69's planted re-run of this route's lane is clean."
     },
     {
       "route": "/api/v1/manager/reports/occupancy-vacancy",
-      "ticket": "68",
-      "note": "TO-ONE RELATION NULL SORT (ticket 63 sweep, VIA-OPTIONAL). THE CODE FIX LANDED (ticket 68 PR): the site repartitions on the PostgreSQL arm via src/lib/missing-relation-sort.ts, measured both directions and proven on the m2-tenancy-people lane re-run with a planted building-less Unit (docs/docs/findings/M2-missing-relation-sorts-1202). ONLY THE LANE RE-RUN IS OWED: this route is carried by the m2-reports-manager lane, which is parked and being unparked by a concurrent worker - the planted re-run belongs to that lane's owner. Held until it is clean."
+      "ticket": "69",
+      "note": "TO-ONE RELATION NULL SORT (ticket 63 sweep, VIA-OPTIONAL). TICKET 68 LANDED THE CODE FIX (PR #52: src/lib/missing-relation-sort.ts + the site, measured both directions, Mongo arm pinned by bytes, proven on m2-tenancy-people with a planted building-less Unit). ONLY THE LANE RE-RUN IS OWED, and TICKET 69 owns it (docs/docs/plans/migration/69-planted-rerun-releases-the-last-four-holds.md; PR #52 review ruling, 3 Dec 2026): carried by the m2-reports-manager lane, whose current evidence PR #51 owns - the planted re-run builds on its landed state. Held until ticket 69's planted re-run of this route's lane is clean."
     },
     {
       "route": "/api/v1/manager/financial/invoices",
