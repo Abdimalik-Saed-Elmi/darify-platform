@@ -1,0 +1,143 @@
+{
+  "lane": "m2-tenancy-people",
+  "plant": "scripts/m2/plant-building-less-unit.mjs (unitNumber T68-NO-BUILDING, buildingId MISSING)",
+  "sites": [
+    "UnitAssignmentController.ts:388 and occupancy-vacancy.service.ts:73 (unit shape, measured M1/M2/P1-P4)",
+    "OwnerProfileController.ts:269 (ownership-through-unit shape, measured M3) and bulk-invoice-generate.service.ts:289 (lease-through-unit shape, measured M3)"
+  ],
+  "M1_mongo_prisma_unit_shape": {
+    "asc": {
+      "rows": 49,
+      "pattern": "MISSING-BUILDINGx1 VALUEx48",
+      "plantedPosition": 1,
+      "page1_limit5": [
+        "T68-NO-BUILDING",
+        "Suite 101",
+        "Suite 102",
+        "Suite 201",
+        "Suite 202"
+      ],
+      "page2_limit5": [
+        "Suite 301",
+        "Suite 302",
+        "101",
+        "102",
+        "103"
+      ]
+    },
+    "desc": {
+      "rows": 49,
+      "pattern": "VALUEx48 MISSING-BUILDINGx1",
+      "plantedPosition": 49,
+      "page1_limit5": [
+        "101",
+        "102",
+        "103",
+        "104",
+        "201"
+      ],
+      "page2_limit5": [
+        "202",
+        "203",
+        "204",
+        "301",
+        "302"
+      ]
+    }
+  },
+  "M2_mongo_driver_lookup": {
+    "missingBuildingId": 1,
+    "explicitNullBuildingId": 0,
+    "withBuildingId": 48,
+    "asc": "MISSING-BUILDINGx1 VALUEx48",
+    "desc": "VALUEx48 MISSING-BUILDINGx1"
+  },
+  "M3_mongo_scratch_through_unit_shapes": {
+    "scratchDb": "t68_relprobe",
+    "plantedOwnershipId": "6b10816ca45bb38dc821ae4d",
+    "plantedLeaseId": "6b10816ca45bb38dc821ae4e",
+    "ownership_through_unit": {
+      "asc": {
+        "rows": 49,
+        "pattern": "MISSING-BUILDINGx1 VALUEx48",
+        "missingRelationPlaced": "first"
+      },
+      "desc": {
+        "rows": 49,
+        "pattern": "VALUEx48 MISSING-BUILDINGx1",
+        "missingRelationPlaced": "last"
+      }
+    },
+    "lease_through_unit": {
+      "asc": {
+        "rows": 34,
+        "pattern": "MISSING-BUILDINGx1 VALUEx33",
+        "missingRelationPlaced": "first"
+      },
+      "desc": {
+        "rows": 34,
+        "pattern": "VALUEx33 MISSING-BUILDINGx1",
+        "missingRelationPlaced": "last"
+      }
+    }
+  },
+  "m3Mismatches": [],
+  "P1_postgres_bare_default": {
+    "asc": {
+      "rows": 49,
+      "pattern": "VALUEx48 MISSING-BUILDINGx1",
+      "plantedPosition": 49,
+      "page1_limit5": [
+        "Suite 101",
+        "Suite 102",
+        "Suite 201",
+        "Suite 202",
+        "Suite 301"
+      ]
+    },
+    "desc": {
+      "rows": 49,
+      "pattern": "MISSING-BUILDINGx1 VALUEx48",
+      "plantedPosition": 1,
+      "page1_limit5": [
+        "T68-NO-BUILDING",
+        "101",
+        "102",
+        "103",
+        "104"
+      ]
+    }
+  },
+  "P3_nulls_on_relation_scalar_probe": {
+    "asc": {
+      "accepted": false,
+      "error": "PrismaClientValidationError",
+      "message": "unitNumber: true\n            },\n            take: 3\n          })\n\nArgument `name`: Invalid value provided. Expected SortOrder, provided Object."
+    },
+    "desc": {
+      "accepted": false,
+      "error": "PrismaClientValidationError",
+      "message": "unitNumber: true\n            },\n            take: 3\n          })\n\nArgument `name`: Invalid value provided. Expected SortOrder, provided Object."
+    }
+  },
+  "P2_postgres_app_client": {
+    "asc": {
+      "rows": 49,
+      "pattern": "VALUEx48 MISSING-BUILDINGx1"
+    },
+    "desc": {
+      "rows": 49,
+      "pattern": "MISSING-BUILDINGx1 VALUEx48"
+    }
+  },
+  "P4_fix_applied_to_P2": {
+    "asc": {
+      "pattern": "MISSING-BUILDINGx1 VALUEx48"
+    },
+    "desc": {
+      "pattern": "VALUEx48 MISSING-BUILDINGx1"
+    }
+  },
+  "mismatches": [],
+  "verdict": "PASS"
+}
