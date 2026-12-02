@@ -605,7 +605,19 @@ async function main() {
           dangling.push(`${key}: ${p.model} ${p.legacyRow} holds ${p.legacyValue}, which resolves to no loaded ${DEFERRED_EDGES[key].target}`);
           continue;
         }
-        await pg[lower(p.model)].update({ where: { legacyId: p.legacyRow }, data: { [p.field]: resolved } });
+        /*
+         * An `@updatedAt` column is AUTO-BUMPED by the client on every update, which would move
+         * the row's checksum on every run and break the idempotency claim (load 2 byte-identical
+         * to load 1) - the harness's own cmp caught exactly that on this lane's first boot. So
+         * pass 2 PINS every isUpdatedAt field to the value pass 1 landed (carried from the source).
+         */
+        const auto = pgModels.get(p.model).fields.filter((f) => f.isUpdatedAt).map((f) => f.name);
+        const pinned = {};
+        if (auto.length) {
+          const cur = await pg[lower(p.model)].findUnique({ where: { legacyId: p.legacyRow }, select: Object.fromEntries(auto.map((n) => [n, true])) });
+          for (const n of auto) pinned[n] = cur[n];
+        }
+        await pg[lower(p.model)].update({ where: { legacyId: p.legacyRow }, data: { [p.field]: resolved, ...pinned } });
         c.written += 1;
         // VERIFY: the row reads back the resolved id, from the database rather than this script's memory.
         const back = await pg[lower(p.model)].findUnique({ where: { legacyId: p.legacyRow }, select: { [p.field]: true } });
