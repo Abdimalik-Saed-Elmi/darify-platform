@@ -1,0 +1,2 @@
+replSetInitiate sent for fmunpark with one member 127.0.0.1:27381
+PRIMARY: setName=fmunpark me=127.0.0.1:27381 - transactions are available
