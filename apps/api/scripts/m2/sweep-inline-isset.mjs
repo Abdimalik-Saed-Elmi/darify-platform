@@ -5,7 +5,7 @@
  *
  * Three independent search shapes, each run over every .ts file under src/ except *.test.ts and the
  * helper itself (utils/mongo-filters.ts, which is where the Mongo arm is allowed to live). Comments are
- * blanked first (TypeScript's own scanner, newlines kept, so line numbers hold):
+ * blanked first (comment ranges from TypeScript's parsed tree, newlines kept, so line numbers hold):
  *
  *   S1 "literal"  - the text `isSet` followed by optional whitespace and `:`, per line.
  *   S2 "object"   - the object form `{ <key>: { isSet: <anything> } }`, whitespace and newlines allowed
@@ -59,15 +59,27 @@ const walk = (dir) =>
 const rel = (f) => path.relative(SRC, f).split(path.sep).join("/");
 const EXCLUDED = new Set(["utils/mongo-filters.ts"]);
 
-/** Comments replaced by spaces (newlines kept), via TypeScript's scanner, so strings are never touched. */
-function blankComments(text) {
-  const scanner = ts.createScanner(ts.ScriptTarget.Latest, false, ts.LanguageVariant.Standard, text);
+/**
+ * Comments replaced by spaces (newlines kept), so strings are never touched. The comment ranges come
+ * from the PARSED tree (leading/trailing trivia of every node and of the end-of-file token): a bare
+ * scanner has no parser context, reads a regex literal such as /^[0-9a-f]{64}$/ as division, and then
+ * mis-tokenizes what follows - it once left a `{ f: { isSet: false } }` inside a // comment as code.
+ */
+function blankComments(text, file = "x.ts") {
+  const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const ranges = new Map();
+  const take = (rs) => {
+    for (const r of rs || []) ranges.set(r.pos, r.end);
+  };
+  const visit = (n) => {
+    take(ts.getLeadingCommentRanges(text, n.pos));
+    take(ts.getTrailingCommentRanges(text, n.end));
+    n.getChildren(sf).forEach(visit);
+  };
+  visit(sf);
+  take(ts.getLeadingCommentRanges(text, sf.endOfFileToken.pos));
   const out = text.split("");
-  for (let k = scanner.scan(); k !== ts.SyntaxKind.EndOfFileToken; k = scanner.scan()) {
-    if (k === ts.SyntaxKind.SingleLineCommentTrivia || k === ts.SyntaxKind.MultiLineCommentTrivia) {
-      for (let i = scanner.getTokenPos(); i < scanner.getTextPos(); i++) if (out[i] !== "\n" && out[i] !== "\r") out[i] = " ";
-    }
-  }
+  for (const [pos, end] of ranges) for (let i = pos; i < end; i++) if (out[i] !== "\n" && out[i] !== "\r") out[i] = " ";
   return out.join("");
 }
 const lineOf = (text, idx) => text.slice(0, idx).split("\n").length;
@@ -82,7 +94,7 @@ const files = walk(SRC).filter((f) => !EXCLUDED.has(rel(f)));
 for (const file of files) {
   const r = rel(file);
   const raw = fs.readFileSync(file, "utf8");
-  const code = blankComments(raw);
+  const code = blankComments(raw, file);
   const lines = code.split("\n");
   // S1
   lines.forEach((l, i) => {
@@ -130,7 +142,7 @@ for (const key of exported) {
   for (const file of files) {
     const r = rel(file);
     if (r === definedIn) continue;
-    const code = blankComments(fs.readFileSync(file, "utf8"));
+    const code = blankComments(fs.readFileSync(file, "utf8"), file);
     if (!new RegExp(`\\b${binding}\\b`).test(code)) continue;
     for (const m of code.matchAll(new RegExp(`\\b${binding}\\b`, "g"))) R.push({ binding, definedIn, use: `${r}:${lineOf(code, m.index)}`, text: "imported" });
   }

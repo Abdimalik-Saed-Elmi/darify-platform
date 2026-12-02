@@ -23,6 +23,15 @@ All three searches agree, exit 0 (`sweep-baseline.json`). A reference search (R)
 
 **Disagreement plant.** A computed `["isSet"]` key is found by S3 only. The sweep exits 1 and names the site as missing from S1 and S2 (`plant-B-computed-key.json`), so a search that misses a site turns the verdict red.
 
+**A defect in the sweep, found by the sweep.** After the port, with origin/main merged, the sweep exited 1: S1 and S2 counted 8 and S3 counted 7 (`before-fix-comment-false-positive.json`). The extra site was a `//` comment in `reservation-link.service.ts:167`. Comments had been blanked with a bare scanner, and a bare scanner has no parser context. It read the regex literal `/^[0-9a-f]{64}$/` above that line as division and mis-tokenized the comment as code. Comments are now blanked from the parsed tree's comment ranges. Everything was re-run with the fixed script (`sweep/after-fix/`):
+- After the port: **7 sites, S1 = S2 = S3, exit 0** (`--expect=7`).
+- With the six ported files temporarily set back to `a786a51a`: 13 sites, all three agree, exit 0. The files were restored with hashes equal to HEAD.
+- N+1 plant: `--expect=8` exits 0, `--expect=7` exits 1, reverted with the hash equal to HEAD.
+- Computed-key plant: exits 1.
+- New plant C, an `isSet` arm inside comments that follow a regex literal: not counted, `--expect=7` exits 0.
+
+The baseline numbers above (13 in 12 files) are unchanged by the fix; the old scanner had no false positive at `a786a51a`.
+
 ## 2. The columns, measured before any helper reads them (`measure-clean/`)
 
 Run with `bash apps/api/scripts/m2/measure-inline-isset.sh <outdir>`. Its resources:

@@ -1,0 +1,10 @@
+ref e0e56e4ad9d4d8de06a950f387023bacb8b9c71a  files 705  S1 8  S2 8  S3 8  agree=true expect=7
+  areas/assoc/association.service.ts:47  const OPEN = { OR: [{ effectiveTo: null }, { effectiveTo: { isSet: false } }] };
+  areas/assoc/building-attachment.service.ts:88  const OPEN = { OR: [{ effectiveTo: null }, { effectiveTo: { isSet: false } }] };
+  areas/assoc/levy-run.service.ts:264  const openOrAfter = (to: string, day: Date) => [{ [to]: null }, { [to]: { isSet: false } }, { [to]: { gt: day } }];
+  areas/platform/onboarding/user-invitation.service.ts:72  const STILL_OPEN = { OR: [{ acceptedAt: null }, { acceptedAt: { isSet: false } }] };
+  areas/sales/inventory-item.service.ts:40  db.salesInventoryItem.findFirst({ where: { companyId, unitId, OR: [{ effectiveTo: null }, { effectiveTo: { isSet: false } }] }, orderBy: { effectiveFrom: "desc" } });
+  areas/sales/title/title-chain.service.ts:375  where: { id: last.id, OR: [{ relinquishedOn: null }, { relinquishedOn: { isSet: false } }] },
+  controller/utility/UtilityPortalController.ts:162  { billingPeriodStart: { isSet: false } },
+  services/shop/shop-account.service.ts:323  const PLANTED_N_PLUS_1 = { OR: [{ plantedField: null }, { plantedField: { isSet: false } }] };
+plantA expect7 EXIT=1
