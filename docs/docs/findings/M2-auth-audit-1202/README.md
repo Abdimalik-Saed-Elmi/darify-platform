@@ -17,17 +17,19 @@ The committed reports come from a retake from nothing at the review-fix commit: 
 
 ## Coverage: +10 COVERED, with global/audit-logs held on ticket 63
 
-`scripts/held-routes.json` on this branch holds `{"route":"/api/v1/global/audit-logs","ticket":"63","note":"NULL placement on sortBy userName (lane 52)"}`. `node scripts/coverage-across-refs.mjs` was run with the ref at `origin/m2-auth-audit` = `eb1e7ff7`, and the gate printed:
+`scripts/held-routes.json` on this branch is main's 7 entries plus one: `{"route":"/api/v1/global/audit-logs","ticket":"63","note":"NULL placement on sortBy userName (lane 52)"}`.
+
+**Re-quoted after the final merge round** (origin/main `6e528adc`, PR #38, contained). `node scripts/coverage-across-refs.mjs` was run with the ref at `origin/m2-auth-audit` = `0bda59d6`, and the gate printed:
 
 ```
-  + 11 new  (383 in lane)  origin/m2-auth-audit
-held on fix tickets (excluded):                4  of 4 listed (scripts/held-routes.json; declared enum/NULL/collation semantics - tickets 57/63/64)
-COVERED (identical + owner-ruled - held):      362  <- the coverage number
+origin/m2-auth-audit                       118    FAIL/PASS    429       429
+held on fix tickets (excluded):                8  of 8 listed (scripts/held-routes.json; declared enum/NULL/collation semantics - tickets 57/63/64)
+COVERED (identical + owner-ruled - held):      358  <- the coverage number
 ```
 
-All 11 routes are status-clean in this lane's PASS reports ("+ 11 new"). The held entry takes global/audit-logs out, so the lane claims **+10 COVERED**. The other three holds are main's ticket-57 entries.
+**Control, run in the same cycle.** I put main's held-routes.json (7 entries) in the working copy and ran the same gate against the same refs. It printed `held on fix tickets (excluded): 7 of 7 listed` and `COVERED (identical + owner-ruled - held): 359`, the number main prints. The file was then restored (`git status` clean). So this branch's one entry removes exactly one route from COVERED (359 to 358), and that route is global/audit-logs. The lane's other 10 routes count. (The branch now contains main, so the gate lists it first and its "new" count is the whole union. The lane's own +10 is measured by this control, not by that line.)
 
-**Control, run in the same cycle.** I removed only this entry from the working copy of held-routes.json and ran the same gate against the same refs. It printed `held on fix tickets (excluded): 3 of 3 listed` and `COVERED (identical + owner-ruled - held): 363`. The file was then restored (`git status` clean). So the entry removes exactly one route from COVERED (363 to 362), and that route is this one.
+**First round, for the record** (ref `eb1e7ff7`, before main grew): `+ 11 new (383 in lane)`, held 4 of 4, COVERED 362. The control without the entry gave 3 of 3 and 363.
 
 ## Opening proof: the comparator bites (`plant/`)
 
