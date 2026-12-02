@@ -78,6 +78,8 @@ const FIELDS = [
   { model: "ExpenseCategory", field: "ledgerAccountId", need: "null", via: "books.service.ts UNLINKED" },
   // M2 m2-tenancy-people: CompanyUsers.Controller.ts NOT_UTILITY_COMPANY_USER, a raw `{ isSet: false }` arm.
   { model: "User", field: "utilityCompanyId", need: "null", via: "CompanyUsers.Controller.ts NOT_UTILITY_COMPANY_USER" },
+  // M2 m2-global-platform (ticket 49): alarm-feed.service.ts platform alarms, three raw `{ companyId: { isSet: false } }` arms on AuditLog.
+  { model: "AuditLog", field: "companyId", need: "null", via: "alarm-feed.service.ts listPlatformAlarms / unseenPlatformAlarms / markAlarmSeen" },
   // M2 m2-messaging-webhooks (ticket 50): hidden-traces.ts optionalFieldNotIn, the null-or-absent arms of the SMS and outbound-message log filters.
   { model: "SmsMessage", field: "relatedEntityType", need: "null", via: "hidden-traces.ts optionalFieldNotIn (SmsAdminController listSmsMessages)" },
   { model: "OutboundMessage", field: "relatedType", need: "null", via: "hidden-traces.ts optionalFieldNotIn (OutboundMessageController list/get)" },

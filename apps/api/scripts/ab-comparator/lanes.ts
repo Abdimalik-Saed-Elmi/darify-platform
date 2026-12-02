@@ -32,6 +32,7 @@ import { m2Leases } from "./lane-m2-leases";
 import { m2TenancyPeople } from "./lane-m2-tenancy-people";
 import { m2UtilityBilling } from "./lane-m2-utility-billing";
 import { m2OwnerTenantFinancials } from "./lane-m2-owner-tenant-financials";
+import { m2GlobalPlatform } from "./lane-m2-global-platform";
 import { m2MessagingWebhooks } from "./lane-m2-messaging-webhooks";
 import { m2MaintenanceSuppliers } from "./lane-m2-maintenance-suppliers";
 import { SETTINGS_RULES } from "./rules-m2-settings";
@@ -617,7 +618,7 @@ const m2Settings: Lane = {
   },
 };
 
-export const LANES: Record<string, Lane> = { m1c, "m2-core-manager": m2CoreManager, "m2-settings": m2Settings, "m2-associations": m2Associations, "m2-inventory": m2Inventory, "m2-leases": m2Leases, "m2-tenancy-people": m2TenancyPeople, "m2-utility-billing": m2UtilityBilling, "m2-owner-tenant-financials": m2OwnerTenantFinancials, "m2-messaging-webhooks": m2MessagingWebhooks, "m2-maintenance-suppliers": m2MaintenanceSuppliers };
+export const LANES: Record<string, Lane> = { m1c, "m2-core-manager": m2CoreManager, "m2-settings": m2Settings, "m2-associations": m2Associations, "m2-inventory": m2Inventory, "m2-leases": m2Leases, "m2-tenancy-people": m2TenancyPeople, "m2-utility-billing": m2UtilityBilling, "m2-owner-tenant-financials": m2OwnerTenantFinancials, "m2-global-platform": m2GlobalPlatform, "m2-messaging-webhooks": m2MessagingWebhooks, "m2-maintenance-suppliers": m2MaintenanceSuppliers };
 
 export function laneOrDie(name: string): Lane {
   const lane = LANES[name];
