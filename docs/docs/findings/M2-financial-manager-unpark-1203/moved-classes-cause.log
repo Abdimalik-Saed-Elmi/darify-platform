@@ -1,0 +1,14 @@
+{
+  "gate": "measure-moved-classes-financial-manager",
+  "pinsRecomputedFrom25NovPassReport": {
+    "proved": 43,
+    "of": 43,
+    "failed": []
+  },
+  "movedClasses": 39,
+  "stableSinceNov26": 38,
+  "backfillHypothesis": "REJECTED: the backfill ran 2 Dec; the member content of every stable moved class was already at its current value on 26 Nov, and the one unstable class holds the same id sets before and after it.",
+  "untraced": []
+}
+
+39 moved class(es): 39 traced, 0 untraced.
