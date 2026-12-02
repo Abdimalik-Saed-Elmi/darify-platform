@@ -50,8 +50,36 @@ Together they are one fact: a 500 body `{success:false,error}` against PostgreSQ
 
 Not declared, because both sides agree. On `/users/:userId`, the 4 users the probe says MongoDB answers
 (admin `ahmed@gmail.com`, `global@gmail.com`, and each manager's two manager users) give 404 × 6, plus each
-manager's own read at 200 × 2. On `/tenants`, `leaseStatus=ended` and `no_lease` give 200 with 0 rows on
-both sides, and `buildingId` outside the manager's scope gives 403 on both.
+manager's own read at 200 × 2. On `/tenants`, `buildingId` outside the manager's scope gives 403 on both
+sides, refused before the query. `leaseStatus=ended` and `no_lease` give 200 with 0 rows on both sides.
+**That agreement is vacuous**: it is a fixture artefact and says nothing about the `$size` failure. The
+admin forms of the same filters also answer 0 rows on both sides, because every Tenant holds an ACTIVE
+lease. It does not show that the NOT forms escape the crash. They are neither declared nor excused: a
+fixture holding an ended or lease-less tenant would surface them as an undeclared difference (red, never
+green). This was corrected after review.
+
+## The cause of every declared 500 (`cause-of-the-500s.txt`, `retake/serve/harness-mongo.log`)
+
+A 500's wire body is generic, so the harness log is the artifact. `cause-of-the-500s.mjs` counts three
+things independently and requires them to agree:
+
+- the 500 lines: 316, all on the five ruled routes;
+- the declared status members: 158 per run × 2 runs = 316;
+- the Prisma error blocks: 316, all `PrismaClientKnownRequestError` carrying "The argument to $size must be
+  an array", and no other error kind anywhere in the log.
+
+Per route, the invocation sites agree with the 500 lines:
+
+- `manager-scope.ts:269` (`denyIfManagerTenantDenied`): 256 = 128 + 128;
+- `TenantController.ts:156`: 16;
+- `CompanyUsers.Controller.ts:337`: 40;
+- `CompanyUsers.Controller.ts:311`: 4.
+
+A negative control replaces one `$size` message in a copy of the log, and the check exits 1. Errors are
+counted, not paired line by line. The two sides are served concurrently, so an error block can print next
+to a neighbouring request's line. A first, line-paired version of the script mis-attributed 164 of them,
+and the script's header records that. `retake/serve/harness-postgres.log` is committed too; it holds no
+error.
 
 ## The PostgreSQL side is sane (`postgres-200-sanity.txt`, `postgres-200/`)
 
@@ -95,5 +123,16 @@ verdict, and its output was discarded.
 The resources were mongod 27341 / replset `m2ten`, PostgreSQL `m2_tenancy_pg` (dropped and recreated by
 the script), and harness 4741/4742. The merged lane's leftover dbpath `C:/dev/m2-ten-mongo` was set aside
 by rename to `C:/dev/m2-ten-mongo.set-aside-merged-lane-1202`, not deleted. This ticket's own scratch
-dbpath went to `C:/dev/m2-ten-mongo.scratch-ticket61-1202`. The harness logs (`retake/serve/`) are not
-committed, matching the 1201 lane.
+dbpath went to `C:/dev/m2-ten-mongo.scratch-ticket61-1202`. The harness logs (`retake/serve/*.log`) were
+committed after review, as the cause evidence; the pid files were not.
+
+## After review (fresh-context reviewer: SIGN + LAND WITH FIXES)
+
+- `origin/main` was merged in (#35 and the held-routes gate). The merge touches no code path of this lane:
+  - `fixture-lane.ts`'s new `backfill` is opt-in, and `tenancy-people-opaque-ids.json` declares none;
+  - the new `mongo-filters.ts` entry is `AuditLog.companyId`, and AuditLog is not in this lane's model set;
+  - `lane-mounts.ts` merged with no conflict, and CI on the merge ref proves it.
+- The stale `legacyId`/`companyId` comments in `rules-m2-tenancy-people.ts` were corrected.
+- The `/manager/tenants` class reason was reworded as above. A reason is text: `membersSha` is unchanged.
+- The coverage line was re-quoted against the current gate, which includes `scripts/held-routes.json`. See
+  `coverage-after-merge-*.txt`.
