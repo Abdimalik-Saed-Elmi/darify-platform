@@ -34,3 +34,5 @@ after real data lands it is a migration with a copy.
       writes what MongoDB holds — only the column type moves)
 - [ ] Lane 50's table-level measurement re-run: `providerResponse` byte-identical both sides
 - [ ] MongoDB untouched; `tsc` clean; harness boots
+
+> **Amendment (2 Dec, from lane 52):** AuditLog routes RETURN the raw images, and jsonb reordered keys in 66 of 85 — wire-visible, comparator-blind (parsed-JSON comparison). Also: a field absent in MongoDB lands as JSON null, not SQL NULL, on PostgreSQL (oldData 50, newData 34, metadata 9 rows in the lane fixture) — the byte-identity gate must cover both.
