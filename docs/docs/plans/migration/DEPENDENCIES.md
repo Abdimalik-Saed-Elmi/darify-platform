@@ -295,3 +295,7 @@ The 121 remaining read routes at `origin/main` `071a2248`, as seven lane tickets
 ## Ticket 66 (added 2 Dec 2026, from ticket 60's wall)
 
 66 (port the Nov-26 lane harnesses onto main) has no blockers and owns the last big block: ~50 routes whose lanes never reached main's harness. It subsumes ticket 60's unrunnable remainder (core-manager now unblocked by #43 runs here too). PR #45's review verifies the stuck-list facts first.
+
+## Ticket 67 (added 2 Dec 2026, from PR #45 review)
+
+67 (the claims gate is red on main) has no blockers: 19 offending docs, identical on every ref measured, invisible because the gate is wired into no CI. Disposition each offender, fix the path resolution with a plant, wire it in.
