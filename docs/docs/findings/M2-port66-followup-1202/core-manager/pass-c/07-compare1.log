@@ -1,0 +1,5 @@
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (230 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved, 0 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)
+comparator exit code: 1  (report: C:\dev\m2-p66b-wt\docs\docs\findings\M2-port66-followup-1202\core-manager\pass-c\compare1\comparator-report.json)
