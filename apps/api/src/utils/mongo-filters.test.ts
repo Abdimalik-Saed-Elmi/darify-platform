@@ -220,17 +220,22 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
     for (const [field, model, literal] of before) {
       expect(JSON.stringify(f.nullOrUnsetArms(field, model))).toBe(JSON.stringify(literal));
     }
-    // NOT_VOIDED_SALE's literal listed { isSet: false } first; the port reverses the helper's arms.
-    expect(JSON.stringify({ OR: [...f.nullOrUnsetArms("status", "PosSale").reverse(), { status: "COMPLETED" }] })).toBe(
+  });
+
+  it("NOT_VOIDED_SALE itself (the exported constant) is byte-identical on MongoDB to its a786a51a literal", async () => {
+    // Loaded under the MongoDB provider. The literal listed { isSet: false } first; the port's
+    // .reverse() of the helper's arms is what keeps that order.
+    await load(undefined);
+    const { NOT_VOIDED_SALE } = await import("@/services/shop/shop-account.service");
+    expect(JSON.stringify(NOT_VOIDED_SALE)).toBe(
       JSON.stringify({ OR: [{ status: { isSet: false } }, { status: null }, { status: "COMPLETED" }] }),
     );
   });
 
-  it("NOT_VOIDED_SALE on PostgreSQL: NULL or COMPLETED, and no isSet", async () => {
-    const f = await load("postgres");
-    expect({ OR: [...f.nullOrUnsetArms("status", "PosSale").reverse(), { status: "COMPLETED" }] }).toEqual({
-      OR: [{ status: null }, { status: "COMPLETED" }],
-    });
+  it("NOT_VOIDED_SALE itself on PostgreSQL: NULL or COMPLETED, and no isSet", async () => {
+    await load("postgres");
+    const { NOT_VOIDED_SALE } = await import("@/services/shop/shop-account.service");
+    expect(NOT_VOIDED_SALE).toEqual({ OR: [{ status: null }, { status: "COMPLETED" }] });
   });
 
   it("the sources hold the ported shapes (a reverted site, or a lost .reverse(), fails here)", () => {

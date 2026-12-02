@@ -69,7 +69,7 @@ Each site now goes through `nullOrUnsetArms(field, model)`. `ABSENT_BECAME_ON_PO
 | `areas/pm/reservation/reservation-link.service.ts:164-165` NOT_USED / NOT_REVOKED | `nullOrUnsetArms("usedAt" / "revokedAt", "ReservationLink")` |
 | `prisma/seed.ts:216` | `nullOrUnsetArms("currentPlanId", "Company")` |
 
-**The Mongo arm is byte-identical.** `mongo-filters.test.ts` compares `JSON.stringify` of each new call on MongoDB with the literal it replaced, including NOT_VOIDED_SALE's three-arm order. A source pin fails if a ported file regains an `isSet:` or loses the `.reverse()`.
+**The Mongo arm is byte-identical.** `mongo-filters.test.ts` compares `JSON.stringify` of each new call on MongoDB with the literal it replaced. For NOT_VOIDED_SALE it compares the **exported constant itself**, loaded under each provider (PR #41 review F4), so its three-arm order is pinned on the object the services actually spread. A source pin fails if a ported file regains an `isSet:` or loses the `.reverse()`.
 
 `reservation-link.service.mongo.test.ts` runs against a real mongod (27411): its "absent is not null" cases pass, 8 of 8.
 
@@ -107,15 +107,23 @@ After the control, the file was restored and its hash matches HEAD (`control-unp
 
 These columns hold 0 rows in `sukaan_b23_test`, so nothing can be planted and the measurement can only answer NOT-OBSERVED. The sites stay inline and are filed as **issue #40**:
 
-| Site | Column(s) |
-|---|---|
-| `areas/assoc/association.service.ts:47` | AssocUnit.effectiveTo, ParticipationQuota.effectiveTo |
-| `areas/assoc/building-attachment.service.ts:88` | AssocUnit, AssocSharedPart, AssocCommitteeMember `.effectiveTo` |
-| `areas/assoc/levy-run.service.ts:264` | AssocUnit, ParticipationQuota `.effectiveTo` (field passed in) |
-| `areas/platform/onboarding/user-invitation.service.ts:72` | UserInvitation.acceptedAt |
-| `areas/sales/inventory-item.service.ts:40` | SalesInventoryItem.effectiveTo |
-| `areas/sales/title/title-chain.service.ts:375` | TitleLink.relinquishedOn |
-| `controller/utility/UtilityPortalController.ts:162` | UtilityBill.billingPeriodStart |
+| Site | Column(s) | Exposure (PR #41 review) |
+|---|---|---|
+| **`controller/utility/UtilityPortalController.ts:162`** `utilityBillPeriodWhere` | UtilityBill.billingPeriodStart | **A live 500 behind a counted route.** `GET /api/v1/utility/dashboard` reaches it with `periodMode=month\|year\|custom`. The route counted in COVERED on 403-only comparisons, so main now HOLDS it (`ebc3bfd2`, COVERED 359, 7 held). Closing it needs the column measured and the site ported. |
+| `areas/assoc/association.service.ts:47` | AssocUnit.effectiveTo, ParticipationQuota.effectiveTo | reachable only from write paths |
+| `areas/assoc/building-attachment.service.ts:88` | AssocUnit, AssocSharedPart, AssocCommitteeMember `.effectiveTo` | reachable only from write paths |
+| `areas/assoc/levy-run.service.ts:264` | AssocUnit, ParticipationQuota `.effectiveTo` (field passed in) | reachable only from write paths |
+| `areas/platform/onboarding/user-invitation.service.ts:72` | UserInvitation.acceptedAt | reachable only from write paths |
+| `areas/sales/inventory-item.service.ts:40` | SalesInventoryItem.effectiveTo | reachable only from write paths |
+| `areas/sales/title/title-chain.service.ts:375` | TitleLink.relinquishedOn | reachable only from write paths |
+
+The reviewer verified the six write-path-only rows. My first report described all seven as merely waiting on a measurement and missed the dashboard exposure.
+
+**The sweep is now a gate** (`apps/api/src/utils/inline-isset-sweep.test.ts`, so the suite always runs it). It runs the sweep with `--expect=7`. Its message explains how to change the number legitimately: lower it by one when a site is ported, and never raise it to admit a new inline site. It was proven both ways (`sweep-gate/`):
+- expect 7: exit 0, 41 of 41;
+- expect 8: exit 1, and the failure names "S1 7, S2 7, S3 7, expected 8";
+- a planted 8th site: exit 1;
+- restored: exit 0, with the hashes equal.
 
 ## 6. Ticket 54
 

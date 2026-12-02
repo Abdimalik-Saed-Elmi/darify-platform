@@ -53,12 +53,6 @@ export async function seedUnitsOfMeasure(db: Db, companyId: string): Promise<num
   return created;
 }
 
-/*
- * "No base unit": baseUnitId null or never written (MongoDB keeps the two apart). Each query names its
- * own model, because the PostgreSQL arm is decided per measured column (utils/mongo-filters.ts; both
- * measured in M2 ticket 59, docs/docs/findings/M2-inline-isset-1202/measure-clean/09-isset-measure.json).
- */
-
 /**
  * Give items made before Units of Measure a base unit: Shop Products' old
  * free-text unit is mapped onto the list (creating a unit if nothing matches),
@@ -110,7 +104,7 @@ export async function mapLegacyItemUnits(
 
   const supplies = await db.inventoryItem.updateMany({
     where: { companyId, OR: nullOrUnsetArms("baseUnitId", "InventoryItem") },
-    data:{ baseUnitId: await unitIdFor("piece") },
+    data: { baseUnitId: await unitIdFor("piece") },
   });
 
   return { shopProducts: products.length, supplies: supplies.count, unitsCreated };

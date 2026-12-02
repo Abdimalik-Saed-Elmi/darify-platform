@@ -1,0 +1,14 @@
+41/41
+1-expect7 vitest EXIT=0
+1
+40/41
+  FAILED: exactly 8, found identically by all three search shapes | AssertionError: sweep exit 1: S1 7, S2 7, S3 7, expected 8. Sites: areas/assoc/association.service.ts:47, areas/assoc/building-attachment.service.ts:88, areas/assoc/levy-run.service.ts:264, areas/platform/onboarding/user-invitation.service.ts:72, areas/sales/i
+2-wrong-expect8 vitest EXIT=1
+test file restored: hash-equal
+39/41
+  FAILED: exactly 7, found identically by all three search shapes | AssertionError: sweep exit 1: S1 8, S2 8, S3 8, expected 7. Sites: areas/assoc/association.service.ts:47, areas/assoc/building-attachment.service.ts:88, areas/assoc/levy-run.service.ts:264, areas/platform/onboarding/user-invitation.service.ts:72, areas/sales/i
+  FAILED: the sources hold the ported shapes (a reverted site, or a lost .reverse(), fails here) | AssertionError: expected 'import { PosSaleStatus, type PosSale,…' not to match /isSet\s*:/
+3-planted-site vitest EXIT=1
+plant reverted: c8d595a54c1e0ff54e331de29c0e31daedfdcf72 HEAD c8d595a54c1e0ff54e331de29c0e31daedfdcf72
+41/41
+4-restored vitest EXIT=0
