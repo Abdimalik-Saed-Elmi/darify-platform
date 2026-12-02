@@ -32,7 +32,13 @@ const NO_SUCH_ID = "000000000000000000000000";
 
 export const m2GlobalPlatform: Lane = {
   name: "m2-global-platform",
-  // EXACTLY scripts/m2/model-set-global-platform.txt, in its order: every model loaded is counted on both sides.
+  // scripts/m2/model-set-global-platform.txt, in its order, MINUS ONE: EntitlementChange (m2-associations'
+  // precedent). It is still LOADED (the loader takes its collection from the client's DMMF) and is in the
+  // in-PostgreSQL checksum proof, but naming its raw collection here would put the append-only log's
+  // collection name outside the area register, which ADR-043's gate refuses
+  // (src/architecture/entitlement-change-append-only.test.ts; it failed CI run 46805811685 on this file).
+  // Its one reader on this lane's routes is describeCompanyEntitlements: global/entitlements is declared
+  // whole at /data and UNREACHED (ticket 54), and admin/module-access strips `changes` before answering.
   fixtureModels: [
     "SubscriptionFeatureDefinition",
     "SubscriptionPlan",
@@ -48,7 +54,6 @@ export const m2GlobalPlatform: Lane = {
     "PromoCodeUsage",
     "CompanyOverride",
     "Entitlement",
-    "EntitlementChange",
     "UserModuleAccess",
     "AuditLog",
     "PostingFailure",
@@ -83,7 +88,6 @@ export const m2GlobalPlatform: Lane = {
   mongoCollections: {
     PlatformWaafiPayTransaction: "platform_waafipay_transactions",
     Entitlement: "platform_entitlements",
-    EntitlementChange: "platform_entitlement_changes",
     UserModuleAccess: "platform_user_module_access",
     AlarmSeen: "books_alarm_seen",
     Person: "core_persons",

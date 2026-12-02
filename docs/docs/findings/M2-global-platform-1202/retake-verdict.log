@@ -1,13 +1,3 @@
-mongod listening on 27371, dbpath C:/dev/m2-glp-mongo
-mongod is PRIMARY of m2glp
-lane databases: dropped and confirmed absent: m2_glp_src, m2_glp_mongo 
-source copied: 45 collection(s) landed
-m2_global_pg dropped, created from empty, baseline applied
-raw DDL applied
-money gate: every Float carried by this lane has a verdict, and none is transformed
-load 1 applied and measured
-load 2 applied and measured
-load 1 and load 2 agree on every row count AND every in-PostgreSQL checksum
 mongo side, http://127.0.0.1:4771/__harness/identity, read from its live connection before any request:
 {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_glp_mongo","endpoint":"127.0.0.1:27371","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
 postgres side, http://127.0.0.1:4772/__harness/identity, read from its live connection before any request:
@@ -72,6 +62,13 @@ same  SmsBatch source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe
 same  SmsMessage source-copy=1 mongo-side=1 sha256=6491feb3c215848b25bfe57fc13b9b1b945b09dd442f5254a811b77b548f01e5
 MongoDB collections moved by the comparator's reads: 0 of 45
 drift: neither database was changed by the comparator's reads
-money tables: FAIL - 45 models, 3827 numeric values compared exactly, 1 different (1 undeclared), 0 row(s) unpaired, 0 stale declaration(s)
-RETAKE-GLOBAL-PLATFORM-FAIL: a money-table value differs undeclared (exit 1); see /c/dev/m2-glp-out/final/money-tables.json
-EXIT=1
+money tables: PASS - 45 models, 3827 numeric values compared exactly, 1 different (0 undeclared), 0 row(s) unpaired, 0 stale declaration(s)
+money tables: every numeric column of the model set equal or declared-and-verified
+stop-harness-port: 4771 -> asked the OS to end PID 4308 (and its children)
+stop-harness-port: 4771 is FREE (asked the port, not the exit code)
+stop-harness-port: 4772 -> asked the OS to end PID 13548 (and its children)
+stop-harness-port: 4772 is FREE (asked the port, not the exit code)
+the lane mongod on 27371 is stopped
+
+RETAKE-GLOBAL-PLATFORM-PASS: serve compare compare2 drift moneytables stop
+EXIT=0

@@ -1,6 +1,6 @@
 {
   "verdict": "PASS",
-  "takenAt": "2026-12-02T03:40:44.730Z",
+  "takenAt": "2026-12-02T04:24:20.164Z",
   "lane": "m2-global-platform",
   "sides": {
     "mongo": {
@@ -34,7 +34,6 @@
       "PromoCodeUsage": 0,
       "CompanyOverride": 0,
       "Entitlement": 3,
-      "EntitlementChange": 5,
       "UserModuleAccess": 0,
       "AuditLog": 60,
       "PostingFailure": 0,
@@ -81,7 +80,6 @@
       "PromoCodeUsage": 0,
       "CompanyOverride": 0,
       "Entitlement": 3,
-      "EntitlementChange": 5,
       "UserModuleAccess": 0,
       "AuditLog": 60,
       "PostingFailure": 0,
@@ -152,7 +150,7 @@
   },
   "idResolution": {
     "how": "the PostgreSQL row's legacy_id, read back from the database by this harness. Ticket 17's no-application-lookup check exempts this path by name: the comparator is declared harness (Lane 2's ruling, 25 November 2026).",
-    "rows": 1060,
+    "rows": 1055,
     "nullLegacyIds": 0
   },
   "money": {
@@ -422,7 +420,7 @@
       },
       "GET /api/v1/property-owner/dashboard /data/ownerships/(order)": {
         "members": 1,
-        "reason": "TIED ORDER BY ROWS - TICKET 58'S CLASS. getPropertyOwnerDashboard orders the owner's Ownerships by { startDate: \"desc\" } (PropertyOwnerController.ts, the ownership.findMany), and all 48 Ownerships tie on startDate within their owner (8 owner groups, 48 rows; measured on m2_glp_mongo). With no total key, each database returns tied rows in whatever order its physical layout gives. Here one owner's request comes back in a different order. ONLY THE ORDER DIFFERS, and that was MEASURED: the sort-array rule (rules-m2-global-platform.ts) sorts both sides by RESOLVED identity (legacy_id) and then compares every Ownership element by element, its unit included (unitNumber, monthlyRent and annualRent, which are MONEY and tagged), and every one is identical. No money is excused by this class. Bounded and pinned by membersSha. Ticket 58 records that tie order can move between from-nothing PostgreSQL builds, so the member count may differ on another build; both runs of this report were on one build. NEEDS A REVIEWER."
+        "reason": "TIED ORDER BY ROWS - TICKET 58'S CLASS. getPropertyOwnerDashboard orders the owner's Ownerships by { startDate: \"desc\" } (PropertyOwnerController.ts, the ownership.findMany), and under the dashboard's own filter (ownerId, companyId, isDeleted false, isActive true) the source holds 42 Ownerships in 7 owner groups, and every one of the 42 shares its startDate with at least one other row of the same owner (docs/docs/findings/M2-global-platform-1202/ownership-ties.txt, measured read-only on 127.0.0.1:27017 sukaan_b23_test, the database the lane copy was taken from, by scripts/m2/measure-ownership-ties-global-platform.mjs). With no total key, each database returns tied rows in whatever order its physical layout gives. The one declared member is khadija.owner@hamarhomes.test, who has 2 Ownerships on 2026-11-01 and 6 on 2025-08-01: the first two positions agree on both sides, and only the six rows tied on 2025-08-01 come back in a different order. ONLY THE ORDER DIFFERS, and that was MEASURED: the sort-array rule (rules-m2-global-platform.ts) sorts both sides by RESOLVED identity (legacy_id) and then compares every Ownership element by element, its unit included (unitNumber, monthlyRent and annualRent, which are MONEY and tagged), and every one is identical. No money is excused by this class. Bounded and pinned by membersSha. Ticket 58 records that tie order can move between from-nothing PostgreSQL builds, so the member count may differ on another build; both runs of this report were on one build. NEEDS A REVIEWER."
       }
     }
   },
