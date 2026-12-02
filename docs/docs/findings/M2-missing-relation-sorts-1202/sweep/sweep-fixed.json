@@ -1,6 +1,6 @@
 {
   "detector": "scripts/m2/sweep-orderby-nullable.mjs --json --prove (ticket 63's committed sweep)",
-  "ref": "17ee09a1b3ff355d650f2389eebcec636c9e9ac6",
+  "ref": "6ffe871e98650dd35d540cc882a1c408d39b4e88",
   "dirty": true,
   "detectorPlant_viaOptional": {
     "base": 4,
@@ -19,6 +19,7 @@
         "name"
       ],
       "treatment": "repartition",
+      "paged": true,
       "ok": true
     },
     {
@@ -30,6 +31,7 @@
         "name"
       ],
       "treatment": "repartition",
+      "paged": true,
       "ok": true
     },
     {
@@ -41,6 +43,7 @@
         "name"
       ],
       "treatment": "in-memory-sort-decides",
+      "paged": false,
       "ok": true
     },
     {
@@ -52,6 +55,7 @@
         "name"
       ],
       "treatment": "repartition",
+      "paged": false,
       "ok": true
     }
   ],

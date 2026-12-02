@@ -1,6 +1,6 @@
 {
   "detector": "scripts/m2/sweep-orderby-nullable.mjs --json --prove (ticket 63's committed sweep)",
-  "ref": "17ee09a1b3ff355d650f2389eebcec636c9e9ac6",
+  "ref": "6ffe871e98650dd35d540cc882a1c408d39b4e88",
   "dirty": true,
   "detectorPlant_viaOptional": {
     "base": 4,
@@ -19,6 +19,7 @@
         "name"
       ],
       "treatment": "repartition",
+      "paged": true,
       "ok": false
     },
     {
@@ -30,6 +31,7 @@
         "name"
       ],
       "treatment": "repartition",
+      "paged": true,
       "ok": false
     },
     {
@@ -41,6 +43,7 @@
         "name"
       ],
       "treatment": "in-memory-sort-decides",
+      "paged": false,
       "ok": false
     },
     {
@@ -52,14 +55,15 @@
         "name"
       ],
       "treatment": "repartition",
+      "paged": false,
       "ok": false
     }
   ],
   "problems": [
-    "no mongoMissingRelationOrder(+Ticket 68 comment) within -15..+90 lines of src/controller/admin/owner/OwnerProfileController.ts:272",
-    "no mongoMissingRelationOrder(+Ticket 68 comment) within -15..+90 lines of src/controller/admin/owner/UnitAssignmentController.ts:388",
+    "no Ticket 68 comment within -15..+90 lines of src/controller/admin/owner/OwnerProfileController.ts:269",
+    "no Ticket 68 comment within -15..+90 lines of src/controller/admin/owner/UnitAssignmentController.ts:388",
     "no Ticket 68 comment within -15..+90 lines of src/services/financial/bulk-invoice-generate.service.ts:289",
-    "no mongoMissingRelationOrder(+Ticket 68 comment) within -15..+90 lines of src/services/report/occupancy-vacancy.service.ts:73"
+    "no Ticket 68 comment within -15..+90 lines of src/services/report/occupancy-vacancy.service.ts:73"
   ],
   "plant": {
     "planted": {

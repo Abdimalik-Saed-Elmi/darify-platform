@@ -61,6 +61,16 @@ block is the whole repair. Exact-output tests: `src/lib/missing-relation-sort.te
   `OwnerProfileController.listOwnerUnits` (:269 pre-fix) are PAGINATED: on the PostgreSQL arm the
   query drops `skip`/`take`, the repartition runs, and THEN the page is cut - so page MEMBERSHIP
   matches MongoDB, not just order. The MongoDB arm sends the exact query it always sent.
+  **DOCUMENTED TRADEOFF (PR #52 review item 2):** this is parity-first and O(matching set) per
+  page request on the PostgreSQL arm - the whole matching set is read so the page can be cut
+  after the repartition. Both sites say so in a comment, and ticket 70
+  (`docs/docs/plans/migration/70-bounded-missing-relation-pagination.md`) owns the bounded
+  two-block successor (missing and present blocks paged separately, O(page) rows), due before
+  Phase 2 writes or any cutover traffic.
+- **The missing-relation predicate is the RELATION OBJECT** (`building === null` /
+  `unit.building === null`) at every site, never the foreign key: a dangling buildingId yields
+  the same LEFT JOIN NULL, and only the relation-object test mirrors what the database sorted
+  (pinned in the lib's doc comment; PR #52 review item 4).
 - `occupancy-vacancy.service.getOccupancyVacancyReport` (:73 pre-fix): unpaginated; repartition only.
 - `bulk-invoice-generate.getBulkInvoicePreview` (:289): **no repartition, and the site's comment
   says why** - the response order is `selectedLeases`' own in-memory sort, which places ADR-028's
@@ -78,16 +88,26 @@ block is the whole repair. Exact-output tests: `src/lib/missing-relation-sort.te
 
 The detector is ticket 63's committed sweep (`sweep-orderby-nullable.mjs --json --prove`, its
 VIA-OPTIONAL N+1 plant required to hold: base 4, planted 5, negative 4). On top of its site list,
-every VIA-OPTIONAL site must carry a treatment ITS OWN FILE substantiates, in a -15..+90 line
-window of the site: `repartition` (a `mongoMissingRelationOrder(` call + `Ticket 68` comment) or
-`in-memory-sort-decides` (a `Ticket 68` comment + the file's own explicit ADR-028 placement).
-A site missing from the sweep's HANDLED map, or no longer substantiated, is NAMED and the sweep
-exits 1 - that is how the next such sort site reddens.
+every VIA-OPTIONAL site must carry a treatment ITS OWN FILE substantiates. **HARDENED after the
+PR #52 review (item 3)** - the first cut keyed HANDLED by file alone and grepped a window for the
+call name, so a site with DB paging restored on both arms, or with the repartition direction
+flipped, still swept PASS (the reviewer reproduced both). Now a HANDLED entry is matched by file
+AND the site's own orderBy text; `repartition` requires the `mongoMissingRelationOrder` call's
+direction LITERAL to EQUAL the orderBy direction it rides, and a `paged` site must carry the
+`usePostgres ? {}` skip/take drop; `in-memory-sort-decides` still requires the site comment and
+the file's explicit ADR-028 placement. A site missing, mismatched, flipped or unpaged is NAMED
+and the sweep exits 1 - that is how the next such sort site (or a broken fix) reddens.
 
 - FIXED tree: PASS exit 0, 4/4 sites substantiated (`sweep/sweep-fixed.json`).
-- UNFIXED tree (fix stashed): FAIL exit 1, all four sites named (`sweep/sweep-unfixed-control.json`).
+- UNFIXED tree (the four sites at origin/main's blobs): FAIL exit 1, all four sites named
+  (`sweep/sweep-unfixed-control.json`).
 - This sweep's OWN N+1 plant, in memory: a virtual unhandled VIA-OPTIONAL site flips the verdict
   and is named; the negative (the same virtual site, handled and substantiated) does not move it.
+- **The reviewer's two sabotages, committed as controls:** DB paging restored on both arms at
+  UnitAssignmentController -> FAIL exit 1, `DB PAGING NOT DROPPED ON THE POSTGRESQL ARM`
+  (`sweep/sabotage-paging-restored.json`); repartition direction flipped to "desc" -> FAIL
+  exit 1, `REPARTITION DIRECTION FLIPPED` (`sweep/sabotage-direction-flipped.json`); each
+  reverted and the clean PASS re-run committed (`sweep/after-sabotage-reverts-clean.json`).
 
 ## 4. The proof: two from-nothing re-runs WITH the plant
 
@@ -98,9 +118,11 @@ in-PostgreSQL sha256 checksums byte-identical across loads), both harness sides 
 identity from their live connection (clock frozen on both), the comparator TWICE, the drift check,
 stop. **Run 1: retake exit 0 - comparator PASS exit 0 twice, stable. Run 2 (a second from-nothing
 copy): the same.** 418 comparisons each; every difference declared (the owner-ruled #25(a)
-500s and the lane's standing declarations); the planted Unit rides GET /admin/unit-assignments
-(default, unassignedOnly, page2&limit=5) on BOTH engines in the same position - the exact requests
-the control run failed with 284 undeclared differences at main's code.
+500s and the lane's standing declarations). The planted Unit rides PAGE 1 ASCENDING of
+GET /admin/unit-assignments (default and unassignedOnly) on BOTH engines; what `page=2&limit=5`
+proves is the ONE-ROW SHIFT - at main's code that request alone carried 45 of the control's 284
+undeclared differences (every row on the page displaced by one), and with the fix it carries 0.
+These are the exact requests the control run failed at main's code.
 
 The manager-portal routes (`manager/unit-assignments`, and the manager side generally) scope Units
 to the manager's buildings (`buildingId IN (...)`), which a building-less Unit never matches - so
@@ -109,10 +131,18 @@ code, re-run clean here with the plant present.
 
 ## 5. The holds
 
+**Ticket 68's "six holds released in the same PR" criterion is PARTIALLY met: 2 released here,
+4 to ticket 69** - accepted by the coordinator's PR #52 review ruling (3 Dec 2026), conditional
+on the owed work having its own ticket in this PR. It does:
+`docs/docs/plans/migration/69-planted-rerun-releases-the-last-four-holds.md` owns the planted
+re-runs of m2-core-admin, m2-core-manager and the two reports lanes, and all four kept holds in
+`scripts/held-routes.json` cite it.
+
 Released (this PR, `scripts/held-routes.json`): `/api/v1/admin/unit-assignments` and
 `/api/v1/manager/unit-assignments` - the lane above proves them with the plant.
 
-Still held, note updated to say the CODE FIX LANDED here and only the lane re-run is owed:
+Still held, ticket field moved to 69, note saying the CODE FIX LANDED here and only the lane
+re-run is owed:
 - `/api/v1/admin/owners/:ownerId/units`, `/api/v1/manager/owners/:ownerId/units` - carried by the
   m2-core-admin / m2-core-manager lanes. Their declaration sets pin member counts to the fixture's
   48 Units (e.g. `GET /api/v1/admin/units /data/[]/building/id`, 48 members) and their declared

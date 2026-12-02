@@ -8,20 +8,23 @@
  * The detector is ticket 63's own committed sweep (sweep-orderby-nullable.mjs --json --prove),
  * run as a child: its VIA-OPTIONAL site list IS the reach, and its in-memory N+1 plant must
  * hold (VIA-OPTIONAL rises by exactly 1 for the planted site, 0 for the negative) or this
- * sweep answers CANNOT. On top of that list, this sweep checks each site's own file:
+ * sweep answers CANNOT. On top of that list, this sweep checks each site's own file.
  *
- *   repartition             the fetch is followed (within a -15..+90 line window) by a
- *                           `mongoMissingRelationOrder(` call and a `Ticket 68` comment -
- *                           the post-fetch stable repartition on the PostgreSQL arm
- *                           (src/lib/missing-relation-sort.ts; the measurement is its warrant).
- *   in-memory-sort-decides  the response order is NOT the database's: the site is followed
- *                           (within a -15..+90 line window) by a `Ticket 68` comment AND the file carries
- *                           its own explicit ADR-028 in-memory placement of building-less rows
- *                           (`Units with no Building (ADR-028)`), identical on both arms.
- *
- * EVERY VIA-OPTIONAL site must appear in HANDLED below with a treatment its file substantiates;
- * a site missing from HANDLED, or whose file no longer substantiates its treatment, is named
- * and the sweep FAILS - that is how the NEXT such sort site reddens this gate.
+ * HARDENED after the PR #52 review (item 3) - the first cut keyed HANDLED by file alone and
+ * grepped a window for the call name, so a site with DB paging restored on both arms, or with
+ * the repartition direction flipped, still swept PASS. Now:
+ *   - a HANDLED entry is matched by file AND the site's own orderBy text (not by line number,
+ *     which drifts), so a second VIA-OPTIONAL site appearing in the same file is UNHANDLED;
+ *   - `repartition` requires, in a -15..+90 line window of the site: a `Ticket 68` comment,
+ *     a `mongoMissingRelationOrder(` call whose direction LITERAL EQUALS the direction of the
+ *     `building: { name: ... }` key it rides (a flipped direction is named), and - for a site
+ *     declared `paged` - the `usePostgres ? {}` conditional that drops skip/take on the
+ *     PostgreSQL arm (DB paging restored on both arms is named);
+ *   - `in-memory-sort-decides` requires the `Ticket 68` comment at the site AND the file's own
+ *     explicit ADR-028 placement of building-less rows.
+ * The two review sabotages are committed as controls beside this sweep's own plant:
+ * sweep/sabotage-paging-restored.json and sweep/sabotage-direction-flipped.json, each FAIL
+ * exit 1 naming the sabotaged site, with the clean PASS re-run after each revert.
  *
  * THE N+1 PLANT (this sweep's own, in memory - the tree is never edited): a virtual
  * VIA-OPTIONAL site in a file NOT in HANDLED must flip the verdict to FAIL and be named;
@@ -29,7 +32,8 @@
  * substantiates) must leave the verdict PASS. Both arms run on every invocation.
  *
  * Output: JSON. EXIT CODE IS THE VERDICT: 0 = every real site handled AND the plant behaved,
- * 1 = a site is unhandled (named), 2 = could not answer. The JSON's `verdict` says the same.
+ * 1 = a site is unhandled or unsubstantiated (named), 2 = could not answer. The JSON's
+ * `verdict` says the same.
  * Usage: node scripts/m2/sweep-missing-relation-sorts.mjs
  */
 import fs from "node:fs";
@@ -41,15 +45,20 @@ const API = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..
 const BEFORE = 15; // lines above the site in which its treatment may begin (the query-option comment)
 const AFTER = 90; // lines below the site's end in which it must complete (the repartition follows the select block)
 
-/** file (as ticket 63's sweep prints it, forward slashes) -> how ticket 68 handles its site(s). */
-const HANDLED = {
-  "src/controller/admin/owner/OwnerProfileController.ts": "repartition",
-  "src/controller/admin/owner/UnitAssignmentController.ts": "repartition",
-  "src/services/report/occupancy-vacancy.service.ts": "repartition",
+/**
+ * The handled sites: matched by file AND the site's own orderBy text (orderByMarker tests the
+ * lines the detector attributed to the site), never by line number.
+ * `paged: true` = the site pages in the query on MongoDB and must therefore carry the
+ * `usePostgres ? {}` skip/take drop on the PostgreSQL arm.
+ */
+const HANDLED = [
+  { file: "src/controller/admin/owner/OwnerProfileController.ts", orderByMarker: /unit:\s*\{\s*building:\s*\{\s*name:/, treatment: "repartition", paged: true },
+  { file: "src/controller/admin/owner/UnitAssignmentController.ts", orderByMarker: /\{\s*building:\s*\{\s*name:/, treatment: "repartition", paged: true },
+  { file: "src/services/report/occupancy-vacancy.service.ts", orderByMarker: /\{\s*building:\s*\{\s*name:/, treatment: "repartition", paged: false },
   // The response order here is selectedLeases' own in-memory sort (ADR-028 placement explicit
-  // in the file, both arms); the DB order reaches the output only through a both-engine tie.
-  "src/services/financial/bulk-invoice-generate.service.ts": "in-memory-sort-decides",
-};
+  // in the file, both arms); the DB order reaches the output only through both-engine ties.
+  { file: "src/services/financial/bulk-invoice-generate.service.ts", orderByMarker: /unit:\s*\{\s*building:\s*\{\s*name:/, treatment: "in-memory-sort-decides", paged: false },
+];
 
 const out = { detector: "scripts/m2/sweep-orderby-nullable.mjs --json --prove (ticket 63's committed sweep)" };
 const cannot = (m) => { out.verdict = "CANNOT-ANSWER"; out.reason = m; console.log(JSON.stringify(out, null, 2)); process.exit(2); };
@@ -70,42 +79,57 @@ out.ref = base.ref;
 out.dirty = base.dirty;
 out.detectorPlant_viaOptional = basePlant;
 
-// 2. Treatment checks, against each site's own file.
-const substantiates = (treatment, file, endLine, text) => {
+// 2. Treatment checks, against each site's own file and its own orderBy text.
+const substantiates = (entry, s, text) => {
   const lines = text.split(/\r?\n/);
-  const win = lines.slice(Math.max(0, endLine - 1 - BEFORE), endLine - 1 + AFTER).join("\n");
-  if (treatment === "repartition") {
-    return /mongoMissingRelationOrder\(/.test(win) && /Ticket 68/.test(win)
-      ? null
-      : `no mongoMissingRelationOrder(+Ticket 68 comment) within -${BEFORE}..+${AFTER} lines of ${file}:${endLine}`;
+  const siteText = lines.slice(s.line - 1, s.endLine).join("\n");
+  const win = lines.slice(Math.max(0, s.endLine - 1 - BEFORE), s.endLine - 1 + AFTER).join("\n");
+  const at = `${s.file}:${s.line}`;
+  if (!entry.orderByMarker.test(siteText)) {
+    return `the HANDLED entry for ${s.file} does not match this site's own orderBy text at ${at} - a second VIA-OPTIONAL site in the file is NOT covered by the first one's entry`;
   }
-  if (treatment === "in-memory-sort-decides") {
-    if (!/Ticket 68/.test(win)) return `no Ticket 68 comment within -${BEFORE}..+${AFTER} lines of ${file}:${endLine}`;
-    if (!text.includes("Units with no Building (ADR-028)")) return `${file} carries no explicit ADR-028 in-memory placement`;
+  const dirMatch = siteText.match(/building:\s*\{\s*name:\s*["'](asc|desc)["']/);
+  if (!dirMatch) return `could not read the building-name direction out of the orderBy at ${at}`;
+  const siteDir = dirMatch[1];
+  if (entry.treatment === "repartition") {
+    if (!/Ticket 68/.test(win)) return `no Ticket 68 comment within -${BEFORE}..+${AFTER} lines of ${at}`;
+    const call = win.match(/mongoMissingRelationOrder\([\s\S]{0,400}?["'](asc|desc)["']\s*\)/);
+    if (!call) return `no mongoMissingRelationOrder(..., "asc"|"desc") call within -${BEFORE}..+${AFTER} lines of ${at}`;
+    if (call[1] !== siteDir) return `REPARTITION DIRECTION FLIPPED at ${at}: the orderBy sorts "${siteDir}" but mongoMissingRelationOrder is called with "${call[1]}"`;
+    if (entry.paged && !/usePostgres\s*\?\s*\{\}/.test(win)) {
+      return `DB PAGING NOT DROPPED ON THE POSTGRESQL ARM at ${at}: a paged site must carry the \`usePostgres ? {}\` skip/take conditional, or the repartition runs on an already-cut page`;
+    }
     return null;
   }
-  return `unknown treatment ${treatment}`;
+  if (entry.treatment === "in-memory-sort-decides") {
+    if (!/Ticket 68/.test(win)) return `no Ticket 68 comment within -${BEFORE}..+${AFTER} lines of ${at}`;
+    if (!text.includes("Units with no Building (ADR-028)")) return `${s.file} carries no explicit ADR-028 in-memory placement`;
+    return null;
+  }
+  return `unknown treatment ${entry.treatment}`;
 };
 
-const judge = (sites, handledMap, readFile) => {
+const judge = (sites, handled, readFile) => {
   const judged = [];
   const problems = [];
   for (const s of sites) {
-    const treatment = handledMap[s.file];
-    if (!treatment) {
-      problems.push(`UNHANDLED VIA-OPTIONAL site: ${s.file}:${s.line} (model ${s.model}, keys ${JSON.stringify(s.classes["VIA-OPTIONAL"])}) - not in this sweep's HANDLED map`);
-      judged.push({ ...s, treatment: null, ok: false });
-      continue;
-    }
     const text = readFile(s.file);
     if (text === null) {
       problems.push(`cannot read ${s.file}`);
-      judged.push({ ...s, treatment, ok: false });
+      judged.push({ ...s, treatment: null, ok: false });
       continue;
     }
-    const why = substantiates(treatment, s.file, s.endLine, text);
+    const lines = text.split(/\r?\n/);
+    const siteText = lines.slice(s.line - 1, s.endLine).join("\n");
+    const entry = handled.find((h) => h.file === s.file && h.orderByMarker.test(siteText));
+    if (!entry) {
+      problems.push(`UNHANDLED VIA-OPTIONAL site: ${s.file}:${s.line} (model ${s.model}, keys ${JSON.stringify(s.classes["VIA-OPTIONAL"])}) - no HANDLED entry matches this file AND this site's orderBy text`);
+      judged.push({ ...s, treatment: null, ok: false });
+      continue;
+    }
+    const why = substantiates(entry, s, text);
     if (why) problems.push(why);
-    judged.push({ ...s, treatment, ok: !why });
+    judged.push({ ...s, treatment: entry.treatment, paged: entry.paged, ok: !why });
   }
   return { judged, problems };
 };
@@ -115,19 +139,21 @@ const readReal = (f) => {
   try { return fs.readFileSync(path.join(API, f), "utf8"); } catch { return null; }
 };
 const real = judge(realSites, HANDLED, readReal);
-out.viaOptionalSites = real.judged.map(({ file, line, endLine, model, classes, treatment, ok }) => ({ file, line, endLine, model, keys: classes["VIA-OPTIONAL"], treatment, ok }));
+out.viaOptionalSites = real.judged.map(({ file, line, endLine, model, classes, treatment, paged, ok }) => ({ file, line, endLine, model, keys: classes["VIA-OPTIONAL"], treatment, paged, ok }));
 out.problems = real.problems;
 
 // 3. THIS sweep's N+1 plant, in memory.
 const virtual = { file: "src/virtual/t68-planted-site.ts", line: 1, endLine: 1, model: "unit", test: false, classes: { "VIA-OPTIONAL": ["name"] } };
-const planted = judge([...realSites, virtual], HANDLED, readReal);
-const plantFlips = planted.problems.some((p) => p.includes("t68-planted-site.ts"));
 const virtualText = [
-  "orderBy: [{ building: { name: \"asc\" } }]",
+  'orderBy: [{ building: { name: "asc" } }]',
   "// Ticket 68: repartitioned below.",
-  "const units = usePostgres ? mongoMissingRelationOrder(fetched, (u) => u.buildingId === null, \"asc\") : fetched;",
+  'const units = usePostgres ? mongoMissingRelationOrder(fetched, (u) => u.building === null, "asc") : fetched;',
 ].join("\n");
-const negative = judge([...realSites, virtual], { ...HANDLED, [virtual.file]: "repartition" }, (f) => (f === virtual.file ? virtualText : readReal(f)));
+const readPlanted = (f) => (f === virtual.file ? virtualText : readReal(f));
+const planted = judge([...realSites, virtual], HANDLED, readPlanted);
+const plantFlips = planted.problems.some((p) => p.includes("t68-planted-site.ts"));
+const negativeHandled = [...HANDLED, { file: virtual.file, orderByMarker: /\{\s*building:\s*\{\s*name:/, treatment: "repartition", paged: false }];
+const negative = judge([...realSites, virtual], negativeHandled, readPlanted);
 out.plant = {
   planted: { sites: planted.judged.length, flipsVerdict: plantFlips },
   negative: { problems: negative.problems.length, stillPass: negative.problems.length === real.problems.length },
