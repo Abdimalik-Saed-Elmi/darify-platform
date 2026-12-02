@@ -1,0 +1,34 @@
+comparator-report-run1.json
+  verdict=PASS lane=m2-settings routes=15 requests=19 routes-with-status-disagreement=0 routes-with-5xx=0 undeclared=0 classesStale=0 classesDeclared=undefined
+  ok /api/v1/global/settings/email-templates n=4 statuses=200/200,400/400
+  ok /api/v1/global/settings/email-templates/:id n=2 statuses=200/200
+  ok /api/v1/global/settings/export n=1 statuses=200/200
+  ok /api/v1/global/settings/health n=1 statuses=200/200
+  ok /api/v1/global/settings/integrations/email n=1 statuses=200/200
+  ok /api/v1/global/settings/integrations/sms n=1 statuses=200/200
+  ok /api/v1/global/settings/integrations/waafipay n=1 statuses=200/200
+  ok /api/v1/global/settings/integrations/whatsapp n=1 statuses=200/200
+  ok /api/v1/global/settings/system n=1 statuses=200/200
+  ok /api/v1/utility/settings n=1 statuses=403/403
+  ok /api/v1/utility/settings/email n=1 statuses=403/403
+  ok /api/v1/utility/settings/pdf n=1 statuses=403/403
+  ok /api/v1/utility/settings/pdf/context n=1 statuses=403/403
+  ok /api/v1/utility/settings/sms n=1 statuses=403/403
+  ok /api/v1/utility/settings/whatsapp n=1 statuses=403/403
+comparator-report-run2.json
+  verdict=PASS lane=m2-settings routes=15 requests=19 routes-with-status-disagreement=0 routes-with-5xx=0 undeclared=0 classesStale=0 classesDeclared=undefined
+  ok /api/v1/global/settings/email-templates n=4 statuses=200/200,400/400
+  ok /api/v1/global/settings/email-templates/:id n=2 statuses=200/200
+  ok /api/v1/global/settings/export n=1 statuses=200/200
+  ok /api/v1/global/settings/health n=1 statuses=200/200
+  ok /api/v1/global/settings/integrations/email n=1 statuses=200/200
+  ok /api/v1/global/settings/integrations/sms n=1 statuses=200/200
+  ok /api/v1/global/settings/integrations/waafipay n=1 statuses=200/200
+  ok /api/v1/global/settings/integrations/whatsapp n=1 statuses=200/200
+  ok /api/v1/global/settings/system n=1 statuses=200/200
+  ok /api/v1/utility/settings n=1 statuses=403/403
+  ok /api/v1/utility/settings/email n=1 statuses=403/403
+  ok /api/v1/utility/settings/pdf n=1 statuses=403/403
+  ok /api/v1/utility/settings/pdf/context n=1 statuses=403/403
+  ok /api/v1/utility/settings/sms n=1 statuses=403/403
+  ok /api/v1/utility/settings/whatsapp n=1 statuses=403/403

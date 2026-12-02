@@ -1,0 +1,51 @@
+left  (MongoDB side):    http://127.0.0.1:4845  provider=mongodb database=m2_glp_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4846  provider=postgresql database=rrw_glp_a3_pg server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 47 registrations on each side, 25 of them read routes of this aggregate.
+starting point, read back from both databases: SubscriptionFeatureDefinition=15 SubscriptionPlan=4 SubscriptionPlanVersion=4 SubscriptionPlanFeature=45 Company=1 CompanySettings=1 User=14 CompanyMembership=1 PromoCode=0 PlatformWaafiPayTransaction=0 PlatformPayment=0 PromoCodeUsage=0 CompanyOverride=0 Entitlement=3 UserModuleAccess=0 AuditLog=60 PostingFailure=0 AlarmSeen=0 Person=8 Address=1 UnitType=4 Building=4 PmBuildingAttachment=2 Unit=48 RentalUnit=22 RentalProfile=48 StaffAssignment=3 Ownership=48 Tenant=32 Lease=33 LeaseTenant=33 RentSchedule=397 Account=4 PaymentMethod=3 Invoice=93 UtilityCompany=3 UtilityBill=0 FinancialPayment=90 Facility=0 MaintenanceRequest=4 ExpenseCategory=6 Expense=20 SmsBatch=0 SmsMessage=1 (equal on both sides)
+
+lane: m2-global-platform, 71 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 25
+  read routes a request plan reached:              25
+  (reached by more than one plan, reported not hidden) /api/v1/admin/alarms (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/dashboard (5 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/global/alarms (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/global/entitlements/companies/:companyId (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/global/payments (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/global/payments/export (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/global/plans/:id (5 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/global/reports/companies-financials (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/global/selling/:companyId/billing (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/global/selling/:companyId/overrides (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/global/user/get-by-id/:id (15 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/dashboard (5 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/property-owner/dashboard (7 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/tenant/dashboard (3 plans)
+
+71 comparisons, 5 difference(s), reported by name and content:
+
+  GET /api/v1/global/entitlements/companies/:companyId | global admin global@gmail.com: entitlements of Hamar Homes | /data/0/changes/0/id
+      left  (MongoDB):    "6b0329c3616ad62493fb78e6"
+      right (PostgreSQL): "curtlla89k1i0h9m0zdkx7gy2"
+  GET /api/v1/global/entitlements/companies/:companyId | global admin global@gmail.com: entitlements of Hamar Homes | /data/0/changes/1/id
+      left  (MongoDB):    "6b032ae3616ad62493fb78e9"
+      right (PostgreSQL): "cunqb58gepgnc8bwp5jxb2rme"
+  GET /api/v1/global/entitlements/companies/:companyId | global admin global@gmail.com: entitlements of Hamar Homes | /data/1/changes/0/id
+      left  (MongoDB):    "6b0329c3616ad62493fb78e8"
+      right (PostgreSQL): "carsb7b7cttm09qha6zmhgz1o"
+  GET /api/v1/global/entitlements/companies/:companyId | global admin global@gmail.com: entitlements of Hamar Homes | /data/1/changes/1/id
+      left  (MongoDB):    "6b032ae3616ad62493fb78ea"
+      right (PostgreSQL): "cz4fjkkesdv5bxjehwdkbag2k"
+  GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/(order)
+      left  (MongoDB):    ["6afd598fcb73743928a02baf","6afd598fcb73743928a02bb5","6afd5939cb73743928a01efd","6afd5939cb73743928a01f03","6afd5939cb73743928a01f09","6afd5939cb73743928a01f0f","6afd5939cb73743928a01f15","6afd5939cb73743928a01f1b"]
+      right (PostgreSQL): ["6afd598fcb73743928a02baf","6afd598fcb73743928a02bb5","6afd5939cb73743928a01f09","6afd5939cb73743928a01f0f","6afd5939cb73743928a01efd","6afd5939cb73743928a01f1b","6afd5939cb73743928a01f15","6afd5939cb73743928a01f03"]
+
+expected to differ: 0, from C:\dev\m2-rrw-wt\apps\api\scripts\m2\expected-differences-global-platform.json
+  class as declared     GET /api/v1/global/entitlements/companies/:companyId /data/[]/changes/[]/id: 4 member(s) - AN ID THE COMPARATOR IS NOT ALLOWED TO RESOLVE. EntitlementChange.id: the append-only log is loaded and checksummed in PostgreSQL by this lane, but it is deliberately absent from lane-m2-global-platform.ts fixtureModels, because naming its raw collection there trips ADR-043's area-register gate (entitlement-change-append-only.test.ts). So its surrogate cannot be resolved through legacy_id, and the id differs by spelling only. The rows are the same rows: every sibling pointer on each change (entitlementId, companyId, actorUserId) resolves through legacy_id to the record MongoDB names (rules-m2-global-platform.ts), and every non-id field compares equal. The deriver, reading PostgreSQL directly, confirmed each value's legacy_id equals the MongoDB id (M2-global-platform-rerun-1202/first-contact/derived-rules.txt). Not money. Reachable only since ticket 54 (PR #42).
+  class as declared     GET /api/v1/property-owner/dashboard /data/ownerships/(order): 1 member(s) - TIED ORDER BY ROWS - TICKET 58'S CLASS. getPropertyOwnerDashboard orders the owner's Ownerships by { startDate: "desc" } (PropertyOwnerController.ts, the ownership.findMany), and under the dashboard's own filter (ownerId, companyId, isDeleted false, isActive true) the source holds 42 Ownerships in 7 owner groups, and every one of the 42 shares its startDate with at least one other row of the same owner (docs/docs/findings/M2-global-platform-1202/ownership-ties.txt, measured read-only on 127.0.0.1:27017 sukaan_b23_test, the database the lane copy was taken from, by scripts/m2/measure-ownership-ties-global-platform.mjs). With no total key, each database returns tied rows in whatever order its physical layout gives. The one declared member is khadija.owner@hamarhomes.test, who has 2 Ownerships on 2026-11-01 and 6 on 2025-08-01: the first two positions agree on both sides, and only the six rows tied on 2025-08-01 come back in a different order. ONLY THE ORDER DIFFERS, and that was MEASURED: the sort-array rule (rules-m2-global-platform.ts) sorts both sides by RESOLVED identity (legacy_id) and then compares every Ownership element by element, its unit included (unitNumber, monthlyRent and annualRent, which are MONEY and tagged), and every one is identical. No money is excused by this class. Bounded and pinned by membersSha. Ticket 58 records that tie order can move between from-nothing PostgreSQL builds, so the member count may differ on another build; both runs of this report were on one build. NEEDS A REVIEWER.
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: PASS (5 difference(s), every one declared by name AND content)
+exit code: 0  (the report's verdict field says PASS; the two channels agree by construction and the gate asserts it)

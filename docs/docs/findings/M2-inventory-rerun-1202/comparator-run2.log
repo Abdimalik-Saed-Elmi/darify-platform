@@ -1,0 +1,257 @@
+left  (MongoDB side):    http://127.0.0.1:4841  provider=mongodb database=m2_inventory_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4842  provider=postgresql database=rrw_inv_a2_pg server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 42 registrations on each side, 18 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 User=14 UnitType=4 Building=4 Unit=48 StaffAssignment=3 MaintenanceRequest=4 Account=4 AccountTransaction=173 OwnerLedgerTransaction=178 UnitOfMeasure=10 Supplier=5 InventoryCategory=3 InventoryItem=3 SaleProductCategory=2 SaleProduct=4 StockBatch=12 InventoryUsage=4 InventoryStockReceipt=3 StockAdjustment=2 StockBatchDraw=25 (equal on both sides)
+
+lane: m2-inventory, 96 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 18
+  read routes a request plan reached:              18
+  (reached by more than one plan, reported not hidden) /api/v1/admin/inventory/categories (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/inventory/categories/:categoryId (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/inventory/items (8 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/inventory/items/:itemId (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/inventory/items/:itemId/batches (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/inventory/items/:itemId/history (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/inventory/items/:itemId/usages (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/inventory/items/export (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/inventory/categories (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/inventory/categories/:categoryId (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/inventory/items (16 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/inventory/items/:itemId (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/inventory/items/:itemId/batches (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/inventory/items/:itemId/history (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/inventory/items/:itemId/usages (12 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/inventory/items/export (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/inventory/items/low-stock (2 plans)
+
+96 comparisons, 72 difference(s), reported by name and content:
+
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/0/id
+      left  (MongoDB):    "LOSS:6afd5969f58987cef2a92ce8"
+      right (PostgreSQL): "LOSS:cwj4zz6vw6y00eb6mptnpgn90"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/0/sourceId
+      left  (MongoDB):    "6afd5969f58987cef2a92ce8"
+      right (PostgreSQL): "cwj4zz6vw6y00eb6mptnpgn90"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/1/id
+      left  (MongoDB):    "USE:6afd5969f58987cef2a92ce7"
+      right (PostgreSQL): "USE:cdo7cmzyls32f5w1gcr40zkcs"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/1/sourceId
+      left  (MongoDB):    "6afd5969f58987cef2a92ce7"
+      right (PostgreSQL): "cdo7cmzyls32f5w1gcr40zkcs"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/2/id
+      left  (MongoDB):    "USE:6afd5948f58987cef2a92cde"
+      right (PostgreSQL): "USE:car4tz7zgag8n2xhn8zttj5va"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/2/sourceId
+      left  (MongoDB):    "6afd5948f58987cef2a92cde"
+      right (PostgreSQL): "car4tz7zgag8n2xhn8zttj5va"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/3/id
+      left  (MongoDB):    "STOCK_IN:6afd5948f58987cef2a92cdd"
+      right (PostgreSQL): "STOCK_IN:cbpmhrtn4we1nlynfavjjyceh"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/3/sourceId
+      left  (MongoDB):    "6afd5948f58987cef2a92cdd"
+      right (PostgreSQL): "cbpmhrtn4we1nlynfavjjyceh"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/4/id
+      left  (MongoDB):    "OPENING:6afd5939cb73743928a01f40"
+      right (PostgreSQL): "OPENING:c6gw17bb56yk9ytcnm5ym4vv4"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of LED bulb 12W | /data/rows/4/sourceId
+      left  (MongoDB):    "6afd5939cb73743928a01f40"
+      right (PostgreSQL): "c6gw17bb56yk9ytcnm5ym4vv4"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of PVC pipe 1/2 inch (3 m) | /data/rows/0/id
+      left  (MongoDB):    "USE:6afd5969f58987cef2a92ce6"
+      right (PostgreSQL): "USE:cxm2gf2llwo1v8ogrrnrrogxw"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of PVC pipe 1/2 inch (3 m) | /data/rows/0/sourceId
+      left  (MongoDB):    "6afd5969f58987cef2a92ce6"
+      right (PostgreSQL): "cxm2gf2llwo1v8ogrrnrrogxw"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of PVC pipe 1/2 inch (3 m) | /data/rows/1/id
+      left  (MongoDB):    "STOCK_IN:6afd5969f58987cef2a92ce5"
+      right (PostgreSQL): "STOCK_IN:cq7mcbeo75cpddnyb1dslmfm7"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of PVC pipe 1/2 inch (3 m) | /data/rows/1/sourceId
+      left  (MongoDB):    "6afd5969f58987cef2a92ce5"
+      right (PostgreSQL): "cq7mcbeo75cpddnyb1dslmfm7"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of PVC pipe 1/2 inch (3 m) | /data/rows/2/id
+      left  (MongoDB):    "OPENING:6afd5939cb73743928a01f42"
+      right (PostgreSQL): "OPENING:c52jalx6k6cw094t9phr9gu2r"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of PVC pipe 1/2 inch (3 m) | /data/rows/2/sourceId
+      left  (MongoDB):    "6afd5939cb73743928a01f42"
+      right (PostgreSQL): "c52jalx6k6cw094t9phr9gu2r"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of Floor cleaner 5 L | /data/rows/0/id
+      left  (MongoDB):    "WRITE_DOWN:6afd598df58987cef2a92cf4"
+      right (PostgreSQL): "WRITE_DOWN:cc4x6rt1rs8ye3v679o21s8bv"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of Floor cleaner 5 L | /data/rows/0/sourceId
+      left  (MongoDB):    "6afd598df58987cef2a92cf4"
+      right (PostgreSQL): "cc4x6rt1rs8ye3v679o21s8bv"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of Floor cleaner 5 L | /data/rows/1/id
+      left  (MongoDB):    "USE:6afd598df58987cef2a92cf3"
+      right (PostgreSQL): "USE:c6msykkv219u6dmqwz480zkjs"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of Floor cleaner 5 L | /data/rows/1/sourceId
+      left  (MongoDB):    "6afd598df58987cef2a92cf3"
+      right (PostgreSQL): "c6msykkv219u6dmqwz480zkjs"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of Floor cleaner 5 L | /data/rows/2/id
+      left  (MongoDB):    "STOCK_IN:6afd598df58987cef2a92cf2"
+      right (PostgreSQL): "STOCK_IN:cdmogxqqq870bizowt5vmslli"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of Floor cleaner 5 L | /data/rows/2/sourceId
+      left  (MongoDB):    "6afd598df58987cef2a92cf2"
+      right (PostgreSQL): "cdmogxqqq870bizowt5vmslli"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of Floor cleaner 5 L | /data/rows/3/id
+      left  (MongoDB):    "OPENING:6afd593acb73743928a01f44"
+      right (PostgreSQL): "OPENING:cxm0bqal9hsidry392hed099h"
+  GET /api/v1/admin/inventory/items/:itemId/history | admin ahmed@gmail.com: history of Floor cleaner 5 L | /data/rows/3/sourceId
+      left  (MongoDB):    "6afd593acb73743928a01f44"
+      right (PostgreSQL): "cxm0bqal9hsidry392hed099h"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/0/id
+      left  (MongoDB):    "LOSS:6afd5969f58987cef2a92ce8"
+      right (PostgreSQL): "LOSS:cwj4zz6vw6y00eb6mptnpgn90"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/0/sourceId
+      left  (MongoDB):    "6afd5969f58987cef2a92ce8"
+      right (PostgreSQL): "cwj4zz6vw6y00eb6mptnpgn90"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/1/id
+      left  (MongoDB):    "USE:6afd5969f58987cef2a92ce7"
+      right (PostgreSQL): "USE:cdo7cmzyls32f5w1gcr40zkcs"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/1/sourceId
+      left  (MongoDB):    "6afd5969f58987cef2a92ce7"
+      right (PostgreSQL): "cdo7cmzyls32f5w1gcr40zkcs"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/2/id
+      left  (MongoDB):    "USE:6afd5948f58987cef2a92cde"
+      right (PostgreSQL): "USE:car4tz7zgag8n2xhn8zttj5va"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/2/sourceId
+      left  (MongoDB):    "6afd5948f58987cef2a92cde"
+      right (PostgreSQL): "car4tz7zgag8n2xhn8zttj5va"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/3/id
+      left  (MongoDB):    "STOCK_IN:6afd5948f58987cef2a92cdd"
+      right (PostgreSQL): "STOCK_IN:cbpmhrtn4we1nlynfavjjyceh"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/3/sourceId
+      left  (MongoDB):    "6afd5948f58987cef2a92cdd"
+      right (PostgreSQL): "cbpmhrtn4we1nlynfavjjyceh"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/4/id
+      left  (MongoDB):    "OPENING:6afd5939cb73743928a01f40"
+      right (PostgreSQL): "OPENING:c6gw17bb56yk9ytcnm5ym4vv4"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of LED bulb 12W | /data/rows/4/sourceId
+      left  (MongoDB):    "6afd5939cb73743928a01f40"
+      right (PostgreSQL): "c6gw17bb56yk9ytcnm5ym4vv4"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/0/id
+      left  (MongoDB):    "USE:6afd5969f58987cef2a92ce6"
+      right (PostgreSQL): "USE:cxm2gf2llwo1v8ogrrnrrogxw"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/0/sourceId
+      left  (MongoDB):    "6afd5969f58987cef2a92ce6"
+      right (PostgreSQL): "cxm2gf2llwo1v8ogrrnrrogxw"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/1/id
+      left  (MongoDB):    "STOCK_IN:6afd5969f58987cef2a92ce5"
+      right (PostgreSQL): "STOCK_IN:cq7mcbeo75cpddnyb1dslmfm7"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/1/sourceId
+      left  (MongoDB):    "6afd5969f58987cef2a92ce5"
+      right (PostgreSQL): "cq7mcbeo75cpddnyb1dslmfm7"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/2/id
+      left  (MongoDB):    "OPENING:6afd5939cb73743928a01f42"
+      right (PostgreSQL): "OPENING:c52jalx6k6cw094t9phr9gu2r"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/2/sourceId
+      left  (MongoDB):    "6afd5939cb73743928a01f42"
+      right (PostgreSQL): "c52jalx6k6cw094t9phr9gu2r"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of Floor cleaner 5 L | /data/rows/0/id
+      left  (MongoDB):    "WRITE_DOWN:6afd598df58987cef2a92cf4"
+      right (PostgreSQL): "WRITE_DOWN:cc4x6rt1rs8ye3v679o21s8bv"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of Floor cleaner 5 L | /data/rows/0/sourceId
+      left  (MongoDB):    "6afd598df58987cef2a92cf4"
+      right (PostgreSQL): "cc4x6rt1rs8ye3v679o21s8bv"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of Floor cleaner 5 L | /data/rows/1/id
+      left  (MongoDB):    "USE:6afd598df58987cef2a92cf3"
+      right (PostgreSQL): "USE:c6msykkv219u6dmqwz480zkjs"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of Floor cleaner 5 L | /data/rows/1/sourceId
+      left  (MongoDB):    "6afd598df58987cef2a92cf3"
+      right (PostgreSQL): "c6msykkv219u6dmqwz480zkjs"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of Floor cleaner 5 L | /data/rows/2/id
+      left  (MongoDB):    "STOCK_IN:6afd598df58987cef2a92cf2"
+      right (PostgreSQL): "STOCK_IN:cdmogxqqq870bizowt5vmslli"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of Floor cleaner 5 L | /data/rows/2/sourceId
+      left  (MongoDB):    "6afd598df58987cef2a92cf2"
+      right (PostgreSQL): "cdmogxqqq870bizowt5vmslli"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of Floor cleaner 5 L | /data/rows/3/id
+      left  (MongoDB):    "OPENING:6afd593acb73743928a01f44"
+      right (PostgreSQL): "OPENING:cxm0bqal9hsidry392hed099h"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager hassan.manager@hamarhomes.test (2 building(s)): history of Floor cleaner 5 L | /data/rows/3/sourceId
+      left  (MongoDB):    "6afd593acb73743928a01f44"
+      right (PostgreSQL): "cxm0bqal9hsidry392hed099h"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/0/id
+      left  (MongoDB):    "LOSS:6afd5969f58987cef2a92ce8"
+      right (PostgreSQL): "LOSS:cwj4zz6vw6y00eb6mptnpgn90"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/0/sourceId
+      left  (MongoDB):    "6afd5969f58987cef2a92ce8"
+      right (PostgreSQL): "cwj4zz6vw6y00eb6mptnpgn90"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/1/id
+      left  (MongoDB):    "USE:6afd5969f58987cef2a92ce7"
+      right (PostgreSQL): "USE:cdo7cmzyls32f5w1gcr40zkcs"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/1/sourceId
+      left  (MongoDB):    "6afd5969f58987cef2a92ce7"
+      right (PostgreSQL): "cdo7cmzyls32f5w1gcr40zkcs"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/2/id
+      left  (MongoDB):    "USE:6afd5948f58987cef2a92cde"
+      right (PostgreSQL): "USE:car4tz7zgag8n2xhn8zttj5va"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/2/sourceId
+      left  (MongoDB):    "6afd5948f58987cef2a92cde"
+      right (PostgreSQL): "car4tz7zgag8n2xhn8zttj5va"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/3/id
+      left  (MongoDB):    "STOCK_IN:6afd5948f58987cef2a92cdd"
+      right (PostgreSQL): "STOCK_IN:cbpmhrtn4we1nlynfavjjyceh"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/3/sourceId
+      left  (MongoDB):    "6afd5948f58987cef2a92cdd"
+      right (PostgreSQL): "cbpmhrtn4we1nlynfavjjyceh"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/4/id
+      left  (MongoDB):    "OPENING:6afd5939cb73743928a01f40"
+      right (PostgreSQL): "OPENING:c6gw17bb56yk9ytcnm5ym4vv4"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of LED bulb 12W | /data/rows/4/sourceId
+      left  (MongoDB):    "6afd5939cb73743928a01f40"
+      right (PostgreSQL): "c6gw17bb56yk9ytcnm5ym4vv4"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/0/id
+      left  (MongoDB):    "USE:6afd5969f58987cef2a92ce6"
+      right (PostgreSQL): "USE:cxm2gf2llwo1v8ogrrnrrogxw"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/0/sourceId
+      left  (MongoDB):    "6afd5969f58987cef2a92ce6"
+      right (PostgreSQL): "cxm2gf2llwo1v8ogrrnrrogxw"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/1/id
+      left  (MongoDB):    "STOCK_IN:6afd5969f58987cef2a92ce5"
+      right (PostgreSQL): "STOCK_IN:cq7mcbeo75cpddnyb1dslmfm7"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/1/sourceId
+      left  (MongoDB):    "6afd5969f58987cef2a92ce5"
+      right (PostgreSQL): "cq7mcbeo75cpddnyb1dslmfm7"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/2/id
+      left  (MongoDB):    "OPENING:6afd5939cb73743928a01f42"
+      right (PostgreSQL): "OPENING:c52jalx6k6cw094t9phr9gu2r"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of PVC pipe 1/2 inch (3 m) | /data/rows/2/sourceId
+      left  (MongoDB):    "6afd5939cb73743928a01f42"
+      right (PostgreSQL): "c52jalx6k6cw094t9phr9gu2r"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of Floor cleaner 5 L | /data/rows/0/id
+      left  (MongoDB):    "WRITE_DOWN:6afd598df58987cef2a92cf4"
+      right (PostgreSQL): "WRITE_DOWN:cc4x6rt1rs8ye3v679o21s8bv"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of Floor cleaner 5 L | /data/rows/0/sourceId
+      left  (MongoDB):    "6afd598df58987cef2a92cf4"
+      right (PostgreSQL): "cc4x6rt1rs8ye3v679o21s8bv"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of Floor cleaner 5 L | /data/rows/1/id
+      left  (MongoDB):    "USE:6afd598df58987cef2a92cf3"
+      right (PostgreSQL): "USE:c6msykkv219u6dmqwz480zkjs"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of Floor cleaner 5 L | /data/rows/1/sourceId
+      left  (MongoDB):    "6afd598df58987cef2a92cf3"
+      right (PostgreSQL): "c6msykkv219u6dmqwz480zkjs"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of Floor cleaner 5 L | /data/rows/2/id
+      left  (MongoDB):    "STOCK_IN:6afd598df58987cef2a92cf2"
+      right (PostgreSQL): "STOCK_IN:cdmogxqqq870bizowt5vmslli"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of Floor cleaner 5 L | /data/rows/2/sourceId
+      left  (MongoDB):    "6afd598df58987cef2a92cf2"
+      right (PostgreSQL): "cdmogxqqq870bizowt5vmslli"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of Floor cleaner 5 L | /data/rows/3/id
+      left  (MongoDB):    "OPENING:6afd593acb73743928a01f44"
+      right (PostgreSQL): "OPENING:cxm0bqal9hsidry392hed099h"
+  GET /api/v1/manager/inventory/items/:itemId/history | manager sahra.manager@hamarhomes.test (1 building(s)): history of Floor cleaner 5 L | /data/rows/3/sourceId
+      left  (MongoDB):    "6afd593acb73743928a01f44"
+      right (PostgreSQL): "cxm0bqal9hsidry392hed099h"
+
+expected to differ: 0, from C:\dev\m2-rrw-wt\apps\api\scripts\m2\expected-differences-inventory.json
+  class as declared     GET /api/v1/admin/inventory/items/:itemId/history /data/rows/[]/id: 12 member(s) - The stock-history service builds each row's id as `<KIND>:<source row id>` (OPENING, STOCK_IN, USE, LOSS, WRITE_DOWN), so the id half is a MongoDB ObjectId on one side and the derived PostgreSQL id on the other. A resolve-id rule cannot apply to a composite string. Verified for every member of the recording run: the KIND prefix is equal on both sides and the id half resolves through legacy_id to the same record (OPENING/STOCK_IN -> StockBatch, USE -> InventoryUsage, LOSS/WRITE_DOWN -> StockAdjustment; 36 of 36). The id format is the migration's id change, not a different record.
+  class as declared     GET /api/v1/admin/inventory/items/:itemId/history /data/rows/[]/sourceId: 12 member(s) - sourceId names a StockBatch, an InventoryUsage or a StockAdjustment depending on the row kind, and a resolve-id rule names exactly one model, so it is declared instead. Verified for every member of the recording run: the PostgreSQL value resolves through legacy_id to a row of one of those three models whose legacy_id EQUALS the MongoDB value (36 of 36). Same record, different id format.
+  class as declared     GET /api/v1/manager/inventory/items/:itemId/history /data/rows/[]/id: 24 member(s) - The stock-history service builds each row's id as `<KIND>:<source row id>` (OPENING, STOCK_IN, USE, LOSS, WRITE_DOWN), so the id half is a MongoDB ObjectId on one side and the derived PostgreSQL id on the other. A resolve-id rule cannot apply to a composite string. Verified for every member of the recording run: the KIND prefix is equal on both sides and the id half resolves through legacy_id to the same record (OPENING/STOCK_IN -> StockBatch, USE -> InventoryUsage, LOSS/WRITE_DOWN -> StockAdjustment; 36 of 36). The id format is the migration's id change, not a different record.
+  class as declared     GET /api/v1/manager/inventory/items/:itemId/history /data/rows/[]/sourceId: 24 member(s) - sourceId names a StockBatch, an InventoryUsage or a StockAdjustment depending on the row kind, and a resolve-id rule names exactly one model, so it is declared instead. Verified for every member of the recording run: the PostgreSQL value resolves through legacy_id to a row of one of those three models whose legacy_id EQUALS the MongoDB value (36 of 36). Same record, different id format.
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: PASS (72 difference(s), every one declared by name AND content)
+exit code: 0  (the report's verdict field says PASS; the two channels agree by construction and the gate asserts it)

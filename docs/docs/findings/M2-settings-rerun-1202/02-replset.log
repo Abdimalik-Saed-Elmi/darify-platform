@@ -1,0 +1,2 @@
+replSetInitiate sent for rrwset with one member 127.0.0.1:27447
+PRIMARY: setName=rrwset me=127.0.0.1:27447 - transactions are available

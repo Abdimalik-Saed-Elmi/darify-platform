@@ -1,39 +1,6 @@
 {
-  "note": "THE DECLARED DIFFERENCES of M2 lane m2-inventory, 1 December 2026: the 18 GET routes of admin/inventory and manager/inventory. Every difference the comparator finds must appear here by name AND content (membersSha), or the run fails. FOUR CAUSES (five rules: the isSet cause is split by route so its pointers cannot claim another route), written by hand in scripts/m2/difference-reasons-inventory.json. NONE IS A MONEY DIFFERENCE: every money and rate pointer (StockBatch.totalCost/costPerUnit/enteredCostPerUnit, InventoryUsage.totalCost, the stock value, history row values and draw costs) compared exactly with no epsilon and no normalisation, and none differs. EVERY CLASS NEEDS A REVIEWER. RECORDED AGAINST: MongoDB 8.2.5 m2_inventory_mongo (replica set m2inv, port 27311) and PostgreSQL 16.16 m2_inventory_pg, both loaded by scripts/m2/migrate-inventory.mjs from the lane's own copy (m2_inventory_src) of sukaan_b23_test, 21 collections.",
+  "note": "THE DECLARED DIFFERENCES of M2 lane m2-inventory, 1 December 2026: the 18 GET routes of admin/inventory and manager/inventory. Every difference the comparator finds must appear here by name AND content (membersSha), or the run fails. FOUR CAUSES (five rules: the isSet cause is split by route so its pointers cannot claim another route), written by hand in scripts/m2/difference-reasons-inventory.json. NONE IS A MONEY DIFFERENCE: every money and rate pointer (StockBatch.totalCost/costPerUnit/enteredCostPerUnit, InventoryUsage.totalCost, the stock value, history row values and draw costs) compared exactly with no epsilon and no normalisation, and none differs. EVERY CLASS NEEDS A REVIEWER. RECORDED AGAINST: MongoDB 8.2.5 m2_inventory_mongo (replica set m2inv, port 27311) and PostgreSQL 16.16 m2_inventory_pg, both loaded by scripts/m2/migrate-inventory.mjs from the lane's own copy (m2_inventory_src) of sukaan_b23_test, 21 collections. RETIRED 2 Dec 2026 (ticket 60): the legacy_id rule (ticket 55 shim) and the two isSet rules (ticket 59) are deleted with their 24 classes.",
   "rules": [
-    {
-      "name": "legacy_id reaches the response body",
-      "route": "*",
-      "pointers": [
-        "/data/[]/legacyId",
-        "/data/legacyId",
-        "/data/batches/[]/legacyId",
-        "/data/usages/[]/legacyId"
-      ],
-      "reason": "The translated PostgreSQL schema carries a legacy_id column on every migrated row, and these handlers return the row whole (findMany/findFirst with no select), so the field appears on the PostgreSQL side only. It is an ADR-018 frozen-response violation the migration introduces on every record, declared rather than normalised so it stays visible; the same cause the core-manager lane declared. Not money."
-    },
-    {
-      "name": "isSet: GET /items answers 500 on PostgreSQL",
-      "route": "/api/v1/*/inventory/items",
-      "pointers": [
-        "/(http status)",
-        "/data",
-        "/error",
-        "/success"
-      ],
-      "reason": "Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run."
-    },
-    {
-      "name": "isSet: GET /items/:itemId answers 500 on PostgreSQL",
-      "route": "/api/v1/*/inventory/items/:itemId",
-      "pointers": [
-        "/(http status)",
-        "/data",
-        "/error",
-        "/success"
-      ],
-      "reason": "Both handlers call ensureStockSetup -> mapLegacyItemUnits (services/stock/units-of-measure.service.ts:95), whose db.saleProduct.findMany filters `baseUnitId: { isSet: false }`. `isSet` is a MongoDB-only Prisma filter; the PostgreSQL client rejects it (PrismaClientValidationError: Unknown argument `isSet`), the handler catches it and answers 500 {success:false,error}. The MongoDB side answers 200 with the items. A PRODUCT DEFECT ON THE POSTGRESQL PATH, not fixed here (product source is out of this lane's scope); it is the same isSet shape the core-manager lane found on units-of-measure. Because these two routes 500 on PostgreSQL, their item bodies (and any money in them) were NOT compared on this run."
-    },
     {
       "name": "history row id is a composite KIND:<id> string",
       "route": "*",

@@ -1,0 +1,49 @@
+mongod listening on 27445, dbpath C:/dev/m2-rrw-glp-a1-mongo
+mongod is PRIMARY of rrwglp
+lane databases: dropped and confirmed absent: m2_glp_src, m2_glp_mongo 
+source copied: 45 collection(s) landed
+rrw_glp_a1_pg dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carried by this lane has a verdict, and none is transformed
+load 1 applied and measured
+load 2 applied and measured
+load 1 and load 2 agree on every row count AND every in-PostgreSQL checksum
+mongo side, http://127.0.0.1:4845/__harness/identity, read from its live connection before any request:
+{"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_glp_mongo","endpoint":"127.0.0.1:27445","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+postgres side, http://127.0.0.1:4846/__harness/identity, read from its live connection before any request:
+{"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"rrw_glp_a1_pg","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
+[harness:mongodb] live database identity: provider=mongodb database=m2_glp_mongo 127.0.0.1:27445 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-global-platform
+[harness:mongodb] route table: 47 registrations, 27 of them GET
+[harness:postgresql] live database identity: provider=postgresql database=rrw_glp_a1_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-global-platform
+[harness:postgresql] route table: 47 registrations, 27 of them GET
+harness clock on both sides: Date.now() and new Date() frozen at 2026-12-01T12:00:00.000Z by scripts/m2/freeze-clock.cjs (NODE_OPTIONS --require); harness only.
+comparator run 1 exit code: 1
+      left "6b0329c3616ad62493fb78e5" | right "cotjjipz5y9f07pq7fcla0wms"
+  GET /api/v1/global/entitlements/companies/:companyId | global admin global@gmail.com: entitlements of Hamar Homes | /data/1/changes/0/actorUserId
+      left "6afd58db6fda605c2360ae68" | right "cfj1ztd3xyxyjpo8vqg421kl1"
+  GET /api/v1/global/entitlements/companies/:companyId | global admin global@gmail.com: entitlements of Hamar Homes | /data/1/changes/0/companyId
+      left "6afd5935cb73743928a01de2" | right "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/global/entitlements/companies/:companyId | global admin global@gmail.com: entitlements of Hamar Homes | /data/1/changes/0/entitlementId
+      left "6b0329c3616ad62493fb78e7" | right "ctuwxauyjje7fb3jbzflfpisl"
+  GET /api/v1/global/entitlements/companies/:companyId | global admin global@gmail.com: entitlements of Hamar Homes | /data/1/changes/0/id
+      left "6b0329c3616ad62493fb78e8" | right "carsb7b7cttm09qha6zmhgz1o"
+  GET /api/v1/global/entitlements/companies/:companyId | global admin global@gmail.com: entitlements of Hamar Homes | /data/1/changes/1/actorUserId
+      left "6afd58db6fda605c2360ae68" | right "cfj1ztd3xyxyjpo8vqg421kl1"
+  GET /api/v1/global/entitlements/companies/:companyId | global admin global@gmail.com: entitlements of Hamar Homes | /data/1/changes/1/companyId
+      left "6afd5935cb73743928a01de2" | right "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/global/entitlements/companies/:companyId | global admin global@gmail.com: entitlements of Hamar Homes | /data/1/changes/1/entitlementId
+      left "6b0329c3616ad62493fb78e7" | right "ctuwxauyjje7fb3jbzflfpisl"
+  GET /api/v1/global/entitlements/companies/:companyId | global admin global@gmail.com: entitlements of Hamar Homes | /data/1/changes/1/id
+      left "6b032ae3616ad62493fb78ea" | right "cz4fjkkesdv5bxjehwdkbag2k"
+  GET /api/v1/global/entitlements/companies/:companyId | global admin global@gmail.com: entitlements of Hamar Homes | /data/1/entitlement/companyId
+      left "6afd5935cb73743928a01de2" | right "ccahlpnpxrisdr59plrc3z68r"
+  GET /api/v1/global/entitlements/companies/:companyId | global admin global@gmail.com: entitlements of Hamar Homes | /data/1/entitlement/id
+      left "6b0329c3616ad62493fb78e7" | right "ctuwxauyjje7fb3jbzflfpisl"
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (20 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved, 0 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)
+comparator run 1: FAIL and exit 1 - the channels agree
+EXIT 1

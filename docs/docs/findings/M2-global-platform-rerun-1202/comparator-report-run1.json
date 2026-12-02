@@ -1,0 +1,1096 @@
+{
+  "verdict": "PASS",
+  "takenAt": "2026-12-02T11:01:57.139Z",
+  "lane": "m2-global-platform",
+  "sides": {
+    "mongo": {
+      "provider": "mongodb",
+      "serverVersion": "MongoDB 8.2.5",
+      "database": "m2_glp_mongo",
+      "endpoint": "127.0.0.1:27445",
+      "probe": "$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"
+    },
+    "postgres": {
+      "provider": "postgresql",
+      "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "database": "rrw_glp_a3_pg",
+      "endpoint": "port 5432",
+      "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"
+    }
+  },
+  "startingPoint": {
+    "mongo": {
+      "SubscriptionFeatureDefinition": 15,
+      "SubscriptionPlan": 4,
+      "SubscriptionPlanVersion": 4,
+      "SubscriptionPlanFeature": 45,
+      "Company": 1,
+      "CompanySettings": 1,
+      "User": 14,
+      "CompanyMembership": 1,
+      "PromoCode": 0,
+      "PlatformWaafiPayTransaction": 0,
+      "PlatformPayment": 0,
+      "PromoCodeUsage": 0,
+      "CompanyOverride": 0,
+      "Entitlement": 3,
+      "UserModuleAccess": 0,
+      "AuditLog": 60,
+      "PostingFailure": 0,
+      "AlarmSeen": 0,
+      "Person": 8,
+      "Address": 1,
+      "UnitType": 4,
+      "Building": 4,
+      "PmBuildingAttachment": 2,
+      "Unit": 48,
+      "RentalUnit": 22,
+      "RentalProfile": 48,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "Invoice": 93,
+      "UtilityCompany": 3,
+      "UtilityBill": 0,
+      "FinancialPayment": 90,
+      "Facility": 0,
+      "MaintenanceRequest": 4,
+      "ExpenseCategory": 6,
+      "Expense": 20,
+      "SmsBatch": 0,
+      "SmsMessage": 1
+    },
+    "postgres": {
+      "SubscriptionFeatureDefinition": 15,
+      "SubscriptionPlan": 4,
+      "SubscriptionPlanVersion": 4,
+      "SubscriptionPlanFeature": 45,
+      "Company": 1,
+      "CompanySettings": 1,
+      "User": 14,
+      "CompanyMembership": 1,
+      "PromoCode": 0,
+      "PlatformWaafiPayTransaction": 0,
+      "PlatformPayment": 0,
+      "PromoCodeUsage": 0,
+      "CompanyOverride": 0,
+      "Entitlement": 3,
+      "UserModuleAccess": 0,
+      "AuditLog": 60,
+      "PostingFailure": 0,
+      "AlarmSeen": 0,
+      "Person": 8,
+      "Address": 1,
+      "UnitType": 4,
+      "Building": 4,
+      "PmBuildingAttachment": 2,
+      "Unit": 48,
+      "RentalUnit": 22,
+      "RentalProfile": 48,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "Invoice": 93,
+      "UtilityCompany": 3,
+      "UtilityBill": 0,
+      "FinancialPayment": 90,
+      "Facility": 0,
+      "MaintenanceRequest": 4,
+      "ExpenseCategory": 6,
+      "Expense": 20,
+      "SmsBatch": 0,
+      "SmsMessage": 1
+    }
+  },
+  "routeTable": {
+    "registrations": 47,
+    "readRoutes": [
+      "/api/v1/admin/alarms",
+      "/api/v1/admin/dashboard",
+      "/api/v1/admin/module-access",
+      "/api/v1/global/alarms",
+      "/api/v1/global/dashboard/overview",
+      "/api/v1/global/dashboard/platform",
+      "/api/v1/global/entitlements/companies/:companyId",
+      "/api/v1/global/payments",
+      "/api/v1/global/payments/:id",
+      "/api/v1/global/payments/export",
+      "/api/v1/global/plans",
+      "/api/v1/global/plans/:id",
+      "/api/v1/global/plans/features",
+      "/api/v1/global/plans/for-sale",
+      "/api/v1/global/promo-codes",
+      "/api/v1/global/promo-codes/:id/usages",
+      "/api/v1/global/reports/companies-financials",
+      "/api/v1/global/reports/platform-summary",
+      "/api/v1/global/selling/:companyId/billing",
+      "/api/v1/global/selling/:companyId/overrides",
+      "/api/v1/global/user/get",
+      "/api/v1/global/user/get-by-id/:id",
+      "/api/v1/manager/dashboard",
+      "/api/v1/property-owner/dashboard",
+      "/api/v1/tenant/dashboard"
+    ]
+  },
+  "coverage": {
+    "ok": true,
+    "unplanned": [],
+    "foreign": [],
+    "comparisons": 71
+  },
+  "idResolution": {
+    "how": "the PostgreSQL row's legacy_id, read back from the database by this harness. Ticket 17's no-application-lookup check exempts this path by name: the comparator is declared harness (Lane 2's ruling, 25 November 2026).",
+    "rows": 1055,
+    "nullLegacyIds": 0
+  },
+  "money": {
+    "comparedExactly": true,
+    "epsilonUsed": false,
+    "pointers": {
+      "/data/[]/monthlyRent": "Unit.monthlyRent — MONEY (MONEY-VERDICTS.md)",
+      "/data/monthlyRent": "Unit.monthlyRent — MONEY",
+      "/data/[]/annualRent": "Unit.annualRent — MONEY",
+      "/data/annualRent": "Unit.annualRent — MONEY",
+      "/data/[]/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/[]/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80: 'called a rate; it is a money amount per period, not a price per unit of measure')",
+      "/data/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80)",
+      "/data/plans/[]/monthlyPrice": "SubscriptionPlan.monthlyPrice - MONEY (global/plans)",
+      "/data/plans/[]/setupPrice": "SubscriptionPlan.setupPrice - MONEY (global/plans)",
+      "/data/plans/[]/pricePerExtraBuilding": "SubscriptionPlan.pricePerExtraBuilding - MONEY (global/plans)",
+      "/data/plans/[]/versions/[]/monthlyPrice": "SubscriptionPlanVersion.monthlyPrice - MONEY (global/plans)",
+      "/data/plans/[]/versions/[]/setupPrice": "SubscriptionPlanVersion.setupPrice - MONEY (global/plans)",
+      "/data/plans/[]/versions/[]/pricePerExtraBuilding": "SubscriptionPlanVersion.pricePerExtraBuilding - MONEY (global/plans)",
+      "/data/monthlyPrice": "SubscriptionPlan.monthlyPrice - MONEY (global/plans/:id)",
+      "/data/setupPrice": "SubscriptionPlan.setupPrice - MONEY (global/plans/:id)",
+      "/data/pricePerExtraBuilding": "SubscriptionPlan.pricePerExtraBuilding - MONEY (global/plans/:id)",
+      "/data/versions/[]/monthlyPrice": "SubscriptionPlanVersion.monthlyPrice - MONEY (global/plans/:id)",
+      "/data/versions/[]/setupPrice": "SubscriptionPlanVersion.setupPrice - MONEY (global/plans/:id)",
+      "/data/versions/[]/pricePerExtraBuilding": "SubscriptionPlanVersion.pricePerExtraBuilding - MONEY (global/plans/:id)",
+      "/data/[]/monthlyPrice": "SubscriptionPlan.monthlyPrice - MONEY (global/plans/for-sale)",
+      "/data/[]/setupPrice": "SubscriptionPlan.setupPrice - MONEY (global/plans/for-sale)",
+      "/data/[]/pricePerExtraBuilding": "SubscriptionPlan.pricePerExtraBuilding - MONEY (global/plans/for-sale)",
+      "/data/[]/amount": "PlatformPayment.amount - MONEY (global/payments)",
+      "/data/[]/discountAmount": "PlatformPayment.discountAmount - MONEY (global/payments)",
+      "/data/amount": "PlatformPayment.amount - MONEY (global/payments/:id)",
+      "/data/discountAmount": "PlatformPayment.discountAmount / billing-picture discountAmount - MONEY (global/payments/:id, global/selling/:companyId/billing)",
+      "/data/promoCode/discountValue": "PromoCode.discountValue - SPLIT verdict, compared exactly (global/payments/:id)",
+      "/data/waafiPayTransaction/amount": "PlatformWaafiPayTransaction.amount - MONEY (global/payments/:id)",
+      "/data/[]/discountValue": "PromoCode.discountValue - SPLIT verdict, compared exactly (global/promo-codes)",
+      "/data/[]/discountApplied": "PromoCodeUsage.discountApplied - MONEY (global/promo-codes/:id/usages)",
+      "/data/effectiveMonthly": "billing picture effectiveMonthly - MONEY (global/selling/:companyId/billing)",
+      "/data/extraBuildingCharge": "billing picture extraBuildingCharge - MONEY (global/selling/:companyId/billing)",
+      "/data/listPrice/monthlyPrice": "SubscriptionPlan.monthlyPrice - MONEY (global/selling/:companyId/billing)",
+      "/data/pinned/monthlyPrice": "SubscriptionPlanVersion.monthlyPrice - MONEY (global/selling/:companyId/billing)",
+      "/data/pinned/setupPrice": "SubscriptionPlanVersion.setupPrice - MONEY (global/selling/:companyId/billing)",
+      "/data/pinned/pricePerExtraBuilding": "SubscriptionPlanVersion.pricePerExtraBuilding - MONEY (global/selling/:companyId/billing)",
+      "/data/billing/effectiveMonthly": "billing picture effectiveMonthly - MONEY (global/selling/:companyId/overrides)",
+      "/data/billing/extraBuildingCharge": "billing picture extraBuildingCharge - MONEY (global/selling/:companyId/overrides)",
+      "/data/billing/discountAmount": "billing picture discountAmount - MONEY (global/selling/:companyId/overrides)",
+      "/data/billing/listPrice/monthlyPrice": "SubscriptionPlan.monthlyPrice - MONEY (global/selling/:companyId/overrides)",
+      "/data/billing/pinned/monthlyPrice": "SubscriptionPlanVersion.monthlyPrice - MONEY (global/selling/:companyId/overrides)",
+      "/data/billing/pinned/setupPrice": "SubscriptionPlanVersion.setupPrice - MONEY (global/selling/:companyId/overrides)",
+      "/data/billing/pinned/pricePerExtraBuilding": "SubscriptionPlanVersion.pricePerExtraBuilding - MONEY (global/selling/:companyId/overrides)",
+      "/data/overrides/[]/amount": "CompanyOverride.amount - MONEY (global/selling/:companyId/overrides)",
+      "/data/money/recurringThisMonth": "platform recurring revenue - MONEY (global/dashboard/platform)",
+      "/data/money/recurringLastMonth": "platform recurring revenue - MONEY (global/dashboard/platform)",
+      "/data/money/changeOnLastMonth": "platform recurring revenue change - MONEY (global/dashboard/platform)",
+      "/data/opportunity/nearOrOverAllowance/[]/paysNow": "what a company pays now - MONEY (global/dashboard/platform)",
+      "/data/usage/biggestByBuildings/[]/paysNow": "what a company pays now - MONEY (global/dashboard/platform)",
+      "/data/usage/perCompany/[]/paysNow": "what a company pays now - MONEY (global/dashboard/platform)",
+      "/data/usage/perCompany/[]/discountAmount": "override discount - MONEY (global/dashboard/platform)",
+      "/data/saasBilling/paidPaymentsMtd": "PlatformPayment PAID sum MTD - MONEY (global/dashboard/overview)",
+      "/data/saasBilling/platformRevenueMtd": "PlatformPayment revenue MTD - MONEY (global/dashboard/overview)",
+      "/data/propertyFinancials/monthlyRevenue/[]/revenue": "FinancialPayment sums - MONEY (global/dashboard/overview)",
+      "/data/propertyFinancials/outstandingTotal": "RentSchedule outstanding - MONEY (global/dashboard/overview)",
+      "/data/propertyFinancials/rentCollectedMTD": "FinancialPayment sum MTD - MONEY (global/dashboard/overview)",
+      "/data/topCompanies/[]/rentCollected": "FinancialPayment sum - MONEY (global/dashboard/overview)",
+      "/data/topCompanies/[]/noi": "rent collected less expenses - MONEY (global/dashboard/overview)",
+      "/data/monthlySeries/[]/revenue": "FinancialPayment sums - MONEY (global/reports/platform-summary)",
+      "/data/outstandingTotal": "RentSchedule outstanding - MONEY (global/reports/platform-summary)",
+      "/data/rentCollectedMTD": "FinancialPayment sum MTD - MONEY (global/reports/platform-summary)",
+      "/data/expensesMTD": "Expense sum MTD - MONEY (global/reports/platform-summary)",
+      "/data/[]/rentCollected": "FinancialPayment sum - MONEY (global/reports/companies-financials)",
+      "/data/[]/expenses": "Expense sum - MONEY (global/reports/companies-financials)",
+      "/data/[]/noi": "rent collected less expenses - MONEY (global/reports/companies-financials)",
+      "/data/recentPayments/[]/amount": "FinancialPayment.amount - MONEY (admin/dashboard, tenant/dashboard)",
+      "/data/leases/[]/rentAmount": "Lease.rentAmount - MONEY (tenant/dashboard)",
+      "/data/upcomingDue/[]/expectedAmount": "RentSchedule.expectedAmount - MONEY (tenant/dashboard)",
+      "/data/upcomingDue/[]/paidAmount": "RentSchedule.paidAmount - MONEY (tenant/dashboard)",
+      "/data/ownerships/[]/unit/monthlyRent": "Unit.monthlyRent - MONEY (property-owner/dashboard)",
+      "/data/ownerships/[]/unit/annualRent": "Unit.annualRent - MONEY (property-owner/dashboard)"
+    }
+  },
+  "differences": [
+    {
+      "key": "GET /api/v1/global/entitlements/companies/:companyId | global admin global@gmail.com: entitlements of Hamar Homes | /data/0/changes/0/id",
+      "contentSha": "d769a1d12cbaf6822a904762ade7f6e52b2b4d4fd549f6cdf9c7086c976a5e3e",
+      "pointer": "/data/0/changes/0/id",
+      "kind": "value",
+      "left": "6b0329c3616ad62493fb78e6",
+      "right": "curtlla89k1i0h9m0zdkx7gy2"
+    },
+    {
+      "key": "GET /api/v1/global/entitlements/companies/:companyId | global admin global@gmail.com: entitlements of Hamar Homes | /data/0/changes/1/id",
+      "contentSha": "bc40d4a19354e6df1710b415bdfd0b707447a8469c45f86940f1c59530c53904",
+      "pointer": "/data/0/changes/1/id",
+      "kind": "value",
+      "left": "6b032ae3616ad62493fb78e9",
+      "right": "cunqb58gepgnc8bwp5jxb2rme"
+    },
+    {
+      "key": "GET /api/v1/global/entitlements/companies/:companyId | global admin global@gmail.com: entitlements of Hamar Homes | /data/1/changes/0/id",
+      "contentSha": "566849a8f746101558271ee66c82c9a1615cc6f75ba3d0ac3e9fb7831126e546",
+      "pointer": "/data/1/changes/0/id",
+      "kind": "value",
+      "left": "6b0329c3616ad62493fb78e8",
+      "right": "carsb7b7cttm09qha6zmhgz1o"
+    },
+    {
+      "key": "GET /api/v1/global/entitlements/companies/:companyId | global admin global@gmail.com: entitlements of Hamar Homes | /data/1/changes/1/id",
+      "contentSha": "00f85e3e1306bdddf665cd96389c7ebb317255a3dd9e0e1eaedd0492cc7033fb",
+      "pointer": "/data/1/changes/1/id",
+      "kind": "value",
+      "left": "6b032ae3616ad62493fb78ea",
+      "right": "cz4fjkkesdv5bxjehwdkbag2k"
+    },
+    {
+      "key": "GET /api/v1/property-owner/dashboard | owner khadija.owner@hamarhomes.test: dashboard | /data/ownerships/(order)",
+      "contentSha": "b8f3493afb7c7dc60a81b126491a6efbaeb53a5983df9ebb577a9260b8182cfe",
+      "pointer": "/data/ownerships/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6afd598fcb73743928a02baf",
+        "6afd598fcb73743928a02bb5",
+        "6afd5939cb73743928a01efd",
+        "6afd5939cb73743928a01f03",
+        "6afd5939cb73743928a01f09",
+        "6afd5939cb73743928a01f0f",
+        "6afd5939cb73743928a01f15",
+        "6afd5939cb73743928a01f1b"
+      ],
+      "right": [
+        "6afd598fcb73743928a02baf",
+        "6afd598fcb73743928a02bb5",
+        "6afd5939cb73743928a01f09",
+        "6afd5939cb73743928a01f0f",
+        "6afd5939cb73743928a01efd",
+        "6afd5939cb73743928a01f1b",
+        "6afd5939cb73743928a01f15",
+        "6afd5939cb73743928a01f03"
+      ]
+    }
+  ],
+  "judgement": {
+    "unexpected": [],
+    "stale": [],
+    "changed": [],
+    "unhashed": [],
+    "classesChanged": [],
+    "classesStale": [],
+    "classesDeclared": {
+      "GET /api/v1/global/entitlements/companies/:companyId /data/[]/changes/[]/id": {
+        "members": 4,
+        "reason": "AN ID THE COMPARATOR IS NOT ALLOWED TO RESOLVE. EntitlementChange.id: the append-only log is loaded and checksummed in PostgreSQL by this lane, but it is deliberately absent from lane-m2-global-platform.ts fixtureModels, because naming its raw collection there trips ADR-043's area-register gate (entitlement-change-append-only.test.ts). So its surrogate cannot be resolved through legacy_id, and the id differs by spelling only. The rows are the same rows: every sibling pointer on each change (entitlementId, companyId, actorUserId) resolves through legacy_id to the record MongoDB names (rules-m2-global-platform.ts), and every non-id field compares equal. The deriver, reading PostgreSQL directly, confirmed each value's legacy_id equals the MongoDB id (M2-global-platform-rerun-1202/first-contact/derived-rules.txt). Not money. Reachable only since ticket 54 (PR #42)."
+      },
+      "GET /api/v1/property-owner/dashboard /data/ownerships/(order)": {
+        "members": 1,
+        "reason": "TIED ORDER BY ROWS - TICKET 58'S CLASS. getPropertyOwnerDashboard orders the owner's Ownerships by { startDate: \"desc\" } (PropertyOwnerController.ts, the ownership.findMany), and under the dashboard's own filter (ownerId, companyId, isDeleted false, isActive true) the source holds 42 Ownerships in 7 owner groups, and every one of the 42 shares its startDate with at least one other row of the same owner (docs/docs/findings/M2-global-platform-1202/ownership-ties.txt, measured read-only on 127.0.0.1:27017 sukaan_b23_test, the database the lane copy was taken from, by scripts/m2/measure-ownership-ties-global-platform.mjs). With no total key, each database returns tied rows in whatever order its physical layout gives. The one declared member is khadija.owner@hamarhomes.test, who has 2 Ownerships on 2026-11-01 and 6 on 2025-08-01: the first two positions agree on both sides, and only the six rows tied on 2025-08-01 come back in a different order. ONLY THE ORDER DIFFERS, and that was MEASURED: the sort-array rule (rules-m2-global-platform.ts) sorts both sides by RESOLVED identity (legacy_id) and then compares every Ownership element by element, its unit included (unitNumber, monthlyRent and annualRent, which are MONEY and tagged), and every one is identical. No money is excused by this class. Bounded and pinned by membersSha. Ticket 58 records that tie order can move between from-nothing PostgreSQL builds, so the member count may differ on another build; both runs of this report were on one build. NEEDS A REVIEWER."
+      }
+    }
+  },
+  "staleNormalisationRules": [],
+  "perRequest": [
+    {
+      "route": "/api/v1/global/plans",
+      "name": "global admin global@gmail.com: every plan with its matrix",
+      "left": "/api/v1/global/plans",
+      "right": "/api/v1/global/plans",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/plans/for-sale",
+      "name": "global admin global@gmail.com: plans for sale",
+      "left": "/api/v1/global/plans/for-sale",
+      "right": "/api/v1/global/plans/for-sale",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/plans/features",
+      "name": "global admin global@gmail.com: feature definitions",
+      "left": "/api/v1/global/plans/features",
+      "right": "/api/v1/global/plans/features",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/plans/:id",
+      "name": "global admin global@gmail.com: plan Starter",
+      "left": "/api/v1/global/plans/6afd58da6fda605c2360ae35",
+      "right": "/api/v1/global/plans/cqbt7z6bg0tkupvdhhhoxffde",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/plans/:id",
+      "name": "global admin global@gmail.com: plan Professional",
+      "left": "/api/v1/global/plans/6afd58da6fda605c2360ae46",
+      "right": "/api/v1/global/plans/cxxyju42lyuoo3pmz7p1fukcr",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/plans/:id",
+      "name": "global admin global@gmail.com: plan Enterprise",
+      "left": "/api/v1/global/plans/6afd58db6fda605c2360ae57",
+      "right": "/api/v1/global/plans/cp2aob0efo86tmrv0xd3w71z8",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/plans/:id",
+      "name": "global admin global@gmail.com: plan Unlimited",
+      "left": "/api/v1/global/plans/6b03299f616ad62493fb78e2",
+      "right": "/api/v1/global/plans/c1wkj3a9qlyysnxf9ci2bmy8o",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/plans/:id",
+      "name": "global admin global@gmail.com: plan that does not exist",
+      "left": "/api/v1/global/plans/000000000000000000000000",
+      "right": "/api/v1/global/plans/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/payments",
+      "name": "global admin global@gmail.com: payments, default paging",
+      "left": "/api/v1/global/payments",
+      "right": "/api/v1/global/payments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/payments",
+      "name": "global admin global@gmail.com: payments page 1 limit 2",
+      "left": "/api/v1/global/payments?page=1&limit=2",
+      "right": "/api/v1/global/payments?page=1&limit=2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/payments",
+      "name": "global admin global@gmail.com: payments status PAID",
+      "left": "/api/v1/global/payments?status=PAID",
+      "right": "/api/v1/global/payments?status=PAID",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/payments",
+      "name": "global admin global@gmail.com: payments invalid status",
+      "left": "/api/v1/global/payments?status=NOPE",
+      "right": "/api/v1/global/payments?status=NOPE",
+      "status": [
+        400,
+        400
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/payments/export",
+      "name": "global admin global@gmail.com: payments CSV",
+      "left": "/api/v1/global/payments/export",
+      "right": "/api/v1/global/payments/export",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/payments/export",
+      "name": "global admin global@gmail.com: payments CSV status PAID",
+      "left": "/api/v1/global/payments/export?status=PAID",
+      "right": "/api/v1/global/payments/export?status=PAID",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/payments/:id",
+      "name": "global admin global@gmail.com: payment that does not exist",
+      "left": "/api/v1/global/payments/000000000000000000000000",
+      "right": "/api/v1/global/payments/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/dashboard/overview",
+      "name": "global admin global@gmail.com: overview",
+      "left": "/api/v1/global/dashboard/overview",
+      "right": "/api/v1/global/dashboard/overview",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/dashboard/platform",
+      "name": "global admin global@gmail.com: platform",
+      "left": "/api/v1/global/dashboard/platform",
+      "right": "/api/v1/global/dashboard/platform",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/promo-codes",
+      "name": "global admin global@gmail.com: promo codes",
+      "left": "/api/v1/global/promo-codes",
+      "right": "/api/v1/global/promo-codes",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/promo-codes/:id/usages",
+      "name": "global admin global@gmail.com: usages of a promo code that does not exist",
+      "left": "/api/v1/global/promo-codes/000000000000000000000000/usages",
+      "right": "/api/v1/global/promo-codes/000000000000000000000000/usages",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/reports/platform-summary",
+      "name": "global admin global@gmail.com: platform summary",
+      "left": "/api/v1/global/reports/platform-summary",
+      "right": "/api/v1/global/reports/platform-summary",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/reports/companies-financials",
+      "name": "global admin global@gmail.com: companies financials, default range",
+      "left": "/api/v1/global/reports/companies-financials",
+      "right": "/api/v1/global/reports/companies-financials",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/reports/companies-financials",
+      "name": "global admin global@gmail.com: companies financials 2026",
+      "left": "/api/v1/global/reports/companies-financials?from=2026-01-01&to=2026-12-31",
+      "right": "/api/v1/global/reports/companies-financials?from=2026-01-01&to=2026-12-31",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/reports/companies-financials",
+      "name": "global admin global@gmail.com: companies financials quarterly 2025-2026",
+      "left": "/api/v1/global/reports/companies-financials?from=2025-01-01&to=2026-12-31&granularity=quarterly",
+      "right": "/api/v1/global/reports/companies-financials?from=2025-01-01&to=2026-12-31&granularity=quarterly",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/selling/:companyId/billing",
+      "name": "global admin global@gmail.com: billing of Hamar Homes",
+      "left": "/api/v1/global/selling/6afd5935cb73743928a01de2/billing",
+      "right": "/api/v1/global/selling/ccahlpnpxrisdr59plrc3z68r/billing",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/selling/:companyId/overrides",
+      "name": "global admin global@gmail.com: overrides of Hamar Homes",
+      "left": "/api/v1/global/selling/6afd5935cb73743928a01de2/overrides",
+      "right": "/api/v1/global/selling/ccahlpnpxrisdr59plrc3z68r/overrides",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/selling/:companyId/overrides",
+      "name": "global admin global@gmail.com: overrides of Hamar Homes incl. revoked",
+      "left": "/api/v1/global/selling/6afd5935cb73743928a01de2/overrides?includeRevoked=true",
+      "right": "/api/v1/global/selling/ccahlpnpxrisdr59plrc3z68r/overrides?includeRevoked=true",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/entitlements/companies/:companyId",
+      "name": "global admin global@gmail.com: entitlements of Hamar Homes",
+      "left": "/api/v1/global/entitlements/companies/6afd5935cb73743928a01de2",
+      "right": "/api/v1/global/entitlements/companies/ccahlpnpxrisdr59plrc3z68r",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 4
+    },
+    {
+      "route": "/api/v1/global/selling/:companyId/billing",
+      "name": "global admin global@gmail.com: billing of a company that does not exist",
+      "left": "/api/v1/global/selling/000000000000000000000000/billing",
+      "right": "/api/v1/global/selling/000000000000000000000000/billing",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/selling/:companyId/overrides",
+      "name": "global admin global@gmail.com: overrides of a company that does not exist",
+      "left": "/api/v1/global/selling/000000000000000000000000/overrides",
+      "right": "/api/v1/global/selling/000000000000000000000000/overrides",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/entitlements/companies/:companyId",
+      "name": "global admin global@gmail.com: entitlements of a company that does not exist",
+      "left": "/api/v1/global/entitlements/companies/000000000000000000000000",
+      "right": "/api/v1/global/entitlements/companies/000000000000000000000000",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get",
+      "name": "global admin global@gmail.com: global users",
+      "left": "/api/v1/global/user/get",
+      "right": "/api/v1/global/user/get",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user abdikarim.owner@hamarhomes.test",
+      "left": "/api/v1/global/user/get-by-id/6afd5935cb73743928a01dea",
+      "right": "/api/v1/global/user/get-by-id/clyfw9jaag5sixx565s88ab6d",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user abdimaliksaedelmi@gmail.com",
+      "left": "/api/v1/global/user/get-by-id/6b0326ec616ad62493fb78ab",
+      "right": "/api/v1/global/user/get-by-id/ci3fc4xeckcdri5iwe3cyha81",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user abdirahman.owner@hamarhomes.test",
+      "left": "/api/v1/global/user/get-by-id/6afd5935cb73743928a01de6",
+      "right": "/api/v1/global/user/get-by-id/cf6ogjxu5fulbt1t4u0zce1j9",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user ahmed@gmail.com",
+      "left": "/api/v1/global/user/get-by-id/6afd5935cb73743928a01de5",
+      "right": "/api/v1/global/user/get-by-id/c0aba1qjz9of9g7wh1uz3qvlo",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user asha.tenant@hamarhomes.test",
+      "left": "/api/v1/global/user/get-by-id/6afd593acb73743928a01f7a",
+      "right": "/api/v1/global/user/get-by-id/ccea4lrezinxkks07pftdm780",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user fadumo.owner@hamarhomes.test",
+      "left": "/api/v1/global/user/get-by-id/6afd5935cb73743928a01de7",
+      "right": "/api/v1/global/user/get-by-id/cnwgjccwt564y1snsdfgag6dy",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user global@gmail.com",
+      "left": "/api/v1/global/user/get-by-id/6afd58db6fda605c2360ae68",
+      "right": "/api/v1/global/user/get-by-id/cfj1ztd3xyxyjpo8vqg421kl1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user hassan.manager@hamarhomes.test",
+      "left": "/api/v1/global/user/get-by-id/6afd5939cb73743928a01f20",
+      "right": "/api/v1/global/user/get-by-id/c1ozypunnoe8e8o86z1phogmq",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user hodan.tenant@hamarhomes.test",
+      "left": "/api/v1/global/user/get-by-id/6afd593acb73743928a01f58",
+      "right": "/api/v1/global/user/get-by-id/chyowjiwpynjh2bx5yocr25s7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user khadija.owner@hamarhomes.test",
+      "left": "/api/v1/global/user/get-by-id/6afd5935cb73743928a01de9",
+      "right": "/api/v1/global/user/get-by-id/cujltrsid771cktzgnkvsvxxg",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user mohamed.owner@hamarhomes.test",
+      "left": "/api/v1/global/user/get-by-id/6afd5935cb73743928a01de8",
+      "right": "/api/v1/global/user/get-by-id/c8ila6kdosocpha5isboz1bda",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user nimco.owner@hamarhomes.test",
+      "left": "/api/v1/global/user/get-by-id/6afd5935cb73743928a01deb",
+      "right": "/api/v1/global/user/get-by-id/cxtv3kkrlhd8q4ehcqqc581cl",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user sahra.manager@hamarhomes.test",
+      "left": "/api/v1/global/user/get-by-id/6afd5939cb73743928a01f26",
+      "right": "/api/v1/global/user/get-by-id/chzbbs5ulvpufu8dl8hvt0yrw",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user yusuf.tenant@hamarhomes.test",
+      "left": "/api/v1/global/user/get-by-id/6afd593acb73743928a01f69",
+      "right": "/api/v1/global/user/get-by-id/ck0bssp1ykncgv94reuregt5o",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/user/get-by-id/:id",
+      "name": "global admin global@gmail.com: user that does not exist",
+      "left": "/api/v1/global/user/get-by-id/000000000000000000000000",
+      "right": "/api/v1/global/user/get-by-id/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/alarms",
+      "name": "global admin global@gmail.com: platform alarms",
+      "left": "/api/v1/global/alarms",
+      "right": "/api/v1/global/alarms",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/global/alarms",
+      "name": "global admin global@gmail.com: platform alarms limit 2",
+      "left": "/api/v1/global/alarms?limit=2",
+      "right": "/api/v1/global/alarms?limit=2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/alarms",
+      "name": "admin ahmed@gmail.com: company alarms",
+      "left": "/api/v1/admin/alarms",
+      "right": "/api/v1/admin/alarms",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/alarms",
+      "name": "admin ahmed@gmail.com: company alarms limit 2",
+      "left": "/api/v1/admin/alarms?limit=2",
+      "right": "/api/v1/admin/alarms?limit=2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/dashboard",
+      "name": "admin ahmed@gmail.com: dashboard",
+      "left": "/api/v1/admin/dashboard",
+      "right": "/api/v1/admin/dashboard",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/dashboard",
+      "name": "admin ahmed@gmail.com: dashboard of Afgooye Homes",
+      "left": "/api/v1/admin/dashboard?buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/admin/dashboard?buildingId=cju1xrebi86apfbde6j8in4d2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/dashboard",
+      "name": "admin ahmed@gmail.com: dashboard of Bakara Plaza",
+      "left": "/api/v1/admin/dashboard?buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/admin/dashboard?buildingId=cr1wjvcbi9b6u9ss4ikml5dv7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/dashboard",
+      "name": "admin ahmed@gmail.com: dashboard of Hodan Towers",
+      "left": "/api/v1/admin/dashboard?buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/dashboard?buildingId=cly3qbwqh7s4uxqlvis1gg9ah",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/dashboard",
+      "name": "admin ahmed@gmail.com: dashboard of Waberi Heights",
+      "left": "/api/v1/admin/dashboard?buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/admin/dashboard?buildingId=ccwwmoe4l09mbf6a3kjqwx3tt",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/module-access",
+      "name": "admin ahmed@gmail.com: module access",
+      "left": "/api/v1/admin/module-access",
+      "right": "/api/v1/admin/module-access",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/dashboard",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): dashboard",
+      "left": "/api/v1/manager/dashboard",
+      "right": "/api/v1/manager/dashboard",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/dashboard",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): dashboard of building 6afd5936cb73743928a01e2e",
+      "left": "/api/v1/manager/dashboard?buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/manager/dashboard?buildingId=cly3qbwqh7s4uxqlvis1gg9ah",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/dashboard",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): dashboard of building 6afd5936cb73743928a01e30",
+      "left": "/api/v1/manager/dashboard?buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/manager/dashboard?buildingId=ccwwmoe4l09mbf6a3kjqwx3tt",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/dashboard",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): dashboard",
+      "left": "/api/v1/manager/dashboard",
+      "right": "/api/v1/manager/dashboard",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/dashboard",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): dashboard of building 6afd5936cb73743928a01e2f",
+      "left": "/api/v1/manager/dashboard?buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/manager/dashboard?buildingId=cr1wjvcbi9b6u9ss4ikml5dv7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/dashboard",
+      "name": "tenant asha.tenant@hamarhomes.test: dashboard",
+      "left": "/api/v1/tenant/dashboard",
+      "right": "/api/v1/tenant/dashboard",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/dashboard",
+      "name": "tenant hodan.tenant@hamarhomes.test: dashboard",
+      "left": "/api/v1/tenant/dashboard",
+      "right": "/api/v1/tenant/dashboard",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/dashboard",
+      "name": "tenant yusuf.tenant@hamarhomes.test: dashboard",
+      "left": "/api/v1/tenant/dashboard",
+      "right": "/api/v1/tenant/dashboard",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/dashboard",
+      "name": "owner abdikarim.owner@hamarhomes.test: dashboard",
+      "left": "/api/v1/property-owner/dashboard",
+      "right": "/api/v1/property-owner/dashboard",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/dashboard",
+      "name": "owner abdimaliksaedelmi@gmail.com: dashboard",
+      "left": "/api/v1/property-owner/dashboard",
+      "right": "/api/v1/property-owner/dashboard",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/dashboard",
+      "name": "owner abdirahman.owner@hamarhomes.test: dashboard",
+      "left": "/api/v1/property-owner/dashboard",
+      "right": "/api/v1/property-owner/dashboard",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/dashboard",
+      "name": "owner fadumo.owner@hamarhomes.test: dashboard",
+      "left": "/api/v1/property-owner/dashboard",
+      "right": "/api/v1/property-owner/dashboard",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/dashboard",
+      "name": "owner khadija.owner@hamarhomes.test: dashboard",
+      "left": "/api/v1/property-owner/dashboard",
+      "right": "/api/v1/property-owner/dashboard",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/property-owner/dashboard",
+      "name": "owner mohamed.owner@hamarhomes.test: dashboard",
+      "left": "/api/v1/property-owner/dashboard",
+      "right": "/api/v1/property-owner/dashboard",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/dashboard",
+      "name": "owner nimco.owner@hamarhomes.test: dashboard",
+      "left": "/api/v1/property-owner/dashboard",
+      "right": "/api/v1/property-owner/dashboard",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    }
+  ]
+}

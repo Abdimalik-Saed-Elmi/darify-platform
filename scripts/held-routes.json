@@ -2,11 +2,6 @@
   "comment": "Routes whose committed PASS reports carry DECLARED DETERMINISTIC SORT-SEMANTICS differences (enum order, NULL placement, text collation - tickets 57/63/64), or a route whose COVERED standing hides a known live defect behind refusal-only comparisons (the entry names its issue). Per PR #36's review ruling: these are declared breakage of 'preserve Mongo's behaviour', so they are HELD OUT of COVERED until their fix ticket's re-run deletes the classes; the ticket's own deletion-proof PR removes the entry here in the same change. True tie classes (ticket 58: no defined order on either engine, same membership) are NOT held and count normally.",
   "holds": [
     {
-      "route": "/api/v1/tenant/invoices/:invoiceId",
-      "ticket": "57",
-      "note": "enum order on utilityCharges (lane 48)"
-    },
-    {
       "route": "/api/v1/admin/supplier-accounts",
       "ticket": "64",
       "note": "text collation order on the Supplier rows (lane 51, m2-maintenance-suppliers)"
@@ -20,11 +15,6 @@
       "route": "/api/v1/manager/suppliers",
       "ticket": "64",
       "note": "text collation order on listSuppliers under the manager portal, which also has take: 500 (lane 51, m2-maintenance-suppliers)"
-    },
-    {
-      "route": "/api/v1/global/settings/email-templates",
-      "ticket": "57",
-      "note": "enum order on PlatformEmailTemplateType (m2-settings lane) - found by the full declarations sweep, 2 Dec"
     },
     {
       "route": "/api/v1/global/audit-logs",

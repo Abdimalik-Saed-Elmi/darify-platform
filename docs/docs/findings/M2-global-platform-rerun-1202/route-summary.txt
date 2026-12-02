@@ -1,0 +1,54 @@
+comparator-report-run1.json
+  verdict=PASS lane=m2-global-platform routes=25 requests=71 routes-with-status-disagreement=0 routes-with-5xx=0 undeclared=0 classesStale=0 classesDeclared=undefined
+  ok /api/v1/admin/alarms n=2 statuses=200/200
+  ok /api/v1/admin/dashboard n=5 statuses=200/200
+  ok /api/v1/admin/module-access n=1 statuses=200/200
+  ok /api/v1/global/alarms n=2 statuses=200/200
+  ok /api/v1/global/dashboard/overview n=1 statuses=200/200
+  ok /api/v1/global/dashboard/platform n=1 statuses=200/200
+  ok /api/v1/global/entitlements/companies/:companyId n=2 statuses=200/200
+  ok /api/v1/global/payments n=4 statuses=200/200,400/400
+  ok /api/v1/global/payments/:id n=1 statuses=404/404
+  ok /api/v1/global/payments/export n=2 statuses=200/200
+  ok /api/v1/global/plans n=1 statuses=200/200
+  ok /api/v1/global/plans/:id n=5 statuses=200/200,404/404
+  ok /api/v1/global/plans/features n=1 statuses=200/200
+  ok /api/v1/global/plans/for-sale n=1 statuses=200/200
+  ok /api/v1/global/promo-codes n=1 statuses=200/200
+  ok /api/v1/global/promo-codes/:id/usages n=1 statuses=200/200
+  ok /api/v1/global/reports/companies-financials n=3 statuses=200/200
+  ok /api/v1/global/reports/platform-summary n=1 statuses=200/200
+  ok /api/v1/global/selling/:companyId/billing n=2 statuses=200/200,404/404
+  ok /api/v1/global/selling/:companyId/overrides n=3 statuses=200/200,404/404
+  ok /api/v1/global/user/get n=1 statuses=200/200
+  ok /api/v1/global/user/get-by-id/:id n=15 statuses=200/200,404/404
+  ok /api/v1/manager/dashboard n=5 statuses=200/200
+  ok /api/v1/property-owner/dashboard n=7 statuses=200/200
+  ok /api/v1/tenant/dashboard n=3 statuses=200/200
+comparator-report-run2.json
+  verdict=PASS lane=m2-global-platform routes=25 requests=71 routes-with-status-disagreement=0 routes-with-5xx=0 undeclared=0 classesStale=0 classesDeclared=undefined
+  ok /api/v1/admin/alarms n=2 statuses=200/200
+  ok /api/v1/admin/dashboard n=5 statuses=200/200
+  ok /api/v1/admin/module-access n=1 statuses=200/200
+  ok /api/v1/global/alarms n=2 statuses=200/200
+  ok /api/v1/global/dashboard/overview n=1 statuses=200/200
+  ok /api/v1/global/dashboard/platform n=1 statuses=200/200
+  ok /api/v1/global/entitlements/companies/:companyId n=2 statuses=200/200
+  ok /api/v1/global/payments n=4 statuses=200/200,400/400
+  ok /api/v1/global/payments/:id n=1 statuses=404/404
+  ok /api/v1/global/payments/export n=2 statuses=200/200
+  ok /api/v1/global/plans n=1 statuses=200/200
+  ok /api/v1/global/plans/:id n=5 statuses=200/200,404/404
+  ok /api/v1/global/plans/features n=1 statuses=200/200
+  ok /api/v1/global/plans/for-sale n=1 statuses=200/200
+  ok /api/v1/global/promo-codes n=1 statuses=200/200
+  ok /api/v1/global/promo-codes/:id/usages n=1 statuses=200/200
+  ok /api/v1/global/reports/companies-financials n=3 statuses=200/200
+  ok /api/v1/global/reports/platform-summary n=1 statuses=200/200
+  ok /api/v1/global/selling/:companyId/billing n=2 statuses=200/200,404/404
+  ok /api/v1/global/selling/:companyId/overrides n=3 statuses=200/200,404/404
+  ok /api/v1/global/user/get n=1 statuses=200/200
+  ok /api/v1/global/user/get-by-id/:id n=15 statuses=200/200,404/404
+  ok /api/v1/manager/dashboard n=5 statuses=200/200
+  ok /api/v1/property-owner/dashboard n=7 statuses=200/200
+  ok /api/v1/tenant/dashboard n=3 statuses=200/200

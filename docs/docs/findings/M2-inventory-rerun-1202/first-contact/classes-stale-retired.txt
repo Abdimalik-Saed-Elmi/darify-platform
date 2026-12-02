@@ -1,0 +1,24 @@
+GET /api/v1/admin/inventory/categories /data/[]/legacyId
+GET /api/v1/admin/inventory/categories/:categoryId /data/legacyId
+GET /api/v1/admin/inventory/items /(http status)
+GET /api/v1/admin/inventory/items /data
+GET /api/v1/admin/inventory/items /error
+GET /api/v1/admin/inventory/items /success
+GET /api/v1/admin/inventory/items/:itemId /(http status)
+GET /api/v1/admin/inventory/items/:itemId /data
+GET /api/v1/admin/inventory/items/:itemId /error
+GET /api/v1/admin/inventory/items/:itemId /success
+GET /api/v1/admin/inventory/items/:itemId/batches /data/batches/[]/legacyId
+GET /api/v1/admin/inventory/items/:itemId/usages /data/usages/[]/legacyId
+GET /api/v1/manager/inventory/categories /data/[]/legacyId
+GET /api/v1/manager/inventory/categories/:categoryId /data/legacyId
+GET /api/v1/manager/inventory/items /(http status)
+GET /api/v1/manager/inventory/items /data
+GET /api/v1/manager/inventory/items /error
+GET /api/v1/manager/inventory/items /success
+GET /api/v1/manager/inventory/items/:itemId /(http status)
+GET /api/v1/manager/inventory/items/:itemId /data
+GET /api/v1/manager/inventory/items/:itemId /error
+GET /api/v1/manager/inventory/items/:itemId /success
+GET /api/v1/manager/inventory/items/:itemId/batches /data/batches/[]/legacyId
+GET /api/v1/manager/inventory/items/:itemId/usages /data/usages/[]/legacyId

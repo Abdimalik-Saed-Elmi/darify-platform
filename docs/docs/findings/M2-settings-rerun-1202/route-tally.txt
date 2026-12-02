@@ -1,0 +1,42 @@
+## comparator-report-run1.json  verdict=PASS  lane=m2-settings
+read routes enumerated (routeTable.readRoutes): 15
+compared (reached by >=1 request plan): 15   coverage.unplanned=[] coverage.foreign=[] comparisons=19
+identical (every request 0 differences after the declared normalisation): 15
+declared to a reviewer (>=1 difference, every one declared; judgement.unexpected=0): 0
+unreached: 0
+  identical  /api/v1/global/settings/email-templates  requests=4 differences=0
+  identical  /api/v1/global/settings/email-templates/:id  requests=2 differences=0
+  identical  /api/v1/global/settings/export  requests=1 differences=0
+  identical  /api/v1/global/settings/health  requests=1 differences=0
+  identical  /api/v1/global/settings/integrations/email  requests=1 differences=0
+  identical  /api/v1/global/settings/integrations/sms  requests=1 differences=0
+  identical  /api/v1/global/settings/integrations/waafipay  requests=1 differences=0
+  identical  /api/v1/global/settings/integrations/whatsapp  requests=1 differences=0
+  identical  /api/v1/global/settings/system  requests=1 differences=0
+  identical  /api/v1/utility/settings  requests=1 differences=0
+  identical  /api/v1/utility/settings/email  requests=1 differences=0
+  identical  /api/v1/utility/settings/pdf  requests=1 differences=0
+  identical  /api/v1/utility/settings/pdf/context  requests=1 differences=0
+  identical  /api/v1/utility/settings/sms  requests=1 differences=0
+  identical  /api/v1/utility/settings/whatsapp  requests=1 differences=0
+## comparator-report-run2.json  verdict=PASS  lane=m2-settings
+read routes enumerated (routeTable.readRoutes): 15
+compared (reached by >=1 request plan): 15   coverage.unplanned=[] coverage.foreign=[] comparisons=19
+identical (every request 0 differences after the declared normalisation): 15
+declared to a reviewer (>=1 difference, every one declared; judgement.unexpected=0): 0
+unreached: 0
+  identical  /api/v1/global/settings/email-templates  requests=4 differences=0
+  identical  /api/v1/global/settings/email-templates/:id  requests=2 differences=0
+  identical  /api/v1/global/settings/export  requests=1 differences=0
+  identical  /api/v1/global/settings/health  requests=1 differences=0
+  identical  /api/v1/global/settings/integrations/email  requests=1 differences=0
+  identical  /api/v1/global/settings/integrations/sms  requests=1 differences=0
+  identical  /api/v1/global/settings/integrations/waafipay  requests=1 differences=0
+  identical  /api/v1/global/settings/integrations/whatsapp  requests=1 differences=0
+  identical  /api/v1/global/settings/system  requests=1 differences=0
+  identical  /api/v1/utility/settings  requests=1 differences=0
+  identical  /api/v1/utility/settings/email  requests=1 differences=0
+  identical  /api/v1/utility/settings/pdf  requests=1 differences=0
+  identical  /api/v1/utility/settings/pdf/context  requests=1 differences=0
+  identical  /api/v1/utility/settings/sms  requests=1 differences=0
+  identical  /api/v1/utility/settings/whatsapp  requests=1 differences=0

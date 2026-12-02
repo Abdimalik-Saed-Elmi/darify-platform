@@ -1,0 +1,49 @@
+mongod listening on 27443, dbpath C:/dev/m2-rrw-asc-a1-mongo
+mongod is PRIMARY of rrwasc
+lane databases: dropped and confirmed absent: m2_associations_src, m2_associations_mongo
+source copied: 146 collection(s) landed
+seed delta: applied 285 document(s) from C:\dev\m2-rrw-wt\apps\api\scripts\m2\seed-delta-associations.ejson (sha256 f1a62759ab36b1294ba426d60b29f6f961303a229992801897f567a99b697a22), every one read back equal
+rrw_asc_a1_pg dropped and created from empty
+the PostgreSQL baseline is applied
+raw DDL applied, report at /c/dev/m2-rrw-out/asc-a1/07-raw-ddl.json
+money: every Float carried by this lane has a verdict, and none is transformed
+load 1 applied and measured
+load 2 applied and measured
+load 1 and load 2 agree on every row count AND every in-PostgreSQL checksum (cmp output: 0 byte(s))
+mongo side, http://127.0.0.1:4843/__harness/identity, read from its live connection before any request:
+{"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_associations_mongo","endpoint":"127.0.0.1:27443","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+postgres side, http://127.0.0.1:4844/__harness/identity, read from its live connection before any request:
+{"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"rrw_asc_a1_pg","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
+[harness:mongodb] live database identity: provider=mongodb database=m2_associations_mongo 127.0.0.1:27443 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-associations
+[harness:postgresql] live database identity: provider=postgresql database=rrw_asc_a1_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-associations
+harness clock on both sides: Date.now() and new Date() frozen at 2026-12-01T12:00:00.000Z by scripts/m2/freeze-clock.cjs (NODE_OPTIONS --require); harness only.
+comparator run 1 exit code: 1
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/1/unitId
+      left "6afd598fcb73743928a02bb3" | right "cmw9bepaaqboeydymy3ozpci1"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/0/excludedById
+      left "6afd5935cb73743928a01de5" | right "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/0/runId
+      left "6b0ead4b0654e749a84c88da" | right "clxiww6pmfsgozct53nyibxbj"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/0/unitId
+      left "6afd598fcb73743928a02bad" | right "cohk8p058189rqiuh9o20785t"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/1/excludedById
+      left "6afd5935cb73743928a01de5" | right "c0aba1qjz9of9g7wh1uz3qvlo"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/1/runId
+      left "6b0ead4b0654e749a84c88da" | right "clxiww6pmfsgozct53nyibxbj"
+  GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/1/unitId
+      left "6afd598fcb73743928a02bb3" | right "cmw9bepaaqboeydymy3ozpci1"
+
+THESE DECLARED CLASSES CLAIM NOTHING, so they are stale and come out by hand:
+  GET /api/v1/admin/assoc/associations/:associationId/budgets /data/[]/legacyId
+  GET /api/v1/admin/assoc/associations/:associationId/levies /data/[]/legacyId
+  GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions /data/[]/legacyId
+  GET /api/v1/admin/associations/:associationId/levy-payments /data/[]/allocations/[]/legacyId
+  GET /api/v1/admin/associations/:associationId/levy-payments /data/[]/legacyId
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (150 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved, 5 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)
+comparator run 1: report verdict FAIL and exit code 1 - the two channels agree
+EXIT 1

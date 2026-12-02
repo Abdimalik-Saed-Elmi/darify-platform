@@ -1,0 +1,3245 @@
+{
+  "verdict": "FAIL",
+  "takenAt": "2026-12-02T10:32:14.292Z",
+  "lane": "m2-associations",
+  "sides": {
+    "mongo": {
+      "provider": "mongodb",
+      "serverVersion": "MongoDB 8.2.5",
+      "database": "m2_associations_mongo",
+      "endpoint": "127.0.0.1:27443",
+      "probe": "$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"
+    },
+    "postgres": {
+      "provider": "postgresql",
+      "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "database": "rrw_asc_a1_pg",
+      "endpoint": "port 5432",
+      "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"
+    }
+  },
+  "startingPoint": {
+    "mongo": {
+      "Company": 1,
+      "CompanySettings": 1,
+      "User": 14,
+      "Person": 8,
+      "Address": 1,
+      "Property": 1,
+      "Building": 4,
+      "UnitType": 4,
+      "Unit": 48,
+      "Ownership": 48,
+      "Entitlement": 3,
+      "UserModuleAccess": 0,
+      "BooksSettings": 1,
+      "Account": 5,
+      "PaymentMethod": 3,
+      "LedgerAccount": 43,
+      "JournalEntry": 351,
+      "JournalLine": 1479,
+      "AccountTransaction": 178,
+      "DocumentNumberCounter": 5,
+      "Document": 3,
+      "PostingFailure": 0,
+      "SmsMessage": 1,
+      "OutboundMessage": 1,
+      "Association": 2,
+      "AssocUnit": 26,
+      "ParticipationQuota": 26,
+      "AssocBuildingAttachment": 2,
+      "AssocSharedPart": 2,
+      "AssocCommitteeMember": 2,
+      "AssocBudget": 3,
+      "AssocBudgetMonth": 4,
+      "AssocBudgetCancellation": 0,
+      "LevyRun": 3,
+      "Levy": 36,
+      "AssocLevyExclusion": 4,
+      "LevyPayment": 3,
+      "LevyAllocation": 3,
+      "LevyReopening": 1,
+      "AssocReconciliation": 1,
+      "AssocReconciliationResolution": 0
+    },
+    "postgres": {
+      "Company": 1,
+      "CompanySettings": 1,
+      "User": 14,
+      "Person": 8,
+      "Address": 1,
+      "Property": 1,
+      "Building": 4,
+      "UnitType": 4,
+      "Unit": 48,
+      "Ownership": 48,
+      "Entitlement": 3,
+      "UserModuleAccess": 0,
+      "BooksSettings": 1,
+      "Account": 5,
+      "PaymentMethod": 3,
+      "LedgerAccount": 43,
+      "JournalEntry": 351,
+      "JournalLine": 1479,
+      "AccountTransaction": 178,
+      "DocumentNumberCounter": 5,
+      "Document": 3,
+      "PostingFailure": 0,
+      "SmsMessage": 1,
+      "OutboundMessage": 1,
+      "Association": 2,
+      "AssocUnit": 26,
+      "ParticipationQuota": 26,
+      "AssocBuildingAttachment": 2,
+      "AssocSharedPart": 2,
+      "AssocCommitteeMember": 2,
+      "AssocBudget": 3,
+      "AssocBudgetMonth": 4,
+      "AssocBudgetCancellation": 0,
+      "LevyRun": 3,
+      "Levy": 36,
+      "AssocLevyExclusion": 4,
+      "LevyPayment": 3,
+      "LevyAllocation": 3,
+      "LevyReopening": 1,
+      "AssocReconciliation": 1,
+      "AssocReconciliationResolution": 0
+    }
+  },
+  "routeTable": {
+    "registrations": 36,
+    "readRoutes": [
+      "/api/v1/admin/assoc/associations/:associationId/budgets",
+      "/api/v1/admin/assoc/associations/:associationId/levies",
+      "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "/api/v1/admin/assoc/associations/:associationId/levy-exclusions",
+      "/api/v1/admin/associations",
+      "/api/v1/admin/associations/:associationId",
+      "/api/v1/admin/associations/:associationId/arrears",
+      "/api/v1/admin/associations/:associationId/building-attachments",
+      "/api/v1/admin/associations/:associationId/levy-payments",
+      "/api/v1/admin/associations/:associationId/levy-payments/:levyPaymentId/receipt",
+      "/api/v1/admin/associations/:associationId/owners/:personId/statement",
+      "/api/v1/admin/associations/:associationId/period-owners",
+      "/api/v1/admin/associations/:associationId/reconciliations",
+      "/api/v1/admin/associations/:associationId/reconciliations/unresolved",
+      "/api/v1/admin/associations/:associationId/statement",
+      "/api/v1/admin/associations/buildings/:buildingId/attachments"
+    ]
+  },
+  "coverage": {
+    "ok": true,
+    "unplanned": [],
+    "foreign": [],
+    "comparisons": 93
+  },
+  "idResolution": {
+    "how": "the PostgreSQL row's legacy_id, read back from the database by this harness. Ticket 17's no-application-lookup check exempts this path by name: the comparator is declared harness (Lane 2's ruling, 25 November 2026).",
+    "rows": 2321,
+    "nullLegacyIds": 0
+  },
+  "money": {
+    "comparedExactly": true,
+    "epsilonUsed": false,
+    "pointers": {
+      "/data/[]/monthlyRent": "Unit.monthlyRent — MONEY (MONEY-VERDICTS.md)",
+      "/data/monthlyRent": "Unit.monthlyRent — MONEY",
+      "/data/[]/annualRent": "Unit.annualRent — MONEY",
+      "/data/annualRent": "Unit.annualRent — MONEY",
+      "/data/[]/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/[]/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80: 'called a rate; it is a money amount per period, not a price per unit of measure')",
+      "/data/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80)",
+      "/data/[]/allocations/[]/amountMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/[]/amountMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/[]/appliedMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/[]/arrearsMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/[]/bankMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/[]/bookNetMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/[]/booksBankNowMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/[]/booksOwnerCreditMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/[]/booksReceivableMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/[]/cashRecordMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/[]/differenceMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/[]/fundMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/[]/leviedMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/[]/overAppliedMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/[]/overpaymentMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/[]/ownerCreditMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/[]/ownersMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/[]/receivedMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/[]/reopenings/[]/amountMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/[]/residualMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/[]/totalMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/[]/unitAmountMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/[]/unitResidualMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/arrears/levies/[]/amountMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/arrears/levies/[]/outstandingMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/arrears/levies/[]/paidMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/arrears/totalMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/closingBalanceMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/creditMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/levy/amountMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/levy/outstandingMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/levy/paidMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/levy/reopenings/[]/amountMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/lines/[]/allocations/[]/amountMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/lines/[]/balanceMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/lines/[]/creditMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/lines/[]/debitMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/lines/[]/unappliedMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/notYetIssued/totalMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/openingBalanceMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/ownerCreditMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/receipt/allocations/[]/amountMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/receipt/amountMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/receipt/unappliedMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/rows/[]/buckets/overdue": "integer minor units (ADR-010), compared exactly",
+      "/data/rows/[]/buckets/total": "integer minor units (ADR-010), compared exactly",
+      "/data/rows/[]/ownerCreditMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/runs/[]/budgetMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/runs/[]/excludedMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/runs/[]/leviedMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/runs/[]/shortfalls/[]/amountMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/runs/[]/unissuedMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/shortfall/lines/[]/amountMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/shortfall/totalMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/totalLeviedMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/totalPaidMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/totals/budgetedMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/totals/leviedMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/totals/notYetIssuedMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/totals/overdue": "integer minor units (ADR-010), compared exactly",
+      "/data/totals/receivedMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/totals/shortfallMinor": "integer minor units (ADR-010), compared exactly",
+      "/data/totals/total": "integer minor units (ADR-010), compared exactly"
+    }
+  },
+  "differences": [
+    {
+      "key": "GET /api/v1/admin/associations/buildings/:buildingId/attachments | attachments of building Waberi Heights | /data/periods/0/committee/(order)",
+      "contentSha": "15b55a749f6b3fc31852ecb266f2789c4ad217d22a731dea8ced1c3bdd3b138a",
+      "pointer": "/data/periods/0/committee/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6b0ead4a0654e749a84c88a0",
+        "6b0ead4a0654e749a84c88a1"
+      ],
+      "right": [
+        "6b0ead4a0654e749a84c88a1",
+        "6b0ead4a0654e749a84c88a0"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/associations/buildings/:buildingId/attachments | attachments of building Waberi Heights | /data/periods/0/sharedParts/(order)",
+      "contentSha": "d4e09f6ad4ef6998a4010351931f18413087ed93e1029f43d58d1faa358219af",
+      "pointer": "/data/periods/0/sharedParts/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6b0ead4a0654e749a84c889e",
+        "6b0ead4a0654e749a84c889f"
+      ],
+      "right": [
+        "6b0ead4a0654e749a84c889f",
+        "6b0ead4a0654e749a84c889e"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId | Waberi Heights Owners Association, as of now | /data/history/quotaSchedules/0/quotas/(order)",
+      "contentSha": "3995d3354964d0171fd7e400218ce1d20ec7cf5c231172b28fabbd1f5a0d9a23",
+      "pointer": "/data/history/quotaSchedules/0/quotas/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6afd5938cb73743928a01ed6",
+        "6afd5938cb73743928a01edc",
+        "6afd5939cb73743928a01ee2",
+        "6afd5939cb73743928a01ee8",
+        "6afd5939cb73743928a01eee",
+        "6afd5939cb73743928a01ef4",
+        "6afd5939cb73743928a01efa",
+        "6afd5939cb73743928a01f01",
+        "6afd5939cb73743928a01f07",
+        "6afd5939cb73743928a01f0d",
+        "6afd5939cb73743928a01f13",
+        "6afd5939cb73743928a01f19",
+        "6afd598fcb73743928a02bad",
+        "6afd598fcb73743928a02bb3"
+      ],
+      "right": [
+        "6afd5939cb73743928a01ee8",
+        "6afd5939cb73743928a01f0d",
+        "6afd5939cb73743928a01efa",
+        "6afd5939cb73743928a01f13",
+        "6afd5938cb73743928a01ed6",
+        "6afd5938cb73743928a01edc",
+        "6afd5939cb73743928a01f07",
+        "6afd5939cb73743928a01f01",
+        "6afd5939cb73743928a01f19",
+        "6afd5939cb73743928a01ef4",
+        "6afd598fcb73743928a02bb3",
+        "6afd5939cb73743928a01eee",
+        "6afd598fcb73743928a02bad",
+        "6afd5939cb73743928a01ee2"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId | Waberi Heights Owners Association, as of now | /data/history/units/(order)",
+      "contentSha": "93408daae5dd76ac78bcffccd7372920848f59f737db072bd2ad0a0d1a9deb65",
+      "pointer": "/data/history/units/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6afd5938cb73743928a01ed6",
+        "6afd5938cb73743928a01edc",
+        "6afd5939cb73743928a01ee2",
+        "6afd5939cb73743928a01ee8",
+        "6afd5939cb73743928a01eee",
+        "6afd5939cb73743928a01ef4",
+        "6afd5939cb73743928a01efa",
+        "6afd5939cb73743928a01f01",
+        "6afd5939cb73743928a01f07",
+        "6afd5939cb73743928a01f0d",
+        "6afd5939cb73743928a01f13",
+        "6afd5939cb73743928a01f19",
+        "6afd598fcb73743928a02bad",
+        "6afd598fcb73743928a02bb3"
+      ],
+      "right": [
+        "6afd5939cb73743928a01eee",
+        "6afd5939cb73743928a01f0d",
+        "6afd5939cb73743928a01ef4",
+        "6afd598fcb73743928a02bad",
+        "6afd5939cb73743928a01f07",
+        "6afd5939cb73743928a01ee2",
+        "6afd5939cb73743928a01ee8",
+        "6afd5938cb73743928a01ed6",
+        "6afd5939cb73743928a01efa",
+        "6afd5939cb73743928a01f01",
+        "6afd5939cb73743928a01f19",
+        "6afd598fcb73743928a02bb3",
+        "6afd5939cb73743928a01f13",
+        "6afd5938cb73743928a01edc"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId | Waberi Heights Owners Association, as of 2026-09-15 | /data/history/quotaSchedules/0/quotas/(order)",
+      "contentSha": "3995d3354964d0171fd7e400218ce1d20ec7cf5c231172b28fabbd1f5a0d9a23",
+      "pointer": "/data/history/quotaSchedules/0/quotas/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6afd5938cb73743928a01ed6",
+        "6afd5938cb73743928a01edc",
+        "6afd5939cb73743928a01ee2",
+        "6afd5939cb73743928a01ee8",
+        "6afd5939cb73743928a01eee",
+        "6afd5939cb73743928a01ef4",
+        "6afd5939cb73743928a01efa",
+        "6afd5939cb73743928a01f01",
+        "6afd5939cb73743928a01f07",
+        "6afd5939cb73743928a01f0d",
+        "6afd5939cb73743928a01f13",
+        "6afd5939cb73743928a01f19",
+        "6afd598fcb73743928a02bad",
+        "6afd598fcb73743928a02bb3"
+      ],
+      "right": [
+        "6afd5939cb73743928a01ee8",
+        "6afd5939cb73743928a01f0d",
+        "6afd5939cb73743928a01efa",
+        "6afd5939cb73743928a01f13",
+        "6afd5938cb73743928a01ed6",
+        "6afd5938cb73743928a01edc",
+        "6afd5939cb73743928a01f07",
+        "6afd5939cb73743928a01f01",
+        "6afd5939cb73743928a01f19",
+        "6afd5939cb73743928a01ef4",
+        "6afd598fcb73743928a02bb3",
+        "6afd5939cb73743928a01eee",
+        "6afd598fcb73743928a02bad",
+        "6afd5939cb73743928a01ee2"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId | Waberi Heights Owners Association, as of 2026-09-15 | /data/history/units/(order)",
+      "contentSha": "93408daae5dd76ac78bcffccd7372920848f59f737db072bd2ad0a0d1a9deb65",
+      "pointer": "/data/history/units/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6afd5938cb73743928a01ed6",
+        "6afd5938cb73743928a01edc",
+        "6afd5939cb73743928a01ee2",
+        "6afd5939cb73743928a01ee8",
+        "6afd5939cb73743928a01eee",
+        "6afd5939cb73743928a01ef4",
+        "6afd5939cb73743928a01efa",
+        "6afd5939cb73743928a01f01",
+        "6afd5939cb73743928a01f07",
+        "6afd5939cb73743928a01f0d",
+        "6afd5939cb73743928a01f13",
+        "6afd5939cb73743928a01f19",
+        "6afd598fcb73743928a02bad",
+        "6afd598fcb73743928a02bb3"
+      ],
+      "right": [
+        "6afd5939cb73743928a01eee",
+        "6afd5939cb73743928a01f0d",
+        "6afd5939cb73743928a01ef4",
+        "6afd598fcb73743928a02bad",
+        "6afd5939cb73743928a01f07",
+        "6afd5939cb73743928a01ee2",
+        "6afd5939cb73743928a01ee8",
+        "6afd5938cb73743928a01ed6",
+        "6afd5939cb73743928a01efa",
+        "6afd5939cb73743928a01f01",
+        "6afd5939cb73743928a01f19",
+        "6afd598fcb73743928a02bb3",
+        "6afd5939cb73743928a01f13",
+        "6afd5938cb73743928a01edc"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/building-attachments | Waberi Heights Owners Association: building attachments | /data/periods/0/committee/(order)",
+      "contentSha": "15b55a749f6b3fc31852ecb266f2789c4ad217d22a731dea8ced1c3bdd3b138a",
+      "pointer": "/data/periods/0/committee/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6b0ead4a0654e749a84c88a0",
+        "6b0ead4a0654e749a84c88a1"
+      ],
+      "right": [
+        "6b0ead4a0654e749a84c88a1",
+        "6b0ead4a0654e749a84c88a0"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/building-attachments | Waberi Heights Owners Association: building attachments | /data/periods/0/sharedParts/(order)",
+      "contentSha": "d4e09f6ad4ef6998a4010351931f18413087ed93e1029f43d58d1faa358219af",
+      "pointer": "/data/periods/0/sharedParts/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6b0ead4a0654e749a84c889e",
+        "6b0ead4a0654e749a84c889f"
+      ],
+      "right": [
+        "6b0ead4a0654e749a84c889f",
+        "6b0ead4a0654e749a84c889e"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/period-owners | Waberi Heights Owners Association: owners Sep-Oct 2026 | /data/(order)",
+      "contentSha": "3995d3354964d0171fd7e400218ce1d20ec7cf5c231172b28fabbd1f5a0d9a23",
+      "pointer": "/data/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6afd5938cb73743928a01ed6",
+        "6afd5938cb73743928a01edc",
+        "6afd5939cb73743928a01ee2",
+        "6afd5939cb73743928a01ee8",
+        "6afd5939cb73743928a01eee",
+        "6afd5939cb73743928a01ef4",
+        "6afd5939cb73743928a01efa",
+        "6afd5939cb73743928a01f01",
+        "6afd5939cb73743928a01f07",
+        "6afd5939cb73743928a01f0d",
+        "6afd5939cb73743928a01f13",
+        "6afd5939cb73743928a01f19",
+        "6afd598fcb73743928a02bad",
+        "6afd598fcb73743928a02bb3"
+      ],
+      "right": [
+        "6afd5939cb73743928a01ee8",
+        "6afd5939cb73743928a01f0d",
+        "6afd5939cb73743928a01efa",
+        "6afd5939cb73743928a01f13",
+        "6afd5938cb73743928a01ed6",
+        "6afd5938cb73743928a01edc",
+        "6afd5939cb73743928a01f07",
+        "6afd5939cb73743928a01f01",
+        "6afd5939cb73743928a01f19",
+        "6afd5939cb73743928a01ef4",
+        "6afd598fcb73743928a02bb3",
+        "6afd5939cb73743928a01eee",
+        "6afd598fcb73743928a02bad",
+        "6afd5939cb73743928a01ee2"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/period-owners | Waberi Heights Owners Association: owners Nov 2026 | /data/(order)",
+      "contentSha": "3995d3354964d0171fd7e400218ce1d20ec7cf5c231172b28fabbd1f5a0d9a23",
+      "pointer": "/data/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6afd5938cb73743928a01ed6",
+        "6afd5938cb73743928a01edc",
+        "6afd5939cb73743928a01ee2",
+        "6afd5939cb73743928a01ee8",
+        "6afd5939cb73743928a01eee",
+        "6afd5939cb73743928a01ef4",
+        "6afd5939cb73743928a01efa",
+        "6afd5939cb73743928a01f01",
+        "6afd5939cb73743928a01f07",
+        "6afd5939cb73743928a01f0d",
+        "6afd5939cb73743928a01f13",
+        "6afd5939cb73743928a01f19",
+        "6afd598fcb73743928a02bad",
+        "6afd598fcb73743928a02bb3"
+      ],
+      "right": [
+        "6afd5939cb73743928a01ee8",
+        "6afd5939cb73743928a01f0d",
+        "6afd5939cb73743928a01efa",
+        "6afd5939cb73743928a01f13",
+        "6afd5938cb73743928a01ed6",
+        "6afd5938cb73743928a01edc",
+        "6afd5939cb73743928a01f07",
+        "6afd5939cb73743928a01f01",
+        "6afd5939cb73743928a01f19",
+        "6afd5939cb73743928a01ef4",
+        "6afd598fcb73743928a02bb3",
+        "6afd5939cb73743928a01eee",
+        "6afd598fcb73743928a02bad",
+        "6afd5939cb73743928a01ee2"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/reconciliations | Waberi Heights Owners Association: reconciliations | /data/0/associationId",
+      "contentSha": "72b4e047def62c12fa434425adcf03516b5292251fd91a5e784745ab16d1692d",
+      "pointer": "/data/0/associationId",
+      "kind": "value",
+      "left": "6b0ead497e6eec05b0efcc68",
+      "right": "cb7aemrsy9s5ynivwb0g85bia"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/reconciliations | Waberi Heights Owners Association: reconciliations | /data/0/bookRef",
+      "contentSha": "914b83530cf22a8b9a24968b6410e80c37b50647bb5aca5827a57653c7d78297",
+      "pointer": "/data/0/bookRef",
+      "kind": "value",
+      "left": "assoc:6b0ead497e6eec05b0efcc68",
+      "right": "assoc:cb7aemrsy9s5ynivwb0g85bia"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/reconciliations | Waberi Heights Owners Association: reconciliations | /data/0/companyId",
+      "contentSha": "feb4a2f66cfdf4b9bdec1e6d65d0280dac0c39e2d40363574728111416e103ec",
+      "pointer": "/data/0/companyId",
+      "kind": "value",
+      "left": "6afd5935cb73743928a01de2",
+      "right": "ccahlpnpxrisdr59plrc3z68r"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/reconciliations | Waberi Heights Owners Association: reconciliations | /data/0/id",
+      "contentSha": "b13b0848f7db96671a03eed87b47656b7a637fa80d4b8cea3fd9031444764335",
+      "pointer": "/data/0/id",
+      "kind": "value",
+      "left": "6b0ead520654e749a84c898b",
+      "right": "c8fxtg3k3noefrvcyd0yeoqnv"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/association/id",
+      "contentSha": "72b4e047def62c12fa434425adcf03516b5292251fd91a5e784745ab16d1692d",
+      "pointer": "/data/association/id",
+      "kind": "value",
+      "left": "6b0ead497e6eec05b0efcc68",
+      "right": "cb7aemrsy9s5ynivwb0g85bia"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/runId",
+      "contentSha": "3b1a3f5e6e0fb3458837039ff6be97fd207b96dc475723163e9b4704bf3518da",
+      "pointer": "/data/runs/0/runId",
+      "kind": "value",
+      "left": "6b0ead4b0654e749a84c88da",
+      "right": "clxiww6pmfsgozct53nyibxbj"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/0/excludedById",
+      "contentSha": "23efa50502b579aba5b5863ade70e602cefa80b5dd9d29e1aff9270316b35d92",
+      "pointer": "/data/runs/0/shortfalls/0/excludedById",
+      "kind": "value",
+      "left": "6afd5935cb73743928a01de5",
+      "right": "c0aba1qjz9of9g7wh1uz3qvlo"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/0/runId",
+      "contentSha": "3b1a3f5e6e0fb3458837039ff6be97fd207b96dc475723163e9b4704bf3518da",
+      "pointer": "/data/runs/0/shortfalls/0/runId",
+      "kind": "value",
+      "left": "6b0ead4b0654e749a84c88da",
+      "right": "clxiww6pmfsgozct53nyibxbj"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/0/unitId",
+      "contentSha": "6a2df8c28e29f6cb653fb36cb066ddef54fb011ea5f6fdadbd62f2214f9457c7",
+      "pointer": "/data/runs/0/shortfalls/0/unitId",
+      "kind": "value",
+      "left": "6afd598fcb73743928a02bad",
+      "right": "cohk8p058189rqiuh9o20785t"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/1/excludedById",
+      "contentSha": "23efa50502b579aba5b5863ade70e602cefa80b5dd9d29e1aff9270316b35d92",
+      "pointer": "/data/runs/0/shortfalls/1/excludedById",
+      "kind": "value",
+      "left": "6afd5935cb73743928a01de5",
+      "right": "c0aba1qjz9of9g7wh1uz3qvlo"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/1/runId",
+      "contentSha": "3b1a3f5e6e0fb3458837039ff6be97fd207b96dc475723163e9b4704bf3518da",
+      "pointer": "/data/runs/0/shortfalls/1/runId",
+      "kind": "value",
+      "left": "6b0ead4b0654e749a84c88da",
+      "right": "clxiww6pmfsgozct53nyibxbj"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/1/unitId",
+      "contentSha": "f14c6480ac42a79b7318938bb79fb1f7cf9752d53dd8b0130603cb9c967ca43f",
+      "pointer": "/data/runs/0/shortfalls/1/unitId",
+      "kind": "value",
+      "left": "6afd598fcb73743928a02bb3",
+      "right": "cmw9bepaaqboeydymy3ozpci1"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/1/runId",
+      "contentSha": "0658af778732083ba0dc6e21d4a509c955683707a2325b7758837bb3a27f372f",
+      "pointer": "/data/runs/1/runId",
+      "kind": "value",
+      "left": "6b0ead4d0654e749a84c890c",
+      "right": "c92revfud82ctafe79dilt3hh"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/0/excludedById",
+      "contentSha": "23efa50502b579aba5b5863ade70e602cefa80b5dd9d29e1aff9270316b35d92",
+      "pointer": "/data/shortfall/lines/0/excludedById",
+      "kind": "value",
+      "left": "6afd5935cb73743928a01de5",
+      "right": "c0aba1qjz9of9g7wh1uz3qvlo"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/0/runId",
+      "contentSha": "3b1a3f5e6e0fb3458837039ff6be97fd207b96dc475723163e9b4704bf3518da",
+      "pointer": "/data/shortfall/lines/0/runId",
+      "kind": "value",
+      "left": "6b0ead4b0654e749a84c88da",
+      "right": "clxiww6pmfsgozct53nyibxbj"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/0/unitId",
+      "contentSha": "6a2df8c28e29f6cb653fb36cb066ddef54fb011ea5f6fdadbd62f2214f9457c7",
+      "pointer": "/data/shortfall/lines/0/unitId",
+      "kind": "value",
+      "left": "6afd598fcb73743928a02bad",
+      "right": "cohk8p058189rqiuh9o20785t"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/1/excludedById",
+      "contentSha": "23efa50502b579aba5b5863ade70e602cefa80b5dd9d29e1aff9270316b35d92",
+      "pointer": "/data/shortfall/lines/1/excludedById",
+      "kind": "value",
+      "left": "6afd5935cb73743928a01de5",
+      "right": "c0aba1qjz9of9g7wh1uz3qvlo"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/1/runId",
+      "contentSha": "3b1a3f5e6e0fb3458837039ff6be97fd207b96dc475723163e9b4704bf3518da",
+      "pointer": "/data/shortfall/lines/1/runId",
+      "kind": "value",
+      "left": "6b0ead4b0654e749a84c88da",
+      "right": "clxiww6pmfsgozct53nyibxbj"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/1/unitId",
+      "contentSha": "f14c6480ac42a79b7318938bb79fb1f7cf9752d53dd8b0130603cb9c967ca43f",
+      "pointer": "/data/shortfall/lines/1/unitId",
+      "kind": "value",
+      "left": "6afd598fcb73743928a02bb3",
+      "right": "cmw9bepaaqboeydymy3ozpci1"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/association/id",
+      "contentSha": "72b4e047def62c12fa434425adcf03516b5292251fd91a5e784745ab16d1692d",
+      "pointer": "/data/association/id",
+      "kind": "value",
+      "left": "6b0ead497e6eec05b0efcc68",
+      "right": "cb7aemrsy9s5ynivwb0g85bia"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/runId",
+      "contentSha": "3b1a3f5e6e0fb3458837039ff6be97fd207b96dc475723163e9b4704bf3518da",
+      "pointer": "/data/runs/0/runId",
+      "kind": "value",
+      "left": "6b0ead4b0654e749a84c88da",
+      "right": "clxiww6pmfsgozct53nyibxbj"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/0/excludedById",
+      "contentSha": "23efa50502b579aba5b5863ade70e602cefa80b5dd9d29e1aff9270316b35d92",
+      "pointer": "/data/runs/0/shortfalls/0/excludedById",
+      "kind": "value",
+      "left": "6afd5935cb73743928a01de5",
+      "right": "c0aba1qjz9of9g7wh1uz3qvlo"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/0/runId",
+      "contentSha": "3b1a3f5e6e0fb3458837039ff6be97fd207b96dc475723163e9b4704bf3518da",
+      "pointer": "/data/runs/0/shortfalls/0/runId",
+      "kind": "value",
+      "left": "6b0ead4b0654e749a84c88da",
+      "right": "clxiww6pmfsgozct53nyibxbj"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/0/unitId",
+      "contentSha": "6a2df8c28e29f6cb653fb36cb066ddef54fb011ea5f6fdadbd62f2214f9457c7",
+      "pointer": "/data/runs/0/shortfalls/0/unitId",
+      "kind": "value",
+      "left": "6afd598fcb73743928a02bad",
+      "right": "cohk8p058189rqiuh9o20785t"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/1/excludedById",
+      "contentSha": "23efa50502b579aba5b5863ade70e602cefa80b5dd9d29e1aff9270316b35d92",
+      "pointer": "/data/runs/0/shortfalls/1/excludedById",
+      "kind": "value",
+      "left": "6afd5935cb73743928a01de5",
+      "right": "c0aba1qjz9of9g7wh1uz3qvlo"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/1/runId",
+      "contentSha": "3b1a3f5e6e0fb3458837039ff6be97fd207b96dc475723163e9b4704bf3518da",
+      "pointer": "/data/runs/0/shortfalls/1/runId",
+      "kind": "value",
+      "left": "6b0ead4b0654e749a84c88da",
+      "right": "clxiww6pmfsgozct53nyibxbj"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/1/unitId",
+      "contentSha": "f14c6480ac42a79b7318938bb79fb1f7cf9752d53dd8b0130603cb9c967ca43f",
+      "pointer": "/data/runs/0/shortfalls/1/unitId",
+      "kind": "value",
+      "left": "6afd598fcb73743928a02bb3",
+      "right": "cmw9bepaaqboeydymy3ozpci1"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/0/excludedById",
+      "contentSha": "23efa50502b579aba5b5863ade70e602cefa80b5dd9d29e1aff9270316b35d92",
+      "pointer": "/data/shortfall/lines/0/excludedById",
+      "kind": "value",
+      "left": "6afd5935cb73743928a01de5",
+      "right": "c0aba1qjz9of9g7wh1uz3qvlo"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/0/runId",
+      "contentSha": "3b1a3f5e6e0fb3458837039ff6be97fd207b96dc475723163e9b4704bf3518da",
+      "pointer": "/data/shortfall/lines/0/runId",
+      "kind": "value",
+      "left": "6b0ead4b0654e749a84c88da",
+      "right": "clxiww6pmfsgozct53nyibxbj"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/0/unitId",
+      "contentSha": "6a2df8c28e29f6cb653fb36cb066ddef54fb011ea5f6fdadbd62f2214f9457c7",
+      "pointer": "/data/shortfall/lines/0/unitId",
+      "kind": "value",
+      "left": "6afd598fcb73743928a02bad",
+      "right": "cohk8p058189rqiuh9o20785t"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/1/excludedById",
+      "contentSha": "23efa50502b579aba5b5863ade70e602cefa80b5dd9d29e1aff9270316b35d92",
+      "pointer": "/data/shortfall/lines/1/excludedById",
+      "kind": "value",
+      "left": "6afd5935cb73743928a01de5",
+      "right": "c0aba1qjz9of9g7wh1uz3qvlo"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/1/runId",
+      "contentSha": "3b1a3f5e6e0fb3458837039ff6be97fd207b96dc475723163e9b4704bf3518da",
+      "pointer": "/data/shortfall/lines/1/runId",
+      "kind": "value",
+      "left": "6b0ead4b0654e749a84c88da",
+      "right": "clxiww6pmfsgozct53nyibxbj"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/1/unitId",
+      "contentSha": "f14c6480ac42a79b7318938bb79fb1f7cf9752d53dd8b0130603cb9c967ca43f",
+      "pointer": "/data/shortfall/lines/1/unitId",
+      "kind": "value",
+      "left": "6afd598fcb73743928a02bb3",
+      "right": "cmw9bepaaqboeydymy3ozpci1"
+    },
+    {
+      "key": "GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions | Waberi Heights Owners Association: levy exclusions | /data/(order)",
+      "contentSha": "fae354103f43e472365c106aa50a4dc580e1e7198157442c6c8aeefd10b8342d",
+      "pointer": "/data/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6b0ead4b0654e749a84c88d8",
+        "6b0ead4b0654e749a84c88d9"
+      ],
+      "right": [
+        "6b0ead4b0654e749a84c88d9",
+        "6b0ead4b0654e749a84c88d8"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions | Waberi Heights Owners Association: levy exclusions of 2026-09-01 | /data/(order)",
+      "contentSha": "fae354103f43e472365c106aa50a4dc580e1e7198157442c6c8aeefd10b8342d",
+      "pointer": "/data/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6b0ead4b0654e749a84c88d8",
+        "6b0ead4b0654e749a84c88d9"
+      ],
+      "right": [
+        "6b0ead4b0654e749a84c88d9",
+        "6b0ead4b0654e749a84c88d8"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/0/levyId",
+      "contentSha": "a758c18230d3b56fe9d05e24e98007cc108864e91256b01527ec70e610aa99fe",
+      "pointer": "/data/arrears/levies/0/levyId",
+      "kind": "value",
+      "left": "6b0ead4c0654e749a84c88dc",
+      "right": "cf72md0zoqngvl9m8u1xyu72k"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/1/levyId",
+      "contentSha": "3dd7842f63f3b3bb46c2cac2b90697e429fbcd804c8cdcafd12ceac645a6dc3a",
+      "pointer": "/data/arrears/levies/1/levyId",
+      "kind": "value",
+      "left": "6b0ead4c0654e749a84c88e0",
+      "right": "cqdiwe1tjheo77kvprlmng412"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/2/levyId",
+      "contentSha": "539208af5e741ad185ba8505e24df95e6a38f8bbd76dfd112211251294f911bf",
+      "pointer": "/data/arrears/levies/2/levyId",
+      "kind": "value",
+      "left": "6b0ead4c0654e749a84c88e4",
+      "right": "ctwf42pdwgwlwba4j0taoieq6"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/3/levyId",
+      "contentSha": "2709f2c642babb70df9abcd8086ebbedcc21080bb9082518c8df5f1775ed97bb",
+      "pointer": "/data/arrears/levies/3/levyId",
+      "kind": "value",
+      "left": "6b0ead4c0654e749a84c88e8",
+      "right": "cuu9k6emtal64l309h6ybk5qe"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/4/levyId",
+      "contentSha": "49f89e8b5e51f0f33a274c8a37006913b379d5c294af99f9256969d0cd39d6ea",
+      "pointer": "/data/arrears/levies/4/levyId",
+      "kind": "value",
+      "left": "6b0ead4d0654e749a84c890d",
+      "right": "cfft2ruwwopoeak7ceiruiv42"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/5/levyId",
+      "contentSha": "e58d921c25a72548b1567b2cdc1c70a2348d10b7d5bb29b422cccc36a1eb0baf",
+      "pointer": "/data/arrears/levies/5/levyId",
+      "kind": "value",
+      "left": "6b0ead4d0654e749a84c8911",
+      "right": "cot5ujeyraxnl7gkj7i111kuc"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/6/levyId",
+      "contentSha": "f611a4766c4e166ca37e5cba3a74d7c4bd4b824574a412ac214faabfaf0e14ab",
+      "pointer": "/data/arrears/levies/6/levyId",
+      "kind": "value",
+      "left": "6b0ead4d0654e749a84c8915",
+      "right": "ckx640zzhy1cpbwdotkhix42h"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/7/levyId",
+      "contentSha": "10a4ebdd257d502da06c4de6c992e22f2820ddd718609957a121cacf6691404d",
+      "pointer": "/data/arrears/levies/7/levyId",
+      "kind": "value",
+      "left": "6b0ead4d0654e749a84c8919",
+      "right": "czzqml2s4rn3ksqbwm19t0v1k"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/association/id",
+      "contentSha": "72b4e047def62c12fa434425adcf03516b5292251fd91a5e784745ab16d1692d",
+      "pointer": "/data/association/id",
+      "kind": "value",
+      "left": "6b0ead497e6eec05b0efcc68",
+      "right": "cb7aemrsy9s5ynivwb0g85bia"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/0/levyId",
+      "contentSha": "a758c18230d3b56fe9d05e24e98007cc108864e91256b01527ec70e610aa99fe",
+      "pointer": "/data/lines/0/levyId",
+      "kind": "value",
+      "left": "6b0ead4c0654e749a84c88dc",
+      "right": "cf72md0zoqngvl9m8u1xyu72k"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/1/levyId",
+      "contentSha": "3dd7842f63f3b3bb46c2cac2b90697e429fbcd804c8cdcafd12ceac645a6dc3a",
+      "pointer": "/data/lines/1/levyId",
+      "kind": "value",
+      "left": "6b0ead4c0654e749a84c88e0",
+      "right": "cqdiwe1tjheo77kvprlmng412"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/2/levyId",
+      "contentSha": "539208af5e741ad185ba8505e24df95e6a38f8bbd76dfd112211251294f911bf",
+      "pointer": "/data/lines/2/levyId",
+      "kind": "value",
+      "left": "6b0ead4c0654e749a84c88e4",
+      "right": "ctwf42pdwgwlwba4j0taoieq6"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/3/levyId",
+      "contentSha": "2709f2c642babb70df9abcd8086ebbedcc21080bb9082518c8df5f1775ed97bb",
+      "pointer": "/data/lines/3/levyId",
+      "kind": "value",
+      "left": "6b0ead4c0654e749a84c88e8",
+      "right": "cuu9k6emtal64l309h6ybk5qe"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/4/allocations/0/levyId",
+      "contentSha": "a758c18230d3b56fe9d05e24e98007cc108864e91256b01527ec70e610aa99fe",
+      "pointer": "/data/lines/4/allocations/0/levyId",
+      "kind": "value",
+      "left": "6b0ead4c0654e749a84c88dc",
+      "right": "cf72md0zoqngvl9m8u1xyu72k"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/4/paymentId",
+      "contentSha": "afebf7aaac14a4d62cd12ef12716b6db1fc7436d6e734d0585498ea191007463",
+      "pointer": "/data/lines/4/paymentId",
+      "kind": "value",
+      "left": "6b0ead510654e749a84c8974",
+      "right": "cav3ak1chqvrifywn4i1oj23w"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/5/levyId",
+      "contentSha": "49f89e8b5e51f0f33a274c8a37006913b379d5c294af99f9256969d0cd39d6ea",
+      "pointer": "/data/lines/5/levyId",
+      "kind": "value",
+      "left": "6b0ead4d0654e749a84c890d",
+      "right": "cfft2ruwwopoeak7ceiruiv42"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/6/levyId",
+      "contentSha": "e58d921c25a72548b1567b2cdc1c70a2348d10b7d5bb29b422cccc36a1eb0baf",
+      "pointer": "/data/lines/6/levyId",
+      "kind": "value",
+      "left": "6b0ead4d0654e749a84c8911",
+      "right": "cot5ujeyraxnl7gkj7i111kuc"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/7/levyId",
+      "contentSha": "f611a4766c4e166ca37e5cba3a74d7c4bd4b824574a412ac214faabfaf0e14ab",
+      "pointer": "/data/lines/7/levyId",
+      "kind": "value",
+      "left": "6b0ead4d0654e749a84c8915",
+      "right": "ckx640zzhy1cpbwdotkhix42h"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/8/levyId",
+      "contentSha": "10a4ebdd257d502da06c4de6c992e22f2820ddd718609957a121cacf6691404d",
+      "pointer": "/data/lines/8/levyId",
+      "kind": "value",
+      "left": "6b0ead4d0654e749a84c8919",
+      "right": "czzqml2s4rn3ksqbwm19t0v1k"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/owner/personId",
+      "contentSha": "4231d2270f880a60186bac30a3208d1988b8250575aa21d2dc99cafc23b46fc5",
+      "pointer": "/data/owner/personId",
+      "kind": "value",
+      "left": "6afd5936cb73743928a01e33",
+      "right": "cno1jd6yd3r5hcq99ol813t9g"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/arrears/levies/0/levyId",
+      "contentSha": "eca166e2cbe177ccbee04b5c4808d8f80cf96e698dd60ba655d382cabf4d3553",
+      "pointer": "/data/arrears/levies/0/levyId",
+      "kind": "value",
+      "left": "6b0ead4c0654e749a84c88f0",
+      "right": "c5yo8serabbxof0l00bezdm3i"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/arrears/levies/1/levyId",
+      "contentSha": "0890f1bcc50f4626de564ae724af96609bf916f48390d474f1716001e80a109c",
+      "pointer": "/data/arrears/levies/1/levyId",
+      "kind": "value",
+      "left": "6b0ead4e0654e749a84c891d",
+      "right": "cb0kluni89jtn8b0iq90zfbah"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/arrears/levies/2/levyId",
+      "contentSha": "72fb1b0d875d729e4cabf0963f7daaff4c69b420633c09172d5623d47c7b02c6",
+      "pointer": "/data/arrears/levies/2/levyId",
+      "kind": "value",
+      "left": "6b0ead4e0654e749a84c8921",
+      "right": "coz5zepbfnafa7m83v0dabxc2"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/association/id",
+      "contentSha": "72b4e047def62c12fa434425adcf03516b5292251fd91a5e784745ab16d1692d",
+      "pointer": "/data/association/id",
+      "kind": "value",
+      "left": "6b0ead497e6eec05b0efcc68",
+      "right": "cb7aemrsy9s5ynivwb0g85bia"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/0/levyId",
+      "contentSha": "a56b03c6945d3e764b4e6b9941177be4495751e54cae9556087856adafd2757e",
+      "pointer": "/data/lines/0/levyId",
+      "kind": "value",
+      "left": "6b0ead4c0654e749a84c88ec",
+      "right": "cswx8iy0ona0wsckgmmhfgiwp"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/1/levyId",
+      "contentSha": "eca166e2cbe177ccbee04b5c4808d8f80cf96e698dd60ba655d382cabf4d3553",
+      "pointer": "/data/lines/1/levyId",
+      "kind": "value",
+      "left": "6b0ead4c0654e749a84c88f0",
+      "right": "c5yo8serabbxof0l00bezdm3i"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/2/allocations/0/levyId",
+      "contentSha": "a56b03c6945d3e764b4e6b9941177be4495751e54cae9556087856adafd2757e",
+      "pointer": "/data/lines/2/allocations/0/levyId",
+      "kind": "value",
+      "left": "6b0ead4c0654e749a84c88ec",
+      "right": "cswx8iy0ona0wsckgmmhfgiwp"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/2/paymentId",
+      "contentSha": "4c7d48047cf3809e3dbe98f70e07106263abc60c7536014919ff6d0e7f30ed2b",
+      "pointer": "/data/lines/2/paymentId",
+      "kind": "value",
+      "left": "6b0ead510654e749a84c897a",
+      "right": "c9dc2n2k88y6qv2oas6jlu319"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/3/levyId",
+      "contentSha": "0890f1bcc50f4626de564ae724af96609bf916f48390d474f1716001e80a109c",
+      "pointer": "/data/lines/3/levyId",
+      "kind": "value",
+      "left": "6b0ead4e0654e749a84c891d",
+      "right": "cb0kluni89jtn8b0iq90zfbah"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/4/levyId",
+      "contentSha": "72fb1b0d875d729e4cabf0963f7daaff4c69b420633c09172d5623d47c7b02c6",
+      "pointer": "/data/lines/4/levyId",
+      "kind": "value",
+      "left": "6b0ead4e0654e749a84c8921",
+      "right": "coz5zepbfnafa7m83v0dabxc2"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/5/allocations/0/levyId",
+      "contentSha": "eca166e2cbe177ccbee04b5c4808d8f80cf96e698dd60ba655d382cabf4d3553",
+      "pointer": "/data/lines/5/allocations/0/levyId",
+      "kind": "value",
+      "left": "6b0ead4c0654e749a84c88f0",
+      "right": "c5yo8serabbxof0l00bezdm3i"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/5/paymentId",
+      "contentSha": "01cda00096f77f45438bbe5dd6f409b34a5df0e41824c71b7db565e0a193425f",
+      "pointer": "/data/lines/5/paymentId",
+      "kind": "value",
+      "left": "6b0ead510654e749a84c8980",
+      "right": "cgczmqneepexqx2spd1wuey66"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/owner/personId",
+      "contentSha": "7fea09260c6ee777d88a6228a9d84bbaf37bf6b4fa2fe4ef29332b6b6463b5e7",
+      "pointer": "/data/owner/personId",
+      "kind": "value",
+      "left": "6afd5937cb73743928a01e7c",
+      "right": "csn12vd697z0lmzpymyslx9cg"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/0/levyId",
+      "contentSha": "d7a66f8052bcf4216bb92d8ae8c0fe66caca76ea42169077a3890b92d995d72d",
+      "pointer": "/data/arrears/levies/0/levyId",
+      "kind": "value",
+      "left": "6b0ead4c0654e749a84c88f4",
+      "right": "cer7182un2vbiebdj1uf099pb"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/1/levyId",
+      "contentSha": "04a6c7a13cafdf053647468da9eafb63a8324579cfad0bb9a4a79bcec3d6d2f1",
+      "pointer": "/data/arrears/levies/1/levyId",
+      "kind": "value",
+      "left": "6b0ead4d0654e749a84c88f8",
+      "right": "c6btekmi306jqos2p63d5wgmz"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/2/levyId",
+      "contentSha": "acb0bbc2aa1c267f5d253636e278f94f1516e746b2e5fb6e7f015e93fab2ea39",
+      "pointer": "/data/arrears/levies/2/levyId",
+      "kind": "value",
+      "left": "6b0ead4d0654e749a84c88fc",
+      "right": "cehn1h229edq38rplrfqwuqhu"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/3/levyId",
+      "contentSha": "f408333683d96f0c105865658c3c13816bba7e8afdc26444b3f015a8a8045a75",
+      "pointer": "/data/arrears/levies/3/levyId",
+      "kind": "value",
+      "left": "6b0ead4d0654e749a84c8900",
+      "right": "czng44rpe7cxbsc89nm3xef4k"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/4/levyId",
+      "contentSha": "cd659746704c274d7ea30aa754e89a21be56e6736e7b1553a575ea7b47be802e",
+      "pointer": "/data/arrears/levies/4/levyId",
+      "kind": "value",
+      "left": "6b0ead4d0654e749a84c8904",
+      "right": "cfcjodtrmauitktt26josyv63"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/5/levyId",
+      "contentSha": "bb864daa6d97fd21a6fd9133ea6ca4dd36ddf4cd2c7cb8e31f28b83d273e94a7",
+      "pointer": "/data/arrears/levies/5/levyId",
+      "kind": "value",
+      "left": "6b0ead4d0654e749a84c8908",
+      "right": "ccib7xizm99065k27z2qdfwrw"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/6/levyId",
+      "contentSha": "16306fb750849aee1e4565c6df05af35a8e5e858427e784df856fec0f8122221",
+      "pointer": "/data/arrears/levies/6/levyId",
+      "kind": "value",
+      "left": "6b0ead4e0654e749a84c8925",
+      "right": "c08nh125naq1xx1o4uptbbmg1"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/7/levyId",
+      "contentSha": "fde551d18a2751a4c5c73c6c0c9f86202098e5aaafe1c3a8f3768db8ccfeb731",
+      "pointer": "/data/arrears/levies/7/levyId",
+      "kind": "value",
+      "left": "6b0ead4e0654e749a84c8929",
+      "right": "cmc515tbnspw5ctnxszq70s9d"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/8/levyId",
+      "contentSha": "fc4c077cb364917ac28c8f6fd692f02e18a8c98df83a6ea78958a6d6a5cc9ec7",
+      "pointer": "/data/arrears/levies/8/levyId",
+      "kind": "value",
+      "left": "6b0ead4e0654e749a84c892d",
+      "right": "c75djriuonoqspiecz4fm3j0w"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/9/levyId",
+      "contentSha": "770b8b1f9a037e37f4710f67497effe63e814a04004ba5773864bc2d588ba42c",
+      "pointer": "/data/arrears/levies/9/levyId",
+      "kind": "value",
+      "left": "6b0ead4e0654e749a84c8931",
+      "right": "cbb1ekflr4qmkdtl13qgs6kcl"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/10/levyId",
+      "contentSha": "897575d07e728b9e6f69009e47ef064f70a3ed906f697bbcf0f1c96db389fa07",
+      "pointer": "/data/arrears/levies/10/levyId",
+      "kind": "value",
+      "left": "6b0ead4e0654e749a84c8935",
+      "right": "cvw3v8324ywi9c501xb0vm3pe"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/11/levyId",
+      "contentSha": "88d0cc5c58d5558ba581827aeae5b788872e9f729018f8904289272126c21998",
+      "pointer": "/data/arrears/levies/11/levyId",
+      "kind": "value",
+      "left": "6b0ead4e0654e749a84c8939",
+      "right": "c8ejat1rdxm49u5ryo00o4inm"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/12/levyId",
+      "contentSha": "246a723d58510d9fdaa754f8fd6801fc0e8adf72cdd94fe7a143820ab4fee3e6",
+      "pointer": "/data/arrears/levies/12/levyId",
+      "kind": "value",
+      "left": "6b0ead4f0654e749a84c893d",
+      "right": "cmrnta48uyc75zqpuut1hz58j"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/13/levyId",
+      "contentSha": "0d95e9dfb8cd31a402113293be000b97f613c86bfcff7b6b3a0e74960628319b",
+      "pointer": "/data/arrears/levies/13/levyId",
+      "kind": "value",
+      "left": "6b0ead4f0654e749a84c8941",
+      "right": "ce8749tnvx7i1pzuwhr4f4kaj"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/association/id",
+      "contentSha": "72b4e047def62c12fa434425adcf03516b5292251fd91a5e784745ab16d1692d",
+      "pointer": "/data/association/id",
+      "kind": "value",
+      "left": "6b0ead497e6eec05b0efcc68",
+      "right": "cb7aemrsy9s5ynivwb0g85bia"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/0/levyId",
+      "contentSha": "d7a66f8052bcf4216bb92d8ae8c0fe66caca76ea42169077a3890b92d995d72d",
+      "pointer": "/data/lines/0/levyId",
+      "kind": "value",
+      "left": "6b0ead4c0654e749a84c88f4",
+      "right": "cer7182un2vbiebdj1uf099pb"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/1/levyId",
+      "contentSha": "04a6c7a13cafdf053647468da9eafb63a8324579cfad0bb9a4a79bcec3d6d2f1",
+      "pointer": "/data/lines/1/levyId",
+      "kind": "value",
+      "left": "6b0ead4d0654e749a84c88f8",
+      "right": "c6btekmi306jqos2p63d5wgmz"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/2/levyId",
+      "contentSha": "acb0bbc2aa1c267f5d253636e278f94f1516e746b2e5fb6e7f015e93fab2ea39",
+      "pointer": "/data/lines/2/levyId",
+      "kind": "value",
+      "left": "6b0ead4d0654e749a84c88fc",
+      "right": "cehn1h229edq38rplrfqwuqhu"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/3/levyId",
+      "contentSha": "f408333683d96f0c105865658c3c13816bba7e8afdc26444b3f015a8a8045a75",
+      "pointer": "/data/lines/3/levyId",
+      "kind": "value",
+      "left": "6b0ead4d0654e749a84c8900",
+      "right": "czng44rpe7cxbsc89nm3xef4k"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/4/levyId",
+      "contentSha": "cd659746704c274d7ea30aa754e89a21be56e6736e7b1553a575ea7b47be802e",
+      "pointer": "/data/lines/4/levyId",
+      "kind": "value",
+      "left": "6b0ead4d0654e749a84c8904",
+      "right": "cfcjodtrmauitktt26josyv63"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/5/levyId",
+      "contentSha": "bb864daa6d97fd21a6fd9133ea6ca4dd36ddf4cd2c7cb8e31f28b83d273e94a7",
+      "pointer": "/data/lines/5/levyId",
+      "kind": "value",
+      "left": "6b0ead4d0654e749a84c8908",
+      "right": "ccib7xizm99065k27z2qdfwrw"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/6/levyId",
+      "contentSha": "16306fb750849aee1e4565c6df05af35a8e5e858427e784df856fec0f8122221",
+      "pointer": "/data/lines/6/levyId",
+      "kind": "value",
+      "left": "6b0ead4e0654e749a84c8925",
+      "right": "c08nh125naq1xx1o4uptbbmg1"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/7/levyId",
+      "contentSha": "fde551d18a2751a4c5c73c6c0c9f86202098e5aaafe1c3a8f3768db8ccfeb731",
+      "pointer": "/data/lines/7/levyId",
+      "kind": "value",
+      "left": "6b0ead4e0654e749a84c8929",
+      "right": "cmc515tbnspw5ctnxszq70s9d"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/8/levyId",
+      "contentSha": "fc4c077cb364917ac28c8f6fd692f02e18a8c98df83a6ea78958a6d6a5cc9ec7",
+      "pointer": "/data/lines/8/levyId",
+      "kind": "value",
+      "left": "6b0ead4e0654e749a84c892d",
+      "right": "c75djriuonoqspiecz4fm3j0w"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/9/levyId",
+      "contentSha": "770b8b1f9a037e37f4710f67497effe63e814a04004ba5773864bc2d588ba42c",
+      "pointer": "/data/lines/9/levyId",
+      "kind": "value",
+      "left": "6b0ead4e0654e749a84c8931",
+      "right": "cbb1ekflr4qmkdtl13qgs6kcl"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/10/levyId",
+      "contentSha": "897575d07e728b9e6f69009e47ef064f70a3ed906f697bbcf0f1c96db389fa07",
+      "pointer": "/data/lines/10/levyId",
+      "kind": "value",
+      "left": "6b0ead4e0654e749a84c8935",
+      "right": "cvw3v8324ywi9c501xb0vm3pe"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/11/levyId",
+      "contentSha": "88d0cc5c58d5558ba581827aeae5b788872e9f729018f8904289272126c21998",
+      "pointer": "/data/lines/11/levyId",
+      "kind": "value",
+      "left": "6b0ead4e0654e749a84c8939",
+      "right": "c8ejat1rdxm49u5ryo00o4inm"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/12/levyId",
+      "contentSha": "246a723d58510d9fdaa754f8fd6801fc0e8adf72cdd94fe7a143820ab4fee3e6",
+      "pointer": "/data/lines/12/levyId",
+      "kind": "value",
+      "left": "6b0ead4f0654e749a84c893d",
+      "right": "cmrnta48uyc75zqpuut1hz58j"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/13/levyId",
+      "contentSha": "0d95e9dfb8cd31a402113293be000b97f613c86bfcff7b6b3a0e74960628319b",
+      "pointer": "/data/lines/13/levyId",
+      "kind": "value",
+      "left": "6b0ead4f0654e749a84c8941",
+      "right": "ce8749tnvx7i1pzuwhr4f4kaj"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/owner/personId",
+      "contentSha": "16e4a41b1c2f1c3a174d44362e3a81f9a26c9b8b0dafc41a39f042a89bc71e31",
+      "pointer": "/data/owner/personId",
+      "kind": "value",
+      "left": "6afd5939cb73743928a01efc",
+      "right": "c6s269f5ejx1y8e300m7q91c1"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId | Bakara Plaza Owners Association, as of now | /data/history/quotaSchedules/0/quotas/(order)",
+      "contentSha": "ccc9c4503d7c0a052fa7228a0a679671299161779383dd19860264e5bf80bb8e",
+      "pointer": "/data/history/quotaSchedules/0/quotas/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6afd5938cb73743928a01e93",
+        "6afd5938cb73743928a01e9a",
+        "6afd5938cb73743928a01ea0",
+        "6afd5938cb73743928a01ea2",
+        "6afd5938cb73743928a01ea4",
+        "6afd5938cb73743928a01eab",
+        "6afd5938cb73743928a01eb1",
+        "6afd5938cb73743928a01eb7",
+        "6afd5938cb73743928a01ebd",
+        "6afd5938cb73743928a01ec4",
+        "6afd5938cb73743928a01eca",
+        "6afd5938cb73743928a01ed0"
+      ],
+      "right": [
+        "6afd5938cb73743928a01eca",
+        "6afd5938cb73743928a01e9a",
+        "6afd5938cb73743928a01ed0",
+        "6afd5938cb73743928a01ebd",
+        "6afd5938cb73743928a01ec4",
+        "6afd5938cb73743928a01ea2",
+        "6afd5938cb73743928a01e93",
+        "6afd5938cb73743928a01eb1",
+        "6afd5938cb73743928a01ea4",
+        "6afd5938cb73743928a01ea0",
+        "6afd5938cb73743928a01eab",
+        "6afd5938cb73743928a01eb7"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId | Bakara Plaza Owners Association, as of now | /data/history/units/(order)",
+      "contentSha": "068b6320af739bc2283e1c4f753305a2b15179850b8b8d4a2cfba6b63f0f5140",
+      "pointer": "/data/history/units/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6afd5938cb73743928a01ea4",
+        "6afd5938cb73743928a01eab",
+        "6afd5938cb73743928a01eb1",
+        "6afd5938cb73743928a01eb7",
+        "6afd5938cb73743928a01ebd",
+        "6afd5938cb73743928a01ec4",
+        "6afd5938cb73743928a01eca",
+        "6afd5938cb73743928a01ed0",
+        "6afd5938cb73743928a01e93",
+        "6afd5938cb73743928a01e9a",
+        "6afd5938cb73743928a01ea0",
+        "6afd5938cb73743928a01ea2"
+      ],
+      "right": [
+        "6afd5938cb73743928a01ea2",
+        "6afd5938cb73743928a01eb1",
+        "6afd5938cb73743928a01eab",
+        "6afd5938cb73743928a01ea4",
+        "6afd5938cb73743928a01eb7",
+        "6afd5938cb73743928a01ea0",
+        "6afd5938cb73743928a01e93",
+        "6afd5938cb73743928a01ec4",
+        "6afd5938cb73743928a01e9a",
+        "6afd5938cb73743928a01ebd",
+        "6afd5938cb73743928a01eca",
+        "6afd5938cb73743928a01ed0"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId | Bakara Plaza Owners Association, as of 2026-09-15 | /data/history/quotaSchedules/0/quotas/(order)",
+      "contentSha": "ccc9c4503d7c0a052fa7228a0a679671299161779383dd19860264e5bf80bb8e",
+      "pointer": "/data/history/quotaSchedules/0/quotas/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6afd5938cb73743928a01e93",
+        "6afd5938cb73743928a01e9a",
+        "6afd5938cb73743928a01ea0",
+        "6afd5938cb73743928a01ea2",
+        "6afd5938cb73743928a01ea4",
+        "6afd5938cb73743928a01eab",
+        "6afd5938cb73743928a01eb1",
+        "6afd5938cb73743928a01eb7",
+        "6afd5938cb73743928a01ebd",
+        "6afd5938cb73743928a01ec4",
+        "6afd5938cb73743928a01eca",
+        "6afd5938cb73743928a01ed0"
+      ],
+      "right": [
+        "6afd5938cb73743928a01eca",
+        "6afd5938cb73743928a01e9a",
+        "6afd5938cb73743928a01ed0",
+        "6afd5938cb73743928a01ebd",
+        "6afd5938cb73743928a01ec4",
+        "6afd5938cb73743928a01ea2",
+        "6afd5938cb73743928a01e93",
+        "6afd5938cb73743928a01eb1",
+        "6afd5938cb73743928a01ea4",
+        "6afd5938cb73743928a01ea0",
+        "6afd5938cb73743928a01eab",
+        "6afd5938cb73743928a01eb7"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId | Bakara Plaza Owners Association, as of 2026-09-15 | /data/history/units/(order)",
+      "contentSha": "068b6320af739bc2283e1c4f753305a2b15179850b8b8d4a2cfba6b63f0f5140",
+      "pointer": "/data/history/units/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6afd5938cb73743928a01ea4",
+        "6afd5938cb73743928a01eab",
+        "6afd5938cb73743928a01eb1",
+        "6afd5938cb73743928a01eb7",
+        "6afd5938cb73743928a01ebd",
+        "6afd5938cb73743928a01ec4",
+        "6afd5938cb73743928a01eca",
+        "6afd5938cb73743928a01ed0",
+        "6afd5938cb73743928a01e93",
+        "6afd5938cb73743928a01e9a",
+        "6afd5938cb73743928a01ea0",
+        "6afd5938cb73743928a01ea2"
+      ],
+      "right": [
+        "6afd5938cb73743928a01ea2",
+        "6afd5938cb73743928a01eb1",
+        "6afd5938cb73743928a01eab",
+        "6afd5938cb73743928a01ea4",
+        "6afd5938cb73743928a01eb7",
+        "6afd5938cb73743928a01ea0",
+        "6afd5938cb73743928a01e93",
+        "6afd5938cb73743928a01ec4",
+        "6afd5938cb73743928a01e9a",
+        "6afd5938cb73743928a01ebd",
+        "6afd5938cb73743928a01eca",
+        "6afd5938cb73743928a01ed0"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/period-owners | Bakara Plaza Owners Association: owners Sep-Oct 2026 | /data/(order)",
+      "contentSha": "ccc9c4503d7c0a052fa7228a0a679671299161779383dd19860264e5bf80bb8e",
+      "pointer": "/data/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6afd5938cb73743928a01e93",
+        "6afd5938cb73743928a01e9a",
+        "6afd5938cb73743928a01ea0",
+        "6afd5938cb73743928a01ea2",
+        "6afd5938cb73743928a01ea4",
+        "6afd5938cb73743928a01eab",
+        "6afd5938cb73743928a01eb1",
+        "6afd5938cb73743928a01eb7",
+        "6afd5938cb73743928a01ebd",
+        "6afd5938cb73743928a01ec4",
+        "6afd5938cb73743928a01eca",
+        "6afd5938cb73743928a01ed0"
+      ],
+      "right": [
+        "6afd5938cb73743928a01eca",
+        "6afd5938cb73743928a01e9a",
+        "6afd5938cb73743928a01ed0",
+        "6afd5938cb73743928a01ebd",
+        "6afd5938cb73743928a01ec4",
+        "6afd5938cb73743928a01ea2",
+        "6afd5938cb73743928a01e93",
+        "6afd5938cb73743928a01eb1",
+        "6afd5938cb73743928a01ea4",
+        "6afd5938cb73743928a01ea0",
+        "6afd5938cb73743928a01eab",
+        "6afd5938cb73743928a01eb7"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/period-owners | Bakara Plaza Owners Association: owners Nov 2026 | /data/(order)",
+      "contentSha": "ccc9c4503d7c0a052fa7228a0a679671299161779383dd19860264e5bf80bb8e",
+      "pointer": "/data/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6afd5938cb73743928a01e93",
+        "6afd5938cb73743928a01e9a",
+        "6afd5938cb73743928a01ea0",
+        "6afd5938cb73743928a01ea2",
+        "6afd5938cb73743928a01ea4",
+        "6afd5938cb73743928a01eab",
+        "6afd5938cb73743928a01eb1",
+        "6afd5938cb73743928a01eb7",
+        "6afd5938cb73743928a01ebd",
+        "6afd5938cb73743928a01ec4",
+        "6afd5938cb73743928a01eca",
+        "6afd5938cb73743928a01ed0"
+      ],
+      "right": [
+        "6afd5938cb73743928a01eca",
+        "6afd5938cb73743928a01e9a",
+        "6afd5938cb73743928a01ed0",
+        "6afd5938cb73743928a01ebd",
+        "6afd5938cb73743928a01ec4",
+        "6afd5938cb73743928a01ea2",
+        "6afd5938cb73743928a01e93",
+        "6afd5938cb73743928a01eb1",
+        "6afd5938cb73743928a01ea4",
+        "6afd5938cb73743928a01ea0",
+        "6afd5938cb73743928a01eab",
+        "6afd5938cb73743928a01eb7"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/arrears | Bakara Plaza Owners Association: arrears as of now | /data/rows/(order)",
+      "contentSha": "4a71fcfb0bf8d70ca37f11be2a7d722ea439e11808b145795c805ef2793a7890",
+      "pointer": "/data/rows/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6afd5938cb73743928a01ea6",
+        "6afd5938cb73743928a01ebf",
+        "6afd5938cb73743928a01e95"
+      ],
+      "right": [
+        "6afd5938cb73743928a01ebf",
+        "6afd5938cb73743928a01ea6",
+        "6afd5938cb73743928a01e95"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/arrears | Bakara Plaza Owners Association: arrears as of 2026-10-01 | /data/rows/(order)",
+      "contentSha": "4a71fcfb0bf8d70ca37f11be2a7d722ea439e11808b145795c805ef2793a7890",
+      "pointer": "/data/rows/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6afd5938cb73743928a01ea6",
+        "6afd5938cb73743928a01ebf",
+        "6afd5938cb73743928a01e95"
+      ],
+      "right": [
+        "6afd5938cb73743928a01ebf",
+        "6afd5938cb73743928a01ea6",
+        "6afd5938cb73743928a01e95"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/association/id",
+      "contentSha": "02c113ece2c64f269be1f9234e6a765233788b9e78da876cf7a884c16489e2c7",
+      "pointer": "/data/association/id",
+      "kind": "value",
+      "left": "6b0ead4a7e6eec05b0efcc69",
+      "right": "c0uoqsqjhk81qq8w9ohdz5tqc"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/runId",
+      "contentSha": "17a982f2fb4d4f2d33ee016a4f65bf1ee140bf1e7ca57f205df27fcbfb3a57d8",
+      "pointer": "/data/runs/0/runId",
+      "kind": "value",
+      "left": "6b0ead4f0654e749a84c8946",
+      "right": "cn8wsezebkfjb70codbc3tdd5"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/0/excludedById",
+      "contentSha": "23efa50502b579aba5b5863ade70e602cefa80b5dd9d29e1aff9270316b35d92",
+      "pointer": "/data/runs/0/shortfalls/0/excludedById",
+      "kind": "value",
+      "left": "6afd5935cb73743928a01de5",
+      "right": "c0aba1qjz9of9g7wh1uz3qvlo"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/0/runId",
+      "contentSha": "17a982f2fb4d4f2d33ee016a4f65bf1ee140bf1e7ca57f205df27fcbfb3a57d8",
+      "pointer": "/data/runs/0/shortfalls/0/runId",
+      "kind": "value",
+      "left": "6b0ead4f0654e749a84c8946",
+      "right": "cn8wsezebkfjb70codbc3tdd5"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/0/unitId",
+      "contentSha": "ae2f0b415e06be6a82486421605715f1e129de1978a7912cd607865803a0ce4e",
+      "pointer": "/data/runs/0/shortfalls/0/unitId",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01ea0",
+      "right": "cq6b1dxjrkttewvlevi5g2jo4"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/1/excludedById",
+      "contentSha": "23efa50502b579aba5b5863ade70e602cefa80b5dd9d29e1aff9270316b35d92",
+      "pointer": "/data/runs/0/shortfalls/1/excludedById",
+      "kind": "value",
+      "left": "6afd5935cb73743928a01de5",
+      "right": "c0aba1qjz9of9g7wh1uz3qvlo"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/1/runId",
+      "contentSha": "17a982f2fb4d4f2d33ee016a4f65bf1ee140bf1e7ca57f205df27fcbfb3a57d8",
+      "pointer": "/data/runs/0/shortfalls/1/runId",
+      "kind": "value",
+      "left": "6b0ead4f0654e749a84c8946",
+      "right": "cn8wsezebkfjb70codbc3tdd5"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/1/unitId",
+      "contentSha": "ea53448a31f565845ffa6755a0cf6dbdfd2340ad3a4a6d6188b6f81e6560bb36",
+      "pointer": "/data/runs/0/shortfalls/1/unitId",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01ea2",
+      "right": "cg140zsiey528qbthm7va3hdb"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/0/excludedById",
+      "contentSha": "23efa50502b579aba5b5863ade70e602cefa80b5dd9d29e1aff9270316b35d92",
+      "pointer": "/data/shortfall/lines/0/excludedById",
+      "kind": "value",
+      "left": "6afd5935cb73743928a01de5",
+      "right": "c0aba1qjz9of9g7wh1uz3qvlo"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/0/runId",
+      "contentSha": "17a982f2fb4d4f2d33ee016a4f65bf1ee140bf1e7ca57f205df27fcbfb3a57d8",
+      "pointer": "/data/shortfall/lines/0/runId",
+      "kind": "value",
+      "left": "6b0ead4f0654e749a84c8946",
+      "right": "cn8wsezebkfjb70codbc3tdd5"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/0/unitId",
+      "contentSha": "ae2f0b415e06be6a82486421605715f1e129de1978a7912cd607865803a0ce4e",
+      "pointer": "/data/shortfall/lines/0/unitId",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01ea0",
+      "right": "cq6b1dxjrkttewvlevi5g2jo4"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/1/excludedById",
+      "contentSha": "23efa50502b579aba5b5863ade70e602cefa80b5dd9d29e1aff9270316b35d92",
+      "pointer": "/data/shortfall/lines/1/excludedById",
+      "kind": "value",
+      "left": "6afd5935cb73743928a01de5",
+      "right": "c0aba1qjz9of9g7wh1uz3qvlo"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/1/runId",
+      "contentSha": "17a982f2fb4d4f2d33ee016a4f65bf1ee140bf1e7ca57f205df27fcbfb3a57d8",
+      "pointer": "/data/shortfall/lines/1/runId",
+      "kind": "value",
+      "left": "6b0ead4f0654e749a84c8946",
+      "right": "cn8wsezebkfjb70codbc3tdd5"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/1/unitId",
+      "contentSha": "ea53448a31f565845ffa6755a0cf6dbdfd2340ad3a4a6d6188b6f81e6560bb36",
+      "pointer": "/data/shortfall/lines/1/unitId",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01ea2",
+      "right": "cg140zsiey528qbthm7va3hdb"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/association/id",
+      "contentSha": "02c113ece2c64f269be1f9234e6a765233788b9e78da876cf7a884c16489e2c7",
+      "pointer": "/data/association/id",
+      "kind": "value",
+      "left": "6b0ead4a7e6eec05b0efcc69",
+      "right": "c0uoqsqjhk81qq8w9ohdz5tqc"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/runId",
+      "contentSha": "17a982f2fb4d4f2d33ee016a4f65bf1ee140bf1e7ca57f205df27fcbfb3a57d8",
+      "pointer": "/data/runs/0/runId",
+      "kind": "value",
+      "left": "6b0ead4f0654e749a84c8946",
+      "right": "cn8wsezebkfjb70codbc3tdd5"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/0/excludedById",
+      "contentSha": "23efa50502b579aba5b5863ade70e602cefa80b5dd9d29e1aff9270316b35d92",
+      "pointer": "/data/runs/0/shortfalls/0/excludedById",
+      "kind": "value",
+      "left": "6afd5935cb73743928a01de5",
+      "right": "c0aba1qjz9of9g7wh1uz3qvlo"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/0/runId",
+      "contentSha": "17a982f2fb4d4f2d33ee016a4f65bf1ee140bf1e7ca57f205df27fcbfb3a57d8",
+      "pointer": "/data/runs/0/shortfalls/0/runId",
+      "kind": "value",
+      "left": "6b0ead4f0654e749a84c8946",
+      "right": "cn8wsezebkfjb70codbc3tdd5"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/0/unitId",
+      "contentSha": "ae2f0b415e06be6a82486421605715f1e129de1978a7912cd607865803a0ce4e",
+      "pointer": "/data/runs/0/shortfalls/0/unitId",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01ea0",
+      "right": "cq6b1dxjrkttewvlevi5g2jo4"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/1/excludedById",
+      "contentSha": "23efa50502b579aba5b5863ade70e602cefa80b5dd9d29e1aff9270316b35d92",
+      "pointer": "/data/runs/0/shortfalls/1/excludedById",
+      "kind": "value",
+      "left": "6afd5935cb73743928a01de5",
+      "right": "c0aba1qjz9of9g7wh1uz3qvlo"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/1/runId",
+      "contentSha": "17a982f2fb4d4f2d33ee016a4f65bf1ee140bf1e7ca57f205df27fcbfb3a57d8",
+      "pointer": "/data/runs/0/shortfalls/1/runId",
+      "kind": "value",
+      "left": "6b0ead4f0654e749a84c8946",
+      "right": "cn8wsezebkfjb70codbc3tdd5"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/1/unitId",
+      "contentSha": "ea53448a31f565845ffa6755a0cf6dbdfd2340ad3a4a6d6188b6f81e6560bb36",
+      "pointer": "/data/runs/0/shortfalls/1/unitId",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01ea2",
+      "right": "cg140zsiey528qbthm7va3hdb"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/shortfall/lines/0/excludedById",
+      "contentSha": "23efa50502b579aba5b5863ade70e602cefa80b5dd9d29e1aff9270316b35d92",
+      "pointer": "/data/shortfall/lines/0/excludedById",
+      "kind": "value",
+      "left": "6afd5935cb73743928a01de5",
+      "right": "c0aba1qjz9of9g7wh1uz3qvlo"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/shortfall/lines/0/runId",
+      "contentSha": "17a982f2fb4d4f2d33ee016a4f65bf1ee140bf1e7ca57f205df27fcbfb3a57d8",
+      "pointer": "/data/shortfall/lines/0/runId",
+      "kind": "value",
+      "left": "6b0ead4f0654e749a84c8946",
+      "right": "cn8wsezebkfjb70codbc3tdd5"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/shortfall/lines/0/unitId",
+      "contentSha": "ae2f0b415e06be6a82486421605715f1e129de1978a7912cd607865803a0ce4e",
+      "pointer": "/data/shortfall/lines/0/unitId",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01ea0",
+      "right": "cq6b1dxjrkttewvlevi5g2jo4"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/shortfall/lines/1/excludedById",
+      "contentSha": "23efa50502b579aba5b5863ade70e602cefa80b5dd9d29e1aff9270316b35d92",
+      "pointer": "/data/shortfall/lines/1/excludedById",
+      "kind": "value",
+      "left": "6afd5935cb73743928a01de5",
+      "right": "c0aba1qjz9of9g7wh1uz3qvlo"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/shortfall/lines/1/runId",
+      "contentSha": "17a982f2fb4d4f2d33ee016a4f65bf1ee140bf1e7ca57f205df27fcbfb3a57d8",
+      "pointer": "/data/shortfall/lines/1/runId",
+      "kind": "value",
+      "left": "6b0ead4f0654e749a84c8946",
+      "right": "cn8wsezebkfjb70codbc3tdd5"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/shortfall/lines/1/unitId",
+      "contentSha": "ea53448a31f565845ffa6755a0cf6dbdfd2340ad3a4a6d6188b6f81e6560bb36",
+      "pointer": "/data/shortfall/lines/1/unitId",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01ea2",
+      "right": "cg140zsiey528qbthm7va3hdb"
+    },
+    {
+      "key": "GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions | Bakara Plaza Owners Association: levy exclusions | /data/(order)",
+      "contentSha": "4bba30985dc2393220031a1e8a009a0dd9a9b369ec57ce2f596afdf759581b1e",
+      "pointer": "/data/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6b0ead4b0654e749a84c88d7",
+        "6b0ead4f0654e749a84c8945"
+      ],
+      "right": [
+        "6b0ead4f0654e749a84c8945",
+        "6b0ead4b0654e749a84c88d7"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions | Bakara Plaza Owners Association: levy exclusions of 2026-09-01 | /data/(order)",
+      "contentSha": "4bba30985dc2393220031a1e8a009a0dd9a9b369ec57ce2f596afdf759581b1e",
+      "pointer": "/data/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6b0ead4b0654e749a84c88d7",
+        "6b0ead4f0654e749a84c8945"
+      ],
+      "right": [
+        "6b0ead4f0654e749a84c8945",
+        "6b0ead4b0654e749a84c88d7"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /data/arrears/levies/0/levyId",
+      "contentSha": "a0437fcc3020d035194dad18f169498ca6199c418406ad4e860de8ae81caab02",
+      "pointer": "/data/arrears/levies/0/levyId",
+      "kind": "value",
+      "left": "6b0ead500654e749a84c896b",
+      "right": "cw6pvzuai0poavikd5v1jxf12"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /data/arrears/levies/1/levyId",
+      "contentSha": "d59c707f04e661933fe901afe269de16c1df263734236db333ed5a91890c475f",
+      "pointer": "/data/arrears/levies/1/levyId",
+      "kind": "value",
+      "left": "6b0ead500654e749a84c896f",
+      "right": "cj85c5jcv9b2bjlahauy66h6s"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /data/association/id",
+      "contentSha": "02c113ece2c64f269be1f9234e6a765233788b9e78da876cf7a884c16489e2c7",
+      "pointer": "/data/association/id",
+      "kind": "value",
+      "left": "6b0ead4a7e6eec05b0efcc69",
+      "right": "c0uoqsqjhk81qq8w9ohdz5tqc"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /data/lines/0/levyId",
+      "contentSha": "a0437fcc3020d035194dad18f169498ca6199c418406ad4e860de8ae81caab02",
+      "pointer": "/data/lines/0/levyId",
+      "kind": "value",
+      "left": "6b0ead500654e749a84c896b",
+      "right": "cw6pvzuai0poavikd5v1jxf12"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /data/lines/1/levyId",
+      "contentSha": "d59c707f04e661933fe901afe269de16c1df263734236db333ed5a91890c475f",
+      "pointer": "/data/lines/1/levyId",
+      "kind": "value",
+      "left": "6b0ead500654e749a84c896f",
+      "right": "cj85c5jcv9b2bjlahauy66h6s"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /data/owner/personId",
+      "contentSha": "e79078a7b805316f587e23f5b86fa06c40378714b279e7273f5807ef5d1137f5",
+      "pointer": "/data/owner/personId",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01e95",
+      "right": "c9kq44zt3vho98edf35qpc6fm"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/arrears/levies/0/levyId",
+      "contentSha": "78c9a160f217c80bbeff8976e3ef28832f9b173562fe0e48ce64076bad2b34f2",
+      "pointer": "/data/arrears/levies/0/levyId",
+      "kind": "value",
+      "left": "6b0ead4f0654e749a84c894b",
+      "right": "c4kgm5f6hkbyy47tjqp3fcbjj"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/arrears/levies/1/levyId",
+      "contentSha": "2e2ed097393a52f9f697b7f08e261ca3a2af310bf45881da3de30dbdfcaf98f7",
+      "pointer": "/data/arrears/levies/1/levyId",
+      "kind": "value",
+      "left": "6b0ead4f0654e749a84c894f",
+      "right": "cx4k0ryuskxno8drcorwfewoj"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/arrears/levies/2/levyId",
+      "contentSha": "f575340c008d1a93cb8d842e7d0ee0bdad67c4e6c0fa3f211e77654c6b19dd83",
+      "pointer": "/data/arrears/levies/2/levyId",
+      "kind": "value",
+      "left": "6b0ead4f0654e749a84c8953",
+      "right": "cjpqmgn8eo0vpts2smgmagj2v"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/arrears/levies/3/levyId",
+      "contentSha": "6face8fca9d1d3de8791174dc2690a0a4169e61bbde1095e7813a9ab0cae6e26",
+      "pointer": "/data/arrears/levies/3/levyId",
+      "kind": "value",
+      "left": "6b0ead4f0654e749a84c8957",
+      "right": "c8dmifmhizu3roi20w4c7hnl2"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/association/id",
+      "contentSha": "02c113ece2c64f269be1f9234e6a765233788b9e78da876cf7a884c16489e2c7",
+      "pointer": "/data/association/id",
+      "kind": "value",
+      "left": "6b0ead4a7e6eec05b0efcc69",
+      "right": "c0uoqsqjhk81qq8w9ohdz5tqc"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/lines/0/levyId",
+      "contentSha": "78c9a160f217c80bbeff8976e3ef28832f9b173562fe0e48ce64076bad2b34f2",
+      "pointer": "/data/lines/0/levyId",
+      "kind": "value",
+      "left": "6b0ead4f0654e749a84c894b",
+      "right": "c4kgm5f6hkbyy47tjqp3fcbjj"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/lines/1/levyId",
+      "contentSha": "2e2ed097393a52f9f697b7f08e261ca3a2af310bf45881da3de30dbdfcaf98f7",
+      "pointer": "/data/lines/1/levyId",
+      "kind": "value",
+      "left": "6b0ead4f0654e749a84c894f",
+      "right": "cx4k0ryuskxno8drcorwfewoj"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/lines/2/levyId",
+      "contentSha": "f575340c008d1a93cb8d842e7d0ee0bdad67c4e6c0fa3f211e77654c6b19dd83",
+      "pointer": "/data/lines/2/levyId",
+      "kind": "value",
+      "left": "6b0ead4f0654e749a84c8953",
+      "right": "cjpqmgn8eo0vpts2smgmagj2v"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/lines/3/levyId",
+      "contentSha": "6face8fca9d1d3de8791174dc2690a0a4169e61bbde1095e7813a9ab0cae6e26",
+      "pointer": "/data/lines/3/levyId",
+      "kind": "value",
+      "left": "6b0ead4f0654e749a84c8957",
+      "right": "c8dmifmhizu3roi20w4c7hnl2"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/owner/personId",
+      "contentSha": "33ccce6fb4fa71c2392b68f019fa9987fe9e92eeb19443a6b663cf95a026f1bb",
+      "pointer": "/data/owner/personId",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01ea6",
+      "right": "crz9o9xo5hls13zoii7anh1di"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/arrears/levies/0/levyId",
+      "contentSha": "949dad0b7077dd725f03337cf43dcaa6c42b7e8f1f94aeefa5f5535899045a2f",
+      "pointer": "/data/arrears/levies/0/levyId",
+      "kind": "value",
+      "left": "6b0ead500654e749a84c895b",
+      "right": "cbepgsdqrzo3h5bf9ypeuhr47"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/arrears/levies/1/levyId",
+      "contentSha": "61df7a5bb2a1728dfe80843eb66ba7e28dca4be956d818cc22672b8e024af5e1",
+      "pointer": "/data/arrears/levies/1/levyId",
+      "kind": "value",
+      "left": "6b0ead500654e749a84c895f",
+      "right": "cobvp7cix3ov3lp6y4hbgir22"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/arrears/levies/2/levyId",
+      "contentSha": "2e8c938913c76785ab0ccb6d02f2e65f4b0467fb0667a3a1bba251e8b9a5f6c5",
+      "pointer": "/data/arrears/levies/2/levyId",
+      "kind": "value",
+      "left": "6b0ead500654e749a84c8963",
+      "right": "cmtk6lpdanqegk8v2iq9dvfod"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/arrears/levies/3/levyId",
+      "contentSha": "4d259b32a59dc9596778f7712547d39a9368e204913082dc50ed7558bf8598a6",
+      "pointer": "/data/arrears/levies/3/levyId",
+      "kind": "value",
+      "left": "6b0ead500654e749a84c8967",
+      "right": "cb5deunohyvgnhmu1erl450uq"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/association/id",
+      "contentSha": "02c113ece2c64f269be1f9234e6a765233788b9e78da876cf7a884c16489e2c7",
+      "pointer": "/data/association/id",
+      "kind": "value",
+      "left": "6b0ead4a7e6eec05b0efcc69",
+      "right": "c0uoqsqjhk81qq8w9ohdz5tqc"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/lines/0/levyId",
+      "contentSha": "949dad0b7077dd725f03337cf43dcaa6c42b7e8f1f94aeefa5f5535899045a2f",
+      "pointer": "/data/lines/0/levyId",
+      "kind": "value",
+      "left": "6b0ead500654e749a84c895b",
+      "right": "cbepgsdqrzo3h5bf9ypeuhr47"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/lines/1/levyId",
+      "contentSha": "61df7a5bb2a1728dfe80843eb66ba7e28dca4be956d818cc22672b8e024af5e1",
+      "pointer": "/data/lines/1/levyId",
+      "kind": "value",
+      "left": "6b0ead500654e749a84c895f",
+      "right": "cobvp7cix3ov3lp6y4hbgir22"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/lines/2/levyId",
+      "contentSha": "2e8c938913c76785ab0ccb6d02f2e65f4b0467fb0667a3a1bba251e8b9a5f6c5",
+      "pointer": "/data/lines/2/levyId",
+      "kind": "value",
+      "left": "6b0ead500654e749a84c8963",
+      "right": "cmtk6lpdanqegk8v2iq9dvfod"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/lines/3/levyId",
+      "contentSha": "4d259b32a59dc9596778f7712547d39a9368e204913082dc50ed7558bf8598a6",
+      "pointer": "/data/lines/3/levyId",
+      "kind": "value",
+      "left": "6b0ead500654e749a84c8967",
+      "right": "cb5deunohyvgnhmu1erl450uq"
+    },
+    {
+      "key": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/owner/personId",
+      "contentSha": "9795f923564f22eddae4138b0af78a870c0329ff227cf20fab26cecb0404a6ab",
+      "pointer": "/data/owner/personId",
+      "kind": "value",
+      "left": "6afd5938cb73743928a01ebf",
+      "right": "ccine2idvb9zdef055ldp4ik3"
+    }
+  ],
+  "judgement": {
+    "unexpected": [
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /data/arrears/levies/0/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /data/arrears/levies/1/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /data/association/id",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /data/lines/0/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /data/lines/1/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95 | /data/owner/personId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/arrears/levies/0/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/arrears/levies/1/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/arrears/levies/2/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/arrears/levies/3/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/association/id",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/lines/0/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/lines/1/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/lines/2/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/lines/3/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6 | /data/owner/personId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/arrears/levies/0/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/arrears/levies/1/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/arrears/levies/2/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/arrears/levies/3/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/association/id",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/lines/0/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/lines/1/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/lines/2/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/lines/3/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf | /data/owner/personId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/0/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/1/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/2/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/3/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/4/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/5/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/6/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/arrears/levies/7/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/association/id",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/0/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/1/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/2/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/3/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/4/allocations/0/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/4/paymentId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/5/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/6/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/7/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/lines/8/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33 | /data/owner/personId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/arrears/levies/0/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/arrears/levies/1/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/arrears/levies/2/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/association/id",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/0/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/1/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/2/allocations/0/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/2/paymentId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/3/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/4/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/5/allocations/0/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/lines/5/paymentId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c | /data/owner/personId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/0/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/1/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/10/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/11/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/12/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/13/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/2/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/3/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/4/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/5/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/6/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/7/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/8/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/arrears/levies/9/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/association/id",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/0/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/1/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/10/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/11/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/12/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/13/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/2/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/3/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/4/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/5/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/6/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/7/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/8/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/lines/9/levyId",
+      "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc | /data/owner/personId",
+      "GET /api/v1/admin/associations/:associationId/reconciliations | Waberi Heights Owners Association: reconciliations | /data/0/associationId",
+      "GET /api/v1/admin/associations/:associationId/reconciliations | Waberi Heights Owners Association: reconciliations | /data/0/bookRef",
+      "GET /api/v1/admin/associations/:associationId/reconciliations | Waberi Heights Owners Association: reconciliations | /data/0/companyId",
+      "GET /api/v1/admin/associations/:associationId/reconciliations | Waberi Heights Owners Association: reconciliations | /data/0/id",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/association/id",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/runId",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/0/excludedById",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/0/runId",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/0/unitId",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/1/excludedById",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/1/runId",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/1/unitId",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/0/excludedById",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/0/runId",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/0/unitId",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/1/excludedById",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/1/runId",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/1/unitId",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/association/id",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/runId",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/0/excludedById",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/0/runId",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/0/unitId",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/1/excludedById",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/1/runId",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/1/unitId",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/shortfall/lines/0/excludedById",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/shortfall/lines/0/runId",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/shortfall/lines/0/unitId",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/shortfall/lines/1/excludedById",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/shortfall/lines/1/runId",
+      "GET /api/v1/admin/associations/:associationId/statement | Bakara Plaza Owners Association: statement Sep 2026 | /data/shortfall/lines/1/unitId",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/association/id",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/runId",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/0/excludedById",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/0/runId",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/0/unitId",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/1/excludedById",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/1/runId",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/0/shortfalls/1/unitId",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/runs/1/runId",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/0/excludedById",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/0/runId",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/0/unitId",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/1/excludedById",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/1/runId",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement 2026-08-01..2026-11-30 | /data/shortfall/lines/1/unitId",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/association/id",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/runId",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/0/excludedById",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/0/runId",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/0/unitId",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/1/excludedById",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/1/runId",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/runs/0/shortfalls/1/unitId",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/0/excludedById",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/0/runId",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/0/unitId",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/1/excludedById",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/1/runId",
+      "GET /api/v1/admin/associations/:associationId/statement | Waberi Heights Owners Association: statement Sep 2026 | /data/shortfall/lines/1/unitId"
+    ],
+    "stale": [],
+    "changed": [],
+    "unhashed": [],
+    "classesChanged": [],
+    "classesStale": [
+      "GET /api/v1/admin/assoc/associations/:associationId/budgets /data/[]/legacyId",
+      "GET /api/v1/admin/assoc/associations/:associationId/levies /data/[]/legacyId",
+      "GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions /data/[]/legacyId",
+      "GET /api/v1/admin/associations/:associationId/levy-payments /data/[]/allocations/[]/legacyId",
+      "GET /api/v1/admin/associations/:associationId/levy-payments /data/[]/legacyId"
+    ],
+    "classesDeclared": {
+      "GET /api/v1/admin/assoc/associations/:associationId/budgets /data/[]/legacyId": {
+        "members": 0,
+        "reason": "The PostgreSQL schema adds `legacyId` (legacy_id, the MongoDB _id the row was imported from) to every table, and these routes return the whole row (`findMany` with no `select`), so the field APPEARS on PostgreSQL and is absent on MongoDB. An ADR-018 change to a frozen response that the migration itself introduces - declared, not normalised, exactly as m2-core-manager declares it, because normalising it would hide it from whoever decides whether responses may grow a field."
+      },
+      "GET /api/v1/admin/assoc/associations/:associationId/levies /data/[]/legacyId": {
+        "members": 0,
+        "reason": "The PostgreSQL schema adds `legacyId` (legacy_id, the MongoDB _id the row was imported from) to every table, and these routes return the whole row (`findMany` with no `select`), so the field APPEARS on PostgreSQL and is absent on MongoDB. An ADR-018 change to a frozen response that the migration itself introduces - declared, not normalised, exactly as m2-core-manager declares it, because normalising it would hide it from whoever decides whether responses may grow a field."
+      },
+      "GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions /data/(order)": {
+        "members": 4,
+        "reason": "ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover."
+      },
+      "GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions /data/[]/legacyId": {
+        "members": 0,
+        "reason": "The PostgreSQL schema adds `legacyId` (legacy_id, the MongoDB _id the row was imported from) to every table, and these routes return the whole row (`findMany` with no `select`), so the field APPEARS on PostgreSQL and is absent on MongoDB. An ADR-018 change to a frozen response that the migration itself introduces - declared, not normalised, exactly as m2-core-manager declares it, because normalising it would hide it from whoever decides whether responses may grow a field."
+      },
+      "GET /api/v1/admin/associations/:associationId /data/history/quotaSchedules/[]/quotas/(order)": {
+        "members": 4,
+        "reason": "ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover."
+      },
+      "GET /api/v1/admin/associations/:associationId /data/history/units/(order)": {
+        "members": 4,
+        "reason": "ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover."
+      },
+      "GET /api/v1/admin/associations/:associationId/arrears /data/rows/(order)": {
+        "members": 2,
+        "reason": "ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover."
+      },
+      "GET /api/v1/admin/associations/:associationId/building-attachments /data/periods/[]/committee/(order)": {
+        "members": 1,
+        "reason": "ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover."
+      },
+      "GET /api/v1/admin/associations/:associationId/building-attachments /data/periods/[]/sharedParts/(order)": {
+        "members": 1,
+        "reason": "ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover."
+      },
+      "GET /api/v1/admin/associations/:associationId/levy-payments /data/[]/allocations/[]/legacyId": {
+        "members": 0,
+        "reason": "The PostgreSQL schema adds `legacyId` (legacy_id, the MongoDB _id the row was imported from) to every table, and these routes return the whole row (`findMany` with no `select`), so the field APPEARS on PostgreSQL and is absent on MongoDB. An ADR-018 change to a frozen response that the migration itself introduces - declared, not normalised, exactly as m2-core-manager declares it, because normalising it would hide it from whoever decides whether responses may grow a field."
+      },
+      "GET /api/v1/admin/associations/:associationId/levy-payments /data/[]/legacyId": {
+        "members": 0,
+        "reason": "The PostgreSQL schema adds `legacyId` (legacy_id, the MongoDB _id the row was imported from) to every table, and these routes return the whole row (`findMany` with no `select`), so the field APPEARS on PostgreSQL and is absent on MongoDB. An ADR-018 change to a frozen response that the migration itself introduces - declared, not normalised, exactly as m2-core-manager declares it, because normalising it would hide it from whoever decides whether responses may grow a field."
+      },
+      "GET /api/v1/admin/associations/:associationId/period-owners /data/(order)": {
+        "members": 4,
+        "reason": "ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover."
+      },
+      "GET /api/v1/admin/associations/buildings/:buildingId/attachments /data/periods/[]/committee/(order)": {
+        "members": 1,
+        "reason": "ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover."
+      },
+      "GET /api/v1/admin/associations/buildings/:buildingId/attachments /data/periods/[]/sharedParts/(order)": {
+        "members": 1,
+        "reason": "ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover."
+      }
+    }
+  },
+  "staleNormalisationRules": [],
+  "perRequest": [
+    {
+      "route": "/api/v1/admin/associations",
+      "name": "associations, as of now",
+      "left": "/api/v1/admin/associations",
+      "right": "/api/v1/admin/associations",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/associations",
+      "name": "associations, as of 2026-09-15",
+      "left": "/api/v1/admin/associations?asOf=2026-09-15",
+      "right": "/api/v1/admin/associations?asOf=2026-09-15",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/associations",
+      "name": "associations, as of 2026-07-01 (before any existed)",
+      "left": "/api/v1/admin/associations?asOf=2026-07-01",
+      "right": "/api/v1/admin/associations?asOf=2026-07-01",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/associations/buildings/:buildingId/attachments",
+      "name": "attachments of building Afgooye Homes",
+      "left": "/api/v1/admin/associations/buildings/6b0323b5616ad62493fb7857/attachments",
+      "right": "/api/v1/admin/associations/buildings/cju1xrebi86apfbde6j8in4d2/attachments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/associations/buildings/:buildingId/attachments",
+      "name": "attachments of building Bakara Plaza",
+      "left": "/api/v1/admin/associations/buildings/6afd5936cb73743928a01e2f/attachments",
+      "right": "/api/v1/admin/associations/buildings/cr1wjvcbi9b6u9ss4ikml5dv7/attachments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/associations/buildings/:buildingId/attachments",
+      "name": "attachments of building Hodan Towers",
+      "left": "/api/v1/admin/associations/buildings/6afd5936cb73743928a01e2e/attachments",
+      "right": "/api/v1/admin/associations/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/associations/buildings/:buildingId/attachments",
+      "name": "attachments of building Waberi Heights",
+      "left": "/api/v1/admin/associations/buildings/6afd5936cb73743928a01e30/attachments",
+      "right": "/api/v1/admin/associations/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId",
+      "name": "Waberi Heights Owners Association, as of now",
+      "left": "/api/v1/admin/associations/6b0ead497e6eec05b0efcc68",
+      "right": "/api/v1/admin/associations/cb7aemrsy9s5ynivwb0g85bia",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId",
+      "name": "Waberi Heights Owners Association, as of 2026-09-15",
+      "left": "/api/v1/admin/associations/6b0ead497e6eec05b0efcc68?asOf=2026-09-15",
+      "right": "/api/v1/admin/associations/cb7aemrsy9s5ynivwb0g85bia?asOf=2026-09-15",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/building-attachments",
+      "name": "Waberi Heights Owners Association: building attachments",
+      "left": "/api/v1/admin/associations/6b0ead497e6eec05b0efcc68/building-attachments",
+      "right": "/api/v1/admin/associations/cb7aemrsy9s5ynivwb0g85bia/building-attachments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/period-owners",
+      "name": "Waberi Heights Owners Association: owners Sep-Oct 2026",
+      "left": "/api/v1/admin/associations/6b0ead497e6eec05b0efcc68/period-owners?periodStart=2026-09-01&periodEnd=2026-10-31",
+      "right": "/api/v1/admin/associations/cb7aemrsy9s5ynivwb0g85bia/period-owners?periodStart=2026-09-01&periodEnd=2026-10-31",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/period-owners",
+      "name": "Waberi Heights Owners Association: owners Nov 2026",
+      "left": "/api/v1/admin/associations/6b0ead497e6eec05b0efcc68/period-owners?periodStart=2026-11-01&periodEnd=2026-11-30",
+      "right": "/api/v1/admin/associations/cb7aemrsy9s5ynivwb0g85bia/period-owners?periodStart=2026-11-01&periodEnd=2026-11-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/arrears",
+      "name": "Waberi Heights Owners Association: arrears as of now",
+      "left": "/api/v1/admin/associations/6b0ead497e6eec05b0efcc68/arrears",
+      "right": "/api/v1/admin/associations/cb7aemrsy9s5ynivwb0g85bia/arrears",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/arrears",
+      "name": "Waberi Heights Owners Association: arrears as of 2026-10-01",
+      "left": "/api/v1/admin/associations/6b0ead497e6eec05b0efcc68/arrears?asOf=2026-10-01",
+      "right": "/api/v1/admin/associations/cb7aemrsy9s5ynivwb0g85bia/arrears?asOf=2026-10-01",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/levy-payments",
+      "name": "Waberi Heights Owners Association: levy payments",
+      "left": "/api/v1/admin/associations/6b0ead497e6eec05b0efcc68/levy-payments",
+      "right": "/api/v1/admin/associations/cb7aemrsy9s5ynivwb0g85bia/levy-payments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/levy-payments",
+      "name": "Waberi Heights Owners Association: levy payments, cancelled left out",
+      "left": "/api/v1/admin/associations/6b0ead497e6eec05b0efcc68/levy-payments?includeCancelled=false",
+      "right": "/api/v1/admin/associations/cb7aemrsy9s5ynivwb0g85bia/levy-payments?includeCancelled=false",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/reconciliations",
+      "name": "Waberi Heights Owners Association: reconciliations",
+      "left": "/api/v1/admin/associations/6b0ead497e6eec05b0efcc68/reconciliations",
+      "right": "/api/v1/admin/associations/cb7aemrsy9s5ynivwb0g85bia/reconciliations",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 4
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/reconciliations/unresolved",
+      "name": "Waberi Heights Owners Association: unresolved reconciliations",
+      "left": "/api/v1/admin/associations/6b0ead497e6eec05b0efcc68/reconciliations/unresolved",
+      "right": "/api/v1/admin/associations/cb7aemrsy9s5ynivwb0g85bia/reconciliations/unresolved",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/statement",
+      "name": "Waberi Heights Owners Association: statement 2026-08-01..2026-11-30",
+      "left": "/api/v1/admin/associations/6b0ead497e6eec05b0efcc68/statement?from=2026-08-01&to=2026-11-30",
+      "right": "/api/v1/admin/associations/cb7aemrsy9s5ynivwb0g85bia/statement?from=2026-08-01&to=2026-11-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 15
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/statement",
+      "name": "Waberi Heights Owners Association: statement Sep 2026",
+      "left": "/api/v1/admin/associations/6b0ead497e6eec05b0efcc68/statement?from=2026-09-01&to=2026-09-30",
+      "right": "/api/v1/admin/associations/cb7aemrsy9s5ynivwb0g85bia/statement?from=2026-09-01&to=2026-09-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 14
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/budgets",
+      "name": "Waberi Heights Owners Association: budgets",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/budgets",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/budgets",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies",
+      "name": "Waberi Heights Owners Association: levies",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies",
+      "name": "Waberi Heights Owners Association: levies of 2026-09-01",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies?periodStart=2026-09-01",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies?periodStart=2026-09-01",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levy-exclusions",
+      "name": "Waberi Heights Owners Association: levy exclusions",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levy-exclusions",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levy-exclusions",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levy-exclusions",
+      "name": "Waberi Heights Owners Association: levy exclusions of 2026-09-01",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levy-exclusions?periodStart=2026-09-01",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levy-exclusions?periodStart=2026-09-01",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/owners/:personId/statement",
+      "name": "Waberi Heights Owners Association: statement of owner 6afd5936cb73743928a01e33",
+      "left": "/api/v1/admin/associations/6b0ead497e6eec05b0efcc68/owners/6afd5936cb73743928a01e33/statement?from=2026-08-01&to=2026-11-30",
+      "right": "/api/v1/admin/associations/cb7aemrsy9s5ynivwb0g85bia/owners/cno1jd6yd3r5hcq99ol813t9g/statement?from=2026-08-01&to=2026-11-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 20
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/owners/:personId/statement",
+      "name": "Waberi Heights Owners Association: statement of owner 6afd5937cb73743928a01e7c",
+      "left": "/api/v1/admin/associations/6b0ead497e6eec05b0efcc68/owners/6afd5937cb73743928a01e7c/statement?from=2026-08-01&to=2026-11-30",
+      "right": "/api/v1/admin/associations/cb7aemrsy9s5ynivwb0g85bia/owners/csn12vd697z0lmzpymyslx9cg/statement?from=2026-08-01&to=2026-11-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 13
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/owners/:personId/statement",
+      "name": "Waberi Heights Owners Association: statement of owner 6afd5939cb73743928a01efc",
+      "left": "/api/v1/admin/associations/6b0ead497e6eec05b0efcc68/owners/6afd5939cb73743928a01efc/statement?from=2026-08-01&to=2026-11-30",
+      "right": "/api/v1/admin/associations/cb7aemrsy9s5ynivwb0g85bia/owners/c6s269f5ejx1y8e300m7q91c1/statement?from=2026-08-01&to=2026-11-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 30
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies",
+      "name": "Waberi Heights Owners Association: levies of owner 6afd5936cb73743928a01e33",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies?personId=6afd5936cb73743928a01e33",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies?personId=cno1jd6yd3r5hcq99ol813t9g",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/levy-payments",
+      "name": "Waberi Heights Owners Association: levy payments of owner 6afd5936cb73743928a01e33",
+      "left": "/api/v1/admin/associations/6b0ead497e6eec05b0efcc68/levy-payments?personId=6afd5936cb73743928a01e33",
+      "right": "/api/v1/admin/associations/cb7aemrsy9s5ynivwb0g85bia/levy-payments?personId=cno1jd6yd3r5hcq99ol813t9g",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Waberi Heights Owners Association: notice of levy LVY-2026-00001",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies/6b0ead4c0654e749a84c88dc/notice",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies/cf72md0zoqngvl9m8u1xyu72k/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Waberi Heights Owners Association: notice of levy LVY-2026-00002",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies/6b0ead4c0654e749a84c88e0/notice",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies/cqdiwe1tjheo77kvprlmng412/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Waberi Heights Owners Association: notice of levy LVY-2026-00003",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies/6b0ead4c0654e749a84c88e4/notice",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies/ctwf42pdwgwlwba4j0taoieq6/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Waberi Heights Owners Association: notice of levy LVY-2026-00004",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies/6b0ead4c0654e749a84c88e8/notice",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies/cuu9k6emtal64l309h6ybk5qe/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Waberi Heights Owners Association: notice of levy LVY-2026-00005",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies/6b0ead4c0654e749a84c88ec/notice",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies/cswx8iy0ona0wsckgmmhfgiwp/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Waberi Heights Owners Association: notice of levy LVY-2026-00006",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies/6b0ead4c0654e749a84c88f0/notice",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies/c5yo8serabbxof0l00bezdm3i/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Waberi Heights Owners Association: notice of levy LVY-2026-00007",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies/6b0ead4c0654e749a84c88f4/notice",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies/cer7182un2vbiebdj1uf099pb/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Waberi Heights Owners Association: notice of levy LVY-2026-00008",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies/6b0ead4d0654e749a84c88f8/notice",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies/c6btekmi306jqos2p63d5wgmz/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Waberi Heights Owners Association: notice of levy LVY-2026-00009",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies/6b0ead4d0654e749a84c88fc/notice",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies/cehn1h229edq38rplrfqwuqhu/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Waberi Heights Owners Association: notice of levy LVY-2026-00010",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies/6b0ead4d0654e749a84c8900/notice",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies/czng44rpe7cxbsc89nm3xef4k/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Waberi Heights Owners Association: notice of levy LVY-2026-00011",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies/6b0ead4d0654e749a84c8904/notice",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies/cfcjodtrmauitktt26josyv63/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Waberi Heights Owners Association: notice of levy LVY-2026-00012",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies/6b0ead4d0654e749a84c8908/notice",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies/ccib7xizm99065k27z2qdfwrw/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Waberi Heights Owners Association: notice of levy LVY-2026-00013",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies/6b0ead4d0654e749a84c890d/notice",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies/cfft2ruwwopoeak7ceiruiv42/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Waberi Heights Owners Association: notice of levy LVY-2026-00014",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies/6b0ead4d0654e749a84c8911/notice",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies/cot5ujeyraxnl7gkj7i111kuc/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Waberi Heights Owners Association: notice of levy LVY-2026-00015",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies/6b0ead4d0654e749a84c8915/notice",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies/ckx640zzhy1cpbwdotkhix42h/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Waberi Heights Owners Association: notice of levy LVY-2026-00016",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies/6b0ead4d0654e749a84c8919/notice",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies/czzqml2s4rn3ksqbwm19t0v1k/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Waberi Heights Owners Association: notice of levy LVY-2026-00017",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies/6b0ead4e0654e749a84c891d/notice",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies/cb0kluni89jtn8b0iq90zfbah/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Waberi Heights Owners Association: notice of levy LVY-2026-00018",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies/6b0ead4e0654e749a84c8921/notice",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies/coz5zepbfnafa7m83v0dabxc2/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Waberi Heights Owners Association: notice of levy LVY-2026-00019",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies/6b0ead4e0654e749a84c8925/notice",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies/c08nh125naq1xx1o4uptbbmg1/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Waberi Heights Owners Association: notice of levy LVY-2026-00020",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies/6b0ead4e0654e749a84c8929/notice",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies/cmc515tbnspw5ctnxszq70s9d/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Waberi Heights Owners Association: notice of levy LVY-2026-00021",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies/6b0ead4e0654e749a84c892d/notice",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies/c75djriuonoqspiecz4fm3j0w/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Waberi Heights Owners Association: notice of levy LVY-2026-00022",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies/6b0ead4e0654e749a84c8931/notice",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies/cbb1ekflr4qmkdtl13qgs6kcl/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Waberi Heights Owners Association: notice of levy LVY-2026-00023",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies/6b0ead4e0654e749a84c8935/notice",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies/cvw3v8324ywi9c501xb0vm3pe/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Waberi Heights Owners Association: notice of levy LVY-2026-00024",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies/6b0ead4e0654e749a84c8939/notice",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies/c8ejat1rdxm49u5ryo00o4inm/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Waberi Heights Owners Association: notice of levy LVY-2026-00025",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies/6b0ead4f0654e749a84c893d/notice",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies/cmrnta48uyc75zqpuut1hz58j/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Waberi Heights Owners Association: notice of levy LVY-2026-00026",
+      "left": "/api/v1/admin/assoc/associations/6b0ead497e6eec05b0efcc68/levies/6b0ead4f0654e749a84c8941/notice",
+      "right": "/api/v1/admin/assoc/associations/cb7aemrsy9s5ynivwb0g85bia/levies/ce8749tnvx7i1pzuwhr4f4kaj/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/levy-payments/:levyPaymentId/receipt",
+      "name": "Waberi Heights Owners Association: receipt of payment 6b0ead510654e749a84c8974 (PAID)",
+      "left": "/api/v1/admin/associations/6b0ead497e6eec05b0efcc68/levy-payments/6b0ead510654e749a84c8974/receipt",
+      "right": "/api/v1/admin/associations/cb7aemrsy9s5ynivwb0g85bia/levy-payments/cav3ak1chqvrifywn4i1oj23w/receipt",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/levy-payments/:levyPaymentId/receipt",
+      "name": "Waberi Heights Owners Association: receipt of payment 6b0ead510654e749a84c897a (PAID)",
+      "left": "/api/v1/admin/associations/6b0ead497e6eec05b0efcc68/levy-payments/6b0ead510654e749a84c897a/receipt",
+      "right": "/api/v1/admin/associations/cb7aemrsy9s5ynivwb0g85bia/levy-payments/c9dc2n2k88y6qv2oas6jlu319/receipt",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/levy-payments/:levyPaymentId/receipt",
+      "name": "Waberi Heights Owners Association: receipt of payment 6b0ead510654e749a84c8980 (CANCELLED)",
+      "left": "/api/v1/admin/associations/6b0ead497e6eec05b0efcc68/levy-payments/6b0ead510654e749a84c8980/receipt",
+      "right": "/api/v1/admin/associations/cb7aemrsy9s5ynivwb0g85bia/levy-payments/cgczmqneepexqx2spd1wuey66/receipt",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId",
+      "name": "Bakara Plaza Owners Association, as of now",
+      "left": "/api/v1/admin/associations/6b0ead4a7e6eec05b0efcc69",
+      "right": "/api/v1/admin/associations/c0uoqsqjhk81qq8w9ohdz5tqc",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId",
+      "name": "Bakara Plaza Owners Association, as of 2026-09-15",
+      "left": "/api/v1/admin/associations/6b0ead4a7e6eec05b0efcc69?asOf=2026-09-15",
+      "right": "/api/v1/admin/associations/c0uoqsqjhk81qq8w9ohdz5tqc?asOf=2026-09-15",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 2
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/building-attachments",
+      "name": "Bakara Plaza Owners Association: building attachments",
+      "left": "/api/v1/admin/associations/6b0ead4a7e6eec05b0efcc69/building-attachments",
+      "right": "/api/v1/admin/associations/c0uoqsqjhk81qq8w9ohdz5tqc/building-attachments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/period-owners",
+      "name": "Bakara Plaza Owners Association: owners Sep-Oct 2026",
+      "left": "/api/v1/admin/associations/6b0ead4a7e6eec05b0efcc69/period-owners?periodStart=2026-09-01&periodEnd=2026-10-31",
+      "right": "/api/v1/admin/associations/c0uoqsqjhk81qq8w9ohdz5tqc/period-owners?periodStart=2026-09-01&periodEnd=2026-10-31",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/period-owners",
+      "name": "Bakara Plaza Owners Association: owners Nov 2026",
+      "left": "/api/v1/admin/associations/6b0ead4a7e6eec05b0efcc69/period-owners?periodStart=2026-11-01&periodEnd=2026-11-30",
+      "right": "/api/v1/admin/associations/c0uoqsqjhk81qq8w9ohdz5tqc/period-owners?periodStart=2026-11-01&periodEnd=2026-11-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/arrears",
+      "name": "Bakara Plaza Owners Association: arrears as of now",
+      "left": "/api/v1/admin/associations/6b0ead4a7e6eec05b0efcc69/arrears",
+      "right": "/api/v1/admin/associations/c0uoqsqjhk81qq8w9ohdz5tqc/arrears",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/arrears",
+      "name": "Bakara Plaza Owners Association: arrears as of 2026-10-01",
+      "left": "/api/v1/admin/associations/6b0ead4a7e6eec05b0efcc69/arrears?asOf=2026-10-01",
+      "right": "/api/v1/admin/associations/c0uoqsqjhk81qq8w9ohdz5tqc/arrears?asOf=2026-10-01",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/levy-payments",
+      "name": "Bakara Plaza Owners Association: levy payments",
+      "left": "/api/v1/admin/associations/6b0ead4a7e6eec05b0efcc69/levy-payments",
+      "right": "/api/v1/admin/associations/c0uoqsqjhk81qq8w9ohdz5tqc/levy-payments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/levy-payments",
+      "name": "Bakara Plaza Owners Association: levy payments, cancelled left out",
+      "left": "/api/v1/admin/associations/6b0ead4a7e6eec05b0efcc69/levy-payments?includeCancelled=false",
+      "right": "/api/v1/admin/associations/c0uoqsqjhk81qq8w9ohdz5tqc/levy-payments?includeCancelled=false",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/reconciliations",
+      "name": "Bakara Plaza Owners Association: reconciliations",
+      "left": "/api/v1/admin/associations/6b0ead4a7e6eec05b0efcc69/reconciliations",
+      "right": "/api/v1/admin/associations/c0uoqsqjhk81qq8w9ohdz5tqc/reconciliations",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/reconciliations/unresolved",
+      "name": "Bakara Plaza Owners Association: unresolved reconciliations",
+      "left": "/api/v1/admin/associations/6b0ead4a7e6eec05b0efcc69/reconciliations/unresolved",
+      "right": "/api/v1/admin/associations/c0uoqsqjhk81qq8w9ohdz5tqc/reconciliations/unresolved",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/statement",
+      "name": "Bakara Plaza Owners Association: statement 2026-08-01..2026-11-30",
+      "left": "/api/v1/admin/associations/6b0ead4a7e6eec05b0efcc69/statement?from=2026-08-01&to=2026-11-30",
+      "right": "/api/v1/admin/associations/c0uoqsqjhk81qq8w9ohdz5tqc/statement?from=2026-08-01&to=2026-11-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 14
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/statement",
+      "name": "Bakara Plaza Owners Association: statement Sep 2026",
+      "left": "/api/v1/admin/associations/6b0ead4a7e6eec05b0efcc69/statement?from=2026-09-01&to=2026-09-30",
+      "right": "/api/v1/admin/associations/c0uoqsqjhk81qq8w9ohdz5tqc/statement?from=2026-09-01&to=2026-09-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 14
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/budgets",
+      "name": "Bakara Plaza Owners Association: budgets",
+      "left": "/api/v1/admin/assoc/associations/6b0ead4a7e6eec05b0efcc69/budgets",
+      "right": "/api/v1/admin/assoc/associations/c0uoqsqjhk81qq8w9ohdz5tqc/budgets",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies",
+      "name": "Bakara Plaza Owners Association: levies",
+      "left": "/api/v1/admin/assoc/associations/6b0ead4a7e6eec05b0efcc69/levies",
+      "right": "/api/v1/admin/assoc/associations/c0uoqsqjhk81qq8w9ohdz5tqc/levies",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies",
+      "name": "Bakara Plaza Owners Association: levies of 2026-09-01",
+      "left": "/api/v1/admin/assoc/associations/6b0ead4a7e6eec05b0efcc69/levies?periodStart=2026-09-01",
+      "right": "/api/v1/admin/assoc/associations/c0uoqsqjhk81qq8w9ohdz5tqc/levies?periodStart=2026-09-01",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levy-exclusions",
+      "name": "Bakara Plaza Owners Association: levy exclusions",
+      "left": "/api/v1/admin/assoc/associations/6b0ead4a7e6eec05b0efcc69/levy-exclusions",
+      "right": "/api/v1/admin/assoc/associations/c0uoqsqjhk81qq8w9ohdz5tqc/levy-exclusions",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levy-exclusions",
+      "name": "Bakara Plaza Owners Association: levy exclusions of 2026-09-01",
+      "left": "/api/v1/admin/assoc/associations/6b0ead4a7e6eec05b0efcc69/levy-exclusions?periodStart=2026-09-01",
+      "right": "/api/v1/admin/assoc/associations/c0uoqsqjhk81qq8w9ohdz5tqc/levy-exclusions?periodStart=2026-09-01",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/owners/:personId/statement",
+      "name": "Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01e95",
+      "left": "/api/v1/admin/associations/6b0ead4a7e6eec05b0efcc69/owners/6afd5938cb73743928a01e95/statement?from=2026-08-01&to=2026-11-30",
+      "right": "/api/v1/admin/associations/c0uoqsqjhk81qq8w9ohdz5tqc/owners/c9kq44zt3vho98edf35qpc6fm/statement?from=2026-08-01&to=2026-11-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 6
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/owners/:personId/statement",
+      "name": "Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ea6",
+      "left": "/api/v1/admin/associations/6b0ead4a7e6eec05b0efcc69/owners/6afd5938cb73743928a01ea6/statement?from=2026-08-01&to=2026-11-30",
+      "right": "/api/v1/admin/associations/c0uoqsqjhk81qq8w9ohdz5tqc/owners/crz9o9xo5hls13zoii7anh1di/statement?from=2026-08-01&to=2026-11-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 10
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/owners/:personId/statement",
+      "name": "Bakara Plaza Owners Association: statement of owner 6afd5938cb73743928a01ebf",
+      "left": "/api/v1/admin/associations/6b0ead4a7e6eec05b0efcc69/owners/6afd5938cb73743928a01ebf/statement?from=2026-08-01&to=2026-11-30",
+      "right": "/api/v1/admin/associations/c0uoqsqjhk81qq8w9ohdz5tqc/owners/ccine2idvb9zdef055ldp4ik3/statement?from=2026-08-01&to=2026-11-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 10
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies",
+      "name": "Bakara Plaza Owners Association: levies of owner 6afd5938cb73743928a01e95",
+      "left": "/api/v1/admin/assoc/associations/6b0ead4a7e6eec05b0efcc69/levies?personId=6afd5938cb73743928a01e95",
+      "right": "/api/v1/admin/assoc/associations/c0uoqsqjhk81qq8w9ohdz5tqc/levies?personId=c9kq44zt3vho98edf35qpc6fm",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId/levy-payments",
+      "name": "Bakara Plaza Owners Association: levy payments of owner 6afd5938cb73743928a01e95",
+      "left": "/api/v1/admin/associations/6b0ead4a7e6eec05b0efcc69/levy-payments?personId=6afd5938cb73743928a01e95",
+      "right": "/api/v1/admin/associations/c0uoqsqjhk81qq8w9ohdz5tqc/levy-payments?personId=c9kq44zt3vho98edf35qpc6fm",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Bakara Plaza Owners Association: notice of levy LVY-2026-00001",
+      "left": "/api/v1/admin/assoc/associations/6b0ead4a7e6eec05b0efcc69/levies/6b0ead4f0654e749a84c894b/notice",
+      "right": "/api/v1/admin/assoc/associations/c0uoqsqjhk81qq8w9ohdz5tqc/levies/c4kgm5f6hkbyy47tjqp3fcbjj/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Bakara Plaza Owners Association: notice of levy LVY-2026-00002",
+      "left": "/api/v1/admin/assoc/associations/6b0ead4a7e6eec05b0efcc69/levies/6b0ead4f0654e749a84c894f/notice",
+      "right": "/api/v1/admin/assoc/associations/c0uoqsqjhk81qq8w9ohdz5tqc/levies/cx4k0ryuskxno8drcorwfewoj/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Bakara Plaza Owners Association: notice of levy LVY-2026-00003",
+      "left": "/api/v1/admin/assoc/associations/6b0ead4a7e6eec05b0efcc69/levies/6b0ead4f0654e749a84c8953/notice",
+      "right": "/api/v1/admin/assoc/associations/c0uoqsqjhk81qq8w9ohdz5tqc/levies/cjpqmgn8eo0vpts2smgmagj2v/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Bakara Plaza Owners Association: notice of levy LVY-2026-00004",
+      "left": "/api/v1/admin/assoc/associations/6b0ead4a7e6eec05b0efcc69/levies/6b0ead4f0654e749a84c8957/notice",
+      "right": "/api/v1/admin/assoc/associations/c0uoqsqjhk81qq8w9ohdz5tqc/levies/c8dmifmhizu3roi20w4c7hnl2/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Bakara Plaza Owners Association: notice of levy LVY-2026-00005",
+      "left": "/api/v1/admin/assoc/associations/6b0ead4a7e6eec05b0efcc69/levies/6b0ead500654e749a84c895b/notice",
+      "right": "/api/v1/admin/assoc/associations/c0uoqsqjhk81qq8w9ohdz5tqc/levies/cbepgsdqrzo3h5bf9ypeuhr47/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Bakara Plaza Owners Association: notice of levy LVY-2026-00006",
+      "left": "/api/v1/admin/assoc/associations/6b0ead4a7e6eec05b0efcc69/levies/6b0ead500654e749a84c895f/notice",
+      "right": "/api/v1/admin/assoc/associations/c0uoqsqjhk81qq8w9ohdz5tqc/levies/cobvp7cix3ov3lp6y4hbgir22/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Bakara Plaza Owners Association: notice of levy LVY-2026-00007",
+      "left": "/api/v1/admin/assoc/associations/6b0ead4a7e6eec05b0efcc69/levies/6b0ead500654e749a84c8963/notice",
+      "right": "/api/v1/admin/assoc/associations/c0uoqsqjhk81qq8w9ohdz5tqc/levies/cmtk6lpdanqegk8v2iq9dvfod/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Bakara Plaza Owners Association: notice of levy LVY-2026-00008",
+      "left": "/api/v1/admin/assoc/associations/6b0ead4a7e6eec05b0efcc69/levies/6b0ead500654e749a84c8967/notice",
+      "right": "/api/v1/admin/assoc/associations/c0uoqsqjhk81qq8w9ohdz5tqc/levies/cb5deunohyvgnhmu1erl450uq/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Bakara Plaza Owners Association: notice of levy LVY-2026-00009",
+      "left": "/api/v1/admin/assoc/associations/6b0ead4a7e6eec05b0efcc69/levies/6b0ead500654e749a84c896b/notice",
+      "right": "/api/v1/admin/assoc/associations/c0uoqsqjhk81qq8w9ohdz5tqc/levies/cw6pvzuai0poavikd5v1jxf12/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice",
+      "name": "Bakara Plaza Owners Association: notice of levy LVY-2026-00010",
+      "left": "/api/v1/admin/assoc/associations/6b0ead4a7e6eec05b0efcc69/levies/6b0ead500654e749a84c896f/notice",
+      "right": "/api/v1/admin/assoc/associations/c0uoqsqjhk81qq8w9ohdz5tqc/levies/cj85c5jcv9b2bjlahauy66h6s/notice",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/associations/:associationId",
+      "name": "an id that names no association (a Building's)",
+      "left": "/api/v1/admin/associations/6b0323b5616ad62493fb7857",
+      "right": "/api/v1/admin/associations/cju1xrebi86apfbde6j8in4d2",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    }
+  ]
+}

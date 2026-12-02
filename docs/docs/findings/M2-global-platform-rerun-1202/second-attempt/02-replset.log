@@ -1,0 +1,2 @@
+replSetInitiate sent for rrwglp with one member 127.0.0.1:27445
+PRIMARY: setName=rrwglp me=127.0.0.1:27445 - transactions are available

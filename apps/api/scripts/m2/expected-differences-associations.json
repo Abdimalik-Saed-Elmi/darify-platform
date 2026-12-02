@@ -1,37 +1,13 @@
 {
-  "note": "THE A/B COMPARATOR'S DECLARED DIFFERENCES - M2 lane m2-associations, 1 December 2026. 30 class(es), 169 difference(s), from 3 CAUSES (legacy-id-field-added-by-the-migration 91, order-by-an-id 22, objectid-shape-refusal-on-postgresql 56), each reason written by hand (scripts/m2/difference-reasons-associations.json) and each class pinned by membersSha (sha256 of its members' sorted key|contentSha lines): a class that gains or loses a member, or whose content moves, fails the run. EVERY CLASS NEEDS A REVIEWER. RECORDED AGAINST MongoDB 8.2.5 database m2_associations_mongo (replica set m2asc, port 27301) and PostgreSQL 16.16 database m2_associations_pg, both loaded by scripts/m2/fixture-lane.ts from 42 models of m2_associations_src: the lane's own copy of sukaan_b23_test, SEEDED through the application's own write routes (scripts/m2/seed-associations.mjs). Both harnesses ran with the clock frozen at 2026-12-01T12:00:00.000Z (scripts/m2/freeze-clock.cjs). NO MONEY VALUE DIFFERS on any compared body.",
+  "note": "THE A/B COMPARATOR'S DECLARED DIFFERENCES - M2 lane m2-associations, 1 December 2026. 30 class(es), 169 difference(s), from 3 CAUSES (legacy-id-field-added-by-the-migration 91, order-by-an-id 22, objectid-shape-refusal-on-postgresql 56), each reason written by hand (scripts/m2/difference-reasons-associations.json) and each class pinned by membersSha (sha256 of its members' sorted key|contentSha lines): a class that gains or loses a member, or whose content moves, fails the run. EVERY CLASS NEEDS A REVIEWER. RECORDED AGAINST MongoDB 8.2.5 database m2_associations_mongo (replica set m2asc, port 27301) and PostgreSQL 16.16 database m2_associations_pg, both loaded by scripts/m2/fixture-lane.ts from 42 models of m2_associations_src: the lane's own copy of sukaan_b23_test, SEEDED through the application's own write routes (scripts/m2/seed-associations.mjs). Both harnesses ran with the clock frozen at 2026-12-01T12:00:00.000Z (scripts/m2/freeze-clock.cjs). NO MONEY VALUE DIFFERS on any compared body. RETIRED 2 Dec 2026 (ticket 60, re-run after ticket 54/PR #42): the 16 objectid-shape-refusal classes (statement, owners/:personId/statement, reconciliations, reconciliations/unresolved x http status/data/error/success) are deleted - AssociationStatementController now reads recordIdPattern, so a cuid is accepted on PostgreSQL and the records would be stale. RETIRED 2 Dec 2026 (ticket 60 re-run first contact): the 5 legacyId classes the judge named stale are deleted - ticket 55's ADR-018 shim omits legacy_id on PostgreSQL. ADDED: 1 class, reconciliations /data/#/bookRef (composite assoc:<associationId>, reachable since ticket 54).",
   "differences": {},
   "classes": {
-    "GET /api/v1/admin/assoc/associations/:associationId/budgets /data/[]/legacyId": {
-      "reason": "The PostgreSQL schema adds `legacyId` (legacy_id, the MongoDB _id the row was imported from) to every table, and these routes return the whole row (`findMany` with no `select`), so the field APPEARS on PostgreSQL and is absent on MongoDB. An ADR-018 change to a frozen response that the migration itself introduces - declared, not normalised, exactly as m2-core-manager declares it, because normalising it would hide it from whoever decides whether responses may grow a field.",
-      "keyPattern": "GET /api/v1/admin/assoc/associations/:associationId/budgets | * | /data/#/legacyId",
-      "membersSha": "30fce569023f572307bc2d76a3f799649df4e0ce7da99c3167838305faea44d4",
-      "members": 3,
-      "cause": "legacy-id-field-added-by-the-migration",
-      "needsReviewer": true
-    },
-    "GET /api/v1/admin/assoc/associations/:associationId/levies /data/[]/legacyId": {
-      "reason": "The PostgreSQL schema adds `legacyId` (legacy_id, the MongoDB _id the row was imported from) to every table, and these routes return the whole row (`findMany` with no `select`), so the field APPEARS on PostgreSQL and is absent on MongoDB. An ADR-018 change to a frozen response that the migration itself introduces - declared, not normalised, exactly as m2-core-manager declares it, because normalising it would hide it from whoever decides whether responses may grow a field.",
-      "keyPattern": "GET /api/v1/admin/assoc/associations/:associationId/levies | * | /data/#/legacyId",
-      "membersSha": "bd80d084be6a5319cd3f911e3140800d95459060da01ee06d8e7524a80038481",
-      "members": 68,
-      "cause": "legacy-id-field-added-by-the-migration",
-      "needsReviewer": true
-    },
     "GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions /data/(order)": {
       "reason": "ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover.",
       "keyPattern": "GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions | * | /data/(order)",
       "membersSha": "d5b7734f5c05f63a7453cbf8bca7aa5dd07bb2a26cd2c0e37de3ced2cfd9395b",
       "members": 4,
       "cause": "order-by-an-id",
-      "needsReviewer": true
-    },
-    "GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions /data/[]/legacyId": {
-      "reason": "The PostgreSQL schema adds `legacyId` (legacy_id, the MongoDB _id the row was imported from) to every table, and these routes return the whole row (`findMany` with no `select`), so the field APPEARS on PostgreSQL and is absent on MongoDB. An ADR-018 change to a frozen response that the migration itself introduces - declared, not normalised, exactly as m2-core-manager declares it, because normalising it would hide it from whoever decides whether responses may grow a field.",
-      "keyPattern": "GET /api/v1/admin/assoc/associations/:associationId/levy-exclusions | * | /data/#/legacyId",
-      "membersSha": "9a9de327467f9b441a0003af7d4a07b28ce21eac9689d568c6514cfc4630a6ef",
-      "members": 8,
-      "cause": "legacy-id-field-added-by-the-migration",
       "needsReviewer": true
     },
     "GET /api/v1/admin/associations/:associationId /data/history/quotaSchedules/[]/quotas/(order)": {
@@ -74,54 +50,6 @@
       "cause": "order-by-an-id",
       "needsReviewer": true
     },
-    "GET /api/v1/admin/associations/:associationId/levy-payments /data/[]/allocations/[]/legacyId": {
-      "reason": "The PostgreSQL schema adds `legacyId` (legacy_id, the MongoDB _id the row was imported from) to every table, and these routes return the whole row (`findMany` with no `select`), so the field APPEARS on PostgreSQL and is absent on MongoDB. An ADR-018 change to a frozen response that the migration itself introduces - declared, not normalised, exactly as m2-core-manager declares it, because normalising it would hide it from whoever decides whether responses may grow a field.",
-      "keyPattern": "GET /api/v1/admin/associations/:associationId/levy-payments | * | /data/#/allocations/#/legacyId",
-      "membersSha": "c344b84ba46fd41f6b1767c6bd4840deb67ad81b868c9479997a1b8b1db7ed51",
-      "members": 6,
-      "cause": "legacy-id-field-added-by-the-migration",
-      "needsReviewer": true
-    },
-    "GET /api/v1/admin/associations/:associationId/levy-payments /data/[]/legacyId": {
-      "reason": "The PostgreSQL schema adds `legacyId` (legacy_id, the MongoDB _id the row was imported from) to every table, and these routes return the whole row (`findMany` with no `select`), so the field APPEARS on PostgreSQL and is absent on MongoDB. An ADR-018 change to a frozen response that the migration itself introduces - declared, not normalised, exactly as m2-core-manager declares it, because normalising it would hide it from whoever decides whether responses may grow a field.",
-      "keyPattern": "GET /api/v1/admin/associations/:associationId/levy-payments | * | /data/#/legacyId",
-      "membersSha": "e3d039c1883c4b2a802e5033b7a98bdafe604360c8cd44db54406f0f21224cac",
-      "members": 6,
-      "cause": "legacy-id-field-added-by-the-migration",
-      "needsReviewer": true
-    },
-    "GET /api/v1/admin/associations/:associationId/owners/:personId/statement /(http status)": {
-      "reason": "PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).",
-      "keyPattern": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | * | /(http status)",
-      "membersSha": "c8a471e084a90a4fa16a2a4be21d41892ec37c81b91460f32ebfb34493fbf70e",
-      "members": 6,
-      "cause": "objectid-shape-refusal-on-postgresql",
-      "needsReviewer": true
-    },
-    "GET /api/v1/admin/associations/:associationId/owners/:personId/statement /data": {
-      "reason": "PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).",
-      "keyPattern": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | * | /data",
-      "membersSha": "debd7f01e6ea4ee07f4804de881369ca88b142131519ebba178378fbd7470f04",
-      "members": 6,
-      "cause": "objectid-shape-refusal-on-postgresql",
-      "needsReviewer": true
-    },
-    "GET /api/v1/admin/associations/:associationId/owners/:personId/statement /error": {
-      "reason": "PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).",
-      "keyPattern": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | * | /error",
-      "membersSha": "c7309225522bfb92b3fe84e0f1425f8f76168b04ed891f53bd616490db4811db",
-      "members": 6,
-      "cause": "objectid-shape-refusal-on-postgresql",
-      "needsReviewer": true
-    },
-    "GET /api/v1/admin/associations/:associationId/owners/:personId/statement /success": {
-      "reason": "PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).",
-      "keyPattern": "GET /api/v1/admin/associations/:associationId/owners/:personId/statement | * | /success",
-      "membersSha": "77daa3bbe947c09457d43f50693a2663412eaa74e1b2b7ea778ed138819559d2",
-      "members": 6,
-      "cause": "objectid-shape-refusal-on-postgresql",
-      "needsReviewer": true
-    },
     "GET /api/v1/admin/associations/:associationId/period-owners /data/(order)": {
       "reason": "ORDER MOVES ON POSTGRESQL, MEMBERS DO NOT. Each of these arrays is ordered explicitly by the handler, and each order ends on AN ID: association.service.ts:629 (`id` tie-break) and :630 (`unitId`), :738 (a string `.sort()` of unit ids), levy-run.service.ts:389 (`unitId`), levy-arrears.service.ts:92 (`personId.localeCompare` tie-break), building-attachment.service.ts:653/657 (start date only, every start equal, so read order). A MongoDB ObjectId's spelling is its creation time; a PostgreSQL surrogate's is not, so the order is different by construction. The members were compared one for one after sorting by RESOLVED identity (rules-m2-associations.ts, sort-array with reportOrder) and are identical; only the sequence differs, and it is reported here, never hidden. A REVIEWER DECIDES whether an id-ordered list is part of the frozen answer (ADR-018) - if it is, the order must be given a real key before cutover.",
       "keyPattern": "GET /api/v1/admin/associations/:associationId/period-owners | * | /data/(order)",
@@ -130,100 +58,12 @@
       "cause": "order-by-an-id",
       "needsReviewer": true
     },
-    "GET /api/v1/admin/associations/:associationId/reconciliations /(http status)": {
-      "reason": "PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).",
-      "keyPattern": "GET /api/v1/admin/associations/:associationId/reconciliations | * | /(http status)",
-      "membersSha": "c89e27a695faeb29055b546d9466107094f12e4d59095d24855c3966393d63b7",
-      "members": 2,
-      "cause": "objectid-shape-refusal-on-postgresql",
-      "needsReviewer": true
-    },
-    "GET /api/v1/admin/associations/:associationId/reconciliations /data": {
-      "reason": "PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).",
-      "keyPattern": "GET /api/v1/admin/associations/:associationId/reconciliations | * | /data",
-      "membersSha": "64eb367e77e6c3f0fcb1d01c1ced593d752c49737648cdee94ea938b8e017004",
-      "members": 2,
-      "cause": "objectid-shape-refusal-on-postgresql",
-      "needsReviewer": true
-    },
-    "GET /api/v1/admin/associations/:associationId/reconciliations /error": {
-      "reason": "PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).",
-      "keyPattern": "GET /api/v1/admin/associations/:associationId/reconciliations | * | /error",
-      "membersSha": "9499d9201a0b7b622c1871cbeb8aa162473d669b2096e91f028fa016b5472c74",
-      "members": 2,
-      "cause": "objectid-shape-refusal-on-postgresql",
-      "needsReviewer": true
-    },
-    "GET /api/v1/admin/associations/:associationId/reconciliations /success": {
-      "reason": "PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).",
-      "keyPattern": "GET /api/v1/admin/associations/:associationId/reconciliations | * | /success",
-      "membersSha": "876b706192d760eea7ea2c1f0b4abaca5b17f725cf305b7d64ec7bfc50427c1c",
-      "members": 2,
-      "cause": "objectid-shape-refusal-on-postgresql",
-      "needsReviewer": true
-    },
-    "GET /api/v1/admin/associations/:associationId/reconciliations/unresolved /(http status)": {
-      "reason": "PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).",
-      "keyPattern": "GET /api/v1/admin/associations/:associationId/reconciliations/unresolved | * | /(http status)",
-      "membersSha": "e976266a5c68fc50d3e1759f119e1f050d3e5dde26546eb53afe67ce007776f6",
-      "members": 2,
-      "cause": "objectid-shape-refusal-on-postgresql",
-      "needsReviewer": true
-    },
-    "GET /api/v1/admin/associations/:associationId/reconciliations/unresolved /data": {
-      "reason": "PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).",
-      "keyPattern": "GET /api/v1/admin/associations/:associationId/reconciliations/unresolved | * | /data",
-      "membersSha": "a742c8ec0d599aa993ae8057965c879876217736e11b9c02a14030a3eb24079b",
-      "members": 2,
-      "cause": "objectid-shape-refusal-on-postgresql",
-      "needsReviewer": true
-    },
-    "GET /api/v1/admin/associations/:associationId/reconciliations/unresolved /error": {
-      "reason": "PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).",
-      "keyPattern": "GET /api/v1/admin/associations/:associationId/reconciliations/unresolved | * | /error",
-      "membersSha": "c4e72322aaccc81041c9921f496444ad349d57aedcff3f572cb7248f34b9a582",
-      "members": 2,
-      "cause": "objectid-shape-refusal-on-postgresql",
-      "needsReviewer": true
-    },
-    "GET /api/v1/admin/associations/:associationId/reconciliations/unresolved /success": {
-      "reason": "PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).",
-      "keyPattern": "GET /api/v1/admin/associations/:associationId/reconciliations/unresolved | * | /success",
-      "membersSha": "03c5863983c342c0e974fd7e73bfa8bcd7168af6b061d1f07f047a4124f16087",
-      "members": 2,
-      "cause": "objectid-shape-refusal-on-postgresql",
-      "needsReviewer": true
-    },
-    "GET /api/v1/admin/associations/:associationId/statement /(http status)": {
-      "reason": "PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).",
-      "keyPattern": "GET /api/v1/admin/associations/:associationId/statement | * | /(http status)",
-      "membersSha": "ea761d9641a3be0a7adfb7e0284070c44b96981b7ebde761dd2581feec2bcd01",
-      "members": 4,
-      "cause": "objectid-shape-refusal-on-postgresql",
-      "needsReviewer": true
-    },
-    "GET /api/v1/admin/associations/:associationId/statement /data": {
-      "reason": "PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).",
-      "keyPattern": "GET /api/v1/admin/associations/:associationId/statement | * | /data",
-      "membersSha": "6600aba44476e151f0cfec676a39339cae1228d4c6f13081d0bedaa82bb030af",
-      "members": 4,
-      "cause": "objectid-shape-refusal-on-postgresql",
-      "needsReviewer": true
-    },
-    "GET /api/v1/admin/associations/:associationId/statement /error": {
-      "reason": "PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).",
-      "keyPattern": "GET /api/v1/admin/associations/:associationId/statement | * | /error",
-      "membersSha": "c11b6f375c27df94ed6d9e6009919fb77e3cf211c044951ed85479071ba7b055",
-      "members": 4,
-      "cause": "objectid-shape-refusal-on-postgresql",
-      "needsReviewer": true
-    },
-    "GET /api/v1/admin/associations/:associationId/statement /success": {
-      "reason": "PRODUCT FINDING, NOT FIXED HERE (product source is not changed by a comparator lane). controller/admin/association/AssociationStatementController.ts tests every path id against `const objectId = /^[a-f0-9]{24}$/i` - the SHAPE OF A MONGODB ObjectId - before it reads anything. A PostgreSQL id is a 25-character cuid-shaped surrogate, so on PostgreSQL the four reads this controller serves (the association statement, the owner statement, the reconciliation list and the unresolved list) answer `400 {success:false, error:'associationId must be an id'}` (or '... and personId must be ids') for EVERY association that exists, where MongoDB answers 200 with the statement. The 400 is the whole answer, so the body comparison cannot proceed on these routes: their money (statement totals, closing balances, reconciliation bank/book/cash figures) is NEVER compared over HTTP in this lane. The tables those figures are computed from ARE compared row by row (money-tables.json). The fix belongs to the cutover, not to a comparator: the id check must accept the PostgreSQL id shape (or validate by lookup).",
-      "keyPattern": "GET /api/v1/admin/associations/:associationId/statement | * | /success",
-      "membersSha": "91bd119f787ed13f6bffa5632c816b4bb8a265d92501630ef6fa4ef1c434c507",
-      "members": 4,
-      "cause": "objectid-shape-refusal-on-postgresql",
+    "GET /api/v1/admin/associations/:associationId/reconciliations /data/[]/bookRef": {
+      "reason": "NOT AN ID COLUMN, AN ID INSIDE A STRING. AssocReconciliation.bookRef is the Book reference `assoc:<associationId>` (catalogue.ts:100 bookRefPrefix, reconciliation.service.ts:61/209), so it carries the Association id in each engine's own spelling: an ObjectId on MongoDB, the derived surrogate on PostgreSQL. The embedded id names the SAME Association on both sides (the route's /data/#/associationId resolves through legacy_id, rules-m2-associations.ts). A resolve-id rule cannot normalise a prefixed string, so it is declared, never hidden. Not money. Reachable only since ticket 54 (PR #42); first compared in the ticket 60 re-run.",
+      "keyPattern": "GET /api/v1/admin/associations/:associationId/reconciliations | * | /data/#/bookRef",
+      "membersSha": "f722a2f16541464ced14611c61bffdd9f94a03feea76a2cb461b4b166bdfb799",
+      "members": 1,
+      "cause": "book-reference-embeds-the-association-id",
       "needsReviewer": true
     },
     "GET /api/v1/admin/associations/buildings/:buildingId/attachments /data/periods/[]/committee/(order)": {

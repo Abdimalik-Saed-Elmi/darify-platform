@@ -1,0 +1,26 @@
+comparator-report-run1.json
+  verdict=PASS lane=m2-owner-tenant-financials routes=11 requests=124 routes-with-status-disagreement=0 routes-with-5xx=0 undeclared=0 classesStale=0 classesDeclared=undefined
+  ok /api/v1/manager/financials n=10 statuses=200/200
+  ok /api/v1/property-owner/financials n=7 statuses=200/200
+  ok /api/v1/property-owner/owner-invoice-payments n=7 statuses=200/200
+  ok /api/v1/property-owner/owner-invoice-payments/:paymentId n=22 statuses=200/200,404/404
+  ok /api/v1/property-owner/owner-invoices n=14 statuses=200/200
+  ok /api/v1/property-owner/owner-invoices/:ownerInvoiceId n=33 statuses=200/200,404/404
+  ok /api/v1/property-owner/pdf-context n=7 statuses=200/200
+  ok /api/v1/tenant/invoices n=3 statuses=200/200
+  ok /api/v1/tenant/invoices/:invoiceId n=15 statuses=200/200,404/404
+  ok /api/v1/tenant/invoices/:invoiceId/waafi-status/:referenceId n=3 statuses=404/404
+  ok /api/v1/tenant/payments n=3 statuses=200/200
+comparator-report-run2.json
+  verdict=PASS lane=m2-owner-tenant-financials routes=11 requests=124 routes-with-status-disagreement=0 routes-with-5xx=0 undeclared=0 classesStale=0 classesDeclared=undefined
+  ok /api/v1/manager/financials n=10 statuses=200/200
+  ok /api/v1/property-owner/financials n=7 statuses=200/200
+  ok /api/v1/property-owner/owner-invoice-payments n=7 statuses=200/200
+  ok /api/v1/property-owner/owner-invoice-payments/:paymentId n=22 statuses=200/200,404/404
+  ok /api/v1/property-owner/owner-invoices n=14 statuses=200/200
+  ok /api/v1/property-owner/owner-invoices/:ownerInvoiceId n=33 statuses=200/200,404/404
+  ok /api/v1/property-owner/pdf-context n=7 statuses=200/200
+  ok /api/v1/tenant/invoices n=3 statuses=200/200
+  ok /api/v1/tenant/invoices/:invoiceId n=15 statuses=200/200,404/404
+  ok /api/v1/tenant/invoices/:invoiceId/waafi-status/:referenceId n=3 statuses=404/404
+  ok /api/v1/tenant/payments n=3 statuses=200/200

@@ -1,0 +1,151 @@
+{
+  "source": {
+    "mongoUrl": "mongodb://127.0.0.1:27445/m2_glp_src?replicaSet=rrwglp",
+    "database": "m2_glp_src",
+    "takenAt": "2026-12-02T10:43:53.075Z"
+  },
+  "mongoSide": {
+    "database": "m2_glp_mongo",
+    "counts": {
+      "SubscriptionFeatureDefinition": 15,
+      "SubscriptionPlan": 4,
+      "SubscriptionPlanVersion": 4,
+      "SubscriptionPlanFeature": 45,
+      "Company": 1,
+      "CompanySettings": 1,
+      "User": 14,
+      "CompanyMembership": 1,
+      "PromoCode": 0,
+      "PlatformWaafiPayTransaction": 0,
+      "PlatformPayment": 0,
+      "PromoCodeUsage": 0,
+      "CompanyOverride": 0,
+      "Entitlement": 3,
+      "EntitlementChange": 5,
+      "UserModuleAccess": 0,
+      "AuditLog": 60,
+      "PostingFailure": 0,
+      "AlarmSeen": 0,
+      "Person": 8,
+      "Address": 1,
+      "UnitType": 4,
+      "Building": 4,
+      "PmBuildingAttachment": 2,
+      "Unit": 48,
+      "RentalUnit": 22,
+      "RentalProfile": 48,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "Invoice": 93,
+      "UtilityCompany": 3,
+      "UtilityBill": 0,
+      "FinancialPayment": 90,
+      "Facility": 0,
+      "MaintenanceRequest": 4,
+      "ExpenseCategory": 6,
+      "Expense": 20,
+      "SmsBatch": 0,
+      "SmsMessage": 1
+    }
+  },
+  "postgresSide": {
+    "database": "rrw_glp_a1_pg",
+    "counts": {
+      "SubscriptionFeatureDefinition": 15,
+      "SubscriptionPlan": 4,
+      "SubscriptionPlanVersion": 4,
+      "SubscriptionPlanFeature": 45,
+      "Company": 1,
+      "CompanySettings": 1,
+      "User": 14,
+      "CompanyMembership": 1,
+      "PromoCode": 0,
+      "PlatformWaafiPayTransaction": 0,
+      "PlatformPayment": 0,
+      "PromoCodeUsage": 0,
+      "CompanyOverride": 0,
+      "Entitlement": 3,
+      "EntitlementChange": 5,
+      "UserModuleAccess": 0,
+      "AuditLog": 60,
+      "PostingFailure": 0,
+      "AlarmSeen": 0,
+      "Person": 8,
+      "Address": 1,
+      "UnitType": 4,
+      "Building": 4,
+      "PmBuildingAttachment": 2,
+      "Unit": 48,
+      "RentalUnit": 22,
+      "RentalProfile": 48,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "Invoice": 93,
+      "UtilityCompany": 3,
+      "UtilityBill": 0,
+      "FinancialPayment": 90,
+      "Facility": 0,
+      "MaintenanceRequest": 4,
+      "ExpenseCategory": 6,
+      "Expense": 20,
+      "SmsBatch": 0,
+      "SmsMessage": 1
+    }
+  },
+  "nulledForeignKeys": [
+    {
+      "model": "Building",
+      "field": "propertyId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    },
+    {
+      "model": "ExpenseCategory",
+      "field": "ledgerAccountId",
+      "targetModel": "LedgerAccount",
+      "rows": 6
+    },
+    {
+      "model": "Unit",
+      "field": "propertyId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 6
+    },
+    {
+      "model": "UtilityCompany",
+      "field": "supplierId",
+      "targetModel": "Supplier",
+      "rows": 3
+    }
+  ],
+  "backfilledForeignKeys": [
+    {
+      "model": "Company",
+      "field": "currentMembershipId",
+      "targetModel": "CompanyMembership",
+      "rows": 1
+    }
+  ],
+  "idMapSha256": "ee7719a1b34069b5c2df53cff78a6e4ef983261666e81a41a1b15766eb7e984b",
+  "idMapRows": 1060,
+  "embeddedIds": [],
+  "polymorphicIds": [
+    {
+      "column": "AuditLog.entityId",
+      "translated": 21,
+      "carriedUnchanged": 39
+    }
+  ]
+}
