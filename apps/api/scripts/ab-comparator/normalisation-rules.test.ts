@@ -8,6 +8,8 @@ import { describe, expect, it } from "vitest";
 import { assertNormalisationRules, tiedOrder, type NormalisationRule } from "./normalisation";
 import { CORE_MANAGER_RULES } from "./rules-core-manager";
 import { OWNER_TENANT_FINANCIALS_RULES } from "./rules-m2-owner-tenant-financials";
+import { ADMIN_REPORTS_RULES } from "./rules-admin-reports";
+import { REPORTS_MANAGER_RULES } from "./rules-reports-manager";
 
 const base = { kind: "sort-array", route: "/r", pointer: "/data/items", by: "type", reason: "test" } as const;
 
@@ -33,6 +35,19 @@ describe("assertNormalisationRules", () => {
 
   it("accepts the m2-owner-tenant-financials rule set that introduced byValue", () => {
     expect(() => assertNormalisationRules(OWNER_TENANT_FINANCIALS_RULES)).not.toThrow();
+  });
+
+  // Reports-tie rerun (PR #51): the two report lanes' rule sets load - admin-reports' from its
+  // generated JSON (rules-admin-reports.json via rules-admin-reports.ts), reports-manager's
+  // hand-written - so a malformed rule (a tiesBy without reportOrder, say) fails here before any run.
+  it("accepts the m2-admin-reports rule set (loaded from scripts/m2/rules-admin-reports.json)", () => {
+    expect(ADMIN_REPORTS_RULES.length).toBeGreaterThan(0);
+    expect(() => assertNormalisationRules(ADMIN_REPORTS_RULES)).not.toThrow();
+  });
+
+  it("accepts the m2-reports-manager rule set", () => {
+    expect(REPORTS_MANAGER_RULES.length).toBeGreaterThan(0);
+    expect(() => assertNormalisationRules(REPORTS_MANAGER_RULES)).not.toThrow();
   });
 });
 

@@ -1,0 +1,2218 @@
+{
+  "verdict": "PASS",
+  "takenAt": "2026-12-02T20:44:21.633Z",
+  "lane": "m2-reports-manager",
+  "sides": {
+    "mongo": {
+      "provider": "mongodb",
+      "serverVersion": "MongoDB 8.2.5",
+      "database": "m2_p66_reports_manager_mongo",
+      "endpoint": "127.0.0.1:27361",
+      "probe": "$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"
+    },
+    "postgres": {
+      "provider": "postgresql",
+      "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "database": "rpt_tie_reports_manager",
+      "endpoint": "port 5432",
+      "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"
+    }
+  },
+  "startingPoint": {
+    "mongo": {
+      "Company": 1,
+      "CompanySettings": 1,
+      "Address": 1,
+      "Property": 1,
+      "Supplier": 5,
+      "UtilityCompany": 3,
+      "User": 14,
+      "Person": 8,
+      "UnitType": 4,
+      "Building": 4,
+      "Facility": 0,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "MaintenanceRequest": 4,
+      "Document": 3,
+      "Account": 4,
+      "LedgerAccount": 36,
+      "PaymentMethod": 3,
+      "BankDeposit": 3,
+      "Invoice": 93,
+      "InvoiceReminder": 0,
+      "FinancialPayment": 90,
+      "AccountTransaction": 173,
+      "OwnerInvoice": 19,
+      "OwnerInvoiceLine": 118,
+      "OwnerLedgerTransaction": 178,
+      "OwnerInvoicePayment": 8,
+      "UtilityCharge": 175,
+      "UnitFeeSettings": 41,
+      "UnitOfMeasure": 10,
+      "UtilityCustomer": 0,
+      "UtilityBill": 0,
+      "PmBuildingAttachment": 2,
+      "RentalUnit": 22,
+      "RentalProfile": 48,
+      "JournalEntry": 311,
+      "JournalLine": 1399,
+      "WaafiPayTransaction": 0,
+      "DocumentNumberCounter": 2,
+      "BooksSettings": 1,
+      "ExpenseCategory": 6,
+      "Expense": 20,
+      "BulkUtilityBill": 18,
+      "BulkUtilityBillPayment": 12,
+      "InventoryCategory": 3,
+      "InventoryItem": 3,
+      "SaleProductCategory": 2,
+      "SaleProduct": 4,
+      "StockBatch": 12,
+      "StockAdjustment": 2,
+      "StockBatchDraw": 25,
+      "SmsBatch": 0,
+      "SmsMessage": 1,
+      "OutboundMessage": 1
+    },
+    "postgres": {
+      "Company": 1,
+      "CompanySettings": 1,
+      "Address": 1,
+      "Property": 1,
+      "Supplier": 5,
+      "UtilityCompany": 3,
+      "User": 14,
+      "Person": 8,
+      "UnitType": 4,
+      "Building": 4,
+      "Facility": 0,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "MaintenanceRequest": 4,
+      "Document": 3,
+      "Account": 4,
+      "LedgerAccount": 36,
+      "PaymentMethod": 3,
+      "BankDeposit": 3,
+      "Invoice": 93,
+      "InvoiceReminder": 0,
+      "FinancialPayment": 90,
+      "AccountTransaction": 173,
+      "OwnerInvoice": 19,
+      "OwnerInvoiceLine": 118,
+      "OwnerLedgerTransaction": 178,
+      "OwnerInvoicePayment": 8,
+      "UtilityCharge": 175,
+      "UnitFeeSettings": 41,
+      "UnitOfMeasure": 10,
+      "UtilityCustomer": 0,
+      "UtilityBill": 0,
+      "PmBuildingAttachment": 2,
+      "RentalUnit": 22,
+      "RentalProfile": 48,
+      "JournalEntry": 311,
+      "JournalLine": 1399,
+      "WaafiPayTransaction": 0,
+      "DocumentNumberCounter": 2,
+      "BooksSettings": 1,
+      "ExpenseCategory": 6,
+      "Expense": 20,
+      "BulkUtilityBill": 18,
+      "BulkUtilityBillPayment": 12,
+      "InventoryCategory": 3,
+      "InventoryItem": 3,
+      "SaleProductCategory": 2,
+      "SaleProduct": 4,
+      "StockBatch": 12,
+      "StockAdjustment": 2,
+      "StockBatchDraw": 25,
+      "SmsBatch": 0,
+      "SmsMessage": 1,
+      "OutboundMessage": 1
+    }
+  },
+  "routeTable": {
+    "registrations": 25,
+    "readRoutes": [
+      "/api/v1/manager/reports/account-statement",
+      "/api/v1/manager/reports/building-performance",
+      "/api/v1/manager/reports/communication/rent-reminder-effectiveness",
+      "/api/v1/manager/reports/communication/sms-by-building",
+      "/api/v1/manager/reports/communication/sms-delivery",
+      "/api/v1/manager/reports/communication/sms-export",
+      "/api/v1/manager/reports/communication/sms-failed",
+      "/api/v1/manager/reports/dashboard-financials",
+      "/api/v1/manager/reports/expense-analysis",
+      "/api/v1/manager/reports/expenses",
+      "/api/v1/manager/reports/lease-analytics",
+      "/api/v1/manager/reports/maintenance-costs",
+      "/api/v1/manager/reports/maintenance-summary",
+      "/api/v1/manager/reports/monthly-income",
+      "/api/v1/manager/reports/occupancy",
+      "/api/v1/manager/reports/occupancy-vacancy",
+      "/api/v1/manager/reports/outstanding",
+      "/api/v1/manager/reports/overdue",
+      "/api/v1/manager/reports/rent-collection",
+      "/api/v1/manager/reports/stock-valuation",
+      "/api/v1/manager/reports/tenant-history",
+      "/api/v1/manager/reports/tenant-statement",
+      "/api/v1/manager/reports/utility-profit"
+    ]
+  },
+  "coverage": {
+    "ok": true,
+    "unplanned": [],
+    "foreign": [],
+    "comparisons": 162
+  },
+  "idResolution": {
+    "how": "the PostgreSQL row's legacy_id, read back from the database by this harness. Ticket 17's no-application-lookup check exempts this path by name: the comparator is declared harness (Lane 2's ruling, 25 November 2026).",
+    "rows": 3488,
+    "nullLegacyIds": 0
+  },
+  "money": {
+    "comparedExactly": true,
+    "epsilonUsed": false,
+    "pointers": {
+      "/data/account/openingBalance": "Account.openingBalance - MONEY (derived from mongo+postgres response bodies)",
+      "/data/balance": "Account.balance - MONEY / BulkUtilityBill.balance - MONEY / Invoice.balance - MONEY / OwnerInvoice.balance - MONEY / SupplierBill.balance - MONEY (derived from mongo+postgres response bodies)",
+      "/data/bucketTotals/1-30/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/bucketTotals/31-60/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/bucketTotals/61-90/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/bucketTotals/90+/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/grandTotal": "PosSale.grandTotal - MONEY (derived from mongo response bodies)",
+      "/data/items/[]/batches/[]/costPerUnit": "StockAdjustment.costPerUnit - RATE / StockBatch.costPerUnit - RATE / StockBatchDraw.costPerUnit - RATE (derived from mongo response bodies)",
+      "/data/items/[]/batches/[]/quantityLeft": "StockBatch.quantityLeft - QUANTITY (derived from mongo response bodies)",
+      "/data/items/[]/quantity": "PosSaleLineItem.quantity - QUANTITY / StockAdjustment.quantity - QUANTITY / StockBatchDraw.quantity - QUANTITY (derived from mongo response bodies)",
+      "/data/leases/[]/rentAmount": "Invoice.rentAmount - MONEY / Lease.rentAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/openingBalance": "Account.openingBalance - MONEY (derived from mongo+postgres response bodies)",
+      "/data/recentPayments/[]/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/rows/[]/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY (derived from mongo response bodies)",
+      "/data/rows/[]/balance": "Account.balance - MONEY / BulkUtilityBill.balance - MONEY / Invoice.balance - MONEY / OwnerInvoice.balance - MONEY / SupplierBill.balance - MONEY (derived from mongo+postgres response bodies)",
+      "/data/rows/[]/credit": "JournalLine.credit - MONEY (derived from mongo+postgres response bodies)",
+      "/data/rows/[]/debit": "JournalLine.debit - MONEY (derived from mongo+postgres response bodies)",
+      "/data/rows/[]/expectedAmount": "RentSchedule.expectedAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/rows/[]/paidAmount": "BulkUtilityBill.paidAmount - MONEY / Invoice.paidAmount - MONEY / OwnerInvoice.paidAmount - MONEY / RentSchedule.paidAmount - MONEY / SupplierBill.paidAmount - MONEY / UtilityBill.paidAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/rows/[]/rentAmount": "Invoice.rentAmount - MONEY / Lease.rentAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/rows/[]/securityDepositAmount": "Invoice.securityDepositAmount - MONEY (derived from mongo response bodies)",
+      "/data/rows/[]/totalAmount": "BulkUtilityBill.totalAmount - MONEY / Invoice.totalAmount - MONEY / JournalEntry.totalAmount - MONEY / OwnerInvoice.totalAmount - MONEY / SupplierBill.totalAmount - MONEY / UtilityBill.totalAmount - MONEY (derived from mongo response bodies)",
+      "/data/rentCollectedMTD": "COMPUTED MONEY, in no column: dashboard-financials: A COLLECTED TOTAL. Summed in services/report/dashboard-financials.service.ts and collected-income.service.ts from FinancialPayment allocations (allocatedRent, allocatedDeposit, allocatedWater, allocatedElectricity, allocatedWaste). No model has a field by this name, so no verdict names it.",
+      "/data/rentPortionCollected": "COMPUTED MONEY, in no column: dashboard-financials: A COLLECTED TOTAL. Summed in services/report/dashboard-financials.service.ts and collected-income.service.ts from FinancialPayment allocations (allocatedRent, allocatedDeposit, allocatedWater, allocatedElectricity, allocatedWaste). No model has a field by this name, so no verdict names it.",
+      "/data/depositPortionCollected": "COMPUTED MONEY, in no column: dashboard-financials: A COLLECTED TOTAL. Summed in services/report/dashboard-financials.service.ts and collected-income.service.ts from FinancialPayment allocations (allocatedRent, allocatedDeposit, allocatedWater, allocatedElectricity, allocatedWaste). No model has a field by this name, so no verdict names it.",
+      "/data/waterPortionCollected": "COMPUTED MONEY, in no column: dashboard-financials: A COLLECTED TOTAL. Summed in services/report/dashboard-financials.service.ts and collected-income.service.ts from FinancialPayment allocations (allocatedRent, allocatedDeposit, allocatedWater, allocatedElectricity, allocatedWaste). No model has a field by this name, so no verdict names it.",
+      "/data/electricityPortionCollected": "COMPUTED MONEY, in no column: dashboard-financials: A COLLECTED TOTAL. Summed in services/report/dashboard-financials.service.ts and collected-income.service.ts from FinancialPayment allocations (allocatedRent, allocatedDeposit, allocatedWater, allocatedElectricity, allocatedWaste). No model has a field by this name, so no verdict names it.",
+      "/data/wastePortionCollected": "COMPUTED MONEY, in no column: dashboard-financials: A COLLECTED TOTAL. Summed in services/report/dashboard-financials.service.ts and collected-income.service.ts from FinancialPayment allocations (allocatedRent, allocatedDeposit, allocatedWater, allocatedElectricity, allocatedWaste). No model has a field by this name, so no verdict names it.",
+      "/data/incomeLast12Months/[]/total": "COMPUTED MONEY, in no column: dashboard-financials: A COLLECTED TOTAL. Summed in services/report/dashboard-financials.service.ts and collected-income.service.ts from FinancialPayment allocations (allocatedRent, allocatedDeposit, allocatedWater, allocatedElectricity, allocatedWaste). No model has a field by this name, so no verdict names it.",
+      "/data/incomeLast12Total": "COMPUTED MONEY, in no column: dashboard-financials: A COLLECTED TOTAL. Summed in services/report/dashboard-financials.service.ts and collected-income.service.ts from FinancialPayment allocations (allocatedRent, allocatedDeposit, allocatedWater, allocatedElectricity, allocatedWaste). No model has a field by this name, so no verdict names it.",
+      "/data/expensesInPeriod": "COMPUTED MONEY, in no column: dashboard-financials: the SUM of Expense.amount over the period (prisma.expense.aggregate, dashboard-financials.service.ts:137).",
+      "/data/rentExpectedMTD": "COMPUTED MONEY, in no column: dashboard-financials: the SUM of what was billed in the period (rentSchedule / invoice aggregate, dashboard-financials.service.ts:115-124).",
+      "/data/outstanding": "COMPUTED MONEY, in no column: dashboard-financials: the SUM of Invoice.balance still owed. THE FIELD A PLANT MUST TOUCH to redden it is invoice.balance, not invoice.total_amount.",
+      "/data/overdueAmount": "COMPUTED MONEY, in no column: dashboard-financials: the SUM of Invoice.balance still owed. THE FIELD A PLANT MUST TOUCH to redden it is invoice.balance, not invoice.total_amount.",
+      "/data/collectionRateMTD": "COMPUTED MONEY, in no column: A RATIO OF TWO MONEY SUMS (collected / expected), not an amount. Tagged money because it moves if and only if money moves: a difference here is a money difference seen through a division.",
+      "/data/total": "COMPUTED MONEY, in no column: ONE POINTER, TWO MEANINGS, and tagged for the money one: on monthly-income `/data/total` is the collected income of the whole range (monthly-income.service.ts); on maintenance-summary the same pointer is a COUNT of maintenance requests. The map is keyed by pointer and not by route, so the count is tagged money too - the safe direction: a count difference printed as money is loud, a money difference printed as a count is not.",
+      "/data/series/[]/total": "COMPUTED MONEY, in no column: monthly-income: collected income per month bucket and for the previous period of equal length, summed from payment allocations.",
+      "/data/previousPeriodTotal": "COMPUTED MONEY, in no column: monthly-income: collected income per month bucket and for the previous period of equal length, summed from payment allocations.",
+      "/data/kpis/totalRent": "COMPUTED MONEY, in no column: rent-collection KPIs: totals over the scoped invoices and their payments, built in rent-collection-report.service.ts from the per-charge breakdown (services/financial/charges.ts). In no column.",
+      "/data/kpis/totalSecurityDeposit": "COMPUTED MONEY, in no column: rent-collection KPIs: totals over the scoped invoices and their payments, built in rent-collection-report.service.ts from the per-charge breakdown (services/financial/charges.ts). In no column.",
+      "/data/kpis/collectedByCharge/SECURITY_DEPOSIT": "COMPUTED MONEY, in no column: rent-collection KPIs: totals over the scoped invoices and their payments, built in rent-collection-report.service.ts from the per-charge breakdown (services/financial/charges.ts). In no column.",
+      "/data/kpis/collectedByCharge/RENT": "COMPUTED MONEY, in no column: rent-collection KPIs: totals over the scoped invoices and their payments, built in rent-collection-report.service.ts from the per-charge breakdown (services/financial/charges.ts). In no column.",
+      "/data/kpis/collectedByCharge/WATER": "COMPUTED MONEY, in no column: rent-collection KPIs: totals over the scoped invoices and their payments, built in rent-collection-report.service.ts from the per-charge breakdown (services/financial/charges.ts). In no column.",
+      "/data/kpis/collectedByCharge/ELECTRICITY": "COMPUTED MONEY, in no column: rent-collection KPIs: totals over the scoped invoices and their payments, built in rent-collection-report.service.ts from the per-charge breakdown (services/financial/charges.ts). In no column.",
+      "/data/kpis/collectedByCharge/WASTE": "COMPUTED MONEY, in no column: rent-collection KPIs: totals over the scoped invoices and their payments, built in rent-collection-report.service.ts from the per-charge breakdown (services/financial/charges.ts). In no column.",
+      "/data/kpis/totalPaid": "COMPUTED MONEY, in no column: rent-collection KPIs: totals over the scoped invoices and their payments, built in rent-collection-report.service.ts from the per-charge breakdown (services/financial/charges.ts). In no column.",
+      "/data/kpis/totalUnpaid": "COMPUTED MONEY, in no column: rent-collection KPIs: totals over the scoped invoices and their payments, built in rent-collection-report.service.ts from the per-charge breakdown (services/financial/charges.ts). In no column.",
+      "/data/kpis/totalOverdue": "COMPUTED MONEY, in no column: rent-collection KPIs: totals over the scoped invoices and their payments, built in rent-collection-report.service.ts from the per-charge breakdown (services/financial/charges.ts). In no column.",
+      "/data/rows/[]/collectedRent": "COMPUTED MONEY, in no column: rent-collection rows: THE PER-CHARGE-KIND BREAKDOWN of one invoice - what was charged and what was collected, per kind - built in the handler from the invoice amounts and the payment allocations. There is no `charges` or `collected` field on any model.",
+      "/data/rows/[]/collectedSecurityDeposit": "COMPUTED MONEY, in no column: rent-collection rows: THE PER-CHARGE-KIND BREAKDOWN of one invoice - what was charged and what was collected, per kind - built in the handler from the invoice amounts and the payment allocations. There is no `charges` or `collected` field on any model.",
+      "/data/rows/[]/charges/SECURITY_DEPOSIT": "COMPUTED MONEY, in no column: rent-collection rows: THE PER-CHARGE-KIND BREAKDOWN of one invoice - what was charged and what was collected, per kind - built in the handler from the invoice amounts and the payment allocations. There is no `charges` or `collected` field on any model.",
+      "/data/rows/[]/charges/RENT": "COMPUTED MONEY, in no column: rent-collection rows: THE PER-CHARGE-KIND BREAKDOWN of one invoice - what was charged and what was collected, per kind - built in the handler from the invoice amounts and the payment allocations. There is no `charges` or `collected` field on any model.",
+      "/data/rows/[]/charges/WATER": "COMPUTED MONEY, in no column: rent-collection rows: THE PER-CHARGE-KIND BREAKDOWN of one invoice - what was charged and what was collected, per kind - built in the handler from the invoice amounts and the payment allocations. There is no `charges` or `collected` field on any model.",
+      "/data/rows/[]/charges/ELECTRICITY": "COMPUTED MONEY, in no column: rent-collection rows: THE PER-CHARGE-KIND BREAKDOWN of one invoice - what was charged and what was collected, per kind - built in the handler from the invoice amounts and the payment allocations. There is no `charges` or `collected` field on any model.",
+      "/data/rows/[]/charges/WASTE": "COMPUTED MONEY, in no column: rent-collection rows: THE PER-CHARGE-KIND BREAKDOWN of one invoice - what was charged and what was collected, per kind - built in the handler from the invoice amounts and the payment allocations. There is no `charges` or `collected` field on any model.",
+      "/data/rows/[]/collected/SECURITY_DEPOSIT": "COMPUTED MONEY, in no column: rent-collection rows: THE PER-CHARGE-KIND BREAKDOWN of one invoice - what was charged and what was collected, per kind - built in the handler from the invoice amounts and the payment allocations. There is no `charges` or `collected` field on any model.",
+      "/data/rows/[]/collected/RENT": "COMPUTED MONEY, in no column: rent-collection rows: THE PER-CHARGE-KIND BREAKDOWN of one invoice - what was charged and what was collected, per kind - built in the handler from the invoice amounts and the payment allocations. There is no `charges` or `collected` field on any model.",
+      "/data/rows/[]/collected/WATER": "COMPUTED MONEY, in no column: rent-collection rows: THE PER-CHARGE-KIND BREAKDOWN of one invoice - what was charged and what was collected, per kind - built in the handler from the invoice amounts and the payment allocations. There is no `charges` or `collected` field on any model.",
+      "/data/rows/[]/collected/ELECTRICITY": "COMPUTED MONEY, in no column: rent-collection rows: THE PER-CHARGE-KIND BREAKDOWN of one invoice - what was charged and what was collected, per kind - built in the handler from the invoice amounts and the payment allocations. There is no `charges` or `collected` field on any model.",
+      "/data/rows/[]/collected/WASTE": "COMPUTED MONEY, in no column: rent-collection rows: THE PER-CHARGE-KIND BREAKDOWN of one invoice - what was charged and what was collected, per kind - built in the handler from the invoice amounts and the payment allocations. There is no `charges` or `collected` field on any model.",
+      "/data/rows/[]/unpaidAmount": "COMPUTED MONEY, in no column: rent-collection rows: THE PER-CHARGE-KIND BREAKDOWN of one invoice - what was charged and what was collected, per kind - built in the handler from the invoice amounts and the payment allocations. There is no `charges` or `collected` field on any model.",
+      "/data/rows/[]/outstanding": "COMPUTED MONEY, in no column: overdue: what one overdue row still owes - Invoice.balance rounded on an invoice row, expectedAmount minus paidAmount on a schedule row (overdue.service.ts:137, :161) - and the sum of them. Computed; `outstanding` is no column.",
+      "/data/totalOutstanding": "COMPUTED MONEY, in no column: overdue: what one overdue row still owes - Invoice.balance rounded on an invoice row, expectedAmount minus paidAmount on a schedule row (overdue.service.ts:137, :161) - and the sum of them. Computed; `outstanding` is no column.",
+      "/data/byLease/[]/outstanding": "COMPUTED MONEY, in no column: outstanding: balances owed per lease and per building, summed from open invoices (outstanding.service.ts), split into the rent and the deposit share.",
+      "/data/byLease/[]/rentOutstanding": "COMPUTED MONEY, in no column: outstanding: balances owed per lease and per building, summed from open invoices (outstanding.service.ts), split into the rent and the deposit share.",
+      "/data/byLease/[]/depositOutstanding": "COMPUTED MONEY, in no column: outstanding: balances owed per lease and per building, summed from open invoices (outstanding.service.ts), split into the rent and the deposit share.",
+      "/data/byBuilding/[]/outstanding": "COMPUTED MONEY, in no column: outstanding: balances owed per lease and per building, summed from open invoices (outstanding.service.ts), split into the rent and the deposit share.",
+      "/data/averageRent": "COMPUTED MONEY, in no column: lease-analytics: the MEAN of Lease.rentAmount over the leases in scope. An average of money is money, and it is in no column.",
+      "/data/byCategory/[]/total": "COMPUTED MONEY, in no column: expense-analysis / expenses / maintenance-costs: SUMS of Expense.amount grouped by category, by month, by building and by date. In no column.",
+      "/data/byMonth/[]/total": "COMPUTED MONEY, in no column: expense-analysis / expenses / maintenance-costs: SUMS of Expense.amount grouped by category, by month, by building and by date. In no column.",
+      "/data/byBuilding/[]/total": "COMPUTED MONEY, in no column: expense-analysis / expenses / maintenance-costs: SUMS of Expense.amount grouped by category, by month, by building and by date. In no column.",
+      "/data/byDate/[]/total": "COMPUTED MONEY, in no column: expense-analysis / expenses / maintenance-costs: SUMS of Expense.amount grouped by category, by month, by building and by date. In no column.",
+      "/data/[]/income": "COMPUTED MONEY, in no column: building-performance: income (collected payment allocations), expenses (the sum of Expense.amount) and their difference (net operating income) per building. Three computed figures, none a column.",
+      "/data/[]/expenses": "COMPUTED MONEY, in no column: building-performance: income (collected payment allocations), expenses (the sum of Expense.amount) and their difference (net operating income) per building. Three computed figures, none a column.",
+      "/data/[]/noi": "COMPUTED MONEY, in no column: building-performance: income (collected payment allocations), expenses (the sum of Expense.amount) and their difference (net operating income) per building. Three computed figures, none a column.",
+      "/data/totalInvoiced": "COMPUTED MONEY, in no column: tenant-history: what the tenant was invoiced and what he paid over the range - prisma.invoice.aggregate and prisma.financialPayment.aggregate (tenant-history.service.ts:58-69).",
+      "/data/totalPaid": "COMPUTED MONEY, in no column: tenant-history: what the tenant was invoiced and what he paid over the range - prisma.invoice.aggregate and prisma.financialPayment.aggregate (tenant-history.service.ts:58-69).",
+      "/data/closingBalance": "COMPUTED MONEY, in no column: A STATEMENT TOTAL OR ITS CLOSING BALANCE: tenant-statement and account-statement both end in a closing balance that is the last row of a RUNNING balance, and in the sum of the debit and the credit column. This is the exact pointer the m2-accounting plant found untagged: no model has a Float called closingBalance; it is a sum, and its value depends on the ORDER the rows were read in.",
+      "/data/totalDebit": "COMPUTED MONEY, in no column: A STATEMENT TOTAL OR ITS CLOSING BALANCE: tenant-statement and account-statement both end in a closing balance that is the last row of a RUNNING balance, and in the sum of the debit and the credit column. This is the exact pointer the m2-accounting plant found untagged: no model has a Float called closingBalance; it is a sum, and its value depends on the ORDER the rows were read in.",
+      "/data/totalCredit": "COMPUTED MONEY, in no column: A STATEMENT TOTAL OR ITS CLOSING BALANCE: tenant-statement and account-statement both end in a closing balance that is the last row of a RUNNING balance, and in the sum of the debit and the credit column. This is the exact pointer the m2-accounting plant found untagged: no model has a Float called closingBalance; it is a sum, and its value depends on the ORDER the rows were read in.",
+      "/data/totalDebits": "COMPUTED MONEY, in no column: A STATEMENT TOTAL OR ITS CLOSING BALANCE: tenant-statement and account-statement both end in a closing balance that is the last row of a RUNNING balance, and in the sum of the debit and the credit column. This is the exact pointer the m2-accounting plant found untagged: no model has a Float called closingBalance; it is a sum, and its value depends on the ORDER the rows were read in.",
+      "/data/totalCredits": "COMPUTED MONEY, in no column: A STATEMENT TOTAL OR ITS CLOSING BALANCE: tenant-statement and account-statement both end in a closing balance that is the last row of a RUNNING balance, and in the sum of the debit and the credit column. This is the exact pointer the m2-accounting plant found untagged: no model has a Float called closingBalance; it is a sum, and its value depends on the ORDER the rows were read in.",
+      "/data/items/[]/value": "COMPUTED MONEY, in no column: stock-valuation: quantity left times cost per unit, per batch, per item, per kind and in total (stock-valuation.service.ts). Money computed from a QUANTITY and a RATE, in no column.",
+      "/data/items/[]/batches/[]/value": "COMPUTED MONEY, in no column: stock-valuation: quantity left times cost per unit, per batch, per item, per kind and in total (stock-valuation.service.ts). Money computed from a QUANTITY and a RATE, in no column.",
+      "/data/totals/value": "COMPUTED MONEY, in no column: stock-valuation: quantity left times cost per unit, per batch, per item, per kind and in total (stock-valuation.service.ts). Money computed from a QUANTITY and a RATE, in no column.",
+      "/data/totals/byKind/SUPPLY": "COMPUTED MONEY, in no column: stock-valuation: quantity left times cost per unit, per batch, per item, per kind and in total (stock-valuation.service.ts). Money computed from a QUANTITY and a RATE, in no column.",
+      "/data/totals/byKind/SHOP_PRODUCT": "COMPUTED MONEY, in no column: stock-valuation: quantity left times cost per unit, per batch, per item, per kind and in total (stock-valuation.service.ts). Money computed from a QUANTITY and a RATE, in no column.",
+      "/data/items/[]/costMissingQuantity": "COMPUTED MONEY, in no column: stock-valuation: A COMPUTED QUANTITY, not an amount - the units on hand whose batch has no recorded cost. Tagged, as the derived map tags StockBatch.quantityLeft (verdict QUANTITY): it is the quantity the valuation could NOT price, so a difference here is a difference in the value.",
+      "/data/totals/costMissingQuantity": "COMPUTED MONEY, in no column: stock-valuation: A COMPUTED QUANTITY, not an amount - the units on hand whose batch has no recorded cost. Tagged, as the derived map tags StockBatch.quantityLeft (verdict QUANTITY): it is the quantity the valuation could NOT price, so a difference here is a difference in the value.",
+      "/data/rows/[]/cost": "COMPUTED MONEY, in no column: utility-profit: cost (what the company paid its supplier, from BulkUtilityBill), income (what it billed tenants, from UtilityCharge) and profit (their difference), per building-month-utility row and in total. Every figure computed in utility-profit.service.ts.",
+      "/data/rows/[]/income": "COMPUTED MONEY, in no column: utility-profit: cost (what the company paid its supplier, from BulkUtilityBill), income (what it billed tenants, from UtilityCharge) and profit (their difference), per building-month-utility row and in total. Every figure computed in utility-profit.service.ts.",
+      "/data/rows/[]/profit": "COMPUTED MONEY, in no column: utility-profit: cost (what the company paid its supplier, from BulkUtilityBill), income (what it billed tenants, from UtilityCharge) and profit (their difference), per building-month-utility row and in total. Every figure computed in utility-profit.service.ts.",
+      "/data/totals/cost": "COMPUTED MONEY, in no column: utility-profit: cost (what the company paid its supplier, from BulkUtilityBill), income (what it billed tenants, from UtilityCharge) and profit (their difference), per building-month-utility row and in total. Every figure computed in utility-profit.service.ts.",
+      "/data/totals/income": "COMPUTED MONEY, in no column: utility-profit: cost (what the company paid its supplier, from BulkUtilityBill), income (what it billed tenants, from UtilityCharge) and profit (their difference), per building-month-utility row and in total. Every figure computed in utility-profit.service.ts.",
+      "/data/totals/profit": "COMPUTED MONEY, in no column: utility-profit: cost (what the company paid its supplier, from BulkUtilityBill), income (what it billed tenants, from UtilityCharge) and profit (their difference), per building-month-utility row and in total. Every figure computed in utility-profit.service.ts.",
+      "/data/rows/[]/bought": "COMPUTED MONEY, in no column: utility-profit: COMPUTED QUANTITIES - units bought (BulkUtilityBill.usage, verdict QUANTITY), units billed (UtilityCharge.unitsUsed) and units lost (their difference), and the lost share as a percentage. Tagged with the money because cost and income are these quantities multiplied by a rate.",
+      "/data/rows/[]/billed": "COMPUTED MONEY, in no column: utility-profit: COMPUTED QUANTITIES - units bought (BulkUtilityBill.usage, verdict QUANTITY), units billed (UtilityCharge.unitsUsed) and units lost (their difference), and the lost share as a percentage. Tagged with the money because cost and income are these quantities multiplied by a rate.",
+      "/data/rows/[]/lost": "COMPUTED MONEY, in no column: utility-profit: COMPUTED QUANTITIES - units bought (BulkUtilityBill.usage, verdict QUANTITY), units billed (UtilityCharge.unitsUsed) and units lost (their difference), and the lost share as a percentage. Tagged with the money because cost and income are these quantities multiplied by a rate.",
+      "/data/rows/[]/lostPct": "COMPUTED MONEY, in no column: utility-profit: COMPUTED QUANTITIES - units bought (BulkUtilityBill.usage, verdict QUANTITY), units billed (UtilityCharge.unitsUsed) and units lost (their difference), and the lost share as a percentage. Tagged with the money because cost and income are these quantities multiplied by a rate."
+    }
+  },
+  "differences": [
+    {
+      "key": "GET /api/v1/manager/reports/communication/sms-by-building | manager hassan.manager@hamarhomes.test: communication/sms-by-building | /(http status)",
+      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
+      "pointer": "/(http status)",
+      "kind": "HTTP status",
+      "left": 500,
+      "right": 200
+    },
+    {
+      "key": "GET /api/v1/manager/reports/communication/sms-by-building | manager hassan.manager@hamarhomes.test: communication/sms-by-building | /data",
+      "contentSha": "4c48ed62bcc483071b05ba5b88a776fe8bfb5da44e56af5c54533a33927586f2",
+      "pointer": "/data",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": {
+        "rows": [
+          {
+            "buildingId": null,
+            "label": "Unassigned / company-wide",
+            "total": 1,
+            "delivered": 0,
+            "failed": 0,
+            "pendingOrSent": 1
+          }
+        ]
+      }
+    },
+    {
+      "key": "GET /api/v1/manager/reports/communication/sms-by-building | manager hassan.manager@hamarhomes.test: communication/sms-by-building | /message",
+      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
+      "pointer": "/message",
+      "kind": "field present on the MongoDB side only",
+      "left": "Internal server error",
+      "right": "(absent)"
+    },
+    {
+      "key": "GET /api/v1/manager/reports/communication/sms-by-building | manager hassan.manager@hamarhomes.test: communication/sms-by-building | /meta",
+      "contentSha": "0027623a8cbbad1482183d9f2c92d1bf598034fd2188e8754411bdf96d90f895",
+      "pointer": "/meta",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": {
+        "range": {
+          "from": "2026-07-01T00:00:00.000Z",
+          "to": "2026-11-25T23:59:59.999Z"
+        }
+      }
+    },
+    {
+      "key": "GET /api/v1/manager/reports/communication/sms-by-building | manager hassan.manager@hamarhomes.test: communication/sms-by-building | /success",
+      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
+      "pointer": "/success",
+      "kind": "value",
+      "left": false,
+      "right": true
+    },
+    {
+      "key": "GET /api/v1/manager/reports/communication/sms-by-building | manager sahra.manager@hamarhomes.test: communication/sms-by-building | /(http status)",
+      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
+      "pointer": "/(http status)",
+      "kind": "HTTP status",
+      "left": 500,
+      "right": 200
+    },
+    {
+      "key": "GET /api/v1/manager/reports/communication/sms-by-building | manager sahra.manager@hamarhomes.test: communication/sms-by-building | /data",
+      "contentSha": "4c48ed62bcc483071b05ba5b88a776fe8bfb5da44e56af5c54533a33927586f2",
+      "pointer": "/data",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": {
+        "rows": [
+          {
+            "buildingId": null,
+            "label": "Unassigned / company-wide",
+            "total": 1,
+            "delivered": 0,
+            "failed": 0,
+            "pendingOrSent": 1
+          }
+        ]
+      }
+    },
+    {
+      "key": "GET /api/v1/manager/reports/communication/sms-by-building | manager sahra.manager@hamarhomes.test: communication/sms-by-building | /message",
+      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
+      "pointer": "/message",
+      "kind": "field present on the MongoDB side only",
+      "left": "Internal server error",
+      "right": "(absent)"
+    },
+    {
+      "key": "GET /api/v1/manager/reports/communication/sms-by-building | manager sahra.manager@hamarhomes.test: communication/sms-by-building | /meta",
+      "contentSha": "0027623a8cbbad1482183d9f2c92d1bf598034fd2188e8754411bdf96d90f895",
+      "pointer": "/meta",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": {
+        "range": {
+          "from": "2026-07-01T00:00:00.000Z",
+          "to": "2026-11-25T23:59:59.999Z"
+        }
+      }
+    },
+    {
+      "key": "GET /api/v1/manager/reports/communication/sms-by-building | manager sahra.manager@hamarhomes.test: communication/sms-by-building | /success",
+      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
+      "pointer": "/success",
+      "kind": "value",
+      "left": false,
+      "right": true
+    }
+  ],
+  "judgement": {
+    "unexpected": [],
+    "stale": [],
+    "changed": [],
+    "unhashed": [],
+    "classesChanged": [],
+    "classesStale": [],
+    "classesDeclared": {
+      "GET /api/v1/manager/reports/communication/sms-by-building /(http status)": {
+        "members": 2,
+        "reason": "OWNER-RULED: issue #32 ruling (a), 2 Dec 2026, registered in scripts/owner-ruled-differences.json - PostgreSQL keeps working where live MongoDB panics; this 500-vs-200 is the ruled difference. THE REVERSE OF EVERY OTHER DIFFERENCE HERE: THE MONGODB SIDE ANSWERS 500 AND THE POSTGRESQL SIDE ANSWERS 200. `prisma.smsMessage.groupBy({ by: [\"buildingId\", \"status\"] })` (services/communication/communication-report.service.ts:175) makes the MongoDB query engine PANIC - `PrismaClientRustPanicError: called Option::unwrap() on a None value` - because the live source's one SmsMessage has NO `buildingId` field at all (it was never written, which on MongoDB is not the same as null). PostgreSQL has a NULL there and answers `{\"rows\":[{\"buildingId\":null,\"label\":\"Unassigned / company-wide\",\"total\":1,...}]}`. This is not a harness artifact: the document is the live source's own, copied byte for byte, and the same request narrowed to a building answers 200 on both sides because the filter excludes the document before the group runs. THE QUESTION FOR THE REVIEWER: the port FIXES a crash the old system has today for any company holding an SMS with no building - is the PostgreSQL answer the intended one, and should the old system be patched before cutover or left to be replaced?"
+      },
+      "GET /api/v1/manager/reports/communication/sms-by-building /data": {
+        "members": 2,
+        "reason": "OWNER-RULED: issue #32 ruling (a), 2 Dec 2026, registered in scripts/owner-ruled-differences.json - PostgreSQL keeps working where live MongoDB panics; this 500-vs-200 is the ruled difference. THE REVERSE OF EVERY OTHER DIFFERENCE HERE: THE MONGODB SIDE ANSWERS 500 AND THE POSTGRESQL SIDE ANSWERS 200. `prisma.smsMessage.groupBy({ by: [\"buildingId\", \"status\"] })` (services/communication/communication-report.service.ts:175) makes the MongoDB query engine PANIC - `PrismaClientRustPanicError: called Option::unwrap() on a None value` - because the live source's one SmsMessage has NO `buildingId` field at all (it was never written, which on MongoDB is not the same as null). PostgreSQL has a NULL there and answers `{\"rows\":[{\"buildingId\":null,\"label\":\"Unassigned / company-wide\",\"total\":1,...}]}`. This is not a harness artifact: the document is the live source's own, copied byte for byte, and the same request narrowed to a building answers 200 on both sides because the filter excludes the document before the group runs. THE QUESTION FOR THE REVIEWER: the port FIXES a crash the old system has today for any company holding an SMS with no building - is the PostgreSQL answer the intended one, and should the old system be patched before cutover or left to be replaced?"
+      },
+      "GET /api/v1/manager/reports/communication/sms-by-building /message": {
+        "members": 2,
+        "reason": "OWNER-RULED: issue #32 ruling (a), 2 Dec 2026, registered in scripts/owner-ruled-differences.json - PostgreSQL keeps working where live MongoDB panics; this 500-vs-200 is the ruled difference. THE REVERSE OF EVERY OTHER DIFFERENCE HERE: THE MONGODB SIDE ANSWERS 500 AND THE POSTGRESQL SIDE ANSWERS 200. `prisma.smsMessage.groupBy({ by: [\"buildingId\", \"status\"] })` (services/communication/communication-report.service.ts:175) makes the MongoDB query engine PANIC - `PrismaClientRustPanicError: called Option::unwrap() on a None value` - because the live source's one SmsMessage has NO `buildingId` field at all (it was never written, which on MongoDB is not the same as null). PostgreSQL has a NULL there and answers `{\"rows\":[{\"buildingId\":null,\"label\":\"Unassigned / company-wide\",\"total\":1,...}]}`. This is not a harness artifact: the document is the live source's own, copied byte for byte, and the same request narrowed to a building answers 200 on both sides because the filter excludes the document before the group runs. THE QUESTION FOR THE REVIEWER: the port FIXES a crash the old system has today for any company holding an SMS with no building - is the PostgreSQL answer the intended one, and should the old system be patched before cutover or left to be replaced?"
+      },
+      "GET /api/v1/manager/reports/communication/sms-by-building /meta": {
+        "members": 2,
+        "reason": "OWNER-RULED: issue #32 ruling (a), 2 Dec 2026, registered in scripts/owner-ruled-differences.json - PostgreSQL keeps working where live MongoDB panics; this 500-vs-200 is the ruled difference. THE REVERSE OF EVERY OTHER DIFFERENCE HERE: THE MONGODB SIDE ANSWERS 500 AND THE POSTGRESQL SIDE ANSWERS 200. `prisma.smsMessage.groupBy({ by: [\"buildingId\", \"status\"] })` (services/communication/communication-report.service.ts:175) makes the MongoDB query engine PANIC - `PrismaClientRustPanicError: called Option::unwrap() on a None value` - because the live source's one SmsMessage has NO `buildingId` field at all (it was never written, which on MongoDB is not the same as null). PostgreSQL has a NULL there and answers `{\"rows\":[{\"buildingId\":null,\"label\":\"Unassigned / company-wide\",\"total\":1,...}]}`. This is not a harness artifact: the document is the live source's own, copied byte for byte, and the same request narrowed to a building answers 200 on both sides because the filter excludes the document before the group runs. THE QUESTION FOR THE REVIEWER: the port FIXES a crash the old system has today for any company holding an SMS with no building - is the PostgreSQL answer the intended one, and should the old system be patched before cutover or left to be replaced?"
+      },
+      "GET /api/v1/manager/reports/communication/sms-by-building /success": {
+        "members": 2,
+        "reason": "OWNER-RULED: issue #32 ruling (a), 2 Dec 2026, registered in scripts/owner-ruled-differences.json - PostgreSQL keeps working where live MongoDB panics; this 500-vs-200 is the ruled difference. THE REVERSE OF EVERY OTHER DIFFERENCE HERE: THE MONGODB SIDE ANSWERS 500 AND THE POSTGRESQL SIDE ANSWERS 200. `prisma.smsMessage.groupBy({ by: [\"buildingId\", \"status\"] })` (services/communication/communication-report.service.ts:175) makes the MongoDB query engine PANIC - `PrismaClientRustPanicError: called Option::unwrap() on a None value` - because the live source's one SmsMessage has NO `buildingId` field at all (it was never written, which on MongoDB is not the same as null). PostgreSQL has a NULL there and answers `{\"rows\":[{\"buildingId\":null,\"label\":\"Unassigned / company-wide\",\"total\":1,...}]}`. This is not a harness artifact: the document is the live source's own, copied byte for byte, and the same request narrowed to a building answers 200 on both sides because the filter excludes the document before the group runs. THE QUESTION FOR THE REVIEWER: the port FIXES a crash the old system has today for any company holding an SMS with no building - is the PostgreSQL answer the intended one, and should the old system be patched before cutover or left to be replaced?"
+      }
+    }
+  },
+  "staleNormalisationRules": [],
+  "perRequest": [
+    {
+      "route": "/api/v1/manager/reports/dashboard-financials",
+      "name": "manager hassan.manager@hamarhomes.test: dashboard-financials",
+      "left": "/api/v1/manager/reports/dashboard-financials?from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/dashboard-financials?from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/dashboard-financials",
+      "name": "manager hassan.manager@hamarhomes.test: dashboard-financials, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/dashboard-financials?from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/manager/reports/dashboard-financials?from=2026-07-01&to=2026-11-25&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/dashboard-financials",
+      "name": "manager hassan.manager@hamarhomes.test: dashboard-financials REFUSED for a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/dashboard-financials?from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/dashboard-financials?from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/maintenance-summary",
+      "name": "manager hassan.manager@hamarhomes.test: maintenance-summary",
+      "left": "/api/v1/manager/reports/maintenance-summary?from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/maintenance-summary?from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/maintenance-summary",
+      "name": "manager hassan.manager@hamarhomes.test: maintenance-summary, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/maintenance-summary?from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/manager/reports/maintenance-summary?from=2026-07-01&to=2026-11-25&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/maintenance-summary",
+      "name": "manager hassan.manager@hamarhomes.test: maintenance-summary REFUSED for a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/maintenance-summary?from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/maintenance-summary?from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/rent-collection",
+      "name": "manager hassan.manager@hamarhomes.test: rent-collection",
+      "left": "/api/v1/manager/reports/rent-collection?periodMode=custom&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/rent-collection?periodMode=custom&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/rent-collection",
+      "name": "manager hassan.manager@hamarhomes.test: rent-collection, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/rent-collection?periodMode=custom&from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/manager/reports/rent-collection?periodMode=custom&from=2026-07-01&to=2026-11-25&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/rent-collection",
+      "name": "manager hassan.manager@hamarhomes.test: rent-collection REFUSED for a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/rent-collection?periodMode=custom&from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/rent-collection?periodMode=custom&from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/monthly-income",
+      "name": "manager hassan.manager@hamarhomes.test: monthly-income",
+      "left": "/api/v1/manager/reports/monthly-income?from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/monthly-income?from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/monthly-income",
+      "name": "manager hassan.manager@hamarhomes.test: monthly-income, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/monthly-income?from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/manager/reports/monthly-income?from=2026-07-01&to=2026-11-25&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/monthly-income",
+      "name": "manager hassan.manager@hamarhomes.test: monthly-income REFUSED for a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/monthly-income?from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/monthly-income?from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/overdue",
+      "name": "manager hassan.manager@hamarhomes.test: overdue",
+      "left": "/api/v1/manager/reports/overdue?to=2026-11-25",
+      "right": "/api/v1/manager/reports/overdue?to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/overdue",
+      "name": "manager hassan.manager@hamarhomes.test: overdue, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/overdue?to=2026-11-25&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/manager/reports/overdue?to=2026-11-25&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/overdue",
+      "name": "manager hassan.manager@hamarhomes.test: overdue REFUSED for a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/overdue?to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/overdue?to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/outstanding",
+      "name": "manager hassan.manager@hamarhomes.test: outstanding",
+      "left": "/api/v1/manager/reports/outstanding",
+      "right": "/api/v1/manager/reports/outstanding",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/outstanding",
+      "name": "manager hassan.manager@hamarhomes.test: outstanding, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/outstanding?buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/manager/reports/outstanding?buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/outstanding",
+      "name": "manager hassan.manager@hamarhomes.test: outstanding REFUSED for a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/outstanding?buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/outstanding?buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/occupancy",
+      "name": "manager hassan.manager@hamarhomes.test: occupancy",
+      "left": "/api/v1/manager/reports/occupancy?from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/occupancy?from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/occupancy",
+      "name": "manager hassan.manager@hamarhomes.test: occupancy, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/occupancy?from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/manager/reports/occupancy?from=2026-07-01&to=2026-11-25&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/occupancy",
+      "name": "manager hassan.manager@hamarhomes.test: occupancy REFUSED for a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/occupancy?from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/occupancy?from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/lease-analytics",
+      "name": "manager hassan.manager@hamarhomes.test: lease-analytics",
+      "left": "/api/v1/manager/reports/lease-analytics?from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/lease-analytics?from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/lease-analytics",
+      "name": "manager hassan.manager@hamarhomes.test: lease-analytics, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/lease-analytics?from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/manager/reports/lease-analytics?from=2026-07-01&to=2026-11-25&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/lease-analytics",
+      "name": "manager hassan.manager@hamarhomes.test: lease-analytics REFUSED for a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/lease-analytics?from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/lease-analytics?from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/expense-analysis",
+      "name": "manager hassan.manager@hamarhomes.test: expense-analysis",
+      "left": "/api/v1/manager/reports/expense-analysis?from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/expense-analysis?from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/expense-analysis",
+      "name": "manager hassan.manager@hamarhomes.test: expense-analysis, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/expense-analysis?from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/manager/reports/expense-analysis?from=2026-07-01&to=2026-11-25&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/expense-analysis",
+      "name": "manager hassan.manager@hamarhomes.test: expense-analysis REFUSED for a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/expense-analysis?from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/expense-analysis?from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/expenses",
+      "name": "manager hassan.manager@hamarhomes.test: expenses",
+      "left": "/api/v1/manager/reports/expenses?from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/expenses?from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/expenses",
+      "name": "manager hassan.manager@hamarhomes.test: expenses, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/expenses?from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/manager/reports/expenses?from=2026-07-01&to=2026-11-25&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/expenses",
+      "name": "manager hassan.manager@hamarhomes.test: expenses REFUSED for a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/expenses?from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/expenses?from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/occupancy-vacancy",
+      "name": "manager hassan.manager@hamarhomes.test: occupancy-vacancy",
+      "left": "/api/v1/manager/reports/occupancy-vacancy",
+      "right": "/api/v1/manager/reports/occupancy-vacancy",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/occupancy-vacancy",
+      "name": "manager hassan.manager@hamarhomes.test: occupancy-vacancy, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/occupancy-vacancy?buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/manager/reports/occupancy-vacancy?buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/occupancy-vacancy",
+      "name": "manager hassan.manager@hamarhomes.test: occupancy-vacancy REFUSED for a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/occupancy-vacancy?buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/occupancy-vacancy?buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/maintenance-costs",
+      "name": "manager hassan.manager@hamarhomes.test: maintenance-costs",
+      "left": "/api/v1/manager/reports/maintenance-costs?from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/maintenance-costs?from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/maintenance-costs",
+      "name": "manager hassan.manager@hamarhomes.test: maintenance-costs, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/maintenance-costs?from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/manager/reports/maintenance-costs?from=2026-07-01&to=2026-11-25&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/maintenance-costs",
+      "name": "manager hassan.manager@hamarhomes.test: maintenance-costs REFUSED for a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/maintenance-costs?from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/maintenance-costs?from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/building-performance",
+      "name": "manager hassan.manager@hamarhomes.test: building-performance",
+      "left": "/api/v1/manager/reports/building-performance?from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/building-performance?from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/building-performance",
+      "name": "manager hassan.manager@hamarhomes.test: building-performance, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/building-performance?from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/manager/reports/building-performance?from=2026-07-01&to=2026-11-25&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/building-performance",
+      "name": "manager hassan.manager@hamarhomes.test: building-performance REFUSED for a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/building-performance?from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/building-performance?from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/dashboard-financials",
+      "name": "manager hassan.manager@hamarhomes.test: dashboard-financials, no period (all time)",
+      "left": "/api/v1/manager/reports/dashboard-financials",
+      "right": "/api/v1/manager/reports/dashboard-financials",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/dashboard-financials",
+      "name": "manager hassan.manager@hamarhomes.test: dashboard-financials, month 2026-10",
+      "left": "/api/v1/manager/reports/dashboard-financials?periodMode=month&month=2026-10",
+      "right": "/api/v1/manager/reports/dashboard-financials?periodMode=month&month=2026-10",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/rent-collection",
+      "name": "manager hassan.manager@hamarhomes.test: rent-collection, month 2026-10",
+      "left": "/api/v1/manager/reports/rent-collection?periodMode=month&month=2026-10",
+      "right": "/api/v1/manager/reports/rent-collection?periodMode=month&month=2026-10",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/rent-collection",
+      "name": "manager hassan.manager@hamarhomes.test: rent-collection, month 2026-10, unpaid only",
+      "left": "/api/v1/manager/reports/rent-collection?periodMode=month&month=2026-10&status=UNPAID",
+      "right": "/api/v1/manager/reports/rent-collection?periodMode=month&month=2026-10&status=UNPAID",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/occupancy",
+      "name": "manager hassan.manager@hamarhomes.test: occupancy, quarterly",
+      "left": "/api/v1/manager/reports/occupancy?from=2026-07-01&to=2026-11-25&granularity=quarterly",
+      "right": "/api/v1/manager/reports/occupancy?from=2026-07-01&to=2026-11-25&granularity=quarterly",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/expenses",
+      "name": "manager hassan.manager@hamarhomes.test: expenses in category Repairs & Maintenance",
+      "left": "/api/v1/manager/reports/expenses?from=2026-07-01&to=2026-11-25&categoryId=6afd5936cb73743928a01e0a",
+      "right": "/api/v1/manager/reports/expenses?from=2026-07-01&to=2026-11-25&categoryId=cgeo13xtz21d1pmrd68h0wwsd",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/expenses",
+      "name": "manager hassan.manager@hamarhomes.test: expenses in category Office",
+      "left": "/api/v1/manager/reports/expenses?from=2026-07-01&to=2026-11-25&categoryId=6afd5936cb73743928a01e0b",
+      "right": "/api/v1/manager/reports/expenses?from=2026-07-01&to=2026-11-25&categoryId=czdu4tuh657mnmsgyqg4wu20u",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/tenant-history",
+      "name": "manager hassan.manager@hamarhomes.test: tenant-history of Hodan Abdi Farah",
+      "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01f59&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/tenant-history?tenantId=crd5qx4h0931vmbxtkpcbk4km&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/tenant-statement",
+      "name": "manager hassan.manager@hamarhomes.test: tenant-statement of Hodan Abdi Farah",
+      "left": "/api/v1/manager/reports/tenant-statement?tenantId=6afd593acb73743928a01f59&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/tenant-statement?tenantId=crd5qx4h0931vmbxtkpcbk4km&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/tenant-history",
+      "name": "manager hassan.manager@hamarhomes.test: tenant-history of Yusuf Omar Mohamud",
+      "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01f6a&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/tenant-history?tenantId=cwun5dn716dghklayosaekqqi&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/tenant-statement",
+      "name": "manager hassan.manager@hamarhomes.test: tenant-statement of Yusuf Omar Mohamud",
+      "left": "/api/v1/manager/reports/tenant-statement?tenantId=6afd593acb73743928a01f6a&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/tenant-statement?tenantId=cwun5dn716dghklayosaekqqi&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/tenant-history",
+      "name": "manager hassan.manager@hamarhomes.test: tenant-history of Asha Ahmed Jama",
+      "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01f7b&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/tenant-history?tenantId=cmu50brtta9r8020s6tjvq4e4&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/tenant-statement",
+      "name": "manager hassan.manager@hamarhomes.test: tenant-statement of Asha Ahmed Jama",
+      "left": "/api/v1/manager/reports/tenant-statement?tenantId=6afd593acb73743928a01f7b&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/tenant-statement?tenantId=cmu50brtta9r8020s6tjvq4e4&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/tenant-history",
+      "name": "manager hassan.manager@hamarhomes.test: tenant-history of Abdullahi Ismail Aden",
+      "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01f8b&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/tenant-history?tenantId=curqg8izw3iifda7iic81kw3e&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/tenant-statement",
+      "name": "manager hassan.manager@hamarhomes.test: tenant-statement of Abdullahi Ismail Aden",
+      "left": "/api/v1/manager/reports/tenant-statement?tenantId=6afd593acb73743928a01f8b&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/tenant-statement?tenantId=curqg8izw3iifda7iic81kw3e&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/tenant-history",
+      "name": "manager hassan.manager@hamarhomes.test: tenant-history of Hodan Abdi Farah, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01f59&from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/manager/reports/tenant-history?tenantId=crd5qx4h0931vmbxtkpcbk4km&from=2026-07-01&to=2026-11-25&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/tenant-history",
+      "name": "manager hassan.manager@hamarhomes.test: tenant-history of a tenant OUTSIDE his buildings (Bashir Mohamed Yusuf)",
+      "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01fab&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/tenant-history?tenantId=cryvp40qqcwx14rh87v3gqh15&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/tenant-statement",
+      "name": "manager hassan.manager@hamarhomes.test: tenant-statement of a tenant OUTSIDE his buildings (Bashir Mohamed Yusuf)",
+      "left": "/api/v1/manager/reports/tenant-statement?tenantId=6afd593acb73743928a01fab&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/tenant-statement?tenantId=cryvp40qqcwx14rh87v3gqh15&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/tenant-history",
+      "name": "manager hassan.manager@hamarhomes.test: tenant-history with the unassigned building (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01f59&from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/tenant-history?tenantId=crd5qx4h0931vmbxtkpcbk4km&from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/account-statement",
+      "name": "manager hassan.manager@hamarhomes.test: account-statement of Salaam Bank",
+      "left": "/api/v1/manager/reports/account-statement?accountId=6afd5936cb73743928a01e0d&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/account-statement?accountId=cddvbl36uidyv6dafln3cixs7&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/account-statement",
+      "name": "manager hassan.manager@hamarhomes.test: account-statement of Premier Bank",
+      "left": "/api/v1/manager/reports/account-statement?accountId=6afd5936cb73743928a01e10&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/account-statement?accountId=cvb8fdd8i7b0qz2sni4xuond1&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/account-statement",
+      "name": "manager hassan.manager@hamarhomes.test: account-statement of Cash box",
+      "left": "/api/v1/manager/reports/account-statement?accountId=6afd5936cb73743928a01e13&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/account-statement?accountId=cnv07blmsb5o1sz9tg0uh6wg6&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/account-statement",
+      "name": "manager hassan.manager@hamarhomes.test: account-statement of EVC Plus",
+      "left": "/api/v1/manager/reports/account-statement?accountId=6afd5936cb73743928a01e16&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/account-statement?accountId=cfqe1i55rucjf5tcu5m6l5cbz&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/account-statement",
+      "name": "manager hassan.manager@hamarhomes.test: account-statement of Salaam Bank, September only",
+      "left": "/api/v1/manager/reports/account-statement?accountId=6afd5936cb73743928a01e0d&from=2026-09-01&to=2026-09-30",
+      "right": "/api/v1/manager/reports/account-statement?accountId=cddvbl36uidyv6dafln3cixs7&from=2026-09-01&to=2026-09-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/stock-valuation",
+      "name": "manager hassan.manager@hamarhomes.test: stock-valuation SUPPLY as of 2026-11-25",
+      "left": "/api/v1/manager/reports/stock-valuation?asOf=2026-11-25&kind=SUPPLY",
+      "right": "/api/v1/manager/reports/stock-valuation?asOf=2026-11-25&kind=SUPPLY",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/stock-valuation",
+      "name": "manager hassan.manager@hamarhomes.test: stock-valuation SHOP_PRODUCT as of 2026-11-25",
+      "left": "/api/v1/manager/reports/stock-valuation?asOf=2026-11-25&kind=SHOP_PRODUCT",
+      "right": "/api/v1/manager/reports/stock-valuation?asOf=2026-11-25&kind=SHOP_PRODUCT",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/stock-valuation",
+      "name": "manager hassan.manager@hamarhomes.test: stock-valuation ALL as of 2026-11-25",
+      "left": "/api/v1/manager/reports/stock-valuation?asOf=2026-11-25&kind=ALL",
+      "right": "/api/v1/manager/reports/stock-valuation?asOf=2026-11-25&kind=ALL",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/stock-valuation",
+      "name": "manager hassan.manager@hamarhomes.test: stock-valuation ALL as of 2026-09-30",
+      "left": "/api/v1/manager/reports/stock-valuation?asOf=2026-09-30&kind=ALL",
+      "right": "/api/v1/manager/reports/stock-valuation?asOf=2026-09-30&kind=ALL",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/utility-profit",
+      "name": "manager hassan.manager@hamarhomes.test: utility-profit 2026-07..2026-11",
+      "left": "/api/v1/manager/reports/utility-profit?fromMonth=2026-07&toMonth=2026-11",
+      "right": "/api/v1/manager/reports/utility-profit?fromMonth=2026-07&toMonth=2026-11",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/utility-profit",
+      "name": "manager hassan.manager@hamarhomes.test: utility-profit, water only",
+      "left": "/api/v1/manager/reports/utility-profit?fromMonth=2026-07&toMonth=2026-11&utilityType=WATER",
+      "right": "/api/v1/manager/reports/utility-profit?fromMonth=2026-07&toMonth=2026-11&utilityType=WATER",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/utility-profit",
+      "name": "manager hassan.manager@hamarhomes.test: utility-profit, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/utility-profit?fromMonth=2026-07&toMonth=2026-11&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/manager/reports/utility-profit?fromMonth=2026-07&toMonth=2026-11&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/utility-profit",
+      "name": "manager hassan.manager@hamarhomes.test: utility-profit with the unassigned building (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/utility-profit?fromMonth=2026-07&toMonth=2026-11&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/utility-profit?fromMonth=2026-07&toMonth=2026-11&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/communication/sms-delivery",
+      "name": "manager hassan.manager@hamarhomes.test: communication/sms-delivery",
+      "left": "/api/v1/manager/reports/communication/sms-delivery?from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/communication/sms-delivery?from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/communication/sms-delivery",
+      "name": "manager hassan.manager@hamarhomes.test: communication/sms-delivery with the unassigned building (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/communication/sms-delivery?from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/communication/sms-delivery?from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/communication/sms-failed",
+      "name": "manager hassan.manager@hamarhomes.test: communication/sms-failed",
+      "left": "/api/v1/manager/reports/communication/sms-failed?from=2026-07-01&to=2026-11-25&page=1&limit=25",
+      "right": "/api/v1/manager/reports/communication/sms-failed?from=2026-07-01&to=2026-11-25&page=1&limit=25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/communication/sms-failed",
+      "name": "manager hassan.manager@hamarhomes.test: communication/sms-failed with the unassigned building (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/communication/sms-failed?from=2026-07-01&to=2026-11-25&page=1&limit=25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/communication/sms-failed?from=2026-07-01&to=2026-11-25&page=1&limit=25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/communication/sms-by-building",
+      "name": "manager hassan.manager@hamarhomes.test: communication/sms-by-building",
+      "left": "/api/v1/manager/reports/communication/sms-by-building?from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/communication/sms-by-building?from=2026-07-01&to=2026-11-25",
+      "status": [
+        500,
+        200
+      ],
+      "differences": 5
+    },
+    {
+      "route": "/api/v1/manager/reports/communication/sms-by-building",
+      "name": "manager hassan.manager@hamarhomes.test: communication/sms-by-building with the unassigned building (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/communication/sms-by-building?from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/communication/sms-by-building?from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/communication/rent-reminder-effectiveness",
+      "name": "manager hassan.manager@hamarhomes.test: communication/rent-reminder-effectiveness",
+      "left": "/api/v1/manager/reports/communication/rent-reminder-effectiveness?from=2026-07-01&to=2026-11-25&windowDays=7",
+      "right": "/api/v1/manager/reports/communication/rent-reminder-effectiveness?from=2026-07-01&to=2026-11-25&windowDays=7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/communication/rent-reminder-effectiveness",
+      "name": "manager hassan.manager@hamarhomes.test: communication/rent-reminder-effectiveness with the unassigned building (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/communication/rent-reminder-effectiveness?from=2026-07-01&to=2026-11-25&windowDays=7&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/communication/rent-reminder-effectiveness?from=2026-07-01&to=2026-11-25&windowDays=7&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/communication/sms-export",
+      "name": "manager hassan.manager@hamarhomes.test: communication/sms-export",
+      "left": "/api/v1/manager/reports/communication/sms-export?from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/communication/sms-export?from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/communication/sms-export",
+      "name": "manager hassan.manager@hamarhomes.test: communication/sms-export with the unassigned building (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/communication/sms-export?from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/communication/sms-export?from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/dashboard-financials",
+      "name": "manager sahra.manager@hamarhomes.test: dashboard-financials",
+      "left": "/api/v1/manager/reports/dashboard-financials?from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/dashboard-financials?from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/dashboard-financials",
+      "name": "manager sahra.manager@hamarhomes.test: dashboard-financials, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/dashboard-financials?from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/manager/reports/dashboard-financials?from=2026-07-01&to=2026-11-25&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/dashboard-financials",
+      "name": "manager sahra.manager@hamarhomes.test: dashboard-financials REFUSED for a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/dashboard-financials?from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/dashboard-financials?from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/maintenance-summary",
+      "name": "manager sahra.manager@hamarhomes.test: maintenance-summary",
+      "left": "/api/v1/manager/reports/maintenance-summary?from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/maintenance-summary?from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/maintenance-summary",
+      "name": "manager sahra.manager@hamarhomes.test: maintenance-summary, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/maintenance-summary?from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/manager/reports/maintenance-summary?from=2026-07-01&to=2026-11-25&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/maintenance-summary",
+      "name": "manager sahra.manager@hamarhomes.test: maintenance-summary REFUSED for a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/maintenance-summary?from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/maintenance-summary?from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/rent-collection",
+      "name": "manager sahra.manager@hamarhomes.test: rent-collection",
+      "left": "/api/v1/manager/reports/rent-collection?periodMode=custom&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/rent-collection?periodMode=custom&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/rent-collection",
+      "name": "manager sahra.manager@hamarhomes.test: rent-collection, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/rent-collection?periodMode=custom&from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/manager/reports/rent-collection?periodMode=custom&from=2026-07-01&to=2026-11-25&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/rent-collection",
+      "name": "manager sahra.manager@hamarhomes.test: rent-collection REFUSED for a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/rent-collection?periodMode=custom&from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/rent-collection?periodMode=custom&from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/monthly-income",
+      "name": "manager sahra.manager@hamarhomes.test: monthly-income",
+      "left": "/api/v1/manager/reports/monthly-income?from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/monthly-income?from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/monthly-income",
+      "name": "manager sahra.manager@hamarhomes.test: monthly-income, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/monthly-income?from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/manager/reports/monthly-income?from=2026-07-01&to=2026-11-25&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/monthly-income",
+      "name": "manager sahra.manager@hamarhomes.test: monthly-income REFUSED for a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/monthly-income?from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/monthly-income?from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/overdue",
+      "name": "manager sahra.manager@hamarhomes.test: overdue",
+      "left": "/api/v1/manager/reports/overdue?to=2026-11-25",
+      "right": "/api/v1/manager/reports/overdue?to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/overdue",
+      "name": "manager sahra.manager@hamarhomes.test: overdue, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/overdue?to=2026-11-25&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/manager/reports/overdue?to=2026-11-25&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/overdue",
+      "name": "manager sahra.manager@hamarhomes.test: overdue REFUSED for a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/overdue?to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/overdue?to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/outstanding",
+      "name": "manager sahra.manager@hamarhomes.test: outstanding",
+      "left": "/api/v1/manager/reports/outstanding",
+      "right": "/api/v1/manager/reports/outstanding",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/outstanding",
+      "name": "manager sahra.manager@hamarhomes.test: outstanding, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/outstanding?buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/manager/reports/outstanding?buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/outstanding",
+      "name": "manager sahra.manager@hamarhomes.test: outstanding REFUSED for a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/outstanding?buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/outstanding?buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/occupancy",
+      "name": "manager sahra.manager@hamarhomes.test: occupancy",
+      "left": "/api/v1/manager/reports/occupancy?from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/occupancy?from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/occupancy",
+      "name": "manager sahra.manager@hamarhomes.test: occupancy, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/occupancy?from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/manager/reports/occupancy?from=2026-07-01&to=2026-11-25&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/occupancy",
+      "name": "manager sahra.manager@hamarhomes.test: occupancy REFUSED for a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/occupancy?from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/occupancy?from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/lease-analytics",
+      "name": "manager sahra.manager@hamarhomes.test: lease-analytics",
+      "left": "/api/v1/manager/reports/lease-analytics?from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/lease-analytics?from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/lease-analytics",
+      "name": "manager sahra.manager@hamarhomes.test: lease-analytics, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/lease-analytics?from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/manager/reports/lease-analytics?from=2026-07-01&to=2026-11-25&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/lease-analytics",
+      "name": "manager sahra.manager@hamarhomes.test: lease-analytics REFUSED for a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/lease-analytics?from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/lease-analytics?from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/expense-analysis",
+      "name": "manager sahra.manager@hamarhomes.test: expense-analysis",
+      "left": "/api/v1/manager/reports/expense-analysis?from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/expense-analysis?from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/expense-analysis",
+      "name": "manager sahra.manager@hamarhomes.test: expense-analysis, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/expense-analysis?from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/manager/reports/expense-analysis?from=2026-07-01&to=2026-11-25&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/expense-analysis",
+      "name": "manager sahra.manager@hamarhomes.test: expense-analysis REFUSED for a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/expense-analysis?from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/expense-analysis?from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/expenses",
+      "name": "manager sahra.manager@hamarhomes.test: expenses",
+      "left": "/api/v1/manager/reports/expenses?from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/expenses?from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/expenses",
+      "name": "manager sahra.manager@hamarhomes.test: expenses, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/expenses?from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/manager/reports/expenses?from=2026-07-01&to=2026-11-25&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/expenses",
+      "name": "manager sahra.manager@hamarhomes.test: expenses REFUSED for a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/expenses?from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/expenses?from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/occupancy-vacancy",
+      "name": "manager sahra.manager@hamarhomes.test: occupancy-vacancy",
+      "left": "/api/v1/manager/reports/occupancy-vacancy",
+      "right": "/api/v1/manager/reports/occupancy-vacancy",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/occupancy-vacancy",
+      "name": "manager sahra.manager@hamarhomes.test: occupancy-vacancy, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/occupancy-vacancy?buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/manager/reports/occupancy-vacancy?buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/occupancy-vacancy",
+      "name": "manager sahra.manager@hamarhomes.test: occupancy-vacancy REFUSED for a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/occupancy-vacancy?buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/occupancy-vacancy?buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/maintenance-costs",
+      "name": "manager sahra.manager@hamarhomes.test: maintenance-costs",
+      "left": "/api/v1/manager/reports/maintenance-costs?from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/maintenance-costs?from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/maintenance-costs",
+      "name": "manager sahra.manager@hamarhomes.test: maintenance-costs, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/maintenance-costs?from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/manager/reports/maintenance-costs?from=2026-07-01&to=2026-11-25&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/maintenance-costs",
+      "name": "manager sahra.manager@hamarhomes.test: maintenance-costs REFUSED for a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/maintenance-costs?from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/maintenance-costs?from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/building-performance",
+      "name": "manager sahra.manager@hamarhomes.test: building-performance",
+      "left": "/api/v1/manager/reports/building-performance?from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/building-performance?from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/building-performance",
+      "name": "manager sahra.manager@hamarhomes.test: building-performance, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/building-performance?from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/manager/reports/building-performance?from=2026-07-01&to=2026-11-25&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/building-performance",
+      "name": "manager sahra.manager@hamarhomes.test: building-performance REFUSED for a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/building-performance?from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/building-performance?from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/dashboard-financials",
+      "name": "manager sahra.manager@hamarhomes.test: dashboard-financials, no period (all time)",
+      "left": "/api/v1/manager/reports/dashboard-financials",
+      "right": "/api/v1/manager/reports/dashboard-financials",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/dashboard-financials",
+      "name": "manager sahra.manager@hamarhomes.test: dashboard-financials, month 2026-10",
+      "left": "/api/v1/manager/reports/dashboard-financials?periodMode=month&month=2026-10",
+      "right": "/api/v1/manager/reports/dashboard-financials?periodMode=month&month=2026-10",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/rent-collection",
+      "name": "manager sahra.manager@hamarhomes.test: rent-collection, month 2026-10",
+      "left": "/api/v1/manager/reports/rent-collection?periodMode=month&month=2026-10",
+      "right": "/api/v1/manager/reports/rent-collection?periodMode=month&month=2026-10",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/rent-collection",
+      "name": "manager sahra.manager@hamarhomes.test: rent-collection, month 2026-10, unpaid only",
+      "left": "/api/v1/manager/reports/rent-collection?periodMode=month&month=2026-10&status=UNPAID",
+      "right": "/api/v1/manager/reports/rent-collection?periodMode=month&month=2026-10&status=UNPAID",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/occupancy",
+      "name": "manager sahra.manager@hamarhomes.test: occupancy, quarterly",
+      "left": "/api/v1/manager/reports/occupancy?from=2026-07-01&to=2026-11-25&granularity=quarterly",
+      "right": "/api/v1/manager/reports/occupancy?from=2026-07-01&to=2026-11-25&granularity=quarterly",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/expenses",
+      "name": "manager sahra.manager@hamarhomes.test: expenses in category Repairs & Maintenance",
+      "left": "/api/v1/manager/reports/expenses?from=2026-07-01&to=2026-11-25&categoryId=6afd5936cb73743928a01e0a",
+      "right": "/api/v1/manager/reports/expenses?from=2026-07-01&to=2026-11-25&categoryId=cgeo13xtz21d1pmrd68h0wwsd",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/expenses",
+      "name": "manager sahra.manager@hamarhomes.test: expenses in category Office",
+      "left": "/api/v1/manager/reports/expenses?from=2026-07-01&to=2026-11-25&categoryId=6afd5936cb73743928a01e0b",
+      "right": "/api/v1/manager/reports/expenses?from=2026-07-01&to=2026-11-25&categoryId=czdu4tuh657mnmsgyqg4wu20u",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/tenant-history",
+      "name": "manager sahra.manager@hamarhomes.test: tenant-history of Bashir Mohamed Yusuf",
+      "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01fab&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/tenant-history?tenantId=cryvp40qqcwx14rh87v3gqh15&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/tenant-statement",
+      "name": "manager sahra.manager@hamarhomes.test: tenant-statement of Bashir Mohamed Yusuf",
+      "left": "/api/v1/manager/reports/tenant-statement?tenantId=6afd593acb73743928a01fab&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/tenant-statement?tenantId=cryvp40qqcwx14rh87v3gqh15&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/tenant-history",
+      "name": "manager sahra.manager@hamarhomes.test: tenant-history of Hawa Abdullahi Hussein",
+      "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01fbb&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/tenant-history?tenantId=chd9mzrfezxg51206ka4qqhtt&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/tenant-statement",
+      "name": "manager sahra.manager@hamarhomes.test: tenant-statement of Hawa Abdullahi Hussein",
+      "left": "/api/v1/manager/reports/tenant-statement?tenantId=6afd593acb73743928a01fbb&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/tenant-statement?tenantId=chd9mzrfezxg51206ka4qqhtt&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/tenant-history",
+      "name": "manager sahra.manager@hamarhomes.test: tenant-history of Liban Ahmed Egal",
+      "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01fcb&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/tenant-history?tenantId=cqlgulyhv8gcsseujikv5bwyw&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/tenant-statement",
+      "name": "manager sahra.manager@hamarhomes.test: tenant-statement of Liban Ahmed Egal",
+      "left": "/api/v1/manager/reports/tenant-statement?tenantId=6afd593acb73743928a01fcb&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/tenant-statement?tenantId=cqlgulyhv8gcsseujikv5bwyw&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/tenant-history",
+      "name": "manager sahra.manager@hamarhomes.test: tenant-history of Ayaan Abdi Mohamud",
+      "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593bcb73743928a0205b&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/tenant-history?tenantId=cwjqtlzefok7hfyu3mnzewrmr&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/tenant-statement",
+      "name": "manager sahra.manager@hamarhomes.test: tenant-statement of Ayaan Abdi Mohamud",
+      "left": "/api/v1/manager/reports/tenant-statement?tenantId=6afd593bcb73743928a0205b&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/tenant-statement?tenantId=cwjqtlzefok7hfyu3mnzewrmr&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/tenant-history",
+      "name": "manager sahra.manager@hamarhomes.test: tenant-history of Bashir Mohamed Yusuf, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01fab&from=2026-07-01&to=2026-11-25&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/manager/reports/tenant-history?tenantId=cryvp40qqcwx14rh87v3gqh15&from=2026-07-01&to=2026-11-25&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/tenant-history",
+      "name": "manager sahra.manager@hamarhomes.test: tenant-history of a tenant OUTSIDE his buildings (Hodan Abdi Farah)",
+      "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01f59&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/tenant-history?tenantId=crd5qx4h0931vmbxtkpcbk4km&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/tenant-statement",
+      "name": "manager sahra.manager@hamarhomes.test: tenant-statement of a tenant OUTSIDE his buildings (Hodan Abdi Farah)",
+      "left": "/api/v1/manager/reports/tenant-statement?tenantId=6afd593acb73743928a01f59&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/tenant-statement?tenantId=crd5qx4h0931vmbxtkpcbk4km&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/tenant-history",
+      "name": "manager sahra.manager@hamarhomes.test: tenant-history with the unassigned building (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/tenant-history?tenantId=6afd593acb73743928a01fab&from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/tenant-history?tenantId=cryvp40qqcwx14rh87v3gqh15&from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/account-statement",
+      "name": "manager sahra.manager@hamarhomes.test: account-statement of Salaam Bank",
+      "left": "/api/v1/manager/reports/account-statement?accountId=6afd5936cb73743928a01e0d&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/account-statement?accountId=cddvbl36uidyv6dafln3cixs7&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/account-statement",
+      "name": "manager sahra.manager@hamarhomes.test: account-statement of Premier Bank",
+      "left": "/api/v1/manager/reports/account-statement?accountId=6afd5936cb73743928a01e10&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/account-statement?accountId=cvb8fdd8i7b0qz2sni4xuond1&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/account-statement",
+      "name": "manager sahra.manager@hamarhomes.test: account-statement of Cash box",
+      "left": "/api/v1/manager/reports/account-statement?accountId=6afd5936cb73743928a01e13&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/account-statement?accountId=cnv07blmsb5o1sz9tg0uh6wg6&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/account-statement",
+      "name": "manager sahra.manager@hamarhomes.test: account-statement of EVC Plus",
+      "left": "/api/v1/manager/reports/account-statement?accountId=6afd5936cb73743928a01e16&from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/account-statement?accountId=cfqe1i55rucjf5tcu5m6l5cbz&from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/account-statement",
+      "name": "manager sahra.manager@hamarhomes.test: account-statement of Salaam Bank, September only",
+      "left": "/api/v1/manager/reports/account-statement?accountId=6afd5936cb73743928a01e0d&from=2026-09-01&to=2026-09-30",
+      "right": "/api/v1/manager/reports/account-statement?accountId=cddvbl36uidyv6dafln3cixs7&from=2026-09-01&to=2026-09-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/stock-valuation",
+      "name": "manager sahra.manager@hamarhomes.test: stock-valuation SUPPLY as of 2026-11-25",
+      "left": "/api/v1/manager/reports/stock-valuation?asOf=2026-11-25&kind=SUPPLY",
+      "right": "/api/v1/manager/reports/stock-valuation?asOf=2026-11-25&kind=SUPPLY",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/stock-valuation",
+      "name": "manager sahra.manager@hamarhomes.test: stock-valuation SHOP_PRODUCT as of 2026-11-25",
+      "left": "/api/v1/manager/reports/stock-valuation?asOf=2026-11-25&kind=SHOP_PRODUCT",
+      "right": "/api/v1/manager/reports/stock-valuation?asOf=2026-11-25&kind=SHOP_PRODUCT",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/stock-valuation",
+      "name": "manager sahra.manager@hamarhomes.test: stock-valuation ALL as of 2026-11-25",
+      "left": "/api/v1/manager/reports/stock-valuation?asOf=2026-11-25&kind=ALL",
+      "right": "/api/v1/manager/reports/stock-valuation?asOf=2026-11-25&kind=ALL",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/stock-valuation",
+      "name": "manager sahra.manager@hamarhomes.test: stock-valuation ALL as of 2026-09-30",
+      "left": "/api/v1/manager/reports/stock-valuation?asOf=2026-09-30&kind=ALL",
+      "right": "/api/v1/manager/reports/stock-valuation?asOf=2026-09-30&kind=ALL",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/utility-profit",
+      "name": "manager sahra.manager@hamarhomes.test: utility-profit 2026-07..2026-11",
+      "left": "/api/v1/manager/reports/utility-profit?fromMonth=2026-07&toMonth=2026-11",
+      "right": "/api/v1/manager/reports/utility-profit?fromMonth=2026-07&toMonth=2026-11",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/utility-profit",
+      "name": "manager sahra.manager@hamarhomes.test: utility-profit, water only",
+      "left": "/api/v1/manager/reports/utility-profit?fromMonth=2026-07&toMonth=2026-11&utilityType=WATER",
+      "right": "/api/v1/manager/reports/utility-profit?fromMonth=2026-07&toMonth=2026-11&utilityType=WATER",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/utility-profit",
+      "name": "manager sahra.manager@hamarhomes.test: utility-profit, narrowed to one of his own buildings",
+      "left": "/api/v1/manager/reports/utility-profit?fromMonth=2026-07&toMonth=2026-11&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/manager/reports/utility-profit?fromMonth=2026-07&toMonth=2026-11&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/utility-profit",
+      "name": "manager sahra.manager@hamarhomes.test: utility-profit with the unassigned building (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/utility-profit?fromMonth=2026-07&toMonth=2026-11&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/utility-profit?fromMonth=2026-07&toMonth=2026-11&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/communication/sms-delivery",
+      "name": "manager sahra.manager@hamarhomes.test: communication/sms-delivery",
+      "left": "/api/v1/manager/reports/communication/sms-delivery?from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/communication/sms-delivery?from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/communication/sms-delivery",
+      "name": "manager sahra.manager@hamarhomes.test: communication/sms-delivery with the unassigned building (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/communication/sms-delivery?from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/communication/sms-delivery?from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/communication/sms-failed",
+      "name": "manager sahra.manager@hamarhomes.test: communication/sms-failed",
+      "left": "/api/v1/manager/reports/communication/sms-failed?from=2026-07-01&to=2026-11-25&page=1&limit=25",
+      "right": "/api/v1/manager/reports/communication/sms-failed?from=2026-07-01&to=2026-11-25&page=1&limit=25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/communication/sms-failed",
+      "name": "manager sahra.manager@hamarhomes.test: communication/sms-failed with the unassigned building (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/communication/sms-failed?from=2026-07-01&to=2026-11-25&page=1&limit=25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/communication/sms-failed?from=2026-07-01&to=2026-11-25&page=1&limit=25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/communication/sms-by-building",
+      "name": "manager sahra.manager@hamarhomes.test: communication/sms-by-building",
+      "left": "/api/v1/manager/reports/communication/sms-by-building?from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/communication/sms-by-building?from=2026-07-01&to=2026-11-25",
+      "status": [
+        500,
+        200
+      ],
+      "differences": 5
+    },
+    {
+      "route": "/api/v1/manager/reports/communication/sms-by-building",
+      "name": "manager sahra.manager@hamarhomes.test: communication/sms-by-building with the unassigned building (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/communication/sms-by-building?from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/communication/sms-by-building?from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/communication/rent-reminder-effectiveness",
+      "name": "manager sahra.manager@hamarhomes.test: communication/rent-reminder-effectiveness",
+      "left": "/api/v1/manager/reports/communication/rent-reminder-effectiveness?from=2026-07-01&to=2026-11-25&windowDays=7",
+      "right": "/api/v1/manager/reports/communication/rent-reminder-effectiveness?from=2026-07-01&to=2026-11-25&windowDays=7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/communication/rent-reminder-effectiveness",
+      "name": "manager sahra.manager@hamarhomes.test: communication/rent-reminder-effectiveness with the unassigned building (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/communication/rent-reminder-effectiveness?from=2026-07-01&to=2026-11-25&windowDays=7&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/communication/rent-reminder-effectiveness?from=2026-07-01&to=2026-11-25&windowDays=7&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/communication/sms-export",
+      "name": "manager sahra.manager@hamarhomes.test: communication/sms-export",
+      "left": "/api/v1/manager/reports/communication/sms-export?from=2026-07-01&to=2026-11-25",
+      "right": "/api/v1/manager/reports/communication/sms-export?from=2026-07-01&to=2026-11-25",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/reports/communication/sms-export",
+      "name": "manager sahra.manager@hamarhomes.test: communication/sms-export with the unassigned building (Afgooye Homes)",
+      "left": "/api/v1/manager/reports/communication/sms-export?from=2026-07-01&to=2026-11-25&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/reports/communication/sms-export?from=2026-07-01&to=2026-11-25&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    }
+  ]
+}

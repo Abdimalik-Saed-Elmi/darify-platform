@@ -1,0 +1,48 @@
+{
+  "note": "RECORDED by run.ts --record. Every class needs a real reason written by hand before it is a declaration rather than a list.",
+  "differences": {},
+  "classes": {
+    "GET /api/v1/admin/reports/communication/sms-by-building /(http status)": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/communication/sms-by-building | * | /(http status)",
+      "membersSha": "3983b93827d24bbb7c3295be513c751bb9e47821b4a713198585518b28b12e32",
+      "members": 1
+    },
+    "GET /api/v1/admin/reports/communication/sms-by-building /data": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/communication/sms-by-building | * | /data",
+      "membersSha": "1e0095290d4db0455e419ab4084dd75196bdb5cf8b58640af37806564504bd83",
+      "members": 1
+    },
+    "GET /api/v1/admin/reports/communication/sms-by-building /message": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/communication/sms-by-building | * | /message",
+      "membersSha": "01ca8952f8196833ab42df1a51d2c58c23e88bd36a7d9e02ee89464e2fda2dca",
+      "members": 1
+    },
+    "GET /api/v1/admin/reports/communication/sms-by-building /meta": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/communication/sms-by-building | * | /meta",
+      "membersSha": "90101d1158ff383f667eaa1903f651f997171a0bcc1e7f3e169c4a029d115da4",
+      "members": 1
+    },
+    "GET /api/v1/admin/reports/communication/sms-by-building /success": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/communication/sms-by-building | * | /success",
+      "membersSha": "9375eae86bd46d5fd9d680492fa9dbb27e06182dc5de1f4e014abb7475527766",
+      "members": 1
+    },
+    "GET /api/v1/admin/reports/rent-collection /data/rows/[]/id": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/rent-collection | * | /data/rows/#/id",
+      "membersSha": "ac902b2c9cbc1748332106343f3a18ce4a94ed18ea5cc236f7f4f715d1ff39fb",
+      "members": 442
+    },
+    "GET /api/v1/admin/reports/stock-valuation /data/items/[]/itemId": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/reports/stock-valuation | * | /data/items/#/itemId",
+      "membersSha": "e30f7abafe437bb00288370fabe2634ee48fc063bce719f25df6c34c2fb168ac",
+      "members": 21
+    }
+  }
+}

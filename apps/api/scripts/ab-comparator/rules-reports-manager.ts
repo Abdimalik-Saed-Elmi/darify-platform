@@ -118,4 +118,48 @@ export const REPORTS_MANAGER_RULES: NormalisationRule[] = [
   { kind: "resolve-id", route: "/api/v1/manager/reports/maintenance-costs", pointer: "/data/rows/[]/id", model: "Expense", reason: "2 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Expense row the MongoDB side names." },
   { kind: "resolve-id", route: "/api/v1/manager/reports/stock-valuation", pointer: "/data/items/[]/batches/[]/batchId", model: "StockBatch", reason: "68 id(s) on this route; every PostgreSQL value resolves through legacy_id to the StockBatch row the MongoDB side names." },
   { kind: "resolve-id", route: "/api/v1/manager/reports/utility-profit", pointer: "/data/rows/[]/buildingId", model: "Building", reason: "74 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Building row the MongoDB side names." },
+
+  /*
+   * ---- TICKET 58 TIE RULE (reports-tie rerun, 2 Dec 2026): one of the two routes both report
+   * lanes were parked on (M2-port66-followup-1202 README, Parked item 3). The PR #43 precedent: the
+   * handler's own ORDER BY key is declared as `tiesBy`, the order is still reported, and rows tied
+   * on that key are compared AS A SET (tiedOrder, normalisation.ts), because the handler never
+   * asked for an order inside a tie and each engine breaks it its own way. The product is
+   * untouched; the response is not paged, so no tie group is cut.
+   *
+   * The OTHER parked route takes NO sort rule. stock-valuation /data/items was characterised on
+   * the lane copy (ties-measurement.txt next to the pass reports): its sort (kind,
+   * name.localeCompare, itemId - stock-valuation-rules.ts:157-162) admits a cross-engine tie ONLY
+   * when two items share a (kind, name), and the fixture's 7 item names are all distinct, so both
+   * arms order identically and a tiesBy here would never tie - the comparator itself named exactly
+   * that rule stale when it was tried (admin-reports record phase). Its differences were id
+   * SPELLINGS alone; the resolve-id rule for /data/items/[]/itemId is the whole fix.
+   */
+  // Derived by derive-resolve-id-rules.mjs from findings/M2-reports-tie-1202/reports-manager/derive-input/
+  // comparator-report-run1.json (derive-output.txt next to it). The handler can also emit orphan FinancialPayment
+  // rows at this pointer (rent-collection-report.service.ts:222), but the fixture holds 0 orphan payments
+  // (ties-measurement.txt), so FinancialPayment was never seen here and is not declared: a rule names only what
+  // the data showed.
+  { kind: "resolve-id", route: `${R}/rent-collection`, pointer: "/data/rows/[]/id", model: "Invoice", reason: "198 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Invoice row the MongoDB side names." },
+  // POLYMORPHIC (the m2-accounting precedent): a SUPPLY item is an InventoryItem and a SHOP_PRODUCT item is a
+  // SaleProduct (stock.service.ts:182,198). derive-resolve-id-rules.mjs refuses a two-model pointer by design, so
+  // this was measured by hand on the same derive-input report (itemid-models-probe.txt next to it).
+  {
+    kind: "resolve-id",
+    route: `${R}/stock-valuation`,
+    pointer: "/data/items/[]/itemId",
+    model: ["InventoryItem", "SaleProduct"],
+    reason:
+      "All 42 PostgreSQL values at this pointer resolve through legacy_id to the row the MongoDB side names - 18 as InventoryItem, 24 as SaleProduct, 0 unresolved, 0 mismatched (derive-input/itemid-models-probe.txt).",
+  },
+  {
+    kind: "sort-array",
+    route: `${R}/rent-collection`,
+    pointer: "/data/rows",
+    by: "id",
+    reportOrder: true,
+    tiesBy: ["date", "source", "month"],
+    reason:
+      "TICKET 58 (PR #43 precedent; key widened on PR #51 review, 3 Dec). The handler sorts rows in JavaScript by `date` desc ALONE (rent-collection-report.service.ts:246), a STABLE sort over the concatenation of an invoice read ordered by periodStartDate desc alone and an orphan-payment read ordered by paidAt desc alone, payments appended AFTER invoices. So within a date tie the order is NOT wholly engine-arbitrary: invoice rows precede payment rows, and invoice rows arrive in periodStartDate desc order; ONLY rows tied on all of (date, source, month) fall to engine order - month is calendarMonthKey(periodStartDate) (:199), the row's own image of the inner sort key. tiesBy names exactly that remainder, so a PostgreSQL arm that lost the periodStartDate desc orderBy, or sorted payments before invoices, is STILL a difference. The parked pass (M2-port66-followup-1202/reports-manager/pass-b) showed every one of this route's 2,453 differences at /data/rows/N/*; the tie measurement on this rerun's lane copy is ties-measurement.txt next to the pass reports. Sorted on both sides by the RESOLVED row id, so a wrong member is still a difference and every field of every member, money included, is compared exactly; the order is still reported, with rows tied on the full key compared AS A SET. The product is untouched; nothing is paged, so no tie group is cut.",
+  },
 ];
