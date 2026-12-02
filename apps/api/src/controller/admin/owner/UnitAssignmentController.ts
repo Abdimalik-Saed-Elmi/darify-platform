@@ -451,8 +451,12 @@ export const listUnitAssignments = async (req: Request, res: Response) => {
       prisma.unit.count({ where }),
     ]);
     // Ticket 68: building-less Units move, as one stable block, to where MongoDB sorts them.
+    // PARITY-FIRST TRADEOFF, documented: on the PostgreSQL arm this request reads the WHOLE
+    // matching set (O(matching Units of the company) per page) so the page can be cut after
+    // the repartition. Ticket 70 owns the bounded two-block successor (missing block and
+    // present block paged separately), due before Phase 2 writes or any cutover traffic.
     const units = usePostgres
-      ? mongoMissingRelationOrder(fetched, (u) => u.buildingId === null, "asc").slice(skip, skip + limit)
+      ? mongoMissingRelationOrder(fetched, (u) => u.building === null, "asc").slice(skip, skip + limit)
       : fetched;
 
     await reconcileOwnershipOccupancy({

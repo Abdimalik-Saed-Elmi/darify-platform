@@ -80,7 +80,7 @@ export async function getOccupancyVacancyReport(
   // on PostgreSQL the building-less Units move, as one stable block, to where MongoDB sorts them.
   // The MongoDB arm is untouched.
   const units = usePostgres
-    ? mongoMissingRelationOrder(fetched, (u) => u.buildingId === null, "asc")
+    ? mongoMissingRelationOrder(fetched, (u) => u.building === null, "asc")
     : fetched;
 
   const counts: Record<Occupancy, number> = {

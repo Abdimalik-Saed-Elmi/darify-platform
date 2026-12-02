@@ -33,6 +33,13 @@ export const MONGO_MISSING_RELATION: Readonly<Record<"asc" | "desc", "first" | "
 /**
  * Reorder `rows` (fetched from PostgreSQL in its default order) so the rows whose optional
  * to-one relation is missing sit where MongoDB's sort puts them. Stable on both partitions.
+ *
+ * THE PREDICATE IS THE RELATION OBJECT, NOT THE FOREIGN KEY: every call site passes
+ * `row.building === null` (or `row.unit.building === null`), never `buildingId === null`.
+ * The sort key the engines disagree on is the JOINED field, and a dangling reference (a
+ * buildingId pointing at no Building - MongoDB never enforced it) yields the same LEFT JOIN
+ * NULL as a null buildingId: only the relation-object test mirrors what the database sorted.
+ * (PR #52 review item 4 pinned this choice.)
  */
 export function mongoMissingRelationOrder<T>(
   rows: readonly T[],

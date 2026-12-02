@@ -38,6 +38,10 @@ OUT="$(cd "$OUT" && pwd)"
 # Ticket 68 re-run: overridable the way retake-auth-audit.sh's M2_AUD_* are, so a worker can take
 # this lane on ITS OWN resources (t68 used M2_TEN_MONGO_PORT=27371, dbpath under C:/dev/t68-dbs,
 # M2_TEN_PG_DB=t68_tenancy_pg, harness 4875/4876) without touching the lane's defaults.
+# The container temp files are now /tmp/${PG_DB}-0001.sql and /tmp/${PG_DB}-measure.sql - so with
+# everything unset they are /tmp/m2_tenancy_pg-*.sql, not the old /tmp/m2ten-*.sql. INTENTIONAL
+# and harmless: they are scratch copies inside the container, recreated by every run, and the
+# per-database name is what stops two concurrent lanes overwriting each other's.
 MONGO_PORT="${M2_TEN_MONGO_PORT:-27341}"
 REPLSET=m2ten
 DBPATH="${M2_TEN_DBPATH:-C:/dev/m2-ten-mongo}"

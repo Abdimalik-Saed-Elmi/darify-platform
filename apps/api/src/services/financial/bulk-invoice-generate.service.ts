@@ -295,7 +295,10 @@ export async function getBulkInvoicePreview(
   // ADR-028's building-less Units placed explicitly, identically on both arms. The database order
   // reaches the output only through `leaseByUnit`'s first-wins tie - and leases OF ONE UNIT share
   // every key of this orderBy, so their relative order is a tie on BOTH engines (ticket 58's
-  // class, not this one). No repartition is needed at this site; the sweep lists it as covered
+  // class, not this one). The database order ALSO reaches the output where the stable sort
+  // leaves cross-unit (name, unitNumber) ties to Map insertion order - but those ties never
+  // cross the missing/present boundary, because the comparator separates null names explicitly
+  // (PR #52 review item 5). No repartition is needed at this site; the sweep lists it as covered
   // by this comment's reasoning, and the measurement's M3 lease arm pins the engine behaviour.
 
   // One row per unit: prefer ACTIVE over PENDING, then latest startDate.
