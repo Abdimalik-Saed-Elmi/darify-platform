@@ -46,6 +46,8 @@ describe("mongo-filters on PostgreSQL: one measured arm per model.field, and no 
     ["JournalEntry", "bookRef"],
     ["JournalLine", "bookRef"],
     ["User", "utilityCompanyId"],
+    // M2 m2-global-platform (ticket 49): alarm-feed.service.ts platform alarms; measured CLEAN (isset-auditlog-company-id.json).
+    ["AuditLog", "companyId"],
   ];
   for (const [model, field] of NULL_COLUMNS) {
     it(`nullOrUnset ${model}.${field} is { ${field}: null } alone`, async () => {

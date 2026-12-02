@@ -19,7 +19,12 @@ const PREMISE = {
   "/api/v1/global/selling/:companyId/overrides": "PARTLY EMPTY PREMISE (0 CompanyOverride rows): the billing picture is on data; the overrides list compares empty",
   "/api/v1/global/alarms": "ON DATA (32 PROCESS_FAULT AuditLogs, every one with NO companyId key - the null-or-unset arm translated in this lane); 0 AlarmSeen, so every alarm is unseen on both sides",
   "/api/v1/admin/alarms": "EMPTY PREMISE (0 PostingFailure, 0 company PROCESS_FAULT AuditLogs, 0 AlarmSeen): empty page compared; differences predicted, not measured",
-  "/api/v1/admin/module-access": "PARTLY EMPTY PREMISE (0 UserModuleAccess rows): the company's 3 Entitlements and its logins are on data; no per-login override is stored",
+  "/api/v1/global/dashboard/overview": "PARTLY EMPTY PREMISE (0 PlatformPayment rows): companies, users, buildings, units, SMS and property financials on data; saasBilling (paidPaymentsMtd, platformRevenueMtd) aggregates an empty table",
+  "/api/v1/global/dashboard/platform":"PARTLY EMPTY PREMISE (0 CompanyOverride rows): plans, membership, entitlements and audit on data; the override arm of paysNow/discountAmount never exercised",
+  "/api/v1/global/selling/:companyId/billing": "PARTLY EMPTY PREMISE (0 CompanyOverride rows): plan version and price on data; the override arm of effectiveMonthly/discountAmount never exercised",
+  "/api/v1/admin/dashboard": "PARTLY EMPTY PREMISE (0 Facility, 0 SmsBatch rows): buildings, units, leases, payments and maintenance on data; facilities and SMS batches compare empty",
+  "/api/v1/tenant/dashboard": "PARTLY EMPTY PREMISE (0 UtilityBill rows): leases, schedules, payments and requests on data; utility bills compare empty",
+  "/api/v1/admin/module-access":"PARTLY EMPTY PREMISE (0 UserModuleAccess rows): the company's 3 Entitlements and its logins are on data; no per-login override is stored",
 };
 const UNREACHED = {
   "/api/v1/global/entitlements/companies/:companyId": "UNREACHED: 200 (MongoDB) vs 400 (PostgreSQL) for the real company - the ObjectId regex, ticket 54; declared, not covered",
