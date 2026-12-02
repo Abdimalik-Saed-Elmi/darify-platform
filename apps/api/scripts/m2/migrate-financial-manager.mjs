@@ -58,7 +58,8 @@ const { PrismaClient: PostgresPrismaClient, Prisma: PostgresPrisma } = require(
 );
 // Through @prisma/client, as the app does: pnpm may generate the MongoDB client inside its store
 // (node_modules/.pnpm/@prisma+client*/node_modules/.prisma/client), not under apps/api (ticket 53 re-run).
-// TICKET 66: main's ticket-53 line, the ONE change to this lane-owned copy of the branch's loader.
+// TICKET 66: main's ticket-53 line - the FIRST of the TWO marked ticket-66 changes to this lane-owned copy of
+// the branch's loader (the second is the opt-in embedded-id rewrite, P66_EMBEDDED_IDS, below).
 const { Prisma: MongoPrisma } = require("@prisma/client");
 
 const argv = process.argv.slice(2);

@@ -67,7 +67,7 @@ m2-core-admin lane. Its first contact compared both: they answer 200/200, and th
 derived rules. They do not enter COVERED until core-admin has a PASS.
 
 Second defects are appended to `BROKEN-81-CAUSES.md` section 3, dated:
-- **F1:** Float sums in an engine-dependent order. Four accounting chart totals are one ulp apart; they are
+- **F1:** Float sums in an engine-dependent order. Four accounting chart totals differ by 3, 2, 1 and 1 ulps (measured; first written as "one ulp", corrected on review); they are
   declared at the leaf pointers.
 - **F2:** ids embedded in string keys (`uniqueKey`, `postingKey`). This is a migration finding for the import.
 
@@ -109,4 +109,39 @@ Final, re-measured at `6c178a7d` (this branch, all refs): `COVERED (identical + 
    `bash apps/api/scripts/m2/retake-<lane>.sh <outdir>`. Retire only on a report's `classesStale`
    (`retire-stale-classes.mjs`). Derive id rules with `derive-resolve-id-rules.mjs`.
 
-Fresh-context review is still to follow.
+## Landing as a PARTIAL, and the follow-up contract
+
+PR #47's review verdict: **land with fixes, as a PARTIAL**. That means accounting's +15 and the ported harnesses.
+The remaining runs go in a follow-up PR, under this contract (the reviewer's per-lane instructions):
+
+1. **Boot first.** Each unrun lane (core-admin, m1c, financial-admin, financial-manager, admin-reports,
+   reports-manager, hrm-branches, pos, and the core-manager re-run) BOOTS before any comparator runs:
+   `mongod -> serve -> stop`. The route table and a BOOT-EXIT-CODE log are committed per lane, following the
+   auth-audit precedent.
+2. **Tee every verdict.** Every retake's verdict lines and its exit code are teed into its own outdir and
+   committed. Nothing is read back from a scratch log.
+3. **Held, not COVERED.** If financial-manager's enum-order route appears (an `(order)` difference on the
+   `utilityCharges` byValue sort that is enum semantics, not a tie), it goes into `scripts/held-routes.json` in
+   the same commit, citing ticket 57. It does not go into COVERED.
+4. **A tie rule that never ties fails stale.** A `tiesBy` that never matches a tied group in a run is a stale
+   rule, and the run fails on it.
+5. **Accounting again.** Accounting ideally gets one more clean from-nothing exit-0 retake in the follow-up.
+   Its pass-a exited 1 on moneytables before the copied-forward declaration; pass-b is the only full exit 0.
+6. **Harden the embedded-id rewrite** with a named-column guard. It must refuse any column on ADR-056
+   amendment 3's verbatim-record list, so a verbatim record can never be rewritten by declaration.
+
+## Review fixes applied (PR #47)
+
+- **CI.** The objectid sweep had 11 unclassified sites in copied text and loaders; each is now classified with
+  its own reason in `apps/api/scripts/objectid-sweep/verdicts.json`. `ownership-single-writer.test.ts` now
+  admits lane-m2-core-admin.ts's read-only Ownership `find()` by name.
+- **Money wording.** The chart differences are 3, 2, 1 and 1 ulps (measured), not one ulp each. The
+  declaration still pins exact values; there is no epsilon.
+- **postingKey wording.** 7 of the 19 compared keys keep their source id's MongoDB spelling on both sides,
+  because the source table is outside the 53-model set (the loader counts 30 leftUnresolved tokens). The
+  review said 6; ticket 66 measured 7 from the pass-b comparator log, and that figure is stated.
+- **Small fixes.** The real core-admin `pass-a/05-pgdb.log` (the Docker-pipe error) is committed. The loader
+  comment now says there are two marked changes. retake-core-admin.sh notes that the second-pass refusal is
+  structural (run.ts:453-457), not a committed measurement.
+
+Not merged by this branch's author: the coordinator merges.

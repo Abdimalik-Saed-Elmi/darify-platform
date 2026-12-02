@@ -33,6 +33,8 @@ const EXCEPTIONS: Record<string, string> = {
     "a manager sees, so the two databases can be compared. It never writes. The fourth pattern is " +
     "deliberately broad - a raw driver handle cannot be told read from write without following the " +
     "expression - so a read is admitted by name, as the step 9 check already is.",
+  "scripts/ab-comparator/lane-m2-core-admin.ts":
+    "A/B comparator lane plan (M2 m2-core-admin, ported by ticket 66 byte-for-byte from its Nov-26 branch): read-only find() on the collection to plan the owner reads; it never writes.",
 };
 
 const WRITE = String.raw`(create|createMany|createManyAndReturn|update|updateMany|updateManyAndReturn|upsert|delete|deleteMany)`;

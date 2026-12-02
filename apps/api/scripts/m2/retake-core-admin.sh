@@ -26,6 +26,10 @@
 # over the same databases finds the starting point gone and CANNOT ANSWER (measured at ticket 66:
 # "UnitEvent mongo=109 postgres=202"). Stability is proved instead by TWO FROM-NOTHING RETAKES whose
 # reports compare-two-reports.mjs finds identical. `compare2` stays available as a step, not a default.
+# THE REFUSAL IS STRUCTURAL, not only measured: UnitEvent is in this lane's model set, and run.ts refuses to
+# compare when any fixture model's counts differ between the sides (run.ts:453-457, "the two sides do not hold
+# the same starting point") - so ANY pass that writes a UnitEvent guarantees the next pass cannot answer. The
+# one measurement quoted above was taken by hand at ticket 66 and is NOT a committed artifact.
 #
 # THE VERDICT IS THIS SCRIPT'S EXIT CODE: 0 = crossed, 1 = a step answered FAIL, 2 = a step could
 # not answer. Every exit code is captured into a variable on its own line; 2 is never reported as 1.
