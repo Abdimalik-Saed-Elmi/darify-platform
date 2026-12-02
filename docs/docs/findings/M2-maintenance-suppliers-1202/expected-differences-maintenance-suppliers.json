@@ -1,0 +1,38 @@
+{
+  "note": "M2 lane `m2-maintenance-suppliers` (ticket 51): the reasons, written BY HAND, one per cause (the text-collation cause needs two rules only because it reaches two route shapes). Read by scripts/m2/declare-differences.mjs (M2_REASONS). 4 class(es), 8 difference(s), from 3 cause(s).",
+  "differences": {},
+  "classes": {
+    "GET /api/v1/admin/supplier-accounts /data/rows/(order)": {
+      "reason": "POSTGRESQL ORDERS TEXT BY THE DATABASE COLLATION, MONGODB BY BINARY CODE UNIT - A NEW CAUSE, THE TEXT TWIN OF TICKET 57, AND NO TICKET OWNS IT YET. listSupplierAccounts reads the Suppliers with an EXPLICIT orderBy { name: \"asc\" } (supplier-bill.service.ts). MongoDB compares the stored strings by code unit, so 'BECO' (E = 0x45) sorts before 'Bakaara Hardware Store' and 'Banadir Waste Services' (a = 0x61); the lane database is created with datcollate en_US.utf8 (measured: pg_database), which sorts case-insensitively first - Bakaara, Banadir, BECO. So on both requests (default and includeInactive) the three B-names come back in a different order. ONLY THE ORDER DIFFERS, and that is MEASURED: the sort-array rule keys each row by its RESOLVED id and then compares every row element-for-element against the row of the SAME Supplier - name, phone, notes, createdAt, updatedAt, lastActivity and every totals leaf (billed, paid, outstanding, overdue, uncollected, paidAtPurchase, totalBought: MONEY leaves, tagged) - and every one is identical. No money value is excused by this class. BOUNDED: 2 members, pinned by membersSha. Because the order is explicit it is part of the answer ADR-018 freezes, so it is declared rather than sorted away. The port fix is NOT this lane's to choose (a COLLATE \"C\" on the database or on the ordered text columns, or an ORDER BY with a binary collation): it NEEDS A TICKET like 57, and after it this class must disappear. NEEDS A REVIEWER.",
+      "keyPattern": "GET /api/v1/admin/supplier-accounts | * | /data/rows/(order)",
+      "membersSha": "27e6a222abfd3fae0f0f62c5031f6a9ae8013478987a3fe7dbceb561ddc342c3",
+      "members": 2,
+      "cause": "text-order-is-collation-order-on-postgresql",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/supplier-accounts/:supplierId /data/bills/(order)": {
+      "reason": "TIED SORT KEYS OVER A READ WITH NO ORDER BY - TICKET 58'S CLASS. getSupplierProfile reads the Supplier's bills (SupplierBill and BulkUtilityBill) with NO orderBy, then sorts them in JS by billDate desc. Every bulk bill of a Supplier for one month carries the same billDate (measured on the lane copy: the 18 BulkUtilityBills hold two billDates, 2026-09-03 and 2026-10-03, three bills per Supplier per date), and Array.prototype.sort is stable, so among tied bills the answer keeps whatever order each engine returned an unordered query in - MongoDB's natural order on one side, PostgreSQL's physical order on the other. Neither engine promises that order. ONLY THE ORDER DIFFERS, MEASURED: the sort-array rule keys each bill by its RESOLVED id and compares every bill element-for-element after the sort - kind, number, reference, description, category, building, billDate, dueDate, status, overdue, cancelReason and totalAmount, paidAmount, balance (MONEY leaves, tagged) - all identical. BOUNDED: 2 members (BECO and Mogadishu Water Agency; Banadir Waste Services' tied bills happened to come back alike), pinned by membersSha. RECORDED, NOT FOUGHT: a tie order is exactly what ticket 58 says may move between from-nothing builds, so if this class moves on a rebuild that is ticket 58's subject, not a new difference. NEEDS A REVIEWER.",
+      "keyPattern": "GET /api/v1/admin/supplier-accounts/:supplierId | * | /data/bills/(order)",
+      "membersSha": "0b6bfc6abc0493cbf607401dc912ae2409bbd9fd85c2a4bde19c090cf606ead0",
+      "members": 2,
+      "cause": "tied-js-sort-over-an-unordered-read",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/suppliers /data/(order)": {
+      "reason": "POSTGRESQL ORDERS TEXT BY THE DATABASE COLLATION, MONGODB BY BINARY CODE UNIT - THE SAME CAUSE AS /admin/supplier-accounts' rows, THROUGH listSuppliers. GET /admin/suppliers and GET /manager/suppliers both call listSuppliers (supplier.service.ts), which orders by an EXPLICIT orderBy { name: \"asc\" }: binary code-unit order on MongoDB ('BECO' before 'Bakaara Hardware Store' and 'Banadir Waste Services'), en_US.utf8 collation on PostgreSQL (Bakaara, Banadir, BECO). ONLY THE ORDER DIFFERS, MEASURED: the sort-array rule keys each Supplier by its RESOLVED id and compares every Supplier element-for-element after the sort (name, phone, notes, isActive, createdAt, updatedAt), all identical. The search=water request returns one Supplier and has no order to differ. BOUNDED: admin 2 members (default, includeInactive), manager 2 members (one per manager), each class pinned by membersSha. The port fix needs a ticket like 57 for text; after it these classes must disappear. NEEDS A REVIEWER.",
+      "keyPattern": "GET /api/v1/admin/suppliers | * | /data/(order)",
+      "membersSha": "38575d507994c36700441bb65b641cc04104da7d28fdbeca19f6a525766921da",
+      "members": 2,
+      "cause": "text-order-is-collation-order-on-postgresql",
+      "needsReviewer": true
+    },
+    "GET /api/v1/manager/suppliers /data/(order)": {
+      "reason": "POSTGRESQL ORDERS TEXT BY THE DATABASE COLLATION, MONGODB BY BINARY CODE UNIT - THE SAME CAUSE AS /admin/supplier-accounts' rows, THROUGH listSuppliers. GET /admin/suppliers and GET /manager/suppliers both call listSuppliers (supplier.service.ts), which orders by an EXPLICIT orderBy { name: \"asc\" }: binary code-unit order on MongoDB ('BECO' before 'Bakaara Hardware Store' and 'Banadir Waste Services'), en_US.utf8 collation on PostgreSQL (Bakaara, Banadir, BECO). ONLY THE ORDER DIFFERS, MEASURED: the sort-array rule keys each Supplier by its RESOLVED id and compares every Supplier element-for-element after the sort (name, phone, notes, isActive, createdAt, updatedAt), all identical. The search=water request returns one Supplier and has no order to differ. BOUNDED: admin 2 members (default, includeInactive), manager 2 members (one per manager), each class pinned by membersSha. The port fix needs a ticket like 57 for text; after it these classes must disappear. NEEDS A REVIEWER.",
+      "keyPattern": "GET /api/v1/manager/suppliers | * | /data/(order)",
+      "membersSha": "80e59e557313e2baa283327a60440cd0934cb5b00098f42042064d8459c312e7",
+      "members": 2,
+      "cause": "text-order-is-collation-order-on-postgresql",
+      "needsReviewer": true
+    }
+  }
+}
