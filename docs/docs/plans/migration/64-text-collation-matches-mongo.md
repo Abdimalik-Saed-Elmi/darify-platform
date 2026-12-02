@@ -28,3 +28,5 @@ accent handling.
 - [ ] The sweep committed with its N+1 plant
 - [ ] Lane 51 re-run with its 3 collation classes **deleted**, status- and content-clean
 - [ ] A planted locale-order regression on the Postgres arm is caught by a test the gate runs
+
+> **Amendment (2 Dec, from PR #37 review):** pagination makes collation a MEMBERSHIP question, not only an order question — `listSuppliers` has `take: 500`, so above 500 rows the two providers return different RECORDS. The sweep must flag every sorted-and-limited text read, and the gate must prove a page boundary case.

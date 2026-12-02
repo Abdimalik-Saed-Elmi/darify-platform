@@ -32,3 +32,5 @@ classes, not a product defect either side would show a user twice the same way.
       reproducibility that failed on `M2-core-manager-merged-1202` now passes
 - [ ] The three moved `(order)` classes end the ticket either deleted (set semantics) or
       re-recorded with the ruling that re-shaped them
+
+> **Amendment (2 Dec, from PR #37 review):** the sweep must also catch JS SORTS OVER UNORDERED READS — `getSupplierProfile` sorts in JS on a shared `billDate` after a findMany with no orderBy (`supplier-bill.service.ts` ~:595), and its `statement` and `payments` arrays sit downstream of the same unordered reads. An orderBy-only sweep misses this whole shape.
