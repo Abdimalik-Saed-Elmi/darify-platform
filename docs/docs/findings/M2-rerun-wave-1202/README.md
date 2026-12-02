@@ -1,0 +1,40 @@
+# Ticket 60: the re-run wave on the merged tree, 2 December 2026, with a running coverage tally
+
+Merged tree: `origin/main` `8f8a8b50` (tickets 53, 54, 55, 57, 59 and 61 landed). Branch `rerun/repaired-wave`. Every lane below was taken **from nothing**: a new mongod on a dbpath that did not exist, a new PostgreSQL database dropped and created, two loads compared byte for byte, two harness sides each stating its live identity, and two comparator runs. **Verdicts come from exit codes, and on every run the report's `verdict` field agrees with the exit code.** Each lane used only this ticket's own resources: mongod 27441-27451, harness 4841-4852, PostgreSQL `rrw_*`, dbpaths `C:/dev/m2-rrw-*`. No other lane's directory, database or port was touched.
+
+## Per lane
+
+| lane | retired by hand (before / after first contact) | added | runs (exit) | final | routes entering COVERED |
+|---|---|---|---|---|---|
+| m2-inventory (`../M2-inventory-rerun-1202`) | 0 / **24** (16 isSet 500 on items and items/:itemId, 8 legacyId) | 68 resolve-id rules | first contact 1 → re-run **0** | PASS ×2, 18/18 status-clean, 0 5xx | +4: admin/manager `inventory/items`, `inventory/items/:itemId` (A2) |
+| m2-associations (`../M2-associations-rerun-1202`) | **16** (ticket 54) / **5** legacyId | 17 resolve-id rules, 1 declared class (`bookRef` = `assoc:<id>`) | 1 → **0** | PASS ×2, 16/16, 0 5xx; money tables both arms | +4: statement, owners/:personId/statement, reconciliations, reconciliations/unresolved (B) |
+| m2-global-platform (`../M2-global-platform-rerun-1202`) | **4** (ticket 54) / 0 | 5 resolve-id rules, 1 declared class (EntitlementChange id: outside fixtureModels per ADR-043) | 1 → 1 → **0** | PASS ×2, 25/25, 0 5xx; money tables | +1: `global/entitlements/companies/:companyId` (was UNREACHED) |
+| m2-settings (`../M2-settings-rerun-1202`) | 0 (main holds 0 classes after #39) | none | 1 (volatility-probe flake, `heapTotal` did not vary) → **0** | PASS ×2, 15/15 identical | +1: **hold removed**, `global/settings/email-templates` |
+| lane 48, owner-tenant-financials (`../M2-owner-tenant-financials-rerun-1202`) | 0 (0 classes after #39) | none | **0** on first contact | PASS ×2, 11/11, 0 differences; money tables | +1: **hold removed**, `tenant/invoices/:invoiceId` |
+| m2-tenancy-people (`../M2-tenancy-people-rerun-1202`) | 0 (main's declarations after #38 are not stale) | none | **0** on first contact | PASS ×2, 19 status-clean + 5 owner-ruled (#25a) | 0 (re-proves the standing ones) |
+
+**Holds removed from `scripts/held-routes.json`** (the #39 protocol: a hold dies with the measured clean re-run, in the same PR): `/api/v1/global/settings/email-templates` and `/api/v1/tenant/invoices/:invoiceId`. 7 holds before, 5 after.
+
+**No new tie class was declared anywhere.** The two ticket-58 classes already declared on main stayed unchanged across every rebuild: global-platform's `property-owner/dashboard /data/ownerships/(order)` and tenancy's `staffAssignmentListSelect`-fed manager-users class. No second defect was found behind a fixed one in any lane re-run here, so nothing was appended to BROKEN-81-CAUSES.md.
+
+## The running coverage tally (`node scripts/coverage-across-refs.mjs`, from the worktree root; outputs in `coverage/`)
+
+| after | branch tip | COVERED | change | refs |
+|---|---|---|---|---|
+| before the wave | (origin/main `8f8a8b50`) | **359** | | every ref; 7 holds |
+| inventory | `d0b23ce0` | **363** | +4 | every ref |
+| associations | `e74b12ef` | **367** | +4 | every ref |
+| global-platform | `5675b277` | 375 | +8 | every ref. **But `origin/port/tied-order-determinism` (PR #43, `60e6b248`) appeared on origin between measurements**, so this +8 is not all this wave's (see the control below) |
+| global-platform + settings + lane 48 | `fcab5530` | **370** | +3 from 367 (1 route, 2 holds) | every ref **except** `origin/port/tied-order-determinism` (`cov-without.sh`: a throwaway repo borrowing the objects, the real script, the branch's held/ruled files) |
+| **final** | `9b96001c` | **377** with every ref (including #43's `60e6b248`); **370** without #43's ref | | |
+| control | (this branch and #43 both excluded, this branch's held-routes.json) | 361 | | = 359 + the 2 holds removed |
+
+**Attribution:** this wave adds **+11** to COVERED (359 → 370). That is +9 routes newly status-clean in a committed PASS report (4 inventory, 4 associations, 1 global-platform) and +2 holds removed. A further +7 at 377 comes from PR #43's branch reports, not from this wave. They count in the union for as long as that ref exists, and they land with #43.
+
+## What remains, honestly out
+
+- **The lanes this ticket names that do not exist on main.** `accounting`, `financial-admin`, `financial-manager`, `admin-reports`, `reports-manager`, `hrm-branches`, `core-admin` and `pos` live only on their own Nov-26 branches. `lane-mounts.ts` on main mounts none of them (`LANES` holds m1c, core-manager, settings, associations, inventory, leases, tenancy-people, utility-billing, owner-tenant-financials, global-platform, messaging-webhooks, maintenance-suppliers, auth-audit). PR #42 says the same of accounting. Re-running them "on the merged tree" means first porting each lane's harness (lane definition, mounts, rules, declarations, retake driver) onto main. That is a harness port, not a re-run, so it was not done under a no-code-change ticket. Routes still unreached for that reason: **C1** (28: accounting settings/system-start/reports, expenses, admin and manager reports, branches and building report), **C2** except the 5 utility routes (11), **B** `admin/accounting/reports/expenses` (the `:299` fix) and the 5 admin `financial/owner-invoices*` routes, **A1** (3), **A3** (6) and **A2**'s 4 POS product routes.
+- **No lane on main carries** `admin/buildings/:buildingId/businesses` or `admin/units/:unitId/reservations/links` (cause-B leftovers). They stay unreached.
+- **core-manager:** not run. Ticket 58 (PR #43) has not merged, so the 5 location classes, the units-of-measure classes and the 5 utility routes (C2) wait for it. Per the coordinator, #43 already deletes 9 of those stale classes. Merge main first, then re-run.
+- **m1c** (`admin/buildings/:buildingId/location`): not run. Main has no from-nothing driver for m1c (its proof script reads the shared `sukaan_ab_mongo` / `sukaan_pg_ab`). Its 5 location classes are stale since ticket 54 and stay in `ab-comparator/expected-differences.json` until m1c is next run. They were not retired, because no run here measured them.
+- **auth-audit** was skipped (re-run by #43). **Lane 51's supplier statement** waits on #43's amendment, a code change. Lane 51 was not in this wave.
