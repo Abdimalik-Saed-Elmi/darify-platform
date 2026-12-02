@@ -30,6 +30,7 @@ Merged tree: `origin/main` `8f8a8b50` (tickets 53, 54, 55, 57, 59 and 61 landed)
 | global-platform + settings + lane 48 | `fcab5530` | **370** | +3 from 367 (1 route, 2 holds) | every ref **except** `origin/port/tied-order-determinism` (`cov-without.sh`: a throwaway repo borrowing the objects, the real script, the branch's held/ruled files) |
 | **final** | `9b96001c` | **377** with every ref (including #43's `60e6b248`); **370** without #43's ref | | |
 | control | (this branch and #43 both excluded, this branch's held-routes.json) | 361 | | = 359 + the 2 holds removed |
+| **merged tree, post-#43** | `207d994d` (origin/main `1acffdb4` merged in, which contains #43's merge `0d9e20a8`) | **377** | | every ref; 5 holds (`coverage/6-merged-tree-post-43-207d994d.txt`) |
 
 **Attribution:** this wave adds **+11** to COVERED (359 → 370). That is +9 routes newly status-clean in a committed PASS report (4 inventory, 4 associations, 1 global-platform) and +2 holds removed. A further +7 at 377 comes from PR #43's branch reports, not from this wave. They count in the union for as long as that ref exists, and they land with #43.
 
