@@ -1,4 +1,4 @@
-$ AB_POSTGRES_URL=postgresql://sukaan:sukaan@localhost:5432/rpt_tie_reports_manager node scripts/m2/probe-itemid-models.mjs docs/docs/findings/M2-reports-tie-1202/reports-manager/derive-input/comparator-report-run1.json
+$ AB_POSTGRES_URL=postgresql://REDACTED:REDACTED@localhost:5432/rpt_tie_reports_manager node scripts/m2/probe-itemid-models.mjs docs/docs/findings/M2-reports-tie-1202/reports-manager/derive-input/comparator-report-run1.json
 Input: comparator-report-run1.json - 42 difference(s) at .../data/items/[]/itemId.
 Each PostgreSQL value looked up as InventoryItem then SaleProduct; that row's legacy_id compared to the MongoDB value.
 InventoryItem (legacy_id matches): 18
