@@ -137,7 +137,7 @@ The remaining runs go in a follow-up PR, under this contract (the reviewer's per
   admits lane-m2-core-admin.ts's read-only Ownership `find()` by name.
 - **Money wording.** The chart differences are 3, 2, 1 and 1 ulps (measured), not one ulp each. The
   declaration still pins exact values; there is no epsilon.
-- **postingKey wording.** 7 of the 19 compared keys keep their source id's MongoDB spelling on both sides,
+- **postingKey wording.** 7 of the 19 postingKeys in the pass-b comparison keep their source id's MongoDB spelling on both sides,
   because the source table is outside the 53-model set (the loader counts 30 leftUnresolved tokens). The
   review said 6; ticket 66 measured 7 from the pass-b comparator log, and that figure is stated.
 - **Small fixes.** The real core-admin `pass-a/05-pgdb.log` (the Docker-pipe error) is committed. The loader
