@@ -283,3 +283,7 @@ The 121 remaining read routes at `origin/main` `071a2248`, as seven lane tickets
 ## Ticket 63 (added 2 Dec 2026, from lane 52)
 
 63 (NULL ordering on sorts) has no blockers; its proof deletes lane 52's 119 declared classes. Distinct from 57 (enum order) and 58 (tie instability); one site can suffer all three.
+
+## Ticket 64 (added 2 Dec 2026, from lane 51)
+
+64 (text collation matches Mongo) has no blockers; its proof deletes lane 51's 3 collation classes. Fourth sibling of the ordering family: 57 enums, 58 ties, 63 NULLs, 64 collation.
