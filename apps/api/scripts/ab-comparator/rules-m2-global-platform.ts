@@ -66,6 +66,20 @@ export const GLOBAL_PLATFORM_RULES: NormalisationRule[] = [
   { kind: "resolve-id", route: "/api/v1/property-owner/dashboard", pointer: "/data/ownerships/[]/unit/id", model: "Unit", reason: "42 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Unit row the MongoDB side names." },
   { kind: "resolve-id", route: "/api/v1/property-owner/dashboard", pointer: "/data/ownerships/[]/unit/unitTypeId", model: "UnitType", reason: "39 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UnitType row the MongoDB side names." },
   { kind: "sort-array", route: "/api/v1/property-owner/dashboard", pointer: "/data/ownerships", by: "id", reportOrder: true, reason: "getPropertyOwnerDashboard orders his Ownerships by { startDate: \"desc\" } (PropertyOwnerController.ts, the ownership.findMany) and under that filter the source holds 42 Ownerships in 7 owner groups and every one of the 42 shares its startDate with another row of the same owner (khadija.owner: 2 on 2026-11-01, 6 on 2025-08-01; measured in docs/docs/findings/M2-global-platform-1202/ownership-ties.txt), so the order has no total key on either side - ticket 58's class. Sorted by RESOLVED identity (legacy_id), so a wrong member is still a difference; every member, its unit included, is compared element-for-element after the sort. The order itself is reported once per request as a declared (order) difference, not hidden." },
+  /*
+   * 5 resolve-id rules added 2 Dec 2026 (ticket 60 re-run): entitlements/companies/:companyId answered 400 on
+   * PostgreSQL until ticket 54 (PR #42) made entitlement.controller.ts provider-aware, so the route was
+   * UNREACHED and its id pointers never compared. Derived by scripts/m2/derive-resolve-id-rules.mjs from the
+   * re-run first contact (M2-global-platform-rerun-1202/first-contact): 20 undeclared = 6 groups. The deriver also
+   * proposed /data/[]/changes/[]/id -> EntitlementChange, but the comparator cannot resolve it: EntitlementChange is
+   * deliberately NOT in this lane's fixtureModels (ADR-043 gate, lane-m2-global-platform.ts:35), so the second attempt
+   * reported it UNRESOLVED. That pointer is DECLARED instead (expected-differences-global-platform.json).
+   */
+  { kind: "resolve-id", route: "/api/v1/global/entitlements/companies/:companyId", pointer: "/data/[]/changes/[]/actorUserId", model: "User", reason: "4 id(s) on this route; every PostgreSQL value resolves through legacy_id to the User row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/global/entitlements/companies/:companyId", pointer: "/data/[]/changes/[]/companyId", model: "Company", reason: "4 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Company row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/global/entitlements/companies/:companyId", pointer: "/data/[]/changes/[]/entitlementId", model: "Entitlement", reason: "4 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Entitlement row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/global/entitlements/companies/:companyId", pointer: "/data/[]/entitlement/companyId", model: "Company", reason: "2 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Company row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/global/entitlements/companies/:companyId", pointer: "/data/[]/entitlement/id", model: "Entitlement", reason: "2 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Entitlement row the MongoDB side names." },
 ];
 
 // Every money LEAF these routes return (measured from the MongoDB side's bodies), at its narrowest

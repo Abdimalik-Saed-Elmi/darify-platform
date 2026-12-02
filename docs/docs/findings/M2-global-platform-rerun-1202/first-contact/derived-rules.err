@@ -1,0 +1,2 @@
+6 resolve-id rule(s); 1 (route, pointer) group(s) are NOT id spellings and stay differences:
+  /api/v1/property-owner/dashboard /data/ownerships/(order)  (1, ARRAY ORDER, by resolved identity)
