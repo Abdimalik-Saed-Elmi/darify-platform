@@ -1,0 +1,5 @@
+command (run from this directory): grep -oh 'reservation-link/[^" ]*' dump/*.json | sort | uniq -c
+     16 reservation-link/[one-time
+command: grep -ohiE '"[a-z]*(token|secret)[a-z]*"\s*:\s*"[^"]*"|token=[^"& ]+' dump/*.json | sort | uniq -c
+      6 token=not-a-webhook-token-of-any-row
+files in dump/: 70 (one per request of a non-verdict run with --dump-bodies; its own report and log are beside this file)

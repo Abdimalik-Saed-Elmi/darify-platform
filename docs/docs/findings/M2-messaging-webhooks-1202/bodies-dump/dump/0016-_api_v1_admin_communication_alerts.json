@@ -1,0 +1,24 @@
+{
+ "route": "/api/v1/admin/communication/alerts",
+ "name": "admin ahmed@gmail.com: communication alerts",
+ "left": {
+  "url": "/api/v1/admin/communication/alerts",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "alerts": []
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/communication/alerts",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "alerts": []
+   }
+  }
+ }
+}

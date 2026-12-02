@@ -1,0 +1,28 @@
+{
+ "route": "/api/v1/manager/sms/analytics",
+ "name": "manager sahra.manager@hamarhomes.test (1 building(s)): sms analytics days=0",
+ "left": {
+  "url": "/api/v1/manager/sms/analytics?days=0",
+  "status": 400,
+  "body": {
+   "success": false,
+   "error": {
+    "days": [
+     "Too small: expected number to be >=1"
+    ]
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/sms/analytics?days=0",
+  "status": 400,
+  "body": {
+   "success": false,
+   "error": {
+    "days": [
+     "Too small: expected number to be >=1"
+    ]
+   }
+  }
+ }
+}

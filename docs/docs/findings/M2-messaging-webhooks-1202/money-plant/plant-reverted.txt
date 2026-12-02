@@ -1,0 +1,3 @@
+6afd593acb73743928a01f5c|350
+UPDATE 1
+cmp measure-run2.txt measure-reverted.txt exit=0

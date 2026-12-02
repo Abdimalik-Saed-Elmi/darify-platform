@@ -13,8 +13,8 @@
 # each (row counts + sha256 over to_jsonb(row)) compared with cmp, the two harness sides each stating
 # its identity from its live connection (clock frozen on BOTH), and the comparator TWICE.
 #
-# No seed step, and NO moneytables step: this lane carries no money (the money gate in `lane` proves
-# no Float of the model set is transformed). The source holds 1 SmsMessage, 0 SmsBatch, 1 OutboundMessage,
+# No seed step. No lane ROUTE returns money; the loaded tables carry it (Lease, RentSchedule - money-verdicts.json)
+# and are compared row-by-row by the `moneytables` step. The source holds 1 SmsMessage, 0 SmsBatch, 1 OutboundMessage,
 # 1 CompanySmsSettings, 0 CompanyWaafiPaySettings, 1 PlatformIntegrationSettings (no webhookSecret).
 # The empty premises are declared in the findings README, not manufactured.
 #
@@ -24,7 +24,7 @@
 #
 #   bash apps/api/scripts/m2/retake-messaging-webhooks.sh <outdir> [step ...]
 #
-# Steps: mongod replset dropdbs source pgdb ddl lane serve compare compare2 drift stop
+# Steps: mongod replset dropdbs source pgdb ddl lane serve compare compare2 drift moneytables stop
 #
 # THE VERDICT IS THIS SCRIPT'S EXIT CODE: 0 = crossed, 1 = a step answered FAIL, 2 = a step could
 # not answer. Every exit code is captured into a variable on its own line; 2 is never reported as 1.
@@ -35,7 +35,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 API="$(cd "$HERE/../.." && pwd)"
 OUT="${1:?usage: retake-messaging-webhooks.sh <outdir> [step ...]}"
 shift || true
-STEPS="${*:-mongod replset dropdbs source pgdb ddl lane serve compare compare2 drift stop}"
+STEPS="${*:-mongod replset dropdbs source pgdb ddl lane serve compare compare2 drift moneytables stop}"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 
@@ -264,6 +264,25 @@ if has drift; then
   [ "$mrc" -eq 2 ] && cannot "the MongoDB drift probe could not answer"
   [ "$prc" -eq 0 ] && [ "$mrc" -eq 0 ] || fail "the comparator's reads changed a database (postgres cmp $prc, mongo probe $mrc); see $OUT/reads-wrote-nothing.txt"
   say "drift: neither database was changed by the comparator's reads"
+fi
+
+# -- 7b. money the responses omit: EVERY numeric column of EVERY model of the set, row by row -------
+# No lane ROUTE returns money, but the loaded tables carry it (Lease.rentAmount, RentSchedule
+# expectedAmount/paidAmount, ... - money-verdicts.json). The money gate proves no rescaling; this proves
+# row-by-row equality. compare-money-tables.mjs pairs each MongoDB-side document with the PostgreSQL row
+# whose legacy_id is its _id and compares every Int/BigInt/Float/Decimal exactly. Nothing is declared
+# (no --declared file): any differing value is a FAIL.
+if has moneytables; then
+  printf 'cd apps/api && M2_MONEY_TABLE_MODELS="%s" AB_MONGO_URL="%s" AB_POSTGRES_URL="%s" node scripts/m2/compare-money-tables.mjs --report=%s\n' \
+    "$AB_FIXTURE_MODELS" "$AB_MONGO_URL" "$AB_POSTGRES_URL" "$(winpath "$OUT/money-tables.json")" > "$OUT/money-tables-command.txt"
+  (cd "$API" && M2_MONEY_TABLE_MODELS="$AB_FIXTURE_MODELS" node scripts/m2/compare-money-tables.mjs \
+     "--report=$(winpath "$OUT/money-tables.json")") > "$OUT/money-tables.log" 2>&1
+  rc=$?
+  printf 'compare-money-tables.mjs exit %s\n' "$rc" >> "$OUT/money-tables.log"
+  cat "$OUT/money-tables.log" >&2
+  [ "$rc" -eq 2 ] && cannot "the money-table comparison could not answer; see $OUT/money-tables.log"
+  [ "$rc" -eq 0 ] || fail "a money-table value differs (exit $rc); see $OUT/money-tables.json"
+  say "money tables: every numeric column of the model set equal, row by row"
 fi
 
 if has stop; then

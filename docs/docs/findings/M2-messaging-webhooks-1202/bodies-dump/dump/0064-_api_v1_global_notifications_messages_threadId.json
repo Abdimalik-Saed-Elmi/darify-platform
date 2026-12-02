@@ -1,0 +1,20 @@
+{
+ "route": "/api/v1/global/notifications/messages/:threadId",
+ "name": "global admin global@gmail.com: thread 000000000000000000000000",
+ "left": {
+  "url": "/api/v1/global/notifications/messages/000000000000000000000000",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": []
+  }
+ },
+ "right": {
+  "url": "/api/v1/global/notifications/messages/000000000000000000000000",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": []
+  }
+ }
+}

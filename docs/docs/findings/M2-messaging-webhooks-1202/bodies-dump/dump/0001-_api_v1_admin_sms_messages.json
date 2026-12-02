@@ -1,0 +1,74 @@
+{
+ "route": "/api/v1/admin/sms/messages",
+ "name": "admin ahmed@gmail.com: sms log, default",
+ "left": {
+  "url": "/api/v1/admin/sms/messages",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [
+    {
+     "id": "6b02f29a616ad62493fb7851",
+     "toPhone": "252616666886",
+     "body": "Hamar Homes: Abdirahman, unit 304 at Hodan Towers is offered to you from 2026-12-01, holding deposit USD 500.00. See the terms: http://127.0.0.1:3000/reservation-link/[one-time link, not kept in this log] This link reserves nothing until the deposit is paid, and ends 2026-11-25 at 16:48.",
+     "senderId": "DEMO",
+     "status": "SENT",
+     "providerMessageId": "STUB-1795355290187",
+     "failureReason": null,
+     "sentAt": "2026-11-22T13:48:10.188Z",
+     "deliveredAt": null,
+     "createdAt": "2026-11-22T13:48:10.135Z",
+     "batchId": null,
+     "userId": null,
+     "notificationId": null,
+     "createdBy": {
+      "id": "6afd5935cb73743928a01de5",
+      "name": "Ahmed",
+      "email": "ahmed@gmail.com"
+     },
+     "user": null
+    }
+   ],
+   "pagination": {
+    "page": 1,
+    "limit": 25,
+    "total": 1
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/sms/messages",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [
+    {
+     "id": "cppgtfk6nh0ljnhu3qnis86t8",
+     "toPhone": "252616666886",
+     "body": "Hamar Homes: Abdirahman, unit 304 at Hodan Towers is offered to you from 2026-12-01, holding deposit USD 500.00. See the terms: http://127.0.0.1:3000/reservation-link/[one-time link, not kept in this log] This link reserves nothing until the deposit is paid, and ends 2026-11-25 at 16:48.",
+     "senderId": "DEMO",
+     "status": "SENT",
+     "providerMessageId": "STUB-1795355290187",
+     "failureReason": null,
+     "sentAt": "2026-11-22T13:48:10.188Z",
+     "deliveredAt": null,
+     "createdAt": "2026-11-22T13:48:10.135Z",
+     "batchId": null,
+     "userId": null,
+     "notificationId": null,
+     "createdBy": {
+      "id": "c0aba1qjz9of9g7wh1uz3qvlo",
+      "name": "Ahmed",
+      "email": "ahmed@gmail.com"
+     },
+     "user": null
+    }
+   ],
+   "pagination": {
+    "page": 1,
+    "limit": 25,
+    "total": 1
+   }
+  }
+ }
+}

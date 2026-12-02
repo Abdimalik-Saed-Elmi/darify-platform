@@ -1,0 +1,20 @@
+{
+ "route": "/api/v1/global/notifications/messages",
+ "name": "global admin global@gmail.com: global inbox",
+ "left": {
+  "url": "/api/v1/global/notifications/messages",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": []
+  }
+ },
+ "right": {
+  "url": "/api/v1/global/notifications/messages",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": []
+  }
+ }
+}

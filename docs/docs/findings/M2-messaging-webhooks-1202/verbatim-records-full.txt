@@ -9,8 +9,8 @@ mongodb m2_msg_mongo SmsMessage providerResponse / dlrPayload (JSON.stringify, s
 VERDICT: providerResponse DIFFERS IN BYTES (key order: jsonb canonicalises object keys by length then bytes; values equal). dlrPayload absent -> NULL. A FAIL to investigate under ticket 50's verbatim-record rule; not declared.
 
 WEBHOOK RESPONSES and in-body payloads, from the dumped bodies of a non-verdict run (--dump-bodies):
-providerResponse | admin ahmed@gmail.com: sms log, default | BYTE-IDENTICAL | 
-providerResponse | admin ahmed@gmail.com: sms log status=SENT | BYTE-IDENTICAL | 
+providerResponse | admin ahmed@gmail.com: sms log, default | ABSENT ON BOTH SIDES (the sms log select does not return providerResponse; nothing compared here - see the table-level lines above) |
+providerResponse | admin ahmed@gmail.com: sms log status=SENT | ABSENT ON BOTH SIDES (the sms log select does not return providerResponse; nothing compared here - see the table-level lines above) |
 /api/v1/webhooks/hormuud/dlr | gateway: DLR without token | 400/400 | BYTE-IDENTICAL | {"(unparseable body)":"missing token"}
 /api/v1/webhooks/hormuud/dlr | gateway: DLR with a token no settings row holds | 403/403 | BYTE-IDENTICAL | {"(unparseable body)":"forbidden"}
 /api/v1/webhooks/waafipay/callback | gateway: WaafiPay callback without token | 403/403 | BYTE-IDENTICAL | {"(unparseable body)":"forbidden"}

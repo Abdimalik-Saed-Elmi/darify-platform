@@ -1,0 +1,120 @@
+{
+ "route": "/api/v1/admin/automation/jobs",
+ "name": "admin ahmed@gmail.com: automation jobs",
+ "left": {
+  "url": "/api/v1/admin/automation/jobs",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "jobs": [
+     {
+      "name": "rent-due-reminders",
+      "lastRun": null
+     },
+     {
+      "name": "rent-overdue",
+      "lastRun": null
+     },
+     {
+      "name": "owner-invoice-overdue",
+      "lastRun": null
+     },
+     {
+      "name": "lease-expiry-reminders",
+      "lastRun": null
+     },
+     {
+      "name": "lease-auto-expire",
+      "lastRun": null
+     },
+     {
+      "name": "maintenance-idle",
+      "lastRun": null
+     },
+     {
+      "name": "auto-generate-invoices",
+      "lastRun": null
+     },
+     {
+      "name": "membership-expiry",
+      "lastRun": null
+     },
+     {
+      "name": "scheduled-demo-messages",
+      "lastRun": null
+     }
+    ],
+    "available": [
+     "rent-due-reminders",
+     "rent-overdue",
+     "owner-invoice-overdue",
+     "lease-expiry-reminders",
+     "lease-auto-expire",
+     "maintenance-idle",
+     "auto-generate-invoices",
+     "membership-expiry",
+     "scheduled-demo-messages"
+    ]
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/automation/jobs",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "jobs": [
+     {
+      "name": "rent-due-reminders",
+      "lastRun": null
+     },
+     {
+      "name": "rent-overdue",
+      "lastRun": null
+     },
+     {
+      "name": "owner-invoice-overdue",
+      "lastRun": null
+     },
+     {
+      "name": "lease-expiry-reminders",
+      "lastRun": null
+     },
+     {
+      "name": "lease-auto-expire",
+      "lastRun": null
+     },
+     {
+      "name": "maintenance-idle",
+      "lastRun": null
+     },
+     {
+      "name": "auto-generate-invoices",
+      "lastRun": null
+     },
+     {
+      "name": "membership-expiry",
+      "lastRun": null
+     },
+     {
+      "name": "scheduled-demo-messages",
+      "lastRun": null
+     }
+    ],
+    "available": [
+     "rent-due-reminders",
+     "rent-overdue",
+     "owner-invoice-overdue",
+     "lease-expiry-reminders",
+     "lease-auto-expire",
+     "maintenance-idle",
+     "auto-generate-invoices",
+     "membership-expiry",
+     "scheduled-demo-messages"
+    ]
+   }
+  }
+ }
+}

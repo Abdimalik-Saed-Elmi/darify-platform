@@ -1,0 +1,30 @@
+{
+ "route": "/api/v1/manager/sms/messages",
+ "name": "manager hassan.manager@hamarhomes.test (2 building(s)): sms log status=SENT",
+ "left": {
+  "url": "/api/v1/manager/sms/messages?status=SENT",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [],
+   "pagination": {
+    "page": 1,
+    "limit": 25,
+    "total": 0
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/sms/messages?status=SENT",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [],
+   "pagination": {
+    "page": 1,
+    "limit": 25,
+    "total": 0
+   }
+  }
+ }
+}

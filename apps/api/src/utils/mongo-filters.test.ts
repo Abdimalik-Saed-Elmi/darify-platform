@@ -46,6 +46,9 @@ describe("mongo-filters on PostgreSQL: one measured arm per model.field, and no 
     ["JournalEntry", "bookRef"],
     ["JournalLine", "bookRef"],
     ["User", "utilityCompanyId"],
+    // M2 m2-messaging-webhooks (ticket 50): hidden-traces.ts optionalFieldNotIn on the SMS / outbound logs.
+    ["SmsMessage", "relatedEntityType"],
+    ["OutboundMessage", "relatedType"],
   ];
   for (const [model, field] of NULL_COLUMNS) {
     it(`nullOrUnset ${model}.${field} is { ${field}: null } alone`, async () => {
