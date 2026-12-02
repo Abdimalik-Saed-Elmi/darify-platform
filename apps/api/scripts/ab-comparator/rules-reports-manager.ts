@@ -118,4 +118,31 @@ export const REPORTS_MANAGER_RULES: NormalisationRule[] = [
   { kind: "resolve-id", route: "/api/v1/manager/reports/maintenance-costs", pointer: "/data/rows/[]/id", model: "Expense", reason: "2 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Expense row the MongoDB side names." },
   { kind: "resolve-id", route: "/api/v1/manager/reports/stock-valuation", pointer: "/data/items/[]/batches/[]/batchId", model: "StockBatch", reason: "68 id(s) on this route; every PostgreSQL value resolves through legacy_id to the StockBatch row the MongoDB side names." },
   { kind: "resolve-id", route: "/api/v1/manager/reports/utility-profit", pointer: "/data/rows/[]/buildingId", model: "Building", reason: "74 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Building row the MongoDB side names." },
+
+  /*
+   * ---- TICKET 58 TIE RULE (reports-tie rerun, 2 Dec 2026): one of the two routes both report
+   * lanes were parked on (M2-port66-followup-1202 README, Parked item 3). The PR #43 precedent: the
+   * handler's own ORDER BY key is declared as `tiesBy`, the order is still reported, and rows tied
+   * on that key are compared AS A SET (tiedOrder, normalisation.ts), because the handler never
+   * asked for an order inside a tie and each engine breaks it its own way. The product is
+   * untouched; the response is not paged, so no tie group is cut.
+   *
+   * The OTHER parked route takes NO sort rule. stock-valuation /data/items was characterised on
+   * the lane copy (ties-measurement.txt next to the pass reports): its sort (kind,
+   * name.localeCompare, itemId - stock-valuation-rules.ts:157-162) admits a cross-engine tie ONLY
+   * when two items share a (kind, name), and the fixture's 7 item names are all distinct, so both
+   * arms order identically and a tiesBy here would never tie - the comparator itself named exactly
+   * that rule stale when it was tried (admin-reports record phase). Its differences were id
+   * SPELLINGS alone; the resolve-id rule for /data/items/[]/itemId is the whole fix.
+   */
+  {
+    kind: "sort-array",
+    route: `${R}/rent-collection`,
+    pointer: "/data/rows",
+    by: "id",
+    reportOrder: true,
+    tiesBy: ["date"],
+    reason:
+      "TICKET 58 (PR #43 precedent). The handler sorts rows in JavaScript by `date` desc ALONE (rent-collection-report.service.ts:246, a stable sort over the concatenation of an invoice read ordered by periodStartDate desc alone and an orphan-payment read ordered by paidAt desc alone), so rows tied on `date` keep each engine's own order - the parked pass (M2-port66-followup-1202/reports-manager/pass-b) shows every one of this route's 2,453 differences at /data/rows/N/*. Sorted on both sides by the RESOLVED row id, so a wrong member is still a difference and every field of every member, money included, is compared exactly; the order is still reported, with rows tied on `date` compared AS A SET. The tie measurement on this rerun's lane copy is committed next to the pass reports (ties-measurement.txt).",
+  },
 ];
