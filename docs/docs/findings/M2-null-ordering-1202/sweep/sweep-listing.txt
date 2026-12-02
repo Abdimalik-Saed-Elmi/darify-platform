@@ -1,0 +1,11 @@
+verdict PASS at 0bdd92f941d4569d34b5bdeb0c39d8c354559e1c; nullable fields 908, optional to-one relations 86, files 1027
+orderBy sites {"total":406,"singleLine":402,"multiLine":4,"nonTest":360}; on the list {"total":11,"singleLine":10,"multiLine":1,"nonTest":10}
+  NULLABLE: {"total":7,"singleLine":7,"multiLine":0,"nonTest":6}
+  VIA-OPTIONAL: {"total":4,"singleLine":3,"multiLine":1,"nonTest":4}
+  AGGREGATE: {"total":0,"singleLine":0,"multiLine":0,"nonTest":0}
+no model named {"total":51,"singleLine":49,"multiLine":2,"nonTest":23}; of them a nullable NAME hit: 28
+dynamic {"total":11,"singleLine":11,"multiLine":0,"nonTest":7}; resolved {"total":1,"singleLine":1,"multiLine":0,"nonTest":1}; unresolved {"total":10,"singleLine":10,"multiLine":0,"nonTest":6}
+  required: lane 52: AuditLogController.ts getAllAuditLogs { [sortBy]: sortOrder } on auditLog.userName FOUND
+  plant NULLABLE: base 7 planted 10 (+3 expected) negative 7 ok
+  plant VIA-OPTIONAL: base 4 planted 5 (+1 expected) negative 4 ok
+  plant AGGREGATE: base 0 planted 1 (+1 expected) negative 0 ok

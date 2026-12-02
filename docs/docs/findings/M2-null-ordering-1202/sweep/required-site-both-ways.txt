@@ -1,0 +1,9 @@
+Scratch copy: the sweep script at 0bdd92f9 + schema.postgres.prisma + ONE source file, AuditLogController.ts.
+== 1. userName REMOVED from the sortBy z.enum (the required site leaves the list):
+verdict FAIL at null; nullable fields 908, optional to-one relations 86, files 1
+  required: lane 52: AuditLogController.ts getAllAuditLogs { [sortBy]: sortOrder } on auditLog.userName MISSING
+exit 1
+== 2. control, the file as committed:
+verdict PASS at null; nullable fields 908, optional to-one relations 86, files 1
+  required: lane 52: AuditLogController.ts getAllAuditLogs { [sortBy]: sortOrder } on auditLog.userName FOUND
+exit 0

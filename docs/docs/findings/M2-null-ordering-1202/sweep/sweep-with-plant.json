@@ -1,0 +1,580 @@
+{
+  "verdict": "PASS",
+  "ref": "0bdd92f941d4569d34b5bdeb0c39d8c354559e1c",
+  "dirty": false,
+  "nullableFields": 908,
+  "optionalToOneRelations": 86,
+  "filesScanned": 1027,
+  "orderBySites": {
+    "total": 406,
+    "singleLine": 402,
+    "multiLine": 4,
+    "nonTest": 360
+  },
+  "dynamicSites": {
+    "total": 11,
+    "singleLine": 11,
+    "multiLine": 0,
+    "nonTest": 7
+  },
+  "dynamicResolved": {
+    "total": 1,
+    "singleLine": 1,
+    "multiLine": 0,
+    "nonTest": 1
+  },
+  "dynamicUnresolved": {
+    "total": 10,
+    "singleLine": 10,
+    "multiLine": 0,
+    "nonTest": 6
+  },
+  "noModelNamed": {
+    "total": 51,
+    "singleLine": 49,
+    "multiLine": 2,
+    "nonTest": 23
+  },
+  "noModelNamedNullableNameHits": [
+    {
+      "file": "src/controller/admin/owner/OwnerController.ts",
+      "line": 45,
+      "nameOnly": [
+        "startDate"
+      ],
+      "test": false
+    },
+    {
+      "file": "src/controller/admin/owner/OwnerProfileController.ts",
+      "line": 94,
+      "nameOnly": [
+        "startDate"
+      ],
+      "test": false
+    },
+    {
+      "file": "src/controller/admin/owner/UnitAssignmentController.ts",
+      "line": 272,
+      "nameOnly": [
+        "startDate"
+      ],
+      "test": false
+    },
+    {
+      "file": "src/controller/admin/owner/UnitAssignmentController.ts",
+      "line": 435,
+      "nameOnly": [
+        "startDate"
+      ],
+      "test": false
+    },
+    {
+      "file": "src/controller/admin/owner/UnitAssignmentController.ts",
+      "line": 594,
+      "nameOnly": [
+        "startDate"
+      ],
+      "test": false
+    },
+    {
+      "file": "src/controller/global/system-fee/SystemFeePaymentController.ts",
+      "line": 179,
+      "nameOnly": [
+        "paidAt"
+      ],
+      "test": false
+    },
+    {
+      "file": "src/controller/global/system-fee/SystemFeePaymentController.ts",
+      "line": 1032,
+      "nameOnly": [
+        "paidAt"
+      ],
+      "test": false
+    },
+    {
+      "file": "src/lib/postgres-translated-fields.test.ts",
+      "line": 145,
+      "nameOnly": [
+        "companyId"
+      ],
+      "test": true
+    },
+    {
+      "file": "src/lib/postgres-translated-fields.test.ts",
+      "line": 269,
+      "nameOnly": [
+        "userName"
+      ],
+      "test": true
+    },
+    {
+      "file": "src/lib/postgres-translated-fields.test.ts",
+      "line": 269,
+      "nameOnly": [
+        "userName"
+      ],
+      "test": true
+    },
+    {
+      "file": "src/lib/postgres-translated-fields.test.ts",
+      "line": 270,
+      "nameOnly": [
+        "userName"
+      ],
+      "test": true
+    },
+    {
+      "file": "src/lib/postgres-translated-fields.test.ts",
+      "line": 270,
+      "nameOnly": [
+        "userName"
+      ],
+      "test": true
+    },
+    {
+      "file": "src/lib/postgres-translated-fields.test.ts",
+      "line": 274,
+      "nameOnly": [
+        "userName"
+      ],
+      "test": true
+    },
+    {
+      "file": "src/lib/postgres-translated-fields.test.ts",
+      "line": 274,
+      "nameOnly": [
+        "userName"
+      ],
+      "test": true
+    },
+    {
+      "file": "src/lib/postgres-translated-fields.test.ts",
+      "line": 277,
+      "nameOnly": [
+        "userName"
+      ],
+      "test": true
+    },
+    {
+      "file": "src/lib/postgres-translated-fields.test.ts",
+      "line": 277,
+      "nameOnly": [
+        "userName"
+      ],
+      "test": true
+    },
+    {
+      "file": "src/lib/postgres-translated-fields.test.ts",
+      "line": 278,
+      "nameOnly": [
+        "userName"
+      ],
+      "test": true
+    },
+    {
+      "file": "src/lib/postgres-translated-fields.test.ts",
+      "line": 278,
+      "nameOnly": [
+        "userName"
+      ],
+      "test": true
+    },
+    {
+      "file": "src/lib/postgres-translated-fields.test.ts",
+      "line": 281,
+      "nameOnly": [
+        "code",
+        "name"
+      ],
+      "test": true
+    },
+    {
+      "file": "src/lib/postgres-translated-fields.test.ts",
+      "line": 281,
+      "nameOnly": [
+        "code",
+        "name"
+      ],
+      "test": true
+    },
+    {
+      "file": "src/lib/postgres-translated-fields.test.ts",
+      "line": 282,
+      "nameOnly": [
+        "userName"
+      ],
+      "test": true
+    },
+    {
+      "file": "src/lib/postgres-translated-fields.test.ts",
+      "line": 284,
+      "nameOnly": [
+        "userName"
+      ],
+      "test": true
+    },
+    {
+      "file": "src/lib/postgres-translated-fields.test.ts",
+      "line": 286,
+      "nameOnly": [
+        "userName"
+      ],
+      "test": true
+    },
+    {
+      "file": "src/lib/postgres-translated-fields.test.ts",
+      "line": 286,
+      "nameOnly": [
+        "userName"
+      ],
+      "test": true
+    },
+    {
+      "file": "src/lib/postgres-translated-fields.test.ts",
+      "line": 287,
+      "nameOnly": [
+        "userName"
+      ],
+      "test": true
+    },
+    {
+      "file": "src/lib/postgres-translated-fields.test.ts",
+      "line": 287,
+      "nameOnly": [
+        "userName"
+      ],
+      "test": true
+    },
+    {
+      "file": "src/lib/postgres-translated-fields.test.ts",
+      "line": 293,
+      "nameOnly": [
+        "name"
+      ],
+      "test": true
+    },
+    {
+      "file": "src/utils/occupancy.ts",
+      "line": 138,
+      "nameOnly": [
+        "startDate"
+      ],
+      "test": false
+    }
+  ],
+  "onList": {
+    "total": 11,
+    "singleLine": 10,
+    "multiLine": 1,
+    "nonTest": 10
+  },
+  "byClass": {
+    "NULLABLE": {
+      "total": 7,
+      "singleLine": 7,
+      "multiLine": 0,
+      "nonTest": 6
+    },
+    "VIA-OPTIONAL": {
+      "total": 4,
+      "singleLine": 3,
+      "multiLine": 1,
+      "nonTest": 4
+    },
+    "AGGREGATE": {
+      "total": 0,
+      "singleLine": 0,
+      "multiLine": 0,
+      "nonTest": 0
+    }
+  },
+  "keysByClass": {
+    "NULLABLE": {
+      "buildingId": 1,
+      "completedAt": 2,
+      "dueDate": 1,
+      "name": 1,
+      "referenceId": 1,
+      "userName": 1
+    },
+    "VIA-OPTIONAL": {
+      "name": 4
+    },
+    "AGGREGATE": {}
+  },
+  "required": [
+    {
+      "site": "lane 52: AuditLogController.ts getAllAuditLogs { [sortBy]: sortOrder } on auditLog.userName",
+      "ok": true
+    }
+  ],
+  "plant": {
+    "viaTarget": "company.settings.maintenanceAlertsEnabled",
+    "NULLABLE": {
+      "base": 7,
+      "planted": 10,
+      "negative": 7,
+      "expectedRise": 3,
+      "ok": true
+    },
+    "VIA-OPTIONAL": {
+      "base": 4,
+      "planted": 5,
+      "negative": 4,
+      "expectedRise": 1,
+      "ok": true
+    },
+    "AGGREGATE": {
+      "base": 0,
+      "planted": 1,
+      "negative": 0,
+      "expectedRise": 1,
+      "ok": true
+    }
+  },
+  "perFile": {
+    "src/areas/core/person-directory.service.ts": 1,
+    "src/areas/core/unit-handover.mongo.test.ts": 1,
+    "src/controller/admin/owner/OwnerProfileController.ts": 1,
+    "src/controller/admin/owner/UnitAssignmentController.ts": 1,
+    "src/controller/admin/unit/UnitCompanyController.ts": 1,
+    "src/controller/global/audit/AuditLogController.ts": 1,
+    "src/services/financial/bulk-invoice-generate.service.ts": 1,
+    "src/services/financial/waafi-invoice-payment.service.ts": 2,
+    "src/services/report/occupancy-vacancy.service.ts": 1,
+    "src/services/utility/utility-unit.service.ts": 1
+  },
+  "sites": [
+    {
+      "file": "src/areas/core/person-directory.service.ts",
+      "line": 95,
+      "endLine": 95,
+      "shape": "single-line",
+      "test": false,
+      "model": "person",
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "classes": {
+        "NULLABLE": [
+          "name"
+        ]
+      }
+    },
+    {
+      "file": "src/areas/core/unit-handover.mongo.test.ts",
+      "line": 264,
+      "endLine": 264,
+      "shape": "single-line",
+      "test": true,
+      "model": "ownerLedgerTransaction",
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "classes": {
+        "NULLABLE": [
+          "referenceId"
+        ]
+      }
+    },
+    {
+      "file": "src/controller/admin/owner/OwnerProfileController.ts",
+      "line": 269,
+      "endLine": 272,
+      "shape": "multi-line",
+      "test": false,
+      "model": "ownership",
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "classes": {
+        "VIA-OPTIONAL": [
+          "name"
+        ]
+      }
+    },
+    {
+      "file": "src/controller/admin/owner/UnitAssignmentController.ts",
+      "line": 388,
+      "endLine": 388,
+      "shape": "single-line",
+      "test": false,
+      "model": "unit",
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "classes": {
+        "VIA-OPTIONAL": [
+          "name"
+        ]
+      }
+    },
+    {
+      "file": "src/controller/admin/unit/UnitCompanyController.ts",
+      "line": 198,
+      "endLine": 198,
+      "shape": "single-line",
+      "test": false,
+      "model": "unit",
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "classes": {
+        "NULLABLE": [
+          "buildingId"
+        ]
+      }
+    },
+    {
+      "file": "src/controller/global/audit/AuditLogController.ts",
+      "line": 122,
+      "endLine": 122,
+      "shape": "single-line",
+      "test": false,
+      "model": "auditLog",
+      "dynamic": true,
+      "dynamicResolved": {
+        "sortBy": [
+          "timestamp",
+          "action",
+          "entityType",
+          "userName"
+        ]
+      },
+      "dynamicUnresolved": false,
+      "classes": {
+        "NULLABLE": [
+          "userName"
+        ]
+      }
+    },
+    {
+      "file": "src/services/financial/bulk-invoice-generate.service.ts",
+      "line": 289,
+      "endLine": 289,
+      "shape": "single-line",
+      "test": false,
+      "model": "lease",
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "classes": {
+        "VIA-OPTIONAL": [
+          "name"
+        ]
+      }
+    },
+    {
+      "file": "src/services/financial/waafi-invoice-payment.service.ts",
+      "line": 868,
+      "endLine": 868,
+      "shape": "single-line",
+      "test": false,
+      "model": "waafiPayTransaction",
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "classes": {
+        "NULLABLE": [
+          "completedAt"
+        ]
+      }
+    },
+    {
+      "file": "src/services/financial/waafi-invoice-payment.service.ts",
+      "line": 885,
+      "endLine": 885,
+      "shape": "single-line",
+      "test": false,
+      "model": "waafiPayTransaction",
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "classes": {
+        "NULLABLE": [
+          "completedAt"
+        ]
+      }
+    },
+    {
+      "file": "src/services/report/occupancy-vacancy.service.ts",
+      "line": 73,
+      "endLine": 73,
+      "shape": "single-line",
+      "test": false,
+      "model": "unit",
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "classes": {
+        "VIA-OPTIONAL": [
+          "name"
+        ]
+      }
+    },
+    {
+      "file": "src/services/utility/utility-unit.service.ts",
+      "line": 491,
+      "endLine": 491,
+      "shape": "single-line",
+      "test": false,
+      "model": "utilityBill",
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "classes": {
+        "NULLABLE": [
+          "dueDate"
+        ]
+      }
+    }
+  ],
+  "dynamicUnresolvedSites": [
+    {
+      "file": "src/areas/core/unit-history.service.ts",
+      "line": 68,
+      "model": "unitEvent",
+      "modelNullableFields": 2
+    },
+    {
+      "file": "src/areas/core/unit-history.service.ts",
+      "line": 421,
+      "model": "unitEvent",
+      "modelNullableFields": 2
+    },
+    {
+      "file": "src/controller/admin/inventory/InventoryController.ts",
+      "line": 360,
+      "model": "inventoryItem",
+      "modelNullableFields": 7
+    },
+    {
+      "file": "src/controller/admin/known-bugs-row-order.test.ts",
+      "line": 75,
+      "model": null
+    },
+    {
+      "file": "src/controller/admin/known-bugs-row-order.test.ts",
+      "line": 82,
+      "model": null
+    },
+    {
+      "file": "src/controller/admin/pos/PosController.ts",
+      "line": 406,
+      "model": "posSale",
+      "modelNullableFields": 12
+    },
+    {
+      "file": "src/controller/admin/pos/ProductController.ts",
+      "line": 309,
+      "model": "saleProduct",
+      "modelNullableFields": 7
+    },
+    {
+      "file": "src/lib/postgres-translated-fields.test.ts",
+      "line": 290,
+      "model": null
+    },
+    {
+      "file": "src/lib/postgres-translated-fields.test.ts",
+      "line": 293,
+      "model": null
+    },
+    {
+      "file": "src/services/books/accounting.service.ts",
+      "line": 85,
+      "model": null
+    }
+  ]
+}
