@@ -190,6 +190,7 @@ import moduleAccessRoutes from "@/routes/admin/module-access/ModuleAccess.Routes
 import { getManagerDashboard } from "@/controller/manager/ManagerController";
 import { getTenantDashboard } from "@/controller/tenant/TenantPortalController";
 import { getPropertyOwnerDashboard } from "@/controller/property-owner/PropertyOwnerController";
+import { registerBooksModulePorts } from "@/routes/books-module-ports";
 
 export const LANES = ["m1c", "m2-core-manager", "m2-settings", "m2-associations", "m2-associations-seed", "m2-inventory", "m2-leases", "m2-tenancy-people", "m2-utility-billing", "m2-owner-tenant-financials", "m2-global-platform"] as const;
 export type Lane = (typeof LANES)[number];
@@ -549,6 +550,11 @@ export function mountLane(app: Express, lane: string): void {
      * middleware in its own order. Not mounted: /global/company/*, /global/companies (billingRoutes),
      * /global/settings*, /global/audit-logs, /global/notifications - not this lane's routes.
      */
+    // src/index.ts:53 - the application registers the books' module ports at startup, before any
+    // route; GET /global/dashboard/platform reads the job-failures port and 500s without it. Registered
+    // here, inside this lane only, so no other lane's harness changes. Idempotent (books-module-ports.ts).
+    registerBooksModulePorts();
+
     // routes/global/index.ts: authenticate (harness), authorize(GLOBAL_ADMIN), then this lane's
     // registrations in that file's own order.
     const global = Router();

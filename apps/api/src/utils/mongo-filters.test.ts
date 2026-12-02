@@ -157,6 +157,8 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
         'controller/admin/financial/UtilityChargeController.ts nullOrUnset("invoiceId", "UtilityCharge")',
         'controller/admin/maintenance/MaintenanceCostController.ts notCancelled("Expense")',
         'controller/admin/user/CompanyUsers.Controller.ts nullOrUnsetArms("utilityCompanyId", "User")',
+        // M2 m2-global-platform (ticket 49): the platform alarm feed's three null-or-unset arms on AuditLog.companyId.
+        'services/alarms/alarm-feed.service.ts nullOrUnsetArms("companyId", "AuditLog")',
         'services/books/books.service.ts nullOrUnsetArms("bookRef", ["Account", "LedgerAccount", "JournalEntry", "JournalLine"])',
         'services/financial/deposit-settlement.service.ts notTrue("fromSecurityDeposit", "FinancialPayment")',
         'services/financial/invoice.service.ts notTrue("isUtilityOnly", "Invoice")',
@@ -176,6 +178,6 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
         'services/utility/utility-charge.service.ts nullOrUnset("invoiceId", "UtilityCharge")',
       ].sort(),
     );
-    expect(found.length).toBe(29);
+    expect(found.length).toBe(32);
   });
 });

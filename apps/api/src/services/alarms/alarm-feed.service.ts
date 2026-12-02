@@ -38,6 +38,7 @@
  */
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { nullOrUnsetArms } from "@/utils/mongo-filters";
 import { PROCESS_FAULT_AUDIT_ACTION, redactText } from "@/lib/process-fault";
 
 /** Which store an alarm came from. An alarm's identity is this plus its row id. */
@@ -165,7 +166,7 @@ export async function listPlatformAlarms(args: { limit?: number; before?: string
   const where: Prisma.AuditLogWhereInput = {
     action: PROCESS_FAULT_AUDIT_ACTION,
     isDeleted: false,
-    OR: [{ companyId: null }, { companyId: { isSet: false } }],
+    OR: nullOrUnsetArms("companyId", "AuditLog"),
     ...(cursor ? { timestamp: { lt: cursor } } : {}),
   };
   const [found, unseenTotal] = await Promise.all([
@@ -213,7 +214,7 @@ export async function unseenCompanyAlarms(companyId: string): Promise<number> {
 export async function unseenPlatformAlarms(): Promise<number> {
   const [total, seen] = await Promise.all([
     prisma.auditLog.count({
-      where: { action: PROCESS_FAULT_AUDIT_ACTION, isDeleted: false, OR: [{ companyId: null }, { companyId: { isSet: false } }] },
+      where: { action: PROCESS_FAULT_AUDIT_ACTION, isDeleted: false, OR: nullOrUnsetArms("companyId", "AuditLog") },
     }),
     prisma.alarmSeen.count({ where: { source: ALARM_SOURCE.PROCESS_FAULT } }),
   ]);
@@ -257,7 +258,7 @@ export async function markAlarmSeen(args: {
         id: args.alarmId,
         action: PROCESS_FAULT_AUDIT_ACTION,
         isDeleted: false,
-        OR: [{ companyId: null }, { companyId: { isSet: false } }],
+        OR: nullOrUnsetArms("companyId", "AuditLog"),
       },
       select: { id: true },
     });
