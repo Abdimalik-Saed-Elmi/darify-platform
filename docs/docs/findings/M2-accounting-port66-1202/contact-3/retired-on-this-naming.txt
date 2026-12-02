@@ -1,0 +1,6 @@
+retired 4 class(es) named stale by C:\dev\m2-p66-wt\docs\docs\findings\M2-accounting-port66-1202\contact-3\comparator-report-run1.json (verdict FAIL, lane m2-accounting, takenAt 2026-12-02T13:13:59.484Z):
+  GET /api/v1/admin/accounting/reports/balance-sheet /data/openingEntryId
+  GET /api/v1/admin/accounting/reports/expenses /data/openingEntryId
+  GET /api/v1/admin/accounting/reports/profit-and-loss /data/openingEntryId
+  GET /api/v1/admin/accounting/reports/trial-balance /data/openingEntryId
+8 class(es) remain declared

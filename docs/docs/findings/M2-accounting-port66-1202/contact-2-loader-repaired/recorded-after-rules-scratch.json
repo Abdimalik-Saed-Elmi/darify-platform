@@ -1,0 +1,54 @@
+{
+  "note": "RECORDED by run.ts --record. Every class needs a real reason written by hand before it is a declaration rather than a list.",
+  "differences": {},
+  "classes": {
+    "GET /api/v1/admin/accounting/chart /data/groups/[]/accounts/[]/credit": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/accounting/chart | * | /data/groups/#/accounts/#/credit",
+      "membersSha": "44deec3af56d9b28d0f972efb003c04231f5d0fbf7105d67c47b4ae69b9f055b",
+      "members": 2
+    },
+    "GET /api/v1/admin/accounting/chart /data/groups/[]/accounts/[]/debit": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/accounting/chart | * | /data/groups/#/accounts/#/debit",
+      "membersSha": "4e42bb184b05c4661f115ee0b9cd0bb9d599277bd339d321c76094a1d0e70ac7",
+      "members": 2
+    },
+    "GET /api/v1/admin/accounting/journal-entries/:entryId /data/postingKey": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/accounting/journal-entries/:entryId | * | /data/postingKey",
+      "membersSha": "5f55133935b3d8854fd9e9280859fd08929b661cb73f3a0cbbecd369b3095f2d",
+      "members": 19
+    },
+    "GET /api/v1/admin/accounting/journal-entries/:entryId /data/source/id": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/accounting/journal-entries/:entryId | * | /data/source/id",
+      "membersSha": "7f7a0713476f42429e233cf7e45460af10e358b98fce3809a76eb5b62d021ef1",
+      "members": 7
+    },
+    "GET /api/v1/admin/accounting/journal-entries/:entryId /data/sourceId": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/accounting/journal-entries/:entryId | * | /data/sourceId",
+      "membersSha": "e68d28ec2f9befd79e87c1c8723a441b166b3f07c10617cd6d98802923cb867c",
+      "members": 7
+    },
+    "GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history /data/lines/[]/source/id": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | * | /data/lines/#/source/id",
+      "membersSha": "a3fb15cb8ec2727f61cd4195d8f0caf2b04a35557fe24fca7d8ba0fb2669a712",
+      "members": 60
+    },
+    "GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history /data/parties/rows/[]/href": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history | * | /data/parties/rows/#/href",
+      "membersSha": "ad392ef1e4110e2b199de00261f41db05a896073785b8c95f285c0d75350abb2",
+      "members": 87
+    },
+    "GET /api/v1/admin/accounting/reports/health-check /data/rows/[]/key": {
+      "reason": "TO BE WRITTEN BY HAND",
+      "keyPattern": "GET /api/v1/admin/accounting/reports/health-check | * | /data/rows/#/key",
+      "membersSha": "e545e5aada8c168a1bd623c7cb504c06070fc438ddc401404f8c75b3d03f8a48",
+      "members": 4
+    }
+  }
+}

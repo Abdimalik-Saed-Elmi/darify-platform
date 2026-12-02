@@ -1,13 +1,15 @@
 /*
  * M2 lane `m2-accounting` - PORTED ONTO MAIN BY TICKET 66 from origin/m2-accounting-hygiene-1126
  * (8044d740), scripts/ab-comparator/lanes.ts lines 452-839: the lane's comment block and its `Lane`
- * object, UNCHANGED except `const` -> `export const`. On its branch it lived inside lanes.ts; main
+ * object, UNCHANGED except `const` -> `export const` and its `rules` line, which appends
+ * ticket 66's derived resolve-id rules (rules-accounting-port66.ts). On its branch it lived inside lanes.ts; main
  * keeps each lane in its own lane-*.ts file, so it is here. Its rules are rules-accounting.ts, also
  * carried byte-for-byte from that branch.
  */
 import type { Lane, LogicalRequest, Principal } from "./lanes";
 import { MONEY_POINTERS } from "./normalisation";
 import { ACCOUNTING_MONEY_POINTERS, ACCOUNTING_RULES } from "./rules-accounting";
+import { ACCOUNTING_PORT66_RULES } from "./rules-accounting-port66";
 
 const id = (v: unknown) => String(v);
 
@@ -109,7 +111,8 @@ export const m2Accounting: Lane = {
      */
     "Supplier",
   ],
-  rules: ACCOUNTING_RULES,
+  // TICKET 66: the branch's rules, then the port's derived resolve-id rules (rules-accounting-port66.ts).
+  rules: [...ACCOUNTING_RULES, ...ACCOUNTING_PORT66_RULES],
   moneyPointers: { ...MONEY_POINTERS, ...ACCOUNTING_MONEY_POINTERS },
   plan: async (ctx) => {
     const out: LogicalRequest[] = [];
