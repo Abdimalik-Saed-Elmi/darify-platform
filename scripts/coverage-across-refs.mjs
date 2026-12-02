@@ -105,7 +105,15 @@ for (const ref of [...byLane.values()].sort()) {
   let verdicts = [];
   for (const f of files) {
     let rep;
-    try { rep = JSON.parse(git("show", `${ref}:${f}`)); } catch { continue; }
+    // A listed report that cannot be read or parsed is a FAILURE, not a skip: a gate that
+    // silently drops reports can answer green on a partial read (found 2 Dec: "Filename too
+    // long" without core.longpaths dropped 2 reports per ref and the gate still exited 0).
+    try { rep = JSON.parse(git("show", `${ref}:${f}`)); }
+    catch (e) {
+      console.error(`FATAL: cannot read or parse ${ref}:${f} - ${String(e.message || e).split("\n")[0]}`);
+      console.error("The union would be computed on a partial read. Fix the cause (core.longpaths?) and re-run.");
+      process.exit(3);
+    }
     verdicts.push(rep.verdict ?? "?");
     const routes = new Set();
     const routeClean = new Map();   // route -> every request's statuses agree in THIS report

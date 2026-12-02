@@ -299,3 +299,7 @@ The 121 remaining read routes at `origin/main` `071a2248`, as seven lane tickets
 ## Ticket 67 (added 2 Dec 2026, from PR #45 review)
 
 67 (the claims gate is red on main) has no blockers: 19 offending docs, identical on every ref measured, invisible because the gate is wired into no CI. Disposition each offender, fix the path resolution with a plant, wire it in.
+
+## Ticket 68 (added 2 Dec 2026, from PR #46 review)
+
+68 (missing-relation sorts) is blocked by PR #46; six COVERED routes are held on it. The proof REQUIRES a planted building-less Unit - no natural fixture row exercises the defect.
