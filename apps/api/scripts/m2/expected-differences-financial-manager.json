@@ -1,5 +1,5 @@
 {
-  "note": "DECLARED. Recorded by run.ts --record and given its reasons by scripts/m2/declare-financial-manager-differences.mjs, which refuses to run unless EVERY class matches exactly one of four named root causes. A declared difference is NOT a pass: every one of these goes to a reviewer, as the owner ruled at 14:30. The four causes, with the reviewer's question written into each, are in that script.",
+  "note": "DECLARED. Recorded by run.ts --record and given its reasons by scripts/m2/declare-financial-manager-differences.mjs, which refuses to run unless EVERY class matches exactly one of four named root causes. A declared difference is NOT a pass: every one of these goes to a reviewer, as the owner ruled at 14:30. The four causes, with the reviewer's question written into each, are in that script. RETIRED 2 Dec 2026 (ticket 66 follow-up): 31 classes deleted on the from-nothing retake's own classesStale naming (docs/docs/findings/M2-port66-followup-1202/financial-manager/pass-a/comparator-report-run1.json, retire-stale-classes.mjs). This lane keeps its reasons inline on each class (it has no difference-reasons file), so no cause list needed pruning. Still open: 39 /invoices classes moved (pass-b), awaiting a reviewer.",
   "differences": {},
   "classes": {
     "GET /api/v1/manager/financial/invoices /data/(order)": {
