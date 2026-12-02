@@ -1,0 +1,335 @@
+{
+  "root": "src",
+  "enums": 82,
+  "enumTypedFields": 108,
+  "enumFieldNames": [
+    "acquiredBy",
+    "acquiredOnPrecision",
+    "billingPeriodStandard",
+    "buildingKind",
+    "capacity",
+    "channel",
+    "discountType",
+    "environment",
+    "fromSource",
+    "fromState",
+    "fromStatus",
+    "gender",
+    "itemKind",
+    "kind",
+    "method",
+    "notificationType",
+    "occupancyType",
+    "occupantType",
+    "office",
+    "origin",
+    "ownerOrigin",
+    "paidMethod",
+    "paymentFrequency",
+    "paymentStatus",
+    "periodApportionment",
+    "priority",
+    "reason",
+    "recipientScope",
+    "relinquishedOnPrecision",
+    "rentPeriod",
+    "repaymentType",
+    "resolution",
+    "role",
+    "scope",
+    "sellMode",
+    "serviceFeeType",
+    "source",
+    "state",
+    "status",
+    "toSource",
+    "toState",
+    "toStatus",
+    "type",
+    "utilityType",
+    "valueType",
+    "votingRule"
+  ],
+  "filesScanned": 1026,
+  "orderBySites": {
+    "total": 380,
+    "singleLine": 376,
+    "multiLine": 4,
+    "nonTest": 358
+  },
+  "dynamicSites": {
+    "total": 9,
+    "singleLine": 9,
+    "multiLine": 0,
+    "nonTest": 7
+  },
+  "nameHits": {
+    "total": 13,
+    "singleLine": 13,
+    "multiLine": 0,
+    "nonTest": 13
+  },
+  "confirmedHits": {
+    "total": 10,
+    "singleLine": 10,
+    "multiLine": 0,
+    "nonTest": 10
+  },
+  "hitsByKey": {
+    "priority": 2,
+    "role": 1,
+    "type": 10
+  },
+  "perFile": {
+    "src/controller/admin/dashboard/DashboardController.ts": 1,
+    "src/controller/admin/financial/AccountController.ts": 1,
+    "src/controller/admin/financial/InvoiceController.ts": 1,
+    "src/controller/admin/owner/UnitAssignmentController.ts": 1,
+    "src/controller/admin/utility/UtilityCompanyController.ts": 1,
+    "src/controller/manager/ManagerController.ts": 1,
+    "src/controller/tenant/TenantInvoiceController.ts": 1,
+    "src/controller/utility/UtilityPortalController.ts": 2,
+    "src/controller/utility/utility.helpers.ts": 1,
+    "src/services/integration/email-template.service.ts": 1,
+    "src/services/integration/platform-email-template.service.ts": 1,
+    "src/services/utility/bulk-utility-bill.service.ts": 1
+  },
+  "hits": [
+    {
+      "file": "src/controller/admin/dashboard/DashboardController.ts",
+      "line": 214,
+      "endLine": 214,
+      "shape": "single-line",
+      "test": false,
+      "dynamic": false,
+      "hitKeys": [
+        "priority"
+      ],
+      "model": "maintenanceRequest",
+      "confirmed": [
+        "priority"
+      ]
+    },
+    {
+      "file": "src/controller/admin/financial/AccountController.ts",
+      "line": 39,
+      "endLine": 39,
+      "shape": "single-line",
+      "test": false,
+      "dynamic": false,
+      "hitKeys": [
+        "type"
+      ],
+      "model": "account",
+      "confirmed": [
+        "type"
+      ]
+    },
+    {
+      "file": "src/controller/admin/financial/InvoiceController.ts",
+      "line": 99,
+      "endLine": 99,
+      "shape": "single-line",
+      "test": false,
+      "dynamic": false,
+      "hitKeys": [
+        "type"
+      ],
+      "model": null,
+      "confirmed": []
+    },
+    {
+      "file": "src/controller/admin/owner/UnitAssignmentController.ts",
+      "line": 50,
+      "endLine": 50,
+      "shape": "single-line",
+      "test": false,
+      "dynamic": false,
+      "hitKeys": [
+        "role"
+      ],
+      "model": null,
+      "confirmed": []
+    },
+    {
+      "file": "src/controller/admin/utility/UtilityCompanyController.ts",
+      "line": 126,
+      "endLine": 126,
+      "shape": "single-line",
+      "test": false,
+      "dynamic": false,
+      "hitKeys": [
+        "type"
+      ],
+      "model": "utilityCompany",
+      "confirmed": [
+        "type"
+      ]
+    },
+    {
+      "file": "src/controller/manager/ManagerController.ts",
+      "line": 221,
+      "endLine": 221,
+      "shape": "single-line",
+      "test": false,
+      "dynamic": false,
+      "hitKeys": [
+        "priority"
+      ],
+      "model": "maintenanceRequest",
+      "confirmed": [
+        "priority"
+      ]
+    },
+    {
+      "file": "src/controller/tenant/TenantInvoiceController.ts",
+      "line": 147,
+      "endLine": 147,
+      "shape": "single-line",
+      "test": false,
+      "dynamic": false,
+      "hitKeys": [
+        "type"
+      ],
+      "model": "invoice",
+      "confirmed": []
+    },
+    {
+      "file": "src/controller/utility/UtilityPortalController.ts",
+      "line": 224,
+      "endLine": 224,
+      "shape": "single-line",
+      "test": false,
+      "dynamic": false,
+      "hitKeys": [
+        "type"
+      ],
+      "model": "utilityCompany",
+      "confirmed": [
+        "type"
+      ]
+    },
+    {
+      "file": "src/controller/utility/UtilityPortalController.ts",
+      "line": 346,
+      "endLine": 346,
+      "shape": "single-line",
+      "test": false,
+      "dynamic": false,
+      "hitKeys": [
+        "type"
+      ],
+      "model": "utilityCompany",
+      "confirmed": [
+        "type"
+      ]
+    },
+    {
+      "file": "src/controller/utility/utility.helpers.ts",
+      "line": 249,
+      "endLine": 249,
+      "shape": "single-line",
+      "test": false,
+      "dynamic": false,
+      "hitKeys": [
+        "type"
+      ],
+      "model": "utilityCompany",
+      "confirmed": [
+        "type"
+      ]
+    },
+    {
+      "file": "src/services/integration/email-template.service.ts",
+      "line": 384,
+      "endLine": 384,
+      "shape": "single-line",
+      "test": false,
+      "dynamic": false,
+      "hitKeys": [
+        "type"
+      ],
+      "model": "emailTemplate",
+      "confirmed": [
+        "type"
+      ]
+    },
+    {
+      "file": "src/services/integration/platform-email-template.service.ts",
+      "line": 229,
+      "endLine": 229,
+      "shape": "single-line",
+      "test": false,
+      "dynamic": false,
+      "hitKeys": [
+        "type"
+      ],
+      "model": "platformEmailTemplate",
+      "confirmed": [
+        "type"
+      ]
+    },
+    {
+      "file": "src/services/utility/bulk-utility-bill.service.ts",
+      "line": 359,
+      "endLine": 359,
+      "shape": "single-line",
+      "test": false,
+      "dynamic": false,
+      "hitKeys": [
+        "type"
+      ],
+      "model": "utilityCompany",
+      "confirmed": [
+        "type"
+      ]
+    }
+  ],
+  "dynamic": [
+    {
+      "file": "src/areas/core/unit-history.service.ts",
+      "line": 68,
+      "shape": "single-line"
+    },
+    {
+      "file": "src/areas/core/unit-history.service.ts",
+      "line": 421,
+      "shape": "single-line"
+    },
+    {
+      "file": "src/controller/admin/inventory/InventoryController.ts",
+      "line": 360,
+      "shape": "single-line"
+    },
+    {
+      "file": "src/controller/admin/known-bugs-row-order.test.ts",
+      "line": 75,
+      "shape": "single-line"
+    },
+    {
+      "file": "src/controller/admin/known-bugs-row-order.test.ts",
+      "line": 82,
+      "shape": "single-line"
+    },
+    {
+      "file": "src/controller/admin/pos/PosController.ts",
+      "line": 406,
+      "shape": "single-line"
+    },
+    {
+      "file": "src/controller/admin/pos/ProductController.ts",
+      "line": 309,
+      "shape": "single-line"
+    },
+    {
+      "file": "src/controller/global/audit/AuditLogController.ts",
+      "line": 122,
+      "shape": "single-line"
+    },
+    {
+      "file": "src/services/books/accounting.service.ts",
+      "line": 85,
+      "shape": "single-line"
+    }
+  ]
+}

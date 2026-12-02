@@ -1,0 +1,28 @@
+left  (MongoDB side):    http://127.0.0.1:4751  provider=mongodb database=m2_utb_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4752  provider=postgresql database=m2_utility_pg server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 27 registrations on each side, 15 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 Supplier=5 UtilityCompany=3 User=14 UnitType=4 Building=4 Unit=48 Tenant=32 UtilityCustomer=0 UtilityBill=0 Account=4 PaymentMethod=3 AccountTransaction=173 BulkUtilityBill=18 BulkUtilityBillPayment=12 (equal on both sides)
+
+lane: m2-utility-billing, 52 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 15
+  read routes a request plan reached:              15
+  (reached by more than one plan, reported not hidden) /api/v1/admin/bulk-utility-bills (8 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/bulk-utility-bills/:billId (19 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/utility-companies (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/utility-companies/:utilityCompanyId (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/utility-companies/:utilityCompanyId/users (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/tenant/utility-bills (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/tenant/utility-bills/:billId (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/utility/bills (2 plans)
+
+52 comparisons, 0 difference(s), reported by name and content:
+
+
+expected to differ: 0, from C:\dev\m2-enum-wt\apps\api\scripts\m2\expected-differences-utility-billing.json
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: PASS (0 difference(s), every one declared by name AND content)
+exit code: 0  (the report's verdict field says PASS; the two channels agree by construction and the gate asserts it)
