@@ -1,0 +1,63 @@
+lane reports-manager, mode full, at b13e9a3b, 2026-12-02T17:04:41Z
+bash apps/api/scripts/m2/retake-reports-manager.sh <outdir> (default steps)   (dbpath C:/dev/m2-p66b-reports-manager-mongo, mongod 27461, harness 4861/4862)
+
+mongod listening on 27461, dbpath C:/dev/m2-p66b-reports-manager-mongo
+mongod is PRIMARY of m2p66b
+lane databases: dropped and confirmed absent: m2_p66_reports_manager_src, m2_p66_reports_manager_mongo 
+source copied: 59 collection(s) landed
+m2_p66_reports_manager_pg dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carried by this lane has a verdict (exit 0)
+load order: every resolved edge points at an earlier model (exit 0)
+load 1 applied and measured
+load 2 applied and measured
+load 1 and load 2 agree on every row count AND every in-PostgreSQL checksum
+legacy_id coverage equals the source document count for all 59 tables
+mongo side, http://127.0.0.1:4861/__harness/identity, read from its live connection before any request:
+{"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_p66_reports_manager_mongo","endpoint":"127.0.0.1:27461","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+postgres side, http://127.0.0.1:4862/__harness/identity, read from its live connection before any request:
+{"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"m2_p66_reports_manager_pg","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
+[harness:mongodb] live database identity: provider=mongodb database=m2_p66_reports_manager_mongo 127.0.0.1:27461 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-reports-manager
+[harness:mongodb] route table: 25 registrations, 25 of them GET
+[harness:postgresql] live database identity: provider=postgresql database=m2_p66_reports_manager_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-reports-manager
+[harness:postgresql] route table: 25 registrations, 25 of them GET
+harness clock on both sides: Date.now() and new Date() frozen at 2026-12-01T12:00:00.000Z by scripts/m2/freeze-clock.cjs (NODE_OPTIONS --require); harness only.
+comparator run 1 exit code: 1
+  GET /api/v1/manager/reports/monthly-income /data
+  GET /api/v1/manager/reports/monthly-income /message
+  GET /api/v1/manager/reports/monthly-income /meta
+  GET /api/v1/manager/reports/monthly-income /success
+  GET /api/v1/manager/reports/rent-collection /(http status)
+  GET /api/v1/manager/reports/rent-collection /data
+  GET /api/v1/manager/reports/rent-collection /message
+  GET /api/v1/manager/reports/rent-collection /meta
+  GET /api/v1/manager/reports/rent-collection /success
+  GET /api/v1/manager/reports/stock-valuation /(http status)
+  GET /api/v1/manager/reports/stock-valuation /data
+  GET /api/v1/manager/reports/stock-valuation /message
+  GET /api/v1/manager/reports/stock-valuation /meta
+  GET /api/v1/manager/reports/stock-valuation /success
+  GET /api/v1/manager/reports/utility-profit /(http status)
+  GET /api/v1/manager/reports/utility-profit /data
+  GET /api/v1/manager/reports/utility-profit /message
+  GET /api/v1/manager/reports/utility-profit /success
+
+NORMALISATION RULES THAT MATCHED NOTHING IN THIS RUN - a rule that matches nothing is not a measurement:
+  resolve-id /api/v1/manager/reports/communication/sms-export /(csv)/[]/id
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (2717 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved, 43 stale class(es), 0 uncompared route(s), 1 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)
+comparator run 1: FAIL and exit 1 - the channels agree
+RETAKE-EXIT-CODE 1
+driver exited before stop; running its stop step
+stop-harness-port: 4861 -> asked the OS to end PID 6904 (and its children)
+stop-harness-port: 4861 is FREE (asked the port, not the exit code)
+stop-harness-port: 4862 -> asked the OS to end PID 17836 (and its children)
+stop-harness-port: 4862 is FREE (asked the port, not the exit code)
+the lane mongod on 27461 is stopped
+
+RETAKE-REPORTS-MANAGER-PASS: stop
+dbpath C:/dev/m2-p66b-reports-manager-mongo removed

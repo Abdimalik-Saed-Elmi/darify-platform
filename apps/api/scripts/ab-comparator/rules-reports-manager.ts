@@ -101,8 +101,21 @@ export const REPORTS_MANAGER_RULES: NormalisationRule[] = [
   {
     kind: "resolve-id",
     route: `${R}/communication/sms-export`,
-    pointer: "/(csv)/[]/id",
+    // TICKET 66 FOLLOW-UP: was "/(csv)/[]/id" - named a stale rule by the pass-a report; main reads a CSV body as
+    // { "(csv)": { rows: [...] } }, and derive-resolve-id-rules.mjs derived this pointer from that report.
+    pointer: "/(csv)/rows/[]/id",
     model: "SmsMessage",
     reason: "The first column of the CSV export: the SmsMessage's own id (communication-report.service.ts:382 reads prisma.smsMessage). Resolved through legacy_id, so an export naming a different message is still a difference.",
   },
+  // ---- TICKET 66 FOLLOW-UP: derived by derive-resolve-id-rules.mjs from findings/M2-port66-followup-1202/reports-manager/pass-a/comparator-report-run1.json, not hand-written.
+  { kind: "resolve-id", route: "/api/v1/manager/reports/building-performance", pointer: "/data/[]/buildingId", model: "Building", reason: "5 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Building row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/reports/expense-analysis", pointer: "/data/byBuilding/[]/buildingId", model: "Building", reason: "5 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Building row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/reports/expense-analysis", pointer: "/data/byCategory/[]/categoryId", model: "ExpenseCategory", reason: "12 id(s) on this route; every PostgreSQL value resolves through legacy_id to the ExpenseCategory row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/reports/expenses", pointer: "/data/byCategory/[]/categoryId", model: "ExpenseCategory", reason: "14 id(s) on this route; every PostgreSQL value resolves through legacy_id to the ExpenseCategory row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/reports/expenses", pointer: "/data/rows/[]/id", model: "Expense", reason: "36 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Expense row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/reports/maintenance-costs", pointer: "/data/byBuilding/[]/buildingId", model: "Building", reason: "2 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Building row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/reports/maintenance-costs", pointer: "/data/byCategory/[]/categoryId", model: "ExpenseCategory", reason: "2 id(s) on this route; every PostgreSQL value resolves through legacy_id to the ExpenseCategory row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/reports/maintenance-costs", pointer: "/data/rows/[]/id", model: "Expense", reason: "2 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Expense row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/reports/stock-valuation", pointer: "/data/items/[]/batches/[]/batchId", model: "StockBatch", reason: "68 id(s) on this route; every PostgreSQL value resolves through legacy_id to the StockBatch row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/reports/utility-profit", pointer: "/data/rows/[]/buildingId", model: "Building", reason: "74 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Building row the MongoDB side names." },
 ];
