@@ -1,0 +1,34 @@
+# 58 — Tied ORDER BY rows change order between from-nothing builds
+
+**What to measure, then fix:** on the merged tree, two byte-identical from-nothing PostgreSQL
+builds returned tied rows in different orders: three `(order)` classes moved (two on
+`manager/owners`, one on `property-owner/units`) — the first build matched the recorded
+classes exactly, the second found 4 members where 2 were recorded, and three further runs on
+the second build failed identically. **Stable within a build, different between builds**
+(`M2-core-manager-merged-1202`, and the same finding in hygiene-1126 before it). A lane whose
+PASS depends on which build it ran against is not reproducible, and every `(order)` class
+pinned by membersSha is exposed.
+
+The cause class: an `ORDER BY` whose key admits ties has no total order; PostgreSQL's
+tie order falls out of physical row layout, which differs between loads. MongoDB has the same
+freedom but happened to be stable per load too — so the comparator sees moving `(order)`
+classes, not a product defect either side would show a user twice the same way.
+
+**Blocked by:** None — can start immediately.
+
+## Acceptance criteria
+
+- [ ] The reach is measured first: every `ORDER BY`/`orderBy` site whose key is not unique on
+      its table, found by named searches with per-file counts and an N+1 plant; the three
+      known routes must be on the list or the sweep is wrong
+- [ ] A decision taken and written down, one of:
+      **(a)** the harness/comparator compares tied groups with set semantics (fix the
+      measurement — product untouched), or
+      **(b)** a deterministic tiebreaker (id ascending) is added to the port's queries where
+      ties are possible — only if (a) is shown insufficient, because (b) changes response
+      order and therefore needs the comparator to prove Mongo agrees or a declared class with
+      an owner ruling
+- [ ] Two from-nothing builds, compared twice each, all four runs agreeing — the
+      reproducibility that failed on `M2-core-manager-merged-1202` now passes
+- [ ] The three moved `(order)` classes end the ticket either deleted (set semantics) or
+      re-recorded with the ruling that re-shaped them

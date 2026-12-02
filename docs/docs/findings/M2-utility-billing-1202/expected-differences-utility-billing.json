@@ -1,0 +1,46 @@
+{
+  "note": "THE DECLARED DIFFERENCES of M2 lane `m2-utility-billing` (ticket 47), RE-RUN 2 December 2026 after ticket 53 ported the three dead field reads (parentCompanyId, User.utilityCompanyIds, UtilityCompany.assignedBuildingIds) at the PostgreSQL client seam. The 15 read routes, asked through the Company admin, the admin user carrying UTILITY_ADMIN (the declared reduction: the source holds no UTILITY_ADMIN) and all three tenant logins. THE TWO 500 CAUSES OF 1 DECEMBER ARE GONE - their 6 route rules are deleted, and no route answers 5xx on either side. EVERY difference left after the 40 derived resolve-id rules and the 2 hand-written sort-array rules is one of TWO causes: the translated legacy_id column reaching the body (unchanged; ticket 55), and enum order (NEW: PostgreSQL orders UtilityType by declaration, MongoDB by string; order only, every member identical). NO money pointer differs: the four routes that were cause 1 now compare UtilityCompany fixedAmount, ratePerUnit and buyingRate and the context providers[] sellingRate and margin, exactly, with no epsilon. EVERY CLASS NEEDS A REVIEWER, because a declared difference is not a PASS. RECORDED against MongoDB 8.2.5 database m2_utb_mongo on port 27351 and PostgreSQL 16.16 database m2_utility_pg, both loaded by scripts/m2/fixture-lane.ts from the 15 declared collections of sukaan_b23_test.",
+  "differences": {},
+  "classes": {
+    "GET /api/v1/admin/bulk-utility-bills /data/rows/[]/legacyId": {
+      "reason": "THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map(\"legacy_id\")` is on every model of schema.postgres.prisma (ADR-055). listBulkUtilityBills and getBulkUtilityBill (bulk-utility-bill.service.ts:424,468) read BulkUtilityBill with `include` and no `select`, and the payments with `include`, so the new column appears on every BulkUtilityBill row of the list, on the single bill, and on each of its BulkUtilityBillPayments - on PostgreSQL only. m2-core-manager's and m2-leases' finding, unchanged, seen through one more router. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (a shared global omit naming it makes the MongoDB client refuse to construct); the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. Each value IS the MongoDB _id of the record it sits on, pinned by content. NEEDS A REVIEWER.",
+      "keyPattern": "GET /api/v1/admin/bulk-utility-bills | * | /data/rows/#/legacyId",
+      "membersSha": "c0ae6508c6ee8d5200328eb021508612d999e59f3ddb07d337ef96e0f6253b0e",
+      "members": 90,
+      "cause": "legacy-id-reaches-the-response-body",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/bulk-utility-bills/:billId /data/legacyId": {
+      "reason": "THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map(\"legacy_id\")` is on every model of schema.postgres.prisma (ADR-055). listBulkUtilityBills and getBulkUtilityBill (bulk-utility-bill.service.ts:424,468) read BulkUtilityBill with `include` and no `select`, and the payments with `include`, so the new column appears on every BulkUtilityBill row of the list, on the single bill, and on each of its BulkUtilityBillPayments - on PostgreSQL only. m2-core-manager's and m2-leases' finding, unchanged, seen through one more router. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (a shared global omit naming it makes the MongoDB client refuse to construct); the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. Each value IS the MongoDB _id of the record it sits on, pinned by content. NEEDS A REVIEWER.",
+      "keyPattern": "GET /api/v1/admin/bulk-utility-bills/:billId | * | /data/legacyId",
+      "membersSha": "0cc7466fdacdaef26165d6843049546b04dc566ff9b65ad5ba845518dbcfdef7",
+      "members": 18,
+      "cause": "legacy-id-reaches-the-response-body",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/bulk-utility-bills/:billId /data/payments/[]/legacyId": {
+      "reason": "THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map(\"legacy_id\")` is on every model of schema.postgres.prisma (ADR-055). listBulkUtilityBills and getBulkUtilityBill (bulk-utility-bill.service.ts:424,468) read BulkUtilityBill with `include` and no `select`, and the payments with `include`, so the new column appears on every BulkUtilityBill row of the list, on the single bill, and on each of its BulkUtilityBillPayments - on PostgreSQL only. m2-core-manager's and m2-leases' finding, unchanged, seen through one more router. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (a shared global omit naming it makes the MongoDB client refuse to construct); the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. Each value IS the MongoDB _id of the record it sits on, pinned by content. NEEDS A REVIEWER.",
+      "keyPattern": "GET /api/v1/admin/bulk-utility-bills/:billId | * | /data/payments/#/legacyId",
+      "membersSha": "a4605c12ce8f2567dc943658a41c93033805a4b5ce2ce1fbbed6eb9617d2014c",
+      "members": 12,
+      "cause": "legacy-id-reaches-the-response-body",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/bulk-utility-bills/context /data/providers/(order)": {
+      "reason": "POSTGRESQL ORDERS AN ENUM BY ITS DECLARATION, MONGODB BY THE STORED STRING - A NEW FINDING OF THE TICKET 53 RE-RUN, NOT ONE OF ITS THREE FIELDS, AND NOT CHANGED BY IT. Both handlers order EXPLICITLY by [{ type: \"asc\" }, { name: \"asc\" }] (UtilityCompanyController.ts:126; bulk-utility-bill.service.ts:359, the bulk-bill context), and `type` is the enum UtilityType, declared ELECTRICITY, WATER, WASTE in schema.postgres.prisma. MongoDB stores the enum as a string and sorts it lexically - ELECTRICITY, WASTE, WATER; PostgreSQL sorts an enum by declaration order - ELECTRICITY, WATER, WASTE. So the source's three in-house providers come back with Water and Waste Collection swapped. Only the ORDER differs: the sort-array rule (reportOrder) compares every member element-for-element against the SAME provider by resolved id, and every one - name, type, ratePerUnit, fixedAmount, buyingRate, supplier, and the context's sellingRate and margin - is identical. The request listing a single provider (type WATER) agrees in order trivially. Because the order is explicit, it is part of the answer ADR-018 freezes, so it is declared rather than sorted away. It is a defect class of the schema translation (10 non-test orderBy sites in src/ sort on a `type` field; which of them are enums is not measured here) and needs its own ticket. NEEDS A REVIEWER.",
+      "keyPattern": "GET /api/v1/admin/bulk-utility-bills/context | * | /data/providers/(order)",
+      "membersSha": "6e54dc479d5e8aad4bed0eefbd237cd3d4d670967e1ddd4accc39a9ed837d196",
+      "members": 1,
+      "cause": "enum-order-is-declaration-order-on-postgresql",
+      "needsReviewer": true
+    },
+    "GET /api/v1/admin/utility-companies /data/(order)": {
+      "reason": "POSTGRESQL ORDERS AN ENUM BY ITS DECLARATION, MONGODB BY THE STORED STRING - A NEW FINDING OF THE TICKET 53 RE-RUN, NOT ONE OF ITS THREE FIELDS, AND NOT CHANGED BY IT. Both handlers order EXPLICITLY by [{ type: \"asc\" }, { name: \"asc\" }] (UtilityCompanyController.ts:126; bulk-utility-bill.service.ts:359, the bulk-bill context), and `type` is the enum UtilityType, declared ELECTRICITY, WATER, WASTE in schema.postgres.prisma. MongoDB stores the enum as a string and sorts it lexically - ELECTRICITY, WASTE, WATER; PostgreSQL sorts an enum by declaration order - ELECTRICITY, WATER, WASTE. So the source's three in-house providers come back with Water and Waste Collection swapped. Only the ORDER differs: the sort-array rule (reportOrder) compares every member element-for-element against the SAME provider by resolved id, and every one - name, type, ratePerUnit, fixedAmount, buyingRate, supplier, and the context's sellingRate and margin - is identical. The request listing a single provider (type WATER) agrees in order trivially. Because the order is explicit, it is part of the answer ADR-018 freezes, so it is declared rather than sorted away. It is a defect class of the schema translation (10 non-test orderBy sites in src/ sort on a `type` field; which of them are enums is not measured here) and needs its own ticket. NEEDS A REVIEWER.",
+      "keyPattern": "GET /api/v1/admin/utility-companies | * | /data/(order)",
+      "membersSha": "cfda7b41fcf446eccd5426a012bd8524fcf6a56a3898dcb7ce02fae65e36789f",
+      "members": 2,
+      "cause": "enum-order-is-declaration-order-on-postgresql",
+      "needsReviewer": true
+    }
+  }
+}

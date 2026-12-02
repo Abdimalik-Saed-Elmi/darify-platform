@@ -1,0 +1,17 @@
+mongod listening on 27321, dbpath C:/dev/m2-set-mongo
+mongod is PRIMARY of m2set
+source copied: 8 collection(s) landed
+m2_settings_pg dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carries its verdict
+load 1 applied and measured
+load 2 applied and measured
+lane: load 1 and load 2 agree byte for byte (counts and in-PostgreSQL checksums), legacy_id covers every source row
+/c/dev/m2-dfr-wt/apps/api/scripts/m2/serve-both.sh: line 44: docs/docs/findings/M2-settings-merged-1202/before-declarations-old/serve/mongo.pid: No such file or directory
+/c/dev/m2-dfr-wt/apps/api/scripts/m2/serve-both.sh: line 41: docs/docs/findings/M2-settings-merged-1202/before-declarations-old/serve/harness-mongo.log: No such file or directory
+/c/dev/m2-dfr-wt/apps/api/scripts/m2/serve-both.sh: line 49: docs/docs/findings/M2-settings-merged-1202/before-declarations-old/serve/postgres.pid: No such file or directory
+/c/dev/m2-dfr-wt/apps/api/scripts/m2/serve-both.sh: line 46: docs/docs/findings/M2-settings-merged-1202/before-declarations-old/serve/harness-postgres.log: No such file or directory
+M2-SERVE-CANNOT-ANSWER: the mongo side on 4721 never stated its identity; see docs/docs/findings/M2-settings-merged-1202/before-declarations-old/serve/harness-mongo.log
+tail: cannot open 'docs/docs/findings/M2-settings-merged-1202/before-declarations-old/serve/harness-mongo.log' for reading: No such file or directory
+RETAKE-SETTINGS-CANNOT-ANSWER: a harness side never stated its identity (exit 2)
+RETAKE EXIT 2

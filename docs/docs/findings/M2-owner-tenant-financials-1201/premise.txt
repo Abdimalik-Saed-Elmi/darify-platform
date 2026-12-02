@@ -1,0 +1,14 @@
+database m2_otf_mongo
+whole-table rows: WaafiPayTransaction=0 CompanyPdfSettings=0 CompanyWaafiPaySettings=0 UtilityBill=0
+tenant asha.tenant@hamarhomes.test: Invoice(not deleted)=3 FinancialPayment=2 UtilityCharge=6 WaafiPayTransaction=0
+tenant hodan.tenant@hamarhomes.test: Invoice(not deleted)=3 FinancialPayment=3 UtilityCharge=6 WaafiPayTransaction=0
+tenant yusuf.tenant@hamarhomes.test: Invoice(not deleted)=3 FinancialPayment=3 UtilityCharge=6 WaafiPayTransaction=0
+owner abdikarim.owner@hamarhomes.test: OwnerInvoice=4 OwnerInvoicePayment=1 Ownership=4 OwnerLedgerTransaction=15
+owner abdimaliksaedelmi@gmail.com: OwnerInvoice=0 OwnerInvoicePayment=0 Ownership=8 OwnerLedgerTransaction=0
+owner abdirahman.owner@hamarhomes.test: OwnerInvoice=3 OwnerInvoicePayment=2 Ownership=16 OwnerLedgerTransaction=93
+owner fadumo.owner@hamarhomes.test: OwnerInvoice=3 OwnerInvoicePayment=2 Ownership=6 OwnerLedgerTransaction=29
+owner khadija.owner@hamarhomes.test: OwnerInvoice=3 OwnerInvoicePayment=2 Ownership=8 OwnerLedgerTransaction=11
+owner mohamed.owner@hamarhomes.test: OwnerInvoice=3 OwnerInvoicePayment=1 Ownership=4 OwnerLedgerTransaction=20
+owner nimco.owner@hamarhomes.test: OwnerInvoice=3 OwnerInvoicePayment=0 Ownership=2 OwnerLedgerTransaction=10
+manager hassan.manager@hamarhomes.test: buildings=2 Invoice(in his buildings)=64 Expense(in his buildings)=14 RentSchedule(company)=397
+manager sahra.manager@hamarhomes.test: buildings=1 Invoice(in his buildings)=28 Expense(in his buildings)=6 RentSchedule(company)=397

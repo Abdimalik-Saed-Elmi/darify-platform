@@ -1,0 +1,18 @@
+route summary of comparator-report-run1.json (verdict PASS), merged tree
+routes: 15; requests: 52; status disagreements: 0; 5xx: 0
+
+/api/v1/admin/utility-companies                          requests=  3 statuses={"200/200":3} declared-differences=2
+/api/v1/admin/utility-companies/assignable-users         requests=  1 statuses={"200/200":1} declared-differences=0
+/api/v1/admin/utility-companies/:utilityCompanyId        requests=  4 statuses={"200/200":3,"404/404":1} declared-differences=0
+/api/v1/admin/utility-companies/:utilityCompanyId/users  requests=  3 statuses={"200/200":3} declared-differences=0
+/api/v1/admin/bulk-utility-bills/context                 requests=  1 statuses={"200/200":1} declared-differences=1
+/api/v1/admin/bulk-utility-bills                         requests=  8 statuses={"200/200":8} declared-differences=0
+/api/v1/admin/bulk-utility-bills/:billId                 requests= 19 statuses={"200/200":18,"404/404":1} declared-differences=0
+/api/v1/utility/dashboard                                requests=  1 statuses={"403/403":1} declared-differences=0
+/api/v1/utility/property/buildings                       requests=  1 statuses={"403/403":1} declared-differences=0
+/api/v1/utility/bills                                    requests=  2 statuses={"403/403":2} declared-differences=0
+/api/v1/utility/bills/:billId                            requests=  1 statuses={"403/403":1} declared-differences=0
+/api/v1/utility/bills/:billId/send-context               requests=  1 statuses={"403/403":1} declared-differences=0
+/api/v1/utility/bills/:billId/reminder-context           requests=  1 statuses={"403/403":1} declared-differences=0
+/api/v1/tenant/utility-bills                             requests=  3 statuses={"200/200":3} declared-differences=0
+/api/v1/tenant/utility-bills/:billId                     requests=  3 statuses={"404/404":3} declared-differences=0

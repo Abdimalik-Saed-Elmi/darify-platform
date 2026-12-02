@@ -1,0 +1,402 @@
+left  (MongoDB side):    http://127.0.0.1:4751  provider=mongodb database=m2_utb_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4752  provider=postgresql database=m2_utility_pg server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 27 registrations on each side, 15 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 Supplier=5 UtilityCompany=3 User=14 UnitType=4 Building=4 Unit=48 Tenant=32 UtilityCustomer=0 UtilityBill=0 Account=4 PaymentMethod=3 AccountTransaction=173 BulkUtilityBill=18 BulkUtilityBillPayment=12 (equal on both sides)
+
+lane: m2-utility-billing, 52 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 15
+  read routes a request plan reached:              15
+  (reached by more than one plan, reported not hidden) /api/v1/admin/bulk-utility-bills (8 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/bulk-utility-bills/:billId (19 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/utility-companies (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/utility-companies/:utilityCompanyId (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/utility-companies/:utilityCompanyId/users (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/tenant/utility-bills (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/tenant/utility-bills/:billId (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/utility/bills (2 plans)
+
+52 comparisons, 123 difference(s), reported by name and content:
+
+  GET /api/v1/admin/utility-companies | admin ahmed@gmail.com: service providers | /data/(order)
+      left  (MongoDB):    ["6afd5936cb73743928a01e21","6afd5936cb73743928a01e23","6afd5936cb73743928a01e22"]
+      right (PostgreSQL): ["6afd5936cb73743928a01e21","6afd5936cb73743928a01e22","6afd5936cb73743928a01e23"]
+  GET /api/v1/admin/utility-companies | admin ahmed@gmail.com: service providers search | /data/(order)
+      left  (MongoDB):    ["6afd5936cb73743928a01e21","6afd5936cb73743928a01e23","6afd5936cb73743928a01e22"]
+      right (PostgreSQL): ["6afd5936cb73743928a01e21","6afd5936cb73743928a01e22","6afd5936cb73743928a01e23"]
+  GET /api/v1/admin/bulk-utility-bills/context | admin ahmed@gmail.com: bulk bill context | /data/providers/(order)
+      left  (MongoDB):    ["6afd5936cb73743928a01e21","6afd5936cb73743928a01e23","6afd5936cb73743928a01e22"]
+      right (PostgreSQL): ["6afd5936cb73743928a01e21","6afd5936cb73743928a01e22","6afd5936cb73743928a01e23"]
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02af6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02af2"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02aee"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02aea"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ae6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ae2"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/6/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ade"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/7/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ada"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/8/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ad6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/9/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026dd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/10/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d9"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/11/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d5"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/12/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d1"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/13/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026cd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/14/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c9"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/15/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c5"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/16/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c1"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills | /data/rows/17/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026bd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02af6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02af2"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02aee"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02aea"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ae6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ae2"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/6/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ade"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/7/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ada"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/8/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ad6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/9/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026dd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/10/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d9"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/11/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d5"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/12/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d1"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/13/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026cd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/14/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c9"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/15/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c5"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/16/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c1"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status ALL | /data/rows/17/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026bd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ada"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ad6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026dd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d9"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d5"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d1"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/6/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026cd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/7/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c9"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/8/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c5"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/9/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c1"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status PAID | /data/rows/10/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026bd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status OVERDUE | /data/rows/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02af6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status OVERDUE | /data/rows/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02af2"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status OVERDUE | /data/rows/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02aee"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status OVERDUE | /data/rows/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02aea"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status OVERDUE | /data/rows/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ae6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status OVERDUE | /data/rows/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ae2"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills status OVERDUE | /data/rows/6/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ade"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02af6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02af2"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02aee"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02aea"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ae6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ae2"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/6/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ade"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/7/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ada"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/8/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ad6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/9/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026dd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/10/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d9"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/11/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d5"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/12/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d1"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/13/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026cd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/14/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c9"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/15/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c5"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/16/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c1"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09 | /data/rows/17/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026bd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills search | /data/rows/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02aee"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills search | /data/rows/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ae2"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills search | /data/rows/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ad6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills search | /data/rows/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d5"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills search | /data/rows/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c9"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills search | /data/rows/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026bd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one provider | /data/rows/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02aee"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one provider | /data/rows/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ae2"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one provider | /data/rows/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ad6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one provider | /data/rows/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d5"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one provider | /data/rows/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c9"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one provider | /data/rows/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026bd"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one building | /data/rows/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ade"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one building | /data/rows/1/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ada"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one building | /data/rows/2/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ad6"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one building | /data/rows/3/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c5"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one building | /data/rows/4/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c1"
+  GET /api/v1/admin/bulk-utility-bills | admin ahmed@gmail.com: bulk bills of one building | /data/rows/5/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026bd"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026bd | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026bd"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026bd | /data/payments/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5968cb73743928a026e1"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026c1 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c1"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026c1 | /data/payments/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5968cb73743928a026e6"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026c5 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c5"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026c5 | /data/payments/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5968cb73743928a026eb"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026c9 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026c9"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026c9 | /data/payments/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5968cb73743928a026f0"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026cd | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026cd"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026cd | /data/payments/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5968cb73743928a026f5"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026d1 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d1"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026d1 | /data/payments/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5968cb73743928a026fa"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026d5 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d5"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026d5 | /data/payments/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5968cb73743928a026ff"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026d9 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026d9"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026d9 | /data/payments/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5968cb73743928a02704"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026dd | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5967cb73743928a026dd"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026dd | /data/payments/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd5968cb73743928a02709"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ad6 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ad6"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ad6 | /data/payments/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02afa"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ada | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ada"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ada | /data/payments/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02aff"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ade | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ade"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ae2 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ae2"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ae2 | /data/payments/0/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02b04"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ae6 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598ccb73743928a02ae6"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598dcb73743928a02aea | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02aea"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598dcb73743928a02aee | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02aee"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598dcb73743928a02af2 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02af2"
+  GET /api/v1/admin/bulk-utility-bills/:billId | admin ahmed@gmail.com: bulk bill 6afd598dcb73743928a02af6 | /data/legacyId
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): "6afd598dcb73743928a02af6"
+
+expected to differ: 0, from C:\dev\m2-dfr-wt\apps\api\scripts\m2\expected-differences-utility-billing.json
+  class as declared     GET /api/v1/admin/bulk-utility-bills /data/rows/[]/legacyId: 90 member(s) - THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map("legacy_id")` is on every model of schema.postgres.prisma (ADR-055). listBulkUtilityBills and getBulkUtilityBill (bulk-utility-bill.service.ts:424,468) read BulkUtilityBill with `include` and no `select`, and the payments with `include`, so the new column appears on every BulkUtilityBill row of the list, on the single bill, and on each of its BulkUtilityBillPayments - on PostgreSQL only. m2-core-manager's and m2-leases' finding, unchanged, seen through one more router. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (a shared global omit naming it makes the MongoDB client refuse to construct); the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. Each value IS the MongoDB _id of the record it sits on, pinned by content. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/bulk-utility-bills/:billId /data/legacyId: 18 member(s) - THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map("legacy_id")` is on every model of schema.postgres.prisma (ADR-055). listBulkUtilityBills and getBulkUtilityBill (bulk-utility-bill.service.ts:424,468) read BulkUtilityBill with `include` and no `select`, and the payments with `include`, so the new column appears on every BulkUtilityBill row of the list, on the single bill, and on each of its BulkUtilityBillPayments - on PostgreSQL only. m2-core-manager's and m2-leases' finding, unchanged, seen through one more router. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (a shared global omit naming it makes the MongoDB client refuse to construct); the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. Each value IS the MongoDB _id of the record it sits on, pinned by content. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/bulk-utility-bills/:billId /data/payments/[]/legacyId: 12 member(s) - THE TRANSLATED SCHEMA'S OWN `legacy_id` COLUMN REACHES THE RESPONSE BODY, AND ADR-018 FREEZES RESPONSE BODIES. `legacyId String? @unique @map("legacy_id")` is on every model of schema.postgres.prisma (ADR-055). listBulkUtilityBills and getBulkUtilityBill (bulk-utility-bill.service.ts:424,468) read BulkUtilityBill with `include` and no `select`, and the payments with `include`, so the new column appears on every BulkUtilityBill row of the list, on the single bill, and on each of its BulkUtilityBillPayments - on PostgreSQL only. m2-core-manager's and m2-leases' finding, unchanged, seen through one more router. Not fixable by adding `legacyId` to FROZEN_RESPONSE_OMIT (a shared global omit naming it makes the MongoDB client refuse to construct); the shim needs a provider-specific half (ticket 17 / ADR-018). Declared rather than normalised, because normalising it would hide an ADR-018 violation on every record. Each value IS the MongoDB _id of the record it sits on, pinned by content. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/bulk-utility-bills/context /data/providers/(order): 1 member(s) - POSTGRESQL ORDERS AN ENUM BY ITS DECLARATION, MONGODB BY THE STORED STRING - A NEW FINDING OF THE TICKET 53 RE-RUN, NOT ONE OF ITS THREE FIELDS, AND NOT CHANGED BY IT. Both handlers order EXPLICITLY by [{ type: "asc" }, { name: "asc" }] (UtilityCompanyController.ts:126; bulk-utility-bill.service.ts:359, the bulk-bill context), and `type` is the enum UtilityType, declared ELECTRICITY, WATER, WASTE in schema.postgres.prisma. MongoDB stores the enum as a string and sorts it lexically - ELECTRICITY, WASTE, WATER; PostgreSQL sorts an enum by declaration order - ELECTRICITY, WATER, WASTE. So the source's three in-house providers come back with Water and Waste Collection swapped. Only the ORDER differs: the sort-array rule (reportOrder) compares every member element-for-element against the SAME provider by resolved id, and every one - name, type, ratePerUnit, fixedAmount, buyingRate, supplier, and the context's sellingRate and margin - is identical. The request listing a single provider (type WATER) agrees in order trivially. Because the order is explicit, it is part of the answer ADR-018 freezes, so it is declared rather than sorted away. It is a defect class of the schema translation (10 non-test orderBy sites in src/ sort on a `type` field; which of them are enums is not measured here) and needs its own ticket. NEEDS A REVIEWER.
+  class as declared     GET /api/v1/admin/utility-companies /data/(order): 2 member(s) - POSTGRESQL ORDERS AN ENUM BY ITS DECLARATION, MONGODB BY THE STORED STRING - A NEW FINDING OF THE TICKET 53 RE-RUN, NOT ONE OF ITS THREE FIELDS, AND NOT CHANGED BY IT. Both handlers order EXPLICITLY by [{ type: "asc" }, { name: "asc" }] (UtilityCompanyController.ts:126; bulk-utility-bill.service.ts:359, the bulk-bill context), and `type` is the enum UtilityType, declared ELECTRICITY, WATER, WASTE in schema.postgres.prisma. MongoDB stores the enum as a string and sorts it lexically - ELECTRICITY, WASTE, WATER; PostgreSQL sorts an enum by declaration order - ELECTRICITY, WATER, WASTE. So the source's three in-house providers come back with Water and Waste Collection swapped. Only the ORDER differs: the sort-array rule (reportOrder) compares every member element-for-element against the SAME provider by resolved id, and every one - name, type, ratePerUnit, fixedAmount, buyingRate, supplier, and the context's sellingRate and margin - is identical. The request listing a single provider (type WATER) agrees in order trivially. Because the order is explicit, it is part of the answer ADR-018 freezes, so it is declared rather than sorted away. It is a defect class of the schema translation (10 non-test orderBy sites in src/ sort on a `type` field; which of them are enums is not measured here) and needs its own ticket. NEEDS A REVIEWER.
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: PASS (123 difference(s), every one declared by name AND content)
+exit code: 0  (the report's verdict field says PASS; the two channels agree by construction and the gate asserts it)

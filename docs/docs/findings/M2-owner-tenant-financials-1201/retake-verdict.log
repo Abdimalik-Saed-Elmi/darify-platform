@@ -1,0 +1,44 @@
+comparator run 1 exit code: 0
+comparator run 1: report verdict PASS and exit code 0 - the two channels agree
+comparator run 2 exit code: 0
+comparator run 2: report verdict PASS and exit code 0 - the two channels agree
+stable: both runs verdict=PASS, 124 comparisons each, 6 difference(s) identical by key and content sha, every request's URLs and statuses identical
+PostgreSQL: cmp measure-run2.txt measure-after-comparator.txt -> exit 0
+same  Company source-copy=1 mongo-side=1 sha256=e65b372b027970f3a11abcc040eddf13290735d73ced20972783dbba753eee76
+same  CompanyPdfSettings source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  CompanyWaafiPaySettings source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  Supplier source-copy=5 mongo-side=5 sha256=a7a36be4e80414ed9fd17195213d798dc0dba59a163d7e9eb19e935700941d07
+same  UtilityCompany source-copy=3 mongo-side=3 sha256=c153403a2714b94c5a17387ac64589c4aba07fb68c3a2f490aec21fdbb1a4c1c
+same  User source-copy=14 mongo-side=14 sha256=bbd978fb7511ba92e20e2eb1efbce5c77cb029a214bec655852dc0410db85b8e
+same  Person source-copy=8 mongo-side=8 sha256=b8e652a1707e903811b05fd1388ed5f35b68053495e48ba35ea20ec7decbb9c0
+same  UnitType source-copy=4 mongo-side=4 sha256=611f68fe0da6b599c93219ddb200af33aee7e4febda40698716b9255e9fa73f2
+same  Building source-copy=4 mongo-side=4 sha256=173512043a4aad88e7feba80a01c1fbdd43bddb3d02e91084f1d8f34a982b776
+same  PmBuildingAttachment source-copy=2 mongo-side=2 sha256=430406f0686b9838512d80648b84a60820fb2b4778222607a25a092f245955f2
+same  Unit source-copy=48 mongo-side=48 sha256=fe606961b1bd695cd13b6ae0b508e88fffcbff3895e04a4296d910c723fbdd21
+same  StaffAssignment source-copy=3 mongo-side=3 sha256=dc8432239fe715131f736b63a1c0c66725ec467d821d231ac35b32ecd5195d95
+same  Ownership source-copy=48 mongo-side=48 sha256=d2d16476266862b9c6139226131a7a58423ac214af3fe41e5a807c72191a388a
+same  Tenant source-copy=32 mongo-side=32 sha256=64a967ccd2a1158280bdd17d2998145989331691838f438af02747e44349a085
+same  Lease source-copy=33 mongo-side=33 sha256=474a2e2d79271078d33b07ad3f1ea31d115926def07ae2270312ec3ffa2c8d10
+same  LeaseTenant source-copy=33 mongo-side=33 sha256=9003654410c4e4678c56e33fd3280d165f473cbbbe0eb3d70ca46d5a12a2738f
+same  RentSchedule source-copy=397 mongo-side=397 sha256=45d6351973730bf8b924bf029fc67558051f588187faeef618da3f3218d05340
+same  Account source-copy=4 mongo-side=4 sha256=d891e772b5361c7af602a207cc7dfa0e427e349d80646bc18a755360500363f0
+same  PaymentMethod source-copy=3 mongo-side=3 sha256=05f9dea61ca5e066acb8c7adf562f9f45608f6423c6ece6c7d27a3006e61ff68
+same  Invoice source-copy=93 mongo-side=93 sha256=9e3bda0285f7ab2055bf320277d2bd5873abef64c97c0756809281ec5d8eedc7
+same  UtilityCharge source-copy=175 mongo-side=175 sha256=777670b09ff392debb3da96d0017d5161f730288746d3ada0adef90eba040826
+same  UtilityCustomer source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  UtilityBill source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  FinancialPayment source-copy=90 mongo-side=90 sha256=3b957b450499d8b85f66d79a9792d7e492e18a5a2d40f164ad18fffe5d1e52c1
+same  WaafiPayTransaction source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  OwnerInvoice source-copy=19 mongo-side=19 sha256=82d4bd89d1dcd92fa0033f328429166e575be55be96b20721d32c4e18dfd05fa
+same  OwnerInvoiceLine source-copy=118 mongo-side=118 sha256=efadb557b3600764e306abd225b6ea0ce0bdfa75ed97cc3176d983cb95fa6837
+same  OwnerInvoicePayment source-copy=8 mongo-side=8 sha256=e8c3084b2bf7d9fe47fc9d6ca0c8e9ebe124af8b5780ca08f826d9f55505074b
+same  OwnerLedgerTransaction source-copy=178 mongo-side=178 sha256=a626496d7b0a3d1cce5ac6bb794d9eb60b5c518bc1fd4e0ab6b1c50fee76e70d
+same  MaintenanceRequest source-copy=4 mongo-side=4 sha256=1bbf7d2f2a08a746a221246a00eba9766e2ee00f7e8e63713a718f44bde162e1
+same  ExpenseCategory source-copy=6 mongo-side=6 sha256=3124c89c035d93d8ebb63ce89bfb3efa4c8506991ba26c680746fcf97d4e6dfd
+same  Expense source-copy=20 mongo-side=20 sha256=7c25363fbef2b7c30ee488e59033ead539484e5756df9ae20d1ff1999af87357
+MongoDB collections moved by the comparator's reads: 0 of 32
+drift: neither database was changed by the comparator's reads
+money tables: PASS - 32 models, 5141 numeric values compared exactly, 1 different (0 undeclared), 0 row(s) unpaired, 0 stale declaration(s)
+money tables: every numeric column of the model set equal or declared-and-verified
+
+RETAKE-OWNER-TENANT-FINANCIALS-PASS: compare compare2 drift moneytables

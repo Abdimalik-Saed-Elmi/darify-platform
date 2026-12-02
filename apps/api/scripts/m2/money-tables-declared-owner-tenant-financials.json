@@ -1,0 +1,13 @@
+{
+  "note": "M2 m2-owner-tenant-financials (the m2-associations declaration, unchanged, re-verified on this lane's load): money-table values that differ between the BSON document and the PostgreSQL row, declared one by one. compare-money-tables.mjs holds each only while the APPLICATION'S OWN MongoDB Prisma client reads the row as the PostgreSQL value. NEEDS A REVIEWER.",
+  "declared": [
+    {
+      "model": "Account",
+      "mongoId": "6afd5936cb73743928a01e10",
+      "field": "balance",
+      "mongo": "20757.399999999998",
+      "postgres": "20757.4",
+      "reason": "Premier Bank's Cash & Bank balance, a Float (MONEY in verdicts.json, scale 1, untransformed). The BSON double is 20757.399999999998; the application's own MongoDB Prisma client READS it as 20757.4 (measured), so every screen on MongoDB already shows 20757.4, and the loader reads through that client, so PostgreSQL holds what the product shows. The one-ulp difference exists only in the raw BSON. A FINDING FOR THE IMPORT: an importer that reads BSON with the driver rather than through Prisma would carry 20757.399999999998, which is NOT what the product displays. Not on any body of m2-owner-tenant-financials' 11 routes (124 requests per run): the only Account fields those routes return are id, name and type (owner-invoice-payments' `account` select)."
+    }
+  ]
+}

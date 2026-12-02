@@ -33,6 +33,8 @@
  * one as a row, because MongoDB had no such row.
  */
 
+import { RENAMED_SCALARS } from "./postgres-translated-fields";
+
 /** The slice of a generated client's `Prisma.dmmf.datamodel` this needs. */
 export interface DatamodelLike {
   models: ReadonlyArray<{ name: string; fields: ReadonlyArray<{ name: string; kind: string }> }>;
@@ -49,14 +51,31 @@ export const omitKeyOf = (modelName: string): string => modelName.charAt(0).toLo
  * (`companyId` -> `parentCompanyId` on returned rows, and the args the other way) is restored by the
  * translation seam of PR #28, src/lib/postgres-translated-fields.ts (RENAMED_SCALARS), which runs
  * on the same PostgreSQL client. If this omit stripped them first, that translator would have
- * nothing to rename and `parentCompanyId` would vanish from PostgreSQL rows. ONE PLACE TO UNIFY with
- * RENAMED_SCALARS once both are merged. Pinned against both schemas by translation-added-omit.test.ts.
+ * nothing to rename and `parentCompanyId` would vanish from PostgreSQL rows. Pinned against both
+ * schemas by translation-added-omit.test.ts and postgres-translated-fields.merged.test.ts.
+ *
+ * ONE SOURCE OF TRUTH, AND THE DIRECTIONS ARE OPPOSITE. RENAMED_SCALARS maps MONGO name -> POSTGRES
+ * name ({ parentCompanyId: "companyId" }). This map is keyed POSTGRES name -> MONGO name
+ * ({ companyId: "parentCompanyId" }), because translationAddedOmit walks PostgreSQL fields. So this
+ * is an explicit INVERSION of RENAMED_SCALARS, never a reuse of it: both are
+ * Record<string, Record<string, string>>, so passing RENAMED_SCALARS here unchanged would type-check
+ * and silently re-hide `companyId` (the lookup would ask for "companyId" among Mongo-name keys).
  */
-export const RENAMED_NOT_ADDED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  UtilityCompany: { companyId: "parentCompanyId" },
-  UtilityCustomer: { companyId: "parentCompanyId" },
-  UtilityBill: { companyId: "parentCompanyId" },
-};
+export const RENAMED_NOT_ADDED: Readonly<Record<string, Readonly<Record<string, string>>>> = invertRenames(RENAMED_SCALARS);
+
+/** { Model: { mongoName: pgName } } -> { Model: { pgName: mongoName } }; refuses a collision. */
+export function invertRenames(
+  mongoToPg: Readonly<Record<string, Readonly<Record<string, string>>>>,
+): Readonly<Record<string, Readonly<Record<string, string>>>> {
+  const out: Record<string, Record<string, string>> = {};
+  for (const [model, renames] of Object.entries(mongoToPg)) {
+    for (const [mongoName, pgName] of Object.entries(renames)) {
+      if ((out[model] ??= {})[pgName] !== undefined) throw new Error(`invertRenames: ${model}.${pgName} is the target of two renames`);
+      out[model][pgName] = mongoName;
+    }
+  }
+  return out;
+}
 
 /**
  * Every scalar field of a PostgreSQL model that the MongoDB model of the same name does not have,

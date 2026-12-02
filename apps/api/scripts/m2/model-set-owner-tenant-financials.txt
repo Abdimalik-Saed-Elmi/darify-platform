@@ -1,0 +1,46 @@
+# M2 m2-owner-tenant-financials (ticket 48): the model set, IN LOAD ORDER (a parent before anything that points at it).
+# Exactly the rows the 11 read routes read, and the core graph they hang from:
+#   TenantInvoiceController (tenantProfileForUser: Tenant; invoices: Invoice -> Unit, Building, Lease,
+#     UtilityCharge, FinancialPayment -> PaymentMethod; hiddenFromTenant -> Ownership, Company time zone;
+#     isWaafiPayConfigured: CompanyWaafiPaySettings; waafi-status: WaafiPayTransaction -> Invoice),
+#   listTenantPayments (FinancialPayment -> PaymentMethod, Invoice, Unit, Building),
+#   PropertyOwnerInvoiceController (OwnerInvoice -> OwnerInvoiceLine -> Unit; OwnerInvoicePayment ->
+#     Account, PaymentMethod, User; getOwnerBalance: OwnerLedgerTransaction; PmBuildingAttachment),
+#   getOwnerPortalPdfContext (Company, CompanyPdfSettings, UtilityCompany),
+#   property-owner-financials.service (Ownership -> Unit; Lease; FinancialPayment; Invoice; RentSchedule),
+#   manager-financials -> dashboard-financials.service (StaffAssignment scope; Invoice, RentSchedule,
+#     Expense, FinancialPayment, UtilityCompany, UtilityBill, UtilityCharge).
+# UtilityCustomer and UtilityBill hold 0 rows in the source (lane 47's measurement); they are here so
+# the utility-usage read is answered from a loaded (empty) table, not from a table left out.
+Company
+CompanyPdfSettings
+CompanyWaafiPaySettings
+Supplier
+UtilityCompany
+User
+Person
+UnitType
+Building
+PmBuildingAttachment
+Unit
+StaffAssignment
+Ownership
+Tenant
+Lease
+LeaseTenant
+RentSchedule
+Account
+PaymentMethod
+Invoice
+UtilityCharge
+UtilityCustomer
+UtilityBill
+FinancialPayment
+WaafiPayTransaction
+OwnerInvoice
+OwnerInvoiceLine
+OwnerInvoicePayment
+OwnerLedgerTransaction
+MaintenanceRequest
+ExpenseCategory
+Expense

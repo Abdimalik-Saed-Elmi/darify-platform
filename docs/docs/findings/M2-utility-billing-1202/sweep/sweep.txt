@@ -1,0 +1,169 @@
+sweep of ref abf6d6ce (abf6d6ce), 2026-12-01T17:25Z
+== SEARCH A [parentCompanyId]: git grep -o -w -F parentCompanyId -- 'src/*.ts'   occurrences=236 files=44 non-test-files=30
+  src/architecture/architecture-negative.test.ts: 1
+  src/architecture/areas.ts: 1
+  src/architecture/schema-check.ts: 1
+  src/areas/core/unit-handover.mongo.test.ts: 1
+  src/areas/utility/bill-index.mongo.test.ts: 2
+  src/controller/admin/financial/UtilityChargeController.ts: 1
+  src/controller/admin/utility/utility-company.helpers.ts: 12
+  src/controller/admin/utility/UtilityCompanyController.ts: 41
+  src/controller/admin/utility/UtilityCompanyUsersController.ts: 22
+  src/controller/admin/utility/utility-user-email-door.test.ts: 2
+  src/controller/utility/record-payment.test.ts: 2
+  src/controller/utility/setting/UtilityEmailSettingsController.ts: 3
+  src/controller/utility/setting/utility-pdf-colour-door.test.ts: 2
+  src/controller/utility/setting/UtilityPdfSettingsController.ts: 1
+  src/controller/utility/setting/UtilitySmsSettingsController.ts: 6
+  src/controller/utility/setting/UtilityWhatsAppSettingsController.ts: 7
+  src/controller/utility/UnitStatementReminderController.ts: 3
+  src/controller/utility/utility.helpers.ts: 7
+  src/controller/utility/UtilityBillController.ts: 6
+  src/controller/utility/UtilityBillReminderController.ts: 5
+  src/controller/utility/UtilityPortalController.ts: 9
+  src/middlewares/utility-parent-company.ts: 1
+  src/prisma/demo-company.test.ts: 1
+  src/prisma/demo-company.ts: 3
+  src/services/financial/bulk-invoice-m14.mongo.test.ts: 1
+  src/services/financial/bulk-invoice-m14.test.ts: 1
+  src/services/financial/leased-plot.test.ts: 1
+  src/services/financial/supplier-utility.test.ts: 1
+  src/services/financial/supplier-utility-repost-guard.b21.test.ts: 1
+  src/services/integration/company-email.ts: 1
+  src/services/report/utility-profit.service.ts: 1
+  src/services/supplier/supplier-bill.service.ts: 2
+  src/services/utility/bulk-utility-bill.service.test.ts: 3
+  src/services/utility/bulk-utility-bill.service.ts: 2
+  src/services/utility/utility-bill-reminder.service.ts: 20
+  src/services/utility/utility-books-adapter.ts: 1
+  src/services/utility/utility-building.service.ts: 7
+  src/services/utility/utility-charge.service.ts: 1
+  src/services/utility/utility-charge-pm-role.test.ts: 1
+  src/services/utility/utility-integration-resolver.ts: 11
+  src/services/utility/utility-unit.service.ts: 16
+  src/services/utility/utility-unit-statement-reminder.service.ts: 14
+  src/services/utility/utility-usage.service.ts: 5
+  src/utils/pdf-settings.ts: 6
+== SEARCH B [parentCompanyId]: git grep -o -w -i -E 'parent[_-]?company[_-]?id' -- src   occurrences=236
+  src/architecture/architecture-negative.test.ts: 1
+  src/architecture/areas.ts: 1
+  src/architecture/schema-check.ts: 1
+  src/areas/core/unit-handover.mongo.test.ts: 1
+  src/areas/utility/bill-index.mongo.test.ts: 2
+  src/controller/admin/financial/UtilityChargeController.ts: 1
+  src/controller/admin/utility/utility-company.helpers.ts: 12
+  src/controller/admin/utility/UtilityCompanyController.ts: 41
+  src/controller/admin/utility/UtilityCompanyUsersController.ts: 22
+  src/controller/admin/utility/utility-user-email-door.test.ts: 2
+  src/controller/utility/record-payment.test.ts: 2
+  src/controller/utility/setting/UtilityEmailSettingsController.ts: 3
+  src/controller/utility/setting/utility-pdf-colour-door.test.ts: 2
+  src/controller/utility/setting/UtilityPdfSettingsController.ts: 1
+  src/controller/utility/setting/UtilitySmsSettingsController.ts: 6
+  src/controller/utility/setting/UtilityWhatsAppSettingsController.ts: 7
+  src/controller/utility/UnitStatementReminderController.ts: 3
+  src/controller/utility/utility.helpers.ts: 7
+  src/controller/utility/UtilityBillController.ts: 6
+  src/controller/utility/UtilityBillReminderController.ts: 5
+  src/controller/utility/UtilityPortalController.ts: 9
+  src/middlewares/utility-parent-company.ts: 1
+  src/prisma/demo-company.test.ts: 1
+  src/prisma/demo-company.ts: 3
+  src/services/financial/bulk-invoice-m14.mongo.test.ts: 1
+  src/services/financial/bulk-invoice-m14.test.ts: 1
+  src/services/financial/leased-plot.test.ts: 1
+  src/services/financial/supplier-utility.test.ts: 1
+  src/services/financial/supplier-utility-repost-guard.b21.test.ts: 1
+  src/services/integration/company-email.ts: 1
+  src/services/report/utility-profit.service.ts: 1
+  src/services/supplier/supplier-bill.service.ts: 2
+  src/services/utility/bulk-utility-bill.service.test.ts: 3
+  src/services/utility/bulk-utility-bill.service.ts: 2
+  src/services/utility/utility-bill-reminder.service.ts: 20
+  src/services/utility/utility-books-adapter.ts: 1
+  src/services/utility/utility-building.service.ts: 7
+  src/services/utility/utility-charge.service.ts: 1
+  src/services/utility/utility-charge-pm-role.test.ts: 1
+  src/services/utility/utility-integration-resolver.ts: 11
+  src/services/utility/utility-unit.service.ts: 16
+  src/services/utility/utility-unit-statement-reminder.service.ts: 14
+  src/services/utility/utility-usage.service.ts: 5
+  src/utils/pdf-settings.ts: 6
+== A vs B [parentCompanyId]: in B and not A:
+  (none)
+== SEARCH A [utilityCompanyIds]: git grep -o -w -F utilityCompanyIds -- 'src/*.ts'   occurrences=44 files=8 non-test-files=6
+  src/architecture/known-violations.ts: 1
+  src/controller/admin/user/company-user-email-door.test.ts: 2
+  src/controller/admin/utility/utility-company.helpers.ts: 14
+  src/controller/admin/utility/UtilityCompanyController.ts: 10
+  src/controller/admin/utility/UtilityCompanyUsersController.ts: 4
+  src/controller/admin/utility/utility-user-email-door.test.ts: 2
+  src/controller/utility/utility.helpers.ts: 8
+  src/services/utility/utility-building.service.ts: 3
+== SEARCH B [utilityCompanyIds]: git grep -o -w -i -E 'utility[_-]?company[_-]?ids' -- src   occurrences=85
+  src/architecture/known-violations.ts: 1
+  src/controller/admin/user/company-user-email-door.test.ts: 2
+  src/controller/admin/utility/utility-company.helpers.ts: 14
+  src/controller/admin/utility/UtilityCompanyController.ts: 10
+  src/controller/admin/utility/UtilityCompanyUsersController.ts: 4
+  src/controller/admin/utility/utility-user-email-door.test.ts: 2
+  src/controller/global/__characterisation__/company-core-lists.site2-setup.json: 1
+  src/controller/global/__characterisation__/company-core-lists.site3-get.json: 8
+  src/controller/global/__characterisation__/company-core-lists.site4-get-by-id-A.json: 4
+  src/controller/global/__characterisation__/company-core-lists.site4-get-by-id-B.json: 4
+  src/controller/utility/utility.helpers.ts: 8
+  src/routes/admin/__fixtures__/pm-routes-at-9fad621.json: 12
+  src/routes/admin/__fixtures__/pm-routes-at-b12-integration.json: 12
+  src/services/utility/utility-building.service.ts: 3
+== A vs B [utilityCompanyIds]: in B and not A:
+>   src/controller/global/__characterisation__/company-core-lists.site2-setup.json: 1
+>   src/controller/global/__characterisation__/company-core-lists.site3-get.json: 8
+>   src/controller/global/__characterisation__/company-core-lists.site4-get-by-id-A.json: 4
+>   src/controller/global/__characterisation__/company-core-lists.site4-get-by-id-B.json: 4
+>   src/routes/admin/__fixtures__/pm-routes-at-9fad621.json: 12
+>   src/routes/admin/__fixtures__/pm-routes-at-b12-integration.json: 12
+== SEARCH A [assignedBuildingIds]: git grep -o -w -F assignedBuildingIds -- 'src/*.ts'   occurrences=60 files=18 non-test-files=12
+  src/architecture/architecture-negative.test.ts: 1
+  src/architecture/schema-check.ts: 1
+  src/controller/admin/utility/utility-company.helpers.ts: 1
+  src/controller/admin/utility/UtilityCompanyController.ts: 8
+  src/controller/utility/utility.helpers.ts: 4
+  src/controller/utility/UtilityBillController.ts: 1
+  src/controller/utility/UtilityPortalController.ts: 9
+  src/prisma/demo-company.ts: 3
+  src/services/financial/bulk-invoice-m14.mongo.test.ts: 1
+  src/services/financial/bulk-invoice-m14.test.ts: 1
+  src/services/financial/leased-plot.test.ts: 2
+  src/services/utility/bulk-utility-bill.service.test.ts: 3
+  src/services/utility/bulk-utility-bill.service.ts: 2
+  src/services/utility/utility-building.service.ts: 12
+  src/services/utility/utility-charge.service.ts: 4
+  src/services/utility/utility-charge-pm-role.test.ts: 1
+  src/services/utility/utility-unit.service.ts: 4
+  src/validation/admin/utility/UtilityValidation.ts: 2
+== SEARCH B [assignedBuildingIds]: git grep -o -w -i -E 'assigned[_-]?building[_-]?ids' -- src   occurrences=60
+  src/architecture/architecture-negative.test.ts: 1
+  src/architecture/schema-check.ts: 1
+  src/controller/admin/utility/utility-company.helpers.ts: 1
+  src/controller/admin/utility/UtilityCompanyController.ts: 8
+  src/controller/utility/utility.helpers.ts: 4
+  src/controller/utility/UtilityBillController.ts: 1
+  src/controller/utility/UtilityPortalController.ts: 9
+  src/prisma/demo-company.ts: 3
+  src/services/financial/bulk-invoice-m14.mongo.test.ts: 1
+  src/services/financial/bulk-invoice-m14.test.ts: 1
+  src/services/financial/leased-plot.test.ts: 2
+  src/services/utility/bulk-utility-bill.service.test.ts: 3
+  src/services/utility/bulk-utility-bill.service.ts: 2
+  src/services/utility/utility-building.service.ts: 12
+  src/services/utility/utility-charge.service.ts: 4
+  src/services/utility/utility-charge-pm-role.test.ts: 1
+  src/services/utility/utility-unit.service.ts: 4
+  src/validation/admin/utility/UtilityValidation.ts: 2
+== A vs B [assignedBuildingIds]: in B and not A:
+  (none)
+== SEARCH C: PrismaClient constructions in src (non-test)
+src/lib/prisma.ts:53:    ? new ClientCtor({
+src/lib/prisma.ts:58:    : new PrismaClient({
+== SEARCH C: raw queries in src (non-test) on a line naming any of the three, any spelling
+  (none)

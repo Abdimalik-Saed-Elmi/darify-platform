@@ -1,0 +1,6 @@
+CONTROL: the LINK_LISTS PromoCode entry deleted (grep count now 0), same probe, same database:
+== 1. completeness on the real DMMFs (149 PostgreSQL models, 146 MongoDB models)
+      missing on PostgreSQL: PromoCode.companyIds, User.utilityCompanyIds, UtilityBill.parentCompanyId, UtilityCompany.assignedBuildingIds, UtilityCompany.parentCompanyId, UtilityCustomer.parentCompanyId
+ok    the diff is exactly the six translated fields
+PROBE-FAIL: buildTranslator(real pg, real mongo) builds clean
+probe exit 1

@@ -1,0 +1,162 @@
+{
+  "gate": "m2-settings-migration",
+  "takenAt": "2026-12-01T19:31:46.460Z",
+  "source": {
+    "url": "mongodb://127.0.0.1:27321/?replicaSet=m2set",
+    "database": "m2_settings_src"
+  },
+  "mongoSide": {
+    "url": "mongodb://127.0.0.1:27321/?replicaSet=m2set",
+    "database": "m2_settings_mongo",
+    "counts": {
+      "Company": 1,
+      "User": 14,
+      "UnitType": 4,
+      "Building": 4,
+      "Unit": 48,
+      "Ownership": 48,
+      "PlatformIntegrationSettings": 1,
+      "PlatformEmailTemplate": 2
+    }
+  },
+  "postgresSide": {
+    "url": "postgresql://sukaan:***@localhost:5432/m2_settings_pg",
+    "database": "m2_settings_pg",
+    "counts": {
+      "Company": 1,
+      "User": 14,
+      "UnitType": 4,
+      "Building": 4,
+      "Unit": 48,
+      "Ownership": 48,
+      "PlatformIntegrationSettings": 1,
+      "PlatformEmailTemplate": 2
+    }
+  },
+  "sourceCounts": {
+    "Company": 1,
+    "User": 14,
+    "UnitType": 4,
+    "Building": 4,
+    "Unit": 48,
+    "Ownership": 48,
+    "PlatformIntegrationSettings": 1,
+    "PlatformEmailTemplate": 2
+  },
+  "moneyFields": {
+    "UnitType.unitSizeSm": {
+      "verdict": "QUANTITY",
+      "scale": 1
+    },
+    "UnitType.serviceChargeRate": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Unit.sizeSqm": {
+      "verdict": "QUANTITY",
+      "scale": 1
+    },
+    "Unit.sizeSqft": {
+      "verdict": "QUANTITY",
+      "scale": 1
+    },
+    "Unit.monthlyRent": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Unit.dailyRent": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Unit.weeklyRent": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Unit.biAnnualRent": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Unit.annualRent": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Unit.serviceChargeOverride": {
+      "verdict": "MONEY",
+      "scale": 1
+    }
+  },
+  "nulledForeignKeys": [
+    {
+      "model": "Building",
+      "field": "addressId",
+      "targetModel": "(declared outside the set)",
+      "rows": 1
+    },
+    {
+      "model": "Building",
+      "field": "propertyId",
+      "targetModel": "(declared outside the set)",
+      "rows": 1
+    },
+    {
+      "model": "Company",
+      "field": "currentMembershipId",
+      "targetModel": "CompanyMembership",
+      "rows": 1
+    },
+    {
+      "model": "Company",
+      "field": "currentPlanId",
+      "targetModel": "SubscriptionPlan",
+      "rows": 1
+    },
+    {
+      "model": "Ownership",
+      "field": "personId",
+      "targetModel": "(declared outside the set)",
+      "rows": 48
+    },
+    {
+      "model": "Unit",
+      "field": "propertyId",
+      "targetModel": "(declared outside the set)",
+      "rows": 6
+    }
+  ],
+  "derivedTables": {},
+  "refusals": [],
+  "tables": [
+    {
+      "model": "Company",
+      "table": "company"
+    },
+    {
+      "model": "User",
+      "table": "user"
+    },
+    {
+      "model": "UnitType",
+      "table": "unit_type"
+    },
+    {
+      "model": "Building",
+      "table": "building"
+    },
+    {
+      "model": "Unit",
+      "table": "unit"
+    },
+    {
+      "model": "Ownership",
+      "table": "ownership"
+    },
+    {
+      "model": "PlatformIntegrationSettings",
+      "table": "platform_integration_settings"
+    },
+    {
+      "model": "PlatformEmailTemplate",
+      "table": "platform_email_templates"
+    }
+  ]
+}
