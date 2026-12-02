@@ -1,0 +1,8 @@
+6afd58db6fda605c2360ae58|399.01
+UPDATE 1
+6afd58db6fda605c2360ae58|399.01
+39c39
+< subscription_plan_version|4|4|5f5771e3499f80365a0ccbbe64da28d93879de647a56a65ecc6a9d45c99f5577
+---
+> subscription_plan_version|4|4|4cd1c27daae5e01231dee8467c039facd6de1ec0edb001a7ba93529d3987c56a
+table checksums moved: 1 (exactly 1 required)

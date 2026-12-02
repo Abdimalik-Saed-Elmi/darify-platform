@@ -228,12 +228,26 @@ const RENAMED_COLUMNS: Record<string, string> = process.env.AB_OPAQUE_ID_COLUMNS
   : {};
 const sourceNameOf = (model: string, field: string) => RENAMED_COLUMNS[`${model}.${field}`] ?? field;
 
+/*
+ * M2 m2-global-platform (ticket 49): A FOREIGN KEY THAT CLOSES A CYCLE. Company.currentMembershipId
+ * points at CompanyMembership, and CompanyMembership.companyId (required) points back at Company, so
+ * no load order inserts both with the reference set. A column declared under AB_OPAQUE_ID_COLUMNS'
+ * `backfill` (Model.field -> target model) is inserted NULL and SET once every model of the fixture
+ * is loaded, from the same legacy_id map; a target still outside the fixture then is nulled and
+ * counted exactly as before. A lane that declares nothing changes nothing.
+ */
+const BACKFILL_COLUMNS: Record<string, string> = process.env.AB_OPAQUE_ID_COLUMNS
+  ? ((JSON.parse(fs.readFileSync(process.env.AB_OPAQUE_ID_COLUMNS, "utf8")) as { backfill?: Record<string, string> }).backfill ?? {})
+  : {};
+
 export type FixtureReport = {
   source: { mongoUrl: string; database: string; takenAt: string };
   mongoSide: { database: string; counts: Record<string, number> };
   postgresSide: { database: string; counts: Record<string, number> };
   /** Every scalar FK set to NULL on the PostgreSQL side because its target is outside the fixture. */
   nulledForeignKeys: Array<{ model: string; field: string; targetModel: string; rows: number }>;
+  /** m2-global-platform: cycle-closing foreign keys set after the whole fixture loaded (absent when none is declared). */
+  backfilledForeignKeys?: Array<{ model: string; field: string; targetModel: string; rows: number }>;
   /** legacy_id -> the Mongo _id it carries, per model: the comparator's id resolution, written down. */
   idMapSha256: string;
   idMapRows: number;
@@ -355,7 +369,7 @@ export async function loadFixture(options: {
   const pg = new PostgresPrismaClient({ datasources: { db: { url: options.postgresUrl } } }) as unknown as Record<
     string,
     { create: (a: unknown) => Promise<{ id: string }>; count: () => Promise<number> }
-  > & { $executeRawUnsafe: (s: string) => Promise<number>; $disconnect: () => Promise<void> };
+  > & { $executeRawUnsafe: (s: string, ...values: unknown[]) => Promise<number>; $disconnect: () => Promise<void> };
 
   // Truncate in reverse load order so children go first; CASCADE because the fixture's own rows are
   // the only rows these tables have and nothing outside the fixture may point at them.
@@ -369,6 +383,8 @@ export async function loadFixture(options: {
   // derivation names as a parent, so nothing is held in memory that nothing reads.
   const insertedByModel = new Map<string, Map<string, Record<string, unknown>>>();
   const nulled = new Map<string, { model: string; field: string; targetModel: string; rows: number }>();
+  const pendingBackfill: Array<{ model: string; field: string; targetModel: string; rowMongoId: string; targetMongoId: string }> = [];
+  const backfilled = new Map<string, { model: string; field: string; targetModel: string; rows: number }>();
   const pgCounts: Record<string, number> = {};
 
   for (const model of FIXTURE_MODELS) {
@@ -442,6 +458,11 @@ export async function loadFixture(options: {
         }
         const targetModel = fks.get(f.name);
         if (targetModel && typeof value === "string" && value.length) {
+          if (BACKFILL_COLUMNS[`${model}.${f.name}`] === targetModel && !idMap.get(targetModel)?.has(value)) {
+            pendingBackfill.push({ model, field: f.name, targetModel, rowMongoId: String(row.id), targetMongoId: value });
+            data[f.name] = null;
+            continue;
+          }
           // m2-associations: an OPAQUE column (no relation, so no foreign key) may name a row inserted
           // LATER - JournalEntry.reversalOfId, AssocBudgetMonth.levyRunId - whose derived id is known now.
           const opaqueForward =
@@ -494,6 +515,25 @@ export async function loadFixture(options: {
       throw new Error(`the PostgreSQL side's reset did not land: ${model} inserted ${rows.length} and reads back ${pgCounts[model]}`);
   }
 
+  for (const b of pendingBackfill) {
+    const key = `${b.model}.${b.field}`;
+    const target = idMap.get(b.targetModel)?.get(b.targetMongoId);
+    const rowId = idMap.get(b.model)?.get(b.rowMongoId);
+    if (!rowId) throw new Error(`backfill ${key}: the row ${b.rowMongoId} was not inserted`);
+    if (!target) {
+      const prev = nulled.get(key);
+      nulled.set(key, { model: b.model, field: b.field, targetModel: b.targetModel, rows: (prev?.rows ?? 0) + 1 });
+      continue;
+    }
+    // Raw, one column: a client update() would also stamp @updatedAt with the load's wall clock, and
+    // the row would then differ between two loads (and from the source).
+    const col = (dmmfByName.get(b.model)?.fields.find((f) => f.name === b.field) as { dbName?: string | null } | undefined)?.dbName || b.field;
+    const n = await pg.$executeRawUnsafe(`UPDATE "${tableOf(b.model)}" SET "${col}" = $1 WHERE id = $2`, target, rowId);
+    if (n !== 1) throw new Error(`backfill ${key}: UPDATE touched ${n} row(s), expected 1`);
+    const prev = backfilled.get(key);
+    backfilled.set(key, { model: b.model, field: b.field, targetModel: b.targetModel, rows: (prev?.rows ?? 0) + 1 });
+  }
+
   await readBack.$disconnect();
   await pg.$disconnect();
 
@@ -506,6 +546,7 @@ export async function loadFixture(options: {
     mongoSide: { database: options.targetMongoDb, counts: mongoCounts },
     postgresSide: { database: databaseOf(options.postgresUrl), counts: pgCounts },
     nulledForeignKeys: [...nulled.values()].sort((a, b) => `${a.model}.${a.field}`.localeCompare(`${b.model}.${b.field}`)),
+    ...(backfilled.size ? { backfilledForeignKeys: [...backfilled.values()].sort((a, b) => `${a.model}.${a.field}`.localeCompare(`${b.model}.${b.field}`)) } : {}),
     idMapSha256: crypto.createHash("sha256").update(flatMap.join("\n")).digest("hex"),
     idMapRows: flatMap.length,
     embeddedIds: [...embeddedCounts.entries()].map(([column, c]) => ({ column, ...c })).sort((a, b) => a.column.localeCompare(b.column)),

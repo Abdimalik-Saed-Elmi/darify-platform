@@ -1,0 +1,6 @@
+6 resolve-id rule(s); 5 (route, pointer) group(s) are NOT id spellings and stay differences:
+  /api/v1/global/entitlements/companies/:companyId /(http status)  (1, HTTP status)
+  /api/v1/global/entitlements/companies/:companyId /data  (1, field present on the MongoDB side only)
+  /api/v1/global/entitlements/companies/:companyId /error  (1, field present on the PostgreSQL side only)
+  /api/v1/global/entitlements/companies/:companyId /success  (1, value)
+  /api/v1/property-owner/dashboard /data/ownerships/(order)  (1, ARRAY ORDER, by resolved identity)

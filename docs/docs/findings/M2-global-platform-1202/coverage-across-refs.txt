@@ -1,0 +1,108 @@
+node scripts/coverage-across-refs.mjs on the pushed branch (origin/m2-global-platform at 6bb836a4), exit 0, plus one appended line per route of this lane: serving.has(route) from the script's own set.
+ref                                      reports verdicts   routes PASS-routes
+origin                                      93    FAIL/PASS    372       372
+origin/main                                 93    FAIL/PASS    372       372
+origin/m2-auth-audit                        93    FAIL/PASS    364       364
+m2-maintenance-suppliers                    88    FAIL/PASS    353       353
+origin/measure/broken-81-causes             88    FAIL/PASS    353       353
+origin/m2-global-platform                   51    PASS/FAIL    160       133
+origin/m2-messaging-webhooks                48    PASS/FAIL    154       127
+origin/m2-owner-tenant-financials           26    PASS/FAIL    108       108
+origin/m2-tenancy-people                    20    PASS/FAIL     97        97
+origin/port/adr-018-shim                    22    PASS/FAIL     97        97
+origin/port/dead-field-reads                39    PASS/FAIL    124        97
+origin/m2-utility-billing                   14    PASS/FAIL     78        78
+origin/m2-leases                             9    PASS/FAIL     63        63
+origin/m2-settings                           6    PASS          49        49
+origin/m2-associations                       4    PASS          34        34
+origin/m2-core-admin-retake-0735             1    PASS          34        34
+origin/land-0800                             1    PASS          28        28
+origin/m2-coverage-lane3                     1    PASS          28        28
+origin/m2-financial-admin-hygiene-1126       8    FAIL/PASS     28        28
+origin/m2-hrm-branches                       4    PASS          28        28
+origin/m2-sales-settings                     3    PASS          28        28
+origin/m2-accounting-hygiene-1126            8    FAIL/PASS     27        27
+origin/m2-core-manager-hygiene-1126         11    FAIL/PASS     27        27
+origin/m2-isset-translation-proof            4    PASS/FAIL     23        23
+origin/m2-reports-admin                      3    PASS          23        23
+origin/m2-reports-manager                    6    FAIL/PASS     23        23
+origin/m2-pos                                3    PASS          22        22
+origin/m2-inventory                          2    PASS          18        18
+m2-global-auth-0918                          2    FAIL          28         0
+m2-inventory-supply-0918                     2    FAIL          28         0
+origin/m2-accounting-retake-lane3            2    FAIL          27         0
+origin/m2-cm-order-control-lane3             3    FAIL          27         0
+origin/m2-core-manager-retake-lane3          2    FAIL          27         0
+origin/m2-financial-admin-retake-0818        2    FAIL          28         0
+origin/m2-financial-manager-retake-0818      2    FAIL          28         0
+
+incremental contribution, lanes in PASS-route order:
+  +372 new  (372 in lane)  origin
+  +  0 new  (372 in lane)  origin/main
+  + 11 new  (364 in lane)  origin/m2-auth-audit
+  + 16 new  (369 in lane)  m2-maintenance-suppliers
+  +  0 new  (353 in lane)  origin/measure/broken-81-causes
+  + 25 new  (133 in lane)  origin/m2-global-platform
+  +  0 new  (127 in lane)  origin/m2-messaging-webhooks
+  +  0 new  (108 in lane)  origin/m2-owner-tenant-financials
+  +  0 new  ( 97 in lane)  origin/m2-tenancy-people
+  +  0 new  ( 97 in lane)  origin/port/adr-018-shim
+  +  0 new  ( 97 in lane)  origin/port/dead-field-reads
+  +  0 new  ( 78 in lane)  origin/m2-utility-billing
+  +  0 new  ( 63 in lane)  origin/m2-leases
+  +  0 new  ( 49 in lane)  origin/m2-settings
+  +  0 new  ( 34 in lane)  origin/m2-associations
+  +  0 new  ( 34 in lane)  origin/m2-core-admin-retake-0735
+  +  0 new  ( 28 in lane)  origin/land-0800
+  +  0 new  ( 28 in lane)  origin/m2-coverage-lane3
+  +  0 new  ( 28 in lane)  origin/m2-financial-admin-hygiene-1126
+  +  0 new  ( 28 in lane)  origin/m2-hrm-branches
+  +  0 new  ( 28 in lane)  origin/m2-sales-settings
+  +  0 new  ( 27 in lane)  origin/m2-accounting-hygiene-1126
+  +  0 new  ( 27 in lane)  origin/m2-core-manager-hygiene-1126
+  +  0 new  ( 23 in lane)  origin/m2-isset-translation-proof
+  +  0 new  ( 23 in lane)  origin/m2-reports-admin
+  + 23 new  ( 23 in lane)  origin/m2-reports-manager
+  +  0 new  ( 22 in lane)  origin/m2-pos
+  +  0 new  ( 18 in lane)  origin/m2-inventory
+  +  0 new  (  0 in lane)  m2-global-auth-0918
+  +  0 new  (  0 in lane)  m2-inventory-supply-0918
+  +  0 new  (  0 in lane)  origin/m2-accounting-retake-lane3
+  +  0 new  (  0 in lane)  origin/m2-cm-order-control-lane3
+  +  0 new  (  0 in lane)  origin/m2-core-manager-retake-lane3
+  +  0 new  (  0 in lane)  origin/m2-financial-admin-retake-0818
+  +  0 new  (  0 in lane)  origin/m2-financial-manager-retake-0818
+
+DISTINCT routes in any committed report:       431
+DISTINCT routes in a committed PASS report:    431  (report-level; overcounts declared breakage)
+DISTINCT routes ANSWERING IDENTICALLY:         345  (statuses agree, and no 5xx, in some PASS report)
+  agreed only on a 5xx (excluded):             4  (faithfully broken - each needs an owner ruling, like PR #16)
+owner-ruled differences counted:               0  of 5 ruled (scripts/owner-ruled-differences.json; counts only with a committed PASS report)
+COVERED (identical + owner-ruled):             345  <- the coverage number
+counted by report-level PASS but never status-clean: 82
+sum of per-lane PASS counts (double-counted):  3034
+MINE COVERED   /api/v1/global/plans
+MINE COVERED   /api/v1/global/plans/for-sale
+MINE COVERED   /api/v1/global/plans/features
+MINE COVERED   /api/v1/global/plans/:id
+MINE COVERED   /api/v1/global/payments
+MINE COVERED   /api/v1/global/payments/export
+MINE COVERED   /api/v1/global/payments/:id
+MINE COVERED   /api/v1/global/dashboard/overview
+MINE COVERED   /api/v1/global/dashboard/platform
+MINE COVERED   /api/v1/global/promo-codes
+MINE COVERED   /api/v1/global/promo-codes/:id/usages
+MINE COVERED   /api/v1/global/reports/platform-summary
+MINE COVERED   /api/v1/global/reports/companies-financials
+MINE COVERED   /api/v1/global/selling/:companyId/billing
+MINE COVERED   /api/v1/global/selling/:companyId/overrides
+MINE NOT       /api/v1/global/entitlements/companies/:companyId
+MINE COVERED   /api/v1/global/user/get
+MINE COVERED   /api/v1/global/user/get-by-id/:id
+MINE COVERED   /api/v1/global/alarms
+MINE COVERED   /api/v1/admin/alarms
+MINE COVERED   /api/v1/admin/dashboard
+MINE COVERED   /api/v1/admin/module-access
+MINE COVERED   /api/v1/manager/dashboard
+MINE COVERED   /api/v1/tenant/dashboard
+MINE COVERED   /api/v1/property-owner/dashboard
