@@ -1,0 +1,45 @@
+mongod listening on 27441, dbpath C:/dev/m2-rrw-inv-a1-mongo
+mongod is PRIMARY of rrwinv
+source copied: 21 collection(s) landed
+rrw_inv_a1_pg dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carries its verdict
+load 1 applied and measured
+load 2 applied and measured
+lane: load 1 and load 2 agree byte for byte (counts and in-PostgreSQL checksums), legacy_id covers every source row
+mongo-side    http://127.0.0.1:4841/__harness/identity -> {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_inventory_mongo","endpoint":"127.0.0.1:27441","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+postgres-side http://127.0.0.1:4842/__harness/identity -> {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"rrw_inv_a1_pg","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
+[harness:mongodb] live database identity: provider=mongodb database=m2_inventory_mongo 127.0.0.1:27441 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-inventory
+[harness:mongodb] route table: 42 registrations, 20 of them GET
+[harness:postgresql] live database identity: provider=postgresql database=rrw_inv_a1_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-inventory
+[harness:postgresql] route table: 42 registrations, 20 of them GET
+comparator run 1 exit code: 1
+  GET /api/v1/admin/inventory/items /data
+  GET /api/v1/admin/inventory/items /error
+  GET /api/v1/admin/inventory/items /success
+  GET /api/v1/admin/inventory/items/:itemId /(http status)
+  GET /api/v1/admin/inventory/items/:itemId /data
+  GET /api/v1/admin/inventory/items/:itemId /error
+  GET /api/v1/admin/inventory/items/:itemId /success
+  GET /api/v1/admin/inventory/items/:itemId/batches /data/batches/[]/legacyId
+  GET /api/v1/admin/inventory/items/:itemId/usages /data/usages/[]/legacyId
+  GET /api/v1/manager/inventory/categories /data/[]/legacyId
+  GET /api/v1/manager/inventory/categories/:categoryId /data/legacyId
+  GET /api/v1/manager/inventory/items /(http status)
+  GET /api/v1/manager/inventory/items /data
+  GET /api/v1/manager/inventory/items /error
+  GET /api/v1/manager/inventory/items /success
+  GET /api/v1/manager/inventory/items/:itemId /(http status)
+  GET /api/v1/manager/inventory/items/:itemId /data
+  GET /api/v1/manager/inventory/items/:itemId /error
+  GET /api/v1/manager/inventory/items/:itemId /success
+  GET /api/v1/manager/inventory/items/:itemId/batches /data/batches/[]/legacyId
+  GET /api/v1/manager/inventory/items/:itemId/usages /data/usages/[]/legacyId
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (465 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved, 24 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)
+comparator run 1: FAIL and exit 1 - the channels agree
+EXIT 1

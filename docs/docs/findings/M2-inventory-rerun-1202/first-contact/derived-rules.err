@@ -1,0 +1,5 @@
+68 resolve-id rule(s); 4 (route, pointer) group(s) are NOT id spellings and stay differences:
+  /api/v1/admin/inventory/items/:itemId/history /data/rows/[]/id  (12, value)
+  /api/v1/admin/inventory/items/:itemId/history /data/rows/[]/sourceId  (12, value)
+  /api/v1/manager/inventory/items/:itemId/history /data/rows/[]/id  (24, value)
+  /api/v1/manager/inventory/items/:itemId/history /data/rows/[]/sourceId  (24, value)

@@ -1,0 +1,40 @@
+comparator-report-run1.json
+  verdict=PASS lane=m2-inventory routes=18 requests=96 routes-with-status-disagreement=0 routes-with-5xx=0 undeclared=0 classesStale=0 classesDeclared=undefined
+  ok /api/v1/admin/inventory/categories n=3 statuses=200/200
+  ok /api/v1/admin/inventory/categories/:categoryId n=3 statuses=200/200
+  ok /api/v1/admin/inventory/items n=8 statuses=200/200
+  ok /api/v1/admin/inventory/items/:itemId n=3 statuses=200/200
+  ok /api/v1/admin/inventory/items/:itemId/batches n=3 statuses=200/200
+  ok /api/v1/admin/inventory/items/:itemId/history n=3 statuses=200/200
+  ok /api/v1/admin/inventory/items/:itemId/usages n=6 statuses=200/200
+  ok /api/v1/admin/inventory/items/export n=2 statuses=200/200
+  ok /api/v1/admin/inventory/items/low-stock n=1 statuses=200/200
+  ok /api/v1/manager/inventory/categories n=6 statuses=200/200
+  ok /api/v1/manager/inventory/categories/:categoryId n=6 statuses=200/200
+  ok /api/v1/manager/inventory/items n=16 statuses=200/200
+  ok /api/v1/manager/inventory/items/:itemId n=6 statuses=200/200
+  ok /api/v1/manager/inventory/items/:itemId/batches n=6 statuses=200/200
+  ok /api/v1/manager/inventory/items/:itemId/history n=6 statuses=200/200
+  ok /api/v1/manager/inventory/items/:itemId/usages n=12 statuses=200/200
+  ok /api/v1/manager/inventory/items/export n=4 statuses=200/200
+  ok /api/v1/manager/inventory/items/low-stock n=2 statuses=200/200
+comparator-report-run2.json
+  verdict=PASS lane=m2-inventory routes=18 requests=96 routes-with-status-disagreement=0 routes-with-5xx=0 undeclared=0 classesStale=0 classesDeclared=undefined
+  ok /api/v1/admin/inventory/categories n=3 statuses=200/200
+  ok /api/v1/admin/inventory/categories/:categoryId n=3 statuses=200/200
+  ok /api/v1/admin/inventory/items n=8 statuses=200/200
+  ok /api/v1/admin/inventory/items/:itemId n=3 statuses=200/200
+  ok /api/v1/admin/inventory/items/:itemId/batches n=3 statuses=200/200
+  ok /api/v1/admin/inventory/items/:itemId/history n=3 statuses=200/200
+  ok /api/v1/admin/inventory/items/:itemId/usages n=6 statuses=200/200
+  ok /api/v1/admin/inventory/items/export n=2 statuses=200/200
+  ok /api/v1/admin/inventory/items/low-stock n=1 statuses=200/200
+  ok /api/v1/manager/inventory/categories n=6 statuses=200/200
+  ok /api/v1/manager/inventory/categories/:categoryId n=6 statuses=200/200
+  ok /api/v1/manager/inventory/items n=16 statuses=200/200
+  ok /api/v1/manager/inventory/items/:itemId n=6 statuses=200/200
+  ok /api/v1/manager/inventory/items/:itemId/batches n=6 statuses=200/200
+  ok /api/v1/manager/inventory/items/:itemId/history n=6 statuses=200/200
+  ok /api/v1/manager/inventory/items/:itemId/usages n=12 statuses=200/200
+  ok /api/v1/manager/inventory/items/export n=4 statuses=200/200
+  ok /api/v1/manager/inventory/items/low-stock n=2 statuses=200/200

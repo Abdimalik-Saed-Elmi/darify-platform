@@ -1,0 +1,2 @@
+replSetInitiate sent for rrwinv with one member 127.0.0.1:27441
+PRIMARY: setName=rrwinv me=127.0.0.1:27441 - transactions are available

@@ -1,0 +1,8 @@
+mongo-side    http://127.0.0.1:4841/__harness/identity -> {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_inventory_mongo","endpoint":"127.0.0.1:27441","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+postgres-side http://127.0.0.1:4842/__harness/identity -> {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"rrw_inv_a1_pg","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
+[harness:mongodb] live database identity: provider=mongodb database=m2_inventory_mongo 127.0.0.1:27441 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-inventory
+[harness:mongodb] route table: 42 registrations, 20 of them GET
+[harness:postgresql] live database identity: provider=postgresql database=rrw_inv_a1_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-inventory
+[harness:postgresql] route table: 42 registrations, 20 of them GET
