@@ -1,0 +1,63 @@
+  { kind: "resolve-id", route: "/api/v1/manager/financial/accounts", pointer: "/data/[]/companyId", model: "Company", reason: "8 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Company row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/financial/accounts", pointer: "/data/[]/id", model: "Account", reason: "8 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Account row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/financial/invoices/bulk-generate/preview", pointer: "/data/rows/[]/leaseId", model: "Lease", reason: "32 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Lease row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/financial/invoices/bulk-generate/preview", pointer: "/data/rows/[]/tenant/id", model: "Tenant", reason: "32 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Tenant row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/financial/invoices/bulk-generate/preview", pointer: "/data/rows/[]/unit/building/id", model: "Building", reason: "32 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Building row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/financial/invoices/bulk-generate/preview", pointer: "/data/rows/[]/unit/id", model: "Unit", reason: "32 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Unit row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/financial/owner-invoices/draft", pointer: "/data/existingInvoice/id", model: "OwnerInvoice", reason: "1 id(s) on this route; every PostgreSQL value resolves through legacy_id to the OwnerInvoice row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/financial/owner-invoices/draft", pointer: "/data/lines/[]/buildingId", model: "Building", reason: "38 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Building row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/financial/owner-invoices/draft", pointer: "/data/lines/[]/unitId", model: "Unit", reason: "38 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Unit row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/financial/owner-invoices/draft", pointer: "/data/lines/[]/unitTypeId", model: "UnitType", reason: "37 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UnitType row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/financial/owner-invoices/draft", pointer: "/data/owner/id", model: "User", reason: "7 id(s) on this route; every PostgreSQL value resolves through legacy_id to the User row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/financial/utility-charges/units", pointer: "/data/[]/building/id", model: "Building", reason: "32 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Building row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/financial/utility-charges/units", pointer: "/data/[]/lease/id", model: "Lease", reason: "32 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Lease row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/financial/utility-charges/units", pointer: "/data/[]/rates/ELECTRICITY/utilityCompanyId", model: "UtilityCompany", reason: "32 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UtilityCompany row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/financial/utility-charges/units", pointer: "/data/[]/rates/WASTE/utilityCompanyId", model: "UtilityCompany", reason: "32 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UtilityCompany row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/financial/utility-charges/units", pointer: "/data/[]/rates/WATER/utilityCompanyId", model: "UtilityCompany", reason: "32 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UtilityCompany row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/financial/utility-charges/units", pointer: "/data/[]/tenant/id", model: "Tenant", reason: "32 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Tenant row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/financial/utility-charges/units", pointer: "/data/[]/unitId", model: "Unit", reason: "32 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Unit row the MongoDB side names." },
+18 resolve-id rule(s); 44 (route, pointer) group(s) are NOT id spellings and stay differences:
+  /api/v1/manager/financial/invoices /data/(order)  (8, ARRAY ORDER, by resolved identity)
+  /api/v1/manager/financial/invoices /data/[]/balance  (7, value)
+  /api/v1/manager/financial/invoices /data/[]/buildingId  (3, THE TWO IDS DENOTE DIFFERENT RECORDS)
+  /api/v1/manager/financial/invoices /data/[]/charges/ELECTRICITY  (12, value)
+  /api/v1/manager/financial/invoices /data/[]/charges/RENT  (15, value)
+  /api/v1/manager/financial/invoices /data/[]/charges/SECURITY_DEPOSIT  (6, value)
+  /api/v1/manager/financial/invoices /data/[]/charges/WATER  (11, value)
+  /api/v1/manager/financial/invoices /data/[]/collected/ELECTRICITY  (10, value)
+  /api/v1/manager/financial/invoices /data/[]/collected/RENT  (18, value)
+  /api/v1/manager/financial/invoices /data/[]/collected/SECURITY_DEPOSIT  (6, value)
+  /api/v1/manager/financial/invoices /data/[]/collected/WASTE  (5, value)
+  /api/v1/manager/financial/invoices /data/[]/collected/WATER  (9, value)
+  /api/v1/manager/financial/invoices /data/[]/collectedDeposit  (6, value)
+  /api/v1/manager/financial/invoices /data/[]/collectedRent  (18, value)
+  /api/v1/manager/financial/invoices /data/[]/createdAt  (18, value)
+  /api/v1/manager/financial/invoices /data/[]/electricityAmount  (12, value)
+  /api/v1/manager/financial/invoices /data/[]/id  (18, THE TWO IDS DENOTE DIFFERENT RECORDS)
+  /api/v1/manager/financial/invoices /data/[]/invoiceNumber  (18, value)
+  /api/v1/manager/financial/invoices /data/[]/lease/contractNumber  (18, value)
+  /api/v1/manager/financial/invoices /data/[]/lease/id  (18, THE TWO IDS DENOTE DIFFERENT RECORDS)
+  /api/v1/manager/financial/invoices /data/[]/leaseId  (18, THE TWO IDS DENOTE DIFFERENT RECORDS)
+  /api/v1/manager/financial/invoices /data/[]/paidAmount  (18, value)
+  /api/v1/manager/financial/invoices /data/[]/rentAmount  (15, value)
+  /api/v1/manager/financial/invoices /data/[]/securityDepositAmount  (6, value)
+  /api/v1/manager/financial/invoices /data/[]/status  (7, value)
+  /api/v1/manager/financial/invoices /data/[]/tenant/contactEmail  (2, type (string vs object)/value)
+  /api/v1/manager/financial/invoices /data/[]/tenant/displayName  (18, value)
+  /api/v1/manager/financial/invoices /data/[]/tenant/id  (18, THE TWO IDS DENOTE DIFFERENT RECORDS)
+  /api/v1/manager/financial/invoices /data/[]/tenantId  (18, THE TWO IDS DENOTE DIFFERENT RECORDS)
+  /api/v1/manager/financial/invoices /data/[]/totalAmount  (18, value)
+  /api/v1/manager/financial/invoices /data/[]/unit/building/id  (3, THE TWO IDS DENOTE DIFFERENT RECORDS)
+  /api/v1/manager/financial/invoices /data/[]/unit/building/name  (3, value)
+  /api/v1/manager/financial/invoices /data/[]/unit/id  (18, THE TWO IDS DENOTE DIFFERENT RECORDS)
+  /api/v1/manager/financial/invoices /data/[]/unit/unitNumber  (18, value)
+  /api/v1/manager/financial/invoices /data/[]/unitId  (18, THE TWO IDS DENOTE DIFFERENT RECORDS)
+  /api/v1/manager/financial/invoices /data/[]/updatedAt  (18, value)
+  /api/v1/manager/financial/invoices /data/[]/utilityCharges/(order)  (4, ARRAY ORDER, by resolved identity, rows tied on type compared as sets)
+  /api/v1/manager/financial/invoices /data/[]/utilityCharges/[]  (4, type (object vs undefined)/type (undefined vs object))
+  /api/v1/manager/financial/invoices /data/[]/utilityCharges/[]/amount  (19, value)
+  /api/v1/manager/financial/invoices /data/[]/utilityCharges/[]/currentReading  (19, value)
+  /api/v1/manager/financial/invoices /data/[]/utilityCharges/[]/previousReading  (19, value)
+  /api/v1/manager/financial/invoices /data/[]/utilityCharges/[]/unitsUsed  (19, value)
+  /api/v1/manager/financial/invoices /data/[]/utilityCharges/length  (4, array length)
+  /api/v1/manager/financial/invoices /data/[]/waterAmount  (11, value/type (number vs object)/type (object vs number))
