@@ -50,9 +50,49 @@ function unsortedEnums(decls: EnumDecl[]): { name: string; declared: string[]; e
     .filter((d) => d.declared.some((v, k) => v !== d.expected[k]));
 }
 
+/*
+ * THE DDL ARM (PR #39's review). The database is built from the baseline DDL, not the schema text,
+ * so the order that actually sorts is the CREATE TYPE order. A schema re-sorted without the DDL being
+ * regenerated (or the reverse) would pass a schema-only gate and still sort by the old declaration.
+ */
+const PG_BASELINE = path.join(API, "prisma", "migrations-postgres", "0001_prisma_baseline.sql");
+
+/** Every `CREATE TYPE "X" AS ENUM ('a', 'b', ...);` statement, values in the order the DDL declares. */
+function enumsFromDdlText(sql: string): EnumDecl[] {
+  return [...sql.matchAll(/^CREATE TYPE "(\w+)" AS ENUM \(([^)]*)\);/gm)].map((m) => ({
+    name: m[1],
+    stored: [...m[2].matchAll(/'((?:[^']|'')*)'/g)].map((v) => v[1].replace(/''/g, "'")),
+  }));
+}
+
 describe("ticket 57: every PostgreSQL enum is declared in code-unit order", () => {
   const text = fs.readFileSync(PG_SCHEMA, "utf8");
   const decls = enumsFromSchemaText(text);
+  const ddl = fs.readFileSync(PG_BASELINE, "utf8");
+  const ddlDecls = enumsFromDdlText(ddl);
+
+  it("THE DDL: every CREATE TYPE ... AS ENUM in 0001_prisma_baseline.sql is sorted, and carries exactly the schema enum's values", () => {
+    expect((ddl.match(/^CREATE TYPE /gm) ?? []).length, "a CREATE TYPE the parser did not read").toBe(ddlDecls.length);
+    expect(ddlDecls.map((d) => d.name).sort()).toEqual(decls.map((d) => d.name).sort());
+    const schema = new Map(decls.map((d) => [d.name, d.stored]));
+    const report = [
+      ...unsortedEnums(ddlDecls).map((b) => `CREATE TYPE "${b.name}" declares [${b.declared.join(", ")}], code-unit order is [${b.expected.join(", ")}]`),
+      ...ddlDecls
+        .filter((d) => JSON.stringify(codeUnitSorted(d.stored)) !== JSON.stringify(codeUnitSorted(schema.get(d.name) ?? [])))
+        .map((d) => `CREATE TYPE "${d.name}" values [${d.stored.join(", ")}] are not the schema's [${(schema.get(d.name) ?? []).join(", ")}]`),
+    ];
+    expect(report, report.join("\n")).toEqual([]);
+  });
+
+  it("the DDL check is not vacuous: an unsorted CREATE TYPE is caught by name", () => {
+    const fixture = `-- CreateEnum\r\nCREATE TYPE "UtilityType" AS ENUM ('ELECTRICITY', 'WATER', 'WASTE');\r\nCREATE TYPE "Fine" AS ENUM ('A', 'B');\r\n`;
+    const parsed = enumsFromDdlText(fixture);
+    expect(parsed).toEqual([
+      { name: "UtilityType", stored: ["ELECTRICITY", "WATER", "WASTE"] },
+      { name: "Fine", stored: ["A", "B"] },
+    ]);
+    expect(unsortedEnums(parsed).map((b) => b.name)).toEqual(["UtilityType"]);
+  });
 
   it("the parser saw every enum block in the file, each with values (a gate that reads nothing passes)", () => {
     const blocks = (text.match(/^enum \w+ \{/gm) ?? []).length;
