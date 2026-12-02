@@ -1,0 +1,71 @@
+# M2 m2-global-platform (ticket 49): the model set, IN LOAD ORDER (a parent before anything that points at it).
+# Exactly the rows the 25 read routes read, and the core graph they hang from:
+#   global/plans (subscription-plan.service: SubscriptionPlan, SubscriptionPlanVersion, SubscriptionPlanFeature,
+#     SubscriptionFeatureDefinition, Company + CompanyMembership counts),
+#   global/payments (platform-payment.service + getPaymentById: PlatformPayment -> Company, PromoCode,
+#     CompanyMembership, PlatformWaafiPayTransaction; SubscriptionPlan names),
+#   global/promo-codes (promo-code.service: PromoCode, PromoCodeUsage),
+#   global/selling (company-override.service: Company, CompanyMembership, CompanyOverride, SubscriptionPlan,
+#     SubscriptionPlanVersion, User names),
+#   global/entitlements + admin/module-access (entitlement.service, user-module-access.service: Entitlement,
+#     EntitlementChange, User, UserModuleAccess),
+#   global/alarms + admin/alarms (alarm-feed.service: AuditLog, PostingFailure, AlarmSeen),
+#   global/dashboard (DashboardController: Company, User, Building, Unit, SmsMessage, platform reports;
+#     platform-dashboard.service: AuditLog, Company, CompanyMembership, CompanyOverride, Entitlement,
+#     SubscriptionPlan, SubscriptionPlanVersion, User),
+#   global/reports (platform-report.service: Company, Unit, Lease, RentSchedule, FinancialPayment, Expense),
+#   global/user (User -> Company),
+#   admin/dashboard (Building, Facility, FinancialPayment, Lease, MaintenanceRequest, Tenant, Unit, User,
+#     sms-analytics: SmsMessage, SmsBatch; unit-occupancy: RentalProfile; pm-unit-scope: PmBuildingAttachment, RentalUnit),
+#   manager/dashboard (StaffAssignment scope; Building -> Address; Unit, Lease, Tenant, MaintenanceRequest),
+#   property-owner/dashboard (Ownership -> Unit; MaintenanceRequest; RentalProfile),
+#   tenant/dashboard (Tenant, LeaseTenant, Lease, RentSchedule, FinancialPayment, MaintenanceRequest,
+#     UtilityBill; rent-schedule.service: CompanySettings, Invoice).
+# The plan models load BEFORE Company: Company.currentPlanId is a foreign key to SubscriptionPlan and
+# was nulled when Company loaded first. Company.currentMembershipId closes a cycle with
+# CompanyMembership.companyId and is set by the loader's declared backfill (global-platform-opaque-ids.json).
+SubscriptionFeatureDefinition
+SubscriptionPlan
+SubscriptionPlanVersion
+SubscriptionPlanFeature
+Company
+CompanySettings
+User
+CompanyMembership
+PromoCode
+PlatformWaafiPayTransaction
+PlatformPayment
+PromoCodeUsage
+CompanyOverride
+Entitlement
+EntitlementChange
+UserModuleAccess
+AuditLog
+PostingFailure
+AlarmSeen
+Person
+Address
+UnitType
+Building
+PmBuildingAttachment
+Unit
+RentalUnit
+RentalProfile
+StaffAssignment
+Ownership
+Tenant
+Lease
+LeaseTenant
+RentSchedule
+Account
+PaymentMethod
+Invoice
+UtilityCompany
+UtilityBill
+FinancialPayment
+Facility
+MaintenanceRequest
+ExpenseCategory
+Expense
+SmsBatch
+SmsMessage
