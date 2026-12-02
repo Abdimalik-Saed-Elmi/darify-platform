@@ -45,6 +45,11 @@
       "route": "/api/v1/manager/financial/invoices",
       "ticket": "57",
       "note": "enum order: orderBy type asc on the utilityCharges include sorts a PostgreSQL enum by declaration order and a MongoDB string alphabetically - 4 /data/[]/utilityCharges/(order) differences measured by the ticket 66 follow-up financial-manager pass-b (docs/docs/findings/M2-port66-followup-1202/financial-manager/pass-b). The route was COVERED via M2-coverage-artifacts-0018; held until ticket 57's fix re-run deletes the class."
+    },
+    {
+      "route": "/api/v1/admin/financial/invoices",
+      "ticket": "57",
+      "note": "enum order: orderBy type asc on the utilityCharges include sorts a PostgreSQL enum by declaration order and a MongoDB string alphabetically - 9 /data/[]/utilityCharges/(order) differences measured by the ticket 71 financial-admin unpark pass-a (docs/docs/findings/M2-financial-admin-unpark-1203/runs/pass-a), the admin mirror of the /api/v1/manager/financial/invoices hold above. The route would otherwise enter COVERED on this lane PASS report; held until ticket 57 fix re-run deletes the class."
     }
   ]
 }
