@@ -23,4 +23,13 @@ export const CORE_ADMIN_PORT66_RULES: NormalisationRule[] = [
   { kind: "resolve-id", route: "/api/v1/admin/units/:unitId/reservations/links", pointer: "/data/[]/id", model: "ReservationLink", reason: "1 id(s) on this route; every PostgreSQL value resolves through legacy_id to the ReservationLink row the MongoDB side names." },
   { kind: "resolve-id", route: "/api/v1/admin/units/:unitId/reservations/links", pointer: "/data/[]/personId", model: "Person", reason: "1 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Person row the MongoDB side names." },
   { kind: "resolve-id", route: "/api/v1/admin/units/:unitId/reservations/links", pointer: "/data/[]/unitId", model: "Unit", reason: "1 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Unit row the MongoDB side names." },
+  /*
+   * NOT DERIVED - COPIED: M1c's own rule for this route and pointer (normalisation.ts, R_BUILDING /data/units),
+   * which the branch's core-admin RULES never carried. The building read's `units` include selects only `id`
+   * with NO orderBy (BuildingController.ts:378), so its order was never promised; PostgreSQL returned it
+   * in a different physical order on two from-nothing loads of byte-identical data (pass-a-order-flake:
+   * 12 positional id differences, 0 on first contact). Sorted by RESOLVED identity, so a wrong member is
+   * still a difference; no order is reported because none was ever part of the answer.
+   */
+  { kind: "sort-array", route: "/api/v1/admin/buildings/:buildingId", pointer: "/data/units", by: "id", reason: "No orderBy in the include (BuildingController.ts:378), as M1c's own rule for this route says." },
 ];
