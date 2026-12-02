@@ -1,0 +1,5 @@
+# 52 models, 149 resolved edges checked (declared relations + declared opaque ids)
+# 2 OUT-OF-ORDER EDGE(S):
+#   Company.currentMembershipId -> CompanyMembership (relation, optional): CompanyMembership is at position 7 and Company is at 1
+#   User.utilityCompanyId -> UtilityCompany (relation, optional): UtilityCompany is at position 17 and User is at 2
+PROVE-LOAD-ORDER-FAIL: 2 edge(s) point forward in the declared order

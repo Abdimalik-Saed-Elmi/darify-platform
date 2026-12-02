@@ -1,0 +1,6 @@
+PostgreSQL: cmp measure-run2.txt measure-after-comparator.txt -> exit 0
+same  Company source-copy=1 mongo-side=1 sha256=e65b372b027970f3a11abcc040eddf13290735d73ced20972783dbba753eee76
+same  Building source-copy=4 mongo-side=4 sha256=173512043a4aad88e7feba80a01c1fbdd43bddb3d02e91084f1d8f34a982b776
+same  UnitType source-copy=4 mongo-side=4 sha256=611f68fe0da6b599c93219ddb200af33aee7e4febda40698716b9255e9fa73f2
+same  Unit source-copy=48 mongo-side=48 sha256=fe606961b1bd695cd13b6ae0b508e88fffcbff3895e04a4296d910c723fbdd21
+MongoDB collections moved by the comparator's reads: 0 of 4

@@ -1,0 +1,21 @@
+{
+ "before": 54,
+ "after": 56,
+ "preExistingRowsUnchanged": true,
+ "added": [
+  {
+   "_id": "6b1041de7fb25feb0b1dcb8e",
+   "unitId": "6afd5938cb73743928a01ea0",
+   "origin": "BACKFILL_ASSUMED",
+   "isActive": true,
+   "feesAreAssumed": false
+  },
+  {
+   "_id": "6b1041de7fb25feb0b1dcb8f",
+   "unitId": "6afd5938cb73743928a01ea2",
+   "origin": "BACKFILL_ASSUMED",
+   "isActive": true,
+   "feesAreAssumed": false
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+# read mongodb://127.0.0.1:27017/sukaan_b23_test -> write mongodb://127.0.0.1:27461/m2_p66_m1c_src
+Company|read=1|wroteAndReadBack=1|landed
+Building|read=4|wroteAndReadBack=4|landed
+UnitType|read=4|wroteAndReadBack=4|landed
+Unit|read=48|wroteAndReadBack=48|landed
+# every collection landed, asserted by a count read back from the target.

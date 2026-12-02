@@ -1,0 +1,7 @@
+  { kind: "resolve-id", route: "/api/v1/manager/owners/:ownerId/ledger", pointer: "/data/ownerships/[]/feeSettings/id", model: "UnitFeeSettings", reason: "84 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UnitFeeSettings row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/owners/:ownerId/units", pointer: "/data/[]/feeSettings/id", model: "UnitFeeSettings", reason: "32 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UnitFeeSettings row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/units/:unitId/assignment", pointer: "/data/feeSettings/id", model: "UnitFeeSettings", reason: "38 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UnitFeeSettings row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/units/:unitId/fee-settings", pointer: "/data/companyId", model: "Company", reason: "38 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Company row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/manager/units/:unitId/fee-settings", pointer: "/data/id", model: "UnitFeeSettings", reason: "38 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UnitFeeSettings row the MongoDB side names." },
+5 resolve-id rule(s); 1 (route, pointer) group(s) are NOT id spellings and stay differences:
+  /api/v1/manager/units /data/(order)  (1, ARRAY ORDER, by resolved identity)

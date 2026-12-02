@@ -1,0 +1,59 @@
+{
+  "source": {
+    "mongoUrl": "mongodb://127.0.0.1:27461/m2_p66_m1c_src?replicaSet=m2p66b",
+    "database": "m2_p66_m1c_src",
+    "takenAt": "2026-12-02T16:22:56.042Z"
+  },
+  "mongoSide": {
+    "database": "m2_p66_m1c_mongo",
+    "counts": {
+      "Company": 1,
+      "Building": 4,
+      "UnitType": 4,
+      "Unit": 48
+    }
+  },
+  "postgresSide": {
+    "database": "m2_p66_m1c_pg",
+    "counts": {
+      "Company": 1,
+      "Building": 4,
+      "UnitType": 4,
+      "Unit": 48
+    }
+  },
+  "nulledForeignKeys": [
+    {
+      "model": "Building",
+      "field": "addressId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    },
+    {
+      "model": "Building",
+      "field": "propertyId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    },
+    {
+      "model": "Company",
+      "field": "currentMembershipId",
+      "targetModel": "CompanyMembership",
+      "rows": 1
+    },
+    {
+      "model": "Company",
+      "field": "currentPlanId",
+      "targetModel": "SubscriptionPlan",
+      "rows": 1
+    },
+    {
+      "model": "Unit",
+      "field": "propertyId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 6
+    }
+  ],
+  "idMapSha256": "885b6a0744b72acd4f3ea196217cd0f4dfcce221f9a7d579ef9fad34dca2c12d",
+  "idMapRows": 57
+}

@@ -1,0 +1,46 @@
+retired 43 class(es) named stale by ../../docs/docs/findings/M2-port66-followup-1202/hrm-branches/pass-a/comparator-report-run1.json (verdict FAIL, lane m2-hrm-branches, takenAt 2026-12-02T17:20:50.980Z):
+  GET /api/v1/admin/branches /data/[]/legacyId
+  GET /api/v1/admin/branches/:branchId /data/legacyId
+  GET /api/v1/admin/branches/:branchId/maintenance-requests /data/[]/legacyId
+  GET /api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId /data/legacyId
+  GET /api/v1/admin/branches/:branchId/report /(http status)
+  GET /api/v1/admin/branches/:branchId/report /data
+  GET /api/v1/admin/branches/:branchId/report /error
+  GET /api/v1/admin/branches/:branchId/report /success
+  GET /api/v1/admin/branches/:branchId/reports /(http status)
+  GET /api/v1/admin/branches/:branchId/reports /data
+  GET /api/v1/admin/branches/:branchId/reports /error
+  GET /api/v1/admin/branches/:branchId/reports /success
+  GET /api/v1/admin/branches/:branchId/reports/summary /(http status)
+  GET /api/v1/admin/branches/:branchId/reports/summary /data
+  GET /api/v1/admin/branches/:branchId/reports/summary /error
+  GET /api/v1/admin/branches/:branchId/reports/summary /success
+  GET /api/v1/admin/branches/:branchId/units /data/[]/legacyId
+  GET /api/v1/admin/branches/:branchId/units/:unitId /data/legacyId
+  GET /api/v1/admin/hrm/advances /data/[]/legacyId
+  GET /api/v1/admin/hrm/advances/:advanceId /data/legacyId
+  GET /api/v1/admin/hrm/allowances /data/[]/legacyId
+  GET /api/v1/admin/hrm/allowances/:allowanceId /data/legacyId
+  GET /api/v1/admin/hrm/payrolls /data/[]/legacyId
+  GET /api/v1/admin/hrm/payrolls/:payrollId /data/legacyId
+  GET /api/v1/admin/hrm/payrolls/:payrollId /data/lines/[]/companyId
+  GET /api/v1/admin/hrm/payrolls/:payrollId /data/lines/[]/legacyId
+  GET /api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId /data/companyId
+  GET /api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId /data/legacyId
+  GET /api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId /data/payroll/legacyId
+  GET /api/v1/admin/hrm/payslips /data/[]/legacyId
+  GET /api/v1/admin/hrm/payslips /data/[]/payrollLine/companyId
+  GET /api/v1/admin/hrm/payslips /data/[]/payrollLine/legacyId
+  GET /api/v1/admin/hrm/payslips/:payslipId /data/legacyId
+  GET /api/v1/admin/hrm/payslips/:payslipId /data/payrollLine/companyId
+  GET /api/v1/admin/hrm/payslips/:payslipId /data/payrollLine/legacyId
+  GET /api/v1/admin/hrm/salary-structures /data/[]/allowances/[]/allowance/legacyId
+  GET /api/v1/admin/hrm/salary-structures /data/[]/allowances/[]/companyId
+  GET /api/v1/admin/hrm/salary-structures /data/[]/allowances/[]/legacyId
+  GET /api/v1/admin/hrm/salary-structures /data/[]/legacyId
+  GET /api/v1/admin/hrm/salary-structures/:structureId /data/allowances/[]/allowance/legacyId
+  GET /api/v1/admin/hrm/salary-structures/:structureId /data/allowances/[]/companyId
+  GET /api/v1/admin/hrm/salary-structures/:structureId /data/allowances/[]/legacyId
+  GET /api/v1/admin/hrm/salary-structures/:structureId /data/legacyId
+0 class(es) remain declared
+retire exit 0

@@ -1,0 +1,46 @@
+retired 43 class(es) named stale by ../../docs/docs/findings/M2-port66-followup-1202/admin-reports/record/comparator-report-verdict.json (verdict FAIL, lane m2-admin-reports, takenAt 2026-12-02T16:54:35.079Z):
+  GET /api/v1/admin/reports/building-performance /(http status)
+  GET /api/v1/admin/reports/building-performance /data
+  GET /api/v1/admin/reports/building-performance /message
+  GET /api/v1/admin/reports/building-performance /meta
+  GET /api/v1/admin/reports/building-performance /success
+  GET /api/v1/admin/reports/dashboard-financials /(http status)
+  GET /api/v1/admin/reports/dashboard-financials /data
+  GET /api/v1/admin/reports/dashboard-financials /message
+  GET /api/v1/admin/reports/dashboard-financials /success
+  GET /api/v1/admin/reports/expense-analysis /(http status)
+  GET /api/v1/admin/reports/expense-analysis /data
+  GET /api/v1/admin/reports/expense-analysis /message
+  GET /api/v1/admin/reports/expense-analysis /meta
+  GET /api/v1/admin/reports/expense-analysis /success
+  GET /api/v1/admin/reports/expenses /(http status)
+  GET /api/v1/admin/reports/expenses /data
+  GET /api/v1/admin/reports/expenses /message
+  GET /api/v1/admin/reports/expenses /meta
+  GET /api/v1/admin/reports/expenses /success
+  GET /api/v1/admin/reports/maintenance-costs /(http status)
+  GET /api/v1/admin/reports/maintenance-costs /data
+  GET /api/v1/admin/reports/maintenance-costs /message
+  GET /api/v1/admin/reports/maintenance-costs /meta
+  GET /api/v1/admin/reports/maintenance-costs /success
+  GET /api/v1/admin/reports/monthly-income /(http status)
+  GET /api/v1/admin/reports/monthly-income /data
+  GET /api/v1/admin/reports/monthly-income /message
+  GET /api/v1/admin/reports/monthly-income /meta
+  GET /api/v1/admin/reports/monthly-income /success
+  GET /api/v1/admin/reports/rent-collection /(http status)
+  GET /api/v1/admin/reports/rent-collection /data
+  GET /api/v1/admin/reports/rent-collection /message
+  GET /api/v1/admin/reports/rent-collection /meta
+  GET /api/v1/admin/reports/rent-collection /success
+  GET /api/v1/admin/reports/stock-valuation /(http status)
+  GET /api/v1/admin/reports/stock-valuation /data
+  GET /api/v1/admin/reports/stock-valuation /message
+  GET /api/v1/admin/reports/stock-valuation /meta
+  GET /api/v1/admin/reports/stock-valuation /success
+  GET /api/v1/admin/reports/utility-profit /(http status)
+  GET /api/v1/admin/reports/utility-profit /data
+  GET /api/v1/admin/reports/utility-profit /message
+  GET /api/v1/admin/reports/utility-profit /success
+5 class(es) remain declared
+retire exit 0

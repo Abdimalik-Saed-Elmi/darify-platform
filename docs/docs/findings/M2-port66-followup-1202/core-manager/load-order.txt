@@ -1,0 +1,4 @@
+node scripts/m2/prove-load-order.mjs scripts/m2/model-set-core-manager.json   (from apps/api, at 7307ac1f)
+# 29 models, 90 resolved edges checked (declared relations + declared opaque ids)
+# PROVE-LOAD-ORDER-PASS: every resolved edge points at an earlier model.
+exit 0

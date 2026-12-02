@@ -1,4 +1,13 @@
 {
   "note": "M2 m2-pos (ticket 66): money-table values that differ between the BSON document and the PostgreSQL row, declared one by one, each held by compare-money-tables.mjs only while the APPLICATION'S OWN MongoDB Prisma client reads the row as the PostgreSQL value. Declared EMPTY on first contact: nothing is declared before the comparison names it.",
-  "declared": []
+  "declared": [
+    {
+      "model": "Account",
+      "mongoId": "6afd5936cb73743928a01e10",
+      "field": "balance",
+      "mongo": "20757.399999999998",
+      "postgres": "20757.4",
+      "reason": "Premier Bank's Cash & Bank balance, a Float (MONEY in verdicts.json, scale 1, untransformed). The BSON double is 20757.399999999998, and the application's own MongoDB Prisma client READS it as 20757.4 (measured by compare-money-tables.mjs's applicationReadsOnMongo in pos pass-b). Every screen on MongoDB therefore already shows 20757.4. The loader reads through that client, so PostgreSQL holds what the product shows; the one-ulp difference exists only in the raw BSON. ON POS'S OWN ROUTES: m2-pos returns the Account model only as `paidIntoAccount { id, name }` on its sales reads (controller/admin/pos/PosController.ts:42,63). The ledger's 'Shop Account balance' is computed from sales and Shop Account payments (services/shop/shop-account.service.ts:49), not read from Account.balance. So no pos body carries this value, and pos's 142 comparisons pass twice with 0 undeclared differences (findings/M2-port66-followup-1202/pos/pass-c). A FINDING FOR THE IMPORT: an importer that reads BSON with the driver rather than through Prisma would carry 20757.399999999998, which is NOT what the product displays. The declared values are pos's own measurement (pos pass-b money-tables.json) and equal accounting's."
+    }
+  ]
 }

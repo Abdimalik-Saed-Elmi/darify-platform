@@ -1,0 +1,42 @@
+  { kind: "resolve-id", route: "/api/v1/admin/reports/building-performance", pointer: "/data/[]/buildingId", model: "Building", reason: "12 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Building row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/reports/expense-analysis", pointer: "/data/byBuilding/[]/buildingId", model: "Building", reason: "12 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Building row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/reports/expense-analysis", pointer: "/data/byCategory/[]/categoryId", model: "ExpenseCategory", reason: "23 id(s) on this route; every PostgreSQL value resolves through legacy_id to the ExpenseCategory row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/reports/expenses", pointer: "/data/byCategory/[]/categoryId", model: "ExpenseCategory", reason: "18 id(s) on this route; every PostgreSQL value resolves through legacy_id to the ExpenseCategory row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/reports/expenses", pointer: "/data/rows/[]/id", model: "Expense", reason: "60 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Expense row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/reports/maintenance-costs", pointer: "/data/byBuilding/[]/buildingId", model: "Building", reason: "2 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Building row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/reports/maintenance-costs", pointer: "/data/byCategory/[]/categoryId", model: "ExpenseCategory", reason: "2 id(s) on this route; every PostgreSQL value resolves through legacy_id to the ExpenseCategory row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/reports/maintenance-costs", pointer: "/data/rows/[]/id", model: "Expense", reason: "2 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Expense row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/reports/stock-valuation", pointer: "/data/items/[]/batches/[]/batchId", model: "StockBatch", reason: "32 id(s) on this route; every PostgreSQL value resolves through legacy_id to the StockBatch row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/reports/utility-profit", pointer: "/data/rows/[]/buildingId", model: "Building", reason: "63 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Building row the MongoDB side names." },
+10 resolve-id rule(s); 31 (route, pointer) group(s) are NOT id spellings and stay differences:
+  /api/v1/admin/reports/communication/sms-by-building /(http status)  (1, HTTP status)
+  /api/v1/admin/reports/communication/sms-by-building /data  (1, field present on the PostgreSQL side only)
+  /api/v1/admin/reports/communication/sms-by-building /message  (1, field present on the MongoDB side only)
+  /api/v1/admin/reports/communication/sms-by-building /meta  (1, field present on the PostgreSQL side only)
+  /api/v1/admin/reports/communication/sms-by-building /success  (1, value)
+  /api/v1/admin/reports/rent-collection /data/rows/[]/apartment  (372, value)
+  /api/v1/admin/reports/rent-collection /data/rows/[]/buildingName  (166, value)
+  /api/v1/admin/reports/rent-collection /data/rows/[]/charges/ELECTRICITY  (238, value)
+  /api/v1/admin/reports/rent-collection /data/rows/[]/charges/RENT  (327, value)
+  /api/v1/admin/reports/rent-collection /data/rows/[]/charges/SECURITY_DEPOSIT  (131, value)
+  /api/v1/admin/reports/rent-collection /data/rows/[]/charges/WASTE  (26, value)
+  /api/v1/admin/reports/rent-collection /data/rows/[]/charges/WATER  (212, value)
+  /api/v1/admin/reports/rent-collection /data/rows/[]/collected/ELECTRICITY  (225, value)
+  /api/v1/admin/reports/rent-collection /data/rows/[]/collected/RENT  (333, value)
+  /api/v1/admin/reports/rent-collection /data/rows/[]/collected/SECURITY_DEPOSIT  (131, value)
+  /api/v1/admin/reports/rent-collection /data/rows/[]/collected/WASTE  (76, value)
+  /api/v1/admin/reports/rent-collection /data/rows/[]/collected/WATER  (204, value)
+  /api/v1/admin/reports/rent-collection /data/rows/[]/collectedRent  (333, value)
+  /api/v1/admin/reports/rent-collection /data/rows/[]/collectedSecurityDeposit  (131, value)
+  /api/v1/admin/reports/rent-collection /data/rows/[]/id  (442, value)
+  /api/v1/admin/reports/rent-collection /data/rows/[]/invoiceNumber  (372, value)
+  /api/v1/admin/reports/rent-collection /data/rows/[]/paidAmount  (354, value)
+  /api/v1/admin/reports/rent-collection /data/rows/[]/paymentMethod  (235, value)
+  /api/v1/admin/reports/rent-collection /data/rows/[]/rentAmount  (327, value)
+  /api/v1/admin/reports/rent-collection /data/rows/[]/securityDepositAmount  (131, value)
+  /api/v1/admin/reports/rent-collection /data/rows/[]/status  (55, value)
+  /api/v1/admin/reports/rent-collection /data/rows/[]/tenant  (372, value)
+  /api/v1/admin/reports/rent-collection /data/rows/[]/totalAmount  (364, value)
+  /api/v1/admin/reports/rent-collection /data/rows/[]/unitNumber  (362, value)
+  /api/v1/admin/reports/rent-collection /data/rows/[]/unpaidAmount  (67, value)
+  /api/v1/admin/reports/stock-valuation /data/items/[]/itemId  (21, value)

@@ -1,0 +1,63 @@
+lane hrm-branches, mode full, at 325a5297, 2026-12-02T17:18:07Z
+bash apps/api/scripts/m2/retake-hrm-branches.sh <outdir> (default steps)   (dbpath C:/dev/m2-p66b-hrm-branches-mongo, mongod 27461, harness 4861/4862)
+
+mongod listening on 27461, dbpath C:/dev/m2-p66b-hrm-branches-mongo
+mongod is PRIMARY of m2p66b
+lane databases: dropped and confirmed absent: m2_p66_hrm_branches_src, m2_p66_hrm_branches_mongo 
+source copied: 68 collection(s) landed
+m2_p66_hrm_branches_pg dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carried by this lane has a verdict (exit 0)
+load order: every resolved edge points at an earlier model (exit 0)
+load 1 applied and measured
+load 2 applied and measured
+load 1 and load 2 agree on every row count AND every in-PostgreSQL checksum
+legacy_id coverage equals the source document count for all 68 tables
+mongo side, http://127.0.0.1:4861/__harness/identity, read from its live connection before any request:
+{"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_p66_hrm_branches_mongo","endpoint":"127.0.0.1:27461","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+postgres side, http://127.0.0.1:4862/__harness/identity, read from its live connection before any request:
+{"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"m2_p66_hrm_branches_pg","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
+[harness:mongodb] live database identity: provider=mongodb database=m2_p66_hrm_branches_mongo 127.0.0.1:27461 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-hrm-branches
+[harness:mongodb] route table: 73 registrations, 30 of them GET
+[harness:postgresql] live database identity: provider=postgresql database=m2_p66_hrm_branches_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-hrm-branches
+[harness:postgresql] route table: 73 registrations, 30 of them GET
+harness clock on both sides: Date.now() and new Date() frozen at 2026-12-01T12:00:00.000Z by scripts/m2/freeze-clock.cjs (NODE_OPTIONS --require); harness only.
+comparator run 1 exit code: 1
+  GET /api/v1/admin/hrm/payrolls /data/[]/legacyId
+  GET /api/v1/admin/hrm/payrolls/:payrollId /data/legacyId
+  GET /api/v1/admin/hrm/payrolls/:payrollId /data/lines/[]/companyId
+  GET /api/v1/admin/hrm/payrolls/:payrollId /data/lines/[]/legacyId
+  GET /api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId /data/companyId
+  GET /api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId /data/legacyId
+  GET /api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId /data/payroll/legacyId
+  GET /api/v1/admin/hrm/payslips /data/[]/legacyId
+  GET /api/v1/admin/hrm/payslips /data/[]/payrollLine/companyId
+  GET /api/v1/admin/hrm/payslips /data/[]/payrollLine/legacyId
+  GET /api/v1/admin/hrm/payslips/:payslipId /data/legacyId
+  GET /api/v1/admin/hrm/payslips/:payslipId /data/payrollLine/companyId
+  GET /api/v1/admin/hrm/payslips/:payslipId /data/payrollLine/legacyId
+  GET /api/v1/admin/hrm/salary-structures /data/[]/allowances/[]/allowance/legacyId
+  GET /api/v1/admin/hrm/salary-structures /data/[]/allowances/[]/companyId
+  GET /api/v1/admin/hrm/salary-structures /data/[]/allowances/[]/legacyId
+  GET /api/v1/admin/hrm/salary-structures /data/[]/legacyId
+  GET /api/v1/admin/hrm/salary-structures/:structureId /data/allowances/[]/allowance/legacyId
+  GET /api/v1/admin/hrm/salary-structures/:structureId /data/allowances/[]/companyId
+  GET /api/v1/admin/hrm/salary-structures/:structureId /data/allowances/[]/legacyId
+  GET /api/v1/admin/hrm/salary-structures/:structureId /data/legacyId
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (24 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved, 43 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)
+comparator run 1: FAIL and exit 1 - the channels agree
+RETAKE-EXIT-CODE 1
+driver exited before stop; running its stop step
+stop-harness-port: 4861 -> asked the OS to end PID 15100 (and its children)
+stop-harness-port: 4861 is FREE (asked the port, not the exit code)
+stop-harness-port: 4862 -> asked the OS to end PID 16856 (and its children)
+stop-harness-port: 4862 is FREE (asked the port, not the exit code)
+the lane mongod on 27461 is stopped
+
+RETAKE-HRM-BRANCHES-PASS: stop
+dbpath C:/dev/m2-p66b-hrm-branches-mongo removed

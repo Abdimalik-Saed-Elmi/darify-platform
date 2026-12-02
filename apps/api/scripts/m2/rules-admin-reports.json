@@ -7,7 +7,7 @@
     "skipped": "any comparison that did not answer 200 on both sides"
   },
   "counts": {
-    "resolveId": 15,
+    "resolveId": 25,
     "arrayRules": 17,
     "arraysWithNoRule": 0
   },
@@ -231,6 +231,76 @@
       "route": "/api/v1/admin/reports/communication/sms-export",
       "pointer": "/(csv)/rows",
       "reason": "COMPARED IN ORDER. The export pages by cursor over `orderBy: [{ createdAt: 'asc' }, { id: 'asc' }]` (communication-report.service.ts:384): a total order on each side. Its tiebreak is `id`, a different value on the two sides, so two messages sharing a createdAt would be ordered by two unrelated ids. The fixture holds ONE SmsMessage, so the order is not exercised at all: this rule is proved over a single row."
+    },
+    {
+      "kind": "resolve-id",
+      "route": "/api/v1/admin/reports/building-performance",
+      "pointer": "/data/[]/buildingId",
+      "model": "Building",
+      "reason": "12 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Building row the MongoDB side names. (Ticket 66 follow-up: derived by derive-resolve-id-rules.mjs from findings/M2-port66-followup-1202/admin-reports/record/comparator-report-verdict.json.)"
+    },
+    {
+      "kind": "resolve-id",
+      "route": "/api/v1/admin/reports/expense-analysis",
+      "pointer": "/data/byBuilding/[]/buildingId",
+      "model": "Building",
+      "reason": "12 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Building row the MongoDB side names. (Ticket 66 follow-up: derived by derive-resolve-id-rules.mjs from findings/M2-port66-followup-1202/admin-reports/record/comparator-report-verdict.json.)"
+    },
+    {
+      "kind": "resolve-id",
+      "route": "/api/v1/admin/reports/expense-analysis",
+      "pointer": "/data/byCategory/[]/categoryId",
+      "model": "ExpenseCategory",
+      "reason": "23 id(s) on this route; every PostgreSQL value resolves through legacy_id to the ExpenseCategory row the MongoDB side names. (Ticket 66 follow-up: derived by derive-resolve-id-rules.mjs from findings/M2-port66-followup-1202/admin-reports/record/comparator-report-verdict.json.)"
+    },
+    {
+      "kind": "resolve-id",
+      "route": "/api/v1/admin/reports/expenses",
+      "pointer": "/data/byCategory/[]/categoryId",
+      "model": "ExpenseCategory",
+      "reason": "18 id(s) on this route; every PostgreSQL value resolves through legacy_id to the ExpenseCategory row the MongoDB side names. (Ticket 66 follow-up: derived by derive-resolve-id-rules.mjs from findings/M2-port66-followup-1202/admin-reports/record/comparator-report-verdict.json.)"
+    },
+    {
+      "kind": "resolve-id",
+      "route": "/api/v1/admin/reports/expenses",
+      "pointer": "/data/rows/[]/id",
+      "model": "Expense",
+      "reason": "60 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Expense row the MongoDB side names. (Ticket 66 follow-up: derived by derive-resolve-id-rules.mjs from findings/M2-port66-followup-1202/admin-reports/record/comparator-report-verdict.json.)"
+    },
+    {
+      "kind": "resolve-id",
+      "route": "/api/v1/admin/reports/maintenance-costs",
+      "pointer": "/data/byBuilding/[]/buildingId",
+      "model": "Building",
+      "reason": "2 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Building row the MongoDB side names. (Ticket 66 follow-up: derived by derive-resolve-id-rules.mjs from findings/M2-port66-followup-1202/admin-reports/record/comparator-report-verdict.json.)"
+    },
+    {
+      "kind": "resolve-id",
+      "route": "/api/v1/admin/reports/maintenance-costs",
+      "pointer": "/data/byCategory/[]/categoryId",
+      "model": "ExpenseCategory",
+      "reason": "2 id(s) on this route; every PostgreSQL value resolves through legacy_id to the ExpenseCategory row the MongoDB side names. (Ticket 66 follow-up: derived by derive-resolve-id-rules.mjs from findings/M2-port66-followup-1202/admin-reports/record/comparator-report-verdict.json.)"
+    },
+    {
+      "kind": "resolve-id",
+      "route": "/api/v1/admin/reports/maintenance-costs",
+      "pointer": "/data/rows/[]/id",
+      "model": "Expense",
+      "reason": "2 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Expense row the MongoDB side names. (Ticket 66 follow-up: derived by derive-resolve-id-rules.mjs from findings/M2-port66-followup-1202/admin-reports/record/comparator-report-verdict.json.)"
+    },
+    {
+      "kind": "resolve-id",
+      "route": "/api/v1/admin/reports/stock-valuation",
+      "pointer": "/data/items/[]/batches/[]/batchId",
+      "model": "StockBatch",
+      "reason": "32 id(s) on this route; every PostgreSQL value resolves through legacy_id to the StockBatch row the MongoDB side names. (Ticket 66 follow-up: derived by derive-resolve-id-rules.mjs from findings/M2-port66-followup-1202/admin-reports/record/comparator-report-verdict.json.)"
+    },
+    {
+      "kind": "resolve-id",
+      "route": "/api/v1/admin/reports/utility-profit",
+      "pointer": "/data/rows/[]/buildingId",
+      "model": "Building",
+      "reason": "63 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Building row the MongoDB side names. (Ticket 66 follow-up: derived by derive-resolve-id-rules.mjs from findings/M2-port66-followup-1202/admin-reports/record/comparator-report-verdict.json.)"
     }
   ]
 }

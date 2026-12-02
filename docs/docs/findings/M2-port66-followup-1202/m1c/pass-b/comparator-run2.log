@@ -1,0 +1,26 @@
+left  (MongoDB side):    http://127.0.0.1:4861  provider=mongodb database=m2_p66_m1c_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4862  provider=postgresql database=m2_p66_m1c_pg server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 18 registrations on each side, 6 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 Building=4 UnitType=4 Unit=48 (equal on both sides)
+
+lane: m1c, 66 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 6
+  read routes a request plan reached:              6
+  (reached by more than one plan, reported not hidden) /api/v1/admin/buildings (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/buildings/:buildingId (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/buildings/:buildingId/location (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/buildings/:buildingId/report (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/buildings/:buildingId/units (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/buildings/:buildingId/units/:unitId (48 plans)
+
+66 comparisons, 0 difference(s), reported by name and content:
+
+
+expected to differ: 0, from C:\dev\m2-p66b-wt\apps\api\scripts\ab-comparator\expected-differences.json
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: PASS (0 difference(s), every one declared by name AND content)
+exit code: 0  (the report's verdict field says PASS; the two channels agree by construction and the gate asserts it)

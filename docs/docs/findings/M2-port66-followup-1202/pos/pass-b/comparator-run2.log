@@ -1,0 +1,56 @@
+left  (MongoDB side):    http://127.0.0.1:4861  provider=mongodb database=m2_p66_pos_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4862  provider=postgresql database=m2_p66_pos_pg server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 50 registrations on each side, 22 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 Building=4 Unit=48 User=14 Account=4 AccountTransaction=173 PaymentMethod=3 Tenant=32 Lease=33 LeaseTenant=33 Supplier=5 StaffAssignment=3 UnitOfMeasure=10 SaleProductCategory=2 SaleProduct=4 StockBatch=12 PosSale=10 PosSaleLineItem=19 PosTenantPayment=2 StockAdjustment=2 StockBatchDraw=25 SaleProductStockReceipt=0 InventoryItem=3 InventoryUsage=4 (equal on both sides)
+
+lane: m2-pos, 142 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 22
+  read routes a request plan reached:              22
+  (reached by more than one plan, reported not hidden) /api/v1/admin/pos/catalog (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/pos/ledger (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/pos/ledger/:tenantId (11 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/pos/products (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/pos/products/:productId (5 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/pos/products/:productId/batches (5 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/pos/products/:productId/history (5 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/pos/products/categories (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/pos/sales (14 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/pos/sales/:saleId (11 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/pos/tenant-units/:tenantId (11 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/pos/catalog (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/pos/ledger (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/pos/ledger/:tenantId (11 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/pos/products (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/pos/products/:productId (5 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/pos/products/:productId/batches (5 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/pos/products/:productId/history (5 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/pos/products/categories (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/pos/sales (14 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/pos/sales/:saleId (11 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/pos/tenant-units/:tenantId (11 plans)
+
+142 comparisons, 4 difference(s), reported by name and content:
+
+  GET /api/v1/admin/pos/sales | admin: sales, sortBy=grandTotal asc | /data/sales/(order)
+      left  (MongoDB):    ["6afd598ef58987cef2a92cfc","6afd5948f58987cef2a92cdf","6afd598df58987cef2a92cf6","6afd598ef58987cef2a92d03","6afd5969f58987cef2a92ced","6afd5949f58987cef2a92ce2","6afd598df58987cef2a92cf9","6afd5969f58987cef2a92cef","6afd5969f58987cef2a92cea","6afd598ef58987cef2a92cff"]
+      right (PostgreSQL): ["6afd598ef58987cef2a92cfc","6afd598ef58987cef2a92d03","6afd598df58987cef2a92cf6","6afd5948f58987cef2a92cdf","6afd5969f58987cef2a92ced","6afd598df58987cef2a92cf9","6afd5949f58987cef2a92ce2","6afd5969f58987cef2a92cef","6afd5969f58987cef2a92cea","6afd598ef58987cef2a92cff"]
+  GET /api/v1/admin/pos/sales | admin: sales, sortBy=amountOwed asc | /data/sales/(order)
+      left  (MongoDB):    ["6afd5948f58987cef2a92cdf","6afd5969f58987cef2a92ced","6afd598df58987cef2a92cf9","6afd598ef58987cef2a92cfc","6afd598ef58987cef2a92cff","6afd5969f58987cef2a92cea","6afd598df58987cef2a92cf6","6afd598ef58987cef2a92d03","6afd5949f58987cef2a92ce2","6afd5969f58987cef2a92cef"]
+      right (PostgreSQL): ["6afd598df58987cef2a92cf9","6afd598ef58987cef2a92cfc","6afd5969f58987cef2a92ced","6afd598ef58987cef2a92cff","6afd5948f58987cef2a92cdf","6afd5969f58987cef2a92cea","6afd598ef58987cef2a92d03","6afd598df58987cef2a92cf6","6afd5949f58987cef2a92ce2","6afd5969f58987cef2a92cef"]
+  GET /api/v1/manager/pos/sales | manager hassan.manager@hamarhomes.test: sales, sortBy=grandTotal asc | /data/sales/(order)
+      left  (MongoDB):    ["6afd598ef58987cef2a92cfc","6afd5948f58987cef2a92cdf","6afd598df58987cef2a92cf6","6afd598ef58987cef2a92d03","6afd5969f58987cef2a92ced","6afd5949f58987cef2a92ce2","6afd598df58987cef2a92cf9","6afd5969f58987cef2a92cef","6afd5969f58987cef2a92cea","6afd598ef58987cef2a92cff"]
+      right (PostgreSQL): ["6afd598ef58987cef2a92cfc","6afd598ef58987cef2a92d03","6afd598df58987cef2a92cf6","6afd5948f58987cef2a92cdf","6afd5969f58987cef2a92ced","6afd598df58987cef2a92cf9","6afd5949f58987cef2a92ce2","6afd5969f58987cef2a92cef","6afd5969f58987cef2a92cea","6afd598ef58987cef2a92cff"]
+  GET /api/v1/manager/pos/sales | manager hassan.manager@hamarhomes.test: sales, sortBy=amountOwed asc | /data/sales/(order)
+      left  (MongoDB):    ["6afd5948f58987cef2a92cdf","6afd5969f58987cef2a92ced","6afd598df58987cef2a92cf9","6afd598ef58987cef2a92cfc","6afd598ef58987cef2a92cff","6afd5969f58987cef2a92cea","6afd598df58987cef2a92cf6","6afd598ef58987cef2a92d03","6afd5949f58987cef2a92ce2","6afd5969f58987cef2a92cef"]
+      right (PostgreSQL): ["6afd598df58987cef2a92cf9","6afd598ef58987cef2a92cfc","6afd5969f58987cef2a92ced","6afd598ef58987cef2a92cff","6afd5948f58987cef2a92cdf","6afd5969f58987cef2a92cea","6afd598ef58987cef2a92d03","6afd598df58987cef2a92cf6","6afd5949f58987cef2a92ce2","6afd5969f58987cef2a92cef"]
+
+expected to differ: 0, from C:\dev\m2-p66b-wt\apps\api\scripts\m2\expected-differences-pos.json
+  class as declared     GET /api/v1/admin/pos/sales /data/sales/(order): 2 member(s) - NARROWED TO MEMBERSHIP UNDER THE OWNER'S RULING, AND THE NARROWING IS RECORDED HERE: 'Stop comparing order on a list whose ORDER BY does not totally order it - if the old system's order was arbitrary, comparing it is comparing noise.' listPosSales orders by exactly one key (PosController.ts:406, orderBy: { [orderField]: orderDir }) with no id tiebreak. Two request plans per mount sort by a money Float: sortBy=grandTotal (13.5 three times and 16.5 twice among the 10 source sales) and sortBy=amountOwed (0 five times, 13.5 twice). Within a tie each database returns its own order, and the two differ. The MEMBERS of both lists are compared element for element and are identical; only the order inside the ties differs, and it is emitted once per plan at /data/sales/(order). The other twelve plans on this route sort by soldAt, which has 10 distinct values, and their order IS compared and is identical. SEPARATELY, AS THE BRIEF ASKS: this is a PAGED read (skip/take, default take 50) with no id tiebreak, so with a tie across a page boundary a row can appear on two pages or on none - on MongoDB today as much as on PostgreSQL. THE QUESTION FOR A REVIEWER: does listPosSales get an id tiebreak (orderBy: [{ [orderField]: orderDir }, { id: 'asc' }]) before the cutover, which would make this declaration stale and the paging deterministic?
+  class as declared     GET /api/v1/manager/pos/sales /data/sales/(order): 2 member(s) - NARROWED TO MEMBERSHIP UNDER THE OWNER'S RULING, AND THE NARROWING IS RECORDED HERE: 'Stop comparing order on a list whose ORDER BY does not totally order it - if the old system's order was arbitrary, comparing it is comparing noise.' listPosSales orders by exactly one key (PosController.ts:406, orderBy: { [orderField]: orderDir }) with no id tiebreak. Two request plans per mount sort by a money Float: sortBy=grandTotal (13.5 three times and 16.5 twice among the 10 source sales) and sortBy=amountOwed (0 five times, 13.5 twice). Within a tie each database returns its own order, and the two differ. The MEMBERS of both lists are compared element for element and are identical; only the order inside the ties differs, and it is emitted once per plan at /data/sales/(order). The other twelve plans on this route sort by soldAt, which has 10 distinct values, and their order IS compared and is identical. SEPARATELY, AS THE BRIEF ASKS: this is a PAGED read (skip/take, default take 50) with no id tiebreak, so with a tie across a page boundary a row can appear on two pages or on none - on MongoDB today as much as on PostgreSQL. THE QUESTION FOR A REVIEWER: does listPosSales get an id tiebreak (orderBy: [{ [orderField]: orderDir }, { id: 'asc' }]) before the cutover, which would make this declaration stale and the paging deterministic?
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: PASS (4 difference(s), every one declared by name AND content)
+exit code: 0  (the report's verdict field says PASS; the two channels agree by construction and the gate asserts it)

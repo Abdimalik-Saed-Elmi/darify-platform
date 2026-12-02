@@ -334,30 +334,6 @@ import branchUserRoutes from "@/routes/admin/branch/BranchUsers.Routes";
 import branchReportRoutes from "@/routes/admin/branch/BranchReport.Routes";
 import posRoutes from "@/routes/admin/pos/Pos.Routes";
 
-/**
- * TICKET 66: the application's own router, re-registered route by route IN ITS OWN ORDER with each
- * route's own handler stack, LESS the parked paths (each parked on its issue - see
- * ab-comparator/park-routes-port66.ts). A router with a non-route layer, or a parked path the router
- * does not hold, is a boot failure.
- */
-function routerParking(router: Router, parked: readonly string[], lane: string): Router {
-  type RouteLayer = { route?: { path: string; methods: Record<string, boolean>; stack: Array<{ handle: (...args: never[]) => unknown }> } };
-  const stack = (router as unknown as { stack: RouteLayer[] }).stack;
-  const out = Router();
-  const seen = new Set<string>();
-  for (const l of stack) {
-    if (!l.route) throw new Error(`${lane}: the router has a non-route layer; parking by copy would drop it`);
-    if (parked.includes(l.route.path)) {
-      seen.add(l.route.path);
-      continue;
-    }
-    for (const method of Object.keys(l.route.methods))
-      (out as unknown as Record<string, (p: string, ...h: unknown[]) => void>)[method](l.route.path, ...l.route.stack.map((h) => h.handle));
-  }
-  for (const p of parked) if (!seen.has(p)) throw new Error(`${lane}: parked path ${p} is not on the router`);
-  return out;
-}
-
 export const LANES = ["m1c", "m2-core-manager", "m2-settings", "m2-associations", "m2-associations-seed", "m2-inventory", "m2-leases", "m2-tenancy-people", "m2-utility-billing", "m2-owner-tenant-financials", "m2-global-platform", "m2-messaging-webhooks", "m2-maintenance-suppliers", "m2-auth-audit", "m2-accounting", "m2-core-admin", "m2-financial-admin", "m2-financial-manager", "m2-admin-reports", "m2-reports-manager", "m2-hrm-branches", "m2-pos"] as const;
 export type Lane = (typeof LANES)[number];
 
@@ -1048,8 +1024,8 @@ export function mountLane(app: Express, lane: string): void {
     const admin = Router();
     admin.use(requireWritableCompany);
     admin.use(authorize(UserRole.ADMIN));
-    // TICKET 66: GET /communication/sms-by-building PARKED on issue #32 (cause E); not mounted, not planned.
-    admin.use("/reports", routerParking(reportRoutes, ["/communication/sms-by-building"], lane)); // admin/index.ts:241
+    // TICKET 66 follow-up: GET /communication/sms-by-building is mounted again - OWNER-RULED #32 (a) (scripts/owner-ruled-differences.json); its 500-vs-200 is declared, needsReviewer.
+    admin.use("/reports", reportRoutes); // admin/index.ts:241
     app.use("/api/v1/admin", admin);
     return;
   }
@@ -1063,8 +1039,8 @@ export function mountLane(app: Express, lane: string): void {
     manager.use(requireWritableCompany);
     manager.use(checkRole([UserRole.MANAGER]));
     manager.use(requireManagerScope);
-    // TICKET 66: GET /communication/sms-by-building PARKED on issue #32 (cause E); not mounted, not planned.
-    manager.use("/reports", routerParking(reportRoutes, ["/communication/sms-by-building"], lane));
+    // TICKET 66 follow-up: GET /communication/sms-by-building is mounted again - OWNER-RULED #32 (a) (scripts/owner-ruled-differences.json); its 500-vs-200 is declared, needsReviewer.
+    manager.use("/reports", reportRoutes);
     app.use("/api/v1/manager", manager);
     return;
   }

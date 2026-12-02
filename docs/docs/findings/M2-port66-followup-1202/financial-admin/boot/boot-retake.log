@@ -1,0 +1,19 @@
+lane financial-admin, mode boot, at 6646bccb, 2026-12-02T16:30:52Z
+bash apps/api/scripts/m2/retake-financial-admin.sh <outdir> mongod replset dropdbs source pgdb ddl lane serve stop   (dbpath C:/dev/m2-p66b-financial-admin-mongo, mongod 27461, harness 4861/4862)
+
+mongod listening on 27461, dbpath C:/dev/m2-p66b-financial-admin-mongo
+mongod is PRIMARY of m2p66b
+lane databases: dropped and confirmed absent: m2_p66_financial_admin_src, m2_p66_financial_admin_mongo 
+source copied: 50 collection(s) landed
+m2_p66_financial_admin_pg dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carried by this lane has a verdict (exit 0)
+RETAKE-FINANCIAL-ADMIN-FAIL: the declared load order is not a load order (exit 1); see /c/dev/m2-p66b-wt/docs/docs/findings/M2-port66-followup-1202/financial-admin/boot/08-load-order.txt
+BOOT-EXIT-CODE 1
+driver exited before stop; running its stop step
+stop-harness-port: 4861 was already free
+stop-harness-port: 4862 was already free
+the lane mongod on 27461 is stopped
+
+RETAKE-FINANCIAL-ADMIN-PASS: stop
+dbpath C:/dev/m2-p66b-financial-admin-mongo removed

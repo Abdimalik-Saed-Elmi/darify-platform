@@ -1,46 +1,17 @@
 {
-  "note": "THE DECLARED DIFFERENCES OF M2 WORKER `m2-admin-reports`, BY CAUSE AND NOT BY CLASS. `run.ts --record` writes one class per (route, pointer) shape with `reason: \"TO BE WRITTEN BY HAND\"`; scripts/m2/declare-differences.mjs fills those reasons in from here and REFUSES to leave one unwritten or to keep one that matched nothing. Three causes account for every class. EVERY ONE OF THESE GOES TO A REVIEWER: a byte-identical read route needs no human verdict, and a DECLARED DIFFERENCE IS NOT A PASS - somebody decided the difference was acceptable, and that decision is a human verdict again.",
+  "note": "THE DECLARED DIFFERENCES OF M2 WORKER `m2-admin-reports`, BY CAUSE AND NOT BY CLASS. `run.ts --record` writes one class per (route, pointer) shape with `reason: \"TO BE WRITTEN BY HAND\"`; scripts/m2/declare-differences.mjs fills those reasons in from here and REFUSES to leave one unwritten or to keep one that matched nothing. Three causes account for every class. EVERY ONE OF THESE GOES TO A REVIEWER: a byte-identical read route needs no human verdict, and a DECLARED DIFFERENCE IS NOT A PASS - somebody decided the difference was acceptable, and that decision is a human verdict again. RETIRED 2 Dec 2026 (ticket 66 follow-up): 43 classes deleted on the from-nothing retake's own classesStale naming (docs/docs/findings/M2-port66-followup-1202/admin-reports/record/comparator-report-verdict.json, retire-stale-classes.mjs), and with them the 2 cause(s) that now match no remaining class: the-mongodb-only-isSet-filter-makes-the-postgresql-side-500; a-column-the-translated-schema-renamed-makes-the-postgresql-side-500.",
   "declarationNote": "THE A/B COMPARATOR'S DECLARED DIFFERENCES - M2 lane m2-admin-reports, 26 November 2026: the 23 read routes of admin/reports. Every class carries a reason written by hand, one per CAUSE (scripts/m2/difference-reasons-admin-reports.json), and is pinned by membersSha (the sha256 of its members' sorted key|contentSha lines): a class that gains a member, loses one, or whose content changes anywhere fails the run and the report names both hashes. EVERY CLASS HERE NEEDS A REVIEWER. A declared difference is not a PASS - somebody decided the difference was acceptable, and that is a human verdict. TEN of the 23 routes are declared here and on NINE of them the PostgreSQL side answers 500, so their bodies - where most of this group's money is - were NOT COMPARED AT ALL: a PASS from this file says the 500 is still the same 500, and nothing about what those routes would answer. RECORDED AGAINST: MongoDB 8.2.5 database m2_reports_admin_mongo (replica set m2ra, port 27221) and PostgreSQL 16.16 database m2_reports_admin_pg, both loaded by scripts/m2/migrate-core-manager.mjs --set=model-set-admin-reports.json from 69 collections of sukaan_b23_test (3,784 rows); branch m2-reports-admin from main 3a710496. Every request carries an explicit date range, so nothing in a declared body moves with the calendar.",
   "rules": [
     {
-      "name": "the-mongodb-only-isSet-filter-makes-the-postgresql-side-500",
-      "route": "/api/v1/admin/reports/{dashboard-financials,rent-collection,monthly-income,expenses,expense-analysis,maintenance-costs,building-performance,stock-valuation}",
-      "routes": [
-        "/api/v1/admin/reports/dashboard-financials",
-        "/api/v1/admin/reports/rent-collection",
-        "/api/v1/admin/reports/monthly-income",
-        "/api/v1/admin/reports/expenses",
-        "/api/v1/admin/reports/expense-analysis",
-        "/api/v1/admin/reports/maintenance-costs",
-        "/api/v1/admin/reports/building-performance",
-        "/api/v1/admin/reports/stock-valuation"
-      ],
-      "pointers": ["/(http status)", "/data", "/message", "/meta", "/success"],
-      "needsReviewer": true,
-      "callSites": {
-        "$comment": "Where each route's request died on the PostgreSQL side, read out of that side's own server log on pass 1 (not inferred): the FIRST query that carried the filter. A failure that throws early proves nothing about what is behind it - a route may hold more than one such site, and anything else wrong with it is hidden behind this one.",
-        "dashboard-financials": "prisma.expense.aggregate at services/report/dashboard-financials.service.ts:137 (7 requests); prisma.financialPayment.findMany at services/report/collected-income.service.ts:150 (the 1 request with no period)",
-        "rent-collection": "prisma.financialPayment.findMany at services/report/rent-collection-report.service.ts:143 (13 requests)",
-        "monthly-income": "prisma.financialPayment.findMany at services/report/monthly-income.service.ts:31 (8 requests)",
-        "expenses": "prisma.expense.findMany at services/report/expenses-report.service.ts:27 (12 requests)",
-        "expense-analysis": "prisma.expense.findMany at services/report/expense-analysis.service.ts:36 (8 requests)",
-        "maintenance-costs": "prisma.expense.findMany at services/report/maintenance-costs.service.ts:40 (6 requests)",
-        "building-performance": "prisma.expense.aggregate at services/report/building-performance.service.ts:49 (6 requests)",
-        "stock-valuation": "db.inventoryItem.findMany at services/stock/stock.service.ts:164 (3 requests) and db.saleProduct.findMany at :165 (1 request) - inside unopenedStockItemIds, which is the guard of a WRITE this GET performs (openLegacyStockItems, services/report/stock-valuation.service.ts:41)"
-      },
-      "reason": "THE PORT ANSWERS 500 ON THIS ROUTE, AND IT IS THIS LANE'S LARGEST FINDING: 8 of the 23 routes, and they are the money reports. MongoDB answers 200 with the report; PostgreSQL answers 500 `Internal server error`, and its server log says `PrismaClientValidationError: Unknown argument isSet`. `isSet` is a MONGODB-ONLY Prisma filter: utils/mongo-filters.ts emits it from notTrue / nullOrUnset / notCancelled because on MongoDB `field: null` does not match a document where the field was never written, and the reports use it to exclude cancelled payments and expenses. The PostgreSQL client has no such argument and refuses the whole query before it reaches the database. DECLARED, NOT FIXED: it is a change on the money path and needs a reviewer who did not write it. WHAT THIS DECLARATION DOES NOT SAY: the body of the report was NOT COMPARED on this route - the comparison stops at the status - so nothing here says the figures would agree once the query runs. THE QUESTION FOR THE REVIEWER: (1) how is `isSet` translated - on PostgreSQL every column exists on every row, so `{ field: { isSet: false } }` has no meaning and `OR: [{ field: null }, { field: { isSet: false } }]` should reduce to `field: null`, but that is only right if the import writes NULL (and not false, 0 or an empty string) for a field MongoDB never wrote; has that been checked for isCancelled, cancelledAt and stockOpenedAt? (2) Once translated, this route has to be compared AGAIN from scratch: its money has not been looked at."
-    },
-    {
-      "name": "a-column-the-translated-schema-renamed-makes-the-postgresql-side-500",
-      "route": "/api/v1/admin/reports/utility-profit",
-      "pointers": ["/(http status)", "/data", "/message", "/success"],
-      "needsReviewer": true,
-      "reason": "THE PORT ANSWERS 500 ON THIS ROUTE for a second, different reason. MongoDB answers 200; PostgreSQL answers 500, and its server log says `Unknown argument parentCompanyId. Did you mean parentCompany?` at prisma.utilityCompany.findMany, services/report/utility-profit.service.ts:24 (all 8 requests that pass validation). schema.postgres.prisma renamed UtilityCompany.parentCompanyId to companyId; the data migration had to be told (model-set fieldRenames) and the application was never told. The financial-manager lane found the same rename behind /utility-charges/report and counted 208 occurrences of the name across 30 non-test files. DECLARED, NOT FIXED. The report's body - what utilities were bought for, what tenants were billed and the profit - was NOT COMPARED. THE QUESTION FOR THE REVIEWER: is the rename to stay (then every `parentCompanyId` in the application is a change to make and to review, on UtilityCompany, UtilityCustomer and UtilityBill alike), or is the translated schema to keep the old name (then the rename is undone in the schema and nothing in the application moves)? Either way this route is compared again from scratch afterwards."
-    },
-    {
       "name": "the-old-system-crashes-where-the-port-answers",
       "route": "/api/v1/admin/reports/communication/sms-by-building",
-      "pointers": ["/(http status)", "/data", "/message", "/meta", "/success"],
+      "pointers": [
+        "/(http status)",
+        "/data",
+        "/message",
+        "/meta",
+        "/success"
+      ],
       "needsReviewer": true,
       "reason": "THE REVERSE OF EVERY OTHER DIFFERENCE IN THIS LANE: THE OLD SYSTEM ANSWERS 500 AND THE PORT ANSWERS 200. On the company-wide request (no buildingId) the MongoDB side's Prisma QUERY ENGINE PANICS - `PrismaClientRustPanicError ... thread 'tokio-runtime-worker' panicked at query-engine/connectors/mongodb-query-connector/src/root_queries/aggregate.rs:96:95: called Option::unwrap() on a None value` - inside `prisma.smsMessage.groupBy({ by: ['buildingId'] })` at services/communication/communication-report.service.ts:175. The fixture's one SmsMessage has NO buildingId field at all (never written, not null), so the group key is absent and the MongoDB connector unwraps nothing. It reproduced on every one of this lane's passes. PostgreSQL has the column on every row, groups the message under NULL, and answers 200 with one row: `Unassigned / company-wide, total 1`. The four per-building requests filter that message out and answer 200 with an empty list on both sides. THIS IS A DEFECT IN THE OLD SYSTEM, not in the port: SMS-by-building has answered 500 in production for any range holding a message sent without a building, which is every company-wide notification. THE QUESTION FOR THE REVIEWER: is the PostgreSQL answer the one the report was meant to give - is `Unassigned / company-wide` with the message counted the intended reading of a message with no building? The handler's own label for a null group says yes; nobody has ever seen it rendered from the old system."
     }

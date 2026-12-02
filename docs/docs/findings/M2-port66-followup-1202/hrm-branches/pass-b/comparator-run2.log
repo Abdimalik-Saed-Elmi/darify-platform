@@ -1,0 +1,44 @@
+left  (MongoDB side):    http://127.0.0.1:4861  provider=mongodb database=m2_p66_hrm_branches_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4862  provider=postgresql database=m2_p66_hrm_branches_pg server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 73 registrations on each side, 28 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 Building=4 Unit=48 UnitType=4 User=14 Account=4 Tenant=32 Lease=33 MaintenanceRequest=4 StaffAssignment=3 Facility=0 Document=3 Designation=0 Allowance=1 Deduction=0 Employee=5 SalaryStructure=5 SalaryStructureAllowance=3 SalaryStructureDeduction=0 Payroll=3 PayrollLine=15 SalaryAdvance=1 Payslip=15 (equal on both sides)
+
+lane: m2-hrm-branches, 166 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 28
+  read routes a request plan reached:              28
+  (reached by more than one plan, reported not hidden) /api/v1/admin/branches (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/branches/:branchId (5 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/branches/:branchId/maintenance-requests (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/branches/:branchId/report (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/branches/:branchId/reports (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/branches/:branchId/reports/summary (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/branches/:branchId/units (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/branches/:branchId/units/:unitId (48 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/branches/:branchId/users (5 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/branches/:branchId/users/:userId (7 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/hrm/advances/:advanceId (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/hrm/allowances (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/hrm/allowances/:allowanceId (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/hrm/deductions (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/hrm/designations (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/hrm/payrolls/:payrollId (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId (16 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/hrm/payslips (9 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/hrm/payslips/:payslipId (16 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/hrm/salary-structures (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/hrm/salary-structures/:structureId (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/hrm/staff (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/hrm/staff/:employeeId (6 plans)
+
+166 comparisons, 0 difference(s), reported by name and content:
+
+
+expected to differ: 0, from C:\dev\m2-p66b-wt\apps\api\scripts\m2\expected-differences-hrm-branches.json
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: PASS (0 difference(s), every one declared by name AND content)
+exit code: 0  (the report's verdict field says PASS; the two channels agree by construction and the gate asserts it)

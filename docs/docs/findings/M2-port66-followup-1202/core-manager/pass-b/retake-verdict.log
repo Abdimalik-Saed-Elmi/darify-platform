@@ -1,0 +1,15 @@
+lane core-manager, mode full, at 57e8fac0, 2026-12-02T17:52:47Z
+bash apps/api/scripts/m2/retake-core-manager.sh <outdir> (default steps)   (dbpath C:/dev/m2-p66b-core-manager-mongo, mongod 27461, harness 4861/4862)
+
+mongod listening on 27461, dbpath C:/dev/m2-p66b-core-manager-mongo
+mongod is PRIMARY of m2p66b
+m2_p66b_core_manager_pg dropped, created from empty, baseline applied
+raw DDL applied
+M2-CORE-MANAGER-FAIL: migration run 1 failed (exit 1); see C:\dev\m2-p66b-wt\docs\docs\findings\M2-port66-followup-1202\core-manager\pass-b\migrate/03-run1.log
+RETAKE-CORE-MANAGER-FAIL: run-core-manager.sh exit 1
+RETAKE-EXIT-CODE 1
+driver exited before stop; running its stop step
+the lane mongod on 27461 is stopped
+
+RETAKE-CORE-MANAGER-PASS: stop
+dbpath C:/dev/m2-p66b-core-manager-mongo removed

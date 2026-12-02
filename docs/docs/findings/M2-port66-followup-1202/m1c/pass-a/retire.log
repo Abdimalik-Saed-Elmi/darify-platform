@@ -1,0 +1,16 @@
+retired 13 class(es) named stale by ../../docs/docs/findings/M2-port66-followup-1202/m1c/pass-a/comparator-report-run1.json (verdict FAIL, lane m1c, takenAt 2026-12-02T16:26:38.314Z):
+  GET /api/v1/admin/buildings /data/[]/legacyId
+  GET /api/v1/admin/buildings/:buildingId /data/legacyId
+  GET /api/v1/admin/buildings/:buildingId/location /(http status)
+  GET /api/v1/admin/buildings/:buildingId/location /code
+  GET /api/v1/admin/buildings/:buildingId/location /data
+  GET /api/v1/admin/buildings/:buildingId/location /error
+  GET /api/v1/admin/buildings/:buildingId/location /success
+  GET /api/v1/admin/buildings/:buildingId/report /(http status)
+  GET /api/v1/admin/buildings/:buildingId/report /data
+  GET /api/v1/admin/buildings/:buildingId/report /error
+  GET /api/v1/admin/buildings/:buildingId/report /success
+  GET /api/v1/admin/buildings/:buildingId/units /data/[]/legacyId
+  GET /api/v1/admin/buildings/:buildingId/units/:unitId /data/legacyId
+0 class(es) remain declared
+retire exit 0

@@ -126,13 +126,21 @@ const R_UNIT = "/api/v1/admin/buildings/:buildingId/units/:unitId";
  * Both DO differ between the two sides, and both differences are declared in
  * expected-differences.json as differences — which is the honest place for them. Normalising a
  * route's whole answer away would be the dishonest one.
+ *
+ * Ticket 66 follow-up (2 Dec 2026), measured on main's code. Both routes now answer on both sides.
+ * The from-nothing m1c retake's report (findings/M2-port66-followup-1202/m1c/pass-a) named their
+ * declared classes stale: location answers identically and keeps no rule. .../report now answers
+ * with two ids (/data/branch/id, /data/building/id). Those take the two resolve-id rules below,
+ * derived by derive-resolve-id-rules.mjs from that report, so .../report has left this list.
  */
 export const ROUTES_WITH_NO_NORMALISATION = [
   "/api/v1/admin/buildings/:buildingId/location",
-  "/api/v1/admin/buildings/:buildingId/report",
 ];
 
 export const NORMALISATION_RULES: NormalisationRule[] = [
+  // ---- GET /api/v1/admin/buildings/:buildingId/report (ticket 66 follow-up; derived, not hand-written) --
+  { kind: "resolve-id", route: "/api/v1/admin/buildings/:buildingId/report", pointer: "/data/branch/id", model: "Building", reason: "4 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Building row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/buildings/:buildingId/report", pointer: "/data/building/id", model: "Building", reason: "4 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Building row the MongoDB side names." },
   // ---- GET /api/v1/admin/buildings ------------------------------------------------------------
   {
     kind: "resolve-id",

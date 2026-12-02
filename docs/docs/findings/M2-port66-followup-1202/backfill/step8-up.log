@@ -1,0 +1,8 @@
+step 8 Management Mandate: {"live":48,"deleted":0} Units; 109 Unit Events before
+partial unique index one_active_mandate_per_unit: CREATED
+created 2 Mandates (changed 0); Mandates {"live":54,"deleted":2}, open {"live":48,"deleted":0}, closed {"live":6,"deleted":2}
+origin {"RECORDED":{"live":52,"deleted":2},"BACKFILL":{"live":0,"deleted":0},"BACKFILL_ASSUMED":{"live":2,"deleted":0}}
+feesAreAssumed {"true":{"live":0,"deleted":0},"false":{"live":54,"deleted":2}}; periodApportionment {"WHOLE_PERIOD":56}
+fee rows {"total":{"live":40,"deleted":1},"withMandate":{"live":40,"deleted":1},"onOpenMandate":{"live":40,"deleted":1},"attached":0,"moved":0}; closed Mandates given frozen terms 0
+Unit Events 109 -> 109; Unit History mismatches before/after 0/0; notes 0
+every live Unit has one open Mandate, every fee row hangs under a Mandate, the Unit History is unchanged
