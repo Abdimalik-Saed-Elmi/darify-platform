@@ -1,0 +1,43 @@
+lane m1c, mode full, at 4422fbbf, 2026-12-02T16:28:31Z
+bash apps/api/scripts/m2/retake-m1c.sh <outdir> (default steps)   (dbpath C:/dev/m2-p66b-m1c-mongo, mongod 27461, harness 4861/4862)
+
+mongod listening on 27461, dbpath C:/dev/m2-p66b-m1c-mongo
+mongod is PRIMARY of m2p66b
+lane databases: dropped and confirmed absent: m2_p66_m1c_src, m2_p66_m1c_mongo 
+source copied: 4 collection(s) landed
+m2_p66_m1c_pg dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carried by this lane has a verdict
+M1c's own loader applied once and measured (measure-run2.txt is a copy, so the drift step compares against it)
+mongo side, http://127.0.0.1:4861/__harness/identity, read from its live connection before any request:
+{"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_p66_m1c_mongo","endpoint":"127.0.0.1:27461","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+postgres side, http://127.0.0.1:4862/__harness/identity, read from its live connection before any request:
+{"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"m2_p66_m1c_pg","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
+[harness:mongodb] live database identity: provider=mongodb database=m2_p66_m1c_mongo 127.0.0.1:27461 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m1c
+[harness:mongodb] route table: 18 registrations, 8 of them GET
+[harness:postgresql] live database identity: provider=postgresql database=m2_p66_m1c_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m1c
+[harness:postgresql] route table: 18 registrations, 8 of them GET
+harness clock on both sides: Date.now() and new Date() frozen at 2026-12-01T12:00:00.000Z by scripts/m2/freeze-clock.cjs (NODE_OPTIONS --require); harness only.
+comparator run 1 exit code: 0
+comparator run 1: report verdict PASS and exit code 0 - the two channels agree
+comparator run 2 exit code: 0
+comparator run 2: report verdict PASS and exit code 0 - the two channels agree
+stable: both runs verdict=PASS, 66 comparisons each, 0 difference(s) identical by key and content sha, every request's URLs and statuses identical
+PostgreSQL: cmp measure-run2.txt measure-after-comparator.txt -> exit 0
+same  Company source-copy=1 mongo-side=1 sha256=e65b372b027970f3a11abcc040eddf13290735d73ced20972783dbba753eee76
+same  Building source-copy=4 mongo-side=4 sha256=173512043a4aad88e7feba80a01c1fbdd43bddb3d02e91084f1d8f34a982b776
+same  UnitType source-copy=4 mongo-side=4 sha256=611f68fe0da6b599c93219ddb200af33aee7e4febda40698716b9255e9fa73f2
+same  Unit source-copy=48 mongo-side=48 sha256=fe606961b1bd695cd13b6ae0b508e88fffcbff3895e04a4296d910c723fbdd21
+MongoDB collections moved by the comparator's reads: 0 of 4
+drift: neither database was changed by the comparator's reads
+stop-harness-port: 4861 -> asked the OS to end PID 12824 (and its children)
+stop-harness-port: 4861 is FREE (asked the port, not the exit code)
+stop-harness-port: 4862 -> asked the OS to end PID 4760 (and its children)
+stop-harness-port: 4862 is FREE (asked the port, not the exit code)
+the lane mongod on 27461 is stopped
+
+RETAKE-M1C-PASS: mongod replset dropdbs source pgdb ddl lane serve compare compare2 drift stop
+RETAKE-EXIT-CODE 0
+dbpath C:/dev/m2-p66b-m1c-mongo removed

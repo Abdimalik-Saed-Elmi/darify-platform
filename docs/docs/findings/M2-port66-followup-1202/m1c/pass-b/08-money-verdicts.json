@@ -1,0 +1,14 @@
+# verdicts read: 195 from C:\dev\m2-p66b-wt\docs\scripts\money-verdicts\verdicts.json
+# Float fields this lane carries: 10 across 4 model(s)
+UnitType.unitSizeSm|QUANTITY|scale=1 (carried unscaled: ticket 34 has not run, the column is still Float)
+UnitType.serviceChargeRate|MONEY|scale=1 (carried unscaled: ticket 34 has not run, the column is still Float)
+Unit.sizeSqm|QUANTITY|scale=1 (carried unscaled: ticket 34 has not run, the column is still Float)
+Unit.sizeSqft|QUANTITY|scale=1 (carried unscaled: ticket 34 has not run, the column is still Float)
+Unit.monthlyRent|MONEY|scale=1 (carried unscaled: ticket 34 has not run, the column is still Float)
+Unit.dailyRent|MONEY|scale=1 (carried unscaled: ticket 34 has not run, the column is still Float)
+Unit.weeklyRent|MONEY|scale=1 (carried unscaled: ticket 34 has not run, the column is still Float)
+Unit.biAnnualRent|MONEY|scale=1 (carried unscaled: ticket 34 has not run, the column is still Float)
+Unit.annualRent|MONEY|scale=1 (carried unscaled: ticket 34 has not run, the column is still Float)
+Unit.serviceChargeOverride|MONEY|scale=1 (carried unscaled: ticket 34 has not run, the column is still Float)
+
+# every Float carried by this lane has a verdict, and none is transformed (scale 1).
