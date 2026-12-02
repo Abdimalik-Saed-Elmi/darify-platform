@@ -1,5 +1,9 @@
 # M2 `m2-core-manager` - declaration hygiene, 26 Nov 2026
 
+**Reports in git (ruling J):** the comparator reports behind this claim are committed beside this
+README - `m2-core-manager-hygiene-run1-comparator-report.json`, `m2-core-manager-hygiene-run2-comparator-report.json`,
+and the control `before-the-fix-old-declarations-FAIL-comparator-report.json`.
+
 **27 of 27 read routes compared, 0 UNREACHED, verdict PASS twice (exit 0 and the report's `verdict`
 field agreeing). PASS means every difference is declared by name and content. 23 of the 27 are
 DECLARED and go to a reviewer.**

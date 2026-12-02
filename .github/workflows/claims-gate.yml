@@ -1,0 +1,44 @@
+name: Claims gate
+
+# Ticket 67. `check-route-claims-have-reports.mjs` (ruling J) was red on main for days and nobody
+# saw it, because nothing ran it. It gets its OWN workflow, not a step in ci.yml, for one reason:
+# ci.yml path-ignores `docs/docs/**` and `**/*.md`, which are exactly the files this gate judges.
+# A docs-only push - the very change class that creates an offender - would never trigger it there.
+#
+# The gate reads from the git ref, needs no database, no pnpm install, no services: checkout + node.
+# Exit 0 = every route-count claim names a committed report. Exit 1 = an offender. Exit 2 = the
+# gate could not run, which is a failure here too - a gate that cannot answer says so and fails.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  route-claims:
+    name: Route-count claims name committed reports (ruling J)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: prove-route-claims-gate (plants both directions, incl. doc-relative resolution)
+        run: node scripts/prove-route-claims-gate.mjs
+
+      - name: check-route-claims-have-reports
+        run: node scripts/check-route-claims-have-reports.mjs --json claims-gate-report.json
+
+      - name: Upload the gate's JSON report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: claims-gate-report
+          path: claims-gate-report.json

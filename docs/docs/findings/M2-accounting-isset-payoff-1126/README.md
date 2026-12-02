@@ -1,5 +1,9 @@
 # M2 `m2-accounting` - the payoff of the `isSet` translation, 26 Nov 2026
 
+**Reports in git (ruling J):** the comparator reports behind this claim are committed beside this
+README - `m2-accounting-isset-run1-comparator-report.json`, `m2-accounting-isset-run2-comparator-report.json`,
+and the first-contact control `first-contact-before-any-new-rule-or-declaration-FAIL-comparator-report.json`.
+
 `m2-isset-translation` (`0d33822a`) merged into `m2-accounting-hygiene-1126`; the 60 stale `isSet`
 classes (15 routes x 4 pointers) removed; PostgreSQL rebuilt from empty, migrated twice (run 1 = run 2,
 `measure-run2.txt` sorted is byte-identical to the hygiene lane's).

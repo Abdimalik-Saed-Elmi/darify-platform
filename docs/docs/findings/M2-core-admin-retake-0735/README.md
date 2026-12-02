@@ -79,6 +79,6 @@ this and it is harsher than we are."
 bash apps/api/scripts/m2/retake-core-admin.sh <outdir>
 ```
 
-The report committed here has sha256
+The report committed here is `m2-core-admin-comparator-report.json`, beside this README. Its blob has sha256
 `fbf454842aa15b8df7069c1722200bb0a8db96ed4c07ed927184c357afc0d527`, and this directory's
 `.gitattributes` carries `* -text` so that stays the sha256 of the blob git holds.

@@ -32,6 +32,7 @@
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import path from "node:path";
 
 const argv = process.argv.slice(2);
 const arg = (n, d = null) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : d; };
@@ -45,7 +46,18 @@ function emit(code, why, detail = {}) {
   process.stdout.write(JSON.stringify(report, null, 2) + "\n");
   process.exit(code);
 }
-const git = (...a) => execFileSync("git", a, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+/*
+ * EVERY git CALL RUNS FROM THE REPOSITORY TOPLEVEL, resolved once. Ticket 67's proof discipline
+ * ("a pure judge proves only where it is pure"): run from a subdirectory, `git ls-tree` with no
+ * pathspec lists only that subdirectory's tree, and the gate would judge a fraction of the
+ * documents while answering with full confidence. stderr is piped, not inherited, so a probe for
+ * a path that is not in the ref ("fatal: path ... does not exist") is an answer, not noise.
+ */
+let TOPLEVEL = ".";
+try {
+  TOPLEVEL = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+} catch { /* not a repo here: the ls-tree below fails and the gate exits 2, never a silent pass */ }
+const git = (...a) => execFileSync("git", a, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, cwd: TOPLEVEL, stdio: ["ignore", "pipe", "pipe"] });
 
 let docs;
 try {
@@ -87,9 +99,26 @@ const CLAIM = new RegExp(
   ].join("|"),
   "gi",
 );
-const REPORT_PATH = /\b((?:[\w.\-]+\/)+[\w.\-]*(?:comparator-report|comparator_report)[\w.\-]*\.json)\b/g;
+/*
+ * A REPORT CITATION IS READ THE WAY THE DOCUMENT'S AUTHOR WROTE IT (ticket 67). Lane READMEs cite
+ * their reports relative to THEMSELVES - "comparator-report-run1.json", "plant/comparator-report-
+ * planted.json", "retake/comparator-report-run1.json" - because the report sits next to the README.
+ * The first version of this regex demanded a dir/ prefix (so a bare filename was invisible) and the
+ * existence probe resolved every path from the repo root (so "plant/..." was looked up at
+ * <root>/plant/...). Both misreads called a backed claim unbacked; 19 documents on main were
+ * offenders for citing their own committed evidence. So: the dir prefix is optional, and a cited
+ * path is resolved against the citing document's own directory FIRST, the repo root second.
+ */
+const REPORT_PATH = /\b((?:[\w.\-]+\/)*[\w.\-]*(?:comparator-report|comparator_report)[\w.\-]*\.json)\b/g;
 
 const inRef = (p) => { try { git("cat-file", "-e", `${REF}:${p}`); return true; } catch { return false; } };
+const resolveCited = (doc, cited) => {
+  const docDir = path.posix.dirname(doc);
+  const docRelative = path.posix.normalize(docDir === "." ? cited : `${docDir}/${cited}`);
+  if (!docRelative.startsWith("..") && inRef(docRelative)) return docRelative;
+  if (inRef(cited)) return cited;
+  return null;
+};
 
 const offenders = [];
 let claimsFound = 0, claimsBacked = 0;
@@ -107,7 +136,7 @@ for (const doc of docs) {
   claimsFound += real.length;
 
   const named = [...new Set([...text.matchAll(REPORT_PATH)].map((m) => m[1]))];
-  const present = named.filter(inRef);
+  const present = [...new Set(named.map((p) => resolveCited(doc, p)).filter(Boolean))];
   const withdrawn = /NOT A CLAIM|not a claim under J|REPORTS? (ARE )?NOT IN GIT|claim withdrawn/i.test(text);
 
   if (present.length) { claimsBacked += real.length; continue; }

@@ -1,5 +1,9 @@
 # M2 `m2-core-manager` - the payoff of the `isSet` translation, 26 Nov 2026
 
+**Reports in git (ruling J):** the comparator reports behind this claim are committed beside this
+README - `m2-core-manager-isset-run1-comparator-report.json`, `m2-core-manager-isset-run2-comparator-report.json`,
+and the first-contact control `first-contact-old-declarations-FAIL-comparator-report.json`.
+
 `m2-isset-translation` (`0d33822a`) merged; PostgreSQL rebuilt from empty, migrated twice by the lane's own
 `run-core-manager.sh` (exit 0, run 1 = run 2, `measure-run2.txt` sorted byte-identical to the hygiene lane's).
 Each judged run has its own database, cloned by `CREATE DATABASE ... TEMPLATE` from the one built from empty.

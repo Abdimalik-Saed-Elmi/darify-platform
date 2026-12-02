@@ -1,5 +1,9 @@
 # M2 `m2-financial-admin` - the payoff of the `isSet` translation, 26 Nov 2026
 
+**Reports in git (ruling J):** the comparator reports behind this claim are committed beside this
+README - `m2-financial-admin-isset-run1-comparator-report.json`, `m2-financial-admin-isset-run2-comparator-report.json`,
+and the first-contact control `first-contact-before-any-new-declaration-FAIL-comparator-report.json`.
+
 `m2-isset-translation` (`0d33822a`) merged; the 12 stale `isSet` classes (3 routes x 4 pointers) removed;
 PostgreSQL rebuilt from empty by the lane's own `retake-lane.sh` (`pgdb ddl migrate`: load 1 = load 2, legacy_id
 coverage PASS, `10-measure2.txt` sorted byte-identical to the hygiene lane's). Each judged run has its own

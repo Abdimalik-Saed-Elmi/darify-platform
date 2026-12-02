@@ -1,5 +1,9 @@
 # M2 `m2-financial-admin` - declaration hygiene, 26 Nov 2026
 
+**Reports in git (ruling J):** the comparator reports behind this claim are committed beside this
+README - `m2-financial-admin-hygiene-run1-comparator-report.json`, `m2-financial-admin-hygiene-run2-comparator-report.json`,
+and the control `before-the-fix-old-declarations-FAIL-comparator-report.json`.
+
 **28 of 28 read routes compared, 0 UNREACHED, verdict PASS twice (exit 0 and the report's `verdict`
 field agreeing), `money.comparedExactly` true, `epsilonUsed` false. PASS means every difference is
 declared by name and content. 16 of the 28 are DECLARED and go to a reviewer, and one of those is

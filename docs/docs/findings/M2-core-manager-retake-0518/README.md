@@ -1,5 +1,8 @@
 # M2 `m2-core-manager` re-taken on its own committed commit — 26 Nov 2026, 05:18 cycle
 
+**Reports in git (ruling J):** the comparator reports of this retake are committed beside this
+README - `m2-core-manager-retake-run1-comparator-report.json` and `m2-core-manager-retake-run2-comparator-report.json`.
+
 **What was re-taken.** The `m2-core-manager` lane's claim, whose report was one of the four lost to
 an untracked `.m2out`. Its commit `1f2dd4de` says *"27 of 27 read routes compared, PASS, 0
 unreached"* and nothing in git backed it. This is the same route the 04:18 cycle proved for
