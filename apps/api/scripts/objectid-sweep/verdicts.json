@@ -75,9 +75,15 @@
     },
     {
       "file": "apps/api/src/utils/record-id.test.ts",
-      "match": "{24}",
+      "match": "expect(RECORD_ID_PATTERN.source).toBe(\"^[0-9a-f]{24}$\");",
       "class": "pin-test",
-      "reason": "The pin test: the one place that must spell every site's MongoDB regex, so it can assert each is unchanged byte for byte."
+      "reason": "The pin of RECORD_ID_PATTERN's MongoDB arm, source byte for byte. (Each migrated site's pin is in pins.json, which is JSON and outside the sweep's code scope.)"
+    },
+    {
+      "file": "apps/api/src/utils/record-id.test.ts",
+      "match": "const notObjectIds = [/.*/, /^.*$/,",
+      "class": "pin-test-negative-plants",
+      "reason": "The patterns recordIdPattern must REFUSE (accepts-anything, unanchored, m flag, wrong class). They exist to throw; none is used as a validator."
     }
   ]
 }
