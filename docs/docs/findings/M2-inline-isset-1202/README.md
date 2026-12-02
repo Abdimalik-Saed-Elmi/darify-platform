@@ -83,6 +83,13 @@ Each site now goes through `nullOrUnsetArms(field, model)`. `ABSENT_BECAME_ON_PO
 - vitest over books, stock, shop, reservation, admin/pos, the architecture suite and mongo-filters: exit 0, 810 of 810.
 - Mongo-backed tests (reservation-link, reservation, repost-guard): exit 0, 26 of 26.
 
+**The full local gate, `suite-shards`, is RED on this machine. Every red item is a timeout in a test this branch does not touch** (`suite-shards/`):
+- Run 1, mongo undeclared: exit 1. The `optionalFieldNotIn` walk in `mongo-filters.test.ts` timed out at 5.6 s. `detached-promises.test.ts` passed 10 of 10 but exited 1 on a vitest worker "Timeout calling onTaskUpdate". The 28 mongo suites skipped because they were undeclared.
+- Run 2, `--no-mongo`: exit 1. The same walk timed out (7.7 s). `bulk-invoice-m14.test.ts` F1 timed out (16.5 s) and F2 failed after it (409 vs 201). `detached-promises` hit the same worker RPC timeout.
+- The machine was shared with other sessions. Total wall time was 722 s, then 781 s, and the two runs time out in different places.
+- **Control for the one red test in a file this branch edits.** The `optionalFieldNotIn` test, run alone 3 times on each version, took 0.6–1.1 s on the branch and 0.5–3.3 s with origin/main's test file. The cost is load, not this change.
+- Not re-run a third time here. CI on Linux certifies the gate (ADR-053).
+
 ## 4. The harness boots one affected mount (`harness-boot/`)
 
 `serve-both.sh` ran with `HARNESS_LANE=m2-inventory` against `m2_iis_mongo` and `m2_iis_pg` (4811/4812, both identities stated, exit 0). It served `GET /api/v1/admin/inventory/items`, which reaches `ensureStockSetup → mapLegacyItemUnits` (cause A2).
