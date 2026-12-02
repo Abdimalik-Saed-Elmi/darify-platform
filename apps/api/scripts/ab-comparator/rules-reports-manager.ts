@@ -135,6 +135,23 @@ export const REPORTS_MANAGER_RULES: NormalisationRule[] = [
    * that rule stale when it was tried (admin-reports record phase). Its differences were id
    * SPELLINGS alone; the resolve-id rule for /data/items/[]/itemId is the whole fix.
    */
+  // Derived by derive-resolve-id-rules.mjs from findings/M2-reports-tie-1202/reports-manager/derive-input/
+  // comparator-report-run1.json (derive-output.txt next to it). The handler can also emit orphan FinancialPayment
+  // rows at this pointer (rent-collection-report.service.ts:222), but the fixture holds 0 orphan payments
+  // (ties-measurement.txt), so FinancialPayment was never seen here and is not declared: a rule names only what
+  // the data showed.
+  { kind: "resolve-id", route: `${R}/rent-collection`, pointer: "/data/rows/[]/id", model: "Invoice", reason: "198 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Invoice row the MongoDB side names." },
+  // POLYMORPHIC (the m2-accounting precedent): a SUPPLY item is an InventoryItem and a SHOP_PRODUCT item is a
+  // SaleProduct (stock.service.ts:182,198). derive-resolve-id-rules.mjs refuses a two-model pointer by design, so
+  // this was measured by hand on the same derive-input report (itemid-models-probe.txt next to it).
+  {
+    kind: "resolve-id",
+    route: `${R}/stock-valuation`,
+    pointer: "/data/items/[]/itemId",
+    model: ["InventoryItem", "SaleProduct"],
+    reason:
+      "All 42 PostgreSQL values at this pointer resolve through legacy_id to the row the MongoDB side names - 18 as InventoryItem, 24 as SaleProduct, 0 unresolved, 0 mismatched (derive-input/itemid-models-probe.txt).",
+  },
   {
     kind: "sort-array",
     route: `${R}/rent-collection`,

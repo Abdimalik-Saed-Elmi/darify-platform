@@ -59,10 +59,10 @@ its own numbers), then TWO full from-nothing retakes. Verdicts are exit codes an
 verdict fields, agreeing (`retake-port66-lane.sh` refuses a disagreement); nothing was grepped from
 prose.
 
-| lane | run | RETAKE exit | comparator runs 1 and 2 | report verdicts |
+| lane | run | RETAKE exit | comparator runs 1 and 2 (exit codes) | report verdicts (both runs) |
 | --- | --- | --- | --- | --- |
-| admin-reports | pass-a | TBD | TBD | TBD |
-| admin-reports | pass-b | TBD | TBD | TBD |
+| admin-reports | pass-a | 0 | 0, 0 | PASS, PASS (5 declared differences: the sms classes; classesStale empty; stale rules empty) |
+| admin-reports | pass-b | 0 | 0, 0 | PASS, PASS (same judgement) |
 | reports-manager | pass-a | TBD | TBD | TBD |
 | reports-manager | pass-b | TBD | TBD | TBD |
 
