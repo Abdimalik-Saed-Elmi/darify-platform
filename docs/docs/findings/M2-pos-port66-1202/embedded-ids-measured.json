@@ -1,0 +1,60 @@
+{
+  "set": "model-set-pos.json",
+  "measuredOn": "sukaan_b23_test",
+  "columns": [
+    {
+      "column": "LedgerAccount.uniqueKey",
+      "rows": 36,
+      "of": 36,
+      "namesRowsOf": {
+        "Company": 36,
+        "Account": 4,
+        "ExpenseCategory": 3
+      }
+    },
+    {
+      "column": "AuditLog.description",
+      "rows": 8,
+      "of": 60,
+      "namesRowsOf": {
+        "Ownership": 6,
+        "Unit": 2
+      }
+    },
+    {
+      "column": "UnitEvent.sourceRef",
+      "rows": 109,
+      "of": 109,
+      "namesRowsOf": {
+        "Ownership": 54,
+        "Lease": 33,
+        "RentalUnit": 22
+      }
+    },
+    {
+      "column": "JournalEntry.postingKey",
+      "rows": 311,
+      "of": 311,
+      "namesRowsOf": {
+        "Company": 312,
+        "Invoice": 93,
+        "FinancialPayment": 90,
+        "OwnerInvoice": 19,
+        "Expense": 20,
+        "StockBatch": 5,
+        "InventoryUsage": 4,
+        "PosSale": 11,
+        "BankDeposit": 3,
+        "PayrollLine": 16,
+        "BulkUtilityBill": 18,
+        "BulkUtilityBillPayment": 12,
+        "StockAdjustment": 2,
+        "JournalEntry": 2,
+        "PosTenantPayment": 2,
+        "OwnerLedgerTransaction": 6,
+        "OwnerInvoicePayment": 8,
+        "SalaryAdvance": 1
+      }
+    }
+  ]
+}

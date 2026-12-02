@@ -1,0 +1,30 @@
+{
+  "set": "model-set-financial-manager.json",
+  "measuredOn": "sukaan_b23_test",
+  "columns": [
+    {
+      "column": "LedgerAccount.uniqueKey",
+      "rows": 36,
+      "of": 36,
+      "namesRowsOf": {
+        "Company": 36,
+        "Account": 4
+      }
+    },
+    {
+      "column": "JournalEntry.postingKey",
+      "rows": 311,
+      "of": 311,
+      "namesRowsOf": {
+        "Company": 312,
+        "Invoice": 93,
+        "FinancialPayment": 90,
+        "OwnerInvoice": 19,
+        "BankDeposit": 3,
+        "JournalEntry": 2,
+        "OwnerLedgerTransaction": 6,
+        "OwnerInvoicePayment": 8
+      }
+    }
+  ]
+}

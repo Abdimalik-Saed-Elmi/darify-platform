@@ -1,0 +1,36 @@
+{
+  "set": "model-set-reports-manager.json",
+  "measuredOn": "sukaan_b23_test",
+  "columns": [
+    {
+      "column": "LedgerAccount.uniqueKey",
+      "rows": 36,
+      "of": 36,
+      "namesRowsOf": {
+        "Company": 36,
+        "Account": 4,
+        "ExpenseCategory": 3
+      }
+    },
+    {
+      "column": "JournalEntry.postingKey",
+      "rows": 311,
+      "of": 311,
+      "namesRowsOf": {
+        "Company": 312,
+        "Invoice": 93,
+        "FinancialPayment": 90,
+        "OwnerInvoice": 19,
+        "Expense": 20,
+        "StockBatch": 5,
+        "BankDeposit": 3,
+        "BulkUtilityBill": 18,
+        "BulkUtilityBillPayment": 12,
+        "StockAdjustment": 2,
+        "JournalEntry": 2,
+        "OwnerLedgerTransaction": 6,
+        "OwnerInvoicePayment": 8
+      }
+    }
+  ]
+}
