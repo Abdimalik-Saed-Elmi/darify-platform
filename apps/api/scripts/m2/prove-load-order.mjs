@@ -32,8 +32,16 @@
  * cannot be written NULL in pass 1 - and declaring a required one exits 2 before anything is
  * believed.
  *
+ * AND THE TARGET MUST HAVE A REQUIRED EDGE BACK (PR #54 review round, item 7). A required reverse
+ * edge is what makes the pair a CYCLE, and a cycle is the only thing a second pass is for: an
+ * optional forward edge with no required edge back is a MIS-ORDERED LIST, whose fix is to move the
+ * model earlier. Declaring one exits 2.
+ *
  * PLANT: `--plant-undeclare=Model.column` drops that one deferred declaration before checking, so
  * the admission is exercised: the cycle must redden exactly as it did before the declaration.
+ *
+ * PLANT: `--plant-declare=Model.column,Target` adds a declaration nobody wrote down, for the
+ * reverse-required-edge check above: an ordinary optional edge must NOT buy a second pass.
  */
 import { createRequire } from "node:module";
 import fs from "node:fs";
@@ -74,6 +82,22 @@ const DEFERRED = {};
 for (const [key, spec] of Object.entries(SET.deferredEdges ?? {})) {
   if (key.startsWith("$")) continue;
   DEFERRED[key] = spec;
+}
+/*
+ * PLANT (PR #54 review round, item 7): `--plant-declare=Model.column,Target` adds a deferred
+ * declaration that was never written down, so the admission's own narrowness is exercised. An
+ * OPTIONAL edge whose target has no REQUIRED edge back is not a cycle - it is a mis-ordered list -
+ * and declaring it must exit 2 rather than buy a second pass.
+ */
+const declarePlant = (argv.find((a) => a.startsWith("--plant-declare=")) || "").slice(16);
+if (declarePlant) {
+  const [key, target] = declarePlant.split(",");
+  if (!key || !target || !key.includes(".")) {
+    process.stderr.write(`PROVE-LOAD-ORDER-CANNOT-ANSWER: --plant-declare wants Model.column,Target and got ${declarePlant}\n`);
+    process.exit(2);
+  }
+  DEFERRED[key] = { target, why: "PLANTED by --plant-declare: not a real declaration" };
+  process.stdout.write(`# PLANT: ${key} declared deferred onto ${target} before checking\n`);
 }
 const undeclare = (argv.find((a) => a.startsWith("--plant-undeclare=")) || "").slice(18);
 if (undeclare) {
@@ -152,6 +176,31 @@ for (const [key, spec] of Object.entries(DEFERRED)) {
   }
   if (typeof spec?.target !== "string" || !position.has(spec.target)) {
     process.stderr.write(`PROVE-LOAD-ORDER-CANNOT-ANSWER: deferredEdges ${key} declares target ${spec?.target}, which is not a model of the set\n`);
+    process.exit(2);
+  }
+  /*
+   * AND THE TARGET MUST POINT BACK, REQUIRED - the admission's narrowest claim, added by PR #54's
+   * review round (item 7).
+   *
+   * Without this, the checks above admit ANY optional forward edge: a lane whose model is merely in
+   * the wrong place in its `models` list could declare that edge deferred, and the gate would wave
+   * it through when the fix was to MOVE THE MODEL EARLIER. That is the opposite of what deferral is
+   * for. What makes `Company.currentMembershipId` undeferrable-by-reordering is that
+   * `CompanyMembership.companyId` points BACK at Company and is REQUIRED: the two together are a
+   * CYCLE, and no permutation of the list resolves a cycle. So a required reverse edge is the thing
+   * to insist on - it is the proof that no ordering exists, which is the only ground there is for
+   * writing a column in a second pass.
+   *
+   * It is asked of the TARGET'S OWN EDGES, so the schema answers it, not the model set.
+   */
+  const backEdges = edgesOf(spec.target).filter((e) => e.target === m);
+  if (!backEdges.some((e) => e.required)) {
+    const optional = backEdges.map((e) => `${spec.target}.${e.column} (optional)`);
+    process.stderr.write(
+      `PROVE-LOAD-ORDER-CANNOT-ANSWER: deferredEdges ${key} declares target ${spec.target}, and ${spec.target} has NO REQUIRED EDGE BACK to ${m}` +
+        `${optional.length ? ` (only ${optional.join(", ")})` : ""} - so this is not a cycle and no second pass is warranted: ` +
+        `${m} and ${spec.target} can be put in an order. Move the model, do not defer the edge.\n`,
+    );
     process.exit(2);
   }
 }

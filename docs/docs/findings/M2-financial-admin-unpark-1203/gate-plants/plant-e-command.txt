@@ -1,0 +1,2 @@
+cd apps/api && node scripts/m2/prove-load-order.mjs scripts/m2/model-set-financial-admin.json --plant-declare=Company.currentPlanId,SubscriptionPlan
+exit 2
