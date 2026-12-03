@@ -1,0 +1,15 @@
+A SECOND DEFECT THE PROBE FOUND, ON MONGODB ALONE (no port involved).
+
+Computed from the two probe outputs' own `paged` fields (fixture-source.json and
+lane-copy-layout-control.json), identical on the read-only fixture source and on the lane copy:
+
+  rows 93, page 1 (limit 50) 50 rows, page 2 43 rows  -> 93 slots
+  invoices returned on BOTH page 1 and page 2:  2
+  distinct invoices the two pages cover:        91
+  invoices returned on NEITHER page:            2
+  at limit 5, page 1 and page 2 overlap in:     2 of 5
+
+So `GET /financial/invoices` on MongoDB today shows two invoices twice and two invoices never,
+to a user who simply clicks to page 2. It is the same cause - `$sort` on a DAY with `$skip`/`$limit`
+and no total order, where MongoDB's top-K sort picks different tie members per page - and ticket 72's
+total order ends it. Recorded in docs/docs/findings/BROKEN-81-CAUSES.md.
