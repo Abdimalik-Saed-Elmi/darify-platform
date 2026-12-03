@@ -66,3 +66,28 @@ billing reason. Nothing in this branch touches `apps/api/src`; what it does chan
 retake drivers, one measurement script, a declaration set and `held-routes.json` - was proved by
 BOOTING: every build in this directory ran through the edited drivers and the edited plant, and the
 declaration set is the one the PASS pair was judged against.
+
+## RE-MEASURED AFTER MERGING origin/main (3 December 2026, second round)
+
+`origin/main` moved to `19a33b71` while this branch ran - PR #55, #56, #57 and **#58 (ticket 72,
+which released the two `financial/invoices` holds)**. Both of the gate's inputs therefore changed:
+the ref set and `scripts/held-routes.json`. The three runs were taken again on the merged tree
+(`fix/69-planted-reruns` at `567bb9f1`, `refs-at-quote-after-merge.txt`), by the same ref-aside
+technique, and all three exited **0**:
+
+| run | ref set | held file in the tree | ANSWERING IDENTICALLY | owner-ruled | held | **COVERED** | exit | output |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A | every ref, **this branch's ref deleted** | `origin/main` after PR #58, 8 holds | 443 | 9 of 9 | 8 of 8 | **444** | 0 | `after-merge-run-A-main-refs-main-holds.txt` |
+| C | the same ref set, **this branch's held file swapped in** | this branch, 5 holds | 443 | 9 of 9 | 5 of 5 | **447** | 0 | `after-merge-run-C-main-refs-with-this-branchs-holds.txt` |
+| B | that ref set **plus this branch** | this branch, 5 holds | 443 | 9 of 9 | 5 of 5 | **447** | 0 | `after-merge-run-B-branch-in.txt` |
+
+**Main is 444 now, not the 442 of the first round** - PR #58's two releases are the +2, and they are
+ticket 72's, not this branch's. This branch is still worth exactly **+3**, still entirely from hold
+removals (B = C, so the PASS reports add nothing to ANSWERING IDENTICALLY), and the holds that remain
+are **5**: the suppliers trio on ticket 64, `/api/v1/utility/dashboard` on the issue #40 / ticket 59
+follow-up, and `/api/v1/admin/reports/occupancy-vacancy` on ticket 77 / F11.
+
+ANSWERING IDENTICALLY is **443 in all six runs across both rounds** - before the merge and after it,
+with this branch and without it. Neither this branch nor PR #58 made a route serve that did not
+already serve; both earned their coverage by discharging holds, and the three-run arithmetic is what
+makes that visible instead of letting either claim the other's work.
