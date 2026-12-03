@@ -1,0 +1,820 @@
+{
+ "route": "/api/v1/manager/owners/:ownerId",
+ "name": "manager sahra.manager@hamarhomes.test: owner abdirahman.owner@hamarhomes.test",
+ "left": {
+  "url": "/api/v1/manager/owners/6afd5935cb73743928a01de6",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "id": "6afd5935cb73743928a01de6",
+    "name": "Abdirahman Warsame Ali",
+    "email": "abdirahman.owner@hamarhomes.test",
+    "phone": "+252616666886",
+    "role": "PROPERTY_OWNER",
+    "isActive": true,
+    "createdAt": "2026-11-18T07:52:21.808Z",
+    "updatedAt": "2026-11-18T07:52:21.808Z",
+    "ownerships": [
+     {
+      "id": "6afd5936cb73743928a01e34",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:22.773Z",
+      "updatedAt": "2026-11-18T07:52:26.390Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "unitId": "6afd5936cb73743928a01e31",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unit": {
+       "id": "6afd5936cb73743928a01e31",
+       "unitNumber": "101",
+       "status": "OCCUPIED",
+       "buildingId": "6afd5936cb73743928a01e2e",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      }
+     },
+     {
+      "id": "6afd5936cb73743928a01e3a",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:22.862Z",
+      "updatedAt": "2026-11-18T07:52:26.493Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "unitId": "6afd5936cb73743928a01e38",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unit": {
+       "id": "6afd5936cb73743928a01e38",
+       "unitNumber": "102",
+       "status": "OCCUPIED",
+       "buildingId": "6afd5936cb73743928a01e2e",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      }
+     },
+     {
+      "id": "6afd5936cb73743928a01e40",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:22.968Z",
+      "updatedAt": "2026-11-18T07:52:27.170Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "unitId": "6afd5936cb73743928a01e3e",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unit": {
+       "id": "6afd5936cb73743928a01e3e",
+       "unitNumber": "103",
+       "status": "OCCUPIED",
+       "buildingId": "6afd5936cb73743928a01e2e",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e46",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:23.058Z",
+      "updatedAt": "2026-11-18T07:52:27.262Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "unitId": "6afd5937cb73743928a01e44",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unit": {
+       "id": "6afd5937cb73743928a01e44",
+       "unitNumber": "104",
+       "status": "OCCUPIED",
+       "buildingId": "6afd5936cb73743928a01e2e",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e4c",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:23.166Z",
+      "updatedAt": "2026-11-18T07:52:26.596Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "unitId": "6afd5937cb73743928a01e4a",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unit": {
+       "id": "6afd5937cb73743928a01e4a",
+       "unitNumber": "201",
+       "status": "OCCUPIED",
+       "buildingId": "6afd5936cb73743928a01e2e",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e52",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:23.272Z",
+      "updatedAt": "2026-11-18T07:52:26.687Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "unitId": "6afd5937cb73743928a01e50",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unit": {
+       "id": "6afd5937cb73743928a01e50",
+       "unitNumber": "202",
+       "status": "OCCUPIED",
+       "buildingId": "6afd5936cb73743928a01e2e",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e58",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:23.335Z",
+      "updatedAt": "2026-11-18T07:52:27.357Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "unitId": "6afd5937cb73743928a01e56",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unit": {
+       "id": "6afd5937cb73743928a01e56",
+       "unitNumber": "203",
+       "status": "OCCUPIED",
+       "buildingId": "6afd5936cb73743928a01e2e",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e5e",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:23.404Z",
+      "updatedAt": "2026-11-18T07:52:27.447Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "unitId": "6afd5937cb73743928a01e5c",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unit": {
+       "id": "6afd5937cb73743928a01e5c",
+       "unitNumber": "204",
+       "status": "OCCUPIED",
+       "buildingId": "6afd5936cb73743928a01e2e",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e64",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:23.471Z",
+      "updatedAt": "2026-11-18T07:52:26.776Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "unitId": "6afd5937cb73743928a01e62",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unit": {
+       "id": "6afd5937cb73743928a01e62",
+       "unitNumber": "301",
+       "status": "OCCUPIED",
+       "buildingId": "6afd5936cb73743928a01e2e",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e6a",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:23.548Z",
+      "updatedAt": "2026-11-18T07:52:27.536Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "unitId": "6afd5937cb73743928a01e68",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unit": {
+       "id": "6afd5937cb73743928a01e68",
+       "unitNumber": "302",
+       "status": "OCCUPIED",
+       "buildingId": "6afd5936cb73743928a01e2e",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e70",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:23.620Z",
+      "updatedAt": "2026-11-18T07:52:44.034Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "unitId": "6afd5937cb73743928a01e6e",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unit": {
+       "id": "6afd5937cb73743928a01e6e",
+       "unitNumber": "303",
+       "status": "OCCUPIED",
+       "buildingId": "6afd5936cb73743928a01e2e",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e76",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "VACANT",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:23.693Z",
+      "updatedAt": "2026-11-18T07:52:23.693Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "unitId": "6afd5937cb73743928a01e74",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unit": {
+       "id": "6afd5937cb73743928a01e74",
+       "unitNumber": "304",
+       "status": "AVAILABLE",
+       "buildingId": "6afd5936cb73743928a01e2e",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      }
+     },
+     {
+      "id": "6afd5938cb73743928a01ed8",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:24.910Z",
+      "updatedAt": "2026-11-18T07:52:28.374Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "unitId": "6afd5938cb73743928a01ed6",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unit": {
+       "id": "6afd5938cb73743928a01ed6",
+       "unitNumber": "101",
+       "status": "OCCUPIED",
+       "buildingId": "6afd5936cb73743928a01e30",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      }
+     },
+     {
+      "id": "6afd5938cb73743928a01ede",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:24.987Z",
+      "updatedAt": "2026-11-18T07:52:28.465Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "unitId": "6afd5938cb73743928a01edc",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unit": {
+       "id": "6afd5938cb73743928a01edc",
+       "unitNumber": "102",
+       "status": "OCCUPIED",
+       "buildingId": "6afd5936cb73743928a01e30",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      }
+     },
+     {
+      "id": "6afd5939cb73743928a01ee4",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:25.060Z",
+      "updatedAt": "2026-11-18T07:52:28.557Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "unitId": "6afd5939cb73743928a01ee2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unit": {
+       "id": "6afd5939cb73743928a01ee2",
+       "unitNumber": "103",
+       "status": "OCCUPIED",
+       "buildingId": "6afd5936cb73743928a01e30",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      }
+     },
+     {
+      "id": "6afd5939cb73743928a01eea",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:25.139Z",
+      "updatedAt": "2026-11-18T07:52:28.649Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "unitId": "6afd5939cb73743928a01ee8",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unit": {
+       "id": "6afd5939cb73743928a01ee8",
+       "unitNumber": "104",
+       "status": "OCCUPIED",
+       "buildingId": "6afd5936cb73743928a01e30",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      }
+     },
+     {
+      "id": "6b11690000000000000069a3",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "VACANT",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:23.693Z",
+      "updatedAt": "2026-11-18T07:52:23.693Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "unitId": "6b11690000000000000069a1",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unit": {
+       "id": "6b11690000000000000069a1",
+       "unitNumber": "T68-NO-BUILDING",
+       "status": "AVAILABLE",
+       "buildingId": null,
+       "building": null
+      }
+     }
+    ],
+    "balance": 11862.3
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/owners/cgvbqcn68o1oss4uvqveuehsi",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "id": "cgvbqcn68o1oss4uvqveuehsi",
+    "name": "Abdirahman Warsame Ali",
+    "email": "abdirahman.owner@hamarhomes.test",
+    "phone": "+252616666886",
+    "role": "PROPERTY_OWNER",
+    "isActive": true,
+    "createdAt": "2026-11-18T07:52:21.808Z",
+    "updatedAt": "2026-11-18T07:52:21.808Z",
+    "ownerships": [
+     {
+      "id": "cz3bpkpkynbmcvsvlavuxgd7k",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:23.058Z",
+      "updatedAt": "2026-11-18T07:52:27.262Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "unitId": "c7kh0c5fjpo2mq42fzw2tqkdq",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unit": {
+       "id": "c7kh0c5fjpo2mq42fzw2tqkdq",
+       "unitNumber": "104",
+       "status": "OCCUPIED",
+       "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      }
+     },
+     {
+      "id": "cgf8l86noqbzqgzkwfic9q6vz",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:23.166Z",
+      "updatedAt": "2026-11-18T07:52:26.596Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "unitId": "cqzzrr7c81nex1crxozvv5ruq",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unit": {
+       "id": "cqzzrr7c81nex1crxozvv5ruq",
+       "unitNumber": "201",
+       "status": "OCCUPIED",
+       "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      }
+     },
+     {
+      "id": "ck7mqve2ff3p2md7f1yixk4sc",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:23.272Z",
+      "updatedAt": "2026-11-18T07:52:26.687Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "unitId": "cxftdo9yk92kl6u1g00ah0k6r",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unit": {
+       "id": "cxftdo9yk92kl6u1g00ah0k6r",
+       "unitNumber": "202",
+       "status": "OCCUPIED",
+       "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      }
+     },
+     {
+      "id": "cvjlpoxvav5y8nyh3p04sxhi5",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:22.773Z",
+      "updatedAt": "2026-11-18T07:52:26.390Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "unitId": "cc2cc5pqbbrase35i3b7jpdp5",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unit": {
+       "id": "cc2cc5pqbbrase35i3b7jpdp5",
+       "unitNumber": "101",
+       "status": "OCCUPIED",
+       "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      }
+     },
+     {
+      "id": "crfgydnzxr56g8gz2nanyiakj",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:22.862Z",
+      "updatedAt": "2026-11-18T07:52:26.493Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "unitId": "clbuvqa6a5qa8ndv3287a8xow",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unit": {
+       "id": "clbuvqa6a5qa8ndv3287a8xow",
+       "unitNumber": "102",
+       "status": "OCCUPIED",
+       "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      }
+     },
+     {
+      "id": "c3q27tjaig05cp6obxc2ugbrk",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:22.968Z",
+      "updatedAt": "2026-11-18T07:52:27.170Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "unitId": "c0d85juihrq1hh4ejgbwfihtu",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unit": {
+       "id": "c0d85juihrq1hh4ejgbwfihtu",
+       "unitNumber": "103",
+       "status": "OCCUPIED",
+       "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      }
+     },
+     {
+      "id": "c9jmlp0zsb1ivskk7lert0h6v",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:23.335Z",
+      "updatedAt": "2026-11-18T07:52:27.357Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "unitId": "cm6fhe5k5393src36jey8kuj3",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unit": {
+       "id": "cm6fhe5k5393src36jey8kuj3",
+       "unitNumber": "203",
+       "status": "OCCUPIED",
+       "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      }
+     },
+     {
+      "id": "cvkhcrl2lxxypxxl01j21rr3v",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:23.404Z",
+      "updatedAt": "2026-11-18T07:52:27.447Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "unitId": "cryu7j22257dyu7jv1zrpldc4",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unit": {
+       "id": "cryu7j22257dyu7jv1zrpldc4",
+       "unitNumber": "204",
+       "status": "OCCUPIED",
+       "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      }
+     },
+     {
+      "id": "cj60l5sne33102bfi8shybv9k",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:23.471Z",
+      "updatedAt": "2026-11-18T07:52:26.776Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "unitId": "cowrhmq2apozofgh8ktf0fipl",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unit": {
+       "id": "cowrhmq2apozofgh8ktf0fipl",
+       "unitNumber": "301",
+       "status": "OCCUPIED",
+       "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      }
+     },
+     {
+      "id": "c7lqo64ejvhwjoiql0whkxsym",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:23.548Z",
+      "updatedAt": "2026-11-18T07:52:27.536Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "unitId": "ci522ed721fyxyyay8uyjj8i9",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unit": {
+       "id": "ci522ed721fyxyyay8uyjj8i9",
+       "unitNumber": "302",
+       "status": "OCCUPIED",
+       "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      }
+     },
+     {
+      "id": "c0uqtqyt4flefznmmjwlyjtzz",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:23.620Z",
+      "updatedAt": "2026-11-18T07:52:44.034Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "unitId": "ce937avc11t4jxecq7vioy2ch",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unit": {
+       "id": "ce937avc11t4jxecq7vioy2ch",
+       "unitNumber": "303",
+       "status": "OCCUPIED",
+       "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      }
+     },
+     {
+      "id": "ckuoeoc5bam1lomsgysko2pyv",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "VACANT",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:23.693Z",
+      "updatedAt": "2026-11-18T07:52:23.693Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "unitId": "cm3hkp7eakbnk6l9tx3eysksc",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unit": {
+       "id": "cm3hkp7eakbnk6l9tx3eysksc",
+       "unitNumber": "304",
+       "status": "AVAILABLE",
+       "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      }
+     },
+     {
+      "id": "c2129u74341byidnej1fyser7",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:24.910Z",
+      "updatedAt": "2026-11-18T07:52:28.374Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "unitId": "ce6w12zdqdqeciwkygql1iyd5",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unit": {
+       "id": "ce6w12zdqdqeciwkygql1iyd5",
+       "unitNumber": "101",
+       "status": "OCCUPIED",
+       "buildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+       "building": {
+        "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+        "name": "Waberi Heights"
+       }
+      }
+     },
+     {
+      "id": "ce2ppogqnxehdk9cudpnj324c",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:24.987Z",
+      "updatedAt": "2026-11-18T07:52:28.465Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "unitId": "cxydckwad9a5zc6ga2tjp94qd",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unit": {
+       "id": "cxydckwad9a5zc6ga2tjp94qd",
+       "unitNumber": "102",
+       "status": "OCCUPIED",
+       "buildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+       "building": {
+        "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+        "name": "Waberi Heights"
+       }
+      }
+     },
+     {
+      "id": "ckqzirla2crhl8486xqseuhro",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:25.060Z",
+      "updatedAt": "2026-11-18T07:52:28.557Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "unitId": "c4m6zkqp2nksin51hkwq3yg23",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unit": {
+       "id": "c4m6zkqp2nksin51hkwq3yg23",
+       "unitNumber": "103",
+       "status": "OCCUPIED",
+       "buildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+       "building": {
+        "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+        "name": "Waberi Heights"
+       }
+      }
+     },
+     {
+      "id": "crxjjroc8fpggxdauzzsba5ad",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:25.139Z",
+      "updatedAt": "2026-11-18T07:52:28.649Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "unitId": "czovm2hkl4aqxsvwc95qsfdv1",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unit": {
+       "id": "czovm2hkl4aqxsvwc95qsfdv1",
+       "unitNumber": "104",
+       "status": "OCCUPIED",
+       "buildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+       "building": {
+        "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+        "name": "Waberi Heights"
+       }
+      }
+     },
+     {
+      "id": "cdwit9twdbpoxk6mhvw5o0d0i",
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "occupancyType": "VACANT",
+      "isActive": true,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:23.693Z",
+      "updatedAt": "2026-11-18T07:52:23.693Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "unitId": "cyb48wohndim2egf4qm2kramg",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unit": {
+       "id": "cyb48wohndim2egf4qm2kramg",
+       "unitNumber": "T68-NO-BUILDING",
+       "status": "AVAILABLE",
+       "buildingId": null,
+       "building": null
+      }
+     }
+    ],
+    "balance": 11862.3
+   }
+  }
+ }
+}

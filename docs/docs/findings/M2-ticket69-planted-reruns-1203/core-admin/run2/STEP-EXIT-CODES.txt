@@ -1,0 +1,2 @@
+STEP a (mongod replset dropdbs source) exit 0
+STEP b (plant, T69_PLANT_OWNERSHIP=1) exit 0

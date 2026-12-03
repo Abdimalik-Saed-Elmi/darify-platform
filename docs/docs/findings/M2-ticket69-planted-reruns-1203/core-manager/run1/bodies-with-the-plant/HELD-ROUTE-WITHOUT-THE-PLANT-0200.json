@@ -1,0 +1,32 @@
+{
+ "route": "/api/v1/manager/owners/:ownerId/units",
+ "name": "manager hassan.manager@hamarhomes.test: units of owner abdikarim.owner@hamarhomes.test",
+ "left": {
+  "url": "/api/v1/manager/owners/6afd5935cb73743928a01dea/units",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [],
+   "pagination": {
+    "page": 1,
+    "limit": 10,
+    "totalItems": 0,
+    "totalPages": 1
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/owners/cp6uwz4apol4oqwi11kpkgaje/units",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [],
+   "pagination": {
+    "page": 1,
+    "limit": 10,
+    "totalItems": 0,
+    "totalPages": 1
+   }
+  }
+ }
+}

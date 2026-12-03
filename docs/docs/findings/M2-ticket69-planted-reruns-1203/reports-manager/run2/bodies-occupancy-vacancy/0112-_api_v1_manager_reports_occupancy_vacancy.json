@@ -1,0 +1,280 @@
+{
+ "route": "/api/v1/manager/reports/occupancy-vacancy",
+ "name": "manager sahra.manager@hamarhomes.test: occupancy-vacancy",
+ "left": {
+  "url": "/api/v1/manager/reports/occupancy-vacancy",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "kpis": {
+     "totalApartments": 12,
+     "occupied": {
+      "count": 10,
+      "percentage": 83.3
+     },
+     "rented": {
+      "count": 10,
+      "percentage": 83.3
+     },
+     "ownerOccupied": {
+      "count": 0,
+      "percentage": 0
+     },
+     "vacant": {
+      "count": 2,
+      "percentage": 16.7
+     }
+    },
+    "rows": [
+     {
+      "id": "6afd5938cb73743928a01ea4",
+      "unitNumber": "101",
+      "building": "Bakara Plaza",
+      "tenantName": "Liban Ahmed Egal",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 420
+     },
+     {
+      "id": "6afd5938cb73743928a01eab",
+      "unitNumber": "102",
+      "building": "Bakara Plaza",
+      "tenantName": "Hamdi Farah Yusuf",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 420
+     },
+     {
+      "id": "6afd5938cb73743928a01eb1",
+      "unitNumber": "103",
+      "building": "Bakara Plaza",
+      "tenantName": "Said Mohamed Abdille",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 420
+     },
+     {
+      "id": "6afd5938cb73743928a01eb7",
+      "unitNumber": "104",
+      "building": "Bakara Plaza",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 420
+     },
+     {
+      "id": "6afd5938cb73743928a01ebd",
+      "unitNumber": "201",
+      "building": "Bakara Plaza",
+      "tenantName": "Ifrah Osman Dahir",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 460
+     },
+     {
+      "id": "6afd5938cb73743928a01ec4",
+      "unitNumber": "202",
+      "building": "Bakara Plaza",
+      "tenantName": "Muna Hassan Ali",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 460
+     },
+     {
+      "id": "6afd5938cb73743928a01eca",
+      "unitNumber": "203",
+      "building": "Bakara Plaza",
+      "tenantName": "Abdinasir Ahmed Elmi",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 460
+     },
+     {
+      "id": "6afd5938cb73743928a01ed0",
+      "unitNumber": "204",
+      "building": "Bakara Plaza",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 460
+     },
+     {
+      "id": "6afd5938cb73743928a01e93",
+      "unitNumber": "G01",
+      "building": "Bakara Plaza",
+      "tenantName": "Bashir Mohamed Yusuf",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 500
+     },
+     {
+      "id": "6afd5938cb73743928a01e9a",
+      "unitNumber": "G02",
+      "building": "Bakara Plaza",
+      "tenantName": "Hawa Abdullahi Hussein",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 500
+     },
+     {
+      "id": "6afd5938cb73743928a01ea0",
+      "unitNumber": "G03",
+      "building": "Bakara Plaza",
+      "tenantName": "Ayaan Abdi Mohamud",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 550
+     },
+     {
+      "id": "6afd5938cb73743928a01ea2",
+      "unitNumber": "G04",
+      "building": "Bakara Plaza",
+      "tenantName": "Abdikadir Osman Ali",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 550
+     }
+    ]
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/occupancy-vacancy",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "kpis": {
+     "totalApartments": 12,
+     "occupied": {
+      "count": 10,
+      "percentage": 83.3
+     },
+     "rented": {
+      "count": 10,
+      "percentage": 83.3
+     },
+     "ownerOccupied": {
+      "count": 0,
+      "percentage": 0
+     },
+     "vacant": {
+      "count": 2,
+      "percentage": 16.7
+     }
+    },
+    "rows": [
+     {
+      "id": "czh86zrcxm21lpm1cqepl5gab",
+      "unitNumber": "101",
+      "building": "Bakara Plaza",
+      "tenantName": "Liban Ahmed Egal",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 420
+     },
+     {
+      "id": "csqr4wahoxp4jvtktct2lneq4",
+      "unitNumber": "102",
+      "building": "Bakara Plaza",
+      "tenantName": "Hamdi Farah Yusuf",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 420
+     },
+     {
+      "id": "c3oc9fbc5f1z3be6icyu5cekh",
+      "unitNumber": "103",
+      "building": "Bakara Plaza",
+      "tenantName": "Said Mohamed Abdille",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 420
+     },
+     {
+      "id": "ck2duj03zexo6dykuykuohwek",
+      "unitNumber": "104",
+      "building": "Bakara Plaza",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 420
+     },
+     {
+      "id": "c77x5zdh72326nz5obz6gmqlx",
+      "unitNumber": "201",
+      "building": "Bakara Plaza",
+      "tenantName": "Ifrah Osman Dahir",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 460
+     },
+     {
+      "id": "cgdz9cpyg9w583bdkn8qwcsrd",
+      "unitNumber": "202",
+      "building": "Bakara Plaza",
+      "tenantName": "Muna Hassan Ali",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 460
+     },
+     {
+      "id": "cmy5yubqjmr86qfj6jp5ujdmi",
+      "unitNumber": "203",
+      "building": "Bakara Plaza",
+      "tenantName": "Abdinasir Ahmed Elmi",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 460
+     },
+     {
+      "id": "c9jjvczjt5i51150vul734e7g",
+      "unitNumber": "204",
+      "building": "Bakara Plaza",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 460
+     },
+     {
+      "id": "cxpzasbyhaeuqczwa1siv4j2i",
+      "unitNumber": "G01",
+      "building": "Bakara Plaza",
+      "tenantName": "Bashir Mohamed Yusuf",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 500
+     },
+     {
+      "id": "ch2lxdjzdlfk6jaecg9n0sgx6",
+      "unitNumber": "G02",
+      "building": "Bakara Plaza",
+      "tenantName": "Hawa Abdullahi Hussein",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 500
+     },
+     {
+      "id": "cgne0bj72xc1yxlexwco1aee2",
+      "unitNumber": "G03",
+      "building": "Bakara Plaza",
+      "tenantName": "Ayaan Abdi Mohamud",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 550
+     },
+     {
+      "id": "cv1t1h4aanlapliiinhjkb0r1",
+      "unitNumber": "G04",
+      "building": "Bakara Plaza",
+      "tenantName": "Abdikadir Osman Ali",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 550
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,144 @@
+{
+ "route": "/api/v1/manager/reports/occupancy",
+ "name": "manager hassan.manager@hamarhomes.test: occupancy",
+ "left": {
+  "url": "/api/v1/manager/reports/occupancy?from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "snapshot": {
+     "buildings": [
+      {
+       "buildingId": "6afd5936cb73743928a01e2e",
+       "buildingName": "Hodan Towers",
+       "total": 16,
+       "occupied": 14,
+       "vacant": 2,
+       "occupancyRate": 0.875
+      },
+      {
+       "buildingId": "6afd5936cb73743928a01e30",
+       "buildingName": "Waberi Heights",
+       "total": 14,
+       "occupied": 8,
+       "vacant": 6,
+       "occupancyRate": 0.5714
+      }
+     ],
+     "totals": {
+      "total": 30,
+      "occupied": 22,
+      "vacant": 8,
+      "occupancyRate": 0.7333
+     }
+    },
+    "trend": {
+     "series": [
+      {
+       "month": "2026-07",
+       "occupiedUnits": 22,
+       "totalUnits": 30
+      },
+      {
+       "month": "2026-08",
+       "occupiedUnits": 22,
+       "totalUnits": 30
+      },
+      {
+       "month": "2026-09",
+       "occupiedUnits": 22,
+       "totalUnits": 30
+      },
+      {
+       "month": "2026-10",
+       "occupiedUnits": 22,
+       "totalUnits": 30
+      },
+      {
+       "month": "2026-11",
+       "occupiedUnits": 22,
+       "totalUnits": 30
+      }
+     ]
+    }
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/reports/occupancy?from=2026-07-01&to=2026-11-25",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "snapshot": {
+     "buildings": [
+      {
+       "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+       "buildingName": "Hodan Towers",
+       "total": 16,
+       "occupied": 14,
+       "vacant": 2,
+       "occupancyRate": 0.875
+      },
+      {
+       "buildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+       "buildingName": "Waberi Heights",
+       "total": 14,
+       "occupied": 8,
+       "vacant": 6,
+       "occupancyRate": 0.5714
+      }
+     ],
+     "totals": {
+      "total": 30,
+      "occupied": 22,
+      "vacant": 8,
+      "occupancyRate": 0.7333
+     }
+    },
+    "trend": {
+     "series": [
+      {
+       "month": "2026-07",
+       "occupiedUnits": 22,
+       "totalUnits": 30
+      },
+      {
+       "month": "2026-08",
+       "occupiedUnits": 22,
+       "totalUnits": 30
+      },
+      {
+       "month": "2026-09",
+       "occupiedUnits": 22,
+       "totalUnits": 30
+      },
+      {
+       "month": "2026-10",
+       "occupiedUnits": 22,
+       "totalUnits": 30
+      },
+      {
+       "month": "2026-11",
+       "occupiedUnits": 22,
+       "totalUnits": 30
+      }
+     ]
+    }
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-25T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

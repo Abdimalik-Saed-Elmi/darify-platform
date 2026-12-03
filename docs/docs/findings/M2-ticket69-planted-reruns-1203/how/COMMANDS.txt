@@ -1,0 +1,45 @@
+TICKET 69 - EVERY BUILD, THE COMMAND THAT TOOK IT (3 December 2026)
+
+The three drivers beside this file are the ones that ran, copied verbatim. Each takes ONE
+from-nothing build: the retake's own steps, with the plant inserted between the lane copy and the
+PostgreSQL load, and its own exit code as the verdict. Resources: mongod 27421-27424 on dbpaths
+under C:/dev/t69-dbs (each deleted once its evidence was committed), PostgreSQL databases prefixed
+t69_ in the sukaan-pg container (dropped at the end, proof under cleanup/), harness 4871-4876.
+The shared fixture sukaan_b23_test on 127.0.0.1:27017 was only ever READ.
+
+  cd /c/dev/t69-wt
+
+  # m2-core-admin - the control that measured the occupancy-cache heal (the clone source rule)
+  bash t69-run-core-admin.sh <OUT>/core-admin/control-cache-heal C:/dev/t69-dbs/core-admin-run1 \
+      --dump-bodies=<OUT>/core-admin/control-cache-heal/bodies
+  # (taken with the first cut of the plant, which cloned a LEASED Unit; comparator FAIL exit 1,
+  #  2 undeclared updatedAt differences on the planted rows, 34 declared classes moved)
+
+  # m2-core-admin - the recording build (exit 2 by design; a recording run is not a verdict)
+  bash t69-run-core-admin.sh <OUT>/core-admin/record C:/dev/t69-dbs/core-admin-record2 --record
+
+  # m2-core-admin - the two PASS builds
+  bash t69-run-core-admin.sh <OUT>/core-admin/run1 C:/dev/t69-dbs/core-admin-pass1 \
+      --dump-bodies=<OUT>/core-admin/run1/bodies
+  bash t69-run-core-admin.sh <OUT>/core-admin/run2 C:/dev/t69-dbs/core-admin-pass2 \
+      --dump-bodies=<OUT>/core-admin/run2/bodies
+
+  # m2-admin-reports (lane short, outdir, dbpath, mongod port, replset, PostgreSQL db, harness ports)
+  bash t69-run-p66.sh admin-reports <OUT>/admin-reports/run1 C:/dev/t69-dbs/admin-reports-run1 \
+      27423 t69ar t69_admin_reports_pg 4873 4874 --dump-bodies=<OUT>/admin-reports/run1/bodies
+
+  # m2-reports-manager
+  bash t69-run-p66.sh reports-manager <OUT>/reports-manager/runN C:/dev/t69-dbs/reports-manager-runN \
+      27424 t69rm t69_reports_manager_pg 4875 4876 --dump-bodies=<OUT>/reports-manager/runN/bodies
+
+  # m2-core-manager (outdir, dbpath, port, replset, mongo db, PostgreSQL db, harness ports)
+  bash t69-run-core-manager.sh <OUT>/core-manager/runN C:/dev/t69-dbs/core-manager-runN \
+      27422 t69cm t69_core_manager_mongo t69_core_manager_pg 4877 4878 \
+      --dump-bodies=<OUT>/core-manager/runN/bodies
+
+  # the second defect, measured on the databases the admin-reports build left behind
+  M2_MEASURE_MONGO_URL="mongodb://127.0.0.1:27423/m2_p66_admin_reports_mongo?replicaSet=t69ar" \
+  M2_MEASURE_PG_URL="postgresql://***:***@localhost:5432/t69_admin_reports_pg" \
+    node apps/api/scripts/m2/measure-missing-building-groupby.mjs
+
+<OUT> = docs/docs/findings/M2-ticket69-planted-reruns-1203

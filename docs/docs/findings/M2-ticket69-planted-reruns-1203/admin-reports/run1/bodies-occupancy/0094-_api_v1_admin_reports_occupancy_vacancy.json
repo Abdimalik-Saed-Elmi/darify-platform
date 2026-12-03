@@ -1,0 +1,172 @@
+{
+ "route": "/api/v1/admin/reports/occupancy-vacancy",
+ "name": "occupancy and vacancy, building Afgooye Homes",
+ "left": {
+  "url": "/api/v1/admin/reports/occupancy-vacancy?buildingId=6b0323b5616ad62493fb7857",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "kpis": {
+     "totalApartments": 6,
+     "occupied": {
+      "count": 1,
+      "percentage": 16.7
+     },
+     "rented": {
+      "count": 1,
+      "percentage": 16.7
+     },
+     "ownerOccupied": {
+      "count": 0,
+      "percentage": 0
+     },
+     "vacant": {
+      "count": 5,
+      "percentage": 83.3
+     }
+    },
+    "rows": [
+     {
+      "id": "6b0323b6616ad62493fb7858",
+      "unitNumber": "Suite 101",
+      "building": "Afgooye Homes",
+      "tenantName": "Sahra Mohamed Osman",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 650
+     },
+     {
+      "id": "6b0323b6616ad62493fb7859",
+      "unitNumber": "Suite 102",
+      "building": "Afgooye Homes",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": null
+     },
+     {
+      "id": "6b0323b6616ad62493fb785a",
+      "unitNumber": "Suite 201",
+      "building": "Afgooye Homes",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": null
+     },
+     {
+      "id": "6b0323b6616ad62493fb785b",
+      "unitNumber": "Suite 202",
+      "building": "Afgooye Homes",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": null
+     },
+     {
+      "id": "6b0323b6616ad62493fb785c",
+      "unitNumber": "Suite 301",
+      "building": "Afgooye Homes",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": null
+     },
+     {
+      "id": "6b0323b6616ad62493fb785d",
+      "unitNumber": "Suite 302",
+      "building": "Afgooye Homes",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": null
+     }
+    ]
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/occupancy-vacancy?buildingId=cetgmdvv6s2hi923ngz6oefky",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "kpis": {
+     "totalApartments": 6,
+     "occupied": {
+      "count": 1,
+      "percentage": 16.7
+     },
+     "rented": {
+      "count": 1,
+      "percentage": 16.7
+     },
+     "ownerOccupied": {
+      "count": 0,
+      "percentage": 0
+     },
+     "vacant": {
+      "count": 5,
+      "percentage": 83.3
+     }
+    },
+    "rows": [
+     {
+      "id": "ci2bkns5ttt9onxyebiyertij",
+      "unitNumber": "Suite 101",
+      "building": "Afgooye Homes",
+      "tenantName": "Sahra Mohamed Osman",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 650
+     },
+     {
+      "id": "cfp80tgzqeo9o29jmmwrb96ye",
+      "unitNumber": "Suite 102",
+      "building": "Afgooye Homes",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": null
+     },
+     {
+      "id": "cdi6fnmyqrb6fkoes3hffq4yj",
+      "unitNumber": "Suite 201",
+      "building": "Afgooye Homes",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": null
+     },
+     {
+      "id": "ck4xw75wq4roj1rk3vpnca5ve",
+      "unitNumber": "Suite 202",
+      "building": "Afgooye Homes",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": null
+     },
+     {
+      "id": "ce6r4f0ldm231ykeuvgxfupgy",
+      "unitNumber": "Suite 301",
+      "building": "Afgooye Homes",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": null
+     },
+     {
+      "id": "cbrhgjd5bzuyyyytabgqu9pa4",
+      "unitNumber": "Suite 302",
+      "building": "Afgooye Homes",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": null
+     }
+    ]
+   }
+  }
+ }
+}

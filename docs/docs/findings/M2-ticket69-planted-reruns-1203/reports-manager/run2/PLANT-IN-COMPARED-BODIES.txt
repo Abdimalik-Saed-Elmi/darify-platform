@@ -1,0 +1,11 @@
+THE PLANT IN THE COMPARED PAYLOADS - m2-reports-manager run2 (--dump-bodies over every compared request)
+
+compared requests dumped: 162
+payloads mentioning the planted Unit (unitNumber T68-NO-BUILDING), EITHER SIDE: 0
+
+THE HELD ROUTE, GET /api/v1/manager/reports/occupancy-vacancy: 6 compared request(s), kept in bodies-occupancy-vacancy/.
+
+THE PLANT WAS IN THE LANE ALL THE SAME - the drift step's own row counts and checksums:
+  same  Unit source-copy=49 mongo-side=49 sha256=eaf9c5b22d6b6591ea7023b512fe7e392054c0c3eb35c462a9429ae31d7fea2a
+  same  Ownership source-copy=49 mongo-side=49 sha256=6df6bea562a0c9ef291213a55bb3ba348d7e337097660e1d2b0c4f0bd9b942d6
+  same  RentalProfile source-copy=49 mongo-side=49 sha256=f0528b6b11a8e03bafe0ab501b857c859d44f7d0f952361987a1944ba4da1677

@@ -1,0 +1,6 @@
+mongod listening on 27424, dbpath C:/dev/t69-dbs/reports-manager-run2
+mongod is PRIMARY of t69rm
+lane databases: dropped and confirmed absent: m2_p66_reports_manager_src, m2_p66_reports_manager_mongo 
+source copied: 59 collection(s) landed
+
+RETAKE-REPORTS-MANAGER-PASS: mongod replset dropdbs source

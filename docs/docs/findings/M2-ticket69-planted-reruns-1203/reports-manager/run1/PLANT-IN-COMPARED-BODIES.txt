@@ -1,0 +1,13 @@
+THE PLANT IN THE COMPARED PAYLOADS - m2-reports-manager run1 (--dump-bodies over every compared request)
+
+compared requests dumped: 162
+payloads mentioning the planted Unit (unitNumber T68-NO-BUILDING), EITHER SIDE: 0
+
+THE HELD ROUTE, GET /api/v1/manager/reports/occupancy-vacancy: 6 compared request(s), kept in bodies-occupancy-vacancy/.
+getOccupancyVacancyReport applies { buildingId: { in: scope.buildingIds } } for a scoped principal,
+so a building-less Unit is outside the report on BOTH engines - which is why the count above is 0.
+
+THE PLANT WAS IN THE LANE ALL THE SAME - the drift step's own row counts and checksums:
+  same  Unit source-copy=49 mongo-side=49 sha256=ff0218b777c7e2ba16b8860da04da79de406f2fa36c959cc13bcbdf927da2e39
+  same  Ownership source-copy=49 mongo-side=49 sha256=893737add5dd4657627093f0b8e73e339c689fa1f4d860b982325d4950de7122
+  same  RentalProfile source-copy=49 mongo-side=49 sha256=eed194503af57536e585d44659d05072ffae06be880aeecbecda2b543e139c65

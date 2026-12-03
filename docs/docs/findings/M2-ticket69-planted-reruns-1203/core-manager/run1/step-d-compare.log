@@ -1,0 +1,7 @@
+comparator run 1 exit code: 0
+comparator run 1: report verdict PASS and exit code 0 - the two channels agree
+comparator run 2 exit code: 0
+comparator run 2: report verdict PASS and exit code 0 - the two channels agree
+stable: both runs verdict=PASS, 401 comparisons each, 1 difference(s) identical by key and content sha, every request's URLs and statuses identical
+
+RETAKE-CORE-MANAGER-PASS: compare compare2

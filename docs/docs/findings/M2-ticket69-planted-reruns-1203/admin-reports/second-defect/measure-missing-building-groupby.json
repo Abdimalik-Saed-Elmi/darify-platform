@@ -1,0 +1,33 @@
+{
+  "takenAt": "2026-12-03T12:57:54.152Z",
+  "arms": [
+    {
+      "arm": "MongoDB",
+      "unitsWhereIsDeletedFalse": 49,
+      "groupByBuildingIdGroups": 5,
+      "groupsWithNullBuildingId": 1,
+      "nullGroupCount": [
+        1
+      ],
+      "sumOfGroupCounts": 49,
+      "unitsLostByGroupBy": 0,
+      "countWhereBuildingIdNull": 0,
+      "countWhereBuildingIdIsSetFalse": 1,
+      "countWhereNullOrIsSetFalse": 1
+    },
+    {
+      "arm": "PostgreSQL",
+      "unitsWhereIsDeletedFalse": 49,
+      "groupByBuildingIdGroups": 5,
+      "groupsWithNullBuildingId": 1,
+      "nullGroupCount": [
+        1
+      ],
+      "sumOfGroupCounts": 49,
+      "unitsLostByGroupBy": 0,
+      "countWhereBuildingIdNull": 1,
+      "countWhereBuildingIdIsSetFalse": null,
+      "countWhereNullOrIsSetFalse": null
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+mongod listening on 27425, dbpath C:/dev/t69-dbs/core-manager-run2
+mongod is PRIMARY of t69cm
+
+RETAKE-CORE-MANAGER-PASS: mongod replset

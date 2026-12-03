@@ -1,0 +1,7 @@
+THE PLANT IN THE COMPARED PAYLOADS - m2-admin-reports run 1 (--dump-bodies over all 224 compared requests)
+
+bodies dumped: 224
+bodies whose compared payload mentions the planted Unit (unitNumber T68-NO-BUILDING):
+0093-_api_v1_admin_reports_occupancy_vacancy.json
+
+Only the occupancy bodies are kept in bodies-occupancy/ (the rest of the dump is 224 files and is not committed); the list above is the whole census, taken over the full dump.

@@ -1,0 +1,20 @@
+THE PLANT IN THE COMPARED PAYLOADS - m2-core-manager run2 (--dump-bodies over every compared request)
+
+compared requests dumped: 401
+
+THE HELD ROUTE, GET /api/v1/manager/owners/:ownerId/units:
+  compared requests: 14
+  of those, payloads mentioning the planted Unit (unitNumber T68-NO-BUILDING), EITHER SIDE: 0
+  -> the manager scope (buildingId IN the manager's buildings) excludes a building-less Unit, identically on both engines.
+
+Payloads anywhere in the lane that DO carry the planted Unit:
+  0207-_api_v1_manager_owners_ownerId.json
+  0210-_api_v1_manager_owners_ownerId_ledger.json
+  0318-_api_v1_manager_owners_ownerId.json
+  0321-_api_v1_manager_owners_ownerId_ledger.json
+  0352-_api_v1_property_owner_units.json
+  0369-_api_v1_property_owner_units_unitId.json
+
+  (so the plant was in the compared data, and the lane agrees with it present:
+   /api/v1/property-owner/units and /api/v1/manager/owners/:ownerId return it at index 16 of 17
+   on BOTH engines, 200/200 - see bodies-with-the-plant/.)

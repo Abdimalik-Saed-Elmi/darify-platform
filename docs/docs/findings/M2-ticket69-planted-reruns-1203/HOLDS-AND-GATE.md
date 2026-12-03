@@ -1,0 +1,20 @@
+# Ticket 69: the holds, and the gate line with its ref
+
+## The four ticket-69 holds, one line each
+
+| Hold | What ticket 69 measured | Decision in this PR |
+|---|---|---|
+| `/api/v1/admin/owners/:ownerId/units` | The planted building-less Unit rides **index 0 of page 1 on BOTH engines**, 200/200, with the page cut after the repartition on the PostgreSQL arm; the lane re-ran from nothing TWICE, comparator PASS exit 0 each time, the declaration set re-recorded from the comparator's own `--record` run, the declared drift exactly as declared. | **RELEASED** |
+| `/api/v1/manager/owners/:ownerId/units` | Compared in every one of its requests and the plant is **ABSENT on both engines** - `managerBuildingIdFilter` scopes Units to `buildingId IN (the manager's buildings)`, which no building-less Unit matches. The lane re-ran from nothing TWICE with the plant in its databases (Unit/Ownership/RentalProfile 49 each, same sha256 on the source copy and the compared side), comparator PASS exit 0 twice per build with the driver's own stability check. | **RELEASED** on PR #52's manager-scope ruling (the same discharge it accepted for `manager/unit-assignments`) |
+| `/api/v1/manager/reports/occupancy-vacancy` | The same scope wall (`getOccupancyVacancyReport` applies `{ buildingId: { in: scope.buildingIds } }` for a scoped principal): the plant is absent from all 162 compared payloads on both engines. The lane re-ran from nothing TWICE with the plant present, comparator PASS exit 0 twice per build, stability exit 0, and the comparator's reads moved 0 of 59 collections. | **RELEASED** on the same ruling |
+| `/api/v1/admin/reports/occupancy-vacancy` | The route's OWN comparison is clean with the plant visible - 49 rows, the planted Unit at index 0 on both engines. But its lane FAILS: 20 undeclared differences on the neighbouring `GET /api/v1/admin/reports/occupancy`, a second defect the plant exposed (F10 in `BROKEN-81-CAUSES.md`: a `{ field: null }` filter does not match a MISSING field on MongoDB, so the Unit vanishes from the snapshot on the MongoDB arm). Only PASS reports count toward COVERED, and declaring a live defect as expected breakage is not an option. | **STAYS HELD**, re-cited to F10 with the measured cause and the fix direction |
+
+## The gate
+
+`node scripts/coverage-across-refs.mjs`, run from this worktree. Three runs, as the house arithmetic
+requires (PR #54's review ruling), so that the delta is attributed to this branch and not to
+whatever else landed: run A is `origin/main` alone with this branch set aside, run B is the same ref
+set plus this branch, and run C is run A's ref set with this branch's `held-routes.json` swapped in
+and nothing else changed - the control that prices the hold removals by themselves.
+
+GATE_TABLE_PLACEHOLDER

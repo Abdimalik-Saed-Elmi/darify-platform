@@ -1,0 +1,4134 @@
+{
+ "route": "/api/v1/manager/owners/:ownerId/ledger",
+ "name": "manager sahra.manager@hamarhomes.test: ledger of owner abdirahman.owner@hamarhomes.test",
+ "left": {
+  "url": "/api/v1/manager/owners/6afd5935cb73743928a01de6/ledger",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "owner": {
+     "id": "6afd5935cb73743928a01de6",
+     "name": "Abdirahman Warsame Ali",
+     "email": "abdirahman.owner@hamarhomes.test",
+     "phone": "+252616666886",
+     "isActive": true
+    },
+    "balance": 11862.3,
+    "ownerships": [
+     {
+      "id": "6afd5936cb73743928a01e34",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5936cb73743928a01e31",
+       "unitNumber": "101",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5936cb73743928a01e37",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5936cb73743928a01e3a",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5936cb73743928a01e38",
+       "unitNumber": "102",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5936cb73743928a01e3d",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5936cb73743928a01e40",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5936cb73743928a01e3e",
+       "unitNumber": "103",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5937cb73743928a01e43",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e46",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5937cb73743928a01e44",
+       "unitNumber": "104",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5937cb73743928a01e49",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e4c",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5937cb73743928a01e4a",
+       "unitNumber": "201",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5937cb73743928a01e4f",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e52",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5937cb73743928a01e50",
+       "unitNumber": "202",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5937cb73743928a01e55",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e58",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5937cb73743928a01e56",
+       "unitNumber": "203",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5937cb73743928a01e5b",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e5e",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5937cb73743928a01e5c",
+       "unitNumber": "204",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5937cb73743928a01e61",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e64",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5937cb73743928a01e62",
+       "unitNumber": "301",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5937cb73743928a01e67",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e6a",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5937cb73743928a01e68",
+       "unitNumber": "302",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5937cb73743928a01e6d",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e70",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5937cb73743928a01e6e",
+       "unitNumber": "303",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5937cb73743928a01e73",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e76",
+      "occupancyType": "VACANT",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5937cb73743928a01e74",
+       "unitNumber": "304",
+       "status": "AVAILABLE",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5937cb73743928a01e79",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5938cb73743928a01ed8",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5938cb73743928a01ed6",
+       "unitNumber": "101",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5938cb73743928a01edb",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5938cb73743928a01ede",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5938cb73743928a01edc",
+       "unitNumber": "102",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5939cb73743928a01ee1",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5939cb73743928a01ee4",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5939cb73743928a01ee2",
+       "unitNumber": "103",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5939cb73743928a01ee7",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5939cb73743928a01eea",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5939cb73743928a01ee8",
+       "unitNumber": "104",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5939cb73743928a01eed",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6b11690000000000000069a3",
+      "occupancyType": "VACANT",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6b11690000000000000069a1",
+       "unitNumber": "T68-NO-BUILDING",
+       "status": "AVAILABLE",
+       "building": null
+      },
+      "feeSettings": null
+     }
+    ],
+    "transactions": [
+     {
+      "id": "6afd598ecb73743928a02b74",
+      "type": "OWNER_PAYOUT",
+      "amount": 1200,
+      "runningBalance": 11862.3,
+      "note": "Owner payout (2026-10), bank transfer",
+      "feeName": null,
+      "referenceType": "OWNER_PAYOUT",
+      "referenceId": null,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:50.574Z",
+      "updatedAt": "2026-11-18T07:53:50.574Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": null,
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": null,
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd598ecb73743928a02b66",
+      "type": "OWNER_INVOICE_PAYMENT",
+      "amount": 400,
+      "runningBalance": 13062.3,
+      "note": "Owner invoice OSC-2026-0007 paid from balance (OSR-2026-0006)",
+      "feeName": null,
+      "referenceType": "OWNER_INVOICE_PAYMENT",
+      "referenceId": "6afd598ecb73743928a02b65",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:50.402Z",
+      "updatedAt": "2026-11-18T07:53:50.402Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": null,
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": null,
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5988cb73743928a02a51",
+      "type": "SERVICE_FEE",
+      "amount": 48,
+      "runningBalance": 13462.3,
+      "note": "Service fee $48.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5988cb73743928a02a4e",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:44.320Z",
+      "updatedAt": "2026-11-18T07:53:44.320Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5937cb73743928a01e6e",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5937cb73743928a01e6e",
+       "unitNumber": "303",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5988cb73743928a02a50",
+      "type": "RENT_INCOME",
+      "amount": 480,
+      "runningBalance": 13510.3,
+      "note": "Rent payment RCP-2026-00087",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5988cb73743928a02a4e",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:44.315Z",
+      "updatedAt": "2026-11-18T07:53:44.315Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5937cb73743928a01e6e",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5937cb73743928a01e6e",
+       "unitNumber": "303",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5985cb73743928a02a0f",
+      "type": "SERVICE_FEE",
+      "amount": 32,
+      "runningBalance": 13030.3,
+      "note": "Service fee $32.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5985cb73743928a02a0c",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:41.289Z",
+      "updatedAt": "2026-11-18T07:53:41.289Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5939cb73743928a01ee8",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5939cb73743928a01ee8",
+       "unitNumber": "104",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5985cb73743928a02a0e",
+      "type": "RENT_INCOME",
+      "amount": 320,
+      "runningBalance": 13062.3,
+      "note": "Rent payment RCP-2026-00082",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5985cb73743928a02a0c",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:41.284Z",
+      "updatedAt": "2026-11-18T07:53:41.284Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5939cb73743928a01ee8",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5939cb73743928a01ee8",
+       "unitNumber": "104",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5984cb73743928a02a05",
+      "type": "SERVICE_FEE",
+      "amount": 26.7,
+      "runningBalance": 12742.3,
+      "note": "Service fee $26.70",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5984cb73743928a02a02",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:40.685Z",
+      "updatedAt": "2026-11-18T07:53:40.685Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5939cb73743928a01ee2",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5939cb73743928a01ee2",
+       "unitNumber": "103",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5984cb73743928a02a04",
+      "type": "RENT_INCOME",
+      "amount": 267,
+      "runningBalance": 12769,
+      "note": "Rent payment RCP-2026-00081",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5984cb73743928a02a02",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:40.680Z",
+      "updatedAt": "2026-11-18T07:53:40.680Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5939cb73743928a01ee2",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5939cb73743928a01ee2",
+       "unitNumber": "103",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5983cb73743928a029f7",
+      "type": "SERVICE_FEE",
+      "amount": 32,
+      "runningBalance": 12502,
+      "note": "Service fee $32.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5983cb73743928a029f4",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:39.559Z",
+      "updatedAt": "2026-11-18T07:53:39.559Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5938cb73743928a01edc",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5938cb73743928a01edc",
+       "unitNumber": "102",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5983cb73743928a029f6",
+      "type": "RENT_INCOME",
+      "amount": 320,
+      "runningBalance": 12534,
+      "note": "Rent payment RCP-2026-00080",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5983cb73743928a029f4",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:39.554Z",
+      "updatedAt": "2026-11-18T07:53:39.554Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5938cb73743928a01edc",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5938cb73743928a01edc",
+       "unitNumber": "102",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5982cb73743928a029e9",
+      "type": "SERVICE_FEE",
+      "amount": 32,
+      "runningBalance": 12214,
+      "note": "Service fee $32.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5982cb73743928a029e6",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:38.640Z",
+      "updatedAt": "2026-11-18T07:53:38.640Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5938cb73743928a01ed6",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5938cb73743928a01ed6",
+       "unitNumber": "101",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5982cb73743928a029e8",
+      "type": "RENT_INCOME",
+      "amount": 320,
+      "runningBalance": 12246,
+      "note": "Rent payment RCP-2026-00079",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5982cb73743928a029e6",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:38.635Z",
+      "updatedAt": "2026-11-18T07:53:38.635Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5938cb73743928a01ed6",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5938cb73743928a01ed6",
+       "unitNumber": "101",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd597ecb73743928a02992",
+      "type": "SERVICE_FEE",
+      "amount": 48,
+      "runningBalance": 11926,
+      "note": "Service fee $48.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd597ecb73743928a0298f",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:34.366Z",
+      "updatedAt": "2026-11-18T07:53:34.366Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5937cb73743928a01e68",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5937cb73743928a01e68",
+       "unitNumber": "302",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd597ecb73743928a02991",
+      "type": "RENT_INCOME",
+      "amount": 480,
+      "runningBalance": 11974,
+      "note": "Rent payment RCP-2026-00072",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd597ecb73743928a0298f",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:34.362Z",
+      "updatedAt": "2026-11-18T07:53:34.362Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5937cb73743928a01e68",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5937cb73743928a01e68",
+       "unitNumber": "302",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd597dcb73743928a02984",
+      "type": "SERVICE_FEE",
+      "amount": 48,
+      "runningBalance": 11494,
+      "note": "Service fee $48.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd597dcb73743928a02981",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:33.782Z",
+      "updatedAt": "2026-11-18T07:53:33.782Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5937cb73743928a01e68",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5937cb73743928a01e68",
+       "unitNumber": "302",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd597dcb73743928a02983",
+      "type": "RENT_INCOME",
+      "amount": 480,
+      "runningBalance": 11542,
+      "note": "Rent payment RCP-2026-00071",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd597dcb73743928a02981",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:33.778Z",
+      "updatedAt": "2026-11-18T07:53:33.778Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5937cb73743928a01e68",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5937cb73743928a01e68",
+       "unitNumber": "302",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd597dcb73743928a0297a",
+      "type": "SERVICE_FEE",
+      "amount": 29.7,
+      "runningBalance": 11062,
+      "note": "Service fee $29.70",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd597dcb73743928a02977",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:33.242Z",
+      "updatedAt": "2026-11-18T07:53:33.242Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5937cb73743928a01e5c",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5937cb73743928a01e5c",
+       "unitNumber": "204",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd597dcb73743928a02979",
+      "type": "RENT_INCOME",
+      "amount": 297,
+      "runningBalance": 11091.7,
+      "note": "Rent payment RCP-2026-00070",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd597dcb73743928a02977",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:33.238Z",
+      "updatedAt": "2026-11-18T07:53:33.238Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5937cb73743928a01e5c",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5937cb73743928a01e5c",
+       "unitNumber": "204",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd597ccb73743928a0296c",
+      "type": "SERVICE_FEE",
+      "amount": 46,
+      "runningBalance": 10794.7,
+      "note": "Service fee $46.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd597ccb73743928a02969",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:32.743Z",
+      "updatedAt": "2026-11-18T07:53:32.743Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5937cb73743928a01e56",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5937cb73743928a01e56",
+       "unitNumber": "203",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd597ccb73743928a0296b",
+      "type": "RENT_INCOME",
+      "amount": 460,
+      "runningBalance": 10840.7,
+      "note": "Rent payment RCP-2026-00069",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd597ccb73743928a02969",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:32.738Z",
+      "updatedAt": "2026-11-18T07:53:32.738Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5937cb73743928a01e56",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5937cb73743928a01e56",
+       "unitNumber": "203",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd597ccb73743928a0295e",
+      "type": "SERVICE_FEE",
+      "amount": 36,
+      "runningBalance": 10380.7,
+      "note": "Service fee $36.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd597ccb73743928a0295b",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:32.332Z",
+      "updatedAt": "2026-11-18T07:53:32.332Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5937cb73743928a01e44",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5937cb73743928a01e44",
+       "unitNumber": "104",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd597ccb73743928a0295d",
+      "type": "RENT_INCOME",
+      "amount": 360,
+      "runningBalance": 10416.7,
+      "note": "Rent payment RCP-2026-00068",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd597ccb73743928a0295b",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:32.327Z",
+      "updatedAt": "2026-11-18T07:53:32.327Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5937cb73743928a01e44",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5937cb73743928a01e44",
+       "unitNumber": "104",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd597bcb73743928a02950",
+      "type": "SERVICE_FEE",
+      "amount": 36,
+      "runningBalance": 10056.7,
+      "note": "Service fee $36.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd597bcb73743928a0294d",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:31.694Z",
+      "updatedAt": "2026-11-18T07:53:31.694Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5936cb73743928a01e3e",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5936cb73743928a01e3e",
+       "unitNumber": "103",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd597bcb73743928a0294f",
+      "type": "RENT_INCOME",
+      "amount": 360,
+      "runningBalance": 10092.7,
+      "note": "Rent payment RCP-2026-00067",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd597bcb73743928a0294d",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:31.689Z",
+      "updatedAt": "2026-11-18T07:53:31.689Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5936cb73743928a01e3e",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5936cb73743928a01e3e",
+       "unitNumber": "103",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5979cb73743928a02928",
+      "type": "SERVICE_FEE",
+      "amount": 48,
+      "runningBalance": 9732.7,
+      "note": "Service fee $48.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5979cb73743928a02925",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:29.822Z",
+      "updatedAt": "2026-11-18T07:53:29.822Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5937cb73743928a01e62",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5937cb73743928a01e62",
+       "unitNumber": "301",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5979cb73743928a02927",
+      "type": "RENT_INCOME",
+      "amount": 480,
+      "runningBalance": 9780.7,
+      "note": "Rent payment RCP-2026-00064",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5979cb73743928a02925",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:29.817Z",
+      "updatedAt": "2026-11-18T07:53:29.817Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5937cb73743928a01e62",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5937cb73743928a01e62",
+       "unitNumber": "301",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5979cb73743928a0291a",
+      "type": "SERVICE_FEE",
+      "amount": 17.4,
+      "runningBalance": 9300.7,
+      "note": "Service fee $17.40",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5979cb73743928a02917",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:29.343Z",
+      "updatedAt": "2026-11-18T07:53:29.343Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5937cb73743928a01e62",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5937cb73743928a01e62",
+       "unitNumber": "301",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5979cb73743928a02919",
+      "type": "RENT_INCOME",
+      "amount": 174,
+      "runningBalance": 9318.1,
+      "note": "Rent payment RCP-2026-00063",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5979cb73743928a02917",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:29.339Z",
+      "updatedAt": "2026-11-18T07:53:29.339Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5937cb73743928a01e62",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5937cb73743928a01e62",
+       "unitNumber": "301",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5978cb73743928a0290c",
+      "type": "SERVICE_FEE",
+      "amount": 45,
+      "runningBalance": 9144.1,
+      "note": "Service fee $45.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5978cb73743928a02909",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:28.683Z",
+      "updatedAt": "2026-11-18T07:53:28.683Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5937cb73743928a01e50",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5937cb73743928a01e50",
+       "unitNumber": "202",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5978cb73743928a0290b",
+      "type": "RENT_INCOME",
+      "amount": 450,
+      "runningBalance": 9189.1,
+      "note": "Rent payment RCP-2026-00062",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5978cb73743928a02909",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:28.678Z",
+      "updatedAt": "2026-11-18T07:53:28.678Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5937cb73743928a01e50",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5937cb73743928a01e50",
+       "unitNumber": "202",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5978cb73743928a02902",
+      "type": "SERVICE_FEE",
+      "amount": 26.3,
+      "runningBalance": 8739.1,
+      "note": "Service fee $26.30",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5978cb73743928a028ff",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:28.309Z",
+      "updatedAt": "2026-11-18T07:53:28.309Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5936cb73743928a01e38",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5936cb73743928a01e38",
+       "unitNumber": "102",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5978cb73743928a02901",
+      "type": "RENT_INCOME",
+      "amount": 263,
+      "runningBalance": 8765.4,
+      "note": "Rent payment RCP-2026-00061",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5978cb73743928a028ff",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:28.304Z",
+      "updatedAt": "2026-11-18T07:53:28.304Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5936cb73743928a01e38",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5936cb73743928a01e38",
+       "unitNumber": "102",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5977cb73743928a028f4",
+      "type": "SERVICE_FEE",
+      "amount": 35,
+      "runningBalance": 8502.4,
+      "note": "Service fee $35.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5977cb73743928a028f1",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:27.617Z",
+      "updatedAt": "2026-11-18T07:53:27.617Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5936cb73743928a01e31",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5936cb73743928a01e31",
+       "unitNumber": "101",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5977cb73743928a028f3",
+      "type": "RENT_INCOME",
+      "amount": 350,
+      "runningBalance": 8537.4,
+      "note": "Rent payment RCP-2026-00060",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5977cb73743928a028f1",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:27.613Z",
+      "updatedAt": "2026-11-18T07:53:27.613Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5936cb73743928a01e31",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5936cb73743928a01e31",
+       "unitNumber": "101",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd596acb73743928a02787",
+      "type": "OWNER_PAYOUT",
+      "amount": 1000,
+      "runningBalance": 8187.4,
+      "note": "Owner payout (2026-09), bank transfer",
+      "feeName": null,
+      "referenceType": "OWNER_PAYOUT",
+      "referenceId": null,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:14.739Z",
+      "updatedAt": "2026-11-18T07:53:14.739Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": null,
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": null,
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd596acb73743928a0276f",
+      "type": "OWNER_INVOICE_PAYMENT",
+      "amount": 400,
+      "runningBalance": 9187.4,
+      "note": "Owner invoice OSC-2026-0001 paid from balance (OSR-2026-0001)",
+      "feeName": null,
+      "referenceType": "OWNER_INVOICE_PAYMENT",
+      "referenceId": "6afd596acb73743928a0276e",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:14.078Z",
+      "updatedAt": "2026-11-18T07:53:14.078Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": null,
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": null,
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5968cb73743928a02711",
+      "type": "OWNER_CHARGE",
+      "amount": 120,
+      "runningBalance": 9587.4,
+      "note": "Owner charge: Plumber — bathroom pipe repair, Unit 201",
+      "feeName": null,
+      "referenceType": "EXPENSE",
+      "referenceId": "6afd5968cb73743928a0270f",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:12.780Z",
+      "updatedAt": "2026-11-18T07:53:12.780Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5937cb73743928a01e4a",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5937cb73743928a01e4a",
+       "unitNumber": "201",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5963cb73743928a02644",
+      "type": "SERVICE_FEE",
+      "amount": 48,
+      "runningBalance": 9707.4,
+      "note": "Service fee $48.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5963cb73743928a02641",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:07.236Z",
+      "updatedAt": "2026-11-18T07:53:07.236Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5937cb73743928a01e6e",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5937cb73743928a01e6e",
+       "unitNumber": "303",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5963cb73743928a02643",
+      "type": "RENT_INCOME",
+      "amount": 480,
+      "runningBalance": 9755.4,
+      "note": "Rent payment RCP-2026-00057",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5963cb73743928a02641",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:07.232Z",
+      "updatedAt": "2026-11-18T07:53:07.232Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5937cb73743928a01e6e",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5937cb73743928a01e6e",
+       "unitNumber": "303",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5960cb73743928a02606",
+      "type": "SERVICE_FEE",
+      "amount": 32,
+      "runningBalance": 9275.4,
+      "note": "Service fee $32.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5960cb73743928a02603",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:04.704Z",
+      "updatedAt": "2026-11-18T07:53:04.704Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5939cb73743928a01ee8",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5939cb73743928a01ee8",
+       "unitNumber": "104",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5960cb73743928a02605",
+      "type": "RENT_INCOME",
+      "amount": 320,
+      "runningBalance": 9307.4,
+      "note": "Rent payment RCP-2026-00052",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5960cb73743928a02603",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:04.697Z",
+      "updatedAt": "2026-11-18T07:53:04.697Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5939cb73743928a01ee8",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5939cb73743928a01ee8",
+       "unitNumber": "104",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5960cb73743928a025f8",
+      "type": "SERVICE_FEE",
+      "amount": 32,
+      "runningBalance": 8987.4,
+      "note": "Service fee $32.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5960cb73743928a025f5",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:04.125Z",
+      "updatedAt": "2026-11-18T07:53:04.125Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5939cb73743928a01ee2",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5939cb73743928a01ee2",
+       "unitNumber": "103",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd5960cb73743928a025f7",
+      "type": "RENT_INCOME",
+      "amount": 320,
+      "runningBalance": 9019.4,
+      "note": "Rent payment RCP-2026-00051",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5960cb73743928a025f5",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:04.121Z",
+      "updatedAt": "2026-11-18T07:53:04.121Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5939cb73743928a01ee2",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5939cb73743928a01ee2",
+       "unitNumber": "103",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd595fcb73743928a025ea",
+      "type": "SERVICE_FEE",
+      "amount": 32,
+      "runningBalance": 8699.4,
+      "note": "Service fee $32.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd595fcb73743928a025e7",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:03.819Z",
+      "updatedAt": "2026-11-18T07:53:03.819Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5938cb73743928a01edc",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5938cb73743928a01edc",
+       "unitNumber": "102",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd595fcb73743928a025e9",
+      "type": "RENT_INCOME",
+      "amount": 320,
+      "runningBalance": 8731.4,
+      "note": "Rent payment RCP-2026-00050",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd595fcb73743928a025e7",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:03.814Z",
+      "updatedAt": "2026-11-18T07:53:03.814Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5938cb73743928a01edc",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5938cb73743928a01edc",
+       "unitNumber": "102",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd595fcb73743928a025dc",
+      "type": "SERVICE_FEE",
+      "amount": 32,
+      "runningBalance": 8411.4,
+      "note": "Service fee $32.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd595fcb73743928a025d9",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:03.330Z",
+      "updatedAt": "2026-11-18T07:53:03.330Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5938cb73743928a01ed6",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5938cb73743928a01ed6",
+       "unitNumber": "101",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd595fcb73743928a025db",
+      "type": "RENT_INCOME",
+      "amount": 320,
+      "runningBalance": 8443.4,
+      "note": "Rent payment RCP-2026-00049",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd595fcb73743928a025d9",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:03.325Z",
+      "updatedAt": "2026-11-18T07:53:03.325Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5938cb73743928a01ed6",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5938cb73743928a01ed6",
+       "unitNumber": "101",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd595bcb73743928a0256e",
+      "type": "SERVICE_FEE",
+      "amount": 46,
+      "runningBalance": 8123.4,
+      "note": "Service fee $46.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd595bcb73743928a0256b",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:59.123Z",
+      "updatedAt": "2026-11-18T07:52:59.123Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5937cb73743928a01e5c",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5937cb73743928a01e5c",
+       "unitNumber": "204",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd595bcb73743928a0256d",
+      "type": "RENT_INCOME",
+      "amount": 460,
+      "runningBalance": 8169.4,
+      "note": "Rent payment RCP-2026-00040",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd595bcb73743928a0256b",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:59.118Z",
+      "updatedAt": "2026-11-18T07:52:59.118Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5937cb73743928a01e5c",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5937cb73743928a01e5c",
+       "unitNumber": "204",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "6afd595acb73743928a02560",
+      "type": "SERVICE_FEE",
+      "amount": 46,
+      "runningBalance": 7709.4,
+      "note": "Service fee $46.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd595acb73743928a0255d",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:58.643Z",
+      "updatedAt": "2026-11-18T07:52:58.643Z",
+      "companyId": "6afd5935cb73743928a01de2",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "unitId": "6afd5937cb73743928a01e56",
+      "recordedById": "6afd5935cb73743928a01de5",
+      "owner": {
+       "id": "6afd5935cb73743928a01de6",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "6afd5937cb73743928a01e56",
+       "unitNumber": "203",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "6afd5935cb73743928a01de5",
+       "name": "Ahmed"
+      }
+     }
+    ]
+   },
+   "pagination": {
+    "page": 1,
+    "limit": 50,
+    "totalItems": 93,
+    "totalPages": 2
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/manager/owners/cgvbqcn68o1oss4uvqveuehsi/ledger",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "owner": {
+     "id": "cgvbqcn68o1oss4uvqveuehsi",
+     "name": "Abdirahman Warsame Ali",
+     "email": "abdirahman.owner@hamarhomes.test",
+     "phone": "+252616666886",
+     "isActive": true
+    },
+    "balance": 11862.3,
+    "ownerships": [
+     {
+      "id": "cz3bpkpkynbmcvsvlavuxgd7k",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "c7kh0c5fjpo2mq42fzw2tqkdq",
+       "unitNumber": "104",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "ch224t492smfo562yas4bsis5",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "cgf8l86noqbzqgzkwfic9q6vz",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "cqzzrr7c81nex1crxozvv5ruq",
+       "unitNumber": "201",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "cckql1ljcn6l9e941fyb0kxvs",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "ck7mqve2ff3p2md7f1yixk4sc",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "cxftdo9yk92kl6u1g00ah0k6r",
+       "unitNumber": "202",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "cat2abnt40egn4fflhng6e3sf",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "cvjlpoxvav5y8nyh3p04sxhi5",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "cc2cc5pqbbrase35i3b7jpdp5",
+       "unitNumber": "101",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "c8xk8lojp7a540su3v3foubjd",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "crfgydnzxr56g8gz2nanyiakj",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "clbuvqa6a5qa8ndv3287a8xow",
+       "unitNumber": "102",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "ce3vydmz3fkwosamx05jun1vl",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "c3q27tjaig05cp6obxc2ugbrk",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "c0d85juihrq1hh4ejgbwfihtu",
+       "unitNumber": "103",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "ctfasx9tjeofuuddvjhob47hp",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "c9jmlp0zsb1ivskk7lert0h6v",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "cm6fhe5k5393src36jey8kuj3",
+       "unitNumber": "203",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "clepsq4px2vfmgzz3jqd9remw",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "cvkhcrl2lxxypxxl01j21rr3v",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "cryu7j22257dyu7jv1zrpldc4",
+       "unitNumber": "204",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "cm6u0pkdkthzg8ft3hrz973s3",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "cj60l5sne33102bfi8shybv9k",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "cowrhmq2apozofgh8ktf0fipl",
+       "unitNumber": "301",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "cw6gxg1cpn4h8s2saeww06gmf",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "c7lqo64ejvhwjoiql0whkxsym",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "ci522ed721fyxyyay8uyjj8i9",
+       "unitNumber": "302",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "cpbv45qzdrk19ivu86zur2k33",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "c0uqtqyt4flefznmmjwlyjtzz",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "ce937avc11t4jxecq7vioy2ch",
+       "unitNumber": "303",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "ct7vjpiz9yqcvqau36zovau72",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "ckuoeoc5bam1lomsgysko2pyv",
+      "occupancyType": "VACANT",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "cm3hkp7eakbnk6l9tx3eysksc",
+       "unitNumber": "304",
+       "status": "AVAILABLE",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "c8ag0w6728c6kmllgmt458qjq",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "c2129u74341byidnej1fyser7",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "ce6w12zdqdqeciwkygql1iyd5",
+       "unitNumber": "101",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+        "name": "Waberi Heights"
+       }
+      },
+      "feeSettings": {
+       "id": "cyvqr1c0uafnf2tbplgr7a6zi",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "ce2ppogqnxehdk9cudpnj324c",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "cxydckwad9a5zc6ga2tjp94qd",
+       "unitNumber": "102",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+        "name": "Waberi Heights"
+       }
+      },
+      "feeSettings": {
+       "id": "cqst5o99iuv2170qp0u4zxpp2",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "ckqzirla2crhl8486xqseuhro",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "c4m6zkqp2nksin51hkwq3yg23",
+       "unitNumber": "103",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+        "name": "Waberi Heights"
+       }
+      },
+      "feeSettings": {
+       "id": "c41joagj99tv898911jc4irhw",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "crxjjroc8fpggxdauzzsba5ad",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "czovm2hkl4aqxsvwc95qsfdv1",
+       "unitNumber": "104",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+        "name": "Waberi Heights"
+       }
+      },
+      "feeSettings": {
+       "id": "ccvcweki5ywm090zywgdtgbx7",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "cdwit9twdbpoxk6mhvw5o0d0i",
+      "occupancyType": "VACANT",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "cyb48wohndim2egf4qm2kramg",
+       "unitNumber": "T68-NO-BUILDING",
+       "status": "AVAILABLE",
+       "building": null
+      },
+      "feeSettings": null
+     }
+    ],
+    "transactions": [
+     {
+      "id": "c5h98bqs9m3082vmm1peb92pr",
+      "type": "OWNER_PAYOUT",
+      "amount": 1200,
+      "runningBalance": 11862.3,
+      "note": "Owner payout (2026-10), bank transfer",
+      "feeName": null,
+      "referenceType": "OWNER_PAYOUT",
+      "referenceId": null,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:50.574Z",
+      "updatedAt": "2026-11-18T07:53:50.574Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": null,
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": null,
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "czo6oi2u8nu10knffhwrsu4w3",
+      "type": "OWNER_INVOICE_PAYMENT",
+      "amount": 400,
+      "runningBalance": 13062.3,
+      "note": "Owner invoice OSC-2026-0007 paid from balance (OSR-2026-0006)",
+      "feeName": null,
+      "referenceType": "OWNER_INVOICE_PAYMENT",
+      "referenceId": "6afd598ecb73743928a02b65",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:50.402Z",
+      "updatedAt": "2026-11-18T07:53:50.402Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": null,
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": null,
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "chs2ymwd05z1mcxjmkbgdzz38",
+      "type": "SERVICE_FEE",
+      "amount": 48,
+      "runningBalance": 13462.3,
+      "note": "Service fee $48.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5988cb73743928a02a4e",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:44.320Z",
+      "updatedAt": "2026-11-18T07:53:44.320Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "ce937avc11t4jxecq7vioy2ch",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "ce937avc11t4jxecq7vioy2ch",
+       "unitNumber": "303",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "cfnus1sx0fpcsavdpd9h4q680",
+      "type": "RENT_INCOME",
+      "amount": 480,
+      "runningBalance": 13510.3,
+      "note": "Rent payment RCP-2026-00087",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5988cb73743928a02a4e",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:44.315Z",
+      "updatedAt": "2026-11-18T07:53:44.315Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "ce937avc11t4jxecq7vioy2ch",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "ce937avc11t4jxecq7vioy2ch",
+       "unitNumber": "303",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "cb9ju7mh5pbhfvrmtzs0w5ya9",
+      "type": "SERVICE_FEE",
+      "amount": 32,
+      "runningBalance": 13030.3,
+      "note": "Service fee $32.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5985cb73743928a02a0c",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:41.289Z",
+      "updatedAt": "2026-11-18T07:53:41.289Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "czovm2hkl4aqxsvwc95qsfdv1",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "czovm2hkl4aqxsvwc95qsfdv1",
+       "unitNumber": "104",
+       "building": {
+        "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "c4dmunzfwuxghogaacyrt1y6u",
+      "type": "RENT_INCOME",
+      "amount": 320,
+      "runningBalance": 13062.3,
+      "note": "Rent payment RCP-2026-00082",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5985cb73743928a02a0c",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:41.284Z",
+      "updatedAt": "2026-11-18T07:53:41.284Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "czovm2hkl4aqxsvwc95qsfdv1",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "czovm2hkl4aqxsvwc95qsfdv1",
+       "unitNumber": "104",
+       "building": {
+        "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "c1d5wlllqvmc66fa13kkgz1t7",
+      "type": "SERVICE_FEE",
+      "amount": 26.7,
+      "runningBalance": 12742.3,
+      "note": "Service fee $26.70",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5984cb73743928a02a02",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:40.685Z",
+      "updatedAt": "2026-11-18T07:53:40.685Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "c4m6zkqp2nksin51hkwq3yg23",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "c4m6zkqp2nksin51hkwq3yg23",
+       "unitNumber": "103",
+       "building": {
+        "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "c5qprlyluk6z97gdb8izgbl9y",
+      "type": "RENT_INCOME",
+      "amount": 267,
+      "runningBalance": 12769,
+      "note": "Rent payment RCP-2026-00081",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5984cb73743928a02a02",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:40.680Z",
+      "updatedAt": "2026-11-18T07:53:40.680Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "c4m6zkqp2nksin51hkwq3yg23",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "c4m6zkqp2nksin51hkwq3yg23",
+       "unitNumber": "103",
+       "building": {
+        "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "chzmuf6xi1v4nj8ecac5czb1q",
+      "type": "SERVICE_FEE",
+      "amount": 32,
+      "runningBalance": 12502,
+      "note": "Service fee $32.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5983cb73743928a029f4",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:39.559Z",
+      "updatedAt": "2026-11-18T07:53:39.559Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "cxydckwad9a5zc6ga2tjp94qd",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "cxydckwad9a5zc6ga2tjp94qd",
+       "unitNumber": "102",
+       "building": {
+        "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "cgg8wnam6fqtlwvd3cz5twvzt",
+      "type": "RENT_INCOME",
+      "amount": 320,
+      "runningBalance": 12534,
+      "note": "Rent payment RCP-2026-00080",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5983cb73743928a029f4",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:39.554Z",
+      "updatedAt": "2026-11-18T07:53:39.554Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "cxydckwad9a5zc6ga2tjp94qd",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "cxydckwad9a5zc6ga2tjp94qd",
+       "unitNumber": "102",
+       "building": {
+        "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "cr9cwt7unt7is3g57t3odwqjf",
+      "type": "SERVICE_FEE",
+      "amount": 32,
+      "runningBalance": 12214,
+      "note": "Service fee $32.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5982cb73743928a029e6",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:38.640Z",
+      "updatedAt": "2026-11-18T07:53:38.640Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "ce6w12zdqdqeciwkygql1iyd5",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "ce6w12zdqdqeciwkygql1iyd5",
+       "unitNumber": "101",
+       "building": {
+        "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "cdtmnw1i0kelkeyewcz8nwxov",
+      "type": "RENT_INCOME",
+      "amount": 320,
+      "runningBalance": 12246,
+      "note": "Rent payment RCP-2026-00079",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5982cb73743928a029e6",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:38.635Z",
+      "updatedAt": "2026-11-18T07:53:38.635Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "ce6w12zdqdqeciwkygql1iyd5",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "ce6w12zdqdqeciwkygql1iyd5",
+       "unitNumber": "101",
+       "building": {
+        "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "c1resx7csq44bnsueijsma1ge",
+      "type": "SERVICE_FEE",
+      "amount": 48,
+      "runningBalance": 11926,
+      "note": "Service fee $48.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd597ecb73743928a0298f",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:34.366Z",
+      "updatedAt": "2026-11-18T07:53:34.366Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "ci522ed721fyxyyay8uyjj8i9",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "ci522ed721fyxyyay8uyjj8i9",
+       "unitNumber": "302",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "c794puy4dd1d7ka9jcabhxprg",
+      "type": "RENT_INCOME",
+      "amount": 480,
+      "runningBalance": 11974,
+      "note": "Rent payment RCP-2026-00072",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd597ecb73743928a0298f",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:34.362Z",
+      "updatedAt": "2026-11-18T07:53:34.362Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "ci522ed721fyxyyay8uyjj8i9",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "ci522ed721fyxyyay8uyjj8i9",
+       "unitNumber": "302",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "cdwofuatjt81ftczqx0bo7wtt",
+      "type": "SERVICE_FEE",
+      "amount": 48,
+      "runningBalance": 11494,
+      "note": "Service fee $48.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd597dcb73743928a02981",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:33.782Z",
+      "updatedAt": "2026-11-18T07:53:33.782Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "ci522ed721fyxyyay8uyjj8i9",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "ci522ed721fyxyyay8uyjj8i9",
+       "unitNumber": "302",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "cktk77uiszixu73m7yd93hnwc",
+      "type": "RENT_INCOME",
+      "amount": 480,
+      "runningBalance": 11542,
+      "note": "Rent payment RCP-2026-00071",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd597dcb73743928a02981",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:33.778Z",
+      "updatedAt": "2026-11-18T07:53:33.778Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "ci522ed721fyxyyay8uyjj8i9",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "ci522ed721fyxyyay8uyjj8i9",
+       "unitNumber": "302",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "cg7ce2vi952v0a4g3b2w0593t",
+      "type": "SERVICE_FEE",
+      "amount": 29.7,
+      "runningBalance": 11062,
+      "note": "Service fee $29.70",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd597dcb73743928a02977",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:33.242Z",
+      "updatedAt": "2026-11-18T07:53:33.242Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "cryu7j22257dyu7jv1zrpldc4",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "cryu7j22257dyu7jv1zrpldc4",
+       "unitNumber": "204",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "cgkvnrgf7wtf4rupj8o8b7d2e",
+      "type": "RENT_INCOME",
+      "amount": 297,
+      "runningBalance": 11091.7,
+      "note": "Rent payment RCP-2026-00070",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd597dcb73743928a02977",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:33.238Z",
+      "updatedAt": "2026-11-18T07:53:33.238Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "cryu7j22257dyu7jv1zrpldc4",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "cryu7j22257dyu7jv1zrpldc4",
+       "unitNumber": "204",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "cpk7jf4oemzp61llkhxfa9kiy",
+      "type": "SERVICE_FEE",
+      "amount": 46,
+      "runningBalance": 10794.7,
+      "note": "Service fee $46.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd597ccb73743928a02969",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:32.743Z",
+      "updatedAt": "2026-11-18T07:53:32.743Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "cm6fhe5k5393src36jey8kuj3",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "cm6fhe5k5393src36jey8kuj3",
+       "unitNumber": "203",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "cjh6nl1o4gy6jwp6gkg8ul5j9",
+      "type": "RENT_INCOME",
+      "amount": 460,
+      "runningBalance": 10840.7,
+      "note": "Rent payment RCP-2026-00069",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd597ccb73743928a02969",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:32.738Z",
+      "updatedAt": "2026-11-18T07:53:32.738Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "cm6fhe5k5393src36jey8kuj3",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "cm6fhe5k5393src36jey8kuj3",
+       "unitNumber": "203",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "c3835g4u0orsgw37p6gvo5yjt",
+      "type": "SERVICE_FEE",
+      "amount": 36,
+      "runningBalance": 10380.7,
+      "note": "Service fee $36.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd597ccb73743928a0295b",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:32.332Z",
+      "updatedAt": "2026-11-18T07:53:32.332Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "c7kh0c5fjpo2mq42fzw2tqkdq",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "c7kh0c5fjpo2mq42fzw2tqkdq",
+       "unitNumber": "104",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "cl8tbmu5p9hd47zwjc8l6g15p",
+      "type": "RENT_INCOME",
+      "amount": 360,
+      "runningBalance": 10416.7,
+      "note": "Rent payment RCP-2026-00068",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd597ccb73743928a0295b",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:32.327Z",
+      "updatedAt": "2026-11-18T07:53:32.327Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "c7kh0c5fjpo2mq42fzw2tqkdq",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "c7kh0c5fjpo2mq42fzw2tqkdq",
+       "unitNumber": "104",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "c75m05bcubxp4bc5sjxawurao",
+      "type": "SERVICE_FEE",
+      "amount": 36,
+      "runningBalance": 10056.7,
+      "note": "Service fee $36.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd597bcb73743928a0294d",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:31.694Z",
+      "updatedAt": "2026-11-18T07:53:31.694Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "c0d85juihrq1hh4ejgbwfihtu",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "c0d85juihrq1hh4ejgbwfihtu",
+       "unitNumber": "103",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "ciqe80ltybbj4laayfsktk99w",
+      "type": "RENT_INCOME",
+      "amount": 360,
+      "runningBalance": 10092.7,
+      "note": "Rent payment RCP-2026-00067",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd597bcb73743928a0294d",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:31.689Z",
+      "updatedAt": "2026-11-18T07:53:31.689Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "c0d85juihrq1hh4ejgbwfihtu",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "c0d85juihrq1hh4ejgbwfihtu",
+       "unitNumber": "103",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "cuak35w2gz45de5lmh63x4lq0",
+      "type": "SERVICE_FEE",
+      "amount": 48,
+      "runningBalance": 9732.7,
+      "note": "Service fee $48.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5979cb73743928a02925",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:29.822Z",
+      "updatedAt": "2026-11-18T07:53:29.822Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "cowrhmq2apozofgh8ktf0fipl",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "cowrhmq2apozofgh8ktf0fipl",
+       "unitNumber": "301",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "csho7nloeyzguqnmoz6vlgo2a",
+      "type": "RENT_INCOME",
+      "amount": 480,
+      "runningBalance": 9780.7,
+      "note": "Rent payment RCP-2026-00064",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5979cb73743928a02925",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:29.817Z",
+      "updatedAt": "2026-11-18T07:53:29.817Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "cowrhmq2apozofgh8ktf0fipl",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "cowrhmq2apozofgh8ktf0fipl",
+       "unitNumber": "301",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "cylvm1w90gxuncuitoyw61tsi",
+      "type": "SERVICE_FEE",
+      "amount": 17.4,
+      "runningBalance": 9300.7,
+      "note": "Service fee $17.40",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5979cb73743928a02917",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:29.343Z",
+      "updatedAt": "2026-11-18T07:53:29.343Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "cowrhmq2apozofgh8ktf0fipl",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "cowrhmq2apozofgh8ktf0fipl",
+       "unitNumber": "301",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "ctv012s08rclsvdg62zkc782r",
+      "type": "RENT_INCOME",
+      "amount": 174,
+      "runningBalance": 9318.1,
+      "note": "Rent payment RCP-2026-00063",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5979cb73743928a02917",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:29.339Z",
+      "updatedAt": "2026-11-18T07:53:29.339Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "cowrhmq2apozofgh8ktf0fipl",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "cowrhmq2apozofgh8ktf0fipl",
+       "unitNumber": "301",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "cm4n6z6h841ify3nt4iej4ivw",
+      "type": "SERVICE_FEE",
+      "amount": 45,
+      "runningBalance": 9144.1,
+      "note": "Service fee $45.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5978cb73743928a02909",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:28.683Z",
+      "updatedAt": "2026-11-18T07:53:28.683Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "cxftdo9yk92kl6u1g00ah0k6r",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "cxftdo9yk92kl6u1g00ah0k6r",
+       "unitNumber": "202",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "c1u5jabjy8qjy6pjqhy8iu8gu",
+      "type": "RENT_INCOME",
+      "amount": 450,
+      "runningBalance": 9189.1,
+      "note": "Rent payment RCP-2026-00062",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5978cb73743928a02909",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:28.678Z",
+      "updatedAt": "2026-11-18T07:53:28.678Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "cxftdo9yk92kl6u1g00ah0k6r",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "cxftdo9yk92kl6u1g00ah0k6r",
+       "unitNumber": "202",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "c15s6gw2bpem6eqx8e1digjy4",
+      "type": "SERVICE_FEE",
+      "amount": 26.3,
+      "runningBalance": 8739.1,
+      "note": "Service fee $26.30",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5978cb73743928a028ff",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:28.309Z",
+      "updatedAt": "2026-11-18T07:53:28.309Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "clbuvqa6a5qa8ndv3287a8xow",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "clbuvqa6a5qa8ndv3287a8xow",
+       "unitNumber": "102",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "cirsb2xfvnw7argx170l3dcvx",
+      "type": "RENT_INCOME",
+      "amount": 263,
+      "runningBalance": 8765.4,
+      "note": "Rent payment RCP-2026-00061",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5978cb73743928a028ff",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:28.304Z",
+      "updatedAt": "2026-11-18T07:53:28.304Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "clbuvqa6a5qa8ndv3287a8xow",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "clbuvqa6a5qa8ndv3287a8xow",
+       "unitNumber": "102",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "cr3woyd7r2ihzwqezumm8arsj",
+      "type": "SERVICE_FEE",
+      "amount": 35,
+      "runningBalance": 8502.4,
+      "note": "Service fee $35.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5977cb73743928a028f1",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:27.617Z",
+      "updatedAt": "2026-11-18T07:53:27.617Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "cc2cc5pqbbrase35i3b7jpdp5",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "cc2cc5pqbbrase35i3b7jpdp5",
+       "unitNumber": "101",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "crg3qj473whaznlp6jufh1ktb",
+      "type": "RENT_INCOME",
+      "amount": 350,
+      "runningBalance": 8537.4,
+      "note": "Rent payment RCP-2026-00060",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5977cb73743928a028f1",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:27.613Z",
+      "updatedAt": "2026-11-18T07:53:27.613Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "cc2cc5pqbbrase35i3b7jpdp5",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "cc2cc5pqbbrase35i3b7jpdp5",
+       "unitNumber": "101",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "ciiiqg9a48eyfc1w8palgyojp",
+      "type": "OWNER_PAYOUT",
+      "amount": 1000,
+      "runningBalance": 8187.4,
+      "note": "Owner payout (2026-09), bank transfer",
+      "feeName": null,
+      "referenceType": "OWNER_PAYOUT",
+      "referenceId": null,
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:14.739Z",
+      "updatedAt": "2026-11-18T07:53:14.739Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": null,
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": null,
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "cjcphyqhwl801f5zjtdk01hvx",
+      "type": "OWNER_INVOICE_PAYMENT",
+      "amount": 400,
+      "runningBalance": 9187.4,
+      "note": "Owner invoice OSC-2026-0001 paid from balance (OSR-2026-0001)",
+      "feeName": null,
+      "referenceType": "OWNER_INVOICE_PAYMENT",
+      "referenceId": "6afd596acb73743928a0276e",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:14.078Z",
+      "updatedAt": "2026-11-18T07:53:14.078Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": null,
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": null,
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "cxk7nxqxszrunpyowuncvlw2a",
+      "type": "OWNER_CHARGE",
+      "amount": 120,
+      "runningBalance": 9587.4,
+      "note": "Owner charge: Plumber — bathroom pipe repair, Unit 201",
+      "feeName": null,
+      "referenceType": "EXPENSE",
+      "referenceId": "6afd5968cb73743928a0270f",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:12.780Z",
+      "updatedAt": "2026-11-18T07:53:12.780Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "cqzzrr7c81nex1crxozvv5ruq",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "cqzzrr7c81nex1crxozvv5ruq",
+       "unitNumber": "201",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "cy9a3w7napitoyhtnicsrbujm",
+      "type": "SERVICE_FEE",
+      "amount": 48,
+      "runningBalance": 9707.4,
+      "note": "Service fee $48.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5963cb73743928a02641",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:07.236Z",
+      "updatedAt": "2026-11-18T07:53:07.236Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "ce937avc11t4jxecq7vioy2ch",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "ce937avc11t4jxecq7vioy2ch",
+       "unitNumber": "303",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "cvtm9464cr7yo0q4t42fqugg1",
+      "type": "RENT_INCOME",
+      "amount": 480,
+      "runningBalance": 9755.4,
+      "note": "Rent payment RCP-2026-00057",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5963cb73743928a02641",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:07.232Z",
+      "updatedAt": "2026-11-18T07:53:07.232Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "ce937avc11t4jxecq7vioy2ch",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "ce937avc11t4jxecq7vioy2ch",
+       "unitNumber": "303",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "cw3j93dojrmjy433nvttngkik",
+      "type": "SERVICE_FEE",
+      "amount": 32,
+      "runningBalance": 9275.4,
+      "note": "Service fee $32.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5960cb73743928a02603",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:04.704Z",
+      "updatedAt": "2026-11-18T07:53:04.704Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "czovm2hkl4aqxsvwc95qsfdv1",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "czovm2hkl4aqxsvwc95qsfdv1",
+       "unitNumber": "104",
+       "building": {
+        "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "ccj3ff3y53125s10vku4fbshk",
+      "type": "RENT_INCOME",
+      "amount": 320,
+      "runningBalance": 9307.4,
+      "note": "Rent payment RCP-2026-00052",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5960cb73743928a02603",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:04.697Z",
+      "updatedAt": "2026-11-18T07:53:04.697Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "czovm2hkl4aqxsvwc95qsfdv1",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "czovm2hkl4aqxsvwc95qsfdv1",
+       "unitNumber": "104",
+       "building": {
+        "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "c3s4gnveurpaejcu9cgbdsqbe",
+      "type": "SERVICE_FEE",
+      "amount": 32,
+      "runningBalance": 8987.4,
+      "note": "Service fee $32.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5960cb73743928a025f5",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:04.125Z",
+      "updatedAt": "2026-11-18T07:53:04.125Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "c4m6zkqp2nksin51hkwq3yg23",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "c4m6zkqp2nksin51hkwq3yg23",
+       "unitNumber": "103",
+       "building": {
+        "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "crfwpilcyrkuhar67g7diheex",
+      "type": "RENT_INCOME",
+      "amount": 320,
+      "runningBalance": 9019.4,
+      "note": "Rent payment RCP-2026-00051",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd5960cb73743928a025f5",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:04.121Z",
+      "updatedAt": "2026-11-18T07:53:04.121Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "c4m6zkqp2nksin51hkwq3yg23",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "c4m6zkqp2nksin51hkwq3yg23",
+       "unitNumber": "103",
+       "building": {
+        "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "ck0tao5zx3sf6941f1zdkn8xl",
+      "type": "SERVICE_FEE",
+      "amount": 32,
+      "runningBalance": 8699.4,
+      "note": "Service fee $32.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd595fcb73743928a025e7",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:03.819Z",
+      "updatedAt": "2026-11-18T07:53:03.819Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "cxydckwad9a5zc6ga2tjp94qd",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "cxydckwad9a5zc6ga2tjp94qd",
+       "unitNumber": "102",
+       "building": {
+        "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "cea6pic7plferbpq06sug250i",
+      "type": "RENT_INCOME",
+      "amount": 320,
+      "runningBalance": 8731.4,
+      "note": "Rent payment RCP-2026-00050",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd595fcb73743928a025e7",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:03.814Z",
+      "updatedAt": "2026-11-18T07:53:03.814Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "cxydckwad9a5zc6ga2tjp94qd",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "cxydckwad9a5zc6ga2tjp94qd",
+       "unitNumber": "102",
+       "building": {
+        "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "cxb28wdl1j03osgjev1x3hp64",
+      "type": "SERVICE_FEE",
+      "amount": 32,
+      "runningBalance": 8411.4,
+      "note": "Service fee $32.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd595fcb73743928a025d9",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:03.330Z",
+      "updatedAt": "2026-11-18T07:53:03.330Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "ce6w12zdqdqeciwkygql1iyd5",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "ce6w12zdqdqeciwkygql1iyd5",
+       "unitNumber": "101",
+       "building": {
+        "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "cp4ahzvqxcxrjw3lilyunuifo",
+      "type": "RENT_INCOME",
+      "amount": 320,
+      "runningBalance": 8443.4,
+      "note": "Rent payment RCP-2026-00049",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd595fcb73743928a025d9",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:53:03.325Z",
+      "updatedAt": "2026-11-18T07:53:03.325Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "ce6w12zdqdqeciwkygql1iyd5",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "ce6w12zdqdqeciwkygql1iyd5",
+       "unitNumber": "101",
+       "building": {
+        "id": "c0sr0zdwihfk8kfe9u4a5f9al",
+        "name": "Waberi Heights"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "cdm5ftaszy5cbmjb5afvk5l29",
+      "type": "SERVICE_FEE",
+      "amount": 46,
+      "runningBalance": 8123.4,
+      "note": "Service fee $46.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd595bcb73743928a0256b",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:59.123Z",
+      "updatedAt": "2026-11-18T07:52:59.123Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "cryu7j22257dyu7jv1zrpldc4",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "cryu7j22257dyu7jv1zrpldc4",
+       "unitNumber": "204",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "csq8k6rawtpkmhuevh6cj6hvy",
+      "type": "RENT_INCOME",
+      "amount": 460,
+      "runningBalance": 8169.4,
+      "note": "Rent payment RCP-2026-00040",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd595bcb73743928a0256b",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:59.118Z",
+      "updatedAt": "2026-11-18T07:52:59.118Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "cryu7j22257dyu7jv1zrpldc4",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "cryu7j22257dyu7jv1zrpldc4",
+       "unitNumber": "204",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     },
+     {
+      "id": "citst0yn4xdvyx5cfsswshguj",
+      "type": "SERVICE_FEE",
+      "amount": 46,
+      "runningBalance": 7709.4,
+      "note": "Service fee $46.00",
+      "feeName": null,
+      "referenceType": "FINANCIAL_PAYMENT",
+      "referenceId": "6afd595acb73743928a0255d",
+      "isDeleted": false,
+      "createdAt": "2026-11-18T07:52:58.643Z",
+      "updatedAt": "2026-11-18T07:52:58.643Z",
+      "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+      "ownerId": "cgvbqcn68o1oss4uvqveuehsi",
+      "unitId": "cm6fhe5k5393src36jey8kuj3",
+      "recordedById": "cdg9uhd7c08ipon07xeby0g0u",
+      "owner": {
+       "id": "cgvbqcn68o1oss4uvqveuehsi",
+       "name": "Abdirahman Warsame Ali",
+       "email": "abdirahman.owner@hamarhomes.test"
+      },
+      "unit": {
+       "id": "cm6fhe5k5393src36jey8kuj3",
+       "unitNumber": "203",
+       "building": {
+        "id": "ccsdk4irfywguvtb4sv7rt9ro",
+        "name": "Hodan Towers"
+       }
+      },
+      "recordedBy": {
+       "id": "cdg9uhd7c08ipon07xeby0g0u",
+       "name": "Ahmed"
+      }
+     }
+    ]
+   },
+   "pagination": {
+    "page": 1,
+    "limit": 50,
+    "totalItems": 93,
+    "totalPages": 2
+   }
+  }
+ }
+}

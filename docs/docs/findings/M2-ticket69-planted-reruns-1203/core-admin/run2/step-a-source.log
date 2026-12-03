@@ -1,0 +1,6 @@
+mongod listening on 27421, dbpath C:/dev/t69-dbs/core-admin-fixed2
+mongod is PRIMARY of t69ca
+lane databases: dropped and confirmed absent: m2_p66_core_admin_src, m2_p66_core_admin_mongo 
+source copied: 33 collection(s) landed
+
+RETAKE-CORE-ADMIN-PASS: mongod replset dropdbs source

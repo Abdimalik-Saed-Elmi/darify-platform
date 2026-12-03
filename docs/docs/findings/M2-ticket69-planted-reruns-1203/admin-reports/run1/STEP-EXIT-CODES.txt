@@ -1,0 +1,5 @@
+STEP a (mongod replset dropdbs source) exit 0
+STEP b (plant, T69_PLANT_OWNERSHIP=1, db m2_p66_admin_reports_src) exit 0
+STEP c (pgdb ddl lane readback serve) exit 0
+STEP d (compare compare2 drift, args: --dump-bodies=C:\dev\t69-wt\docs\docs\findings\M2-ticket69-planted-reruns-1203\admin-reports\run1\bodies) exit 1
+STEP e (stop) exit 0

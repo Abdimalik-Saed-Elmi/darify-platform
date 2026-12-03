@@ -1,0 +1,30 @@
+{
+ "route": "/api/v1/admin/units/:unitId/fee-settings",
+ "name": "fee settings of unit T68-NO-BUILDING",
+ "left": {
+  "url": "/api/v1/admin/units/6b11664bb61ae622ed7a8e7e/fee-settings",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "unitId": "6b11664bb61ae622ed7a8e7e",
+    "serviceFeeType": "PERCENTAGE",
+    "serviceFeeValue": 0,
+    "additionalFees": []
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/units/cu07s7hg9sj7k2356o0j9aero/fee-settings",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "unitId": "cu07s7hg9sj7k2356o0j9aero",
+    "serviceFeeType": "PERCENTAGE",
+    "serviceFeeValue": 0,
+    "additionalFees": []
+   }
+  }
+ }
+}
