@@ -80,7 +80,7 @@ vanishes from the report; PostgreSQL does what the file's own ADR-028 comment in
 it - and it is recorded as **F10** in `findings/BROKEN-81-CAUSES.md`, dated, with the fix direction
 the measurement proves. It is NOT declared and NOT waved through: declaring it would turn a live
 defect into expected breakage, so `/api/v1/admin/reports/occupancy-vacancy` STAYS HELD, re-cited to
-that cause, even though the held route's own comparison is clean in the same run.
+that cause (ticket 76, written in this PR), even though the held route’s own comparison is clean in the same run.
 
 ## 5. The holds and the gate
 
