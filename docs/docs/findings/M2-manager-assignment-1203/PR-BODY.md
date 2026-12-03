@@ -94,4 +94,31 @@ Committed under `docs/docs/findings/M2-manager-assignment-1203/`:
 - `lane-profiles-are-written-by-the-app.txt` — 42 profiles, `legacy_id` NULL, in three lane databases
 - `prove-load-order.txt` — 30 models, 92 edges, exit 0
 - `HOW-THIS-WAS-RUN.sh` and `retake/run1`, `retake/run2` — the two from-nothing re-runs
-- `gate-before.txt`, `gate-after.txt` — the coverage gate either side of the change
+- `cleanup-proof.txt` — dbpaths deleted, both `asg_` databases dropped, 0 remaining
+- `gate/` — the coverage gate, three runs with their exit codes
+
+## The gate: three runs, and a correction to the brief
+
+| run | ref set | ANSWERING IDENTICALLY | held | **COVERED** | exit |
+| --- | --- | --- | --- | --- | --- |
+| A | all refs at `6d314959`, before PR #54 merged | 442 | 9 | **442** | 0 |
+| B | `origin/main` today (`a519788a`), this branch set aside | 442 | 10 | **441** | 0 |
+| C | the same ref set plus this branch | 443 | 10 | **442** | 0 |
+
+**Main measures COVERED 441 today, not 442.** The 442 figure was true before PR #54 merged. PR #54
+added the tenth hold (`/api/v1/admin/financial/invoices`, ticket 72) and a hold is subtracted, so
+main fell 442 → 441 — exactly the 441 PR #54's own merge commit measured on its branch.
+
+**This branch is worth +1 and it is this route:** ANSWERING IDENTICALLY 442 → 443, COVERED
+441 → **442**. The route is in neither hold list nor the ruled list, so the +1 is earned by serving,
+with nothing subtracted and no ruling counted on its behalf. Run B is what attributes the +1 to this
+branch rather than to PR #54's merge; A and C alone would have read 442 → 442 and hidden both moves.
+
+## Resource cleanup
+
+Both mongod dbpaths deleted; `asg_core_manager_pg_r1` and `_r2` dropped, read back as 0 remaining
+(`cleanup-proof.txt`). One honest note: the `sukaan-pg` container was found `Exited(255)` with the
+Docker daemon down when cleanup was first attempted — the previous session's process exit took the
+daemon with it. Docker Desktop and the container were restarted, PostgreSQL ran a full
+data-directory fsync recovery (~7 minutes), and the drop then completed. No evidence was at risk:
+the lane reports were already committed.

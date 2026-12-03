@@ -123,4 +123,24 @@ Declare the model the route reads:
   `RentalProfile: "pm_rental_profiles"` in `mongoCollections`, so the comparator's starting point
   proves the 48 profiles land equal on both sides rather than leaving it to be believed.
 
-See `retake/` for the two from-nothing re-runs that measure the result.
+See `retake/` for the two from-nothing re-runs that measure the result, and `gate/` for the coverage
+gate's three runs.
+
+## What it was worth, and a correction
+
+`node scripts/coverage-across-refs.mjs`, three runs, each with its own exit code (`gate/`):
+
+| run | ref set | ANSWERING IDENTICALLY | held | **COVERED** | exit |
+| --- | --- | --- | --- | --- | --- |
+| A | all refs at `6d314959`, before PR #54 merged | 442 | 9 | **442** | 0 |
+| B | `origin/main` today (`a519788a`), this branch set aside | 442 | 10 | **441** | 0 |
+| C | the same ref set plus this branch | 443 | 10 | **442** | 0 |
+
+**Main measures COVERED 441 today, not 442.** 442 was true at run A, before PR #54 merged; PR #54
+added the tenth hold (`/api/v1/admin/financial/invoices`, ticket 72), and a hold is subtracted, so
+main fell to 441 — the same 441 PR #54's merge commit measured on its own branch.
+
+This change is worth **+1**: ANSWERING IDENTICALLY 442 → 443, COVERED 441 → 442. The route is in
+neither hold list nor the ruled list, so the +1 is earned by serving. Run B is what attributes it to
+this branch rather than to PR #54's merge — A and C alone read 442 → 442 and would have hidden both
+moves at once.
