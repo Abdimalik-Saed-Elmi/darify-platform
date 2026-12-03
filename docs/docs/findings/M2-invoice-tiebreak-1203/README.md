@@ -47,27 +47,49 @@ while every one of them IS a total order on this data (`isATotalOrderEverywhere:
 failure is not a residual tie: MongoDB's blocking `$sort` simply does not return ties in any of
 those orders, and `$natural` is not it either.
 
-### 1b. The layout control: Mongo's tie order is PHYSICAL, not a property of the data
+### 1b. The layout control: Mongo's tie order is decided BY the layout — and is not the layout's order
 
 The same documents were inserted into two scratch collections — one in `_id` ASCENDING order, one in
-`_id` DESCENDING — with the same (absent) indexes, and the SAME `$sort` pipeline run against both:
+`_id` DESCENDING — with the same (absent) indexes, and the SAME `$sort` pipeline run against both.
+**All six fields, including the three that rule out `$natural`:**
 
-    insertionOrderChangedTheSortOutput   true
-    eachStableOnItsOwnLayout             true
-    ascSortedEqualsMeasuredDbOrder       true    (the loader inserts sorted by _id)
+    insertionOrderChangedTheSortOutput   true     the output MOVES when the layout changes
+    eachStableOnItsOwnLayout             true     and is stable for a given layout
+    ascSortedEqualsMeasuredDbOrder       true     (the loader inserts sorted by _id)
     descSortedEqualsMeasuredDbOrder      false
+    ascSortedEqualsItsNatural            false  <- the sorted output is NOT that collection's own
+    naturalEqualsObserved                false  <- natural order, and $natural does not reproduce
+    candidates.natural.reproduces        false  <- the database's order either (0 of 1, diverging
+                                                  at the SECOND ROW)
 
-**This is the finding that decides the shape of the fix.** The financial-manager unpark measured
-that PostgreSQL breaks an `invoiceDate` tie by physical row layout
-(`../M2-financial-manager-unpark-1203/README.md` §1); asked the same question, **MongoDB does too**.
-The Mongo arm's apparent stability across builds is only the loader inserting in the same order
-every time. So:
+**PR #58's review caught an overstatement here and it is corrected:** this is NOT "the collection's
+physical scan order". The sorted output is not equal to the natural order of the very collection it
+came from (`ascSortedEqualsItsNatural: false`), and `$natural` reproduces the database's observed
+order 0 of 1 times. What the measurement supports is the weaker and stranger statement: Mongo's
+within-tie order is a **deterministic function OF the layout through a non-stable blocking `$sort`** —
+decided by the layout without being readable off it. The distinction is operational, not pedantic:
+a later engineer who reads "scan order" may try to restore the old behaviour with
+`hint({ $natural: 1 })`, and this data says that does not reproduce it.
+
+**And it is weaker still than a function of the layout: it depends on the MATCHED SET.** Re-derived
+from this ticket's own pre-fix captures (PR #58's review found it; recomputed here from the two
+manifests in `mongo-bytes/before`): hassan's `?buildingId=` list and his unfiltered list share **31
+invoices and put them in a different relative order, diverging at the FIRST shared row**. The same
+two rows come back in opposite order depending on which OTHER rows the query matched.
+
+**This is the finding that decides the shape of the fix**, and it decides it more sharply than first
+argued. The financial-manager unpark measured that PostgreSQL breaks an `invoiceDate` tie by physical
+row layout (`../M2-financial-manager-unpark-1203/README.md` §1); asked the same question, **MongoDB
+is no better**, and the Mongo arm's apparent cross-build stability is only the loader inserting in
+the same order every time. So:
 
 - **ticket 72's acceptance criterion 1's "likely answer" is wrong** — `[{ invoiceDate: "desc" },
   { id: "desc" }]` does not match Mongo's order, and neither does anything else;
 - **acceptance criterion 3 — "the Mongo arm's responses byte-identical before and after" — is
-  unachievable**, because the order that would have to be preserved is not a function of the data.
-  It was not quietly dropped: it was RUN, and the difference enumerated (§3 below).
+  unachievable, and not merely hard.** Because the order depends on the matched set, there is no
+  per-row value to reproduce: no ORDER BY key, no index hint, no `$natural`, and not even a persisted
+  rank column could preserve it. It was not quietly dropped: it was RUN, and the difference
+  enumerated (§3 below).
 
 The fix is therefore a deterministic key **chosen for both arms**, with the Mongo arm pinned at what
 that key produces, and the change **declared as an intentional behaviour change rather than a
@@ -105,8 +127,25 @@ trap the ticket warned of, measured rather than reasoned.
   observation of one fixture. It is also the house precedent: `getOwnerInvoices` already orders
   `[{ periodStart: "desc" }, { invoiceNumber: "desc" }]` (`OwnerInvoiceController.ts:144`).
   Its comparison is a collation question, so that was measured too: the PostgreSQL database collates
-  `en_US.utf8` and still agrees with MongoDB's code-unit order on this column.
+  `en_US.utf8` and still agrees with MongoDB's code-unit order on this column. **And the premise
+  under that agreement is now itself measured** (PR #58's review fix 2, which rightly pointed out
+  that the lane proof never made this key decisive — `createdAt` is distinct in all three tie groups,
+  so `invoiceNumber` never broke a tie in the 174 or 345 comparisons):
+  `prove-invoice-number-shape.mjs`, exit **0**, scans every Invoice document of the snapshot — 93 of
+  93 match `^INV-\d{2}-\d{4,6}$`, one skeleton `INV-NN-NNNNNN`, one length, no non-ASCII, no lower
+  case — and sorts the distinct numbers by code unit and again with their punctuation stripped: the
+  two orders are **IDENTICAL**, so no punctuation-level collation difference is expressible on this
+  data. The named risk (a legacy number missing the second hyphen: `INV25-0001` vs `INV-25-0002`,
+  where `'2' > '-'` by code unit but the hyphen is ignored at a locale's primary level) is real for
+  FUTURE data, so **this site is now registered with ticket 64** (its 3 Dec amendment names the
+  orderBy explicitly) and that probe is what reddens when the premise stops holding.
 - **`invoiceDate` desc stays first**, so the route's answer keeps the order it advertises.
+- **`legacy_id` was considered and rejected** (PR #58's review asked why it was not in the candidate
+  set, and it is a fair question): it is the ONE PostgreSQL column that is order-isomorphic to the
+  ObjectId, so it would have ordered the two arms alike — but ADR-055 makes it import-only (written
+  once, never read by application code, and ticket 17's check proves that), so the product may not
+  sort on it. It would not have preserved Mongo's order either, which §1b now shows is impossible for
+  any key.
 
 Both trailing keys are kept rather than one: `createdAt` carries the semantics (within a day, newest
 first) without a collation, and `invoiceNumber` guarantees totality where `createdAt` ties — the
@@ -257,14 +296,31 @@ read orders on a non-unique key (`sweep-tied-order.mjs` enumerates those sites).
 Also recorded there: the fact underneath F4, now measured on the REFERENCE arm — neither engine's
 within-tie order is a property of the data.
 
+**F10 IS A CLASS, NOT THIS ROUTE'S BUG, and it now has its own ticket:**
+`docs/docs/plans/migration/76-paged-reads-without-a-total-order.md` (created on PR #58's review,
+which refused to let F10 stand as one route's finding). The next site is named there and is a MONEY
+read: `listPayments` (`PaymentController.ts:348-353`) is `skip`/`take` with
+`orderBy: { createdAt: "desc" }` and no tiebreak, so payments sharing a deposit-settlement
+millisecond can appear twice or never **today** — rarer than `invoiceDate`'s day and therefore worse,
+because it will not appear in a fixture, it will appear in a reconciled month. Ticket 76 requires the
+sweep's paged sites inventoried, each judged for totality, portability measured per site (the
+`{ id: "desc" }` trap is measured, not hypothetical) and the pages-cover-the-set property proven on
+the engine per fixed site, with this ticket as the worked example.
+
 ## 9. What this change does NOT do
 
-- **Mask register R3 is not deleted.** `scripts/golden-master/scenario.ts`'s R3 tie-sorts this
-  route's output in the Phase-0 golden master. Its `primary` assertion (`invoiceDate` desc) still
-  holds and it is now tie-sorting an order that is already deterministic, so it is inert rather than
-  wrong — but deleting it changes the recorded output order and therefore re-records the golden
-  master, which is its own change with its own proof. Named in `PHASE-0-mask-register.md` and in
-  `known-bugs-phase0.md` as the remaining step.
+- **Mask register R3 is not deleted, and leaving it is SAFE for a reason that is a run** (PR #58's
+  review asked for the reason rather than the decision): the golden master requests this output as
+  `?month=3&year=2025&limit=100` over a ~64-row list
+  (`apps/api/scripts/golden-master/scenario.ts:351-354`), so **the page is UNCUT** — membership
+  cannot move, only order can, and R3 tie-sorts by Building name / Unit number / `periodStartDate`
+  regardless of the order the handler delivered. That is why all four golden-master suites pass
+  unchanged here (`tests/full-suite-exit-code.txt`). Deleting R3 would change the recorded output
+  order and so re-record the baseline, which is its own change with its own proof. **The consequence
+  to watch:** if that March 2025 set ever exceeds `limit=100` the page becomes cut, membership
+  becomes order-dependent again, and the baseline would diverge SILENTLY — R3 would tie-sort a
+  different SET of rows and still satisfy its own `primary` assertion. Recorded in
+  `PHASE-0-mask-register.md` and `known-bugs-phase0.md`.
 - **`getOwnerLedger` is untouched** (KNOWN BUG 5's other half, R4).
 - **The comparator's report shape is untouched** (F7 stands: `judgement.classesDeclared` still drops
   `needsReviewer`). It does not bear on this lane any more — there are no declared classes left to be

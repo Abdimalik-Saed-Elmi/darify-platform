@@ -63,9 +63,10 @@ RUN 3 - the same command as the control, on this branch, alone:
 
     passed  src/controller/admin/financial/invoice-list-tiebreak.test.ts   (this ticket's new tests)
     passed  src/controller/admin/known-bugs-row-order.test.ts              (the moved pin)
-    passed  src/routes/admin/pm-routes-characterisation.test.ts            (drives the REAL admin
-            router for every admin route, including GET /financial/invoices, and compares each
-            answer - status AND body - with the answers recorded at 9fad621)
+    passed  src/routes/admin/pm-routes-characterisation.test.ts            (it passes, and it is
+            NOT evidence about this fix: PR #58's review checked, and its recorded body for
+            GET /financial/invoices holds ONE invoice, so no order and no page boundary exists
+            there to change. Listed here only so nobody re-derives that it is irrelevant.)
     passed  src/test-support/golden-master-canonical.test.ts
     passed  src/test-support/golden-master-compare.test.ts
     passed  scripts/golden-master/canonical-provider-ref.test.ts

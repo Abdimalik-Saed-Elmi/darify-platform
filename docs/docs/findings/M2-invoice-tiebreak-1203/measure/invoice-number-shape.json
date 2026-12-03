@@ -1,0 +1,30 @@
+{
+  "ticket": 72,
+  "probe": "every Invoice.invoiceNumber is the generated INV-YY-NNNN shape, and ignoring its punctuation does not change the order",
+  "mongoUrl": "mongodb://127.0.0.1:27017",
+  "db": "sukaan_b23_test",
+  "shape": "/^INV-\\d{2}-\\d{4,6}$/",
+  "invoicesScanned": 93,
+  "offenders": 0,
+  "offendingValues": [],
+  "distinctSkeletons": [
+    "INV-NN-NNNNNN"
+  ],
+  "distinctLengths": [
+    13
+  ],
+  "nonAsciiValues": [],
+  "valuesContainingLowerCase": [],
+  "distinctNumbers": 93,
+  "codeUnitOrderEqualsPunctuationStrippedOrder": true,
+  "firstOrderDivergence": null,
+  "perCompany": [
+    {
+      "companyId": "6afd5935cb73743928a01de2",
+      "rows": 93,
+      "distinct": 93
+    }
+  ],
+  "uniquePerCompany": true,
+  "verdict": "PASS"
+}

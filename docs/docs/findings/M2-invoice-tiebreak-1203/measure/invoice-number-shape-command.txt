@@ -1,0 +1,43 @@
+PR #58 REVIEW FIX 2: the premise under the third sort key, measured instead of assumed.
+
+  cd apps/api && node scripts/m2/prove-invoice-number-shape.mjs mongodb://127.0.0.1:27017 \
+    sukaan_b23_test > invoice-number-shape.json
+  exit 0   (the verdict: PASS)
+
+READ-ONLY against the read-only fixture source: one `find` over the Invoice collection, projection
+only, nothing else. It scans EVERY Invoice document, not only the live ones - a soft-deleted or
+cancelled invoice can become visible again, and a sort key must be well formed for every row the
+read can ever return.
+
+WHAT IT ANSWERS AND WHY IT WAS NEEDED. The portability probe measured that `invoiceNumber` orders
+both arms identically on this snapshot. That agreement rests on a PREMISE about the data - that every
+number is the generated `INV-YY-NNNNNN` shape - and the review was right that a premise is not
+evidence, because ticket 64 (text collation) is still open and its 2 Dec amendment says pagination
+makes collation a MEMBERSHIP question: on a paged read the two arms would return different ROWS at
+the cut, which is the very bug ticket 72 fixes.
+
+  invoicesScanned                                  93
+  offenders (not matching /^INV-\d{2}-\d{2}-...$/)  0
+  distinctSkeletons                                ["INV-NN-NNNNNN"]   (digits collapsed to N)
+  distinctLengths                                  [13]
+  nonAsciiValues                                   []
+  valuesContainingLowerCase                        []
+  distinctNumbers                                  93, uniquePerCompany true
+  codeUnitOrderEqualsPunctuationStrippedOrder      TRUE
+  verdict                                          PASS, exit 0
+
+THE SECOND FIELD IS THE ONE THAT MATTERS. The named failure is a number missing the second hyphen -
+`INV25-0001` against `INV-25-0002` - which sorts one way by code unit ('2' > '-') and the other under
+a locale that ignores punctuation at the primary level. The probe therefore does not only check the
+shape: it sorts the distinct numbers by code unit and again with every non-alphanumeric character
+stripped (what a primary-level comparison effectively does to these values) and compares the two
+sequences. They are IDENTICAL, so on this data NO punctuation-level collation difference is
+expressible, whatever PostgreSQL's locale does with hyphens. That is why the measured cross-arm
+agreement holds, rather than it being a coincidence of one run.
+
+WHAT THIS DOES NOT PROVE, and why the site is registered with ticket 64 anyway: it is a statement
+about the SNAPSHOT, not about every future row. One imported number of another shape would make the
+key a membership question again. So `listInvoices`' orderBy is now named explicitly in ticket 64's
+plan (docs/docs/plans/migration/64-text-collation-matches-mongo.md, the 3 Dec amendment) as a
+sorted-and-PAGED text read its `COLLATE "C"` seam must cover, and this probe is the thing that would
+redden when the premise stops holding.

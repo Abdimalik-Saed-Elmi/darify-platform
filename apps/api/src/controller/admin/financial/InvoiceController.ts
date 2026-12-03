@@ -282,13 +282,38 @@ export const listInvoices = async (req: Request, res: Response) => {
          *    BY CONSTRUCTION rather than by observation of one fixture; it also orders both arms
          *    identically on the real column in the real container (measured, `invoiceNumber_desc`).
          *
-         * THIS IS AN INTENTIONAL BEHAVIOUR CHANGE, NOT A PRESERVATION. MongoDB's own within-tie
-         * order could not be preserved by any key: the layout control inserted the same documents
-         * in a different order and MongoDB's $sort returned a different tie order
-         * (`insertionOrderChangedTheSortOutput: true`), so that order is the collection's physical
-         * scan order and not a property of the data. Today's MongoDB answer is also not even
-         * self-consistent across pages - 2 of 93 invoices are returned on BOTH page 1 and page 2
-         * and 2 others on NEITHER - which this total order ends.
+         *  - `legacy_id` WAS considered and is not used. It is the one PostgreSQL column that IS
+         *    order-isomorphic to the ObjectId, so `{ legacyId: "desc" }` would have ordered the two
+         *    arms alike - but it exists only for the import (ADR-055: written once, never looked up
+         *    by application code, and ticket 17's check proves that), so it is not a column the
+         *    product may sort on. It would not have preserved Mongo's order either; the next
+         *    paragraph makes that impossible for ANY key.
+         *
+         * THIS IS AN INTENTIONAL BEHAVIOUR CHANGE, NOT A PRESERVATION - AND PRESERVATION IS
+         * IMPOSSIBLE RATHER THAN MERELY HARD.
+         *
+         * IT IS NOT THE SCAN ORDER, SO DO NOT TRY TO "RESTORE" IT WITH hint({ $natural: 1 }).
+         * MongoDB's within-tie order is a DETERMINISTIC FUNCTION OF THE LAYOUT THROUGH A NON-STABLE
+         * BLOCKING $sort, which is not the same thing as the layout's own order, and the measurement
+         * says so in three fields: `naturalEqualsObserved: false`,
+         * `candidates.natural.reproduces: false` (0 of 1 companies, diverging at the SECOND ROW) and
+         * `ascSortedEqualsItsNatural: false`
+         * (docs/docs/findings/M2-invoice-tiebreak-1203/measure/lane-copy-layout-control.json). What
+         * the layout control does show is that the output MOVES when the layout changes
+         * (`insertionOrderChangedTheSortOutput: true`), each layout stable on itself - so the order
+         * is decided by the layout without being readable off it.
+         *
+         * AND IT DEPENDS ON THE MATCHED SET, NOT ONLY ON THE ROWS. In this route's own pre-fix
+         * captures, hassan's `?buildingId=` list and his unfiltered list share 31 invoices and put
+         * them in a DIFFERENT RELATIVE ORDER, diverging at the FIRST shared row (recomputable from
+         * the two manifests in M2-invoice-tiebreak-1203/mongo-bytes/before). The same two rows come
+         * back in opposite order depending on which OTHER rows the query matched - so no ORDER BY
+         * key, no index hint, no $natural and not even a persisted rank column could reproduce it:
+         * there is no per-row value to reproduce.
+         *
+         * Today's MongoDB answer is also not even self-consistent across pages - 2 of 93 invoices
+         * are returned on BOTH page 1 and page 2 and 2 others on NEITHER - which this total order
+         * ends.
          */
         orderBy: [{ invoiceDate: "desc" }, { createdAt: "desc" }, { invoiceNumber: "desc" }],
         include: {

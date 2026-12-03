@@ -1,1 +1,3 @@
 stable: both runs verdict=PASS, 345 comparisons each, 0 difference(s) identical by key and content sha, every request's URLs and statuses identical
+cd apps/api && node scripts/m2/compare-two-reports.mjs <fa-pass-a>/comparator-report-run2.json <fa-pass-b>/comparator-report-run2.json
+exit 0   <- THE VERDICT (re-run on the committed reports for PR #58 review fix 5; the `stable:` line above is the tool prose, the exit code is the verdict)
