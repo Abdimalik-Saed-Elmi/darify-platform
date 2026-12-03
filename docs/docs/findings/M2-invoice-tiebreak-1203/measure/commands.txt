@@ -1,0 +1,62 @@
+TICKET 72 - THE MEASUREMENT, EXACT COMMANDS NEXT TO THEIR OUTPUTS.
+
+Resources used (ticket 72's own, nothing shared): lane mongod on 27411, replset t72fm, dbpath
+C:/dev/t72-dbs/fm-measure-mongo (removed once this evidence was committed); PostgreSQL
+t72_fm_measure_pg in the sukaan-pg container (dropped at the end, proof in ../pg-databases-dropped.txt);
+harness ports 4891/4892. The fixture source sukaan_b23_test on 127.0.0.1:27017 was READ ONLY - the
+first probe below only reads it (find/aggregate/explain) and the layout control was NOT run against
+it, because the control writes a scratch database.
+
+1. MONGO'S OWN WITHIN-TIE ORDER, ON THE READ-ONLY FIXTURE SOURCE (read-only: no --layout-control)
+
+   cd apps/api && node scripts/m2/measure-invoice-tie-order.mjs mongodb://127.0.0.1:27017 \
+     sukaan_b23_test 12 > fixture-source.json
+   exit 1   (the verdict: stable across 12 reads, and NO candidate key reproduces it)
+
+2. THE SAME PROBE ON THE LANE COPY, PLUS THE LAYOUT CONTROL (the same documents, inserted in
+   another order, same $sort - does the output change?)
+
+   cd apps/api && node scripts/m2/measure-invoice-tie-order.mjs \
+     "mongodb://127.0.0.1:27411/?replicaSet=t72fm" m2_p66_financial_manager_mongo 12 \
+     --layout-control --scratch-db=t72_tie_layout_control > lane-copy-layout-control.json
+   exit 1   (same verdict, and insertionOrderChangedTheSortOutput: true)
+
+   The scratch database t72_tie_layout_control is created and DROPPED by the probe itself; it is
+   never the database under measurement (the probe refuses that).
+
+3. WHICH SECOND KEY ORDERS BOTH ARMS IDENTICALLY (after the lane's two loads, both arms live)
+
+   cd apps/api && AB_MONGO_URL=mongodb://***:***@127.0.0.1:27411/m2_p66_financial_manager_mongo?replicaSet=t72fm \
+     AB_MONGO_DB=m2_p66_financial_manager_mongo \
+     AB_POSTGRES_URL=postgresql://***:***@localhost:5432/t72_fm_measure_pg \
+     node scripts/m2/measure-tiebreak-portability.mjs > tiebreak-portability.json
+   exit 0   (createdAt and invoiceNumber order both arms identically and totally; id does NOT)
+
+   (the real command carried the real credentials; they are redacted here the way the lane driver
+   redacts them - PR #51's and PR #54's review rounds both raised a password written into a
+   committed findings file)
+
+WHAT EACH OUTPUT SAYS, in its own fields:
+
+  fixture-source.json / lane-copy-layout-control.json
+    companiesMeasured 1, rows 93, invoiceDateGroups 4, tieGroups 3 (28, 32, 32), 92 of 93 rows in a
+    tie group; pageBoundariesInsideATieGroup: after row 5 TRUE, after row 10 TRUE, after row 50 TRUE
+    stableAcrossReads TRUE, distinctOrders 1, findAgreesWithAggregate TRUE
+    reproducibleByADeterministicKey FALSE - idAsc, idDesc, createdAtAsc, createdAtDesc,
+      invoiceNumberAsc, invoiceNumberDesc and $natural ALL reproduce 0 of 1 companies, while every
+      one of them IS a total order on this data (so the failure is not a residual tie: it is that
+      MongoDB's blocking $sort does not return ties in any of those orders)
+    paged.default_50.agreesWithFullSortSlice FALSE - MongoDB's own `$sort` + `$limit 50` is not the
+      first 50 of its own full sort (a top-K sort takes different tie members), and the same for
+      both limit-5 pages
+    layoutControlResults[0]: insertionOrderChangedTheSortOutput TRUE,
+      eachStableOnItsOwnLayout TRUE, ascSortedEqualsMeasuredDbOrder TRUE,
+      descSortedEqualsMeasuredDbOrder FALSE
+
+  tiebreak-portability.json
+    postgresCollation datcollate en_US.utf8, invoice_number collation "default"
+    currentHandlerNoSecondKey: armsIdentical FALSE, rowsInCommonInTheSameSlot 4 of 93,
+      page1of50InCommon 45 of 50 - each arm stable across two reads of its own, and still disagreeing
+    id_desc / id_asc: bothArmsIdentical FALSE, firstDivergesAt 1 (the SECOND ROW)
+    createdAt_desc / createdAt_asc / invoiceNumber_desc / invoiceNumber_asc: bothArmsIdentical TRUE,
+      isATotalOrder TRUE, stable on both arms

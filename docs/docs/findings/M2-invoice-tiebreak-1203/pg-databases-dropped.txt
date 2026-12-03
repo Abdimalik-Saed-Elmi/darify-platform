@@ -1,0 +1,13 @@
+== t72_* databases in sukaan-pg before the drop ==
+t72_financial_admin_pg
+t72_financial_manager_pg
+t72_fm_measure_pg
+== drop ==
+DROP DATABASE
+DROP DATABASE
+DROP DATABASE
+psql exit 0
+== t72_* databases after the drop ==
+(no rows above = none remain)
+== the scratch MongoDB database the layout control created ==
+t72_tie_layout_control was created and dropped by measure-invoice-tie-order.mjs itself, on the measurement mongod (27411), whose dbpath C:/dev/t72-dbs/fm-measure-mongo was then removed; C:/dev/t72-dbs is empty.

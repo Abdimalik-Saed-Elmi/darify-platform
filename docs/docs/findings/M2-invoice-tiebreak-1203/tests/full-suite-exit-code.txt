@@ -1,0 +1,96 @@
+THE FULL apps/api SUITE: ITS JSON REPORT AND ITS EXIT CODE DISAGREE, ON THIS BRANCH AND ON MAIN.
+
+Not a ticket-72 finding about invoices - a finding about the suite's own verdict channel, recorded
+here because this branch is where it was noticed and because a gate whose two channels disagree is
+exactly what the house rule about verdicts exists to catch.
+
+RUN 1 - this branch (fix/72-invoice-tiebreak), from apps/api:
+
+  npx vitest run --reporter=json --outputFile=<out>/api-tests.json
+  exit 1
+
+  and the JSON report it wrote says:
+
+    success                 true
+    numFailedTestSuites     0
+    numFailedTests          0
+    numPassedTests          3337
+    numPendingTests         200
+    numTotalTests           3537
+    testResults entries     328   (= the 327 test files tracked on main + this branch's new one,
+                                    so NO file failed to be collected)
+
+  There is no failing test, no failing file, and no failure line anywhere in the output. The exit
+  code is 1 all the same, so the failure is outside the test results.
+
+RUN 2 - THE CONTROL, origin/main 6d250afe, the same worktree, the same node_modules, the same
+command plus the default reporter so the human summary is visible:
+
+  git checkout --detach origin/main
+  cd apps/api && npx vitest run --reporter=default --reporter=json --outputFile=<out>/main-control-tests.json
+
+  exit 0
+
+    Test Files  299 passed | 28 skipped (327)
+         Tests  3330 passed | 200 skipped (3530)
+      Duration  328.14s
+    the JSON report: success true, 0 failed, 3330 passed, 200 pending
+
+  (the 28 skipped files and 200 skipped tests are the `.mongo.test.ts` suites, which skip themselves
+  when no live mongod is configured - they skip identically in both runs)
+
+SO MAIN EXITS 0 AND RUN 1 EXITED 1. That is not yet an attribution, because run 1 differed from the
+control in TWO ways and only one of them is this branch:
+
+  (a) run 1 passed `--reporter=json` ALONE, which REPLACES the default reporter, while the control
+      added the default reporter back;
+  (b) run 1 ran while two full `coverage-across-refs.mjs` processes were working through fifty refs
+      on the same machine, and the control ran alone.
+
+RUN 3 - the same command as the control, on this branch, alone:
+
+  git checkout fix/72-invoice-tiebreak
+  cd apps/api && npx vitest run --reporter=default --reporter=json --outputFile=<out>/branch-tests-2.json
+
+  exit 0
+
+    Test Files  300 passed | 28 skipped (328)
+         Tests  3337 passed | 200 skipped (3537)
+      Duration  405.37s
+    the JSON report: success true, 0 failed, 3337 passed, 200 pending, 328 files
+
+  and the files this ticket could have broken all pass by name in that report:
+
+    passed  src/controller/admin/financial/invoice-list-tiebreak.test.ts   (this ticket's new tests)
+    passed  src/controller/admin/known-bugs-row-order.test.ts              (the moved pin)
+    passed  src/routes/admin/pm-routes-characterisation.test.ts            (it passes, and it is
+            NOT evidence about this fix: PR #58's review checked, and its recorded body for
+            GET /financial/invoices holds ONE invoice, so no order and no page boundary exists
+            there to change. Listed here only so nobody re-derives that it is irrelevant.)
+    passed  src/test-support/golden-master-canonical.test.ts
+    passed  src/test-support/golden-master-compare.test.ts
+    passed  scripts/golden-master/canonical-provider-ref.test.ts
+    passed  scripts/golden-master/expected-differences-judge.test.ts
+
+THE CONCLUSION, and it is a conclusion about the earlier RUN and not about the code:
+
+  run 1  exit 1, report success true, 0 failed   this branch, json-only reporter, under load
+  run 2  exit 0, report success true, 0 failed   origin/main, both reporters, alone
+  run 3  exit 0, report success true, 0 failed   THIS BRANCH, both reporters, alone
+
+Run 3 is run 1's controlled repeat - the same branch, the same commit, the same node_modules - and it
+exits 0. So THE EXIT 1 IS NOT REPRODUCIBLE AND IS NOT THIS CHANGE: it belongs to the conditions run 1
+was taken under (the json-only reporter, which replaces the default reporter, and two full
+coverage-gate processes working through fifty refs on the same machine at the same time). The suite on
+this branch is green by both channels.
+
+IT IS RECORDED ANYWAY, because the thing that happened is worth knowing: `vitest run` can exit 1 while
+the JSON report it writes says `success: true` and names no failing test or file. A gate that reads
+only the report would have called run 1 a pass; a gate that reads only the exit code would have called
+it a failure and blamed the branch. Both channels were read, and neither was enough on its own - the
+third run was. Recorded here rather than in BROKEN-81-CAUSES because it is about the test runner's
+verdict channel, not about the port.
+
+WHY THE CONTROL WAS RUN AT ALL: an anomaly without its control is an accusation. The question was
+"did ticket 72's change do this?", and the only way to answer it was to run the same command on the
+same machine against main - and then once more on the branch, which is what actually settled it.

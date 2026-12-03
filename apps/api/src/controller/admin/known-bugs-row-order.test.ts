@@ -11,6 +11,14 @@ import type { Request, Response } from "express";
  * can list the same rows in a different order from one call to the next. The golden master
  * re-sorts them (mask register R3 and R4). An in-memory fake sorts stably, so the tests pin the
  * cause (the orderBy the handler sends) rather than trying to reproduce a reshuffle.
+ *
+ * TICKET 72 (3 December 2026) HAS INVERTED THE FIRST OF THE TWO, as this header's own instruction
+ * says to do when a tiebreaker is added: `listInvoices` now sends a TOTAL order and the test below
+ * pins that order instead of the single key. The change of pin is the fix landing, not a pin
+ * quietly edited to make a red test green - the bug it pinned is measured gone
+ * (docs/docs/findings/M2-invoice-tiebreak-1203/), and the handler's own comment carries the
+ * measurement that chose the keys. `getOwnerLedger` is NOT ticket 72's and its pin stands
+ * unchanged: KNOWN BUG 5 is half fixed, and the half that is not still reads as a known bug.
  */
 
 const calls = vi.hoisted(() => ({ invoiceFindMany: [] as unknown[], ownershipFindMany: [] as unknown[] }));
@@ -68,11 +76,23 @@ beforeEach(() => {
 });
 
 describe("KNOWN BUG 5 (pinned until Phase 1): list queries sorted on a non-unique key only", () => {
-  it("PINS: GET /financial/invoices sorts by invoiceDate alone (invoices generated together tie)", async () => {
+  /*
+   * TICKET 72 FIXED THIS ONE, so the pin moves to the order that fixes it. `invoiceDate` is a DAY
+   * and the read is paged, so the single key was not a total order and the two engines cut
+   * different sets at a page boundary inside a tie group. The keys were chosen by measurement
+   * (docs/docs/findings/M2-invoice-tiebreak-1203): `createdAt` and `invoiceNumber` order BOTH
+   * engines identically, while `{ id: "desc" }` does not - the engines' id values are unrelated.
+   * If a later change drops a key from this array, this test is the thing that notices.
+   */
+  it("PINS TICKET 72'S FIX: GET /financial/invoices sorts by invoiceDate, then createdAt, then the per-company-unique invoiceNumber - a TOTAL order", async () => {
     const r = await call(listInvoices as never, { query: { month: "3", year: "2025" } });
     expect(r.status).toBe(200);
     expect(calls.invoiceFindMany).toHaveLength(1);
-    expect((calls.invoiceFindMany[0] as { orderBy: unknown }).orderBy).toEqual({ invoiceDate: "desc" });
+    expect((calls.invoiceFindMany[0] as { orderBy: unknown }).orderBy).toEqual([
+      { invoiceDate: "desc" },
+      { createdAt: "desc" },
+      { invoiceNumber: "desc" },
+    ]);
   });
 
   it("PINS: GET /owners/:ownerId/ledger lists Ownerships by startDate alone (same-day Ownerships tie)", async () => {

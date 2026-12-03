@@ -1,0 +1,52 @@
+mongod listening on 27413, dbpath C:/dev/t72-dbs/fm-run1
+mongod is PRIMARY of t72fm
+lane databases: dropped and confirmed absent: m2_p66_financial_manager_src, m2_p66_financial_manager_mongo 
+source copied: 40 collection(s) landed
+t72_financial_manager_pg dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carried by this lane has a verdict (exit 0)
+load order: every resolved edge points at an earlier model (exit 0)
+load 1 applied and measured
+load 2 applied and measured
+load 1 and load 2 agree on every row count AND every in-PostgreSQL checksum
+legacy_id coverage equals the source document count for all 40 tables
+readback: the set declares no deferred edges and there is no readback script - nothing to read back
+mongo side, http://127.0.0.1:4891/__harness/identity, read from its live connection before any request:
+{"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_p66_financial_manager_mongo","endpoint":"127.0.0.1:27413","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+postgres side, http://127.0.0.1:4892/__harness/identity, read from its live connection before any request:
+{"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"t72_financial_manager_pg","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
+[harness:mongodb] live database identity: provider=mongodb database=m2_p66_financial_manager_mongo 127.0.0.1:27413 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-financial-manager
+[harness:mongodb] route table: 65 registrations, 30 of them GET
+[harness:postgresql] live database identity: provider=postgresql database=t72_financial_manager_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-financial-manager
+[harness:postgresql] route table: 65 registrations, 30 of them GET
+harness clock on both sides: Date.now() and new Date() frozen at 2026-12-01T12:00:00.000Z by scripts/m2/freeze-clock.cjs (NODE_OPTIONS --require); harness only.
+comparator run 1 exit code: 1
+  GET /api/v1/manager/financial/invoices /data/[]/securityDepositAmount
+  GET /api/v1/manager/financial/invoices /data/[]/status
+  GET /api/v1/manager/financial/invoices /data/[]/tenant/contactEmail
+  GET /api/v1/manager/financial/invoices /data/[]/tenant/displayName
+  GET /api/v1/manager/financial/invoices /data/[]/tenant/id
+  GET /api/v1/manager/financial/invoices /data/[]/tenantId
+  GET /api/v1/manager/financial/invoices /data/[]/totalAmount
+  GET /api/v1/manager/financial/invoices /data/[]/unit/building/id
+  GET /api/v1/manager/financial/invoices /data/[]/unit/building/name
+  GET /api/v1/manager/financial/invoices /data/[]/unit/id
+  GET /api/v1/manager/financial/invoices /data/[]/unit/unitNumber
+  GET /api/v1/manager/financial/invoices /data/[]/unitId
+  GET /api/v1/manager/financial/invoices /data/[]/updatedAt
+  GET /api/v1/manager/financial/invoices /data/[]/utilityCharges/(order)
+  GET /api/v1/manager/financial/invoices /data/[]/utilityCharges/[]
+  GET /api/v1/manager/financial/invoices /data/[]/utilityCharges/[]/amount
+  GET /api/v1/manager/financial/invoices /data/[]/utilityCharges/[]/currentReading
+  GET /api/v1/manager/financial/invoices /data/[]/utilityCharges/[]/previousReading
+  GET /api/v1/manager/financial/invoices /data/[]/utilityCharges/[]/unitsUsed
+  GET /api/v1/manager/financial/invoices /data/[]/utilityCharges/length
+  GET /api/v1/manager/financial/invoices /data/[]/waterAmount
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (0 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved, 44 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)
+comparator run 1: FAIL and exit 1 - the channels agree
+RETAKE-EXIT-CODE=1

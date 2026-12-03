@@ -1,0 +1,2251 @@
+{
+  "verdict": "PASS",
+  "takenAt": "2026-12-03T12:48:25.181Z",
+  "lane": "m2-financial-manager",
+  "sides": {
+    "mongo": {
+      "provider": "mongodb",
+      "serverVersion": "MongoDB 8.2.5",
+      "database": "m2_p66_financial_manager_mongo",
+      "endpoint": "127.0.0.1:27413",
+      "probe": "$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"
+    },
+    "postgres": {
+      "provider": "postgresql",
+      "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "database": "t72_financial_manager_pg",
+      "endpoint": "port 5432",
+      "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"
+    }
+  },
+  "startingPoint": {
+    "mongo": {
+      "Company": 1,
+      "CompanySettings": 1,
+      "UtilityCompany": 3,
+      "User": 14,
+      "UnitType": 4,
+      "Building": 4,
+      "Facility": 0,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "MaintenanceRequest": 4,
+      "Document": 3,
+      "Account": 4,
+      "LedgerAccount": 36,
+      "PaymentMethod": 3,
+      "BankDeposit": 3,
+      "Invoice": 93,
+      "InvoiceReminder": 0,
+      "FinancialPayment": 90,
+      "AccountTransaction": 173,
+      "OwnerInvoice": 19,
+      "OwnerInvoiceLine": 118,
+      "OwnerLedgerTransaction": 178,
+      "OwnerInvoicePayment": 8,
+      "UtilityCharge": 175,
+      "UnitFeeSettings": 41,
+      "UnitOfMeasure": 10,
+      "UtilityCustomer": 0,
+      "UtilityBill": 0,
+      "PmBuildingAttachment": 2,
+      "RentalUnit": 22,
+      "RentalProfile": 48,
+      "JournalEntry": 311,
+      "JournalLine": 1399,
+      "WaafiPayTransaction": 0,
+      "DocumentNumberCounter": 2
+    },
+    "postgres": {
+      "Company": 1,
+      "CompanySettings": 1,
+      "UtilityCompany": 3,
+      "User": 14,
+      "UnitType": 4,
+      "Building": 4,
+      "Facility": 0,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "MaintenanceRequest": 4,
+      "Document": 3,
+      "Account": 4,
+      "LedgerAccount": 36,
+      "PaymentMethod": 3,
+      "BankDeposit": 3,
+      "Invoice": 93,
+      "InvoiceReminder": 0,
+      "FinancialPayment": 90,
+      "AccountTransaction": 173,
+      "OwnerInvoice": 19,
+      "OwnerInvoiceLine": 118,
+      "OwnerLedgerTransaction": 178,
+      "OwnerInvoicePayment": 8,
+      "UtilityCharge": 175,
+      "UnitFeeSettings": 41,
+      "UnitOfMeasure": 10,
+      "UtilityCustomer": 0,
+      "UtilityBill": 0,
+      "PmBuildingAttachment": 2,
+      "RentalUnit": 22,
+      "RentalProfile": 48,
+      "JournalEntry": 311,
+      "JournalLine": 1399,
+      "WaafiPayTransaction": 0,
+      "DocumentNumberCounter": 2
+    }
+  },
+  "routeTable": {
+    "registrations": 65,
+    "readRoutes": [
+      "/api/v1/manager/financial/accounts",
+      "/api/v1/manager/financial/accounts/:accountId",
+      "/api/v1/manager/financial/bank-deposits",
+      "/api/v1/manager/financial/invoices",
+      "/api/v1/manager/financial/invoices/:invoiceId",
+      "/api/v1/manager/financial/invoices/:invoiceId/reminder-context",
+      "/api/v1/manager/financial/invoices/:invoiceId/waafi-status/:referenceId",
+      "/api/v1/manager/financial/invoices/bulk-generate/preview",
+      "/api/v1/manager/financial/invoices/kpis",
+      "/api/v1/manager/financial/owner-invoice-payments",
+      "/api/v1/manager/financial/owner-invoice-payments/:paymentId",
+      "/api/v1/manager/financial/owner-invoice-payments/:paymentId/message-context",
+      "/api/v1/manager/financial/owner-invoices",
+      "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId",
+      "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId/message-context",
+      "/api/v1/manager/financial/owner-invoices/draft",
+      "/api/v1/manager/financial/owner-invoices/generate/preview",
+      "/api/v1/manager/financial/owner-invoices/kpis",
+      "/api/v1/manager/financial/owner-payments",
+      "/api/v1/manager/financial/payment-methods",
+      "/api/v1/manager/financial/payments",
+      "/api/v1/manager/financial/payments/:paymentId",
+      "/api/v1/manager/financial/payments/:paymentId/receipt-context",
+      "/api/v1/manager/financial/tenants/:tenantId/payment-context",
+      "/api/v1/manager/financial/utility-charges",
+      "/api/v1/manager/financial/utility-charges/report",
+      "/api/v1/manager/financial/utility-charges/units",
+      "/api/v1/manager/financial/waafipay/availability"
+    ]
+  },
+  "coverage": {
+    "ok": true,
+    "unplanned": [],
+    "foreign": [],
+    "comparisons": 174
+  },
+  "idResolution": {
+    "how": "the PostgreSQL row's legacy_id, read back from the database by this harness. Ticket 17's no-application-lookup check exempts this path by name: the comparator is declared harness (Lane 2's ruling, 25 November 2026).",
+    "rows": 3363,
+    "nullLegacyIds": 0
+  },
+  "money": {
+    "comparedExactly": true,
+    "epsilonUsed": false,
+    "pointers": {
+      "/data/[]/allocatedDeposit": "FinancialPayment.allocatedDeposit - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/allocatedElectricity": "FinancialPayment.allocatedElectricity - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/allocatedRent": "FinancialPayment.allocatedRent - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/allocatedWaste": "FinancialPayment.allocatedWaste - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/allocatedWater": "FinancialPayment.allocatedWater - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/balance": "Account.balance - MONEY / BulkUtilityBill.balance - MONEY / Invoice.balance - MONEY / OwnerInvoice.balance - MONEY / SupplierBill.balance - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/billedAmount": "FinancialPayment.billedAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/currentReading": "UtilityBill.currentReading - QUANTITY / UtilityCharge.currentReading - QUANTITY (derived from mongo+postgres response bodies)",
+      "/data/[]/electricityAmount": "Invoice.electricityAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/invoice/balance": "Account.balance - MONEY / BulkUtilityBill.balance - MONEY / Invoice.balance - MONEY / OwnerInvoice.balance - MONEY / SupplierBill.balance - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/invoice/electricityAmount": "Invoice.electricityAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/invoice/paidAmount": "BulkUtilityBill.paidAmount - MONEY / Invoice.paidAmount - MONEY / OwnerInvoice.paidAmount - MONEY / RentSchedule.paidAmount - MONEY / SupplierBill.paidAmount - MONEY / UtilityBill.paidAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/invoice/rentAmount": "Invoice.rentAmount - MONEY / Lease.rentAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/invoice/securityDepositAmount": "Invoice.securityDepositAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/invoice/totalAmount": "BulkUtilityBill.totalAmount - MONEY / Invoice.totalAmount - MONEY / JournalEntry.totalAmount - MONEY / OwnerInvoice.totalAmount - MONEY / SupplierBill.totalAmount - MONEY / UtilityBill.totalAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/invoice/wasteAmount": "Invoice.wasteAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/invoice/waterAmount": "Invoice.waterAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/invoiceBalanceAfter": "OwnerInvoicePayment.invoiceBalanceAfter - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/lease/rentAmount": "Invoice.rentAmount - MONEY / Lease.rentAmount - MONEY (derived from mongo response bodies)",
+      "/data/[]/openingBalance": "Account.openingBalance - MONEY (derived from mongo response bodies)",
+      "/data/[]/ownerBalanceAfter": "OwnerInvoicePayment.ownerBalanceAfter - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/ownerInvoice/balance": "Account.balance - MONEY / BulkUtilityBill.balance - MONEY / Invoice.balance - MONEY / OwnerInvoice.balance - MONEY / SupplierBill.balance - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/ownerInvoice/totalAmount": "BulkUtilityBill.totalAmount - MONEY / Invoice.totalAmount - MONEY / JournalEntry.totalAmount - MONEY / OwnerInvoice.totalAmount - MONEY / SupplierBill.totalAmount - MONEY / UtilityBill.totalAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/paidAmount": "BulkUtilityBill.paidAmount - MONEY / Invoice.paidAmount - MONEY / OwnerInvoice.paidAmount - MONEY / RentSchedule.paidAmount - MONEY / SupplierBill.paidAmount - MONEY / UtilityBill.paidAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/previousReading": "UtilityBill.previousReading - QUANTITY / UtilityCharge.previousReading - QUANTITY (derived from mongo+postgres response bodies)",
+      "/data/[]/ratePerUnit": "UtilityBill.ratePerUnit - RATE / UtilityCharge.ratePerUnit - RATE / UtilityCompany.ratePerUnit - RATE (derived from mongo+postgres response bodies)",
+      "/data/[]/rates/ELECTRICITY/ratePerUnit": "UtilityBill.ratePerUnit - RATE / UtilityCharge.ratePerUnit - RATE / UtilityCompany.ratePerUnit - RATE (derived from mongo response bodies)",
+      "/data/[]/rates/WASTE/fixedAmount": "UtilityCompany.fixedAmount - MONEY (derived from mongo response bodies)",
+      "/data/[]/rates/WATER/ratePerUnit": "UtilityBill.ratePerUnit - RATE / UtilityCharge.ratePerUnit - RATE / UtilityCompany.ratePerUnit - RATE (derived from mongo response bodies)",
+      "/data/[]/recentTransactions/[]/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/recentTransactions/[]/runningBalance": "OwnerLedgerTransaction.runningBalance - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/rentAmount": "Invoice.rentAmount - MONEY / Lease.rentAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/securityDepositAmount": "Invoice.securityDepositAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/totalAmount": "BulkUtilityBill.totalAmount - MONEY / Invoice.totalAmount - MONEY / JournalEntry.totalAmount - MONEY / OwnerInvoice.totalAmount - MONEY / SupplierBill.totalAmount - MONEY / UtilityBill.totalAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/unitsUsed": "UtilityBill.unitsUsed - QUANTITY / UtilityCharge.unitsUsed - QUANTITY (derived from mongo+postgres response bodies)",
+      "/data/[]/utilityCharges/[]/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/utilityCharges/[]/currentReading": "UtilityBill.currentReading - QUANTITY / UtilityCharge.currentReading - QUANTITY (derived from mongo+postgres response bodies)",
+      "/data/[]/utilityCharges/[]/previousReading": "UtilityBill.previousReading - QUANTITY / UtilityCharge.previousReading - QUANTITY (derived from mongo+postgres response bodies)",
+      "/data/[]/utilityCharges/[]/unitsUsed": "UtilityBill.unitsUsed - QUANTITY / UtilityCharge.unitsUsed - QUANTITY (derived from mongo+postgres response bodies)",
+      "/data/[]/wasteAmount": "Invoice.wasteAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/[]/waterAmount": "Invoice.waterAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/allocatedDeposit": "FinancialPayment.allocatedDeposit - MONEY (derived from mongo+postgres response bodies)",
+      "/data/allocatedElectricity": "FinancialPayment.allocatedElectricity - MONEY (derived from mongo+postgres response bodies)",
+      "/data/allocatedRent": "FinancialPayment.allocatedRent - MONEY (derived from mongo+postgres response bodies)",
+      "/data/allocatedWaste": "FinancialPayment.allocatedWaste - MONEY (derived from mongo+postgres response bodies)",
+      "/data/allocatedWater": "FinancialPayment.allocatedWater - MONEY (derived from mongo+postgres response bodies)",
+      "/data/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/apartments/[]/rentAmount": "Invoice.rentAmount - MONEY / Lease.rentAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/apartments/[]/securityDeposit": "Lease.securityDeposit - MONEY (derived from mongo+postgres response bodies)",
+      "/data/balance": "Account.balance - MONEY / BulkUtilityBill.balance - MONEY / Invoice.balance - MONEY / OwnerInvoice.balance - MONEY / SupplierBill.balance - MONEY (derived from mongo+postgres response bodies)",
+      "/data/billedAmount": "FinancialPayment.billedAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/invoice/balance": "Account.balance - MONEY / BulkUtilityBill.balance - MONEY / Invoice.balance - MONEY / OwnerInvoice.balance - MONEY / SupplierBill.balance - MONEY (derived from mongo+postgres response bodies)",
+      "/data/invoice/paidAmount": "BulkUtilityBill.paidAmount - MONEY / Invoice.paidAmount - MONEY / OwnerInvoice.paidAmount - MONEY / RentSchedule.paidAmount - MONEY / SupplierBill.paidAmount - MONEY / UtilityBill.paidAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/invoice/rentAmount": "Invoice.rentAmount - MONEY / Lease.rentAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/invoice/securityDepositAmount": "Invoice.securityDepositAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/invoice/totalAmount": "BulkUtilityBill.totalAmount - MONEY / Invoice.totalAmount - MONEY / JournalEntry.totalAmount - MONEY / OwnerInvoice.totalAmount - MONEY / SupplierBill.totalAmount - MONEY / UtilityBill.totalAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/invoiceBalanceAfter": "OwnerInvoicePayment.invoiceBalanceAfter - MONEY (derived from mongo+postgres response bodies)",
+      "/data/lines/[]/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/lines/[]/rate": "OwnerInvoiceLine.rate - MONEY (derived from mongo+postgres response bodies)",
+      "/data/openInvoices/[]/balance": "Account.balance - MONEY / BulkUtilityBill.balance - MONEY / Invoice.balance - MONEY / OwnerInvoice.balance - MONEY / SupplierBill.balance - MONEY (derived from mongo+postgres response bodies)",
+      "/data/openInvoices/[]/totalAmount": "BulkUtilityBill.totalAmount - MONEY / Invoice.totalAmount - MONEY / JournalEntry.totalAmount - MONEY / OwnerInvoice.totalAmount - MONEY / SupplierBill.totalAmount - MONEY / UtilityBill.totalAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/openingBalance": "Account.openingBalance - MONEY (derived from mongo+postgres response bodies)",
+      "/data/ownerBalanceAfter": "OwnerInvoicePayment.ownerBalanceAfter - MONEY (derived from mongo+postgres response bodies)",
+      "/data/ownerInvoice/balance": "Account.balance - MONEY / BulkUtilityBill.balance - MONEY / Invoice.balance - MONEY / OwnerInvoice.balance - MONEY / SupplierBill.balance - MONEY (derived from mongo+postgres response bodies)",
+      "/data/ownerInvoice/totalAmount": "BulkUtilityBill.totalAmount - MONEY / Invoice.totalAmount - MONEY / JournalEntry.totalAmount - MONEY / OwnerInvoice.totalAmount - MONEY / SupplierBill.totalAmount - MONEY / UtilityBill.totalAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/paidAmount": "BulkUtilityBill.paidAmount - MONEY / Invoice.paidAmount - MONEY / OwnerInvoice.paidAmount - MONEY / RentSchedule.paidAmount - MONEY / SupplierBill.paidAmount - MONEY / UtilityBill.paidAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/payment/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/payments/[]/allocatedDeposit": "FinancialPayment.allocatedDeposit - MONEY (derived from mongo+postgres response bodies)",
+      "/data/payments/[]/allocatedElectricity": "FinancialPayment.allocatedElectricity - MONEY (derived from mongo+postgres response bodies)",
+      "/data/payments/[]/allocatedRent": "FinancialPayment.allocatedRent - MONEY (derived from mongo+postgres response bodies)",
+      "/data/payments/[]/allocatedWaste": "FinancialPayment.allocatedWaste - MONEY (derived from mongo+postgres response bodies)",
+      "/data/payments/[]/allocatedWater": "FinancialPayment.allocatedWater - MONEY (derived from mongo+postgres response bodies)",
+      "/data/payments/[]/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/payments/[]/billedAmount": "FinancialPayment.billedAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/payments/[]/invoiceBalanceAfter": "OwnerInvoicePayment.invoiceBalanceAfter - MONEY (derived from mongo+postgres response bodies)",
+      "/data/payments/[]/ownerBalanceAfter": "OwnerInvoicePayment.ownerBalanceAfter - MONEY (derived from mongo+postgres response bodies)",
+      "/data/payments/[]/ownerInvoice/balance": "Account.balance - MONEY / BulkUtilityBill.balance - MONEY / Invoice.balance - MONEY / OwnerInvoice.balance - MONEY / SupplierBill.balance - MONEY (derived from mongo+postgres response bodies)",
+      "/data/payments/[]/ownerInvoice/totalAmount": "BulkUtilityBill.totalAmount - MONEY / Invoice.totalAmount - MONEY / JournalEntry.totalAmount - MONEY / OwnerInvoice.totalAmount - MONEY / SupplierBill.totalAmount - MONEY / UtilityBill.totalAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/rentAmount": "Invoice.rentAmount - MONEY / Lease.rentAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/rows/[]/currentPeriod/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY (derived from mongo response bodies)",
+      "/data/rows/[]/currentReading": "UtilityBill.currentReading - QUANTITY / UtilityCharge.currentReading - QUANTITY (derived from mongo response bodies)",
+      "/data/rows/[]/previousReading": "UtilityBill.previousReading - QUANTITY / UtilityCharge.previousReading - QUANTITY (derived from mongo response bodies)",
+      "/data/rows/[]/rentAmount": "Invoice.rentAmount - MONEY / Lease.rentAmount - MONEY (derived from mongo response bodies)",
+      "/data/rows/[]/securityDeposit": "Lease.securityDeposit - MONEY (derived from mongo response bodies)",
+      "/data/rows/[]/totalAmount": "BulkUtilityBill.totalAmount - MONEY / Invoice.totalAmount - MONEY / JournalEntry.totalAmount - MONEY / OwnerInvoice.totalAmount - MONEY / SupplierBill.totalAmount - MONEY / UtilityBill.totalAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/rows/[]/utilities/ELECTRICITY/previousReading": "UtilityBill.previousReading - QUANTITY / UtilityCharge.previousReading - QUANTITY (derived from mongo response bodies)",
+      "/data/rows/[]/utilities/ELECTRICITY/ratePerUnit": "UtilityBill.ratePerUnit - RATE / UtilityCharge.ratePerUnit - RATE / UtilityCompany.ratePerUnit - RATE (derived from mongo response bodies)",
+      "/data/rows/[]/utilities/WASTE/fixedAmount": "UtilityCompany.fixedAmount - MONEY (derived from mongo response bodies)",
+      "/data/rows/[]/utilities/WATER/previousReading": "UtilityBill.previousReading - QUANTITY / UtilityCharge.previousReading - QUANTITY (derived from mongo response bodies)",
+      "/data/rows/[]/utilities/WATER/ratePerUnit": "UtilityBill.ratePerUnit - RATE / UtilityCharge.ratePerUnit - RATE / UtilityCompany.ratePerUnit - RATE (derived from mongo response bodies)",
+      "/data/securityDepositAmount": "Invoice.securityDepositAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/summary/rows/[]/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/summary/rows/[]/rate": "OwnerInvoiceLine.rate - MONEY (derived from mongo+postgres response bodies)",
+      "/data/summary/totalAmount": "BulkUtilityBill.totalAmount - MONEY / Invoice.totalAmount - MONEY / JournalEntry.totalAmount - MONEY / OwnerInvoice.totalAmount - MONEY / SupplierBill.totalAmount - MONEY / UtilityBill.totalAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/totalAmount": "BulkUtilityBill.totalAmount - MONEY / Invoice.totalAmount - MONEY / JournalEntry.totalAmount - MONEY / OwnerInvoice.totalAmount - MONEY / SupplierBill.totalAmount - MONEY / UtilityBill.totalAmount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/totals/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/transactions/[]/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY (derived from mongo+postgres response bodies)",
+      "/data/transactions/[]/balanceAfter": "AccountTransaction.balanceAfter - MONEY / InventoryStockReceipt.balanceAfter - QUANTITY / InventoryUsage.balanceAfter - QUANTITY / PosTenantPayment.balanceAfter - MONEY / SaleProductStockReceipt.balanceAfter - QUANTITY (derived from mongo+postgres response bodies)",
+      "/data/mergeVars/amount": "RENDERED MONEY, money as text: The invoice amount as the message renders it. A money figure in text.",
+      "/data/mergeVars/totalAmount": "RENDERED MONEY, money as text: The invoice total as the message renders it.",
+      "/data/mergeVars/paidAmount": "RENDERED MONEY, money as text: The amount paid as the message renders it.",
+      "/data/mergeVars/remainingBalance": "RENDERED MONEY, money as text: The remaining balance as the message renders it - the figure the plant moved.",
+      "/data/preview/sms": "RENDERED MONEY, money as text: THE SMS A TENANT WOULD RECEIVE, money rendered inside it. The plant changed this body by one cent and it reddened here.",
+      "/data/preview/whatsapp": "RENDERED MONEY, money as text: The WhatsApp message a tenant would receive, money rendered inside it.",
+      "/data/preview/emailBody": "RENDERED MONEY, money as text: The e-mail a tenant would receive, money rendered inside it (several figures per body).",
+      "/data/[]/chargeAllocations/ELECTRICITY": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/[]/chargeAllocations/RENT": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/[]/chargeAllocations/SECURITY_DEPOSIT": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/[]/chargeAllocations/WASTE": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/[]/chargeAllocations/WATER": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/[]/charges/ELECTRICITY": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/[]/charges/RENT": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/[]/charges/SECURITY_DEPOSIT": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/[]/charges/WASTE": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/[]/charges/WATER": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/[]/collected/ELECTRICITY": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/[]/collected/RENT": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/[]/collected/SECURITY_DEPOSIT": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/[]/collected/WASTE": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/[]/collected/WATER": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/chargeAllocations/ELECTRICITY": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/chargeAllocations/RENT": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/chargeAllocations/SECURITY_DEPOSIT": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/chargeAllocations/WASTE": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/chargeAllocations/WATER": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/charges/ELECTRICITY": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/charges/RENT": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/charges/SECURITY_DEPOSIT": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/charges/WASTE": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/charges/WATER": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/collected/ELECTRICITY": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/collected/RENT": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/collected/SECURITY_DEPOSIT": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/collected/WASTE": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/collected/WATER": "COMPUTED MONEY, in no column: THE PER-CHARGE-KIND BREAKDOWN, built in the handler (services/financial/charges.ts) out of the invoice amounts and its payments allocations. Money in no column: there is no `charges` or `collected` field on any model, so no verdict names it.",
+      "/data/[]/collectedDeposit": "COMPUTED MONEY, in no column: A SUM over a payment allocation, computed in the handler. Money in no column.",
+      "/data/[]/collectedRent": "COMPUTED MONEY, in no column: A SUM over a payment allocation, computed in the handler. Money in no column.",
+      "/data/[]/depositAllocated": "COMPUTED MONEY, in no column: A SUM over a payment allocation, computed in the handler. Money in no column.",
+      "/data/[]/rentAllocated": "COMPUTED MONEY, in no column: A SUM over a payment allocation, computed in the handler. Money in no column.",
+      "/data/depositAllocated": "COMPUTED MONEY, in no column: A SUM over a payment allocation, computed in the handler. Money in no column.",
+      "/data/rentAllocated": "COMPUTED MONEY, in no column: A SUM over a payment allocation, computed in the handler. Money in no column.",
+      "/data/[]/ownerAccount/creditedAmount": "COMPUTED MONEY, in no column: THE OWNER-ACCOUNT BLOCK on a payment: what the owner was credited, the management fees taken and the net. Computed from the owner ledger; money in no column. This block is also the one the polymorphic referenceId fault nulled entirely on the PostgreSQL side.",
+      "/data/[]/ownerAccount/feesTotal": "COMPUTED MONEY, in no column: THE OWNER-ACCOUNT BLOCK on a payment: what the owner was credited, the management fees taken and the net. Computed from the owner ledger; money in no column. This block is also the one the polymorphic referenceId fault nulled entirely on the PostgreSQL side.",
+      "/data/[]/ownerAccount/netAmount": "COMPUTED MONEY, in no column: THE OWNER-ACCOUNT BLOCK on a payment: what the owner was credited, the management fees taken and the net. Computed from the owner ledger; money in no column. This block is also the one the polymorphic referenceId fault nulled entirely on the PostgreSQL side.",
+      "/data/ownerAccount/creditedAmount": "COMPUTED MONEY, in no column: THE OWNER-ACCOUNT BLOCK on a payment: what the owner was credited, the management fees taken and the net. Computed from the owner ledger; money in no column. This block is also the one the polymorphic referenceId fault nulled entirely on the PostgreSQL side.",
+      "/data/ownerAccount/feesTotal": "COMPUTED MONEY, in no column: THE OWNER-ACCOUNT BLOCK on a payment: what the owner was credited, the management fees taken and the net. Computed from the owner ledger; money in no column. This block is also the one the polymorphic referenceId fault nulled entirely on the PostgreSQL side.",
+      "/data/ownerAccount/netAmount": "COMPUTED MONEY, in no column: THE OWNER-ACCOUNT BLOCK on a payment: what the owner was credited, the management fees taken and the net. Computed from the owner ledger; money in no column. This block is also the one the polymorphic referenceId fault nulled entirely on the PostgreSQL side.",
+      "/data/ownerBalance": "COMPUTED MONEY, in no column: THE OWNER RUNNING BALANCE, computed over the owner ledger. Money in no column.",
+      "/data/amountOutstanding": "COMPUTED MONEY, in no column: A KPI TOTAL, summed in the handler over the scoped invoices and payments. Money in no column - and `/data/amountOutstanding` is the pointer on which this lane observed a float-sum difference (2598.3 vs 2598.2999999999997) in .m2out/cmp2.",
+      "/data/billed": "COMPUTED MONEY, in no column: A KPI TOTAL, summed in the handler over the scoped invoices and payments. Money in no column - and `/data/amountOutstanding` is the pointer on which this lane observed a float-sum difference (2598.3 vs 2598.2999999999997) in .m2out/cmp2.",
+      "/data/collected": "COMPUTED MONEY, in no column: A KPI TOTAL, summed in the handler over the scoped invoices and payments. Money in no column - and `/data/amountOutstanding` is the pointer on which this lane observed a float-sum difference (2598.3 vs 2598.2999999999997) in .m2out/cmp2.",
+      "/data/maxFromBalance": "COMPUTED MONEY, in no column: A KPI TOTAL, summed in the handler over the scoped invoices and payments. Money in no column - and `/data/amountOutstanding` is the pointer on which this lane observed a float-sum difference (2598.3 vs 2598.2999999999997) in .m2out/cmp2.",
+      "/data/outstanding": "COMPUTED MONEY, in no column: A KPI TOTAL, summed in the handler over the scoped invoices and payments. Money in no column - and `/data/amountOutstanding` is the pointer on which this lane observed a float-sum difference (2598.3 vs 2598.2999999999997) in .m2out/cmp2.",
+      "/data/outstandingBalance": "COMPUTED MONEY, in no column: A KPI TOTAL, summed in the handler over the scoped invoices and payments. Money in no column - and `/data/amountOutstanding` is the pointer on which this lane observed a float-sum difference (2598.3 vs 2598.2999999999997) in .m2out/cmp2.",
+      "/data/overdueAmount": "COMPUTED MONEY, in no column: A KPI TOTAL, summed in the handler over the scoped invoices and payments. Money in no column - and `/data/amountOutstanding` is the pointer on which this lane observed a float-sum difference (2598.3 vs 2598.2999999999997) in .m2out/cmp2.",
+      "/data/[]/pendingAmount": "COMPUTED MONEY, in no column: A PENDING OR ARREARS TOTAL, summed in the handler. Money in no column.",
+      "/data/rows/[]/arrearsTotal": "COMPUTED MONEY, in no column: A PENDING OR ARREARS TOTAL, summed in the handler. Money in no column.",
+      "/data/apartments/[]/periodRentAmount": "COMPUTED MONEY, in no column: THE RENT FOR THE PERIOD, computed from the lease rent and its billing period. Money in no column.",
+      "/data/[]/previousReadings/ELECTRICITY": "COMPUTED MONEY, in no column: A METER READING, carried as a QUANTITY verdict (MONEY-VERDICTS.md rules UtilityCharge.previousReading QUANTITY). Tagged for the same reason as money: so a difference on it can never be read as noise. It is computed per unit here and so is in no column at this pointer.",
+      "/data/[]/previousReadings/WATER": "COMPUTED MONEY, in no column: A METER READING, carried as a QUANTITY verdict (MONEY-VERDICTS.md rules UtilityCharge.previousReading QUANTITY). Tagged for the same reason as money: so a difference on it can never be read as noise. It is computed per unit here and so is in no column at this pointer.",
+      "/data/rows/[]/charge": "COMPUTED MONEY, in no column: THE MONEY CHARGED for a row of the meter report, computed as consumption x tariff in services/utility/meter-report.ts. Money in no column.",
+      "/data/totals/charge": "COMPUTED MONEY, in no column: THE MONEY TOTAL of the meter report, summed over its rows. Money in no column - and a float sum, which is where the last bits move.",
+      "/data/currentTariff": "COMPUTED MONEY, in no column: THE TARIFF the report was priced at: a RATE verdict family (MONEY-VERDICTS.md rules UtilityCompany rates as RATE, and the kWh case is why a rate is not money). Tagged for the same reason as money: a difference on it must never read as noise.",
+      "/data/rows/[]/tariff": "COMPUTED MONEY, in no column: THE TARIFF for one row: a RATE, as above.",
+      "/data/rows/[]/consumption": "COMPUTED MONEY, in no column: THE UNITS CONSUMED for one row: a QUANTITY verdict family, computed from the meter readings. Tagged so a difference on it cannot read as noise.",
+      "/data/totals/consumption": "COMPUTED MONEY, in no column: THE UNITS CONSUMED in total: a QUANTITY, summed over the rows."
+    }
+  },
+  "differences": [],
+  "judgement": {
+    "unexpected": [],
+    "stale": [],
+    "changed": [],
+    "unhashed": [],
+    "classesChanged": [],
+    "classesStale": [],
+    "classesDeclared": {}
+  },
+  "staleNormalisationRules": [],
+  "perRequest": [
+    {
+      "route": "/api/v1/manager/financial/invoices",
+      "name": "manager hassan.manager@hamarhomes.test: his invoices",
+      "left": "/api/v1/manager/financial/invoices",
+      "right": "/api/v1/manager/financial/invoices",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices",
+      "name": "manager hassan.manager@hamarhomes.test: his invoices, page 1 limit 5",
+      "left": "/api/v1/manager/financial/invoices?page=1&limit=5",
+      "right": "/api/v1/manager/financial/invoices?page=1&limit=5",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices",
+      "name": "manager hassan.manager@hamarhomes.test: his invoices, page 2 limit 5",
+      "left": "/api/v1/manager/financial/invoices?page=2&limit=5",
+      "right": "/api/v1/manager/financial/invoices?page=2&limit=5",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices",
+      "name": "manager hassan.manager@hamarhomes.test: his invoices narrowed to one of his own buildings",
+      "left": "/api/v1/manager/financial/invoices?buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/manager/financial/invoices?buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/kpis",
+      "name": "manager hassan.manager@hamarhomes.test: invoice KPIs",
+      "left": "/api/v1/manager/financial/invoices/kpis",
+      "right": "/api/v1/manager/financial/invoices/kpis",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/bulk-generate/preview",
+      "name": "manager hassan.manager@hamarhomes.test: bulk invoice generation preview",
+      "left": "/api/v1/manager/financial/invoices/bulk-generate/preview?periodStart=2026-11-01&periodEnd=2026-11-30&utilitiesPeriod=SAME_AS_RENT",
+      "right": "/api/v1/manager/financial/invoices/bulk-generate/preview?periodStart=2026-11-01&periodEnd=2026-11-30&utilitiesPeriod=SAME_AS_RENT",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments",
+      "name": "manager hassan.manager@hamarhomes.test: his payments",
+      "left": "/api/v1/manager/financial/payments",
+      "right": "/api/v1/manager/financial/payments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments",
+      "name": "manager hassan.manager@hamarhomes.test: his payments, page 2 limit 5",
+      "left": "/api/v1/manager/financial/payments?page=2&limit=5",
+      "right": "/api/v1/manager/financial/payments?page=2&limit=5",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/accounts",
+      "name": "manager hassan.manager@hamarhomes.test: the cash and bank accounts",
+      "left": "/api/v1/manager/financial/accounts",
+      "right": "/api/v1/manager/financial/accounts",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payment-methods",
+      "name": "manager hassan.manager@hamarhomes.test: the payment methods",
+      "left": "/api/v1/manager/financial/payment-methods",
+      "right": "/api/v1/manager/financial/payment-methods",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/bank-deposits",
+      "name": "manager hassan.manager@hamarhomes.test: the bank deposits",
+      "left": "/api/v1/manager/financial/bank-deposits",
+      "right": "/api/v1/manager/financial/bank-deposits",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices",
+      "name": "manager hassan.manager@hamarhomes.test: the owner invoices",
+      "left": "/api/v1/manager/financial/owner-invoices",
+      "right": "/api/v1/manager/financial/owner-invoices",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/kpis",
+      "name": "manager hassan.manager@hamarhomes.test: owner invoice KPIs",
+      "left": "/api/v1/manager/financial/owner-invoices/kpis?month=2026-11",
+      "right": "/api/v1/manager/financial/owner-invoices/kpis?month=2026-11",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/generate/preview",
+      "name": "manager hassan.manager@hamarhomes.test: owner invoice generation preview",
+      "left": "/api/v1/manager/financial/owner-invoices/generate/preview?month=2026-11",
+      "right": "/api/v1/manager/financial/owner-invoices/generate/preview?month=2026-11",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoice-payments",
+      "name": "manager hassan.manager@hamarhomes.test: the owner invoice payments",
+      "left": "/api/v1/manager/financial/owner-invoice-payments",
+      "right": "/api/v1/manager/financial/owner-invoice-payments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-payments",
+      "name": "manager hassan.manager@hamarhomes.test: the owner payments register",
+      "left": "/api/v1/manager/financial/owner-payments",
+      "right": "/api/v1/manager/financial/owner-payments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/utility-charges",
+      "name": "manager hassan.manager@hamarhomes.test: the utility charges",
+      "left": "/api/v1/manager/financial/utility-charges",
+      "right": "/api/v1/manager/financial/utility-charges",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/utility-charges/units",
+      "name": "manager hassan.manager@hamarhomes.test: the units a utility charge may be raised on",
+      "left": "/api/v1/manager/financial/utility-charges/units",
+      "right": "/api/v1/manager/financial/utility-charges/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/utility-charges/report",
+      "name": "manager hassan.manager@hamarhomes.test: the electricity meter report for 2026-09",
+      "left": "/api/v1/manager/financial/utility-charges/report?type=ELECTRICITY&month=2026-09",
+      "right": "/api/v1/manager/financial/utility-charges/report?type=ELECTRICITY&month=2026-09",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/utility-charges/report",
+      "name": "manager hassan.manager@hamarhomes.test: the water meter report for 2026-09",
+      "left": "/api/v1/manager/financial/utility-charges/report?type=WATER&month=2026-09",
+      "right": "/api/v1/manager/financial/utility-charges/report?type=WATER&month=2026-09",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/waafipay/availability",
+      "name": "manager hassan.manager@hamarhomes.test: whether WaafiPay is available",
+      "left": "/api/v1/manager/financial/waafipay/availability",
+      "right": "/api/v1/manager/financial/waafipay/availability",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/:invoiceId",
+      "name": "manager hassan.manager@hamarhomes.test: invoice INV-26-000001",
+      "left": "/api/v1/manager/financial/invoices/6afd593ccb73743928a0211c",
+      "right": "/api/v1/manager/financial/invoices/cf9o7mj6uyj7ufi9o3lfp94xm",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/:invoiceId/reminder-context",
+      "name": "manager hassan.manager@hamarhomes.test: reminder context of invoice INV-26-000001",
+      "left": "/api/v1/manager/financial/invoices/6afd593ccb73743928a0211c/reminder-context",
+      "right": "/api/v1/manager/financial/invoices/cf9o7mj6uyj7ufi9o3lfp94xm/reminder-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/:invoiceId",
+      "name": "manager hassan.manager@hamarhomes.test: invoice INV-26-000002",
+      "left": "/api/v1/manager/financial/invoices/6afd593dcb73743928a02121",
+      "right": "/api/v1/manager/financial/invoices/c639t82s2bk7qq1sliseb4r3g",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/:invoiceId/reminder-context",
+      "name": "manager hassan.manager@hamarhomes.test: reminder context of invoice INV-26-000002",
+      "left": "/api/v1/manager/financial/invoices/6afd593dcb73743928a02121/reminder-context",
+      "right": "/api/v1/manager/financial/invoices/c639t82s2bk7qq1sliseb4r3g/reminder-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/:invoiceId",
+      "name": "manager hassan.manager@hamarhomes.test: invoice INV-26-000003",
+      "left": "/api/v1/manager/financial/invoices/6afd593dcb73743928a02126",
+      "right": "/api/v1/manager/financial/invoices/chw1637nb13crojyslk2ltuji",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/:invoiceId/reminder-context",
+      "name": "manager hassan.manager@hamarhomes.test: reminder context of invoice INV-26-000003",
+      "left": "/api/v1/manager/financial/invoices/6afd593dcb73743928a02126/reminder-context",
+      "right": "/api/v1/manager/financial/invoices/chw1637nb13crojyslk2ltuji/reminder-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/:invoiceId",
+      "name": "manager hassan.manager@hamarhomes.test: invoice INV-26-000004",
+      "left": "/api/v1/manager/financial/invoices/6afd593dcb73743928a0212b",
+      "right": "/api/v1/manager/financial/invoices/chhj04qa46u5j05o12zhyot4s",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/:invoiceId/reminder-context",
+      "name": "manager hassan.manager@hamarhomes.test: reminder context of invoice INV-26-000004",
+      "left": "/api/v1/manager/financial/invoices/6afd593dcb73743928a0212b/reminder-context",
+      "right": "/api/v1/manager/financial/invoices/chhj04qa46u5j05o12zhyot4s/reminder-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/:invoiceId",
+      "name": "manager hassan.manager@hamarhomes.test: invoice INV-26-000005",
+      "left": "/api/v1/manager/financial/invoices/6afd593dcb73743928a02130",
+      "right": "/api/v1/manager/financial/invoices/cotrx15ln0jmgppkigsdj26jb",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/:invoiceId/reminder-context",
+      "name": "manager hassan.manager@hamarhomes.test: reminder context of invoice INV-26-000005",
+      "left": "/api/v1/manager/financial/invoices/6afd593dcb73743928a02130/reminder-context",
+      "right": "/api/v1/manager/financial/invoices/cotrx15ln0jmgppkigsdj26jb/reminder-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/:invoiceId",
+      "name": "manager hassan.manager@hamarhomes.test: invoice INV-26-000009",
+      "left": "/api/v1/manager/financial/invoices/6afd593dcb73743928a02144",
+      "right": "/api/v1/manager/financial/invoices/c085uvhuftw3fe85jhdqipbbr",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/:invoiceId/reminder-context",
+      "name": "manager hassan.manager@hamarhomes.test: reminder context of invoice INV-26-000009",
+      "left": "/api/v1/manager/financial/invoices/6afd593dcb73743928a02144/reminder-context",
+      "right": "/api/v1/manager/financial/invoices/c085uvhuftw3fe85jhdqipbbr/reminder-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/:invoiceId/waafi-status/:referenceId",
+      "name": "manager hassan.manager@hamarhomes.test: waafi status of invoice INV-26-000001",
+      "left": "/api/v1/manager/financial/invoices/6afd593ccb73743928a0211c/waafi-status/no-such-waafi-reference",
+      "right": "/api/v1/manager/financial/invoices/cf9o7mj6uyj7ufi9o3lfp94xm/waafi-status/no-such-waafi-reference",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments/:paymentId",
+      "name": "manager hassan.manager@hamarhomes.test: payment RCP-2026-00001",
+      "left": "/api/v1/manager/financial/payments/6afd593fcb73743928a021a9",
+      "right": "/api/v1/manager/financial/payments/cie6ryy48wyvfte9c6574jgcy",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments/:paymentId/receipt-context",
+      "name": "manager hassan.manager@hamarhomes.test: receipt context of payment RCP-2026-00001",
+      "left": "/api/v1/manager/financial/payments/6afd593fcb73743928a021a9/receipt-context",
+      "right": "/api/v1/manager/financial/payments/cie6ryy48wyvfte9c6574jgcy/receipt-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments/:paymentId",
+      "name": "manager hassan.manager@hamarhomes.test: payment RCP-2026-00002",
+      "left": "/api/v1/manager/financial/payments/6afd593fcb73743928a021b3",
+      "right": "/api/v1/manager/financial/payments/c6yjnrux8fs3gnxqtrg2932i9",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments/:paymentId/receipt-context",
+      "name": "manager hassan.manager@hamarhomes.test: receipt context of payment RCP-2026-00002",
+      "left": "/api/v1/manager/financial/payments/6afd593fcb73743928a021b3/receipt-context",
+      "right": "/api/v1/manager/financial/payments/c6yjnrux8fs3gnxqtrg2932i9/receipt-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments/:paymentId",
+      "name": "manager hassan.manager@hamarhomes.test: payment RCP-2026-00003",
+      "left": "/api/v1/manager/financial/payments/6afd593fcb73743928a021bd",
+      "right": "/api/v1/manager/financial/payments/cu4tpr43ftoizfbmbzegbauw2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments/:paymentId/receipt-context",
+      "name": "manager hassan.manager@hamarhomes.test: receipt context of payment RCP-2026-00003",
+      "left": "/api/v1/manager/financial/payments/6afd593fcb73743928a021bd/receipt-context",
+      "right": "/api/v1/manager/financial/payments/cu4tpr43ftoizfbmbzegbauw2/receipt-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments/:paymentId",
+      "name": "manager hassan.manager@hamarhomes.test: payment RCP-2026-00004",
+      "left": "/api/v1/manager/financial/payments/6afd593fcb73743928a021c7",
+      "right": "/api/v1/manager/financial/payments/cmm8g4g6m7f6vp2cx11ydzzk7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments/:paymentId/receipt-context",
+      "name": "manager hassan.manager@hamarhomes.test: receipt context of payment RCP-2026-00004",
+      "left": "/api/v1/manager/financial/payments/6afd593fcb73743928a021c7/receipt-context",
+      "right": "/api/v1/manager/financial/payments/cmm8g4g6m7f6vp2cx11ydzzk7/receipt-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments/:paymentId",
+      "name": "manager hassan.manager@hamarhomes.test: payment RCP-2026-00005",
+      "left": "/api/v1/manager/financial/payments/6afd593fcb73743928a021d1",
+      "right": "/api/v1/manager/financial/payments/cpgvncjaq8ff9p621v55du6sk",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments/:paymentId/receipt-context",
+      "name": "manager hassan.manager@hamarhomes.test: receipt context of payment RCP-2026-00005",
+      "left": "/api/v1/manager/financial/payments/6afd593fcb73743928a021d1/receipt-context",
+      "right": "/api/v1/manager/financial/payments/cpgvncjaq8ff9p621v55du6sk/receipt-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments/:paymentId",
+      "name": "manager hassan.manager@hamarhomes.test: payment RCP-2026-00009",
+      "left": "/api/v1/manager/financial/payments/6afd5940cb73743928a021f9",
+      "right": "/api/v1/manager/financial/payments/csi8itgpjizbh3j0xz1j0aowv",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments/:paymentId/receipt-context",
+      "name": "manager hassan.manager@hamarhomes.test: receipt context of payment RCP-2026-00009",
+      "left": "/api/v1/manager/financial/payments/6afd5940cb73743928a021f9/receipt-context",
+      "right": "/api/v1/manager/financial/payments/csi8itgpjizbh3j0xz1j0aowv/receipt-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/accounts/:accountId",
+      "name": "manager hassan.manager@hamarhomes.test: account Salaam Bank",
+      "left": "/api/v1/manager/financial/accounts/6afd5936cb73743928a01e0d",
+      "right": "/api/v1/manager/financial/accounts/cddvbl36uidyv6dafln3cixs7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/accounts/:accountId",
+      "name": "manager hassan.manager@hamarhomes.test: account Premier Bank",
+      "left": "/api/v1/manager/financial/accounts/6afd5936cb73743928a01e10",
+      "right": "/api/v1/manager/financial/accounts/cvb8fdd8i7b0qz2sni4xuond1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/accounts/:accountId",
+      "name": "manager hassan.manager@hamarhomes.test: account Cash box",
+      "left": "/api/v1/manager/financial/accounts/6afd5936cb73743928a01e13",
+      "right": "/api/v1/manager/financial/accounts/cnv07blmsb5o1sz9tg0uh6wg6",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/accounts/:accountId",
+      "name": "manager hassan.manager@hamarhomes.test: account EVC Plus",
+      "left": "/api/v1/manager/financial/accounts/6afd5936cb73743928a01e16",
+      "right": "/api/v1/manager/financial/accounts/cfqe1i55rucjf5tcu5m6l5cbz",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId",
+      "name": "manager hassan.manager@hamarhomes.test: owner invoice OSC-2026-0001",
+      "left": "/api/v1/manager/financial/owner-invoices/6afd5947cb73743928a022b7",
+      "right": "/api/v1/manager/financial/owner-invoices/c1yu62gm2qa02xi5d77irznx1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId/message-context",
+      "name": "manager hassan.manager@hamarhomes.test: message context of owner invoice OSC-2026-0001",
+      "left": "/api/v1/manager/financial/owner-invoices/6afd5947cb73743928a022b7/message-context",
+      "right": "/api/v1/manager/financial/owner-invoices/c1yu62gm2qa02xi5d77irznx1/message-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId",
+      "name": "manager hassan.manager@hamarhomes.test: owner invoice OSC-2026-0002",
+      "left": "/api/v1/manager/financial/owner-invoices/6afd5947cb73743928a022da",
+      "right": "/api/v1/manager/financial/owner-invoices/ckd5j8zpuy2a8ylup2xsb15mt",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId/message-context",
+      "name": "manager hassan.manager@hamarhomes.test: message context of owner invoice OSC-2026-0002",
+      "left": "/api/v1/manager/financial/owner-invoices/6afd5947cb73743928a022da/message-context",
+      "right": "/api/v1/manager/financial/owner-invoices/ckd5j8zpuy2a8ylup2xsb15mt/message-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId",
+      "name": "manager hassan.manager@hamarhomes.test: owner invoice OSC-2026-0003",
+      "left": "/api/v1/manager/financial/owner-invoices/6afd5947cb73743928a022e9",
+      "right": "/api/v1/manager/financial/owner-invoices/cdr52y3a6fbe5c21rzls5voh5",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId/message-context",
+      "name": "manager hassan.manager@hamarhomes.test: message context of owner invoice OSC-2026-0003",
+      "left": "/api/v1/manager/financial/owner-invoices/6afd5947cb73743928a022e9/message-context",
+      "right": "/api/v1/manager/financial/owner-invoices/cdr52y3a6fbe5c21rzls5voh5/message-context",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId",
+      "name": "manager hassan.manager@hamarhomes.test: owner invoice OSC-2026-0004",
+      "left": "/api/v1/manager/financial/owner-invoices/6afd5947cb73743928a022f4",
+      "right": "/api/v1/manager/financial/owner-invoices/cwlhos0y3tb96ifat9x3lh290",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId/message-context",
+      "name": "manager hassan.manager@hamarhomes.test: message context of owner invoice OSC-2026-0004",
+      "left": "/api/v1/manager/financial/owner-invoices/6afd5947cb73743928a022f4/message-context",
+      "right": "/api/v1/manager/financial/owner-invoices/cwlhos0y3tb96ifat9x3lh290/message-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId",
+      "name": "manager hassan.manager@hamarhomes.test: owner invoice OSC-2026-0005",
+      "left": "/api/v1/manager/financial/owner-invoices/6afd5947cb73743928a02303",
+      "right": "/api/v1/manager/financial/owner-invoices/c3r5qpizl6pqy2itjr393vfuf",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId/message-context",
+      "name": "manager hassan.manager@hamarhomes.test: message context of owner invoice OSC-2026-0005",
+      "left": "/api/v1/manager/financial/owner-invoices/6afd5947cb73743928a02303/message-context",
+      "right": "/api/v1/manager/financial/owner-invoices/c3r5qpizl6pqy2itjr393vfuf/message-context",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId",
+      "name": "manager hassan.manager@hamarhomes.test: owner invoice OSC-2026-0006",
+      "left": "/api/v1/manager/financial/owner-invoices/6afd5947cb73743928a0230e",
+      "right": "/api/v1/manager/financial/owner-invoices/ch8qwo4fgj47vvobm8wu9z9rf",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId/message-context",
+      "name": "manager hassan.manager@hamarhomes.test: message context of owner invoice OSC-2026-0006",
+      "left": "/api/v1/manager/financial/owner-invoices/6afd5947cb73743928a0230e/message-context",
+      "right": "/api/v1/manager/financial/owner-invoices/ch8qwo4fgj47vvobm8wu9z9rf/message-context",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoice-payments/:paymentId",
+      "name": "manager hassan.manager@hamarhomes.test: owner invoice payment OSR-2026-0001",
+      "left": "/api/v1/manager/financial/owner-invoice-payments/6afd596acb73743928a0276e",
+      "right": "/api/v1/manager/financial/owner-invoice-payments/c48p4o2ljf47banzv6t5y9pux",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoice-payments/:paymentId/message-context",
+      "name": "manager hassan.manager@hamarhomes.test: message context of owner invoice payment OSR-2026-0001",
+      "left": "/api/v1/manager/financial/owner-invoice-payments/6afd596acb73743928a0276e/message-context",
+      "right": "/api/v1/manager/financial/owner-invoice-payments/c48p4o2ljf47banzv6t5y9pux/message-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoice-payments/:paymentId",
+      "name": "manager hassan.manager@hamarhomes.test: owner invoice payment OSR-2026-0002",
+      "left": "/api/v1/manager/financial/owner-invoice-payments/6afd596acb73743928a02773",
+      "right": "/api/v1/manager/financial/owner-invoice-payments/ch06ykv68jojhlv23l799y1ki",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoice-payments/:paymentId/message-context",
+      "name": "manager hassan.manager@hamarhomes.test: message context of owner invoice payment OSR-2026-0002",
+      "left": "/api/v1/manager/financial/owner-invoice-payments/6afd596acb73743928a02773/message-context",
+      "right": "/api/v1/manager/financial/owner-invoice-payments/ch06ykv68jojhlv23l799y1ki/message-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoice-payments/:paymentId",
+      "name": "manager hassan.manager@hamarhomes.test: owner invoice payment OSR-2026-0003",
+      "left": "/api/v1/manager/financial/owner-invoice-payments/6afd596acb73743928a02778",
+      "right": "/api/v1/manager/financial/owner-invoice-payments/ck0zph7m6dp8bzw9ys74rw3xp",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoice-payments/:paymentId/message-context",
+      "name": "manager hassan.manager@hamarhomes.test: message context of owner invoice payment OSR-2026-0003",
+      "left": "/api/v1/manager/financial/owner-invoice-payments/6afd596acb73743928a02778/message-context",
+      "right": "/api/v1/manager/financial/owner-invoice-payments/ck0zph7m6dp8bzw9ys74rw3xp/message-context",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoice-payments/:paymentId",
+      "name": "manager hassan.manager@hamarhomes.test: owner invoice payment OSR-2026-0004",
+      "left": "/api/v1/manager/financial/owner-invoice-payments/6afd596acb73743928a0277d",
+      "right": "/api/v1/manager/financial/owner-invoice-payments/cxfjdkb7kgic9q5tklm0z2y3p",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoice-payments/:paymentId/message-context",
+      "name": "manager hassan.manager@hamarhomes.test: message context of owner invoice payment OSR-2026-0004",
+      "left": "/api/v1/manager/financial/owner-invoice-payments/6afd596acb73743928a0277d/message-context",
+      "right": "/api/v1/manager/financial/owner-invoice-payments/cxfjdkb7kgic9q5tklm0z2y3p/message-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoice-payments/:paymentId",
+      "name": "manager hassan.manager@hamarhomes.test: owner invoice payment OSR-2026-0005",
+      "left": "/api/v1/manager/financial/owner-invoice-payments/6afd596acb73743928a02782",
+      "right": "/api/v1/manager/financial/owner-invoice-payments/c6u2mpujvxhp56d2bk9kel49i",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoice-payments/:paymentId/message-context",
+      "name": "manager hassan.manager@hamarhomes.test: message context of owner invoice payment OSR-2026-0005",
+      "left": "/api/v1/manager/financial/owner-invoice-payments/6afd596acb73743928a02782/message-context",
+      "right": "/api/v1/manager/financial/owner-invoice-payments/c6u2mpujvxhp56d2bk9kel49i/message-context",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoice-payments/:paymentId",
+      "name": "manager hassan.manager@hamarhomes.test: owner invoice payment OSR-2026-0006",
+      "left": "/api/v1/manager/financial/owner-invoice-payments/6afd598ecb73743928a02b65",
+      "right": "/api/v1/manager/financial/owner-invoice-payments/cbhtf4mxup3dshxko34hu1ram",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoice-payments/:paymentId/message-context",
+      "name": "manager hassan.manager@hamarhomes.test: message context of owner invoice payment OSR-2026-0006",
+      "left": "/api/v1/manager/financial/owner-invoice-payments/6afd598ecb73743928a02b65/message-context",
+      "right": "/api/v1/manager/financial/owner-invoice-payments/cbhtf4mxup3dshxko34hu1ram/message-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/tenants/:tenantId/payment-context",
+      "name": "manager hassan.manager@hamarhomes.test: payment context of tenant Hodan Abdi Farah",
+      "left": "/api/v1/manager/financial/tenants/6afd593acb73743928a01f59/payment-context",
+      "right": "/api/v1/manager/financial/tenants/crd5qx4h0931vmbxtkpcbk4km/payment-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/tenants/:tenantId/payment-context",
+      "name": "manager hassan.manager@hamarhomes.test: payment context of tenant Yusuf Omar Mohamud",
+      "left": "/api/v1/manager/financial/tenants/6afd593acb73743928a01f6a/payment-context",
+      "right": "/api/v1/manager/financial/tenants/cwun5dn716dghklayosaekqqi/payment-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/tenants/:tenantId/payment-context",
+      "name": "manager hassan.manager@hamarhomes.test: payment context of tenant Asha Ahmed Jama",
+      "left": "/api/v1/manager/financial/tenants/6afd593acb73743928a01f7b/payment-context",
+      "right": "/api/v1/manager/financial/tenants/cmu50brtta9r8020s6tjvq4e4/payment-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/tenants/:tenantId/payment-context",
+      "name": "manager hassan.manager@hamarhomes.test: payment context of tenant Abdullahi Ismail Aden",
+      "left": "/api/v1/manager/financial/tenants/6afd593acb73743928a01f8b/payment-context",
+      "right": "/api/v1/manager/financial/tenants/curqg8izw3iifda7iic81kw3e/payment-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/tenants/:tenantId/payment-context",
+      "name": "manager hassan.manager@hamarhomes.test: payment context of tenant Sahra Mohamed Osman",
+      "left": "/api/v1/manager/financial/tenants/6afd593acb73743928a01f9b/payment-context",
+      "right": "/api/v1/manager/financial/tenants/cjqgbfd3z5p4om7k5uamhu3t9/payment-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/tenants/:tenantId/payment-context",
+      "name": "manager hassan.manager@hamarhomes.test: payment context of tenant Bashir Mohamed Yusuf",
+      "left": "/api/v1/manager/financial/tenants/6afd593acb73743928a01fab/payment-context",
+      "right": "/api/v1/manager/financial/tenants/cryvp40qqcwx14rh87v3gqh15/payment-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/draft",
+      "name": "manager hassan.manager@hamarhomes.test: owner invoice draft for abdikarim.owner@hamarhomes.test",
+      "left": "/api/v1/manager/financial/owner-invoices/draft?ownerId=6afd5935cb73743928a01dea&month=2026-11",
+      "right": "/api/v1/manager/financial/owner-invoices/draft?ownerId=cp6uwz4apol4oqwi11kpkgaje&month=2026-11",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/draft",
+      "name": "manager hassan.manager@hamarhomes.test: owner invoice draft for abdimaliksaedelmi@gmail.com",
+      "left": "/api/v1/manager/financial/owner-invoices/draft?ownerId=6b0326ec616ad62493fb78ab&month=2026-11",
+      "right": "/api/v1/manager/financial/owner-invoices/draft?ownerId=cksn0iup3zvat1suhbv92zhdm&month=2026-11",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/draft",
+      "name": "manager hassan.manager@hamarhomes.test: owner invoice draft for abdirahman.owner@hamarhomes.test",
+      "left": "/api/v1/manager/financial/owner-invoices/draft?ownerId=6afd5935cb73743928a01de6&month=2026-11",
+      "right": "/api/v1/manager/financial/owner-invoices/draft?ownerId=cgvbqcn68o1oss4uvqveuehsi&month=2026-11",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/draft",
+      "name": "manager hassan.manager@hamarhomes.test: owner invoice draft for fadumo.owner@hamarhomes.test",
+      "left": "/api/v1/manager/financial/owner-invoices/draft?ownerId=6afd5935cb73743928a01de7&month=2026-11",
+      "right": "/api/v1/manager/financial/owner-invoices/draft?ownerId=culaukqjlranok3kvjfqpkpi8&month=2026-11",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/draft",
+      "name": "manager hassan.manager@hamarhomes.test: owner invoice draft for khadija.owner@hamarhomes.test",
+      "left": "/api/v1/manager/financial/owner-invoices/draft?ownerId=6afd5935cb73743928a01de9&month=2026-11",
+      "right": "/api/v1/manager/financial/owner-invoices/draft?ownerId=chrv2ndmnk8mgx5yj25klfp9u&month=2026-11",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/draft",
+      "name": "manager hassan.manager@hamarhomes.test: owner invoice draft for mohamed.owner@hamarhomes.test",
+      "left": "/api/v1/manager/financial/owner-invoices/draft?ownerId=6afd5935cb73743928a01de8&month=2026-11",
+      "right": "/api/v1/manager/financial/owner-invoices/draft?ownerId=cx6vdfc57pxues1zuizqztame&month=2026-11",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices",
+      "name": "manager sahra.manager@hamarhomes.test: his invoices",
+      "left": "/api/v1/manager/financial/invoices",
+      "right": "/api/v1/manager/financial/invoices",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices",
+      "name": "manager sahra.manager@hamarhomes.test: his invoices, page 1 limit 5",
+      "left": "/api/v1/manager/financial/invoices?page=1&limit=5",
+      "right": "/api/v1/manager/financial/invoices?page=1&limit=5",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices",
+      "name": "manager sahra.manager@hamarhomes.test: his invoices, page 2 limit 5",
+      "left": "/api/v1/manager/financial/invoices?page=2&limit=5",
+      "right": "/api/v1/manager/financial/invoices?page=2&limit=5",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices",
+      "name": "manager sahra.manager@hamarhomes.test: his invoices narrowed to one of his own buildings",
+      "left": "/api/v1/manager/financial/invoices?buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/manager/financial/invoices?buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/kpis",
+      "name": "manager sahra.manager@hamarhomes.test: invoice KPIs",
+      "left": "/api/v1/manager/financial/invoices/kpis",
+      "right": "/api/v1/manager/financial/invoices/kpis",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/bulk-generate/preview",
+      "name": "manager sahra.manager@hamarhomes.test: bulk invoice generation preview",
+      "left": "/api/v1/manager/financial/invoices/bulk-generate/preview?periodStart=2026-11-01&periodEnd=2026-11-30&utilitiesPeriod=SAME_AS_RENT",
+      "right": "/api/v1/manager/financial/invoices/bulk-generate/preview?periodStart=2026-11-01&periodEnd=2026-11-30&utilitiesPeriod=SAME_AS_RENT",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments",
+      "name": "manager sahra.manager@hamarhomes.test: his payments",
+      "left": "/api/v1/manager/financial/payments",
+      "right": "/api/v1/manager/financial/payments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments",
+      "name": "manager sahra.manager@hamarhomes.test: his payments, page 2 limit 5",
+      "left": "/api/v1/manager/financial/payments?page=2&limit=5",
+      "right": "/api/v1/manager/financial/payments?page=2&limit=5",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/accounts",
+      "name": "manager sahra.manager@hamarhomes.test: the cash and bank accounts",
+      "left": "/api/v1/manager/financial/accounts",
+      "right": "/api/v1/manager/financial/accounts",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payment-methods",
+      "name": "manager sahra.manager@hamarhomes.test: the payment methods",
+      "left": "/api/v1/manager/financial/payment-methods",
+      "right": "/api/v1/manager/financial/payment-methods",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/bank-deposits",
+      "name": "manager sahra.manager@hamarhomes.test: the bank deposits",
+      "left": "/api/v1/manager/financial/bank-deposits",
+      "right": "/api/v1/manager/financial/bank-deposits",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices",
+      "name": "manager sahra.manager@hamarhomes.test: the owner invoices",
+      "left": "/api/v1/manager/financial/owner-invoices",
+      "right": "/api/v1/manager/financial/owner-invoices",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/kpis",
+      "name": "manager sahra.manager@hamarhomes.test: owner invoice KPIs",
+      "left": "/api/v1/manager/financial/owner-invoices/kpis?month=2026-11",
+      "right": "/api/v1/manager/financial/owner-invoices/kpis?month=2026-11",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/generate/preview",
+      "name": "manager sahra.manager@hamarhomes.test: owner invoice generation preview",
+      "left": "/api/v1/manager/financial/owner-invoices/generate/preview?month=2026-11",
+      "right": "/api/v1/manager/financial/owner-invoices/generate/preview?month=2026-11",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoice-payments",
+      "name": "manager sahra.manager@hamarhomes.test: the owner invoice payments",
+      "left": "/api/v1/manager/financial/owner-invoice-payments",
+      "right": "/api/v1/manager/financial/owner-invoice-payments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-payments",
+      "name": "manager sahra.manager@hamarhomes.test: the owner payments register",
+      "left": "/api/v1/manager/financial/owner-payments",
+      "right": "/api/v1/manager/financial/owner-payments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/utility-charges",
+      "name": "manager sahra.manager@hamarhomes.test: the utility charges",
+      "left": "/api/v1/manager/financial/utility-charges",
+      "right": "/api/v1/manager/financial/utility-charges",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/utility-charges/units",
+      "name": "manager sahra.manager@hamarhomes.test: the units a utility charge may be raised on",
+      "left": "/api/v1/manager/financial/utility-charges/units",
+      "right": "/api/v1/manager/financial/utility-charges/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/utility-charges/report",
+      "name": "manager sahra.manager@hamarhomes.test: the electricity meter report for 2026-09",
+      "left": "/api/v1/manager/financial/utility-charges/report?type=ELECTRICITY&month=2026-09",
+      "right": "/api/v1/manager/financial/utility-charges/report?type=ELECTRICITY&month=2026-09",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/utility-charges/report",
+      "name": "manager sahra.manager@hamarhomes.test: the water meter report for 2026-09",
+      "left": "/api/v1/manager/financial/utility-charges/report?type=WATER&month=2026-09",
+      "right": "/api/v1/manager/financial/utility-charges/report?type=WATER&month=2026-09",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/waafipay/availability",
+      "name": "manager sahra.manager@hamarhomes.test: whether WaafiPay is available",
+      "left": "/api/v1/manager/financial/waafipay/availability",
+      "right": "/api/v1/manager/financial/waafipay/availability",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/:invoiceId",
+      "name": "manager sahra.manager@hamarhomes.test: invoice INV-26-000006",
+      "left": "/api/v1/manager/financial/invoices/6afd593dcb73743928a02135",
+      "right": "/api/v1/manager/financial/invoices/ct56fq6szelytw0qtdn8q9hs1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/:invoiceId/reminder-context",
+      "name": "manager sahra.manager@hamarhomes.test: reminder context of invoice INV-26-000006",
+      "left": "/api/v1/manager/financial/invoices/6afd593dcb73743928a02135/reminder-context",
+      "right": "/api/v1/manager/financial/invoices/ct56fq6szelytw0qtdn8q9hs1/reminder-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/:invoiceId",
+      "name": "manager sahra.manager@hamarhomes.test: invoice INV-26-000007",
+      "left": "/api/v1/manager/financial/invoices/6afd593dcb73743928a0213a",
+      "right": "/api/v1/manager/financial/invoices/ctm6cphugob43cekhwan17gw5",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/:invoiceId/reminder-context",
+      "name": "manager sahra.manager@hamarhomes.test: reminder context of invoice INV-26-000007",
+      "left": "/api/v1/manager/financial/invoices/6afd593dcb73743928a0213a/reminder-context",
+      "right": "/api/v1/manager/financial/invoices/ctm6cphugob43cekhwan17gw5/reminder-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/:invoiceId",
+      "name": "manager sahra.manager@hamarhomes.test: invoice INV-26-000008",
+      "left": "/api/v1/manager/financial/invoices/6afd593dcb73743928a0213f",
+      "right": "/api/v1/manager/financial/invoices/c6u17wg4egybzwkha1neya8hz",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/:invoiceId/reminder-context",
+      "name": "manager sahra.manager@hamarhomes.test: reminder context of invoice INV-26-000008",
+      "left": "/api/v1/manager/financial/invoices/6afd593dcb73743928a0213f/reminder-context",
+      "right": "/api/v1/manager/financial/invoices/c6u17wg4egybzwkha1neya8hz/reminder-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/:invoiceId",
+      "name": "manager sahra.manager@hamarhomes.test: invoice INV-26-000017",
+      "left": "/api/v1/manager/financial/invoices/6afd593ecb73743928a0216c",
+      "right": "/api/v1/manager/financial/invoices/cidcikcs0t6ab7jjm4bpspqvh",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/:invoiceId/reminder-context",
+      "name": "manager sahra.manager@hamarhomes.test: reminder context of invoice INV-26-000017",
+      "left": "/api/v1/manager/financial/invoices/6afd593ecb73743928a0216c/reminder-context",
+      "right": "/api/v1/manager/financial/invoices/cidcikcs0t6ab7jjm4bpspqvh/reminder-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/:invoiceId",
+      "name": "manager sahra.manager@hamarhomes.test: invoice INV-26-000018",
+      "left": "/api/v1/manager/financial/invoices/6afd593ecb73743928a02171",
+      "right": "/api/v1/manager/financial/invoices/cyvxwinfwvhljt2qcpih5eapw",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/:invoiceId/reminder-context",
+      "name": "manager sahra.manager@hamarhomes.test: reminder context of invoice INV-26-000018",
+      "left": "/api/v1/manager/financial/invoices/6afd593ecb73743928a02171/reminder-context",
+      "right": "/api/v1/manager/financial/invoices/cyvxwinfwvhljt2qcpih5eapw/reminder-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/:invoiceId",
+      "name": "manager sahra.manager@hamarhomes.test: invoice INV-26-000019",
+      "left": "/api/v1/manager/financial/invoices/6afd593ecb73743928a02176",
+      "right": "/api/v1/manager/financial/invoices/coaiepi2h3m63gx0utcrjagp0",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/:invoiceId/reminder-context",
+      "name": "manager sahra.manager@hamarhomes.test: reminder context of invoice INV-26-000019",
+      "left": "/api/v1/manager/financial/invoices/6afd593ecb73743928a02176/reminder-context",
+      "right": "/api/v1/manager/financial/invoices/coaiepi2h3m63gx0utcrjagp0/reminder-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices/:invoiceId/waafi-status/:referenceId",
+      "name": "manager sahra.manager@hamarhomes.test: waafi status of invoice INV-26-000006",
+      "left": "/api/v1/manager/financial/invoices/6afd593dcb73743928a02135/waafi-status/no-such-waafi-reference",
+      "right": "/api/v1/manager/financial/invoices/ct56fq6szelytw0qtdn8q9hs1/waafi-status/no-such-waafi-reference",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments/:paymentId",
+      "name": "manager sahra.manager@hamarhomes.test: payment RCP-2026-00006",
+      "left": "/api/v1/manager/financial/payments/6afd5940cb73743928a021db",
+      "right": "/api/v1/manager/financial/payments/cwthrgdxyl29s0egl8a8gko78",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments/:paymentId/receipt-context",
+      "name": "manager sahra.manager@hamarhomes.test: receipt context of payment RCP-2026-00006",
+      "left": "/api/v1/manager/financial/payments/6afd5940cb73743928a021db/receipt-context",
+      "right": "/api/v1/manager/financial/payments/cwthrgdxyl29s0egl8a8gko78/receipt-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments/:paymentId",
+      "name": "manager sahra.manager@hamarhomes.test: payment RCP-2026-00007",
+      "left": "/api/v1/manager/financial/payments/6afd5940cb73743928a021e5",
+      "right": "/api/v1/manager/financial/payments/ct2ikbqh8m032i3wilpq2id93",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments/:paymentId/receipt-context",
+      "name": "manager sahra.manager@hamarhomes.test: receipt context of payment RCP-2026-00007",
+      "left": "/api/v1/manager/financial/payments/6afd5940cb73743928a021e5/receipt-context",
+      "right": "/api/v1/manager/financial/payments/ct2ikbqh8m032i3wilpq2id93/receipt-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments/:paymentId",
+      "name": "manager sahra.manager@hamarhomes.test: payment RCP-2026-00008",
+      "left": "/api/v1/manager/financial/payments/6afd5940cb73743928a021ef",
+      "right": "/api/v1/manager/financial/payments/cqtkuyd2ry7be5k26hg1ui385",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments/:paymentId/receipt-context",
+      "name": "manager sahra.manager@hamarhomes.test: receipt context of payment RCP-2026-00008",
+      "left": "/api/v1/manager/financial/payments/6afd5940cb73743928a021ef/receipt-context",
+      "right": "/api/v1/manager/financial/payments/cqtkuyd2ry7be5k26hg1ui385/receipt-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments/:paymentId",
+      "name": "manager sahra.manager@hamarhomes.test: payment RCP-2026-00017",
+      "left": "/api/v1/manager/financial/payments/6afd5942cb73743928a02249",
+      "right": "/api/v1/manager/financial/payments/c5ra6b54o87f788xp9ztf4wyf",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments/:paymentId/receipt-context",
+      "name": "manager sahra.manager@hamarhomes.test: receipt context of payment RCP-2026-00017",
+      "left": "/api/v1/manager/financial/payments/6afd5942cb73743928a02249/receipt-context",
+      "right": "/api/v1/manager/financial/payments/c5ra6b54o87f788xp9ztf4wyf/receipt-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments/:paymentId",
+      "name": "manager sahra.manager@hamarhomes.test: payment RCP-2026-00018",
+      "left": "/api/v1/manager/financial/payments/6afd5942cb73743928a0224e",
+      "right": "/api/v1/manager/financial/payments/c7388eivhuq9i9y9e4nwpojui",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments/:paymentId/receipt-context",
+      "name": "manager sahra.manager@hamarhomes.test: receipt context of payment RCP-2026-00018",
+      "left": "/api/v1/manager/financial/payments/6afd5942cb73743928a0224e/receipt-context",
+      "right": "/api/v1/manager/financial/payments/c7388eivhuq9i9y9e4nwpojui/receipt-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments/:paymentId",
+      "name": "manager sahra.manager@hamarhomes.test: payment RCP-2026-00019",
+      "left": "/api/v1/manager/financial/payments/6afd5942cb73743928a02253",
+      "right": "/api/v1/manager/financial/payments/cmr2mtp6n9e2guny27qrlm3ya",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/payments/:paymentId/receipt-context",
+      "name": "manager sahra.manager@hamarhomes.test: receipt context of payment RCP-2026-00019",
+      "left": "/api/v1/manager/financial/payments/6afd5942cb73743928a02253/receipt-context",
+      "right": "/api/v1/manager/financial/payments/cmr2mtp6n9e2guny27qrlm3ya/receipt-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/accounts/:accountId",
+      "name": "manager sahra.manager@hamarhomes.test: account Salaam Bank",
+      "left": "/api/v1/manager/financial/accounts/6afd5936cb73743928a01e0d",
+      "right": "/api/v1/manager/financial/accounts/cddvbl36uidyv6dafln3cixs7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/accounts/:accountId",
+      "name": "manager sahra.manager@hamarhomes.test: account Premier Bank",
+      "left": "/api/v1/manager/financial/accounts/6afd5936cb73743928a01e10",
+      "right": "/api/v1/manager/financial/accounts/cvb8fdd8i7b0qz2sni4xuond1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/accounts/:accountId",
+      "name": "manager sahra.manager@hamarhomes.test: account Cash box",
+      "left": "/api/v1/manager/financial/accounts/6afd5936cb73743928a01e13",
+      "right": "/api/v1/manager/financial/accounts/cnv07blmsb5o1sz9tg0uh6wg6",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/accounts/:accountId",
+      "name": "manager sahra.manager@hamarhomes.test: account EVC Plus",
+      "left": "/api/v1/manager/financial/accounts/6afd5936cb73743928a01e16",
+      "right": "/api/v1/manager/financial/accounts/cfqe1i55rucjf5tcu5m6l5cbz",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId",
+      "name": "manager sahra.manager@hamarhomes.test: owner invoice OSC-2026-0001",
+      "left": "/api/v1/manager/financial/owner-invoices/6afd5947cb73743928a022b7",
+      "right": "/api/v1/manager/financial/owner-invoices/c1yu62gm2qa02xi5d77irznx1",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId/message-context",
+      "name": "manager sahra.manager@hamarhomes.test: message context of owner invoice OSC-2026-0001",
+      "left": "/api/v1/manager/financial/owner-invoices/6afd5947cb73743928a022b7/message-context",
+      "right": "/api/v1/manager/financial/owner-invoices/c1yu62gm2qa02xi5d77irznx1/message-context",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId",
+      "name": "manager sahra.manager@hamarhomes.test: owner invoice OSC-2026-0002",
+      "left": "/api/v1/manager/financial/owner-invoices/6afd5947cb73743928a022da",
+      "right": "/api/v1/manager/financial/owner-invoices/ckd5j8zpuy2a8ylup2xsb15mt",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId/message-context",
+      "name": "manager sahra.manager@hamarhomes.test: message context of owner invoice OSC-2026-0002",
+      "left": "/api/v1/manager/financial/owner-invoices/6afd5947cb73743928a022da/message-context",
+      "right": "/api/v1/manager/financial/owner-invoices/ckd5j8zpuy2a8ylup2xsb15mt/message-context",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId",
+      "name": "manager sahra.manager@hamarhomes.test: owner invoice OSC-2026-0003",
+      "left": "/api/v1/manager/financial/owner-invoices/6afd5947cb73743928a022e9",
+      "right": "/api/v1/manager/financial/owner-invoices/cdr52y3a6fbe5c21rzls5voh5",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId/message-context",
+      "name": "manager sahra.manager@hamarhomes.test: message context of owner invoice OSC-2026-0003",
+      "left": "/api/v1/manager/financial/owner-invoices/6afd5947cb73743928a022e9/message-context",
+      "right": "/api/v1/manager/financial/owner-invoices/cdr52y3a6fbe5c21rzls5voh5/message-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId",
+      "name": "manager sahra.manager@hamarhomes.test: owner invoice OSC-2026-0004",
+      "left": "/api/v1/manager/financial/owner-invoices/6afd5947cb73743928a022f4",
+      "right": "/api/v1/manager/financial/owner-invoices/cwlhos0y3tb96ifat9x3lh290",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId/message-context",
+      "name": "manager sahra.manager@hamarhomes.test: message context of owner invoice OSC-2026-0004",
+      "left": "/api/v1/manager/financial/owner-invoices/6afd5947cb73743928a022f4/message-context",
+      "right": "/api/v1/manager/financial/owner-invoices/cwlhos0y3tb96ifat9x3lh290/message-context",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId",
+      "name": "manager sahra.manager@hamarhomes.test: owner invoice OSC-2026-0005",
+      "left": "/api/v1/manager/financial/owner-invoices/6afd5947cb73743928a02303",
+      "right": "/api/v1/manager/financial/owner-invoices/c3r5qpizl6pqy2itjr393vfuf",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId/message-context",
+      "name": "manager sahra.manager@hamarhomes.test: message context of owner invoice OSC-2026-0005",
+      "left": "/api/v1/manager/financial/owner-invoices/6afd5947cb73743928a02303/message-context",
+      "right": "/api/v1/manager/financial/owner-invoices/c3r5qpizl6pqy2itjr393vfuf/message-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId",
+      "name": "manager sahra.manager@hamarhomes.test: owner invoice OSC-2026-0006",
+      "left": "/api/v1/manager/financial/owner-invoices/6afd5947cb73743928a0230e",
+      "right": "/api/v1/manager/financial/owner-invoices/ch8qwo4fgj47vvobm8wu9z9rf",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId/message-context",
+      "name": "manager sahra.manager@hamarhomes.test: message context of owner invoice OSC-2026-0006",
+      "left": "/api/v1/manager/financial/owner-invoices/6afd5947cb73743928a0230e/message-context",
+      "right": "/api/v1/manager/financial/owner-invoices/ch8qwo4fgj47vvobm8wu9z9rf/message-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoice-payments/:paymentId",
+      "name": "manager sahra.manager@hamarhomes.test: owner invoice payment OSR-2026-0001",
+      "left": "/api/v1/manager/financial/owner-invoice-payments/6afd596acb73743928a0276e",
+      "right": "/api/v1/manager/financial/owner-invoice-payments/c48p4o2ljf47banzv6t5y9pux",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoice-payments/:paymentId/message-context",
+      "name": "manager sahra.manager@hamarhomes.test: message context of owner invoice payment OSR-2026-0001",
+      "left": "/api/v1/manager/financial/owner-invoice-payments/6afd596acb73743928a0276e/message-context",
+      "right": "/api/v1/manager/financial/owner-invoice-payments/c48p4o2ljf47banzv6t5y9pux/message-context",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoice-payments/:paymentId",
+      "name": "manager sahra.manager@hamarhomes.test: owner invoice payment OSR-2026-0002",
+      "left": "/api/v1/manager/financial/owner-invoice-payments/6afd596acb73743928a02773",
+      "right": "/api/v1/manager/financial/owner-invoice-payments/ch06ykv68jojhlv23l799y1ki",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoice-payments/:paymentId/message-context",
+      "name": "manager sahra.manager@hamarhomes.test: message context of owner invoice payment OSR-2026-0002",
+      "left": "/api/v1/manager/financial/owner-invoice-payments/6afd596acb73743928a02773/message-context",
+      "right": "/api/v1/manager/financial/owner-invoice-payments/ch06ykv68jojhlv23l799y1ki/message-context",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoice-payments/:paymentId",
+      "name": "manager sahra.manager@hamarhomes.test: owner invoice payment OSR-2026-0003",
+      "left": "/api/v1/manager/financial/owner-invoice-payments/6afd596acb73743928a02778",
+      "right": "/api/v1/manager/financial/owner-invoice-payments/ck0zph7m6dp8bzw9ys74rw3xp",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoice-payments/:paymentId/message-context",
+      "name": "manager sahra.manager@hamarhomes.test: message context of owner invoice payment OSR-2026-0003",
+      "left": "/api/v1/manager/financial/owner-invoice-payments/6afd596acb73743928a02778/message-context",
+      "right": "/api/v1/manager/financial/owner-invoice-payments/ck0zph7m6dp8bzw9ys74rw3xp/message-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoice-payments/:paymentId",
+      "name": "manager sahra.manager@hamarhomes.test: owner invoice payment OSR-2026-0004",
+      "left": "/api/v1/manager/financial/owner-invoice-payments/6afd596acb73743928a0277d",
+      "right": "/api/v1/manager/financial/owner-invoice-payments/cxfjdkb7kgic9q5tklm0z2y3p",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoice-payments/:paymentId/message-context",
+      "name": "manager sahra.manager@hamarhomes.test: message context of owner invoice payment OSR-2026-0004",
+      "left": "/api/v1/manager/financial/owner-invoice-payments/6afd596acb73743928a0277d/message-context",
+      "right": "/api/v1/manager/financial/owner-invoice-payments/cxfjdkb7kgic9q5tklm0z2y3p/message-context",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoice-payments/:paymentId",
+      "name": "manager sahra.manager@hamarhomes.test: owner invoice payment OSR-2026-0005",
+      "left": "/api/v1/manager/financial/owner-invoice-payments/6afd596acb73743928a02782",
+      "right": "/api/v1/manager/financial/owner-invoice-payments/c6u2mpujvxhp56d2bk9kel49i",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoice-payments/:paymentId/message-context",
+      "name": "manager sahra.manager@hamarhomes.test: message context of owner invoice payment OSR-2026-0005",
+      "left": "/api/v1/manager/financial/owner-invoice-payments/6afd596acb73743928a02782/message-context",
+      "right": "/api/v1/manager/financial/owner-invoice-payments/c6u2mpujvxhp56d2bk9kel49i/message-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoice-payments/:paymentId",
+      "name": "manager sahra.manager@hamarhomes.test: owner invoice payment OSR-2026-0006",
+      "left": "/api/v1/manager/financial/owner-invoice-payments/6afd598ecb73743928a02b65",
+      "right": "/api/v1/manager/financial/owner-invoice-payments/cbhtf4mxup3dshxko34hu1ram",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoice-payments/:paymentId/message-context",
+      "name": "manager sahra.manager@hamarhomes.test: message context of owner invoice payment OSR-2026-0006",
+      "left": "/api/v1/manager/financial/owner-invoice-payments/6afd598ecb73743928a02b65/message-context",
+      "right": "/api/v1/manager/financial/owner-invoice-payments/cbhtf4mxup3dshxko34hu1ram/message-context",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/tenants/:tenantId/payment-context",
+      "name": "manager sahra.manager@hamarhomes.test: payment context of tenant Hodan Abdi Farah",
+      "left": "/api/v1/manager/financial/tenants/6afd593acb73743928a01f59/payment-context",
+      "right": "/api/v1/manager/financial/tenants/crd5qx4h0931vmbxtkpcbk4km/payment-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/tenants/:tenantId/payment-context",
+      "name": "manager sahra.manager@hamarhomes.test: payment context of tenant Yusuf Omar Mohamud",
+      "left": "/api/v1/manager/financial/tenants/6afd593acb73743928a01f6a/payment-context",
+      "right": "/api/v1/manager/financial/tenants/cwun5dn716dghklayosaekqqi/payment-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/tenants/:tenantId/payment-context",
+      "name": "manager sahra.manager@hamarhomes.test: payment context of tenant Asha Ahmed Jama",
+      "left": "/api/v1/manager/financial/tenants/6afd593acb73743928a01f7b/payment-context",
+      "right": "/api/v1/manager/financial/tenants/cmu50brtta9r8020s6tjvq4e4/payment-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/tenants/:tenantId/payment-context",
+      "name": "manager sahra.manager@hamarhomes.test: payment context of tenant Abdullahi Ismail Aden",
+      "left": "/api/v1/manager/financial/tenants/6afd593acb73743928a01f8b/payment-context",
+      "right": "/api/v1/manager/financial/tenants/curqg8izw3iifda7iic81kw3e/payment-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/tenants/:tenantId/payment-context",
+      "name": "manager sahra.manager@hamarhomes.test: payment context of tenant Sahra Mohamed Osman",
+      "left": "/api/v1/manager/financial/tenants/6afd593acb73743928a01f9b/payment-context",
+      "right": "/api/v1/manager/financial/tenants/cjqgbfd3z5p4om7k5uamhu3t9/payment-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/tenants/:tenantId/payment-context",
+      "name": "manager sahra.manager@hamarhomes.test: payment context of tenant Bashir Mohamed Yusuf",
+      "left": "/api/v1/manager/financial/tenants/6afd593acb73743928a01fab/payment-context",
+      "right": "/api/v1/manager/financial/tenants/cryvp40qqcwx14rh87v3gqh15/payment-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/draft",
+      "name": "manager sahra.manager@hamarhomes.test: owner invoice draft for abdikarim.owner@hamarhomes.test",
+      "left": "/api/v1/manager/financial/owner-invoices/draft?ownerId=6afd5935cb73743928a01dea&month=2026-11",
+      "right": "/api/v1/manager/financial/owner-invoices/draft?ownerId=cp6uwz4apol4oqwi11kpkgaje&month=2026-11",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/draft",
+      "name": "manager sahra.manager@hamarhomes.test: owner invoice draft for abdimaliksaedelmi@gmail.com",
+      "left": "/api/v1/manager/financial/owner-invoices/draft?ownerId=6b0326ec616ad62493fb78ab&month=2026-11",
+      "right": "/api/v1/manager/financial/owner-invoices/draft?ownerId=cksn0iup3zvat1suhbv92zhdm&month=2026-11",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/draft",
+      "name": "manager sahra.manager@hamarhomes.test: owner invoice draft for abdirahman.owner@hamarhomes.test",
+      "left": "/api/v1/manager/financial/owner-invoices/draft?ownerId=6afd5935cb73743928a01de6&month=2026-11",
+      "right": "/api/v1/manager/financial/owner-invoices/draft?ownerId=cgvbqcn68o1oss4uvqveuehsi&month=2026-11",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/draft",
+      "name": "manager sahra.manager@hamarhomes.test: owner invoice draft for fadumo.owner@hamarhomes.test",
+      "left": "/api/v1/manager/financial/owner-invoices/draft?ownerId=6afd5935cb73743928a01de7&month=2026-11",
+      "right": "/api/v1/manager/financial/owner-invoices/draft?ownerId=culaukqjlranok3kvjfqpkpi8&month=2026-11",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/draft",
+      "name": "manager sahra.manager@hamarhomes.test: owner invoice draft for khadija.owner@hamarhomes.test",
+      "left": "/api/v1/manager/financial/owner-invoices/draft?ownerId=6afd5935cb73743928a01de9&month=2026-11",
+      "right": "/api/v1/manager/financial/owner-invoices/draft?ownerId=chrv2ndmnk8mgx5yj25klfp9u&month=2026-11",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/owner-invoices/draft",
+      "name": "manager sahra.manager@hamarhomes.test: owner invoice draft for mohamed.owner@hamarhomes.test",
+      "left": "/api/v1/manager/financial/owner-invoices/draft?ownerId=6afd5935cb73743928a01de8&month=2026-11",
+      "right": "/api/v1/manager/financial/owner-invoices/draft?ownerId=cx6vdfc57pxues1zuizqztame&month=2026-11",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices",
+      "name": "manager hassan.manager@hamarhomes.test: REFUSED a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/financial/invoices?buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/financial/invoices?buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financial/invoices",
+      "name": "manager sahra.manager@hamarhomes.test: REFUSED a building he is not assigned (Afgooye Homes)",
+      "left": "/api/v1/manager/financial/invoices?buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/financial/invoices?buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    }
+  ]
+}

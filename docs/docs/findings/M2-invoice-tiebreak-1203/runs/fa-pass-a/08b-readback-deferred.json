@@ -1,0 +1,20 @@
+{
+  "gate": "readback-deferred",
+  "modelSet": "C:\\dev\\t72-wt\\apps\\api\\scripts\\m2\\model-set-financial-admin.json",
+  "source": "m2_p66_financial_admin_src (read only)",
+  "edges": [
+    {
+      "column": "Company.currentMembershipId",
+      "target": "CompanyMembership",
+      "sourceDocsHoldingValue": 1,
+      "pgRowsNonNull": 1,
+      "matched": 1,
+      "mismatches": [],
+      "matchLines": [
+        "6afd5935cb73743928a01de2|6afd5935cb73743928a01de3|c7jnywtx2absl4dpkpvxtw0q7|6afd5935cb73743928a01de3"
+      ],
+      "spotChecksum": "184cc35d1924884256488d6582b9f4438949a864e24f2568ce4d76ea81ec2a46"
+    }
+  ],
+  "verdict": "PASS"
+}

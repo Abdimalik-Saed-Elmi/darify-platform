@@ -1,0 +1,124 @@
+{
+  "ticket": 72,
+  "probe": "which second ORDER BY key orders both arms identically",
+  "mongoUrl": "mongodb://127.0.0.1:27411/m2_p66_financial_manager_mongo?replicaSet=t72fm",
+  "mongoDb": "m2_p66_financial_manager_mongo",
+  "postgresUrl": "postgresql://***:***@localhost:5432/t72_fm_measure_pg",
+  "postgresTable": "invoice",
+  "postgresCollation": [
+    {
+      "datcollate": "en_US.utf8",
+      "datctype": "en_US.utf8",
+      "column_collation": "default"
+    }
+  ],
+  "companiesMeasured": 1,
+  "summary": {
+    "id_desc": {
+      "ordersBothArmsIdenticallyEverywhere": false,
+      "isATotalOrderEverywhere": true,
+      "portableValue": false
+    },
+    "id_asc": {
+      "ordersBothArmsIdenticallyEverywhere": false,
+      "isATotalOrderEverywhere": true,
+      "portableValue": false
+    },
+    "createdAt_desc": {
+      "ordersBothArmsIdenticallyEverywhere": true,
+      "isATotalOrderEverywhere": true,
+      "portableValue": true
+    },
+    "createdAt_asc": {
+      "ordersBothArmsIdenticallyEverywhere": true,
+      "isATotalOrderEverywhere": true,
+      "portableValue": true
+    },
+    "invoiceNumber_desc": {
+      "ordersBothArmsIdenticallyEverywhere": true,
+      "isATotalOrderEverywhere": true,
+      "portableValue": true
+    },
+    "invoiceNumber_asc": {
+      "ordersBothArmsIdenticallyEverywhere": true,
+      "isATotalOrderEverywhere": true,
+      "portableValue": true
+    }
+  },
+  "keysThatOrderBothArmsIdenticallyAndTotally": [
+    "createdAt_desc",
+    "createdAt_asc",
+    "invoiceNumber_desc",
+    "invoiceNumber_asc"
+  ],
+  "verdict": "PASS",
+  "companies": [
+    {
+      "companyId": "6afd5935cb73743928a01de2",
+      "rows": 93,
+      "currentHandlerNoSecondKey": {
+        "mongoStableAcrossTwoReads": true,
+        "pgStableAcrossTwoReads": true,
+        "armsIdentical": false,
+        "rowsInCommonInTheSameSlot": 4,
+        "page1of50InCommon": 45
+      },
+      "candidates": {
+        "id_desc": {
+          "portableValue": false,
+          "why": "the PostgreSQL id is derived/cuid, not the ObjectId",
+          "bothArmsIdentical": false,
+          "firstDivergesAt": 1,
+          "isATotalOrder": true,
+          "mongoStable": true,
+          "pgStable": true
+        },
+        "id_asc": {
+          "portableValue": false,
+          "why": "the PostgreSQL id is derived/cuid, not the ObjectId",
+          "bothArmsIdentical": false,
+          "firstDivergesAt": 1,
+          "isATotalOrder": true,
+          "mongoStable": true,
+          "pgStable": true
+        },
+        "createdAt_desc": {
+          "portableValue": true,
+          "why": "a timestamp copied verbatim by the import; no collation",
+          "bothArmsIdentical": true,
+          "firstDivergesAt": null,
+          "isATotalOrder": true,
+          "mongoStable": true,
+          "pgStable": true
+        },
+        "createdAt_asc": {
+          "portableValue": true,
+          "why": "a timestamp copied verbatim by the import; no collation",
+          "bothArmsIdentical": true,
+          "firstDivergesAt": null,
+          "isATotalOrder": true,
+          "mongoStable": true,
+          "pgStable": true
+        },
+        "invoiceNumber_desc": {
+          "portableValue": true,
+          "why": "unique per company by constraint; a STRING, so its comparison is a collation question",
+          "bothArmsIdentical": true,
+          "firstDivergesAt": null,
+          "isATotalOrder": true,
+          "mongoStable": true,
+          "pgStable": true
+        },
+        "invoiceNumber_asc": {
+          "portableValue": true,
+          "why": "unique per company by constraint; a STRING, so its comparison is a collation question",
+          "bothArmsIdentical": true,
+          "firstDivergesAt": null,
+          "isATotalOrder": true,
+          "mongoStable": true,
+          "pgStable": true
+        }
+      }
+    }
+  ]
+}
