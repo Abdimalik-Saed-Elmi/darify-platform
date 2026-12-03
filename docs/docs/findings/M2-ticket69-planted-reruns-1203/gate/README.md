@@ -54,9 +54,11 @@ and it means **no CI gate has judged this branch**. So the claims gate was run h
   (`claims-gate-report.json`). The verdict is the reporter's field and the exit code, agreeing.
 
 It took one fix to get there, and it is worth recording: the gate first exited **1** on this very
-directory - `HOLDS-AND-GATE.md` said "all 162 compared payloads" and named no report in the same
+directory - `HOLDS-AND-GATE.md` claimed 162 compared payloads and named no report in the same
 document (35 backed, 1 offender). The sentence now names the m2-reports-manager run's two committed
-reports. The gate reads from a git ref and not from the working tree, so the fix had to be committed
+reports (../reports-manager/run1/comparator-report-run1.json and
+../reports-manager/run1/comparator-report-run2.json). The gate reads from a git ref and not from the
+working tree, so the fix had to be committed
 before it could pass.
 
 The heavy workflow ("Gates on real Postgres 16 and a mongod replica set") could not run for the same
