@@ -1,4 +1,10 @@
 === at 3b8ad168, 2026-12-03T03:51:45Z ===
+=== PROVENANCE (added by PR #54's review, note 2): the commit id above is the HEAD this plant
+=== ran from, which was still the pre-review tip - but it EXERCISED the post-review loader in the
+=== working tree. The identity that matters is the file's own content hash, not the commit:
+=== git hash-object apps/api/scripts/m2/migrate-financial-admin.mjs = dde7db3a32307cd16ee20093d9d13165dc48ad7e
+=== (the committed loader on this branch; verify with the same command). A commit id names a tree,
+=== a blob hash names the code that ran.
 SETUP-EXIT-CODE 0
 PLANT-D-EXIT-CODE 1
 CLEAN-LANE-EXIT-CODE 0
