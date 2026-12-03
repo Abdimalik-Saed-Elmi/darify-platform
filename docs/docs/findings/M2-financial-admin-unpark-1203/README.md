@@ -194,9 +194,10 @@ A money lane: `assert-money-verdicts` ran in every boot/retake's lane step (exit
 | end | file | COVERED | how |
 |---|---|---|---|
 | baseline | `coverage-gate-baseline.txt` | **434** | the gate script and the held/ruled files of this branch's base commit `77f86f54`, run over the same refs with **this branch's two refs removed** |
-| final | `coverage-gate-final.txt` | **441** | the same gate from this worktree, all refs, this branch's `held-routes.json` (10 holds instead of 9) |
+| main (control) | `coverage-gate-main-control.txt` | **442** | main's own three gate files at `6d314959`, run from this worktree over the same 49 lane rows — 9 holds |
+| final | `coverage-gate-final.txt` | **441** | the same gate from this worktree at `17161afd`, all refs, this branch's `held-routes.json` (10 holds instead of 9) |
 
-**Net: 434 → 441 = +8 newly covered − 1 newly held.** The 434 was asserted before and nobody could
+**Net: 434 → 442 → 441 = +8 newly covered − 1 newly held, and every term is a run:** 434 → 442 is this branch's eight routes entering `DISTINCT routes ANSWERING IDENTICALLY`, 442 → 441 is the new hold subtracting `/api/v1/admin/financial/invoices`. The 434 was asserted before and nobody could
 recompute it (PR #54's review, item 5). It cannot be measured from this worktree, because the gate
 unions the routes of every committed report on EVERY ref, so a run here always counts this branch's
 own reports. So it was taken from a throwaway `git clone --mirror` with this branch's two refs —
@@ -206,8 +207,10 @@ blob is byte-identical at `77f86f54` and on this branch before this round (`d080
 ends are the same judge; only `held-routes.json` and the ref set differ. The baseline file records
 the command and the hashes.
 
-**Which refs the union held, at each measurement:** the per-ref table printed in each file (45 rows
-at the baseline, 46 at the final run). `origin/main` is at `6d314959` — the merge of the sibling
+**Which refs the union held, at each measurement:** the per-ref table printed in each file — **48
+lane rows at the baseline, 49 at the final run**. The difference is ONE row for TWO deleted refs,
+because the gate prefers `origin/<lane>` over a local `<lane>` of the same name and counts them as
+one lane. `origin/main` is at `6d314959` — the merge of the sibling
 PR #53 — which is why the baseline is **434 and not main's old 429**: PR #53's financial-manager
 unpark landed its own PASS reports and its +5 before this branch was measured. The sibling's branch
 ref `origin/rerun/financial-manager-unpark` is in the union at both ends and carries the same
