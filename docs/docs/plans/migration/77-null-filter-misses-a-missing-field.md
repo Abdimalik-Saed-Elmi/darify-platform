@@ -1,4 +1,4 @@
-# 76 — A `{ field: null }` filter misses a MISSING field on MongoDB (the occupancy snapshot loses a Unit)
+# 77 — A `{ field: null }` filter misses a MISSING field on MongoDB (the occupancy snapshot loses a Unit)
 
 **What to build:** `GET /api/v1/admin/reports/occupancy` answers **48 of 49 Units on MongoDB and 49
 on PostgreSQL** as soon as the fixture holds a Unit whose optional `buildingId` is MISSING. The
@@ -26,7 +26,9 @@ It is the `isSet` family one level deeper than ticket 59's sweep: the site conta
 `{ field: null }` filter stand on an optional field whose MongoDB documents may omit it?** A sweep
 that finds the class is worth more than a fix that finds one site.
 
-Recorded as **F10** in `docs/docs/findings/BROKEN-81-CAUSES.md` (3 December 2026).
+Recorded as **F11** in `docs/docs/findings/BROKEN-81-CAUSES.md` (3 December 2026). F10 and ticket 76 are
+the ticket-72 worker's (paged reads with no total order, landed on main in PR #58); this ticket and
+its cause letter were renumbered off that collision, content unchanged.
 
 **Blocked by:** nothing. **Blocking:** the release of `/api/v1/admin/reports/occupancy-vacancy`,
 which is HELD in `scripts/held-routes.json` on this ticket's cause alone - that route's OWN

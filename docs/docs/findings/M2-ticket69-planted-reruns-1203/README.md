@@ -77,10 +77,10 @@ count({ where: { buildingId: { isSet: false }}}) MongoDB 1                      
 adds its building-less rows under exactly that filter, so on MongoDB it adds none and the Unit
 vanishes from the report; PostgreSQL does what the file's own ADR-028 comment intends. It is the
 `isSet` family one level deeper - the site does not contain the word `isSet`, so no sweep could see
-it - and it is recorded as **F10** in `findings/BROKEN-81-CAUSES.md`, dated, with the fix direction
+it - and it is recorded as **F11** in `findings/BROKEN-81-CAUSES.md`, dated, with the fix direction
 the measurement proves. It is NOT declared and NOT waved through: declaring it would turn a live
 defect into expected breakage, so `/api/v1/admin/reports/occupancy-vacancy` STAYS HELD, re-cited to
-that cause (ticket 76, written in this PR), even though the held route’s own comparison is clean in the same run.
+that cause (ticket 77, written in this PR), even though the held route’s own comparison is clean in the same run.
 
 ## 5. The holds and the gate
 
