@@ -62,19 +62,22 @@ export const FINANCIAL_MANAGER_RULES: NormalisationRule[] = [
     pointer: "/data",
     by: "id",
     reportOrder: true,
-    // TICKET 58 (unpark, 3 Dec 2026; core-manager rules-core-manager.ts:213 and PR #51's rent-collection
-    // precedent). MEASURED on the three committed from-nothing builds of this lane (the Nov-26 control at
-    // cb53c121 and the follow-up's pass-a and pass-b, M2-port66-followup-1202/financial-manager): every
-    // /data/(order) member's two sequences hold the SAME ids on the same side across all three builds, but
-    // the sequence itself differs on the uncut lists (41, 28, 28 rows) from build to build - PostgreSQL
-    // breaks the invoiceDate tie by physical row layout, which differs between two from-nothing loads of
-    // byte-identical data. A membersSha over that is unpinnable by construction. tiesBy names the handler's
-    // ONLY ORDER BY key, so rows tied on invoiceDate are compared AS A SET and every order the handler
-    // actually asked for is still reported; where skip/take cut a tie group the two sides' sets differ and
-    // THAT stays a reported, declared difference.
-    tiesBy: ["invoiceDate"],
+    // TICKET 72 (3 December 2026) REMOVED `tiesBy: ["invoiceDate"]` FROM THIS RULE.
+    //
+    // The ticket-58 tiesBy was here because the handler's ONLY order by key was `invoiceDate`, a
+    // DAY, and each engine broke the tie by physical row layout - so rows tied on that key had to be
+    // compared AS A SET or no membersSha could hold across two from-nothing builds (measured:
+    // M2-financial-manager-unpark-1203/README.md section 1). THE HANDLER NOW SENDS A TOTAL ORDER
+    // (`[{ invoiceDate: "desc" }, { createdAt: "desc" }, { invoiceNumber: "desc" }]`,
+    // InvoiceController.ts, chosen by measurement: docs/docs/findings/M2-invoice-tiebreak-1203),
+    // and `createdAt` and `invoiceNumber` were measured to order BOTH ENGINES IDENTICALLY, so there
+    // is no engine-dependent tie left to absorb. KEEPING tiesBy WOULD NOW HIDE A REGRESSION: it
+    // would compare as a set exactly the orders ticket 72 makes deterministic, and the admin mirror's
+    // rule for the same route has never carried it. The order is still REPORTED (`reportOrder`), so
+    // an order difference on either arm is a difference this lane has to declare.
+    // `by: "id"` stays: members are matched on RESOLVED identity so a sort cannot hide a wrong row.
     reason:
-      "TICKET 58: the invoice list is `orderBy: { invoiceDate: \"desc\" }` (InvoiceController.ts:260) and `invoiceDate` IS A DAY, so the order is not total and PostgreSQL breaks the ties by physical row layout, which differs between two from-nothing loads of byte-identical data (measured: the Nov-26 control and the follow-up's pass-a/pass-b agree on every list's membership and differ only in tie order). Rows tied on invoiceDate are compared AS A SET (tiedOrder, normalisation.ts) and every other order is still reported. Sorted by the RESOLVED id so sorting cannot hide a wrong member; the order difference that remains where paging cuts a tie group is reported at /data/(order) and declared like any other difference.",
+      "TICKET 72: the invoice list is `orderBy: [{ invoiceDate: \"desc\" }, { createdAt: \"desc\" }, { invoiceNumber: \"desc\" }]` (InvoiceController.ts) - a TOTAL order on both engines, which is why this route carries no declared difference class any more. It used to be `{ invoiceDate: \"desc\" }` alone over skip/take, and `invoiceDate` is a DAY: each engine broke the tie by physical row layout (MEASURED on both arms - MongoDB's $sort output changed when the same documents were inserted in another order - docs/docs/findings/M2-invoice-tiebreak-1203), so a page boundary inside a tie group returned a DIFFERENT SET of rows on each side and all 44 of this lane's declared classes came from that one cause. The rule is kept because the route still needs its members matched on RESOLVED identity (`by: \"id\"`) and its order REPORTED (`reportOrder`) rather than sorted away: that is what makes a regression to a non-total order a difference this lane must declare instead of absorb. The ticket-58 `tiesBy: [\"invoiceDate\"]` was REMOVED with the fix - keeping it would compare as a set precisely the order the fix makes deterministic.",
   },
   {
     kind: "sort-array",

@@ -1,0 +1,2 @@
+cd apps/api && M2_SOURCE_MONGO_URL=mongodb://127.0.0.1:27414/?replicaSet=t72fa M2_SOURCE_MONGO_DB=m2_p66_financial_admin_src DATABASE_URL_POSTGRES=postgresql://***:***@localhost:5432/t72_financial_admin_pg node scripts/m2/readback-deferred-financial-admin.mjs --set=scripts/m2/model-set-financial-admin.json
+exit 0
