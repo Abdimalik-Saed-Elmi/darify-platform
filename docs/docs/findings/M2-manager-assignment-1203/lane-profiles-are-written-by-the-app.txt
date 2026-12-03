@@ -3,7 +3,7 @@
 #
 # `RentalProfile` is absent from scripts/m2/model-set-core-manager.json at origin/main (6d314959),
 # so migrate-core-manager.mjs copies it to NEITHER side: every lane database starts with 0 profiles.
-# Each database nonetheless ends a serving run with exactly 42 - all with legacy_id NULL and cuid
+# Each database THAT SERVED THE COMPARATOR ends its run with exactly 42 - all with legacy_id NULL and cuid
 # ids, created inside a ~20 second window, i.e. written by the application while the comparator was
 # driving it, never by the migration (which upserts ON legacy_id and would set it).
 #

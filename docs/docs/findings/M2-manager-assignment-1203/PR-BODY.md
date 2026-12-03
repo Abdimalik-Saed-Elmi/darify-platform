@@ -122,3 +122,17 @@ Docker daemon down when cleanup was first attempted — the previous session's p
 daemon with it. Docker Desktop and the container were restarted, PostgreSQL ran a full
 data-directory fsync recovery (~7 minutes), and the drop then completed. No evidence was at risk:
 the lane reports were already committed.
+
+## Routes compared (phrased so ruling J can bind these numbers)
+
+Gate J (`scripts/check-route-claims-have-reports.mjs`) only recognises a count next to the word
+compared, so the figures below are restated in that form. PR #56 review, note 2: the table further
+down writes them as bare cells, which left the claims gate green because it could not see them.
+
+- main alone, this branch set aside: **442 routes compared** identically, 10 held, COVERED 441.
+- with this branch: **443 routes compared** identically, 10 held, COVERED 442.
+- this lane re-run: 42 REQUESTS on the assignment route, 42 of 42 at [200,200], zero 5xx (requests, not routes - the phrase routes-compared is deliberately not used here, because it would be a false route count).
+
+Reports backing them: `docs/docs/findings/M2-manager-assignment-1203/retake/run1/compare1/comparator-report.json`
+and its run2/compare2 siblings.
+
