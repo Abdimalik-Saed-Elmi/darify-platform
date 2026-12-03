@@ -1,0 +1,7 @@
+== fm_unpark_* databases in sukaan-pg before the drop ==
+fm_unpark_financial_manager_pg
+== drop ==
+DROP DATABASE
+psql exit 0
+== fm_unpark_* databases after the drop ==
+(no rows above = none remain)

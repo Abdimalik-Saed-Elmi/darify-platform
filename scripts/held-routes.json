@@ -43,8 +43,8 @@
     },
     {
       "route": "/api/v1/manager/financial/invoices",
-      "ticket": "57",
-      "note": "enum order: orderBy type asc on the utilityCharges include sorts a PostgreSQL enum by declaration order and a MongoDB string alphabetically - 4 /data/[]/utilityCharges/(order) differences measured by the ticket 66 follow-up financial-manager pass-b (docs/docs/findings/M2-port66-followup-1202/financial-manager/pass-b). The route was COVERED via M2-coverage-artifacts-0018; held until ticket 57's fix re-run deletes the class."
+      "ticket": "72",
+      "note": "CUT-PAGE ROW MISALIGNMENT (paged x non-total-order). `listInvoices` is `orderBy: { invoiceDate: \"desc\" }` with NO secondary key (InvoiceController.ts:260) and `invoiceDate` is a DAY, so with `skip`/`take` on top the two engines cut DIFFERENT SETS wherever a page boundary crosses an invoiceDate tie: 44 declared difference classes, all on this one route, all one cause (apps/api/scripts/m2/expected-differences-financial-manager.json). TICKET 72 owns the fix - a deterministic second ORDER BY key on both arms, docs/docs/plans/migration/72-invoice-date-tiebreak.md. NOT TICKET 57's ENUM ORDER: the follow-up's wall note attributed the 4 /data/[]/utilityCharges/(order) differences to ticket 57, and the unpark MEASURED that attribution FALSE - the two sides' value-sorted type lists differ in LENGTH (left [ELECTRICITY, WASTE, WATER] against right [ELECTRICITY, WASTE]), which an enum-against-string ordering of the SAME charges cannot do, and no ALIGNED row reports an (order) member at all, so the PostgreSQL arm already returns UtilityType in code-unit order; ticket 57's fix is on main and holds here. Those 4 are the utilityCharges arrays of MISALIGNED rows on cut pages - the same cause, one level down (measured in docs/docs/findings/M2-financial-manager-unpark-1203, section 3). The route was COVERED via M2-coverage-artifacts-0018; the hold stands until ticket 72's re-run deletes the 44 classes."
     }
   ]
 }
