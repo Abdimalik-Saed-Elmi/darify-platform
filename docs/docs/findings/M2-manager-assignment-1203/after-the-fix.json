@@ -1,0 +1,151 @@
+{
+  "measuredAt": "2026-12-03T09:33:54.345Z",
+  "question": "After declaring RentalProfile, does /api/v1/manager/units/:unitId/assignment answer 200/200 on all 42 requests, on two from-nothing builds?",
+  "runs": {
+    "run1": {
+      "retakeExitCode": 0,
+      "stability": "stable: both runs verdict=PASS, 400 comparisons each, 1 difference(s) identical by key and content sha, every request's URLs and statuses identical",
+      "passes": {
+        "compare1": {
+          "verdict": "PASS",
+          "startingPointRentalProfile": {
+            "mongo": 48,
+            "postgres": 48
+          },
+          "assignmentRequests": 42,
+          "answered200": 42,
+          "answered5xx": 0,
+          "declaredDifferencesInReport": 1,
+          "theTwoUnitsThatUsedTo500": [
+            {
+              "name": "manager sahra.manager@hamarhomes.test: assignment of unit G03",
+              "mongoUrl": "/api/v1/manager/units/6afd5938cb73743928a01ea0/assignment",
+              "postgresUrl": "/api/v1/manager/units/cgne0bj72xc1yxlexwco1aee2/assignment",
+              "status": {
+                "mongodb": 200,
+                "postgresql": 200
+              },
+              "differences": 0
+            },
+            {
+              "name": "manager sahra.manager@hamarhomes.test: assignment of unit G04",
+              "mongoUrl": "/api/v1/manager/units/6afd5938cb73743928a01ea2/assignment",
+              "postgresUrl": "/api/v1/manager/units/cv1t1h4aanlapliiinhjkb0r1/assignment",
+              "status": {
+                "mongodb": 200,
+                "postgresql": 200
+              },
+              "differences": 0
+            }
+          ]
+        },
+        "compare2": {
+          "verdict": "PASS",
+          "startingPointRentalProfile": {
+            "mongo": 48,
+            "postgres": 48
+          },
+          "assignmentRequests": 42,
+          "answered200": 42,
+          "answered5xx": 0,
+          "declaredDifferencesInReport": 1,
+          "theTwoUnitsThatUsedTo500": [
+            {
+              "name": "manager sahra.manager@hamarhomes.test: assignment of unit G03",
+              "mongoUrl": "/api/v1/manager/units/6afd5938cb73743928a01ea0/assignment",
+              "postgresUrl": "/api/v1/manager/units/cgne0bj72xc1yxlexwco1aee2/assignment",
+              "status": {
+                "mongodb": 200,
+                "postgresql": 200
+              },
+              "differences": 0
+            },
+            {
+              "name": "manager sahra.manager@hamarhomes.test: assignment of unit G04",
+              "mongoUrl": "/api/v1/manager/units/6afd5938cb73743928a01ea2/assignment",
+              "postgresUrl": "/api/v1/manager/units/cv1t1h4aanlapliiinhjkb0r1/assignment",
+              "status": {
+                "mongodb": 200,
+                "postgresql": 200
+              },
+              "differences": 0
+            }
+          ]
+        }
+      }
+    },
+    "run2": {
+      "retakeExitCode": 0,
+      "stability": "stable: both runs verdict=PASS, 400 comparisons each, 1 difference(s) identical by key and content sha, every request's URLs and statuses identical",
+      "passes": {
+        "compare1": {
+          "verdict": "PASS",
+          "startingPointRentalProfile": {
+            "mongo": 48,
+            "postgres": 48
+          },
+          "assignmentRequests": 42,
+          "answered200": 42,
+          "answered5xx": 0,
+          "declaredDifferencesInReport": 1,
+          "theTwoUnitsThatUsedTo500": [
+            {
+              "name": "manager sahra.manager@hamarhomes.test: assignment of unit G03",
+              "mongoUrl": "/api/v1/manager/units/6afd5938cb73743928a01ea0/assignment",
+              "postgresUrl": "/api/v1/manager/units/cgne0bj72xc1yxlexwco1aee2/assignment",
+              "status": {
+                "mongodb": 200,
+                "postgresql": 200
+              },
+              "differences": 0
+            },
+            {
+              "name": "manager sahra.manager@hamarhomes.test: assignment of unit G04",
+              "mongoUrl": "/api/v1/manager/units/6afd5938cb73743928a01ea2/assignment",
+              "postgresUrl": "/api/v1/manager/units/cv1t1h4aanlapliiinhjkb0r1/assignment",
+              "status": {
+                "mongodb": 200,
+                "postgresql": 200
+              },
+              "differences": 0
+            }
+          ]
+        },
+        "compare2": {
+          "verdict": "PASS",
+          "startingPointRentalProfile": {
+            "mongo": 48,
+            "postgres": 48
+          },
+          "assignmentRequests": 42,
+          "answered200": 42,
+          "answered5xx": 0,
+          "declaredDifferencesInReport": 1,
+          "theTwoUnitsThatUsedTo500": [
+            {
+              "name": "manager sahra.manager@hamarhomes.test: assignment of unit G03",
+              "mongoUrl": "/api/v1/manager/units/6afd5938cb73743928a01ea0/assignment",
+              "postgresUrl": "/api/v1/manager/units/cgne0bj72xc1yxlexwco1aee2/assignment",
+              "status": {
+                "mongodb": 200,
+                "postgresql": 200
+              },
+              "differences": 0
+            },
+            {
+              "name": "manager sahra.manager@hamarhomes.test: assignment of unit G04",
+              "mongoUrl": "/api/v1/manager/units/6afd5938cb73743928a01ea2/assignment",
+              "postgresUrl": "/api/v1/manager/units/cv1t1h4aanlapliiinhjkb0r1/assignment",
+              "status": {
+                "mongodb": 200,
+                "postgresql": 200
+              },
+              "differences": 0
+            }
+          ]
+        }
+      }
+    }
+  },
+  "conclusion": "Both from-nothing builds: RETAKE-EXIT-CODE 0, all four comparator reports verdict PASS with comparator exit code 0 (reporter and exit code agree), RentalProfile 48 = 48 on both sides at the starting point, 42 of 42 assignment requests 200/200, zero 5xx, and still exactly ONE declared difference in the report - the same one PR #48 carried, so nothing new was declared to make this pass."
+}

@@ -1,0 +1,93 @@
+{
+  "measuredAt": "2026-12-03T09:15:45.848Z",
+  "question": "Which requests to /api/v1/manager/units/:unitId/assignment answered 500 in PR #48 pass-d, and what did each engine raise?",
+  "evidence": {
+    "comparatorReports": [
+      "C:/dev/asg-wt/docs/docs/findings/M2-port66-followup-1202/core-manager/pass-d/compare1/comparator-report.json",
+      "C:/dev/asg-wt/docs/docs/findings/M2-port66-followup-1202/core-manager/pass-d/compare2/comparator-report.json"
+    ],
+    "harnessLogs": [
+      "C:/dev/asg-wt/docs/docs/findings/M2-port66-followup-1202/core-manager/pass-d/serve/harness-mongo.log",
+      "C:/dev/asg-wt/docs/docs/findings/M2-port66-followup-1202/core-manager/pass-d/serve/harness-postgres.log"
+    ],
+    "retakeVerdict": "C:/dev/asg-wt/docs/docs/findings/M2-port66-followup-1202/core-manager/pass-d/retake-verdict.log",
+    "runCommit": "347a11d6",
+    "mode": "full (mongod replset pgdb ddl migrate serve compare compare2 stop) - the PostgreSQL database was dropped and created from empty, the mongod dbpath did not exist"
+  },
+  "passes": {
+    "compare1": {
+      "verdict": "PASS",
+      "assignmentRequests": 42,
+      "answered200": 40,
+      "answered500": 2,
+      "failing": [
+        {
+          "name": "manager sahra.manager@hamarhomes.test: assignment of unit G03",
+          "mongoUrl": "/api/v1/manager/units/6afd5938cb73743928a01ea0/assignment",
+          "postgresUrl": "/api/v1/manager/units/cgne0bj72xc1yxlexwco1aee2/assignment",
+          "status": {
+            "mongodb": 500,
+            "postgresql": 500
+          },
+          "comparatorDifferences": 0
+        },
+        {
+          "name": "manager sahra.manager@hamarhomes.test: assignment of unit G04",
+          "mongoUrl": "/api/v1/manager/units/6afd5938cb73743928a01ea2/assignment",
+          "postgresUrl": "/api/v1/manager/units/cv1t1h4aanlapliiinhjkb0r1/assignment",
+          "status": {
+            "mongodb": 500,
+            "postgresql": 500
+          },
+          "comparatorDifferences": 0
+        }
+      ]
+    },
+    "compare2": {
+      "verdict": "PASS",
+      "assignmentRequests": 42,
+      "answered200": 40,
+      "answered500": 2,
+      "failing": [
+        {
+          "name": "manager sahra.manager@hamarhomes.test: assignment of unit G03",
+          "mongoUrl": "/api/v1/manager/units/6afd5938cb73743928a01ea0/assignment",
+          "postgresUrl": "/api/v1/manager/units/cgne0bj72xc1yxlexwco1aee2/assignment",
+          "status": {
+            "mongodb": 500,
+            "postgresql": 500
+          },
+          "comparatorDifferences": 0
+        },
+        {
+          "name": "manager sahra.manager@hamarhomes.test: assignment of unit G04",
+          "mongoUrl": "/api/v1/manager/units/6afd5938cb73743928a01ea2/assignment",
+          "postgresUrl": "/api/v1/manager/units/cv1t1h4aanlapliiinhjkb0r1/assignment",
+          "status": {
+            "mongodb": 500,
+            "postgresql": 500
+          },
+          "comparatorDifferences": 0
+        }
+      ]
+    }
+  },
+  "theError": {
+    "mongodb": "RentalProfileMissingError: No RentalProfile for Unit(s) 6afd5938cb73743928a01ea0 / 6afd5938cb73743928a01ea2: the Phase 0 step 9 backfill has not run for them",
+    "postgresql": "RentalProfileMissingError: No RentalProfile for Unit(s) cgne0bj72xc1yxlexwco1aee2 / cv1t1h4aanlapliiinhjkb0r1: the Phase 0 step 9 backfill has not run for them",
+    "stack": [
+      "rentalValuesFor (apps/api/src/areas/pm/rental-profile/rental-profile.service.ts:142)",
+      "readRentalProfile (apps/api/src/areas/pm/rental-profile/rental-profile.service.ts:147)",
+      "getUnitAssignment (apps/api/src/controller/admin/owner/UnitAssignmentController.ts:626 at 347a11d6; :639 on main)"
+    ],
+    "note": "Identical class and identical message on both engines, so the comparator records 0 differences and PASSES on these two requests. The gate excludes the route from COVERED by its routeWorst >= 500 rule (scripts/coverage-across-refs.mjs)."
+  },
+  "actor": {
+    "role": "MANAGER",
+    "login": "sahra.manager@hamarhomes.test",
+    "scope": "the one Building her StaffAssignment gives her",
+    "method": "GET",
+    "query": "none",
+    "body": "none"
+  }
+}

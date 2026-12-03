@@ -1,0 +1,66 @@
+# THE CAUSAL CHAIN, MEASURED: why the route self-heals 40 Units and throws for 2
+# measured 2026-12-03T09:23:12Z on m2_core_manager_pg_t53 (a lane database left by ticket 53's run)
+#
+# getUnitAssignment does TWO things with the profile, in this order:
+#   UnitAssignmentController.ts:552  await reconcileOwnershipOccupancy({ companyId, unitIds: [unitId] })
+#   UnitAssignmentController.ts:639  const rental = await readRentalProfile(prisma, fullUnit.id)
+#
+# reconcileOwnershipOccupancy (services/ownership-occupancy.service.ts:59) selects Ownership rows
+# with isDeleted:false AND isActive:true, then syncUnitsOccupancy -> syncUnitOccupancy ->
+# ensureRentalProfile, which CREATES the profile from the Unit's ADR-018 mirror columns. So the
+# route heals its own missing row at :552 and reads it back at :639 - on a GET.
+# A Unit with NO ACTIVE OWNERSHIP is synced by nothing, so :639 finds no profile and fails closed.
+#
+# unit_number|legacy_id|ownership_rows|active_ownership_rows|has_rental_profile
+G03|6afd5938cb73743928a01ea0|0|0|no
+G04|6afd5938cb73743928a01ea2|0|0|no
+Suite 201|6b0323b6616ad62493fb785a|1|0|no
+Suite 202|6b0323b6616ad62493fb785b|1|0|no
+Suite 301|6b0323b6616ad62493fb785c|1|0|no
+Suite 302|6b0323b6616ad62493fb785d|1|0|no
+101|6afd5938cb73743928a01ed6|1|1|yes
+101|6afd5938cb73743928a01ea4|1|1|yes
+101|6afd5936cb73743928a01e31|1|1|yes
+102|6afd5938cb73743928a01eab|1|1|yes
+102|6afd5938cb73743928a01edc|1|1|yes
+102|6afd5936cb73743928a01e38|1|1|yes
+103|6afd5938cb73743928a01eb1|1|1|yes
+103|6afd5939cb73743928a01ee2|1|1|yes
+103|6afd5936cb73743928a01e3e|1|1|yes
+104|6afd5937cb73743928a01e44|1|1|yes
+104|6afd5938cb73743928a01eb7|1|1|yes
+104|6afd5939cb73743928a01ee8|1|1|yes
+201|6afd5939cb73743928a01eee|1|1|yes
+201|6afd5938cb73743928a01ebd|1|1|yes
+201|6afd5937cb73743928a01e4a|1|1|yes
+202|6afd5937cb73743928a01e50|1|1|yes
+202|6afd5938cb73743928a01ec4|1|1|yes
+202|6afd5939cb73743928a01ef4|1|1|yes
+203|6afd5938cb73743928a01eca|1|1|yes
+203|6afd5937cb73743928a01e56|1|1|yes
+203|6afd5939cb73743928a01efa|1|1|yes
+204|6afd5937cb73743928a01e5c|1|1|yes
+204|6afd5939cb73743928a01f01|1|1|yes
+204|6afd5938cb73743928a01ed0|1|1|yes
+301|6afd5937cb73743928a01e62|1|1|yes
+301|6afd5939cb73743928a01f07|1|1|yes
+302|6afd5937cb73743928a01e68|1|1|yes
+302|6afd5939cb73743928a01f0d|1|1|yes
+303|6afd5937cb73743928a01e6e|1|1|yes
+303|6afd5939cb73743928a01f13|1|1|yes
+304|6afd5937cb73743928a01e74|1|1|yes
+304|6afd5939cb73743928a01f19|1|1|yes
+305|6afd598fcb73743928a02bad|1|1|yes
+306|6afd598fcb73743928a02bb3|1|1|yes
+401|6afd5937cb73743928a01e7a|1|1|yes
+402|6afd5937cb73743928a01e81|1|1|yes
+403|6afd5937cb73743928a01e87|1|1|yes
+404|6afd5938cb73743928a01e8d|1|1|yes
+G01|6afd5938cb73743928a01e93|1|1|yes
+G02|6afd5938cb73743928a01e9a|1|1|yes
+Suite 101|6b0323b6616ad62493fb7858|2|1|yes
+Suite 102|6b0323b6616ad62493fb7859|2|1|yes
+#
+# active_ownership_rows = 0 IF AND ONLY IF has_rental_profile = no, for all 48 Units. G03 and G04
+# have no Ownership row at all; Suite 201/202/301/302 have one each but inactive. Only G03 and G04
+# are inside a manager's scope, so exactly 2 of the lane's 42 assignment requests answer 500.

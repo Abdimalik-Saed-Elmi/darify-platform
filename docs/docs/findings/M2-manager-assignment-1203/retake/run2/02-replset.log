@@ -1,0 +1,2 @@
+replSetInitiate sent for asg73b with one member 127.0.0.1:27402
+PRIMARY: setName=asg73b me=127.0.0.1:27402 - transactions are available
