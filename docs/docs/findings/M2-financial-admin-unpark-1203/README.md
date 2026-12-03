@@ -57,7 +57,14 @@ Each plant's exact command and exit code sit next to its output.
 |---|---|---|
 | pass-a | full | RETAKE-EXIT-CODE **1**: 632 undeclared (19 id-spelling groups, all derived into resolve-id rules), 41 classesStale (retired on the report's naming), 1 class moved (the ticket-57 enum-order class, re-pinned to the comparator's own foundSha, needsReviewer) |
 | pass-b | full | RETAKE-EXIT-CODE **1**: 8 undeclared + 40 moved, ALL on `GET /api/v1/admin/financial/invoices` — see F4 below |
-| pass-c | full, moneytables before compare | (see boot-retake/retake-verdict logs in the run dir) |
+| pass-c | full | comparator PASS ×2 (345 comparisons, 719 differences identical by key and content sha), drift clean; RETAKE-EXIT-CODE **1** only at moneytables: 1 of 10,659 values undeclared — the known Account.balance one-ulp BSON artifact, then declared (`applicationReadsOnMongo` 20757.4 = the PostgreSQL value) |
+| pass-d | full | RETAKE-EXIT-CODE **0**: comparator PASS ×2, stable, drift clean, money tables PASS (50 models, 10,659 values, 1 different, 0 undeclared) |
+| pass-e | full | RETAKE-EXIT-CODE **0**: same shape as pass-d |
+
+**Cross-build stability:** `compare-two-reports.mjs` across builds exits 0 twice —
+pass-c vs pass-d and pass-d vs pass-e each hold 345 comparisons and 719 differences identical
+by key and content sha (`runs/compare-pass-c-vs-pass-d.txt`, `runs/compare-pass-d-vs-pass-e.txt`).
+The pass-b order flip (F4) did not recur in three later builds; its evidence stands committed.
 
 ## F4: the `/invoices` cross-build tie order (BROKEN-81-CAUSES, dated 3 Dec)
 

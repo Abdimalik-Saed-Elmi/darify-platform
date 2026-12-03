@@ -34,22 +34,22 @@ unaffected lane's boot.
 
 ## Acceptance criteria
 
-- [ ] `deferredEdges` declared in `model-set-financial-admin.json` for
+- [x] `deferredEdges` declared in `model-set-financial-admin.json` for
       `Company.currentMembershipId`, with the why
-- [ ] The gate proved both ways with plants, outputs committed:
+- [x] The gate proved both ways with plants, outputs committed:
       (a) the declared edge lets the financial-admin set pass (exit 0);
       (b) an UNDECLARED cycle still exits 1 (`--plant-undeclare`);
       (c) a declared deferred edge whose pass-2 value cannot resolve exits 1
       (loader plant, `--plant-dangling-deferred`)
-- [ ] The lane boots on both sides (BOOT-EXIT-CODE 0, route table logged), then two
+- [x] The lane boots on both sides (BOOT-EXIT-CODE 0, route table logged), then two
       from-nothing retakes: RETAKE-EXIT-CODE 0 twice, comparator PASS, reporter and exit
       code agreeing; money lane steps (assert-money-verdicts + money-tables) with the exact
       command recorded next to its output
-- [ ] Read-back check committed: after pass 2, `Company.currentMembershipId` equals the
+- [x] Read-back check committed: after pass 2, `Company.currentMembershipId` equals the
       Mongo source's value translated — count + spot checksum
-- [ ] An unaffected lane (no `deferredEdges`) boots unchanged through the amended gate:
+- [x] An unaffected lane (no `deferredEdges`) boots unchanged through the amended gate:
       BOOT-EXIT-CODE 0, committed
-- [ ] Coverage gate re-run; the COVERED line quoted with ref (expected ≈ +8: the admin
+- [x] Coverage gate re-run; the COVERED line quoted with ref (expected ≈ +8: the admin
       financial accounts, bulk-generate/preview, owner-invoice-payments, owner-invoices,
       owner-invoices/draft, owner-invoices/kpis, utility-charges/report,
       utility-charges/units routes)
