@@ -257,7 +257,40 @@ export const listInvoices = async (req: Request, res: Response) => {
         where,
         skip,
         take: limit,
-        orderBy: { invoiceDate: "desc" },
+        /*
+         * TICKET 72: A TOTAL ORDER, because `invoiceDate` is a DAY and this read is paged.
+         *
+         * `orderBy: { invoiceDate: "desc" }` alone is not a total order - 92 of the fixture's 93
+         * live invoices sit in three tie groups of 28, 32 and 32 - and every page boundary this
+         * route serves (after row 5, 10 and 50) falls INSIDE a tie group. An engine then breaks the
+         * tie however it likes, so the same slot holds a different invoice - with a different
+         * tenant, unit and MONEY - on MongoDB and on PostgreSQL. Measured, before this key was
+         * chosen, in docs/docs/findings/M2-invoice-tiebreak-1203/.
+         *
+         * WHY THESE KEYS, AND NOT `{ id: "desc" }` (which ticket 72 called "likely"):
+         *  - `id` is NOT the same value on the two engines. The PostgreSQL row's id is a `cuid()`
+         *    (schema.postgres.prisma) and the lane loader's is sha256("m2|Invoice|<ObjectId>") in
+         *    base36, neither of them order-isomorphic to the ObjectId. MEASURED: ordering by id
+         *    makes the two arms' sequences diverge at the SECOND ROW
+         *    (measure-tiebreak-portability.mjs, `id_desc.bothArmsIdentical: false`). It would
+         *    replace a cut-page difference with an order difference on every page - exactly what
+         *    the ticket warned of.
+         *  - `createdAt` is a timestamp the import copies verbatim, so no collation is involved,
+         *    and it orders BOTH arms identically (measured, `createdAt_desc`).
+         *  - `invoiceNumber` is unique per company by constraint (@@unique([companyId,
+         *    invoiceNumber])) and this read is always company-scoped, so it makes the order TOTAL
+         *    BY CONSTRUCTION rather than by observation of one fixture; it also orders both arms
+         *    identically on the real column in the real container (measured, `invoiceNumber_desc`).
+         *
+         * THIS IS AN INTENTIONAL BEHAVIOUR CHANGE, NOT A PRESERVATION. MongoDB's own within-tie
+         * order could not be preserved by any key: the layout control inserted the same documents
+         * in a different order and MongoDB's $sort returned a different tie order
+         * (`insertionOrderChangedTheSortOutput: true`), so that order is the collection's physical
+         * scan order and not a property of the data. Today's MongoDB answer is also not even
+         * self-consistent across pages - 2 of 93 invoices are returned on BOTH page 1 and page 2
+         * and 2 others on NEITHER - which this total order ends.
+         */
+        orderBy: [{ invoiceDate: "desc" }, { createdAt: "desc" }, { invoiceNumber: "desc" }],
         include: {
           ...invoiceInclude,
           // Same payment fields / ordering as rent-collection report.

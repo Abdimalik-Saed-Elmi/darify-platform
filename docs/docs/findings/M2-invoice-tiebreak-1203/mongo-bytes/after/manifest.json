@@ -1,0 +1,130 @@
+{
+  "ticket": 72,
+  "label": "after-the-tiebreak",
+  "capturedAt": "2026-12-03T12:20:45.327Z",
+  "base": "http://127.0.0.1:4891",
+  "mongoDb": "m2_p66_financial_manager_mongo",
+  "handlerOrderBy": "[{ invoiceDate: \"desc\" }, { createdAt: \"desc\" }, { invoiceNumber: \"desc\" }]",
+  "requests": [
+    {
+      "name": "manager hassan.manager@hamarhomes.test: his invoices (default page)",
+      "url": "/api/v1/manager/financial/invoices",
+      "status": 200,
+      "rows": 50,
+      "bytes": 92444,
+      "sha256": "97ca9907e86276289d8eaf66ff7cbe252b77b48a5018daf1471cde0d9f98f520",
+      "file": "96060664fd0e.json",
+      "headers": {
+        "x-harness-company-id": "6afd5935cb73743928a01de2",
+        "x-harness-user-id": "6afd5939cb73743928a01f20",
+        "x-harness-user-role": "MANAGER",
+        "x-harness-building-ids": "6afd5936cb73743928a01e2e,6afd5936cb73743928a01e30"
+      }
+    },
+    {
+      "name": "manager hassan.manager@hamarhomes.test: his invoices, page 1 limit 5",
+      "url": "/api/v1/manager/financial/invoices?page=1&limit=5",
+      "status": 200,
+      "rows": 5,
+      "bytes": 9707,
+      "sha256": "7f04d174d4aa0de10f68a9a6f22f217e9649e426d16ea6e504c94aa591dcdd2e",
+      "file": "9a1e495150de.json",
+      "headers": {
+        "x-harness-company-id": "6afd5935cb73743928a01de2",
+        "x-harness-user-id": "6afd5939cb73743928a01f20",
+        "x-harness-user-role": "MANAGER",
+        "x-harness-building-ids": "6afd5936cb73743928a01e2e,6afd5936cb73743928a01e30"
+      }
+    },
+    {
+      "name": "manager hassan.manager@hamarhomes.test: his invoices, page 2 limit 5",
+      "url": "/api/v1/manager/financial/invoices?page=2&limit=5",
+      "status": 200,
+      "rows": 5,
+      "bytes": 9704,
+      "sha256": "ba60b346347425890cca7c20fc901563c3112f69fec5d264c8ff4c6d4e65937d",
+      "file": "1206b5d2a1af.json",
+      "headers": {
+        "x-harness-company-id": "6afd5935cb73743928a01de2",
+        "x-harness-user-id": "6afd5939cb73743928a01f20",
+        "x-harness-user-role": "MANAGER",
+        "x-harness-building-ids": "6afd5936cb73743928a01e2e,6afd5936cb73743928a01e30"
+      }
+    },
+    {
+      "name": "manager hassan.manager@hamarhomes.test: his invoices narrowed to one of his own buildings",
+      "url": "/api/v1/manager/financial/invoices?buildingId=6afd5936cb73743928a01e2e",
+      "status": 200,
+      "rows": 41,
+      "bytes": 72348,
+      "sha256": "7fb1b001a8c019eb3defb249cee6cfb0a83dd84bb20b665b03e77ce33129ef58",
+      "file": "cbb11d82971b.json",
+      "headers": {
+        "x-harness-company-id": "6afd5935cb73743928a01de2",
+        "x-harness-user-id": "6afd5939cb73743928a01f20",
+        "x-harness-user-role": "MANAGER",
+        "x-harness-building-ids": "6afd5936cb73743928a01e2e,6afd5936cb73743928a01e30"
+      }
+    },
+    {
+      "name": "manager sahra.manager@hamarhomes.test: his invoices (default page)",
+      "url": "/api/v1/manager/financial/invoices",
+      "status": 200,
+      "rows": 28,
+      "bytes": 47764,
+      "sha256": "f9537486082398b22d55e5dc4cd60fc34a697654c9401410c7e4f69461a446c8",
+      "file": "8235c8b1c1ba.json",
+      "headers": {
+        "x-harness-company-id": "6afd5935cb73743928a01de2",
+        "x-harness-user-id": "6afd5939cb73743928a01f26",
+        "x-harness-user-role": "MANAGER",
+        "x-harness-building-ids": "6afd5936cb73743928a01e2f"
+      }
+    },
+    {
+      "name": "manager sahra.manager@hamarhomes.test: his invoices, page 1 limit 5",
+      "url": "/api/v1/manager/financial/invoices?page=1&limit=5",
+      "status": 200,
+      "rows": 5,
+      "bytes": 9705,
+      "sha256": "8bf3d79c674bb6aa5d99ec5e06640094583a0230eb5c69caac38d91c3b1212f0",
+      "file": "f519ea95b1b4.json",
+      "headers": {
+        "x-harness-company-id": "6afd5935cb73743928a01de2",
+        "x-harness-user-id": "6afd5939cb73743928a01f26",
+        "x-harness-user-role": "MANAGER",
+        "x-harness-building-ids": "6afd5936cb73743928a01e2f"
+      }
+    },
+    {
+      "name": "manager sahra.manager@hamarhomes.test: his invoices, page 2 limit 5",
+      "url": "/api/v1/manager/financial/invoices?page=2&limit=5",
+      "status": 200,
+      "rows": 5,
+      "bytes": 9024,
+      "sha256": "aec438bc69246fc1acea269df09b49629c3420b98e879964a0577ffa9e85a384",
+      "file": "1036d7651f42.json",
+      "headers": {
+        "x-harness-company-id": "6afd5935cb73743928a01de2",
+        "x-harness-user-id": "6afd5939cb73743928a01f26",
+        "x-harness-user-role": "MANAGER",
+        "x-harness-building-ids": "6afd5936cb73743928a01e2f"
+      }
+    },
+    {
+      "name": "manager sahra.manager@hamarhomes.test: his invoices narrowed to one of his own buildings",
+      "url": "/api/v1/manager/financial/invoices?buildingId=6afd5936cb73743928a01e2f",
+      "status": 200,
+      "rows": 28,
+      "bytes": 47764,
+      "sha256": "f9537486082398b22d55e5dc4cd60fc34a697654c9401410c7e4f69461a446c8",
+      "file": "b12d304b9f9a.json",
+      "headers": {
+        "x-harness-company-id": "6afd5935cb73743928a01de2",
+        "x-harness-user-id": "6afd5939cb73743928a01f26",
+        "x-harness-user-role": "MANAGER",
+        "x-harness-building-ids": "6afd5936cb73743928a01e2f"
+      }
+    }
+  ]
+}

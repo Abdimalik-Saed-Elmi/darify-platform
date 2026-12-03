@@ -45,3 +45,4 @@ These were expected to need masks (ADR-016, `backend-money.md` §11). The harnes
 ## Open question for the reviewer
 
 1. **R3 and R4** hide a reshuffle a user can see today (known bug 5). They stay registered so that the Phase 1 fix (adding a tiebreaker) deletes them.
+   **R3's half landed on 3 December 2026 (ticket 72):** `listInvoices` now sends a total order (`invoiceDate` desc, `createdAt` desc, `invoiceNumber` desc), so R3 is no longer hiding a reshuffle - it is tie-sorting an order that is already deterministic, and its `primary` assertion (`invoiceDate` desc) still holds. **R3 is NOT deleted here**: deleting it changes the recorded output order and so re-records the Phase-0 golden master, which is its own change with its own proof. R4 (`getOwnerLedger`) is untouched and is still a live known bug.

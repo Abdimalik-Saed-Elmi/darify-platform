@@ -1,0 +1,30 @@
+THE PLANTED CONTROL for src/controller/admin/financial/invoice-list-tiebreak.test.ts.
+
+The handler's orderBy was reverted to the pre-ticket-72 single key and NOTHING else changed:
+
+  orderBy: [{ invoiceDate: "desc" }, { createdAt: "desc" }, { invoiceNumber: "desc" }]
+  ->
+  orderBy: { invoiceDate: "desc" }
+
+then, from apps/api:
+
+  npx vitest run src/controller/admin/financial/invoice-list-tiebreak.test.ts \
+    --reporter=json --outputFile=<findings>/tests/plant-single-key-report.json
+
+vitest exit 1. The JSON report (not grepped prose) says numFailedTests 4, numPassedTests 3:
+
+  passed  the fixture really does cut a tie group at the row-50/51 boundary
+  FAILED  EXACT OUTPUT: the default page (limit 50 of 64), by id
+  FAILED  EXACT OUTPUT: ?page=1&limit=5 and ?page=2&limit=5, and the two pages do not overlap
+  passed  THE PAGES PARTITION THE LIST: every one of the 64 rows on exactly one page
+  FAILED  EXACT OUTPUT: a buildingId-filtered UNCUT list (32 of 64, no page boundary)
+  FAILED  THE ROW LAYOUT DOES NOT CHANGE THE ANSWER: three physical orders answer identically
+  passed  the same-millisecond pair on the boundary is ordered by the THIRD key
+
+The three that still pass are recorded as passing ON PURPOSE rather than trimmed away: an
+in-memory engine cannot reproduce MongoDB's top-K sort, so the partition property holds in that
+file by construction and proves nothing about an engine. The engine evidence is
+../mongo-bytes/ and ../measure/.
+
+The plant was reverted in the same step; the committed handler carries the three-key order
+(git hash-object vs git rev-parse HEAD:<file> after the revert, not a timestamp).
