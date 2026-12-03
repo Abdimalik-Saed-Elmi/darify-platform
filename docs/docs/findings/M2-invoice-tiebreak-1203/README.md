@@ -240,7 +240,9 @@ The run taken from this worktree BEFORE the release still read 442 with the four
 committed, which is the point worth keeping: the gate holds BY ROUTE, not by report. The runs earn
 the release; the release is what scores it. And the run taken from this worktree over every ref is
 reported separately, because this machine carries a sibling worker's branch and a figure from here
-cannot be attributed to this branch alone.
+cannot be attributed to this branch alone. It reads **444 as well**, identical to the two-ref run in
+every line - the sibling's branch holds no new reports yet and has not released its holds - and the
+gate exited 0 in all four runs.
 
 ## 8. Second defects
 

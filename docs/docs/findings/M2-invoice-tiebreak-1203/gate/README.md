@@ -10,7 +10,7 @@ there are several on this machine today, including a sibling worker's `fix/69-pl
 | **A** | `main` ALONE, nothing else — a fresh `--single-branch` clone of `main` at `6d250afe` | `C:/dev/t72-gate-clone` | 443 | 9 of 9 | 10 of 10 | **442** | 0 |
 | **A2** | all refs on this machine, this branch included, **before** the holds were released | `C:/dev/t72-wt` | 443 | 9 of 9 | 10 of 10 | **442** | 0 |
 | **B** | `main` + **this branch only** (`fix/72-invoice-tiebreak` at `28c40949`), fetched into the same clean clone | `C:/dev/t72-gate-clone` | 443 | 9 of 9 | **8 of 8** | **444** | 0 |
-| **C** | all refs on this machine, this branch included, after the release | `C:/dev/t72-wt` | PLACEHOLDER-C-IDENT | PLACEHOLDER-C-RULED | PLACEHOLDER-C-HELD | **PLACEHOLDER-C-COVERED** | PLACEHOLDER-C-EXIT |
+| **C** | all refs on this machine, this branch included, after the release | `C:/dev/t72-wt` | 443 | 9 of 9 | 8 of 8 | **444** | 0 |
 
 ## The attribution, honestly
 
@@ -36,7 +36,14 @@ scores it.
 **Run C is the same measurement from this worktree over every ref**, which is the number a reader
 standing in this worktree will see. It is reported separately from B on purpose: with a sibling's
 branch in the union, a figure from this worktree cannot be attributed to this branch alone, and
-`fix/69-planted-reruns` will release four more holds of its own.
+`fix/69-planted-reruns` will release four more holds of its own. As it happens run C reads **444 as
+well**, identical to run B in every line: the sibling's branch carries no new reports yet (234, the
+same as main) and has not released its holds, so today it adds nothing to the union. That is a fact
+about today, not an attribution - which is why B exists.
+
+Run B was taken with this branch at `28c40949`. The two commits after it add only this findings
+directory's documents - no comparator report and no gate file - so they cannot move a figure the gate
+computes from reports, held routes and rulings; run C, taken at the later tip, reads the same 444.
 
 ## How run A was taken (no ref of this repository was deleted or rewritten)
 
