@@ -1,0 +1,385 @@
+{
+  "gate": "measure-moved-classes-financial-manager",
+  "pinsRecomputedFrom25NovPassReport": {
+    "proved": 43,
+    "of": 43,
+    "failed": []
+  },
+  "movedClasses": 39,
+  "stableSinceNov26": 38,
+  "backfillHypothesis": "REJECTED: the backfill ran 2 Dec; the member content of every stable moved class was already at its current value on 26 Nov, and the one unstable class holds the same id sets before and after it.",
+  "untraced": [],
+  "rows": [
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/(order)",
+      "membersPinned": 8,
+      "membersNov26": 8,
+      "membersNow": 8,
+      "stableAcrossNov26PassAPassB": false,
+      "perMember": [
+        {
+          "member": "manager hassan.manager@hamarhomes.test: his invoices",
+          "sameIdSetsPinVsNow": false,
+          "sameIdSetsNov26VsNow": true,
+          "sameIdSetsPassAVsPassB": true,
+          "samePermutationPassAVsPassB": false
+        },
+        {
+          "member": "manager hassan.manager@hamarhomes.test: his invoices, page 1 limit 5",
+          "sameIdSetsPinVsNow": false,
+          "sameIdSetsNov26VsNow": true,
+          "sameIdSetsPassAVsPassB": true,
+          "samePermutationPassAVsPassB": true
+        },
+        {
+          "member": "manager hassan.manager@hamarhomes.test: his invoices, page 2 limit 5",
+          "sameIdSetsPinVsNow": false,
+          "sameIdSetsNov26VsNow": true,
+          "sameIdSetsPassAVsPassB": true,
+          "samePermutationPassAVsPassB": true
+        },
+        {
+          "member": "manager hassan.manager@hamarhomes.test: his invoices narrowed to one of his own buildings",
+          "sameIdSetsPinVsNow": true,
+          "sameIdSetsNov26VsNow": true,
+          "sameIdSetsPassAVsPassB": true,
+          "samePermutationPassAVsPassB": false
+        },
+        {
+          "member": "manager sahra.manager@hamarhomes.test: his invoices",
+          "sameIdSetsPinVsNow": true,
+          "sameIdSetsNov26VsNow": true,
+          "sameIdSetsPassAVsPassB": true,
+          "samePermutationPassAVsPassB": false
+        },
+        {
+          "member": "manager sahra.manager@hamarhomes.test: his invoices, page 1 limit 5",
+          "sameIdSetsPinVsNow": false,
+          "sameIdSetsNov26VsNow": true,
+          "sameIdSetsPassAVsPassB": true,
+          "samePermutationPassAVsPassB": true
+        },
+        {
+          "member": "manager sahra.manager@hamarhomes.test: his invoices, page 2 limit 5",
+          "sameIdSetsPinVsNow": false,
+          "sameIdSetsNov26VsNow": true,
+          "sameIdSetsPassAVsPassB": true,
+          "samePermutationPassAVsPassB": true
+        },
+        {
+          "member": "manager sahra.manager@hamarhomes.test: his invoices narrowed to one of his own buildings",
+          "sameIdSetsPinVsNow": true,
+          "sameIdSetsNov26VsNow": true,
+          "sameIdSetsPassAVsPassB": true,
+          "samePermutationPassAVsPassB": false
+        }
+      ],
+      "cause": "NOT THE BACKFILL, AND NOT PINNABLE: every member's two id sequences hold the SAME ids on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill), so the backfill moved no row into or out of any list. Where the pin-time sets differ the member is a skip/take-cut page, whose composition is itself the tie order the 25-Nov -> 26-Nov re-deal changed - the same single cause as the index-keyed classes. The PostgreSQL-side permutation differs even between pass-a and pass-b, two same-day post-backfill builds of byte-identical data, so a membersSha over it is unpinnable by construction; ticket 58's tiesBy is the house answer.",
+      "traced": true
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/balance",
+      "membersPinned": 8,
+      "membersNov26": 7,
+      "membersNow": 7,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/charges/ELECTRICITY",
+      "membersPinned": 13,
+      "membersNov26": 12,
+      "membersNow": 12,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/charges/RENT",
+      "membersPinned": 17,
+      "membersNov26": 15,
+      "membersNow": 15,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/charges/SECURITY_DEPOSIT",
+      "membersPinned": 5,
+      "membersNov26": 6,
+      "membersNow": 6,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/charges/WATER",
+      "membersPinned": 10,
+      "membersNov26": 11,
+      "membersNow": 11,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/collected/ELECTRICITY",
+      "membersPinned": 11,
+      "membersNov26": 10,
+      "membersNow": 10,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/collected/RENT",
+      "membersPinned": 16,
+      "membersNov26": 18,
+      "membersNow": 18,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/collected/SECURITY_DEPOSIT",
+      "membersPinned": 5,
+      "membersNov26": 6,
+      "membersNow": 6,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/collected/WASTE",
+      "membersPinned": 6,
+      "membersNov26": 5,
+      "membersNow": 5,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/collected/WATER",
+      "membersPinned": 8,
+      "membersNov26": 9,
+      "membersNow": 9,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/collectedDeposit",
+      "membersPinned": 5,
+      "membersNov26": 6,
+      "membersNow": 6,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/collectedRent",
+      "membersPinned": 16,
+      "membersNov26": 18,
+      "membersNow": 18,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/createdAt",
+      "membersPinned": 19,
+      "membersNov26": 18,
+      "membersNow": 18,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/electricityAmount",
+      "membersPinned": 13,
+      "membersNov26": 12,
+      "membersNow": 12,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/id",
+      "membersPinned": 19,
+      "membersNov26": 18,
+      "membersNow": 18,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/invoiceNumber",
+      "membersPinned": 19,
+      "membersNov26": 18,
+      "membersNow": 18,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/lease/contractNumber",
+      "membersPinned": 19,
+      "membersNov26": 18,
+      "membersNow": 18,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/lease/id",
+      "membersPinned": 19,
+      "membersNov26": 18,
+      "membersNow": 18,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/leaseId",
+      "membersPinned": 19,
+      "membersNov26": 18,
+      "membersNow": 18,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/paidAmount",
+      "membersPinned": 17,
+      "membersNov26": 18,
+      "membersNow": 18,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/rentAmount",
+      "membersPinned": 17,
+      "membersNov26": 15,
+      "membersNow": 15,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/securityDepositAmount",
+      "membersPinned": 5,
+      "membersNov26": 6,
+      "membersNow": 6,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/status",
+      "membersPinned": 7,
+      "membersNov26": 7,
+      "membersNow": 7,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/tenant/displayName",
+      "membersPinned": 19,
+      "membersNov26": 18,
+      "membersNow": 18,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/tenant/id",
+      "membersPinned": 19,
+      "membersNov26": 18,
+      "membersNow": 18,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/tenantId",
+      "membersPinned": 19,
+      "membersNov26": 18,
+      "membersNow": 18,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/totalAmount",
+      "membersPinned": 18,
+      "membersNov26": 18,
+      "membersNow": 18,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/unit/id",
+      "membersPinned": 19,
+      "membersNov26": 18,
+      "membersNow": 18,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/unit/unitNumber",
+      "membersPinned": 19,
+      "membersNov26": 18,
+      "membersNow": 18,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/unitId",
+      "membersPinned": 19,
+      "membersNov26": 18,
+      "membersNow": 18,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/updatedAt",
+      "membersPinned": 19,
+      "membersNov26": 18,
+      "membersNow": 18,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/utilityCharges/[]",
+      "membersPinned": 3,
+      "membersNov26": 4,
+      "membersNow": 4,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/utilityCharges/[]/amount",
+      "membersPinned": 20,
+      "membersNov26": 19,
+      "membersNow": 19,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/utilityCharges/[]/currentReading",
+      "membersPinned": 20,
+      "membersNov26": 19,
+      "membersNow": 19,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/utilityCharges/[]/previousReading",
+      "membersPinned": 20,
+      "membersNov26": 19,
+      "membersNow": 19,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/utilityCharges/[]/unitsUsed",
+      "membersPinned": 20,
+      "membersNov26": 19,
+      "membersNow": 19,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/utilityCharges/length",
+      "membersPinned": 3,
+      "membersNov26": 4,
+      "membersNow": 4,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    },
+    {
+      "class": "GET /api/v1/manager/financial/invoices /data/[]/waterAmount",
+      "membersPinned": 10,
+      "membersNov26": 11,
+      "membersNow": 11,
+      "stableAcrossNov26PassAPassB": true,
+      "cause": "NOT THE BACKFILL: byte-identical member content on 26 Nov (pre-backfill) and in pass-a and pass-b (post-backfill). The move happened between the 25-Nov PASS build and the 26-Nov control build - the one re-deal of PostgreSQL's invoiceDate tie order the control named (M2-financial-manager-retake-0818: 'the two engines break the ties differently', 24 shrank / 12 grew) - and three independent from-nothing builds since agree byte for byte."
+    }
+  ]
+}

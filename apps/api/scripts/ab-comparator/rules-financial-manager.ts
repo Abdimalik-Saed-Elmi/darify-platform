@@ -62,8 +62,19 @@ export const FINANCIAL_MANAGER_RULES: NormalisationRule[] = [
     pointer: "/data",
     by: "id",
     reportOrder: true,
+    // TICKET 58 (unpark, 3 Dec 2026; core-manager rules-core-manager.ts:213 and PR #51's rent-collection
+    // precedent). MEASURED on the three committed from-nothing builds of this lane (the Nov-26 control at
+    // cb53c121 and the follow-up's pass-a and pass-b, M2-port66-followup-1202/financial-manager): every
+    // /data/(order) member's two sequences hold the SAME ids on the same side across all three builds, but
+    // the sequence itself differs on the uncut lists (41, 28, 28 rows) from build to build - PostgreSQL
+    // breaks the invoiceDate tie by physical row layout, which differs between two from-nothing loads of
+    // byte-identical data. A membersSha over that is unpinnable by construction. tiesBy names the handler's
+    // ONLY ORDER BY key, so rows tied on invoiceDate are compared AS A SET and every order the handler
+    // actually asked for is still reported; where skip/take cut a tie group the two sides' sets differ and
+    // THAT stays a reported, declared difference.
+    tiesBy: ["invoiceDate"],
     reason:
-      "The invoice list, ordered by `invoiceDate: desc` - a DAY, so not a total order, and the two engines break the ties differently. Sorted by the RESOLVED id so sorting cannot hide a wrong member, with the order difference itself reported at /data/(order) and declared like any other difference.",
+      "TICKET 58: the invoice list is `orderBy: { invoiceDate: \"desc\" }` (InvoiceController.ts:260) and `invoiceDate` IS A DAY, so the order is not total and PostgreSQL breaks the ties by physical row layout, which differs between two from-nothing loads of byte-identical data (measured: the Nov-26 control and the follow-up's pass-a/pass-b agree on every list's membership and differ only in tie order). Rows tied on invoiceDate are compared AS A SET (tiedOrder, normalisation.ts) and every other order is still reported. Sorted by the RESOLVED id so sorting cannot hide a wrong member; the order difference that remains where paging cuts a tie group is reported at /data/(order) and declared like any other difference.",
   },
   {
     kind: "sort-array",

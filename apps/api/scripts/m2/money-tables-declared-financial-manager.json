@@ -1,4 +1,13 @@
 {
-  "note": "M2 m2-financial-manager (ticket 66): money-table values that differ between the BSON document and the PostgreSQL row, declared one by one, each held by compare-money-tables.mjs only while the APPLICATION'S OWN MongoDB Prisma client reads the row as the PostgreSQL value. Declared EMPTY on first contact: nothing is declared before the comparison names it.",
-  "declared": []
+  "note": "M2 m2-financial-manager (ticket 66): money-table values that differ between the BSON document and the PostgreSQL row, declared one by one, each held by compare-money-tables.mjs only while the APPLICATION'S OWN MongoDB Prisma client reads the row as the PostgreSQL value. Declared EMPTY on first contact; the one entry below is accounting's (and pos's, and before them m2-associations') declaration of the same row, copied forward after this lane's unpark pass-a moneytables step named exactly that row, field and pair of values (M2-financial-manager-unpark-1203/pass-a/money-tables.json: applicationReadsOnMongo 20757.4). NEEDS A REVIEWER.",
+  "declared": [
+    {
+      "model": "Account",
+      "mongoId": "6afd5936cb73743928a01e10",
+      "field": "balance",
+      "mongo": "20757.399999999998",
+      "postgres": "20757.4",
+      "reason": "Premier Bank's Cash & Bank balance, a Float (MONEY in verdicts.json, scale 1, untransformed). The BSON double is 20757.399999999998, and the application's own MongoDB Prisma client READS it as 20757.4 (measured by compare-money-tables.mjs's applicationReadsOnMongo in this lane's unpark pass-a). Every screen on MongoDB therefore already shows 20757.4; the loader reads through that client, so PostgreSQL holds what the product shows, and the one-ulp difference exists only in the raw BSON. ON THIS LANE'S OWN ROUTES this value IS served: GET /api/v1/manager/financial/accounts and /accounts/:accountId return Account.balance, and both managers' Premier Bank reads compare with 0 differences in the unpark's runs - both sides serve 20757.4, compared exactly, never within an epsilon (M2-financial-manager-unpark-1203/pass-a, perRequest). A FINDING FOR THE IMPORT: an importer that reads BSON with the driver rather than through Prisma would carry 20757.399999999998, which is NOT what the product displays. The declared values are this lane's own measurement and equal accounting's and pos's."
+    }
+  ]
 }

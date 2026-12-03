@@ -1,0 +1,5 @@
+The 26-Nov control report was extracted with:
+  git show d76831b19820a7a69b1f73fb54641a1169ddd8ce:docs/docs/findings/M2-financial-manager-retake-0818/m2-financial-manager-retake-run2-comparator-report.json  (origin/m2-financial-manager-retake-0818)
+and committed here as nov26-control-run2-comparator-report.json so the cause measurement recomputes from this branch alone:
+  cd apps/api && node scripts/m2/measure-moved-classes-financial-manager.mjs ../../docs/docs/findings/M2-financial-manager-unpark-1203/nov26-control-run2-comparator-report.json --report=../../docs/docs/findings/M2-financial-manager-unpark-1203/moved-classes-cause.json
+exit 0
