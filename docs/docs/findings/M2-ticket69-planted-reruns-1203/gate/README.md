@@ -39,3 +39,28 @@ lost: `git diff HEAD -- scripts/held-routes.json` is empty afterwards, and HEAD 
 
 The gate exited **0** on all three runs. It never took its exit-3 path (the fail-loud path for a
 report it cannot read), so no run was computed on a partial read of the reports.
+
+## The claims gate, run locally because CI could not start
+
+The three CI jobs on PR #59 never started: GitHub Actions answered *"The job was not started because
+recent account payments have failed or your spending limit needs to be increased"* on every one of
+them (runs 47125559639, 47125608337, 47125608203). That is an account billing block, not a red gate,
+and it means **no CI gate has judged this branch**. So the claims gate was run here:
+
+- `node scripts/prove-route-claims-gate.mjs` -> **exit 0**, 10 of 10 cases pass
+  (`prove-route-claims-gate.txt`) - the gate is proved both ways before it is believed.
+- `node scripts/check-route-claims-have-reports.mjs --json ...` -> **exit 0**, and its own JSON
+  report says `"verdict": "pass"`, 36 claims found, **36 backed, 0 offenders**
+  (`claims-gate-report.json`). The verdict is the reporter's field and the exit code, agreeing.
+
+It took one fix to get there, and it is worth recording: the gate first exited **1** on this very
+directory - `HOLDS-AND-GATE.md` said "all 162 compared payloads" and named no report in the same
+document (35 backed, 1 offender). The sentence now names the m2-reports-manager run's two committed
+reports. The gate reads from a git ref and not from the working tree, so the fix had to be committed
+before it could pass.
+
+The heavy workflow ("Gates on real Postgres 16 and a mongod replica set") could not run for the same
+billing reason. Nothing in this branch touches `apps/api/src`; what it does change - the plant, two
+retake drivers, one measurement script, a declaration set and `held-routes.json` - was proved by
+BOOTING: every build in this directory ran through the edited drivers and the edited plant, and the
+declaration set is the one the PASS pair was judged against.
