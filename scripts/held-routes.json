@@ -22,24 +22,9 @@
       "note": "counts on 403-only comparisons while utilityBillPeriodWhere (UtilityPortalController.ts:162) still holds an inline isSet - a real UTILITY_ADMIN with periodMode=month gets 500 on PostgreSQL; held until the column is measured and the site ported"
     },
     {
-      "route": "/api/v1/admin/owners/:ownerId/units",
-      "ticket": "69",
-      "note": "TO-ONE RELATION NULL SORT (ticket 63 sweep, VIA-OPTIONAL). TICKET 68 LANDED THE CODE FIX (PR #52: src/lib/missing-relation-sort.ts + the site, measured both directions, Mongo arm pinned by bytes, proven on m2-tenancy-people with a planted building-less Unit). ONLY THE LANE RE-RUN IS OWED, and TICKET 69 owns it (docs/docs/plans/migration/69-planted-rerun-releases-the-last-four-holds.md; PR #52 review ruling, 3 Dec 2026): carried by the m2-core-admin lane, whose declaration set pins member counts to the fixture's 48 Units and whose declared drift is exact-sized, so the planted re-run is that lane's own re-record cycle. Held until ticket 69's planted re-run of this route's lane is clean."
-    },
-    {
-      "route": "/api/v1/manager/owners/:ownerId/units",
-      "ticket": "69",
-      "note": "TO-ONE RELATION NULL SORT (ticket 63 sweep, VIA-OPTIONAL). TICKET 68 LANDED THE CODE FIX (PR #52: src/lib/missing-relation-sort.ts + the site, measured both directions, Mongo arm pinned by bytes, proven on m2-tenancy-people with a planted building-less Unit). ONLY THE LANE RE-RUN IS OWED, and TICKET 69 owns it (docs/docs/plans/migration/69-planted-rerun-releases-the-last-four-holds.md; PR #52 review ruling, 3 Dec 2026): carried by the m2-core-manager lane (same pinned-to-48-Units declaration shape; the manager scope filters buildingId IN the manager's buildings, so only the admin arm can exercise the defect - the fix is the shared site's). Held until ticket 69's planted re-run of this route's lane is clean."
-    },
-    {
       "route": "/api/v1/admin/reports/occupancy-vacancy",
-      "ticket": "69",
-      "note": "TO-ONE RELATION NULL SORT (ticket 63 sweep, VIA-OPTIONAL). TICKET 68 LANDED THE CODE FIX (PR #52: src/lib/missing-relation-sort.ts + the site, measured both directions, Mongo arm pinned by bytes, proven on m2-tenancy-people with a planted building-less Unit). ONLY THE LANE RE-RUN IS OWED, and TICKET 69 owns it (docs/docs/plans/migration/69-planted-rerun-releases-the-last-four-holds.md; PR #52 review ruling, 3 Dec 2026): carried by the m2-admin-reports lane, whose current evidence PR #51 owns - the planted re-run builds on its landed state. Held until ticket 69's planted re-run of this route's lane is clean."
-    },
-    {
-      "route": "/api/v1/manager/reports/occupancy-vacancy",
-      "ticket": "69",
-      "note": "TO-ONE RELATION NULL SORT (ticket 63 sweep, VIA-OPTIONAL). TICKET 68 LANDED THE CODE FIX (PR #52: src/lib/missing-relation-sort.ts + the site, measured both directions, Mongo arm pinned by bytes, proven on m2-tenancy-people with a planted building-less Unit). ONLY THE LANE RE-RUN IS OWED, and TICKET 69 owns it (docs/docs/plans/migration/69-planted-rerun-releases-the-last-four-holds.md; PR #52 review ruling, 3 Dec 2026): carried by the m2-reports-manager lane, whose current evidence PR #51 owns - the planted re-run builds on its landed state. Held until ticket 69's planted re-run of this route's lane is clean."
+      "ticket": "69 (released) / F10 (the blocker)",
+      "note": "NOT A SORT HOLD ANY MORE. TICKET 69's PLANTED RE-RUN OF THIS ROUTE'S LANE PROVED THE ROUTE ITSELF: with a building-less Unit planted in the m2-admin-reports lane, GET /api/v1/admin/reports/occupancy-vacancy returns 49 rows with the planted Unit at INDEX 0 ON BOTH ENGINES, 200/200, identical content (docs/docs/findings/M2-ticket69-planted-reruns-1203/admin-reports/run1/bodies-occupancy/, 0093-_api_v1_admin_reports_occupancy_vacancy.json) - ticket 68's repartition (src/lib/missing-relation-sort.ts at occupancy-vacancy.service.ts) does what it was built to do. THE HOLD STANDS FOR A DIFFERENT, NEWLY MEASURED CAUSE: the same planted run exposed a SECOND DEFECT on the NEIGHBOURING route GET /api/v1/admin/reports/occupancy (the occupancy snapshot) - 20 undeclared differences, totals.total 48 on MongoDB against 49 on PostgreSQL, four building rows against five - because a `{ buildingId: null }` FILTER does not match a MISSING field on MongoDB while `{ buildingId: { isSet: false } }` does (measured both ways on both engines: apps/api/scripts/m2/measure-missing-building-groupby.mjs, output in docs/docs/findings/M2-ticket69-planted-reruns-1203/admin-reports/second-defect/). occupancy.service.ts adds its ADR-028 building-less rows under exactly that filter, so the MongoDB arm loses the Unit from the report. Recorded as F10 in docs/docs/findings/BROKEN-81-CAUSES.md (3 Dec 2026), NOT declared and NOT waved through: the lane cannot reach a PASS verdict while a route in it answers two different totals, and only PASS reports count toward COVERED. Held until F10's own fix ticket re-runs this lane clean with the plant."
     },
     {
       "route": "/api/v1/manager/financial/invoices",

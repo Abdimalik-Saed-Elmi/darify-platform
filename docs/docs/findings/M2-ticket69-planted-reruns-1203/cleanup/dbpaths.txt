@@ -1,0 +1,29 @@
+TICKET 69 - THE LANE DBPATHS, DELETED ONCE THEIR EVIDENCE WAS COMMITTED (3 December 2026)
+
+before:
+  admin-reports-run1
+  core-admin-fixed1
+  core-admin-fixed2
+  core-admin-pass1
+  core-admin-pass2
+  core-admin-record
+  core-admin-record2
+  core-admin-run1
+  core-manager-run1
+  core-manager-run2
+  reports-manager-run1
+  reports-manager-run2
+  deleted core-admin-run1
+  deleted core-admin-record
+  deleted core-admin-record2
+  deleted core-admin-pass1
+  deleted core-admin-pass2
+  deleted admin-reports-run1
+  deleted reports-manager-run1
+  deleted reports-manager-run2
+  deleted core-manager-run1
+  deleted core-manager-run2
+  deleted core-admin-fixed1
+
+after (only the build still running keeps its dbpath):
+  core-admin-fixed2
