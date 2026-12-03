@@ -91,6 +91,18 @@ A money lane: `assert-money-verdicts` ran in every boot/retake's lane step (exit
 `08-money-verdicts-command.txt`), and the `moneytables` step's exact command is recorded in
 `money-tables-command.txt` next to `money-tables.json`.
 
+## Coverage gate (`coverage-gate-final.txt`)
+
+`node scripts/coverage-across-refs.mjs` from this worktree at `be5fdb14`, gate exit 0:
+
+> COVERED (identical + owner-ruled - held):      441  <- the coverage number
+
+Attribution (keyed on each report's own lane field, in the file's tail note): no PASS report on
+any ref served the 8 target routes status-clean before this branch — the Nov-26 hygiene PASS
+report answers each with a [200,500]/[200,400] request — and this branch's pass-d/pass-e PASS
+reports serve all 8 clean. `/api/v1/admin/financial/invoices` was already covered at baseline
+and the new ticket-57 hold subtracts it. **Net: 434 → 441 = +8 newly covered − 1 newly held.**
+
 ## Hygiene
 
 - dbpaths under `C:/dev/fa-dbs` removed after every run (each run log's last line).
