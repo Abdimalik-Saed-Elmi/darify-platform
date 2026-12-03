@@ -24,8 +24,10 @@
 #
 #   bash apps/api/scripts/m2/retake-<lane>.sh <outdir> [step ...]
 #
-# Steps: mongod replset dropdbs source pgdb ddl lane serve compare compare2 drift moneytables stop
-#   (moneytables runs only for a money lane, P66_MONEY=1; a non-money lane's wrapper omits it)
+# Steps: mongod replset dropdbs source pgdb ddl lane readback serve compare compare2 drift moneytables stop
+#   (moneytables runs only for a money lane, P66_MONEY=1; a non-money lane's wrapper omits it.
+#    readback runs the lane's deferred-edge read-back check against the MONGO SOURCE; a lane that
+#    declares no deferredEdges and has no readback script says so in a line - see step 4b.)
 #
 # THE VERDICT IS THIS SCRIPT'S EXIT CODE: 0 = crossed, 1 = a step answered FAIL, 2 = a step could
 # not answer. Every exit code is captured into a variable on its own line; 2 is never reported as 1.
@@ -40,7 +42,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 API="$(cd "$HERE/../.." && pwd)"
 OUT="${1:?usage: retake-$P66_SHORT.sh <outdir> [step ...]}"
 shift || true
-DEFAULT_STEPS="mongod replset dropdbs source pgdb ddl lane serve compare compare2 drift"
+DEFAULT_STEPS="mongod replset dropdbs source pgdb ddl lane readback serve compare compare2 drift"
 [ "$P66_MONEY" = "1" ] && DEFAULT_STEPS="$DEFAULT_STEPS moneytables"
 DEFAULT_STEPS="$DEFAULT_STEPS stop"
 STEPS="${*:-$DEFAULT_STEPS}"
@@ -92,6 +94,11 @@ say() { printf '%s\n' "$*" >&2; }
 fail() { say "$TAG-FAIL: $*"; exit 1; }
 cannot() { say "$TAG-CANNOT-ANSWER: $*"; exit 2; }
 has() { case " $STEPS " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
+# A connection string on its way into a COMMITTED evidence file loses its credentials. PR #51's
+# review raised a local dev password written into a findings file, and PR #54's review raised it
+# again - on files THIS DRIVER wrote. Redacting where the file is written is the only fix that stops
+# the next lane re-introducing it; every step still runs on the real URL.
+redact_url() { printf '%s' "$1" | sed -E 's#://[^/@:]+:[^/@]*@#://***:***@#g'; }
 
 [ -f "$SET" ] || cannot "no model set at $SET"
 # The set's models (load order) and the subset that is a MongoDB collection (a derivedTables join
@@ -240,6 +247,37 @@ process.exit(bad === 0 ? 0 : 1);
   [ "$rc" -eq 0 ] || fail "legacy_id coverage does not match the source; see $OUT/08-coverage.log"
 fi
 
+# -- 4b. THE READ-BACK CHECK: the loader's claim, re-asked of the DATABASES (ticket 71 + PR #54) --
+#
+# WHY IT IS A STEP AND NOT A HAND RUN. The deferred-edge mechanism's only check that compares a
+# landed value against the MONGO SOURCE is readback-deferred-<short>.mjs, and on PR #54 it had been
+# run ONCE BY HAND while the driver knew nothing about it - so every future retake would have crossed
+# without it, and the one check that can catch a wrong-but-consistent id would have quietly lapsed.
+# It runs here, after the loads and before anything serves, on the LANE'S OWN source copy (the
+# database the loader actually read), and its exit code is a verdict like every other step's.
+#
+# A lane that declares deferredEdges and has NO readback script CANNOT ANSWER (exit 2) rather than
+# skipping: that is the whole point. A lane with neither says so in one line and moves on.
+if has readback; then
+  RB="$HERE/readback-deferred-$P66_SHORT.mjs"
+  HAS_DEFERRED="$(node -e "const s=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'));const d=s.deferredEdges||{};process.stdout.write(String(Object.keys(d).filter(k=>!k.startsWith('\$')).length))" "$SETW")"
+  [ $? -eq 0 ] || cannot "could not read deferredEdges out of $SET"
+  if [ "$HAS_DEFERRED" = "0" ] && [ ! -f "$RB" ]; then
+    say "readback: the set declares no deferred edges and there is no readback script - nothing to read back"
+  else
+    [ -f "$RB" ] || cannot "the set declares $HAS_DEFERRED deferred edge(s) and there is no read-back check at $RB - the one check that reads the Mongo source cannot be skipped"
+    printf 'cd apps/api && M2_SOURCE_MONGO_URL=%s M2_SOURCE_MONGO_DB=%s DATABASE_URL_POSTGRES=%s node scripts/m2/readback-deferred-%s.mjs --set=scripts/m2/model-set-%s.json\n' \
+      "$(redact_url "$LANE_MONGO/?replicaSet=$REPLSET")" "$SRC_DB" "$(redact_url "$AB_POSTGRES_URL")" "$P66_SHORT" "$P66_SHORT" > "$OUT/08b-readback-command.txt"
+    M2_SOURCE_MONGO_URL="$LANE_MONGO/?replicaSet=$REPLSET" M2_SOURCE_MONGO_DB="$SRC_DB" \
+      node "$(winpath "$RB")" "--set=$SETW" > "$OUT/08b-readback-deferred.json" 2> "$OUT/08b-readback-deferred.err"
+    rc=$?
+    printf 'exit %s\n' "$rc" >> "$OUT/08b-readback-command.txt"
+    [ "$rc" -eq 2 ] && cannot "the deferred read-back check could not answer; see $OUT/08b-readback-deferred.err"
+    [ "$rc" -eq 0 ] || fail "a deferred value does not read back equal from the databases (exit $rc); see $OUT/08b-readback-deferred.json"
+    say "read-back: every deferred value names the target row whose legacy_id is the source's ObjectId (exit 0)"
+  fi
+fi
+
 # -- 5. the two harness sides, each stating its identity from its live connection --------------
 if has serve; then
   bash "$HERE/stop-harness-port.sh" "$HARNESS_MONGO_PORT" "$HARNESS_PG_PORT" > "$OUT/09-prestop.log" 2>&1
@@ -323,7 +361,7 @@ if has moneytables; then
   [ -f "$DECL" ] || cannot "a money lane needs its money-tables declaration at $DECL (an empty declared list is a declaration)"
   MT_MODELS="$(printf '%s' "$MONGO_MODELS" | tr ' ' ',')"
   printf 'cd apps/api && M2_MONEY_TABLE_MODELS=%s AB_MONGO_URL=%s AB_POSTGRES_URL=%s node scripts/m2/compare-money-tables.mjs --report=<outdir>/money-tables.json --declared=scripts/m2/money-tables-declared-%s.json\n' \
-    "$MT_MODELS" "$AB_MONGO_URL" "$AB_POSTGRES_URL" "$P66_SHORT" > "$OUT/money-tables-command.txt"
+    "$MT_MODELS" "$(redact_url "$AB_MONGO_URL")" "$(redact_url "$AB_POSTGRES_URL")" "$P66_SHORT" > "$OUT/money-tables-command.txt"
   (cd "$API" && M2_MONEY_TABLE_MODELS="$MT_MODELS" node scripts/m2/compare-money-tables.mjs \
      "--report=$(winpath "$OUT/money-tables.json")" \
      "--declared=$(winpath "$DECL")") > "$OUT/money-tables.log" 2>&1

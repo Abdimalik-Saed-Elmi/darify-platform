@@ -1,0 +1,14 @@
+fa_unpark_financial_admin_pg dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carried by this lane has a verdict (exit 0)
+load order: every resolved edge points at an earlier model (exit 0)
+load 1 applied and measured
+load 2 applied and measured
+load 1 and load 2 agree on every row count AND every in-PostgreSQL checksum
+legacy_id coverage equals the source document count for all 52 tables
+read-back: every deferred value names the target row whose legacy_id is the source's ObjectId (exit 0)
+money tables: PASS - 50 models, 10659 numeric values compared exactly, 1 different (0 undeclared), 0 row(s) unpaired, 0 stale declaration(s)
+money tables: every numeric column of the model set equal or declared-and-verified
+
+RETAKE-FINANCIAL-ADMIN-PASS: pgdb ddl lane readback moneytables
+CLEAN-LANE-EXIT-CODE 0

@@ -1,0 +1,80 @@
+stop-harness-port: 4871 was already free
+stop-harness-port: 4872 was already free
+the lane mongod on 27391 is stopped
+
+RETAKE-FINANCIAL-ADMIN-PASS: stop
+STOP-EXIT-CODE 0
+dbpath C:/dev/fa-dbs/fa-unpark-financial-admin-mongo removed
+DROP DATABASE
+                                                                     List of databases
+                     Name                      | Owner  | Encoding | Locale Provider |  Collate   |   Ctype    | ICU Locale | ICU Rules | Access privileges 
+-----------------------------------------------+--------+----------+-----------------+------------+------------+------------+-----------+-------------------
+ m2_accounting_pg                              | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_accounting_pg_isset1126                    | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_accounting_pg_isset1126_r1                 | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_accounting_pg_isset1126_r2                 | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_accounting_pg_isset1126_rec                | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_associations_pg                            | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_authaudit_pg                               | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_core_admin_pg                              | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_core_manager_pg                            | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_core_manager_pg_isset1126                  | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_core_manager_pg_isset1126_probe            | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_core_manager_pg_isset1126_r0               | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_core_manager_pg_isset1126_r1               | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_core_manager_pg_isset1126_r2               | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_core_manager_pg_t53                        | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_financial_admin_pg                         | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_financial_admin_pg_isset1126               | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_financial_admin_pg_isset1126_r0            | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_financial_admin_pg_isset1126_r1            | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_financial_admin_pg_isset1126_r2            | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_financial_admin_pg_isset1126_rec           | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_financial_manager_pg                       | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_global_pg                                  | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_hrm_branches_pg                            | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_iis_pg                                     | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_inventory_pg                               | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_isset_pg                                   | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_isset_plant_pg                             | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_leases_pg                                  | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_maintenance_pg                             | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_messaging_pg                               | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_ownerfin_pg                                | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_pos_pg                                     | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_reports_admin_pg                           | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_reports_manager_pg                         | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_sales_settings_pg                          | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_settings_pg                                | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_tenancy_pg                                 | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_tie58a_pg                                  | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_tie58aud_pg                                | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_tie58b_pg                                  | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_tie58c_pg                                  | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ m2_utility_pg                                 | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ postgres                                      | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ rrw_asc_a1_pg                                 | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ rrw_asc_a2_pg                                 | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ rrw_glp_a1_pg                                 | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ rrw_glp_a2_pg                                 | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ rrw_glp_a3_pg                                 | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ rrw_inv_a1_pg                                 | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ rrw_inv_a2_pg                                 | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ rrw_otf_a1_pg                                 | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ rrw_set_a1_pg                                 | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ rrw_set_a2_pg                                 | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ rrw_ten_a1_pg                                 | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ sukaan_m1b                                    | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ sukaan_pg                                     | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ sukaan_pg_ab                                  | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ t54_oid_acct_pg_after                         | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ t54_oid_acct_pg_before                        | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ t54_oid_acct_pg_before_setaside_ports_missing | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ t54_oid_harness_pg                            | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ template0                                     | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | =c/sukaan        +
+                                               |        |          |                 |            |            |            |           | sukaan=CTc/sukaan
+ template1                                     | sukaan | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | =c/sukaan        +
+                                               |        |          |                 |            |            |            |           | sukaan=CTc/sukaan
+(64 rows)
+
+DROP-PG-EXIT-CODE 0

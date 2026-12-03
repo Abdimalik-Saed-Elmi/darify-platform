@@ -123,9 +123,19 @@ const POLY = SET.polymorphicIdColumns ?? {};
  * replaces the silence with a verdict. A set with no `deferredEdges` key takes EXACTLY the old
  * path: nothing below runs.
  *
+ * AND IT CANNOT PASS VACUOUSLY (PR #54 review round, item 4). Pass 1's `if (!(mongoName in doc))
+ * continue;` precedes the deferred branch, so an ABSENT OR RENAMED source field remembered nothing,
+ * pass 2 wrote nothing, and `0/0/0` satisfied "the three must agree" - a silent null with the gate
+ * green, F3 all over again. A column that remembers nothing now has to prove FROM THE SOURCE that
+ * there was nothing to remember (no document holds a value, and the declared field is one the
+ * documents carry), or the loader STOPS.
+ *
  * PLANT: `--plant-dangling-deferred=Model.column` corrupts the FIRST remembered source value for
  * that declared column to an ObjectId that names no row, so the pass-2 verification is exercised.
  * It must redden (exit 1).
+ *
+ * PLANT: `--plant-rename-source=Model.column` renames the MongoDB source field the declared column
+ * reads, which is what the vacuity gate exists for. It must redden (exit 1).
  */
 const DEFERRED_EDGES = {};
 for (const [key, spec] of Object.entries(SET.deferredEdges ?? {})) {
@@ -135,6 +145,18 @@ for (const [key, spec] of Object.entries(SET.deferredEdges ?? {})) {
 const PLANT_DANGLING = flag("plant-dangling-deferred") || null;
 if (PLANT_DANGLING && !(PLANT_DANGLING in DEFERRED_EDGES)) {
   process.stderr.write(`M2-MIGRATE CANNOT-ANSWER: --plant-dangling-deferred names no declared deferred edge: ${PLANT_DANGLING}\n`);
+  process.exit(2);
+}
+/*
+ * PLANT: `--plant-rename-source=Model.column` RENAMES THE MONGODB SOURCE FIELD that a declared
+ * deferred column reads, in the loaded documents, exactly as a renamed or dropped field in the
+ * source would look to this loader. It exists for the VACUITY GATE in pass 2 (PR #54 review round,
+ * item 4): before that gate this plant loaded CLEAN - `deferredEdges 0/0/0` agreed with itself,
+ * "the three must agree" was satisfied, and the column was silently NULL. It must redden (exit 1).
+ */
+const PLANT_RENAME = flag("plant-rename-source") || null;
+if (PLANT_RENAME && !(PLANT_RENAME in DEFERRED_EDGES)) {
+  process.stderr.write(`M2-MIGRATE CANNOT-ANSWER: --plant-rename-source names no declared deferred edge: ${PLANT_RENAME}\n`);
   process.exit(2);
 }
 const deferredPending = []; // { model, field, legacyRow, legacyValue } remembered in pass 1, written in pass 2
@@ -387,6 +409,17 @@ async function main() {
     if (model in DERIVED) continue;
     const coll = mongoCollectionOf(model);
     const docs = await sdb.collection(coll).find({}).sort({ _id: 1 }).toArray();
+    if (PLANT_RENAME && PLANT_RENAME.split(".")[0] === model) {
+      const was = sourceFieldOf(model, PLANT_RENAME.split(".")[1]);
+      let moved = 0;
+      for (const d of docs) {
+        if (!(was in d)) continue;
+        d[`${was}PlantedRename`] = d[was];
+        delete d[was];
+        moved += 1;
+      }
+      process.stdout.write(`# PLANT: the source field ${model}.${was} renamed to ${was}PlantedRename in ${moved} of ${docs.length} loaded document(s) before pass 1 reads them\n`);
+    }
     sourceDocs.set(model, docs);
     for (const d of docs) { const h = hex(d._id); if (h && !embeddedOwner.has(h)) embeddedOwner.set(h, model); } // ticket 66
     report.sourceCounts[model] = docs.length;
@@ -627,6 +660,45 @@ async function main() {
       }
       if (dangling.length)
         throw new Error(`STOP: ${dangling.length} deferred value(s) did not resolve in pass 2 - a dangling deferred edge is a verdict, not a null:\n  ${dangling.join("\n  ")}`);
+      /*
+       * A DECLARED DEFERRED COLUMN THAT REMEMBERED NOTHING IS NOT A PASS (PR #54 review round,
+       * item 4), and this is F3 wearing the mechanism built to end it. Pass 1 skips any field the
+       * source document does not carry - `if (!(mongoName in doc)) continue;` - and that skip
+       * PRECEDES the deferred branch. So an ABSENT OR RENAMED source field remembers no rows, pass
+       * 2 writes nothing, and `rowsHoldingValue 0 / written 0 / verified 0` SATISFIES "the three
+       * must agree" below: a silent null with the gate green, which is exactly the failure the
+       * declaration exists to stop.
+       *
+       * So a column that remembered nothing has to prove, FROM THE SOURCE, that there was nothing
+       * to remember: not one source document may hold a value in the declared field, AND the field
+       * has to be one the source documents actually carry. A field no document carries is absent or
+       * renamed, and the loader stops rather than reporting a tidy 0/0/0.
+       */
+      for (const [key, c] of byColumn) {
+        if (c.rowsHoldingValue > 0) continue;
+        const [m, field] = key.split(".");
+        const mongoName = sourceFieldOf(m, field);
+        const docs = sourceDocs.get(m) ?? [];
+        const holding = docs.filter((d) => hex(d[mongoName]) != null).length;
+        const carrying = docs.filter((d) => mongoName in d).length;
+        c.sourceDocuments = docs.length;
+        c.sourceDocumentsCarryingTheField = carrying;
+        c.sourceValuesHeld = holding;
+        if (holding > 0)
+          throw new Error(
+            `STOP: deferred ${key} remembered 0 row(s) while the MongoDB source holds ${holding} non-null value(s) in ` +
+              `${m}.${mongoName} - the loader wrote NULL and lost them. A deferred edge that remembers nothing is a silent null, not a pass.`,
+          );
+        if (!carrying)
+          throw new Error(
+            `STOP: deferred ${key} remembered 0 row(s) and NOT ONE of the ${docs.length} source ${m} document(s) carries the field ` +
+              `${mongoName} - absent or renamed. A deferred edge that remembers nothing is a silent null, not a pass: fix the source ` +
+              `field name (fieldRenames) or remove the deferredEdges entry.`,
+          );
+        process.stdout.write(
+          `# deferred ${key}: 0 row(s) remembered, and the source genuinely holds none - ${carrying} of ${docs.length} ${m} document(s) carry ${mongoName}, none with a value\n`,
+        );
+      }
       report.deferredEdges = [...byColumn.values()].sort((a, b) => a.column.localeCompare(b.column));
       for (const c of report.deferredEdges) {
         if (c.rowsHoldingValue !== c.written || c.written !== c.verified)

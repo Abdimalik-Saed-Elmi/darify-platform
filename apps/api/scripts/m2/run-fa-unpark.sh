@@ -6,7 +6,7 @@
 # Own resources: the 27391+ mongod block, harness ports 4871/4872, replset fap66, dbpath under
 # C:/dev/fa-dbs (removed after the run), and PostgreSQL databases prefixed fa_unpark_ in sukaan-pg.
 #
-#   bash run-fa-unpark.sh <lane> boot <outdir>    mongod replset dropdbs source pgdb ddl lane serve stop
+#   bash run-fa-unpark.sh <lane> boot <outdir>    mongod replset dropdbs source pgdb ddl lane readback serve stop
 #   bash run-fa-unpark.sh <lane> full <outdir> [step ...]   the wrapper's default steps (or the ones given)
 #
 # The exit code is the driver's: 0 crossed, 1 FAIL, 2 cannot answer.
@@ -19,7 +19,7 @@ export P66_HARNESS_MONGO_PORT="${P66_HARNESS_MONGO_PORT:-4871}" P66_HARNESS_PG_P
 export P66_DBPATH="C:/dev/fa-dbs/fa-unpark-$LANE-mongo"
 export P66_PG_DB="fa_unpark_${DBS}_pg"
 mkdir -p "$OUT" C:/dev/fa-dbs
-if [ "$MODE" = boot ]; then STEPS="mongod replset dropdbs source pgdb ddl lane serve stop"; LOG="$OUT/boot-retake.log"; KEY=BOOT-EXIT-CODE
+if [ "$MODE" = boot ]; then STEPS="mongod replset dropdbs source pgdb ddl lane readback serve stop"; LOG="$OUT/boot-retake.log"; KEY=BOOT-EXIT-CODE
 else STEPS="$*"; LOG="$OUT/retake-verdict.log"; KEY=RETAKE-EXIT-CODE; fi
 {
   echo "lane $LANE, mode $MODE, at $(git -C "$HERE" rev-parse --short HEAD), $(date -u +%Y-%m-%dT%H:%M:%SZ)"
