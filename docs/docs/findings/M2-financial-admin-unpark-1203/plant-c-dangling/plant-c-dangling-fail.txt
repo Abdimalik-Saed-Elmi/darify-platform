@@ -1,0 +1,4 @@
+# PLANT: Company.currentMembershipId of Company 6afd5935cb73743928a01de2 remembered as ffffffffffffffffffffffff (names no row) instead of 6afd5935cb73743928a01de3
+M2-MIGRATE FAILED: Error: STOP: 1 deferred value(s) did not resolve in pass 2 - a dangling deferred edge is a verdict, not a null:
+  Company.currentMembershipId: Company 6afd5935cb73743928a01de2 holds ffffffffffffffffffffffff, which resolves to no loaded CompanyMembership
+    at main (file:///C:/dev/fa-unpark-wt/apps/api/scripts/m2/migrate-financial-admin.mjs:629:15)

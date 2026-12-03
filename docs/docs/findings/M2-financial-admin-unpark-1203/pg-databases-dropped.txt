@@ -1,0 +1,9 @@
+fa_unpark_* databases in sukaan-pg before the drop (2026-12-03T00:03:09Z):
+fa_unpark_financial_admin_pg
+fa_unpark_hrm_branches_pg
+drops:
+DROP DATABASE
+DROP DATABASE
+exit 0
+fa_unpark_* databases after the drop:
+(no rows = none left)

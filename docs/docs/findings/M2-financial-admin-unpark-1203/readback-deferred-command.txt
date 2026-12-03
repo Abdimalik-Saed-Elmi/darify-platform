@@ -1,0 +1,2 @@
+cd apps/api && M2_SOURCE_MONGO_URL=mongodb://127.0.0.1:27017 M2_SOURCE_MONGO_DB=sukaan_b23_test DATABASE_URL_POSTGRES=postgresql://***:***@localhost:5432/fa_unpark_financial_admin_pg node scripts/m2/readback-deferred-financial-admin.mjs   (against the pass-d PASS build)
+exit 0

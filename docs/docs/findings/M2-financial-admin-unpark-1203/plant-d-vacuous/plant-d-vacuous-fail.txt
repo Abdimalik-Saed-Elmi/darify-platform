@@ -1,0 +1,3 @@
+# PLANT: the source field Company.currentMembershipId renamed to currentMembershipIdPlantedRename in 1 of 1 loaded document(s) before pass 1 reads them
+M2-MIGRATE FAILED: Error: STOP: deferred Company.currentMembershipId remembered 0 row(s) and NOT ONE of the 1 source Company document(s) carries the field currentMembershipId - absent or renamed. A deferred edge that remembers nothing is a silent null, not a pass: fix the source field name (fieldRenames) or remove the deferredEdges entry.
+    at main (file:///C:/dev/fa-unpark-wt/apps/api/scripts/m2/migrate-financial-admin.mjs:693:17)

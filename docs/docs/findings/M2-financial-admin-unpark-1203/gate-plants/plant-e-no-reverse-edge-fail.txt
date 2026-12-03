@@ -1,0 +1,2 @@
+# PLANT: Company.currentPlanId declared deferred onto SubscriptionPlan before checking
+PROVE-LOAD-ORDER-CANNOT-ANSWER: deferredEdges Company.currentPlanId declares target SubscriptionPlan, and SubscriptionPlan has NO REQUIRED EDGE BACK to Company - so this is not a cycle and no second pass is warranted: Company and SubscriptionPlan can be put in an order. Move the model, do not defer the edge.

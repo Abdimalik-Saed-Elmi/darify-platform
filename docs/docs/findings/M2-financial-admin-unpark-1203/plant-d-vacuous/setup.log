@@ -1,0 +1,9 @@
+mongod listening on 27391, dbpath C:/dev/fa-dbs/fa-unpark-financial-admin-mongo
+mongod is PRIMARY of fap66
+lane databases: dropped and confirmed absent: m2_p66_financial_admin_src, m2_p66_financial_admin_mongo 
+source copied: 50 collection(s) landed
+fa_unpark_financial_admin_pg dropped, created from empty, baseline applied
+raw DDL applied
+
+RETAKE-FINANCIAL-ADMIN-PASS: mongod replset dropdbs source pgdb ddl
+SETUP-EXIT-CODE 0

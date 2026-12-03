@@ -1,0 +1,2 @@
+/c/dev/fa-unpark-wt/docs/docs/findings/M2-financial-admin-unpark-1203/boot/measure-run1.txt /c/dev/fa-unpark-wt/docs/docs/findings/M2-financial-admin-unpark-1203/boot/measure-run2.txt differ: byte 100, line 2
+cmp measure-run1.txt measure-run2.txt -> exit 1, 209 byte(s) of diff output above this line

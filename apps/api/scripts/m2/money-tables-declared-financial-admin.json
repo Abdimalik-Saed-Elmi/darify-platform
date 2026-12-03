@@ -1,4 +1,13 @@
 {
   "note": "M2 m2-financial-admin (ticket 66): money-table values that differ between the BSON document and the PostgreSQL row, declared one by one, each held by compare-money-tables.mjs only while the APPLICATION'S OWN MongoDB Prisma client reads the row as the PostgreSQL value. Declared EMPTY on first contact: nothing is declared before the comparison names it.",
-  "declared": []
+  "declared": [
+    {
+      "model": "Account",
+      "mongoId": "6afd5936cb73743928a01e10",
+      "field": "balance",
+      "mongo": "20757.399999999998",
+      "postgres": "20757.4",
+      "reason": "Premier Bank's Cash & Bank balance, a Float (MONEY in verdicts.json, scale 1, untransformed). The BSON double is 20757.399999999998 and the application's own MongoDB Prisma client reads it as 20757.4 (this run's own applicationReadsOnMongo, pass-c money-tables.json), so every screen on MongoDB already shows 20757.4 and the loader - which reads through that client - lands what the product shows. The one-ulp difference exists only in the raw BSON. ON THIS LANE'S OWN ROUTES: /admin/financial/accounts and /accounts/:accountId DO return Account.balance, and the comparator's 345 comparisons pass with the value EQUAL on the wire (both sides answer 20757.4), which is exactly why only the raw-BSON table comparison can see it. The declared values are this lane's own measurement and equal accounting's and pos's (the same mongoId, copied-forward precedent: findings/M2-port66-followup-1202 pos pass-c)."
+    }
+  ]
 }

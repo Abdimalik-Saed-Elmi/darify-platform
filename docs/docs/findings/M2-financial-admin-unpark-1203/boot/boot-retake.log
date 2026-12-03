@@ -1,0 +1,35 @@
+lane financial-admin, mode boot, at e2340c51, 2026-12-02T23:21:02Z
+bash apps/api/scripts/m2/retake-financial-admin.sh <outdir> mongod replset dropdbs source pgdb ddl lane serve stop   (dbpath C:/dev/fa-dbs/fa-unpark-financial-admin-mongo, mongod 27391, harness 4871/4872, pg fa_unpark_financial_admin_pg)
+
+mongod listening on 27391, dbpath C:/dev/fa-dbs/fa-unpark-financial-admin-mongo
+mongod is PRIMARY of fap66
+lane databases: dropped and confirmed absent: m2_p66_financial_admin_src, m2_p66_financial_admin_mongo 
+source copied: 50 collection(s) landed
+fa_unpark_financial_admin_pg dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carried by this lane has a verdict (exit 0)
+load order: every resolved edge points at an earlier model (exit 0)
+load 1 applied and measured
+load 2 applied and measured
+load 1 and load 2 agree on every row count AND every in-PostgreSQL checksum
+legacy_id coverage equals the source document count for all 52 tables
+mongo side, http://127.0.0.1:4871/__harness/identity, read from its live connection before any request:
+{"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_p66_financial_admin_mongo","endpoint":"127.0.0.1:27391","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+postgres side, http://127.0.0.1:4872/__harness/identity, read from its live connection before any request:
+{"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"fa_unpark_financial_admin_pg","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
+[harness:mongodb] live database identity: provider=mongodb database=m2_p66_financial_admin_mongo 127.0.0.1:27391 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-financial-admin
+[harness:mongodb] route table: 65 registrations, 30 of them GET
+[harness:postgresql] live database identity: provider=postgresql database=fa_unpark_financial_admin_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-financial-admin
+[harness:postgresql] route table: 65 registrations, 30 of them GET
+harness clock on both sides: Date.now() and new Date() frozen at 2026-12-01T12:00:00.000Z by scripts/m2/freeze-clock.cjs (NODE_OPTIONS --require); harness only.
+stop-harness-port: 4871 -> asked the OS to end PID 8332 (and its children)
+stop-harness-port: 4871 is FREE (asked the port, not the exit code)
+stop-harness-port: 4872 -> asked the OS to end PID 4468 (and its children)
+stop-harness-port: 4872 is FREE (asked the port, not the exit code)
+the lane mongod on 27391 is stopped
+
+RETAKE-FINANCIAL-ADMIN-PASS: mongod replset dropdbs source pgdb ddl lane serve stop
+BOOT-EXIT-CODE 0
+dbpath C:/dev/fa-dbs/fa-unpark-financial-admin-mongo removed

@@ -111,6 +111,56 @@ const DERIVED_COLUMNS = SET.derivedColumns;
  * column is exactly where a guess would translate a row into the wrong table's id.
  */
 const POLY = SET.polymorphicIdColumns ?? {};
+/*
+ * DEFERRED EDGES - TICKET 71, BROKEN-81-CAUSES F3. An edge of a GENUINE CYCLE has no load order:
+ * `Company.currentMembershipId -> CompanyMembership` while `CompanyMembership.companyId` points
+ * back and is REQUIRED. Resolved in load order, whichever model loads first has its edge silently
+ * nulled. So a lane may declare such an edge BY NAME (`deferredEdges` in the model set, admitted
+ * by the same name in prove-load-order.mjs): PASS 1 writes the column NULL and remembers the
+ * source value; PASS 2, after EVERY model has loaded, writes the resolved id; and the loader then
+ * VERIFIES each written row reads back the resolved id. A deferred value that resolves to nothing
+ * in pass 2 is a STOP (exit 1), never a silent null - the whole point is that the declaration
+ * replaces the silence with a verdict. A set with no `deferredEdges` key takes EXACTLY the old
+ * path: nothing below runs.
+ *
+ * AND IT CANNOT PASS VACUOUSLY (PR #54 review round, item 4). Pass 1's `if (!(mongoName in doc))
+ * continue;` precedes the deferred branch, so an ABSENT OR RENAMED source field remembered nothing,
+ * pass 2 wrote nothing, and `0/0/0` satisfied "the three must agree" - a silent null with the gate
+ * green, F3 all over again. A column that remembers nothing now has to prove FROM THE SOURCE that
+ * there was nothing to remember (no document holds a value, and the declared field is one the
+ * documents carry), or the loader STOPS.
+ *
+ * PLANT: `--plant-dangling-deferred=Model.column` corrupts the FIRST remembered source value for
+ * that declared column to an ObjectId that names no row, so the pass-2 verification is exercised.
+ * It must redden (exit 1).
+ *
+ * PLANT: `--plant-rename-source=Model.column` renames the MongoDB source field the declared column
+ * reads, which is what the vacuity gate exists for. It must redden (exit 1).
+ */
+const DEFERRED_EDGES = {};
+for (const [key, spec] of Object.entries(SET.deferredEdges ?? {})) {
+  if (key.startsWith("$")) continue;
+  DEFERRED_EDGES[key] = spec;
+}
+const PLANT_DANGLING = flag("plant-dangling-deferred") || null;
+if (PLANT_DANGLING && !(PLANT_DANGLING in DEFERRED_EDGES)) {
+  process.stderr.write(`M2-MIGRATE CANNOT-ANSWER: --plant-dangling-deferred names no declared deferred edge: ${PLANT_DANGLING}\n`);
+  process.exit(2);
+}
+/*
+ * PLANT: `--plant-rename-source=Model.column` RENAMES THE MONGODB SOURCE FIELD that a declared
+ * deferred column reads, in the loaded documents, exactly as a renamed or dropped field in the
+ * source would look to this loader. It exists for the VACUITY GATE in pass 2 (PR #54 review round,
+ * item 4): before that gate this plant loaded CLEAN - `deferredEdges 0/0/0` agreed with itself,
+ * "the three must agree" was satisfied, and the column was silently NULL. It must redden (exit 1).
+ */
+const PLANT_RENAME = flag("plant-rename-source") || null;
+if (PLANT_RENAME && !(PLANT_RENAME in DEFERRED_EDGES)) {
+  process.stderr.write(`M2-MIGRATE CANNOT-ANSWER: --plant-rename-source names no declared deferred edge: ${PLANT_RENAME}\n`);
+  process.exit(2);
+}
+const deferredPending = []; // { model, field, legacyRow, legacyValue } remembered in pass 1, written in pass 2
+let plantArmed = Boolean(PLANT_DANGLING);
 
 /** The MongoDB field this PostgreSQL field reads from: the declared rename, or the same name. */
 const sourceFieldOf = (model, field) => RENAMES[`${model}.${field}`] || field;
@@ -326,6 +376,24 @@ async function main() {
     }
   }
 
+  /*
+   * A DEFERRED declaration is validated before any row moves (ticket 71): the model and target
+   * must be in the set, the column must be an OPTIONAL scalar (pass 1 writes it NULL), and the
+   * column's own resolution (relation or declared opaque) must agree with the declared target -
+   * otherwise pass 2 would translate through the wrong table's id map.
+   */
+  for (const [key, spec] of Object.entries(DEFERRED_EDGES)) {
+    const [m, field] = key.split(".");
+    if (!MODEL_SET.has(m)) throw new Error(`STOP: deferredEdges names ${key} and ${m} is not in the declared set`);
+    const scalar = pgModels.get(m).fields.find((f) => f.name === field);
+    if (!scalar) throw new Error(`STOP: deferredEdges names ${key} and ${m} has no column ${field}`);
+    if (scalar.isRequired) throw new Error(`STOP: deferredEdges names ${key}, which is REQUIRED - a required column cannot be written NULL in pass 1, so it cannot defer`);
+    if (!MODEL_SET.has(spec?.target)) throw new Error(`STOP: deferredEdges ${key} declares target ${spec?.target}, which is not in the declared set`);
+    const resolvedTarget = relationForeignKeys(m).get(field) ?? OPAQUE[key];
+    if (resolvedTarget !== spec.target)
+      throw new Error(`STOP: deferredEdges ${key} declares target ${spec.target} but the column resolves through ${resolvedTarget ?? "nothing"}`);
+  }
+
   // ---- 1. the MongoDB side: an exact document copy of the source, `_id`s preserved ------------
   // This is the LEFT side of the comparison: the live old system's own documents, read by the
   // application's own handlers through the MongoDB client. It is a copy rather than the source
@@ -341,6 +409,17 @@ async function main() {
     if (model in DERIVED) continue;
     const coll = mongoCollectionOf(model);
     const docs = await sdb.collection(coll).find({}).sort({ _id: 1 }).toArray();
+    if (PLANT_RENAME && PLANT_RENAME.split(".")[0] === model) {
+      const was = sourceFieldOf(model, PLANT_RENAME.split(".")[1]);
+      let moved = 0;
+      for (const d of docs) {
+        if (!(was in d)) continue;
+        d[`${was}PlantedRename`] = d[was];
+        delete d[was];
+        moved += 1;
+      }
+      process.stdout.write(`# PLANT: the source field ${model}.${was} renamed to ${was}PlantedRename in ${moved} of ${docs.length} loaded document(s) before pass 1 reads them\n`);
+    }
     sourceDocs.set(model, docs);
     for (const d of docs) { const h = hex(d._id); if (h && !embeddedOwner.has(h)) embeddedOwner.set(h, model); } // ticket 66
     report.sourceCounts[model] = docs.length;
@@ -413,6 +492,24 @@ async function main() {
           const opaqueKey = `${model}.${f.name}`;
           if (opaqueKey in OPAQUE && OPAQUE[opaqueKey] === null) {
             if (value !== null && value !== undefined) bump(nulled, opaqueKey, model, f.name, "(declared outside the set)");
+            data[f.name] = null;
+            continue;
+          }
+          /*
+           * A DEFERRED EDGE (ticket 71): pass 1 writes NULL and remembers the source value; pass 2,
+           * after every model has loaded, writes the resolved id and verifies it landed. Counted in
+           * the report under `deferredEdges`, never under `nulledForeignKeys` - it is not lost.
+           */
+          if (opaqueKey in DEFERRED_EDGES) {
+            let legacyTarget = hex(value);
+            if (legacyTarget) {
+              if (plantArmed && PLANT_DANGLING === opaqueKey) {
+                plantArmed = false;
+                process.stdout.write(`# PLANT: ${opaqueKey} of ${model} ${legacy} remembered as ffffffffffffffffffffffff (names no row) instead of ${legacyTarget}\n`);
+                legacyTarget = "ffffffffffffffffffffffff";
+              }
+              deferredPending.push({ model, field: f.name, legacyRow: legacy, legacyValue: legacyTarget });
+            }
             data[f.name] = null;
             continue;
           }
@@ -525,6 +622,88 @@ async function main() {
       }
       report.postgresSide.counts[model] = await pg[lower(model)].count();
       report.derivedTables[model] = { from: spec.from, rows: rows.length, landed: report.postgresSide.counts[model] };
+    }
+
+    // ---- 4. PASS 2 (ticket 71): the declared deferred edges, now that every model has loaded --
+    if (Object.keys(DEFERRED_EDGES).length) {
+      const byColumn = new Map();
+      for (const key of Object.keys(DEFERRED_EDGES)) byColumn.set(key, { column: key, target: DEFERRED_EDGES[key].target, rowsHoldingValue: 0, written: 0, verified: 0 });
+      const dangling = [];
+      for (const p of deferredPending) {
+        const key = `${p.model}.${p.field}`;
+        const c = byColumn.get(key);
+        c.rowsHoldingValue += 1;
+        const resolved = idMap.get(DEFERRED_EDGES[key].target)?.get(p.legacyValue);
+        if (!resolved) {
+          dangling.push(`${key}: ${p.model} ${p.legacyRow} holds ${p.legacyValue}, which resolves to no loaded ${DEFERRED_EDGES[key].target}`);
+          continue;
+        }
+        /*
+         * An `@updatedAt` column is AUTO-BUMPED by the client on every update, which would move
+         * the row's checksum on every run and break the idempotency claim (load 2 byte-identical
+         * to load 1) - the harness's own cmp caught exactly that on this lane's first boot. So
+         * pass 2 PINS every isUpdatedAt field to the value pass 1 landed (carried from the source).
+         */
+        const auto = pgModels.get(p.model).fields.filter((f) => f.isUpdatedAt).map((f) => f.name);
+        const pinned = {};
+        if (auto.length) {
+          const cur = await pg[lower(p.model)].findUnique({ where: { legacyId: p.legacyRow }, select: Object.fromEntries(auto.map((n) => [n, true])) });
+          for (const n of auto) pinned[n] = cur[n];
+        }
+        await pg[lower(p.model)].update({ where: { legacyId: p.legacyRow }, data: { [p.field]: resolved, ...pinned } });
+        c.written += 1;
+        // VERIFY: the row reads back the resolved id, from the database rather than this script's memory.
+        const back = await pg[lower(p.model)].findUnique({ where: { legacyId: p.legacyRow }, select: { [p.field]: true } });
+        if (back?.[p.field] !== resolved)
+          throw new Error(`STOP: deferred ${key} of ${p.model} ${p.legacyRow} was written ${resolved} and reads back ${back?.[p.field]}`);
+        c.verified += 1;
+      }
+      if (dangling.length)
+        throw new Error(`STOP: ${dangling.length} deferred value(s) did not resolve in pass 2 - a dangling deferred edge is a verdict, not a null:\n  ${dangling.join("\n  ")}`);
+      /*
+       * A DECLARED DEFERRED COLUMN THAT REMEMBERED NOTHING IS NOT A PASS (PR #54 review round,
+       * item 4), and this is F3 wearing the mechanism built to end it. Pass 1 skips any field the
+       * source document does not carry - `if (!(mongoName in doc)) continue;` - and that skip
+       * PRECEDES the deferred branch. So an ABSENT OR RENAMED source field remembers no rows, pass
+       * 2 writes nothing, and `rowsHoldingValue 0 / written 0 / verified 0` SATISFIES "the three
+       * must agree" below: a silent null with the gate green, which is exactly the failure the
+       * declaration exists to stop.
+       *
+       * So a column that remembered nothing has to prove, FROM THE SOURCE, that there was nothing
+       * to remember: not one source document may hold a value in the declared field, AND the field
+       * has to be one the source documents actually carry. A field no document carries is absent or
+       * renamed, and the loader stops rather than reporting a tidy 0/0/0.
+       */
+      for (const [key, c] of byColumn) {
+        if (c.rowsHoldingValue > 0) continue;
+        const [m, field] = key.split(".");
+        const mongoName = sourceFieldOf(m, field);
+        const docs = sourceDocs.get(m) ?? [];
+        const holding = docs.filter((d) => hex(d[mongoName]) != null).length;
+        const carrying = docs.filter((d) => mongoName in d).length;
+        c.sourceDocuments = docs.length;
+        c.sourceDocumentsCarryingTheField = carrying;
+        c.sourceValuesHeld = holding;
+        if (holding > 0)
+          throw new Error(
+            `STOP: deferred ${key} remembered 0 row(s) while the MongoDB source holds ${holding} non-null value(s) in ` +
+              `${m}.${mongoName} - the loader wrote NULL and lost them. A deferred edge that remembers nothing is a silent null, not a pass.`,
+          );
+        if (!carrying)
+          throw new Error(
+            `STOP: deferred ${key} remembered 0 row(s) and NOT ONE of the ${docs.length} source ${m} document(s) carries the field ` +
+              `${mongoName} - absent or renamed. A deferred edge that remembers nothing is a silent null, not a pass: fix the source ` +
+              `field name (fieldRenames) or remove the deferredEdges entry.`,
+          );
+        process.stdout.write(
+          `# deferred ${key}: 0 row(s) remembered, and the source genuinely holds none - ${carrying} of ${docs.length} ${m} document(s) carry ${mongoName}, none with a value\n`,
+        );
+      }
+      report.deferredEdges = [...byColumn.values()].sort((a, b) => a.column.localeCompare(b.column));
+      for (const c of report.deferredEdges) {
+        if (c.rowsHoldingValue !== c.written || c.written !== c.verified)
+          throw new Error(`STOP: deferred ${c.column}: ${c.rowsHoldingValue} value(s) remembered, ${c.written} written, ${c.verified} verified - the three must agree`);
+      }
     }
   } finally {
     await pg.$disconnect();

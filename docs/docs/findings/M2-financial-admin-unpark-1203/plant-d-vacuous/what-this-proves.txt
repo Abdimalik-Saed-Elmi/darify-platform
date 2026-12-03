@@ -1,0 +1,51 @@
+PR #54 review round, item 4 - THE DEFERRED MECHANISM CANNOT PASS VACUOUSLY, and the read-back check
+is now a step of the driver rather than something a worker remembered to run.
+
+THE DEFECT the review found. Pass 1 of the lane loader skips any field the source document does not
+carry (`if (!(mongoName in doc)) continue;`) and THAT SKIP PRECEDES THE DEFERRED BRANCH. So an absent
+or renamed source field remembered nothing, pass 2 wrote nothing, and the report's
+`deferredEdges 0/0/0` SATISFIED the loader's own "the three must agree" check: a silent null with the
+gate green - which is F3 all over again, wearing the mechanism built to end it.
+
+THE FIX. A declared deferred column that remembered 0 rows must now prove FROM THE MONGO SOURCE that
+there was nothing to remember: no source document may hold a value in the declared field, AND the
+field must be one the source documents actually carry. Either failure is a STOP (exit 1).
+
+ONE SETUP, THREE VERDICTS (all from nothing; lane mongod 27391, replset fap66, dbpath under
+C:/dev/fa-dbs, PostgreSQL fa_unpark_financial_admin_pg, fixture sukaan_b23_test on 27017 read-only):
+
+  setup.log                  mongod replset dropdbs source pgdb ddl      SETUP-EXIT-CODE      0
+  plant-d-vacuous-fail.txt   the plant: the source field renamed         PLANT-D-EXIT-CODE    1
+  clean-lane.log             the revert: pgdb ddl lane readback moneytables  CLEAN-LANE-EXIT-CODE 0
+
+1. THE PLANT (plant-d-command.txt holds the exact command and its exit code).
+   `--plant-rename-source=Company.currentMembershipId` renames that MongoDB source field in the
+   loaded documents - exactly how a renamed or dropped source field looks to this loader:
+
+     # PLANT: the source field Company.currentMembershipId renamed to currentMembershipIdPlantedRename
+             in 1 of 1 loaded document(s) before pass 1 reads them
+     M2-MIGRATE FAILED: Error: STOP: deferred Company.currentMembershipId remembered 0 row(s) and NOT
+             ONE of the 1 source Company document(s) carries the field currentMembershipId - absent or
+             renamed. A deferred edge that remembers nothing is a silent null, not a pass.
+
+   exit 1. Before this fix the same plant loaded CLEAN.
+
+2. THE REVERT - no plant flag, the driver's own steps, from a PostgreSQL database dropped and rebuilt
+   from empty (pgdb ddl):
+     money gate exit 0; load order exit 0 (1 deferred edge admitted by name);
+     load 1 and load 2 byte-identical on every row count and in-PostgreSQL checksum;
+     legacy_id coverage equals the source document count for all 52 tables;
+     deferredEdges: Company.currentMembershipId -> CompanyMembership, 1 / 1 / 1 (08-load2.json);
+     money tables PASS - 50 models, 10,659 numeric values, 1 different, 0 undeclared.
+   measure-run2.txt is BYTE-IDENTICAL to pass-a/pass-b/pass-d/pass-e's (md5 286c8c1d...): a fifth
+   from-nothing build with the same PostgreSQL content.
+
+3. THE READ-BACK STEP, run by the DRIVER (08b-readback-command.txt, 08b-readback-deferred.json):
+   `readback` is now one of retake-port66-lane.sh's steps and one of run-fa-unpark.sh's boot steps,
+   so every future retake runs it. It reads the LANE'S OWN source copy - the database the loader
+   actually read - and the landed row: 1 source value, 1 non-null PostgreSQL row, 1 matched, 0
+   mismatches, exit 0. A lane that declares deferredEdges and has no read-back script now CANNOT
+   ANSWER (exit 2) instead of skipping silently; a lane with neither says so in one line.
+
+Resources given back: STOP-EXIT-CODE 0, the dbpath removed, fa_unpark_financial_admin_pg dropped
+(teardown.log, DROP-PG-EXIT-CODE 0).

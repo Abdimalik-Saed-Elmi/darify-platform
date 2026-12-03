@@ -1,0 +1,5 @@
+# PLANT: the deferred declaration of Company.currentMembershipId dropped before checking
+# 52 models, 149 resolved edges checked (declared relations + declared opaque ids)
+# 1 OUT-OF-ORDER EDGE(S):
+#   Company.currentMembershipId -> CompanyMembership (relation, optional): CompanyMembership is at position 9 and Company is at 1
+PROVE-LOAD-ORDER-FAIL: 1 edge(s) point forward in the declared order

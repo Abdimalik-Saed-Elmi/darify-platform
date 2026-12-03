@@ -1,0 +1,2 @@
+mongo side on 4871: {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_p66_financial_admin_mongo","endpoint":"127.0.0.1:27391","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+postgres side on 4872: {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"fa_unpark_financial_admin_pg","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}

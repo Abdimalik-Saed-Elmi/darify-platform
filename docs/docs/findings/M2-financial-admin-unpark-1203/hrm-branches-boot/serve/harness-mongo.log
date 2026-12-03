@@ -1,0 +1,10 @@
+[12:00:00] ⚠ ⚠️  JWT_SECRET_KEY appears to be weak. Consider using a stronger secret.
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+(node:6072) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[harness:mongodb] live database identity: provider=mongodb database=m2_p66_hrm_branches_mongo 127.0.0.1:27392 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-hrm-branches
+[harness:mongodb] route table: 73 registrations, 30 of them GET
+[harness:mongodb] LISTENING on http://127.0.0.1:4873
+[harness:mongodb] GET /__harness/identity -> 200 | served from: provider=mongodb database=m2_p66_hrm_branches_mongo 127.0.0.1:27392 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] GET /__harness/identity -> 200 | served from: provider=mongodb database=m2_p66_hrm_branches_mongo 127.0.0.1:27392 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`

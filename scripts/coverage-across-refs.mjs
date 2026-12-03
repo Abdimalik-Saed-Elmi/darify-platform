@@ -40,10 +40,29 @@ export const requestStatusesAgree = (status) =>
 export const countsAsOwnerRuled = (route, { inPass, isServing, isRuled }) =>
   isRuled && inPass && !isServing;
 
-// A held route (scripts/held-routes.json) carries a DECLARED deterministic sort-semantics
-// difference (enum order / NULL placement / collation - tickets 57/63/64): declared breakage
-// of "preserve Mongo's behaviour", excluded from COVERED until the fix ticket's re-run
-// deletes the classes. Tie classes (ticket 58) are never held.
+// A held route (scripts/held-routes.json) carries a DECLARED SORT-SEMANTICS difference (enum order
+// / NULL placement / collation / a paged read with no total order - tickets 57/63/64/72): declared
+// breakage of "preserve Mongo's behaviour", excluded from COVERED until the fix ticket's re-run
+// deletes the classes.
+//
+// WHICH TIES ARE HELD AND WHICH ARE NOT - the distinction, made explicit after PR #54's review
+// round, because "tie classes are never held" read as if no tie-related class could ever be held
+// and that is not the rule:
+//
+//   NEVER HELD - a TICKET-58 SET-COMPARABLE TIE. Neither engine defines an order over the tied
+//   rows, BOTH ARE EQUALLY CORRECT, and the comparator's `tiesBy` compares the tied rows AS A SET,
+//   so the response's CONTENT is identical and only the order of the same rows differs. Nothing is
+//   broken, so nothing is held: these routes count toward COVERED normally.
+//
+//   HELD - NON-DETERMINISTIC ORDERING THAT CHANGES A PAGED RESPONSE'S CONTENT (ticket 72's class).
+//   An unstable sort key under skip/take cuts the page boundary inside a tie, so the two engines
+//   put DIFFERENT ROWS IN THE SAME SLOT: the response holds different records, and every field of
+//   those records then differs - on /api/v1/admin/financial/invoices, including money. That is
+//   declared sort-semantics breakage exactly as 57/63/64 are, and it IS held pending its fix
+//   ticket (72: a deterministic second key after invoiceDate), whose re-run deletes the classes.
+//
+// The test is the RESPONSE, not the word "tie": same rows in another order is not held; different
+// rows in the same slot is.
 export const countsAsCovered = (route, { isServing, isRuledCounted, isHeld }) =>
   (isServing || isRuledCounted) && !isHeld;
 
@@ -177,7 +196,8 @@ try {
 const ruledCounted = [...ruled].filter((r) =>
   countsAsOwnerRuled(r, { inPass: passOnly.has(r), isServing: serving.has(r), isRuled: true }));
 
-// Held routes: declared deterministic sort-semantics breakage (tickets 57/63/64).
+// Held routes: declared sort-semantics breakage (tickets 57/63/64/72 - see countsAsCovered above
+// for which ties are held and which are not).
 let held = new Set();
 try {
   const { readFileSync } = await import("node:fs");
@@ -194,7 +214,7 @@ console.log("DISTINCT routes in a committed PASS report:   ", passOnly.size, " (
 console.log("DISTINCT routes ANSWERING IDENTICALLY:        ", serving.size, " (statuses agree, and no 5xx, in some PASS report)");
 console.log("  agreed only on a 5xx (excluded):            ", identical.size - serving.size, " (faithfully broken - each needs an owner ruling, like PR #16)");
 console.log("owner-ruled differences counted:              ", ruledCounted.length, " of", ruled.size, "ruled (scripts/owner-ruled-differences.json; counts only with a committed PASS report)");
-console.log("held on fix tickets (excluded):               ", heldOut.length, " of", held.size, "listed (scripts/held-routes.json; declared enum/NULL/collation semantics - tickets 57/63/64)");
+console.log("held on fix tickets (excluded):               ", heldOut.length, " of", held.size, "listed (scripts/held-routes.json; declared sort semantics - enum/NULL/collation/no-total-order-under-paging, tickets 57/63/64/72)");
 console.log("COVERED (identical + owner-ruled - held):     ", coveredRoutes.length, " <- the coverage number");
 console.log("counted by report-level PASS but never status-clean:", passOnly.size - identical.size);
 console.log("sum of per-lane PASS counts (double-counted): ", rows.reduce((a, r) => a + r.pass, 0));

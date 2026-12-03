@@ -1,0 +1,22 @@
+lane financial-admin, mode boot, at e2340c51, 2026-12-02T23:17:28Z
+bash apps/api/scripts/m2/retake-financial-admin.sh <outdir> mongod replset dropdbs source pgdb ddl lane serve stop   (dbpath C:/dev/fa-dbs/fa-unpark-financial-admin-mongo, mongod 27391, harness 4871/4872, pg fa_unpark_financial_admin_pg)
+
+mongod listening on 27391, dbpath C:/dev/fa-dbs/fa-unpark-financial-admin-mongo
+mongod is PRIMARY of fap66
+lane databases: dropped and confirmed absent: m2_p66_financial_admin_src, m2_p66_financial_admin_mongo 
+source copied: 50 collection(s) landed
+fa_unpark_financial_admin_pg dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carried by this lane has a verdict (exit 0)
+load order: every resolved edge points at an earlier model (exit 0)
+load 1 applied and measured
+load 2 applied and measured
+RETAKE-FINANCIAL-ADMIN-FAIL: load 2 did not reproduce load 1; see /c/dev/fa-unpark-wt/docs/docs/findings/M2-financial-admin-unpark-1203/boot/byte-identical-cmp.txt
+BOOT-EXIT-CODE 1
+driver exited before stop; running its stop step
+stop-harness-port: 4871 was already free
+stop-harness-port: 4872 was already free
+the lane mongod on 27391 is stopped
+
+RETAKE-FINANCIAL-ADMIN-PASS: stop
+dbpath C:/dev/fa-dbs/fa-unpark-financial-admin-mongo removed

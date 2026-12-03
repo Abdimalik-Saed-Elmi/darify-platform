@@ -1,0 +1,33 @@
+PR #54 review round, item 2 - THE EDITED DECLARATION, JUDGED BY THE GATE'S OWN JUDGE ALONE.
+Why the judge and not a retake: the fold changes a class's REASON and CAUSE only. Membership and
+content are untouched (membersSha fac27e7c6965... and members 9 are unchanged), and the measured
+differences are already committed and byte-identical across three from-nothing builds
+(runs/compare-pass-c-vs-pass-d.txt, runs/compare-pass-d-vs-pass-e.txt). So the question is whether
+the edited declaration still judges THOSE differences clean, and judgeExpectedDifferences - the
+pure function run.ts decides with, imported, not reimplemented - is what answers it.
+
+1. the edited declaration against the pass-e PASS report (719 differences):
+
+cd apps/api && npx ts-node -r tsconfig-paths/register --transpile-only scripts/m2/rejudge-committed-report.ts --report=../../docs/docs/findings/M2-financial-admin-unpark-1203/runs/pass-e/comparator-report-run1.json --expected=scripts/m2/expected-differences-financial-admin.json > rejudge-pass-e-run1.txt
+exit 0        (REJUDGE verdict: CLEAN - undeclared 0, stale 0, changed 0, unhashed 0, classes moved 0, classes stale 0)
+
+2. the same against the pass-d PASS report:
+
+cd apps/api && npx ts-node -r tsconfig-paths/register --transpile-only scripts/m2/rejudge-committed-report.ts --report=../../docs/docs/findings/M2-financial-admin-unpark-1203/runs/pass-d/comparator-report-run1.json --expected=scripts/m2/expected-differences-financial-admin.json > rejudge-pass-d-run1.txt
+exit 0        (REJUDGE verdict: CLEAN)
+
+3. THE PLANT - a judge that only ever says CLEAN proves nothing, so it is proved BOTH WAYS. The
+   folded class's membersSha is replaced with 64 zeroes in a scratch copy of the declaration and
+   nothing else is changed; the same report is re-judged against it:
+
+cd apps/api && node -e "<copy the declaration, set classes['GET /api/v1/admin/financial/invoices /data/[]/utilityCharges/(order)'].membersSha to 64 zeroes>" <scratch>/planted-declaration.json
+cd apps/api && npx ts-node -r tsconfig-paths/register --transpile-only scripts/m2/rejudge-committed-report.ts --report=../../docs/docs/findings/M2-financial-admin-unpark-1203/runs/pass-e/comparator-report-run1.json --expected=<scratch>/planted-declaration.json > rejudge-plant-tampered-sha-fail.txt
+exit 1        (CLASS MOVED ... recorded 0000000000000000..., found fac27e7c69655045... - classes moved 1, REJUDGE verdict: NOT CLEAN)
+
+WHAT THIS DOES NOT PROVE, so nobody reads more into it: it re-judges measurements ALREADY TAKEN.
+It is not a run, it touches no database, and it cannot find a difference the committed report does
+not hold. The lane's own from-nothing verdicts are pass-d and pass-e, RETAKE-EXIT-CODE 0 both.
+
+needsReviewer: the re-judger prints it (40 of 40 classes unsigned) because the comparator's report
+does NOT - judgement.classesDeclared carries {members, reason} and drops needsReviewer and cause.
+See the README's "What the report does not surface".
