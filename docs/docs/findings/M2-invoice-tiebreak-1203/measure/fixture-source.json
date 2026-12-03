@@ -1,0 +1,1020 @@
+{
+  "ticket": 72,
+  "probe": "mongodb's within-invoiceDate-tie order for listInvoices",
+  "mongoUrl": "mongodb://127.0.0.1:27017",
+  "db": "sukaan_b23_test",
+  "readsPerCompany": 12,
+  "layoutControl": false,
+  "companiesMeasured": 1,
+  "stableAcrossReads": true,
+  "reproducibleByADeterministicKey": false,
+  "summary": {
+    "idAsc": {
+      "reproducesEveryCompany": false,
+      "isATotalOrderEverywhere": true,
+      "reproduced": 0,
+      "of": 1
+    },
+    "idDesc": {
+      "reproducesEveryCompany": false,
+      "isATotalOrderEverywhere": true,
+      "reproduced": 0,
+      "of": 1
+    },
+    "createdAtAsc": {
+      "reproducesEveryCompany": false,
+      "isATotalOrderEverywhere": true,
+      "reproduced": 0,
+      "of": 1
+    },
+    "createdAtDesc": {
+      "reproducesEveryCompany": false,
+      "isATotalOrderEverywhere": true,
+      "reproduced": 0,
+      "of": 1
+    },
+    "invoiceNumberAsc": {
+      "reproducesEveryCompany": false,
+      "isATotalOrderEverywhere": true,
+      "reproduced": 0,
+      "of": 1
+    },
+    "invoiceNumberDesc": {
+      "reproducesEveryCompany": false,
+      "isATotalOrderEverywhere": true,
+      "reproduced": 0,
+      "of": 1
+    },
+    "natural": {
+      "reproducesEveryCompany": false,
+      "isATotalOrderEverywhere": true,
+      "reproduced": 0,
+      "of": 1
+    }
+  },
+  "verdict": "FAIL",
+  "layoutControlResults": "not run (pass --layout-control)",
+  "companies": [
+    {
+      "companyId": "6afd5935cb73743928a01de2",
+      "rows": 93,
+      "plan": "Invoice_companyId_idx",
+      "invoiceDateGroups": 4,
+      "tieGroups": 3,
+      "rowsInTieGroups": 92,
+      "largestTieGroup": 32,
+      "pageBoundariesInsideATieGroup": {
+        "after row 50": true,
+        "after row 5": true,
+        "after row 10": true
+      },
+      "stableAcrossReads": true,
+      "distinctOrders": 1,
+      "findAgreesWithAggregate": true,
+      "paged": {
+        "default_50": {
+          "ids": [
+            "6b0325de616ad62493fb7888",
+            "6afd5970cb73743928a027fb",
+            "6afd5970cb73743928a02805",
+            "6afd596dcb73743928a027c3",
+            "6afd5971cb73743928a02823",
+            "6afd5972cb73743928a02841",
+            "6afd596ecb73743928a027e1",
+            "6afd5972cb73743928a0284b",
+            "6afd5975cb73743928a028a1",
+            "6afd5975cb73743928a028ab",
+            "6afd5974cb73743928a0288d",
+            "6afd5971cb73743928a0282d",
+            "6afd5976cb73743928a028c9",
+            "6afd5970cb73743928a0280f",
+            "6afd5973cb73743928a02865",
+            "6afd596fcb73743928a027eb",
+            "6afd5976cb73743928a028bf",
+            "6afd596dcb73743928a027cd",
+            "6afd596fcb73743928a027f3",
+            "6afd5975cb73743928a028b5",
+            "6afd5976cb73743928a028d3",
+            "6afd5974cb73743928a02897",
+            "6afd5976cb73743928a028dd",
+            "6afd5973cb73743928a0286f",
+            "6afd5973cb73743928a02879",
+            "6afd596ecb73743928a027d7",
+            "6afd5972cb73743928a02855",
+            "6afd5970cb73743928a02819",
+            "6afd5971cb73743928a02837",
+            "6afd5977cb73743928a028e7",
+            "6afd5974cb73743928a02883",
+            "6afd5972cb73743928a0285d",
+            "6afd596ccb73743928a027b9",
+            "6afd594dcb73743928a023d3",
+            "6afd594dcb73743928a023dd",
+            "6afd594dcb73743928a023e7",
+            "6afd594ecb73743928a023ef",
+            "6afd594ecb73743928a023f7",
+            "6afd594ecb73743928a02401",
+            "6afd594ecb73743928a0240b",
+            "6afd594fcb73743928a02415",
+            "6afd594fcb73743928a0241f",
+            "6afd594fcb73743928a02429",
+            "6afd5950cb73743928a02433",
+            "6afd5950cb73743928a0243d",
+            "6afd5950cb73743928a02447",
+            "6afd5950cb73743928a02451",
+            "6afd5951cb73743928a02459",
+            "6afd5951cb73743928a02461",
+            "6afd5951cb73743928a0246b"
+          ],
+          "repeatAgrees": true,
+          "agreesWithFullSortSlice": false
+        },
+        "page2_50": {
+          "ids": [
+            "6afd5952cb73743928a02489",
+            "6afd5953cb73743928a02493",
+            "6afd5953cb73743928a0249d",
+            "6afd5953cb73743928a024a7",
+            "6afd5954cb73743928a024b1",
+            "6afd5954cb73743928a024bb",
+            "6afd5954cb73743928a024c5",
+            "6afd5955cb73743928a024ca",
+            "6afd5955cb73743928a024cf",
+            "6afd5955cb73743928a024d4",
+            "6afd594ccb73743928a023b5",
+            "6afd594ccb73743928a023bf",
+            "6afd594dcb73743928a023c9",
+            "6afd594dcb73743928a023d3",
+            "6afd594dcb73743928a023dd",
+            "6afd593ecb73743928a0218a",
+            "6afd593ecb73743928a02185",
+            "6afd593ecb73743928a02180",
+            "6afd593ecb73743928a0217b",
+            "6afd593ecb73743928a02176",
+            "6afd593ecb73743928a02171",
+            "6afd593ecb73743928a0216c",
+            "6afd593ecb73743928a02167",
+            "6afd593ecb73743928a02162",
+            "6afd593ecb73743928a0215d",
+            "6afd593ecb73743928a02158",
+            "6afd593dcb73743928a0214e",
+            "6afd593dcb73743928a02149",
+            "6afd593dcb73743928a02144",
+            "6afd593dcb73743928a0213f",
+            "6afd593dcb73743928a0213a",
+            "6afd593dcb73743928a02153",
+            "6afd593dcb73743928a02135",
+            "6afd593dcb73743928a02130",
+            "6afd593dcb73743928a0212b",
+            "6afd593dcb73743928a02126",
+            "6afd593dcb73743928a02121",
+            "6afd593ccb73743928a0211c",
+            "6afd593fcb73743928a021a3",
+            "6afd593fcb73743928a0219e",
+            "6afd593fcb73743928a02199",
+            "6afd593ecb73743928a02194",
+            "6afd593ecb73743928a0218f"
+          ],
+          "repeatAgrees": true,
+          "agreesWithFullSortSlice": true
+        },
+        "page1_5": {
+          "ids": [
+            "6b0325de616ad62493fb7888",
+            "6afd596dcb73743928a027cd",
+            "6afd596dcb73743928a027c3",
+            "6afd596ecb73743928a027e1",
+            "6afd596ecb73743928a027d7"
+          ],
+          "repeatAgrees": true,
+          "agreesWithFullSortSlice": false
+        },
+        "page2_5": {
+          "ids": [
+            "6afd596fcb73743928a027f3",
+            "6afd596dcb73743928a027c3",
+            "6afd5970cb73743928a0280f",
+            "6afd5970cb73743928a02805",
+            "6afd596dcb73743928a027cd"
+          ],
+          "repeatAgrees": true,
+          "agreesWithFullSortSlice": false
+        }
+      },
+      "naturalEqualsObserved": false,
+      "candidates": {
+        "idAsc": {
+          "reproduces": false,
+          "tiesOnKey": false,
+          "firstDivergesAt": 1
+        },
+        "idDesc": {
+          "reproduces": false,
+          "tiesOnKey": false,
+          "firstDivergesAt": 1
+        },
+        "createdAtAsc": {
+          "reproduces": false,
+          "tiesOnKey": false,
+          "firstDivergesAt": 1
+        },
+        "createdAtDesc": {
+          "reproduces": false,
+          "tiesOnKey": false,
+          "firstDivergesAt": 1
+        },
+        "invoiceNumberAsc": {
+          "reproduces": false,
+          "tiesOnKey": false,
+          "firstDivergesAt": 1
+        },
+        "invoiceNumberDesc": {
+          "reproduces": false,
+          "tiesOnKey": false,
+          "firstDivergesAt": 1
+        },
+        "natural": {
+          "reproduces": false,
+          "tiesOnKey": false,
+          "firstDivergesAt": 1
+        }
+      },
+      "observed": [
+        "6b0325de616ad62493fb7888",
+        "6afd5975cb73743928a028b5",
+        "6afd5975cb73743928a028ab",
+        "6afd5975cb73743928a028a1",
+        "6afd5974cb73743928a02897",
+        "6afd5974cb73743928a0288d",
+        "6afd5973cb73743928a02879",
+        "6afd5973cb73743928a0286f",
+        "6afd5973cb73743928a02865",
+        "6afd5972cb73743928a0285d",
+        "6afd5972cb73743928a02855",
+        "6afd5970cb73743928a02819",
+        "6afd5972cb73743928a0284b",
+        "6afd5972cb73743928a02841",
+        "6afd5971cb73743928a02837",
+        "6afd5971cb73743928a0282d",
+        "6afd5971cb73743928a02823",
+        "6afd5976cb73743928a028bf",
+        "6afd5970cb73743928a0280f",
+        "6afd5970cb73743928a02805",
+        "6afd5970cb73743928a027fb",
+        "6afd596fcb73743928a027f3",
+        "6afd596fcb73743928a027eb",
+        "6afd596ecb73743928a027e1",
+        "6afd596ecb73743928a027d7",
+        "6afd596dcb73743928a027cd",
+        "6afd596dcb73743928a027c3",
+        "6afd596ccb73743928a027b9",
+        "6afd5976cb73743928a028c9",
+        "6afd5976cb73743928a028d3",
+        "6afd5976cb73743928a028dd",
+        "6afd5977cb73743928a028e7",
+        "6afd5974cb73743928a02883",
+        "6afd594dcb73743928a023e7",
+        "6afd594ecb73743928a023ef",
+        "6afd594ecb73743928a023f7",
+        "6afd594ecb73743928a02401",
+        "6afd594ecb73743928a0240b",
+        "6afd594fcb73743928a02415",
+        "6afd594fcb73743928a0241f",
+        "6afd594fcb73743928a02429",
+        "6afd5950cb73743928a02433",
+        "6afd5950cb73743928a0243d",
+        "6afd5950cb73743928a02447",
+        "6afd5950cb73743928a02451",
+        "6afd5951cb73743928a02459",
+        "6afd5951cb73743928a02461",
+        "6afd5951cb73743928a0246b",
+        "6afd5952cb73743928a02475",
+        "6afd5952cb73743928a0247f",
+        "6afd5952cb73743928a02489",
+        "6afd5953cb73743928a02493",
+        "6afd5953cb73743928a0249d",
+        "6afd5953cb73743928a024a7",
+        "6afd5954cb73743928a024b1",
+        "6afd5954cb73743928a024bb",
+        "6afd5954cb73743928a024c5",
+        "6afd5955cb73743928a024ca",
+        "6afd5955cb73743928a024cf",
+        "6afd5955cb73743928a024d4",
+        "6afd594ccb73743928a023b5",
+        "6afd594ccb73743928a023bf",
+        "6afd594dcb73743928a023c9",
+        "6afd594dcb73743928a023d3",
+        "6afd594dcb73743928a023dd",
+        "6afd593ecb73743928a0218a",
+        "6afd593ecb73743928a02185",
+        "6afd593ecb73743928a02180",
+        "6afd593ecb73743928a0217b",
+        "6afd593ecb73743928a02176",
+        "6afd593ecb73743928a02171",
+        "6afd593ecb73743928a0216c",
+        "6afd593ecb73743928a02167",
+        "6afd593ecb73743928a02162",
+        "6afd593ecb73743928a0215d",
+        "6afd593ecb73743928a02158",
+        "6afd593dcb73743928a0214e",
+        "6afd593dcb73743928a02149",
+        "6afd593dcb73743928a02144",
+        "6afd593dcb73743928a0213f",
+        "6afd593dcb73743928a0213a",
+        "6afd593dcb73743928a02153",
+        "6afd593dcb73743928a02135",
+        "6afd593dcb73743928a02130",
+        "6afd593dcb73743928a0212b",
+        "6afd593dcb73743928a02126",
+        "6afd593dcb73743928a02121",
+        "6afd593ccb73743928a0211c",
+        "6afd593fcb73743928a021a3",
+        "6afd593fcb73743928a0219e",
+        "6afd593fcb73743928a02199",
+        "6afd593ecb73743928a02194",
+        "6afd593ecb73743928a0218f"
+      ],
+      "tieGroupDetail": [
+        {
+          "invoiceDate": "2026-08-01T09:00:00.000Z",
+          "n": 28,
+          "observedWithinTie": [
+            "6afd593ecb73743928a0218a",
+            "6afd593ecb73743928a02185",
+            "6afd593ecb73743928a02180",
+            "6afd593ecb73743928a0217b",
+            "6afd593ecb73743928a02176",
+            "6afd593ecb73743928a02171",
+            "6afd593ecb73743928a0216c",
+            "6afd593ecb73743928a02167",
+            "6afd593ecb73743928a02162",
+            "6afd593ecb73743928a0215d",
+            "6afd593ecb73743928a02158",
+            "6afd593dcb73743928a0214e",
+            "6afd593dcb73743928a02149",
+            "6afd593dcb73743928a02144",
+            "6afd593dcb73743928a0213f",
+            "6afd593dcb73743928a0213a",
+            "6afd593dcb73743928a02153",
+            "6afd593dcb73743928a02135",
+            "6afd593dcb73743928a02130",
+            "6afd593dcb73743928a0212b",
+            "6afd593dcb73743928a02126",
+            "6afd593dcb73743928a02121",
+            "6afd593ccb73743928a0211c",
+            "6afd593fcb73743928a021a3",
+            "6afd593fcb73743928a0219e",
+            "6afd593fcb73743928a02199",
+            "6afd593ecb73743928a02194",
+            "6afd593ecb73743928a0218f"
+          ],
+          "idAscWithinTie": [
+            "6afd593ccb73743928a0211c",
+            "6afd593dcb73743928a02121",
+            "6afd593dcb73743928a02126",
+            "6afd593dcb73743928a0212b",
+            "6afd593dcb73743928a02130",
+            "6afd593dcb73743928a02135",
+            "6afd593dcb73743928a0213a",
+            "6afd593dcb73743928a0213f",
+            "6afd593dcb73743928a02144",
+            "6afd593dcb73743928a02149",
+            "6afd593dcb73743928a0214e",
+            "6afd593dcb73743928a02153",
+            "6afd593ecb73743928a02158",
+            "6afd593ecb73743928a0215d",
+            "6afd593ecb73743928a02162",
+            "6afd593ecb73743928a02167",
+            "6afd593ecb73743928a0216c",
+            "6afd593ecb73743928a02171",
+            "6afd593ecb73743928a02176",
+            "6afd593ecb73743928a0217b",
+            "6afd593ecb73743928a02180",
+            "6afd593ecb73743928a02185",
+            "6afd593ecb73743928a0218a",
+            "6afd593ecb73743928a0218f",
+            "6afd593ecb73743928a02194",
+            "6afd593fcb73743928a02199",
+            "6afd593fcb73743928a0219e",
+            "6afd593fcb73743928a021a3"
+          ],
+          "createdAtDistinct": true,
+          "invoiceNumberDistinct": true,
+          "members": [
+            {
+              "id": "6afd593ccb73743928a0211c",
+              "invoiceNumber": "INV-26-000001",
+              "createdAt": "2026-11-18T07:52:28.972Z"
+            },
+            {
+              "id": "6afd593dcb73743928a02121",
+              "invoiceNumber": "INV-26-000002",
+              "createdAt": "2026-11-18T07:52:29.056Z"
+            },
+            {
+              "id": "6afd593dcb73743928a02126",
+              "invoiceNumber": "INV-26-000003",
+              "createdAt": "2026-11-18T07:52:29.233Z"
+            },
+            {
+              "id": "6afd593dcb73743928a0212b",
+              "invoiceNumber": "INV-26-000004",
+              "createdAt": "2026-11-18T07:52:29.305Z"
+            },
+            {
+              "id": "6afd593dcb73743928a02130",
+              "invoiceNumber": "INV-26-000005",
+              "createdAt": "2026-11-18T07:52:29.381Z"
+            },
+            {
+              "id": "6afd593dcb73743928a02135",
+              "invoiceNumber": "INV-26-000006",
+              "createdAt": "2026-11-18T07:52:29.479Z"
+            },
+            {
+              "id": "6afd593dcb73743928a0213a",
+              "invoiceNumber": "INV-26-000007",
+              "createdAt": "2026-11-18T07:52:29.588Z"
+            },
+            {
+              "id": "6afd593dcb73743928a0213f",
+              "invoiceNumber": "INV-26-000008",
+              "createdAt": "2026-11-18T07:52:29.658Z"
+            },
+            {
+              "id": "6afd593dcb73743928a02144",
+              "invoiceNumber": "INV-26-000009",
+              "createdAt": "2026-11-18T07:52:29.732Z"
+            },
+            {
+              "id": "6afd593dcb73743928a02149",
+              "invoiceNumber": "INV-26-000010",
+              "createdAt": "2026-11-18T07:52:29.810Z"
+            },
+            {
+              "id": "6afd593dcb73743928a0214e",
+              "invoiceNumber": "INV-26-000011",
+              "createdAt": "2026-11-18T07:52:29.885Z"
+            },
+            {
+              "id": "6afd593dcb73743928a02153",
+              "invoiceNumber": "INV-26-000012",
+              "createdAt": "2026-11-18T07:52:29.960Z"
+            },
+            {
+              "id": "6afd593ecb73743928a02158",
+              "invoiceNumber": "INV-26-000013",
+              "createdAt": "2026-11-18T07:52:30.035Z"
+            },
+            {
+              "id": "6afd593ecb73743928a0215d",
+              "invoiceNumber": "INV-26-000014",
+              "createdAt": "2026-11-18T07:52:30.112Z"
+            },
+            {
+              "id": "6afd593ecb73743928a02162",
+              "invoiceNumber": "INV-26-000015",
+              "createdAt": "2026-11-18T07:52:30.188Z"
+            },
+            {
+              "id": "6afd593ecb73743928a02167",
+              "invoiceNumber": "INV-26-000016",
+              "createdAt": "2026-11-18T07:52:30.264Z"
+            },
+            {
+              "id": "6afd593ecb73743928a0216c",
+              "invoiceNumber": "INV-26-000017",
+              "createdAt": "2026-11-18T07:52:30.338Z"
+            },
+            {
+              "id": "6afd593ecb73743928a02171",
+              "invoiceNumber": "INV-26-000018",
+              "createdAt": "2026-11-18T07:52:30.411Z"
+            },
+            {
+              "id": "6afd593ecb73743928a02176",
+              "invoiceNumber": "INV-26-000019",
+              "createdAt": "2026-11-18T07:52:30.483Z"
+            },
+            {
+              "id": "6afd593ecb73743928a0217b",
+              "invoiceNumber": "INV-26-000020",
+              "createdAt": "2026-11-18T07:52:30.554Z"
+            },
+            {
+              "id": "6afd593ecb73743928a02180",
+              "invoiceNumber": "INV-26-000021",
+              "createdAt": "2026-11-18T07:52:30.627Z"
+            },
+            {
+              "id": "6afd593ecb73743928a02185",
+              "invoiceNumber": "INV-26-000022",
+              "createdAt": "2026-11-18T07:52:30.703Z"
+            },
+            {
+              "id": "6afd593ecb73743928a0218a",
+              "invoiceNumber": "INV-26-000023",
+              "createdAt": "2026-11-18T07:52:30.780Z"
+            },
+            {
+              "id": "6afd593ecb73743928a0218f",
+              "invoiceNumber": "INV-26-000024",
+              "createdAt": "2026-11-18T07:52:30.852Z"
+            },
+            {
+              "id": "6afd593ecb73743928a02194",
+              "invoiceNumber": "INV-26-000025",
+              "createdAt": "2026-11-18T07:52:30.925Z"
+            },
+            {
+              "id": "6afd593fcb73743928a02199",
+              "invoiceNumber": "INV-26-000026",
+              "createdAt": "2026-11-18T07:52:31.034Z"
+            },
+            {
+              "id": "6afd593fcb73743928a0219e",
+              "invoiceNumber": "INV-26-000027",
+              "createdAt": "2026-11-18T07:52:31.109Z"
+            },
+            {
+              "id": "6afd593fcb73743928a021a3",
+              "invoiceNumber": "INV-26-000028",
+              "createdAt": "2026-11-18T07:52:31.184Z"
+            }
+          ]
+        },
+        {
+          "invoiceDate": "2026-09-01T09:00:00.000Z",
+          "n": 32,
+          "observedWithinTie": [
+            "6afd594dcb73743928a023e7",
+            "6afd594ecb73743928a023ef",
+            "6afd594ecb73743928a023f7",
+            "6afd594ecb73743928a02401",
+            "6afd594ecb73743928a0240b",
+            "6afd594fcb73743928a02415",
+            "6afd594fcb73743928a0241f",
+            "6afd594fcb73743928a02429",
+            "6afd5950cb73743928a02433",
+            "6afd5950cb73743928a0243d",
+            "6afd5950cb73743928a02447",
+            "6afd5950cb73743928a02451",
+            "6afd5951cb73743928a02459",
+            "6afd5951cb73743928a02461",
+            "6afd5951cb73743928a0246b",
+            "6afd5952cb73743928a02475",
+            "6afd5952cb73743928a0247f",
+            "6afd5952cb73743928a02489",
+            "6afd5953cb73743928a02493",
+            "6afd5953cb73743928a0249d",
+            "6afd5953cb73743928a024a7",
+            "6afd5954cb73743928a024b1",
+            "6afd5954cb73743928a024bb",
+            "6afd5954cb73743928a024c5",
+            "6afd5955cb73743928a024ca",
+            "6afd5955cb73743928a024cf",
+            "6afd5955cb73743928a024d4",
+            "6afd594ccb73743928a023b5",
+            "6afd594ccb73743928a023bf",
+            "6afd594dcb73743928a023c9",
+            "6afd594dcb73743928a023d3",
+            "6afd594dcb73743928a023dd"
+          ],
+          "idAscWithinTie": [
+            "6afd594ccb73743928a023b5",
+            "6afd594ccb73743928a023bf",
+            "6afd594dcb73743928a023c9",
+            "6afd594dcb73743928a023d3",
+            "6afd594dcb73743928a023dd",
+            "6afd594dcb73743928a023e7",
+            "6afd594ecb73743928a023ef",
+            "6afd594ecb73743928a023f7",
+            "6afd594ecb73743928a02401",
+            "6afd594ecb73743928a0240b",
+            "6afd594fcb73743928a02415",
+            "6afd594fcb73743928a0241f",
+            "6afd594fcb73743928a02429",
+            "6afd5950cb73743928a02433",
+            "6afd5950cb73743928a0243d",
+            "6afd5950cb73743928a02447",
+            "6afd5950cb73743928a02451",
+            "6afd5951cb73743928a02459",
+            "6afd5951cb73743928a02461",
+            "6afd5951cb73743928a0246b",
+            "6afd5952cb73743928a02475",
+            "6afd5952cb73743928a0247f",
+            "6afd5952cb73743928a02489",
+            "6afd5953cb73743928a02493",
+            "6afd5953cb73743928a0249d",
+            "6afd5953cb73743928a024a7",
+            "6afd5954cb73743928a024b1",
+            "6afd5954cb73743928a024bb",
+            "6afd5954cb73743928a024c5",
+            "6afd5955cb73743928a024ca",
+            "6afd5955cb73743928a024cf",
+            "6afd5955cb73743928a024d4"
+          ],
+          "createdAtDistinct": true,
+          "invoiceNumberDistinct": true,
+          "members": [
+            {
+              "id": "6afd594ccb73743928a023b5",
+              "invoiceNumber": "INV-26-000029",
+              "createdAt": "2026-11-18T07:52:44.596Z"
+            },
+            {
+              "id": "6afd594ccb73743928a023bf",
+              "invoiceNumber": "INV-26-000030",
+              "createdAt": "2026-11-18T07:52:44.824Z"
+            },
+            {
+              "id": "6afd594dcb73743928a023c9",
+              "invoiceNumber": "INV-26-000031",
+              "createdAt": "2026-11-18T07:52:45.096Z"
+            },
+            {
+              "id": "6afd594dcb73743928a023d3",
+              "invoiceNumber": "INV-26-000032",
+              "createdAt": "2026-11-18T07:52:45.322Z"
+            },
+            {
+              "id": "6afd594dcb73743928a023dd",
+              "invoiceNumber": "INV-26-000033",
+              "createdAt": "2026-11-18T07:52:45.599Z"
+            },
+            {
+              "id": "6afd594dcb73743928a023e7",
+              "invoiceNumber": "INV-26-000034",
+              "createdAt": "2026-11-18T07:52:45.791Z"
+            },
+            {
+              "id": "6afd594ecb73743928a023ef",
+              "invoiceNumber": "INV-26-000035",
+              "createdAt": "2026-11-18T07:52:46.050Z"
+            },
+            {
+              "id": "6afd594ecb73743928a023f7",
+              "invoiceNumber": "INV-26-000036",
+              "createdAt": "2026-11-18T07:52:46.232Z"
+            },
+            {
+              "id": "6afd594ecb73743928a02401",
+              "invoiceNumber": "INV-26-000037",
+              "createdAt": "2026-11-18T07:52:46.491Z"
+            },
+            {
+              "id": "6afd594ecb73743928a0240b",
+              "invoiceNumber": "INV-26-000038",
+              "createdAt": "2026-11-18T07:52:46.749Z"
+            },
+            {
+              "id": "6afd594fcb73743928a02415",
+              "invoiceNumber": "INV-26-000039",
+              "createdAt": "2026-11-18T07:52:47.008Z"
+            },
+            {
+              "id": "6afd594fcb73743928a0241f",
+              "invoiceNumber": "INV-26-000040",
+              "createdAt": "2026-11-18T07:52:47.266Z"
+            },
+            {
+              "id": "6afd594fcb73743928a02429",
+              "invoiceNumber": "INV-26-000041",
+              "createdAt": "2026-11-18T07:52:47.747Z"
+            },
+            {
+              "id": "6afd5950cb73743928a02433",
+              "invoiceNumber": "INV-26-000042",
+              "createdAt": "2026-11-18T07:52:48.004Z"
+            },
+            {
+              "id": "6afd5950cb73743928a0243d",
+              "invoiceNumber": "INV-26-000043",
+              "createdAt": "2026-11-18T07:52:48.269Z"
+            },
+            {
+              "id": "6afd5950cb73743928a02447",
+              "invoiceNumber": "INV-26-000044",
+              "createdAt": "2026-11-18T07:52:48.618Z"
+            },
+            {
+              "id": "6afd5950cb73743928a02451",
+              "invoiceNumber": "INV-26-000045",
+              "createdAt": "2026-11-18T07:52:48.999Z"
+            },
+            {
+              "id": "6afd5951cb73743928a02459",
+              "invoiceNumber": "INV-26-000046",
+              "createdAt": "2026-11-18T07:52:49.312Z"
+            },
+            {
+              "id": "6afd5951cb73743928a02461",
+              "invoiceNumber": "INV-26-000047",
+              "createdAt": "2026-11-18T07:52:49.604Z"
+            },
+            {
+              "id": "6afd5951cb73743928a0246b",
+              "invoiceNumber": "INV-26-000048",
+              "createdAt": "2026-11-18T07:52:49.994Z"
+            },
+            {
+              "id": "6afd5952cb73743928a02475",
+              "invoiceNumber": "INV-26-000049",
+              "createdAt": "2026-11-18T07:52:50.263Z"
+            },
+            {
+              "id": "6afd5952cb73743928a0247f",
+              "invoiceNumber": "INV-26-000050",
+              "createdAt": "2026-11-18T07:52:50.488Z"
+            },
+            {
+              "id": "6afd5952cb73743928a02489",
+              "invoiceNumber": "INV-26-000051",
+              "createdAt": "2026-11-18T07:52:50.751Z"
+            },
+            {
+              "id": "6afd5953cb73743928a02493",
+              "invoiceNumber": "INV-26-000052",
+              "createdAt": "2026-11-18T07:52:51.090Z"
+            },
+            {
+              "id": "6afd5953cb73743928a0249d",
+              "invoiceNumber": "INV-26-000053",
+              "createdAt": "2026-11-18T07:52:51.432Z"
+            },
+            {
+              "id": "6afd5953cb73743928a024a7",
+              "invoiceNumber": "INV-26-000054",
+              "createdAt": "2026-11-18T07:52:51.836Z"
+            },
+            {
+              "id": "6afd5954cb73743928a024b1",
+              "invoiceNumber": "INV-26-000055",
+              "createdAt": "2026-11-18T07:52:52.234Z"
+            },
+            {
+              "id": "6afd5954cb73743928a024bb",
+              "invoiceNumber": "INV-26-000056",
+              "createdAt": "2026-11-18T07:52:52.586Z"
+            },
+            {
+              "id": "6afd5954cb73743928a024c5",
+              "invoiceNumber": "INV-26-000057",
+              "createdAt": "2026-11-18T07:52:52.968Z"
+            },
+            {
+              "id": "6afd5955cb73743928a024ca",
+              "invoiceNumber": "INV-26-000058",
+              "createdAt": "2026-11-18T07:52:53.263Z"
+            },
+            {
+              "id": "6afd5955cb73743928a024cf",
+              "invoiceNumber": "INV-26-000059",
+              "createdAt": "2026-11-18T07:52:53.465Z"
+            },
+            {
+              "id": "6afd5955cb73743928a024d4",
+              "invoiceNumber": "INV-26-000060",
+              "createdAt": "2026-11-18T07:52:53.755Z"
+            }
+          ]
+        },
+        {
+          "invoiceDate": "2026-10-01T09:00:00.000Z",
+          "n": 32,
+          "observedWithinTie": [
+            "6afd5975cb73743928a028b5",
+            "6afd5975cb73743928a028ab",
+            "6afd5975cb73743928a028a1",
+            "6afd5974cb73743928a02897",
+            "6afd5974cb73743928a0288d",
+            "6afd5973cb73743928a02879",
+            "6afd5973cb73743928a0286f",
+            "6afd5973cb73743928a02865",
+            "6afd5972cb73743928a0285d",
+            "6afd5972cb73743928a02855",
+            "6afd5970cb73743928a02819",
+            "6afd5972cb73743928a0284b",
+            "6afd5972cb73743928a02841",
+            "6afd5971cb73743928a02837",
+            "6afd5971cb73743928a0282d",
+            "6afd5971cb73743928a02823",
+            "6afd5976cb73743928a028bf",
+            "6afd5970cb73743928a0280f",
+            "6afd5970cb73743928a02805",
+            "6afd5970cb73743928a027fb",
+            "6afd596fcb73743928a027f3",
+            "6afd596fcb73743928a027eb",
+            "6afd596ecb73743928a027e1",
+            "6afd596ecb73743928a027d7",
+            "6afd596dcb73743928a027cd",
+            "6afd596dcb73743928a027c3",
+            "6afd596ccb73743928a027b9",
+            "6afd5976cb73743928a028c9",
+            "6afd5976cb73743928a028d3",
+            "6afd5976cb73743928a028dd",
+            "6afd5977cb73743928a028e7",
+            "6afd5974cb73743928a02883"
+          ],
+          "idAscWithinTie": [
+            "6afd596ccb73743928a027b9",
+            "6afd596dcb73743928a027c3",
+            "6afd596dcb73743928a027cd",
+            "6afd596ecb73743928a027d7",
+            "6afd596ecb73743928a027e1",
+            "6afd596fcb73743928a027eb",
+            "6afd596fcb73743928a027f3",
+            "6afd5970cb73743928a027fb",
+            "6afd5970cb73743928a02805",
+            "6afd5970cb73743928a0280f",
+            "6afd5970cb73743928a02819",
+            "6afd5971cb73743928a02823",
+            "6afd5971cb73743928a0282d",
+            "6afd5971cb73743928a02837",
+            "6afd5972cb73743928a02841",
+            "6afd5972cb73743928a0284b",
+            "6afd5972cb73743928a02855",
+            "6afd5972cb73743928a0285d",
+            "6afd5973cb73743928a02865",
+            "6afd5973cb73743928a0286f",
+            "6afd5973cb73743928a02879",
+            "6afd5974cb73743928a02883",
+            "6afd5974cb73743928a0288d",
+            "6afd5974cb73743928a02897",
+            "6afd5975cb73743928a028a1",
+            "6afd5975cb73743928a028ab",
+            "6afd5975cb73743928a028b5",
+            "6afd5976cb73743928a028bf",
+            "6afd5976cb73743928a028c9",
+            "6afd5976cb73743928a028d3",
+            "6afd5976cb73743928a028dd",
+            "6afd5977cb73743928a028e7"
+          ],
+          "createdAtDistinct": true,
+          "invoiceNumberDistinct": true,
+          "members": [
+            {
+              "id": "6afd596ccb73743928a027b9",
+              "invoiceNumber": "INV-26-000061",
+              "createdAt": "2026-11-18T07:53:16.851Z"
+            },
+            {
+              "id": "6afd596dcb73743928a027c3",
+              "invoiceNumber": "INV-26-000062",
+              "createdAt": "2026-11-18T07:53:17.435Z"
+            },
+            {
+              "id": "6afd596dcb73743928a027cd",
+              "invoiceNumber": "INV-26-000063",
+              "createdAt": "2026-11-18T07:53:17.700Z"
+            },
+            {
+              "id": "6afd596ecb73743928a027d7",
+              "invoiceNumber": "INV-26-000064",
+              "createdAt": "2026-11-18T07:53:18.449Z"
+            },
+            {
+              "id": "6afd596ecb73743928a027e1",
+              "invoiceNumber": "INV-26-000065",
+              "createdAt": "2026-11-18T07:53:18.937Z"
+            },
+            {
+              "id": "6afd596fcb73743928a027eb",
+              "invoiceNumber": "INV-26-000066",
+              "createdAt": "2026-11-18T07:53:19.326Z"
+            },
+            {
+              "id": "6afd596fcb73743928a027f3",
+              "invoiceNumber": "INV-26-000067",
+              "createdAt": "2026-11-18T07:53:19.628Z"
+            },
+            {
+              "id": "6afd5970cb73743928a027fb",
+              "invoiceNumber": "INV-26-000068",
+              "createdAt": "2026-11-18T07:53:20.049Z"
+            },
+            {
+              "id": "6afd5970cb73743928a02805",
+              "invoiceNumber": "INV-26-000069",
+              "createdAt": "2026-11-18T07:53:20.318Z"
+            },
+            {
+              "id": "6afd5970cb73743928a0280f",
+              "invoiceNumber": "INV-26-000070",
+              "createdAt": "2026-11-18T07:53:20.674Z"
+            },
+            {
+              "id": "6afd5970cb73743928a02819",
+              "invoiceNumber": "INV-26-000071",
+              "createdAt": "2026-11-18T07:53:20.939Z"
+            },
+            {
+              "id": "6afd5971cb73743928a02823",
+              "invoiceNumber": "INV-26-000072",
+              "createdAt": "2026-11-18T07:53:21.206Z"
+            },
+            {
+              "id": "6afd5971cb73743928a0282d",
+              "invoiceNumber": "INV-26-000073",
+              "createdAt": "2026-11-18T07:53:21.482Z"
+            },
+            {
+              "id": "6afd5971cb73743928a02837",
+              "invoiceNumber": "INV-26-000074",
+              "createdAt": "2026-11-18T07:53:21.747Z"
+            },
+            {
+              "id": "6afd5972cb73743928a02841",
+              "invoiceNumber": "INV-26-000075",
+              "createdAt": "2026-11-18T07:53:22.092Z"
+            },
+            {
+              "id": "6afd5972cb73743928a0284b",
+              "invoiceNumber": "INV-26-000076",
+              "createdAt": "2026-11-18T07:53:22.289Z"
+            },
+            {
+              "id": "6afd5972cb73743928a02855",
+              "invoiceNumber": "INV-26-000077",
+              "createdAt": "2026-11-18T07:53:22.562Z"
+            },
+            {
+              "id": "6afd5972cb73743928a0285d",
+              "invoiceNumber": "INV-26-000078",
+              "createdAt": "2026-11-18T07:53:22.841Z"
+            },
+            {
+              "id": "6afd5973cb73743928a02865",
+              "invoiceNumber": "INV-26-000079",
+              "createdAt": "2026-11-18T07:53:23.496Z"
+            },
+            {
+              "id": "6afd5973cb73743928a0286f",
+              "invoiceNumber": "INV-26-000080",
+              "createdAt": "2026-11-18T07:53:23.760Z"
+            },
+            {
+              "id": "6afd5973cb73743928a02879",
+              "invoiceNumber": "INV-26-000081",
+              "createdAt": "2026-11-18T07:53:23.979Z"
+            },
+            {
+              "id": "6afd5974cb73743928a02883",
+              "invoiceNumber": "INV-26-000082",
+              "createdAt": "2026-11-18T07:53:24.233Z"
+            },
+            {
+              "id": "6afd5974cb73743928a0288d",
+              "invoiceNumber": "INV-26-000083",
+              "createdAt": "2026-11-18T07:53:24.445Z"
+            },
+            {
+              "id": "6afd5974cb73743928a02897",
+              "invoiceNumber": "INV-26-000084",
+              "createdAt": "2026-11-18T07:53:24.787Z"
+            },
+            {
+              "id": "6afd5975cb73743928a028a1",
+              "invoiceNumber": "INV-26-000085",
+              "createdAt": "2026-11-18T07:53:25.146Z"
+            },
+            {
+              "id": "6afd5975cb73743928a028ab",
+              "invoiceNumber": "INV-26-000086",
+              "createdAt": "2026-11-18T07:53:25.524Z"
+            },
+            {
+              "id": "6afd5975cb73743928a028b5",
+              "invoiceNumber": "INV-26-000087",
+              "createdAt": "2026-11-18T07:53:25.747Z"
+            },
+            {
+              "id": "6afd5976cb73743928a028bf",
+              "invoiceNumber": "INV-26-000088",
+              "createdAt": "2026-11-18T07:53:26.041Z"
+            },
+            {
+              "id": "6afd5976cb73743928a028c9",
+              "invoiceNumber": "INV-26-000089",
+              "createdAt": "2026-11-18T07:53:26.318Z"
+            },
+            {
+              "id": "6afd5976cb73743928a028d3",
+              "invoiceNumber": "INV-26-000090",
+              "createdAt": "2026-11-18T07:53:26.627Z"
+            },
+            {
+              "id": "6afd5976cb73743928a028dd",
+              "invoiceNumber": "INV-26-000091",
+              "createdAt": "2026-11-18T07:53:26.982Z"
+            },
+            {
+              "id": "6afd5977cb73743928a028e7",
+              "invoiceNumber": "INV-26-000092",
+              "createdAt": "2026-11-18T07:53:27.218Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

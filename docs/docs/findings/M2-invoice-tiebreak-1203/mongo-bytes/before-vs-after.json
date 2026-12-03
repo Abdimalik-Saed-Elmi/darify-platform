@@ -1,0 +1,241 @@
+{
+  "ticket": 72,
+  "probe": "the Mongo arm's /financial/invoices bytes, before vs after the tiebreak",
+  "before": {
+    "dir": "C:/dev/t72-wt/docs/docs/findings/M2-invoice-tiebreak-1203/mongo-bytes/before",
+    "capturedAt": "2026-12-03T12:18:45.684Z",
+    "handlerOrderBy": "{ invoiceDate: \"desc\" }"
+  },
+  "after": {
+    "dir": "C:/dev/t72-wt/docs/docs/findings/M2-invoice-tiebreak-1203/mongo-bytes/after",
+    "capturedAt": "2026-12-03T12:20:45.327Z",
+    "handlerOrderBy": "[{ invoiceDate: \"desc\" }, { createdAt: \"desc\" }, { invoiceNumber: \"desc\" }]"
+  },
+  "requests": 8,
+  "byteIdenticalThroughout": false,
+  "requestsWhoseBytesChanged": [
+    "manager hassan.manager@hamarhomes.test: his invoices (default page)",
+    "manager hassan.manager@hamarhomes.test: his invoices narrowed to one of his own buildings",
+    "manager hassan.manager@hamarhomes.test: his invoices, page 1 limit 5",
+    "manager hassan.manager@hamarhomes.test: his invoices, page 2 limit 5",
+    "manager sahra.manager@hamarhomes.test: his invoices (default page)",
+    "manager sahra.manager@hamarhomes.test: his invoices narrowed to one of his own buildings",
+    "manager sahra.manager@hamarhomes.test: his invoices, page 1 limit 5",
+    "manager sahra.manager@hamarhomes.test: his invoices, page 2 limit 5"
+  ],
+  "requestsWhoseRowSetChanged": [
+    "manager hassan.manager@hamarhomes.test: his invoices (default page)",
+    "manager hassan.manager@hamarhomes.test: his invoices, page 1 limit 5",
+    "manager hassan.manager@hamarhomes.test: his invoices, page 2 limit 5",
+    "manager sahra.manager@hamarhomes.test: his invoices, page 1 limit 5",
+    "manager sahra.manager@hamarhomes.test: his invoices, page 2 limit 5"
+  ],
+  "everySharedRowKeptItsMoneyFields": true,
+  "verdict": "CHANGED",
+  "detail": [
+    {
+      "name": "manager hassan.manager@hamarhomes.test: his invoices (default page)",
+      "url": "/api/v1/manager/financial/invoices",
+      "bytesIdentical": false,
+      "sha256": {
+        "before": "7ba28d0dd404684f3e9e2f486daba4e595291fba24aad61ea130a3cb4bceb382",
+        "after": "97ca9907e86276289d8eaf66ff7cbe252b77b48a5018daf1471cde0d9f98f520"
+      },
+      "rows": {
+        "before": 50,
+        "after": 50
+      },
+      "sameSetOfRows": false,
+      "rowsInCommon": 47,
+      "rowsOnlyBefore": [
+        "6afd593dcb73743928a0214e",
+        "6afd593dcb73743928a0212b",
+        "6afd593dcb73743928a02153"
+      ],
+      "rowsOnlyAfter": [
+        "6afd593fcb73743928a021a3",
+        "6afd593fcb73743928a0219e",
+        "6afd593ecb73743928a0218a"
+      ],
+      "everySharedRowIdenticalInItsMoneyFields": true,
+      "sharedRowsWhoseMoneyFieldsDiffer": []
+    },
+    {
+      "name": "manager hassan.manager@hamarhomes.test: his invoices narrowed to one of his own buildings",
+      "url": "/api/v1/manager/financial/invoices?buildingId=6afd5936cb73743928a01e2e",
+      "bytesIdentical": false,
+      "sha256": {
+        "before": "0dcc8cf29409b7c0995a21cb0f693026bc6aa5ec8ebaf1f1b8cb9b2584e1be86",
+        "after": "7fb1b001a8c019eb3defb249cee6cfb0a83dd84bb20b665b03e77ce33129ef58"
+      },
+      "rows": {
+        "before": 41,
+        "after": 41
+      },
+      "sameSetOfRows": true,
+      "rowsInCommon": 41,
+      "rowsOnlyBefore": [],
+      "rowsOnlyAfter": [],
+      "everySharedRowIdenticalInItsMoneyFields": true,
+      "sharedRowsWhoseMoneyFieldsDiffer": []
+    },
+    {
+      "name": "manager hassan.manager@hamarhomes.test: his invoices, page 1 limit 5",
+      "url": "/api/v1/manager/financial/invoices?page=1&limit=5",
+      "bytesIdentical": false,
+      "sha256": {
+        "before": "eaebe2ef397e84b79298a99921a6afb6191632ba30e019a1302cb61d0a199e5d",
+        "after": "7f04d174d4aa0de10f68a9a6f22f217e9649e426d16ea6e504c94aa591dcdd2e"
+      },
+      "rows": {
+        "before": 5,
+        "after": 5
+      },
+      "sameSetOfRows": false,
+      "rowsInCommon": 0,
+      "rowsOnlyBefore": [
+        "6afd596dcb73743928a027cd",
+        "6afd596dcb73743928a027c3",
+        "6afd596ecb73743928a027e1",
+        "6afd596ecb73743928a027d7",
+        "6afd596ccb73743928a027b9"
+      ],
+      "rowsOnlyAfter": [
+        "6afd5977cb73743928a028e7",
+        "6afd5976cb73743928a028d3",
+        "6afd5976cb73743928a028bf",
+        "6afd5975cb73743928a028b5",
+        "6afd5975cb73743928a028ab"
+      ],
+      "everySharedRowIdenticalInItsMoneyFields": true,
+      "sharedRowsWhoseMoneyFieldsDiffer": []
+    },
+    {
+      "name": "manager hassan.manager@hamarhomes.test: his invoices, page 2 limit 5",
+      "url": "/api/v1/manager/financial/invoices?page=2&limit=5",
+      "bytesIdentical": false,
+      "sha256": {
+        "before": "d4207113add6eda46a6c603f392718c4e2e3e6875fb0d69465d40aae6a8f4332",
+        "after": "ba60b346347425890cca7c20fc901563c3112f69fec5d264c8ff4c6d4e65937d"
+      },
+      "rows": {
+        "before": 5,
+        "after": 5
+      },
+      "sameSetOfRows": false,
+      "rowsInCommon": 0,
+      "rowsOnlyBefore": [
+        "6afd5970cb73743928a0280f",
+        "6afd5971cb73743928a0282d",
+        "6afd5971cb73743928a02823",
+        "6afd596dcb73743928a027cd",
+        "6afd596ccb73743928a027b9"
+      ],
+      "rowsOnlyAfter": [
+        "6afd5975cb73743928a028a1",
+        "6afd5974cb73743928a02897",
+        "6afd5974cb73743928a0288d",
+        "6afd5974cb73743928a02883",
+        "6afd5972cb73743928a0284b"
+      ],
+      "everySharedRowIdenticalInItsMoneyFields": true,
+      "sharedRowsWhoseMoneyFieldsDiffer": []
+    },
+    {
+      "name": "manager sahra.manager@hamarhomes.test: his invoices (default page)",
+      "url": "/api/v1/manager/financial/invoices",
+      "bytesIdentical": false,
+      "sha256": {
+        "before": "fa1f8bbee619d40ca26caf76f65eb27ba2c4114528b8063f110cc8d28bf07997",
+        "after": "f9537486082398b22d55e5dc4cd60fc34a697654c9401410c7e4f69461a446c8"
+      },
+      "rows": {
+        "before": 28,
+        "after": 28
+      },
+      "sameSetOfRows": true,
+      "rowsInCommon": 28,
+      "rowsOnlyBefore": [],
+      "rowsOnlyAfter": [],
+      "everySharedRowIdenticalInItsMoneyFields": true,
+      "sharedRowsWhoseMoneyFieldsDiffer": []
+    },
+    {
+      "name": "manager sahra.manager@hamarhomes.test: his invoices narrowed to one of his own buildings",
+      "url": "/api/v1/manager/financial/invoices?buildingId=6afd5936cb73743928a01e2f",
+      "bytesIdentical": false,
+      "sha256": {
+        "before": "fa1f8bbee619d40ca26caf76f65eb27ba2c4114528b8063f110cc8d28bf07997",
+        "after": "f9537486082398b22d55e5dc4cd60fc34a697654c9401410c7e4f69461a446c8"
+      },
+      "rows": {
+        "before": 28,
+        "after": 28
+      },
+      "sameSetOfRows": true,
+      "rowsInCommon": 28,
+      "rowsOnlyBefore": [],
+      "rowsOnlyAfter": [],
+      "everySharedRowIdenticalInItsMoneyFields": true,
+      "sharedRowsWhoseMoneyFieldsDiffer": []
+    },
+    {
+      "name": "manager sahra.manager@hamarhomes.test: his invoices, page 1 limit 5",
+      "url": "/api/v1/manager/financial/invoices?page=1&limit=5",
+      "bytesIdentical": false,
+      "sha256": {
+        "before": "cd3826264cc15623fc5520474f6eed1017893f3bc9c3459272b1c1acd539dc73",
+        "after": "8bf3d79c674bb6aa5d99ec5e06640094583a0230eb5c69caac38d91c3b1212f0"
+      },
+      "rows": {
+        "before": 5,
+        "after": 5
+      },
+      "sameSetOfRows": false,
+      "rowsInCommon": 0,
+      "rowsOnlyBefore": [
+        "6afd5970cb73743928a027fb",
+        "6afd596fcb73743928a027f3",
+        "6afd5972cb73743928a0285d",
+        "6afd5972cb73743928a02855",
+        "6afd596fcb73743928a027eb"
+      ],
+      "rowsOnlyAfter": [
+        "6afd5976cb73743928a028dd",
+        "6afd5976cb73743928a028c9",
+        "6afd5973cb73743928a02879",
+        "6afd5973cb73743928a0286f",
+        "6afd5973cb73743928a02865"
+      ],
+      "everySharedRowIdenticalInItsMoneyFields": true,
+      "sharedRowsWhoseMoneyFieldsDiffer": []
+    },
+    {
+      "name": "manager sahra.manager@hamarhomes.test: his invoices, page 2 limit 5",
+      "url": "/api/v1/manager/financial/invoices?page=2&limit=5",
+      "bytesIdentical": false,
+      "sha256": {
+        "before": "96ecf0e79969c5c56eaf7b1946204baf9c69f22f3c0ea1233238fd4933897a19",
+        "after": "aec438bc69246fc1acea269df09b49629c3420b98e879964a0577ffa9e85a384"
+      },
+      "rows": {
+        "before": 5,
+        "after": 5
+      },
+      "sameSetOfRows": false,
+      "rowsInCommon": 2,
+      "rowsOnlyBefore": [
+        "6afd5973cb73743928a0286f",
+        "6afd5976cb73743928a028dd",
+        "6afd5976cb73743928a028c9"
+      ],
+      "rowsOnlyAfter": [
+        "6afd5972cb73743928a0285d",
+        "6afd5972cb73743928a02855",
+        "6afd596fcb73743928a027f3"
+      ],
+      "everySharedRowIdenticalInItsMoneyFields": true,
+      "sharedRowsWhoseMoneyFieldsDiffer": []
+    }
+  ]
+}

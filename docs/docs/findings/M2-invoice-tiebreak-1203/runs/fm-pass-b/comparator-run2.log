@@ -1,0 +1,48 @@
+left  (MongoDB side):    http://127.0.0.1:4891  provider=mongodb database=m2_p66_financial_manager_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4892  provider=postgresql database=t72_financial_manager_pg server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 65 registrations on each side, 28 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 CompanySettings=1 UtilityCompany=3 User=14 UnitType=4 Building=4 Facility=0 Unit=48 StaffAssignment=3 Ownership=48 Tenant=32 Lease=33 LeaseTenant=33 RentSchedule=397 MaintenanceRequest=4 Document=3 Account=4 LedgerAccount=36 PaymentMethod=3 BankDeposit=3 Invoice=93 InvoiceReminder=0 FinancialPayment=90 AccountTransaction=173 OwnerInvoice=19 OwnerInvoiceLine=118 OwnerLedgerTransaction=178 OwnerInvoicePayment=8 UtilityCharge=175 UnitFeeSettings=41 UnitOfMeasure=10 UtilityCustomer=0 UtilityBill=0 PmBuildingAttachment=2 RentalUnit=22 RentalProfile=48 JournalEntry=311 JournalLine=1399 WaafiPayTransaction=0 DocumentNumberCounter=2 (equal on both sides)
+
+lane: m2-financial-manager, 174 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 28
+  read routes a request plan reached:              28
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/accounts (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/accounts/:accountId (8 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/bank-deposits (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/invoices (10 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/invoices/:invoiceId (12 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/invoices/:invoiceId/reminder-context (12 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/invoices/:invoiceId/waafi-status/:referenceId (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/invoices/bulk-generate/preview (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/invoices/kpis (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/owner-invoice-payments (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/owner-invoice-payments/:paymentId (12 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/owner-invoice-payments/:paymentId/message-context (12 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/owner-invoices (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/owner-invoices/:ownerInvoiceId (12 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/owner-invoices/:ownerInvoiceId/message-context (12 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/owner-invoices/draft (12 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/owner-invoices/generate/preview (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/owner-invoices/kpis (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/owner-payments (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/payment-methods (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/payments (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/payments/:paymentId (12 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/payments/:paymentId/receipt-context (12 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/tenants/:tenantId/payment-context (12 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/utility-charges (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/utility-charges/report (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/utility-charges/units (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/financial/waafipay/availability (2 plans)
+
+174 comparisons, 0 difference(s), reported by name and content:
+
+
+expected to differ: 0, from C:\dev\t72-wt\apps\api\scripts\m2\expected-differences-financial-manager.json
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: PASS (0 difference(s), every one declared by name AND content)
+exit code: 0  (the report's verdict field says PASS; the two channels agree by construction and the gate asserts it)

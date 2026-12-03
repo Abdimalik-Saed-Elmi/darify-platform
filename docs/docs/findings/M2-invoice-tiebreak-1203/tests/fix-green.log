@@ -1,0 +1,6 @@
+(node:14972) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:7000) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+JSON report written to C:/dev/t72-wt/docs/docs/findings/M2-invoice-tiebreak-1203/tests/fix-green-report.json
+VITEST_EXIT=0
