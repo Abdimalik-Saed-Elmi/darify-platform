@@ -1,0 +1,983 @@
+{
+  "verdict": "PASS",
+  "ticket": "64",
+  "measuredAt": "2026-12-03T14:34:33.820Z",
+  "postgres": {
+    "version": "16.16 (Debian 16.16-1.pgdg13+1)",
+    "datcollate": "en_US.utf8",
+    "datctype": "en_US.utf8"
+  },
+  "columnCollation": {
+    "beforeP1": "en_US.utf8",
+    "afterTheFix": "C"
+  },
+  "mongo": {
+    "url": "mongodb://127.0.0.1:27431/t64_collation_mongo",
+    "suppliers": 24
+  },
+  "plantedGroups": {
+    "punctuation-only": [
+      "Al-Barakah Trading",
+      "Al Barakah Trading",
+      "AlBarakah Trading"
+    ],
+    "case-only": [
+      "BECO Hardware",
+      "Beco Hardware",
+      "beco Hardware"
+    ],
+    "leading-non-alphanumeric": [
+      "\"Quoted\" Supplies",
+      "_Underscore Supplies",
+      "&Ampersand Supplies",
+      "1st Choice Supplies"
+    ],
+    "separator-vs-letter": [
+      "A&B Supplies",
+      "A B Supplies",
+      "AB Supplies"
+    ],
+    "non-ascii-diacritic": [
+      "Ömer Supplies",
+      "ömer Supplies",
+      "Omer Supplies",
+      "Oz Supplies"
+    ],
+    "astral-vs-bmp": [
+      "� Replacement Supplies",
+      "😀 Emoji Supplies"
+    ]
+  },
+  "naturalSet": {
+    "count": 5,
+    "names": [
+      "BECO",
+      "Bakaara Hardware Store",
+      "Banadir Waste Services",
+      "Mogadishu Water Agency",
+      "Xamar Wholesale Foods"
+    ],
+    "localeEqualsCodePoint": false
+  },
+  "armNotes": {
+    "M1": "MongoDB, @prisma/client, supplier.findMany({ orderBy: { name } }) - listSuppliers' own query. THE REFERENCE.",
+    "M2": "MongoDB, raw driver, .sort({ name: 1 | -1 }) - the engine, not the client.",
+    "J1": "JavaScript `a < b`: UTF-16 CODE UNIT order.",
+    "J2": "JavaScript CODE POINT order (surrogate pairs folded) == UTF-8 byte order.",
+    "P1": "PostgreSQL, bare generated client, the same orderBy. Database collation en_US.utf8.",
+    "P2": "PostgreSQL, the application's client (ticket 53/63 translation extension applied).",
+    "P4": "PostgreSQL, bare generated client, the SAME query, after ALTER TABLE \"supplier\" ALTER COLUMN \"name\" TYPE text COLLATE \"C\". Column collation now: C.",
+    "P5": "PostgreSQL, the application's client, after the COLLATE \"C\" DDL."
+  },
+  "arms": {
+    "M1": {
+      "asc": [
+        "\"Quoted\" Supplies",
+        "&Ampersand Supplies",
+        "1st Choice Supplies",
+        "A B Supplies",
+        "A&B Supplies",
+        "AB Supplies",
+        "Al Barakah Trading",
+        "Al-Barakah Trading",
+        "AlBarakah Trading",
+        "BECO",
+        "BECO Hardware",
+        "Bakaara Hardware Store",
+        "Banadir Waste Services",
+        "Beco Hardware",
+        "Mogadishu Water Agency",
+        "Omer Supplies",
+        "Oz Supplies",
+        "Xamar Wholesale Foods",
+        "_Underscore Supplies",
+        "beco Hardware",
+        "Ömer Supplies",
+        "ömer Supplies",
+        "� Replacement Supplies",
+        "😀 Emoji Supplies"
+      ],
+      "desc": [
+        "😀 Emoji Supplies",
+        "� Replacement Supplies",
+        "ömer Supplies",
+        "Ömer Supplies",
+        "beco Hardware",
+        "_Underscore Supplies",
+        "Xamar Wholesale Foods",
+        "Oz Supplies",
+        "Omer Supplies",
+        "Mogadishu Water Agency",
+        "Beco Hardware",
+        "Banadir Waste Services",
+        "Bakaara Hardware Store",
+        "BECO Hardware",
+        "BECO",
+        "AlBarakah Trading",
+        "Al-Barakah Trading",
+        "Al Barakah Trading",
+        "AB Supplies",
+        "A&B Supplies",
+        "A B Supplies",
+        "1st Choice Supplies",
+        "&Ampersand Supplies",
+        "\"Quoted\" Supplies"
+      ]
+    },
+    "M2": {
+      "asc": [
+        "\"Quoted\" Supplies",
+        "&Ampersand Supplies",
+        "1st Choice Supplies",
+        "A B Supplies",
+        "A&B Supplies",
+        "AB Supplies",
+        "Al Barakah Trading",
+        "Al-Barakah Trading",
+        "AlBarakah Trading",
+        "BECO",
+        "BECO Hardware",
+        "Bakaara Hardware Store",
+        "Banadir Waste Services",
+        "Beco Hardware",
+        "Mogadishu Water Agency",
+        "Omer Supplies",
+        "Oz Supplies",
+        "Xamar Wholesale Foods",
+        "_Underscore Supplies",
+        "beco Hardware",
+        "Ömer Supplies",
+        "ömer Supplies",
+        "� Replacement Supplies",
+        "😀 Emoji Supplies"
+      ],
+      "desc": [
+        "😀 Emoji Supplies",
+        "� Replacement Supplies",
+        "ömer Supplies",
+        "Ömer Supplies",
+        "beco Hardware",
+        "_Underscore Supplies",
+        "Xamar Wholesale Foods",
+        "Oz Supplies",
+        "Omer Supplies",
+        "Mogadishu Water Agency",
+        "Beco Hardware",
+        "Banadir Waste Services",
+        "Bakaara Hardware Store",
+        "BECO Hardware",
+        "BECO",
+        "AlBarakah Trading",
+        "Al-Barakah Trading",
+        "Al Barakah Trading",
+        "AB Supplies",
+        "A&B Supplies",
+        "A B Supplies",
+        "1st Choice Supplies",
+        "&Ampersand Supplies",
+        "\"Quoted\" Supplies"
+      ]
+    },
+    "J1": {
+      "asc": [
+        "\"Quoted\" Supplies",
+        "&Ampersand Supplies",
+        "1st Choice Supplies",
+        "A B Supplies",
+        "A&B Supplies",
+        "AB Supplies",
+        "Al Barakah Trading",
+        "Al-Barakah Trading",
+        "AlBarakah Trading",
+        "BECO",
+        "BECO Hardware",
+        "Bakaara Hardware Store",
+        "Banadir Waste Services",
+        "Beco Hardware",
+        "Mogadishu Water Agency",
+        "Omer Supplies",
+        "Oz Supplies",
+        "Xamar Wholesale Foods",
+        "_Underscore Supplies",
+        "beco Hardware",
+        "Ömer Supplies",
+        "ömer Supplies",
+        "😀 Emoji Supplies",
+        "� Replacement Supplies"
+      ],
+      "desc": [
+        "� Replacement Supplies",
+        "😀 Emoji Supplies",
+        "ömer Supplies",
+        "Ömer Supplies",
+        "beco Hardware",
+        "_Underscore Supplies",
+        "Xamar Wholesale Foods",
+        "Oz Supplies",
+        "Omer Supplies",
+        "Mogadishu Water Agency",
+        "Beco Hardware",
+        "Banadir Waste Services",
+        "Bakaara Hardware Store",
+        "BECO Hardware",
+        "BECO",
+        "AlBarakah Trading",
+        "Al-Barakah Trading",
+        "Al Barakah Trading",
+        "AB Supplies",
+        "A&B Supplies",
+        "A B Supplies",
+        "1st Choice Supplies",
+        "&Ampersand Supplies",
+        "\"Quoted\" Supplies"
+      ]
+    },
+    "J2": {
+      "asc": [
+        "\"Quoted\" Supplies",
+        "&Ampersand Supplies",
+        "1st Choice Supplies",
+        "A B Supplies",
+        "A&B Supplies",
+        "AB Supplies",
+        "Al Barakah Trading",
+        "Al-Barakah Trading",
+        "AlBarakah Trading",
+        "BECO",
+        "BECO Hardware",
+        "Bakaara Hardware Store",
+        "Banadir Waste Services",
+        "Beco Hardware",
+        "Mogadishu Water Agency",
+        "Omer Supplies",
+        "Oz Supplies",
+        "Xamar Wholesale Foods",
+        "_Underscore Supplies",
+        "beco Hardware",
+        "Ömer Supplies",
+        "ömer Supplies",
+        "� Replacement Supplies",
+        "😀 Emoji Supplies"
+      ],
+      "desc": [
+        "😀 Emoji Supplies",
+        "� Replacement Supplies",
+        "ömer Supplies",
+        "Ömer Supplies",
+        "beco Hardware",
+        "_Underscore Supplies",
+        "Xamar Wholesale Foods",
+        "Oz Supplies",
+        "Omer Supplies",
+        "Mogadishu Water Agency",
+        "Beco Hardware",
+        "Banadir Waste Services",
+        "Bakaara Hardware Store",
+        "BECO Hardware",
+        "BECO",
+        "AlBarakah Trading",
+        "Al-Barakah Trading",
+        "Al Barakah Trading",
+        "AB Supplies",
+        "A&B Supplies",
+        "A B Supplies",
+        "1st Choice Supplies",
+        "&Ampersand Supplies",
+        "\"Quoted\" Supplies"
+      ]
+    },
+    "P1": {
+      "asc": [
+        "1st Choice Supplies",
+        "A B Supplies",
+        "A&B Supplies",
+        "AB Supplies",
+        "Al Barakah Trading",
+        "Al-Barakah Trading",
+        "AlBarakah Trading",
+        "&Ampersand Supplies",
+        "Bakaara Hardware Store",
+        "Banadir Waste Services",
+        "BECO",
+        "beco Hardware",
+        "Beco Hardware",
+        "BECO Hardware",
+        "😀 Emoji Supplies",
+        "Mogadishu Water Agency",
+        "Omer Supplies",
+        "ömer Supplies",
+        "Ömer Supplies",
+        "Oz Supplies",
+        "\"Quoted\" Supplies",
+        "_Underscore Supplies",
+        "Xamar Wholesale Foods",
+        "� Replacement Supplies"
+      ],
+      "desc": [
+        "� Replacement Supplies",
+        "Xamar Wholesale Foods",
+        "_Underscore Supplies",
+        "\"Quoted\" Supplies",
+        "Oz Supplies",
+        "Ömer Supplies",
+        "ömer Supplies",
+        "Omer Supplies",
+        "Mogadishu Water Agency",
+        "😀 Emoji Supplies",
+        "BECO Hardware",
+        "Beco Hardware",
+        "beco Hardware",
+        "BECO",
+        "Banadir Waste Services",
+        "Bakaara Hardware Store",
+        "&Ampersand Supplies",
+        "AlBarakah Trading",
+        "Al-Barakah Trading",
+        "Al Barakah Trading",
+        "AB Supplies",
+        "A&B Supplies",
+        "A B Supplies",
+        "1st Choice Supplies"
+      ]
+    },
+    "P2": {
+      "asc": [
+        "1st Choice Supplies",
+        "A B Supplies",
+        "A&B Supplies",
+        "AB Supplies",
+        "Al Barakah Trading",
+        "Al-Barakah Trading",
+        "AlBarakah Trading",
+        "&Ampersand Supplies",
+        "Bakaara Hardware Store",
+        "Banadir Waste Services",
+        "BECO",
+        "beco Hardware",
+        "Beco Hardware",
+        "BECO Hardware",
+        "😀 Emoji Supplies",
+        "Mogadishu Water Agency",
+        "Omer Supplies",
+        "ömer Supplies",
+        "Ömer Supplies",
+        "Oz Supplies",
+        "\"Quoted\" Supplies",
+        "_Underscore Supplies",
+        "Xamar Wholesale Foods",
+        "� Replacement Supplies"
+      ],
+      "desc": [
+        "� Replacement Supplies",
+        "Xamar Wholesale Foods",
+        "_Underscore Supplies",
+        "\"Quoted\" Supplies",
+        "Oz Supplies",
+        "Ömer Supplies",
+        "ömer Supplies",
+        "Omer Supplies",
+        "Mogadishu Water Agency",
+        "😀 Emoji Supplies",
+        "BECO Hardware",
+        "Beco Hardware",
+        "beco Hardware",
+        "BECO",
+        "Banadir Waste Services",
+        "Bakaara Hardware Store",
+        "&Ampersand Supplies",
+        "AlBarakah Trading",
+        "Al-Barakah Trading",
+        "Al Barakah Trading",
+        "AB Supplies",
+        "A&B Supplies",
+        "A B Supplies",
+        "1st Choice Supplies"
+      ]
+    },
+    "P4": {
+      "asc": [
+        "\"Quoted\" Supplies",
+        "&Ampersand Supplies",
+        "1st Choice Supplies",
+        "A B Supplies",
+        "A&B Supplies",
+        "AB Supplies",
+        "Al Barakah Trading",
+        "Al-Barakah Trading",
+        "AlBarakah Trading",
+        "BECO",
+        "BECO Hardware",
+        "Bakaara Hardware Store",
+        "Banadir Waste Services",
+        "Beco Hardware",
+        "Mogadishu Water Agency",
+        "Omer Supplies",
+        "Oz Supplies",
+        "Xamar Wholesale Foods",
+        "_Underscore Supplies",
+        "beco Hardware",
+        "Ömer Supplies",
+        "ömer Supplies",
+        "� Replacement Supplies",
+        "😀 Emoji Supplies"
+      ],
+      "desc": [
+        "😀 Emoji Supplies",
+        "� Replacement Supplies",
+        "ömer Supplies",
+        "Ömer Supplies",
+        "beco Hardware",
+        "_Underscore Supplies",
+        "Xamar Wholesale Foods",
+        "Oz Supplies",
+        "Omer Supplies",
+        "Mogadishu Water Agency",
+        "Beco Hardware",
+        "Banadir Waste Services",
+        "Bakaara Hardware Store",
+        "BECO Hardware",
+        "BECO",
+        "AlBarakah Trading",
+        "Al-Barakah Trading",
+        "Al Barakah Trading",
+        "AB Supplies",
+        "A&B Supplies",
+        "A B Supplies",
+        "1st Choice Supplies",
+        "&Ampersand Supplies",
+        "\"Quoted\" Supplies"
+      ]
+    },
+    "P5": {
+      "asc": [
+        "\"Quoted\" Supplies",
+        "&Ampersand Supplies",
+        "1st Choice Supplies",
+        "A B Supplies",
+        "A&B Supplies",
+        "AB Supplies",
+        "Al Barakah Trading",
+        "Al-Barakah Trading",
+        "AlBarakah Trading",
+        "BECO",
+        "BECO Hardware",
+        "Bakaara Hardware Store",
+        "Banadir Waste Services",
+        "Beco Hardware",
+        "Mogadishu Water Agency",
+        "Omer Supplies",
+        "Oz Supplies",
+        "Xamar Wholesale Foods",
+        "_Underscore Supplies",
+        "beco Hardware",
+        "Ömer Supplies",
+        "ömer Supplies",
+        "� Replacement Supplies",
+        "😀 Emoji Supplies"
+      ],
+      "desc": [
+        "😀 Emoji Supplies",
+        "� Replacement Supplies",
+        "ömer Supplies",
+        "Ömer Supplies",
+        "beco Hardware",
+        "_Underscore Supplies",
+        "Xamar Wholesale Foods",
+        "Oz Supplies",
+        "Omer Supplies",
+        "Mogadishu Water Agency",
+        "Beco Hardware",
+        "Banadir Waste Services",
+        "Bakaara Hardware Store",
+        "BECO Hardware",
+        "BECO",
+        "AlBarakah Trading",
+        "Al-Barakah Trading",
+        "Al Barakah Trading",
+        "AB Supplies",
+        "A&B Supplies",
+        "A B Supplies",
+        "1st Choice Supplies",
+        "&Ampersand Supplies",
+        "\"Quoted\" Supplies"
+      ]
+    }
+  },
+  "prismaExpressibility": [
+    {
+      "shape": "orderBy: { name: { sort: \"asc\", collate: \"C\" } }",
+      "accepted": false,
+      "error": "            } |           }) | Argument `name`: Invalid value provided. Expected SortOrder, provided Object."
+    },
+    {
+      "shape": "orderBy: { name: { sort: \"asc\", collation: \"C\" } }",
+      "accepted": false,
+      "error": "            } |           }) | Argument `name`: Invalid value provided. Expected SortOrder, provided Object."
+    },
+    {
+      "shape": "orderBy: { name: \"asc\" }, collation: \"C\" (a top-level option)",
+      "accepted": false,
+      "error": "          ? distinct?: SupplierScalarFieldEnum | SupplierScalarFieldEnum[] |           }) | Unknown argument `collation`. Available options are marked with ?."
+    },
+    {
+      "shape": "orderBy: { name: { _collate: \"C\", sort: \"asc\" } }",
+      "accepted": false,
+      "error": "            } |           }) | Argument `name`: Invalid value provided. Expected SortOrder, provided Object."
+    }
+  ],
+  "cuts": [
+    {
+      "take": 1,
+      "p1SameSet": false,
+      "p4SameSet": true,
+      "p1OnlyOnMongo": [
+        "\"Quoted\" Supplies"
+      ],
+      "p1OnlyOnPostgres": [
+        "1st Choice Supplies"
+      ]
+    },
+    {
+      "take": 2,
+      "p1SameSet": false,
+      "p4SameSet": true,
+      "p1OnlyOnMongo": [
+        "\"Quoted\" Supplies",
+        "&Ampersand Supplies"
+      ],
+      "p1OnlyOnPostgres": [
+        "1st Choice Supplies",
+        "A B Supplies"
+      ]
+    },
+    {
+      "take": 3,
+      "p1SameSet": false,
+      "p4SameSet": true,
+      "p1OnlyOnMongo": [
+        "\"Quoted\" Supplies",
+        "&Ampersand Supplies"
+      ],
+      "p1OnlyOnPostgres": [
+        "A B Supplies",
+        "A&B Supplies"
+      ]
+    },
+    {
+      "take": 4,
+      "p1SameSet": false,
+      "p4SameSet": true,
+      "p1OnlyOnMongo": [
+        "\"Quoted\" Supplies",
+        "&Ampersand Supplies"
+      ],
+      "p1OnlyOnPostgres": [
+        "A&B Supplies",
+        "AB Supplies"
+      ]
+    },
+    {
+      "take": 5,
+      "p1SameSet": false,
+      "p4SameSet": true,
+      "p1OnlyOnMongo": [
+        "\"Quoted\" Supplies",
+        "&Ampersand Supplies"
+      ],
+      "p1OnlyOnPostgres": [
+        "AB Supplies",
+        "Al Barakah Trading"
+      ]
+    },
+    {
+      "take": 6,
+      "p1SameSet": false,
+      "p4SameSet": true,
+      "p1OnlyOnMongo": [
+        "\"Quoted\" Supplies",
+        "&Ampersand Supplies"
+      ],
+      "p1OnlyOnPostgres": [
+        "Al Barakah Trading",
+        "Al-Barakah Trading"
+      ]
+    },
+    {
+      "take": 7,
+      "p1SameSet": false,
+      "p4SameSet": true,
+      "p1OnlyOnMongo": [
+        "\"Quoted\" Supplies",
+        "&Ampersand Supplies"
+      ],
+      "p1OnlyOnPostgres": [
+        "Al-Barakah Trading",
+        "AlBarakah Trading"
+      ]
+    },
+    {
+      "take": 8,
+      "p1SameSet": false,
+      "p4SameSet": true,
+      "p1OnlyOnMongo": [
+        "\"Quoted\" Supplies"
+      ],
+      "p1OnlyOnPostgres": [
+        "AlBarakah Trading"
+      ]
+    },
+    {
+      "take": 9,
+      "p1SameSet": false,
+      "p4SameSet": true,
+      "p1OnlyOnMongo": [
+        "\"Quoted\" Supplies"
+      ],
+      "p1OnlyOnPostgres": [
+        "Bakaara Hardware Store"
+      ]
+    },
+    {
+      "take": 10,
+      "p1SameSet": false,
+      "p4SameSet": true,
+      "p1OnlyOnMongo": [
+        "\"Quoted\" Supplies",
+        "BECO"
+      ],
+      "p1OnlyOnPostgres": [
+        "Bakaara Hardware Store",
+        "Banadir Waste Services"
+      ]
+    },
+    {
+      "take": 11,
+      "p1SameSet": false,
+      "p4SameSet": true,
+      "p1OnlyOnMongo": [
+        "\"Quoted\" Supplies",
+        "BECO Hardware"
+      ],
+      "p1OnlyOnPostgres": [
+        "Bakaara Hardware Store",
+        "Banadir Waste Services"
+      ]
+    },
+    {
+      "take": 12,
+      "p1SameSet": false,
+      "p4SameSet": true,
+      "p1OnlyOnMongo": [
+        "\"Quoted\" Supplies",
+        "BECO Hardware"
+      ],
+      "p1OnlyOnPostgres": [
+        "Banadir Waste Services",
+        "beco Hardware"
+      ]
+    },
+    {
+      "take": 13,
+      "p1SameSet": false,
+      "p4SameSet": true,
+      "p1OnlyOnMongo": [
+        "\"Quoted\" Supplies",
+        "BECO Hardware"
+      ],
+      "p1OnlyOnPostgres": [
+        "beco Hardware",
+        "Beco Hardware"
+      ]
+    },
+    {
+      "take": 14,
+      "p1SameSet": false,
+      "p4SameSet": true,
+      "p1OnlyOnMongo": [
+        "\"Quoted\" Supplies"
+      ],
+      "p1OnlyOnPostgres": [
+        "beco Hardware"
+      ]
+    },
+    {
+      "take": 15,
+      "p1SameSet": false,
+      "p4SameSet": true,
+      "p1OnlyOnMongo": [
+        "\"Quoted\" Supplies",
+        "Mogadishu Water Agency"
+      ],
+      "p1OnlyOnPostgres": [
+        "beco Hardware",
+        "😀 Emoji Supplies"
+      ]
+    },
+    {
+      "take": 16,
+      "p1SameSet": false,
+      "p4SameSet": true,
+      "p1OnlyOnMongo": [
+        "\"Quoted\" Supplies",
+        "Omer Supplies"
+      ],
+      "p1OnlyOnPostgres": [
+        "beco Hardware",
+        "😀 Emoji Supplies"
+      ]
+    },
+    {
+      "take": 17,
+      "p1SameSet": false,
+      "p4SameSet": true,
+      "p1OnlyOnMongo": [
+        "\"Quoted\" Supplies",
+        "Oz Supplies"
+      ],
+      "p1OnlyOnPostgres": [
+        "beco Hardware",
+        "😀 Emoji Supplies"
+      ]
+    },
+    {
+      "take": 18,
+      "p1SameSet": false,
+      "p4SameSet": true,
+      "p1OnlyOnMongo": [
+        "\"Quoted\" Supplies",
+        "Oz Supplies",
+        "Xamar Wholesale Foods"
+      ],
+      "p1OnlyOnPostgres": [
+        "beco Hardware",
+        "😀 Emoji Supplies",
+        "ömer Supplies"
+      ]
+    },
+    {
+      "take": 19,
+      "p1SameSet": false,
+      "p4SameSet": true,
+      "p1OnlyOnMongo": [
+        "\"Quoted\" Supplies",
+        "Oz Supplies",
+        "Xamar Wholesale Foods",
+        "_Underscore Supplies"
+      ],
+      "p1OnlyOnPostgres": [
+        "beco Hardware",
+        "😀 Emoji Supplies",
+        "ömer Supplies",
+        "Ömer Supplies"
+      ]
+    },
+    {
+      "take": 20,
+      "p1SameSet": false,
+      "p4SameSet": true,
+      "p1OnlyOnMongo": [
+        "\"Quoted\" Supplies",
+        "Xamar Wholesale Foods",
+        "_Underscore Supplies"
+      ],
+      "p1OnlyOnPostgres": [
+        "😀 Emoji Supplies",
+        "ömer Supplies",
+        "Ömer Supplies"
+      ]
+    },
+    {
+      "take": 21,
+      "p1SameSet": false,
+      "p4SameSet": true,
+      "p1OnlyOnMongo": [
+        "Xamar Wholesale Foods",
+        "_Underscore Supplies"
+      ],
+      "p1OnlyOnPostgres": [
+        "😀 Emoji Supplies",
+        "ömer Supplies"
+      ]
+    },
+    {
+      "take": 22,
+      "p1SameSet": false,
+      "p4SameSet": true,
+      "p1OnlyOnMongo": [
+        "Xamar Wholesale Foods"
+      ],
+      "p1OnlyOnPostgres": [
+        "😀 Emoji Supplies"
+      ]
+    },
+    {
+      "take": 23,
+      "p1SameSet": false,
+      "p4SameSet": true,
+      "p1OnlyOnMongo": [
+        "� Replacement Supplies"
+      ],
+      "p1OnlyOnPostgres": [
+        "😀 Emoji Supplies"
+      ]
+    },
+    {
+      "take": 24,
+      "p1SameSet": true,
+      "p4SameSet": true
+    }
+  ],
+  "checks": [
+    {
+      "name": "M2 (the engine) agrees with M1 (the client) on both directions",
+      "pass": true
+    },
+    {
+      "name": "THE PLANT DISCRIMINATES: P1 (en_US.utf8) differs from M1 on both directions",
+      "pass": true,
+      "detail": {
+        "asc": {
+          "position": 1,
+          "reference": "\"Quoted\" Supplies",
+          "other": "1st Choice Supplies"
+        },
+        "desc": {
+          "position": 1,
+          "reference": "😀 Emoji Supplies",
+          "other": "� Replacement Supplies"
+        }
+      }
+    },
+    {
+      "name": "P2 == P1: the existing orderBy seam does NOT reach collation",
+      "pass": true
+    },
+    {
+      "name": "P3: no Prisma 6.12 orderBy shape accepts a collation",
+      "pass": true,
+      "detail": [
+        {
+          "shape": "orderBy: { name: { sort: \"asc\", collate: \"C\" } }",
+          "accepted": false,
+          "error": "            } |           }) | Argument `name`: Invalid value provided. Expected SortOrder, provided Object."
+        },
+        {
+          "shape": "orderBy: { name: { sort: \"asc\", collation: \"C\" } }",
+          "accepted": false,
+          "error": "            } |           }) | Argument `name`: Invalid value provided. Expected SortOrder, provided Object."
+        },
+        {
+          "shape": "orderBy: { name: \"asc\" }, collation: \"C\" (a top-level option)",
+          "accepted": false,
+          "error": "          ? distinct?: SupplierScalarFieldEnum | SupplierScalarFieldEnum[] |           }) | Unknown argument `collation`. Available options are marked with ?."
+        },
+        {
+          "shape": "orderBy: { name: { _collate: \"C\", sort: \"asc\" } }",
+          "accepted": false,
+          "error": "            } |           }) | Argument `name`: Invalid value provided. Expected SortOrder, provided Object."
+        }
+      ]
+    },
+    {
+      "name": "P4 (COLLATE \"C\") reproduces M1 EXACTLY on both directions",
+      "pass": true,
+      "detail": {
+        "asc": null,
+        "desc": null
+      }
+    },
+    {
+      "name": "P5: the same through the application's extension",
+      "pass": true
+    },
+    {
+      "name": "THE CUT: at some take: N the locale arm returns a DIFFERENT ROW SET than MongoDB",
+      "pass": true,
+      "detail": [
+        {
+          "take": 1,
+          "p1SameSet": false,
+          "p4SameSet": true,
+          "p1OnlyOnMongo": [
+            "\"Quoted\" Supplies"
+          ],
+          "p1OnlyOnPostgres": [
+            "1st Choice Supplies"
+          ]
+        },
+        {
+          "take": 2,
+          "p1SameSet": false,
+          "p4SameSet": true,
+          "p1OnlyOnMongo": [
+            "\"Quoted\" Supplies",
+            "&Ampersand Supplies"
+          ],
+          "p1OnlyOnPostgres": [
+            "1st Choice Supplies",
+            "A B Supplies"
+          ]
+        },
+        {
+          "take": 3,
+          "p1SameSet": false,
+          "p4SameSet": true,
+          "p1OnlyOnMongo": [
+            "\"Quoted\" Supplies",
+            "&Ampersand Supplies"
+          ],
+          "p1OnlyOnPostgres": [
+            "A B Supplies",
+            "A&B Supplies"
+          ]
+        },
+        {
+          "take": 4,
+          "p1SameSet": false,
+          "p4SameSet": true,
+          "p1OnlyOnMongo": [
+            "\"Quoted\" Supplies",
+            "&Ampersand Supplies"
+          ],
+          "p1OnlyOnPostgres": [
+            "A&B Supplies",
+            "AB Supplies"
+          ]
+        },
+        {
+          "take": 5,
+          "p1SameSet": false,
+          "p4SameSet": true,
+          "p1OnlyOnMongo": [
+            "\"Quoted\" Supplies",
+            "&Ampersand Supplies"
+          ],
+          "p1OnlyOnPostgres": [
+            "AB Supplies",
+            "Al Barakah Trading"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "THE CUT, FIXED: at EVERY take: N the COLLATE \"C\" arm returns MongoDB's row SET",
+      "pass": true
+    },
+    {
+      "name": "MongoDB sorts by CODE POINT (J2), not by UTF-16 CODE UNIT (J1)",
+      "pass": true,
+      "detail": {
+        "j1_vs_m1_asc": {
+          "position": 23,
+          "reference": "� Replacement Supplies",
+          "other": "😀 Emoji Supplies"
+        },
+        "j2_equals_m1": true
+      }
+    }
+  ],
+  "findings": [
+    "the natural fixture names DO discriminate - the plant was not strictly necessary"
+  ],
+  "failed": []
+}
