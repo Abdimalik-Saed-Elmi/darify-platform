@@ -197,9 +197,16 @@ const m2CoreManager: Lane = {
     "UtilityBill",
     "PmBuildingAttachment",
     "RentalUnit",
+    // Ticket 73: read unconditionally by manager/units/:unitId/assignment (Phase 0 step 9,
+    // ADR-005). Here so the starting point PROVES the 48 profiles land equal on both sides.
+    "RentalProfile",
   ],
   // Phase 0's own tables carry a `@@map`, so their collection name is not their model name.
-  mongoCollections: { PmBuildingAttachment: "pm_building_attachments", RentalUnit: "pm_rental_units" },
+  mongoCollections: {
+    PmBuildingAttachment: "pm_building_attachments",
+    RentalUnit: "pm_rental_units",
+    RentalProfile: "pm_rental_profiles",
+  },
   // rules-core-manager.ts. Empty on the first run by construction, then filled ONLY with pointers
   // this lane's own run actually produced, with every `model` read back out of the database: a rule
   // written before the difference is seen is a guess, and a rule that matches nothing fails the run.

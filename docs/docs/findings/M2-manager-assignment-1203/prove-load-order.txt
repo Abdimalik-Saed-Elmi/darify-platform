@@ -1,0 +1,19 @@
+# node scripts/m2/prove-load-order.mjs scripts/m2/model-set-core-manager.json   (from apps/api)
+#
+# Taken TWICE, because PR #54 rewrote this gate (+128 lines: the deferred-edge loader) between the
+# base the lane runs were taken at and the branch's final base. Both arms agree.
+#
+# ARM 1, at 6d314959 (the base both from-nothing lane runs were taken at):
+# 30 models, 92 resolved edges checked (declared relations + declared opaque ids)
+# PROVE-LOAD-ORDER-PASS: every resolved edge points at an earlier model.
+PROVE-LOAD-ORDER-EXIT-CODE 0
+
+# ARM 2, at a519788a (origin/main after PR #53 and PR #54 merged - this branch's base), on the
+# REWRITTEN gate:
+# 30 models, 92 resolved edges checked (declared relations + declared opaque ids)
+# PROVE-LOAD-ORDER-PASS: every resolved edge points at an earlier model.
+PROVE-LOAD-ORDER-EXIT-CODE 0
+
+# Before the change the same command read 29 models, 90 edges (committed at
+# docs/docs/findings/M2-port66-followup-1202/core-manager/load-order.txt). The two new edges are
+# RentalProfile.companyId -> Company and RentalProfile.unitId -> Unit.

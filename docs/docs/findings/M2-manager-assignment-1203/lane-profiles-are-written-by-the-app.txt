@@ -1,0 +1,27 @@
+# WHY ONLY TWO OF 48 UNITS 500: the lane's pm_rental_profiles is populated by the APP, not by the migration
+# measured 2026-12-03T09:16:03Z against the sukaan-pg container, on lane databases left by earlier core-manager runs
+#
+# `RentalProfile` is absent from scripts/m2/model-set-core-manager.json at origin/main (6d314959),
+# so migrate-core-manager.mjs copies it to NEITHER side: every lane database starts with 0 profiles.
+# Each database THAT SERVED THE COMPARATOR ends its run with exactly 42 - all with legacy_id NULL and cuid
+# ids, created inside a ~20 second window, i.e. written by the application while the comparator was
+# driving it, never by the migration (which upserts ON legacy_id and would set it).
+#
+# database|profiles|rows_with_legacy_id|first_created_at|last_created_at
+m2_core_manager_pg|42|0|2026-11-25 12:05:08.701|2026-11-25 12:05:18.057
+m2_core_manager_pg_t53|42|0|2026-12-01 19:41:29.389|2026-12-01 19:41:53.444
+m2_core_manager_pg_isset1126_r2|42|0|2026-11-26 16:21:39.039|2026-11-26 16:21:59.554
+m2_core_manager_pg_isset1126|0|0|-|-
+#
+# The six Units that NEVER acquire a profile (same six in every run), with their ADR-018 mirror columns:
+# unit_number|legacy_id|monthly_rent|annual_rent|status|has_profile
+G03|6afd5938cb73743928a01ea0|550|6600|OCCUPIED|no
+G04|6afd5938cb73743928a01ea2|550|6600|OCCUPIED|no
+Suite 201|6b0323b6616ad62493fb785a|NULL|NULL|AVAILABLE|no
+Suite 202|6b0323b6616ad62493fb785b|NULL|NULL|AVAILABLE|no
+Suite 301|6b0323b6616ad62493fb785c|NULL|NULL|AVAILABLE|no
+Suite 302|6b0323b6616ad62493fb785d|NULL|NULL|AVAILABLE|no
+#
+# Of those six only G03 and G04 sit in a manager's scope, so exactly 2 of the lane's 42 assignment
+# requests 500. G03 and G04 carry monthly_rent 550 / annual_rent 6600 on the mirror - the very values
+# their source RentalProfile holds (source-rental-profile-coverage.json). Nothing about them is empty.

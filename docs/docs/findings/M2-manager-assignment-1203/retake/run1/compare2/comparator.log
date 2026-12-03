@@ -1,0 +1,49 @@
+left  (MongoDB side):    http://127.0.0.1:4881  provider=mongodb database=asg_core_manager_mongo_r1 server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4882  provider=postgresql database=asg_core_manager_pg_r1 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 60 registrations on each side, 27 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 UtilityCompany=3 User=14 UnitType=4 Building=4 Facility=0 Unit=48 StaffAssignment=3 Ownership=48 Tenant=32 Lease=33 LeaseTenant=33 RentSchedule=397 MaintenanceRequest=4 Document=3 Account=4 PaymentMethod=3 Invoice=93 FinancialPayment=90 OwnerLedgerTransaction=178 UnitFeeSettings=41 UnitOfMeasure=10 UtilityCustomer=0 UtilityBill=0 PmBuildingAttachment=2 RentalUnit=22 RentalProfile=48 (equal on both sides)
+
+lane: m2-core-manager, 400 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 27
+  read routes a request plan reached:              27
+  (reached by more than one plan, reported not hidden) /api/v1/manager/buildings (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/buildings/:buildingId (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/buildings/:buildingId/location (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/buildings/:buildingId/maintenance-requests (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/buildings/:buildingId/report (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/buildings/:buildingId/units (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/buildings/:buildingId/units/:unitId (42 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/owners (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/owners/:ownerId (14 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/owners/:ownerId/ledger (14 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/owners/:ownerId/summary (14 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/owners/:ownerId/units (14 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/units (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/units-of-measure (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/units/:unitId (42 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/units/:unitId/assignment (42 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/units/:unitId/fee-settings (42 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/units/:unitId/leases (42 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/units/:unitId/ownerships (42 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/property-owner/units (7 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/property-owner/units/:unitId (48 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/utility/units/:unitId/billing-context (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/utility/units/:unitId/pending-bills (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/utility/units/:unitId/statement-reminder-context (2 plans)
+
+400 comparisons, 1 difference(s), reported by name and content:
+
+  GET /api/v1/manager/units | manager hassan.manager@hamarhomes.test: his units | /data/(order)
+      left  (MongoDB):    ["6afd5936cb73743928a01e31","6afd5936cb73743928a01e38","6afd5936cb73743928a01e3e","6afd5937cb73743928a01e44","6afd5937cb73743928a01e4a","6afd5937cb73743928a01e50","6afd5937cb73743928a01e56","6afd5937cb73743928a01e5c","6afd5937cb73743928a01e62","6afd5937cb73743928a01e68","6afd5937cb73743928a01e6e","6afd5937cb73743928a01e74","6afd5937cb73743928a01e7a","6afd5937cb73743928a01e81","6afd5937cb73743928a0
+      right (PostgreSQL): ["6afd5938cb73743928a01ed6","6afd5938cb73743928a01edc","6afd5939cb73743928a01ee2","6afd5939cb73743928a01ee8","6afd5939cb73743928a01eee","6afd5939cb73743928a01ef4","6afd5939cb73743928a01efa","6afd5939cb73743928a01f01","6afd5939cb73743928a01f07","6afd5939cb73743928a01f0d","6afd5939cb73743928a01f13","6afd5939cb73743928a01f19","6afd598fcb73743928a02bad","6afd598fcb73743928a02bb3","6afd5936cb73743928a0
+
+expected to differ: 0, from C:\dev\asg-wt\apps\api\scripts\m2\expected-differences-core-manager.json
+  class as declared     GET /api/v1/manager/units /data/(order): 1 member(s) - A LIST ORDERED BY AN ID COLUMN COMES BACK IN A DIFFERENT ORDER, AND ADR-018 FREEZES THE BODY THE ORDER IS PART OF. THIS IS THE SHARPEST FINDING OF THESE EIGHT GROUPS. `listCompanyUnits` orders by `[{ buildingId: 'asc' }, { floorNumber: 'asc' }, { unitNumber: 'asc' }]` (src/controller/admin/unit/UnitCompanyController.ts:198) - the FIRST sort key is a foreign key, and the migration mints a new surrogate id for every row, so the sort key itself changes. Measured here: the manager's 30 units come back as the same 30 rows with Hodan Towers first on MongoDB and Waberi Heights first on PostgreSQL, because ObjectId `6afd...e2e` sorts before `6afd...e30` while the derived id `c0sr0zdwihfk8kfe9u4a5f9al` sorts before `ccsdk4irfywguvtb4sv7rt9ro` the other way round. The nested `units` arrays on `GET /manager/buildings` and `GET /manager/buildings/:buildingId` move for the same reason with no `orderBy` at all. WHAT MAKES IT MORE THAN COSMETIC: the same handler takes `skip`/`take` from the query string (UnitCompanyController.ts:199-200), so A PAGED READ RETURNS A DIFFERENT PAGE OF THE SAME LIST - page 1 of 2 is not the same two units on the two sides, and no amount of data migration can make it so. It cannot be fixed by data and it is not a schema fault: the ORDER BY has to stop being an id, or the order change has to be accepted and ADR-018 amended. It is declared rather than sorted away because the comparator sorts these arrays by RESOLVED identity to compare their members, and a sort that hid the order would have turned the finding into silence. The members are proved identical; only the order differs. NEEDS A REVIEWER.
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: PASS (1 difference(s), every one declared by name AND content)
+exit code: 0  (the report's verdict field says PASS; the two channels agree by construction and the gate asserts it)

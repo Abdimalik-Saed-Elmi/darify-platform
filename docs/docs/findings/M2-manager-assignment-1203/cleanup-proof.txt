@@ -1,0 +1,25 @@
+# RESOURCE CLEANUP PROOF (ticket 73), 2026-12-03T10:05:26Z
+#
+# 1. the two lane mongod dbpaths, deleted after the evidence was committed:
+C:/dev/asg-dbs  -> absent
+#
+# NOTE: the sukaan-pg container was found Exited(255) with the Docker daemon down when this
+# cleanup was first attempted (the previous session's process exit took the daemon with it).
+# Docker Desktop was restarted and sukaan-pg started; PostgreSQL then ran a full data-directory
+# fsync recovery (~7 minutes) before accepting connections. Nothing was lost - the lane evidence
+# was already committed, and these two databases were only waiting to be dropped.
+#
+# 2. the asg_ databases, before the drop:
+asg_core_manager_pg_r1
+asg_core_manager_pg_r2
+LIST-EXIT-CODE 0
+#
+# 3. the drop:
+DROP DATABASE
+DROP-EXIT-CODE(asg_core_manager_pg_r1) 0
+DROP DATABASE
+DROP-EXIT-CODE(asg_core_manager_pg_r2) 0
+#
+# 4. read back - the count of asg_ databases remaining:
+0
+READBACK-EXIT-CODE 0

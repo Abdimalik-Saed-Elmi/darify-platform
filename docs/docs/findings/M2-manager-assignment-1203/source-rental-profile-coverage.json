@@ -1,0 +1,35 @@
+{
+  "measuredAt": "2026-12-03T09:15:26.486Z",
+  "question": "Does the fixture source hold a RentalProfile for every Unit, including the two the core-manager lane answers 500 for?",
+  "source": {
+    "url": "mongodb://127.0.0.1:27017",
+    "database": "sukaan_b23_test",
+    "access": "READ ONLY - nothing written"
+  },
+  "unitCount": 48,
+  "rentalProfileCount": 48,
+  "unitsWithoutAProfile": [],
+  "theTwoFailingUnits": [
+    {
+      "unitId": "6afd5938cb73743928a01ea0",
+      "unitNumber": "G03",
+      "unitMirrorMonthlyRent": 550,
+      "sourceHasRentalProfile": true,
+      "profileId": "6afd5938cb73743928a01ea1",
+      "profileMonthlyRent": 550,
+      "profileAnnualRent": 6600,
+      "profileStatus": "OCCUPIED"
+    },
+    {
+      "unitId": "6afd5938cb73743928a01ea2",
+      "unitNumber": "G04",
+      "unitMirrorMonthlyRent": 550,
+      "sourceHasRentalProfile": true,
+      "profileId": "6afd5938cb73743928a01ea3",
+      "profileMonthlyRent": 550,
+      "profileAnnualRent": 6600,
+      "profileStatus": "OCCUPIED"
+    }
+  ],
+  "conclusion": "Every one of the 48 Units has exactly one RentalProfile in the source, G03 and G04 included. The 500 is therefore NOT faithful MongoDB behaviour - it is an artifact of the lane not copying the model."
+}
