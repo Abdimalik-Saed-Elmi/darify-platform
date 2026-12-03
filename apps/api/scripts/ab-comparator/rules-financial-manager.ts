@@ -66,7 +66,7 @@ export const FINANCIAL_MANAGER_RULES: NormalisationRule[] = [
     // precedent). MEASURED on the three committed from-nothing builds of this lane (the Nov-26 control at
     // cb53c121 and the follow-up's pass-a and pass-b, M2-port66-followup-1202/financial-manager): every
     // /data/(order) member's two sequences hold the SAME ids on the same side across all three builds, but
-    // the sequence itself differs on the uncut lists (50, 41, 28 rows) from build to build - PostgreSQL
+    // the sequence itself differs on the uncut lists (41, 28, 28 rows) from build to build - PostgreSQL
     // breaks the invoiceDate tie by physical row layout, which differs between two from-nothing loads of
     // byte-identical data. A membersSha over that is unpinnable by construction. tiesBy names the handler's
     // ONLY ORDER BY key, so rows tied on invoiceDate are compared AS A SET and every order the handler

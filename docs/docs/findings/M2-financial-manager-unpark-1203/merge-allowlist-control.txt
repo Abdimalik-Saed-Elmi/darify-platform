@@ -1,0 +1,90 @@
+== THE ALLOWLIST CONTROL (PR #53 review, fix 1): the merge script must refuse an unmeasured class ==
+
+THE BUG. merge-unpark-reasons-financial-manager.mjs's note claimed it "refuses any class outside the
+measured causes". It classified by ROUTE PREFIX (if (name.startsWith(`${ROUTE} /data/`)) return CAUSE_B),
+so the reviewer's planted class was STAMPED "measured cause B" and the script exited 0. The sentence was
+false in the script's note, in the declaration's note and in the PR body; all three are corrected.
+THE FIX. An EXPLICIT ALLOWLIST: the 43 class names of the committed
+docs/docs/findings/M2-financial-manager-unpark-1203/parked-declaration.json plus the one class this lane
+measured and named, `GET /api/v1/manager/financial/invoices /data/[]/utilityCharges/(order)`. Anything
+else hits REFUSING and exits 1. The script's PARKED constant also pointed at an UNCOMMITTED
+`expected-differences-financial-manager.json.parked`; it now reads the committed parked-declaration.json,
+so the "vs the parked declaration" line works from this branch alone.
+
+THE CONTROL IS A SCRIPT, NOT A TRANSCRIPT: apps/api/scripts/m2/control-merge-allowlist-financial-manager.mjs
+Its verdict is its own exit code over 5 expectations, each of them the merge script's exit code or an exact
+field comparison - nothing is grepped from prose. Reproduce (from apps/api):
+
+  git show HEAD:apps/api/scripts/m2/expected-differences-financial-manager.json > <tmp>/head-decl.json
+  node scripts/m2/control-merge-allowlist-financial-manager.mjs --head=<tmp>/head-decl.json --tmp=<tmp>/ctl
+
+-------------------------------------------------------------------------------------------------------
+ARM 1 of 2 - THE FIXED SCRIPT (the allowlist): the control must PASS, exit 0
+-------------------------------------------------------------------------------------------------------
+
+== THE ALLOWLIST CONTROL (PR #53 review, fix 1): the merge script must refuse an unmeasured class ==
+
+-- 1. stripped the committed declaration back to a record-shaped input: 44 classes --
+
+-- 2. the real 44: merge must exit 0 --
+$ node scripts/m2/merge-unpark-reasons-financial-manager.mjs --file=real-input.json
+44 class(es) declared: 42 cause B, /data/(order) present: true, utilityCharges/(order) present: true
+vs the parked declaration: 1 new (GET /api/v1/manager/financial/invoices /data/[]/utilityCharges/(order)), 0 no longer differ (-)
+exit 0
+OK    the real declaration's classes are all on the allowlist (exit 0)
+OK    the regenerated declaration is BYTE-IDENTICAL to the committed one
+
+-- 3. the pins are untouched by the re-merge (vs the git HEAD copy the PASS runs judged against) --
+OK    all 44 classes identical by keyPattern, membersSha, members
+
+-- 4. the plant: the same input plus one unmeasured class must be REFUSED, exit 1 --
+$ node scripts/m2/merge-unpark-reasons-financial-manager.mjs --file=planted-input.json
+REFUSING: 1 recorded class(es) are not on the allowlist (43 parked names + the measured utilityCharges/(order) class):
+  GET /api/v1/manager/financial/invoices /data/[]/PLANTED_unmeasured
+exit 1
+OK    the planted class `GET /api/v1/manager/financial/invoices /data/[]/PLANTED_unmeasured` is REFUSED (exit 1)
+OK    the refused input was NOT rewritten (no reason was stamped onto the plant)
+
+CONTROL PASS: 5 of 5 expectations hold
+CONTROL EXIT: 0
+
+-------------------------------------------------------------------------------------------------------
+ARM 2 of 2 - PROVED THE OTHER WAY: the SABOTAGE (the route-prefix catch-all restored) must FAIL, exit 1
+-------------------------------------------------------------------------------------------------------
+
+A control that only ever passes proves nothing. The sabotage is the bug put back: the allowlist guard line
+removed and the prefix catch-all restored, written to a SIBLING copy in scripts/m2/ so it resolves its own
+paths exactly as the real script does. (The first attempt pointed the control at the pre-fix git copy from
+a temp directory; it THREW on a missing declaration path, and a failure that throws early proves nothing
+about the assertion it never reached - so it was redone in place.)
+
+  node -e '<remove the ALLOWLIST guard, restore the prefix catch-all>' > scripts/m2/sabotage-prefix-merge.mjs
+  node scripts/m2/control-merge-allowlist-financial-manager.mjs --head=<tmp>/head-decl.json --tmp=<tmp>/ctl-sab --merge=$PWD/scripts/m2/sabotage-prefix-merge.mjs
+  rm scripts/m2/sabotage-prefix-merge.mjs        # removed; ls confirms it is gone, tree clean
+
+-- 4. the plant: the same input plus one unmeasured class must be REFUSED, exit 1 --
+$ node scripts/m2/merge-unpark-reasons-financial-manager.mjs --file=planted-input.json
+45 class(es) declared: 43 cause B, /data/(order) present: true, utilityCharges/(order) present: true
+vs the parked declaration: 2 new (GET /api/v1/manager/financial/invoices /data/[]/utilityCharges/(order), GET /api/v1/manager/financial/invoices /data/[]/PLANTED_unmeasured), 0 no longer differ (-)
+exit 0
+FAIL  the planted class `GET /api/v1/manager/financial/invoices /data/[]/PLANTED_unmeasured` is REFUSED (exit 1)
+FAIL  the refused input was NOT rewritten (no reason was stamped onto the plant)
+
+CONTROL FAIL: 2 expectation(s) broken:
+  the planted class `GET /api/v1/manager/financial/invoices /data/[]/PLANTED_unmeasured` is REFUSED (exit 1)
+  the refused input was NOT rewritten (no reason was stamped onto the plant)
+CONTROL EXIT: 1
+
+The sabotage reproduces the reviewer's finding exactly: 45 classes declared, the planted one stamped
+"cause B", exit 0. That is what the prefix rule did, and what the allowlist stops.
+
+-------------------------------------------------------------------------------------------------------
+WHAT DID AND DID NOT CHANGE IN THE DECLARATION
+-------------------------------------------------------------------------------------------------------
+
+Arm 1 step 3: all 44 classes are identical by keyPattern, membersSha and members to the git HEAD copy that
+pass-a, pass-b and pass-c judged against. NO PIN MOVED and NO LANE RE-RUN WAS NEEDED. The declaration's
+diff in this fix round is `reason` x44 and `note` x1 - prose only, re-pointing the cause at ticket 72 and
+replacing the false "refuses any class outside the measured causes" claim with the allowlist. Arm 1 step 2
+re-merges the stripped input and the result is byte-identical to the committed file, so the prose in the
+file is exactly what the script writes.

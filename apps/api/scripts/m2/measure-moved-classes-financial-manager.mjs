@@ -16,6 +16,14 @@
 //   PASSB  docs/docs/findings/M2-port66-followup-1202/financial-manager/pass-b/comparator-report-run1.json
 //          (FAIL, 2 Dec, AFTER the backfill)
 //
+// WHAT THIS SCRIPT DOES AND DOES NOT COMPARE (PR #53 review, fix 6a). Four reports go in, but the
+// content-stability comparison spans THREE BUILDS - NOV26, PASSA and PASSB (the field is named
+// `stableAcrossNov26PassAPassB` for that reason); PIN is the 25-Nov pin SOURCE, re-derived, not a
+// stability arm. This lane's own record run is a FOURTH build and this script never sees it: its
+// agreement is evidenced by the re-recorded declaration's own per-class membersSha (43 of 44 identical
+// to pass-b's content) and by pass-a/pass-b/pass-c judging green against those pins - NOT here. Any
+// "four builds agree" wording belongs to that evidence, not to this script's output.
+//
 // Usage: node measure-moved-classes-financial-manager.mjs <nov26-report.json> [--report=out.json]
 //
 // Verdict (exit code): 0 = every moved class is traced by the measurements below and the backfill
@@ -111,7 +119,13 @@ const out = {
   pinsRecomputedFrom25NovPassReport: { proved: pinProved, of: Object.keys(DECL.classes).length, failed: pinFailed },
   movedClasses: moved.length,
   stableSinceNov26: rows.filter((r) => r.stableAcrossNov26PassAPassB).length,
-  backfillHypothesis: "REJECTED: the backfill ran 2 Dec; the member content of every stable moved class was already at its current value on 26 Nov, and the one unstable class holds the same id sets before and after it.",
+  // A verdict is never a literal: this field is the measurement's own conclusion, so it says REJECTED only
+  // when every moved class was in fact traced (untraced.length === 0). One UNEXPLAINED class and the
+  // hypothesis is NOT DISPROVED - the same condition the exit code below judges on (PR #53 review, fix 6b).
+  backfillHypothesis:
+    untraced.length === 0
+      ? "REJECTED: the backfill ran 2 Dec; the member content of every stable moved class was already at its current value on 26 Nov, and the one unstable class holds the same id sets before and after it."
+      : `NOT DISPROVED: ${untraced.length} moved class(es) are UNEXPLAINED BY THESE REPORTS (${untraced.map((r) => r.class).join(", ")}), so these reports do not rule the backfill out - stop on them.`,
   untraced: untraced.map((r) => r.class),
   rows,
 };
