@@ -27,3 +27,10 @@ before:
 
 after (only the build still running keeps its dbpath):
   core-admin-fixed2
+
+FINAL: the last dbpath, deleted after its evidence was committed:
+  deleted core-admin-fixed2
+  C:/dev/t69-dbs now holds: (nothing)
+
+The shared fixture sukaan_b23_test on 127.0.0.1:27017 was READ ONLY throughout: the plant writes
+only M2_LANE_MONGO_SRC_DB on M2_LANE_MONGO_URI and reads no M2_SOURCE_* variable at all.

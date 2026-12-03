@@ -17,4 +17,15 @@ whatever else landed: run A is `origin/main` alone with this branch set aside, r
 set plus this branch, and run C is run A's ref set with this branch's `held-routes.json` swapped in
 and nothing else changed - the control that prices the hold removals by themselves.
 
-GATE_TABLE_PLACEHOLDER
+| run | ref set | held file | IDENTICAL | held | **COVERED** | exit |
+| --- | --- | --- | --- | --- | --- | --- |
+| A | every ref, **this branch deleted** | origin/main (10 holds) | 443 | 10 of 10 | **442** | 0 |
+| C | the same refs, this branch's held file only | this branch (7 holds) | 443 | 7 of 7 | **445** | 0 |
+| B | those refs **plus this branch** (0f507883) | this branch (7 holds) | 443 | 7 of 7 | **445** | 0 |
+
+> `COVERED (identical + owner-ruled - held):      445  <- the coverage number`   (run B, ref `fix/69-planted-reruns` at `0f507883`, `origin/main` at `6d250afe`)
+
+**+3, and every one of them is a hold removal.** Run B = run C, so the four PASS reports this branch
+commits add nothing to ANSWERING IDENTICALLY - those routes were already status-clean in other refs.
+And ANSWERING IDENTICALLY was already 443 without this branch, not the 442 the ticket was briefed
+with. Full outputs and the ref-aside technique: `gate/`.
