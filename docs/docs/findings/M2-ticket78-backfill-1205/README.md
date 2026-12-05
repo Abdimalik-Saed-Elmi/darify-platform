@@ -160,10 +160,27 @@ this route and its manager twin under issue #32, because only the owner retires 
 Ticket 85 carries the measurement and asks. **The manager mount was not run** and is very likely
 fixed the same way — that is ticket 85's, not this change's.
 
-## 6. What is NOT done here
+## 6. The fixture is untouched, and that is MEASURED
+
+`cleanup/` carries the proof rather than the promise: the audit re-run against `sukaan_b23_test`
+read-only, after everything above, is **identical to main's committed audit on every field and on
+all 247 sites, site for site** — 78 ragged (1738 documents) and 169 absent-from-every-document
+(6700). Had the backfill run there, those would read **0 and 0** with `fullyPresent` at **487**,
+which is exactly what the lane copies report after it. They do not. Every resource this ticket took
+is released and each release proved by asking the thing itself: eight ports FREE, nine dbpaths
+GONE, `t78_*` databases **6 → 0** read back from `pg_database`.
+
+The backup the shared-fixture step takes first is built and **proved by restore**:
+`ejson-backup/` — `BACKUP FAITHFUL`, 2 collections, 0 differing, and two defects found in this
+ticket's own tooling on the way (a pass about a run that never happened, and a restore that
+silently dropped an empty collection).
+
+## 7. What is NOT done here
 
 - **The shared fixture has not been backfilled.** That waits on the owner's word that
-  `sukaan_b23_test` has no readers, and it needs an EJSON backup taken first.
+  `sukaan_b23_test` has no readers. The EJSON backup it needs first is **built and proved**
+  (`ejson-backup/`) but **not taken**: a backup of the fixture is only worth the minute before the
+  write, not an hour earlier.
 - **No `isSet` clause has been deleted.** The ticket proposes deleting the 29 that the backfill
   makes redundant; F16 is the measured argument for doing that only after the backfill has landed
   where the clause's data lives, and for **replacing** rather than deleting an arm wherever the
