@@ -25,7 +25,8 @@
 #
 #   bash apps/api/scripts/m2/retake-maintenance-suppliers.sh <outdir> [step ...]
 #
-# Steps: mongod replset dropdbs source pgdb ddl lane serve compare compare2 drift moneytables stop
+# Steps: mongod replset dropdbs source [plant] pgdb ddl lane serve compare compare2 drift moneytables stop
+#   `plant` is OPT-IN (ticket 64): it is not in the default list, so the lane's own runs are unchanged.
 #
 # THE VERDICT IS THIS SCRIPT'S EXIT CODE: 0 = crossed, 1 = a step answered FAIL, 2 = a step could
 # not answer. Every exit code is captured into a variable on its own line; 2 is never reported as 1.
@@ -41,14 +42,24 @@ mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 
 # ---- THIS LANE'S OWN RESOURCES -----------------------------------------------------------------
-MONGO_PORT=27391
+# TICKET 64 made each of them overridable (the shape ticket 68 added to retake-tenancy-people.sh),
+# so a ticket can re-run this lane on ITS OWN resources without touching the lane's defaults. t64
+# used M2_MNT_MONGO_PORT=27432, dbpath under C:/dev/t64-dbs, M2_MNT_PG_DB=t64_maintenance_pg,
+# harness 4795/4796.
+MONGO_PORT="${M2_MNT_MONGO_PORT:-27391}"
 REPLSET=m2mnt
-DBPATH="C:/dev/m2-mnt-mongo"
+DBPATH="${M2_MNT_DBPATH:-C:/dev/m2-mnt-mongo}"
 PG_CONTAINER="${M2_PG_CONTAINER:-sukaan-pg}"
 PG_USER="${M2_PG_USER:-sukaan}"
-PG_DB=m2_maintenance_pg
-HARNESS_MONGO_PORT=4791
-HARNESS_PG_PORT=4792
+PG_DB="${M2_MNT_PG_DB:-m2_maintenance_pg}"
+HARNESS_MONGO_PORT="${M2_MNT_HARNESS_MONGO_PORT:-4791}"
+HARNESS_PG_PORT="${M2_MNT_HARNESS_PG_PORT:-4792}"
+# TICKET 64: the comparator's expectations file, overridable for ONE reason only - a run with the
+# optional `plant` step compares a DIFFERENT FIXTURE (20 Suppliers instead of 5, so 21
+# /supplier-accounts/:supplierId requests instead of 6), and a fixture's expectations belong to
+# that fixture. The DEFAULT file stays the unplanted lane's, so a planted run can never quietly
+# re-record, or delete, a class the unplanted lane still needs.
+EXPECTED="${M2_MNT_EXPECTED:-$HERE/expected-differences-maintenance-suppliers.json}"
 MONGOD="/c/Program Files/MongoDB/Server/8.2/bin/mongod.exe"
 
 LANE_MONGO="mongodb://127.0.0.1:$MONGO_PORT"
@@ -128,6 +139,19 @@ if has source; then
   rc=$?
   [ "$rc" -eq 0 ] || fail "the source copy did not land for every collection (exit $rc); see $OUT/04-source-copy.txt"
   say "source copied: $(grep -c 'landed$' "$OUT/04-source-copy.txt") collection(s) landed"
+fi
+
+# -- 2b. TICKET 64'S PLANT (optional step): Supplier names on which the two engines' collations
+# disagree. The LANE COPY only; the shared fixture is never written. The natural 5 names differ in
+# CASE alone, so without this the punctuation, leading-non-alphanumeric, diacritic and above-the-BMP
+# classes are never exercised by any comparison.
+if has plant; then
+  node "$(winpath "$HERE/plant-text-collation-suppliers.mjs")" > "$OUT/04b-plant.json" 2>&1
+  rc=$?
+  cat "$OUT/04b-plant.json" >&2
+  [ "$rc" -eq 2 ] && cannot "the plant could not answer; see $OUT/04b-plant.json"
+  [ "$rc" -eq 0 ] || fail "the plant did not land (exit $rc); see $OUT/04b-plant.json"
+  say "plant: ticket 64's collation-adversarial Supplier names landed in the lane copy"
 fi
 
 # -- 3. PostgreSQL from empty, then the committed baseline and the raw DDL ----------------------
@@ -221,7 +245,7 @@ compare_once() {
   local REPORT="$OUT/comparator-report-run$N.json"
   rm -f "$REPORT"
   (cd "$API" && npx ts-node -r tsconfig-paths/register --transpile-only scripts/ab-comparator/run.ts \
-     "--expected=$(winpath "$HERE/expected-differences-maintenance-suppliers.json")" \
+     "--expected=$(winpath "$EXPECTED")" \
      "--report=$(winpath "$REPORT")" ${M2_COMPARATOR_ARGS:-}) > "$OUT/comparator-run$N.log" 2>&1
   local crc=$?
   say "comparator run $N exit code: $crc"
