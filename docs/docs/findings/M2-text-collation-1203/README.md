@@ -1,0 +1,165 @@
+# M2 ticket 64: how each engine orders text, and why a cut makes it a membership question (3–5 December 2026)
+
+Ticket: `docs/docs/plans/migration/64-text-collation-matches-mongo.md`, with both amendments —
+2 December (pagination makes collation a MEMBERSHIP question) and 3 December from PR #58's review
+(`listInvoices`' `invoiceNumber` is a named site this ticket must cover).
+
+Three COVERED routes were held in `scripts/held-routes.json` on this cause:
+`/api/v1/admin/suppliers`, `/api/v1/manager/suppliers` (both `listSuppliers`, which carries
+`take: 500`) and `/api/v1/admin/supplier-accounts`. All three are released by this change.
+
+Resources, all this ticket's own: mongod 27431–27433 on dbpaths under `C:/dev/t64-dbs` (deleted
+once each run's artifacts were committed), PostgreSQL `t64_*` in the `sukaan-pg` container
+(dropped at the end, proof in `cleanup/`), harness 4795/4796 and 4797/4798. The shared fixture
+`sukaan_b23_test` was only ever READ.
+
+| What | Artifact | Verdict (exit code) |
+|---|---|---|
+| Both engines' text order, planted adversarial names + the fixture's own, both directions, every cut | `measure/measure-text-collation.json` | PASS, exit 0, 9 checks |
+| The 1280-column DDL applied on a full baseline | `gate/apply-raw-ddl-0002-and-0003.json` | PASS, exit 0, 1332 of 1332, 0 failed |
+| The collation check, clean / planted / restored | `gate/collation-check-{clean-PASS,planted-FAIL,restored-PASS}.json` | 0 / **1** / 0 |
+| The sweep, and its N+1 plant | `sweep/sweep-text-orderby.json`, `sweep/sweep-with-plant.json` | PASS, exit 0 (143 text sites, 26 PAGED, 0 uncovered) |
+| The sweep's coverage verdict reddened on purpose | `sweep/sweep-uncovered-control-FAIL.json` | **FAIL, exit 1** |
+| The invoice-number page boundary (3 Dec amendment), money in the row | `invoice-boundary/prove-invoice-number-page-boundary.json` | PASS, exit 0, 6 checks |
+| CONTROL: the lane UNPLANTED, fix in, 3 collation classes deleted | `control-unplanted/` | see §5 |
+| Run 1, FROM NOTHING, planted | `run1/` | see §5 |
+| Run 2, FROM NOTHING, planted | `run2/` | see §5 |
+| The lane databases dropped at the end | `cleanup/` | see §6 |
+
+## 1. The measurement (`measure/measure-text-collation.json`, script `apps/api/scripts/m2/measure-text-collation.ts`)
+
+20 Suppliers: 20 planted names covering every class the ticket asks for (punctuation-only,
+case-only, leading non-alphanumeric, separator-vs-letter, non-ASCII diacritic, above the BMP) plus
+the fixture's natural 5, read out of `sukaan_b23_test` read-only.
+
+| Arm | What it is | asc, first row |
+|---|---|---|
+| **M1** | MongoDB, `@prisma/client`, `supplier.findMany({ orderBy: { name } })` — `listSuppliers`' own query. **THE REFERENCE** | `"Quoted" Supplies` |
+| M2 | MongoDB, raw driver, `.sort({ name })` — the engine, not the client | identical to M1 |
+| J1 | JavaScript `a < b` — UTF-16 **code unit** order | differs from M1 at position 23 |
+| J2 | JavaScript **code point** order | identical to M1 |
+| **P1** | PostgreSQL, bare generated client, same query, column on the database collation `en_US.utf8` | `1st Choice Supplies` |
+| P2 | the same through the application's ticket-53/63 translation extension | identical to P1 |
+| P3 | can a caller ask Prisma for a collation at all? | **all four shapes REJECTED** |
+| **P4** | the same query after `COLLATE "C"` on the column | identical to M1, both directions |
+| P5 | P4 through the application's extension | identical to M1 |
+
+**The defect decides position 1, and at `take: 1` the two engines return a DIFFERENT ROW.** That is
+the smallest cut there is, and it is already a membership difference and not an order one. Every cut
+from 1 to 24 returns a different row SET on the locale arm; `COLLATE "C"` returns MongoDB's set at
+every one of them (`cuts` in the report).
+
+**MongoDB sorts by CODE POINT, not by code unit — the ticket and the brief are both wrong above the
+BMP, and the fix is right anyway.** The planted pair that decides it is U+1F600 (a surrogate pair
+whose lead unit `D83D` is *below* `FFFD`) against U+FFFD. MongoDB puts U+FFFD first, which is
+code-point / UTF-8 byte order. JavaScript's `a < b` — which IS UTF-16 code-unit order — puts the
+emoji first, disagreeing with the reference engine at position 23 (arm J1). Arm J2, code point,
+equals MongoDB exactly. PostgreSQL's `COLLATE "C"` on a UTF-8 database is byte order, so it
+reproduces code point and therefore MongoDB. **The consequence to carry forward:** anything that
+reproduces this order in JavaScript with `<` is wrong where these two differ. Nothing does today —
+tickets 57 and 58 compare ASCII enum names, where code unit and code point coincide — but the
+wording "code unit" should not be copied forward again.
+
+**Prisma 6.12 cannot express a collation on an `orderBy`**, so the ticket's first candidate
+("`COLLATE "C"` on the translated `orderBy`") is closed by measurement, not by preference. The four
+shapes and the engine's own messages are in `prismaExpressibility`:
+
+| Shape | Engine's answer |
+|---|---|
+| `orderBy: { name: { sort: "asc", collate: "C" } }` | `Argument 'name': Invalid value provided. Expected SortOrder, provided Object.` |
+| `orderBy: { name: { sort: "asc", collation: "C" } }` | the same |
+| `orderBy: { name: "asc" }, collation: "C"` | `Unknown argument 'collation'.` |
+| `orderBy: { name: { _collate: "C", sort: "asc" } }` | `Expected SortOrder, provided Object.` |
+
+P2 == P1 confirms the existing `orderBy` seam does not reach collation, so the hold was real.
+
+**Two things the measurement got wrong first, recorded because they are how it got right.**
+A first run reported the plant as non-discriminating: the run before it had already applied the DDL,
+so P1 read a column that was *already* collated C and silently agreed with P4. The script now puts
+the column back to the database default and asserts the collation in force before reading P1 — a
+measurement has to establish its own premise. And an `ALTER COLUMN TYPE` invalidates PostgreSQL's
+prepared statements while Prisma pools cached plans, so a live pool fails the next read with
+SQLSTATE `0A000` *cached plan must not change result type*. That is why this fix belongs in a
+migration applied before the application connects, and the script cycles its pool after each DDL.
+
+## 2. What the brief got wrong: the natural fixture DOES discriminate
+
+The brief said the lane passed because the natural fixture does not exercise the difference, and
+asked that this be understood before any fix was claimed. It does exercise it. The fixture's `BECO`
+moves from slot 10 to slot 11, past `Bakaara Hardware Store` and `Banadir Waste Services`, because
+`en_US.utf8` folds case at the primary level and byte order does not (`E` = 0x45 < `a` = 0x61).
+**The lane passed because those three differences are DECLARED**, in
+`expected-differences-maintenance-suppliers.json`, exactly as `held-routes.json`'s own rule says
+declared sort-semantics differences are held out of COVERED rather than failing their lane.
+
+The plant is still the point, for a different reason: the natural 5 names differ only in CASE. They
+contain no punctuation difference, no leading non-alphanumeric, no diacritic and nothing above the
+BMP, so a fix that handled case and nothing else would pass the unplanted lane unchanged.
+
+## 3. The fix (`prisma/migrations-postgres/0003_text_collation_is_code_unit.sql`)
+
+1280 `ALTER TABLE … ALTER COLUMN … TYPE text COLLATE "C"` across 149 tables — every non-list String
+scalar of `schema.postgres.prisma` — generated by `scripts/m2/gen-text-collation-ddl.mjs`, whose
+`--check` mode fails if the committed file is not what the generator produces.
+
+- **Every text column, not a registry of today's sorted ones.** MongoDB compares strings by code
+  point wherever it compares them at all: an `orderBy`, a `gt`/`lt` range, a cursor, an index
+  scan's order. A registry would be right today and silently wrong the first time somebody sorted
+  on a new column. And the change is safe in exactly one direction, the one it goes: `"C"` IS the
+  reference engine's order, so it can only remove a difference between the arms, never add one.
+  `m2-maintenance-suppliers` is also the only lane that declares this cause at all, so no other
+  lane's committed expectations can redden from it.
+- **Free here and only here.** ADR-055 makes P3 schema-only and the import its own phase, so 0003
+  runs on EMPTY tables. 1332 statements (52 from 0002 + 1280) applied in 28 seconds on a full
+  baseline with every index and foreign key present, and not one ALTER was obstructed by a foreign
+  key, an index or a view.
+- `scripts/postgres-boot/apply-raw-ddl.js` applies both raw-DDL files instead of 0002 alone, so
+  every caller that already runs the `ddl` step carries the collation — one edit, every lane.
+- **And the step proves what it applied.** A statement that applied is not the same claim as a
+  column that collates C: a String field added to the schema after 0003 was generated gets no ALTER
+  and nothing would notice. So after applying, every text column of the data model is read out of
+  `pg_attribute` and must collate `"C"`. Shown both ways in `gate/`: 1280 of 1280 (exit 0),
+  `supplier.name` put back to `en_US.utf8` and named in the report (**exit 1**), restored (exit 0).
+
+## 4. The sweep (`scripts/m2/sweep-text-orderby.mjs`)
+
+407 `orderBy` sites, **143 on a text key, 26 of them PAGED, 0 uncovered**. The three required
+sites — `listSuppliers` (TEXT, PAGED `take: 500`), `listSupplierAccounts` (TEXT) and `listInvoices`'
+`invoiceNumber` (TEXT, PAGED) — are each asserted present with their expected tags, so the sweep
+fails if the ticket's own named sites fall off it.
+
+The N+1 plant runs in memory; neither the tree nor the schema is edited. Seven classes planted
+(TEXT single-line, multi-line, PAGED, through a resolved `z.enum` dynamic key, through a relation,
+under a `groupBy` aggregate, and a VIRTUAL schema model whose String column 0003 cannot contain),
+each with a NEGATIVE carrying identical syntax on a `DateTime` key, and no negative is counted.
+`--prove-uncovered-fails` counts the virtual uncovered column as real so the coverage verdict is
+shown able to say FAIL (exit 1) as well as PASS.
+
+**The sweep found two defects in the machinery it was copied from — see F12 and ticket 78.** The
+inherited resolver attributes an `orderBy` to the nearest delegate within 40 LINES, and
+`listInvoices`' delegate is 62 lines above its own `orderBy`; the first run of this sweep failed on
+its own required site because of it. The same sweeps read COMMENT TEXT as code, which is how the
+nested `payments: { orderBy: [{ paidAt }, { id }] }` site resolved to Invoice instead of
+FinancialPayment. Both are fixed here by reading every delegate call to its balanced end and
+blanking comments first; both are measurement defects in landed gates, not shipped behaviour.
+
+## 5. The invoice-number page boundary (`invoice-boundary/`, the 3 December amendment)
+
+`prove-invoice-number-shape.mjs` (ticket 72) proves today's 93 invoice numbers are all one skeleton
+and that code-point order equals punctuation-stripped order on them. That proves the premise holds;
+it does not protect the site if it stops holding. This probe plants the risk that probe names — a
+legacy or imported number missing the second hyphen — on the **real `invoice` table with money in
+the row**, tied on `invoiceDate` and `createdAt` so ticket 72's third key, the TEXT key, is the only
+one that decides:
+
+| | MongoDB | PostgreSQL, `en_US.utf8` | PostgreSQL, `COLLATE "C"` |
+|---|---|---|---|
+| order | `INV25-0001`, `INV-25-0002` | `INV-25-0002`, `INV25-0001` | `INV25-0001`, `INV-25-0002` |
+| `take: 1` returns | `INV25-0001` | **`INV-25-0002`** | `INV25-0001` |
+| its money | total 980.25, balance 0 | **total 1250.50, balance 1250.50** | total 980.25, balance 0 |
+
+At position 4, `'-'` is 0x2D and `'2'` is 0x32, so byte order puts `INV-25-0002` below; `en_US.utf8`
+ignores the punctuation and compares `INV250002` against `INV250001`, putting `INV25-0001` first.
+Opposite orders, so the cut returns a different invoice **carrying different money in the same
+slot** — which is the defect ticket 72 was opened to fix, reached by another route. `COLLATE "C"`
+returns the same invoice and the same money.
