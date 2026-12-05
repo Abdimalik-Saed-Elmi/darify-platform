@@ -36,7 +36,7 @@ async function main(): Promise<number> {
   await mongo.db(DB).dropDatabase();
   const prisma = new PrismaClient({ datasources: { db: { url: `${base}/${DB}?${query ?? ""}` } } });
   try {
-    const docs = [];
+    const docs: Record<string, unknown>[] = [];
     for (let g = 0; g < GROUPS; g++) {
       const unitId = new ObjectId();
       for (let c = 0; c < 2; c++) {

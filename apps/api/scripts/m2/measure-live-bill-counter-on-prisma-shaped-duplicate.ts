@@ -24,6 +24,9 @@ import { MongoClient, ObjectId } from "mongodb";
 import { PrismaClient } from "@prisma/client";
 import { countLiveBillDuplicates, UTILITY_BILL_COLLECTION } from "../../src/areas/utility/bill-index";
 
+/** Either counter shape: an array of rows (before ticket 81's review fix) or `{ total, sample }` (after). */
+const totalOf = (r: unknown): number => (Array.isArray(r) ? r.length : (r as { total: number }).total);
+
 const arg = (k: string) => {
   const i = process.argv.indexOf(k);
   return i > 0 ? process.argv[i + 1] : undefined;
@@ -69,20 +72,20 @@ async function main(): Promise<number> {
     // Read the planted documents back through the DRIVER, so the shape is what is stored, not what
     // Prisma's model says.
     const docs = await mongo.db(DB).collection(UTILITY_BILL_COLLECTION).find({}).toArray();
-    const groups = await countLiveBillDuplicates(prisma);
+    const counted = await countLiveBillDuplicates(prisma);
     const report = {
       label: arg("--label") ?? null,
       plantedThroughPrisma: docs.length,
       plantedDocsCarryIsDeletedKey: docs.some((d) => "isDeleted" in d),
       plantedDocsIsVoided: docs.map((d) => d.isVoided),
       trueDuplicateGroups: 1,
-      duplicateGroupsReportedByCounter: groups.length,
-      groups,
+      duplicateGroupsReportedByCounter: totalOf(counted),
+      groups: counted,
     };
     const out = arg("--out");
     if (out) writeFileSync(out, JSON.stringify(report, null, 1) + "\n");
     console.log(JSON.stringify(report));
-    return Math.min(groups.length, 8);
+    return Math.min(totalOf(counted), 8);
   } finally {
     await mongo.db(DB).dropDatabase();
     await prisma.$disconnect();

@@ -33,6 +33,12 @@ index. Rebuilding means `dropOneLiveBillPerUnitPeriodIndex` (`apps/api/src/areas
 there is no down script under `apps/api/scripts/`, despite the test case's name) and then
 `apps/api/scripts/utility-bill-index-up.ts` — only after the owner has seen the count.
 
+> **Superseded (6 Dec 2026, F19 round).** A down script now exists:
+> `apps/api/scripts/utility-bill-index-down.ts --to none|previous`. And since the review round the up
+> script detects the pre-81 index by a READ before it writes anything, so it stops with CONFLICT
+> before the backfill instead of failing at `createIndexes` after it. The paragraph above is kept as
+> what was true when it was written.
+
 ## F19, fixed in the same PR (6 Dec 2026, after the coordinator un-scoped it)
 
 Same private mongod, recreated for this round. Each fix is proven both ways.
@@ -47,3 +53,23 @@ Same private mongod, recreated for this round. Each fix is proven both ways.
 | 4 CLI | `f19-4-down-cli-without-to.exit` | **2** | `utility-bill-index-down.ts` without `--to` refuses |
 | suite | `f19-suite-GREEN.{json,exit}` | **0** (13/13) | the utility mongo suite, no timeout flag, with two new cases: legacy bills, and the down script |
 | gate | `f19-gate.{json,exit}` | **0** | the partial-filter gate stays green (the previous definition lives in `scripts/`, outside its walk of `src/`, on purpose) |
+
+## Review round (6 Dec 2026): two blockers and three smaller items
+
+Same private mongod, recreated for this round. Each blocker is proven both ways.
+
+| item | file | exit | what it shows |
+|---|---|---|---|
+| B1 control | `r1-total-CONTROL.{json,exit}` | **1** | 150 duplicate groups planted: the counter and `--count-only` report **101** (aggregate's first batch, no `getMore`), and the refusal said "… and 51 more" |
+| B1 fixed | `r1-total-FIXED.{json,exit}` | **0** | the same plant reports **150**: a `$facet` returns the `$count` total beside a 50-row sample, and the refusal says "… and 100 more" |
+| B2 control | `r2-conflict-CONTROL.{json,exit}` | **1** | pre-81 index in place: the up script returned CONFLICT after backfilling (`legacy 1, voided 1`), and the collection sha256 CHANGED |
+| B2 fixed | `r2-conflict-FIXED.{json,exit}` | **0** | `inspectOneLiveBillIndex` reads `$indexStats` and compares the spec inside the pipeline (Prisma cannot deserialise the `$type` filter), so CONFLICT is returned BEFORE the backfill: sha256 byte-identical, `voided/unvoided/legacy` all 0 |
+| re-run | `r3-count-only-read-only`, `r3-legacy`, `r3-down-round-trip` | **0, 0, 0** | the F19 proofs, re-run on the final code |
+| suite | `r3-suite.{json,exit}` | **0** (14/14) | adds a case where 120 groups count as 120, and asserts the pre-write drift report equals the number of bills the backfill rewrites |
+| gate | `r3-gate.{json,exit}` | **0** | partial-filter gate still green |
+
+Item 3: `--count-only` and every run now report, BEFORE any write, the CANCELLED bills whose flag is not
+`true` and the bills that are not CANCELLED whose flag is not `false`. These are the backfill's own
+selections, so the two numbers sum to the number of bills it rewrites (asserted in the suite).
+Item 4: `countBillsWithoutIsVoided`'s comment and log now say "no boolean `isVoided`" (absent, null,
+or any non-boolean value), which is what `$nin: [true, false]` counts.

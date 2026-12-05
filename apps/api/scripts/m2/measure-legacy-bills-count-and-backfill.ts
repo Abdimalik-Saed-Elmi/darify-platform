@@ -27,6 +27,9 @@ import { PrismaClient } from "@prisma/client";
 import { countLiveBillDuplicates, UTILITY_BILL_COLLECTION } from "../../src/areas/utility/bill-index";
 import { utilityBillIndexUp } from "../utility-bill-index-up";
 
+/** Either counter shape: an array of rows (before ticket 81's review fix) or `{ total, sample }` (after). */
+const totalOf = (r: unknown): number => (Array.isArray(r) ? r.length : (r as { total: number }).total);
+
 const arg = (k: string) => {
   const i = process.argv.indexOf(k);
   return i > 0 ? process.argv[i + 1] : undefined;
@@ -56,7 +59,7 @@ async function main(): Promise<number> {
     await mongo.db(DB).dropDatabase();
     const g = new ObjectId();
     await col.insertMany([legacy(g, "SENT"), legacy(g, "SENT")]);
-    const p1Groups = (await countLiveBillDuplicates(prisma)).length;
+    const p1Groups = totalOf(await countLiveBillDuplicates(prisma));
 
     // ---- P2
     await mongo.db(DB).dropDatabase();
@@ -70,7 +73,7 @@ async function main(): Promise<number> {
         { $match: { n: { $gt: 1 } } },
       ])
       .toArray()).length;
-    const p2LiveGroups = (await countLiveBillDuplicates(prisma)).length;
+    const p2LiveGroups = totalOf(await countLiveBillDuplicates(prisma));
     const lines: string[] = [];
     const up = await utilityBillIndexUp(prisma as never, { log: (s) => lines.push(s) });
     const after = await col.find({}).toArray();

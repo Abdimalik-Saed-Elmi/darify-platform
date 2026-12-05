@@ -163,24 +163,45 @@ const KEYED = {
  *   countIndexFilterDuplicates - "would `createIndexes` succeed?", asked through the index's OWN
  *     filter so the two cannot drift. Meaningful only after the backfill.
  */
-async function duplicateGroups(db: RawDb, match: Prisma.InputJsonObject): Promise<DuplicateGroup[]> {
+/**
+ * The TOTAL and a SAMPLE, never one standing in for the other.
+ *
+ * This read `cursor.firstBatch` of a plain `aggregate`, and a first batch holds at most 101 documents -
+ * with no `getMore`, 150 duplicate groups were reported as 101, and the refusal said "... and 51 more"
+ * where 99 were left (ticket 81 review; `scripts/m2/measure-duplicate-total-past-first-batch.ts`). A
+ * `$facet` returns ONE document holding both the `$count` and the first 50 rows, so the total cannot
+ * be cut short by a batch, and the sample is only ever used to name rows.
+ */
+export type DuplicateCount = { total: number; sample: DuplicateGroup[] };
+export const DUPLICATE_SAMPLE_LIMIT = 50;
+
+async function duplicateGroups(db: RawDb, match: Prisma.InputJsonObject): Promise<DuplicateCount> {
   const out = (await db.$runCommandRaw({
     aggregate: UTILITY_BILL_COLLECTION,
     pipeline: [
       { $match: match },
       { $group: { _id: { unitId: "$unitId", billingPeriodStart: "$billingPeriodStart", billingPeriodEnd: "$billingPeriodEnd" }, count: { $sum: 1 } } },
       { $match: { count: { $gt: 1 } } },
-      { $sort: { count: -1 } },
+      { $sort: { count: -1, _id: 1 } },
+      { $facet: { total: [{ $count: "n" }], sample: [{ $limit: DUPLICATE_SAMPLE_LIMIT }] } },
     ],
     cursor: {},
-  })) as { cursor?: { firstBatch?: Array<{ _id: Record<string, unknown>; count: number }> } };
+  })) as {
+    cursor?: {
+      firstBatch?: Array<{ total?: Array<{ n: number }>; sample?: Array<{ _id: Record<string, unknown>; count: number }> }>;
+    };
+  };
 
-  return (out.cursor?.firstBatch ?? []).map((r) => ({
-    unitId: plain(r._id.unitId),
-    billingPeriodStart: plain(r._id.billingPeriodStart),
-    billingPeriodEnd: plain(r._id.billingPeriodEnd),
-    count: r.count,
-  }));
+  const facet = out.cursor?.firstBatch?.[0];
+  return {
+    total: Number(facet?.total?.[0]?.n ?? 0),
+    sample: (facet?.sample ?? []).map((r) => ({
+      unitId: plain(r._id.unitId),
+      billingPeriodStart: plain(r._id.billingPeriodStart),
+      billingPeriodEnd: plain(r._id.billingPeriodEnd),
+      count: r.count,
+    })),
+  };
 }
 
 /**
@@ -191,7 +212,7 @@ async function duplicateGroups(db: RawDb, match: Prisma.InputJsonObject): Promis
  * first-real-data gate runs before anything tries to create the index. It sees legacy bills with no
  * `isVoided` key (see "TWO QUESTIONS" above).
  */
-export async function countLiveBillDuplicates(db: RawDb): Promise<DuplicateGroup[]> {
+export async function countLiveBillDuplicates(db: RawDb): Promise<DuplicateCount> {
   return duplicateGroups(db, { ...KEYED, status: { $ne: "CANCELLED" } });
 }
 
@@ -200,17 +221,78 @@ export async function countLiveBillDuplicates(db: RawDb): Promise<DuplicateGroup
  * hand-copied `$match` once repeated the absent-field `isDeleted: false` clause and answered 0 whatever
  * the collection held (ticket 81). Every operator in the filter means the same in `$match`.
  */
-export async function countIndexFilterDuplicates(db: RawDb): Promise<DuplicateGroup[]> {
+export async function countIndexFilterDuplicates(db: RawDb): Promise<DuplicateCount> {
   return duplicateGroups(db, { ...ONE_LIVE_BILL_PER_UNIT_PERIOD_INDEX.partialFilterExpression });
 }
 
-/** Read-only: how many bills carry no usable `isVoided` (absent, or an explicit null). */
+const countWhere = async (db: RawDb, query: Prisma.InputJsonObject) =>
+  Number(((await db.$runCommandRaw({ count: UTILITY_BILL_COLLECTION, query })) as { n?: number }).n ?? 0);
+
+/**
+ * Read-only: how many bills have an `isVoided` that is not the BOOLEAN true or false - absent (written
+ * before the field existed), an explicit null, or any non-boolean value such as "false" or 0. All of
+ * them are outside the index's `isVoided: false` equality, and the backfill rewrites all of them.
+ */
 export async function countBillsWithoutIsVoided(db: RawDb): Promise<number> {
-  const out = (await db.$runCommandRaw({
-    count: UTILITY_BILL_COLLECTION,
-    query: { isVoided: { $nin: [true, false] } },
-  })) as { n?: number };
-  return Number(out.n ?? 0);
+  return countWhere(db, { isVoided: { $nin: [true, false] } });
+}
+
+/**
+ * Read-only: what the backfill WILL correct, counted before it writes, so the owner sees the number
+ * first. A CANCELLED bill whose flag is not `true`; a bill that is not CANCELLED whose flag is not
+ * `false` (each including bills with no boolean flag at all). The second kind with a flag of `true`
+ * is a genuine oddity: only the cancel route sets the flag. The two queries are the backfill's own
+ * selections, so `cancelledNotVoided + liveNotUnvoided` equals the number of bills it rewrites.
+ */
+export async function countFlagsDisagreeingWithStatus(db: RawDb): Promise<{ cancelledNotVoided: number; liveNotUnvoided: number }> {
+  return {
+    cancelledNotVoided: await countWhere(db, { status: "CANCELLED", isVoided: { $ne: true } }),
+    liveNotUnvoided: await countWhere(db, { status: { $ne: "CANCELLED" }, isVoided: { $ne: false } }),
+  };
+}
+
+/**
+ * Read-only: is an index of this NAME already there, and is it this definition?
+ *
+ *   ABSENT   no index of this name (or no collection yet)
+ *   CURRENT  this name with exactly this key, uniqueness and partial filter
+ *   OTHER    this name with ANOTHER definition - in practice the pre-81 one filtering on `isDeleted`.
+ *            `createIndexes` would refuse it with 86 IndexKeySpecsConflict.
+ *
+ * Asked BEFORE anything is written: the up script used to discover the conflict only at
+ * `createIndexes`, after its backfill had already rewritten bills that the down script cannot restore
+ * (ticket 81 review; `scripts/m2/measure-conflict-stops-before-writing.ts`). `$indexStats` carries the
+ * spec, and Prisma cannot deserialise a reply holding a `$type` partial filter (see above), so the
+ * comparison is done IN the pipeline and only the booleans come back. `$literal` keeps the `$type`
+ * keys of the expected filter from being read as an operator.
+ */
+export async function inspectOneLiveBillIndex(db: RawDb): Promise<"ABSENT" | "CURRENT" | "OTHER"> {
+  let rows: Array<{ sameKey?: boolean; sameFilter?: boolean; unique?: boolean }>;
+  try {
+    const out = (await db.$runCommandRaw({
+      aggregate: UTILITY_BILL_COLLECTION,
+      pipeline: [
+        { $indexStats: {} },
+        { $match: { name: ONE_LIVE_BILL_PER_UNIT_PERIOD_INDEX.name } },
+        {
+          $project: {
+            _id: 0,
+            sameKey: { $eq: ["$spec.key", { $literal: ONE_LIVE_BILL_PER_UNIT_PERIOD_INDEX.key }] },
+            sameFilter: { $eq: ["$spec.partialFilterExpression", { $literal: ONE_LIVE_BILL_PER_UNIT_PERIOD_INDEX.partialFilterExpression }] },
+            unique: { $eq: ["$spec.unique", true] },
+          },
+        },
+      ],
+      cursor: {},
+    })) as { cursor?: { firstBatch?: Array<{ sameKey?: boolean; sameFilter?: boolean; unique?: boolean }> } };
+    rows = out.cursor?.firstBatch ?? [];
+  } catch (e) {
+    if (/NamespaceNotFound|ns does not exist/.test(String((e as Error).message))) return "ABSENT";
+    throw e;
+  }
+  if (!rows.length) return "ABSENT";
+  const r = rows[0];
+  return r.sameKey && r.sameFilter && r.unique ? "CURRENT" : "OTHER";
 }
 
 /**

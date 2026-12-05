@@ -6,6 +6,8 @@ import { PREVIOUS_ONE_LIVE_BILL_PER_UNIT_PERIOD_INDEX, utilityBillIndexDown } fr
 import {
   countLiveBillDuplicates,
   dropOneLiveBillPerUnitPeriodIndex,
+  DUPLICATE_SAMPLE_LIMIT,
+  inspectOneLiveBillIndex,
   ensureOneLiveBillPerUnitPeriodIndex,
   ONE_LIVE_BILL_PER_UNIT_PERIOD_INDEX,
   UTILITY_BILL_COLLECTION,
@@ -97,7 +99,7 @@ describe.skipIf(!local)("one live utility bill per unit and period, on a real mo
   it("the count comes first, and on an empty collection it is zero", async () => {
     // His condition from the night before: the existing data must be counted before the index is
     // created, because createIndexes fails outright if duplicates are already there.
-    expect(await countLiveBillDuplicates(prisma)).toEqual([]);
+    expect(await countLiveBillDuplicates(prisma)).toEqual({ total: 0, sample: [] });
   });
 
   /** Through the DRIVER, because Prisma cannot deserialise a listIndexes reply that describes a
@@ -159,7 +161,7 @@ describe.skipIf(!local)("one live utility bill per unit and period, on a real mo
     await insert(bill({ unitId: undefined }));
     await insert(bill({ billingPeriodStart: undefined, billingPeriodEnd: undefined, unitId: unitB, ...{} }));
     await insert(bill({ billingPeriodStart: undefined, billingPeriodEnd: undefined, unitId: unitB, ...{} }));
-    expect(await countLiveBillDuplicates(prisma), "and none of them counts as a duplicate").toEqual([]);
+    expect(await countLiveBillDuplicates(prisma), "and none of them counts as a duplicate").toEqual({ total: 0, sample: [] });
   });
 
   it("isVoided and status cannot drift: every voided row is cancelled and every cancelled row is voided", async () => {
@@ -178,9 +180,9 @@ describe.skipIf(!local)("one live utility bill per unit and period, on a real mo
     await insert(bill({ unitId: unitD }));
     await insert(bill({ unitId: unitD }));
 
-    const dupes = await countLiveBillDuplicates(prisma);
-    expect(dupes).toHaveLength(1);
-    expect(dupes[0]).toMatchObject({ count: 2 });
+    const { total, sample } = await countLiveBillDuplicates(prisma);
+    expect(total).toBe(1);
+    expect(sample[0]).toMatchObject({ count: 2 });
 
     // And creating the index now fails, which is his point: it cannot be created over existing
     // duplicates, and the first time we meet one it will be somebody's live system.
@@ -215,7 +217,7 @@ describe.skipIf(!local)("one live utility bill per unit and period, on a real mo
     expect(lines.join("\n"), "it names the unit and period, not just a number").toMatch(/live bills/);
 
     // Cancelling the duplicate frees the period, which is the remedy the script tells you to use.
-    const dupes = await countLiveBillDuplicates(prisma);
+    const dupes = (await countLiveBillDuplicates(prisma)).sample;
     /*
      * THE NAMES, READ BACK. This is what caught `String({ $oid })` giving "[object Object]": the count
      * was right, the refusal fired, and the gate would have named no unit at all. A function whose job
@@ -309,13 +311,19 @@ describe.skipIf(!local)("one live utility bill per unit and period, on a real mo
     const counted = await utilityBillIndexUp(prisma as never, { countOnly: true, log: () => undefined });
     expect(await snapshot(), "--count-only is a pure read").toBe(before);
     expect(counted.withoutIsVoided).toBe(4);
+    // What the backfill will correct, shown BEFORE it writes: unit H's cancelled bill; the three live ones.
+    expect([counted.cancelledNotVoided, counted.liveNotUnvoided]).toEqual([1, 3]);
     expect(counted.duplicates, "the two legacy live bills are one duplicate; the cancelled one is not").toBe(1);
-    expect((await countLiveBillDuplicates(prisma))[0]).toMatchObject({ unitId: unitG, count: 2 });
+    expect((await countLiveBillDuplicates(prisma)).sample[0]).toMatchObject({ unitId: unitG, count: 2 });
 
     // Resolve the duplicate the way the script says to, then run it for real.
     await col.updateOne({ unitId: new ObjectId(unitG) }, { $set: { status: "CANCELLED" } });
     const made = await utilityBillIndexUp(prisma as never, { log: () => undefined });
     expect(made.legacy, "every legacy bill is given a flag").toBe(4);
+    expect(
+      made.legacy + made.voided + made.unvoided,
+      "the pre-write report predicted exactly the number of bills the backfill rewrote",
+    ).toBe(made.cancelledNotVoided + made.liveNotUnvoided);
     expect(await col.countDocuments({ isVoided: { $nin: [true, false] } }), "and none is left without one").toBe(0);
     for (const r of await col.find({}).toArray()) expect(r.isVoided).toBe(r.status === "CANCELLED");
     expect(made.index).toBe("CREATED");
@@ -340,10 +348,32 @@ describe.skipIf(!local)("one live utility bill per unit and period, on a real mo
     const lines: string[] = [];
     const blocked = await utilityBillIndexUp(prisma as never, { log: (s) => lines.push(s) });
     expect(blocked.index, "the corrected up script will not replace it silently").toBe("CONFLICT");
+    expect(blocked.existingIndex, "found by a READ, before the backfill").toBe("OTHER");
+    expect(blocked.voided + blocked.unvoided + blocked.legacy, "and it stopped having written nothing").toBe(0);
     expect(lines.join("\n")).toMatch(/--to none/);
 
     expect(await utilityBillIndexDown(prisma, "none", { log: () => undefined })).toEqual({ dropped: "DROPPED", restored: null });
     expect(await indexNames()).not.toContain(ONE_LIVE_BILL_PER_UNIT_PERIOD_INDEX.name);
     expect((await utilityBillIndexUp(prisma as never, { log: () => undefined })).index).toBe("CREATED");
+    expect(await inspectOneLiveBillIndex(prisma), "and the read recognises the current definition").toBe("CURRENT");
+  });
+
+  it("the duplicate TOTAL is not cut short at the first batch (101): 120 groups are 120", async () => {
+    const { ObjectId } = await import("mongodb");
+    expect(await dropOneLiveBillPerUnitPeriodIndex(prisma)).toBe("DROPPED");
+    const col = mongo.db(DB).collection(UTILITY_BILL_COLLECTION);
+    await col.deleteMany({});
+    const rows: Record<string, unknown>[] = [];
+    for (let g = 0; g < 120; g++) {
+      const unitId = new ObjectId().toHexString();
+      rows.push(bill({ unitId }), bill({ unitId }));
+    }
+    for (const r of rows) await insert(r);
+    const counted = await countLiveBillDuplicates(prisma);
+    expect(counted.total).toBe(120);
+    expect(counted.sample).toHaveLength(DUPLICATE_SAMPLE_LIMIT);
+    const lines: string[] = [];
+    expect((await utilityBillIndexUp(prisma as never, { countOnly: true, log: (s) => lines.push(s) })).duplicates).toBe(120);
+    expect(lines.join("\n")).toContain(`… and ${120 - DUPLICATE_SAMPLE_LIMIT} more`);
   });
 });

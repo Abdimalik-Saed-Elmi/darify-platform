@@ -21,6 +21,9 @@ import { PrismaClient } from "@prisma/client";
 import { countLiveBillDuplicates, UTILITY_BILL_COLLECTION } from "../../src/areas/utility/bill-index";
 import { utilityBillIndexUp } from "../utility-bill-index-up";
 
+/** Either counter shape: an array of rows (before ticket 81's review fix) or `{ total, sample }` (after). */
+const totalOf = (r: unknown): number => (Array.isArray(r) ? r.length : (r as { total: number }).total);
+
 async function main(): Promise<number> {
   const URL = process.env.M81_MONGO_URL ?? "";
   if (!/^mongodb:\/\/127\.0\.0\.1:\d+\//.test(URL)) return 9;
@@ -47,7 +50,7 @@ async function main(): Promise<number> {
     });
     await col.insertMany([legacy("SENT"), legacy("SENT"), { ...legacy("CANCELLED"), unitId: new ObjectId() }]);
 
-    const countBeforeUp = (await countLiveBillDuplicates(prisma)).length;
+    const countBeforeUp = totalOf(await countLiveBillDuplicates(prisma));
     const lines: string[] = [];
     const up = await utilityBillIndexUp(prisma as never, { countOnly: true, log: (s) => lines.push(s) });
     const after = await col.find({}).toArray();
