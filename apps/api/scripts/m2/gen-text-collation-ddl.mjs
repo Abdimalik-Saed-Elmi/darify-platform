@@ -148,6 +148,13 @@ W("-- prisma/schema.postgres.prisma. Enums are their own type (ticket 57 owns th
 W("-- not touched.");
 W("-- =====================================================================================");
 W();
+W("-- NOT ATOMIC AS APPLIED. This file is written with BEGIN/COMMIT so `psql -f` would run it as one");
+W("-- transaction, but scripts/postgres-boot/apply-raw-ddl.js - the only thing that applies it -");
+W("-- STRIPS the wrapper and runs each statement on its own connection, deliberately, so that one");
+W("-- failure is reported by name instead of rolling back all 1332 behind a single error message.");
+W("-- A failure part-way therefore leaves a HALF-COLLATED database. That is caught, not hidden: the");
+W("-- same runner reads every text column back out of pg_attribute afterwards and FAILS unless all");
+W("-- of them are text AND collate C, so a half-applied run cannot be mistaken for a good one.");
 W("BEGIN;");
 W();
 let lastTable = null;

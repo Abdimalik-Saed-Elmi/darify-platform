@@ -23,6 +23,11 @@ but it reads `held-routes.json` and `owner-ruled-differences.json` from **beside
 — the checked-out working tree. So the two inputs come from different places, and they have to be
 attributed differently.
 
+**Run B is NOT a single-branch clone**, and PR #61's review was right to want that said plainly: it
+is the FULL ref union with main's `held-routes.json` checked out. The one-variable comparison is
+therefore "same ref set, holds 5 → 2", which is a better isolation than deleting refs would be, for
+the reason below.
+
 - The **route union is identical** in both runs. `fix/64-text-collation` is present as a ref in run
   B as well, and the gate's own incremental table shows it contributing **+0 new routes**. That is
   why run B does not need the branch deleted to be main's number: the branch adds no route, and
