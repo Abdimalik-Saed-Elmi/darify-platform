@@ -1,0 +1,9 @@
+{
+ "verdict": "GREEN: every registered partialFilterExpression names fields that exist",
+ "sitesFound": 5,
+ "sitesRegistered": 5,
+ "unregisteredSites": [],
+ "staleRegistrations": [],
+ "filterFieldsChecked": 6,
+ "absentFields": []
+}

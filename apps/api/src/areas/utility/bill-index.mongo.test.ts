@@ -33,7 +33,13 @@ const d = (s: string) => new Date(`${s}T00:00:00.000Z`);
 const PERIOD = { billingPeriodStart: d("2026-10-01"), billingPeriodEnd: d("2026-10-31") };
 const OTHER_PERIOD = { billingPeriodStart: d("2026-11-01"), billingPeriodEnd: d("2026-11-30") };
 
-describe.skipIf(!local)("one live utility bill per unit and period, on a real mongod", () => {
+/*
+ * 60 s per case, not vitest's 5 s default: the first `createIndexes` through a cold Prisma engine took
+ * 4.7 s and 5.0 s on two runs on 6 Dec 2026 (ticket 81), so a 5 s limit timed it out at random - and
+ * because these cases share one database in order, one timeout cascaded into an unrelated failure two
+ * cases later. A red here must mean the guard, not the clock.
+ */
+describe.skipIf(!local)("one live utility bill per unit and period, on a real mongod", { timeout: 60_000 }, () => {
   let mongo: MongoClient;
   let prisma: PrismaClient;
   let unitA: string;
@@ -228,5 +234,43 @@ describe.skipIf(!local)("one live utility bill per unit and period, on a real mo
     // to run in - a test that passes for a reason it does not state is the next false alarm.
     expect(await dropOneLiveBillPerUnitPeriodIndex(prisma)).toBe("DROPPED");
     expect(await dropOneLiveBillPerUnitPeriodIndex(prisma)).toBe("ABSENT");
+  });
+
+  it("THROUGH PRISMA, the way production writes: no isDeleted key, and the second live bill is refused", async () => {
+    /*
+     * Ticket 81. Every case above plants through the driver with a hand-built helper, and that helper
+     * once carried `isDeleted: false` - a field Prisma can never write - which is the only reason this
+     * file was green while the index guarded nothing. This case takes the helper out of the question:
+     * it writes through `prisma.utilityBill.create`, reads the stored document back through the
+     * driver, and asserts the shape before it asserts the refusal.
+     */
+    const { ObjectId } = await import("mongodb");
+    expect(await ensureOneLiveBillPerUnitPeriodIndex(prisma)).toBe("CREATED");
+    const unitF = new ObjectId().toHexString();
+    const create = () =>
+      prisma.utilityBill.create({
+        data: {
+          billNumber: `UB-${Math.random().toString(36).slice(2, 8)}`,
+          previousReading: 0,
+          currentReading: 60,
+          unitsUsed: 60,
+          ratePerUnit: 2,
+          unitLabel: "kWh",
+          usageCost: 120,
+          totalAmount: 120,
+          status: "SENT",
+          unitId: unitF,
+          ...PERIOD,
+          utilityCompanyId: new ObjectId().toHexString(),
+          utilityCustomerId: new ObjectId().toHexString(),
+          parentCompanyId: new ObjectId().toHexString(),
+        },
+      });
+    await create();
+    const stored = await mongo.db(DB).collection(UTILITY_BILL_COLLECTION).findOne({ unitId: new ObjectId(unitF) });
+    expect(stored && "isDeleted" in stored, "Prisma writes no isDeleted - the helper must not either").toBe(false);
+    expect(stored?.isVoided, "and it does write isVoided, by default").toBe(false);
+    await expect(create()).rejects.toThrow(/Unique constraint|E11000|duplicate key/i);
+    expect(await mongo.db(DB).collection(UTILITY_BILL_COLLECTION).countDocuments({ unitId: new ObjectId(unitF) })).toBe(1);
   });
 });

@@ -1,0 +1,19 @@
+{
+ "label": "NEW counter (after fix, working tree on d69c753f)",
+ "plantedThroughPrisma": 2,
+ "plantedDocsCarryIsDeletedKey": false,
+ "plantedDocsIsVoided": [
+  false,
+  false
+ ],
+ "trueDuplicateGroups": 1,
+ "duplicateGroupsReportedByCounter": 1,
+ "groups": [
+  {
+   "unitId": "6b1481a77c206d3fde65e04c",
+   "billingPeriodStart": "2026-10-01T00:00:00Z",
+   "billingPeriodEnd": "2026-10-31T00:00:00Z",
+   "count": 2
+  }
+ ]
+}

@@ -49,7 +49,11 @@ export const ONE_LIVE_BILL_PER_UNIT_PERIOD_INDEX = {
     unitId: { $type: "objectId" },
     billingPeriodStart: { $type: "date" },
     billingPeriodEnd: { $type: "date" },
-    isDeleted: false,
+    // Liveness is `isVoided` and ONLY `isVoided`. This filter used to say `isDeleted: false` as well,
+    // and `UtilityBill` HAS NO `isDeleted` field in either schema: Prisma never writes one, an absent
+    // field does not equal false, so the filter matched no document and the unique index guarded
+    // NOTHING (ticket 81, F14). `isVoided` is required with `@default(false)` in both schemas, so every
+    // Prisma-written bill carries it, and the up script backfills it on legacy rows.
     isVoided: false,
   },
 } as const;
@@ -140,7 +144,10 @@ export async function countLiveBillDuplicates(db: RawDb): Promise<
   const out = (await db.$runCommandRaw({
     aggregate: UTILITY_BILL_COLLECTION,
     pipeline: [
-      { $match: { unitId: { $type: "objectId" }, billingPeriodStart: { $type: "date" }, billingPeriodEnd: { $type: "date" }, isDeleted: false, isVoided: false } },
+      // The index's OWN filter, not a copy of it. A hand-copied `$match` repeated the absent-field
+      // `isDeleted: false` clause and so answered 0 whatever the collection held - the up script's
+      // refusal could never fire (ticket 81). Every operator in the filter means the same in `$match`.
+      { $match: { ...ONE_LIVE_BILL_PER_UNIT_PERIOD_INDEX.partialFilterExpression } },
       { $group: { _id: { unitId: "$unitId", billingPeriodStart: "$billingPeriodStart", billingPeriodEnd: "$billingPeriodEnd" }, count: { $sum: 1 } } },
       { $match: { count: { $gt: 1 } } },
       { $sort: { count: -1 } },
