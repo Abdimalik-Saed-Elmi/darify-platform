@@ -9,7 +9,7 @@
  * script unsets exactly the `_id`s the up run recorded per site, so a document that already held
  * an explicit null is never touched.
  *
- *   node scripts/m2/backfill-optional-nulls-down.mjs <mongoUrl> <db> <journal.json> [out.json]
+ *   node scripts/m2/backfill-optional-nulls-down.mjs <mongoUrl> <db> <journal.json> [out.json]  *     [--journal-is-for-a-copy-of-this-database]
  *
  * It asserts, per site: the ids it is about to unset all currently hold null (nobody wrote a value
  * over the backfill), and after the unset the absent count equals the up run's `absentBefore` and
@@ -24,6 +24,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { MongoClient } from "mongodb";
 import { EJSON } from "bson";
 
+const flags = new Set(process.argv.slice(2).filter((a) => a.startsWith("--")));
 const [url, dbName, journalJson, outJson] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 if (!url || !dbName || !journalJson) {
   console.error("usage: <mongoUrl> <db> <journal.json> [outJson]");
@@ -38,7 +39,23 @@ if (process.env.SUKAAN_BACKFILL_ALLOW_SHARED !== "yes") {
  * `{ $oid: "..." }` plain objects, which match no document. See the up script's note. */
 const journal = EJSON.parse(readFileSync(journalJson, "utf8"));
 if (journal.verdict !== "BACKFILL APPLIED") { console.error(`DOWN CANNOT ANSWER: ${journalJson} verdict is ${journal.verdict}, not BACKFILL APPLIED.`); process.exit(2); }
-if (journal.db !== dbName) { console.error(`DOWN CANNOT ANSWER: the journal was written for "${journal.db}" and this run names "${dbName}".`); process.exit(2); }
+/*
+ * The journal names the database it was taken from, and replaying it elsewhere is refused - unless
+ * the caller says, in so many words, that the target is a COPY of that database.
+ *
+ * That is not a loophole, it is the only way to rebuild a state that no longer exists anywhere.
+ * Once sukaan_b23_test was normalised, every proof whose red arm needed the RAGGED state lost it:
+ * a copy of the fixture is normalised too. Replaying the fixture's own committed journal onto a
+ * fresh copy reconstructs the pre-backfill state exactly - the `_id`s are the fixture's and a copy
+ * preserves `_id` - and it does it from a COMMITTED artifact rather than from the live database
+ * still happening to be in the old state. The per-site assertions below are unchanged and are what
+ * keep it honest: every id must exist and hold null, or the site is refused rather than unset blind.
+ */
+if (journal.db !== dbName && !flags.has("--journal-is-for-a-copy-of-this-database")) {
+  console.error(`DOWN CANNOT ANSWER: the journal was written for "${journal.db}" and this run names "${dbName}". If "${dbName}" is a COPY of "${journal.db}", say so: --journal-is-for-a-copy-of-this-database`);
+  process.exit(2);
+}
+if (journal.db !== dbName) console.error(`replaying a journal taken on "${journal.db}" onto "${dbName}", declared to be a copy of it`);
 
 const client = new MongoClient(url);
 let bad = 0;

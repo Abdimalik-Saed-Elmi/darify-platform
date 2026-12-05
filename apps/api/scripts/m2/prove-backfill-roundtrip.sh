@@ -34,8 +34,31 @@ run() { # run <name> <expected-exit> <cmd...>
   return 0
 }
 
+#
+# THE RAGGED STATE IS REBUILT FROM THE COMMITTED JOURNAL, and it has to be, from 5 December 2026.
+#
+# Until the fixture was normalised this proof got its ragged state for free: a copy of
+# sukaan_b23_test WAS ragged, so step 01 found 247 sites and the apply wrote 8438. The fixture is
+# normalised now, so a copy of it is normalised too - and this whole proof would quietly measure
+# NOTHING: 0 sites, 0 writes, and twelve claims about an empty scope. That is the stale verdict this
+# programme keeps finding, and it would be this ticket's own tooling producing it for the third
+# time today.
+#
+# So the copy is taken and then put BACK to the pre-backfill state by running the down script with
+# the journal the fixture write itself produced - which is committed, and whose `_id`s are the
+# fixture's own, and a copy preserves `_id`. The ragged state is therefore reconstructed from a
+# committed artifact rather than depending on the live database still being in it.
+#
+JOURNAL="${T78_FIXTURE_JOURNAL:-$HERE/../../../../docs/docs/findings/M2-ticket78-backfill-1205/fixture-write/fixture-backfill-journal.json}"
 COLLS="$(node "$HERE/list-source-collections.mjs")"
 run "00 take the lane copy" 0 env M2_LANE_MONGO_URI="$URL" M2_LANE_MONGO_SRC_DB="$DB" node "$HERE/copy-source-collections.mjs" $COLLS
+if [ -f "$JOURNAL" ]; then
+  run "00b put the copy BACK to the pre-backfill state" 0 node "$HERE/backfill-optional-nulls-down.mjs" "$URL" "$DB" "$JOURNAL" "$OUT/00b-down-to-ragged.json" --journal-is-for-a-copy-of-this-database
+else
+  printf '%-44s %s
+' "00b put the copy BACK to the pre-backfill state" "NO JOURNAL AT $JOURNAL - cannot answer" >> "$EX"
+  bad=$((bad+1))
+fi
 run "01 audit the lane copy" 0 node "$HERE/audit-optional-scalars.mjs" "$URL" "$DB" "$OUT/01-audit-before.json"
 run "02 sha256 before" 0 node "$HERE/sha256-collections.mjs" "$URL" "$DB" "$OUT/02-sha-before.json"
 # The backfill TAKES ITS OWN AUDIT now (the review's finding 6), into the path it is given, so the

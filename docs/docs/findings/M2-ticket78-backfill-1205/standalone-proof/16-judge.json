@@ -1,9 +1,17 @@
 {
  "verdict": "ROUND TRIP PROVEN",
- "dir": "C:/dev/t78-evidence/roundtrip4",
+ "dir": "C:/dev/t78-evidence/roundtrip7",
  "claims": [
   {
    "claim": "the audit completed",
+   "holds": true
+  },
+  {
+   "claim": "the scope is not EMPTY - a proof over 0 sites proves nothing",
+   "holds": true
+  },
+  {
+   "claim": "the apply actually wrote something",
    "holds": true
   },
   {

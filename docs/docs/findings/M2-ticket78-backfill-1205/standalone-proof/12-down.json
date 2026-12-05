@@ -1,7 +1,7 @@
 {
  "verdict": "DOWN RESTORED",
  "db": "t78_copy",
- "journalJson": "C:/dev/t78-evidence/roundtrip4/06-journal-run1.json",
+ "journalJson": "C:/dev/t78-evidence/roundtrip7/06-journal-run1.json",
  "scopeSites": 247,
  "unsetDocuments": 8438,
  "writtenDocumentsByUp": 8438,
