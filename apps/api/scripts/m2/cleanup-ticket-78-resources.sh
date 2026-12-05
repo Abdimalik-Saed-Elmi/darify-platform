@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# TICKET 78 - RELEASE EVERY RESOURCE THIS TICKET TOOK, and prove it by ASKING, not by an exit code
+# from the thing that released it. The port is asked whether it listens; the container is asked
+# which databases it holds; the filesystem is asked whether the dbpath is there.
+set -u
+OUT="${1:?usage: cleanup.sh <out.txt>}"
+: > "$OUT"
+say() { printf '%s\n' "$*" | tee -a "$OUT"; }
+
+say "TICKET 78 CLEANUP - $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+say ""
+say "-- 1. the mongods: shutdown, then the PORT is asked ------------------------------------------"
+# A /dev/tcp probe of a CLOSED port can sit on a SYN timeout for minutes on Windows, so every
+# probe gets a three-second ceiling. The first run of this script spent twenty minutes in it.
+listens() { timeout 3 bash -c "(exec 3<>/dev/tcp/127.0.0.1/$1)" 2>/dev/null; }
+for p in 27451 27452 27453 27454 27455 27456 27457 27458; do
+  if listens "$p"; then
+    # `timeout 10`, and process.exit rather than falling off the end: after shutdown:1 the
+    # connection drops, the client is never closed, and node keeps the event loop alive forever.
+    # The first version of this script sat in this loop for twenty minutes.
+    timeout 10 node -e "const {MongoClient}=require('mongodb');(async()=>{const c=new MongoClient('mongodb://127.0.0.1:'+process.argv[1],{directConnection:true,serverSelectionTimeoutMS:4000});await c.connect();try{await c.db('admin').command({shutdown:1})}catch(e){};process.exit(0)})().catch(()=>process.exit(0))" "$p" > /dev/null 2>&1
+    sleep 2
+  fi
+  if listens "$p"; then say "  port $p STILL LISTENS"; else say "  port $p is FREE (asked the port, not an exit code)"; fi
+done
+
+say ""
+say "-- 2. the dbpaths: removed, then the FILESYSTEM is asked -------------------------------------"
+for d in C:/dev/t78-dbs/mongo C:/dev/t78-dbs/p66-ar-a C:/dev/t78-dbs/p66-ar-b C:/dev/t78-dbs/p66-ar-c C:/dev/t78-dbs/p66-ar-d C:/dev/t78-dbs/p66-hrm-e C:/dev/t78-dbs/p66-hrm-e2 C:/dev/t78-dbs/p66-hrm-f; do
+  rm -rf "$d" 2>/dev/null
+  if [ -e "$d" ]; then say "  $d STILL EXISTS"; else say "  $d is GONE"; fi
+done
+rm -rf C:/dev/t78-dbs 2>/dev/null
+[ -e C:/dev/t78-dbs ] && say "  C:/dev/t78-dbs STILL EXISTS" || say "  C:/dev/t78-dbs is GONE"
+
+say ""
+say "-- 3. the PostgreSQL databases: dropped, then the CONTAINER is asked -------------------------"
+BEFORE="$(docker exec sukaan-pg psql -U sukaan -d postgres -t -A -c "select count(*) from pg_database where datname like 't78\_%'" | tr -d '\r')"
+say "  t78_* databases before: $BEFORE"
+for db in $(docker exec sukaan-pg psql -U sukaan -d postgres -t -A -c "select datname from pg_database where datname like 't78\_%'" | tr -d '\r'); do
+  docker exec sukaan-pg psql -U sukaan -d postgres -v ON_ERROR_STOP=1 -c "DROP DATABASE IF EXISTS $db WITH (FORCE)" > /dev/null 2>&1
+  say "  dropped $db (exit $?)"
+done
+AFTER="$(docker exec sukaan-pg psql -U sukaan -d postgres -t -A -c "select count(*) from pg_database where datname like 't78\_%'" | tr -d '\r')"
+say "  t78_* databases after:  $AFTER   <- asked the container, not the drop command's exit code"
+
+say ""
+say "-- 4. the throwaway gate clone --------------------------------------------------------------"
+rm -rf C:/dev/t78-gate 2>/dev/null
+[ -e C:/dev/t78-gate ] && say "  C:/dev/t78-gate STILL EXISTS" || say "  C:/dev/t78-gate is GONE"
+
+say ""
+if [ "$AFTER" = "0" ]; then say "CLEANUP: every t78 PostgreSQL database is gone."; else say "CLEANUP INCOMPLETE: $AFTER t78_* database(s) remain."; exit 1; fi
+say "The worktree C:/dev/t78-wt and its node_modules are KEPT: the shared-fixture step still has to"
+say "run from it, and they are this worktree's own (never a junction or a symlink to a shared one)."
+exit 0

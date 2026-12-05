@@ -1,0 +1,39 @@
+TICKET 78 CLEANUP - 2026-12-05T17:40:38Z
+
+-- 1. the mongods: shutdown, then the PORT is asked ------------------------------------------
+  port 27451 is FREE (asked the port, not an exit code)
+  port 27452 is FREE (asked the port, not an exit code)
+  port 27453 is FREE (asked the port, not an exit code)
+  port 27454 is FREE (asked the port, not an exit code)
+  port 27455 is FREE (asked the port, not an exit code)
+  port 27456 is FREE (asked the port, not an exit code)
+  port 27457 is FREE (asked the port, not an exit code)
+  port 27458 is FREE (asked the port, not an exit code)
+
+-- 2. the dbpaths: removed, then the FILESYSTEM is asked -------------------------------------
+  C:/dev/t78-dbs/mongo is GONE
+  C:/dev/t78-dbs/p66-ar-a is GONE
+  C:/dev/t78-dbs/p66-ar-b is GONE
+  C:/dev/t78-dbs/p66-ar-c is GONE
+  C:/dev/t78-dbs/p66-ar-d is GONE
+  C:/dev/t78-dbs/p66-hrm-e is GONE
+  C:/dev/t78-dbs/p66-hrm-e2 is GONE
+  C:/dev/t78-dbs/p66-hrm-f is GONE
+  C:/dev/t78-dbs is GONE
+
+-- 3. the PostgreSQL databases: dropped, then the CONTAINER is asked -------------------------
+  t78_* databases before: 6
+  dropped t78_hrm_f_pg (exit 0)
+  dropped t78_hrm_e_pg (exit 0)
+  dropped t78_ar_a_pg (exit 0)
+  dropped t78_ar_b_pg (exit 0)
+  dropped t78_ar_c_pg (exit 0)
+  dropped t78_ar_d_pg (exit 0)
+  t78_* databases after:  0   <- asked the container, not the drop command's exit code
+
+-- 4. the throwaway gate clone --------------------------------------------------------------
+  C:/dev/t78-gate is GONE
+
+CLEANUP: every t78 PostgreSQL database is gone.
+The worktree C:/dev/t78-wt and its node_modules are KEPT: the shared-fixture step still has to
+run from it, and they are this worktree's own (never a junction or a symlink to a shared one).
