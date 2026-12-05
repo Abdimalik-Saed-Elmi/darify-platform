@@ -1,0 +1,1585 @@
+{
+  "verdict": "PASS",
+  "takenAt": "2026-12-05T20:15:08.218Z",
+  "lane": "m2-owner-tenant-financials",
+  "sides": {
+    "mongo": {
+      "provider": "mongodb",
+      "serverVersion": "MongoDB 8.2.5",
+      "database": "m2_otf_mongo",
+      "endpoint": "127.0.0.1:27361",
+      "probe": "$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"
+    },
+    "postgres": {
+      "provider": "postgresql",
+      "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "database": "m2_ownerfin_pg",
+      "endpoint": "port 5432",
+      "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"
+    }
+  },
+  "startingPoint": {
+    "mongo": {
+      "Company": 1,
+      "CompanyPdfSettings": 0,
+      "CompanyWaafiPaySettings": 0,
+      "Supplier": 5,
+      "UtilityCompany": 3,
+      "User": 14,
+      "Person": 8,
+      "UnitType": 4,
+      "Building": 4,
+      "PmBuildingAttachment": 2,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "Invoice": 93,
+      "UtilityCharge": 175,
+      "UtilityCustomer": 0,
+      "UtilityBill": 0,
+      "FinancialPayment": 90,
+      "WaafiPayTransaction": 0,
+      "OwnerInvoice": 19,
+      "OwnerInvoiceLine": 118,
+      "OwnerInvoicePayment": 8,
+      "OwnerLedgerTransaction": 178,
+      "MaintenanceRequest": 4,
+      "ExpenseCategory": 6,
+      "Expense": 20
+    },
+    "postgres": {
+      "Company": 1,
+      "CompanyPdfSettings": 0,
+      "CompanyWaafiPaySettings": 0,
+      "Supplier": 5,
+      "UtilityCompany": 3,
+      "User": 14,
+      "Person": 8,
+      "UnitType": 4,
+      "Building": 4,
+      "PmBuildingAttachment": 2,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "Invoice": 93,
+      "UtilityCharge": 175,
+      "UtilityCustomer": 0,
+      "UtilityBill": 0,
+      "FinancialPayment": 90,
+      "WaafiPayTransaction": 0,
+      "OwnerInvoice": 19,
+      "OwnerInvoiceLine": 118,
+      "OwnerInvoicePayment": 8,
+      "OwnerLedgerTransaction": 178,
+      "MaintenanceRequest": 4,
+      "ExpenseCategory": 6,
+      "Expense": 20
+    }
+  },
+  "routeTable": {
+    "registrations": 13,
+    "readRoutes": [
+      "/api/v1/manager/financials",
+      "/api/v1/property-owner/financials",
+      "/api/v1/property-owner/owner-invoice-payments",
+      "/api/v1/property-owner/owner-invoice-payments/:paymentId",
+      "/api/v1/property-owner/owner-invoices",
+      "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "/api/v1/property-owner/pdf-context",
+      "/api/v1/tenant/invoices",
+      "/api/v1/tenant/invoices/:invoiceId",
+      "/api/v1/tenant/invoices/:invoiceId/waafi-status/:referenceId",
+      "/api/v1/tenant/payments"
+    ]
+  },
+  "coverage": {
+    "ok": true,
+    "unplanned": [],
+    "foreign": [],
+    "comparisons": 124
+  },
+  "idResolution": {
+    "how": "the PostgreSQL row's legacy_id, read back from the database by this harness. Ticket 17's no-application-lookup check exempts this path by name: the comparator is declared harness (Lane 2's ruling, 25 November 2026).",
+    "rows": 1353,
+    "nullLegacyIds": 0
+  },
+  "money": {
+    "comparedExactly": true,
+    "epsilonUsed": false,
+    "pointers": {
+      "/data/[]/monthlyRent": "Unit.monthlyRent — MONEY (MONEY-VERDICTS.md)",
+      "/data/monthlyRent": "Unit.monthlyRent — MONEY",
+      "/data/[]/annualRent": "Unit.annualRent — MONEY",
+      "/data/annualRent": "Unit.annualRent — MONEY",
+      "/data/[]/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/[]/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80: 'called a rate; it is a money amount per period, not a price per unit of measure')",
+      "/data/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80)",
+      "/data/[]/totalAmount": "Invoice.totalAmount - MONEY (tenant invoice list)",
+      "/data/[]/paidAmount": "Invoice.paidAmount / OwnerInvoice.paidAmount - MONEY (lists)",
+      "/data/[]/balance": "Invoice.balance / OwnerInvoice.balance - MONEY (lists)",
+      "/data/[]/rentAmount": "Invoice.rentAmount - MONEY (tenant invoice list)",
+      "/data/[]/waterAmount": "Invoice.waterAmount - MONEY (tenant invoice list)",
+      "/data/[]/electricityAmount": "Invoice.electricityAmount - MONEY (tenant invoice list)",
+      "/data/[]/wasteAmount": "Invoice.wasteAmount - MONEY (tenant invoice list)",
+      "/data/[]/securityDepositAmount": "Invoice.securityDepositAmount - MONEY (tenant invoice list)",
+      "/data/totalAmount": "Invoice.totalAmount / OwnerInvoice.totalAmount - MONEY (single)",
+      "/data/paidAmount": "Invoice.paidAmount / OwnerInvoice.paidAmount - MONEY (single)",
+      "/data/balance": "Invoice.balance / OwnerInvoice.balance - MONEY (single)",
+      "/data/rentAmount": "Invoice.rentAmount - MONEY (single)",
+      "/data/waterAmount": "Invoice.waterAmount - MONEY (single)",
+      "/data/electricityAmount": "Invoice.electricityAmount - MONEY (single)",
+      "/data/wasteAmount": "Invoice.wasteAmount - MONEY (single)",
+      "/data/securityDepositAmount": "Invoice.securityDepositAmount - MONEY (single)",
+      "/data/utilityCharges/[]/amount": "UtilityCharge.amount - MONEY (tenant invoice)",
+      "/data/payments/[]/amount": "FinancialPayment.amount / OwnerInvoicePayment.amount - MONEY (payments of a single invoice)",
+      "/data/payments/[]/allocatedRent": "FinancialPayment.allocatedRent - MONEY",
+      "/data/payments/[]/allocatedDeposit": "FinancialPayment.allocatedDeposit - MONEY",
+      "/data/payments/[]/allocatedWater": "FinancialPayment.allocatedWater - MONEY",
+      "/data/payments/[]/allocatedElectricity": "FinancialPayment.allocatedElectricity - MONEY",
+      "/data/payments/[]/allocatedWaste": "FinancialPayment.allocatedWaste - MONEY",
+      "/data/payments/[]/chargeAllocations/SECURITY_DEPOSIT": "computed charge allocation SECURITY_DEPOSIT - MONEY",
+      "/data/charges/SECURITY_DEPOSIT": "computed invoice charge SECURITY_DEPOSIT - MONEY",
+      "/data/collected/SECURITY_DEPOSIT": "computed collected SECURITY_DEPOSIT - MONEY",
+      "/data/payments/[]/chargeAllocations/RENT": "computed charge allocation RENT - MONEY",
+      "/data/charges/RENT": "computed invoice charge RENT - MONEY",
+      "/data/collected/RENT": "computed collected RENT - MONEY",
+      "/data/payments/[]/chargeAllocations/WATER": "computed charge allocation WATER - MONEY",
+      "/data/charges/WATER": "computed invoice charge WATER - MONEY",
+      "/data/collected/WATER": "computed collected WATER - MONEY",
+      "/data/payments/[]/chargeAllocations/ELECTRICITY": "computed charge allocation ELECTRICITY - MONEY",
+      "/data/charges/ELECTRICITY": "computed invoice charge ELECTRICITY - MONEY",
+      "/data/collected/ELECTRICITY": "computed collected ELECTRICITY - MONEY",
+      "/data/payments/[]/chargeAllocations/WASTE": "computed charge allocation WASTE - MONEY",
+      "/data/charges/WASTE": "computed invoice charge WASTE - MONEY",
+      "/data/collected/WASTE": "computed collected WASTE - MONEY",
+      "/data/[]/amount": "FinancialPayment.amount / OwnerInvoicePayment.amount - MONEY (payment lists)",
+      "/meta/outstanding": "sum of open OwnerInvoice.balance - MONEY (owner invoice list)",
+      "/data/lines/[]/rate": "OwnerInvoiceLine.rate - MONEY",
+      "/data/lines/[]/amount": "OwnerInvoiceLine.amount - MONEY",
+      "/data/payments/[]/invoiceBalanceAfter": "OwnerInvoicePayment.invoiceBalanceAfter - MONEY",
+      "/data/payments/[]/ownerBalanceAfter": "OwnerInvoicePayment.ownerBalanceAfter - MONEY",
+      "/data/payments/[]/ownerInvoice/totalAmount": "OwnerInvoice.totalAmount - MONEY (nested)",
+      "/data/payments/[]/ownerInvoice/balance": "OwnerInvoice.balance - MONEY (nested)",
+      "/data/summary/rows/[]/rate": "computed owner invoice summary rate - MONEY",
+      "/data/summary/rows/[]/amount": "computed owner invoice summary amount - MONEY",
+      "/data/summary/totalAmount": "computed owner invoice summary total - MONEY",
+      "/data/ownerBalance": "OwnerLedgerTransaction balance - MONEY",
+      "/data/maxFromBalance": "computed max payable from owner balance - MONEY",
+      "/data/[]/invoiceBalanceAfter": "OwnerInvoicePayment.invoiceBalanceAfter - MONEY (list)",
+      "/data/[]/ownerBalanceAfter": "OwnerInvoicePayment.ownerBalanceAfter - MONEY (list)",
+      "/data/[]/ownerInvoice/totalAmount": "OwnerInvoice.totalAmount - MONEY (list, nested)",
+      "/data/[]/ownerInvoice/balance": "OwnerInvoice.balance - MONEY (list, nested)",
+      "/data/amount": "OwnerInvoicePayment.amount - MONEY (single payment)",
+      "/data/invoiceBalanceAfter": "OwnerInvoicePayment.invoiceBalanceAfter - MONEY (single payment)",
+      "/data/ownerBalanceAfter": "OwnerInvoicePayment.ownerBalanceAfter - MONEY (single payment)",
+      "/data/ownerInvoice/totalAmount": "OwnerInvoice.totalAmount - MONEY (single payment, nested)",
+      "/data/ownerInvoice/balance": "OwnerInvoice.balance - MONEY (single payment, nested)",
+      "/data/perUnit/[]/rentCollectedYTD": "computed rent collected YTD per unit - MONEY",
+      "/data/perUnit/[]/outstanding": "computed outstanding per unit - MONEY",
+      "/data/totals/rentYTD": "computed rent YTD total - MONEY",
+      "/data/totals/outstanding": "computed outstanding total - MONEY",
+      "/data/rentCollectedMTD": "dashboard financials rentCollectedMTD - MONEY",
+      "/data/rentPortionCollected": "dashboard financials rentPortionCollected - MONEY",
+      "/data/depositPortionCollected": "dashboard financials depositPortionCollected - MONEY",
+      "/data/waterPortionCollected": "dashboard financials waterPortionCollected - MONEY",
+      "/data/electricityPortionCollected": "dashboard financials electricityPortionCollected - MONEY",
+      "/data/wastePortionCollected": "dashboard financials wastePortionCollected - MONEY",
+      "/data/expensesInPeriod": "dashboard financials expensesInPeriod - MONEY",
+      "/data/rentExpectedMTD": "dashboard financials rentExpectedMTD - MONEY",
+      "/data/outstanding": "dashboard financials outstanding - MONEY",
+      "/data/overdueAmount": "dashboard financials overdueAmount - MONEY",
+      "/data/incomeLast12Total": "dashboard financials incomeLast12Total - MONEY",
+      "/data/incomeLast12Months/[]/total": "dashboard financials monthly income total - MONEY"
+    }
+  },
+  "differences": [],
+  "judgement": {
+    "unexpected": [],
+    "stale": [],
+    "changed": [],
+    "unhashed": [],
+    "classesChanged": [],
+    "classesStale": [],
+    "classesDeclared": {}
+  },
+  "staleNormalisationRules": [],
+  "perRequest": [
+    {
+      "route": "/api/v1/tenant/invoices",
+      "name": "tenant asha.tenant@hamarhomes.test: my invoices",
+      "left": "/api/v1/tenant/invoices",
+      "right": "/api/v1/tenant/invoices",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/invoices/:invoiceId",
+      "name": "tenant asha.tenant@hamarhomes.test: invoice 6afd593dcb73743928a02126",
+      "left": "/api/v1/tenant/invoices/6afd593dcb73743928a02126",
+      "right": "/api/v1/tenant/invoices/cl9tx2fhdef0c8ra08ab3jvdj",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/invoices/:invoiceId",
+      "name": "tenant asha.tenant@hamarhomes.test: invoice 6afd594dcb73743928a023c9",
+      "left": "/api/v1/tenant/invoices/6afd594dcb73743928a023c9",
+      "right": "/api/v1/tenant/invoices/cgebwnbkaln6391cj2ntbmt4o",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/invoices/:invoiceId",
+      "name": "tenant asha.tenant@hamarhomes.test: invoice 6afd596dcb73743928a027cd",
+      "left": "/api/v1/tenant/invoices/6afd596dcb73743928a027cd",
+      "right": "/api/v1/tenant/invoices/c9tsvfybz92wg79qq0jy2ooz6",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/invoices/:invoiceId",
+      "name": "tenant asha.tenant@hamarhomes.test: another tenant's invoice 6afd593ccb73743928a0211c",
+      "left": "/api/v1/tenant/invoices/6afd593ccb73743928a0211c",
+      "right": "/api/v1/tenant/invoices/cmbisz6a6rdyzgfy4ct1vczfx",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/invoices/:invoiceId",
+      "name": "tenant asha.tenant@hamarhomes.test: invoice that does not exist",
+      "left": "/api/v1/tenant/invoices/000000000000000000000000",
+      "right": "/api/v1/tenant/invoices/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/payments",
+      "name": "tenant asha.tenant@hamarhomes.test: my payments",
+      "left": "/api/v1/tenant/payments",
+      "right": "/api/v1/tenant/payments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/invoices/:invoiceId/waafi-status/:referenceId",
+      "name": "tenant asha.tenant@hamarhomes.test: waafi reference that does not exist",
+      "left": "/api/v1/tenant/invoices/6afd593dcb73743928a02126/waafi-status/no-such-waafi-reference",
+      "right": "/api/v1/tenant/invoices/cl9tx2fhdef0c8ra08ab3jvdj/waafi-status/no-such-waafi-reference",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/invoices",
+      "name": "tenant hodan.tenant@hamarhomes.test: my invoices",
+      "left": "/api/v1/tenant/invoices",
+      "right": "/api/v1/tenant/invoices",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/invoices/:invoiceId",
+      "name": "tenant hodan.tenant@hamarhomes.test: invoice 6afd593ccb73743928a0211c",
+      "left": "/api/v1/tenant/invoices/6afd593ccb73743928a0211c",
+      "right": "/api/v1/tenant/invoices/cmbisz6a6rdyzgfy4ct1vczfx",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/invoices/:invoiceId",
+      "name": "tenant hodan.tenant@hamarhomes.test: invoice 6afd594ccb73743928a023b5",
+      "left": "/api/v1/tenant/invoices/6afd594ccb73743928a023b5",
+      "right": "/api/v1/tenant/invoices/cangr77wsfxrbofgigwnm00s8",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/invoices/:invoiceId",
+      "name": "tenant hodan.tenant@hamarhomes.test: invoice 6afd596ccb73743928a027b9",
+      "left": "/api/v1/tenant/invoices/6afd596ccb73743928a027b9",
+      "right": "/api/v1/tenant/invoices/cyjr8yzowazaj7rain4x9exy1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/invoices/:invoiceId",
+      "name": "tenant hodan.tenant@hamarhomes.test: another tenant's invoice 6afd593dcb73743928a02121",
+      "left": "/api/v1/tenant/invoices/6afd593dcb73743928a02121",
+      "right": "/api/v1/tenant/invoices/crib5gy87ryi6671zdmuh0cbz",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/invoices/:invoiceId",
+      "name": "tenant hodan.tenant@hamarhomes.test: invoice that does not exist",
+      "left": "/api/v1/tenant/invoices/000000000000000000000000",
+      "right": "/api/v1/tenant/invoices/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/payments",
+      "name": "tenant hodan.tenant@hamarhomes.test: my payments",
+      "left": "/api/v1/tenant/payments",
+      "right": "/api/v1/tenant/payments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/invoices/:invoiceId/waafi-status/:referenceId",
+      "name": "tenant hodan.tenant@hamarhomes.test: waafi reference that does not exist",
+      "left": "/api/v1/tenant/invoices/6afd593ccb73743928a0211c/waafi-status/no-such-waafi-reference",
+      "right": "/api/v1/tenant/invoices/cmbisz6a6rdyzgfy4ct1vczfx/waafi-status/no-such-waafi-reference",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/invoices",
+      "name": "tenant yusuf.tenant@hamarhomes.test: my invoices",
+      "left": "/api/v1/tenant/invoices",
+      "right": "/api/v1/tenant/invoices",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/invoices/:invoiceId",
+      "name": "tenant yusuf.tenant@hamarhomes.test: invoice 6afd593dcb73743928a02121",
+      "left": "/api/v1/tenant/invoices/6afd593dcb73743928a02121",
+      "right": "/api/v1/tenant/invoices/crib5gy87ryi6671zdmuh0cbz",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/invoices/:invoiceId",
+      "name": "tenant yusuf.tenant@hamarhomes.test: invoice 6afd594ccb73743928a023bf",
+      "left": "/api/v1/tenant/invoices/6afd594ccb73743928a023bf",
+      "right": "/api/v1/tenant/invoices/cbpjp0tj9lbu5nugq6iksm9x8",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/invoices/:invoiceId",
+      "name": "tenant yusuf.tenant@hamarhomes.test: invoice 6afd596dcb73743928a027c3",
+      "left": "/api/v1/tenant/invoices/6afd596dcb73743928a027c3",
+      "right": "/api/v1/tenant/invoices/c9kk4shahpmla6aadu1u4hhn0",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/invoices/:invoiceId",
+      "name": "tenant yusuf.tenant@hamarhomes.test: another tenant's invoice 6afd593ccb73743928a0211c",
+      "left": "/api/v1/tenant/invoices/6afd593ccb73743928a0211c",
+      "right": "/api/v1/tenant/invoices/cmbisz6a6rdyzgfy4ct1vczfx",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/invoices/:invoiceId",
+      "name": "tenant yusuf.tenant@hamarhomes.test: invoice that does not exist",
+      "left": "/api/v1/tenant/invoices/000000000000000000000000",
+      "right": "/api/v1/tenant/invoices/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/payments",
+      "name": "tenant yusuf.tenant@hamarhomes.test: my payments",
+      "left": "/api/v1/tenant/payments",
+      "right": "/api/v1/tenant/payments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/invoices/:invoiceId/waafi-status/:referenceId",
+      "name": "tenant yusuf.tenant@hamarhomes.test: waafi reference that does not exist",
+      "left": "/api/v1/tenant/invoices/6afd593dcb73743928a02121/waafi-status/no-such-waafi-reference",
+      "right": "/api/v1/tenant/invoices/crib5gy87ryi6671zdmuh0cbz/waafi-status/no-such-waafi-reference",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices",
+      "name": "owner abdikarim.owner@hamarhomes.test: my owner invoices",
+      "left": "/api/v1/property-owner/owner-invoices",
+      "right": "/api/v1/property-owner/owner-invoices",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices",
+      "name": "owner abdikarim.owner@hamarhomes.test: my owner invoices page 2 limit 2",
+      "left": "/api/v1/property-owner/owner-invoices?page=2&limit=2",
+      "right": "/api/v1/property-owner/owner-invoices?page=2&limit=2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner abdikarim.owner@hamarhomes.test: owner invoice 6afd5947cb73743928a02303",
+      "left": "/api/v1/property-owner/owner-invoices/6afd5947cb73743928a02303",
+      "right": "/api/v1/property-owner/owner-invoices/ce55g6wltmtfjwep0q1il2ga1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner abdikarim.owner@hamarhomes.test: owner invoice 6afd5967cb73743928a026ab",
+      "left": "/api/v1/property-owner/owner-invoices/6afd5967cb73743928a026ab",
+      "right": "/api/v1/property-owner/owner-invoices/cuoh76f74c46wsinhq0y5j418",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner abdikarim.owner@hamarhomes.test: owner invoice 6afd598ccb73743928a02ac4",
+      "left": "/api/v1/property-owner/owner-invoices/6afd598ccb73743928a02ac4",
+      "right": "/api/v1/property-owner/owner-invoices/c0jmhe51v68ed5w1knzu2f7rh",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner abdikarim.owner@hamarhomes.test: owner invoice 6b0326b4616ad62493fb789f",
+      "left": "/api/v1/property-owner/owner-invoices/6b0326b4616ad62493fb789f",
+      "right": "/api/v1/property-owner/owner-invoices/cslny3oqut8in6dzcmp0hx1xt",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner abdikarim.owner@hamarhomes.test: another owner's invoice 6afd5947cb73743928a022b7",
+      "left": "/api/v1/property-owner/owner-invoices/6afd5947cb73743928a022b7",
+      "right": "/api/v1/property-owner/owner-invoices/cpwp4soq2pgcs24mu9unlcrh9",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner abdikarim.owner@hamarhomes.test: owner invoice that does not exist",
+      "left": "/api/v1/property-owner/owner-invoices/000000000000000000000000",
+      "right": "/api/v1/property-owner/owner-invoices/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments",
+      "name": "owner abdikarim.owner@hamarhomes.test: my owner invoice payments",
+      "left": "/api/v1/property-owner/owner-invoice-payments",
+      "right": "/api/v1/property-owner/owner-invoice-payments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments/:paymentId",
+      "name": "owner abdikarim.owner@hamarhomes.test: owner payment 6afd596acb73743928a02782",
+      "left": "/api/v1/property-owner/owner-invoice-payments/6afd596acb73743928a02782",
+      "right": "/api/v1/property-owner/owner-invoice-payments/cbs0suf6q2ruz8jgpdmhnd49p",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments/:paymentId",
+      "name": "owner abdikarim.owner@hamarhomes.test: another owner's payment 6afd596acb73743928a0276e",
+      "left": "/api/v1/property-owner/owner-invoice-payments/6afd596acb73743928a0276e",
+      "right": "/api/v1/property-owner/owner-invoice-payments/ceiwvit244fszh12ejleb2g8l",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments/:paymentId",
+      "name": "owner abdikarim.owner@hamarhomes.test: owner payment that does not exist",
+      "left": "/api/v1/property-owner/owner-invoice-payments/000000000000000000000000",
+      "right": "/api/v1/property-owner/owner-invoice-payments/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/financials",
+      "name": "owner abdikarim.owner@hamarhomes.test: my financials",
+      "left": "/api/v1/property-owner/financials",
+      "right": "/api/v1/property-owner/financials",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/pdf-context",
+      "name": "owner abdikarim.owner@hamarhomes.test: pdf context",
+      "left": "/api/v1/property-owner/pdf-context",
+      "right": "/api/v1/property-owner/pdf-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices",
+      "name": "owner abdimaliksaedelmi@gmail.com: my owner invoices",
+      "left": "/api/v1/property-owner/owner-invoices",
+      "right": "/api/v1/property-owner/owner-invoices",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices",
+      "name": "owner abdimaliksaedelmi@gmail.com: my owner invoices page 2 limit 2",
+      "left": "/api/v1/property-owner/owner-invoices?page=2&limit=2",
+      "right": "/api/v1/property-owner/owner-invoices?page=2&limit=2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner abdimaliksaedelmi@gmail.com: another owner's invoice 6afd5947cb73743928a022b7",
+      "left": "/api/v1/property-owner/owner-invoices/6afd5947cb73743928a022b7",
+      "right": "/api/v1/property-owner/owner-invoices/cpwp4soq2pgcs24mu9unlcrh9",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner abdimaliksaedelmi@gmail.com: owner invoice that does not exist",
+      "left": "/api/v1/property-owner/owner-invoices/000000000000000000000000",
+      "right": "/api/v1/property-owner/owner-invoices/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments",
+      "name": "owner abdimaliksaedelmi@gmail.com: my owner invoice payments",
+      "left": "/api/v1/property-owner/owner-invoice-payments",
+      "right": "/api/v1/property-owner/owner-invoice-payments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments/:paymentId",
+      "name": "owner abdimaliksaedelmi@gmail.com: another owner's payment 6afd596acb73743928a0276e",
+      "left": "/api/v1/property-owner/owner-invoice-payments/6afd596acb73743928a0276e",
+      "right": "/api/v1/property-owner/owner-invoice-payments/ceiwvit244fszh12ejleb2g8l",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments/:paymentId",
+      "name": "owner abdimaliksaedelmi@gmail.com: owner payment that does not exist",
+      "left": "/api/v1/property-owner/owner-invoice-payments/000000000000000000000000",
+      "right": "/api/v1/property-owner/owner-invoice-payments/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/financials",
+      "name": "owner abdimaliksaedelmi@gmail.com: my financials",
+      "left": "/api/v1/property-owner/financials",
+      "right": "/api/v1/property-owner/financials",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/pdf-context",
+      "name": "owner abdimaliksaedelmi@gmail.com: pdf context",
+      "left": "/api/v1/property-owner/pdf-context",
+      "right": "/api/v1/property-owner/pdf-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices",
+      "name": "owner abdirahman.owner@hamarhomes.test: my owner invoices",
+      "left": "/api/v1/property-owner/owner-invoices",
+      "right": "/api/v1/property-owner/owner-invoices",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices",
+      "name": "owner abdirahman.owner@hamarhomes.test: my owner invoices page 2 limit 2",
+      "left": "/api/v1/property-owner/owner-invoices?page=2&limit=2",
+      "right": "/api/v1/property-owner/owner-invoices?page=2&limit=2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner abdirahman.owner@hamarhomes.test: owner invoice 6afd5947cb73743928a022b7",
+      "left": "/api/v1/property-owner/owner-invoices/6afd5947cb73743928a022b7",
+      "right": "/api/v1/property-owner/owner-invoices/cpwp4soq2pgcs24mu9unlcrh9",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner abdirahman.owner@hamarhomes.test: owner invoice 6afd5967cb73743928a0265f",
+      "left": "/api/v1/property-owner/owner-invoices/6afd5967cb73743928a0265f",
+      "right": "/api/v1/property-owner/owner-invoices/c9q0smd3g5dhttg49iqdm4q8x",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner abdirahman.owner@hamarhomes.test: owner invoice 6afd598ccb73743928a02a78",
+      "left": "/api/v1/property-owner/owner-invoices/6afd598ccb73743928a02a78",
+      "right": "/api/v1/property-owner/owner-invoices/cf6u93hqzmwkba165q9p3cvl1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner abdirahman.owner@hamarhomes.test: another owner's invoice 6afd5947cb73743928a022da",
+      "left": "/api/v1/property-owner/owner-invoices/6afd5947cb73743928a022da",
+      "right": "/api/v1/property-owner/owner-invoices/c3u9rkw9rjirq9wc5cfu464a7",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner abdirahman.owner@hamarhomes.test: owner invoice that does not exist",
+      "left": "/api/v1/property-owner/owner-invoices/000000000000000000000000",
+      "right": "/api/v1/property-owner/owner-invoices/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments",
+      "name": "owner abdirahman.owner@hamarhomes.test: my owner invoice payments",
+      "left": "/api/v1/property-owner/owner-invoice-payments",
+      "right": "/api/v1/property-owner/owner-invoice-payments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments/:paymentId",
+      "name": "owner abdirahman.owner@hamarhomes.test: owner payment 6afd596acb73743928a0276e",
+      "left": "/api/v1/property-owner/owner-invoice-payments/6afd596acb73743928a0276e",
+      "right": "/api/v1/property-owner/owner-invoice-payments/ceiwvit244fszh12ejleb2g8l",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments/:paymentId",
+      "name": "owner abdirahman.owner@hamarhomes.test: owner payment 6afd598ecb73743928a02b65",
+      "left": "/api/v1/property-owner/owner-invoice-payments/6afd598ecb73743928a02b65",
+      "right": "/api/v1/property-owner/owner-invoice-payments/cwyj4b9o3q9pemhqo2von1fpx",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments/:paymentId",
+      "name": "owner abdirahman.owner@hamarhomes.test: another owner's payment 6afd596acb73743928a02773",
+      "left": "/api/v1/property-owner/owner-invoice-payments/6afd596acb73743928a02773",
+      "right": "/api/v1/property-owner/owner-invoice-payments/cn41ene4c07jhos56v8hu1g0f",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments/:paymentId",
+      "name": "owner abdirahman.owner@hamarhomes.test: owner payment that does not exist",
+      "left": "/api/v1/property-owner/owner-invoice-payments/000000000000000000000000",
+      "right": "/api/v1/property-owner/owner-invoice-payments/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/financials",
+      "name": "owner abdirahman.owner@hamarhomes.test: my financials",
+      "left": "/api/v1/property-owner/financials",
+      "right": "/api/v1/property-owner/financials",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/pdf-context",
+      "name": "owner abdirahman.owner@hamarhomes.test: pdf context",
+      "left": "/api/v1/property-owner/pdf-context",
+      "right": "/api/v1/property-owner/pdf-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices",
+      "name": "owner fadumo.owner@hamarhomes.test: my owner invoices",
+      "left": "/api/v1/property-owner/owner-invoices",
+      "right": "/api/v1/property-owner/owner-invoices",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices",
+      "name": "owner fadumo.owner@hamarhomes.test: my owner invoices page 2 limit 2",
+      "left": "/api/v1/property-owner/owner-invoices?page=2&limit=2",
+      "right": "/api/v1/property-owner/owner-invoices?page=2&limit=2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner fadumo.owner@hamarhomes.test: owner invoice 6afd5947cb73743928a022da",
+      "left": "/api/v1/property-owner/owner-invoices/6afd5947cb73743928a022da",
+      "right": "/api/v1/property-owner/owner-invoices/c3u9rkw9rjirq9wc5cfu464a7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner fadumo.owner@hamarhomes.test: owner invoice 6afd5967cb73743928a02682",
+      "left": "/api/v1/property-owner/owner-invoices/6afd5967cb73743928a02682",
+      "right": "/api/v1/property-owner/owner-invoices/c4qxjsxnh4ri3oxoxe37ucbcn",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner fadumo.owner@hamarhomes.test: owner invoice 6afd598ccb73743928a02a9b",
+      "left": "/api/v1/property-owner/owner-invoices/6afd598ccb73743928a02a9b",
+      "right": "/api/v1/property-owner/owner-invoices/ct33ew5u73si121z6jstye8dv",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner fadumo.owner@hamarhomes.test: another owner's invoice 6afd5947cb73743928a022b7",
+      "left": "/api/v1/property-owner/owner-invoices/6afd5947cb73743928a022b7",
+      "right": "/api/v1/property-owner/owner-invoices/cpwp4soq2pgcs24mu9unlcrh9",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner fadumo.owner@hamarhomes.test: owner invoice that does not exist",
+      "left": "/api/v1/property-owner/owner-invoices/000000000000000000000000",
+      "right": "/api/v1/property-owner/owner-invoices/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments",
+      "name": "owner fadumo.owner@hamarhomes.test: my owner invoice payments",
+      "left": "/api/v1/property-owner/owner-invoice-payments",
+      "right": "/api/v1/property-owner/owner-invoice-payments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments/:paymentId",
+      "name": "owner fadumo.owner@hamarhomes.test: owner payment 6afd596acb73743928a02773",
+      "left": "/api/v1/property-owner/owner-invoice-payments/6afd596acb73743928a02773",
+      "right": "/api/v1/property-owner/owner-invoice-payments/cn41ene4c07jhos56v8hu1g0f",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments/:paymentId",
+      "name": "owner fadumo.owner@hamarhomes.test: owner payment 6afd598ecb73743928a02b6a",
+      "left": "/api/v1/property-owner/owner-invoice-payments/6afd598ecb73743928a02b6a",
+      "right": "/api/v1/property-owner/owner-invoice-payments/c8orc8bg9d7qxpe29is56i632",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments/:paymentId",
+      "name": "owner fadumo.owner@hamarhomes.test: another owner's payment 6afd596acb73743928a0276e",
+      "left": "/api/v1/property-owner/owner-invoice-payments/6afd596acb73743928a0276e",
+      "right": "/api/v1/property-owner/owner-invoice-payments/ceiwvit244fszh12ejleb2g8l",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments/:paymentId",
+      "name": "owner fadumo.owner@hamarhomes.test: owner payment that does not exist",
+      "left": "/api/v1/property-owner/owner-invoice-payments/000000000000000000000000",
+      "right": "/api/v1/property-owner/owner-invoice-payments/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/financials",
+      "name": "owner fadumo.owner@hamarhomes.test: my financials",
+      "left": "/api/v1/property-owner/financials",
+      "right": "/api/v1/property-owner/financials",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/pdf-context",
+      "name": "owner fadumo.owner@hamarhomes.test: pdf context",
+      "left": "/api/v1/property-owner/pdf-context",
+      "right": "/api/v1/property-owner/pdf-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices",
+      "name": "owner khadija.owner@hamarhomes.test: my owner invoices",
+      "left": "/api/v1/property-owner/owner-invoices",
+      "right": "/api/v1/property-owner/owner-invoices",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices",
+      "name": "owner khadija.owner@hamarhomes.test: my owner invoices page 2 limit 2",
+      "left": "/api/v1/property-owner/owner-invoices?page=2&limit=2",
+      "right": "/api/v1/property-owner/owner-invoices?page=2&limit=2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner khadija.owner@hamarhomes.test: owner invoice 6afd5947cb73743928a022f4",
+      "left": "/api/v1/property-owner/owner-invoices/6afd5947cb73743928a022f4",
+      "right": "/api/v1/property-owner/owner-invoices/clshoq4kbfasbz6iu1ns6lbl4",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner khadija.owner@hamarhomes.test: owner invoice 6afd5967cb73743928a0269c",
+      "left": "/api/v1/property-owner/owner-invoices/6afd5967cb73743928a0269c",
+      "right": "/api/v1/property-owner/owner-invoices/csk99x4egfxdklbdl34psu54v",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner khadija.owner@hamarhomes.test: owner invoice 6afd598ccb73743928a02ab5",
+      "left": "/api/v1/property-owner/owner-invoices/6afd598ccb73743928a02ab5",
+      "right": "/api/v1/property-owner/owner-invoices/cqyrwso5lqgil8y437zn8pezs",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner khadija.owner@hamarhomes.test: another owner's invoice 6afd5947cb73743928a022b7",
+      "left": "/api/v1/property-owner/owner-invoices/6afd5947cb73743928a022b7",
+      "right": "/api/v1/property-owner/owner-invoices/cpwp4soq2pgcs24mu9unlcrh9",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner khadija.owner@hamarhomes.test: owner invoice that does not exist",
+      "left": "/api/v1/property-owner/owner-invoices/000000000000000000000000",
+      "right": "/api/v1/property-owner/owner-invoices/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments",
+      "name": "owner khadija.owner@hamarhomes.test: my owner invoice payments",
+      "left": "/api/v1/property-owner/owner-invoice-payments",
+      "right": "/api/v1/property-owner/owner-invoice-payments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments/:paymentId",
+      "name": "owner khadija.owner@hamarhomes.test: owner payment 6afd596acb73743928a0277d",
+      "left": "/api/v1/property-owner/owner-invoice-payments/6afd596acb73743928a0277d",
+      "right": "/api/v1/property-owner/owner-invoice-payments/cdbqmw88q37cj5h3v7jefazaa",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments/:paymentId",
+      "name": "owner khadija.owner@hamarhomes.test: owner payment 6afd598ecb73743928a02b6f",
+      "left": "/api/v1/property-owner/owner-invoice-payments/6afd598ecb73743928a02b6f",
+      "right": "/api/v1/property-owner/owner-invoice-payments/cuf10hyelxb8ebl3p3cnyzlpl",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments/:paymentId",
+      "name": "owner khadija.owner@hamarhomes.test: another owner's payment 6afd596acb73743928a0276e",
+      "left": "/api/v1/property-owner/owner-invoice-payments/6afd596acb73743928a0276e",
+      "right": "/api/v1/property-owner/owner-invoice-payments/ceiwvit244fszh12ejleb2g8l",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments/:paymentId",
+      "name": "owner khadija.owner@hamarhomes.test: owner payment that does not exist",
+      "left": "/api/v1/property-owner/owner-invoice-payments/000000000000000000000000",
+      "right": "/api/v1/property-owner/owner-invoice-payments/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/financials",
+      "name": "owner khadija.owner@hamarhomes.test: my financials",
+      "left": "/api/v1/property-owner/financials",
+      "right": "/api/v1/property-owner/financials",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/pdf-context",
+      "name": "owner khadija.owner@hamarhomes.test: pdf context",
+      "left": "/api/v1/property-owner/pdf-context",
+      "right": "/api/v1/property-owner/pdf-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices",
+      "name": "owner mohamed.owner@hamarhomes.test: my owner invoices",
+      "left": "/api/v1/property-owner/owner-invoices",
+      "right": "/api/v1/property-owner/owner-invoices",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices",
+      "name": "owner mohamed.owner@hamarhomes.test: my owner invoices page 2 limit 2",
+      "left": "/api/v1/property-owner/owner-invoices?page=2&limit=2",
+      "right": "/api/v1/property-owner/owner-invoices?page=2&limit=2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner mohamed.owner@hamarhomes.test: owner invoice 6afd5947cb73743928a022e9",
+      "left": "/api/v1/property-owner/owner-invoices/6afd5947cb73743928a022e9",
+      "right": "/api/v1/property-owner/owner-invoices/ccuq16lze20gp9r9xzcg2g4yk",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner mohamed.owner@hamarhomes.test: owner invoice 6afd5967cb73743928a02691",
+      "left": "/api/v1/property-owner/owner-invoices/6afd5967cb73743928a02691",
+      "right": "/api/v1/property-owner/owner-invoices/crem62g27q0b9fielqs1gm93s",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner mohamed.owner@hamarhomes.test: owner invoice 6afd598ccb73743928a02aaa",
+      "left": "/api/v1/property-owner/owner-invoices/6afd598ccb73743928a02aaa",
+      "right": "/api/v1/property-owner/owner-invoices/cqldvfd72xe7slbqamfnyi5w8",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner mohamed.owner@hamarhomes.test: another owner's invoice 6afd5947cb73743928a022b7",
+      "left": "/api/v1/property-owner/owner-invoices/6afd5947cb73743928a022b7",
+      "right": "/api/v1/property-owner/owner-invoices/cpwp4soq2pgcs24mu9unlcrh9",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner mohamed.owner@hamarhomes.test: owner invoice that does not exist",
+      "left": "/api/v1/property-owner/owner-invoices/000000000000000000000000",
+      "right": "/api/v1/property-owner/owner-invoices/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments",
+      "name": "owner mohamed.owner@hamarhomes.test: my owner invoice payments",
+      "left": "/api/v1/property-owner/owner-invoice-payments",
+      "right": "/api/v1/property-owner/owner-invoice-payments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments/:paymentId",
+      "name": "owner mohamed.owner@hamarhomes.test: owner payment 6afd596acb73743928a02778",
+      "left": "/api/v1/property-owner/owner-invoice-payments/6afd596acb73743928a02778",
+      "right": "/api/v1/property-owner/owner-invoice-payments/czc50ilt6b8ngbjqxe3iiu8uh",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments/:paymentId",
+      "name": "owner mohamed.owner@hamarhomes.test: another owner's payment 6afd596acb73743928a0276e",
+      "left": "/api/v1/property-owner/owner-invoice-payments/6afd596acb73743928a0276e",
+      "right": "/api/v1/property-owner/owner-invoice-payments/ceiwvit244fszh12ejleb2g8l",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments/:paymentId",
+      "name": "owner mohamed.owner@hamarhomes.test: owner payment that does not exist",
+      "left": "/api/v1/property-owner/owner-invoice-payments/000000000000000000000000",
+      "right": "/api/v1/property-owner/owner-invoice-payments/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/financials",
+      "name": "owner mohamed.owner@hamarhomes.test: my financials",
+      "left": "/api/v1/property-owner/financials",
+      "right": "/api/v1/property-owner/financials",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/pdf-context",
+      "name": "owner mohamed.owner@hamarhomes.test: pdf context",
+      "left": "/api/v1/property-owner/pdf-context",
+      "right": "/api/v1/property-owner/pdf-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices",
+      "name": "owner nimco.owner@hamarhomes.test: my owner invoices",
+      "left": "/api/v1/property-owner/owner-invoices",
+      "right": "/api/v1/property-owner/owner-invoices",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices",
+      "name": "owner nimco.owner@hamarhomes.test: my owner invoices page 2 limit 2",
+      "left": "/api/v1/property-owner/owner-invoices?page=2&limit=2",
+      "right": "/api/v1/property-owner/owner-invoices?page=2&limit=2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner nimco.owner@hamarhomes.test: owner invoice 6afd5947cb73743928a0230e",
+      "left": "/api/v1/property-owner/owner-invoices/6afd5947cb73743928a0230e",
+      "right": "/api/v1/property-owner/owner-invoices/c7ge9vrwj6jtq8tiusznly72x",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner nimco.owner@hamarhomes.test: owner invoice 6afd5967cb73743928a026b6",
+      "left": "/api/v1/property-owner/owner-invoices/6afd5967cb73743928a026b6",
+      "right": "/api/v1/property-owner/owner-invoices/c5eav7dzw21wrmyq3xacge5xo",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner nimco.owner@hamarhomes.test: owner invoice 6afd598ccb73743928a02acf",
+      "left": "/api/v1/property-owner/owner-invoices/6afd598ccb73743928a02acf",
+      "right": "/api/v1/property-owner/owner-invoices/cazf3mqw3diuz9pz0r7ydr7yz",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner nimco.owner@hamarhomes.test: another owner's invoice 6afd5947cb73743928a022b7",
+      "left": "/api/v1/property-owner/owner-invoices/6afd5947cb73743928a022b7",
+      "right": "/api/v1/property-owner/owner-invoices/cpwp4soq2pgcs24mu9unlcrh9",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoices/:ownerInvoiceId",
+      "name": "owner nimco.owner@hamarhomes.test: owner invoice that does not exist",
+      "left": "/api/v1/property-owner/owner-invoices/000000000000000000000000",
+      "right": "/api/v1/property-owner/owner-invoices/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments",
+      "name": "owner nimco.owner@hamarhomes.test: my owner invoice payments",
+      "left": "/api/v1/property-owner/owner-invoice-payments",
+      "right": "/api/v1/property-owner/owner-invoice-payments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments/:paymentId",
+      "name": "owner nimco.owner@hamarhomes.test: another owner's payment 6afd596acb73743928a0276e",
+      "left": "/api/v1/property-owner/owner-invoice-payments/6afd596acb73743928a0276e",
+      "right": "/api/v1/property-owner/owner-invoice-payments/ceiwvit244fszh12ejleb2g8l",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/owner-invoice-payments/:paymentId",
+      "name": "owner nimco.owner@hamarhomes.test: owner payment that does not exist",
+      "left": "/api/v1/property-owner/owner-invoice-payments/000000000000000000000000",
+      "right": "/api/v1/property-owner/owner-invoice-payments/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/financials",
+      "name": "owner nimco.owner@hamarhomes.test: my financials",
+      "left": "/api/v1/property-owner/financials",
+      "right": "/api/v1/property-owner/financials",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/pdf-context",
+      "name": "owner nimco.owner@hamarhomes.test: pdf context",
+      "left": "/api/v1/property-owner/pdf-context",
+      "right": "/api/v1/property-owner/pdf-context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financials",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): financials, all time",
+      "left": "/api/v1/manager/financials",
+      "right": "/api/v1/manager/financials",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financials",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): financials periodMode=all",
+      "left": "/api/v1/manager/financials?periodMode=all",
+      "right": "/api/v1/manager/financials?periodMode=all",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financials",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): financials month 2026-11",
+      "left": "/api/v1/manager/financials?periodMode=month&month=2026-11",
+      "right": "/api/v1/manager/financials?periodMode=month&month=2026-11",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financials",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): financials year 2026",
+      "left": "/api/v1/manager/financials?periodMode=year&year=2026",
+      "right": "/api/v1/manager/financials?periodMode=year&year=2026",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financials",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): financials from 2026-01-01 to 2026-06-30",
+      "left": "/api/v1/manager/financials?from=2026-01-01&to=2026-06-30",
+      "right": "/api/v1/manager/financials?from=2026-01-01&to=2026-06-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financials",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): financials, all time",
+      "left": "/api/v1/manager/financials",
+      "right": "/api/v1/manager/financials",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financials",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): financials periodMode=all",
+      "left": "/api/v1/manager/financials?periodMode=all",
+      "right": "/api/v1/manager/financials?periodMode=all",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financials",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): financials month 2026-11",
+      "left": "/api/v1/manager/financials?periodMode=month&month=2026-11",
+      "right": "/api/v1/manager/financials?periodMode=month&month=2026-11",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financials",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): financials year 2026",
+      "left": "/api/v1/manager/financials?periodMode=year&year=2026",
+      "right": "/api/v1/manager/financials?periodMode=year&year=2026",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/financials",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): financials from 2026-01-01 to 2026-06-30",
+      "left": "/api/v1/manager/financials?from=2026-01-01&to=2026-06-30",
+      "right": "/api/v1/manager/financials?from=2026-01-01&to=2026-06-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    }
+  ]
+}
