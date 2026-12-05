@@ -50,7 +50,10 @@ describe.skipIf(!local)("one live utility bill per unit and period, on a real mo
     previousBalance: 0,
     totalAmount: 120,
     status: "SENT",
-    isDeleted: false,
+    // NO `isDeleted`. `UtilityBill` has no such field in either schema, so Prisma never writes one.
+    // This helper used to plant `isDeleted: false` by hand, and that one field is the only reason the
+    // uniqueness case passed while the production index guarded nothing (ticket 81, F14). A planted
+    // document must be shaped the way real data is shaped, or it proves nothing about real data.
     isVoided: false,
     unitId: unitA,
     utilityCompanyId: new (require("mongodb").ObjectId)().toHexString(),
