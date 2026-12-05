@@ -1,0 +1,81 @@
+#!/usr/bin/env node
+/*
+ * TICKET 78 - THE ROUND-TRIP JUDGE. prove-backfill-roundtrip.sh captures every step's exit code;
+ * this is the judgement no single step can make for itself, because each one is a statement about
+ * TWO of the reports.
+ *
+ * It is a pure function of the committed JSON reports in the proof's own output directory, and its
+ * verdict is its exit code: 0 every claim holds, 1 one does not, 2 it could not answer. Nothing is
+ * grepped from prose, and no figure here is retyped from a terminal.
+ *
+ *   node scripts/m2/judge-backfill-roundtrip.mjs <outdir-of-prove-backfill-roundtrip>
+ */
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { join } from "node:path";
+
+const dir = process.argv[2];
+if (!dir) { console.error("usage: <outdir>"); process.exit(2); }
+const read = (f) => { const p = join(dir, f); if (!existsSync(p)) { console.error(`JUDGE CANNOT ANSWER: no ${f}`); process.exit(2); } return JSON.parse(readFileSync(p, "utf8")); };
+
+const auditBefore = read("01-audit-before.json");
+const dry = read("03-dry-run.json");
+const dryNeutral = read("05-dry-run-wrote-nothing.json");
+const run1 = read("06-journal-run1.json");
+const run2 = read("07-journal-run2.json");
+const auditAfter = read("08-audit-after.json");
+const untouched = read("10-untouched-verdict.json");
+const armsAfter = read("11-arms-after.json");
+const down = read("12-down.json");
+const shaBefore = read("02-sha-before.json");
+const shaAfterDown = read("13-sha-after-down.json");
+const auditAfterDown = read("14-audit-after-down.json");
+const armsBefore = read("15-arms-before.json");
+
+const siteKey = (a) => [...a.ragged, ...a.absentEverywhere].map((x) => `${x.site}:${x.missing}/${x.total}`).sort().join("|");
+const scopeDocs = auditBefore.raggedDocuments + auditBefore.absentFromEveryDocumentDocuments;
+const scopeSites = auditBefore.raggedSites + auditBefore.absentFromEveryDocumentSites;
+const shaDiff = [...new Set([...Object.keys(shaBefore.collection), ...Object.keys(shaAfterDown.collection)])]
+  .filter((n) => {
+    const b = shaBefore.collection[n], a = shaAfterDown.collection[n];
+    return !b || !a || b.sha256 !== a.sha256 || b.documents !== a.documents;
+  });
+
+const claims = [
+  ["the audit completed", auditBefore.verdict === "AUDIT COMPLETE"],
+  [`the backfill's scope IS the audit's own two arrays (${scopeSites} sites)`, dry.scopeSites === scopeSites && run1.scopeSites === scopeSites],
+  [`the dry run names the audited document count (${scopeDocs})`, dry.wouldWriteDocuments === scopeDocs],
+  ["the dry run WROTE NOTHING (sha256 of every collection unmoved)", dryNeutral.verdict === "AS CLAIMED" && dryNeutral.changedUnclaimed.length === 0],
+  [`the apply wrote exactly that count (${scopeDocs})`, run1.verdict === "BACKFILL APPLIED" && run1.writtenDocuments === scopeDocs],
+  ["every site's write count equalled its own absent count", run1.sites.every((s) => s.modified === s.absentBefore && s.absentAfter === 0)],
+  ["A SECOND APPLY WROTE 0 (idempotent)", run2.verdict === "BACKFILL APPLIED" && run2.writtenDocuments === 0],
+  ["after the backfill NO measured site is ragged or absent-everywhere", auditAfter.raggedSites === 0 && auditAfter.absentFromEveryDocumentSites === 0 && auditAfter.fullyPresent === auditAfter.measuredSites],
+  ["only the collections the backfill claims changed", untouched.verdict === "AS CLAIMED"],
+  ["the down script restored every write it journalled", down.verdict === "DOWN RESTORED" && down.restoredEveryWrite === true && down.unsetDocuments === run1.writtenDocuments],
+  [`the ROUND TRIP is byte-identical across all ${Object.keys(shaBefore.collection).length} collections`, shaDiff.length === 0],
+  ["the post-down audit is the pre-backfill audit, site for site", siteKey(auditAfterDown) === siteKey(auditBefore)],
+];
+
+/* Not a pass/fail claim - the measurement the ticket's premise has to be read against. */
+const armMoves = armsBefore.sites.map((b) => {
+  const a = armsAfter.sites.find((x) => x.site === b.site);
+  return { site: b.site, helper: b.helper, before: { mongo: b.mongoArmMatches, postgres: b.postgresArmMatches, agree: b.enginesAgree }, after: { mongo: a.mongoArmMatches, postgres: a.postgresArmMatches, agree: a.enginesAgree }, callers: b.callers };
+});
+const fixed = armMoves.filter((m) => !m.before.agree && m.after.agree);
+const broken = armMoves.filter((m) => m.before.agree && !m.after.agree);
+
+const failed = claims.filter(([, ok]) => !ok);
+const report = {
+  verdict: failed.length ? "ROUND TRIP NOT PROVEN" : "ROUND TRIP PROVEN",
+  dir,
+  claims: claims.map(([claim, ok]) => ({ claim, holds: ok })),
+  roundTripCollectionsDiffering: shaDiff,
+  filterArmsTheBackfillFIXED: fixed,
+  filterArmsTheBackfillBROKE: broken,
+  filterArms: armMoves,
+};
+writeFileSync(join(dir, "16-judge.json"), JSON.stringify(report, null, 1));
+for (const [claim, ok] of claims) console.log(`  ${ok ? "HOLDS    " : "DOES NOT "} ${claim}`);
+console.log(`  filter arms the backfill FIXED: ${fixed.map((m) => m.site).join(", ") || "(none)"}`);
+console.log(`  filter arms the backfill BROKE: ${broken.map((m) => m.site).join(", ") || "(none)"}`);
+console.error(`${report.verdict}: ${claims.length - failed.length} of ${claims.length} claims hold`);
+process.exit(failed.length ? 1 : 0);

@@ -1,0 +1,347 @@
+{
+ "verdict": "CHECKSUMS TAKEN",
+ "db": "t78_copy",
+ "collections": 85,
+ "collection": {
+  "Account": {
+   "documents": 4,
+   "sha256": "f39beca549434a77f8bbc50d3737135069c46d115c6b3bcc41f8da0ef7b2f96a"
+  },
+  "AccountTransaction": {
+   "documents": 173,
+   "sha256": "bcd0840d993082a81ed5c3d6cc52762f6828bc049459293e8370014f7537724c"
+  },
+  "Allowance": {
+   "documents": 1,
+   "sha256": "94f98a50a07ee3e5ba0ea40c6db90d7f6e2e8f1b61196f91ed82021a31994713"
+  },
+  "AuditLog": {
+   "documents": 60,
+   "sha256": "ca97ba85e27a04653b6b2693d306018f46ce84103cfab5c667f73246c1b244c6"
+  },
+  "BankDeposit": {
+   "documents": 3,
+   "sha256": "f03dd41958a7e604eb9a08c2adf4bc3946bbd3fb0c3c559826c5c1ba66ca4cf6"
+  },
+  "BooksSettings": {
+   "documents": 1,
+   "sha256": "f2abdb2a743f163d7efd2a5f49aa802862bcc82f2bed404e3027843127325a9b"
+  },
+  "Building": {
+   "documents": 4,
+   "sha256": "a53b06c02a6225d893a99f7cdb12f9c78f3905937c232ccf157a8ccf9d89524b"
+  },
+  "BulkUtilityBill": {
+   "documents": 18,
+   "sha256": "3bb816c934d831f63a411e912940461738f11d111e58579ac7e8db03d8ae5fe1"
+  },
+  "BulkUtilityBillPayment": {
+   "documents": 12,
+   "sha256": "8722bdca577e0f04b7ccc2b9eb6375e115eb938bf979c539036a1b5fa41e35e3"
+  },
+  "Company": {
+   "documents": 1,
+   "sha256": "f965179bad5d3bb1fdfd7cb7d6269b8f5ff6ac57dac04fa1f822e855de4c25fd"
+  },
+  "CompanyMembership": {
+   "documents": 1,
+   "sha256": "f2e4943e3e7d829c37ac674b8b189ac16961d63544dc9e319cc802250814fe11"
+  },
+  "CompanySettings": {
+   "documents": 1,
+   "sha256": "b9a7e1831b8ab302c5361b08b5a497078414caff45da79d04ac6308a7d09aac1"
+  },
+  "CompanySmsSettings": {
+   "documents": 1,
+   "sha256": "caacdf99a9e049d3bd910a07868c92d6ea2874e072e1027c2cf219f9b75e0b9b"
+  },
+  "Document": {
+   "documents": 3,
+   "sha256": "915d25645190856a78d9a783dd32a8964f894b79b61ce466f6494fdf8b2eb143"
+  },
+  "DocumentNumberCounter": {
+   "documents": 2,
+   "sha256": "8aab0a3772d02e7b8369534de483f2e6b42b821b53f5ee0c638f32c313cfa674"
+  },
+  "Employee": {
+   "documents": 5,
+   "sha256": "af5af9650cc1765ef45f93c39814212fd4a8ff404e92adc5497545fe8ff1da2f"
+  },
+  "Expense": {
+   "documents": 20,
+   "sha256": "c5058eeb284b0657998065b1092773975f366b62bee004ec6f371a9257b0affa"
+  },
+  "ExpenseCategory": {
+   "documents": 6,
+   "sha256": "453bdf660cb079d045890674f4c2c71c12cadeb4d0dca4a41ff37a5f4e791772"
+  },
+  "FinancialPayment": {
+   "documents": 90,
+   "sha256": "fdd12fb4fcf49c8bd4468dd4a6392b00b90b1176bfce1996dcbb796984a68f12"
+  },
+  "InventoryCategory": {
+   "documents": 3,
+   "sha256": "97157842a63c89b1fd1db97a50c2044a27540ff77822794049be39797bcb9c74"
+  },
+  "InventoryItem": {
+   "documents": 3,
+   "sha256": "26081787f3c5982b51d15661737945b0ddda1f457908f7f7a35343187831414b"
+  },
+  "InventoryStockReceipt": {
+   "documents": 3,
+   "sha256": "0ee2d84b10f0bd4cc37b2cbe0699a6d7ccc288b0a2e3048213a7c60ae44576ed"
+  },
+  "InventoryUsage": {
+   "documents": 4,
+   "sha256": "7670c593e2bc9b74fd576de0df8351d5fca170ee65fe4f1898be1fdc3056382e"
+  },
+  "Invoice": {
+   "documents": 93,
+   "sha256": "75434943301f32998cffb85b0de8379e090e26e0739289e91729d45c89f7a5d3"
+  },
+  "JournalEntry": {
+   "documents": 311,
+   "sha256": "a8859b58cef08a037c82aaddaff9e63e655d01dfe5202d8cd6fc1dfd45187f94"
+  },
+  "JournalLine": {
+   "documents": 1399,
+   "sha256": "7c5c90a3f43431e386f520a9866e0c1bd9b7db24b03375cc9a7f53492a635232"
+  },
+  "Lease": {
+   "documents": 33,
+   "sha256": "83299a8657841a7a86bdbd5570ee80c27cea05a20f78857f39ff1870dd3a1a92"
+  },
+  "LeaseTenant": {
+   "documents": 33,
+   "sha256": "da1ff1f6c9d240019e912b0abd7ff99ea25502be78b9eb6a889bf19e512e7c77"
+  },
+  "LedgerAccount": {
+   "documents": 36,
+   "sha256": "b84c0796b3d42ead71d07d56e6590181768621630bdadde0c0e71ed18d045070"
+  },
+  "MaintenanceRequest": {
+   "documents": 4,
+   "sha256": "1e3a35f24e50cd7062370bc1b09f299712c8ab0e43847acea46603643c869b49"
+  },
+  "OutboundMessage": {
+   "documents": 1,
+   "sha256": "ae9809c99b10edbaea5c4a5a911bbfb69ebf04f385912a8d3a2356c3aa667139"
+  },
+  "OwnerInvoice": {
+   "documents": 19,
+   "sha256": "dcbf220957d2279adfea7bc9b6c300e0b649c7db3e42d766e7143ecaf6be9961"
+  },
+  "OwnerInvoiceLine": {
+   "documents": 118,
+   "sha256": "0a47406b352351f0cab27ddbe01d7d4cbf82ca9c8a5b8123e940f61c8ca7eae2"
+  },
+  "OwnerInvoicePayment": {
+   "documents": 8,
+   "sha256": "12eff56edfbe73356147d0f74b4363d046cb474e614626a0d58c84fec7232d62"
+  },
+  "OwnerLedgerTransaction": {
+   "documents": 178,
+   "sha256": "006f51b1f39e14d770e8f11dced25fe19b64f236838ba4491bc8a75e4e5037b8"
+  },
+  "Ownership": {
+   "documents": 48,
+   "sha256": "4e72fac3ac527643f92e6766f618a0fc5fe3778991b275af17a51c026d10e378"
+  },
+  "PaymentMethod": {
+   "documents": 3,
+   "sha256": "8764f8a10bb71e3964a0b4d10c17f0dce49a906724e88c8e8222590a46491105"
+  },
+  "Payroll": {
+   "documents": 3,
+   "sha256": "31be4e6d3d4b37f4ec9428ec8562060540116471220441df95a154e7520829a8"
+  },
+  "PayrollLine": {
+   "documents": 15,
+   "sha256": "18a76bdb6bc1ac368d01c5ea01ce15808a2d93c042e7e8ad6f7287e0154fed00"
+  },
+  "Payslip": {
+   "documents": 15,
+   "sha256": "4a94941a8b6c8dacbe82f39ca186085052232ed8aa7182c0ce5a8023d5b268a7"
+  },
+  "PlatformIntegrationSettings": {
+   "documents": 1,
+   "sha256": "d2f0ef8f3d218986399f40684b07e03f0d6494fe870be8c39165b7814a21c8ee"
+  },
+  "PosSale": {
+   "documents": 10,
+   "sha256": "10accead48873e695a1db4eaf447a715f44f1a8a112e76a652a94abb4e25ce56"
+  },
+  "PosSaleCounter": {
+   "documents": 1,
+   "sha256": "d82ce3258b163d685d0da121fbe343c4e906d2d87f8956b364e3b871124e357e"
+  },
+  "PosSaleLineItem": {
+   "documents": 19,
+   "sha256": "3c161235c50f8d65ae6b12be3594cf21bc25c08400aeb46776e3559ac326ebb6"
+  },
+  "PosTenantPayment": {
+   "documents": 2,
+   "sha256": "46254cee751e59ba183626dfc5f8045054752d6079aca4fc7c46f8c94d01ded8"
+  },
+  "RentSchedule": {
+   "documents": 397,
+   "sha256": "73a79fadd269c288a87738f89f57f9d1a890c8db346c7e04ac9b2a987e2bf2be"
+  },
+  "SalaryAdvance": {
+   "documents": 1,
+   "sha256": "f43fce028e77f0b1404670388ef158a8342bdc693c4258144f1753fd34ffacc1"
+  },
+  "SalaryStructure": {
+   "documents": 5,
+   "sha256": "77ff8c5702784e4f8c46545f13f2c33f8bfc3aeefab1e2fb021056a9c753aae7"
+  },
+  "SalaryStructureAllowance": {
+   "documents": 3,
+   "sha256": "8447ea99f6d731f779805c0514306b79edb87f88af50295b521100f2fedf19cc"
+  },
+  "SaleProduct": {
+   "documents": 4,
+   "sha256": "1ff286aef2bf34b60d04a11368c6cc04848ae3a551701c8705a93bb10495aa50"
+  },
+  "SaleProductCategory": {
+   "documents": 2,
+   "sha256": "38bb37cb66caca1b8297b7beae6c27084ca963a50440c20652768c7e7eebb858"
+  },
+  "SmsMessage": {
+   "documents": 1,
+   "sha256": "4f5c6d92824246cc68422f997202ceb6378a80401597aea6481109a044381bc4"
+  },
+  "StaffAssignment": {
+   "documents": 3,
+   "sha256": "621c6f2024741c53f9e3af39edde16b781311bf0be21d493875fbb597c39a1f1"
+  },
+  "StockAdjustment": {
+   "documents": 2,
+   "sha256": "a8d81469c5d5c6c7d439db984e6a2cc2bae8d0b4081b51a3eba658422dd5fa91"
+  },
+  "StockBatch": {
+   "documents": 12,
+   "sha256": "067721bb725260c1ab7901368c32be3bbb3788a582152530141c062a307002de"
+  },
+  "StockBatchDraw": {
+   "documents": 25,
+   "sha256": "02b0ea27651a9941fe0b4e7e4f17772b354b12fdccc1e3c5fe639d501fdf963b"
+  },
+  "SubscriptionFeatureDefinition": {
+   "documents": 15,
+   "sha256": "1912a2f7f6390a06edc54b676a1a2572a72d56743b47292a277cb5657b97440c"
+  },
+  "SubscriptionPlan": {
+   "documents": 4,
+   "sha256": "30511907d6327474128ad6d9d7e2bd54b29876c4281e1e57bacf2faca3d51fde"
+  },
+  "SubscriptionPlanFeature": {
+   "documents": 45,
+   "sha256": "2322969a03125371d15fa161537bfc162acc55f4385cc849bdf5042ba2326814"
+  },
+  "SubscriptionPlanVersion": {
+   "documents": 4,
+   "sha256": "74ff893572104c5cc7a83cb44feca3a382a0e407a2026118136946893dd0e3d0"
+  },
+  "Supplier": {
+   "documents": 5,
+   "sha256": "e7a0d67ffad5083c1936f0123e4f41806a3a5da473c7034754e428d2dff9ec6f"
+  },
+  "Tenant": {
+   "documents": 32,
+   "sha256": "8af36b01f0a37fc823f6ef9f8d9386af1efd0a55f5b08e7ca7ab6432490d70f7"
+  },
+  "Unit": {
+   "documents": 48,
+   "sha256": "b8d18fb9e0d083bff69353e514f4278a20b23568c5e4367fcb2d8da6ee3f161b"
+  },
+  "UnitFeeSettings": {
+   "documents": 41,
+   "sha256": "48a1e7c9ce758322c271a9fe3de6c46277c3d06a0e76713fcd6bdba4de839f12"
+  },
+  "UnitOfMeasure": {
+   "documents": 10,
+   "sha256": "531dd44e25b0cd0be1edf5c668d8021c571d4784708871777afc6a9f20c03985"
+  },
+  "UnitType": {
+   "documents": 4,
+   "sha256": "17b62ac87f95e1990274ab86919ef029128901f553040f011e1a93d412ee8e8a"
+  },
+  "User": {
+   "documents": 14,
+   "sha256": "37d5f7e389d481a24d40631721748b1f76dcc621e3e1d76bc0c9c44518431e49"
+  },
+  "UtilityCharge": {
+   "documents": 175,
+   "sha256": "a0f20d761829d913a4e9a5f05b142a96d8c2ede1c98e2378214f06d97793c79f"
+  },
+  "UtilityCompany": {
+   "documents": 3,
+   "sha256": "686900fd1ae3f28c3657e49a359c90b045d7ad401d01d761b041e3f4b8ad8ec6"
+  },
+  "books_repost_guards": {
+   "documents": 1,
+   "sha256": "bdce33ffd52eb4c4b831aca2af378810bf8f17e0b4e95e1f6d7cefdd0730ef77"
+  },
+  "core_addresses": {
+   "documents": 1,
+   "sha256": "bbadcdaa8a25078f2d487bd82c0b2f945144e9fed1ac3694fb5046935d3aabe7"
+  },
+  "core_persons": {
+   "documents": 8,
+   "sha256": "f2d294650b4c166b107549e1ad6be97600579f86a0109826f5f751b337c6c9b8"
+  },
+  "core_properties": {
+   "documents": 1,
+   "sha256": "5bc434763e167fda9f4a7995c16deade2d6a946527d8965cf2f00c5ecf092a47"
+  },
+  "core_unit_events": {
+   "documents": 109,
+   "sha256": "f4b55afb83240ef35fa21fc17ff56a8693d26f9553c0fe1bc2a1b7f4f563180a"
+  },
+  "email_templates": {
+   "documents": 3,
+   "sha256": "4a203a9caf669b2e84184716c527562c0725194cfe8890afd73591fb7355c85d"
+  },
+  "platform_email_templates": {
+   "documents": 2,
+   "sha256": "ed5f704782124b7636523ab9949529249b3648ee8f0af3cc2b09b66940e9939c"
+  },
+  "platform_entitlement_changes": {
+   "documents": 5,
+   "sha256": "61d87082ab04626737d8970f514a8e5cb8ccad6871601cf4d925000bedfcda85"
+  },
+  "platform_entitlements": {
+   "documents": 3,
+   "sha256": "f1b073e20c9967f500d5c6f05a2a7b50e93e75c9a342c994529728a9bae06ed3"
+  },
+  "pm_building_attachments": {
+   "documents": 2,
+   "sha256": "7cef9a2eb986ea6be63acd3e2fdafd81e004650e17f2c071e67d1cba2301c560"
+  },
+  "pm_building_owners": {
+   "documents": 3,
+   "sha256": "e216dded969cb94ec94e3a70b146ebc0f0076fcedb20fee5b41b6e111a36397f"
+  },
+  "pm_management_mandates": {
+   "documents": 56,
+   "sha256": "cfe065cb0c53f37172408badf1593205755623da93009b453ca3b0a194650238"
+  },
+  "pm_rental_profiles": {
+   "documents": 48,
+   "sha256": "15bdd6d15ccee2bc90104aed787c7ce1d7109cf3f026ecbb68c046138f453fd3"
+  },
+  "pm_rental_units": {
+   "documents": 22,
+   "sha256": "0e153fb3929b1423c7595e9a894c83af3018314cedf4ad6fe8f7b54e46d36fc1"
+  },
+  "pm_reservation_links": {
+   "documents": 1,
+   "sha256": "48a5177ce97998e63630983690ee1a1d3111a0da536a171c855bd878e9c79e28"
+  },
+  "pm_unit_letting_guards": {
+   "documents": 34,
+   "sha256": "680ad1346abd4f8fdd7494fecd099a8c85221c5b94f965394905cf48c2012dcd"
+  }
+ }
+}
