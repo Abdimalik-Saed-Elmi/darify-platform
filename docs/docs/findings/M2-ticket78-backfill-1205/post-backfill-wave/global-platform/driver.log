@@ -1,0 +1,83 @@
+mongod listening on 27371, dbpath C:/dev/m2-glp-mongo
+mongod is PRIMARY of m2glp
+lane databases: dropped and confirmed absent: m2_glp_src, m2_glp_mongo 
+source copied: 45 collection(s) landed
+m2_global_pg dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carried by this lane has a verdict, and none is transformed
+load 1 applied and measured
+load 2 applied and measured
+load 1 and load 2 agree on every row count AND every in-PostgreSQL checksum
+mongo side, http://127.0.0.1:4771/__harness/identity, read from its live connection before any request:
+{"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_glp_mongo","endpoint":"127.0.0.1:27371","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+postgres side, http://127.0.0.1:4772/__harness/identity, read from its live connection before any request:
+{"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"m2_global_pg","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
+[harness:mongodb] live database identity: provider=mongodb database=m2_glp_mongo 127.0.0.1:27371 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-global-platform
+[harness:mongodb] route table: 47 registrations, 27 of them GET
+[harness:postgresql] live database identity: provider=postgresql database=m2_global_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-global-platform
+[harness:postgresql] route table: 47 registrations, 27 of them GET
+harness clock on both sides: Date.now() and new Date() frozen at 2026-12-01T12:00:00.000Z by scripts/m2/freeze-clock.cjs (NODE_OPTIONS --require); harness only.
+comparator run 1 exit code: 0
+comparator run 1: report verdict PASS and exit code 0 - the two channels agree
+comparator run 2 exit code: 0
+comparator run 2: report verdict PASS and exit code 0 - the two channels agree
+stable: both runs verdict=PASS, 71 comparisons each, 5 difference(s) identical by key and content sha, every request's URLs and statuses identical
+PostgreSQL: cmp measure-run2.txt measure-after-comparator.txt -> exit 0
+same  SubscriptionFeatureDefinition source-copy=15 mongo-side=15 sha256=18f15902f7dfdb2628bb9430649f4dc3aeafedfe0cb845820761c290299beec9
+same  SubscriptionPlan source-copy=4 mongo-side=4 sha256=fb2757636b701e38f7312121bc538e557c21e19ff069aac85449aa128b48d33b
+same  SubscriptionPlanVersion source-copy=4 mongo-side=4 sha256=4253686cadaa8f28ee86b6624346a18c1e271b2c6371259a37fa3456a8c97cfe
+same  SubscriptionPlanFeature source-copy=45 mongo-side=45 sha256=6651df8abcc5c8909a6e0e9e21abb11986989f0830719a0210666c8c297d843d
+same  Company source-copy=1 mongo-side=1 sha256=3b7b9cd3573219a9dfb48459e0caa30c6d37a5ac860eba6708a9ec620ec3f52f
+same  CompanySettings source-copy=1 mongo-side=1 sha256=e58ed47165639cfe9c6d98d73af11211e1e74c6a2d7b44005ec3ec62ab0baef5
+same  User source-copy=14 mongo-side=14 sha256=7ebe083bf201ffab7f5760e9143adc1ad5b85ec5d5b909693804505b365e2b62
+same  CompanyMembership source-copy=1 mongo-side=1 sha256=93d469195ae474e12aef722c1f6bea9f9713787995e327855fa37c15e1138386
+same  PromoCode source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  PlatformWaafiPayTransaction source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  PlatformPayment source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  PromoCodeUsage source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  CompanyOverride source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  Entitlement source-copy=3 mongo-side=3 sha256=6082e12eceec868a377206dfb38c2803d26ab2521563f43d4c347a94c8db48e9
+same  EntitlementChange source-copy=5 mongo-side=5 sha256=0b4b1799390234239390d0f05246aaaa21cdb67bb7b89daa942f391a0bbc9687
+same  UserModuleAccess source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  AuditLog source-copy=60 mongo-side=60 sha256=8b0ca9266abac2123c0010f2aab29bec982566e46680406e37c0e9c4172d78d0
+same  PostingFailure source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  AlarmSeen source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  Person source-copy=8 mongo-side=8 sha256=369d95b0971c7682eb145f5e917a182de388572cde2bb8e0f66e801cfe6e0a4d
+same  Address source-copy=1 mongo-side=1 sha256=795e6ad64c97ac597fa52e37baedd480213d0dfb65efe04b023432eb63e7aaa0
+same  UnitType source-copy=4 mongo-side=4 sha256=40e6f8b348e9d3874c891eb12ae63f77123d82e4cd9191f836c6b8c3a733b43f
+same  Building source-copy=4 mongo-side=4 sha256=bc339732ac6d9aaaa68a60692d1d66430f5d18ff9bb3c1894ea0a5eb55f16814
+same  PmBuildingAttachment source-copy=2 mongo-side=2 sha256=430406f0686b9838512d80648b84a60820fb2b4778222607a25a092f245955f2
+same  Unit source-copy=48 mongo-side=48 sha256=824bd7343046a0bee5877724e847eefed28c1a69d154d8a1c9156f9f6a4227ad
+same  RentalUnit source-copy=22 mongo-side=22 sha256=e7d9adb1341f314d168e9937c56bc42b112d051b490e85899c5387d9ecd719c1
+same  RentalProfile source-copy=48 mongo-side=48 sha256=b129739ebdde31df931bd517dd6b63f08a0695321607f53c1f09931b1410aabe
+same  StaffAssignment source-copy=3 mongo-side=3 sha256=2a8d09b18ed2649098b2eed7f34bb0d9b205371827efe417e8d5d64f923fa1d9
+same  Ownership source-copy=48 mongo-side=48 sha256=75a6c0fdc4890952dddbe9ab7b81788dfab6433ef43c1a2020c2568f67af840c
+same  Tenant source-copy=32 mongo-side=32 sha256=0f90994149ff864e63a0a6d49dc12d83cbddbcd6adcf68b226cb55525ed1665b
+same  Lease source-copy=33 mongo-side=33 sha256=96ddd50e19ad8a86aa1957201201882f002f76564e51b3d97eb10c8947ee88e6
+same  LeaseTenant source-copy=33 mongo-side=33 sha256=c54c2fe437205d9ba6b6d5b9c495c5e653a059db5a25e3e5c33ea2a25656b2c4
+same  RentSchedule source-copy=397 mongo-side=397 sha256=2441cd7334c0def7cfdcb26e0ed0ef8693037fb67564fdca3d0fa42c2199c831
+same  Account source-copy=4 mongo-side=4 sha256=f3132bf0d69375ce6e715a9071bd83660c71e6dcf85ffbaf3c08ff345689e74a
+same  PaymentMethod source-copy=3 mongo-side=3 sha256=059615566abbc71aac3235e95fc53426d2989c8e9dc641f0213a00f0ad0086ba
+same  Invoice source-copy=93 mongo-side=93 sha256=e35b237379e88cb8c7f5ae03d3a45e269ad9c062cd5aa7933e57336861bbcbf3
+same  UtilityCompany source-copy=3 mongo-side=3 sha256=c564cad2ab4d9c2d0fc22f301f8ffdc93e393e22f737839eef8db1774695174e
+same  UtilityBill source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  FinancialPayment source-copy=90 mongo-side=90 sha256=bec162148a22fc6d13c55a5c16354f33688d3b932e0c04acf14a5eede9e30af6
+same  Facility source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  MaintenanceRequest source-copy=4 mongo-side=4 sha256=007d08edaf739851dbafb43b891df37991e98d7b6997ab037afe2f2a9d44cd05
+same  ExpenseCategory source-copy=6 mongo-side=6 sha256=8b8e08601e9b9864d88fb0ccdb8d15cec55561157b7ae470485f4905a987a706
+same  Expense source-copy=20 mongo-side=20 sha256=0438a970a934ccb9da87f0d29bbb4fec803d4387f13d790dd2a9b3fcf2806c9e
+same  SmsBatch source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  SmsMessage source-copy=1 mongo-side=1 sha256=9dff2edec83997589d48ae5af3c4eaa9eb51ae56f1f4f3de47e482d2cd23622f
+MongoDB collections moved by the comparator's reads: 0 of 45
+drift: neither database was changed by the comparator's reads
+money tables: PASS - 45 models, 3827 numeric values compared exactly, 1 different (0 undeclared), 0 row(s) unpaired, 0 stale declaration(s)
+money tables: every numeric column of the model set equal or declared-and-verified
+stop-harness-port: 4771 -> asked the OS to end PID 13116 (and its children)
+stop-harness-port: 4771 is FREE (asked the port, not the exit code)
+stop-harness-port: 4772 -> asked the OS to end PID 27732 (and its children)
+stop-harness-port: 4772 is FREE (asked the port, not the exit code)
+the lane mongod on 27371 is stopped
+
+RETAKE-GLOBAL-PLATFORM-PASS: mongod replset dropdbs source pgdb ddl lane serve compare compare2 drift moneytables stop

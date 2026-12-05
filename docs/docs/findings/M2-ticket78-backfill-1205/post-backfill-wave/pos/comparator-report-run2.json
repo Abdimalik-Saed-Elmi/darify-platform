@@ -1,0 +1,1960 @@
+{
+  "verdict": "PASS",
+  "takenAt": "2026-12-05T21:31:09.186Z",
+  "lane": "m2-pos",
+  "sides": {
+    "mongo": {
+      "provider": "mongodb",
+      "serverVersion": "MongoDB 8.2.5",
+      "database": "m2_p66_pos_mongo",
+      "endpoint": "127.0.0.1:27451",
+      "probe": "$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"
+    },
+    "postgres": {
+      "provider": "postgresql",
+      "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "database": "m2_p66_pos_pg",
+      "endpoint": "port 5432",
+      "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"
+    }
+  },
+  "startingPoint": {
+    "mongo": {
+      "Company": 1,
+      "Building": 4,
+      "Unit": 48,
+      "User": 14,
+      "Account": 4,
+      "AccountTransaction": 173,
+      "PaymentMethod": 3,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "Supplier": 5,
+      "StaffAssignment": 3,
+      "UnitOfMeasure": 10,
+      "SaleProductCategory": 2,
+      "SaleProduct": 4,
+      "StockBatch": 12,
+      "PosSale": 10,
+      "PosSaleLineItem": 19,
+      "PosTenantPayment": 2,
+      "StockAdjustment": 2,
+      "StockBatchDraw": 25,
+      "SaleProductStockReceipt": 0,
+      "InventoryItem": 3,
+      "InventoryUsage": 4
+    },
+    "postgres": {
+      "Company": 1,
+      "Building": 4,
+      "Unit": 48,
+      "User": 14,
+      "Account": 4,
+      "AccountTransaction": 173,
+      "PaymentMethod": 3,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "Supplier": 5,
+      "StaffAssignment": 3,
+      "UnitOfMeasure": 10,
+      "SaleProductCategory": 2,
+      "SaleProduct": 4,
+      "StockBatch": 12,
+      "PosSale": 10,
+      "PosSaleLineItem": 19,
+      "PosTenantPayment": 2,
+      "StockAdjustment": 2,
+      "StockBatchDraw": 25,
+      "SaleProductStockReceipt": 0,
+      "InventoryItem": 3,
+      "InventoryUsage": 4
+    }
+  },
+  "routeTable": {
+    "registrations": 50,
+    "readRoutes": [
+      "/api/v1/admin/pos/catalog",
+      "/api/v1/admin/pos/ledger",
+      "/api/v1/admin/pos/ledger/:tenantId",
+      "/api/v1/admin/pos/products",
+      "/api/v1/admin/pos/products/:productId",
+      "/api/v1/admin/pos/products/:productId/batches",
+      "/api/v1/admin/pos/products/:productId/history",
+      "/api/v1/admin/pos/products/categories",
+      "/api/v1/admin/pos/sales",
+      "/api/v1/admin/pos/sales/:saleId",
+      "/api/v1/admin/pos/tenant-units/:tenantId",
+      "/api/v1/manager/pos/catalog",
+      "/api/v1/manager/pos/ledger",
+      "/api/v1/manager/pos/ledger/:tenantId",
+      "/api/v1/manager/pos/products",
+      "/api/v1/manager/pos/products/:productId",
+      "/api/v1/manager/pos/products/:productId/batches",
+      "/api/v1/manager/pos/products/:productId/history",
+      "/api/v1/manager/pos/products/categories",
+      "/api/v1/manager/pos/sales",
+      "/api/v1/manager/pos/sales/:saleId",
+      "/api/v1/manager/pos/tenant-units/:tenantId"
+    ]
+  },
+  "coverage": {
+    "ok": true,
+    "unplanned": [],
+    "foreign": [],
+    "comparisons": 142
+  },
+  "idResolution": {
+    "how": "the PostgreSQL row's legacy_id, read back from the database by this harness. Ticket 17's no-application-lookup check exempts this path by name: the comparator is declared harness (Lane 2's ruling, 25 November 2026).",
+    "rows": 446,
+    "nullLegacyIds": 0
+  },
+  "money": {
+    "comparedExactly": true,
+    "epsilonUsed": false,
+    "pointers": {
+      "/api/v1/admin/pos/catalog /data/[]/items/[]/quantityOnHand": "STOCK (QUANTITY, derived): SaleProduct.quantityOnHand - QUANTITY",
+      "/api/v1/manager/pos/catalog /data/[]/items/[]/quantityOnHand": "STOCK (QUANTITY, derived): SaleProduct.quantityOnHand - QUANTITY",
+      "/api/v1/admin/pos/catalog /data/[]/items/[]/sellingPrice": "MONEY (RATE, derived): SaleProduct.sellingPrice - RATE",
+      "/api/v1/manager/pos/catalog /data/[]/items/[]/sellingPrice": "MONEY (RATE, derived): SaleProduct.sellingPrice - RATE",
+      "/api/v1/admin/pos/catalog /data/[]/items/[]/unitPrice": "MONEY (RATE, derived): PosSaleLineItem.unitPrice - RATE",
+      "/api/v1/manager/pos/catalog /data/[]/items/[]/unitPrice": "MONEY (RATE, derived): PosSaleLineItem.unitPrice - RATE",
+      "/api/v1/admin/pos/ledger /data/[]/outstandingBalance": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. listShopAccounts (shop-account.service.ts:67-115): posSale.groupBy by tenant with _sum of grandTotal, amountPaid and amountOwed over not-voided sales, posTenantPayment.groupBy _sum(amount), and outstandingBalance = owed - payments. NOTE /data/[]/totalSales HERE IS A SUM OF grandTotal - on /ledger/:tenantId the same leaf name is a COUNT.",
+      "/api/v1/manager/pos/ledger /data/[]/outstandingBalance": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. listShopAccounts (shop-account.service.ts:67-115): posSale.groupBy by tenant with _sum of grandTotal, amountPaid and amountOwed over not-voided sales, posTenantPayment.groupBy _sum(amount), and outstandingBalance = owed - payments. NOTE /data/[]/totalSales HERE IS A SUM OF grandTotal - on /ledger/:tenantId the same leaf name is a COUNT.",
+      "/api/v1/admin/pos/ledger /data/[]/totalOwedOnSales": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. listShopAccounts (shop-account.service.ts:67-115): posSale.groupBy by tenant with _sum of grandTotal, amountPaid and amountOwed over not-voided sales, posTenantPayment.groupBy _sum(amount), and outstandingBalance = owed - payments. NOTE /data/[]/totalSales HERE IS A SUM OF grandTotal - on /ledger/:tenantId the same leaf name is a COUNT.",
+      "/api/v1/manager/pos/ledger /data/[]/totalOwedOnSales": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. listShopAccounts (shop-account.service.ts:67-115): posSale.groupBy by tenant with _sum of grandTotal, amountPaid and amountOwed over not-voided sales, posTenantPayment.groupBy _sum(amount), and outstandingBalance = owed - payments. NOTE /data/[]/totalSales HERE IS A SUM OF grandTotal - on /ledger/:tenantId the same leaf name is a COUNT.",
+      "/api/v1/admin/pos/ledger /data/[]/totalPaidOnSales": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. listShopAccounts (shop-account.service.ts:67-115): posSale.groupBy by tenant with _sum of grandTotal, amountPaid and amountOwed over not-voided sales, posTenantPayment.groupBy _sum(amount), and outstandingBalance = owed - payments. NOTE /data/[]/totalSales HERE IS A SUM OF grandTotal - on /ledger/:tenantId the same leaf name is a COUNT.",
+      "/api/v1/manager/pos/ledger /data/[]/totalPaidOnSales": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. listShopAccounts (shop-account.service.ts:67-115): posSale.groupBy by tenant with _sum of grandTotal, amountPaid and amountOwed over not-voided sales, posTenantPayment.groupBy _sum(amount), and outstandingBalance = owed - payments. NOTE /data/[]/totalSales HERE IS A SUM OF grandTotal - on /ledger/:tenantId the same leaf name is a COUNT.",
+      "/api/v1/admin/pos/ledger /data/[]/totalPayments": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. listShopAccounts (shop-account.service.ts:67-115): posSale.groupBy by tenant with _sum of grandTotal, amountPaid and amountOwed over not-voided sales, posTenantPayment.groupBy _sum(amount), and outstandingBalance = owed - payments. NOTE /data/[]/totalSales HERE IS A SUM OF grandTotal - on /ledger/:tenantId the same leaf name is a COUNT.",
+      "/api/v1/manager/pos/ledger /data/[]/totalPayments": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. listShopAccounts (shop-account.service.ts:67-115): posSale.groupBy by tenant with _sum of grandTotal, amountPaid and amountOwed over not-voided sales, posTenantPayment.groupBy _sum(amount), and outstandingBalance = owed - payments. NOTE /data/[]/totalSales HERE IS A SUM OF grandTotal - on /ledger/:tenantId the same leaf name is a COUNT.",
+      "/api/v1/admin/pos/ledger /data/[]/totalSales": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. listShopAccounts (shop-account.service.ts:67-115): posSale.groupBy by tenant with _sum of grandTotal, amountPaid and amountOwed over not-voided sales, posTenantPayment.groupBy _sum(amount), and outstandingBalance = owed - payments. NOTE /data/[]/totalSales HERE IS A SUM OF grandTotal - on /ledger/:tenantId the same leaf name is a COUNT.",
+      "/api/v1/manager/pos/ledger /data/[]/totalSales": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. listShopAccounts (shop-account.service.ts:67-115): posSale.groupBy by tenant with _sum of grandTotal, amountPaid and amountOwed over not-voided sales, posTenantPayment.groupBy _sum(amount), and outstandingBalance = owed - payments. NOTE /data/[]/totalSales HERE IS A SUM OF grandTotal - on /ledger/:tenantId the same leaf name is a COUNT.",
+      "/api/v1/admin/pos/ledger/:tenantId /data/outstandingBalance": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. getPosTenantLedger: outstandingBalance = max(0, getShopAccountBalance) (aggregate _sum amountOwed of not-voided sales minus _sum of payments); totalOwedOnSales = roundCurrency(sum of amountOwed over not-voided sales); totalPayments = roundCurrency(sum of payment amounts).",
+      "/api/v1/manager/pos/ledger/:tenantId /data/outstandingBalance": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. getPosTenantLedger: outstandingBalance = max(0, getShopAccountBalance) (aggregate _sum amountOwed of not-voided sales minus _sum of payments); totalOwedOnSales = roundCurrency(sum of amountOwed over not-voided sales); totalPayments = roundCurrency(sum of payment amounts).",
+      "/api/v1/admin/pos/ledger/:tenantId /data/payments/[]/amount": "MONEY (MONEY, derived): PosTenantPayment.amount - MONEY",
+      "/api/v1/manager/pos/ledger/:tenantId /data/payments/[]/amount": "MONEY (MONEY, derived): PosTenantPayment.amount - MONEY",
+      "/api/v1/admin/pos/ledger/:tenantId /data/payments/[]/balanceAfter": "MONEY (MONEY, by hand): PosTenantPayment.balanceAfter - MONEY. The leaf name is ambiguous across the lane's models (SaleProductStockReceipt.balanceAfter is a QUANTITY); under /data/payments it is the payment's.",
+      "/api/v1/manager/pos/ledger/:tenantId /data/payments/[]/balanceAfter": "MONEY (MONEY, by hand): PosTenantPayment.balanceAfter - MONEY. The leaf name is ambiguous across the lane's models (SaleProductStockReceipt.balanceAfter is a QUANTITY); under /data/payments it is the payment's.",
+      "/api/v1/admin/pos/ledger/:tenantId /data/sales/[]/amountOwed": "MONEY (MONEY, derived): PosSale.amountOwed - MONEY",
+      "/api/v1/manager/pos/ledger/:tenantId /data/sales/[]/amountOwed": "MONEY (MONEY, derived): PosSale.amountOwed - MONEY",
+      "/api/v1/admin/pos/ledger/:tenantId /data/sales/[]/amountPaid": "MONEY (MONEY, derived): PosSale.amountPaid - MONEY",
+      "/api/v1/manager/pos/ledger/:tenantId /data/sales/[]/amountPaid": "MONEY (MONEY, derived): PosSale.amountPaid - MONEY",
+      "/api/v1/admin/pos/ledger/:tenantId /data/sales/[]/discountAmount": "MONEY (MONEY, derived): PosSale.discountAmount - MONEY",
+      "/api/v1/manager/pos/ledger/:tenantId /data/sales/[]/discountAmount": "MONEY (MONEY, derived): PosSale.discountAmount - MONEY",
+      "/api/v1/admin/pos/ledger/:tenantId /data/sales/[]/grandTotal": "MONEY (MONEY, derived): PosSale.grandTotal - MONEY",
+      "/api/v1/manager/pos/ledger/:tenantId /data/sales/[]/grandTotal": "MONEY (MONEY, derived): PosSale.grandTotal - MONEY",
+      "/api/v1/admin/pos/ledger/:tenantId /data/sales/[]/lineItems/[]/lineTotal": "MONEY (MONEY, derived): PosSaleLineItem.lineTotal - MONEY",
+      "/api/v1/manager/pos/ledger/:tenantId /data/sales/[]/lineItems/[]/lineTotal": "MONEY (MONEY, derived): PosSaleLineItem.lineTotal - MONEY",
+      "/api/v1/admin/pos/ledger/:tenantId /data/sales/[]/lineItems/[]/quantity": "STOCK (QUANTITY, derived): PosSaleLineItem.quantity - QUANTITY / StockAdjustment.quantity - QUANTITY / StockBatchDraw.quantity - QUANTITY",
+      "/api/v1/manager/pos/ledger/:tenantId /data/sales/[]/lineItems/[]/quantity": "STOCK (QUANTITY, derived): PosSaleLineItem.quantity - QUANTITY / StockAdjustment.quantity - QUANTITY / StockBatchDraw.quantity - QUANTITY",
+      "/api/v1/admin/pos/ledger/:tenantId /data/sales/[]/lineItems/[]/unitPrice": "MONEY (RATE, derived): PosSaleLineItem.unitPrice - RATE",
+      "/api/v1/manager/pos/ledger/:tenantId /data/sales/[]/lineItems/[]/unitPrice": "MONEY (RATE, derived): PosSaleLineItem.unitPrice - RATE",
+      "/api/v1/admin/pos/ledger/:tenantId /data/sales/[]/subtotal": "MONEY (MONEY, derived): PosSale.subtotal - MONEY",
+      "/api/v1/manager/pos/ledger/:tenantId /data/sales/[]/subtotal": "MONEY (MONEY, derived): PosSale.subtotal - MONEY",
+      "/api/v1/admin/pos/ledger/:tenantId /data/summary/totalOwedOnSales": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. getPosTenantLedger: outstandingBalance = max(0, getShopAccountBalance) (aggregate _sum amountOwed of not-voided sales minus _sum of payments); totalOwedOnSales = roundCurrency(sum of amountOwed over not-voided sales); totalPayments = roundCurrency(sum of payment amounts).",
+      "/api/v1/manager/pos/ledger/:tenantId /data/summary/totalOwedOnSales": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. getPosTenantLedger: outstandingBalance = max(0, getShopAccountBalance) (aggregate _sum amountOwed of not-voided sales minus _sum of payments); totalOwedOnSales = roundCurrency(sum of amountOwed over not-voided sales); totalPayments = roundCurrency(sum of payment amounts).",
+      "/api/v1/admin/pos/ledger/:tenantId /data/summary/totalPayments": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. getPosTenantLedger: outstandingBalance = max(0, getShopAccountBalance) (aggregate _sum amountOwed of not-voided sales minus _sum of payments); totalOwedOnSales = roundCurrency(sum of amountOwed over not-voided sales); totalPayments = roundCurrency(sum of payment amounts).",
+      "/api/v1/manager/pos/ledger/:tenantId /data/summary/totalPayments": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. getPosTenantLedger: outstandingBalance = max(0, getShopAccountBalance) (aggregate _sum amountOwed of not-voided sales minus _sum of payments); totalOwedOnSales = roundCurrency(sum of amountOwed over not-voided sales); totalPayments = roundCurrency(sum of payment amounts).",
+      "/api/v1/admin/pos/products /data/products/[]/minimumStockLevel": "STOCK (QUANTITY, derived): SaleProduct.minimumStockLevel - QUANTITY",
+      "/api/v1/manager/pos/products /data/products/[]/minimumStockLevel": "STOCK (QUANTITY, derived): SaleProduct.minimumStockLevel - QUANTITY",
+      "/api/v1/admin/pos/products /data/products/[]/quantityOnHand": "STOCK (QUANTITY, derived): SaleProduct.quantityOnHand - QUANTITY",
+      "/api/v1/manager/pos/products /data/products/[]/quantityOnHand": "STOCK (QUANTITY, derived): SaleProduct.quantityOnHand - QUANTITY",
+      "/api/v1/admin/pos/products /data/products/[]/sellingPrice": "MONEY (RATE, derived): SaleProduct.sellingPrice - RATE",
+      "/api/v1/manager/pos/products /data/products/[]/sellingPrice": "MONEY (RATE, derived): SaleProduct.sellingPrice - RATE",
+      "/api/v1/admin/pos/products /data/products/[]/stockStatus/expiringQuantity": "STOCK (COMPUTED_QUANTITY, by hand): STOCK IN NO COLUMN: stock-status.service sums quantityLeft over the product's batches that expire soon.",
+      "/api/v1/manager/pos/products /data/products/[]/stockStatus/expiringQuantity": "STOCK (COMPUTED_QUANTITY, by hand): STOCK IN NO COLUMN: stock-status.service sums quantityLeft over the product's batches that expire soon.",
+      "/api/v1/admin/pos/products/:productId /data/minimumStockLevel": "STOCK (QUANTITY, derived): SaleProduct.minimumStockLevel - QUANTITY",
+      "/api/v1/manager/pos/products/:productId /data/minimumStockLevel": "STOCK (QUANTITY, derived): SaleProduct.minimumStockLevel - QUANTITY",
+      "/api/v1/admin/pos/products/:productId /data/quantityOnHand": "STOCK (QUANTITY, derived): SaleProduct.quantityOnHand - QUANTITY",
+      "/api/v1/manager/pos/products/:productId /data/quantityOnHand": "STOCK (QUANTITY, derived): SaleProduct.quantityOnHand - QUANTITY",
+      "/api/v1/admin/pos/products/:productId /data/sellingPrice": "MONEY (RATE, derived): SaleProduct.sellingPrice - RATE",
+      "/api/v1/manager/pos/products/:productId /data/sellingPrice": "MONEY (RATE, derived): SaleProduct.sellingPrice - RATE",
+      "/api/v1/admin/pos/products/:productId /data/stock/batches/[]/costPerUnit": "MONEY (RATE, derived): StockAdjustment.costPerUnit - RATE / StockBatch.costPerUnit - RATE / StockBatchDraw.costPerUnit - RATE",
+      "/api/v1/manager/pos/products/:productId /data/stock/batches/[]/costPerUnit": "MONEY (RATE, derived): StockAdjustment.costPerUnit - RATE / StockBatch.costPerUnit - RATE / StockBatchDraw.costPerUnit - RATE",
+      "/api/v1/admin/pos/products/:productId /data/stock/batches/[]/enteredCostPerUnit": "MONEY (RATE, derived): StockBatch.enteredCostPerUnit - RATE",
+      "/api/v1/manager/pos/products/:productId /data/stock/batches/[]/enteredCostPerUnit": "MONEY (RATE, derived): StockBatch.enteredCostPerUnit - RATE",
+      "/api/v1/admin/pos/products/:productId /data/stock/batches/[]/enteredQuantity": "STOCK (QUANTITY, derived): StockBatch.enteredQuantity - QUANTITY",
+      "/api/v1/manager/pos/products/:productId /data/stock/batches/[]/enteredQuantity": "STOCK (QUANTITY, derived): StockBatch.enteredQuantity - QUANTITY",
+      "/api/v1/admin/pos/products/:productId /data/stock/batches/[]/quantityLeft": "STOCK (QUANTITY, derived): StockBatch.quantityLeft - QUANTITY",
+      "/api/v1/manager/pos/products/:productId /data/stock/batches/[]/quantityLeft": "STOCK (QUANTITY, derived): StockBatch.quantityLeft - QUANTITY",
+      "/api/v1/admin/pos/products/:productId /data/stock/batches/[]/quantityReceived": "STOCK (QUANTITY, derived): SaleProductStockReceipt.quantityReceived - QUANTITY / StockBatch.quantityReceived - QUANTITY",
+      "/api/v1/manager/pos/products/:productId /data/stock/batches/[]/quantityReceived": "STOCK (QUANTITY, derived): SaleProductStockReceipt.quantityReceived - QUANTITY / StockBatch.quantityReceived - QUANTITY",
+      "/api/v1/admin/pos/products/:productId /data/stock/batches/[]/totalCost": "MONEY (MONEY, derived): PosSaleLineItem.totalCost - MONEY / StockBatch.totalCost - MONEY",
+      "/api/v1/manager/pos/products/:productId /data/stock/batches/[]/totalCost": "MONEY (MONEY, derived): PosSaleLineItem.totalCost - MONEY / StockBatch.totalCost - MONEY",
+      "/api/v1/admin/pos/products/:productId /data/stock/costMissingQuantity": "STOCK (COMPUTED_QUANTITY, by hand): STOCK IN NO COLUMN: quantity left in cost-missing batches, and a history row's signed quantity change (the sum of its draws, negated for a sale).",
+      "/api/v1/manager/pos/products/:productId /data/stock/costMissingQuantity": "STOCK (COMPUTED_QUANTITY, by hand): STOCK IN NO COLUMN: quantity left in cost-missing batches, and a history row's signed quantity change (the sum of its draws, negated for a sale).",
+      "/api/v1/admin/pos/products/:productId /data/stock/quantityOnHand": "STOCK (QUANTITY, derived): SaleProduct.quantityOnHand - QUANTITY",
+      "/api/v1/manager/pos/products/:productId /data/stock/quantityOnHand": "STOCK (QUANTITY, derived): SaleProduct.quantityOnHand - QUANTITY",
+      "/api/v1/admin/pos/products/:productId /data/stock/value": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. Stock value = sum over batches of quantityLeft x costPerUnit (on the product and on /batches); a history row's value = sum of its draws' quantity x costPerUnit, and each draw's cost = quantity x costPerUnit. This is the figure the plant on stock_batch.cost_per_unit is aimed at.",
+      "/api/v1/manager/pos/products/:productId /data/stock/value": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. Stock value = sum over batches of quantityLeft x costPerUnit (on the product and on /batches); a history row's value = sum of its draws' quantity x costPerUnit, and each draw's cost = quantity x costPerUnit. This is the figure the plant on stock_batch.cost_per_unit is aimed at.",
+      "/api/v1/admin/pos/products/:productId /data/stockStatus/expiringQuantity": "STOCK (COMPUTED_QUANTITY, by hand): STOCK IN NO COLUMN: stock-status.service sums quantityLeft over the product's batches that expire soon.",
+      "/api/v1/manager/pos/products/:productId /data/stockStatus/expiringQuantity": "STOCK (COMPUTED_QUANTITY, by hand): STOCK IN NO COLUMN: stock-status.service sums quantityLeft over the product's batches that expire soon.",
+      "/api/v1/admin/pos/products/:productId/batches /data/batches/[]/costPerUnit": "MONEY (RATE, derived): StockAdjustment.costPerUnit - RATE / StockBatch.costPerUnit - RATE / StockBatchDraw.costPerUnit - RATE",
+      "/api/v1/manager/pos/products/:productId/batches /data/batches/[]/costPerUnit": "MONEY (RATE, derived): StockAdjustment.costPerUnit - RATE / StockBatch.costPerUnit - RATE / StockBatchDraw.costPerUnit - RATE",
+      "/api/v1/admin/pos/products/:productId/batches /data/batches/[]/enteredCostPerUnit": "MONEY (RATE, derived): StockBatch.enteredCostPerUnit - RATE",
+      "/api/v1/manager/pos/products/:productId/batches /data/batches/[]/enteredCostPerUnit": "MONEY (RATE, derived): StockBatch.enteredCostPerUnit - RATE",
+      "/api/v1/admin/pos/products/:productId/batches /data/batches/[]/enteredQuantity": "STOCK (QUANTITY, derived): StockBatch.enteredQuantity - QUANTITY",
+      "/api/v1/manager/pos/products/:productId/batches /data/batches/[]/enteredQuantity": "STOCK (QUANTITY, derived): StockBatch.enteredQuantity - QUANTITY",
+      "/api/v1/admin/pos/products/:productId/batches /data/batches/[]/quantityLeft": "STOCK (QUANTITY, derived): StockBatch.quantityLeft - QUANTITY",
+      "/api/v1/manager/pos/products/:productId/batches /data/batches/[]/quantityLeft": "STOCK (QUANTITY, derived): StockBatch.quantityLeft - QUANTITY",
+      "/api/v1/admin/pos/products/:productId/batches /data/batches/[]/quantityReceived": "STOCK (QUANTITY, derived): SaleProductStockReceipt.quantityReceived - QUANTITY / StockBatch.quantityReceived - QUANTITY",
+      "/api/v1/manager/pos/products/:productId/batches /data/batches/[]/quantityReceived": "STOCK (QUANTITY, derived): SaleProductStockReceipt.quantityReceived - QUANTITY / StockBatch.quantityReceived - QUANTITY",
+      "/api/v1/admin/pos/products/:productId/batches /data/batches/[]/totalCost": "MONEY (MONEY, derived): PosSaleLineItem.totalCost - MONEY / StockBatch.totalCost - MONEY",
+      "/api/v1/manager/pos/products/:productId/batches /data/batches/[]/totalCost": "MONEY (MONEY, derived): PosSaleLineItem.totalCost - MONEY / StockBatch.totalCost - MONEY",
+      "/api/v1/admin/pos/products/:productId/batches /data/costMissingQuantity": "STOCK (COMPUTED_QUANTITY, by hand): STOCK IN NO COLUMN: quantity left in cost-missing batches, and a history row's signed quantity change (the sum of its draws, negated for a sale).",
+      "/api/v1/manager/pos/products/:productId/batches /data/costMissingQuantity": "STOCK (COMPUTED_QUANTITY, by hand): STOCK IN NO COLUMN: quantity left in cost-missing batches, and a history row's signed quantity change (the sum of its draws, negated for a sale).",
+      "/api/v1/admin/pos/products/:productId/batches /data/quantityOnHand": "STOCK (QUANTITY, derived): SaleProduct.quantityOnHand - QUANTITY",
+      "/api/v1/manager/pos/products/:productId/batches /data/quantityOnHand": "STOCK (QUANTITY, derived): SaleProduct.quantityOnHand - QUANTITY",
+      "/api/v1/admin/pos/products/:productId/batches /data/value": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. Stock value = sum over batches of quantityLeft x costPerUnit (on the product and on /batches); a history row's value = sum of its draws' quantity x costPerUnit, and each draw's cost = quantity x costPerUnit. This is the figure the plant on stock_batch.cost_per_unit is aimed at.",
+      "/api/v1/manager/pos/products/:productId/batches /data/value": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. Stock value = sum over batches of quantityLeft x costPerUnit (on the product and on /batches); a history row's value = sum of its draws' quantity x costPerUnit, and each draw's cost = quantity x costPerUnit. This is the figure the plant on stock_batch.cost_per_unit is aimed at.",
+      "/api/v1/admin/pos/products/:productId/history /data/rows/[]/batches/[]/cost": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. Stock value = sum over batches of quantityLeft x costPerUnit (on the product and on /batches); a history row's value = sum of its draws' quantity x costPerUnit, and each draw's cost = quantity x costPerUnit. This is the figure the plant on stock_batch.cost_per_unit is aimed at.",
+      "/api/v1/manager/pos/products/:productId/history /data/rows/[]/batches/[]/cost": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. Stock value = sum over batches of quantityLeft x costPerUnit (on the product and on /batches); a history row's value = sum of its draws' quantity x costPerUnit, and each draw's cost = quantity x costPerUnit. This is the figure the plant on stock_batch.cost_per_unit is aimed at.",
+      "/api/v1/admin/pos/products/:productId/history /data/rows/[]/batches/[]/costPerUnit": "MONEY (RATE, derived): StockAdjustment.costPerUnit - RATE / StockBatch.costPerUnit - RATE / StockBatchDraw.costPerUnit - RATE",
+      "/api/v1/manager/pos/products/:productId/history /data/rows/[]/batches/[]/costPerUnit": "MONEY (RATE, derived): StockAdjustment.costPerUnit - RATE / StockBatch.costPerUnit - RATE / StockBatchDraw.costPerUnit - RATE",
+      "/api/v1/admin/pos/products/:productId/history /data/rows/[]/batches/[]/quantity": "STOCK (QUANTITY, derived): PosSaleLineItem.quantity - QUANTITY / StockAdjustment.quantity - QUANTITY / StockBatchDraw.quantity - QUANTITY",
+      "/api/v1/manager/pos/products/:productId/history /data/rows/[]/batches/[]/quantity": "STOCK (QUANTITY, derived): PosSaleLineItem.quantity - QUANTITY / StockAdjustment.quantity - QUANTITY / StockBatchDraw.quantity - QUANTITY",
+      "/api/v1/admin/pos/products/:productId/history /data/rows/[]/quantityChange": "STOCK (COMPUTED_QUANTITY, by hand): STOCK IN NO COLUMN: quantity left in cost-missing batches, and a history row's signed quantity change (the sum of its draws, negated for a sale).",
+      "/api/v1/manager/pos/products/:productId/history /data/rows/[]/quantityChange": "STOCK (COMPUTED_QUANTITY, by hand): STOCK IN NO COLUMN: quantity left in cost-missing batches, and a history row's signed quantity change (the sum of its draws, negated for a sale).",
+      "/api/v1/admin/pos/products/:productId/history /data/rows/[]/value": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. Stock value = sum over batches of quantityLeft x costPerUnit (on the product and on /batches); a history row's value = sum of its draws' quantity x costPerUnit, and each draw's cost = quantity x costPerUnit. This is the figure the plant on stock_batch.cost_per_unit is aimed at.",
+      "/api/v1/manager/pos/products/:productId/history /data/rows/[]/value": "MONEY (COMPUTED_MONEY, by hand): MONEY IN NO COLUMN. Stock value = sum over batches of quantityLeft x costPerUnit (on the product and on /batches); a history row's value = sum of its draws' quantity x costPerUnit, and each draw's cost = quantity x costPerUnit. This is the figure the plant on stock_batch.cost_per_unit is aimed at.",
+      "/api/v1/admin/pos/sales /data/sales/[]/amountOwed": "MONEY (MONEY, derived): PosSale.amountOwed - MONEY",
+      "/api/v1/manager/pos/sales /data/sales/[]/amountOwed": "MONEY (MONEY, derived): PosSale.amountOwed - MONEY",
+      "/api/v1/admin/pos/sales /data/sales/[]/amountPaid": "MONEY (MONEY, derived): PosSale.amountPaid - MONEY",
+      "/api/v1/manager/pos/sales /data/sales/[]/amountPaid": "MONEY (MONEY, derived): PosSale.amountPaid - MONEY",
+      "/api/v1/admin/pos/sales /data/sales/[]/discountAmount": "MONEY (MONEY, derived): PosSale.discountAmount - MONEY",
+      "/api/v1/manager/pos/sales /data/sales/[]/discountAmount": "MONEY (MONEY, derived): PosSale.discountAmount - MONEY",
+      "/api/v1/admin/pos/sales /data/sales/[]/grandTotal": "MONEY (MONEY, derived): PosSale.grandTotal - MONEY",
+      "/api/v1/manager/pos/sales /data/sales/[]/grandTotal": "MONEY (MONEY, derived): PosSale.grandTotal - MONEY",
+      "/api/v1/admin/pos/sales /data/sales/[]/lineItems/[]/lineTotal": "MONEY (MONEY, derived): PosSaleLineItem.lineTotal - MONEY",
+      "/api/v1/manager/pos/sales /data/sales/[]/lineItems/[]/lineTotal": "MONEY (MONEY, derived): PosSaleLineItem.lineTotal - MONEY",
+      "/api/v1/admin/pos/sales /data/sales/[]/lineItems/[]/quantity": "STOCK (QUANTITY, derived): PosSaleLineItem.quantity - QUANTITY / StockAdjustment.quantity - QUANTITY / StockBatchDraw.quantity - QUANTITY",
+      "/api/v1/manager/pos/sales /data/sales/[]/lineItems/[]/quantity": "STOCK (QUANTITY, derived): PosSaleLineItem.quantity - QUANTITY / StockAdjustment.quantity - QUANTITY / StockBatchDraw.quantity - QUANTITY",
+      "/api/v1/admin/pos/sales /data/sales/[]/lineItems/[]/unitPrice": "MONEY (RATE, derived): PosSaleLineItem.unitPrice - RATE",
+      "/api/v1/manager/pos/sales /data/sales/[]/lineItems/[]/unitPrice": "MONEY (RATE, derived): PosSaleLineItem.unitPrice - RATE",
+      "/api/v1/admin/pos/sales /data/sales/[]/subtotal": "MONEY (MONEY, derived): PosSale.subtotal - MONEY",
+      "/api/v1/manager/pos/sales /data/sales/[]/subtotal": "MONEY (MONEY, derived): PosSale.subtotal - MONEY",
+      "/api/v1/admin/pos/sales/:saleId /data/amountOwed": "MONEY (MONEY, derived): PosSale.amountOwed - MONEY",
+      "/api/v1/manager/pos/sales/:saleId /data/amountOwed": "MONEY (MONEY, derived): PosSale.amountOwed - MONEY",
+      "/api/v1/admin/pos/sales/:saleId /data/amountPaid": "MONEY (MONEY, derived): PosSale.amountPaid - MONEY",
+      "/api/v1/manager/pos/sales/:saleId /data/amountPaid": "MONEY (MONEY, derived): PosSale.amountPaid - MONEY",
+      "/api/v1/admin/pos/sales/:saleId /data/discountAmount": "MONEY (MONEY, derived): PosSale.discountAmount - MONEY",
+      "/api/v1/manager/pos/sales/:saleId /data/discountAmount": "MONEY (MONEY, derived): PosSale.discountAmount - MONEY",
+      "/api/v1/admin/pos/sales/:saleId /data/grandTotal": "MONEY (MONEY, derived): PosSale.grandTotal - MONEY",
+      "/api/v1/manager/pos/sales/:saleId /data/grandTotal": "MONEY (MONEY, derived): PosSale.grandTotal - MONEY",
+      "/api/v1/admin/pos/sales/:saleId /data/lineItems/[]/lineTotal": "MONEY (MONEY, derived): PosSaleLineItem.lineTotal - MONEY",
+      "/api/v1/manager/pos/sales/:saleId /data/lineItems/[]/lineTotal": "MONEY (MONEY, derived): PosSaleLineItem.lineTotal - MONEY",
+      "/api/v1/admin/pos/sales/:saleId /data/lineItems/[]/quantity": "STOCK (QUANTITY, derived): PosSaleLineItem.quantity - QUANTITY / StockAdjustment.quantity - QUANTITY / StockBatchDraw.quantity - QUANTITY",
+      "/api/v1/manager/pos/sales/:saleId /data/lineItems/[]/quantity": "STOCK (QUANTITY, derived): PosSaleLineItem.quantity - QUANTITY / StockAdjustment.quantity - QUANTITY / StockBatchDraw.quantity - QUANTITY",
+      "/api/v1/admin/pos/sales/:saleId /data/lineItems/[]/unitPrice": "MONEY (RATE, derived): PosSaleLineItem.unitPrice - RATE",
+      "/api/v1/manager/pos/sales/:saleId /data/lineItems/[]/unitPrice": "MONEY (RATE, derived): PosSaleLineItem.unitPrice - RATE",
+      "/api/v1/admin/pos/sales/:saleId /data/subtotal": "MONEY (MONEY, derived): PosSale.subtotal - MONEY",
+      "/api/v1/manager/pos/sales/:saleId /data/subtotal": "MONEY (MONEY, derived): PosSale.subtotal - MONEY"
+    }
+  },
+  "differences": [
+    {
+      "key": "GET /api/v1/admin/pos/sales | admin: sales, sortBy=grandTotal asc | /data/sales/(order)",
+      "contentSha": "31e2e9e9702c07602e3588261a85505292a7cbf629b6a58c4c7868b1599a8351",
+      "pointer": "/data/sales/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6afd598ef58987cef2a92cfc",
+        "6afd5948f58987cef2a92cdf",
+        "6afd598df58987cef2a92cf6",
+        "6afd598ef58987cef2a92d03",
+        "6afd5969f58987cef2a92ced",
+        "6afd5949f58987cef2a92ce2",
+        "6afd598df58987cef2a92cf9",
+        "6afd5969f58987cef2a92cef",
+        "6afd5969f58987cef2a92cea",
+        "6afd598ef58987cef2a92cff"
+      ],
+      "right": [
+        "6afd598ef58987cef2a92cfc",
+        "6afd598ef58987cef2a92d03",
+        "6afd598df58987cef2a92cf6",
+        "6afd5948f58987cef2a92cdf",
+        "6afd5969f58987cef2a92ced",
+        "6afd598df58987cef2a92cf9",
+        "6afd5949f58987cef2a92ce2",
+        "6afd5969f58987cef2a92cef",
+        "6afd5969f58987cef2a92cea",
+        "6afd598ef58987cef2a92cff"
+      ]
+    },
+    {
+      "key": "GET /api/v1/admin/pos/sales | admin: sales, sortBy=amountOwed asc | /data/sales/(order)",
+      "contentSha": "22a074526a08388235141fbb2aaf03888ace9e6c1597c2fafe978d0cf5e17311",
+      "pointer": "/data/sales/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6afd5948f58987cef2a92cdf",
+        "6afd5969f58987cef2a92ced",
+        "6afd598df58987cef2a92cf9",
+        "6afd598ef58987cef2a92cfc",
+        "6afd598ef58987cef2a92cff",
+        "6afd5969f58987cef2a92cea",
+        "6afd598df58987cef2a92cf6",
+        "6afd598ef58987cef2a92d03",
+        "6afd5949f58987cef2a92ce2",
+        "6afd5969f58987cef2a92cef"
+      ],
+      "right": [
+        "6afd598df58987cef2a92cf9",
+        "6afd598ef58987cef2a92cfc",
+        "6afd5969f58987cef2a92ced",
+        "6afd598ef58987cef2a92cff",
+        "6afd5948f58987cef2a92cdf",
+        "6afd5969f58987cef2a92cea",
+        "6afd598ef58987cef2a92d03",
+        "6afd598df58987cef2a92cf6",
+        "6afd5949f58987cef2a92ce2",
+        "6afd5969f58987cef2a92cef"
+      ]
+    },
+    {
+      "key": "GET /api/v1/manager/pos/sales | manager hassan.manager@hamarhomes.test: sales, sortBy=grandTotal asc | /data/sales/(order)",
+      "contentSha": "31e2e9e9702c07602e3588261a85505292a7cbf629b6a58c4c7868b1599a8351",
+      "pointer": "/data/sales/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6afd598ef58987cef2a92cfc",
+        "6afd5948f58987cef2a92cdf",
+        "6afd598df58987cef2a92cf6",
+        "6afd598ef58987cef2a92d03",
+        "6afd5969f58987cef2a92ced",
+        "6afd5949f58987cef2a92ce2",
+        "6afd598df58987cef2a92cf9",
+        "6afd5969f58987cef2a92cef",
+        "6afd5969f58987cef2a92cea",
+        "6afd598ef58987cef2a92cff"
+      ],
+      "right": [
+        "6afd598ef58987cef2a92cfc",
+        "6afd598ef58987cef2a92d03",
+        "6afd598df58987cef2a92cf6",
+        "6afd5948f58987cef2a92cdf",
+        "6afd5969f58987cef2a92ced",
+        "6afd598df58987cef2a92cf9",
+        "6afd5949f58987cef2a92ce2",
+        "6afd5969f58987cef2a92cef",
+        "6afd5969f58987cef2a92cea",
+        "6afd598ef58987cef2a92cff"
+      ]
+    },
+    {
+      "key": "GET /api/v1/manager/pos/sales | manager hassan.manager@hamarhomes.test: sales, sortBy=amountOwed asc | /data/sales/(order)",
+      "contentSha": "22a074526a08388235141fbb2aaf03888ace9e6c1597c2fafe978d0cf5e17311",
+      "pointer": "/data/sales/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6afd5948f58987cef2a92cdf",
+        "6afd5969f58987cef2a92ced",
+        "6afd598df58987cef2a92cf9",
+        "6afd598ef58987cef2a92cfc",
+        "6afd598ef58987cef2a92cff",
+        "6afd5969f58987cef2a92cea",
+        "6afd598df58987cef2a92cf6",
+        "6afd598ef58987cef2a92d03",
+        "6afd5949f58987cef2a92ce2",
+        "6afd5969f58987cef2a92cef"
+      ],
+      "right": [
+        "6afd598df58987cef2a92cf9",
+        "6afd598ef58987cef2a92cfc",
+        "6afd5969f58987cef2a92ced",
+        "6afd598ef58987cef2a92cff",
+        "6afd5948f58987cef2a92cdf",
+        "6afd5969f58987cef2a92cea",
+        "6afd598ef58987cef2a92d03",
+        "6afd598df58987cef2a92cf6",
+        "6afd5949f58987cef2a92ce2",
+        "6afd5969f58987cef2a92cef"
+      ]
+    }
+  ],
+  "judgement": {
+    "unexpected": [],
+    "stale": [],
+    "changed": [],
+    "unhashed": [],
+    "classesChanged": [],
+    "classesStale": [],
+    "classesDeclared": {
+      "GET /api/v1/admin/pos/sales /data/sales/(order)": {
+        "members": 2,
+        "reason": "NARROWED TO MEMBERSHIP UNDER THE OWNER'S RULING, AND THE NARROWING IS RECORDED HERE: 'Stop comparing order on a list whose ORDER BY does not totally order it - if the old system's order was arbitrary, comparing it is comparing noise.' listPosSales orders by exactly one key (PosController.ts:406, orderBy: { [orderField]: orderDir }) with no id tiebreak. Two request plans per mount sort by a money Float: sortBy=grandTotal (13.5 three times and 16.5 twice among the 10 source sales) and sortBy=amountOwed (0 five times, 13.5 twice). Within a tie each database returns its own order, and the two differ. The MEMBERS of both lists are compared element for element and are identical; only the order inside the ties differs, and it is emitted once per plan at /data/sales/(order). The other twelve plans on this route sort by soldAt, which has 10 distinct values, and their order IS compared and is identical. SEPARATELY, AS THE BRIEF ASKS: this is a PAGED read (skip/take, default take 50) with no id tiebreak, so with a tie across a page boundary a row can appear on two pages or on none - on MongoDB today as much as on PostgreSQL. THE QUESTION FOR A REVIEWER: does listPosSales get an id tiebreak (orderBy: [{ [orderField]: orderDir }, { id: 'asc' }]) before the cutover, which would make this declaration stale and the paging deterministic?"
+      },
+      "GET /api/v1/manager/pos/sales /data/sales/(order)": {
+        "members": 2,
+        "reason": "NARROWED TO MEMBERSHIP UNDER THE OWNER'S RULING, AND THE NARROWING IS RECORDED HERE: 'Stop comparing order on a list whose ORDER BY does not totally order it - if the old system's order was arbitrary, comparing it is comparing noise.' listPosSales orders by exactly one key (PosController.ts:406, orderBy: { [orderField]: orderDir }) with no id tiebreak. Two request plans per mount sort by a money Float: sortBy=grandTotal (13.5 three times and 16.5 twice among the 10 source sales) and sortBy=amountOwed (0 five times, 13.5 twice). Within a tie each database returns its own order, and the two differ. The MEMBERS of both lists are compared element for element and are identical; only the order inside the ties differs, and it is emitted once per plan at /data/sales/(order). The other twelve plans on this route sort by soldAt, which has 10 distinct values, and their order IS compared and is identical. SEPARATELY, AS THE BRIEF ASKS: this is a PAGED read (skip/take, default take 50) with no id tiebreak, so with a tie across a page boundary a row can appear on two pages or on none - on MongoDB today as much as on PostgreSQL. THE QUESTION FOR A REVIEWER: does listPosSales get an id tiebreak (orderBy: [{ [orderField]: orderDir }, { id: 'asc' }]) before the cutover, which would make this declaration stale and the paging deterministic?"
+      }
+    }
+  },
+  "staleNormalisationRules": [],
+  "perRequest": [
+    {
+      "route": "/api/v1/admin/pos/catalog",
+      "name": "admin: catalog",
+      "left": "/api/v1/admin/pos/catalog",
+      "right": "/api/v1/admin/pos/catalog",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/catalog",
+      "name": "admin: catalog of one category",
+      "left": "/api/v1/admin/pos/catalog?categoryId=6afd593acb73743928a01f45",
+      "right": "/api/v1/admin/pos/catalog?categoryId=carx5gg4sblwuicgkp2gprlmp",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/tenant-units/:tenantId",
+      "name": "admin: units of tenant a01f59",
+      "left": "/api/v1/admin/pos/tenant-units/6afd593acb73743928a01f59",
+      "right": "/api/v1/admin/pos/tenant-units/crd5qx4h0931vmbxtkpcbk4km",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/tenant-units/:tenantId",
+      "name": "admin: units of tenant a01f6a",
+      "left": "/api/v1/admin/pos/tenant-units/6afd593acb73743928a01f6a",
+      "right": "/api/v1/admin/pos/tenant-units/cwun5dn716dghklayosaekqqi",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/tenant-units/:tenantId",
+      "name": "admin: units of tenant a01f7b",
+      "left": "/api/v1/admin/pos/tenant-units/6afd593acb73743928a01f7b",
+      "right": "/api/v1/admin/pos/tenant-units/cmu50brtta9r8020s6tjvq4e4",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/tenant-units/:tenantId",
+      "name": "admin: units of tenant a01f8b",
+      "left": "/api/v1/admin/pos/tenant-units/6afd593acb73743928a01f8b",
+      "right": "/api/v1/admin/pos/tenant-units/curqg8izw3iifda7iic81kw3e",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/tenant-units/:tenantId",
+      "name": "admin: units of tenant a01f9b",
+      "left": "/api/v1/admin/pos/tenant-units/6afd593acb73743928a01f9b",
+      "right": "/api/v1/admin/pos/tenant-units/cjqgbfd3z5p4om7k5uamhu3t9",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/tenant-units/:tenantId",
+      "name": "admin: units of tenant a01fab",
+      "left": "/api/v1/admin/pos/tenant-units/6afd593acb73743928a01fab",
+      "right": "/api/v1/admin/pos/tenant-units/cryvp40qqcwx14rh87v3gqh15",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/tenant-units/:tenantId",
+      "name": "admin: units of tenant a0201b",
+      "left": "/api/v1/admin/pos/tenant-units/6afd593bcb73743928a0201b",
+      "right": "/api/v1/admin/pos/tenant-units/c220jy4j1ve63qntuu5cxb7hx",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/tenant-units/:tenantId",
+      "name": "admin: units of tenant a0209b",
+      "left": "/api/v1/admin/pos/tenant-units/6afd593ccb73743928a0209b",
+      "right": "/api/v1/admin/pos/tenant-units/cl24icj0hvmc1b52i51iep0mf",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/tenant-units/:tenantId",
+      "name": "admin: units of tenant a020eb",
+      "left": "/api/v1/admin/pos/tenant-units/6afd593ccb73743928a020eb",
+      "right": "/api/v1/admin/pos/tenant-units/co6e036au9h5wgkb5jy93ny5c",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/tenant-units/:tenantId",
+      "name": "admin: units of a tenant with no shop record a01fbb",
+      "left": "/api/v1/admin/pos/tenant-units/6afd593acb73743928a01fbb",
+      "right": "/api/v1/admin/pos/tenant-units/chd9mzrfezxg51206ka4qqhtt",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/tenant-units/:tenantId",
+      "name": "admin: units of a tenant that does not exist",
+      "left": "/api/v1/admin/pos/tenant-units/6afd5935cb73743928a01de2",
+      "right": "/api/v1/admin/pos/tenant-units/c36u4fw80sa5bfyd6h2a5r54q",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/sales",
+      "name": "admin: sales, default",
+      "left": "/api/v1/admin/pos/sales",
+      "right": "/api/v1/admin/pos/sales",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/sales",
+      "name": "admin: sales, status=VOIDED",
+      "left": "/api/v1/admin/pos/sales?status=VOIDED",
+      "right": "/api/v1/admin/pos/sales?status=VOIDED",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/sales",
+      "name": "admin: sales, status=COMPLETED",
+      "left": "/api/v1/admin/pos/sales?status=COMPLETED",
+      "right": "/api/v1/admin/pos/sales?status=COMPLETED",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/sales",
+      "name": "admin: sales, paymentStatus=PAID",
+      "left": "/api/v1/admin/pos/sales?paymentStatus=PAID",
+      "right": "/api/v1/admin/pos/sales?paymentStatus=PAID",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/sales",
+      "name": "admin: sales, paymentStatus=PARTIAL_PAID",
+      "left": "/api/v1/admin/pos/sales?paymentStatus=PARTIAL_PAID",
+      "right": "/api/v1/admin/pos/sales?paymentStatus=PARTIAL_PAID",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/sales",
+      "name": "admin: sales, paymentStatus=CUSTOMER_ACCOUNT",
+      "left": "/api/v1/admin/pos/sales?paymentStatus=CUSTOMER_ACCOUNT",
+      "right": "/api/v1/admin/pos/sales?paymentStatus=CUSTOMER_ACCOUNT",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/sales",
+      "name": "admin: sales, sortBy=grandTotal asc",
+      "left": "/api/v1/admin/pos/sales?sortBy=grandTotal&sortOrder=asc",
+      "right": "/api/v1/admin/pos/sales?sortBy=grandTotal&sortOrder=asc",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/pos/sales",
+      "name": "admin: sales, sortBy=amountOwed asc",
+      "left": "/api/v1/admin/pos/sales?sortBy=amountOwed&sortOrder=asc",
+      "right": "/api/v1/admin/pos/sales?sortBy=amountOwed&sortOrder=asc",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/pos/sales",
+      "name": "admin: sales, skip=2 take=3",
+      "left": "/api/v1/admin/pos/sales?skip=2&take=3",
+      "right": "/api/v1/admin/pos/sales?skip=2&take=3",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/sales",
+      "name": "admin: sales, search=POS-00005",
+      "left": "/api/v1/admin/pos/sales?search=POS-00005",
+      "right": "/api/v1/admin/pos/sales?search=POS-00005",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/sales",
+      "name": "admin: sales, search=water",
+      "left": "/api/v1/admin/pos/sales?search=water",
+      "right": "/api/v1/admin/pos/sales?search=water",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/sales",
+      "name": "admin: sales of one category",
+      "left": "/api/v1/admin/pos/sales?categoryId=6afd593acb73743928a01f45",
+      "right": "/api/v1/admin/pos/sales?categoryId=carx5gg4sblwuicgkp2gprlmp",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/sales",
+      "name": "admin: sales of tenant a01f59",
+      "left": "/api/v1/admin/pos/sales?tenantId=6afd593acb73743928a01f59",
+      "right": "/api/v1/admin/pos/sales?tenantId=crd5qx4h0931vmbxtkpcbk4km",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/sales",
+      "name": "admin: sales, September 2026",
+      "left": "/api/v1/admin/pos/sales?dateFrom=2026-09-01&dateTo=2026-09-30",
+      "right": "/api/v1/admin/pos/sales?dateFrom=2026-09-01&dateTo=2026-09-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/sales/:saleId",
+      "name": "admin: sale POS-00001",
+      "left": "/api/v1/admin/pos/sales/6afd5948f58987cef2a92cdf",
+      "right": "/api/v1/admin/pos/sales/crlsa1q1d9e2qy4qjoczmhcu9",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/sales/:saleId",
+      "name": "admin: sale POS-00002",
+      "left": "/api/v1/admin/pos/sales/6afd5949f58987cef2a92ce2",
+      "right": "/api/v1/admin/pos/sales/c9cs2hefh26xuqlkkkltc2p9k",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/sales/:saleId",
+      "name": "admin: sale POS-00003",
+      "left": "/api/v1/admin/pos/sales/6afd5969f58987cef2a92cea",
+      "right": "/api/v1/admin/pos/sales/cqgei4zuk8dr0a8xrvnoegy6d",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/sales/:saleId",
+      "name": "admin: sale POS-00004",
+      "left": "/api/v1/admin/pos/sales/6afd5969f58987cef2a92ced",
+      "right": "/api/v1/admin/pos/sales/c4k7loo67pgby468t8qxzv3p7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/sales/:saleId",
+      "name": "admin: sale POS-00005",
+      "left": "/api/v1/admin/pos/sales/6afd5969f58987cef2a92cef",
+      "right": "/api/v1/admin/pos/sales/c4rli20q1r3z1oyjdngqp5t3v",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/sales/:saleId",
+      "name": "admin: sale POS-00006",
+      "left": "/api/v1/admin/pos/sales/6afd598df58987cef2a92cf6",
+      "right": "/api/v1/admin/pos/sales/c6zvhje0j39ms0y6r09oj0ngn",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/sales/:saleId",
+      "name": "admin: sale POS-00007",
+      "left": "/api/v1/admin/pos/sales/6afd598df58987cef2a92cf9",
+      "right": "/api/v1/admin/pos/sales/csdwctrtz1hq258am97fowqfw",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/sales/:saleId",
+      "name": "admin: sale POS-00008",
+      "left": "/api/v1/admin/pos/sales/6afd598ef58987cef2a92cfc",
+      "right": "/api/v1/admin/pos/sales/czhf9xta3kh2akl1o6wkhnbqp",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/sales/:saleId",
+      "name": "admin: sale POS-00009",
+      "left": "/api/v1/admin/pos/sales/6afd598ef58987cef2a92cff",
+      "right": "/api/v1/admin/pos/sales/cgqdob3612ldxykil34upcecj",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/sales/:saleId",
+      "name": "admin: sale POS-00010",
+      "left": "/api/v1/admin/pos/sales/6afd598ef58987cef2a92d03",
+      "right": "/api/v1/admin/pos/sales/ckbec4gexw7rftl290pmbw141",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/sales/:saleId",
+      "name": "admin: sale that does not exist",
+      "left": "/api/v1/admin/pos/sales/6afd5935cb73743928a01de2",
+      "right": "/api/v1/admin/pos/sales/c36u4fw80sa5bfyd6h2a5r54q",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/ledger",
+      "name": "admin: shop accounts",
+      "left": "/api/v1/admin/pos/ledger",
+      "right": "/api/v1/admin/pos/ledger",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/ledger",
+      "name": "admin: shop accounts, hasBalance=true",
+      "left": "/api/v1/admin/pos/ledger?hasBalance=true",
+      "right": "/api/v1/admin/pos/ledger?hasBalance=true",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/ledger/:tenantId",
+      "name": "admin: shop account of tenant a01f59",
+      "left": "/api/v1/admin/pos/ledger/6afd593acb73743928a01f59",
+      "right": "/api/v1/admin/pos/ledger/crd5qx4h0931vmbxtkpcbk4km",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/ledger/:tenantId",
+      "name": "admin: shop account of tenant a01f6a",
+      "left": "/api/v1/admin/pos/ledger/6afd593acb73743928a01f6a",
+      "right": "/api/v1/admin/pos/ledger/cwun5dn716dghklayosaekqqi",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/ledger/:tenantId",
+      "name": "admin: shop account of tenant a01f7b",
+      "left": "/api/v1/admin/pos/ledger/6afd593acb73743928a01f7b",
+      "right": "/api/v1/admin/pos/ledger/cmu50brtta9r8020s6tjvq4e4",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/ledger/:tenantId",
+      "name": "admin: shop account of tenant a01f8b",
+      "left": "/api/v1/admin/pos/ledger/6afd593acb73743928a01f8b",
+      "right": "/api/v1/admin/pos/ledger/curqg8izw3iifda7iic81kw3e",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/ledger/:tenantId",
+      "name": "admin: shop account of tenant a01f9b",
+      "left": "/api/v1/admin/pos/ledger/6afd593acb73743928a01f9b",
+      "right": "/api/v1/admin/pos/ledger/cjqgbfd3z5p4om7k5uamhu3t9",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/ledger/:tenantId",
+      "name": "admin: shop account of tenant a01fab",
+      "left": "/api/v1/admin/pos/ledger/6afd593acb73743928a01fab",
+      "right": "/api/v1/admin/pos/ledger/cryvp40qqcwx14rh87v3gqh15",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/ledger/:tenantId",
+      "name": "admin: shop account of tenant a0201b",
+      "left": "/api/v1/admin/pos/ledger/6afd593bcb73743928a0201b",
+      "right": "/api/v1/admin/pos/ledger/c220jy4j1ve63qntuu5cxb7hx",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/ledger/:tenantId",
+      "name": "admin: shop account of tenant a0209b",
+      "left": "/api/v1/admin/pos/ledger/6afd593ccb73743928a0209b",
+      "right": "/api/v1/admin/pos/ledger/cl24icj0hvmc1b52i51iep0mf",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/ledger/:tenantId",
+      "name": "admin: shop account of tenant a020eb",
+      "left": "/api/v1/admin/pos/ledger/6afd593ccb73743928a020eb",
+      "right": "/api/v1/admin/pos/ledger/co6e036au9h5wgkb5jy93ny5c",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/ledger/:tenantId",
+      "name": "admin: shop account of a tenant with no shop record a01fbb",
+      "left": "/api/v1/admin/pos/ledger/6afd593acb73743928a01fbb",
+      "right": "/api/v1/admin/pos/ledger/chd9mzrfezxg51206ka4qqhtt",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/ledger/:tenantId",
+      "name": "admin: shop account of a tenant that does not exist",
+      "left": "/api/v1/admin/pos/ledger/6afd5935cb73743928a01de2",
+      "right": "/api/v1/admin/pos/ledger/c36u4fw80sa5bfyd6h2a5r54q",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/products/categories",
+      "name": "admin: product categories",
+      "left": "/api/v1/admin/pos/products/categories",
+      "right": "/api/v1/admin/pos/products/categories",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/products/categories",
+      "name": "admin: product categories, includeInactive=true",
+      "left": "/api/v1/admin/pos/products/categories?includeInactive=true",
+      "right": "/api/v1/admin/pos/products/categories?includeInactive=true",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/products",
+      "name": "admin: products",
+      "left": "/api/v1/admin/pos/products",
+      "right": "/api/v1/admin/pos/products",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/products",
+      "name": "admin: products, sortBy=sellingPrice desc",
+      "left": "/api/v1/admin/pos/products?sortBy=sellingPrice&sortOrder=desc",
+      "right": "/api/v1/admin/pos/products?sortBy=sellingPrice&sortOrder=desc",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/products",
+      "name": "admin: products of one category",
+      "left": "/api/v1/admin/pos/products?categoryId=6afd593acb73743928a01f45",
+      "right": "/api/v1/admin/pos/products?categoryId=carx5gg4sblwuicgkp2gprlmp",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/products/:productId",
+      "name": "admin: product Drinking water 1.5 L",
+      "left": "/api/v1/admin/pos/products/6afd593acb73743928a01f47",
+      "right": "/api/v1/admin/pos/products/cou78g4vzynin6v69olixrx6r",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/products/:productId/batches",
+      "name": "admin: batches of Drinking water 1.5 L",
+      "left": "/api/v1/admin/pos/products/6afd593acb73743928a01f47/batches",
+      "right": "/api/v1/admin/pos/products/cou78g4vzynin6v69olixrx6r/batches",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/products/:productId/history",
+      "name": "admin: history of Drinking water 1.5 L",
+      "left": "/api/v1/admin/pos/products/6afd593acb73743928a01f47/history",
+      "right": "/api/v1/admin/pos/products/cou78g4vzynin6v69olixrx6r/history",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/products/:productId",
+      "name": "admin: product Rice 5 kg",
+      "left": "/api/v1/admin/pos/products/6afd593acb73743928a01f49",
+      "right": "/api/v1/admin/pos/products/c2vwchmb3rqxcjra0ghqpx68l",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/products/:productId/batches",
+      "name": "admin: batches of Rice 5 kg",
+      "left": "/api/v1/admin/pos/products/6afd593acb73743928a01f49/batches",
+      "right": "/api/v1/admin/pos/products/c2vwchmb3rqxcjra0ghqpx68l/batches",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/products/:productId/history",
+      "name": "admin: history of Rice 5 kg",
+      "left": "/api/v1/admin/pos/products/6afd593acb73743928a01f49/history",
+      "right": "/api/v1/admin/pos/products/c2vwchmb3rqxcjra0ghqpx68l/history",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/products/:productId",
+      "name": "admin: product Cooking oil 3 L",
+      "left": "/api/v1/admin/pos/products/6afd593acb73743928a01f4b",
+      "right": "/api/v1/admin/pos/products/c9wz9ecaf6ioq0an6zng3r9z7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/products/:productId/batches",
+      "name": "admin: batches of Cooking oil 3 L",
+      "left": "/api/v1/admin/pos/products/6afd593acb73743928a01f4b/batches",
+      "right": "/api/v1/admin/pos/products/c9wz9ecaf6ioq0an6zng3r9z7/batches",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/products/:productId/history",
+      "name": "admin: history of Cooking oil 3 L",
+      "left": "/api/v1/admin/pos/products/6afd593acb73743928a01f4b/history",
+      "right": "/api/v1/admin/pos/products/c9wz9ecaf6ioq0an6zng3r9z7/history",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/products/:productId",
+      "name": "admin: product Sugar 2 kg",
+      "left": "/api/v1/admin/pos/products/6afd593acb73743928a01f4d",
+      "right": "/api/v1/admin/pos/products/c0wqsec6y5dhjsxvjua1gvu4n",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/products/:productId/batches",
+      "name": "admin: batches of Sugar 2 kg",
+      "left": "/api/v1/admin/pos/products/6afd593acb73743928a01f4d/batches",
+      "right": "/api/v1/admin/pos/products/c0wqsec6y5dhjsxvjua1gvu4n/batches",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/products/:productId/history",
+      "name": "admin: history of Sugar 2 kg",
+      "left": "/api/v1/admin/pos/products/6afd593acb73743928a01f4d/history",
+      "right": "/api/v1/admin/pos/products/c0wqsec6y5dhjsxvjua1gvu4n/history",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/products/:productId",
+      "name": "admin: product that does not exist",
+      "left": "/api/v1/admin/pos/products/6afd5935cb73743928a01de2",
+      "right": "/api/v1/admin/pos/products/c36u4fw80sa5bfyd6h2a5r54q",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/products/:productId/batches",
+      "name": "admin: batches of a product that does not exist",
+      "left": "/api/v1/admin/pos/products/6afd5935cb73743928a01de2/batches",
+      "right": "/api/v1/admin/pos/products/c36u4fw80sa5bfyd6h2a5r54q/batches",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pos/products/:productId/history",
+      "name": "admin: history of a product that does not exist",
+      "left": "/api/v1/admin/pos/products/6afd5935cb73743928a01de2/history",
+      "right": "/api/v1/admin/pos/products/c36u4fw80sa5bfyd6h2a5r54q/history",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/catalog",
+      "name": "manager hassan.manager@hamarhomes.test: catalog",
+      "left": "/api/v1/manager/pos/catalog",
+      "right": "/api/v1/manager/pos/catalog",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/catalog",
+      "name": "manager hassan.manager@hamarhomes.test: catalog of one category",
+      "left": "/api/v1/manager/pos/catalog?categoryId=6afd593acb73743928a01f45",
+      "right": "/api/v1/manager/pos/catalog?categoryId=carx5gg4sblwuicgkp2gprlmp",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/tenant-units/:tenantId",
+      "name": "manager hassan.manager@hamarhomes.test: units of tenant a01f59",
+      "left": "/api/v1/manager/pos/tenant-units/6afd593acb73743928a01f59",
+      "right": "/api/v1/manager/pos/tenant-units/crd5qx4h0931vmbxtkpcbk4km",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/tenant-units/:tenantId",
+      "name": "manager hassan.manager@hamarhomes.test: units of tenant a01f6a",
+      "left": "/api/v1/manager/pos/tenant-units/6afd593acb73743928a01f6a",
+      "right": "/api/v1/manager/pos/tenant-units/cwun5dn716dghklayosaekqqi",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/tenant-units/:tenantId",
+      "name": "manager hassan.manager@hamarhomes.test: units of tenant a01f7b",
+      "left": "/api/v1/manager/pos/tenant-units/6afd593acb73743928a01f7b",
+      "right": "/api/v1/manager/pos/tenant-units/cmu50brtta9r8020s6tjvq4e4",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/tenant-units/:tenantId",
+      "name": "manager hassan.manager@hamarhomes.test: units of tenant a01f8b",
+      "left": "/api/v1/manager/pos/tenant-units/6afd593acb73743928a01f8b",
+      "right": "/api/v1/manager/pos/tenant-units/curqg8izw3iifda7iic81kw3e",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/tenant-units/:tenantId",
+      "name": "manager hassan.manager@hamarhomes.test: units of tenant a01f9b",
+      "left": "/api/v1/manager/pos/tenant-units/6afd593acb73743928a01f9b",
+      "right": "/api/v1/manager/pos/tenant-units/cjqgbfd3z5p4om7k5uamhu3t9",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/tenant-units/:tenantId",
+      "name": "manager hassan.manager@hamarhomes.test: units of tenant a01fab",
+      "left": "/api/v1/manager/pos/tenant-units/6afd593acb73743928a01fab",
+      "right": "/api/v1/manager/pos/tenant-units/cryvp40qqcwx14rh87v3gqh15",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/tenant-units/:tenantId",
+      "name": "manager hassan.manager@hamarhomes.test: units of tenant a0201b",
+      "left": "/api/v1/manager/pos/tenant-units/6afd593bcb73743928a0201b",
+      "right": "/api/v1/manager/pos/tenant-units/c220jy4j1ve63qntuu5cxb7hx",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/tenant-units/:tenantId",
+      "name": "manager hassan.manager@hamarhomes.test: units of tenant a0209b",
+      "left": "/api/v1/manager/pos/tenant-units/6afd593ccb73743928a0209b",
+      "right": "/api/v1/manager/pos/tenant-units/cl24icj0hvmc1b52i51iep0mf",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/tenant-units/:tenantId",
+      "name": "manager hassan.manager@hamarhomes.test: units of tenant a020eb",
+      "left": "/api/v1/manager/pos/tenant-units/6afd593ccb73743928a020eb",
+      "right": "/api/v1/manager/pos/tenant-units/co6e036au9h5wgkb5jy93ny5c",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/tenant-units/:tenantId",
+      "name": "manager hassan.manager@hamarhomes.test: units of a tenant with no shop record a01fbb",
+      "left": "/api/v1/manager/pos/tenant-units/6afd593acb73743928a01fbb",
+      "right": "/api/v1/manager/pos/tenant-units/chd9mzrfezxg51206ka4qqhtt",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/tenant-units/:tenantId",
+      "name": "manager hassan.manager@hamarhomes.test: units of a tenant that does not exist",
+      "left": "/api/v1/manager/pos/tenant-units/6afd5935cb73743928a01de2",
+      "right": "/api/v1/manager/pos/tenant-units/c36u4fw80sa5bfyd6h2a5r54q",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/sales",
+      "name": "manager hassan.manager@hamarhomes.test: sales, default",
+      "left": "/api/v1/manager/pos/sales",
+      "right": "/api/v1/manager/pos/sales",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/sales",
+      "name": "manager hassan.manager@hamarhomes.test: sales, status=VOIDED",
+      "left": "/api/v1/manager/pos/sales?status=VOIDED",
+      "right": "/api/v1/manager/pos/sales?status=VOIDED",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/sales",
+      "name": "manager hassan.manager@hamarhomes.test: sales, status=COMPLETED",
+      "left": "/api/v1/manager/pos/sales?status=COMPLETED",
+      "right": "/api/v1/manager/pos/sales?status=COMPLETED",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/sales",
+      "name": "manager hassan.manager@hamarhomes.test: sales, paymentStatus=PAID",
+      "left": "/api/v1/manager/pos/sales?paymentStatus=PAID",
+      "right": "/api/v1/manager/pos/sales?paymentStatus=PAID",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/sales",
+      "name": "manager hassan.manager@hamarhomes.test: sales, paymentStatus=PARTIAL_PAID",
+      "left": "/api/v1/manager/pos/sales?paymentStatus=PARTIAL_PAID",
+      "right": "/api/v1/manager/pos/sales?paymentStatus=PARTIAL_PAID",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/sales",
+      "name": "manager hassan.manager@hamarhomes.test: sales, paymentStatus=CUSTOMER_ACCOUNT",
+      "left": "/api/v1/manager/pos/sales?paymentStatus=CUSTOMER_ACCOUNT",
+      "right": "/api/v1/manager/pos/sales?paymentStatus=CUSTOMER_ACCOUNT",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/sales",
+      "name": "manager hassan.manager@hamarhomes.test: sales, sortBy=grandTotal asc",
+      "left": "/api/v1/manager/pos/sales?sortBy=grandTotal&sortOrder=asc",
+      "right": "/api/v1/manager/pos/sales?sortBy=grandTotal&sortOrder=asc",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/manager/pos/sales",
+      "name": "manager hassan.manager@hamarhomes.test: sales, sortBy=amountOwed asc",
+      "left": "/api/v1/manager/pos/sales?sortBy=amountOwed&sortOrder=asc",
+      "right": "/api/v1/manager/pos/sales?sortBy=amountOwed&sortOrder=asc",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/manager/pos/sales",
+      "name": "manager hassan.manager@hamarhomes.test: sales, skip=2 take=3",
+      "left": "/api/v1/manager/pos/sales?skip=2&take=3",
+      "right": "/api/v1/manager/pos/sales?skip=2&take=3",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/sales",
+      "name": "manager hassan.manager@hamarhomes.test: sales, search=POS-00005",
+      "left": "/api/v1/manager/pos/sales?search=POS-00005",
+      "right": "/api/v1/manager/pos/sales?search=POS-00005",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/sales",
+      "name": "manager hassan.manager@hamarhomes.test: sales, search=water",
+      "left": "/api/v1/manager/pos/sales?search=water",
+      "right": "/api/v1/manager/pos/sales?search=water",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/sales",
+      "name": "manager hassan.manager@hamarhomes.test: sales of one category",
+      "left": "/api/v1/manager/pos/sales?categoryId=6afd593acb73743928a01f45",
+      "right": "/api/v1/manager/pos/sales?categoryId=carx5gg4sblwuicgkp2gprlmp",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/sales",
+      "name": "manager hassan.manager@hamarhomes.test: sales of tenant a01f59",
+      "left": "/api/v1/manager/pos/sales?tenantId=6afd593acb73743928a01f59",
+      "right": "/api/v1/manager/pos/sales?tenantId=crd5qx4h0931vmbxtkpcbk4km",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/sales",
+      "name": "manager hassan.manager@hamarhomes.test: sales, September 2026",
+      "left": "/api/v1/manager/pos/sales?dateFrom=2026-09-01&dateTo=2026-09-30",
+      "right": "/api/v1/manager/pos/sales?dateFrom=2026-09-01&dateTo=2026-09-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/sales/:saleId",
+      "name": "manager hassan.manager@hamarhomes.test: sale POS-00001",
+      "left": "/api/v1/manager/pos/sales/6afd5948f58987cef2a92cdf",
+      "right": "/api/v1/manager/pos/sales/crlsa1q1d9e2qy4qjoczmhcu9",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/sales/:saleId",
+      "name": "manager hassan.manager@hamarhomes.test: sale POS-00002",
+      "left": "/api/v1/manager/pos/sales/6afd5949f58987cef2a92ce2",
+      "right": "/api/v1/manager/pos/sales/c9cs2hefh26xuqlkkkltc2p9k",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/sales/:saleId",
+      "name": "manager hassan.manager@hamarhomes.test: sale POS-00003",
+      "left": "/api/v1/manager/pos/sales/6afd5969f58987cef2a92cea",
+      "right": "/api/v1/manager/pos/sales/cqgei4zuk8dr0a8xrvnoegy6d",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/sales/:saleId",
+      "name": "manager hassan.manager@hamarhomes.test: sale POS-00004",
+      "left": "/api/v1/manager/pos/sales/6afd5969f58987cef2a92ced",
+      "right": "/api/v1/manager/pos/sales/c4k7loo67pgby468t8qxzv3p7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/sales/:saleId",
+      "name": "manager hassan.manager@hamarhomes.test: sale POS-00005",
+      "left": "/api/v1/manager/pos/sales/6afd5969f58987cef2a92cef",
+      "right": "/api/v1/manager/pos/sales/c4rli20q1r3z1oyjdngqp5t3v",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/sales/:saleId",
+      "name": "manager hassan.manager@hamarhomes.test: sale POS-00006",
+      "left": "/api/v1/manager/pos/sales/6afd598df58987cef2a92cf6",
+      "right": "/api/v1/manager/pos/sales/c6zvhje0j39ms0y6r09oj0ngn",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/sales/:saleId",
+      "name": "manager hassan.manager@hamarhomes.test: sale POS-00007",
+      "left": "/api/v1/manager/pos/sales/6afd598df58987cef2a92cf9",
+      "right": "/api/v1/manager/pos/sales/csdwctrtz1hq258am97fowqfw",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/sales/:saleId",
+      "name": "manager hassan.manager@hamarhomes.test: sale POS-00008",
+      "left": "/api/v1/manager/pos/sales/6afd598ef58987cef2a92cfc",
+      "right": "/api/v1/manager/pos/sales/czhf9xta3kh2akl1o6wkhnbqp",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/sales/:saleId",
+      "name": "manager hassan.manager@hamarhomes.test: sale POS-00009",
+      "left": "/api/v1/manager/pos/sales/6afd598ef58987cef2a92cff",
+      "right": "/api/v1/manager/pos/sales/cgqdob3612ldxykil34upcecj",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/sales/:saleId",
+      "name": "manager hassan.manager@hamarhomes.test: sale POS-00010",
+      "left": "/api/v1/manager/pos/sales/6afd598ef58987cef2a92d03",
+      "right": "/api/v1/manager/pos/sales/ckbec4gexw7rftl290pmbw141",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/sales/:saleId",
+      "name": "manager hassan.manager@hamarhomes.test: sale that does not exist",
+      "left": "/api/v1/manager/pos/sales/6afd5935cb73743928a01de2",
+      "right": "/api/v1/manager/pos/sales/c36u4fw80sa5bfyd6h2a5r54q",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/ledger",
+      "name": "manager hassan.manager@hamarhomes.test: shop accounts",
+      "left": "/api/v1/manager/pos/ledger",
+      "right": "/api/v1/manager/pos/ledger",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/ledger",
+      "name": "manager hassan.manager@hamarhomes.test: shop accounts, hasBalance=true",
+      "left": "/api/v1/manager/pos/ledger?hasBalance=true",
+      "right": "/api/v1/manager/pos/ledger?hasBalance=true",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/ledger/:tenantId",
+      "name": "manager hassan.manager@hamarhomes.test: shop account of tenant a01f59",
+      "left": "/api/v1/manager/pos/ledger/6afd593acb73743928a01f59",
+      "right": "/api/v1/manager/pos/ledger/crd5qx4h0931vmbxtkpcbk4km",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/ledger/:tenantId",
+      "name": "manager hassan.manager@hamarhomes.test: shop account of tenant a01f6a",
+      "left": "/api/v1/manager/pos/ledger/6afd593acb73743928a01f6a",
+      "right": "/api/v1/manager/pos/ledger/cwun5dn716dghklayosaekqqi",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/ledger/:tenantId",
+      "name": "manager hassan.manager@hamarhomes.test: shop account of tenant a01f7b",
+      "left": "/api/v1/manager/pos/ledger/6afd593acb73743928a01f7b",
+      "right": "/api/v1/manager/pos/ledger/cmu50brtta9r8020s6tjvq4e4",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/ledger/:tenantId",
+      "name": "manager hassan.manager@hamarhomes.test: shop account of tenant a01f8b",
+      "left": "/api/v1/manager/pos/ledger/6afd593acb73743928a01f8b",
+      "right": "/api/v1/manager/pos/ledger/curqg8izw3iifda7iic81kw3e",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/ledger/:tenantId",
+      "name": "manager hassan.manager@hamarhomes.test: shop account of tenant a01f9b",
+      "left": "/api/v1/manager/pos/ledger/6afd593acb73743928a01f9b",
+      "right": "/api/v1/manager/pos/ledger/cjqgbfd3z5p4om7k5uamhu3t9",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/ledger/:tenantId",
+      "name": "manager hassan.manager@hamarhomes.test: shop account of tenant a01fab",
+      "left": "/api/v1/manager/pos/ledger/6afd593acb73743928a01fab",
+      "right": "/api/v1/manager/pos/ledger/cryvp40qqcwx14rh87v3gqh15",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/ledger/:tenantId",
+      "name": "manager hassan.manager@hamarhomes.test: shop account of tenant a0201b",
+      "left": "/api/v1/manager/pos/ledger/6afd593bcb73743928a0201b",
+      "right": "/api/v1/manager/pos/ledger/c220jy4j1ve63qntuu5cxb7hx",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/ledger/:tenantId",
+      "name": "manager hassan.manager@hamarhomes.test: shop account of tenant a0209b",
+      "left": "/api/v1/manager/pos/ledger/6afd593ccb73743928a0209b",
+      "right": "/api/v1/manager/pos/ledger/cl24icj0hvmc1b52i51iep0mf",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/ledger/:tenantId",
+      "name": "manager hassan.manager@hamarhomes.test: shop account of tenant a020eb",
+      "left": "/api/v1/manager/pos/ledger/6afd593ccb73743928a020eb",
+      "right": "/api/v1/manager/pos/ledger/co6e036au9h5wgkb5jy93ny5c",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/ledger/:tenantId",
+      "name": "manager hassan.manager@hamarhomes.test: shop account of a tenant with no shop record a01fbb",
+      "left": "/api/v1/manager/pos/ledger/6afd593acb73743928a01fbb",
+      "right": "/api/v1/manager/pos/ledger/chd9mzrfezxg51206ka4qqhtt",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/ledger/:tenantId",
+      "name": "manager hassan.manager@hamarhomes.test: shop account of a tenant that does not exist",
+      "left": "/api/v1/manager/pos/ledger/6afd5935cb73743928a01de2",
+      "right": "/api/v1/manager/pos/ledger/c36u4fw80sa5bfyd6h2a5r54q",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/products/categories",
+      "name": "manager hassan.manager@hamarhomes.test: product categories",
+      "left": "/api/v1/manager/pos/products/categories",
+      "right": "/api/v1/manager/pos/products/categories",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/products/categories",
+      "name": "manager hassan.manager@hamarhomes.test: product categories, includeInactive=true",
+      "left": "/api/v1/manager/pos/products/categories?includeInactive=true",
+      "right": "/api/v1/manager/pos/products/categories?includeInactive=true",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/products",
+      "name": "manager hassan.manager@hamarhomes.test: products",
+      "left": "/api/v1/manager/pos/products",
+      "right": "/api/v1/manager/pos/products",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/products",
+      "name": "manager hassan.manager@hamarhomes.test: products, sortBy=sellingPrice desc",
+      "left": "/api/v1/manager/pos/products?sortBy=sellingPrice&sortOrder=desc",
+      "right": "/api/v1/manager/pos/products?sortBy=sellingPrice&sortOrder=desc",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/products",
+      "name": "manager hassan.manager@hamarhomes.test: products of one category",
+      "left": "/api/v1/manager/pos/products?categoryId=6afd593acb73743928a01f45",
+      "right": "/api/v1/manager/pos/products?categoryId=carx5gg4sblwuicgkp2gprlmp",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/products/:productId",
+      "name": "manager hassan.manager@hamarhomes.test: product Drinking water 1.5 L",
+      "left": "/api/v1/manager/pos/products/6afd593acb73743928a01f47",
+      "right": "/api/v1/manager/pos/products/cou78g4vzynin6v69olixrx6r",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/products/:productId/batches",
+      "name": "manager hassan.manager@hamarhomes.test: batches of Drinking water 1.5 L",
+      "left": "/api/v1/manager/pos/products/6afd593acb73743928a01f47/batches",
+      "right": "/api/v1/manager/pos/products/cou78g4vzynin6v69olixrx6r/batches",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/products/:productId/history",
+      "name": "manager hassan.manager@hamarhomes.test: history of Drinking water 1.5 L",
+      "left": "/api/v1/manager/pos/products/6afd593acb73743928a01f47/history",
+      "right": "/api/v1/manager/pos/products/cou78g4vzynin6v69olixrx6r/history",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/products/:productId",
+      "name": "manager hassan.manager@hamarhomes.test: product Rice 5 kg",
+      "left": "/api/v1/manager/pos/products/6afd593acb73743928a01f49",
+      "right": "/api/v1/manager/pos/products/c2vwchmb3rqxcjra0ghqpx68l",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/products/:productId/batches",
+      "name": "manager hassan.manager@hamarhomes.test: batches of Rice 5 kg",
+      "left": "/api/v1/manager/pos/products/6afd593acb73743928a01f49/batches",
+      "right": "/api/v1/manager/pos/products/c2vwchmb3rqxcjra0ghqpx68l/batches",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/products/:productId/history",
+      "name": "manager hassan.manager@hamarhomes.test: history of Rice 5 kg",
+      "left": "/api/v1/manager/pos/products/6afd593acb73743928a01f49/history",
+      "right": "/api/v1/manager/pos/products/c2vwchmb3rqxcjra0ghqpx68l/history",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/products/:productId",
+      "name": "manager hassan.manager@hamarhomes.test: product Cooking oil 3 L",
+      "left": "/api/v1/manager/pos/products/6afd593acb73743928a01f4b",
+      "right": "/api/v1/manager/pos/products/c9wz9ecaf6ioq0an6zng3r9z7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/products/:productId/batches",
+      "name": "manager hassan.manager@hamarhomes.test: batches of Cooking oil 3 L",
+      "left": "/api/v1/manager/pos/products/6afd593acb73743928a01f4b/batches",
+      "right": "/api/v1/manager/pos/products/c9wz9ecaf6ioq0an6zng3r9z7/batches",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/products/:productId/history",
+      "name": "manager hassan.manager@hamarhomes.test: history of Cooking oil 3 L",
+      "left": "/api/v1/manager/pos/products/6afd593acb73743928a01f4b/history",
+      "right": "/api/v1/manager/pos/products/c9wz9ecaf6ioq0an6zng3r9z7/history",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/products/:productId",
+      "name": "manager hassan.manager@hamarhomes.test: product Sugar 2 kg",
+      "left": "/api/v1/manager/pos/products/6afd593acb73743928a01f4d",
+      "right": "/api/v1/manager/pos/products/c0wqsec6y5dhjsxvjua1gvu4n",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/products/:productId/batches",
+      "name": "manager hassan.manager@hamarhomes.test: batches of Sugar 2 kg",
+      "left": "/api/v1/manager/pos/products/6afd593acb73743928a01f4d/batches",
+      "right": "/api/v1/manager/pos/products/c0wqsec6y5dhjsxvjua1gvu4n/batches",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/products/:productId/history",
+      "name": "manager hassan.manager@hamarhomes.test: history of Sugar 2 kg",
+      "left": "/api/v1/manager/pos/products/6afd593acb73743928a01f4d/history",
+      "right": "/api/v1/manager/pos/products/c0wqsec6y5dhjsxvjua1gvu4n/history",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/products/:productId",
+      "name": "manager hassan.manager@hamarhomes.test: product that does not exist",
+      "left": "/api/v1/manager/pos/products/6afd5935cb73743928a01de2",
+      "right": "/api/v1/manager/pos/products/c36u4fw80sa5bfyd6h2a5r54q",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/products/:productId/batches",
+      "name": "manager hassan.manager@hamarhomes.test: batches of a product that does not exist",
+      "left": "/api/v1/manager/pos/products/6afd5935cb73743928a01de2/batches",
+      "right": "/api/v1/manager/pos/products/c36u4fw80sa5bfyd6h2a5r54q/batches",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/pos/products/:productId/history",
+      "name": "manager hassan.manager@hamarhomes.test: history of a product that does not exist",
+      "left": "/api/v1/manager/pos/products/6afd5935cb73743928a01de2/history",
+      "right": "/api/v1/manager/pos/products/c36u4fw80sa5bfyd6h2a5r54q/history",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    }
+  ]
+}
