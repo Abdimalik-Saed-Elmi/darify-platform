@@ -22,7 +22,10 @@ describe("mongo-filters on MongoDB: exactly what it returned before, model named
   for (const env of [undefined, "mongo", "MONGO", "anything-else"]) {
     it(`SUKAAN_DB=${String(env)}`, async () => {
       const f = await load(env);
-      expect(f.notTrue("fromSecurityDeposit")).toEqual({ OR: [{ fromSecurityDeposit: false }, { fromSecurityDeposit: { isSet: false } }] });
+      // TICKET 78: the null arm is on the MongoDB side too, and it is the ONLY arm that can match a
+      // document the backfill normalised. Without it, 90 of 90 FinancialPayment rows dropped out of
+      // four money paths on MongoDB while PostgreSQL kept them (cause F16).
+      expect(f.notTrue("fromSecurityDeposit")).toEqual({ OR: [{ fromSecurityDeposit: false }, { fromSecurityDeposit: null }, { fromSecurityDeposit: { isSet: false } }] });
       expect(f.notTrue("fromSecurityDeposit", "FinancialPayment")).toEqual(f.notTrue("fromSecurityDeposit"));
       expect(f.nullOrUnset("invoiceId")).toEqual({ OR: [{ invoiceId: null }, { invoiceId: { isSet: false } }] });
       expect(f.nullOrUnset("invoiceId", "UtilityCharge")).toEqual(f.nullOrUnset("invoiceId"));
@@ -74,10 +77,18 @@ describe("mongo-filters on PostgreSQL: one measured arm per model.field, and no 
     const f = await load("POSTGRES");
     expect(f.notCancelled("Expense")).toEqual({ OR: [{ cancelledAt: null }] });
   });
-  it("a DEFAULT false column gets { f: false } alone - no null arm", async () => {
+  /*
+   * TICKET 78: notTrue now emits BOTH arms on PostgreSQL whatever the measured landing was. A
+   * column that landed DEFAULT false matches the false arm and one that landed NULL matches the
+   * null arm, so neither landing has to be guessed - and "not true" means false or null on both
+   * engines, which is what the two sides have to agree on once the backfill has run. The
+   * measurement is still REQUIRED to exist (the refusals below are unchanged): an unmeasured
+   * column stays a STOP, not a silent guess.
+   */
+  it("a DEFAULT false column gets the null arm too, so the two engines mean one thing", async () => {
     const f = await load("postgres");
-    expect(f.notTrue("fromSecurityDeposit", "FinancialPayment")).toEqual({ OR: [{ fromSecurityDeposit: false }] });
-    expect(f.notTrue("isUtilityOnly", "Invoice")).toEqual({ OR: [{ isUtilityOnly: false }] });
+    expect(f.notTrue("fromSecurityDeposit", "FinancialPayment")).toEqual({ OR: [{ fromSecurityDeposit: false }, { fromSecurityDeposit: null }] });
+    expect(f.notTrue("isUtilityOnly", "Invoice")).toEqual({ OR: [{ isUtilityOnly: false }, { isUtilityOnly: null }] });
   });
   it("fromHoldingDeposit, nullable with no default, gets the null arm", async () => {
     const f = await load("postgres");
