@@ -1,0 +1,1689 @@
+{
+  "verdict": "FAIL",
+  "takenAt": "2026-12-05T14:56:42.391Z",
+  "lane": "m2-maintenance-suppliers",
+  "sides": {
+    "mongo": {
+      "provider": "mongodb",
+      "serverVersion": "MongoDB 8.2.5",
+      "database": "m2_mnt_mongo",
+      "endpoint": "127.0.0.1:27432",
+      "probe": "$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"
+    },
+    "postgres": {
+      "provider": "postgresql",
+      "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "database": "t64_ctypelane_pg",
+      "endpoint": "port 5432",
+      "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"
+    }
+  },
+  "startingPoint": {
+    "mongo": {
+      "Company": 1,
+      "Supplier": 20,
+      "UtilityCompany": 3,
+      "User": 14,
+      "Person": 8,
+      "UnitType": 4,
+      "Building": 4,
+      "PmBuildingAttachment": 2,
+      "PmBuildingOwner": 3,
+      "Unit": 48,
+      "RentalUnit": 22,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "AccountTransaction": 173,
+      "LedgerAccount": 36,
+      "Invoice": 93,
+      "UtilityCharge": 175,
+      "FinancialPayment": 90,
+      "ExpenseCategory": 6,
+      "MaintenanceRequest": 4,
+      "Expense": 20,
+      "UnitOfMeasure": 10,
+      "InventoryCategory": 3,
+      "InventoryItem": 3,
+      "StockBatch": 12,
+      "InventoryUsage": 4,
+      "StockBatchDraw": 25,
+      "SupplierBill": 0,
+      "SupplierPayment": 0,
+      "BulkUtilityBill": 18,
+      "BulkUtilityBillPayment": 12,
+      "JournalEntry": 311,
+      "JournalLine": 1399,
+      "Reservation": 0,
+      "ReservationEvent": 0
+    },
+    "postgres": {
+      "Company": 1,
+      "Supplier": 20,
+      "UtilityCompany": 3,
+      "User": 14,
+      "Person": 8,
+      "UnitType": 4,
+      "Building": 4,
+      "PmBuildingAttachment": 2,
+      "PmBuildingOwner": 3,
+      "Unit": 48,
+      "RentalUnit": 22,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "AccountTransaction": 173,
+      "LedgerAccount": 36,
+      "Invoice": 93,
+      "UtilityCharge": 175,
+      "FinancialPayment": 90,
+      "ExpenseCategory": 6,
+      "MaintenanceRequest": 4,
+      "Expense": 20,
+      "UnitOfMeasure": 10,
+      "InventoryCategory": 3,
+      "InventoryItem": 3,
+      "StockBatch": 12,
+      "InventoryUsage": 4,
+      "StockBatchDraw": 25,
+      "SupplierBill": 0,
+      "SupplierPayment": 0,
+      "BulkUtilityBill": 18,
+      "BulkUtilityBillPayment": 12,
+      "JournalEntry": 311,
+      "JournalLine": 1399,
+      "Reservation": 0,
+      "ReservationEvent": 0
+    }
+  },
+  "routeTable": {
+    "registrations": 42,
+    "readRoutes": [
+      "/api/v1/admin/maintenance-requests",
+      "/api/v1/admin/maintenance-requests/:maintenanceId",
+      "/api/v1/admin/maintenance-requests/:maintenanceId/costs",
+      "/api/v1/admin/pm/buildings/:buildingId/attachments",
+      "/api/v1/admin/reservations",
+      "/api/v1/admin/reservations/:reservationId",
+      "/api/v1/admin/supplier-accounts",
+      "/api/v1/admin/supplier-accounts/:supplierId",
+      "/api/v1/admin/suppliers",
+      "/api/v1/manager/maintenance-requests",
+      "/api/v1/manager/maintenance-requests/:maintenanceId",
+      "/api/v1/manager/maintenance-requests/:maintenanceId/costs",
+      "/api/v1/manager/suppliers",
+      "/api/v1/property-owner/maintenance-requests",
+      "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "/api/v1/tenant/maintenance-requests"
+    ]
+  },
+  "coverage": {
+    "ok": true,
+    "unplanned": [],
+    "foreign": [],
+    "comparisons": 130
+  },
+  "idResolution": {
+    "how": "the PostgreSQL row's legacy_id, read back from the database by this harness. Ticket 17's no-application-lookup check exempts this path by name: the comparator is declared harness (Lane 2's ruling, 25 November 2026).",
+    "rows": 3076,
+    "nullLegacyIds": 0
+  },
+  "money": {
+    "comparedExactly": true,
+    "epsilonUsed": false,
+    "pointers": {
+      "/data/[]/monthlyRent": "Unit.monthlyRent — MONEY (MONEY-VERDICTS.md)",
+      "/data/monthlyRent": "Unit.monthlyRent — MONEY",
+      "/data/[]/annualRent": "Unit.annualRent — MONEY",
+      "/data/annualRent": "Unit.annualRent — MONEY",
+      "/data/[]/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/[]/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80: 'called a rate; it is a money amount per period, not a price per unit of measure')",
+      "/data/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80)",
+      "/data/supplies/[]/unitCost": "InventoryUsage.unitCost - MONEY (costs)",
+      "/data/supplies/[]/totalCost": "InventoryUsage.totalCost - MONEY (costs)",
+      "/data/supplies/[]/cost": "costSupplyUsage cost from the Stock Batch draws - MONEY (costs)",
+      "/data/expenses/[]/amount": "Expense.amount - MONEY (costs)",
+      "/data/summary/expensesTotal": "summarizeMaintenanceCost expensesTotal - MONEY",
+      "/data/summary/suppliesTotal": "summarizeMaintenanceCost suppliesTotal - MONEY",
+      "/data/summary/total": "summarizeMaintenanceCost total - MONEY",
+      "/data/rows/[]/totals/billed": "supplierTotals billed - MONEY (supplier accounts)",
+      "/data/rows/[]/totals/paid": "supplierTotals paid - MONEY",
+      "/data/rows/[]/totals/outstanding": "owed from the books - MONEY",
+      "/data/rows/[]/totals/uncollected": "uncollected from the books - MONEY",
+      "/data/rows/[]/totals/overdue": "supplierTotals overdue - MONEY",
+      "/data/rows/[]/totals/paidAtPurchase": "supplierTotals paidAtPurchase - MONEY",
+      "/data/rows/[]/totals/totalBought": "supplierTotals totalBought - MONEY",
+      "/data/summary/billed": "supplier accounts summary billed - MONEY",
+      "/data/summary/paid": "supplier accounts summary paid - MONEY",
+      "/data/summary/outstanding": "supplier accounts summary outstanding - MONEY",
+      "/data/summary/overdue": "supplier accounts summary overdue - MONEY",
+      "/data/ledger/uncollected": "supplierLedgerBalances uncollected - MONEY",
+      "/data/ledger/owed": "supplierLedgerBalances owed - MONEY",
+      "/data/ledger/openBills": "supplierLedgerBalances openBills - MONEY",
+      "/data/ledger/utilityPayable": "supplierLedgerBalances utilityPayable - MONEY",
+      "/data/totals/billed": "supplierTotals billed - MONEY (profile)",
+      "/data/totals/paid": "supplierTotals paid - MONEY (profile)",
+      "/data/totals/outstanding": "supplierTotals outstanding - MONEY (profile)",
+      "/data/totals/overdue": "supplierTotals overdue - MONEY (profile)",
+      "/data/totals/paidAtPurchase": "supplierTotals paidAtPurchase - MONEY (profile)",
+      "/data/totals/totalBought": "supplierTotals totalBought - MONEY (profile)",
+      "/data/bills/[]/totalAmount": "SupplierBill/BulkUtilityBill.totalAmount - MONEY",
+      "/data/bills/[]/paidAmount": "SupplierBill/BulkUtilityBill.paidAmount - MONEY",
+      "/data/bills/[]/balance": "SupplierBill/BulkUtilityBill.balance - MONEY",
+      "/data/payments/[]/amount": "SupplierPayment/BulkUtilityBillPayment.amount - MONEY",
+      "/data/purchases/[]/amount": "Expense.amount / StockBatch.totalCost paid at purchase - MONEY",
+      "/data/statement/[]/charge": "statement charge - MONEY",
+      "/data/statement/[]/payment": "statement payment - MONEY",
+      "/data/statement/[]/balance": "statement running balance - MONEY",
+      "/data/utilities/[]/sellingRate": "UtilityCompany.ratePerUnit/fixedAmount - MONEY",
+      "/data/utilities/[]/buyingRate": "UtilityCompany.buyingRate - MONEY",
+      "/data/utilities/[]/sold": "utility sold to tenants - MONEY",
+      "/data/utilities/[]/bought": "utility bought on bulk bills - MONEY",
+      "/data/utilities/[]/margin": "utility margin - MONEY",
+      "/data/utilities/[]/supplierShare": "utility supplier share - MONEY",
+      "/data/utilities/[]/collected": "utility tenant side collected - MONEY",
+      "/data/utilities/[]/outstanding": "utility tenant side outstanding - MONEY",
+      "/data/utilities/[]/invoices/[]/charged": "utility invoice charged - MONEY",
+      "/data/utilities/[]/invoices/[]/paid": "utility invoice paid - MONEY",
+      "/data/utilities/[]/invoices/[]/owed": "utility invoice owed - MONEY",
+      "/data/utilities/[]/tenantPayments/[]/amount": "utility tenant payment share - MONEY",
+      "/data/[]/depositMinor": "Reservation.depositMinor - MONEY (minor units)",
+      "/data/depositMinor": "Reservation.depositMinor - MONEY (minor units)"
+    }
+  },
+  "differences": [
+    {
+      "key": "GET /api/v1/admin/suppliers | admin ahmed@gmail.com: suppliers search non-ASCII 'öm' | /data/(order)",
+      "contentSha": "bf4d2cab6c912d6564bc7d25704fb3720abc618e6d9b0ff60c94eb4eac092326",
+      "pointer": "/data/(order)",
+      "kind": "ARRAY ORDER, by resolved identity",
+      "left": [
+        "6b14236258f63699c5ba0427"
+      ],
+      "right": []
+    },
+    {
+      "key": "GET /api/v1/admin/suppliers | admin ahmed@gmail.com: suppliers search non-ASCII 'öm' | /data/length",
+      "contentSha": "de5d795d8d44ce9aeb5592d4a7a9aa6ff09ebde4d3e76fe6f1bb834783344fde",
+      "pointer": "/data/length",
+      "kind": "array length",
+      "left": 1,
+      "right": 0
+    },
+    {
+      "key": "GET /api/v1/admin/suppliers | admin ahmed@gmail.com: suppliers search non-ASCII 'öm' | /data/0",
+      "contentSha": "2b1ec81f8c9aea96a25775a9ae36ed5efac9b6f8663172603c134a369134692d",
+      "pointer": "/data/0",
+      "kind": "type (object vs undefined)",
+      "left": {
+        "id": "6b14236258f63699c5ba0427",
+        "name": "Ömer Supplies",
+        "phone": "+252616666886",
+        "email": null,
+        "address": null,
+        "notes": "Electricity supplier",
+        "isActive": true,
+        "createdAt": "2026-11-18T07:52:22.556Z",
+        "updatedAt": "2026-11-18T07:52:22.556Z",
+        "companyId": "6afd5935cb73743928a01de2"
+      }
+    }
+  ],
+  "judgement": {
+    "unexpected": [
+      "GET /api/v1/admin/suppliers | admin ahmed@gmail.com: suppliers search non-ASCII 'öm' | /data/(order)",
+      "GET /api/v1/admin/suppliers | admin ahmed@gmail.com: suppliers search non-ASCII 'öm' | /data/0",
+      "GET /api/v1/admin/suppliers | admin ahmed@gmail.com: suppliers search non-ASCII 'öm' | /data/length"
+    ],
+    "stale": [],
+    "changed": [],
+    "unhashed": [],
+    "classesChanged": [],
+    "classesStale": [],
+    "classesDeclared": {}
+  },
+  "staleNormalisationRules": [],
+  "perRequest": [
+    {
+      "route": "/api/v1/admin/maintenance-requests",
+      "name": "admin ahmed@gmail.com: maintenance requests, default paging",
+      "left": "/api/v1/admin/maintenance-requests",
+      "right": "/api/v1/admin/maintenance-requests",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/maintenance-requests",
+      "name": "admin ahmed@gmail.com: maintenance requests page 2 limit 2",
+      "left": "/api/v1/admin/maintenance-requests?page=2&limit=2",
+      "right": "/api/v1/admin/maintenance-requests?page=2&limit=2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/maintenance-requests",
+      "name": "admin ahmed@gmail.com: maintenance requests status OPEN",
+      "left": "/api/v1/admin/maintenance-requests?status=OPEN",
+      "right": "/api/v1/admin/maintenance-requests?status=OPEN",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/maintenance-requests",
+      "name": "admin ahmed@gmail.com: maintenance requests search 'a'",
+      "left": "/api/v1/admin/maintenance-requests?search=a",
+      "right": "/api/v1/admin/maintenance-requests?search=a",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/maintenance-requests",
+      "name": "admin ahmed@gmail.com: maintenance requests of building 6afd5936cb73743928a01e2e",
+      "left": "/api/v1/admin/maintenance-requests?buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/maintenance-requests?buildingId=cly3qbwqh7s4uxqlvis1gg9ah",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/maintenance-requests",
+      "name": "admin ahmed@gmail.com: maintenance requests of building 6afd5936cb73743928a01e2f",
+      "left": "/api/v1/admin/maintenance-requests?buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/admin/maintenance-requests?buildingId=cr1wjvcbi9b6u9ss4ikml5dv7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/maintenance-requests",
+      "name": "admin ahmed@gmail.com: maintenance requests of building 6afd5936cb73743928a01e30",
+      "left": "/api/v1/admin/maintenance-requests?buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/admin/maintenance-requests?buildingId=ccwwmoe4l09mbf6a3kjqwx3tt",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/maintenance-requests",
+      "name": "admin ahmed@gmail.com: maintenance requests of building 6b0323b5616ad62493fb7857",
+      "left": "/api/v1/admin/maintenance-requests?buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/admin/maintenance-requests?buildingId=cju1xrebi86apfbde6j8in4d2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/maintenance-requests",
+      "name": "admin ahmed@gmail.com: maintenance requests of a building that does not exist",
+      "left": "/api/v1/admin/maintenance-requests?buildingId=000000000000000000000000",
+      "right": "/api/v1/admin/maintenance-requests?buildingId=000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/maintenance-requests/:maintenanceId",
+      "name": "admin ahmed@gmail.com: request 6afd5968cb73743928a0270e",
+      "left": "/api/v1/admin/maintenance-requests/6afd5968cb73743928a0270e",
+      "right": "/api/v1/admin/maintenance-requests/cazxt3isbbfkopftd3d1xfwac",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/maintenance-requests/:maintenanceId/costs",
+      "name": "admin ahmed@gmail.com: costs of request 6afd5968cb73743928a0270e",
+      "left": "/api/v1/admin/maintenance-requests/6afd5968cb73743928a0270e/costs",
+      "right": "/api/v1/admin/maintenance-requests/cazxt3isbbfkopftd3d1xfwac/costs",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/maintenance-requests/:maintenanceId",
+      "name": "admin ahmed@gmail.com: request 6afd598dcb73743928a02b09",
+      "left": "/api/v1/admin/maintenance-requests/6afd598dcb73743928a02b09",
+      "right": "/api/v1/admin/maintenance-requests/cpbxyodp1hmtgzupjcyjmpmp8",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/maintenance-requests/:maintenanceId/costs",
+      "name": "admin ahmed@gmail.com: costs of request 6afd598dcb73743928a02b09",
+      "left": "/api/v1/admin/maintenance-requests/6afd598dcb73743928a02b09/costs",
+      "right": "/api/v1/admin/maintenance-requests/cpbxyodp1hmtgzupjcyjmpmp8/costs",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/maintenance-requests/:maintenanceId",
+      "name": "admin ahmed@gmail.com: request 6afd598dcb73743928a02b0a",
+      "left": "/api/v1/admin/maintenance-requests/6afd598dcb73743928a02b0a",
+      "right": "/api/v1/admin/maintenance-requests/cis4l3riqd29nn3c5k0wkh64e",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/maintenance-requests/:maintenanceId/costs",
+      "name": "admin ahmed@gmail.com: costs of request 6afd598dcb73743928a02b0a",
+      "left": "/api/v1/admin/maintenance-requests/6afd598dcb73743928a02b0a/costs",
+      "right": "/api/v1/admin/maintenance-requests/cis4l3riqd29nn3c5k0wkh64e/costs",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/maintenance-requests/:maintenanceId",
+      "name": "admin ahmed@gmail.com: request 6afd598dcb73743928a02b0b",
+      "left": "/api/v1/admin/maintenance-requests/6afd598dcb73743928a02b0b",
+      "right": "/api/v1/admin/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/maintenance-requests/:maintenanceId/costs",
+      "name": "admin ahmed@gmail.com: costs of request 6afd598dcb73743928a02b0b",
+      "left": "/api/v1/admin/maintenance-requests/6afd598dcb73743928a02b0b/costs",
+      "right": "/api/v1/admin/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x/costs",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/maintenance-requests/:maintenanceId",
+      "name": "admin ahmed@gmail.com: request that does not exist",
+      "left": "/api/v1/admin/maintenance-requests/000000000000000000000000",
+      "right": "/api/v1/admin/maintenance-requests/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/maintenance-requests/:maintenanceId/costs",
+      "name": "admin ahmed@gmail.com: costs of a request that does not exist",
+      "left": "/api/v1/admin/maintenance-requests/000000000000000000000000/costs",
+      "right": "/api/v1/admin/maintenance-requests/000000000000000000000000/costs",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/supplier-accounts",
+      "name": "admin ahmed@gmail.com: supplier accounts",
+      "left": "/api/v1/admin/supplier-accounts",
+      "right": "/api/v1/admin/supplier-accounts",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/supplier-accounts",
+      "name": "admin ahmed@gmail.com: supplier accounts includeInactive",
+      "left": "/api/v1/admin/supplier-accounts?includeInactive=true",
+      "right": "/api/v1/admin/supplier-accounts?includeInactive=true",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/supplier-accounts/:supplierId",
+      "name": "admin ahmed@gmail.com: supplier BECO",
+      "left": "/api/v1/admin/supplier-accounts/6afd5936cb73743928a01e1c",
+      "right": "/api/v1/admin/supplier-accounts/coqu60ow7cf2omjuf7fe6k6bl",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/supplier-accounts/:supplierId",
+      "name": "admin ahmed@gmail.com: supplier Mogadishu Water Agency",
+      "left": "/api/v1/admin/supplier-accounts/6afd5936cb73743928a01e1d",
+      "right": "/api/v1/admin/supplier-accounts/c95a5d49xs5ihkkk0du1jo3ba",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/supplier-accounts/:supplierId",
+      "name": "admin ahmed@gmail.com: supplier Banadir Waste Services",
+      "left": "/api/v1/admin/supplier-accounts/6afd5936cb73743928a01e1e",
+      "right": "/api/v1/admin/supplier-accounts/cdg8e1atmewmrbakszghorrrw",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/supplier-accounts/:supplierId",
+      "name": "admin ahmed@gmail.com: supplier Bakaara Hardware Store",
+      "left": "/api/v1/admin/supplier-accounts/6afd5936cb73743928a01e1f",
+      "right": "/api/v1/admin/supplier-accounts/cp3ppng7inyeng0daqi6geoi2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/supplier-accounts/:supplierId",
+      "name": "admin ahmed@gmail.com: supplier Xamar Wholesale Foods",
+      "left": "/api/v1/admin/supplier-accounts/6afd5936cb73743928a01e20",
+      "right": "/api/v1/admin/supplier-accounts/cadcwylcuiqqqvv2czhauj289",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/supplier-accounts/:supplierId",
+      "name": "admin ahmed@gmail.com: supplier Al Barakah Trading",
+      "left": "/api/v1/admin/supplier-accounts/6b14236258f63699c5ba041c",
+      "right": "/api/v1/admin/supplier-accounts/c4ljhborf7n9hfc2k3v143v36",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/supplier-accounts/:supplierId",
+      "name": "admin ahmed@gmail.com: supplier Al-Barakah Trading",
+      "left": "/api/v1/admin/supplier-accounts/6b14236258f63699c5ba041d",
+      "right": "/api/v1/admin/supplier-accounts/cj796vier6g93c1233spilhpy",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/supplier-accounts/:supplierId",
+      "name": "admin ahmed@gmail.com: supplier AlBarakah Trading",
+      "left": "/api/v1/admin/supplier-accounts/6b14236258f63699c5ba041e",
+      "right": "/api/v1/admin/supplier-accounts/ci1uj8c94ypocvt7xun2e2jj5",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/supplier-accounts/:supplierId",
+      "name": "admin ahmed@gmail.com: supplier \"Quoted\" Supplies",
+      "left": "/api/v1/admin/supplier-accounts/6b14236258f63699c5ba041f",
+      "right": "/api/v1/admin/supplier-accounts/c0lfg3usrql3i64io50r5vf4z",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/supplier-accounts/:supplierId",
+      "name": "admin ahmed@gmail.com: supplier _Underscore Supplies",
+      "left": "/api/v1/admin/supplier-accounts/6b14236258f63699c5ba0420",
+      "right": "/api/v1/admin/supplier-accounts/cot63ejuerspxrexlxlvru29i",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/supplier-accounts/:supplierId",
+      "name": "admin ahmed@gmail.com: supplier &Ampersand Supplies",
+      "left": "/api/v1/admin/supplier-accounts/6b14236258f63699c5ba0421",
+      "right": "/api/v1/admin/supplier-accounts/c6egvjwzxsld0ucdy6wa1hn4g",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/supplier-accounts/:supplierId",
+      "name": "admin ahmed@gmail.com: supplier 1st Choice Supplies",
+      "left": "/api/v1/admin/supplier-accounts/6b14236258f63699c5ba0422",
+      "right": "/api/v1/admin/supplier-accounts/ct1yt43r6s2w2l9ek307xjs0i",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/supplier-accounts/:supplierId",
+      "name": "admin ahmed@gmail.com: supplier A B Supplies",
+      "left": "/api/v1/admin/supplier-accounts/6b14236258f63699c5ba0423",
+      "right": "/api/v1/admin/supplier-accounts/c733kob81iu08qlcnm8dfpr35",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/supplier-accounts/:supplierId",
+      "name": "admin ahmed@gmail.com: supplier A&B Supplies",
+      "left": "/api/v1/admin/supplier-accounts/6b14236258f63699c5ba0424",
+      "right": "/api/v1/admin/supplier-accounts/cjj33mbhfdrifx98oio0c605h",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/supplier-accounts/:supplierId",
+      "name": "admin ahmed@gmail.com: supplier AB Supplies",
+      "left": "/api/v1/admin/supplier-accounts/6b14236258f63699c5ba0425",
+      "right": "/api/v1/admin/supplier-accounts/cztmhom5h5cnwb5gxa4ap7qy0",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/supplier-accounts/:supplierId",
+      "name": "admin ahmed@gmail.com: supplier Omer Supplies",
+      "left": "/api/v1/admin/supplier-accounts/6b14236258f63699c5ba0426",
+      "right": "/api/v1/admin/supplier-accounts/cix5a6372ugcl6u1s7k76il18",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/supplier-accounts/:supplierId",
+      "name": "admin ahmed@gmail.com: supplier Ömer Supplies",
+      "left": "/api/v1/admin/supplier-accounts/6b14236258f63699c5ba0427",
+      "right": "/api/v1/admin/supplier-accounts/c0krofkd9obgi4z635n2b7hkr",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/supplier-accounts/:supplierId",
+      "name": "admin ahmed@gmail.com: supplier ömer Supplies",
+      "left": "/api/v1/admin/supplier-accounts/6b14236258f63699c5ba0428",
+      "right": "/api/v1/admin/supplier-accounts/clk7tjx84xndej5j5v62ln26q",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/supplier-accounts/:supplierId",
+      "name": "admin ahmed@gmail.com: supplier � Replacement Supplies",
+      "left": "/api/v1/admin/supplier-accounts/6b14236258f63699c5ba0429",
+      "right": "/api/v1/admin/supplier-accounts/cedvo8abdijppog3m1srjr6n2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/supplier-accounts/:supplierId",
+      "name": "admin ahmed@gmail.com: supplier 😀 Emoji Supplies",
+      "left": "/api/v1/admin/supplier-accounts/6b14236258f63699c5ba042a",
+      "right": "/api/v1/admin/supplier-accounts/c80gp33ucyx7peetvkt8tryaa",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/supplier-accounts/:supplierId",
+      "name": "admin ahmed@gmail.com: supplier that does not exist",
+      "left": "/api/v1/admin/supplier-accounts/000000000000000000000000",
+      "right": "/api/v1/admin/supplier-accounts/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/suppliers",
+      "name": "admin ahmed@gmail.com: suppliers",
+      "left": "/api/v1/admin/suppliers",
+      "right": "/api/v1/admin/suppliers",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/suppliers",
+      "name": "admin ahmed@gmail.com: suppliers includeInactive",
+      "left": "/api/v1/admin/suppliers?includeInactive=true",
+      "right": "/api/v1/admin/suppliers?includeInactive=true",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/suppliers",
+      "name": "admin ahmed@gmail.com: suppliers search 'water'",
+      "left": "/api/v1/admin/suppliers?search=water",
+      "right": "/api/v1/admin/suppliers?search=water",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/suppliers",
+      "name": "admin ahmed@gmail.com: suppliers search non-ASCII 'öm'",
+      "left": "/api/v1/admin/suppliers?search=%C3%B6m",
+      "right": "/api/v1/admin/suppliers?search=%C3%B6m",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 3
+    },
+    {
+      "route": "/api/v1/admin/reservations",
+      "name": "admin ahmed@gmail.com: reservations",
+      "left": "/api/v1/admin/reservations",
+      "right": "/api/v1/admin/reservations",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reservations",
+      "name": "admin ahmed@gmail.com: reservations live=true",
+      "left": "/api/v1/admin/reservations?live=true",
+      "right": "/api/v1/admin/reservations?live=true",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reservations",
+      "name": "admin ahmed@gmail.com: reservations state HELD",
+      "left": "/api/v1/admin/reservations?state=HELD",
+      "right": "/api/v1/admin/reservations?state=HELD",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reservations/:reservationId",
+      "name": "admin ahmed@gmail.com: reservation that does not exist",
+      "left": "/api/v1/admin/reservations/000000000000000000000000",
+      "right": "/api/v1/admin/reservations/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pm/buildings/:buildingId/attachments",
+      "name": "admin ahmed@gmail.com: pm periods of building 6afd5936cb73743928a01e2e",
+      "left": "/api/v1/admin/pm/buildings/6afd5936cb73743928a01e2e/attachments",
+      "right": "/api/v1/admin/pm/buildings/cly3qbwqh7s4uxqlvis1gg9ah/attachments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pm/buildings/:buildingId/attachments",
+      "name": "admin ahmed@gmail.com: pm periods of building 6afd5936cb73743928a01e2f",
+      "left": "/api/v1/admin/pm/buildings/6afd5936cb73743928a01e2f/attachments",
+      "right": "/api/v1/admin/pm/buildings/cr1wjvcbi9b6u9ss4ikml5dv7/attachments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pm/buildings/:buildingId/attachments",
+      "name": "admin ahmed@gmail.com: pm periods of building 6afd5936cb73743928a01e30",
+      "left": "/api/v1/admin/pm/buildings/6afd5936cb73743928a01e30/attachments",
+      "right": "/api/v1/admin/pm/buildings/ccwwmoe4l09mbf6a3kjqwx3tt/attachments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pm/buildings/:buildingId/attachments",
+      "name": "admin ahmed@gmail.com: pm periods of building 6b0323b5616ad62493fb7857",
+      "left": "/api/v1/admin/pm/buildings/6b0323b5616ad62493fb7857/attachments",
+      "right": "/api/v1/admin/pm/buildings/cju1xrebi86apfbde6j8in4d2/attachments",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/pm/buildings/:buildingId/attachments",
+      "name": "admin ahmed@gmail.com: pm periods of a building that does not exist",
+      "left": "/api/v1/admin/pm/buildings/000000000000000000000000/attachments",
+      "right": "/api/v1/admin/pm/buildings/000000000000000000000000/attachments",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): maintenance requests",
+      "left": "/api/v1/manager/maintenance-requests",
+      "right": "/api/v1/manager/maintenance-requests",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): maintenance requests of building 6afd5936cb73743928a01e2e",
+      "left": "/api/v1/manager/maintenance-requests?buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/manager/maintenance-requests?buildingId=cly3qbwqh7s4uxqlvis1gg9ah",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): maintenance requests of building 6afd5936cb73743928a01e2f",
+      "left": "/api/v1/manager/maintenance-requests?buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/manager/maintenance-requests?buildingId=cr1wjvcbi9b6u9ss4ikml5dv7",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): maintenance requests of building 6afd5936cb73743928a01e30",
+      "left": "/api/v1/manager/maintenance-requests?buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/manager/maintenance-requests?buildingId=ccwwmoe4l09mbf6a3kjqwx3tt",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): maintenance requests of building 6b0323b5616ad62493fb7857",
+      "left": "/api/v1/manager/maintenance-requests?buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/maintenance-requests?buildingId=cju1xrebi86apfbde6j8in4d2",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests/:maintenanceId",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): request 6afd5968cb73743928a0270e",
+      "left": "/api/v1/manager/maintenance-requests/6afd5968cb73743928a0270e",
+      "right": "/api/v1/manager/maintenance-requests/cazxt3isbbfkopftd3d1xfwac",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests/:maintenanceId/costs",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): costs of request 6afd5968cb73743928a0270e",
+      "left": "/api/v1/manager/maintenance-requests/6afd5968cb73743928a0270e/costs",
+      "right": "/api/v1/manager/maintenance-requests/cazxt3isbbfkopftd3d1xfwac/costs",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests/:maintenanceId",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): request 6afd598dcb73743928a02b09",
+      "left": "/api/v1/manager/maintenance-requests/6afd598dcb73743928a02b09",
+      "right": "/api/v1/manager/maintenance-requests/cpbxyodp1hmtgzupjcyjmpmp8",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests/:maintenanceId/costs",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): costs of request 6afd598dcb73743928a02b09",
+      "left": "/api/v1/manager/maintenance-requests/6afd598dcb73743928a02b09/costs",
+      "right": "/api/v1/manager/maintenance-requests/cpbxyodp1hmtgzupjcyjmpmp8/costs",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests/:maintenanceId",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): request 6afd598dcb73743928a02b0a",
+      "left": "/api/v1/manager/maintenance-requests/6afd598dcb73743928a02b0a",
+      "right": "/api/v1/manager/maintenance-requests/cis4l3riqd29nn3c5k0wkh64e",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests/:maintenanceId/costs",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): costs of request 6afd598dcb73743928a02b0a",
+      "left": "/api/v1/manager/maintenance-requests/6afd598dcb73743928a02b0a/costs",
+      "right": "/api/v1/manager/maintenance-requests/cis4l3riqd29nn3c5k0wkh64e/costs",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests/:maintenanceId",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): request 6afd598dcb73743928a02b0b",
+      "left": "/api/v1/manager/maintenance-requests/6afd598dcb73743928a02b0b",
+      "right": "/api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests/:maintenanceId/costs",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): costs of request 6afd598dcb73743928a02b0b",
+      "left": "/api/v1/manager/maintenance-requests/6afd598dcb73743928a02b0b/costs",
+      "right": "/api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x/costs",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests/:maintenanceId",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): request that does not exist",
+      "left": "/api/v1/manager/maintenance-requests/000000000000000000000000",
+      "right": "/api/v1/manager/maintenance-requests/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/suppliers",
+      "name": "manager hassan.manager@hamarhomes.test (2 building(s)): suppliers",
+      "left": "/api/v1/manager/suppliers",
+      "right": "/api/v1/manager/suppliers",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): maintenance requests",
+      "left": "/api/v1/manager/maintenance-requests",
+      "right": "/api/v1/manager/maintenance-requests",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): maintenance requests of building 6afd5936cb73743928a01e2e",
+      "left": "/api/v1/manager/maintenance-requests?buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/manager/maintenance-requests?buildingId=cly3qbwqh7s4uxqlvis1gg9ah",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): maintenance requests of building 6afd5936cb73743928a01e2f",
+      "left": "/api/v1/manager/maintenance-requests?buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/manager/maintenance-requests?buildingId=cr1wjvcbi9b6u9ss4ikml5dv7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): maintenance requests of building 6afd5936cb73743928a01e30",
+      "left": "/api/v1/manager/maintenance-requests?buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/manager/maintenance-requests?buildingId=ccwwmoe4l09mbf6a3kjqwx3tt",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): maintenance requests of building 6b0323b5616ad62493fb7857",
+      "left": "/api/v1/manager/maintenance-requests?buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/manager/maintenance-requests?buildingId=cju1xrebi86apfbde6j8in4d2",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests/:maintenanceId",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): request 6afd5968cb73743928a0270e",
+      "left": "/api/v1/manager/maintenance-requests/6afd5968cb73743928a0270e",
+      "right": "/api/v1/manager/maintenance-requests/cazxt3isbbfkopftd3d1xfwac",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests/:maintenanceId/costs",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): costs of request 6afd5968cb73743928a0270e",
+      "left": "/api/v1/manager/maintenance-requests/6afd5968cb73743928a0270e/costs",
+      "right": "/api/v1/manager/maintenance-requests/cazxt3isbbfkopftd3d1xfwac/costs",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests/:maintenanceId",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): request 6afd598dcb73743928a02b09",
+      "left": "/api/v1/manager/maintenance-requests/6afd598dcb73743928a02b09",
+      "right": "/api/v1/manager/maintenance-requests/cpbxyodp1hmtgzupjcyjmpmp8",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests/:maintenanceId/costs",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): costs of request 6afd598dcb73743928a02b09",
+      "left": "/api/v1/manager/maintenance-requests/6afd598dcb73743928a02b09/costs",
+      "right": "/api/v1/manager/maintenance-requests/cpbxyodp1hmtgzupjcyjmpmp8/costs",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests/:maintenanceId",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): request 6afd598dcb73743928a02b0a",
+      "left": "/api/v1/manager/maintenance-requests/6afd598dcb73743928a02b0a",
+      "right": "/api/v1/manager/maintenance-requests/cis4l3riqd29nn3c5k0wkh64e",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests/:maintenanceId/costs",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): costs of request 6afd598dcb73743928a02b0a",
+      "left": "/api/v1/manager/maintenance-requests/6afd598dcb73743928a02b0a/costs",
+      "right": "/api/v1/manager/maintenance-requests/cis4l3riqd29nn3c5k0wkh64e/costs",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests/:maintenanceId",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): request 6afd598dcb73743928a02b0b",
+      "left": "/api/v1/manager/maintenance-requests/6afd598dcb73743928a02b0b",
+      "right": "/api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests/:maintenanceId/costs",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): costs of request 6afd598dcb73743928a02b0b",
+      "left": "/api/v1/manager/maintenance-requests/6afd598dcb73743928a02b0b/costs",
+      "right": "/api/v1/manager/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x/costs",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/maintenance-requests/:maintenanceId",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): request that does not exist",
+      "left": "/api/v1/manager/maintenance-requests/000000000000000000000000",
+      "right": "/api/v1/manager/maintenance-requests/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/suppliers",
+      "name": "manager sahra.manager@hamarhomes.test (1 building(s)): suppliers",
+      "left": "/api/v1/manager/suppliers",
+      "right": "/api/v1/manager/suppliers",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/maintenance-requests",
+      "name": "tenant asha.tenant@hamarhomes.test: my maintenance requests",
+      "left": "/api/v1/tenant/maintenance-requests",
+      "right": "/api/v1/tenant/maintenance-requests",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/maintenance-requests",
+      "name": "tenant hodan.tenant@hamarhomes.test: my maintenance requests",
+      "left": "/api/v1/tenant/maintenance-requests",
+      "right": "/api/v1/tenant/maintenance-requests",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/maintenance-requests",
+      "name": "tenant yusuf.tenant@hamarhomes.test: my maintenance requests",
+      "left": "/api/v1/tenant/maintenance-requests",
+      "right": "/api/v1/tenant/maintenance-requests",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests",
+      "name": "owner abdikarim.owner@hamarhomes.test: maintenance requests",
+      "left": "/api/v1/property-owner/maintenance-requests",
+      "right": "/api/v1/property-owner/maintenance-requests",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner abdikarim.owner@hamarhomes.test: request 6afd5968cb73743928a0270e",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd5968cb73743928a0270e",
+      "right": "/api/v1/property-owner/maintenance-requests/cazxt3isbbfkopftd3d1xfwac",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner abdikarim.owner@hamarhomes.test: request 6afd598dcb73743928a02b09",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd598dcb73743928a02b09",
+      "right": "/api/v1/property-owner/maintenance-requests/cpbxyodp1hmtgzupjcyjmpmp8",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner abdikarim.owner@hamarhomes.test: request 6afd598dcb73743928a02b0a",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd598dcb73743928a02b0a",
+      "right": "/api/v1/property-owner/maintenance-requests/cis4l3riqd29nn3c5k0wkh64e",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner abdikarim.owner@hamarhomes.test: request 6afd598dcb73743928a02b0b",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd598dcb73743928a02b0b",
+      "right": "/api/v1/property-owner/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner abdikarim.owner@hamarhomes.test: request that does not exist",
+      "left": "/api/v1/property-owner/maintenance-requests/000000000000000000000000",
+      "right": "/api/v1/property-owner/maintenance-requests/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests",
+      "name": "owner abdimaliksaedelmi@gmail.com: maintenance requests",
+      "left": "/api/v1/property-owner/maintenance-requests",
+      "right": "/api/v1/property-owner/maintenance-requests",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner abdimaliksaedelmi@gmail.com: request 6afd5968cb73743928a0270e",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd5968cb73743928a0270e",
+      "right": "/api/v1/property-owner/maintenance-requests/cazxt3isbbfkopftd3d1xfwac",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner abdimaliksaedelmi@gmail.com: request 6afd598dcb73743928a02b09",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd598dcb73743928a02b09",
+      "right": "/api/v1/property-owner/maintenance-requests/cpbxyodp1hmtgzupjcyjmpmp8",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner abdimaliksaedelmi@gmail.com: request 6afd598dcb73743928a02b0a",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd598dcb73743928a02b0a",
+      "right": "/api/v1/property-owner/maintenance-requests/cis4l3riqd29nn3c5k0wkh64e",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner abdimaliksaedelmi@gmail.com: request 6afd598dcb73743928a02b0b",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd598dcb73743928a02b0b",
+      "right": "/api/v1/property-owner/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner abdimaliksaedelmi@gmail.com: request that does not exist",
+      "left": "/api/v1/property-owner/maintenance-requests/000000000000000000000000",
+      "right": "/api/v1/property-owner/maintenance-requests/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests",
+      "name": "owner abdirahman.owner@hamarhomes.test: maintenance requests",
+      "left": "/api/v1/property-owner/maintenance-requests",
+      "right": "/api/v1/property-owner/maintenance-requests",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner abdirahman.owner@hamarhomes.test: request 6afd5968cb73743928a0270e",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd5968cb73743928a0270e",
+      "right": "/api/v1/property-owner/maintenance-requests/cazxt3isbbfkopftd3d1xfwac",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner abdirahman.owner@hamarhomes.test: request 6afd598dcb73743928a02b09",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd598dcb73743928a02b09",
+      "right": "/api/v1/property-owner/maintenance-requests/cpbxyodp1hmtgzupjcyjmpmp8",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner abdirahman.owner@hamarhomes.test: request 6afd598dcb73743928a02b0a",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd598dcb73743928a02b0a",
+      "right": "/api/v1/property-owner/maintenance-requests/cis4l3riqd29nn3c5k0wkh64e",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner abdirahman.owner@hamarhomes.test: request 6afd598dcb73743928a02b0b",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd598dcb73743928a02b0b",
+      "right": "/api/v1/property-owner/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner abdirahman.owner@hamarhomes.test: request that does not exist",
+      "left": "/api/v1/property-owner/maintenance-requests/000000000000000000000000",
+      "right": "/api/v1/property-owner/maintenance-requests/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests",
+      "name": "owner fadumo.owner@hamarhomes.test: maintenance requests",
+      "left": "/api/v1/property-owner/maintenance-requests",
+      "right": "/api/v1/property-owner/maintenance-requests",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner fadumo.owner@hamarhomes.test: request 6afd5968cb73743928a0270e",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd5968cb73743928a0270e",
+      "right": "/api/v1/property-owner/maintenance-requests/cazxt3isbbfkopftd3d1xfwac",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner fadumo.owner@hamarhomes.test: request 6afd598dcb73743928a02b09",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd598dcb73743928a02b09",
+      "right": "/api/v1/property-owner/maintenance-requests/cpbxyodp1hmtgzupjcyjmpmp8",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner fadumo.owner@hamarhomes.test: request 6afd598dcb73743928a02b0a",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd598dcb73743928a02b0a",
+      "right": "/api/v1/property-owner/maintenance-requests/cis4l3riqd29nn3c5k0wkh64e",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner fadumo.owner@hamarhomes.test: request 6afd598dcb73743928a02b0b",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd598dcb73743928a02b0b",
+      "right": "/api/v1/property-owner/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner fadumo.owner@hamarhomes.test: request that does not exist",
+      "left": "/api/v1/property-owner/maintenance-requests/000000000000000000000000",
+      "right": "/api/v1/property-owner/maintenance-requests/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests",
+      "name": "owner khadija.owner@hamarhomes.test: maintenance requests",
+      "left": "/api/v1/property-owner/maintenance-requests",
+      "right": "/api/v1/property-owner/maintenance-requests",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner khadija.owner@hamarhomes.test: request 6afd5968cb73743928a0270e",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd5968cb73743928a0270e",
+      "right": "/api/v1/property-owner/maintenance-requests/cazxt3isbbfkopftd3d1xfwac",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner khadija.owner@hamarhomes.test: request 6afd598dcb73743928a02b09",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd598dcb73743928a02b09",
+      "right": "/api/v1/property-owner/maintenance-requests/cpbxyodp1hmtgzupjcyjmpmp8",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner khadija.owner@hamarhomes.test: request 6afd598dcb73743928a02b0a",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd598dcb73743928a02b0a",
+      "right": "/api/v1/property-owner/maintenance-requests/cis4l3riqd29nn3c5k0wkh64e",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner khadija.owner@hamarhomes.test: request 6afd598dcb73743928a02b0b",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd598dcb73743928a02b0b",
+      "right": "/api/v1/property-owner/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner khadija.owner@hamarhomes.test: request that does not exist",
+      "left": "/api/v1/property-owner/maintenance-requests/000000000000000000000000",
+      "right": "/api/v1/property-owner/maintenance-requests/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests",
+      "name": "owner mohamed.owner@hamarhomes.test: maintenance requests",
+      "left": "/api/v1/property-owner/maintenance-requests",
+      "right": "/api/v1/property-owner/maintenance-requests",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner mohamed.owner@hamarhomes.test: request 6afd5968cb73743928a0270e",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd5968cb73743928a0270e",
+      "right": "/api/v1/property-owner/maintenance-requests/cazxt3isbbfkopftd3d1xfwac",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner mohamed.owner@hamarhomes.test: request 6afd598dcb73743928a02b09",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd598dcb73743928a02b09",
+      "right": "/api/v1/property-owner/maintenance-requests/cpbxyodp1hmtgzupjcyjmpmp8",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner mohamed.owner@hamarhomes.test: request 6afd598dcb73743928a02b0a",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd598dcb73743928a02b0a",
+      "right": "/api/v1/property-owner/maintenance-requests/cis4l3riqd29nn3c5k0wkh64e",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner mohamed.owner@hamarhomes.test: request 6afd598dcb73743928a02b0b",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd598dcb73743928a02b0b",
+      "right": "/api/v1/property-owner/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner mohamed.owner@hamarhomes.test: request that does not exist",
+      "left": "/api/v1/property-owner/maintenance-requests/000000000000000000000000",
+      "right": "/api/v1/property-owner/maintenance-requests/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests",
+      "name": "owner nimco.owner@hamarhomes.test: maintenance requests",
+      "left": "/api/v1/property-owner/maintenance-requests",
+      "right": "/api/v1/property-owner/maintenance-requests",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner nimco.owner@hamarhomes.test: request 6afd5968cb73743928a0270e",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd5968cb73743928a0270e",
+      "right": "/api/v1/property-owner/maintenance-requests/cazxt3isbbfkopftd3d1xfwac",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner nimco.owner@hamarhomes.test: request 6afd598dcb73743928a02b09",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd598dcb73743928a02b09",
+      "right": "/api/v1/property-owner/maintenance-requests/cpbxyodp1hmtgzupjcyjmpmp8",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner nimco.owner@hamarhomes.test: request 6afd598dcb73743928a02b0a",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd598dcb73743928a02b0a",
+      "right": "/api/v1/property-owner/maintenance-requests/cis4l3riqd29nn3c5k0wkh64e",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner nimco.owner@hamarhomes.test: request 6afd598dcb73743928a02b0b",
+      "left": "/api/v1/property-owner/maintenance-requests/6afd598dcb73743928a02b0b",
+      "right": "/api/v1/property-owner/maintenance-requests/c9tl6qgbm4rti35g4qaxbf59x",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/maintenance-requests/:maintenanceId",
+      "name": "owner nimco.owner@hamarhomes.test: request that does not exist",
+      "left": "/api/v1/property-owner/maintenance-requests/000000000000000000000000",
+      "right": "/api/v1/property-owner/maintenance-requests/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    }
+  ]
+}

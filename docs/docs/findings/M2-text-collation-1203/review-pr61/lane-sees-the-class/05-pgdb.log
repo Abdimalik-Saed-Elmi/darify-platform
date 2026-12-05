@@ -1,0 +1,3 @@
+DROP DATABASE
+NOTICE:  database "t64_ctypelane_pg" does not exist, skipping
+CREATE DATABASE
