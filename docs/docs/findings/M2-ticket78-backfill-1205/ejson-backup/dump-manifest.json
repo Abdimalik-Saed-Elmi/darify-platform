@@ -1,0 +1,17 @@
+{
+ "verdict": "BACKUP TAKEN",
+ "db": "t78_bson_src",
+ "takenAt": "2026-12-05T17:31:32.221Z",
+ "collections": {
+  "Empty": {
+   "file": "Empty.ejson",
+   "documents": 0,
+   "indexes": []
+  },
+  "Shapes": {
+   "file": "Shapes.ejson",
+   "documents": 3,
+   "indexes": []
+  }
+ }
+}

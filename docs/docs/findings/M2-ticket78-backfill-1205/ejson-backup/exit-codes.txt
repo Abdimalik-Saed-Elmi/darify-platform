@@ -1,0 +1,8 @@
+00 plant every awkward BSON shape        exit 0 (expected 0)
+01 sha256 the source                     exit 0 (expected 0)
+02 dump                                  exit 0 (expected 0)
+03 restore into an EMPTY database        exit 0 (expected 0)
+04 restore REFUSES a non-empty one       exit 2 (expected 2)
+05 restore REFUSES the shared fixture    exit 2 (expected 2)
+06 sha256 the restored copy              exit 0 (expected 0)
+07 source and restored sha256 equal      exit 0 (expected 0)

@@ -31,6 +31,9 @@ try {
     for (const d of docs) h.update(EJSON.stringify(d, { relaxed: false }));
     out[name] = { documents: docs.length, sha256: h.digest("hex") };
   }
+  /* A checksum set over NO collection compares equal to any other empty set, so every judge above
+   * it would pass vacuously. Measured, in this ticket's own tooling: see ejson-backup-database.mjs. */
+  if (!names.length) { console.error(`CHECKSUMS CANNOT ANSWER: ${dbName} names no collection.`); process.exit(2); }
   const report = { verdict: "CHECKSUMS TAKEN", db: dbName, collections: names.length, collection: out };
   const text = JSON.stringify(report, null, 1);
   if (outJson) writeFileSync(outJson, text); else console.log(text);
