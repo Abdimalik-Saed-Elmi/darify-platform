@@ -118,8 +118,20 @@ W("COMMIT;");
 W();
 const sql = lines.join("\n");
 
-const sha = crypto.createHash("sha256").update(sql, "utf8").digest("hex");
-const existing = fs.existsSync(OUT) ? fs.readFileSync(OUT, "utf8") : null;
+/*
+ * LINE ENDINGS ARE NOT CONTENT. This repository is worked on Windows and git checks the file out
+ * with CRLF, so a byte-for-byte comparison against what the generator writes (LF) FAILS on a
+ * fresh checkout even when the committed blob is identical - measured: after a rebase this file's
+ * blob matched HEAD exactly and `--check` still said FAIL, on 1459 CRLFs and nothing else. Both
+ * sides are therefore normalised before they are compared, and the sha256 reported is the sha of
+ * the NORMALISED text, so it is the same number on either platform.
+ */
+const CR = String.fromCharCode(13);
+const LF = String.fromCharCode(10);
+const lf = (t) => t.split(CR + LF).join(LF);
+
+const sha = crypto.createHash("sha256").update(lf(sql), "utf8").digest("hex");
+const existing = fs.existsSync(OUT) ? lf(fs.readFileSync(OUT, "utf8")) : null;
 const summary = {
   verdict: "PASS",
   ticket: "64",
@@ -137,7 +149,7 @@ if (check) {
   } else if (existing !== sql) {
     summary.verdict = "FAIL";
     summary.reason = "the committed file differs from what the generator produces";
-    summary.committedSha256 = crypto.createHash("sha256").update(existing, "utf8").digest("hex");
+    summary.committedSha256 = crypto.createHash("sha256").update(existing, "utf8").digest("hex"); // already normalised
   }
   console.log(JSON.stringify(summary, null, 2));
   if (summary.verdict !== "PASS") {
