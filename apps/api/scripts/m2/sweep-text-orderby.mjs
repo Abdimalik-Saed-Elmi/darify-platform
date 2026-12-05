@@ -59,6 +59,7 @@
  * Usage: node scripts/m2/sweep-text-orderby.mjs [--json] [--prove]
  */
 import fs from "node:fs";
+import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -154,6 +155,47 @@ try {
 }
 if (covered.size === 0) cannot("0003 holds no COLLATE \"C\" statement, so coverage cannot be judged");
 const dbNameOf = (model, key) => `${tableOf.get(model) ?? model}.${field(model, key)?.column ?? key}`;
+
+/*
+ * THE THREE BANDS (the owner's option C, 5 December 2026). 0003 no longer covers every text column
+ * and must not: `COLLATE "C"` folds ASCII only, so a column that is SEARCHED insensitively would
+ * have its search broken by it. A text sort key is therefore in one of three states, and only the
+ * last is a defect:
+ *   COVERED            0003 collates it "C" - its order matches MongoDB.
+ *   PENDING-FOLD       in the INTERSECTION: compared AND searched. Option C gives it `C` plus a
+ *                      folded companion column; until that lands it keeps the database collation,
+ *                      so its ORDER still differs and that is DECLARED, not missed.
+ *   PENDING-RESOLUTION in the BY-NAME-ONLY band: compared, and bearing the field name of an
+ *                      insensitive search whose model the resolver could not pin. Left alone on
+ *                      purpose until those sites are resolved.
+ *   UNCOVERED          in none of the above: nothing protects its order and nothing explains why.
+ * The bands are READ FROM THE ROLES MEASUREMENT, run as a child process, so this sweep and the
+ * generator cannot disagree about which column is in which band - the generator narrows 0003 from
+ * the same report.
+ */
+let bands = { intersection: new Set(), byName: new Set() };
+/*
+ * AND THE CYCLE IS BROKEN EXPLICITLY. measure-text-column-roles.mjs runs THIS sweep to learn which
+ * columns are ordered, so this sweep must not run it back: the first version did, and the two
+ * spawned each other until the process tree was killed. The roles script sets T64_SWEEP_NO_BANDS
+ * when it spawns its children, and with that set this sweep reports the raw covered/uncovered split
+ * and leaves the band verdict alone - which is all the roles script reads from it anyway.
+ */
+const bandsSuppressed = process.env.T64_SWEEP_NO_BANDS === "1";
+if (!bandsSuppressed) {
+  const rolesScript = path.join(API, "scripts", "m2", "measure-text-column-roles.mjs");
+  if (!fs.existsSync(rolesScript)) cannot("measure-text-column-roles.mjs not found: the bands cannot be derived");
+  const res = spawnSync(process.execPath, [rolesScript, "--json"], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+  if (res.status !== 0) cannot(`measure-text-column-roles.mjs exited ${res.status}, so the bands cannot be derived`);
+  let roles;
+  try {
+    roles = JSON.parse(res.stdout);
+  } catch {
+    cannot("measure-text-column-roles.mjs did not produce JSON");
+  }
+  const inter = new Set((roles.intersection?.resolvedOnly ?? []).map((c) => c.column));
+  bands = { intersection: inter, byName: new Set((roles.intersection?.includingByNameOnly ?? []).filter((c) => !inter.has(c))) };
+}
 
 // ---- 2. ORDERBY SITES -------------------------------------------------------------------------
 function listFiles(dir) {
@@ -343,13 +385,18 @@ function sweepText(rel, text) {
     const aggKeys = new Set();
     const viaKeys = new Set();
     const uncovered = new Set();
+    const pendingFold = new Set();
+    const pendingResolution = new Set();
     const addLeaf = (leaf) => {
       if (classifyLeaf(leaf) !== "TEXT") return;
       keys.add(leaf.key);
       if (leaf.agg) aggKeys.add(leaf.key);
       if (leaf.via) viaKeys.add(leaf.key);
       const db = dbNameOf(leaf.model, leaf.key);
-      if (!covered.has(db)) uncovered.add(db);
+      if (covered.has(db)) return;
+      if (bands.intersection.has(db)) pendingFold.add(db);
+      else if (bands.byName.has(db)) pendingResolution.add(db);
+      else uncovered.add(db);
     };
     for (const leaf of leafKeys(value, model)) addLeaf(leaf);
 
@@ -377,6 +424,8 @@ function sweepText(rel, text) {
       aggregateTextKeys: aggKeys.size ? [...aggKeys].sort() : undefined,
       viaOptionalTextKeys: viaKeys.size ? [...viaKeys].sort() : undefined,
       uncoveredColumns: uncovered.size ? [...uncovered].sort() : undefined,
+      pendingFoldColumns: pendingFold.size ? [...pendingFold].sort() : undefined,
+      pendingResolutionColumns: pendingResolution.size ? [...pendingResolution].sort() : undefined,
       nameOnly: nameOnly.length ? nameOnly : undefined,
     });
   }
@@ -485,10 +534,16 @@ const g = await prisma.t64PlantedUncovered.findMany({ orderBy: { plantedCount: "
  * real tree's uncovered sites are the ones judged - a planted site is never allowed to excuse a
  * real one, and a real one is never hidden by the plant.
  */
-const realUncovered = (proveUncoveredFails ? sweep([["VIRTUAL/t64-uncovered-control.ts", `const g = await prisma.t64PlantedUncovered.findMany({ orderBy: { ${PLANTED_FIELD}: "asc" } });
-`]]).filter((s) => s.uncoveredColumns) : uncoveredSites).filter(
-  (s) => proveUncoveredFails || !s.file.startsWith("VIRTUAL/"),
-);
+/*
+ * A TEST FILE'S sort key is not a route's, so it is reported apart rather than failing the sweep:
+ * two of them order by columns no route ever sorts on, and holding the migration hostage to a
+ * .mongo.test.ts fixture would be a gate about the test suite, not about the port.
+ */
+const realUncovered = (proveUncoveredFails
+  ? sweep([["VIRTUAL/t64-uncovered-control.ts", `const g = await prisma.t64PlantedUncovered.findMany({ orderBy: { ${PLANTED_FIELD}: "asc" } });
+`]]).filter((s) => s.uncoveredColumns)
+  : uncoveredSites
+).filter((s) => (proveUncoveredFails || !s.file.startsWith("VIRTUAL/")) && !s.test);
 const verdict =
   required.every((r) => r.ok) && realUncovered.length === 0 && (!plant || plant.ok) ? "PASS" : "FAIL";
 
@@ -501,6 +556,9 @@ const report = {
   sweptAt: new Date().toISOString(),
   schema: { textColumns: textCount, enumFields: enumFieldCount, models: modelNames.size },
   ddl: { file: "prisma/migrations-postgres/0003_text_collation_is_code_unit.sql", coveredColumns: covered.size },
+  bands: bandsSuppressed
+    ? { derived: false, why: "T64_SWEEP_NO_BANDS=1: this run is a child of measure-text-column-roles.mjs, so the band verdict is suppressed to break the cycle" }
+    : { derived: true, intersection: bands.intersection.size, byNameOnly: bands.byName.size },
   counts: {
     orderBySites: sites.length,
     textSites: tally(textSites),

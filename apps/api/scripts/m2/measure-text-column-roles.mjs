@@ -75,7 +75,14 @@ function sweep(script) {
   let out = "";
   let code = 0;
   try {
-    out = execFileSync(process.execPath, [file, "--json"], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
+    // T64_SWEEP_NO_BANDS: the orderBy sweep derives its band verdict by running THIS script, so a
+    // child of this script must not do that. Without it the two spawn each other without end.
+    out = execFileSync(process.execPath, [file, "--json"], {
+      encoding: "utf8",
+      maxBuffer: 256 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "pipe"],
+      env: { ...process.env, T64_SWEEP_NO_BANDS: "1" },
+    });
   } catch (e) {
     out = e.stdout ? String(e.stdout) : "";
     code = typeof e.status === "number" ? e.status : 1;
