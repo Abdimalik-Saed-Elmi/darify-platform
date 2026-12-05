@@ -1,0 +1,13 @@
+{
+  "verdict": "PASS",
+  "ticket": "64",
+  "question": "does the sukaan_case_fold that the COMMITTED 0004 installs compute the same string as src/lib/case-fold.ts, over the measurement's own pair set?",
+  "measuredAt": "2026-12-05T17:43:22.885Z",
+  "database": "postgresql://sukaan:***@127.0.0.1:5432/t64c_mech",
+  "functionIsImmutable": true,
+  "functionDefinition": "CREATE OR REPLACE FUNCTION public.sukaan_case_fold(t text) RETURNS text LANGUAGE sql IMMUTABLE PARALLEL SAFE STRICT AS $function$ SELECT replace(replace(replace(replace(lower(upper(replace(replace(replace(replace($1, U&'\\0130', U&'\\E000'), U&'\\0131', U&'\\E001'), U&'\\00DF', U&'\\E002'), U&'\\1E9E', U&'\\E003') COLLATE \"und-x-icu\") COLLATE \"und-x-icu\"), U&'\\E000', U&'\\0130'), U&'\\E001', U&'\\0131'), U&'\\E002', U&'\\00DF'), U&'\\E003', U&'\\00DF') $function$",
+  "pairs": 397,
+  "stringsFolded": 794,
+  "differing": 0,
+  "divergences": []
+}

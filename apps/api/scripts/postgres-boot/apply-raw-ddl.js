@@ -1,9 +1,9 @@
 /*
  * M1a step 2 — APPLY THE RAW-DDL MIGRATIONS, STATEMENT BY STATEMENT.
  *
- * TICKET 64 added a SECOND file to this step (it was 0002 alone):
+ * TICKET 64 added two more files to this step (it was 0002 alone):
  *   0002_raw_ddl_prisma_cannot_express.sql   the constraints Prisma's schema language cannot state
- *   0003_text_collation_is_code_unit.sql     COLLATE "C" on every text column, so PostgreSQL
+ *   0003_text_collation_is_code_unit.sql     COLLATE "C" on the COMPARED text columns, so PostgreSQL
  *                                            compares text the way MongoDB does (code point /
  *                                            UTF-8 byte order). Prisma 6.12 cannot put a collation
  *                                            on an orderBy at all - four shapes, all rejected by
@@ -11,9 +11,18 @@
  *                                            docs/docs/findings/M2-text-collation-1203 - so the
  *                                            column definition is the only seam that can reach it,
  *                                            and a column definition is this step's remit.
- * Both files are applied here, in order, by every caller that already runs this step: one edit and
- * every lane's `ddl` step carries the collation. Statements are reported with the file they came
- * from, and ONE failure anywhere is the step's failure.
+ *   0004_text_search_folded_companions.sql   the fold function and a GENERATED folded companion
+ *                                            column for the 16 columns that are compared AND
+ *                                            searched insensitively, whose search `C` alone would
+ *                                            break. THE ORDER IS NOT A CONVENTION: PostgreSQL will
+ *                                            not re-collate a column a generated column depends on
+ *                                            (`cannot alter type of a column used by a generated
+ *                                            column`), so 0003 must land before 0004 - and the
+ *                                            read-back below proves it did, by requiring every
+ *                                            companion's SOURCE column to collate "C".
+ * All three files are applied here, in order, by every caller that already runs this step: one edit
+ * and every lane's `ddl` step carries the collation AND the companions. Statements are reported with
+ * the file they came from, and ONE failure anywhere is the step's failure.
  *
  * Why this exists rather than `prisma db execute --file`. 0002 is wrapped in BEGIN/COMMIT, so one
  * failing statement rolls back all 54 and the only thing anybody learns is the first error message.
@@ -39,6 +48,7 @@ const MIGRATIONS_DIR = path.join(API_ROOT, "prisma", "migrations-postgres");
 const DDL_FILES = [
   path.join(MIGRATIONS_DIR, "0002_raw_ddl_prisma_cannot_express.sql"),
   path.join(MIGRATIONS_DIR, "0003_text_collation_is_code_unit.sql"),
+  path.join(MIGRATIONS_DIR, "0004_text_search_folded_companions.sql"),
 ];
 const DDL = DDL_FILES[0]; // kept for the report field of the same name
 const EXCEPTIONS = path.join(__dirname, "raw-ddl-exceptions.json");
@@ -96,7 +106,7 @@ for (const file of DDL_FILES) {
     sha256: crypto.createHash("sha256").update(sql).digest("hex"),
     // The name: the leading clause up to the constraint, index or column name, which is what a person reads.
     name: (sql.match(
-      /^(?:ALTER TABLE\s+\S+\s+ADD CONSTRAINT\s+\S+|ALTER TABLE\s+\S+\s+ALTER COLUMN\s+\S+|DROP INDEX\s+\S+|CREATE UNIQUE INDEX\s+\S+|CREATE INDEX\s+\S+|\S+\s+\S+)/,
+      /^(?:ALTER TABLE\s+\S+\s+ADD CONSTRAINT\s+\S+|ALTER TABLE\s+\S+\s+ALTER COLUMN\s+\S+|ALTER TABLE\s+\S+\s+ADD COLUMN\s+\S+|DROP INDEX\s+\S+|CREATE UNIQUE INDEX\s+\S+|CREATE INDEX\s+\S+|CREATE OR REPLACE FUNCTION\s+\S+?\(|\S+\s+\S+)/,
     ) || [sql.slice(0, 60)])[0],
   }));
   // A file that splits into nothing would be applied as a silent no-op: refuse instead.
@@ -174,22 +184,89 @@ async function checkCollation(db) {
   };
 }
 
+
+/*
+ * TICKET 64, 0004 - THE COMPANIONS ARE READ BACK TOO, AND SO IS THE ORDER THAT MADE THEM POSSIBLE.
+ * An `ADD COLUMN ... GENERATED ALWAYS AS (sukaan_case_fold(src)) STORED` that applied is not the
+ * same claim as a column the database maintains: the statement could have been declared-skipped, the
+ * file could have been edited by hand into a plain column, or a future hand could drop the GENERATED
+ * clause and leave a column that silently never updates - and every search rewritten onto it would
+ * then read a stale fold with nothing failing. So each companion named by 0004 is looked up in
+ * pg_attribute and must be
+ *   - STORED-generated (`attgenerated = 's'`), which is the whole mechanism: zero write paths;
+ *   - text; and
+ *   - its SOURCE column must collate "C".
+ * The last one is how a run PROVES the ordering constraint held. PostgreSQL refuses to re-collate a
+ * column a generated column depends on, so a source column still on the database collation means
+ * 0003's ALTER did not land before 0004's ADD COLUMN, and no later run can repair it without
+ * dropping the companion. That is a FAILURE here rather than a surprise in Phase 3.
+ */
+async function checkGeneratedCompanions(db) {
+  const expected = [];
+  for (const file of DDL_FILES) {
+    const text = fs.readFileSync(file, "utf8");
+    for (const m of text.matchAll(/ALTER TABLE "([^"]+)" ADD COLUMN "([^"]+)" text COLLATE "C" GENERATED ALWAYS AS \(sukaan_case_fold\("([^"]+)"\)\) STORED/g)) {
+      expected.push({ table: m[1], column: m[2], source: m[3], from: path.basename(file) });
+    }
+  }
+  if (expected.length === 0) {
+    return { verdict: "FAIL", reason: "no GENERATED folded companion statement found in the raw DDL, so the search rewrite has no column to read and this step cannot claim it added one", expectedCompanions: 0, generatedAndText: 0, missingColumns: [], notGenerated: [], notText: [], sourceNotCollatedC: [] };
+  }
+  const live = await db.$queryRawUnsafe(
+    `select t.relname as table, a.attname as column, c.collname as collation, a.atttypid = 'text'::regtype as is_text, a.attgenerated as generated
+       from pg_attribute a
+       join pg_class t on t.oid = a.attrelid
+       join pg_namespace n on n.oid = t.relnamespace
+       left join pg_collation c on c.oid = a.attcollation
+      where n.nspname = current_schema() and t.relkind = 'r' and a.attnum > 0 and not a.attisdropped`,
+  );
+  const byKey = new Map(live.map((r) => [`${r.table}.${r.column}`, r]));
+  const missing = [];
+  const notGenerated = [];
+  const notText = [];
+  const sourceNotC = [];
+  for (const e of expected) {
+    const row = byKey.get(`${e.table}.${e.column}`);
+    if (!row) {
+      missing.push({ ...e, reason: "no such column in the live database" });
+      continue;
+    }
+    if (row.generated !== "s") notGenerated.push({ ...e, attgenerated: row.generated || "(none)", reason: "not a STORED generated column: nothing would maintain it" });
+    else if (row.is_text !== true) notText.push({ ...e, reason: "generated but not text" });
+    const src = byKey.get(`${e.table}.${e.source}`);
+    if (!src) sourceNotC.push({ ...e, reason: "the SOURCE column does not exist" });
+    else if (src.collation !== "C") sourceNotC.push({ ...e, collation: src.collation, reason: 'the SOURCE column does not collate "C", so 0003 did not land before 0004 and the order PostgreSQL enforces was not kept' });
+  }
+  const bad = missing.length + notGenerated.length + notText.length + sourceNotC.length;
+  return {
+    verdict: bad === 0 ? "PASS" : "FAIL",
+    expectedCompanions: expected.length,
+    generatedAndText: expected.length - missing.length - notGenerated.length - notText.length,
+    missingColumns: missing,
+    notGenerated,
+    notText,
+    sourceNotCollatedC: sourceNotC,
+  };
+}
+
 async function main() {
   const { PrismaClient } = require(CLIENT_DIR);
   const db = new PrismaClient({ datasources: { db: { url } } });
 
   if (argv.includes("--collation-only")) {
     const collation = await checkCollation(db);
-    const report = { verdict: collation.verdict, mode: "collation-only", collation };
+    const companions = await checkGeneratedCompanions(db);
+    const verdict = collation.verdict === "PASS" && companions.verdict === "PASS" ? "PASS" : "FAIL";
+    const report = { verdict, mode: "collation-only", collation, generatedCompanions: companions };
     console.log(JSON.stringify(report, null, 2));
     if (reportPath) fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + "\n");
     await db.$disconnect();
     console.error(
-      collation.verdict === "PASS"
-        ? `APPLY-RAW-DDL-COLLATION-PASS: ${collation.collatesCAndIsText} of ${collation.expectedTextColumns} text column(s) are text AND collate "C"`
-        : `APPLY-RAW-DDL-COLLATION-FAIL: ${collation.notCollatedC.length} not collated "C", ${collation.notText.length} collate C but are not text, ${collation.missingColumns.length} missing`,
+      verdict === "PASS"
+        ? `APPLY-RAW-DDL-COLLATION-PASS: ${collation.collatesCAndIsText} of ${collation.expectedTextColumns} text column(s) are text AND collate "C", and ${companions.generatedAndText} of ${companions.expectedCompanions} folded companion(s) are STORED-generated over a "C" source`
+        : `APPLY-RAW-DDL-COLLATION-FAIL: ${collation.notCollatedC.length} not collated "C", ${collation.notText.length} collate C but are not text, ${collation.missingColumns.length} missing; companions: ${companions.missingColumns.length} missing, ${companions.notGenerated.length} not generated, ${companions.sourceNotCollatedC.length} over a source that is not "C"`,
     );
-    process.exit(collation.verdict === "PASS" ? 0 : 1);
+    process.exit(verdict === "PASS" ? 0 : 1);
   }
 
   const applied = [];
@@ -228,11 +305,13 @@ async function main() {
 
   // Ticket 64: a dry run applied nothing, so there is nothing of its own to verify.
   const collation = dryRun ? { verdict: "SKIPPED", reason: "--dry-run applied nothing" } : await checkCollation(db);
+  const companions = dryRun ? { verdict: "SKIPPED", reason: "--dry-run applied nothing" } : await checkGeneratedCompanions(db);
 
-  const ok = failed.length === 0 && stale.length === 0 && collation.verdict !== "FAIL";
+  const ok = failed.length === 0 && stale.length === 0 && collation.verdict !== "FAIL" && companions.verdict !== "FAIL";
   const report = {
     verdict: ok ? "PASS" : "FAIL",
     collation,
+    generatedCompanions: companions,
     ddl: DDL,
     ddlSha256: crypto.createHash("sha256").update(fs.readFileSync(DDL)).digest("hex"),
     ddlFiles: files,

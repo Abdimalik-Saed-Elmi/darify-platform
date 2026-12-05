@@ -129,7 +129,37 @@ describe("ticket 55: the ADR-018 shim strips exactly the columns the translation
     const added = addedByText();
     expect(added.filter(([, f]) => f === "legacyId").length).toBe(146); // legacyId on every shared model
     expect(added.filter(([, f]) => f === "companyId").length).toBe(9); // companyId ADDED by ADR-054
-    expect(added.length).toBe(155); // nothing else is translation-added today
+    /*
+     * TICKET 64 (option C), CONDITION (a) OF THE COORDINATOR'S APPROVAL, PROVEN HERE AND NOT
+     * DESCRIBED: the 16 PostgreSQL-GENERATED folded companion columns of
+     * prisma/migrations-postgres/0004_text_search_folded_companions.sql are hidden by this shim,
+     * like every other translation-added column. They are a translation artifact by definition - no
+     * MongoDB document has a folded field - so a response carrying one is a response MongoDB cannot
+     * produce, and every M2 lane would have to declare it as a difference. Nobody listed them: the
+     * shim is a DMMF diff, so they were hidden the moment the PostgreSQL client was regenerated,
+     * which is the only reason this count moved from 155 to 171.
+     */
+    const folded = added.filter(([, f]) => f.endsWith("Folded"));
+    expect(folded.length).toBe(16);
+    expect(folded.map(([m, f]) => `${m}.${f}`).sort()).toEqual([
+      "auditLog.userNameFolded",
+      "building.nameFolded",
+      "facility.nameFolded",
+      "inventoryCategory.nameFolded",
+      "inventoryItem.nameFolded",
+      "invoice.invoiceNumberFolded",
+      "ownerInvoice.invoiceNumberFolded",
+      "paymentMethod.nameFolded",
+      "saleProduct.nameFolded",
+      "saleProductCategory.nameFolded",
+      "supplier.nameFolded",
+      "unit.unitNumberFolded",
+      "unitType.nameFolded",
+      "user.nameFolded",
+      "utilityCompany.nameFolded",
+      "utilityCustomer.houseNoFolded",
+    ]);
+    expect(added.length).toBe(171); // 146 legacyId + 9 ADR-054 companyId + 16 ticket-64 folded companions
     const leaking = added.filter(([model, field]) => constructedOmit[model]?.[field] !== true).map(([m, f]) => `${m}.${f}`);
     expect(leaking, "translation-added columns a whole-row PostgreSQL read would put in a frozen body").toEqual([]);
   });
