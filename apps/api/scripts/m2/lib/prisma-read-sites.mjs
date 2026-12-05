@@ -258,7 +258,13 @@ export function buildResolver(schemaText) {
   const INPUT_SUFFIX = /^(.*?)(WhereInput|WhereUniqueInput|OrderByWith\w*Input|OrderByInput|ScalarWhereInput|CreateInput|CreateManyInput|UncheckedCreateInput|UpdateInput|UncheckedUpdateInput|UpdateManyMutationInput|FindManyArgs|FindFirstArgs|FindUniqueArgs|AggregateArgs|GroupByArgs|Select|Include|Args)$/;
   function annotatedVars(text) {
     const vars = new Map(); // variable name -> delegate name
-    for (const m of text.matchAll(/(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*:\s*Prisma\.([A-Za-z_$][\w$]*)/g)) {
+    /*
+     * An ARRAY of inputs counts too: `const and: Prisma.OwnerInvoiceWhereInput[] = [...]` is how
+     * four controllers accumulate an AND list, and the first version of this regex rejected it on
+     * the `[]`, which left 18 insensitive sites with no model and 13 ORDERED columns stuck in the
+     * by-name-only band. (PR #61's review round, the owner's option C.)
+     */
+    for (const m of text.matchAll(/(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*:\s*Prisma\.([A-Za-z_$][\w$]*)(\s*\[\s*\])?/g)) {
       const s = INPUT_SUFFIX.exec(m[2]);
       if (!s) continue;
       const delegate = lowerFirst(s[1]);
@@ -266,6 +272,26 @@ export function buildResolver(schemaText) {
       vars.set(m[1], delegate);
     }
     return vars;
+  }
+
+  /*
+   * A FUNCTION'S RETURN TYPE roots its whole body. `function listWhere(...):
+   * Prisma.OwnerInvoiceWhereInput { ... }` is a filter builder whose model is stated once, in the
+   * signature, and whose sites sit inside no delegate call at all - the same weakness as the
+   * annotated-variable route, one level out.
+   */
+  function returnTypedFunctions(text) {
+    const out = [];
+    for (const m of text.matchAll(/\)\s*:\s*Prisma\.([A-Za-z_$][\w$]*)(?:\s*\[\s*\])?\s*\{/g)) {
+      const s = INPUT_SUFFIX.exec(m[1]);
+      if (!s) continue;
+      const delegate = lowerFirst(s[1]);
+      if (!fieldsOf.has(delegate)) continue;
+      const brace = m.index + m[0].length - 1;
+      const { value, end } = readValue(text, brace);
+      out.push({ model: delegate, start: brace, end, args: value, from: `return type Prisma.${s[1]}${s[2]}` });
+    }
+    return out;
   }
 
   /**
@@ -295,10 +321,38 @@ export function buildResolver(schemaText) {
     return bound;
   }
 
+  /*
+   * A NAME IS BOUND BY POSITION, NOT PER FILE. `OwnerInvoiceController.ts` declares TWO variables
+   * called `and`, one `Prisma.OwnerInvoiceWhereInput[]` at :104 and one
+   * `Prisma.OwnerInvoicePaymentWhereInput[]` at :358. A name->model map keyed by name alone keeps
+   * whichever was parsed last, and that mis-attributed `invoiceNumber` at :120 to
+   * OwnerInvoicePayment - a WRONG table for a measurement that decides DDL. So each annotated
+   * declaration is recorded with its offset, and a use resolves against the NEAREST PRECEDING
+   * declaration of that name. Not real scope analysis, but it cannot cross a redeclaration.
+   */
+  function declarationsOf(text, name) {
+    const out = [];
+    const re = new RegExp(String.raw`(?:const|let|var)\s+${name}\s*:\s*Prisma\.([A-Za-z_$][\w$]*)(?:\s*\[\s*\])?`, "g");
+    for (const m of text.matchAll(re)) {
+      const s = INPUT_SUFFIX.exec(m[1]);
+      if (!s) continue;
+      const delegate = lowerFirst(s[1]);
+      if (!fieldsOf.has(delegate)) continue;
+      out.push({ at: m.index, model: delegate });
+    }
+    return out;
+  }
+  const modelForUse = (decls, fallback, at) => {
+    const before = decls.filter((d) => d.at < at);
+    return before.length ? before[before.length - 1].model : fallback;
+  };
+
   function roots(text) {
     const out = delegateCalls(text).map((c) => ({ model: c.model, start: c.start, end: c.end, args: c.args, from: "delegate-call" }));
     const vars = new Map([...boundVars(text), ...annotatedVars(text)]);
-    for (const [name, delegate] of vars) {
+    for (const [name, fallbackDelegate] of vars) {
+      const decls = declarationsOf(text, name);
+      const delegate = fallbackDelegate;
       // the declaration's own initialiser
       // The annotation is optional here: a variable may be bound by being HANDED to a call
       // (`const where: any = {...}` … `findMany({ where })`), which names no Prisma type at all.
@@ -307,14 +361,29 @@ export function buildResolver(schemaText) {
         const at = m.index + m[0].length;
         if (text[at] !== "{" && text[at] !== "[") continue;
         const { value, end } = readValue(text, at);
-        out.push({ model: delegate, start: at, end, args: value, from: `declaration of ${name}: Prisma.${delegate}` });
+        const dm = modelForUse(decls, delegate, m.index + 1);
+        out.push({ model: dm, start: at, end, args: value, from: `declaration of ${name}: Prisma.${dm}` });
+      }
+      /*
+       * `name.push({ ... })` into an annotated ARRAY of inputs - how five controllers accumulate an
+       * AND list - roots at the array's own model. Without this the sites inside the pushed object
+       * sit in no root at all, which is what left OwnerInvoiceController's payment search and
+       * PaymentController's three keys unresolved.
+       */
+      const push = new RegExp(String.raw`\b${name}\s*\.\s*(?:push|unshift)\s*\(\s*`, "g");
+      for (const m of text.matchAll(push)) {
+        const at = m.index + m[0].length;
+        if (text[at] !== "{" && text[at] !== "[") continue;
+        const { value, end } = readValue(text, at);
+        const pm = modelForUse(decls, delegate, m.index);
+        out.push({ model: pm, start: at, end, args: value, from: `push into ${name} (Prisma.${pm})` });
       }
       // every `name.a.b = value` assignment; the dotted path is walked through relations
       const asg = new RegExp(`\\b${name}((?:\\.[A-Za-z_$][\\w$]*)+)\\s*=\\s*`, "g");
       for (const m of text.matchAll(asg)) {
         const at = m.index + m[0].length;
         if (text[at] !== "{" && text[at] !== "[") continue;
-        let model = delegate;
+        let model = modelForUse(decls, delegate, m.index);
         for (const seg of m[1].split(".").filter(Boolean)) {
           const f = model ? field(model, seg) : undefined;
           if (f && f.relation) model = lowerFirst(f.type);
@@ -324,6 +393,7 @@ export function buildResolver(schemaText) {
         out.push({ model, start: at, end, args: value, from: `assignment ${name}${m[1]}` });
       }
     }
+    out.push(...returnTypedFunctions(text));
     return out;
   }
 

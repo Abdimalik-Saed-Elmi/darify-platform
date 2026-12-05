@@ -56,6 +56,7 @@
  */
 import crypto from "node:crypto";
 import fs from "node:fs";
+import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
@@ -85,7 +86,7 @@ try {
  * are their own PostgreSQL type and ticket 57 owns their order), lists are not text columns, and
  * a relation is not a column at all.
  */
-const columns = [];
+let columns = [];
 /*
  * A NATIVE TYPE ON A STRING SCALAR IS A REFUSAL, NOT A CASE TO HANDLE (PR #61's review, item 6).
  * Every statement below says `TYPE text`, so a `String @db.Uuid`, `@db.VarChar(n)` or `@db.Citext`
@@ -118,6 +119,44 @@ if (nativeTyped.length) {
   process.exit(2);
 }
 columns.sort((a, b) => (a.table === b.table ? a.column.localeCompare(b.column) : a.table.localeCompare(b.table)));
+
+/*
+ * THE COLUMN SET IS NARROWED BY THE MEASUREMENT, AND THE MEASUREMENT IS RUN HERE so the DDL and it
+ * cannot drift (the owner's option C, 5 December 2026). measure-text-column-roles.mjs gives every
+ * text column its roles; only `comparisonOnly` - compared (ordered, cursored or ranged) and with NO
+ * evidence of an insensitive search, not even by field name - gets `COLLATE "C"`. The other two
+ * bands are EXCLUDED and named in the file, because an exclusion nobody can see is not a decision:
+ *   - the INTERSECTION: compared AND searched insensitively. `C` would fix their order and break
+ *     their search, so they take the folded-companion path instead.
+ *   - the BY-NAME-ONLY band: compared, and bearing the field NAME of an insensitive search whose
+ *     model the resolver could not pin. Left at the database default on purpose - a column wrongly
+ *     given `C` breaks accented search, one wrongly left alone merely keeps an order difference -
+ *     until those sites are resolved.
+ * The run is a child process rather than an import because the roles script has its own verdict and
+ * exit code, and a generator must not silently proceed on a measurement that could not answer.
+ */
+const ROLES = path.join(API_ROOT, "scripts", "m2", "measure-text-column-roles.mjs");
+let roles;
+{
+  if (!fs.existsSync(ROLES)) cannot(`measure-text-column-roles.mjs not found: the column set cannot be derived`);
+  const res = spawnSync(process.execPath, [ROLES, "--json"], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+  if (res.status !== 0) cannot(`measure-text-column-roles.mjs exited ${res.status}, so the column set cannot be derived`);
+  try {
+    roles = JSON.parse(res.stdout);
+  } catch {
+    cannot("measure-text-column-roles.mjs did not produce JSON");
+  }
+  if (roles.verdict !== "PASS") cannot(`the roles measurement says ${roles.verdict}`);
+}
+const keep = new Set(roles.comparisonOnly ?? []);
+if (keep.size === 0) cannot("the roles measurement lists no comparison-only column, which cannot be right");
+const intersectionCols = new Set(roles.intersection.resolvedOnly.map((c) => c.column));
+const byNameBand = (roles.intersection.includingByNameOnly ?? []).filter((c) => !intersectionCols.has(c));
+const excluded = { intersection: [...intersectionCols].sort(), byNameOnlyBand: [...byNameBand].sort(), searchedOnly: (roles.insensitiveOnly ?? []).length, neitherRole: roles.neitherRoleCount };
+const all = columns;
+columns = columns.filter((c) => keep.has(`${c.table}.${c.column}`));
+const missing = [...keep].filter((k) => !columns.some((c) => `${c.table}.${c.column}` === k));
+if (missing.length) cannot(`the roles measurement names ${missing.length} comparison-only column(s) the schema does not have: ${missing.slice(0, 5).join(", ")}`);
 if (columns.length === 0) cannot("the data model holds no String scalar: the generator cannot be right");
 
 const lines = [];
@@ -143,9 +182,24 @@ W("-- docs/docs/findings/M2-text-collation-1203/measure-text-collation.json. Pri
 W("-- express a collation on an orderBy (four shapes, all rejected, in the same report), which is");
 W("-- why the seam is the column and not the query.");
 W("--");
-W(`-- ${columns.length} column(s) across ${new Set(columns.map((c) => c.table)).size} table(s): every non-list String scalar of`);
-W("-- prisma/schema.postgres.prisma. Enums are their own type (ticket 57 owns their order) and are");
-W("-- not touched.");
+W(`-- ${columns.length} column(s) across ${new Set(columns.map((c) => c.table)).size} table(s), NARROWED BY MEASUREMENT and not "every text column":`);
+W(`--   ${all.length} non-list String scalars exist in prisma/schema.postgres.prisma`);
+W(`--   ${roles.counts.comparisonUnion} of them are COMPARED (ordered, cursored or ranged) - scripts/m2/measure-text-column-roles.mjs`);
+W(`--   ${columns.length} of those are compared and show NO insensitive search: THESE, and only these`);
+W("--");
+W(`-- EXCLUDED ON PURPOSE, because COLLATE "C" folds ASCII only and would break their search:`);
+W(`--   ${excluded.intersection.length} INTERSECTION column(s) - compared AND searched insensitively. They need both`);
+W("--   properties, so they take the folded-companion path instead of this file:");
+for (const c of excluded.intersection) W(`--     ${c}`);
+W(`--   ${excluded.byNameOnlyBand.length} BY-NAME-ONLY column(s) - compared, and bearing the field name of an insensitive`);
+W("--   search whose model the resolver could not pin. Left at the database collation until those");
+W("--   sites are resolved: a column wrongly given \"C\" breaks accented search, one wrongly left");
+W("--   alone merely keeps an order difference.");
+for (const c of excluded.byNameOnlyBand) W(`--     ${c}`);
+W(`--   ${excluded.searchedOnly} searched-only and ${excluded.neitherRole} with neither role are not compared at all, so`);
+W("--   nothing here would fix anything for them.");
+W("--");
+W("-- Enums are their own PostgreSQL type (ticket 57 owns their order) and are not touched.");
 W("-- =====================================================================================");
 W();
 W("-- NOT ATOMIC AS APPLIED. This file is written with BEGIN/COMMIT so `psql -f` would run it as one");

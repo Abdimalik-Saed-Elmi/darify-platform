@@ -121,15 +121,23 @@ const declared = exceptionsFile.statements || {};
  * purpose (plant a column back to the database collation) and shown to say FAIL as well as PASS.
  */
 async function checkCollation(db) {
-  const { Prisma } = require(CLIENT_DIR);
+  /*
+   * WHAT IT EXPECTS IS WHAT 0003 ACTUALLY SAYS, not "every text column of the data model" (the
+   * owner's option C, 5 December 2026). 0003 is now narrowed by measurement to the compared-only
+   * columns - 48 of the schema's 1280 - because `COLLATE "C"` folds ASCII only and would break the
+   * search on any column that is searched insensitively. A check that still demanded all 1280
+   * would therefore FAIL on a correctly applied database, which is the worst kind of gate: red when
+   * the thing it guards is right. So the expectation is READ OUT OF THE FILE, which also means the
+   * file and the check cannot disagree about which columns were meant.
+   */
   const expected = [];
-  for (const model of Prisma.dmmf.datamodel.models) {
-    const table = model.dbName || model.name;
-    for (const f of model.fields) {
-      if (f.kind !== "scalar" || f.type !== "String" || f.isList) continue;
-      expected.push({ model: model.name, table, column: f.dbName || f.name });
+  for (const file of DDL_FILES) {
+    const text = fs.readFileSync(file, "utf8");
+    for (const m of text.matchAll(/ALTER TABLE "([^"]+)" ALTER COLUMN "([^"]+)" TYPE text COLLATE "C"/g)) {
+      expected.push({ model: null, table: m[1], column: m[2], from: path.basename(file) });
     }
   }
+  if (expected.length === 0) return { verdict: "FAIL", reason: 'no ALTER ... COLLATE "C" statement found in the raw DDL, so there is nothing to verify and the step cannot claim it applied one', expectedTextColumns: 0, collatesCAndIsText: 0, missingColumns: [], notCollatedC: [], notText: [] };
   /*
    * THE TYPE IS READ TOO, not only the collation (PR #61's review, item 6). 0003 writes
    * `TYPE text COLLATE "C"` for every column, so a column that is NOT text - a future

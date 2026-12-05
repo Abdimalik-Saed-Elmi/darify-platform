@@ -1,0 +1,16 @@
+## THE NARROWED READ-BACK, BOTH WAYS (48 columns, not 1280)
+
+1. clean after the split DDL:
+   exit 0  (48 of 48 are text AND collate C)
+
+2. planted: account_transaction.id put back to the database collation
+APPLY-RAW-DDL-COLLATION-FAIL: 1 not collated "C", 0 collate C but are not text, 0 missing
+   exit 1
+
+3. restored:
+   exit 0
+
+4. AND THE CONVERSE, which the 1280-column version could not say: a column OUTSIDE the narrowed
+   set must be left ALONE. supplier.name is in the intersection, so 0003 must not touch it:
+   supplier.name collates default
+   the database collates en_US.utf8

@@ -1,0 +1,1 @@
+MEASURE-CASE-FOLD-PASS: F js-simple-fold (E + the full-vs-simple exception table) agree with MongoDB on all 397 measured pairs
