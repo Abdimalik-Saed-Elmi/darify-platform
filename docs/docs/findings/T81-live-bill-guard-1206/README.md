@@ -32,3 +32,18 @@ LOUDLY at `createIndexes` with IndexKeySpecsConflict rather than silently keepin
 index. Rebuilding means `dropOneLiveBillPerUnitPeriodIndex` (`apps/api/src/areas/utility/bill-index.ts`;
 there is no down script under `apps/api/scripts/`, despite the test case's name) and then
 `apps/api/scripts/utility-bill-index-up.ts` — only after the owner has seen the count.
+
+## F19, fixed in the same PR (6 Dec 2026, after the coordinator un-scoped it)
+
+Same private mongod, recreated for this round. Each fix is proven both ways.
+
+| fix | file | exit | what it shows |
+|---|---|---|---|
+| 1 control | `f19-1-count-only-CONTROL-writes.{json,exit}` | **1** | `--count-only` on the code before: collection sha256 CHANGED (`isVoided set on 1 cancelled bill(s); cleared on 1`) |
+| 1 fixed | `f19-1-count-only-FIXED-read-only.{json,exit}` | **0** | same plant, same script, after the fix: sha256 byte-identical; it reports `withoutIsVoided: 2` |
+| 2+3 control | `f19-2-legacy-CONTROL.{json,exit}` | **1** | `measure-legacy-bills-count-and-backfill.ts` on the code before: legacy duplicate counted 0, legacy bills left with no key, a second live bill ACCEPTED after "CREATED" |
+| 2+3 fixed | `f19-2-legacy-FIXED.{json,exit}` | **0** | counted 1; no false duplicate from a legacy CANCELLED bill; every bill has `isVoided === (status === "CANCELLED")`; second live bill refused E11000. Informational: `isVoided: { $ne: true }` gives 1 FALSE duplicate group on the same plant, which is why the live count reads `status` |
+| 4 | `f19-4-down-round-trip.{json,exit}` | **0** | from start "none" and start "previous" the index set is identical after the round trip; the corrected up script meets the previous index with CONFLICT first; a planted wrong way back (`--to none` where `previous` was due) is reported DIFFERENT. Before this PR there was no down script at all |
+| 4 CLI | `f19-4-down-cli-without-to.exit` | **2** | `utility-bill-index-down.ts` without `--to` refuses |
+| suite | `f19-suite-GREEN.{json,exit}` | **0** (13/13) | the utility mongo suite, no timeout flag, with two new cases: legacy bills, and the down script |
+| gate | `f19-gate.{json,exit}` | **0** | the partial-filter gate stays green (the previous definition lives in `scripts/`, outside its walk of `src/`, on purpose) |

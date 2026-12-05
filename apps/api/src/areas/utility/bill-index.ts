@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@prisma/client";
+import type { Prisma, PrismaClient } from "@prisma/client";
 
 /**
  * ONE LIVE BILL PER UNIT AND BILLING PERIOD, as a partial unique index.
@@ -103,7 +103,10 @@ export async function dropOneLiveBillPerUnitPeriodIndex(db: RawDb): Promise<"DRO
   } catch (e) {
     const m = String((e as Error).message);
     // IndexNotFound (27) and NamespaceNotFound (26): there is nothing there, which is the answer.
-    if (/IndexNotFound|index not found|NamespaceNotFound|ns does not exist|2[67]/.test(m)) return "ABSENT";
+    // Matched by NAME only. A `2[67]` code alternative used to sit here between two literal BACKSPACE
+    // characters (0x08, where `\b` was meant), so it could never match; removed rather than "fixed",
+    // because a bare 26/27 would match unrelated text and the names already decide (F20, ticket 81).
+    if (/IndexNotFound|index not found|NamespaceNotFound|ns does not exist/.test(m)) return "ABSENT";
     throw e;
   }
 }
@@ -131,23 +134,40 @@ function plain(v: unknown): string {
   return String(v);
 }
 
-/**
- * THE COUNT THAT MUST COME FIRST, ON REAL DATA.
+type DuplicateGroup = { unitId: string; billingPeriodStart: string; billingPeriodEnd: string; count: number };
+
+/** The three key fields must be present and typed - outside that, a bill is not what the index constrains. */
+const KEYED = {
+  unitId: { $type: "objectId" },
+  billingPeriodStart: { $type: "date" },
+  billingPeriodEnd: { $type: "date" },
+} as const;
+
+/*
+ * ── TWO QUESTIONS, NOT ONE (ticket 81, F19) ──────────────────────────────────────────────────────
  *
- * `createIndexes` fails if duplicates already exist, and his words are that the first time we meet one
- * it will be somebody's live system. So this counts them and names them, and it is what the
- * first-real-data gate runs before anything tries to create the index.
+ * "Are there duplicate live bills?" and "would the index accept this collection?" have the same answer
+ * only once every bill carries an `isVoided` that agrees with its status. Before the backfill they do
+ * not: a bill written before `isVoided` existed has NO such key, and the index's `isVoided: false`
+ * (an equality - a partial filter accepts no `$ne`) does not match it. Asking the first question
+ * through the index's filter counted two legacy live bills for one unit and period as 0.
+ *
+ *   countLiveBillDuplicates - the PRODUCTION question, asked before anything is written. Liveness is
+ *     read from `status`, which is what `isVoided` mirrors ("it carries no new meaning"), so a bill
+ *     with no `isVoided` key is judged by its status. This is exactly the set the index will cover
+ *     once `backfillIsVoided` has run, because the backfill sets `isVoided := status === CANCELLED`.
+ *     (`isVoided: { $ne: true }` alone was measured and rejected: it counts a legacy CANCELLED bill
+ *     as live - a false duplicate the owner would be asked to rule on - and misses a SENT bill whose
+ *     flag drifted to true, which the backfill will make live.)
+ *
+ *   countIndexFilterDuplicates - "would `createIndexes` succeed?", asked through the index's OWN
+ *     filter so the two cannot drift. Meaningful only after the backfill.
  */
-export async function countLiveBillDuplicates(db: RawDb): Promise<
-  Array<{ unitId: string; billingPeriodStart: string; billingPeriodEnd: string; count: number }>
-> {
+async function duplicateGroups(db: RawDb, match: Prisma.InputJsonObject): Promise<DuplicateGroup[]> {
   const out = (await db.$runCommandRaw({
     aggregate: UTILITY_BILL_COLLECTION,
     pipeline: [
-      // The index's OWN filter, not a copy of it. A hand-copied `$match` repeated the absent-field
-      // `isDeleted: false` clause and so answered 0 whatever the collection held - the up script's
-      // refusal could never fire (ticket 81). Every operator in the filter means the same in `$match`.
-      { $match: { ...ONE_LIVE_BILL_PER_UNIT_PERIOD_INDEX.partialFilterExpression } },
+      { $match: match },
       { $group: { _id: { unitId: "$unitId", billingPeriodStart: "$billingPeriodStart", billingPeriodEnd: "$billingPeriodEnd" }, count: { $sum: 1 } } },
       { $match: { count: { $gt: 1 } } },
       { $sort: { count: -1 } },
@@ -161,4 +181,60 @@ export async function countLiveBillDuplicates(db: RawDb): Promise<
     billingPeriodEnd: plain(r._id.billingPeriodEnd),
     count: r.count,
   }));
+}
+
+/**
+ * THE COUNT THAT MUST COME FIRST, ON REAL DATA - and it is a PURE READ.
+ *
+ * `createIndexes` fails if duplicates already exist, and his words are that the first time we meet one
+ * it will be somebody's live system. So this counts them and names them, and it is what the
+ * first-real-data gate runs before anything tries to create the index. It sees legacy bills with no
+ * `isVoided` key (see "TWO QUESTIONS" above).
+ */
+export async function countLiveBillDuplicates(db: RawDb): Promise<DuplicateGroup[]> {
+  return duplicateGroups(db, { ...KEYED, status: { $ne: "CANCELLED" } });
+}
+
+/**
+ * Would the index accept this collection as it stands? The index's OWN filter, not a copy of it: a
+ * hand-copied `$match` once repeated the absent-field `isDeleted: false` clause and answered 0 whatever
+ * the collection held (ticket 81). Every operator in the filter means the same in `$match`.
+ */
+export async function countIndexFilterDuplicates(db: RawDb): Promise<DuplicateGroup[]> {
+  return duplicateGroups(db, { ...ONE_LIVE_BILL_PER_UNIT_PERIOD_INDEX.partialFilterExpression });
+}
+
+/** Read-only: how many bills carry no usable `isVoided` (absent, or an explicit null). */
+export async function countBillsWithoutIsVoided(db: RawDb): Promise<number> {
+  const out = (await db.$runCommandRaw({
+    count: UTILITY_BILL_COLLECTION,
+    query: { isVoided: { $nin: [true, false] } },
+  })) as { n?: number };
+  return Number(out.n ?? 0);
+}
+
+/**
+ * THE BACKFILL - the only writer here, and never on the count path.
+ *
+ * Makes `isVoided` agree with `status` on every bill: `CANCELLED` -> true, anything else -> false. The
+ * LEGACY arm is the one F19 found missing: the previous two Prisma `updateMany`s filtered on
+ * `isVoided: false` and `isVoided: true`, which are equalities, so a bill with no `isVoided` key (or an
+ * explicit null) was touched by neither and stayed outside the index for good. Raw, because
+ * `isVoided` is required in the schema and Prisma will not filter a required field on absence.
+ */
+export async function backfillIsVoided(db: RawDb): Promise<{ voided: number; unvoided: number; legacy: number }> {
+  const run = async (q: Prisma.InputJsonObject, value: boolean) => {
+    const out = (await db.$runCommandRaw({
+      update: UTILITY_BILL_COLLECTION,
+      updates: [{ q, u: { $set: { isVoided: value } }, multi: true }],
+    })) as { nModified?: number };
+    return Number(out.nModified ?? 0);
+  };
+  const ABSENT = { isVoided: { $nin: [true, false] } };
+  // Legacy first, so the counts below describe only bills that HAD a flag and had it wrong.
+  const legacy =
+    (await run({ ...ABSENT, status: "CANCELLED" }, true)) + (await run({ ...ABSENT, status: { $ne: "CANCELLED" } }, false));
+  const voided = await run({ status: "CANCELLED", isVoided: false }, true);
+  const unvoided = await run({ status: { $ne: "CANCELLED" }, isVoided: true }, false);
+  return { voided, unvoided, legacy };
 }

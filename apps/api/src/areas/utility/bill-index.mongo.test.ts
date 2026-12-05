@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { MongoClient } from "mongodb";
 import { PrismaClient } from "@prisma/client";
 import { utilityBillIndexUp } from "../../../scripts/utility-bill-index-up";
+import { PREVIOUS_ONE_LIVE_BILL_PER_UNIT_PERIOD_INDEX, utilityBillIndexDown } from "../../../scripts/utility-bill-index-down";
 import {
   countLiveBillDuplicates,
   dropOneLiveBillPerUnitPeriodIndex,
@@ -187,7 +188,7 @@ describe.skipIf(!local)("one live utility bill per unit and period, on a real mo
     expect(await indexNames()).not.toContain(ONE_LIVE_BILL_PER_UNIT_PERIOD_INDEX.name);
   });
 
-  it("the up script backfills isVoided, counts, and REFUSES over an existing duplicate", async () => {
+  it("the up script counts, and REFUSES over an existing duplicate HAVING WRITTEN NOTHING; then backfills and creates", async () => {
     /*
      * First-real-data gate G8, driven end to end. The database is left holding the duplicate planted by
      * the previous case, and a cancelled bill whose isVoided is false - which is exactly the state a
@@ -201,7 +202,13 @@ describe.skipIf(!local)("one live utility bill per unit and period, on a real mo
     const lines: string[] = [];
     const refused = await utilityBillIndexUp(prisma as never, { log: (s) => lines.push(s) });
 
-    expect(refused.voided, "the cancelled bill's flag is put right first").toBeGreaterThanOrEqual(1);
+    // It used to put the cancelled bill's flag right FIRST, and so wrote before it refused - and wrote
+    // under --count-only too (ticket 81, F19). A refusal now leaves the collection exactly as it was.
+    expect(refused.voided + refused.unvoided + refused.legacy, "a refusal writes nothing").toBe(0);
+    expect(
+      (await mongo.db(DB).collection(UTILITY_BILL_COLLECTION).findOne({ unitId: new ObjectId(unitE) }))?.isVoided,
+      "the cancelled bill's flag is still as it was",
+    ).toBe(false);
     expect(refused.duplicates, "and the duplicate from the previous case is found").toBeGreaterThanOrEqual(1);
     expect(refused.index).toBe("NOT CREATED");
     expect(lines.join("\n")).toMatch(/REFUSED/);
@@ -225,6 +232,7 @@ describe.skipIf(!local)("one live utility bill per unit and period, on a real mo
 
     const made = await utilityBillIndexUp(prisma as never, { log: () => undefined });
     expect(made.duplicates).toBe(0);
+    expect(made.voided, "the backfill runs only now, and puts the cancelled bill's flag right").toBeGreaterThanOrEqual(1);
     expect(made.index, "and only then is the index created").toBe("CREATED");
   });
 
@@ -272,5 +280,70 @@ describe.skipIf(!local)("one live utility bill per unit and period, on a real mo
     expect(stored?.isVoided, "and it does write isVoided, by default").toBe(false);
     await expect(create()).rejects.toThrow(/Unique constraint|E11000|duplicate key/i);
     expect(await mongo.db(DB).collection(UTILITY_BILL_COLLECTION).countDocuments({ unitId: new ObjectId(unitF) })).toBe(1);
+  });
+
+  it("LEGACY bills with no isVoided key: the live count sees them, --count-only writes nothing, the backfill reaches them", async () => {
+    /*
+     * Ticket 81, F19. A bill written before `isVoided` existed has no such key, and the index's
+     * `isVoided: false` does not match an absent key. Two such live bills for one unit and period are
+     * one duplicate; a legacy CANCELLED bill beside a live one is not.
+     */
+    const { ObjectId } = await import("mongodb");
+    expect(await dropOneLiveBillPerUnitPeriodIndex(prisma)).toBe("DROPPED");
+    const col = mongo.db(DB).collection(UTILITY_BILL_COLLECTION);
+    await col.deleteMany({});
+    const legacy = (unitId: string, status: string) => {
+      const b = bill({ unitId, status }) as Record<string, unknown>;
+      delete b.isVoided;
+      return b;
+    };
+    const unitG = new ObjectId().toHexString();
+    const unitH = new ObjectId().toHexString();
+    await insert(legacy(unitG, "SENT"));
+    await insert(legacy(unitG, "SENT"));
+    await insert(legacy(unitH, "SENT"));
+    await insert(legacy(unitH, "CANCELLED"));
+
+    const snapshot = async () => JSON.stringify(await col.find({}).sort({ _id: 1 }).toArray());
+    const before = await snapshot();
+    const counted = await utilityBillIndexUp(prisma as never, { countOnly: true, log: () => undefined });
+    expect(await snapshot(), "--count-only is a pure read").toBe(before);
+    expect(counted.withoutIsVoided).toBe(4);
+    expect(counted.duplicates, "the two legacy live bills are one duplicate; the cancelled one is not").toBe(1);
+    expect((await countLiveBillDuplicates(prisma))[0]).toMatchObject({ unitId: unitG, count: 2 });
+
+    // Resolve the duplicate the way the script says to, then run it for real.
+    await col.updateOne({ unitId: new ObjectId(unitG) }, { $set: { status: "CANCELLED" } });
+    const made = await utilityBillIndexUp(prisma as never, { log: () => undefined });
+    expect(made.legacy, "every legacy bill is given a flag").toBe(4);
+    expect(await col.countDocuments({ isVoided: { $nin: [true, false] } }), "and none is left without one").toBe(0);
+    for (const r of await col.find({}).toArray()) expect(r.isVoided).toBe(r.status === "CANCELLED");
+    expect(made.index).toBe("CREATED");
+    // And the index now covers what used to be legacy: a second live bill for unit H is refused.
+    await expect(insert(bill({ unitId: unitH }))).rejects.toThrow(/E11000|duplicate key/i);
+  });
+
+  it("the down script: --to none and --to previous, and the corrected up script stops on the previous index with 86", async () => {
+    const { ObjectId } = await import("mongodb");
+    // Index created by the case above. Back to the pre-ticket-81 definition:
+    expect(await utilityBillIndexDown(prisma, "previous", { log: () => undefined })).toEqual({ dropped: "DROPPED", restored: "PREVIOUS" });
+    const spec = (await mongo.db(DB).collection(UTILITY_BILL_COLLECTION).indexes()).find(
+      (i) => i.name === ONE_LIVE_BILL_PER_UNIT_PERIOD_INDEX.name,
+    );
+    expect(spec?.partialFilterExpression, "the old definition, exactly").toEqual(PREVIOUS_ONE_LIVE_BILL_PER_UNIT_PERIOD_INDEX.partialFilterExpression);
+    // ...which guards nothing for a Prisma-shaped bill: a second live one is ACCEPTED. That is why it went.
+    const unitJ = new ObjectId().toHexString();
+    await insert(bill({ unitId: unitJ }));
+    await insert(bill({ unitId: unitJ }));
+    await mongo.db(DB).collection(UTILITY_BILL_COLLECTION).updateOne({ unitId: new ObjectId(unitJ) }, { $set: { status: "CANCELLED", isVoided: true } });
+
+    const lines: string[] = [];
+    const blocked = await utilityBillIndexUp(prisma as never, { log: (s) => lines.push(s) });
+    expect(blocked.index, "the corrected up script will not replace it silently").toBe("CONFLICT");
+    expect(lines.join("\n")).toMatch(/--to none/);
+
+    expect(await utilityBillIndexDown(prisma, "none", { log: () => undefined })).toEqual({ dropped: "DROPPED", restored: null });
+    expect(await indexNames()).not.toContain(ONE_LIVE_BILL_PER_UNIT_PERIOD_INDEX.name);
+    expect((await utilityBillIndexUp(prisma as never, { log: () => undefined })).index).toBe("CREATED");
   });
 });

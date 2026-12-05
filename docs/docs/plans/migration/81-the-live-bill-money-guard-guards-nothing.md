@@ -84,15 +84,16 @@ production holds duplicates.
       **1**; the counter now `$match`es the index's own filter. Evidence:
       `docs/docs/findings/T81-live-bill-guard-1206/`
 - [ ] Production duplicate count recorded, with the owner's ruling if it is non-zero - OWNER'S
-      STEP, not run by the fix. The corrected counter is ready, BUT see **F19** in
-      `BROKEN-81-CAUSES.md` §11: it cannot see bills that predate `isVoided` (no key at all), and
-      `utility-bill-index-up.ts --count-only` WRITES before it counts - so do not count production
-      through the up script
+      STEP, not run by the fix. The count is now SAFE to run against production: since F19's fix
+      (`BROKEN-81-CAUSES.md` §11) `utility-bill-index-up.ts --count-only` is a pure read (collection
+      sha256 identical, proven both ways), it judges bills with no `isVoided` key by their status,
+      and it reports how many such legacy bills there are (`withoutIsVoided`) - unmeasured so far
 - [ ] MongoDB index rebuilt over fields that exist; a second live bill refused (E11000) - the
       DEFINITION is fixed in code and refuses on a real mongod (suite exit 0, 11/11, including a
       case written through Prisma); the production REBUILD waits on the count above. A database
-      already holding the old index fails the up script loudly with 86 IndexKeySpecsConflict, so
-      the old index must be dropped first, deliberately
+      already holding the old index makes the up script stop with CONFLICT (86 IndexKeySpecsConflict,
+      exit 5), so the old index must be dropped first, deliberately, with
+      `utility-bill-index-down.ts --to none`; `--to previous` is the way back (round trip proven)
 - [ ] PostgreSQL partial unique index added; a second live bill refused there too - NOT in the
       fix's PR by decision: a schema change on the target engine, to land as its own reviewed change.
       Until it does, PostgreSQL has NO equivalent guard
