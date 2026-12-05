@@ -1,0 +1,74 @@
+{
+ "verdict": "ARMS MEASURED",
+ "label": "before-backfill",
+ "db": "t78_copy",
+ "sitesDisagreeing": 2,
+ "sites": [
+  {
+   "site": "FinancialPayment.fromHoldingDeposit",
+   "helper": "notTrue",
+   "callers": "collected-income.service.ts:33, platform-report.service.ts:43/67/148",
+   "total": 90,
+   "absent": 90,
+   "explicitNull": 0,
+   "mongoArmMatches": 90,
+   "postgresArmMatches": 90,
+   "enginesAgree": true
+  },
+  {
+   "site": "FinancialPayment.fromSecurityDeposit",
+   "helper": "notTrue",
+   "callers": "deposit-settlement.service.ts:166, collected-income.service.ts:33, platform-report.service.ts:43/67/148",
+   "total": 90,
+   "absent": 0,
+   "explicitNull": 0,
+   "mongoArmMatches": 90,
+   "postgresArmMatches": 90,
+   "enginesAgree": true
+  },
+  {
+   "site": "Invoice.isUtilityOnly",
+   "helper": "notTrue",
+   "callers": "invoice.service.ts:40, rent-schedule.service.ts:251/319, utility-charge.service.ts:508",
+   "total": 93,
+   "absent": 0,
+   "explicitNull": 0,
+   "mongoArmMatches": 93,
+   "postgresArmMatches": 93,
+   "enginesAgree": true
+  },
+  {
+   "site": "Expense.cancelledAt",
+   "helper": "nullOrUnset",
+   "callers": "notCancelled(), the expense money paths",
+   "total": 20,
+   "absent": 20,
+   "explicitNull": 0,
+   "mongoArmMatches": 20,
+   "postgresArmMatches": 20,
+   "enginesAgree": true
+  },
+  {
+   "site": "Ownership.endDate",
+   "helper": "plain : null",
+   "callers": "occupancy.service.ts:229, mandate.service.ts:267, auto-invoice.service.ts:72, bulk-invoice-generate.service.ts:240",
+   "total": 48,
+   "absent": 42,
+   "explicitNull": 0,
+   "mongoArmMatches": 0,
+   "postgresArmMatches": 42,
+   "enginesAgree": false
+  },
+  {
+   "site": "Unit.propertyId",
+   "helper": "plain : null",
+   "callers": "the occupancy reports",
+   "total": 48,
+   "absent": 42,
+   "explicitNull": 0,
+   "mongoArmMatches": 0,
+   "postgresArmMatches": 42,
+   "enginesAgree": false
+  }
+ ]
+}

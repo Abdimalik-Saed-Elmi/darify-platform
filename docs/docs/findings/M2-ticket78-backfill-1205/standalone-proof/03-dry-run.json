@@ -1,0 +1,2482 @@
+{
+ "verdict": "DRY RUN",
+ "mode": "dry-run",
+ "db": "t78_copy",
+ "auditJson": "C:/dev/t78-wt/.ev/roundtrip/01-audit-before.json",
+ "auditRaggedSites": 78,
+ "auditAbsentEverywhereSites": 169,
+ "scopeSites": 247,
+ "wouldWriteDocuments": 8438,
+ "sites": [
+  {
+   "site": "Account.bookRef",
+   "kind": "absentEverywhere",
+   "auditMissing": 4,
+   "auditTotal": 4,
+   "total": 4,
+   "absentBefore": 4,
+   "explicitNullBefore": 0,
+   "wouldWrite": 4
+  },
+  {
+   "site": "Account.description",
+   "kind": "absentEverywhere",
+   "auditMissing": 4,
+   "auditTotal": 4,
+   "total": 4,
+   "absentBefore": 4,
+   "explicitNullBefore": 0,
+   "wouldWrite": 4
+  },
+  {
+   "site": "Allowance.code",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "Allowance.description",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "AuditLog.companyId",
+   "kind": "ragged",
+   "auditMissing": 41,
+   "auditTotal": 60,
+   "total": 60,
+   "absentBefore": 41,
+   "explicitNullBefore": 0,
+   "wouldWrite": 41
+  },
+  {
+   "site": "AuditLog.companyName",
+   "kind": "absentEverywhere",
+   "auditMissing": 60,
+   "auditTotal": 60,
+   "total": 60,
+   "absentBefore": 60,
+   "explicitNullBefore": 0,
+   "wouldWrite": 60
+  },
+  {
+   "site": "AuditLog.description",
+   "kind": "ragged",
+   "auditMissing": 1,
+   "auditTotal": 60,
+   "total": 60,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "AuditLog.ipAddress",
+   "kind": "ragged",
+   "auditMissing": 37,
+   "auditTotal": 60,
+   "total": 60,
+   "absentBefore": 37,
+   "explicitNullBefore": 0,
+   "wouldWrite": 37
+  },
+  {
+   "site": "AuditLog.metadata",
+   "kind": "ragged",
+   "auditMissing": 9,
+   "auditTotal": 60,
+   "total": 60,
+   "absentBefore": 9,
+   "explicitNullBefore": 0,
+   "wouldWrite": 9
+  },
+  {
+   "site": "AuditLog.newData",
+   "kind": "ragged",
+   "auditMissing": 34,
+   "auditTotal": 60,
+   "total": 60,
+   "absentBefore": 34,
+   "explicitNullBefore": 0,
+   "wouldWrite": 34
+  },
+  {
+   "site": "AuditLog.oldData",
+   "kind": "ragged",
+   "auditMissing": 50,
+   "auditTotal": 60,
+   "total": 60,
+   "absentBefore": 50,
+   "explicitNullBefore": 2,
+   "wouldWrite": 50
+  },
+  {
+   "site": "AuditLog.userAgent",
+   "kind": "ragged",
+   "auditMissing": 40,
+   "auditTotal": 60,
+   "total": 60,
+   "absentBefore": 40,
+   "explicitNullBefore": 0,
+   "wouldWrite": 40
+  },
+  {
+   "site": "AuditLog.userEmail",
+   "kind": "ragged",
+   "auditMissing": 43,
+   "auditTotal": 60,
+   "total": 60,
+   "absentBefore": 43,
+   "explicitNullBefore": 0,
+   "wouldWrite": 43
+  },
+  {
+   "site": "AuditLog.userId",
+   "kind": "ragged",
+   "auditMissing": 33,
+   "auditTotal": 60,
+   "total": 60,
+   "absentBefore": 33,
+   "explicitNullBefore": 2,
+   "wouldWrite": 33
+  },
+  {
+   "site": "AuditLog.userName",
+   "kind": "ragged",
+   "auditMissing": 43,
+   "auditTotal": 60,
+   "total": 60,
+   "absentBefore": 43,
+   "explicitNullBefore": 0,
+   "wouldWrite": 43
+  },
+  {
+   "site": "AuditLog.userRole",
+   "kind": "ragged",
+   "auditMissing": 43,
+   "auditTotal": 60,
+   "total": 60,
+   "absentBefore": 43,
+   "explicitNullBefore": 0,
+   "wouldWrite": 43
+  },
+  {
+   "site": "BankDeposit.notes",
+   "kind": "absentEverywhere",
+   "auditMissing": 3,
+   "auditTotal": 3,
+   "total": 3,
+   "absentBefore": 3,
+   "explicitNullBefore": 0,
+   "wouldWrite": 3
+  },
+  {
+   "site": "Building.addressId",
+   "kind": "ragged",
+   "auditMissing": 3,
+   "auditTotal": 4,
+   "total": 4,
+   "absentBefore": 3,
+   "explicitNullBefore": 0,
+   "wouldWrite": 3
+  },
+  {
+   "site": "Building.description",
+   "kind": "ragged",
+   "auditMissing": 3,
+   "auditTotal": 4,
+   "total": 4,
+   "absentBefore": 3,
+   "explicitNullBefore": 1,
+   "wouldWrite": 3
+  },
+  {
+   "site": "Building.email",
+   "kind": "ragged",
+   "auditMissing": 3,
+   "auditTotal": 4,
+   "total": 4,
+   "absentBefore": 3,
+   "explicitNullBefore": 1,
+   "wouldWrite": 3
+  },
+  {
+   "site": "Building.imageUrl",
+   "kind": "ragged",
+   "auditMissing": 3,
+   "auditTotal": 4,
+   "total": 4,
+   "absentBefore": 3,
+   "explicitNullBefore": 0,
+   "wouldWrite": 3
+  },
+  {
+   "site": "Building.managerEmail",
+   "kind": "ragged",
+   "auditMissing": 3,
+   "auditTotal": 4,
+   "total": 4,
+   "absentBefore": 3,
+   "explicitNullBefore": 1,
+   "wouldWrite": 3
+  },
+  {
+   "site": "Building.notes",
+   "kind": "ragged",
+   "auditMissing": 3,
+   "auditTotal": 4,
+   "total": 4,
+   "absentBefore": 3,
+   "explicitNullBefore": 1,
+   "wouldWrite": 3
+  },
+  {
+   "site": "Building.postalCode",
+   "kind": "ragged",
+   "auditMissing": 3,
+   "auditTotal": 4,
+   "total": 4,
+   "absentBefore": 3,
+   "explicitNullBefore": 0,
+   "wouldWrite": 3
+  },
+  {
+   "site": "Building.propertyId",
+   "kind": "ragged",
+   "auditMissing": 3,
+   "auditTotal": 4,
+   "total": 4,
+   "absentBefore": 3,
+   "explicitNullBefore": 0,
+   "wouldWrite": 3
+  },
+  {
+   "site": "Building.yearRenovated",
+   "kind": "ragged",
+   "auditMissing": 3,
+   "auditTotal": 4,
+   "total": 4,
+   "absentBefore": 3,
+   "explicitNullBefore": 1,
+   "wouldWrite": 3
+  },
+  {
+   "site": "BulkUtilityBill.cancelReason",
+   "kind": "absentEverywhere",
+   "auditMissing": 18,
+   "auditTotal": 18,
+   "total": 18,
+   "absentBefore": 18,
+   "explicitNullBefore": 0,
+   "wouldWrite": 18
+  },
+  {
+   "site": "BulkUtilityBill.cancelledAt",
+   "kind": "absentEverywhere",
+   "auditMissing": 18,
+   "auditTotal": 18,
+   "total": 18,
+   "absentBefore": 18,
+   "explicitNullBefore": 0,
+   "wouldWrite": 18
+  },
+  {
+   "site": "BulkUtilityBill.cancelledById",
+   "kind": "absentEverywhere",
+   "auditMissing": 18,
+   "auditTotal": 18,
+   "total": 18,
+   "absentBefore": 18,
+   "explicitNullBefore": 0,
+   "wouldWrite": 18
+  },
+  {
+   "site": "BulkUtilityBillPayment.cancelReason",
+   "kind": "absentEverywhere",
+   "auditMissing": 12,
+   "auditTotal": 12,
+   "total": 12,
+   "absentBefore": 12,
+   "explicitNullBefore": 0,
+   "wouldWrite": 12
+  },
+  {
+   "site": "BulkUtilityBillPayment.cancelledAt",
+   "kind": "absentEverywhere",
+   "auditMissing": 12,
+   "auditTotal": 12,
+   "total": 12,
+   "absentBefore": 12,
+   "explicitNullBefore": 0,
+   "wouldWrite": 12
+  },
+  {
+   "site": "BulkUtilityBillPayment.cancelledById",
+   "kind": "absentEverywhere",
+   "auditMissing": 12,
+   "auditTotal": 12,
+   "total": 12,
+   "absentBefore": 12,
+   "explicitNullBefore": 0,
+   "wouldWrite": 12
+  },
+  {
+   "site": "Company.domain",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "Company.logo",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "Company.registrationNumber",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "Company.taxNumber",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "CompanySettings.autoInvoiceLastRunAt",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "CompanySettings.emailAddress",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "CompanySettings.emailLastVerifiedAt",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "CompanySettings.emailPassword",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "CompanySettings.fromName",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "CompanySettings.resendApiKeyEncrypted",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "CompanySettings.smtpHost",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "CompanySettings.smtpUsername",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "Document.expiryDate",
+   "kind": "absentEverywhere",
+   "auditMissing": 3,
+   "auditTotal": 3,
+   "total": 3,
+   "absentBefore": 3,
+   "explicitNullBefore": 0,
+   "wouldWrite": 3
+  },
+  {
+   "site": "Document.leaseId",
+   "kind": "absentEverywhere",
+   "auditMissing": 3,
+   "auditTotal": 3,
+   "total": 3,
+   "absentBefore": 3,
+   "explicitNullBefore": 0,
+   "wouldWrite": 3
+  },
+  {
+   "site": "Document.tenantId",
+   "kind": "absentEverywhere",
+   "auditMissing": 3,
+   "auditTotal": 3,
+   "total": 3,
+   "absentBefore": 3,
+   "explicitNullBefore": 0,
+   "wouldWrite": 3
+  },
+  {
+   "site": "Document.unitId",
+   "kind": "absentEverywhere",
+   "auditMissing": 3,
+   "auditTotal": 3,
+   "total": 3,
+   "absentBefore": 3,
+   "explicitNullBefore": 0,
+   "wouldWrite": 3
+  },
+  {
+   "site": "Document.visibility",
+   "kind": "absentEverywhere",
+   "auditMissing": 3,
+   "auditTotal": 3,
+   "total": 3,
+   "absentBefore": 3,
+   "explicitNullBefore": 0,
+   "wouldWrite": 3
+  },
+  {
+   "site": "Employee.address",
+   "kind": "absentEverywhere",
+   "auditMissing": 5,
+   "auditTotal": 5,
+   "total": 5,
+   "absentBefore": 5,
+   "explicitNullBefore": 0,
+   "wouldWrite": 5
+  },
+  {
+   "site": "Employee.bankAccountName",
+   "kind": "absentEverywhere",
+   "auditMissing": 5,
+   "auditTotal": 5,
+   "total": 5,
+   "absentBefore": 5,
+   "explicitNullBefore": 0,
+   "wouldWrite": 5
+  },
+  {
+   "site": "Employee.bankAccountNumber",
+   "kind": "absentEverywhere",
+   "auditMissing": 5,
+   "auditTotal": 5,
+   "total": 5,
+   "absentBefore": 5,
+   "explicitNullBefore": 0,
+   "wouldWrite": 5
+  },
+  {
+   "site": "Employee.bankName",
+   "kind": "absentEverywhere",
+   "auditMissing": 5,
+   "auditTotal": 5,
+   "total": 5,
+   "absentBefore": 5,
+   "explicitNullBefore": 0,
+   "wouldWrite": 5
+  },
+  {
+   "site": "Employee.dateOfBirth",
+   "kind": "absentEverywhere",
+   "auditMissing": 5,
+   "auditTotal": 5,
+   "total": 5,
+   "absentBefore": 5,
+   "explicitNullBefore": 0,
+   "wouldWrite": 5
+  },
+  {
+   "site": "Employee.designationId",
+   "kind": "absentEverywhere",
+   "auditMissing": 5,
+   "auditTotal": 5,
+   "total": 5,
+   "absentBefore": 5,
+   "explicitNullBefore": 0,
+   "wouldWrite": 5
+  },
+  {
+   "site": "Employee.email",
+   "kind": "ragged",
+   "auditMissing": 3,
+   "auditTotal": 5,
+   "total": 5,
+   "absentBefore": 3,
+   "explicitNullBefore": 0,
+   "wouldWrite": 3
+  },
+  {
+   "site": "Employee.emergencyContactName",
+   "kind": "absentEverywhere",
+   "auditMissing": 5,
+   "auditTotal": 5,
+   "total": 5,
+   "absentBefore": 5,
+   "explicitNullBefore": 0,
+   "wouldWrite": 5
+  },
+  {
+   "site": "Employee.userId",
+   "kind": "ragged",
+   "auditMissing": 3,
+   "auditTotal": 5,
+   "total": 5,
+   "absentBefore": 3,
+   "explicitNullBefore": 0,
+   "wouldWrite": 3
+  },
+  {
+   "site": "Employee.username",
+   "kind": "absentEverywhere",
+   "auditMissing": 5,
+   "auditTotal": 5,
+   "total": 5,
+   "absentBefore": 5,
+   "explicitNullBefore": 0,
+   "wouldWrite": 5
+  },
+  {
+   "site": "Expense.cancelReason",
+   "kind": "absentEverywhere",
+   "auditMissing": 20,
+   "auditTotal": 20,
+   "total": 20,
+   "absentBefore": 20,
+   "explicitNullBefore": 0,
+   "wouldWrite": 20
+  },
+  {
+   "site": "Expense.cancelledAt",
+   "kind": "absentEverywhere",
+   "auditMissing": 20,
+   "auditTotal": 20,
+   "total": 20,
+   "absentBefore": 20,
+   "explicitNullBefore": 0,
+   "wouldWrite": 20
+  },
+  {
+   "site": "Expense.cancelledById",
+   "kind": "absentEverywhere",
+   "auditMissing": 20,
+   "auditTotal": 20,
+   "total": 20,
+   "absentBefore": 20,
+   "explicitNullBefore": 0,
+   "wouldWrite": 20
+  },
+  {
+   "site": "Expense.maintenanceRequestId",
+   "kind": "ragged",
+   "auditMissing": 19,
+   "auditTotal": 20,
+   "total": 20,
+   "absentBefore": 19,
+   "explicitNullBefore": 0,
+   "wouldWrite": 19
+  },
+  {
+   "site": "Expense.supplierId",
+   "kind": "absentEverywhere",
+   "auditMissing": 20,
+   "auditTotal": 20,
+   "total": 20,
+   "absentBefore": 20,
+   "explicitNullBefore": 0,
+   "wouldWrite": 20
+  },
+  {
+   "site": "Expense.unitId",
+   "kind": "ragged",
+   "auditMissing": 19,
+   "auditTotal": 20,
+   "total": 20,
+   "absentBefore": 19,
+   "explicitNullBefore": 0,
+   "wouldWrite": 19
+  },
+  {
+   "site": "ExpenseCategory.description",
+   "kind": "absentEverywhere",
+   "auditMissing": 6,
+   "auditTotal": 6,
+   "total": 6,
+   "absentBefore": 6,
+   "explicitNullBefore": 0,
+   "wouldWrite": 6
+  },
+  {
+   "site": "FinancialPayment.cancelReason",
+   "kind": "absentEverywhere",
+   "auditMissing": 90,
+   "auditTotal": 90,
+   "total": 90,
+   "absentBefore": 90,
+   "explicitNullBefore": 0,
+   "wouldWrite": 90
+  },
+  {
+   "site": "FinancialPayment.cancelledAt",
+   "kind": "absentEverywhere",
+   "auditMissing": 90,
+   "auditTotal": 90,
+   "total": 90,
+   "absentBefore": 90,
+   "explicitNullBefore": 0,
+   "wouldWrite": 90
+  },
+  {
+   "site": "FinancialPayment.cancelledById",
+   "kind": "absentEverywhere",
+   "auditMissing": 90,
+   "auditTotal": 90,
+   "total": 90,
+   "absentBefore": 90,
+   "explicitNullBefore": 0,
+   "wouldWrite": 90
+  },
+  {
+   "site": "FinancialPayment.discountValue",
+   "kind": "absentEverywhere",
+   "auditMissing": 90,
+   "auditTotal": 90,
+   "total": 90,
+   "absentBefore": 90,
+   "explicitNullBefore": 0,
+   "wouldWrite": 90
+  },
+  {
+   "site": "FinancialPayment.fromHoldingDeposit",
+   "kind": "absentEverywhere",
+   "auditMissing": 90,
+   "auditTotal": 90,
+   "total": 90,
+   "absentBefore": 90,
+   "explicitNullBefore": 0,
+   "wouldWrite": 90
+  },
+  {
+   "site": "FinancialPayment.gatewayReference",
+   "kind": "absentEverywhere",
+   "auditMissing": 90,
+   "auditTotal": 90,
+   "total": 90,
+   "absentBefore": 90,
+   "explicitNullBefore": 0,
+   "wouldWrite": 90
+  },
+  {
+   "site": "FinancialPayment.notes",
+   "kind": "absentEverywhere",
+   "auditMissing": 90,
+   "auditTotal": 90,
+   "total": 90,
+   "absentBefore": 90,
+   "explicitNullBefore": 0,
+   "wouldWrite": 90
+  },
+  {
+   "site": "FinancialPayment.paymentPeriod",
+   "kind": "ragged",
+   "auditMissing": 89,
+   "auditTotal": 90,
+   "total": 90,
+   "absentBefore": 89,
+   "explicitNullBefore": 0,
+   "wouldWrite": 89
+  },
+  {
+   "site": "InventoryCategory.description",
+   "kind": "absentEverywhere",
+   "auditMissing": 3,
+   "auditTotal": 3,
+   "total": 3,
+   "absentBefore": 3,
+   "explicitNullBefore": 0,
+   "wouldWrite": 3
+  },
+  {
+   "site": "InventoryItem.location",
+   "kind": "absentEverywhere",
+   "auditMissing": 3,
+   "auditTotal": 3,
+   "total": 3,
+   "absentBefore": 3,
+   "explicitNullBefore": 0,
+   "wouldWrite": 3
+  },
+  {
+   "site": "InventoryItem.notes",
+   "kind": "absentEverywhere",
+   "auditMissing": 3,
+   "auditTotal": 3,
+   "total": 3,
+   "absentBefore": 3,
+   "explicitNullBefore": 0,
+   "wouldWrite": 3
+  },
+  {
+   "site": "InventoryStockReceipt.notes",
+   "kind": "absentEverywhere",
+   "auditMissing": 3,
+   "auditTotal": 3,
+   "total": 3,
+   "absentBefore": 3,
+   "explicitNullBefore": 0,
+   "wouldWrite": 3
+  },
+  {
+   "site": "InventoryUsage.unitCost",
+   "kind": "absentEverywhere",
+   "auditMissing": 4,
+   "auditTotal": 4,
+   "total": 4,
+   "absentBefore": 4,
+   "explicitNullBefore": 0,
+   "wouldWrite": 4
+  },
+  {
+   "site": "Invoice.notes",
+   "kind": "ragged",
+   "auditMissing": 60,
+   "auditTotal": 93,
+   "total": 93,
+   "absentBefore": 60,
+   "explicitNullBefore": 0,
+   "wouldWrite": 60
+  },
+  {
+   "site": "Invoice.rentPeriods",
+   "kind": "ragged",
+   "auditMissing": 92,
+   "auditTotal": 93,
+   "total": 93,
+   "absentBefore": 92,
+   "explicitNullBefore": 0,
+   "wouldWrite": 92
+  },
+  {
+   "site": "JournalEntry.bookRef",
+   "kind": "absentEverywhere",
+   "auditMissing": 311,
+   "auditTotal": 311,
+   "total": 311,
+   "absentBefore": 311,
+   "explicitNullBefore": 0,
+   "wouldWrite": 311
+  },
+  {
+   "site": "JournalEntry.reversedAt",
+   "kind": "ragged",
+   "auditMissing": 310,
+   "auditTotal": 311,
+   "total": 311,
+   "absentBefore": 310,
+   "explicitNullBefore": 0,
+   "wouldWrite": 310
+  },
+  {
+   "site": "JournalEntry.reversedById",
+   "kind": "ragged",
+   "auditMissing": 310,
+   "auditTotal": 311,
+   "total": 311,
+   "absentBefore": 310,
+   "explicitNullBefore": 0,
+   "wouldWrite": 310
+  },
+  {
+   "site": "JournalLine.bookRef",
+   "kind": "absentEverywhere",
+   "auditMissing": 1399,
+   "auditTotal": 1399,
+   "total": 1399,
+   "absentBefore": 1399,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1399
+  },
+  {
+   "site": "JournalLine.fundRef",
+   "kind": "absentEverywhere",
+   "auditMissing": 1399,
+   "auditTotal": 1399,
+   "total": 1399,
+   "absentBefore": 1399,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1399
+  },
+  {
+   "site": "Lease.additionalNotes",
+   "kind": "absentEverywhere",
+   "auditMissing": 33,
+   "auditTotal": 33,
+   "total": 33,
+   "absentBefore": 33,
+   "explicitNullBefore": 0,
+   "wouldWrite": 33
+  },
+  {
+   "site": "Lease.billingDay",
+   "kind": "absentEverywhere",
+   "auditMissing": 33,
+   "auditTotal": 33,
+   "total": 33,
+   "absentBefore": 33,
+   "explicitNullBefore": 0,
+   "wouldWrite": 33
+  },
+  {
+   "site": "Lease.contractNumber",
+   "kind": "ragged",
+   "auditMissing": 1,
+   "auditTotal": 33,
+   "total": 33,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "Lease.currency",
+   "kind": "ragged",
+   "auditMissing": 32,
+   "auditTotal": 33,
+   "total": 33,
+   "absentBefore": 32,
+   "explicitNullBefore": 0,
+   "wouldWrite": 32
+  },
+  {
+   "site": "Lease.deductionNotes",
+   "kind": "absentEverywhere",
+   "auditMissing": 33,
+   "auditTotal": 33,
+   "total": 33,
+   "absentBefore": 33,
+   "explicitNullBefore": 0,
+   "wouldWrite": 33
+  },
+  {
+   "site": "Lease.depositDeductionCleaning",
+   "kind": "absentEverywhere",
+   "auditMissing": 33,
+   "auditTotal": 33,
+   "total": 33,
+   "absentBefore": 33,
+   "explicitNullBefore": 0,
+   "wouldWrite": 33
+  },
+  {
+   "site": "Lease.depositDeductionDamages",
+   "kind": "absentEverywhere",
+   "auditMissing": 33,
+   "auditTotal": 33,
+   "total": 33,
+   "absentBefore": 33,
+   "explicitNullBefore": 0,
+   "wouldWrite": 33
+  },
+  {
+   "site": "Lease.depositDeductionOther",
+   "kind": "absentEverywhere",
+   "auditMissing": 33,
+   "auditTotal": 33,
+   "total": 33,
+   "absentBefore": 33,
+   "explicitNullBefore": 0,
+   "wouldWrite": 33
+  },
+  {
+   "site": "Lease.depositDeductionUnpaidRent",
+   "kind": "absentEverywhere",
+   "auditMissing": 33,
+   "auditTotal": 33,
+   "total": 33,
+   "absentBefore": 33,
+   "explicitNullBefore": 0,
+   "wouldWrite": 33
+  },
+  {
+   "site": "Lease.discountAmount",
+   "kind": "absentEverywhere",
+   "auditMissing": 33,
+   "auditTotal": 33,
+   "total": 33,
+   "absentBefore": 33,
+   "explicitNullBefore": 0,
+   "wouldWrite": 33
+  },
+  {
+   "site": "Lease.discountType",
+   "kind": "absentEverywhere",
+   "auditMissing": 33,
+   "auditTotal": 33,
+   "total": 33,
+   "absentBefore": 33,
+   "explicitNullBefore": 0,
+   "wouldWrite": 33
+  },
+  {
+   "site": "Lease.forwardingAddress",
+   "kind": "absentEverywhere",
+   "auditMissing": 33,
+   "auditTotal": 33,
+   "total": 33,
+   "absentBefore": 33,
+   "explicitNullBefore": 0,
+   "wouldWrite": 33
+  },
+  {
+   "site": "Lease.forwardingEmail",
+   "kind": "absentEverywhere",
+   "auditMissing": 33,
+   "auditTotal": 33,
+   "total": 33,
+   "absentBefore": 33,
+   "explicitNullBefore": 0,
+   "wouldWrite": 33
+  },
+  {
+   "site": "Lease.forwardingPhone",
+   "kind": "absentEverywhere",
+   "auditMissing": 33,
+   "auditTotal": 33,
+   "total": 33,
+   "absentBefore": 33,
+   "explicitNullBefore": 0,
+   "wouldWrite": 33
+  },
+  {
+   "site": "Lease.moveOutDate",
+   "kind": "absentEverywhere",
+   "auditMissing": 33,
+   "auditTotal": 33,
+   "total": 33,
+   "absentBefore": 33,
+   "explicitNullBefore": 0,
+   "wouldWrite": 33
+  },
+  {
+   "site": "Lease.notes",
+   "kind": "absentEverywhere",
+   "auditMissing": 33,
+   "auditTotal": 33,
+   "total": 33,
+   "absentBefore": 33,
+   "explicitNullBefore": 0,
+   "wouldWrite": 33
+  },
+  {
+   "site": "Lease.refundAmount",
+   "kind": "absentEverywhere",
+   "auditMissing": 33,
+   "auditTotal": 33,
+   "total": 33,
+   "absentBefore": 33,
+   "explicitNullBefore": 0,
+   "wouldWrite": 33
+  },
+  {
+   "site": "Lease.refundDate",
+   "kind": "absentEverywhere",
+   "auditMissing": 33,
+   "auditTotal": 33,
+   "total": 33,
+   "absentBefore": 33,
+   "explicitNullBefore": 0,
+   "wouldWrite": 33
+  },
+  {
+   "site": "Lease.refundStatus",
+   "kind": "absentEverywhere",
+   "auditMissing": 33,
+   "auditTotal": 33,
+   "total": 33,
+   "absentBefore": 33,
+   "explicitNullBefore": 0,
+   "wouldWrite": 33
+  },
+  {
+   "site": "Lease.terminatedAt",
+   "kind": "absentEverywhere",
+   "auditMissing": 33,
+   "auditTotal": 33,
+   "total": 33,
+   "absentBefore": 33,
+   "explicitNullBefore": 0,
+   "wouldWrite": 33
+  },
+  {
+   "site": "Lease.terminationNotes",
+   "kind": "absentEverywhere",
+   "auditMissing": 33,
+   "auditTotal": 33,
+   "total": 33,
+   "absentBefore": 33,
+   "explicitNullBefore": 0,
+   "wouldWrite": 33
+  },
+  {
+   "site": "Lease.terminationReason",
+   "kind": "absentEverywhere",
+   "auditMissing": 33,
+   "auditTotal": 33,
+   "total": 33,
+   "absentBefore": 33,
+   "explicitNullBefore": 0,
+   "wouldWrite": 33
+  },
+  {
+   "site": "Lease.termsAndConditions",
+   "kind": "ragged",
+   "auditMissing": 1,
+   "auditTotal": 33,
+   "total": 33,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "LeaseTenant.endDate",
+   "kind": "absentEverywhere",
+   "auditMissing": 33,
+   "auditTotal": 33,
+   "total": 33,
+   "absentBefore": 33,
+   "explicitNullBefore": 0,
+   "wouldWrite": 33
+  },
+  {
+   "site": "LeaseTenant.startDate",
+   "kind": "absentEverywhere",
+   "auditMissing": 33,
+   "auditTotal": 33,
+   "total": 33,
+   "absentBefore": 33,
+   "explicitNullBefore": 0,
+   "wouldWrite": 33
+  },
+  {
+   "site": "LedgerAccount.bookRef",
+   "kind": "absentEverywhere",
+   "auditMissing": 36,
+   "auditTotal": 36,
+   "total": 36,
+   "absentBefore": 36,
+   "explicitNullBefore": 0,
+   "wouldWrite": 36
+  },
+  {
+   "site": "MaintenanceRequest.assignedToId",
+   "kind": "ragged",
+   "auditMissing": 2,
+   "auditTotal": 4,
+   "total": 4,
+   "absentBefore": 2,
+   "explicitNullBefore": 0,
+   "wouldWrite": 2
+  },
+  {
+   "site": "MaintenanceRequest.completedAt",
+   "kind": "ragged",
+   "auditMissing": 3,
+   "auditTotal": 4,
+   "total": 4,
+   "absentBefore": 3,
+   "explicitNullBefore": 0,
+   "wouldWrite": 3
+  },
+  {
+   "site": "MaintenanceRequest.scheduledAt",
+   "kind": "ragged",
+   "auditMissing": 2,
+   "auditTotal": 4,
+   "total": 4,
+   "absentBefore": 2,
+   "explicitNullBefore": 0,
+   "wouldWrite": 2
+  },
+  {
+   "site": "MaintenanceRequest.unitId",
+   "kind": "ragged",
+   "auditMissing": 1,
+   "auditTotal": 4,
+   "total": 4,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "OwnerInvoice.cancelReason",
+   "kind": "absentEverywhere",
+   "auditMissing": 19,
+   "auditTotal": 19,
+   "total": 19,
+   "absentBefore": 19,
+   "explicitNullBefore": 0,
+   "wouldWrite": 19
+  },
+  {
+   "site": "OwnerInvoice.cancelledAt",
+   "kind": "absentEverywhere",
+   "auditMissing": 19,
+   "auditTotal": 19,
+   "total": 19,
+   "absentBefore": 19,
+   "explicitNullBefore": 0,
+   "wouldWrite": 19
+  },
+  {
+   "site": "OwnerInvoice.cancelledById",
+   "kind": "absentEverywhere",
+   "auditMissing": 19,
+   "auditTotal": 19,
+   "total": 19,
+   "absentBefore": 19,
+   "explicitNullBefore": 0,
+   "wouldWrite": 19
+  },
+  {
+   "site": "OwnerInvoicePayment.cancelReason",
+   "kind": "absentEverywhere",
+   "auditMissing": 8,
+   "auditTotal": 8,
+   "total": 8,
+   "absentBefore": 8,
+   "explicitNullBefore": 0,
+   "wouldWrite": 8
+  },
+  {
+   "site": "OwnerInvoicePayment.cancelledAt",
+   "kind": "absentEverywhere",
+   "auditMissing": 8,
+   "auditTotal": 8,
+   "total": 8,
+   "absentBefore": 8,
+   "explicitNullBefore": 0,
+   "wouldWrite": 8
+  },
+  {
+   "site": "OwnerInvoicePayment.cancelledById",
+   "kind": "absentEverywhere",
+   "auditMissing": 8,
+   "auditTotal": 8,
+   "total": 8,
+   "absentBefore": 8,
+   "explicitNullBefore": 0,
+   "wouldWrite": 8
+  },
+  {
+   "site": "OwnerInvoicePayment.ownerBalanceAfter",
+   "kind": "ragged",
+   "auditMissing": 6,
+   "auditTotal": 8,
+   "total": 8,
+   "absentBefore": 6,
+   "explicitNullBefore": 0,
+   "wouldWrite": 6
+  },
+  {
+   "site": "OwnerInvoicePayment.ownerLedgerTransactionId",
+   "kind": "ragged",
+   "auditMissing": 6,
+   "auditTotal": 8,
+   "total": 8,
+   "absentBefore": 6,
+   "explicitNullBefore": 0,
+   "wouldWrite": 6
+  },
+  {
+   "site": "OwnerLedgerTransaction.feeName",
+   "kind": "absentEverywhere",
+   "auditMissing": 178,
+   "auditTotal": 178,
+   "total": 178,
+   "absentBefore": 178,
+   "explicitNullBefore": 0,
+   "wouldWrite": 178
+  },
+  {
+   "site": "OwnerLedgerTransaction.referenceId",
+   "kind": "ragged",
+   "auditMissing": 6,
+   "auditTotal": 178,
+   "total": 178,
+   "absentBefore": 6,
+   "explicitNullBefore": 0,
+   "wouldWrite": 6
+  },
+  {
+   "site": "OwnerLedgerTransaction.unitId",
+   "kind": "ragged",
+   "auditMissing": 8,
+   "auditTotal": 178,
+   "total": 178,
+   "absentBefore": 8,
+   "explicitNullBefore": 0,
+   "wouldWrite": 8
+  },
+  {
+   "site": "Ownership.endDate",
+   "kind": "ragged",
+   "auditMissing": 42,
+   "auditTotal": 48,
+   "total": 48,
+   "absentBefore": 42,
+   "explicitNullBefore": 0,
+   "wouldWrite": 42
+  },
+  {
+   "site": "Ownership.ownerShareParts",
+   "kind": "absentEverywhere",
+   "auditMissing": 48,
+   "auditTotal": 48,
+   "total": 48,
+   "absentBefore": 48,
+   "explicitNullBefore": 0,
+   "wouldWrite": 48
+  },
+  {
+   "site": "Ownership.residualShareHolder",
+   "kind": "absentEverywhere",
+   "auditMissing": 48,
+   "auditTotal": 48,
+   "total": 48,
+   "absentBefore": 48,
+   "explicitNullBefore": 0,
+   "wouldWrite": 48
+  },
+  {
+   "site": "PaymentMethod.description",
+   "kind": "ragged",
+   "auditMissing": 2,
+   "auditTotal": 3,
+   "total": 3,
+   "absentBefore": 2,
+   "explicitNullBefore": 0,
+   "wouldWrite": 2
+  },
+  {
+   "site": "PlatformIntegrationSettings.apiKeyEncrypted",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.apiUrl",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.apiUserId",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.emailLastVerifiedAt",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.fromEmail",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.fromName",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.merchantUid",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.resendApiKeyEncrypted",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.smsApiPasswordEncrypted",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.smsLastVerifiedAt",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.smsSenderId",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.smsUsername",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.smtpHost",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.smtpPasswordEncrypted",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.smtpUsername",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.waafiLastVerifiedAt",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.webhookSecret",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.webhookSigningSecretEncrypted",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.whatsappAccessTokenEncrypted",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.whatsappBusinessAccountId",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.whatsappLastConnectedAt",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.whatsappLastVerifiedAt",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.whatsappLinkedPhone",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.whatsappLinkedPushName",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.whatsappPhoneNumberId",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.whatsappWebClientId",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.whatsappWebhookVerifyToken",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "PosSale.voidCashAndBankTransactionId",
+   "kind": "ragged",
+   "auditMissing": 9,
+   "auditTotal": 10,
+   "total": 10,
+   "absentBefore": 9,
+   "explicitNullBefore": 1,
+   "wouldWrite": 9
+  },
+  {
+   "site": "PosSale.voidReason",
+   "kind": "ragged",
+   "auditMissing": 9,
+   "auditTotal": 10,
+   "total": 10,
+   "absentBefore": 9,
+   "explicitNullBefore": 0,
+   "wouldWrite": 9
+  },
+  {
+   "site": "PosSale.voidedAt",
+   "kind": "ragged",
+   "auditMissing": 9,
+   "auditTotal": 10,
+   "total": 10,
+   "absentBefore": 9,
+   "explicitNullBefore": 0,
+   "wouldWrite": 9
+  },
+  {
+   "site": "PosSale.voidedById",
+   "kind": "ragged",
+   "auditMissing": 9,
+   "auditTotal": 10,
+   "total": 10,
+   "absentBefore": 9,
+   "explicitNullBefore": 0,
+   "wouldWrite": 9
+  },
+  {
+   "site": "RentSchedule.notes",
+   "kind": "absentEverywhere",
+   "auditMissing": 397,
+   "auditTotal": 397,
+   "total": 397,
+   "absentBefore": 397,
+   "explicitNullBefore": 0,
+   "wouldWrite": 397
+  },
+  {
+   "site": "SalaryStructure.notes",
+   "kind": "absentEverywhere",
+   "auditMissing": 5,
+   "auditTotal": 5,
+   "total": 5,
+   "absentBefore": 5,
+   "explicitNullBefore": 0,
+   "wouldWrite": 5
+  },
+  {
+   "site": "SaleProduct.notes",
+   "kind": "absentEverywhere",
+   "auditMissing": 4,
+   "auditTotal": 4,
+   "total": 4,
+   "absentBefore": 4,
+   "explicitNullBefore": 0,
+   "wouldWrite": 4
+  },
+  {
+   "site": "SaleProduct.unitCost",
+   "kind": "absentEverywhere",
+   "auditMissing": 4,
+   "auditTotal": 4,
+   "total": 4,
+   "absentBefore": 4,
+   "explicitNullBefore": 0,
+   "wouldWrite": 4
+  },
+  {
+   "site": "SaleProductCategory.description",
+   "kind": "absentEverywhere",
+   "auditMissing": 2,
+   "auditTotal": 2,
+   "total": 2,
+   "absentBefore": 2,
+   "explicitNullBefore": 0,
+   "wouldWrite": 2
+  },
+  {
+   "site": "SmsMessage.batchId",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "SmsMessage.buildingId",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "SmsMessage.deliveredAt",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "SmsMessage.dlrPayload",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "SmsMessage.failureReason",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "SmsMessage.notificationId",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "SmsMessage.userId",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "StaffAssignment.endedAt",
+   "kind": "absentEverywhere",
+   "auditMissing": 3,
+   "auditTotal": 3,
+   "total": 3,
+   "absentBefore": 3,
+   "explicitNullBefore": 0,
+   "wouldWrite": 3
+  },
+  {
+   "site": "StockBatch.cashAndBankTransactionId",
+   "kind": "ragged",
+   "auditMissing": 7,
+   "auditTotal": 12,
+   "total": 12,
+   "absentBefore": 7,
+   "explicitNullBefore": 0,
+   "wouldWrite": 7
+  },
+  {
+   "site": "StockBatch.enteredCostPerUnit",
+   "kind": "ragged",
+   "auditMissing": 7,
+   "auditTotal": 12,
+   "total": 12,
+   "absentBefore": 7,
+   "explicitNullBefore": 0,
+   "wouldWrite": 7
+  },
+  {
+   "site": "StockBatch.enteredInBuyingUnit",
+   "kind": "ragged",
+   "auditMissing": 7,
+   "auditTotal": 12,
+   "total": 12,
+   "absentBefore": 7,
+   "explicitNullBefore": 0,
+   "wouldWrite": 7
+  },
+  {
+   "site": "StockBatch.enteredQuantity",
+   "kind": "ragged",
+   "auditMissing": 7,
+   "auditTotal": 12,
+   "total": 12,
+   "absentBefore": 7,
+   "explicitNullBefore": 0,
+   "wouldWrite": 7
+  },
+  {
+   "site": "StockBatch.paidFromAccountId",
+   "kind": "ragged",
+   "auditMissing": 7,
+   "auditTotal": 12,
+   "total": 12,
+   "absentBefore": 7,
+   "explicitNullBefore": 0,
+   "wouldWrite": 7
+  },
+  {
+   "site": "StockBatch.supplierId",
+   "kind": "ragged",
+   "auditMissing": 7,
+   "auditTotal": 12,
+   "total": 12,
+   "absentBefore": 7,
+   "explicitNullBefore": 0,
+   "wouldWrite": 7
+  },
+  {
+   "site": "StockBatch.totalCost",
+   "kind": "ragged",
+   "auditMissing": 7,
+   "auditTotal": 12,
+   "total": 12,
+   "absentBefore": 7,
+   "explicitNullBefore": 0,
+   "wouldWrite": 7
+  },
+  {
+   "site": "SubscriptionPlanVersion.createdById",
+   "kind": "ragged",
+   "auditMissing": 3,
+   "auditTotal": 4,
+   "total": 4,
+   "absentBefore": 3,
+   "explicitNullBefore": 0,
+   "wouldWrite": 3
+  },
+  {
+   "site": "Tenant.contactEmail",
+   "kind": "ragged",
+   "auditMissing": 29,
+   "auditTotal": 32,
+   "total": 32,
+   "absentBefore": 29,
+   "explicitNullBefore": 0,
+   "wouldWrite": 29
+  },
+  {
+   "site": "Tenant.dateOfBirth",
+   "kind": "absentEverywhere",
+   "auditMissing": 32,
+   "auditTotal": 32,
+   "total": 32,
+   "absentBefore": 32,
+   "explicitNullBefore": 0,
+   "wouldWrite": 32
+  },
+  {
+   "site": "Tenant.employer",
+   "kind": "absentEverywhere",
+   "auditMissing": 32,
+   "auditTotal": 32,
+   "total": 32,
+   "absentBefore": 32,
+   "explicitNullBefore": 0,
+   "wouldWrite": 32
+  },
+  {
+   "site": "Tenant.notes",
+   "kind": "absentEverywhere",
+   "auditMissing": 32,
+   "auditTotal": 32,
+   "total": 32,
+   "absentBefore": 32,
+   "explicitNullBefore": 0,
+   "wouldWrite": 32
+  },
+  {
+   "site": "Tenant.passportNumber",
+   "kind": "absentEverywhere",
+   "auditMissing": 32,
+   "auditTotal": 32,
+   "total": 32,
+   "absentBefore": 32,
+   "explicitNullBefore": 0,
+   "wouldWrite": 32
+  },
+  {
+   "site": "Tenant.personId",
+   "kind": "absentEverywhere",
+   "auditMissing": 32,
+   "auditTotal": 32,
+   "total": 32,
+   "absentBefore": 32,
+   "explicitNullBefore": 0,
+   "wouldWrite": 32
+  },
+  {
+   "site": "Tenant.photoUrl",
+   "kind": "absentEverywhere",
+   "auditMissing": 32,
+   "auditTotal": 32,
+   "total": 32,
+   "absentBefore": 32,
+   "explicitNullBefore": 0,
+   "wouldWrite": 32
+  },
+  {
+   "site": "Tenant.reference2Name",
+   "kind": "absentEverywhere",
+   "auditMissing": 32,
+   "auditTotal": 32,
+   "total": 32,
+   "absentBefore": 32,
+   "explicitNullBefore": 0,
+   "wouldWrite": 32
+  },
+  {
+   "site": "Tenant.reference2Phone",
+   "kind": "absentEverywhere",
+   "auditMissing": 32,
+   "auditTotal": 32,
+   "total": 32,
+   "absentBefore": 32,
+   "explicitNullBefore": 0,
+   "wouldWrite": 32
+  },
+  {
+   "site": "Tenant.title",
+   "kind": "absentEverywhere",
+   "auditMissing": 32,
+   "auditTotal": 32,
+   "total": 32,
+   "absentBefore": 32,
+   "explicitNullBefore": 0,
+   "wouldWrite": 32
+  },
+  {
+   "site": "Tenant.userId",
+   "kind": "ragged",
+   "auditMissing": 29,
+   "auditTotal": 32,
+   "total": 32,
+   "absentBefore": 29,
+   "explicitNullBefore": 0,
+   "wouldWrite": 29
+  },
+  {
+   "site": "Unit.annualRent",
+   "kind": "ragged",
+   "auditMissing": 6,
+   "auditTotal": 48,
+   "total": 48,
+   "absentBefore": 6,
+   "explicitNullBefore": 0,
+   "wouldWrite": 6
+  },
+  {
+   "site": "Unit.bathrooms",
+   "kind": "ragged",
+   "auditMissing": 6,
+   "auditTotal": 48,
+   "total": 48,
+   "absentBefore": 6,
+   "explicitNullBefore": 0,
+   "wouldWrite": 6
+  },
+  {
+   "site": "Unit.biAnnualRent",
+   "kind": "absentEverywhere",
+   "auditMissing": 48,
+   "auditTotal": 48,
+   "total": 48,
+   "absentBefore": 48,
+   "explicitNullBefore": 0,
+   "wouldWrite": 48
+  },
+  {
+   "site": "Unit.dailyRent",
+   "kind": "absentEverywhere",
+   "auditMissing": 48,
+   "auditTotal": 48,
+   "total": 48,
+   "absentBefore": 48,
+   "explicitNullBefore": 0,
+   "wouldWrite": 48
+  },
+  {
+   "site": "Unit.electricityMeterSerial",
+   "kind": "ragged",
+   "auditMissing": 6,
+   "auditTotal": 48,
+   "total": 48,
+   "absentBefore": 6,
+   "explicitNullBefore": 1,
+   "wouldWrite": 6
+  },
+  {
+   "site": "Unit.facilityId",
+   "kind": "absentEverywhere",
+   "auditMissing": 48,
+   "auditTotal": 48,
+   "total": 48,
+   "absentBefore": 48,
+   "explicitNullBefore": 0,
+   "wouldWrite": 48
+  },
+  {
+   "site": "Unit.imageUrl",
+   "kind": "absentEverywhere",
+   "auditMissing": 48,
+   "auditTotal": 48,
+   "total": 48,
+   "absentBefore": 48,
+   "explicitNullBefore": 0,
+   "wouldWrite": 48
+  },
+  {
+   "site": "Unit.kitchens",
+   "kind": "ragged",
+   "auditMissing": 6,
+   "auditTotal": 48,
+   "total": 48,
+   "absentBefore": 6,
+   "explicitNullBefore": 0,
+   "wouldWrite": 6
+  },
+  {
+   "site": "Unit.laundryRooms",
+   "kind": "absentEverywhere",
+   "auditMissing": 48,
+   "auditTotal": 48,
+   "total": 48,
+   "absentBefore": 48,
+   "explicitNullBefore": 0,
+   "wouldWrite": 48
+  },
+  {
+   "site": "Unit.monthlyRent",
+   "kind": "ragged",
+   "auditMissing": 6,
+   "auditTotal": 48,
+   "total": 48,
+   "absentBefore": 6,
+   "explicitNullBefore": 0,
+   "wouldWrite": 6
+  },
+  {
+   "site": "Unit.propertyId",
+   "kind": "ragged",
+   "auditMissing": 42,
+   "auditTotal": 48,
+   "total": 48,
+   "absentBefore": 42,
+   "explicitNullBefore": 0,
+   "wouldWrite": 42
+  },
+  {
+   "site": "Unit.rooms",
+   "kind": "ragged",
+   "auditMissing": 6,
+   "auditTotal": 48,
+   "total": 48,
+   "absentBefore": 6,
+   "explicitNullBefore": 0,
+   "wouldWrite": 6
+  },
+  {
+   "site": "Unit.serviceChargeOverride",
+   "kind": "ragged",
+   "auditMissing": 46,
+   "auditTotal": 48,
+   "total": 48,
+   "absentBefore": 46,
+   "explicitNullBefore": 0,
+   "wouldWrite": 46
+  },
+  {
+   "site": "Unit.sizeSqft",
+   "kind": "absentEverywhere",
+   "auditMissing": 48,
+   "auditTotal": 48,
+   "total": 48,
+   "absentBefore": 48,
+   "explicitNullBefore": 0,
+   "wouldWrite": 48
+  },
+  {
+   "site": "Unit.sizeSqm",
+   "kind": "ragged",
+   "auditMissing": 6,
+   "auditTotal": 48,
+   "total": 48,
+   "absentBefore": 6,
+   "explicitNullBefore": 0,
+   "wouldWrite": 6
+  },
+  {
+   "site": "Unit.unitTypeId",
+   "kind": "ragged",
+   "auditMissing": 7,
+   "auditTotal": 48,
+   "total": 48,
+   "absentBefore": 7,
+   "explicitNullBefore": 0,
+   "wouldWrite": 7
+  },
+  {
+   "site": "Unit.usagePurpose",
+   "kind": "ragged",
+   "auditMissing": 6,
+   "auditTotal": 48,
+   "total": 48,
+   "absentBefore": 6,
+   "explicitNullBefore": 0,
+   "wouldWrite": 6
+  },
+  {
+   "site": "Unit.waterMeterSerial",
+   "kind": "ragged",
+   "auditMissing": 6,
+   "auditTotal": 48,
+   "total": 48,
+   "absentBefore": 6,
+   "explicitNullBefore": 5,
+   "wouldWrite": 6
+  },
+  {
+   "site": "Unit.weeklyRent",
+   "kind": "absentEverywhere",
+   "auditMissing": 48,
+   "auditTotal": 48,
+   "total": 48,
+   "absentBefore": 48,
+   "explicitNullBefore": 0,
+   "wouldWrite": 48
+  },
+  {
+   "site": "UnitType.laundryRooms",
+   "kind": "absentEverywhere",
+   "auditMissing": 4,
+   "auditTotal": 4,
+   "total": 4,
+   "absentBefore": 4,
+   "explicitNullBefore": 0,
+   "wouldWrite": 4
+  },
+  {
+   "site": "User.companyId",
+   "kind": "ragged",
+   "auditMissing": 1,
+   "auditTotal": 14,
+   "total": 14,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "User.lastLogin",
+   "kind": "ragged",
+   "auditMissing": 12,
+   "auditTotal": 14,
+   "total": 14,
+   "absentBefore": 12,
+   "explicitNullBefore": 0,
+   "wouldWrite": 12
+  },
+  {
+   "site": "User.phone",
+   "kind": "ragged",
+   "auditMissing": 1,
+   "auditTotal": 14,
+   "total": 14,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "User.utilityCompanyId",
+   "kind": "absentEverywhere",
+   "auditMissing": 14,
+   "auditTotal": 14,
+   "total": 14,
+   "absentBefore": 14,
+   "explicitNullBefore": 0,
+   "wouldWrite": 14
+  },
+  {
+   "site": "UtilityCharge.createdById",
+   "kind": "ragged",
+   "auditMissing": 3,
+   "auditTotal": 175,
+   "total": 175,
+   "absentBefore": 3,
+   "explicitNullBefore": 0,
+   "wouldWrite": 3
+  },
+  {
+   "site": "UtilityCharge.notes",
+   "kind": "absentEverywhere",
+   "auditMissing": 175,
+   "auditTotal": 175,
+   "total": 175,
+   "absentBefore": 175,
+   "explicitNullBefore": 0,
+   "wouldWrite": 175
+  },
+  {
+   "site": "UtilityCompany.address",
+   "kind": "absentEverywhere",
+   "auditMissing": 3,
+   "auditTotal": 3,
+   "total": 3,
+   "absentBefore": 3,
+   "explicitNullBefore": 0,
+   "wouldWrite": 3
+  },
+  {
+   "site": "UtilityCompany.contactPerson",
+   "kind": "absentEverywhere",
+   "auditMissing": 3,
+   "auditTotal": 3,
+   "total": 3,
+   "absentBefore": 3,
+   "explicitNullBefore": 0,
+   "wouldWrite": 3
+  },
+  {
+   "site": "UtilityCompany.email",
+   "kind": "absentEverywhere",
+   "auditMissing": 3,
+   "auditTotal": 3,
+   "total": 3,
+   "absentBefore": 3,
+   "explicitNullBefore": 0,
+   "wouldWrite": 3
+  },
+  {
+   "site": "UtilityCompany.fixedAmount",
+   "kind": "ragged",
+   "auditMissing": 2,
+   "auditTotal": 3,
+   "total": 3,
+   "absentBefore": 2,
+   "explicitNullBefore": 0,
+   "wouldWrite": 2
+  },
+  {
+   "site": "UtilityCompany.paymentInstructions",
+   "kind": "ragged",
+   "auditMissing": 2,
+   "auditTotal": 3,
+   "total": 3,
+   "absentBefore": 2,
+   "explicitNullBefore": 0,
+   "wouldWrite": 2
+  },
+  {
+   "site": "UtilityCompany.ratePerUnit",
+   "kind": "ragged",
+   "auditMissing": 1,
+   "auditTotal": 3,
+   "total": 3,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "core_addresses.coordinateAccuracyM",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "core_addresses.coordinateDecimals",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "core_addresses.latitude",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "core_addresses.longitude",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "core_persons.dateOfBirth",
+   "kind": "absentEverywhere",
+   "auditMissing": 8,
+   "auditTotal": 8,
+   "total": 8,
+   "absentBefore": 8,
+   "explicitNullBefore": 0,
+   "wouldWrite": 8
+  },
+  {
+   "site": "core_persons.email",
+   "kind": "ragged",
+   "auditMissing": 1,
+   "auditTotal": 8,
+   "total": 8,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "core_persons.gender",
+   "kind": "absentEverywhere",
+   "auditMissing": 8,
+   "auditTotal": 8,
+   "total": 8,
+   "absentBefore": 8,
+   "explicitNullBefore": 0,
+   "wouldWrite": 8
+  },
+  {
+   "site": "core_persons.idType",
+   "kind": "absentEverywhere",
+   "auditMissing": 8,
+   "auditTotal": 8,
+   "total": 8,
+   "absentBefore": 8,
+   "explicitNullBefore": 0,
+   "wouldWrite": 8
+  },
+  {
+   "site": "core_persons.nationalId",
+   "kind": "absentEverywhere",
+   "auditMissing": 8,
+   "auditTotal": 8,
+   "total": 8,
+   "absentBefore": 8,
+   "explicitNullBefore": 0,
+   "wouldWrite": 8
+  },
+  {
+   "site": "core_persons.nationality",
+   "kind": "absentEverywhere",
+   "auditMissing": 8,
+   "auditTotal": 8,
+   "total": 8,
+   "absentBefore": 8,
+   "explicitNullBefore": 0,
+   "wouldWrite": 8
+  },
+  {
+   "site": "core_persons.passportNumber",
+   "kind": "absentEverywhere",
+   "auditMissing": 8,
+   "auditTotal": 8,
+   "total": 8,
+   "absentBefore": 8,
+   "explicitNullBefore": 0,
+   "wouldWrite": 8
+  },
+  {
+   "site": "core_persons.phone",
+   "kind": "ragged",
+   "auditMissing": 1,
+   "auditTotal": 8,
+   "total": 8,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "core_persons.photoUrl",
+   "kind": "absentEverywhere",
+   "auditMissing": 8,
+   "auditTotal": 8,
+   "total": 8,
+   "absentBefore": 8,
+   "explicitNullBefore": 0,
+   "wouldWrite": 8
+  },
+  {
+   "site": "core_persons.title",
+   "kind": "absentEverywhere",
+   "auditMissing": 8,
+   "auditTotal": 8,
+   "total": 8,
+   "absentBefore": 8,
+   "explicitNullBefore": 0,
+   "wouldWrite": 8
+  },
+  {
+   "site": "core_persons.userId",
+   "kind": "ragged",
+   "auditMissing": 1,
+   "auditTotal": 8,
+   "total": 8,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "core_unit_events.authorisedByPersonId",
+   "kind": "absentEverywhere",
+   "auditMissing": 109,
+   "auditTotal": 109,
+   "total": 109,
+   "absentBefore": 109,
+   "explicitNullBefore": 0,
+   "wouldWrite": 109
+  },
+  {
+   "site": "pm_management_mandates.closedFeeTerms",
+   "kind": "absentEverywhere",
+   "auditMissing": 56,
+   "auditTotal": 56,
+   "total": 56,
+   "absentBefore": 56,
+   "explicitNullBefore": 0,
+   "wouldWrite": 56
+  },
+  {
+   "site": "pm_reservation_links.revokedAt",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "pm_reservation_links.revokedReason",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "pm_reservation_links.usedAt",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  },
+  {
+   "site": "pm_reservation_links.usedReservationId",
+   "kind": "absentEverywhere",
+   "auditMissing": 1,
+   "auditTotal": 1,
+   "total": 1,
+   "absentBefore": 1,
+   "explicitNullBefore": 0,
+   "wouldWrite": 1
+  }
+ ]
+}

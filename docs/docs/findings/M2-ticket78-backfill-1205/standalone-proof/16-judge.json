@@ -1,0 +1,196 @@
+{
+ "verdict": "ROUND TRIP PROVEN",
+ "dir": "C:/dev/t78-wt/.ev/roundtrip",
+ "claims": [
+  {
+   "claim": "the audit completed",
+   "holds": true
+  },
+  {
+   "claim": "the backfill's scope IS the audit's own two arrays (247 sites)",
+   "holds": true
+  },
+  {
+   "claim": "the dry run names the audited document count (8438)",
+   "holds": true
+  },
+  {
+   "claim": "the dry run WROTE NOTHING (sha256 of every collection unmoved)",
+   "holds": true
+  },
+  {
+   "claim": "the apply wrote exactly that count (8438)",
+   "holds": true
+  },
+  {
+   "claim": "every site's write count equalled its own absent count",
+   "holds": true
+  },
+  {
+   "claim": "A SECOND APPLY WROTE 0 (idempotent)",
+   "holds": true
+  },
+  {
+   "claim": "after the backfill NO measured site is ragged or absent-everywhere",
+   "holds": true
+  },
+  {
+   "claim": "only the collections the backfill claims changed",
+   "holds": true
+  },
+  {
+   "claim": "the down script restored every write it journalled",
+   "holds": true
+  },
+  {
+   "claim": "the ROUND TRIP is byte-identical across all 85 collections",
+   "holds": true
+  },
+  {
+   "claim": "the post-down audit is the pre-backfill audit, site for site",
+   "holds": true
+  }
+ ],
+ "roundTripCollectionsDiffering": [],
+ "filterArmsTheBackfillFIXED": [
+  {
+   "site": "Ownership.endDate",
+   "helper": "plain : null",
+   "before": {
+    "mongo": 0,
+    "postgres": 42,
+    "agree": false
+   },
+   "after": {
+    "mongo": 42,
+    "postgres": 42,
+    "agree": true
+   },
+   "callers": "occupancy.service.ts:229, mandate.service.ts:267, auto-invoice.service.ts:72, bulk-invoice-generate.service.ts:240"
+  },
+  {
+   "site": "Unit.propertyId",
+   "helper": "plain : null",
+   "before": {
+    "mongo": 0,
+    "postgres": 42,
+    "agree": false
+   },
+   "after": {
+    "mongo": 42,
+    "postgres": 42,
+    "agree": true
+   },
+   "callers": "the occupancy reports"
+  }
+ ],
+ "filterArmsTheBackfillBROKE": [
+  {
+   "site": "FinancialPayment.fromHoldingDeposit",
+   "helper": "notTrue",
+   "before": {
+    "mongo": 90,
+    "postgres": 90,
+    "agree": true
+   },
+   "after": {
+    "mongo": 0,
+    "postgres": 90,
+    "agree": false
+   },
+   "callers": "collected-income.service.ts:33, platform-report.service.ts:43/67/148"
+  }
+ ],
+ "filterArms": [
+  {
+   "site": "FinancialPayment.fromHoldingDeposit",
+   "helper": "notTrue",
+   "before": {
+    "mongo": 90,
+    "postgres": 90,
+    "agree": true
+   },
+   "after": {
+    "mongo": 0,
+    "postgres": 90,
+    "agree": false
+   },
+   "callers": "collected-income.service.ts:33, platform-report.service.ts:43/67/148"
+  },
+  {
+   "site": "FinancialPayment.fromSecurityDeposit",
+   "helper": "notTrue",
+   "before": {
+    "mongo": 90,
+    "postgres": 90,
+    "agree": true
+   },
+   "after": {
+    "mongo": 90,
+    "postgres": 90,
+    "agree": true
+   },
+   "callers": "deposit-settlement.service.ts:166, collected-income.service.ts:33, platform-report.service.ts:43/67/148"
+  },
+  {
+   "site": "Invoice.isUtilityOnly",
+   "helper": "notTrue",
+   "before": {
+    "mongo": 93,
+    "postgres": 93,
+    "agree": true
+   },
+   "after": {
+    "mongo": 93,
+    "postgres": 93,
+    "agree": true
+   },
+   "callers": "invoice.service.ts:40, rent-schedule.service.ts:251/319, utility-charge.service.ts:508"
+  },
+  {
+   "site": "Expense.cancelledAt",
+   "helper": "nullOrUnset",
+   "before": {
+    "mongo": 20,
+    "postgres": 20,
+    "agree": true
+   },
+   "after": {
+    "mongo": 20,
+    "postgres": 20,
+    "agree": true
+   },
+   "callers": "notCancelled(), the expense money paths"
+  },
+  {
+   "site": "Ownership.endDate",
+   "helper": "plain : null",
+   "before": {
+    "mongo": 0,
+    "postgres": 42,
+    "agree": false
+   },
+   "after": {
+    "mongo": 42,
+    "postgres": 42,
+    "agree": true
+   },
+   "callers": "occupancy.service.ts:229, mandate.service.ts:267, auto-invoice.service.ts:72, bulk-invoice-generate.service.ts:240"
+  },
+  {
+   "site": "Unit.propertyId",
+   "helper": "plain : null",
+   "before": {
+    "mongo": 0,
+    "postgres": 42,
+    "agree": false
+   },
+   "after": {
+    "mongo": 42,
+    "postgres": 42,
+    "agree": true
+   },
+   "callers": "the occupancy reports"
+  }
+ ]
+}
