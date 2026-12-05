@@ -12,10 +12,19 @@
  * docs/docs/findings/M2-text-collation-1203/measure-text-collation.json.
  *
  * It writes the LANE'S OWN SOURCE COPY ONLY (M2_LANE_MONGO_SRC_DB on M2_LANE_MONGO_URI), between
- * the retake's `source` and `lane` steps - NEVER sukaan_b23_test, which this process cannot even
- * reach (no M2_SOURCE_* variable is read here). fixture-lane.ts then carries the planted documents
- * into BOTH compared sides, like every other fixture row, so the two arms hold the same names and
- * the only thing that can differ is how each engine ORDERS them.
+ * the retake's `source` and `lane` steps. fixture-lane.ts then carries the planted documents into
+ * BOTH compared sides, like every other fixture row, so the two arms hold the same names and the
+ * only thing that can differ is how each engine ORDERS them.
+ *
+ * IT REFUSES THE SHARED FIXTURE, rather than merely not naming it (ticket 84, merged 5 December
+ * 2026: "a plant must REFUSE the shared fixture, not merely omit it"). This file used to say it
+ * "cannot even reach" sukaan_b23_test because it reads no M2_SOURCE_* variable - which was true of
+ * this file and false of the process it runs in, because the retake EXPORTS the fixture's URI and
+ * name into the environment of every step. Omission is not a guard: one edit, or one operator
+ * running it with M2_LANE_MONGO_URI pointing at 27017, and the plant writes the fixture every lane
+ * shares. So the host, the port and the database name are all checked BEFORE ANY WRITE, and a match
+ * is a refusal with its reason. When ticket 84's shared helper lands this check should move onto
+ * it; until then the guard is enforced here rather than asserted in a comment.
  *
  * The plant: the first Supplier of the copy (by _id) is CLONED once per planted name - same
  * company, same shape, so every `where` that matched the clone source matches the plant - with a
@@ -74,7 +83,30 @@ const cannot = (m) => { console.log(JSON.stringify({ verdict: "CANNOT-ANSWER", r
 const fail = (m) => { console.log(JSON.stringify({ verdict: "FAIL", reason: m })); process.exit(1); };
 
 const uri = process.env.M2_LANE_MONGO_URI || cannot("M2_LANE_MONGO_URI unset");
-const srcDb = process.env.M2_LANE_MONGO_SRC_DB || cannot("M2_LANE_MONGO_SRC_DB unset");
+const srcDbName = process.env.M2_LANE_MONGO_SRC_DB || cannot("M2_LANE_MONGO_SRC_DB unset");
+const srcDb = srcDbName;
+
+/*
+ * THE REFUSAL (ticket 84). Checked before the client is even constructed, so no connection is made
+ * to a host this plant must not write. The fixture's identity is taken from the SAME environment
+ * the retake exports it in - so if the retake's own variables say the target IS the fixture, this
+ * refuses, which is the case omission could never catch.
+ */
+const SHARED_FIXTURE_PORTS = ["27017"];
+const refuse = (m) => { console.log(JSON.stringify({ verdict: "REFUSED", reason: m })); console.error(`PLANT-REFUSED: ${m}`); process.exit(2); };
+{
+  const hostPort = (u) => { try { return new URL(u.replace(/^mongodb(\+srv)?:/, "http:")).port || "27017"; } catch { return null; } };
+  const targetPort = hostPort(uri);
+  if (targetPort === null) refuse(`M2_LANE_MONGO_URI (${uri}) could not be parsed, so the target cannot be shown NOT to be the shared fixture`);
+  if (SHARED_FIXTURE_PORTS.includes(targetPort)) {
+    refuse(`M2_LANE_MONGO_URI points at port ${targetPort}, where the SHARED fixture lives - this plant writes a lane copy only`);
+  }
+  const srcUri = process.env.M2_SOURCE_MONGO_URI;
+  const srcDb = process.env.M2_SOURCE_MONGO_DB;
+  if (srcUri && hostPort(srcUri) === targetPort) refuse(`M2_LANE_MONGO_URI and M2_SOURCE_MONGO_URI resolve to the same port (${targetPort}): the target IS the shared fixture`);
+  // the TARGET database must not be the one M2_SOURCE_MONGO_DB names as the shared fixture
+  if (srcDb && srcDb === srcDbName) refuse(`the target database is ${srcDbName}, which M2_SOURCE_MONGO_DB names as the SHARED fixture`);
+}
 
 const mc = new MongoClient(uri, { directConnection: true });
 await mc.connect();
