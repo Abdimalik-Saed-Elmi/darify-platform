@@ -1,4 +1,20 @@
-# 85 — Every place that tests for a field's ABSENCE, judged against a fixture that no longer has any
+# 89 — Every place that tests for a field's ABSENCE, judged against a fixture that no longer has any
+
+**Numbered 89, and the renumber is itself a finding.** This ticket was written as 83; PR #66 merged
+a different 83 and 84 while it was being written, so it became 85; and it merged into main AS 85 —
+while **ticket 85 was already spoken for by something else**. Three merged documents name ticket 85
+as the owner of the by-name text-collation band: `64-text-collation-matches-mongo.md`,
+`87-the-insensitive-refusal-does-not-walk-nested-not.md`, and `scripts/held-routes.json`'s own
+PR-#68 paragraph ("the band is TICKET 85's, taken separately"). So main briefly held one number
+meaning two subjects, with the file about one of them and three citations about the other — which is
+exactly the class main's **ticket 83** exists for, a citation that resolves to the wrong thing.
+This file moves to **89**, the band keeps **85**, and **ticket 85 now has no file**: the band's
+owning ticket was referenced into existence by two other tickets and never written. That is worth
+someone's attention and it is not this ticket's to fix.
+
+**The lesson, measured three times in one day:** ticket numbers here are allocated by whoever merges
+first, and a number is not yours until it is on main — nor even then, if somebody else's prose got
+there first.
 
 **Opened by:** ticket 78, 5 December 2026, out of cause **F16**
 (`docs/docs/findings/BROKEN-81-CAUSES.md` §9). **Blocked by:** nothing.

@@ -144,4 +144,4 @@ write that filters an optional field.
    on 2 Dec). With the explicit null it answers 200 on both, and the lane's last five declared
    classes go stale — so m2-admin-reports now declares nothing at all. A `groupBy` by an optional
    field is an absence test too, and it was being carried as an owner ruling rather than as a defect
-   (ticket 85).
+   (ticket 89).

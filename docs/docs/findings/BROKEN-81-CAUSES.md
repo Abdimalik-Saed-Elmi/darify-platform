@@ -223,5 +223,5 @@ explain it.
 **The generalisation, and it is not fixed here.** F16 is one instance of a class the sweep now
 guards inside `src/`: a filter whose arms enumerate **absence** rather than **null**. The sweep
 cannot see the same shape written in a raw `$exists` aggregation, in a partial index filter (which
-is how **F14** happens), or in a migration script. **TICKET 85** owns that sweep: every place in
+is how **F14** happens), or in a migration script. **TICKET 89** owns that sweep: every place in
 the repository that tests for a field's absence, judged against a fixture that no longer has any.
