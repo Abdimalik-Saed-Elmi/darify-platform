@@ -50,4 +50,11 @@ production holds duplicates.
 - [ ] Production duplicate count recorded, with the owner's ruling if it is non-zero
 - [ ] MongoDB index rebuilt over fields that exist; a second live bill refused (E11000)
 - [ ] PostgreSQL partial unique index added; a second live bill refused there too
-- [ ] A sweep proving no other `partialFilterExpression` names a field its model lacks
+- [x] A sweep proving no other `partialFilterExpression` names a field its model lacks - DONE
+      5 Dec: `apps/api/scripts/m2/prove-partial-filters-name-real-fields.mjs`, proven three ways
+      (red on main, green when the registration names a field that exists, red on an unregistered
+      site). **The class is narrow: 5 sites, 6 fields checked, exactly 1 absent** - this one. The
+      mandate index, which has the same `isActive/isDeleted` shape, is sound. Evidence:
+      `docs/docs/findings/M2-partial-filter-gate-1205/`
+- [ ] That gate flips to GREEN as part of this ticket's fix, and is wired into CI only then
+      (a gate red before its fix is evidence; a red gate in CI teaches people to ignore it)
