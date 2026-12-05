@@ -1,0 +1,8 @@
+arm: lane=admin-reports plant=scripts/m2/plant-building-less-unit.mjs backfill=1 src=m2_p66_admin_reports_src on mongodb://127.0.0.1:27454
+source exit 0
+plant exit 0
+audit exit 0
+dry-run exit 0
+apply exit 0
+audit-after exit 0
+rest-of-lane exit 1

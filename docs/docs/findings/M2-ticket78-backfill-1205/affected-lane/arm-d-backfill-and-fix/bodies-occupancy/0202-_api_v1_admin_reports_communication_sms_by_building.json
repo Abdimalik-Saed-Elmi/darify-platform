@@ -1,0 +1,54 @@
+{
+ "route": "/api/v1/admin/reports/communication/sms-by-building",
+ "name": "communication/sms-by-building, whole fixture",
+ "left": {
+  "url": "/api/v1/admin/reports/communication/sms-by-building?from=2026-07-01&to=2026-11-30",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rows": [
+     {
+      "buildingId": null,
+      "label": "Unassigned / company-wide",
+      "total": 1,
+      "delivered": 0,
+      "failed": 0,
+      "pendingOrSent": 1
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/communication/sms-by-building?from=2026-07-01&to=2026-11-30",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "rows": [
+     {
+      "buildingId": null,
+      "label": "Unassigned / company-wide",
+      "total": 1,
+      "delivered": 0,
+      "failed": 0,
+      "pendingOrSent": 1
+     }
+    ]
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}
