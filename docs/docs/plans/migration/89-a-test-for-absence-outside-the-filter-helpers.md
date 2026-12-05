@@ -1,4 +1,13 @@
-# 85 — Every place that tests for a field's ABSENCE, judged against a fixture that no longer has any
+# 89 — Every place that tests for a field's ABSENCE, judged against a fixture that no longer has any
+
+**Numbered 89, after 83 and then 85.** This ticket was written as 83; PR #66 merged a different 83
+and 84 while it was being written, so it became 85; then PR #68 merged with `scripts/held-routes.json`
+on main already pointing at **ticket 85** as the owner of the text-collation band it had measured.
+A merged document naming 85 for one subject and a file numbered 85 about another is worse than a
+renumber, so this is 89 - the next free number, and the one the owner decided not to use for the
+vitest-timeout flake after the reviewer showed the budget was the defect. **Three renumbers in one
+day is not carelessness, it is a measurement**: ticket numbers on this programme are allocated by
+whoever merges first, and a number is not yours until it is on main.
 
 **Opened by:** ticket 78, 5 December 2026, out of cause **F16**
 (`docs/docs/findings/BROKEN-81-CAUSES.md` §9). **Blocked by:** nothing.

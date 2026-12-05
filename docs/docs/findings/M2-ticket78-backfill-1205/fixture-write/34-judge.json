@@ -10,7 +10,7 @@
    "holds": true
   },
   {
-   "claim": "a SECOND apply wrote 0",
+   "claim": "a SECOND apply wrote 0 (vacuous here by construction - the real proof is the standalone round trip at 247 sites)",
    "holds": true
   },
   {
@@ -35,5 +35,6 @@
   }
  ],
  "wroteDocuments": 8438,
- "scopeSites": 247
+ "scopeSites": 247,
+ "note": "THE SECOND-APPLY CLAIM IN THIS FILE IS VACUOUS BY CONSTRUCTION, and PR #67's round-2 review found it. The backfill takes its own audit, and after a successful write that audit is clean, so the second run's scope is 0 sites and 'wrote 0' is true for the wrong reason (21-journal-run2.json: scopeSites 0, writtenDocuments 0). It is kept because a NON-zero second write would still be a real failure. GENUINE IDEMPOTENCY IS PROVED WHERE THE SCOPE IS NON-EMPTY ON BOTH RUNS - the standalone round trip, 247 sites, run 1 writing 8438 and run 2 writing 0 against the same audited scope: ../standalone-proof/16-judge.json. The script now carries a non-empty-scope claim of its own so a future write cannot report an empty one as a pass; this file predates that line and is annotated rather than re-taken, because the write it judges happened once and is not repeatable."
 }
