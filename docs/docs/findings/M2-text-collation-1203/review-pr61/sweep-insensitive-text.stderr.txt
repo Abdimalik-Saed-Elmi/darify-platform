@@ -1,0 +1,2 @@
+SWEEP-INSENSITIVE-TEXT-FAIL: 22 site(s) whose column could not be resolved
+insensitive sweep exit 1

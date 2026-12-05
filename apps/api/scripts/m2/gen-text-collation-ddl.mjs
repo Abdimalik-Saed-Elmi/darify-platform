@@ -15,12 +15,33 @@
  * definition, and `prisma migrate diff` (which generates 0001) does not emit collations because
  * the Prisma schema language cannot state one. That is precisely the remit of the raw-DDL step.
  *
- * WHY EVERY TEXT COLUMN AND NOT ONLY THE SORTED ONES. MongoDB compares strings by code point
- * wherever it compares them at all - an `orderBy`, a `gt`/`lt` range, a cursor, an index scan's
- * order. A registry of today's sorted columns would be correct today and silently wrong the first
- * time somebody sorts or ranges over a new one. And the direction of the change is safe in one
- * direction only, which is the direction it goes: `C` IS the reference engine's order, so this
- * can only remove a difference between the two arms, never introduce one.
+ * THE CLAIM THAT USED TO BE HERE WAS FALSE, and PR #61's review caught it. This header asserted
+ * that `C` "can only remove a difference between the two arms, never introduce one". IT INTRODUCES
+ * ONE. `ILIKE` and `lower()`/`upper()` fold case through the collation's CTYPE, and `C`'s ctype
+ * folds ASCII ONLY:
+ *
+ *     'Ä' ILIKE 'ä'    true under en_US.utf8   FALSE under COLLATE "C"
+ *     lower('ÄÉÖ')     'äéö' under en_US.utf8   'ÄÉÖ' under COLLATE "C"
+ *
+ * MongoDB DOES fold non-ASCII (`$options: "i"`, measured on mongod 8.2.5), which is what Prisma's
+ * MongoDB connector compiles `mode: "insensitive"` to. So on a column that is searched
+ * insensitively, this migration turns an AGREEMENT into a DIVERGENCE. Equality, `LIKE`, regex
+ * ranges, `DISTINCT` and unique constraints really are unaffected (`en_US.utf8` is deterministic,
+ * so equality was already byte equality) and `ALTER TYPE` rebuilds the indexes - only the
+ * case-folding half was wrong, and it was wrong because every arm of the original measurement was
+ * an ORDERING arm. It is now an arm of `scripts/m2/measure-text-collation.ts`, so the invariant is
+ * TESTED on every run instead of asserted in a comment.
+ *
+ * WHICH COLUMNS BELONG HERE IS THEREFORE A MEASUREMENT, NOT AN ARGUMENT, and
+ * `scripts/m2/measure-text-column-roles.mjs` takes it: 73 of the schema's text columns are compared
+ * (ordered, cursored or ranged), 98 are searched insensitively, and **13 are BOTH** -
+ * `invoice.invoice_number` and `supplier.name` among them. No collation satisfies both on one
+ * column, so those 13 are a design fork for the owner, with the options and their costs written out
+ * in `docs/docs/findings/M2-text-collation-1203/review-pr61/THE-FORK.md`.
+ *
+ * UNTIL THAT FORK IS RULED ON, THIS FILE'S COLUMN SET IS THE ONE PR #61 PROPOSED - every text
+ * column - AND IS KNOWN TO BE WRONG FOR THE 98 SEARCHED ONES. It must not be applied to a database
+ * that serves insensitive search over non-ASCII text.
  *
  * ADR-055 makes P3 schema-only and the data import its own phase (T-IMPORT), so 0003 runs on
  * EMPTY tables: the rewrite ALTER COLUMN TYPE performs costs nothing here, and running it before
@@ -65,12 +86,36 @@ try {
  * a relation is not a column at all.
  */
 const columns = [];
+/*
+ * A NATIVE TYPE ON A STRING SCALAR IS A REFUSAL, NOT A CASE TO HANDLE (PR #61's review, item 6).
+ * Every statement below says `TYPE text`, so a `String @db.Uuid`, `@db.VarChar(n)` or `@db.Citext`
+ * field would be SILENTLY RETYPED to text by this migration - a schema change nobody asked for -
+ * and the post-apply read-back would not notice, because it compares only the collation name. No
+ * String scalar carries one today, which is exactly why this must refuse rather than be remembered:
+ * the first one added would otherwise be retyped quietly. Exit 2 (cannot answer), not 1, because a
+ * schema this generator does not know how to write DDL for is not a failed check - it is a question
+ * it cannot answer.
+ */
+const nativeTyped = [];
 for (const model of Prisma.dmmf.datamodel.models) {
   const table = model.dbName || model.name;
   for (const field of model.fields) {
     if (field.kind !== "scalar" || field.type !== "String" || field.isList) continue;
+    if (field.nativeType) {
+      nativeTyped.push({ model: model.name, field: field.name, table, column: field.dbName || field.name, nativeType: field.nativeType });
+      continue;
+    }
     columns.push({ model: model.name, field: field.name, table, column: field.dbName || field.name });
   }
+}
+if (nativeTyped.length) {
+  console.log(JSON.stringify({ verdict: "CANNOT ANSWER", reason: "String scalar(s) carry a native type, and every statement this generator writes says TYPE text", nativeTyped }, null, 2));
+  console.error(
+    `GEN-TEXT-COLLATION-DDL-CANNOT-ANSWER: ${nativeTyped.length} String field(s) carry a native type and would be silently retyped to text: ${nativeTyped
+      .map((n) => `${n.table}.${n.column} @db.${n.nativeType}`)
+      .join(", ")}`,
+  );
+  process.exit(2);
 }
 columns.sort((a, b) => (a.table === b.table ? a.column.localeCompare(b.column) : a.table.localeCompare(b.table)));
 if (columns.length === 0) cannot("the data model holds no String scalar: the generator cannot be right");

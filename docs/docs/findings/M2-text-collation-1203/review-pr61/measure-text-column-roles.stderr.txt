@@ -1,0 +1,2 @@
+MEASURE-TEXT-COLUMN-ROLES: 73 compared, 98 searched insensitively, INTERSECTION 13 resolved / 26 with by-name-only
+roles exit 0

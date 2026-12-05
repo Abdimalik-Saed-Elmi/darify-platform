@@ -130,28 +130,39 @@ async function checkCollation(db) {
       expected.push({ model: model.name, table, column: f.dbName || f.name });
     }
   }
+  /*
+   * THE TYPE IS READ TOO, not only the collation (PR #61's review, item 6). 0003 writes
+   * `TYPE text COLLATE "C"` for every column, so a column that is NOT text - a future
+   * `String @db.Uuid` or `@db.VarChar(n)` - would be retyped by the migration, and a check that
+   * compares `pg_collation.collname` alone would report PASS over that silent schema change.
+   * `atttypid = 'text'::regtype` closes it: the claim becomes "this column is text AND collates C".
+   */
   const live = await db.$queryRawUnsafe(
-    `select t.relname as table, a.attname as column, c.collname as collation
+    `select t.relname as table, a.attname as column, c.collname as collation, a.atttypid = 'text'::regtype as is_text, format_type(a.atttypid, a.atttypmod) as type
        from pg_attribute a
        join pg_class t on t.oid = a.attrelid
        join pg_namespace n on n.oid = t.relnamespace
        left join pg_collation c on c.oid = a.attcollation
       where n.nspname = current_schema() and t.relkind = 'r' and a.attnum > 0 and not a.attisdropped`,
   );
-  const byKey = new Map(live.map((r) => [`${r.table}.${r.column}`, r.collation]));
+  const byKey = new Map(live.map((r) => [`${r.table}.${r.column}`, r]));
   const missing = [];
   const wrong = [];
+  const notText = [];
   for (const e of expected) {
     const key = `${e.table}.${e.column}`;
-    if (!byKey.has(key)) missing.push({ ...e, reason: "no such column in the live database" });
-    else if (byKey.get(key) !== "C") wrong.push({ ...e, collation: byKey.get(key) });
+    const row = byKey.get(key);
+    if (!row) missing.push({ ...e, reason: "no such column in the live database" });
+    else if (row.collation !== "C") wrong.push({ ...e, collation: row.collation, type: row.type });
+    else if (row.is_text !== true) notText.push({ ...e, type: row.type, reason: "collates C but is not text: 0003 writes TYPE text and would have retyped it" });
   }
   return {
-    verdict: missing.length === 0 && wrong.length === 0 ? "PASS" : "FAIL",
+    verdict: missing.length === 0 && wrong.length === 0 && notText.length === 0 ? "PASS" : "FAIL",
     expectedTextColumns: expected.length,
-    collatesC: expected.length - missing.length - wrong.length,
+    collatesCAndIsText: expected.length - missing.length - wrong.length - notText.length,
     missingColumns: missing,
     notCollatedC: wrong,
+    notText,
   };
 }
 
@@ -167,8 +178,8 @@ async function main() {
     await db.$disconnect();
     console.error(
       collation.verdict === "PASS"
-        ? `APPLY-RAW-DDL-COLLATION-PASS: ${collation.collatesC} of ${collation.expectedTextColumns} text column(s) collate "C"`
-        : `APPLY-RAW-DDL-COLLATION-FAIL: ${collation.notCollatedC.length} column(s) not collated "C", ${collation.missingColumns.length} missing`,
+        ? `APPLY-RAW-DDL-COLLATION-PASS: ${collation.collatesCAndIsText} of ${collation.expectedTextColumns} text column(s) are text AND collate "C"`
+        : `APPLY-RAW-DDL-COLLATION-FAIL: ${collation.notCollatedC.length} not collated "C", ${collation.notText.length} collate C but are not text, ${collation.missingColumns.length} missing`,
     );
     process.exit(collation.verdict === "PASS" ? 0 : 1);
   }

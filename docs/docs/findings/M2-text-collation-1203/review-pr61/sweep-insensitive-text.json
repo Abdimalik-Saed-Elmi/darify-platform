@@ -1,0 +1,2243 @@
+{
+  "verdict": "FAIL",
+  "ticket": "64",
+  "why": "COLLATE \"C\" folds ASCII only, so an insensitive search over accented text stops agreeing with MongoDB - measured, not assumed",
+  "sweptAt": "2026-12-05T14:37:55.480Z",
+  "counts": {
+    "modeSites": 99,
+    "nonTest": 99,
+    "resolvedToAColumn": 77,
+    "unresolved": 22,
+    "dynamicMode": 3,
+    "droppedNotPrismaMode": 33,
+    "distinctColumns": 45,
+    "distinctFiles": 36,
+    "pagedSites": 65,
+    "distinctPagedColumns": 37
+  },
+  "required": [
+    {
+      "what": "listInvoices search (invoiceNumber + tenant.displayName + unit.unitNumber), PAGED",
+      "file": "src/controller/admin/financial/InvoiceController.ts",
+      "paged": true,
+      "ok": true,
+      "columns": [
+        "invoice.invoice_number",
+        "tenant.display_name",
+        "unit.unit_number"
+      ]
+    },
+    {
+      "what": "listSuppliers search (name, phone)",
+      "file": "src/services/supplier/supplier.service.ts",
+      "paged": null,
+      "ok": true,
+      "columns": [
+        "supplier.name",
+        "supplier.phone"
+      ]
+    },
+    {
+      "what": "person-links email equals+insensitive (not an A/B question: it stops matching)",
+      "file": "src/areas/pm/person-links.ts",
+      "paged": null,
+      "ok": true,
+      "columns": [
+        "user.email"
+      ]
+    }
+  ],
+  "insensitiveColumns": [
+    "audit_log.description",
+    "audit_log.entity_id",
+    "audit_log.user_email",
+    "audit_log.user_name",
+    "building.address",
+    "building.city",
+    "building.name",
+    "bulk_utility_bill.notes",
+    "bulk_utility_bill.reference",
+    "company_waafipay_settings.merchant_uid",
+    "expense.description",
+    "expense.title",
+    "facility.description",
+    "facility.name",
+    "inventory_item.location",
+    "inventory_item.name",
+    "inventory_item.notes",
+    "invoice.invoice_number",
+    "maintenance_request.description",
+    "maintenance_request.title",
+    "outbound_message.body",
+    "outbound_message.error",
+    "outbound_message.subject",
+    "outbound_message.to",
+    "payment_method.name",
+    "pos_sale.sale_number",
+    "pos_sale_line_item.item_name",
+    "sale_product.name",
+    "supplier.name",
+    "supplier.phone",
+    "tenant.contact_email",
+    "tenant.contact_phone",
+    "tenant.display_name",
+    "tenant.national_id",
+    "tenant.passport_number",
+    "unit.unit_number",
+    "unit_type.name",
+    "user.email",
+    "user.name",
+    "utility_company.contact_person",
+    "utility_company.email",
+    "utility_company.name",
+    "utility_customer.area",
+    "utility_customer.customer_name",
+    "utility_customer.house_no"
+  ],
+  "insensitiveColumnsOnPagedReads": [
+    "audit_log.description",
+    "audit_log.entity_id",
+    "audit_log.user_email",
+    "audit_log.user_name",
+    "building.address",
+    "building.city",
+    "building.name",
+    "bulk_utility_bill.notes",
+    "bulk_utility_bill.reference",
+    "expense.description",
+    "expense.title",
+    "facility.description",
+    "facility.name",
+    "inventory_item.location",
+    "inventory_item.name",
+    "inventory_item.notes",
+    "invoice.invoice_number",
+    "maintenance_request.description",
+    "maintenance_request.title",
+    "outbound_message.body",
+    "outbound_message.error",
+    "outbound_message.subject",
+    "outbound_message.to",
+    "pos_sale.sale_number",
+    "pos_sale_line_item.item_name",
+    "sale_product.name",
+    "supplier.name",
+    "supplier.phone",
+    "tenant.contact_email",
+    "tenant.contact_phone",
+    "tenant.display_name",
+    "tenant.national_id",
+    "tenant.passport_number",
+    "unit.unit_number",
+    "unit_type.name",
+    "user.email",
+    "user.name"
+  ],
+  "unresolvedSites": [
+    {
+      "file": "src/areas/core/person-directory.service.ts",
+      "line": 88,
+      "test": false,
+      "literalInsensitive": true,
+      "key": null,
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/expense/ExpenseController.ts",
+      "line": 105,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": "expense",
+      "rootedBy": "assignment where.name",
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/financial/OwnerInvoiceController.ts",
+      "line": 120,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "invoiceNumber",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/financial/OwnerInvoiceController.ts",
+      "line": 121,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/financial/OwnerInvoiceController.ts",
+      "line": 122,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "email",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/financial/OwnerInvoiceController.ts",
+      "line": 366,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "receiptNumber",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/financial/OwnerInvoiceController.ts",
+      "line": 367,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "reference",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/financial/OwnerInvoiceController.ts",
+      "line": 368,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "invoiceNumber",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/financial/OwnerInvoiceController.ts",
+      "line": 369,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/financial/PaymentController.ts",
+      "line": 333,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "receiptNumber",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/financial/PaymentController.ts",
+      "line": 336,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "displayName",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/financial/PaymentController.ts",
+      "line": 339,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "unitNumber",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/owner/OwnerProfileController.ts",
+      "line": 250,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "unitNumber",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/owner/OwnerProfileController.ts",
+      "line": 256,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/owner/UnitAssignmentController.ts",
+      "line": 163,
+      "test": false,
+      "literalInsensitive": false,
+      "dynamicMode": "\"assigned\" | \"unassigned\" | \"all\" =",
+      "key": null,
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains",
+        "notIn"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/owner/UnitAssignmentController.ts",
+      "line": 196,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": "unit",
+      "rootedBy": "declaration of where: Prisma.unit",
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/owner/UnitAssignmentController.ts",
+      "line": 201,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "email",
+      "model": "unit",
+      "rootedBy": "declaration of where: Prisma.unit",
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/manager/ManagerController.ts",
+      "line": 418,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "unitNumber",
+      "model": "maintenanceRequest",
+      "rootedBy": "declaration of where: Prisma.maintenanceRequest",
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/property-owner/PropertyOwnerController.ts",
+      "line": 430,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "title",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/property-owner/PropertyOwnerController.ts",
+      "line": 436,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "description",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/lib/postgres-translated-fields.ts",
+      "line": 415,
+      "test": false,
+      "literalInsensitive": false,
+      "dynamicMode": "\"create\" | \"update\"): Obj {",
+      "key": null,
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "in"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/lib/postgres-translated-fields.ts",
+      "line": 428,
+      "test": false,
+      "literalInsensitive": false,
+      "dynamicMode": "\"create\" | \"update\"): unknown {",
+      "key": null,
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "in"
+      ],
+      "paged": "unknown"
+    }
+  ],
+  "droppedNonPrismaModeKeys": [
+    {
+      "file": "src/areas/assoc/association.service.test.ts",
+      "line": 226,
+      "key": null,
+      "value": "\"WHOLE_PERIOD\" | \"PRO_RATA\") {",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/areas/assoc/levy-run.b9.test.ts",
+      "line": 81,
+      "key": null,
+      "value": "\"PRO_RATA\"",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/areas/assoc/levy-run.b9.test.ts",
+      "line": 226,
+      "key": null,
+      "value": "\"PRO_RATA\"",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/areas/assoc/levy-run.service.ts",
+      "line": 260,
+      "key": "input",
+      "value": "PeriodApportionmentMode",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/areas/assoc/levy-run.service.ts",
+      "line": 358,
+      "key": null,
+      "value": "association.periodApportionment as PeriodApportionmentMode",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/areas/assoc/levy-run.service.ts",
+      "line": 661,
+      "key": null,
+      "value": "association.periodApportionment as PeriodApportionmentMode",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/areas/core/ownership-period.ts",
+      "line": 88,
+      "key": null,
+      "value": "PeriodApportionmentMode;",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/areas/core/ownership-period.ts",
+      "line": 138,
+      "key": null,
+      "value": "PeriodApportionmentMode",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/areas/core/unit-handover.mongo.test.ts",
+      "line": 274,
+      "key": null,
+      "value": "\"WHOLE_PERIOD\" | \"PRO_RATA\" = \"WHOLE_PERIOD\") =>",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/areas/platform/access/module-access.ts",
+      "line": 50,
+      "key": null,
+      "value": "AccessMode",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/areas/platform/access/module-access.ts",
+      "line": 77,
+      "key": null,
+      "value": "AccessMode",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/areas/platform/access/module-access.ts",
+      "line": 84,
+      "key": null,
+      "value": "AccessMode",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/areas/platform/entitlements/current-use.ts",
+      "line": 129,
+      "key": null,
+      "value": "AccessMode): boolean {",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/areas/pm/mandate/mandate.service.ts",
+      "line": 250,
+      "key": null,
+      "value": "PeriodApportionmentMode = open?.periodApportionment ?? DEFAULT_PERIOD_APPORTIONMENT;",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/controller/admin/financial/InvoiceController.ts",
+      "line": 1262,
+      "key": null,
+      "value": "utilitiesPeriod",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/controller/admin/financial/InvoiceController.ts",
+      "line": 1324,
+      "key": null,
+      "value": "utilitiesPeriod",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/controller/utility/UtilityPortalController.ts",
+      "line": 309,
+      "key": "period",
+      "value": "periodMode",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/middlewares/module-switch.ts",
+      "line": 43,
+      "key": null,
+      "value": "AccessMode = \"read\"): Promise<boolean> {",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/services/books/book-access.ts",
+      "line": 25,
+      "key": null,
+      "value": "AccessMode): Promise<boolean> {",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/services/books/book-access.ts",
+      "line": 41,
+      "key": null,
+      "value": "AccessMode): Promise<boolean> {",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/services/books/book-access.ts",
+      "line": 46,
+      "key": null,
+      "value": "AccessMode) => idVisible(prisma.ledgerAccount as unknown as RefReader",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/services/books/book-access.ts",
+      "line": 47,
+      "key": null,
+      "value": "AccessMode) => idVisible(prisma.journalEntry as unknown as RefReader",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/services/books/book-access.ts",
+      "line": 48,
+      "key": null,
+      "value": "AccessMode) => idVisible(prisma.account as unknown as RefReader",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/services/financial/bulk-invoice-generate.service.ts",
+      "line": 231,
+      "key": null,
+      "value": "utilities.mode",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/services/financial/bulk-invoice-generate.service.ts",
+      "line": 740,
+      "key": null,
+      "value": "utilities.mode",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/services/financial/invoice-dates.test.ts",
+      "line": 54,
+      "key": null,
+      "value": "\"SAME_AS_RENT\"",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/services/financial/invoice-dates.test.ts",
+      "line": 73,
+      "key": null,
+      "value": "\"PREVIOUS_MONTH\"",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/services/financial/invoice-dates.test.ts",
+      "line": 77,
+      "key": null,
+      "value": "\"SAME_AS_RENT\"",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/services/utility/utility-bill-reminder.service.ts",
+      "line": 243,
+      "key": null,
+      "value": "\"send\" | \"reminder\"",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/services/utility/utility-bill-reminder.service.ts",
+      "line": 379,
+      "key": null,
+      "value": "\"send\" | \"reminder\";",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/services/utility/utility-bill-reminder.service.ts",
+      "line": 609,
+      "key": null,
+      "value": "\"reminder\"",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/services/utility/utility-bill-reminder.service.ts",
+      "line": 619,
+      "key": null,
+      "value": "\"send\"",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    },
+    {
+      "file": "src/services/utility/utility-charge-rules.ts",
+      "line": 143,
+      "key": null,
+      "value": "UtilitiesPeriodMode = \"PREVIOUS_MONTH\"",
+      "why": "no Prisma string-filter operator in the same object: this is not a Prisma `mode`"
+    }
+  ],
+  "perFile": {
+    "src/areas/core/person-directory.service.ts": [
+      "UNRESOLVED(null@88)"
+    ],
+    "src/areas/pm/person-links.ts": [
+      "user.email"
+    ],
+    "src/areas/pm/reservation/reservation.service.ts": [
+      "payment_method.name"
+    ],
+    "src/controller/admin/audit/AdminAuditController.ts": [
+      "audit_log.description",
+      "audit_log.entity_id",
+      "audit_log.user_email",
+      "audit_log.user_name"
+    ],
+    "src/controller/admin/building/BuildingController.ts": [
+      "building.address",
+      "building.city",
+      "building.name"
+    ],
+    "src/controller/admin/building/BuildingUnitController.ts": [
+      "unit.unit_number"
+    ],
+    "src/controller/admin/expense/ExpenseController.ts": [
+      "UNRESOLVED(name@105)",
+      "expense.description",
+      "expense.title"
+    ],
+    "src/controller/admin/facility/FacilityCompanyController.ts": [
+      "facility.description",
+      "facility.name"
+    ],
+    "src/controller/admin/financial/InvoiceController.ts": [
+      "invoice.invoice_number",
+      "tenant.display_name",
+      "unit.unit_number"
+    ],
+    "src/controller/admin/financial/OwnerInvoiceController.ts": [
+      "UNRESOLVED(email@122)",
+      "UNRESOLVED(invoiceNumber@120)",
+      "UNRESOLVED(invoiceNumber@368)",
+      "UNRESOLVED(name@121)",
+      "UNRESOLVED(name@369)",
+      "UNRESOLVED(receiptNumber@366)",
+      "UNRESOLVED(reference@367)"
+    ],
+    "src/controller/admin/financial/PaymentController.ts": [
+      "UNRESOLVED(displayName@336)",
+      "UNRESOLVED(receiptNumber@333)",
+      "UNRESOLVED(unitNumber@339)"
+    ],
+    "src/controller/admin/inventory/InventoryController.ts": [
+      "inventory_item.location",
+      "inventory_item.name",
+      "inventory_item.notes"
+    ],
+    "src/controller/admin/maintenance/MaintenanceCompanyController.ts": [
+      "maintenance_request.description",
+      "maintenance_request.title"
+    ],
+    "src/controller/admin/message/OutboundMessageController.ts": [
+      "outbound_message.body",
+      "outbound_message.error",
+      "outbound_message.subject",
+      "outbound_message.to"
+    ],
+    "src/controller/admin/owner/OwnerController.ts": [
+      "user.email",
+      "user.name"
+    ],
+    "src/controller/admin/owner/OwnerFinanceController.ts": [
+      "user.email",
+      "user.name"
+    ],
+    "src/controller/admin/owner/OwnerProfileController.ts": [
+      "UNRESOLVED(name@256)",
+      "UNRESOLVED(unitNumber@250)"
+    ],
+    "src/controller/admin/owner/UnitAssignmentController.ts": [
+      "UNRESOLVED(email@201)",
+      "UNRESOLVED(name@196)",
+      "UNRESOLVED(null@163)",
+      "building.name",
+      "unit.unit_number"
+    ],
+    "src/controller/admin/pos/PosController.ts": [
+      "pos_sale.sale_number",
+      "pos_sale_line_item.item_name",
+      "sale_product.name",
+      "tenant.contact_email",
+      "tenant.display_name",
+      "unit.unit_number"
+    ],
+    "src/controller/admin/pos/ProductController.ts": [
+      "sale_product.name"
+    ],
+    "src/controller/admin/sms/SmsAdminController.ts": [
+      "user.email",
+      "user.name"
+    ],
+    "src/controller/admin/tenant/TenantController.ts": [
+      "tenant.contact_email",
+      "tenant.contact_phone",
+      "tenant.display_name",
+      "tenant.national_id",
+      "tenant.passport_number",
+      "user.email",
+      "user.name"
+    ],
+    "src/controller/admin/unit-type/UnitTypeCompanyController.ts": [
+      "unit_type.name"
+    ],
+    "src/controller/admin/unit/UnitCompanyController.ts": [
+      "unit.unit_number"
+    ],
+    "src/controller/admin/utility/UtilityCompanyController.ts": [
+      "utility_company.contact_person",
+      "utility_company.email",
+      "utility_company.name"
+    ],
+    "src/controller/global/audit/AuditLogController.ts": [
+      "audit_log.description",
+      "audit_log.entity_id",
+      "audit_log.user_email",
+      "audit_log.user_name"
+    ],
+    "src/controller/manager/ManagerController.ts": [
+      "UNRESOLVED(unitNumber@418)",
+      "maintenance_request.description",
+      "maintenance_request.title"
+    ],
+    "src/controller/property-owner/PropertyOwnerController.ts": [
+      "UNRESOLVED(description@436)",
+      "UNRESOLVED(title@430)"
+    ],
+    "src/controller/utility/UtilityCustomerController.ts": [
+      "utility_customer.area",
+      "utility_customer.customer_name",
+      "utility_customer.house_no"
+    ],
+    "src/lib/postgres-translated-fields.ts": [
+      "UNRESOLVED(null@415)",
+      "UNRESOLVED(null@428)"
+    ],
+    "src/services/financial/deposit-settlement.service.ts": [
+      "payment_method.name"
+    ],
+    "src/services/financial/waafi-invoice-payment.service.ts": [
+      "payment_method.name"
+    ],
+    "src/services/shop/shop-account.service.ts": [
+      "tenant.contact_email",
+      "tenant.contact_phone",
+      "tenant.display_name"
+    ],
+    "src/services/supplier/supplier.service.ts": [
+      "supplier.name",
+      "supplier.phone"
+    ],
+    "src/services/utility/bulk-utility-bill.service.ts": [
+      "bulk_utility_bill.notes",
+      "bulk_utility_bill.reference"
+    ],
+    "src/services/waafipay-webhook.service.ts": [
+      "company_waafipay_settings.merchant_uid"
+    ]
+  },
+  "sites": [
+    {
+      "file": "src/areas/core/person-directory.service.ts",
+      "line": 88,
+      "test": false,
+      "literalInsensitive": true,
+      "key": null,
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/areas/pm/person-links.ts",
+      "line": 51,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "email",
+      "model": "user",
+      "rootedBy": "delegate-call",
+      "column": "user.email",
+      "operators": [
+        "equals"
+      ],
+      "paged": false
+    },
+    {
+      "file": "src/areas/pm/reservation/reservation.service.ts",
+      "line": 455,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": "paymentMethod",
+      "rootedBy": "delegate-call",
+      "column": "payment_method.name",
+      "operators": [
+        "equals"
+      ],
+      "paged": false
+    },
+    {
+      "file": "src/controller/admin/audit/AdminAuditController.ts",
+      "line": 49,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "description",
+      "model": "auditLog",
+      "rootedBy": "assignment where.OR",
+      "column": "audit_log.description",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/audit/AdminAuditController.ts",
+      "line": 50,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "userName",
+      "model": "auditLog",
+      "rootedBy": "assignment where.OR",
+      "column": "audit_log.user_name",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/audit/AdminAuditController.ts",
+      "line": 51,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "userEmail",
+      "model": "auditLog",
+      "rootedBy": "assignment where.OR",
+      "column": "audit_log.user_email",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/audit/AdminAuditController.ts",
+      "line": 52,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "entityId",
+      "model": "auditLog",
+      "rootedBy": "assignment where.OR",
+      "column": "audit_log.entity_id",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/building/BuildingController.ts",
+      "line": 249,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": "building",
+      "rootedBy": "declaration of where: Prisma.building",
+      "column": "building.name",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/building/BuildingController.ts",
+      "line": 250,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "city",
+      "model": "building",
+      "rootedBy": "declaration of where: Prisma.building",
+      "column": "building.city",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/building/BuildingController.ts",
+      "line": 251,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "address",
+      "model": "building",
+      "rootedBy": "declaration of where: Prisma.building",
+      "column": "building.address",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/building/BuildingUnitController.ts",
+      "line": 330,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "unitNumber",
+      "model": "unit",
+      "rootedBy": "declaration of where: Prisma.unit",
+      "column": "unit.unit_number",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/expense/ExpenseController.ts",
+      "line": 105,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": "expense",
+      "rootedBy": "assignment where.name",
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/expense/ExpenseController.ts",
+      "line": 360,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "title",
+      "model": "expense",
+      "rootedBy": "assignment where.OR",
+      "column": "expense.title",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/expense/ExpenseController.ts",
+      "line": 361,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "description",
+      "model": "expense",
+      "rootedBy": "assignment where.OR",
+      "column": "expense.description",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/facility/FacilityCompanyController.ts",
+      "line": 56,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": "facility",
+      "rootedBy": "declaration of where: Prisma.facility",
+      "column": "facility.name",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/facility/FacilityCompanyController.ts",
+      "line": 58,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "description",
+      "model": "facility",
+      "rootedBy": "declaration of where: Prisma.facility",
+      "column": "facility.description",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/financial/InvoiceController.ts",
+      "line": 249,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "invoiceNumber",
+      "model": "invoice",
+      "rootedBy": "assignment where.OR",
+      "column": "invoice.invoice_number",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/financial/InvoiceController.ts",
+      "line": 250,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "displayName",
+      "model": "tenant",
+      "rootedBy": "assignment where.OR",
+      "column": "tenant.display_name",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/financial/InvoiceController.ts",
+      "line": 251,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "unitNumber",
+      "model": "unit",
+      "rootedBy": "assignment where.OR",
+      "column": "unit.unit_number",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/financial/OwnerInvoiceController.ts",
+      "line": 120,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "invoiceNumber",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/financial/OwnerInvoiceController.ts",
+      "line": 121,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/financial/OwnerInvoiceController.ts",
+      "line": 122,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "email",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/financial/OwnerInvoiceController.ts",
+      "line": 366,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "receiptNumber",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/financial/OwnerInvoiceController.ts",
+      "line": 367,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "reference",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/financial/OwnerInvoiceController.ts",
+      "line": 368,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "invoiceNumber",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/financial/OwnerInvoiceController.ts",
+      "line": 369,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/financial/PaymentController.ts",
+      "line": 333,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "receiptNumber",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/financial/PaymentController.ts",
+      "line": 336,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "displayName",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/financial/PaymentController.ts",
+      "line": 339,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "unitNumber",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/inventory/InventoryController.ts",
+      "line": 107,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": "inventoryItem",
+      "rootedBy": "assignment where.name",
+      "column": "inventory_item.name",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/inventory/InventoryController.ts",
+      "line": 335,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": "inventoryItem",
+      "rootedBy": "assignment where.OR",
+      "column": "inventory_item.name",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/inventory/InventoryController.ts",
+      "line": 336,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "location",
+      "model": "inventoryItem",
+      "rootedBy": "assignment where.OR",
+      "column": "inventory_item.location",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/inventory/InventoryController.ts",
+      "line": 337,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "notes",
+      "model": "inventoryItem",
+      "rootedBy": "assignment where.OR",
+      "column": "inventory_item.notes",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/maintenance/MaintenanceCompanyController.ts",
+      "line": 105,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "title",
+      "model": "maintenanceRequest",
+      "rootedBy": "declaration of where: Prisma.maintenanceRequest",
+      "column": "maintenance_request.title",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/maintenance/MaintenanceCompanyController.ts",
+      "line": 107,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "description",
+      "model": "maintenanceRequest",
+      "rootedBy": "declaration of where: Prisma.maintenanceRequest",
+      "column": "maintenance_request.description",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/message/OutboundMessageController.ts",
+      "line": 93,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "to",
+      "model": "outboundMessage",
+      "rootedBy": "declaration of where: Prisma.outboundMessage",
+      "column": "outbound_message.to",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/message/OutboundMessageController.ts",
+      "line": 94,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "subject",
+      "model": "outboundMessage",
+      "rootedBy": "declaration of where: Prisma.outboundMessage",
+      "column": "outbound_message.subject",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/message/OutboundMessageController.ts",
+      "line": 95,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "body",
+      "model": "outboundMessage",
+      "rootedBy": "declaration of where: Prisma.outboundMessage",
+      "column": "outbound_message.body",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/message/OutboundMessageController.ts",
+      "line": 96,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "error",
+      "model": "outboundMessage",
+      "rootedBy": "declaration of where: Prisma.outboundMessage",
+      "column": "outbound_message.error",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/owner/OwnerController.ts",
+      "line": 125,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": "user",
+      "rootedBy": "declaration of where: Prisma.user",
+      "column": "user.name",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/owner/OwnerController.ts",
+      "line": 126,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "email",
+      "model": "user",
+      "rootedBy": "declaration of where: Prisma.user",
+      "column": "user.email",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/owner/OwnerFinanceController.ts",
+      "line": 88,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": "user",
+      "rootedBy": "declaration of where: Prisma.user",
+      "column": "user.name",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/owner/OwnerFinanceController.ts",
+      "line": 89,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "email",
+      "model": "user",
+      "rootedBy": "declaration of where: Prisma.user",
+      "column": "user.email",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/owner/OwnerProfileController.ts",
+      "line": 250,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "unitNumber",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/owner/OwnerProfileController.ts",
+      "line": 256,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/owner/UnitAssignmentController.ts",
+      "line": 163,
+      "test": false,
+      "literalInsensitive": false,
+      "dynamicMode": "\"assigned\" | \"unassigned\" | \"all\" =",
+      "key": null,
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains",
+        "notIn"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/admin/owner/UnitAssignmentController.ts",
+      "line": 196,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": "unit",
+      "rootedBy": "declaration of where: Prisma.unit",
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/owner/UnitAssignmentController.ts",
+      "line": 201,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "email",
+      "model": "unit",
+      "rootedBy": "declaration of where: Prisma.unit",
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/owner/UnitAssignmentController.ts",
+      "line": 208,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "unitNumber",
+      "model": "unit",
+      "rootedBy": "declaration of where: Prisma.unit",
+      "column": "unit.unit_number",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/owner/UnitAssignmentController.ts",
+      "line": 217,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": "building",
+      "rootedBy": "declaration of where: Prisma.unit",
+      "column": "building.name",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/owner/UnitAssignmentController.ts",
+      "line": 367,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "unitNumber",
+      "model": "unit",
+      "rootedBy": "declaration of where: Prisma.unit",
+      "column": "unit.unit_number",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/owner/UnitAssignmentController.ts",
+      "line": 370,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": "building",
+      "rootedBy": "declaration of where: Prisma.unit",
+      "column": "building.name",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/pos/PosController.ts",
+      "line": 94,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": "saleProduct",
+      "rootedBy": "assignment productWhere.OR",
+      "column": "sale_product.name",
+      "operators": [
+        "contains"
+      ],
+      "paged": false
+    },
+    {
+      "file": "src/controller/admin/pos/PosController.ts",
+      "line": 382,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "saleNumber",
+      "model": "posSale",
+      "rootedBy": "assignment where.OR",
+      "column": "pos_sale.sale_number",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/pos/PosController.ts",
+      "line": 383,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "displayName",
+      "model": "tenant",
+      "rootedBy": "assignment where.OR",
+      "column": "tenant.display_name",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/pos/PosController.ts",
+      "line": 384,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "contactEmail",
+      "model": "tenant",
+      "rootedBy": "assignment where.OR",
+      "column": "tenant.contact_email",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/pos/PosController.ts",
+      "line": 385,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "unitNumber",
+      "model": "unit",
+      "rootedBy": "assignment where.OR",
+      "column": "unit.unit_number",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/pos/PosController.ts",
+      "line": 386,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "itemName",
+      "model": "posSaleLineItem",
+      "rootedBy": "assignment where.OR",
+      "column": "pos_sale_line_item.item_name",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/pos/ProductController.ts",
+      "line": 67,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": "saleProduct",
+      "rootedBy": "assignment where.name",
+      "column": "sale_product.name",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/pos/ProductController.ts",
+      "line": 286,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": "saleProduct",
+      "rootedBy": "assignment where.OR",
+      "column": "sale_product.name",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/sms/SmsAdminController.ts",
+      "line": 349,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": "user",
+      "rootedBy": "delegate-call",
+      "column": "user.name",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/sms/SmsAdminController.ts",
+      "line": 350,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "email",
+      "model": "user",
+      "rootedBy": "delegate-call",
+      "column": "user.email",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/tenant/TenantController.ts",
+      "line": 127,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "displayName",
+      "model": "tenant",
+      "rootedBy": "declaration of where: Prisma.tenant",
+      "column": "tenant.display_name",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/tenant/TenantController.ts",
+      "line": 128,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "contactEmail",
+      "model": "tenant",
+      "rootedBy": "declaration of where: Prisma.tenant",
+      "column": "tenant.contact_email",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/tenant/TenantController.ts",
+      "line": 129,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "contactPhone",
+      "model": "tenant",
+      "rootedBy": "declaration of where: Prisma.tenant",
+      "column": "tenant.contact_phone",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/tenant/TenantController.ts",
+      "line": 130,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "nationalId",
+      "model": "tenant",
+      "rootedBy": "declaration of where: Prisma.tenant",
+      "column": "tenant.national_id",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/tenant/TenantController.ts",
+      "line": 131,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "passportNumber",
+      "model": "tenant",
+      "rootedBy": "declaration of where: Prisma.tenant",
+      "column": "tenant.passport_number",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/tenant/TenantController.ts",
+      "line": 135,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": "user",
+      "rootedBy": "declaration of where: Prisma.tenant",
+      "column": "user.name",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/tenant/TenantController.ts",
+      "line": 136,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "email",
+      "model": "user",
+      "rootedBy": "declaration of where: Prisma.tenant",
+      "column": "user.email",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/unit-type/UnitTypeCompanyController.ts",
+      "line": 55,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": "unitType",
+      "rootedBy": "declaration of where: Prisma.unitType",
+      "column": "unit_type.name",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/unit/UnitCompanyController.ts",
+      "line": 177,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "unitNumber",
+      "model": "unit",
+      "rootedBy": "declaration of where: Prisma.unit",
+      "column": "unit.unit_number",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/admin/utility/UtilityCompanyController.ts",
+      "line": 115,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": "utilityCompany",
+      "rootedBy": "declaration of where: Prisma.utilityCompany",
+      "column": "utility_company.name",
+      "operators": [
+        "contains"
+      ],
+      "paged": false
+    },
+    {
+      "file": "src/controller/admin/utility/UtilityCompanyController.ts",
+      "line": 116,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "email",
+      "model": "utilityCompany",
+      "rootedBy": "declaration of where: Prisma.utilityCompany",
+      "column": "utility_company.email",
+      "operators": [
+        "contains"
+      ],
+      "paged": false
+    },
+    {
+      "file": "src/controller/admin/utility/UtilityCompanyController.ts",
+      "line": 117,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "contactPerson",
+      "model": "utilityCompany",
+      "rootedBy": "declaration of where: Prisma.utilityCompany",
+      "column": "utility_company.contact_person",
+      "operators": [
+        "contains"
+      ],
+      "paged": false
+    },
+    {
+      "file": "src/controller/global/audit/AuditLogController.ts",
+      "line": 110,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "description",
+      "model": "auditLog",
+      "rootedBy": "assignment where.OR",
+      "column": "audit_log.description",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/global/audit/AuditLogController.ts",
+      "line": 111,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "userName",
+      "model": "auditLog",
+      "rootedBy": "assignment where.OR",
+      "column": "audit_log.user_name",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/global/audit/AuditLogController.ts",
+      "line": 112,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "userEmail",
+      "model": "auditLog",
+      "rootedBy": "assignment where.OR",
+      "column": "audit_log.user_email",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/global/audit/AuditLogController.ts",
+      "line": 113,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "entityId",
+      "model": "auditLog",
+      "rootedBy": "assignment where.OR",
+      "column": "audit_log.entity_id",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/manager/ManagerController.ts",
+      "line": 418,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "unitNumber",
+      "model": "maintenanceRequest",
+      "rootedBy": "declaration of where: Prisma.maintenanceRequest",
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/manager/ManagerController.ts",
+      "line": 510,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "title",
+      "model": "maintenanceRequest",
+      "rootedBy": "declaration of where: Prisma.maintenanceRequest",
+      "column": "maintenance_request.title",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/manager/ManagerController.ts",
+      "line": 512,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "description",
+      "model": "maintenanceRequest",
+      "rootedBy": "declaration of where: Prisma.maintenanceRequest",
+      "column": "maintenance_request.description",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/controller/property-owner/PropertyOwnerController.ts",
+      "line": 430,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "title",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/property-owner/PropertyOwnerController.ts",
+      "line": 436,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "description",
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "contains"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/controller/utility/UtilityCustomerController.ts",
+      "line": 54,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "houseNo",
+      "model": "utilityCustomer",
+      "rootedBy": "delegate-call",
+      "column": "utility_customer.house_no",
+      "operators": [
+        "contains"
+      ],
+      "paged": false
+    },
+    {
+      "file": "src/controller/utility/UtilityCustomerController.ts",
+      "line": 55,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "customerName",
+      "model": "utilityCustomer",
+      "rootedBy": "delegate-call",
+      "column": "utility_customer.customer_name",
+      "operators": [
+        "contains"
+      ],
+      "paged": false
+    },
+    {
+      "file": "src/controller/utility/UtilityCustomerController.ts",
+      "line": 56,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "area",
+      "model": "utilityCustomer",
+      "rootedBy": "delegate-call",
+      "column": "utility_customer.area",
+      "operators": [
+        "contains"
+      ],
+      "paged": false
+    },
+    {
+      "file": "src/lib/postgres-translated-fields.ts",
+      "line": 415,
+      "test": false,
+      "literalInsensitive": false,
+      "dynamicMode": "\"create\" | \"update\"): Obj {",
+      "key": null,
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "in"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/lib/postgres-translated-fields.ts",
+      "line": 428,
+      "test": false,
+      "literalInsensitive": false,
+      "dynamicMode": "\"create\" | \"update\"): unknown {",
+      "key": null,
+      "model": null,
+      "rootedBy": null,
+      "column": null,
+      "operators": [
+        "in"
+      ],
+      "paged": "unknown"
+    },
+    {
+      "file": "src/services/financial/deposit-settlement.service.ts",
+      "line": 142,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": "paymentMethod",
+      "rootedBy": "delegate-call",
+      "column": "payment_method.name",
+      "operators": [
+        "equals"
+      ],
+      "paged": false
+    },
+    {
+      "file": "src/services/financial/waafi-invoice-payment.service.ts",
+      "line": 284,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": "paymentMethod",
+      "rootedBy": "delegate-call",
+      "column": "payment_method.name",
+      "operators": [
+        "equals"
+      ],
+      "paged": false
+    },
+    {
+      "file": "src/services/financial/waafi-invoice-payment.service.ts",
+      "line": 302,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": "paymentMethod",
+      "rootedBy": "delegate-call",
+      "column": "payment_method.name",
+      "operators": [
+        "equals"
+      ],
+      "paged": false
+    },
+    {
+      "file": "src/services/shop/shop-account.service.ts",
+      "line": 95,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "displayName",
+      "model": "tenant",
+      "rootedBy": "delegate-call",
+      "column": "tenant.display_name",
+      "operators": [
+        "contains"
+      ],
+      "paged": false
+    },
+    {
+      "file": "src/services/shop/shop-account.service.ts",
+      "line": 96,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "contactEmail",
+      "model": "tenant",
+      "rootedBy": "delegate-call",
+      "column": "tenant.contact_email",
+      "operators": [
+        "contains"
+      ],
+      "paged": false
+    },
+    {
+      "file": "src/services/shop/shop-account.service.ts",
+      "line": 97,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "contactPhone",
+      "model": "tenant",
+      "rootedBy": "delegate-call",
+      "column": "tenant.contact_phone",
+      "operators": [
+        "contains"
+      ],
+      "paged": false
+    },
+    {
+      "file": "src/services/supplier/supplier.service.ts",
+      "line": 28,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "name",
+      "model": "supplier",
+      "rootedBy": "delegate-call",
+      "column": "supplier.name",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/services/supplier/supplier.service.ts",
+      "line": 29,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "phone",
+      "model": "supplier",
+      "rootedBy": "delegate-call",
+      "column": "supplier.phone",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/services/utility/bulk-utility-bill.service.ts",
+      "line": 416,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "reference",
+      "model": "bulkUtilityBill",
+      "rootedBy": "declaration of where: Prisma.bulkUtilityBill",
+      "column": "bulk_utility_bill.reference",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/services/utility/bulk-utility-bill.service.ts",
+      "line": 417,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "notes",
+      "model": "bulkUtilityBill",
+      "rootedBy": "declaration of where: Prisma.bulkUtilityBill",
+      "column": "bulk_utility_bill.notes",
+      "operators": [
+        "contains"
+      ],
+      "paged": true
+    },
+    {
+      "file": "src/services/waafipay-webhook.service.ts",
+      "line": 166,
+      "test": false,
+      "literalInsensitive": true,
+      "key": "merchantUid",
+      "model": "companyWaafiPaySettings",
+      "rootedBy": "delegate-call",
+      "column": "company_waafipay_settings.merchant_uid",
+      "operators": [
+        "equals"
+      ],
+      "paged": false
+    }
+  ]
+}
