@@ -50,3 +50,36 @@ attempt did not establish it.
 ## 7. the lane's OWN default resources, never touched by this ticket
 m2_maintenance_pg: still present, untouched
   C:/dev/m2-mnt-mongo: present, untouched
+
+## 8. PR #61's REVIEW ROUND, 5 December 2026 - the resources it used, dropped and read back
+
+databases created for the review round:
+t64_ctype_pg
+t64_ctypelane_pg
+t64_ddl_pg
+
+dropped:
+  t64_ctype_pg -> DROP DATABASE
+  t64_ddl_pg -> DROP DATABASE
+  t64_ctypelane_pg -> DROP DATABASE
+
+read back:
+(none)
+
+dbpaths:
+  C:/dev/t64-dbs: the directory does not exist
+
+ports:
+  27431 free
+  27432 free
+  4795 STILL LISTENING
+  4796 STILL LISTENING
+
+the lane's own defaults, still untouched:
+  m2_maintenance_pg: present, untouched
+
+/usr/bin/bash: line 1: stop: command not found
+The ctype-lane run was stopped without its  step (its verdict was the point), so the two
+harness ports were still held; freed with stop-harness-port.sh and read back:
+  4795 free
+  4796 free
