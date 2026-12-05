@@ -1,5 +1,13 @@
 {
   "verdict": "PASS",
+  "collation": {
+    "verdict": "PASS",
+    "expectedTextColumns": 1280,
+    "collatesCAndIsText": 1280,
+    "missingColumns": [],
+    "notCollatedC": [],
+    "notText": []
+  },
   "ddl": "C:\\dev\\t64-wt\\apps\\api\\prisma\\migrations-postgres\\0002_raw_ddl_prisma_cannot_express.sql",
   "ddlSha256": "d0f30bbcde3aa2b20777100fcb407927e35d2e52f65b1182e1a43c6e4110bf3d",
   "ddlFiles": [
@@ -10,7 +18,7 @@
     },
     {
       "file": "0003_text_collation_is_code_unit.sql",
-      "sha256": "cc17b84c84c9cd004f32f521c7e55379f15d9cffaf172dbda6cd55580289efbc",
+      "sha256": "f92be47fa0bab02eb824f3206d8d463cae4b3f6b8120f055aea73b606289bd32",
       "statements": 1280
     }
   ],

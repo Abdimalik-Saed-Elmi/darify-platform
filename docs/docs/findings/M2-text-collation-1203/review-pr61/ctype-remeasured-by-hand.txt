@@ -1,0 +1,30 @@
+PR #61 REVIEW, THE CTYPE CLAIM RE-MEASURED BY HAND ON THE PROJECT'S OWN CONTAINER
+
+$ docker exec sukaan-pg psql -U sukaan -d postgres -t -A -c "select version()"
+PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+
+select 'ILIKE locale'  as probe, ('Ä' collate "en_US.utf8") ILIKE ('ä' collate "en_US.utf8") as result
+union all select 'ILIKE C', ('Ä' collate "C") ILIKE ('ä' collate "C")
+union all select 'lower locale eq aeo', lower('ÄÉÖ' collate "en_US.utf8") = 'äéö'
+union all select 'lower C eq aeo', lower('ÄÉÖ' collate "C") = 'äéö'
+union all select 'lower C unchanged', lower('ÄÉÖ' collate "C") = 'ÄÉÖ'
+union all select 'eq locale', ('Ä' collate "en_US.utf8") = ('Ä' collate "en_US.utf8")
+union all select 'ascii ILIKE C still folds', ('A' collate "C") ILIKE ('a' collate "C")
+union all select 'LIKE unaffected locale', ('Ä' collate "en_US.utf8") LIKE 'Ä'
+union all select 'LIKE unaffected C', ('Ä' collate "C") LIKE 'Ä';
+
+--- output ---
+ILIKE locale|t
+ILIKE C|f
+lower locale eq aeo|t
+lower C eq aeo|f
+lower C unchanged|t
+eq locale|t
+ascii ILIKE C still folds|t
+LIKE unaffected locale|t
+LIKE unaffected C|t
+
+MongoDB 8.2.5, does $options:"i" fold non-ASCII? (what Prisma compiles mode:"insensitive" to)
+  mongod 8.2.5
+  $regexMatch i, U+00C4 against /U+00E4/i -> true
+  find /U+00F6/i on a document named Ozdemir-with-diaeresis -> 1 match(es)

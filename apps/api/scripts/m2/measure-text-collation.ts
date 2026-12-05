@@ -302,6 +302,65 @@ async function main(): Promise<void> {
   for (const d of DIRS) arms.P5[d] = await read(extended, d, pgWhere).catch((e) => cannot(`P5 failed: ${(e as Error).message}`));
   note.P5 = "PostgreSQL, the application's client, after the COLLATE \"C\" DDL.";
 
+  /*
+   * ---- THE CTYPE ARMS, added by PR #61's review, and they FALSIFY THE FIX'S OWN INVARIANT ------
+   *
+   * PR #61 asserted that `COLLATE "C"` "can only remove a difference between the two arms, never
+   * add one", and all eight arms above are ORDERING arms, so nothing tested it. It is false.
+   * `ILIKE` and `lower()`/`upper()` fold case through the collation's CTYPE, and C's ctype folds
+   * ASCII only - so a case-insensitive search over accented text STOPS agreeing with MongoDB, which
+   * does fold it. These arms measure that in both collations and on both engines, with the planted
+   * diacritic names, so the invariant is tested rather than asserted. An invariant that is not
+   * measured must not be written as one.
+   */
+  const SEARCH = "öm"; // "öm": matches "Ömer Supplies" only if the engine folds Ö/ö
+  const ASCII_SEARCH = "om"; // the control: ASCII folding, which C's ctype DOES do
+  const insensitive = async (client: unknown, w: unknown, needle: string): Promise<string[]> => {
+    const rows = (await (client as { supplier: { findMany: (a: unknown) => Promise<{ name: string }[]> } }).supplier.findMany({
+      where: { ...(w as object), name: { contains: needle, mode: "insensitive" } },
+      orderBy: { name: "asc" },
+    })) as { name: string }[];
+    return rows.map((x) => x.name).sort();
+  };
+  const ctypeProbe = async (): Promise<Record<string, unknown>> => {
+    const q = (await bare.$queryRawUnsafe(
+      `select ('Ä' collate "${defaultCollation}") ILIKE ('ä' collate "${defaultCollation}") as ilike_locale,
+              ('Ä' collate "C") ILIKE ('ä' collate "C")                                   as ilike_c,
+              lower('ÄÉÖ' collate "${defaultCollation}")                             as lower_locale,
+              lower('ÄÉÖ' collate "C")                                               as lower_c,
+              ('A' collate "C") ILIKE ('a' collate "C")                                             as ilike_c_ascii,
+              ('Ä' collate "C") = ('Ä' collate "C")                                       as equality_c,
+              ('Ä' collate "C") LIKE 'Ä'                                                  as like_c`,
+    )) as Record<string, unknown>[];
+    return q[0] ?? {};
+  };
+
+  // The column is collated "C" at this point: the FIXED state.
+  const ctypeC = await ctypeProbe();
+  const searchFixed = { postgres: await insensitive(bare, pgWhere, SEARCH), postgresAscii: await insensitive(bare, pgWhere, ASCII_SEARCH) };
+  const searchMongo = { mongo: await insensitive(mongoPrisma, where, SEARCH), mongoAscii: await insensitive(mongoPrisma, where, ASCII_SEARCH) };
+  // and the PRE-FIX state, for the same two searches
+  await rawSql(`ALTER TABLE "supplier" ALTER COLUMN "name" TYPE text COLLATE "${defaultCollation}"`);
+  const ctypeLocale = await ctypeProbe();
+  const searchLocale = { postgres: await insensitive(bare, pgWhere, SEARCH), postgresAscii: await insensitive(bare, pgWhere, ASCII_SEARCH) };
+  await rawSql(COLLATE_DDL); // back to the fixed state for the cut arms below
+
+  const ctype = {
+    databaseCtype: dbCollation[0]?.datctype ?? null,
+    probeUnderLocaleColumn: ctypeLocale,
+    probeUnderCColumn: ctypeC,
+    insensitiveSearch: {
+      needle: SEARCH,
+      asciiControlNeedle: ASCII_SEARCH,
+      mongoReference: searchMongo.mongo,
+      postgresLocale: searchLocale.postgres,
+      postgresCollateC: searchFixed.postgres,
+      mongoReferenceAscii: searchMongo.mongoAscii,
+      postgresLocaleAscii: searchLocale.postgresAscii,
+      postgresCollateCAscii: searchFixed.postgresAscii,
+    },
+  };
+
   // ---- THE CUT: membership at every take: N ---------------------------------------------------
   const cuts: { take: number; p1SameSet: boolean; p4SameSet: boolean; p1OnlyOnMongo?: string[]; p1OnlyOnPostgres?: string[] }[] = [];
   for (let take = 1; take <= allNames.length; take++) {
@@ -361,6 +420,38 @@ async function main(): Promise<void> {
     detail: cuts.filter((c) => !c.p1SameSet).slice(0, 5),
   });
   checks.push({ name: 'THE CUT, FIXED: at EVERY take: N the COLLATE "C" arm returns MongoDB\'s row SET', pass: cuts.every((c) => c.p4SameSet) });
+  /*
+   * THE CTYPE CHECKS. These do not assert that the fix is harmless - they assert the OPPOSITE, in
+   * the exact shape the review measured, so that the regression is a committed fact of this
+   * ticket's own measurement and not something a reader has to take on trust.
+   */
+  checks.push({
+    name: "CTYPE: en_US.utf8 folds non-ASCII case and COLLATE \"C\" does NOT (ILIKE and lower both)",
+    pass:
+      ctype.probeUnderLocaleColumn.ilike_locale === true &&
+      ctype.probeUnderLocaleColumn.ilike_c === false &&
+      String(ctype.probeUnderLocaleColumn.lower_locale) === "äéö" &&
+      String(ctype.probeUnderLocaleColumn.lower_c) === "ÄÉÖ",
+    detail: ctype.probeUnderCColumn,
+  });
+  checks.push({
+    name: "CTYPE: equality, LIKE and ASCII folding are UNAFFECTED by COLLATE \"C\"",
+    pass: ctype.probeUnderCColumn.equality_c === true && ctype.probeUnderCColumn.like_c === true && ctype.probeUnderCColumn.ilike_c_ascii === true,
+  });
+  checks.push({
+    name: "THE REGRESSION THIS FIX INTRODUCES: an insensitive search over an accented name AGREED with MongoDB before the DDL and DISAGREES after it",
+    pass:
+      sameSet(ctype.insensitiveSearch.mongoReference, ctype.insensitiveSearch.postgresLocale) &&
+      !sameSet(ctype.insensitiveSearch.mongoReference, ctype.insensitiveSearch.postgresCollateC),
+    detail: ctype.insensitiveSearch,
+  });
+  checks.push({
+    name: "THE ASCII CONTROL: the same search spelled in ASCII agrees on all three arms, so it is the CTYPE and not the search that moved",
+    pass:
+      sameSet(ctype.insensitiveSearch.mongoReferenceAscii, ctype.insensitiveSearch.postgresLocaleAscii) &&
+      sameSet(ctype.insensitiveSearch.mongoReferenceAscii, ctype.insensitiveSearch.postgresCollateCAscii),
+    detail: { ascii: ctype.insensitiveSearch.mongoReferenceAscii },
+  });
   checks.push({
     name: "MongoDB sorts by CODE POINT (J2), not by UTF-16 CODE UNIT (J1)",
     pass: DIRS.every((d) => sameOrder(arms.M1[d], arms.J2[d])) && !sameOrder(arms.M1.asc, arms.J1.asc),
@@ -377,6 +468,7 @@ async function main(): Promise<void> {
     measuredAt: new Date().toISOString(),
     postgres: dbCollation[0] ?? null,
     columnCollation: { beforeP1: collationBeforeP1, afterTheFix: collationAfterFix },
+    ctype,
     mongo: { url: `${mongoUrl}/${MONGO_DB}`, suppliers: allNames.length },
     plantedGroups: PLANTED.reduce<Record<string, string[]>>((acc, p) => ((acc[p.group] ??= []).push(p.name), acc), {}),
     naturalSet: naturalOnly,
