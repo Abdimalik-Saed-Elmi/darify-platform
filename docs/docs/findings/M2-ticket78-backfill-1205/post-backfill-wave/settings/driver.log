@@ -1,0 +1,87 @@
+mongod listening on 27321, dbpath C:/dev/m2-set-mongo
+mongod is PRIMARY of m2set
+source copied: 8 collection(s) landed
+m2_settings_pg dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carries its verdict
+load 1 applied and measured
+load 2 applied and measured
+lane: load 1 and load 2 agree byte for byte (counts and in-PostgreSQL checksums), legacy_id covers every source row
+mongo-side    http://127.0.0.1:4721/__harness/identity -> {"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_settings_mongo","endpoint":"127.0.0.1:27321","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+postgres-side http://127.0.0.1:4722/__harness/identity -> {"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"m2_settings_pg","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
+[harness:mongodb] live database identity: provider=mongodb database=m2_settings_mongo 127.0.0.1:27321 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-settings
+[harness:mongodb] route table: 45 registrations, 17 of them GET
+[harness:postgresql] live database identity: provider=postgresql database=m2_settings_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-settings
+[harness:postgresql] route table: 45 registrations, 17 of them GET
+# 3 reads per side per route, 40 GETs of /api/v1/global/settings/email-templates to the same side between consecutive reads; declared masks read from rules-m2-settings.ts: 8
+ok   mongo    /api/v1/global/settings/health: 13 pointer(s), 7 varied between reads of this side: ["/data/memory/arrayBuffers","/data/memory/external","/data/memory/heapTotal","/data/memory/heapUsed","/data/memory/rss","/data/timestamp","/data/uptime"]
+        mongo /data/memory/arrayBuffers: 23337669 | 23587125 | 23368851
+        mongo /data/memory/external: 27600516 | 27779401 | 27561127
+        mongo /data/memory/heapTotal: 318087168 | 318611456 | 318611456
+        mongo /data/memory/heapUsed: 164489592 | 174150248 | 171920416
+        mongo /data/memory/rss: 442273792 | 442765312 | 442761216
+        mongo /data/timestamp: "2026-12-05T21:03:51.628Z" | "2026-12-05T21:03:53.331Z" | "2026-12-05T21:03:54.261Z"
+        mongo /data/uptime: 65.9142273 | 67.6167653 | 68.5472012
+ok   postgres /api/v1/global/settings/health: 13 pointer(s), 7 varied between reads of this side: ["/data/memory/arrayBuffers","/data/memory/external","/data/memory/heapTotal","/data/memory/heapUsed","/data/memory/rss","/data/timestamp","/data/uptime"]
+        postgres /data/memory/arrayBuffers: 23430542 | 23646611 | 23607231
+        postgres /data/memory/external: 27625963 | 27842072 | 27802692
+        postgres /data/memory/heapTotal: 345886720 | 346148864 | 346411008
+        postgres /data/memory/heapUsed: 242895600 | 247187752 | 248634576
+        postgres /data/memory/rss: 488239104 | 489279488 | 489725952
+        postgres /data/timestamp: "2026-12-05T21:03:54.553Z" | "2026-12-05T21:03:55.135Z" | "2026-12-05T21:03:55.567Z"
+        postgres /data/uptime: 68.317012 | 68.8991127 | 69.331806
+ok   mongo    /api/v1/global/settings/export: 11 pointer(s), 1 varied between reads of this side: ["/exportDate"]
+        mongo /exportDate: "2026-12-05T21:03:55.571Z" | "2026-12-05T21:03:56.399Z" | "2026-12-05T21:03:57.330Z"
+ok   postgres /api/v1/global/settings/export: 11 pointer(s), 1 varied between reads of this side: ["/exportDate"]
+        postgres /exportDate: "2026-12-05T21:03:57.332Z" | "2026-12-05T21:03:57.758Z" | "2026-12-05T21:03:58.176Z"
+MEASURE-VOLATILE PASS: on both sides, the pointers that vary between reads of the same side are exactly the declared masks
+comparator run 1 exit code: 0
+comparator run 1: report verdict PASS and exit code 0 - the two channels agree
+comparator run 2 exit code: 0
+comparator run 2: report verdict PASS and exit code 0 - the two channels agree
+same  verdict
+same  lane
+same  coverage
+same  judgement.unexpected (keys)
+same  judgement.stale
+same  judgement.changed (keys)
+same  judgement.unhashed
+same  judgement.classesChanged (names)
+same  judgement.classesStale
+same  judgement.classesDeclared (names, members)
+same  perRequest (route, name, statuses, difference count)
+same  staleNormalisationRules
+same  differences, key -> contentSha (0 in run 1)
+
+SAME-JUDGEMENT PASS: run 2 reached run 1's judgement (PASS) in full.
+stable: run 2 reached run 1's judgement
+## comparator-report-run1.json  verdict=PASS  lane=m2-settings
+compared (reached by >=1 request plan): 15   coverage.unplanned=[] coverage.foreign=[] comparisons=19
+identical (every request 0 differences after the declared normalisation): 15
+declared to a reviewer (>=1 difference, every one declared; judgement.unexpected=0): 0
+unreached: 0
+## comparator-report-run2.json  verdict=PASS  lane=m2-settings
+compared (reached by >=1 request plan): 15   coverage.unplanned=[] coverage.foreign=[] comparisons=19
+identical (every request 0 differences after the declared normalisation): 15
+declared to a reviewer (>=1 difference, every one declared; judgement.unexpected=0): 0
+unreached: 0
+PostgreSQL: cmp measure-run2.txt measure-after-comparator.txt -> exit 0
+same  Company (Company) source-copy=1 mongo-side=1 sha256=3b7b9cd3573219a9dfb48459e0caa30c6d37a5ac860eba6708a9ec620ec3f52f
+same  User (User) source-copy=14 mongo-side=14 sha256=7ebe083bf201ffab7f5760e9143adc1ad5b85ec5d5b909693804505b365e2b62
+same  UnitType (UnitType) source-copy=4 mongo-side=4 sha256=40e6f8b348e9d3874c891eb12ae63f77123d82e4cd9191f836c6b8c3a733b43f
+same  Building (Building) source-copy=4 mongo-side=4 sha256=bc339732ac6d9aaaa68a60692d1d66430f5d18ff9bb3c1894ea0a5eb55f16814
+same  Unit (Unit) source-copy=48 mongo-side=48 sha256=824bd7343046a0bee5877724e847eefed28c1a69d154d8a1c9156f9f6a4227ad
+same  Ownership (Ownership) source-copy=48 mongo-side=48 sha256=75a6c0fdc4890952dddbe9ab7b81788dfab6433ef43c1a2020c2568f67af840c
+same  PlatformIntegrationSettings (PlatformIntegrationSettings) source-copy=1 mongo-side=1 sha256=6200593776e29835d07289b0024b3d39528cf48dd6351e990503fa674a3940b3
+same  PlatformEmailTemplate (platform_email_templates) source-copy=2 mongo-side=2 sha256=012b16cca6e20297322f18d6474043621c00317ef079a240d501a3e315eff53e
+MongoDB collections moved by the comparator's reads: 0 of 8
+drift: neither database was changed by the comparator's reads
+stop-harness-port: 4721 -> asked the OS to end PID 19268 (and its children)
+stop-harness-port: 4721 is FREE (asked the port, not the exit code)
+stop-harness-port: 4722 -> asked the OS to end PID 26080 (and its children)
+stop-harness-port: 4722 is FREE (asked the port, not the exit code)
+the lane mongod on 27321 is stopped
+
+RETAKE-SETTINGS-PASS: mongod replset source pgdb ddl money lane serve volatile compare compare2 stable tally drift stop
