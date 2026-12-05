@@ -1,0 +1,11 @@
+Does PR #59 (origin/main 4ccd655f) invalidate the main-code control taken at 8e8ec8ad?
+
+$ git diff --stat 8e8ec8ad 4ccd655f -- apps/api/src apps/api/prisma apps/api/scripts/m2/expected-differences-maintenance-suppliers.json apps/api/scripts/m2/retake-maintenance-suppliers.sh apps/api/scripts/m2/supplier*
+(no output above this line = EMPTY: PR #59 changed no code, no schema and none of the m2-maintenance-suppliers lane's own inputs)
+
+$ git diff --name-only 8e8ec8ad 4ccd655f | wc -l
+617
+$ git diff --name-only 8e8ec8ad 4ccd655f -- apps/api/src | wc -l
+0
+
+So the control's conclusion holds against today's origin/main: 617 files changed by PR #59, 0 of them under apps/api/src and 0 of them read by this lane.

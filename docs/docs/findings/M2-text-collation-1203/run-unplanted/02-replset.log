@@ -1,0 +1,2 @@
+already a replica set: setName=m2mnt
+PRIMARY: setName=m2mnt me=127.0.0.1:27432 - transactions are available

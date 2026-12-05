@@ -1,0 +1,43 @@
+{
+  "verdict": "PASS",
+  "ticket": "64",
+  "db": "m2_mnt_src",
+  "clonedFrom": "6afd5936cb73743928a01e1c",
+  "suppliersBefore": 5,
+  "suppliersAfter": 20,
+  "planted": [
+    "Al Barakah Trading",
+    "Al-Barakah Trading",
+    "AlBarakah Trading",
+    "\"Quoted\" Supplies",
+    "_Underscore Supplies",
+    "&Ampersand Supplies",
+    "1st Choice Supplies",
+    "A B Supplies",
+    "A&B Supplies",
+    "AB Supplies",
+    "Omer Supplies",
+    "Ömer Supplies",
+    "ömer Supplies",
+    "� Replacement Supplies",
+    "😀 Emoji Supplies"
+  ],
+  "inactivePlant": "ömer Supplies",
+  "plantedIds": [
+    "6b1410330dea9ae26674b076",
+    "6b1410330dea9ae26674b077",
+    "6b1410330dea9ae26674b078",
+    "6b1410330dea9ae26674b079",
+    "6b1410330dea9ae26674b07a",
+    "6b1410330dea9ae26674b07b",
+    "6b1410330dea9ae26674b07c",
+    "6b1410330dea9ae26674b07d",
+    "6b1410330dea9ae26674b07e",
+    "6b1410330dea9ae26674b07f",
+    "6b1410330dea9ae26674b080",
+    "6b1410330dea9ae26674b081",
+    "6b1410330dea9ae26674b082",
+    "6b1410330dea9ae26674b083",
+    "6b1410330dea9ae26674b084"
+  ]
+}

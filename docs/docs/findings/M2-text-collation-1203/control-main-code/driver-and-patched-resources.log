@@ -1,0 +1,11 @@
+--- the control script's patched resource lines (main's code, this ticket's resources) ---
+44:MONGO_PORT=27432
+46:DBPATH="C:/dev/t64-dbs/mainctl"
+49:PG_DB=t64_mainctl_pg
+50:HARNESS_MONGO_PORT=4795
+51:HARNESS_PG_PORT=4796
+=================== control-main-code  (code: C:/dev/t64-main-wt/apps/api, db: t64_mainctl_pg) ===================
+RETAKE-EXIT-CODE[control-main-code]=1
+comparator run 1 exit code: 1
+A/B comparator verdict: FAIL (0 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved, 1 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+=================== run-unplanted  (code: C:/dev/t64-wt/apps/api, db: t64_unpl_pg) ===================
