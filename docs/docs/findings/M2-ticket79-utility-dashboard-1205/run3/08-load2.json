@@ -1,0 +1,101 @@
+{
+  "source": {
+    "mongoUrl": "mongodb://127.0.0.1:27441/m2_utb_src?replicaSet=t79utb",
+    "database": "m2_utb_src",
+    "takenAt": "2026-12-05T14:51:39.735Z"
+  },
+  "mongoSide": {
+    "database": "m2_utb_mongo",
+    "counts": {
+      "Company": 1,
+      "Supplier": 5,
+      "UtilityCompany": 3,
+      "User": 15,
+      "UnitType": 4,
+      "Building": 4,
+      "Unit": 48,
+      "Tenant": 32,
+      "UtilityCustomer": 1,
+      "UtilityBill": 6,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "AccountTransaction": 173,
+      "BulkUtilityBill": 18,
+      "BulkUtilityBillPayment": 12
+    }
+  },
+  "postgresSide": {
+    "database": "t79_utility_pg",
+    "counts": {
+      "Company": 1,
+      "Supplier": 5,
+      "UtilityCompany": 3,
+      "User": 15,
+      "UnitType": 4,
+      "Building": 4,
+      "Unit": 48,
+      "Tenant": 32,
+      "UtilityCustomer": 1,
+      "UtilityBill": 6,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "AccountTransaction": 173,
+      "BulkUtilityBill": 18,
+      "BulkUtilityBillPayment": 12
+    }
+  },
+  "nulledForeignKeys": [
+    {
+      "model": "Building",
+      "field": "addressId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    },
+    {
+      "model": "Building",
+      "field": "propertyId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    },
+    {
+      "model": "Company",
+      "field": "currentMembershipId",
+      "targetModel": "CompanyMembership",
+      "rows": 1
+    },
+    {
+      "model": "Company",
+      "field": "currentPlanId",
+      "targetModel": "SubscriptionPlan",
+      "rows": 1
+    },
+    {
+      "model": "Unit",
+      "field": "propertyId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 6
+    }
+  ],
+  "linkLists": [
+    {
+      "model": "User",
+      "field": "utilityCompanyIds",
+      "joinModel": "UserUtilityCompany",
+      "farModel": "UtilityCompany",
+      "rows": 1,
+      "elementsOutsideTheFixture": 0
+    },
+    {
+      "model": "UtilityCompany",
+      "field": "assignedBuildingIds",
+      "joinModel": "UtilityCompanyBuilding",
+      "farModel": "Building",
+      "rows": 0,
+      "elementsOutsideTheFixture": 0
+    }
+  ],
+  "idMapSha256": "1b17ec0a9f064d623c2f9c6c6c465d89ddeef0fd6ff93756f683c8f9082aa8f3",
+  "idMapRows": 329,
+  "embeddedIds": [],
+  "polymorphicIds": []
+}

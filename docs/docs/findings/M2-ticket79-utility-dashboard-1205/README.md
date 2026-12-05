@@ -134,6 +134,14 @@ none is transformed.
 
 ### MongoDB's own answer, measured — and why deleting the clause would have been wrong
 
+> **Read §12 for the figure that counts.** The table immediately below was taken with **raw-driver**
+> predicates (`$or`/`$exists`, `$eq: null`) standing in for the Prisma forms, which measures MongoDB's
+> query language and **not** Prisma's compilation of `{ field: null }` — and Prisma's compilation is
+> what the claim is about. PR #63's review caught that. §12 measures the real exported function
+> through the real client on both engines; it agrees, and it is the citable one. This table is kept
+> because the plant computes it as a self-check, and a figure that was quoted should stay visible
+> beside the measurement that replaced it.
+
 The plant asks MongoDB the two arms directly and records what it says
 (`plant.json`, `mongoOwnAnswerForTheWindow`, window `2026-12-01T00:00:00Z … 2026-12-31T23:59:59.999Z`):
 
@@ -414,7 +422,14 @@ did not exist:
 | build | step list | `RETAKE-UTILITY-BILLING` exit | comparator | report written |
 | --- | --- | --- | --- | --- |
 | **plant-less** | `mongod replset dropdbs source pgdb ddl lane serve compare` | **2** (`CANNOT-ANSWER`) | exit **2**, and its own JSON says `"verdict": "CANNOT ANSWER"` | **none** |
-| **default, with `plant`** | the driver's whole default sequence | **0** | **PASS / 0 twice**, 89 comparisons | both |
+| **default, with `plant`** | the driver's whole default sequence | **0** (`RETAKE_EXIT_RUN3=0`) | **PASS / 0 twice**, 89 comparisons | both |
+
+The green half is `run3/`, a third from-nothing build taken with the fail-loud guard in place:
+`RETAKE-UTILITY-BILLING-PASS`, exit **0**, both comparator runs **PASS with exit 0**, 89 comparisons,
+`stable: both runs verdict=PASS ... every request's URLs and statuses identical`, drift clean. All
+**eight** dashboard comparisons report **0 differences** — the one 403/403 refusal and the seven
+200/200 answers — and the report's own `startingPoint` records `"UtilityBill": 6` on **both** sides,
+which is the plant visible in the verdict artefact itself.
 
 **The plant-less build before this fix:** `RETAKE-UTILITY-BILLING-PASS`, exit **0**, a committed
 report with verdict **PASS** and **82 comparisons**, the dashboard 403/403. **After:** it cannot
@@ -436,3 +451,40 @@ RETAKE-UTILITY-BILLING-CANNOT-ANSWER: comparator run 1 produced NO report, so ex
 different thing from answering FAIL — and `RETAKE_EXIT_NOPLANT=2` was captured by the shell that ran
 it, not read from the prose. The driver's own rule does the rest: no report means exit 2 is not a
 verdict, so there is nothing for COVERED to count.
+
+## 12. The 4-vs-3 figure, measured through PRISMA — the last asserted premise closed
+
+PR #63's review was right that the figure the fix rests on had been taken the wrong way. The claim is
+about **Prisma's compilation**, not about MongoDB's query language: *a Prisma filter
+`{ billingPeriodStart: null }` compiles to `$eq: null` on MongoDB and does NOT match a document whose
+field is ABSENT.* The plant computed its self-check with hand-written raw-driver predicates
+(`$or: [{f: null}, {f: {$exists: false}}]`, `{$eq: null, $type: "null"}`), and the Prisma premise
+itself was asserted in a code comment and measured only in ticket 69's evidence **for a different
+column**.
+
+`scripts/m2/measure-utility-bill-period-where.ts` closes it. It **imports the real exported
+`utilityBillPeriodWhere`** — the function is exported for this and nothing in `src` imports it — and
+counts through `prisma.utilityBill.count` on the application's own client. Arm **B** is not retyped
+either: it is the object arm A returned with **exactly one element spliced out** of the inner `OR`
+(the script refuses to continue unless it removes exactly one), which is precisely the surgical
+deletion ticket 79's own text proposed. Both arms exit **0** and report `"verdict": "AS CLAIMED"`.
+
+| through Prisma, over the plant's 6 bills, window `2026-11-30T21:00Z … 2026-12-31T20:59:59.999Z` | MongoDB | PostgreSQL |
+| --- | --- | --- |
+| **A** — `utilityBillPeriodWhere` exactly as shipped | **4** | **4** |
+| **B** — the same object with the one `isSet` arm spliced out | **3** | n/a: the seam emits one arm here, which *is* the fix |
+| **C** — bare `{ billingPeriodStart: null }` | **1** (the explicit null **only**) | **3** (all three NULL rows) |
+| **C** — bare `{ billingPeriodStart: { isSet: false } }` | **2** (the two **absent** keys) | not asked: the operator does not exist there, which is the defect |
+
+`measure/prisma-period-where-mongo.json`, `measure/prisma-period-where-postgres.json`.
+
+**Three things are now measured rather than asserted**, and the symmetry is the whole argument:
+
+1. **A is 4 on both engines.** That equality is the fix.
+2. **B is 3 on MongoDB.** Deleting the arm before ticket 78's backfill would silently drop T79-0004 —
+   a real bill — from the dashboard's own counts and from `recentBills`.
+3. **C is the premise itself, on this column, through Prisma**: `{ null }` matches **1** on MongoDB
+   and **3** on PostgreSQL, while `{ isSet: false }` matches **2** on MongoDB. One arm is right on
+   PostgreSQL *because* absent became NULL there; two are right on MongoDB *because* `{ null }` does
+   not reach an absent key. That is exactly what the measured
+   `ABSENT_BECAME_ON_POSTGRES` entry asserts, now confirmed from the other direction.

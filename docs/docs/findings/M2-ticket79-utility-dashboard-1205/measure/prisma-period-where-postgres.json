@@ -1,0 +1,68 @@
+{
+  "note": "COMPUTED by scripts/m2/measure-utility-bill-period-where.ts. Every count is prisma.utilityBill.count through the APPLICATION'S OWN client (lib/prisma.ts), over the REAL exported utilityBillPeriodWhere - not a hand-written stand-in, and not the raw driver.",
+  "engine": "postgresql",
+  "window": {
+    "from": "2026-11-30T21:00:00.000Z",
+    "to": "2026-12-31T20:59:59.999Z"
+  },
+  "billsInTheDatabase": 6,
+  "A_shipped": {
+    "where": {
+      "OR": [
+        {
+          "billingPeriodStart": {
+            "gte": "2026-11-30T21:00:00.000Z",
+            "lte": "2026-12-31T20:59:59.999Z"
+          }
+        },
+        {
+          "AND": [
+            {
+              "OR": [
+                {
+                  "billingPeriodStart": null
+                }
+              ]
+            },
+            {
+              "issueDate": {
+                "gte": "2026-11-30T21:00:00.000Z",
+                "lte": "2026-12-31T20:59:59.999Z"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "count": 4
+  },
+  "B_withoutTheIsSetArm": {
+    "skipped": "there is no isSet arm on PostgreSQL to remove: utils/mongo-filters.ts emits ONE arm here, which is the fix"
+  },
+  "C_barePremises": {
+    "nullFilter": 3,
+    "isSetFalseFilter": "not asked: `isSet` does not exist on the PostgreSQL client, which is the defect itself"
+  },
+  "checks": [
+    {
+      "name": "bills in the database",
+      "got": 6,
+      "want": 6,
+      "ok": true
+    },
+    {
+      "name": "A, the shipped filter over the 2026-12 window",
+      "got": 4,
+      "want": 4,
+      "ok": true
+    },
+    {
+      "name": "C, Prisma { billingPeriodStart: null } (absent AND explicit null, all three)",
+      "got": 3,
+      "want": 3,
+      "ok": true
+    }
+  ],
+  "verdict": "AS CLAIMED",
+  "conclusion": "On PostgreSQL the shipped filter answers 4 - the SAME as MongoDB - and the bare `{ billingPeriodStart: null }` matches all three NULL rows (2 that were ABSENT in MongoDB plus the 1 explicit null), which is why ONE arm is correct here and why the measured translation (ABSENT -> NULL) is what the seam rests on."
+}
