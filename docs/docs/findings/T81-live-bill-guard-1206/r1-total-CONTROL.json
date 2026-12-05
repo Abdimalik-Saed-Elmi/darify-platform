@@ -1,0 +1,11 @@
+{
+ "label": "CONTROL: code at b954fe82",
+ "plantedDuplicateGroups": 150,
+ "counterShape": "array (rows from cursor.firstBatch)",
+ "counterTotal": 101,
+ "upScriptDuplicates": 101,
+ "upScriptRefusalLines": [
+  "REFUSED: 101 unit-and-period(s) already carry more than one live bill. Nothing was written.",
+  "  … and 51 more"
+ ]
+}
