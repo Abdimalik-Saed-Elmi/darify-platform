@@ -1,0 +1,16 @@
+left  (MongoDB side):    http://127.0.0.1:4861  provider=mongodb database=m2_utb_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4862  provider=postgresql database=t79_utility_pg server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 27 registrations on each side, 15 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 Supplier=5 UtilityCompany=3 User=14 UnitType=4 Building=4 Unit=48 Tenant=32 UtilityCustomer=0 UtilityBill=0 Account=4 PaymentMethod=3 AccountTransaction=173 BulkUtilityBill=18 BulkUtilityBillPayment=12 (equal on both sides)
+
+
+{
+  "verdict": "CANNOT ANSWER",
+  "reason": "the comparator itself threw: Error: m2-utility-billing: THE PLANTED UTILITY_ADMIN IS MISSING, so /api/v1/utility/dashboard would be compared as a 403 on both sides and this lane would report PASS on a build that never exercised the route - which is exactly what ticket 79 exists to stop (RUN.md section 4, the owner's ruling of 5 December 2026). Run the retake's `plant` step (scripts/m2/plant-utility-actor-and-bills.mjs) before `lane`: it is in the driver's DEFAULT step list, so this means a step list was given WITHOUT `plant`. No UTILITY_ADMIN row in the copy is active, undeleted and carrying a utilityCompanyId.\n    at Object.plan (C:\\dev\\t79-wt\\apps\\api\\scripts\\ab-comparator\\lane-m2-utility-billing.ts:188:13)\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async main (C:\\dev\\t79-wt\\apps\\api\\scripts\\ab-comparator\\run.ts:481:16)"
+}
+AB-COMPARATOR CANNOT ANSWER: the comparator itself threw: Error: m2-utility-billing: THE PLANTED UTILITY_ADMIN IS MISSING, so /api/v1/utility/dashboard would be compared as a 403 on both sides and this lane would report PASS on a build that never exercised the route - which is exactly what ticket 79 exists to stop (RUN.md section 4, the owner's ruling of 5 December 2026). Run the retake's `plant` step (scripts/m2/plant-utility-actor-and-bills.mjs) before `lane`: it is in the driver's DEFAULT step list, so this means a step list was given WITHOUT `plant`. No UTILITY_ADMIN row in the copy is active, undeleted and carrying a utilityCompanyId.
+    at Object.plan (C:\dev\t79-wt\apps\api\scripts\ab-comparator\lane-m2-utility-billing.ts:188:13)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async main (C:\dev\t79-wt\apps\api\scripts\ab-comparator\run.ts:481:16)

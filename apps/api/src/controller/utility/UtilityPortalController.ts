@@ -178,7 +178,14 @@ const dashboardBillSelect = {
  * `mongoOwnAnswerForTheWindow`: armTwo_withIsSet [T79-0004, T79-0006] against
  * armTwo_explicitNullOnly [T79-0006]).
  */
-function utilityBillPeriodWhere(from: Date, to: Date) {
+/*
+ * EXPORTED for one reason: scripts/m2/measure-utility-bill-period-where.mjs measures THIS function
+ * through the real Prisma client on both engines, rather than measuring a hand-written stand-in for
+ * it (PR #63's review: the first version of that figure was taken with raw-driver `$or`/`$exists`
+ * predicates, which measure MongoDB and not Prisma's compilation of `{ field: null }`). Nothing in
+ * `src` imports it.
+ */
+export function utilityBillPeriodWhere(from: Date, to: Date) {
   return {
     OR: [
       { billingPeriodStart: { gte: from, lte: to } },

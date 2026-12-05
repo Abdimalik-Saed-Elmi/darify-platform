@@ -58,6 +58,15 @@ one of them `200 vs 500` on `GET /api/v1/utility/dashboard`** — `periodMode=mo
 sides like every other fixture row. It writes `M2_LANE_MONGO_SRC_DB` on `M2_LANE_MONGO_URI` — **the
 lane's own copy only**. It reads no `M2_SOURCE_*` variable, so it cannot reach `sukaan_b23_test`.
 
+> **A programme-wide note, not this ticket's to fix** (PR #63's review): "cannot reach the shared
+> fixture" currently rests on **not reading** `M2_SOURCE_MONGO_URI` / `M2_SOURCE_MONGO_DB`, and the
+> retake **exports both into this process's environment**. The plant's own guards — 0 `UtilityBill`,
+> 0 `UtilityCustomer`, 0 `UTILITY_ADMIN` — are all true of `sukaan_b23_test` as well, so they would
+> not stop it either. **Ticket 68's plant has exactly the same property.** What is missing is a
+> positive refusal: a plant should refuse to write port **27017** or a database named
+> `sukaan_b23_test`, whatever URI it is handed. That belongs in one programme-wide change across every
+> plant, not in this PR, and it is recorded here so it is not discovered a third time.
+
 - **One `User`**, cloned from the fixture's own `ADMIN` row (`ahmed@gmail.com`) so every required
   column is a value the fixture already holds, then changed to: `_id 6b79000000000000000079a1`,
   `email t79-utility-admin@sukaan.invalid`, `role UTILITY_ADMIN`, `isActive true`,
@@ -180,16 +189,28 @@ deletion ticket 79 described. Nothing here blocks that, and nothing here assumes
 
 ## 6. Two defects the plant found that are NOT this route's
 
-Recorded in `docs/docs/findings/BROKEN-81-CAUSES.md` §7 as **F14** and **F15**, each with its own
-measurement:
+Recorded in `docs/docs/findings/BROKEN-81-CAUSES.md` §8 as **F14** and **F15**, each with its own
+measurement — and **each now owned by a ticket on main**, because a second defect needs an owner and
+not a row in a causes file (coordinator, 5 December 2026):
+
+- **F14 → ticket 81**, `docs/docs/plans/migration/81-the-live-bill-money-guard-guards-nothing.md`
+- **F15's open half → ticket 82**,
+  `docs/docs/plans/migration/82-a-get-wrote-a-join-row-the-drift-gate-cannot-see.md` — the loader
+  half is this PR's, and it is done
 
 - **F14** — `one_live_bill_per_unit_period`, the unique index meant to refuse a second live bill for
   the same unit and period, **refuses nothing**: its `partialFilterExpression` requires
   `isDeleted: false` and `UtilityBill` **has no `isDeleted` field**, so on MongoDB the filter matches
   no document. The duplicate-detection aggregation beside it carries the same clause and so reports
   no duplicates whatever the data. Three arms, agreeing, exit 0:
-  `measure/f14-live-bill-index.json`. **Open — it is a write-path guard on a money record and an
-  index migration; it needs its own ticket and a count of the duplicates already in production.**
+  `measure/f14-live-bill-index.json`. **Open, owned by ticket 81**, which carries the remediation
+  order that is the substance of it: repair `countLiveBillDuplicates` **first** (it repeats the same
+  absent-field `$match`, so a pre-migration duplicate count taken through it would clear a change it
+  should block), then count production — a non-zero count needs an owner ruling — then rebuild the
+  MongoDB index over fields that exist, then add the PostgreSQL partial unique index, because that
+  engine has **no equivalent guard at all** today (verified here: `0001_prisma_baseline.sql` gives
+  `utility_bill` one unique index, `utility_bill_legacy_id_key`, plus six non-unique ones), so
+  repairing the MongoDB filter alone leaves the guard absent on the target engine.
 - **F15** — `fixture-lane.ts` silently **dropped every MongoDB scalar list that became a join
   table** (`LINK_LISTS`: `User.utilityCompanyIds`, `UtilityCompany.assignedBuildingIds`,
   `PromoCode.companyIds`), because its field list comes from the **PostgreSQL** DMMF's scalars and
@@ -203,7 +224,10 @@ measurement:
   outside the lane's model set and never stamps `@updatedAt`. **The loader half is FIXED here** and
   had to be — without it this lane's green would have been bought by the previous failing run's own
   write. The application's translation extension was measured separately and is **not** at fault
-  (`measure/f15-postgres.json`). **The read-that-writes half, and the gate blindness, are open.**
+  (`measure/f15-postgres.json`). **The read-that-writes half and the gate blindness are open and
+  owned by ticket 82** — the drift probe covering the lane models' join tables (derived from the
+  DMMF, proven with a planted join-table write), whether `resolveUtilityContext` may heal on a GET at
+  all, and the sweep for every other scalar-list-became-a-relation field.
 
 ## 7. The two from-nothing runs
 
@@ -315,15 +339,100 @@ reporter `"success": true`, **70 of 70**:
 
 ## 9. What this change does NOT prove, stated plainly
 
-- **It predates ticket 64's collation DDL.** PR #61 (open as this is written) adds
-  `0003_text_collation_is_code_unit.sql` — `COLLATE "C"` on 1280 text columns, applied by
-  `apply-raw-ddl.js`, which is the retake's own `ddl` step. Both runs here were taken **before** that
-  migration exists, so this lane will want a re-run once PR #61 merges. Nothing in this ticket's
-  route depends on text comparison — the period filter is dates, and the actor is scoped to **one**
-  provider precisely so the dashboard's `orderBy [type asc, name asc]` has nothing to order — but
-  `/api/v1/admin/utility-companies` in this same lane carries a declared `sort-array` rule over that
-  enum-and-name order, and that is the kind of declaration a collation change moves.
+- **It predates ticket 64's collation DDL — and that was checked, not assumed.** PR #61 adds
+  `0003_text_collation_is_code_unit.sql` (`COLLATE "C"` on 1280 text columns), applied by
+  `apply-raw-ddl.js`, which is the retake's own `ddl` step; both runs here were taken before that
+  migration exists. PR #63's review was asked whether this evidence survives it, and **it does**:
+  this lane's two declared `sort-array` rules are over `orderBy [type asc, name asc]`, and the
+  fixture's three `UtilityCompany` rows have **distinct `type`s**, so `name` never decides the order
+  and the declared difference is **pure enum-declaration order**, which `0003` does not touch.
+  Nothing in this ticket's route depends on text comparison either — the period filter is dates, and
+  the actor is scoped to **one** provider precisely so that read has nothing to order.
+  **Decision (coordinator, 5 December 2026): this lane is NOT re-run before the merge; it goes into
+  the ordinary post-#61 regression wave.** The dependency is recorded here so the wave knows why.
 - **It does not prove ticket 78.** The seam makes the route right on both engines today; the
   backfill is still unbuilt and still the thing that will make the clause a one-line deletion.
 - **It does not fix F14, or F15's read-that-writes half.** Both are recorded with their measurements
   and left open on purpose; see §6.
+
+## 10. The plant runs by default — the ruling, and a precedent this deliberately does NOT follow
+
+**Ruled correct by the coordinator, 5 December 2026**, and agreed by PR #63's fresh-context review:
+`UtilityBill` is empty in `sukaan_b23_test`, so **without the plant this route is unprovable and this
+release is unreproducible from the committed lane**. The plant is therefore in the driver's
+**default** step list, not behind an opt-in.
+
+**And it is a divergence from ticket 68/69's precedent, stated rather than implied.** Those plants
+are **not** retake steps — `plant-building-less-unit.mjs` is invoked by a wrapper, outside the
+driver's step sequence, with its ticket-69 arm behind the `T69_PLANT_OWNERSHIP=1` environment
+variable. This ticket does the opposite on purpose: an opt-in plant is exactly how a route gets
+compared without being exercised.
+
+What makes default-on safe is that the plant is **loud in five independent places**, so no run can
+carry it without saying so: `plant` appears in `STEPS`; the driver prints a `say` line naming the
+planted actor, the bill count and the customer; `04b-plant.json` is written per run; every planted
+row carries a `T79-` identifier or a `6b79…` id; and the comparator's own report records
+`startingPoint` `UtilityBill: 6`.
+
+**But loud is not the same as required**, and the first version of this change confused the two —
+see §11.
+
+## 11. The answer arm was silently OPTIONAL, and that was the ticket's own defect, latent
+
+Found by PR #63's fresh-context review, and it is the most important correction to this change.
+
+`lane-m2-utility-billing.ts` gated the whole answer arm on `if (utilityAdmin) { … }`. The driver takes
+a **step list**, so
+
+```
+bash apps/api/scripts/m2/retake-utility-billing.sh out \
+  mongod replset dropdbs source pgdb ddl lane serve compare compare2 drift stop
+```
+
+— the default sequence **with `plant` left out** — produced a complete, green report: **verdict PASS,
+exit 0, 82 comparisons, and `/api/v1/utility/dashboard` compared as a 403 on both sides over an empty
+`UtilityBill` collection.** That report counts toward COVERED, **for the very route whose hold this
+change removes** on the ground that a 403-only comparison is not proof of it. It is the **F9 failure
+shape**: coverage claimed on proof that never exercised the route. A latent path to the defect a
+ticket exists to kill is that defect.
+
+So the plan now **fails loud**, in three places, each naming what is missing and what to run:
+
+1. no active, undeleted `UTILITY_ADMIN` carrying a `utilityCompanyId` → **throw**, naming the `plant`
+   step and the owner's ruling;
+2. no `UtilityBill` rows → **throw**, because a green comparison would then be two empty lists;
+3. the answer arm's size is **pinned** (`ANSWER_ARM_REQUESTS = 7`, counted from what was actually
+   planned), and at least one of its requests must be one that **reaches the filter** —
+   `periodMode=all` does not, so an arm reduced to that request alone is refused by name. (1) and (2)
+   stop a *build* with no plant; (3) stops an *edit* that drops the requests.
+
+### Proved both ways
+
+`fail-loud/` and `run3/` — the same driver, the same resources, two builds each from a dbpath that
+did not exist:
+
+| build | step list | `RETAKE-UTILITY-BILLING` exit | comparator | report written |
+| --- | --- | --- | --- | --- |
+| **plant-less** | `mongod replset dropdbs source pgdb ddl lane serve compare` | **2** (`CANNOT-ANSWER`) | exit **2**, and its own JSON says `"verdict": "CANNOT ANSWER"` | **none** |
+| **default, with `plant`** | the driver's whole default sequence | **0** | **PASS / 0 twice**, 89 comparisons | both |
+
+**The plant-less build before this fix:** `RETAKE-UTILITY-BILLING-PASS`, exit **0**, a committed
+report with verdict **PASS** and **82 comparisons**, the dashboard 403/403. **After:** it cannot
+produce a report at all. The message it stops on is the whole point of the fix, so it is quoted
+rather than summarised (`fail-loud/plant-less-retake-stdout.txt`):
+
+```
+AB-COMPARATOR CANNOT ANSWER: the comparator itself threw: Error: m2-utility-billing: THE PLANTED
+UTILITY_ADMIN IS MISSING, so /api/v1/utility/dashboard would be compared as a 403 on both sides and
+this lane would report PASS on a build that never exercised the route - which is exactly what ticket
+79 exists to stop (RUN.md section 4, the owner's ruling of 5 December 2026). Run the retake's `plant`
+step (scripts/m2/plant-utility-actor-and-bills.mjs) before `lane`: it is in the driver's DEFAULT step
+list, so this means a step list was given WITHOUT `plant`. ...
+    at Object.plan (.../lane-m2-utility-billing.ts:188:13)
+RETAKE-UTILITY-BILLING-CANNOT-ANSWER: comparator run 1 produced NO report, so exit 2 is not a verdict
+```
+
+**Exit 2, not 1, and that is the right code**: the lane cannot *answer* about this route, which is a
+different thing from answering FAIL — and `RETAKE_EXIT_NOPLANT=2` was captured by the shell that ran
+it, not read from the prose. The driver's own rule does the rest: no report means exit 2 is not a
+verdict, so there is nothing for COVERED to count.

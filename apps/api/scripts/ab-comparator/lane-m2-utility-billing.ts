@@ -54,13 +54,18 @@
  * card), `listAssignedUtilityCompanies`, `resolveAllAssignedBuildingIds`, `countOccupiedUnits`,
  * `providerUsage` and `foldBillStats` - and compares the money each of them folds.
  *
- * THE PLANT IS NOT ASSUMED HERE. The answer arm is built from the copy's OWN ROWS, like every other
- * request in this lane: no planted UTILITY_ADMIN in the data, no answer arm, and the lane still
- * passes on the refusal arm alone.
+ * THE PLANT IS NOT ASSUMED HERE AND IT IS NOT OPTIONAL EITHER. The answer arm is built from the
+ * copy's OWN ROWS, like every other request in this lane - but a copy WITHOUT the planted actor or
+ * without the planted bills now makes this plan THROW, by name, naming the `plant` step. PR #63's
+ * review found the first version of this arm written as `if (utilityAdmin)`, which let a step list
+ * with `plant` left out produce a green 82-comparison PASS report with the dashboard compared as a
+ * 403 on both sides - a report that counts toward COVERED for the very route whose hold this ticket
+ * removes. See ARM 2 below for the whole reasoning; the short version is that a latent path to the
+ * defect this ticket exists to kill is the defect.
  *
- * DECLARED PREMISE, now only without the plant: the source holds 0 UtilityBill rows. With no planted
- * bill the :billId routes are asked with an id no row has (NO_SUCH_BILL, a valid ObjectId spelling so
- * neither side rejects its format) and compare the not-found / refusal answer.
+ * SO THE DECLARED PREMISE IS GONE, not merely overtaken: the source's 0 UtilityBill rows are no
+ * longer something this lane can run on. `NO_SUCH_BILL` survives only as the id used for the
+ * deliberate not-found comparisons.
  */
 import type { Lane, LogicalRequest, Principal } from "./lanes";
 import { MONEY_POINTERS } from "./normalisation";
@@ -154,14 +159,48 @@ export const m2UtilityBilling: Lane = {
       add(`${U}/bills/:billId/reminder-context`, `reminder context ${bid}`, `${U}/bills/${bid}/reminder-context`, "The same refusal, through the reminder-context handler.", utilityAs, uwho);
     }
 
-    // ---- the utility portal, ARM 2 (TICKET 79): THE REAL ACTOR, when the copy holds one --------
-    // The planted UTILITY_ADMIN resolveUtilityContext admits: role UTILITY_ADMIN, not deleted, active,
-    // and carrying a utilityCompanyId. Built from the copy's own rows, so the lane is unchanged where
-    // the plant is absent.
+    // ---- the utility portal, ARM 2 (TICKET 79): THE REAL ACTOR - REQUIRED, NOT OPTIONAL ---------
+    /*
+     * THE ACTOR IS A PRECONDITION OF THIS LANE, AND A MISSING ONE FAILS LOUD. THAT IS THE WHOLE
+     * POINT OF TICKET 79 AND IT IS WORTH SPELLING OUT, BECAUSE THE FIRST VERSION OF THIS ARM GOT IT
+     * WRONG.
+     *
+     * It was written as `if (utilityAdmin) { ... }` - the arm simply did not happen when the plant
+     * was absent. `retake-utility-billing.sh` takes a STEP LIST, so
+     *
+     *   retake-utility-billing.sh out mongod replset dropdbs source pgdb ddl lane serve compare ...
+     *
+     * with `plant` left out produced a COMPLETE, GREEN report: verdict PASS, exit 0, 82 comparisons,
+     * and the dashboard compared as 403 on both sides over an empty UtilityBill collection. That
+     * report counts toward COVERED - for the very route whose hold this ticket removes because a
+     * 403-only comparison is not proof of it. PR #63's review named it as the F9 failure shape:
+     * coverage claimed on proof that never exercised the route. A latent path to the defect the
+     * ticket exists to kill is the defect.
+     *
+     * So both halves of the plant are now REQUIRED, with the message naming the step that is
+     * missing, and the answer arm's size is pinned so a later edit cannot quietly drop a request
+     * either. The lane can no longer report PASS on a build that did not exercise the route.
+     */
     const utilityAdmin = users.find(
       (u) => u.role === "UTILITY_ADMIN" && u.isDeleted !== true && u.isActive !== false && u.utilityCompanyId,
     );
-    if (utilityAdmin) {
+    if (!utilityAdmin)
+      throw new Error(
+        "m2-utility-billing: THE PLANTED UTILITY_ADMIN IS MISSING, so /api/v1/utility/dashboard would be " +
+          "compared as a 403 on both sides and this lane would report PASS on a build that never " +
+          "exercised the route - which is exactly what ticket 79 exists to stop (RUN.md section 4, the " +
+          "owner's ruling of 5 December 2026). Run the retake's `plant` step " +
+          "(scripts/m2/plant-utility-actor-and-bills.mjs) before `lane`: it is in the driver's DEFAULT " +
+          "step list, so this means a step list was given WITHOUT `plant`. No UTILITY_ADMIN row in the " +
+          "copy is active, undeleted and carrying a utilityCompanyId.",
+      );
+    if (!bills.length)
+      throw new Error(
+        "m2-utility-billing: THE PLANTED UtilityBill ROWS ARE MISSING, so the dashboard's period filter " +
+          "would have nothing to decide and a green comparison would be two empty lists - which the owner " +
+          "ruled on 5 December 2026 is not proof of this route. Run the retake's `plant` step before `lane`.",
+      );
+    {
       const realAs: Principal = { userMongoId: id(utilityAdmin._id), role: "UTILITY_ADMIN" };
       const rwho = `utility admin ${String(utilityAdmin.email)}`;
       const D = `${U}/dashboard`;
@@ -185,6 +224,32 @@ export const m2UtilityBilling: Lane = {
       add(D, "dashboard periodMode=month month=2026-09", `${D}?periodMode=month&month=2026-09`, "A window NO planted bill is in: the empty fold, with the actor present and the rows present - the answer the 403 arm could never tell apart from a refusal.", realAs, rwho);
       add(D, "dashboard periodMode=year year=2026", `${D}?periodMode=year&year=2026`, "MONEY: the business-year window, which holds every planted bill whose period or issueDate is in 2026.", realAs, rwho);
       add(D, "dashboard periodMode=custom 2026-12-01..2026-12-16", `${D}?periodMode=custom&dateFrom=2026-12-01&dateTo=2026-12-16`, "MONEY: a custom window cutting BETWEEN the planted bills - the 2026-12-20 period and the 2026-12-18 issueDate fall out, the 2026-12-15 absent-key one stays. The sharpest test of the second arm.", realAs, rwho);
+      /*
+       * THE ANSWER ARM'S SIZE, PINNED. The two throws above stop a build that has no actor; this stops
+       * an EDIT that drops a request. Without it, deleting six of these seven lines would still leave a
+       * lane that passes - and the one left could be periodMode=all, the only path on which
+       * utilityBillPeriodWhere is never reached. PR #63's review asked for the arm to be asserted
+       * against a declared count; this is it, and it is a count of what was actually planned.
+       */
+      const ANSWER_ARM_REQUESTS = 7;
+      const planned = out.filter((r) => r.route === D && r.as?.userMongoId === id(utilityAdmin._id)).length;
+      if (planned !== ANSWER_ARM_REQUESTS)
+        throw new Error(
+          `m2-utility-billing: the dashboard answer arm planned ${planned} request(s) as the planted ` +
+            `UTILITY_ADMIN and this lane declares ${ANSWER_ARM_REQUESTS}. A 403-only comparison of this ` +
+            "route is not proof of it (RUN.md section 4). If a request was removed on purpose, lower " +
+            "ANSWER_ARM_REQUESTS and say why in the PR; at least one request must reach " +
+            "utilityBillPeriodWhere, which periodMode=all does NOT.",
+        );
+      const reachTheFilter = out.filter(
+        (r) => r.route === D && r.as?.userMongoId === id(utilityAdmin._id) && !r.template.includes("periodMode=all"),
+      ).length;
+      if (reachTheFilter === 0)
+        throw new Error(
+          "m2-utility-billing: every dashboard request in the answer arm is periodMode=all, which makes " +
+            "billPeriodFilter the empty object so utilityBillPeriodWhere is NEVER CALLED. That is the " +
+            "one path on which the defect ticket 79 fixed could not be seen.",
+        );
     }
 
     // ---- tenants: TenantPortal.Routes.ts's two utility-bill reads ------------------------------
