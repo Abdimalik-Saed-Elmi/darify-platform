@@ -1,0 +1,20 @@
+TICKET 78, CAUSE F16 - the exit codes, each from the command that produced the file beside it.
+Run in C:/dev/t78-wt (worktree of fix/78-normalise-optional-fields), apps/api as the cwd.
+
+BEFORE THE FIX - the red control for the gate itself:
+  node scripts/m2/sweep-isset-without-null-arm.mjs --report=01-sweep-before-the-fix.json
+    exit 1   AN ABSENCE ARM HAS NO NULL SIBLING: 21 absence arm(s), 2 with no null sibling
+               utils/mongo-filters.test.ts:25 fromSecurityDeposit
+               utils/mongo-filters.ts:151 field
+    (19 of the 21 absence arms in src/ ALREADY had a null sibling. notTrue was the only
+     offending shape, and the sweep found it without being told where to look.)
+
+AFTER THE FIX:
+  node scripts/m2/sweep-isset-without-null-arm.mjs --report=02-sweep-after-the-fix.json
+    exit 0   EVERY ABSENCE ARM HAS A NULL SIBLING: 21 absence arm(s), 0 with no null sibling
+
+  npx vitest run src/utils/mongo-filters.test.ts src/utils/inline-isset-sweep.test.ts --reporter=json
+    exit 0   success true, 42 tests, 42 passed, 0 failed   (03-vitest-mongo-filters.json)
+
+A unit test is not a lane. The lane proof is in ../affected-lane/ - the comparator's own reports,
+from nothing, planted, with and without the backfill and with and without this fix.
