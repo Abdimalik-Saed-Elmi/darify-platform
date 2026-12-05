@@ -1,0 +1,467 @@
+{
+  "ticket": 85,
+  "step": 3,
+  "question": "which GET routes actually read each by-name-band column, and did narrowing ever ADD a route?",
+  "upperBound": "docs/docs/findings/M2-text-collation-1203/option-c/by-name-band-routes.json",
+  "coveredSet": {
+    "takenAt": "2026-12-05T20:51:20.679Z",
+    "counts": {
+      "answeringIdentically": 444,
+      "ownerRuledCounted": 8,
+      "held": 0,
+      "covered": 452
+    },
+    "coveredRoutes": 452
+  },
+  "routeTable": {
+    "routes": 980,
+    "mounts": 11
+  },
+  "perColumn": [
+    {
+      "column": "account.name",
+      "sites": [
+        {
+          "site": "src/controller/admin/financial/AccountController.ts:39",
+          "enclosingFunction": "src/controller/admin/financial/AccountController.ts#listAccounts",
+          "takeOrSkipNearTheSite": false,
+          "sweepSaidPaged": false
+        },
+        {
+          "site": "src/services/books/opening-balances.service.ts:131",
+          "enclosingFunction": "src/services/books/opening-balances.service.ts#gatherOpeningLines",
+          "takeOrSkipNearTheSite": false,
+          "sweepSaidPaged": false
+        },
+        {
+          "site": "src/services/report/accounting-reports.service.ts:215",
+          "enclosingFunction": "src/services/report/accounting-reports.service.ts#getBooksHealthCheck",
+          "takeOrSkipNearTheSite": false,
+          "sweepSaidPaged": false
+        }
+      ],
+      "callerClosure": [
+        "src/controller/admin/accounting/AccountingController.ts#getHealthCheck",
+        "src/controller/admin/accounting/AccountingController.ts#getOpeningBalancesHandler",
+        "src/controller/admin/accounting/AccountingController.ts#postConfirmOpeningBalances",
+        "src/controller/admin/financial/AccountController.ts#listAccounts",
+        "src/prisma/demo-company.ts#seedDemoCompany",
+        "src/routes/admin/accounting/Accounting.Routes.ts#AccountingRoute",
+        "src/routes/admin/financial/Financial.Routes.ts#financialRoutes",
+        "src/services/books/opening-balances.service.ts#confirmOpeningBalances",
+        "src/services/books/opening-balances.service.ts#gatherOpeningLines",
+        "src/services/books/opening-balances.service.ts#getOpeningBalances",
+        "src/services/report/accounting-reports.service.ts#getBooksHealthCheck"
+      ],
+      "narrowedGetRoutes": [
+        {
+          "route": "GET /api/v1/admin/accounting/opening-balances",
+          "covered": true,
+          "via": [
+            "src/controller/admin/accounting/AccountingController.ts#getOpeningBalancesHandler"
+          ]
+        },
+        {
+          "route": "GET /api/v1/admin/accounting/reports/health-check",
+          "covered": true,
+          "via": [
+            "src/controller/admin/accounting/AccountingController.ts#getHealthCheck"
+          ]
+        },
+        {
+          "route": "GET /api/v1/admin/financial/accounts",
+          "covered": true,
+          "via": [
+            "src/controller/admin/financial/AccountController.ts#listAccounts"
+          ]
+        },
+        {
+          "route": "GET /api/v1/manager/financial/accounts",
+          "covered": true,
+          "via": [
+            "src/controller/admin/financial/AccountController.ts#listAccounts"
+          ]
+        }
+      ],
+      "writeRoutesThatAlsoRunTheRead": [
+        "POST /api/v1/admin/accounting/opening-balances/confirm"
+      ],
+      "upperBoundRoutes": 12,
+      "upperBoundGetRoutes": 4,
+      "removedFromUpperBound": [
+        "DELETE /api/v1/admin/financial/accounts/:accountId",
+        "DELETE /api/v1/manager/financial/accounts/:accountId",
+        "GET /api/v1/admin/financial/accounts/:accountId",
+        "GET /api/v1/manager/financial/accounts/:accountId",
+        "POST /api/v1/admin/financial/accounts",
+        "POST /api/v1/admin/financial/accounts/:accountId/opening-balance",
+        "POST /api/v1/manager/financial/accounts",
+        "POST /api/v1/manager/financial/accounts/:accountId/opening-balance",
+        "PUT /api/v1/admin/financial/accounts/:accountId",
+        "PUT /api/v1/manager/financial/accounts/:accountId"
+      ],
+      "ADDED_not_in_upper_bound": [
+        "GET /api/v1/admin/accounting/opening-balances",
+        "GET /api/v1/admin/accounting/reports/health-check"
+      ],
+      "inlineReferencesInRouteFiles": []
+    },
+    {
+      "column": "allowance.name",
+      "sites": [
+        {
+          "site": "src/controller/admin/hrm/AllowanceController.ts:26",
+          "enclosingFunction": "src/controller/admin/hrm/AllowanceController.ts#listAllowances",
+          "takeOrSkipNearTheSite": false,
+          "sweepSaidPaged": false
+        }
+      ],
+      "callerClosure": [
+        "src/controller/admin/hrm/AllowanceController.ts#listAllowances",
+        "src/routes/admin/hrm/Hrm.Routes.ts#hrmRoutes"
+      ],
+      "narrowedGetRoutes": [
+        {
+          "route": "GET /api/v1/admin/hrm/allowances",
+          "covered": true,
+          "via": [
+            "src/controller/admin/hrm/AllowanceController.ts#listAllowances"
+          ]
+        }
+      ],
+      "writeRoutesThatAlsoRunTheRead": [],
+      "upperBoundRoutes": 5,
+      "upperBoundGetRoutes": 2,
+      "removedFromUpperBound": [
+        "DELETE /api/v1/admin/hrm/allowances/:allowanceId",
+        "GET /api/v1/admin/hrm/allowances/:allowanceId",
+        "POST /api/v1/admin/hrm/allowances",
+        "PUT /api/v1/admin/hrm/allowances/:allowanceId"
+      ],
+      "ADDED_not_in_upper_bound": [],
+      "inlineReferencesInRouteFiles": []
+    },
+    {
+      "column": "assoc_associations.name",
+      "sites": [
+        {
+          "site": "src/areas/assoc/association.service.ts:695",
+          "enclosingFunction": "src/areas/assoc/association.service.ts#listAssociations",
+          "takeOrSkipNearTheSite": false,
+          "sweepSaidPaged": false
+        }
+      ],
+      "callerClosure": [
+        "src/areas/assoc/association.service.ts#listAssociations",
+        "src/controller/admin/association/AssociationController.ts#listAssociationsHandler",
+        "src/routes/admin/association/Association.Routes.ts#router"
+      ],
+      "narrowedGetRoutes": [
+        {
+          "route": "GET /api/v1/admin/associations",
+          "covered": true,
+          "via": [
+            "src/controller/admin/association/AssociationController.ts#listAssociationsHandler"
+          ]
+        }
+      ],
+      "writeRoutesThatAlsoRunTheRead": [],
+      "upperBoundRoutes": 0,
+      "upperBoundGetRoutes": 0,
+      "removedFromUpperBound": [],
+      "ADDED_not_in_upper_bound": [
+        "GET /api/v1/admin/associations"
+      ],
+      "inlineReferencesInRouteFiles": []
+    },
+    {
+      "column": "company.name",
+      "sites": [
+        {
+          "site": "src/controller/global/billing/MembershipController.ts:33",
+          "enclosingFunction": "src/controller/global/billing/MembershipController.ts#getCompaniesBilling",
+          "takeOrSkipNearTheSite": false,
+          "sweepSaidPaged": false
+        }
+      ],
+      "callerClosure": [
+        "src/controller/global/billing/MembershipController.ts#getCompaniesBilling",
+        "src/routes/global/billingRoutes.ts#router"
+      ],
+      "narrowedGetRoutes": [
+        {
+          "route": "GET /api/v1/global/companies/billing",
+          "covered": true,
+          "via": [
+            "src/controller/global/billing/MembershipController.ts#getCompaniesBilling"
+          ]
+        }
+      ],
+      "writeRoutesThatAlsoRunTheRead": [],
+      "upperBoundRoutes": 9,
+      "upperBoundGetRoutes": 3,
+      "removedFromUpperBound": [
+        "GET /api/v1/global/companies/:id/memberships",
+        "GET /api/v1/global/companies/billing/settings",
+        "POST /api/v1/global/companies/:id/assign-plan",
+        "POST /api/v1/global/companies/:id/extend-membership",
+        "POST /api/v1/global/companies/:id/one-time-payment",
+        "POST /api/v1/global/companies/:id/payments/:paymentId/mark-paid",
+        "POST /api/v1/global/companies/:id/subscription-payment",
+        "PUT /api/v1/global/companies/billing/settings"
+      ],
+      "ADDED_not_in_upper_bound": [],
+      "inlineReferencesInRouteFiles": []
+    },
+    {
+      "column": "core_persons.name",
+      "sites": [
+        {
+          "site": "src/areas/core/person-directory.service.ts:95",
+          "enclosingFunction": "src/areas/core/person-directory.service.ts#searchPersons",
+          "takeOrSkipNearTheSite": true,
+          "sweepSaidPaged": false
+        }
+      ],
+      "callerClosure": [
+        "src/areas/core/person-directory.controller.ts#searchPersonsHandler",
+        "src/areas/core/person-directory.service.ts#searchPersons",
+        "src/routes/admin/person/Person.Routes.ts#router"
+      ],
+      "narrowedGetRoutes": [
+        {
+          "route": "GET /api/v1/admin/persons",
+          "covered": true,
+          "via": [
+            "src/areas/core/person-directory.controller.ts#searchPersonsHandler"
+          ]
+        }
+      ],
+      "writeRoutesThatAlsoRunTheRead": [],
+      "upperBoundRoutes": 0,
+      "upperBoundGetRoutes": 0,
+      "removedFromUpperBound": [],
+      "ADDED_not_in_upper_bound": [
+        "GET /api/v1/admin/persons"
+      ],
+      "inlineReferencesInRouteFiles": []
+    },
+    {
+      "column": "deduction.name",
+      "sites": [
+        {
+          "site": "src/controller/admin/hrm/DeductionController.ts:26",
+          "enclosingFunction": "src/controller/admin/hrm/DeductionController.ts#listDeductions",
+          "takeOrSkipNearTheSite": false,
+          "sweepSaidPaged": false
+        }
+      ],
+      "callerClosure": [
+        "src/controller/admin/hrm/DeductionController.ts#listDeductions",
+        "src/routes/admin/hrm/Hrm.Routes.ts#hrmRoutes"
+      ],
+      "narrowedGetRoutes": [
+        {
+          "route": "GET /api/v1/admin/hrm/deductions",
+          "covered": true,
+          "via": [
+            "src/controller/admin/hrm/DeductionController.ts#listDeductions"
+          ]
+        }
+      ],
+      "writeRoutesThatAlsoRunTheRead": [],
+      "upperBoundRoutes": 5,
+      "upperBoundGetRoutes": 2,
+      "removedFromUpperBound": [
+        "DELETE /api/v1/admin/hrm/deductions/:deductionId",
+        "GET /api/v1/admin/hrm/deductions/:deductionId",
+        "POST /api/v1/admin/hrm/deductions",
+        "PUT /api/v1/admin/hrm/deductions/:deductionId"
+      ],
+      "ADDED_not_in_upper_bound": [],
+      "inlineReferencesInRouteFiles": []
+    },
+    {
+      "column": "designation.name",
+      "sites": [
+        {
+          "site": "src/controller/admin/hrm/DesignationController.ts:26",
+          "enclosingFunction": "src/controller/admin/hrm/DesignationController.ts#listDesignations",
+          "takeOrSkipNearTheSite": false,
+          "sweepSaidPaged": false
+        }
+      ],
+      "callerClosure": [
+        "src/controller/admin/hrm/DesignationController.ts#listDesignations",
+        "src/routes/admin/hrm/Hrm.Routes.ts#hrmRoutes"
+      ],
+      "narrowedGetRoutes": [
+        {
+          "route": "GET /api/v1/admin/hrm/designations",
+          "covered": true,
+          "via": [
+            "src/controller/admin/hrm/DesignationController.ts#listDesignations"
+          ]
+        }
+      ],
+      "writeRoutesThatAlsoRunTheRead": [],
+      "upperBoundRoutes": 5,
+      "upperBoundGetRoutes": 2,
+      "removedFromUpperBound": [
+        "DELETE /api/v1/admin/hrm/designations/:designationId",
+        "GET /api/v1/admin/hrm/designations/:designationId",
+        "POST /api/v1/admin/hrm/designations",
+        "PUT /api/v1/admin/hrm/designations/:designationId"
+      ],
+      "ADDED_not_in_upper_bound": [],
+      "inlineReferencesInRouteFiles": []
+    },
+    {
+      "column": "expense_category.name",
+      "sites": [
+        {
+          "site": "src/controller/admin/expense/ExpenseController.ts:117",
+          "enclosingFunction": "src/controller/admin/expense/ExpenseController.ts#getExpenseCategories",
+          "takeOrSkipNearTheSite": false,
+          "sweepSaidPaged": false
+        }
+      ],
+      "callerClosure": [
+        "src/controller/admin/expense/ExpenseController.ts#getExpenseCategories",
+        "src/routes/admin/expense/Expense.Routes.ts#ExpenseRoute"
+      ],
+      "narrowedGetRoutes": [
+        {
+          "route": "GET /api/v1/admin/expenses/categories",
+          "covered": true,
+          "via": [
+            "src/controller/admin/expense/ExpenseController.ts#getExpenseCategories"
+          ]
+        },
+        {
+          "route": "GET /api/v1/manager/expenses/categories",
+          "covered": true,
+          "via": [
+            "src/controller/admin/expense/ExpenseController.ts#getExpenseCategories"
+          ]
+        }
+      ],
+      "writeRoutesThatAlsoRunTheRead": [],
+      "upperBoundRoutes": 26,
+      "upperBoundGetRoutes": 10,
+      "removedFromUpperBound": [
+        "DELETE /api/v1/admin/expenses/:expenseId",
+        "DELETE /api/v1/admin/expenses/:expenseId/permanent",
+        "DELETE /api/v1/admin/expenses/categories/:categoryId",
+        "DELETE /api/v1/manager/expenses/:expenseId",
+        "DELETE /api/v1/manager/expenses/:expenseId/permanent",
+        "DELETE /api/v1/manager/expenses/categories/:categoryId",
+        "GET /api/v1/admin/expenses",
+        "GET /api/v1/admin/expenses/:expenseId",
+        "GET /api/v1/admin/expenses/categories/:categoryId",
+        "GET /api/v1/admin/expenses/summary-by-category",
+        "GET /api/v1/manager/expenses",
+        "GET /api/v1/manager/expenses/:expenseId",
+        "GET /api/v1/manager/expenses/categories/:categoryId",
+        "GET /api/v1/manager/expenses/summary-by-category",
+        "POST /api/v1/admin/expenses",
+        "POST /api/v1/admin/expenses/:expenseId/cancel",
+        "POST /api/v1/admin/expenses/categories",
+        "POST /api/v1/manager/expenses",
+        "POST /api/v1/manager/expenses/:expenseId/cancel",
+        "POST /api/v1/manager/expenses/categories",
+        "PUT /api/v1/admin/expenses/:expenseId",
+        "PUT /api/v1/admin/expenses/categories/:categoryId",
+        "PUT /api/v1/manager/expenses/:expenseId",
+        "PUT /api/v1/manager/expenses/categories/:categoryId"
+      ],
+      "ADDED_not_in_upper_bound": [],
+      "inlineReferencesInRouteFiles": []
+    },
+    {
+      "column": "subscription_plan.name",
+      "sites": [
+        {
+          "site": "src/services/subscription-plan.service.ts:86",
+          "enclosingFunction": "src/services/subscription-plan.service.ts#listPlansWithMatrix",
+          "takeOrSkipNearTheSite": false,
+          "sweepSaidPaged": false
+        },
+        {
+          "site": "src/services/subscription-plan.service.ts:342",
+          "enclosingFunction": "src/services/subscription-plan.service.ts#listSellablePlans",
+          "takeOrSkipNearTheSite": false,
+          "sweepSaidPaged": false
+        }
+      ],
+      "callerClosure": [
+        "src/controller/global/subscription/PlansController.ts#listFeatureDefinitions",
+        "src/controller/global/subscription/PlansController.ts#listPlans",
+        "src/controller/global/subscription/PlansController.ts#listPlansForSale",
+        "src/routes/global/plansRoutes.ts#router",
+        "src/services/subscription-plan.service.ts#listPlansWithMatrix",
+        "src/services/subscription-plan.service.ts#listSellablePlans"
+      ],
+      "narrowedGetRoutes": [
+        {
+          "route": "GET /api/v1/global/plans",
+          "covered": true,
+          "via": [
+            "src/controller/global/subscription/PlansController.ts#listPlans"
+          ]
+        },
+        {
+          "route": "GET /api/v1/global/plans/features",
+          "covered": true,
+          "via": [
+            "src/controller/global/subscription/PlansController.ts#listFeatureDefinitions"
+          ]
+        },
+        {
+          "route": "GET /api/v1/global/plans/for-sale",
+          "covered": true,
+          "via": [
+            "src/controller/global/subscription/PlansController.ts#listPlansForSale"
+          ]
+        }
+      ],
+      "writeRoutesThatAlsoRunTheRead": [],
+      "upperBoundRoutes": 0,
+      "upperBoundGetRoutes": 0,
+      "removedFromUpperBound": [],
+      "ADDED_not_in_upper_bound": [
+        "GET /api/v1/global/plans",
+        "GET /api/v1/global/plans/features",
+        "GET /api/v1/global/plans/for-sale"
+      ],
+      "inlineReferencesInRouteFiles": []
+    }
+  ],
+  "columnsWithAnAddedRoute": [
+    "account.name",
+    "assoc_associations.name",
+    "core_persons.name",
+    "subscription_plan.name"
+  ],
+  "columnsTheUpperBoundSaidServeNoRoute": [
+    "assoc_associations.name",
+    "core_persons.name",
+    "subscription_plan.name"
+  ],
+  "columnsWithACoveredGet": [
+    "account.name",
+    "allowance.name",
+    "assoc_associations.name",
+    "company.name",
+    "core_persons.name",
+    "deduction.name",
+    "designation.name",
+    "expense_category.name",
+    "subscription_plan.name"
+  ],
+  "sitesWithTakeOrSkipTheSweepCalledUnpaged": [
+    "core_persons.name @ src/areas/core/person-directory.service.ts:95"
+  ],
+  "CAVEAT": "the caller closure is static and name-based within the import graph, so it can still over-attribute WITHIN the GETs (a GET that calls the enclosing function but does not return the ordered rows, e.g. listFeatureDefinitions uses only featureDefs from listPlansWithMatrix). It cannot under-attribute a GET whose chain holds a closure function by identity; inline calls from route files are searched for and are a refusal.",
+  "verdict": "ROUTES ADDED"
+}

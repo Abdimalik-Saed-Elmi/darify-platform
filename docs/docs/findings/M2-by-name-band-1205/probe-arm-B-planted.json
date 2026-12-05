@@ -1,0 +1,714 @@
+{
+  "ticket": 85,
+  "probe": "the nine by-name-band columns (the brief's six and the three step 3 found on covered GETs) order identically under the database collation and under COLLATE \"C\" (MongoDB's order) on the fixture's real values",
+  "mongoUrl": "mongodb://127.0.0.1:27471",
+  "db": "t85_scratch",
+  "pg": {
+    "url": "postgresql://***:***@localhost:5432/t85_probe",
+    "datname": "t85_probe",
+    "datcollate": "en_US.utf8",
+    "datctype": "en_US.utf8",
+    "provider": "c",
+    "laneCollation": "en_US.utf8"
+  },
+  "lanes": null,
+  "columns": 9,
+  "theBriefsSixOrderIdentically": false,
+  "columnsWhoseOrdersDiffer": [
+    "designation.name"
+  ],
+  "columnsVacuouslyIdentical": [
+    "allowance.name",
+    "company.name",
+    "deduction.name",
+    "assoc_associations.name"
+  ],
+  "cOrderEqualsMongoOrderInEveryColumn": true,
+  "perColumn": [
+    {
+      "column": "account.name",
+      "inTheBriefsSix": true,
+      "mongoCollection": "Account",
+      "documents": 4,
+      "fixtureDistinctValues": 4,
+      "valuesOnlyInLaneDatabases": [],
+      "nonStringNames": [],
+      "distinctValues": 4,
+      "temptableColumnCollation": "(database default)",
+      "orderUnderDatabaseCollation": [
+        "Cash box",
+        "EVC Plus",
+        "Premier Bank",
+        "Salaam Bank"
+      ],
+      "orderUnderC": [
+        "Cash box",
+        "EVC Plus",
+        "Premier Bank",
+        "Salaam Bank"
+      ],
+      "mongoOwnOrder": [
+        "Cash box",
+        "EVC Plus",
+        "Premier Bank",
+        "Salaam Bank"
+      ],
+      "cEqualsMongoOwnOrder": true,
+      "ordersIdentical": true,
+      "differingPairs": [],
+      "routesTheDifferenceWouldReach": [],
+      "why": {
+        "allAscii": true,
+        "valuesWithSpaceOrPunctuation": [
+          "Salaam Bank",
+          "Premier Bank",
+          "Cash box",
+          "EVC Plus"
+        ],
+        "valuesStartingLowerCase": [],
+        "caseOnlyDistinctions": [],
+        "punctuationOrSpaceOnlyDistinctions": [],
+        "adjacentPairsInCOrder": [
+          {
+            "a": "Cash box",
+            "b": "EVC Plus",
+            "at": 0,
+            "chars": [
+              "C",
+              "E"
+            ],
+            "kinds": [
+              "upper",
+              "upper"
+            ],
+            "ignorableOrNonAsciiBeforeIt": false,
+            "agreementIsStructural": true
+          },
+          {
+            "a": "EVC Plus",
+            "b": "Premier Bank",
+            "at": 0,
+            "chars": [
+              "E",
+              "P"
+            ],
+            "kinds": [
+              "upper",
+              "upper"
+            ],
+            "ignorableOrNonAsciiBeforeIt": false,
+            "agreementIsStructural": true
+          },
+          {
+            "a": "Premier Bank",
+            "b": "Salaam Bank",
+            "at": 0,
+            "chars": [
+              "P",
+              "S"
+            ],
+            "kinds": [
+              "upper",
+              "upper"
+            ],
+            "ignorableOrNonAsciiBeforeIt": false,
+            "agreementIsStructural": true
+          }
+        ],
+        "everyAdjacentPairStructurallyAgrees": true,
+        "vacuous": false
+      }
+    },
+    {
+      "column": "allowance.name",
+      "inTheBriefsSix": true,
+      "mongoCollection": "Allowance",
+      "documents": 1,
+      "fixtureDistinctValues": 1,
+      "valuesOnlyInLaneDatabases": [],
+      "nonStringNames": [],
+      "distinctValues": 1,
+      "temptableColumnCollation": "(database default)",
+      "orderUnderDatabaseCollation": [
+        "Transport"
+      ],
+      "orderUnderC": [
+        "Transport"
+      ],
+      "mongoOwnOrder": [
+        "Transport"
+      ],
+      "cEqualsMongoOwnOrder": true,
+      "ordersIdentical": true,
+      "differingPairs": [],
+      "routesTheDifferenceWouldReach": [],
+      "why": {
+        "allAscii": true,
+        "valuesWithSpaceOrPunctuation": [],
+        "valuesStartingLowerCase": [],
+        "caseOnlyDistinctions": [],
+        "punctuationOrSpaceOnlyDistinctions": [],
+        "adjacentPairsInCOrder": [],
+        "everyAdjacentPairStructurallyAgrees": true,
+        "vacuous": true
+      }
+    },
+    {
+      "column": "company.name",
+      "inTheBriefsSix": true,
+      "mongoCollection": "Company",
+      "documents": 1,
+      "fixtureDistinctValues": 1,
+      "valuesOnlyInLaneDatabases": [],
+      "nonStringNames": [],
+      "distinctValues": 1,
+      "temptableColumnCollation": "(database default)",
+      "orderUnderDatabaseCollation": [
+        "Hamar Homes"
+      ],
+      "orderUnderC": [
+        "Hamar Homes"
+      ],
+      "mongoOwnOrder": [
+        "Hamar Homes"
+      ],
+      "cEqualsMongoOwnOrder": true,
+      "ordersIdentical": true,
+      "differingPairs": [],
+      "routesTheDifferenceWouldReach": [],
+      "why": {
+        "allAscii": true,
+        "valuesWithSpaceOrPunctuation": [
+          "Hamar Homes"
+        ],
+        "valuesStartingLowerCase": [],
+        "caseOnlyDistinctions": [],
+        "punctuationOrSpaceOnlyDistinctions": [],
+        "adjacentPairsInCOrder": [],
+        "everyAdjacentPairStructurallyAgrees": true,
+        "vacuous": true
+      }
+    },
+    {
+      "column": "deduction.name",
+      "inTheBriefsSix": true,
+      "mongoCollection": "Deduction",
+      "documents": 0,
+      "fixtureDistinctValues": 0,
+      "valuesOnlyInLaneDatabases": [],
+      "nonStringNames": [],
+      "distinctValues": 0,
+      "temptableColumnCollation": "(database default)",
+      "orderUnderDatabaseCollation": [],
+      "orderUnderC": [],
+      "mongoOwnOrder": [],
+      "cEqualsMongoOwnOrder": true,
+      "ordersIdentical": true,
+      "differingPairs": [],
+      "routesTheDifferenceWouldReach": [],
+      "why": {
+        "allAscii": true,
+        "valuesWithSpaceOrPunctuation": [],
+        "valuesStartingLowerCase": [],
+        "caseOnlyDistinctions": [],
+        "punctuationOrSpaceOnlyDistinctions": [],
+        "adjacentPairsInCOrder": [],
+        "everyAdjacentPairStructurallyAgrees": true,
+        "vacuous": true
+      }
+    },
+    {
+      "column": "designation.name",
+      "inTheBriefsSix": true,
+      "mongoCollection": "Designation",
+      "documents": 2,
+      "fixtureDistinctValues": 2,
+      "valuesOnlyInLaneDatabases": [],
+      "nonStringNames": [],
+      "distinctValues": 2,
+      "temptableColumnCollation": "(database default)",
+      "orderUnderDatabaseCollation": [
+        "accountant",
+        "Zakat Officer"
+      ],
+      "orderUnderC": [
+        "Zakat Officer",
+        "accountant"
+      ],
+      "mongoOwnOrder": [
+        "Zakat Officer",
+        "accountant"
+      ],
+      "cEqualsMongoOwnOrder": true,
+      "ordersIdentical": false,
+      "differingPairs": [
+        {
+          "underC": [
+            "Zakat Officer",
+            "accountant"
+          ],
+          "underDatabaseCollation": [
+            "accountant",
+            "Zakat Officer"
+          ]
+        }
+      ],
+      "routesTheDifferenceWouldReach": [
+        {
+          "route": "GET /api/v1/admin/hrm/designations",
+          "covered": true,
+          "via": [
+            "src/controller/admin/hrm/DesignationController.ts#listDesignations"
+          ]
+        }
+      ],
+      "why": {
+        "allAscii": true,
+        "valuesWithSpaceOrPunctuation": [
+          "Zakat Officer"
+        ],
+        "valuesStartingLowerCase": [
+          "accountant"
+        ],
+        "caseOnlyDistinctions": [],
+        "punctuationOrSpaceOnlyDistinctions": [],
+        "adjacentPairsInCOrder": [
+          {
+            "a": "Zakat Officer",
+            "b": "accountant",
+            "at": 0,
+            "chars": [
+              "Z",
+              "a"
+            ],
+            "kinds": [
+              "upper",
+              "lower"
+            ],
+            "ignorableOrNonAsciiBeforeIt": false,
+            "agreementIsStructural": false
+          }
+        ],
+        "everyAdjacentPairStructurallyAgrees": false,
+        "vacuous": false
+      }
+    },
+    {
+      "column": "expense_category.name",
+      "inTheBriefsSix": true,
+      "mongoCollection": "ExpenseCategory",
+      "documents": 6,
+      "fixtureDistinctValues": 6,
+      "valuesOnlyInLaneDatabases": [],
+      "nonStringNames": [],
+      "distinctValues": 6,
+      "temptableColumnCollation": "(database default)",
+      "orderUnderDatabaseCollation": [
+        "Cleaning",
+        "Generator Fuel",
+        "Office",
+        "Other Expenses",
+        "Repairs & Maintenance",
+        "Security"
+      ],
+      "orderUnderC": [
+        "Cleaning",
+        "Generator Fuel",
+        "Office",
+        "Other Expenses",
+        "Repairs & Maintenance",
+        "Security"
+      ],
+      "mongoOwnOrder": [
+        "Cleaning",
+        "Generator Fuel",
+        "Office",
+        "Other Expenses",
+        "Repairs & Maintenance",
+        "Security"
+      ],
+      "cEqualsMongoOwnOrder": true,
+      "ordersIdentical": true,
+      "differingPairs": [],
+      "routesTheDifferenceWouldReach": [],
+      "why": {
+        "allAscii": true,
+        "valuesWithSpaceOrPunctuation": [
+          "Repairs & Maintenance",
+          "Other Expenses",
+          "Generator Fuel"
+        ],
+        "valuesStartingLowerCase": [],
+        "caseOnlyDistinctions": [],
+        "punctuationOrSpaceOnlyDistinctions": [],
+        "adjacentPairsInCOrder": [
+          {
+            "a": "Cleaning",
+            "b": "Generator Fuel",
+            "at": 0,
+            "chars": [
+              "C",
+              "G"
+            ],
+            "kinds": [
+              "upper",
+              "upper"
+            ],
+            "ignorableOrNonAsciiBeforeIt": false,
+            "agreementIsStructural": true
+          },
+          {
+            "a": "Generator Fuel",
+            "b": "Office",
+            "at": 0,
+            "chars": [
+              "G",
+              "O"
+            ],
+            "kinds": [
+              "upper",
+              "upper"
+            ],
+            "ignorableOrNonAsciiBeforeIt": false,
+            "agreementIsStructural": true
+          },
+          {
+            "a": "Office",
+            "b": "Other Expenses",
+            "at": 1,
+            "chars": [
+              "f",
+              "t"
+            ],
+            "kinds": [
+              "lower",
+              "lower"
+            ],
+            "ignorableOrNonAsciiBeforeIt": false,
+            "agreementIsStructural": true
+          },
+          {
+            "a": "Other Expenses",
+            "b": "Repairs & Maintenance",
+            "at": 0,
+            "chars": [
+              "O",
+              "R"
+            ],
+            "kinds": [
+              "upper",
+              "upper"
+            ],
+            "ignorableOrNonAsciiBeforeIt": false,
+            "agreementIsStructural": true
+          },
+          {
+            "a": "Repairs & Maintenance",
+            "b": "Security",
+            "at": 0,
+            "chars": [
+              "R",
+              "S"
+            ],
+            "kinds": [
+              "upper",
+              "upper"
+            ],
+            "ignorableOrNonAsciiBeforeIt": false,
+            "agreementIsStructural": true
+          }
+        ],
+        "everyAdjacentPairStructurallyAgrees": true,
+        "vacuous": false
+      }
+    },
+    {
+      "column": "assoc_associations.name",
+      "inTheBriefsSix": false,
+      "mongoCollection": "assoc_associations",
+      "documents": 0,
+      "fixtureDistinctValues": 0,
+      "valuesOnlyInLaneDatabases": [],
+      "nonStringNames": [],
+      "distinctValues": 0,
+      "temptableColumnCollation": "(database default)",
+      "orderUnderDatabaseCollation": [],
+      "orderUnderC": [],
+      "mongoOwnOrder": [],
+      "cEqualsMongoOwnOrder": true,
+      "ordersIdentical": true,
+      "differingPairs": [],
+      "routesTheDifferenceWouldReach": [],
+      "why": {
+        "allAscii": true,
+        "valuesWithSpaceOrPunctuation": [],
+        "valuesStartingLowerCase": [],
+        "caseOnlyDistinctions": [],
+        "punctuationOrSpaceOnlyDistinctions": [],
+        "adjacentPairsInCOrder": [],
+        "everyAdjacentPairStructurallyAgrees": true,
+        "vacuous": true
+      }
+    },
+    {
+      "column": "core_persons.name",
+      "inTheBriefsSix": false,
+      "mongoCollection": "core_persons",
+      "documents": 8,
+      "fixtureDistinctValues": 8,
+      "valuesOnlyInLaneDatabases": [],
+      "nonStringNames": [],
+      "distinctValues": 8,
+      "temptableColumnCollation": "(database default)",
+      "orderUnderDatabaseCollation": [
+        "Abdikarim Yusuf Hersi",
+        "Abdimalik Said Elmi",
+        "Abdirahman Warsame Ali",
+        "Fadumo Ali Nur",
+        "Hamar Homes",
+        "Khadija Abdullahi Farah",
+        "Mohamed Hassan Abdi",
+        "Nimco Abdi Warsame"
+      ],
+      "orderUnderC": [
+        "Abdikarim Yusuf Hersi",
+        "Abdimalik Said Elmi",
+        "Abdirahman Warsame Ali",
+        "Fadumo Ali Nur",
+        "Hamar Homes",
+        "Khadija Abdullahi Farah",
+        "Mohamed Hassan Abdi",
+        "Nimco Abdi Warsame"
+      ],
+      "mongoOwnOrder": [
+        "Abdikarim Yusuf Hersi",
+        "Abdimalik Said Elmi",
+        "Abdirahman Warsame Ali",
+        "Fadumo Ali Nur",
+        "Hamar Homes",
+        "Khadija Abdullahi Farah",
+        "Mohamed Hassan Abdi",
+        "Nimco Abdi Warsame"
+      ],
+      "cEqualsMongoOwnOrder": true,
+      "ordersIdentical": true,
+      "differingPairs": [],
+      "routesTheDifferenceWouldReach": [],
+      "why": {
+        "allAscii": true,
+        "valuesWithSpaceOrPunctuation": [
+          "Abdirahman Warsame Ali",
+          "Fadumo Ali Nur",
+          "Nimco Abdi Warsame",
+          "Mohamed Hassan Abdi",
+          "Abdikarim Yusuf Hersi",
+          "Khadija Abdullahi Farah",
+          "Hamar Homes",
+          "Abdimalik Said Elmi"
+        ],
+        "valuesStartingLowerCase": [],
+        "caseOnlyDistinctions": [],
+        "punctuationOrSpaceOnlyDistinctions": [],
+        "adjacentPairsInCOrder": [
+          {
+            "a": "Abdikarim Yusuf Hersi",
+            "b": "Abdimalik Said Elmi",
+            "at": 4,
+            "chars": [
+              "k",
+              "m"
+            ],
+            "kinds": [
+              "lower",
+              "lower"
+            ],
+            "ignorableOrNonAsciiBeforeIt": false,
+            "agreementIsStructural": true
+          },
+          {
+            "a": "Abdimalik Said Elmi",
+            "b": "Abdirahman Warsame Ali",
+            "at": 4,
+            "chars": [
+              "m",
+              "r"
+            ],
+            "kinds": [
+              "lower",
+              "lower"
+            ],
+            "ignorableOrNonAsciiBeforeIt": false,
+            "agreementIsStructural": true
+          },
+          {
+            "a": "Abdirahman Warsame Ali",
+            "b": "Fadumo Ali Nur",
+            "at": 0,
+            "chars": [
+              "A",
+              "F"
+            ],
+            "kinds": [
+              "upper",
+              "upper"
+            ],
+            "ignorableOrNonAsciiBeforeIt": false,
+            "agreementIsStructural": true
+          },
+          {
+            "a": "Fadumo Ali Nur",
+            "b": "Hamar Homes",
+            "at": 0,
+            "chars": [
+              "F",
+              "H"
+            ],
+            "kinds": [
+              "upper",
+              "upper"
+            ],
+            "ignorableOrNonAsciiBeforeIt": false,
+            "agreementIsStructural": true
+          },
+          {
+            "a": "Hamar Homes",
+            "b": "Khadija Abdullahi Farah",
+            "at": 0,
+            "chars": [
+              "H",
+              "K"
+            ],
+            "kinds": [
+              "upper",
+              "upper"
+            ],
+            "ignorableOrNonAsciiBeforeIt": false,
+            "agreementIsStructural": true
+          },
+          {
+            "a": "Khadija Abdullahi Farah",
+            "b": "Mohamed Hassan Abdi",
+            "at": 0,
+            "chars": [
+              "K",
+              "M"
+            ],
+            "kinds": [
+              "upper",
+              "upper"
+            ],
+            "ignorableOrNonAsciiBeforeIt": false,
+            "agreementIsStructural": true
+          },
+          {
+            "a": "Mohamed Hassan Abdi",
+            "b": "Nimco Abdi Warsame",
+            "at": 0,
+            "chars": [
+              "M",
+              "N"
+            ],
+            "kinds": [
+              "upper",
+              "upper"
+            ],
+            "ignorableOrNonAsciiBeforeIt": false,
+            "agreementIsStructural": true
+          }
+        ],
+        "everyAdjacentPairStructurallyAgrees": true,
+        "vacuous": false
+      }
+    },
+    {
+      "column": "subscription_plan.name",
+      "inTheBriefsSix": false,
+      "mongoCollection": "SubscriptionPlan",
+      "documents": 4,
+      "fixtureDistinctValues": 4,
+      "valuesOnlyInLaneDatabases": [],
+      "nonStringNames": [],
+      "distinctValues": 4,
+      "temptableColumnCollation": "(database default)",
+      "orderUnderDatabaseCollation": [
+        "Enterprise",
+        "Professional",
+        "Starter",
+        "Unlimited"
+      ],
+      "orderUnderC": [
+        "Enterprise",
+        "Professional",
+        "Starter",
+        "Unlimited"
+      ],
+      "mongoOwnOrder": [
+        "Enterprise",
+        "Professional",
+        "Starter",
+        "Unlimited"
+      ],
+      "cEqualsMongoOwnOrder": true,
+      "ordersIdentical": true,
+      "differingPairs": [],
+      "routesTheDifferenceWouldReach": [],
+      "why": {
+        "allAscii": true,
+        "valuesWithSpaceOrPunctuation": [],
+        "valuesStartingLowerCase": [],
+        "caseOnlyDistinctions": [],
+        "punctuationOrSpaceOnlyDistinctions": [],
+        "adjacentPairsInCOrder": [
+          {
+            "a": "Enterprise",
+            "b": "Professional",
+            "at": 0,
+            "chars": [
+              "E",
+              "P"
+            ],
+            "kinds": [
+              "upper",
+              "upper"
+            ],
+            "ignorableOrNonAsciiBeforeIt": false,
+            "agreementIsStructural": true
+          },
+          {
+            "a": "Professional",
+            "b": "Starter",
+            "at": 0,
+            "chars": [
+              "P",
+              "S"
+            ],
+            "kinds": [
+              "upper",
+              "upper"
+            ],
+            "ignorableOrNonAsciiBeforeIt": false,
+            "agreementIsStructural": true
+          },
+          {
+            "a": "Starter",
+            "b": "Unlimited",
+            "at": 0,
+            "chars": [
+              "S",
+              "U"
+            ],
+            "kinds": [
+              "upper",
+              "upper"
+            ],
+            "ignorableOrNonAsciiBeforeIt": false,
+            "agreementIsStructural": true
+          }
+        ],
+        "everyAdjacentPairStructurallyAgrees": true,
+        "vacuous": false
+      }
+    }
+  ],
+  "verdict": "FAIL"
+}
