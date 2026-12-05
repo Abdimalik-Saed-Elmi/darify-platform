@@ -1,5 +1,16 @@
 # `node scripts/coverage-across-refs.mjs` — THREE RUNS, each with its own exit code
 
+> **READ THE THIRD ROUND FIRST (at the bottom).** The first two rounds' "run A" and "run C" did NOT
+> set this branch aside, and the tables that say they did are wrong: `coverage-across-refs.mjs:14`
+> walks BOTH `refs/heads` AND `refs/remotes/origin`, and this branch is pushed, so deleting
+> `refs/heads/fix/69-planted-reruns` left `origin/fix/69-planted-reruns` in the union - both outputs
+> list it, with its 248 reports inside every figure, including the one quoted as "main". What those
+> rounds still prove is the part that needs only ONE ref set: their A and C share it and differ only
+> in the held file, so +3 = hold removals. What they do NOT prove is "main alone" or "the PASS
+> reports add nothing" - that control was UNRUN until the third round, which runs it in a clone that
+> cannot hold any other ref. PR #59 review item 2. The rounds are kept rather than rewritten,
+> because a figure that was quoted should stay visible beside its correction.
+
 Run from the ticket-69 worktree on 3 December 2026. Refs at the quote: `refs-at-quote.txt`
 (this branch `0f507883`, `origin/main` `6d250afe`). Every number below is the gate's own stdout;
 nothing is grepped from prose, and each run's exit code is recorded.
