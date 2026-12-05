@@ -1,5 +1,19 @@
 /*
- * M1a step 2 — APPLY 0002_raw_ddl_prisma_cannot_express.sql, STATEMENT BY STATEMENT.
+ * M1a step 2 — APPLY THE RAW-DDL MIGRATIONS, STATEMENT BY STATEMENT.
+ *
+ * TICKET 64 added a SECOND file to this step (it was 0002 alone):
+ *   0002_raw_ddl_prisma_cannot_express.sql   the constraints Prisma's schema language cannot state
+ *   0003_text_collation_is_code_unit.sql     COLLATE "C" on every text column, so PostgreSQL
+ *                                            compares text the way MongoDB does (code point /
+ *                                            UTF-8 byte order). Prisma 6.12 cannot put a collation
+ *                                            on an orderBy at all - four shapes, all rejected by
+ *                                            the engine, measured in
+ *                                            docs/docs/findings/M2-text-collation-1203 - so the
+ *                                            column definition is the only seam that can reach it,
+ *                                            and a column definition is this step's remit.
+ * Both files are applied here, in order, by every caller that already runs this step: one edit and
+ * every lane's `ddl` step carries the collation. Statements are reported with the file they came
+ * from, and ONE failure anywhere is the step's failure.
  *
  * Why this exists rather than `prisma db execute --file`. 0002 is wrapped in BEGIN/COMMIT, so one
  * failing statement rolls back all 54 and the only thing anybody learns is the first error message.
@@ -21,7 +35,12 @@ const fs = require("fs");
 const path = require("path");
 
 const API_ROOT = path.resolve(__dirname, "..", "..");
-const DDL = path.join(API_ROOT, "prisma", "migrations-postgres", "0002_raw_ddl_prisma_cannot_express.sql");
+const MIGRATIONS_DIR = path.join(API_ROOT, "prisma", "migrations-postgres");
+const DDL_FILES = [
+  path.join(MIGRATIONS_DIR, "0002_raw_ddl_prisma_cannot_express.sql"),
+  path.join(MIGRATIONS_DIR, "0003_text_collation_is_code_unit.sql"),
+];
+const DDL = DDL_FILES[0]; // kept for the report field of the same name
 const EXCEPTIONS = path.join(__dirname, "raw-ddl-exceptions.json");
 const CLIENT_DIR = path.join(API_ROOT, "node_modules", ".prisma", "client-postgres");
 
@@ -38,7 +57,7 @@ function cannotAnswer(message) {
 
 const url = process.env.DATABASE_URL_POSTGRES;
 if (!url) cannotAnswer("DATABASE_URL_POSTGRES is not set");
-if (!fs.existsSync(DDL)) cannotAnswer(`raw DDL not found: ${DDL}`);
+for (const f of DDL_FILES) if (!fs.existsSync(f)) cannotAnswer(`raw DDL not found: ${f}`);
 if (!fs.existsSync(EXCEPTIONS)) cannotAnswer(`exceptions file not found: ${EXCEPTIONS}`);
 
 /**
@@ -65,23 +84,105 @@ function splitStatements(text) {
   return out;
 }
 
-const text = fs.readFileSync(DDL, "utf8");
-if (/'[^'\n]*;[^'\n]*'/.test(text))
-  cannotAnswer("the DDL contains a semicolon inside a string literal, which this splitter cannot be trusted with");
-
-const statements = splitStatements(text).map((sql) => ({
-  sql,
-  sha256: crypto.createHash("sha256").update(sql).digest("hex"),
-  // The name: the leading clause up to the constraint or index name, which is what a person reads.
-  name: (sql.match(/^(?:ALTER TABLE\s+\S+\s+ADD CONSTRAINT\s+\S+|DROP INDEX\s+\S+|CREATE UNIQUE INDEX\s+\S+|CREATE INDEX\s+\S+|\S+\s+\S+)/) || [sql.slice(0, 60)])[0],
-}));
+const statements = [];
+const files = [];
+for (const file of DDL_FILES) {
+  const text = fs.readFileSync(file, "utf8");
+  if (/'[^'\n]*;[^'\n]*'/.test(text))
+    cannotAnswer(`${path.basename(file)} contains a semicolon inside a string literal, which this splitter cannot be trusted with`);
+  const own = splitStatements(text).map((sql) => ({
+    file: path.basename(file),
+    sql,
+    sha256: crypto.createHash("sha256").update(sql).digest("hex"),
+    // The name: the leading clause up to the constraint, index or column name, which is what a person reads.
+    name: (sql.match(
+      /^(?:ALTER TABLE\s+\S+\s+ADD CONSTRAINT\s+\S+|ALTER TABLE\s+\S+\s+ALTER COLUMN\s+\S+|DROP INDEX\s+\S+|CREATE UNIQUE INDEX\s+\S+|CREATE INDEX\s+\S+|\S+\s+\S+)/,
+    ) || [sql.slice(0, 60)])[0],
+  }));
+  // A file that splits into nothing would be applied as a silent no-op: refuse instead.
+  if (own.length === 0) cannotAnswer(`${path.basename(file)} split into NO statements, which cannot be right`);
+  files.push({ file: path.basename(file), sha256: crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex"), statements: own.length });
+  statements.push(...own);
+}
 
 const exceptionsFile = JSON.parse(fs.readFileSync(EXCEPTIONS, "utf8"));
 const declared = exceptionsFile.statements || {};
 
+/*
+ * TICKET 64 - THE STEP PROVES WHAT IT APPLIED. 0003 sets COLLATE "C" on every text column, and a
+ * statement that applied is not the same claim as a column that collates C: a String field added
+ * to the Prisma schema after 0003 was last generated gets no ALTER at all, and nothing above would
+ * notice. So after applying, every non-list String scalar of the data model is looked up in
+ * pg_attribute and must collate "C". A missing column, or one left on the database collation, is
+ * this step's FAILURE - which is how a planted locale-order regression reddens the lane that runs
+ * this step, from nothing.
+ *
+ * `--collation-only` runs this check WITHOUT applying anything, so the check can be reddened on
+ * purpose (plant a column back to the database collation) and shown to say FAIL as well as PASS.
+ */
+async function checkCollation(db) {
+  const { Prisma } = require(CLIENT_DIR);
+  const expected = [];
+  for (const model of Prisma.dmmf.datamodel.models) {
+    const table = model.dbName || model.name;
+    for (const f of model.fields) {
+      if (f.kind !== "scalar" || f.type !== "String" || f.isList) continue;
+      expected.push({ model: model.name, table, column: f.dbName || f.name });
+    }
+  }
+  /*
+   * THE TYPE IS READ TOO, not only the collation (PR #61's review, item 6). 0003 writes
+   * `TYPE text COLLATE "C"` for every column, so a column that is NOT text - a future
+   * `String @db.Uuid` or `@db.VarChar(n)` - would be retyped by the migration, and a check that
+   * compares `pg_collation.collname` alone would report PASS over that silent schema change.
+   * `atttypid = 'text'::regtype` closes it: the claim becomes "this column is text AND collates C".
+   */
+  const live = await db.$queryRawUnsafe(
+    `select t.relname as table, a.attname as column, c.collname as collation, a.atttypid = 'text'::regtype as is_text, format_type(a.atttypid, a.atttypmod) as type
+       from pg_attribute a
+       join pg_class t on t.oid = a.attrelid
+       join pg_namespace n on n.oid = t.relnamespace
+       left join pg_collation c on c.oid = a.attcollation
+      where n.nspname = current_schema() and t.relkind = 'r' and a.attnum > 0 and not a.attisdropped`,
+  );
+  const byKey = new Map(live.map((r) => [`${r.table}.${r.column}`, r]));
+  const missing = [];
+  const wrong = [];
+  const notText = [];
+  for (const e of expected) {
+    const key = `${e.table}.${e.column}`;
+    const row = byKey.get(key);
+    if (!row) missing.push({ ...e, reason: "no such column in the live database" });
+    else if (row.collation !== "C") wrong.push({ ...e, collation: row.collation, type: row.type });
+    else if (row.is_text !== true) notText.push({ ...e, type: row.type, reason: "collates C but is not text: 0003 writes TYPE text and would have retyped it" });
+  }
+  return {
+    verdict: missing.length === 0 && wrong.length === 0 && notText.length === 0 ? "PASS" : "FAIL",
+    expectedTextColumns: expected.length,
+    collatesCAndIsText: expected.length - missing.length - wrong.length - notText.length,
+    missingColumns: missing,
+    notCollatedC: wrong,
+    notText,
+  };
+}
+
 async function main() {
   const { PrismaClient } = require(CLIENT_DIR);
   const db = new PrismaClient({ datasources: { db: { url } } });
+
+  if (argv.includes("--collation-only")) {
+    const collation = await checkCollation(db);
+    const report = { verdict: collation.verdict, mode: "collation-only", collation };
+    console.log(JSON.stringify(report, null, 2));
+    if (reportPath) fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + "\n");
+    await db.$disconnect();
+    console.error(
+      collation.verdict === "PASS"
+        ? `APPLY-RAW-DDL-COLLATION-PASS: ${collation.collatesCAndIsText} of ${collation.expectedTextColumns} text column(s) are text AND collate "C"`
+        : `APPLY-RAW-DDL-COLLATION-FAIL: ${collation.notCollatedC.length} not collated "C", ${collation.notText.length} collate C but are not text, ${collation.missingColumns.length} missing`,
+    );
+    process.exit(collation.verdict === "PASS" ? 0 : 1);
+  }
 
   const applied = [];
   const skipped = [];
@@ -93,7 +194,7 @@ async function main() {
     if (exception) {
       skipped.push({ ...st, reason: exception.reason, finding: exception.finding || null });
       unreached.splice(unreached.indexOf(st.sha256), 1);
-      console.log(`  DECLARED SKIP   ${st.name}`);
+      console.log(`  DECLARED SKIP   ${st.file}  ${st.name}`);
       continue;
     }
     if (dryRun) {
@@ -103,11 +204,11 @@ async function main() {
     try {
       await db.$executeRawUnsafe(st.sql);
       applied.push(st);
-      console.log(`  applied         ${st.name}`);
+      console.log(`  applied         ${st.file}  ${st.name}`);
     } catch (e) {
       const message = (e && e.message ? e.message : String(e)).split("\n").filter(Boolean).slice(-4).join(" | ");
       failed.push({ ...st, error: message });
-      console.log(`  FAILED          ${st.name}`);
+      console.log(`  FAILED          ${st.file}  ${st.name}`);
       console.log(`    statement: ${st.sql.replace(/\n/g, "\n               ")}`);
       console.log(`    error:     ${message}`);
     }
@@ -117,16 +218,21 @@ async function main() {
   // regenerated and the exception now forgives nothing. A baseline that forgives itself is not one.
   const stale = unreached.map((sha) => ({ sha256: sha, reason: declared[sha].reason }));
 
-  const ok = failed.length === 0 && stale.length === 0;
+  // Ticket 64: a dry run applied nothing, so there is nothing of its own to verify.
+  const collation = dryRun ? { verdict: "SKIPPED", reason: "--dry-run applied nothing" } : await checkCollation(db);
+
+  const ok = failed.length === 0 && stale.length === 0 && collation.verdict !== "FAIL";
   const report = {
     verdict: ok ? "PASS" : "FAIL",
+    collation,
     ddl: DDL,
     ddlSha256: crypto.createHash("sha256").update(fs.readFileSync(DDL)).digest("hex"),
+    ddlFiles: files,
     exceptionsFile: EXCEPTIONS,
     dryRun,
-    counts: { statements: statements.length, applied: applied.length, declaredSkip: skipped.length, failed: failed.length, staleExceptions: stale.length },
+    counts: { files: files.length, statements: statements.length, applied: applied.length, declaredSkip: skipped.length, failed: failed.length, staleExceptions: stale.length },
     declaredSkips: skipped.map((s) => ({ name: s.name, sha256: s.sha256, reason: s.reason, finding: s.finding })),
-    failures: failed.map((f) => ({ name: f.name, sha256: f.sha256, statement: f.sql, error: f.error })),
+    failures: failed.map((f) => ({ file: f.file, name: f.name, sha256: f.sha256, statement: f.sql, error: f.error })),
     staleExceptions: stale,
   };
 
