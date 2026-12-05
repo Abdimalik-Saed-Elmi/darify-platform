@@ -92,6 +92,27 @@ resolvable key at all and are listed in the report
 (`detail.insensitiveSitesWithNoKeyResolved`); any per-column split must read those four by hand
 first.
 
+## 2b. And the defect is visible at ROUTE level, not only in a column table
+
+With a non-ASCII `?search=` added to the comparator's request set, the planted lane from nothing
+gives `RETAKE-EXIT-CODE 1` and `FAIL (3 undeclared, 0 stale, 0 changed, 0 classes moved)`. The
+report is `lane-sees-the-class/comparator-report-run1.json`, and the three undeclared differences
+are:
+
+```
+GET /api/v1/admin/suppliers | suppliers search non-ASCII 'öm' | /data/length
+GET /api/v1/admin/suppliers | suppliers search non-ASCII 'öm' | /data/0
+GET /api/v1/admin/suppliers | suppliers search non-ASCII 'öm' | /data/(order)
+```
+
+`/data/length` is the one that matters: **the two arms return a different number of rows for the
+same search**, on a COVERED route, caused by this branch's own migration. Every search request this
+lane issued before was ASCII, and `C` folds ASCII exactly as the locale does, which is why no run
+had ever seen it.
+
+Note on the counts above: the figures in §2 are **columns**, not routes. The only route-count
+evidence in this document is the comparator report just cited.
+
 ## 3. What this is not
 
 It is **not** a preference to resolve here, and it is not resolved here. A single column cannot be
@@ -105,7 +126,9 @@ Written out so the owner has the options and their prices, not so one of them is
 
 ### A. Split the column set, and declare the 13 (with their routes held)
 
-`C` on the 60 compared-only columns, database default on the 98 searched ones, and for the 13
+`C` on the 60 compared-only COLUMNS (`comparisonOnly` in
+`review-pr61/measure-text-column-roles.json`; these are columns, not routes), database default on
+the 98 searched ones, and for the 13
 intersection columns `C` plus a DECLARED divergence on insensitive search, with every route that
 searches one of them HELD until it has a ticket.
 
@@ -119,7 +142,9 @@ searches one of them HELD until it has a ticket.
 
 ### B. Split the column set, and give the 13 to SEARCH rather than to ORDER
 
-`C` on the 60 compared-only columns; the 13 keep the database default, so insensitive search keeps
+`C` on the same 60 compared-only COLUMNS (`comparisonOnly` in
+`review-pr61/measure-text-column-roles.json`); the 13 keep the database default, so insensitive
+search keeps
 agreeing and their ORDER keeps diverging.
 
 - **Cost:** ticket 64's three routes stay held for the ORDER reason they are held for now — again
