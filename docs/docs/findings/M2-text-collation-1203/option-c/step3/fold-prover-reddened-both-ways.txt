@@ -1,0 +1,30 @@
+## THE FOLD PROVER, REDDENED BOTH WAYS ON THE REAL CONTAINER (t64c_mech)
+
+prove-ddl-fold-equals-app-fold.ts says the installed sukaan_case_fold computes the same string as
+src/lib/case-fold.ts. A prover that has only said PASS is not known to be able to say FAIL, so the
+installed function is replaced with the candidate the measurement already rejected - plain
+lower() - and then restored from the committed 0004 itself.
+
+--- 1. GREEN, with the function 0004 installs ---------------------------------------------------
+PROVE-DDL-FOLD-PASS: the installed sukaan_case_fold and src/lib/case-fold.ts agree on all 794 string(s) of 397 pair(s), and the function is IMMUTABLE
+exit code: 0
+
+--- 2. RED: sukaan_case_fold replaced with lower(), the rejected candidate C --------------------
+    CREATE OR REPLACE FUNCTION sukaan_case_fold(t text) ... AS $$ SELECT lower($1) $$;
+PROVE-DDL-FOLD-FAIL: 5 of 794 string(s) differ between the committed DDL's fold and the application's
+exit code: 1
+
+--- 3. CANNOT ANSWER, not FAIL: a NON-IMMUTABLE fold is a broken premise, not a divergence ------
+    (the real function made VOLATILE in place)
+PROVE-DDL-FOLD-CANNOT-ANSWER: sukaan_case_fold is not IMMUTABLE (provolatile = "v"), so a STORED generated column could not use it and the mechanism is not what is installed
+exit code: 2  (2 = cannot answer, never reported as 1)
+
+--- 4. GREEN again, the function restored from the COMMITTED 0004 -------------------------------
+    psql -f <the CREATE OR REPLACE FUNCTION line of the committed 0004>
+    provolatile after restore (i = IMMUTABLE, restored BY the committed statement itself): i
+PROVE-DDL-FOLD-PASS: the installed sukaan_case_fold and src/lib/case-fold.ts agree on all 794 string(s) of 397 pair(s), and the function is IMMUTABLE
+exit code: 0
+
+--- 5. and the read-back agrees the companions are intact after all of it ------------------------
+APPLY-RAW-DDL-COLLATION-PASS: 64 of 64 text column(s) are text AND collate "C", and 16 of 16 folded companion(s) are STORED-generated over a "C" source
+exit code: 0

@@ -1,0 +1,381 @@
+{
+  "verdict": "PASS",
+  "ticket": "64",
+  "condition": "the owner's option C requires a fold measured against MongoDB across the BMP, not assumed",
+  "measuredAt": "2026-12-05T16:41:14.691Z",
+  "reference": {
+    "engine": "mongod",
+    "shape": "{ $regex: <lower>, $options: \"i\" }",
+    "url": "mongodb://127.0.0.1:27431"
+  },
+  "postgres": {
+    "databaseCollation": "en_US.utf8",
+    "icuAvailable": true,
+    "unaccentAvailable": true
+  },
+  "ranges": [
+    {
+      "range": "Latin-1 Supplement",
+      "from": "U+C0",
+      "to": "U+FF"
+    },
+    {
+      "range": "Latin Extended-A",
+      "from": "U+100",
+      "to": "U+17F"
+    },
+    {
+      "range": "Latin Extended-B",
+      "from": "U+180",
+      "to": "U+24F"
+    },
+    {
+      "range": "Greek and Coptic",
+      "from": "U+370",
+      "to": "U+3FF"
+    },
+    {
+      "range": "Cyrillic",
+      "from": "U+400",
+      "to": "U+4FF"
+    },
+    {
+      "range": "Letterlike Symbols",
+      "from": "U+2100",
+      "to": "U+214F"
+    }
+  ],
+  "pairsMeasured": 397,
+  "mongoMatchCount": 393,
+  "candidatesAgreeingEverywhere": [
+    "F js-simple-fold (E + the full-vs-simple exception table)",
+    "G pg-icu-upper-lower + sentinels (the SQL twin of F)"
+  ],
+  "theApplicationFoldAndTheDatabaseFoldAreTheSameString": {
+    "measured": true,
+    "pairs": 397,
+    "differing": 0,
+    "identical": true,
+    "differingPairs": []
+  },
+  "results": {
+    "A js-toLowerCase": {
+      "pairs": 397,
+      "divergences": 5,
+      "agreesEverywhere": false,
+      "divergencesByRange": {
+        "Latin Extended-A": 1,
+        "NAMED HARD CASES": 4
+      },
+      "divergingPairs": [
+        {
+          "range": "Latin Extended-A",
+          "name": "U+0130",
+          "upper": "İ",
+          "lower": "i̇",
+          "mongoMatches": false,
+          "candidateMatches": true,
+          "foldOfUpper": "i̇",
+          "foldOfLower": "i̇"
+        },
+        {
+          "range": "NAMED HARD CASES",
+          "name": "TURKISH CAPITAL I WITH DOT",
+          "upper": "İ",
+          "lower": "i",
+          "mongoMatches": false,
+          "candidateMatches": true,
+          "foldOfUpper": "i̇",
+          "foldOfLower": "i"
+        },
+        {
+          "range": "NAMED HARD CASES",
+          "name": "LONG S",
+          "upper": "ſ",
+          "lower": "s",
+          "mongoMatches": true,
+          "candidateMatches": false,
+          "foldOfUpper": "ſ",
+          "foldOfLower": "s"
+        },
+        {
+          "range": "NAMED HARD CASES",
+          "name": "GREEK FINAL SIGMA vs SIGMA",
+          "upper": "ς",
+          "lower": "σ",
+          "mongoMatches": true,
+          "candidateMatches": false,
+          "foldOfUpper": "ς",
+          "foldOfLower": "σ"
+        },
+        {
+          "range": "NAMED HARD CASES",
+          "name": "GREEK CAPITAL SIGMA vs FINAL SIGMA",
+          "upper": "Σ",
+          "lower": "ς",
+          "mongoMatches": true,
+          "candidateMatches": false,
+          "foldOfUpper": "σ",
+          "foldOfLower": "ς"
+        }
+      ]
+    },
+    "E js-toUpperCase-then-toLowerCase": {
+      "pairs": 397,
+      "divergences": 5,
+      "agreesEverywhere": false,
+      "divergencesByRange": {
+        "Latin Extended-A": 1,
+        "NAMED HARD CASES": 4
+      },
+      "divergingPairs": [
+        {
+          "range": "Latin Extended-A",
+          "name": "U+0130",
+          "upper": "İ",
+          "lower": "i̇",
+          "mongoMatches": false,
+          "candidateMatches": true,
+          "foldOfUpper": "i̇",
+          "foldOfLower": "i̇"
+        },
+        {
+          "range": "NAMED HARD CASES",
+          "name": "TURKISH CAPITAL I WITH DOT",
+          "upper": "İ",
+          "lower": "i",
+          "mongoMatches": false,
+          "candidateMatches": true,
+          "foldOfUpper": "i̇",
+          "foldOfLower": "i"
+        },
+        {
+          "range": "NAMED HARD CASES",
+          "name": "TURKISH DOTLESS i",
+          "upper": "ı",
+          "lower": "i",
+          "mongoMatches": false,
+          "candidateMatches": true,
+          "foldOfUpper": "i",
+          "foldOfLower": "i"
+        },
+        {
+          "range": "NAMED HARD CASES",
+          "name": "GERMAN SHARP S vs ss",
+          "upper": "ß",
+          "lower": "ss",
+          "mongoMatches": false,
+          "candidateMatches": true,
+          "foldOfUpper": "ss",
+          "foldOfLower": "ss"
+        },
+        {
+          "range": "NAMED HARD CASES",
+          "name": "CAPITAL SHARP S",
+          "upper": "ẞ",
+          "lower": "ß",
+          "mongoMatches": true,
+          "candidateMatches": false,
+          "foldOfUpper": "ß",
+          "foldOfLower": "ss"
+        }
+      ]
+    },
+    "F js-simple-fold (E + the full-vs-simple exception table)": {
+      "pairs": 397,
+      "divergences": 0,
+      "agreesEverywhere": true,
+      "divergencesByRange": {},
+      "divergingPairs": []
+    },
+    "C pg-lower-libc (en_US.utf8)": {
+      "pairs": 397,
+      "divergences": 4,
+      "agreesEverywhere": false,
+      "divergencesByRange": {
+        "NAMED HARD CASES": 4
+      },
+      "divergingPairs": [
+        {
+          "range": "NAMED HARD CASES",
+          "name": "TURKISH CAPITAL I WITH DOT",
+          "upper": "İ",
+          "lower": "i",
+          "mongoMatches": false,
+          "candidateMatches": true,
+          "foldOfUpper": "i",
+          "foldOfLower": "i"
+        },
+        {
+          "range": "NAMED HARD CASES",
+          "name": "LONG S",
+          "upper": "ſ",
+          "lower": "s",
+          "mongoMatches": true,
+          "candidateMatches": false,
+          "foldOfUpper": "ſ",
+          "foldOfLower": "s"
+        },
+        {
+          "range": "NAMED HARD CASES",
+          "name": "GREEK FINAL SIGMA vs SIGMA",
+          "upper": "ς",
+          "lower": "σ",
+          "mongoMatches": true,
+          "candidateMatches": false,
+          "foldOfUpper": "ς",
+          "foldOfLower": "σ"
+        },
+        {
+          "range": "NAMED HARD CASES",
+          "name": "GREEK CAPITAL SIGMA vs FINAL SIGMA",
+          "upper": "Σ",
+          "lower": "ς",
+          "mongoMatches": true,
+          "candidateMatches": false,
+          "foldOfUpper": "σ",
+          "foldOfLower": "ς"
+        }
+      ]
+    },
+    "B pg-lower-icu": {
+      "pairs": 397,
+      "divergences": 5,
+      "agreesEverywhere": false,
+      "divergencesByRange": {
+        "Latin Extended-A": 1,
+        "NAMED HARD CASES": 4
+      },
+      "divergingPairs": [
+        {
+          "range": "Latin Extended-A",
+          "name": "U+0130",
+          "upper": "İ",
+          "lower": "i̇",
+          "mongoMatches": false,
+          "candidateMatches": true,
+          "foldOfUpper": "i̇",
+          "foldOfLower": "i̇"
+        },
+        {
+          "range": "NAMED HARD CASES",
+          "name": "TURKISH CAPITAL I WITH DOT",
+          "upper": "İ",
+          "lower": "i",
+          "mongoMatches": false,
+          "candidateMatches": true,
+          "foldOfUpper": "i̇",
+          "foldOfLower": "i"
+        },
+        {
+          "range": "NAMED HARD CASES",
+          "name": "LONG S",
+          "upper": "ſ",
+          "lower": "s",
+          "mongoMatches": true,
+          "candidateMatches": false,
+          "foldOfUpper": "ſ",
+          "foldOfLower": "s"
+        },
+        {
+          "range": "NAMED HARD CASES",
+          "name": "GREEK FINAL SIGMA vs SIGMA",
+          "upper": "ς",
+          "lower": "σ",
+          "mongoMatches": true,
+          "candidateMatches": false,
+          "foldOfUpper": "ς",
+          "foldOfLower": "σ"
+        },
+        {
+          "range": "NAMED HARD CASES",
+          "name": "GREEK CAPITAL SIGMA vs FINAL SIGMA",
+          "upper": "Σ",
+          "lower": "ς",
+          "mongoMatches": true,
+          "candidateMatches": false,
+          "foldOfUpper": "σ",
+          "foldOfLower": "ς"
+        }
+      ]
+    },
+    "G pg-icu-upper-lower + sentinels (the SQL twin of F)": {
+      "pairs": 397,
+      "divergences": 0,
+      "agreesEverywhere": true,
+      "divergencesByRange": {},
+      "divergingPairs": []
+    },
+    "D pg-unaccent-lower": {
+      "pairs": 397,
+      "divergences": 6,
+      "agreesEverywhere": false,
+      "divergencesByRange": {
+        "Latin Extended-A": 1,
+        "NAMED HARD CASES": 5
+      },
+      "divergingPairs": [
+        {
+          "range": "Latin Extended-A",
+          "name": "U+0130",
+          "upper": "İ",
+          "lower": "i̇",
+          "mongoMatches": false,
+          "candidateMatches": true,
+          "foldOfUpper": "i",
+          "foldOfLower": "i"
+        },
+        {
+          "range": "NAMED HARD CASES",
+          "name": "TURKISH CAPITAL I WITH DOT",
+          "upper": "İ",
+          "lower": "i",
+          "mongoMatches": false,
+          "candidateMatches": true,
+          "foldOfUpper": "i",
+          "foldOfLower": "i"
+        },
+        {
+          "range": "NAMED HARD CASES",
+          "name": "TURKISH DOTLESS i",
+          "upper": "ı",
+          "lower": "i",
+          "mongoMatches": false,
+          "candidateMatches": true,
+          "foldOfUpper": "i",
+          "foldOfLower": "i"
+        },
+        {
+          "range": "NAMED HARD CASES",
+          "name": "GERMAN SHARP S vs ss",
+          "upper": "ß",
+          "lower": "ss",
+          "mongoMatches": false,
+          "candidateMatches": true,
+          "foldOfUpper": "ss",
+          "foldOfLower": "ss"
+        },
+        {
+          "range": "NAMED HARD CASES",
+          "name": "GREEK FINAL SIGMA vs SIGMA",
+          "upper": "ς",
+          "lower": "σ",
+          "mongoMatches": true,
+          "candidateMatches": false,
+          "foldOfUpper": "ς",
+          "foldOfLower": "σ"
+        },
+        {
+          "range": "NAMED HARD CASES",
+          "name": "GREEK CAPITAL SIGMA vs FINAL SIGMA",
+          "upper": "Σ",
+          "lower": "ς",
+          "mongoMatches": true,
+          "candidateMatches": false,
+          "foldOfUpper": "σ",
+          "foldOfLower": "ς"
+        }
+      ]
+    }
+  }
+}

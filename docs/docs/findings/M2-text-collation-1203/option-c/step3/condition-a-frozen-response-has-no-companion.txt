@@ -1,0 +1,29 @@
+## CONDITION (a): A FROZEN RESPONSE DOES NOT CONTAIN THE COMPANION COLUMN
+
+From run2's OWN compared bodies (--dump-bodies, written as fetched and before any mask), so
+this is the PostgreSQL arm the comparator judged and not a separate request. 130 comparisons.
+The PostgreSQL side is the one carrying the 16 GENERATED companions; the MongoDB side cannot
+have them, so a leak would be an undeclared difference on every supplier, building, unit, user
+and invoice row the lane reads.
+
+  bodies dumped (both sides, every request):          260
+  occurrences of "Folded" or "_folded" in any of them: 0
+
+--- THE REQUEST THE MECHANISM REWRITES, BOTH SIDES, ROW BY ROW -----------------------------
+  file: 0046-_api_v1_admin_suppliers.json
+  name: admin ahmed@gmail.com: suppliers search non-ASCII 'öm'
+  MongoDB    /api/v1/admin/suppliers?search=%C3%B6m  status 200  rows 1
+      keys: ['address', 'companyId', 'createdAt', 'email', 'id', 'isActive', 'name', 'notes', 'phone', 'updatedAt']
+      name: "\u00d6mer Supplies"   (the capital-diaeresis row, found by a lower-case needle)
+  PostgreSQL /api/v1/admin/suppliers?search=%C3%B6m  status 200  rows 1
+      keys: ['address', 'companyId', 'createdAt', 'email', 'id', 'isActive', 'name', 'notes', 'phone', 'updatedAt']
+      name: "\u00d6mer Supplies"   (the capital-diaeresis row, found by a lower-case needle)
+
+--- WHAT IT SAYS ---------------------------------------------------------------------------
+  Both arms return ONE row and it is the same supplier, so the agreement is 1 = 1 and not
+  0 = 0: the search really reached the accented name through the folded companion, on a column
+  0003 has collated "C" and on which ILIKE finds nothing (three-states-of-the-same-column.txt).
+  The PostgreSQL row's key set is MongoDB's key set. `nameFolded` is not in it, and nobody
+  wrote a list to keep it out: translation-added-omit.ts is a DMMF diff, so the 16 companions
+  were hidden the moment the PostgreSQL client was regenerated (its pinned count moved 155 ->
+  171, asserted by name in translation-added-omit.test.ts, 15 tests, exit 0).

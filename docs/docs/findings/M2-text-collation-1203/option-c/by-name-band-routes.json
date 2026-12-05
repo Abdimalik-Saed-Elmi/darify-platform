@@ -1,0 +1,479 @@
+{
+  "verdict": "FAIL",
+  "ticket": "64",
+  "question": "do any COVERED routes read the nine by-name-only columns, whose order this split leaves diverging?",
+  "measuredAt": "2026-12-05T17:21:00.634Z",
+  "coveredSet": {
+    "from": "C:/Users/hp/AppData/Local/Temp/claude/9038ca9e1ad8ef66/652865d3-99e3-4e45-bb6e-12bda5ce00e1/scratchpad/t64/covered.json",
+    "coveredRoutes": 448
+  },
+  "routeTable": {
+    "routes": 980,
+    "mounts": 11,
+    "source": "the application's own routers, walked by src/test-support/express-routes, mounts copied from route-inventory.ts"
+  },
+  "band": 9,
+  "counts": {
+    "columns": 9,
+    "columnsWithACoveredRoute": 6,
+    "columnsWhoseSitesServeNoRouteAtAll": 3,
+    "columnsWithAPagedSite": 0
+  },
+  "THE_ANSWER": "NOT SAFE: covered routes read these columns, and each needs a declared difference or a hold before the three suppliers routes are released.",
+  "offenders": [
+    {
+      "column": "account.name",
+      "sites": [
+        {
+          "site": "src/controller/admin/financial/AccountController.ts:39",
+          "paged": false
+        },
+        {
+          "site": "src/services/books/opening-balances.service.ts:131",
+          "paged": false
+        },
+        {
+          "site": "src/services/report/accounting-reports.service.ts:215",
+          "paged": false
+        }
+      ],
+      "routesServingThoseSites": [
+        "DELETE /api/v1/admin/financial/accounts/:accountId",
+        "DELETE /api/v1/manager/financial/accounts/:accountId",
+        "GET /api/v1/admin/financial/accounts",
+        "GET /api/v1/admin/financial/accounts/:accountId",
+        "GET /api/v1/manager/financial/accounts",
+        "GET /api/v1/manager/financial/accounts/:accountId",
+        "POST /api/v1/admin/financial/accounts",
+        "POST /api/v1/admin/financial/accounts/:accountId/opening-balance",
+        "POST /api/v1/manager/financial/accounts",
+        "POST /api/v1/manager/financial/accounts/:accountId/opening-balance",
+        "PUT /api/v1/admin/financial/accounts/:accountId",
+        "PUT /api/v1/manager/financial/accounts/:accountId"
+      ],
+      "coveredRoutesAmongThem": [
+        "DELETE /api/v1/admin/financial/accounts/:accountId",
+        "DELETE /api/v1/manager/financial/accounts/:accountId",
+        "GET /api/v1/admin/financial/accounts",
+        "GET /api/v1/admin/financial/accounts/:accountId",
+        "GET /api/v1/manager/financial/accounts",
+        "GET /api/v1/manager/financial/accounts/:accountId",
+        "POST /api/v1/admin/financial/accounts",
+        "POST /api/v1/manager/financial/accounts",
+        "PUT /api/v1/admin/financial/accounts/:accountId",
+        "PUT /api/v1/manager/financial/accounts/:accountId"
+      ],
+      "anySiteOnAPagedRead": false
+    },
+    {
+      "column": "allowance.name",
+      "sites": [
+        {
+          "site": "src/controller/admin/hrm/AllowanceController.ts:26",
+          "paged": false
+        }
+      ],
+      "routesServingThoseSites": [
+        "DELETE /api/v1/admin/hrm/allowances/:allowanceId",
+        "GET /api/v1/admin/hrm/allowances",
+        "GET /api/v1/admin/hrm/allowances/:allowanceId",
+        "POST /api/v1/admin/hrm/allowances",
+        "PUT /api/v1/admin/hrm/allowances/:allowanceId"
+      ],
+      "coveredRoutesAmongThem": [
+        "DELETE /api/v1/admin/hrm/allowances/:allowanceId",
+        "GET /api/v1/admin/hrm/allowances",
+        "GET /api/v1/admin/hrm/allowances/:allowanceId",
+        "POST /api/v1/admin/hrm/allowances",
+        "PUT /api/v1/admin/hrm/allowances/:allowanceId"
+      ],
+      "anySiteOnAPagedRead": false
+    },
+    {
+      "column": "company.name",
+      "sites": [
+        {
+          "site": "src/controller/global/billing/MembershipController.ts:33",
+          "paged": false
+        }
+      ],
+      "routesServingThoseSites": [
+        "GET /api/v1/global/companies/:id/memberships",
+        "GET /api/v1/global/companies/billing",
+        "GET /api/v1/global/companies/billing/settings",
+        "POST /api/v1/global/companies/:id/assign-plan",
+        "POST /api/v1/global/companies/:id/extend-membership",
+        "POST /api/v1/global/companies/:id/one-time-payment",
+        "POST /api/v1/global/companies/:id/payments/:paymentId/mark-paid",
+        "POST /api/v1/global/companies/:id/subscription-payment",
+        "PUT /api/v1/global/companies/billing/settings"
+      ],
+      "coveredRoutesAmongThem": [
+        "GET /api/v1/global/companies/:id/memberships",
+        "GET /api/v1/global/companies/billing",
+        "GET /api/v1/global/companies/billing/settings",
+        "PUT /api/v1/global/companies/billing/settings"
+      ],
+      "anySiteOnAPagedRead": false
+    },
+    {
+      "column": "deduction.name",
+      "sites": [
+        {
+          "site": "src/controller/admin/hrm/DeductionController.ts:26",
+          "paged": false
+        }
+      ],
+      "routesServingThoseSites": [
+        "DELETE /api/v1/admin/hrm/deductions/:deductionId",
+        "GET /api/v1/admin/hrm/deductions",
+        "GET /api/v1/admin/hrm/deductions/:deductionId",
+        "POST /api/v1/admin/hrm/deductions",
+        "PUT /api/v1/admin/hrm/deductions/:deductionId"
+      ],
+      "coveredRoutesAmongThem": [
+        "DELETE /api/v1/admin/hrm/deductions/:deductionId",
+        "GET /api/v1/admin/hrm/deductions",
+        "GET /api/v1/admin/hrm/deductions/:deductionId",
+        "POST /api/v1/admin/hrm/deductions",
+        "PUT /api/v1/admin/hrm/deductions/:deductionId"
+      ],
+      "anySiteOnAPagedRead": false
+    },
+    {
+      "column": "designation.name",
+      "sites": [
+        {
+          "site": "src/controller/admin/hrm/DesignationController.ts:26",
+          "paged": false
+        }
+      ],
+      "routesServingThoseSites": [
+        "DELETE /api/v1/admin/hrm/designations/:designationId",
+        "GET /api/v1/admin/hrm/designations",
+        "GET /api/v1/admin/hrm/designations/:designationId",
+        "POST /api/v1/admin/hrm/designations",
+        "PUT /api/v1/admin/hrm/designations/:designationId"
+      ],
+      "coveredRoutesAmongThem": [
+        "DELETE /api/v1/admin/hrm/designations/:designationId",
+        "GET /api/v1/admin/hrm/designations",
+        "GET /api/v1/admin/hrm/designations/:designationId",
+        "POST /api/v1/admin/hrm/designations",
+        "PUT /api/v1/admin/hrm/designations/:designationId"
+      ],
+      "anySiteOnAPagedRead": false
+    },
+    {
+      "column": "expense_category.name",
+      "sites": [
+        {
+          "site": "src/controller/admin/expense/ExpenseController.ts:117",
+          "paged": false
+        }
+      ],
+      "routesServingThoseSites": [
+        "DELETE /api/v1/admin/expenses/:expenseId",
+        "DELETE /api/v1/admin/expenses/:expenseId/permanent",
+        "DELETE /api/v1/admin/expenses/categories/:categoryId",
+        "DELETE /api/v1/manager/expenses/:expenseId",
+        "DELETE /api/v1/manager/expenses/:expenseId/permanent",
+        "DELETE /api/v1/manager/expenses/categories/:categoryId",
+        "GET /api/v1/admin/expenses",
+        "GET /api/v1/admin/expenses/:expenseId",
+        "GET /api/v1/admin/expenses/categories",
+        "GET /api/v1/admin/expenses/categories/:categoryId",
+        "GET /api/v1/admin/expenses/summary-by-category",
+        "GET /api/v1/manager/expenses",
+        "GET /api/v1/manager/expenses/:expenseId",
+        "GET /api/v1/manager/expenses/categories",
+        "GET /api/v1/manager/expenses/categories/:categoryId",
+        "GET /api/v1/manager/expenses/summary-by-category",
+        "POST /api/v1/admin/expenses",
+        "POST /api/v1/admin/expenses/:expenseId/cancel",
+        "POST /api/v1/admin/expenses/categories",
+        "POST /api/v1/manager/expenses",
+        "POST /api/v1/manager/expenses/:expenseId/cancel",
+        "POST /api/v1/manager/expenses/categories",
+        "PUT /api/v1/admin/expenses/:expenseId",
+        "PUT /api/v1/admin/expenses/categories/:categoryId",
+        "PUT /api/v1/manager/expenses/:expenseId",
+        "PUT /api/v1/manager/expenses/categories/:categoryId"
+      ],
+      "coveredRoutesAmongThem": [
+        "DELETE /api/v1/admin/expenses/:expenseId",
+        "DELETE /api/v1/admin/expenses/categories/:categoryId",
+        "DELETE /api/v1/manager/expenses/:expenseId",
+        "DELETE /api/v1/manager/expenses/categories/:categoryId",
+        "GET /api/v1/admin/expenses",
+        "GET /api/v1/admin/expenses/:expenseId",
+        "GET /api/v1/admin/expenses/categories",
+        "GET /api/v1/admin/expenses/categories/:categoryId",
+        "GET /api/v1/admin/expenses/summary-by-category",
+        "GET /api/v1/manager/expenses",
+        "GET /api/v1/manager/expenses/:expenseId",
+        "GET /api/v1/manager/expenses/categories",
+        "GET /api/v1/manager/expenses/categories/:categoryId",
+        "GET /api/v1/manager/expenses/summary-by-category",
+        "POST /api/v1/admin/expenses",
+        "POST /api/v1/admin/expenses/categories",
+        "POST /api/v1/manager/expenses",
+        "POST /api/v1/manager/expenses/categories",
+        "PUT /api/v1/admin/expenses/:expenseId",
+        "PUT /api/v1/admin/expenses/categories/:categoryId",
+        "PUT /api/v1/manager/expenses/:expenseId",
+        "PUT /api/v1/manager/expenses/categories/:categoryId"
+      ],
+      "anySiteOnAPagedRead": false
+    }
+  ],
+  "perColumn": [
+    {
+      "column": "account.name",
+      "sites": [
+        {
+          "site": "src/controller/admin/financial/AccountController.ts:39",
+          "paged": false
+        },
+        {
+          "site": "src/services/books/opening-balances.service.ts:131",
+          "paged": false
+        },
+        {
+          "site": "src/services/report/accounting-reports.service.ts:215",
+          "paged": false
+        }
+      ],
+      "routesServingThoseSites": [
+        "DELETE /api/v1/admin/financial/accounts/:accountId",
+        "DELETE /api/v1/manager/financial/accounts/:accountId",
+        "GET /api/v1/admin/financial/accounts",
+        "GET /api/v1/admin/financial/accounts/:accountId",
+        "GET /api/v1/manager/financial/accounts",
+        "GET /api/v1/manager/financial/accounts/:accountId",
+        "POST /api/v1/admin/financial/accounts",
+        "POST /api/v1/admin/financial/accounts/:accountId/opening-balance",
+        "POST /api/v1/manager/financial/accounts",
+        "POST /api/v1/manager/financial/accounts/:accountId/opening-balance",
+        "PUT /api/v1/admin/financial/accounts/:accountId",
+        "PUT /api/v1/manager/financial/accounts/:accountId"
+      ],
+      "coveredRoutesAmongThem": [
+        "DELETE /api/v1/admin/financial/accounts/:accountId",
+        "DELETE /api/v1/manager/financial/accounts/:accountId",
+        "GET /api/v1/admin/financial/accounts",
+        "GET /api/v1/admin/financial/accounts/:accountId",
+        "GET /api/v1/manager/financial/accounts",
+        "GET /api/v1/manager/financial/accounts/:accountId",
+        "POST /api/v1/admin/financial/accounts",
+        "POST /api/v1/manager/financial/accounts",
+        "PUT /api/v1/admin/financial/accounts/:accountId",
+        "PUT /api/v1/manager/financial/accounts/:accountId"
+      ],
+      "anySiteOnAPagedRead": false
+    },
+    {
+      "column": "allowance.name",
+      "sites": [
+        {
+          "site": "src/controller/admin/hrm/AllowanceController.ts:26",
+          "paged": false
+        }
+      ],
+      "routesServingThoseSites": [
+        "DELETE /api/v1/admin/hrm/allowances/:allowanceId",
+        "GET /api/v1/admin/hrm/allowances",
+        "GET /api/v1/admin/hrm/allowances/:allowanceId",
+        "POST /api/v1/admin/hrm/allowances",
+        "PUT /api/v1/admin/hrm/allowances/:allowanceId"
+      ],
+      "coveredRoutesAmongThem": [
+        "DELETE /api/v1/admin/hrm/allowances/:allowanceId",
+        "GET /api/v1/admin/hrm/allowances",
+        "GET /api/v1/admin/hrm/allowances/:allowanceId",
+        "POST /api/v1/admin/hrm/allowances",
+        "PUT /api/v1/admin/hrm/allowances/:allowanceId"
+      ],
+      "anySiteOnAPagedRead": false
+    },
+    {
+      "column": "assoc_associations.name",
+      "sites": [
+        {
+          "site": "src/areas/assoc/association.service.ts:695",
+          "paged": false
+        }
+      ],
+      "routesServingThoseSites": [],
+      "coveredRoutesAmongThem": [],
+      "anySiteOnAPagedRead": false
+    },
+    {
+      "column": "company.name",
+      "sites": [
+        {
+          "site": "src/controller/global/billing/MembershipController.ts:33",
+          "paged": false
+        }
+      ],
+      "routesServingThoseSites": [
+        "GET /api/v1/global/companies/:id/memberships",
+        "GET /api/v1/global/companies/billing",
+        "GET /api/v1/global/companies/billing/settings",
+        "POST /api/v1/global/companies/:id/assign-plan",
+        "POST /api/v1/global/companies/:id/extend-membership",
+        "POST /api/v1/global/companies/:id/one-time-payment",
+        "POST /api/v1/global/companies/:id/payments/:paymentId/mark-paid",
+        "POST /api/v1/global/companies/:id/subscription-payment",
+        "PUT /api/v1/global/companies/billing/settings"
+      ],
+      "coveredRoutesAmongThem": [
+        "GET /api/v1/global/companies/:id/memberships",
+        "GET /api/v1/global/companies/billing",
+        "GET /api/v1/global/companies/billing/settings",
+        "PUT /api/v1/global/companies/billing/settings"
+      ],
+      "anySiteOnAPagedRead": false
+    },
+    {
+      "column": "core_persons.name",
+      "sites": [
+        {
+          "site": "src/areas/core/person-directory.service.ts:95",
+          "paged": false
+        }
+      ],
+      "routesServingThoseSites": [],
+      "coveredRoutesAmongThem": [],
+      "anySiteOnAPagedRead": false
+    },
+    {
+      "column": "deduction.name",
+      "sites": [
+        {
+          "site": "src/controller/admin/hrm/DeductionController.ts:26",
+          "paged": false
+        }
+      ],
+      "routesServingThoseSites": [
+        "DELETE /api/v1/admin/hrm/deductions/:deductionId",
+        "GET /api/v1/admin/hrm/deductions",
+        "GET /api/v1/admin/hrm/deductions/:deductionId",
+        "POST /api/v1/admin/hrm/deductions",
+        "PUT /api/v1/admin/hrm/deductions/:deductionId"
+      ],
+      "coveredRoutesAmongThem": [
+        "DELETE /api/v1/admin/hrm/deductions/:deductionId",
+        "GET /api/v1/admin/hrm/deductions",
+        "GET /api/v1/admin/hrm/deductions/:deductionId",
+        "POST /api/v1/admin/hrm/deductions",
+        "PUT /api/v1/admin/hrm/deductions/:deductionId"
+      ],
+      "anySiteOnAPagedRead": false
+    },
+    {
+      "column": "designation.name",
+      "sites": [
+        {
+          "site": "src/controller/admin/hrm/DesignationController.ts:26",
+          "paged": false
+        }
+      ],
+      "routesServingThoseSites": [
+        "DELETE /api/v1/admin/hrm/designations/:designationId",
+        "GET /api/v1/admin/hrm/designations",
+        "GET /api/v1/admin/hrm/designations/:designationId",
+        "POST /api/v1/admin/hrm/designations",
+        "PUT /api/v1/admin/hrm/designations/:designationId"
+      ],
+      "coveredRoutesAmongThem": [
+        "DELETE /api/v1/admin/hrm/designations/:designationId",
+        "GET /api/v1/admin/hrm/designations",
+        "GET /api/v1/admin/hrm/designations/:designationId",
+        "POST /api/v1/admin/hrm/designations",
+        "PUT /api/v1/admin/hrm/designations/:designationId"
+      ],
+      "anySiteOnAPagedRead": false
+    },
+    {
+      "column": "expense_category.name",
+      "sites": [
+        {
+          "site": "src/controller/admin/expense/ExpenseController.ts:117",
+          "paged": false
+        }
+      ],
+      "routesServingThoseSites": [
+        "DELETE /api/v1/admin/expenses/:expenseId",
+        "DELETE /api/v1/admin/expenses/:expenseId/permanent",
+        "DELETE /api/v1/admin/expenses/categories/:categoryId",
+        "DELETE /api/v1/manager/expenses/:expenseId",
+        "DELETE /api/v1/manager/expenses/:expenseId/permanent",
+        "DELETE /api/v1/manager/expenses/categories/:categoryId",
+        "GET /api/v1/admin/expenses",
+        "GET /api/v1/admin/expenses/:expenseId",
+        "GET /api/v1/admin/expenses/categories",
+        "GET /api/v1/admin/expenses/categories/:categoryId",
+        "GET /api/v1/admin/expenses/summary-by-category",
+        "GET /api/v1/manager/expenses",
+        "GET /api/v1/manager/expenses/:expenseId",
+        "GET /api/v1/manager/expenses/categories",
+        "GET /api/v1/manager/expenses/categories/:categoryId",
+        "GET /api/v1/manager/expenses/summary-by-category",
+        "POST /api/v1/admin/expenses",
+        "POST /api/v1/admin/expenses/:expenseId/cancel",
+        "POST /api/v1/admin/expenses/categories",
+        "POST /api/v1/manager/expenses",
+        "POST /api/v1/manager/expenses/:expenseId/cancel",
+        "POST /api/v1/manager/expenses/categories",
+        "PUT /api/v1/admin/expenses/:expenseId",
+        "PUT /api/v1/admin/expenses/categories/:categoryId",
+        "PUT /api/v1/manager/expenses/:expenseId",
+        "PUT /api/v1/manager/expenses/categories/:categoryId"
+      ],
+      "coveredRoutesAmongThem": [
+        "DELETE /api/v1/admin/expenses/:expenseId",
+        "DELETE /api/v1/admin/expenses/categories/:categoryId",
+        "DELETE /api/v1/manager/expenses/:expenseId",
+        "DELETE /api/v1/manager/expenses/categories/:categoryId",
+        "GET /api/v1/admin/expenses",
+        "GET /api/v1/admin/expenses/:expenseId",
+        "GET /api/v1/admin/expenses/categories",
+        "GET /api/v1/admin/expenses/categories/:categoryId",
+        "GET /api/v1/admin/expenses/summary-by-category",
+        "GET /api/v1/manager/expenses",
+        "GET /api/v1/manager/expenses/:expenseId",
+        "GET /api/v1/manager/expenses/categories",
+        "GET /api/v1/manager/expenses/categories/:categoryId",
+        "GET /api/v1/manager/expenses/summary-by-category",
+        "POST /api/v1/admin/expenses",
+        "POST /api/v1/admin/expenses/categories",
+        "POST /api/v1/manager/expenses",
+        "POST /api/v1/manager/expenses/categories",
+        "PUT /api/v1/admin/expenses/:expenseId",
+        "PUT /api/v1/admin/expenses/categories/:categoryId",
+        "PUT /api/v1/manager/expenses/:expenseId",
+        "PUT /api/v1/manager/expenses/categories/:categoryId"
+      ],
+      "anySiteOnAPagedRead": false
+    },
+    {
+      "column": "subscription_plan.name",
+      "sites": [
+        {
+          "site": "src/services/subscription-plan.service.ts:86",
+          "paged": false
+        },
+        {
+          "site": "src/services/subscription-plan.service.ts:342",
+          "paged": false
+        }
+      ],
+      "routesServingThoseSites": [],
+      "coveredRoutesAmongThem": [],
+      "anySiteOnAPagedRead": false
+    }
+  ],
+  "CAVEAT_ON_THE_ROUTE_LIST": "Route attribution is handler-name -> exporting file, so it OVER-ATTRIBUTES: every route whose handler chain contains ANY export of a file that holds a site is listed, including the POST/PUT/DELETE routes that never perform the ordering read. The list is therefore an upper bound on the routes affected. That is the safe direction for a risk question - it cannot hide an affected route - but the GET routes are the ones that matter and a narrower attribution would shorten each list.",
+  "IS_THIS_A_REGRESSION_THIS_PR_INTRODUCES": "NO, and that distinction matters. On main NO text column collates \"C\", so these six columns' order already diverges from MongoDB today wherever a discriminating value exists, undeclared. The split leaves them exactly as they are. So this PR does not introduce the difference - it is the first thing to COUNT it. What the PR must not do is RELEASE the three suppliers routes while presenting the class as fixed, which is why those holds are restored."
+}

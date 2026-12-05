@@ -1,0 +1,92 @@
+mongod listening on 27461, dbpath C:/dev/t64c-dbs/red
+mongod is PRIMARY of m2mnt
+lane databases: dropped and confirmed absent: m2_mnt_src, m2_mnt_mongo 
+source copied: 41 collection(s) landed
+{
+  "verdict": "PASS",
+  "ticket": "64",
+  "db": "m2_mnt_src",
+  "clonedFrom": "6afd5936cb73743928a01e1c",
+  "suppliersBefore": 5,
+  "suppliersAfter": 20,
+  "planted": [
+    "Al Barakah Trading",
+    "Al-Barakah Trading",
+    "AlBarakah Trading",
+    "\"Quoted\" Supplies",
+    "_Underscore Supplies",
+    "&Ampersand Supplies",
+    "1st Choice Supplies",
+    "A B Supplies",
+    "A&B Supplies",
+    "AB Supplies",
+    "Omer Supplies",
+    "Ömer Supplies",
+    "ömer Supplies",
+    "� Replacement Supplies",
+    "😀 Emoji Supplies"
+  ],
+  "inactivePlant": "ömer Supplies",
+  "plantedIds": [
+    "6b145087bfce468302ee1550",
+    "6b145087bfce468302ee1551",
+    "6b145087bfce468302ee1552",
+    "6b145087bfce468302ee1553",
+    "6b145087bfce468302ee1554",
+    "6b145087bfce468302ee1555",
+    "6b145087bfce468302ee1556",
+    "6b145087bfce468302ee1557",
+    "6b145087bfce468302ee1558",
+    "6b145087bfce468302ee1559",
+    "6b145087bfce468302ee155a",
+    "6b145087bfce468302ee155b",
+    "6b145087bfce468302ee155c",
+    "6b145087bfce468302ee155d",
+    "6b145087bfce468302ee155e"
+  ]
+}
+plant: ticket 64's collation-adversarial Supplier names landed in the lane copy
+t64c_red_pg dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carried by this lane has a verdict, and none is transformed
+load 1 applied and measured
+load 2 applied and measured
+load 1 and load 2 agree on every row count AND every in-PostgreSQL checksum
+mongo side, http://127.0.0.1:4815/__harness/identity, read from its live connection before any request:
+{"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_mnt_mongo","endpoint":"127.0.0.1:27461","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+postgres side, http://127.0.0.1:4816/__harness/identity, read from its live connection before any request:
+{"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"t64c_red_pg","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
+[harness:mongodb] live database identity: provider=mongodb database=m2_mnt_mongo 127.0.0.1:27461 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-maintenance-suppliers
+[harness:mongodb] route table: 42 registrations, 18 of them GET
+[harness:postgresql] live database identity: provider=postgresql database=t64c_red_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-maintenance-suppliers
+[harness:postgresql] route table: 42 registrations, 18 of them GET
+harness clock on both sides: Date.now() and new Date() frozen at 2026-12-01T12:00:00.000Z by scripts/m2/freeze-clock.cjs (NODE_OPTIONS --require); harness only.
+comparator run 1 exit code: 1
+130 comparisons, 3 difference(s), reported by name and content:
+
+  GET /api/v1/admin/suppliers | admin ahmed@gmail.com: suppliers search non-ASCII 'öm' | /data/(order)
+      left  (MongoDB):    ["6b145087bfce468302ee155b"]
+      right (PostgreSQL): []
+  GET /api/v1/admin/suppliers | admin ahmed@gmail.com: suppliers search non-ASCII 'öm' | /data/length
+      left  (MongoDB):    1
+      right (PostgreSQL): 0
+  GET /api/v1/admin/suppliers | admin ahmed@gmail.com: suppliers search non-ASCII 'öm' | /data/0
+      left  (MongoDB):    {"id":"6b145087bfce468302ee155b","name":"Ömer Supplies","phone":"+252616666886","email":null,"address":null,"notes":"Electricity supplier","isActive":true,"createdAt":"2026-11-18T07:52:22.556Z","updatedAt":"2026-11-18T07:52:22.556Z","companyId":"6afd5935cb73743928a01de2"}
+      right (PostgreSQL): undefined
+
+expected to differ: 0, from C:\dev\t64c-wt\apps\api\scripts\m2\expected-differences-maintenance-suppliers.json
+
+UNDECLARED DIFFERENCE(S), which is the gate failing:
+  GET /api/v1/admin/suppliers | admin ahmed@gmail.com: suppliers search non-ASCII 'öm' | /data/(order)
+      left ["6b145087bfce468302ee155b"] | right []
+  GET /api/v1/admin/suppliers | admin ahmed@gmail.com: suppliers search non-ASCII 'öm' | /data/0
+      left {"id":"6b145087bfce468302ee155b","name":"Ömer Supplies","phone":"+252616666886","email":null,"address":null,"notes":"Electricity supplier","isActive":true,"createdAt":"2026-11-18T07:52:22.556Z","updatedAt":"2026-11-18T07:52:22.556Z","companyId":"6afd5935cb73743928a01de2"} | right undefined
+  GET /api/v1/admin/suppliers | admin ahmed@gmail.com: suppliers search non-ASCII 'öm' | /data/length
+      left 1 | right 0
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (3 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved, 0 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)
+comparator run 1: FAIL and exit 1 - the channels agree

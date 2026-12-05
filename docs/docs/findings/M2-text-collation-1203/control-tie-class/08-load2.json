@@ -1,0 +1,178 @@
+{
+  "source": {
+    "mongoUrl": "mongodb://127.0.0.1:27432/m2_mnt_src?replicaSet=m2mnt",
+    "database": "m2_mnt_src",
+    "takenAt": "2026-12-05T12:52:07.372Z"
+  },
+  "mongoSide": {
+    "database": "m2_mnt_mongo",
+    "counts": {
+      "Company": 1,
+      "Supplier": 5,
+      "UtilityCompany": 3,
+      "User": 14,
+      "Person": 8,
+      "UnitType": 4,
+      "Building": 4,
+      "PmBuildingAttachment": 2,
+      "PmBuildingOwner": 3,
+      "Unit": 48,
+      "RentalUnit": 22,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "AccountTransaction": 173,
+      "LedgerAccount": 36,
+      "Invoice": 93,
+      "UtilityCharge": 175,
+      "FinancialPayment": 90,
+      "ExpenseCategory": 6,
+      "MaintenanceRequest": 4,
+      "Expense": 20,
+      "UnitOfMeasure": 10,
+      "InventoryCategory": 3,
+      "InventoryItem": 3,
+      "StockBatch": 12,
+      "InventoryUsage": 4,
+      "StockBatchDraw": 25,
+      "SupplierBill": 0,
+      "SupplierPayment": 0,
+      "BulkUtilityBill": 18,
+      "BulkUtilityBillPayment": 12,
+      "JournalEntry": 311,
+      "JournalLine": 1399,
+      "Reservation": 0,
+      "ReservationEvent": 0
+    }
+  },
+  "postgresSide": {
+    "database": "t64_ctl_pg",
+    "counts": {
+      "Company": 1,
+      "Supplier": 5,
+      "UtilityCompany": 3,
+      "User": 14,
+      "Person": 8,
+      "UnitType": 4,
+      "Building": 4,
+      "PmBuildingAttachment": 2,
+      "PmBuildingOwner": 3,
+      "Unit": 48,
+      "RentalUnit": 22,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "AccountTransaction": 173,
+      "LedgerAccount": 36,
+      "Invoice": 93,
+      "UtilityCharge": 175,
+      "FinancialPayment": 90,
+      "ExpenseCategory": 6,
+      "MaintenanceRequest": 4,
+      "Expense": 20,
+      "UnitOfMeasure": 10,
+      "InventoryCategory": 3,
+      "InventoryItem": 3,
+      "StockBatch": 12,
+      "InventoryUsage": 4,
+      "StockBatchDraw": 25,
+      "SupplierBill": 0,
+      "SupplierPayment": 0,
+      "BulkUtilityBill": 18,
+      "BulkUtilityBillPayment": 12,
+      "JournalEntry": 311,
+      "JournalLine": 1399,
+      "Reservation": 0,
+      "ReservationEvent": 0
+    }
+  },
+  "nulledForeignKeys": [
+    {
+      "model": "Building",
+      "field": "addressId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    },
+    {
+      "model": "Building",
+      "field": "propertyId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    },
+    {
+      "model": "Company",
+      "field": "currentMembershipId",
+      "targetModel": "CompanyMembership",
+      "rows": 1
+    },
+    {
+      "model": "Company",
+      "field": "currentPlanId",
+      "targetModel": "SubscriptionPlan",
+      "rows": 1
+    },
+    {
+      "model": "InventoryUsage",
+      "field": "ownerLedgerTransactionId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 1
+    },
+    {
+      "model": "Unit",
+      "field": "propertyId",
+      "targetModel": "(declared outside the fixture)",
+      "rows": 6
+    }
+  ],
+  "idMapSha256": "943dc8583541e9eef379ebdb81aef50becc18f6508030d3596129ed2ffa12a6d",
+  "idMapRows": 3061,
+  "embeddedIds": [
+    {
+      "column": "JournalEntry.postingKey",
+      "rewritten": 556,
+      "leftUnresolved": 68
+    },
+    {
+      "column": "LedgerAccount.uniqueKey",
+      "rewritten": 43,
+      "leftUnresolved": 0
+    }
+  ],
+  "polymorphicIds": [
+    {
+      "column": "AccountTransaction.referenceId",
+      "translated": 131,
+      "carriedUnchanged": 42
+    },
+    {
+      "column": "JournalEntry.sourceId",
+      "translated": 243,
+      "carriedUnchanged": 68
+    },
+    {
+      "column": "StockBatch.itemId",
+      "translated": 6,
+      "carriedUnchanged": 6
+    },
+    {
+      "column": "StockBatchDraw.itemId",
+      "translated": 5,
+      "carriedUnchanged": 20
+    },
+    {
+      "column": "StockBatchDraw.sourceId",
+      "translated": 4,
+      "carriedUnchanged": 21
+    }
+  ]
+}

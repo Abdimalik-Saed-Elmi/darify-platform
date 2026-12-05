@@ -1,0 +1,2954 @@
+{
+  "verdict": "PASS",
+  "ticket": "64",
+  "sweptAt": "2026-12-03T14:50:51.442Z",
+  "schema": {
+    "textColumns": 1282,
+    "enumFields": 108,
+    "models": 150
+  },
+  "ddl": {
+    "file": "prisma/migrations-postgres/0003_text_collation_is_code_unit.sql",
+    "coveredColumns": 1280
+  },
+  "counts": {
+    "orderBySites": 407,
+    "textSites": {
+      "total": 143,
+      "singleLine": 141,
+      "multiLine": 2,
+      "nonTest": 132,
+      "paged": 26,
+      "unpaged": 117,
+      "pagedUnknown": 0
+    },
+    "pagedTextSites": 26,
+    "uncoveredTextSites": 0,
+    "dynamicUnresolvedTextSites": 0,
+    "noModelSitesWithTextNameHits": 23
+  },
+  "required": [
+    {
+      "what": "listSuppliers (TEXT, PAGED take: 500)",
+      "file": "src/services/supplier/supplier.service.ts",
+      "key": "name",
+      "paged": true,
+      "ok": true,
+      "hits": [
+        {
+          "line": 34,
+          "model": "supplier",
+          "textKeys": [
+            "name"
+          ],
+          "paged": true
+        }
+      ]
+    },
+    {
+      "what": "listSupplierAccounts (TEXT)",
+      "file": "src/services/supplier/supplier-bill.service.ts",
+      "key": "name",
+      "paged": null,
+      "ok": true,
+      "hits": [
+        {
+          "line": 467,
+          "model": "supplier",
+          "textKeys": [
+            "name"
+          ],
+          "paged": false
+        }
+      ]
+    },
+    {
+      "what": "listInvoices invoiceNumber (TEXT, PAGED; ticket 72's tiebreak, registered with 64 on 3 Dec)",
+      "file": "src/controller/admin/financial/InvoiceController.ts",
+      "key": "invoiceNumber",
+      "paged": true,
+      "ok": true,
+      "hits": [
+        {
+          "line": 318,
+          "model": "invoice",
+          "textKeys": [
+            "invoiceNumber"
+          ],
+          "paged": true
+        }
+      ]
+    }
+  ],
+  "pagedTextSites": [
+    {
+      "file": "src/areas/assoc/reconciliation.service.ts",
+      "line": 260,
+      "model": "assocReconciliation",
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/core/person-directory.service.ts",
+      "line": 128,
+      "model": "person",
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/sales/listing.service.ts",
+      "line": 102,
+      "model": "listing",
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/controller/admin/building/BuildingUnitController.ts",
+      "line": 343,
+      "model": "unit",
+      "textKeys": [
+        "unitNumber"
+      ]
+    },
+    {
+      "file": "src/controller/admin/facility/FacilityCompanyController.ts",
+      "line": 67,
+      "model": "facility",
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/admin/financial/InvoiceController.ts",
+      "line": 318,
+      "model": "invoice",
+      "textKeys": [
+        "invoiceNumber"
+      ]
+    },
+    {
+      "file": "src/controller/admin/financial/InvoiceController.ts",
+      "line": 324,
+      "model": "financialPayment",
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/controller/admin/financial/OwnerInvoiceController.ts",
+      "line": 144,
+      "model": "ownerInvoice",
+      "textKeys": [
+        "invoiceNumber"
+      ]
+    },
+    {
+      "file": "src/controller/admin/owner/OwnerFinanceController.ts",
+      "line": 100,
+      "model": "user",
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/admin/owner/OwnerFinanceController.ts",
+      "line": 123,
+      "model": "ownerLedgerTransaction",
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/controller/admin/owner/OwnerFinanceController.ts",
+      "line": 206,
+      "model": "ownerLedgerTransaction",
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/controller/admin/owner/OwnerProfileController.ts",
+      "line": 274,
+      "model": "ownership",
+      "textKeys": [
+        "name",
+        "unitNumber"
+      ]
+    },
+    {
+      "file": "src/controller/admin/owner/UnitAssignmentController.ts",
+      "line": 393,
+      "model": "unit",
+      "textKeys": [
+        "name",
+        "unitNumber"
+      ]
+    },
+    {
+      "file": "src/controller/admin/owner/UnitAssignmentController.ts",
+      "line": 662,
+      "model": "ownerLedgerTransaction",
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/controller/admin/sms/SmsAdminController.ts",
+      "line": 361,
+      "model": "user",
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/admin/unit-type/UnitTypeCompanyController.ts",
+      "line": 61,
+      "model": "unitType",
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/admin/unit/UnitCompanyController.ts",
+      "line": 198,
+      "model": "unit",
+      "textKeys": [
+        "buildingId",
+        "unitNumber"
+      ]
+    },
+    {
+      "file": "src/controller/global/audit/AuditLogController.ts",
+      "line": 122,
+      "model": "auditLog",
+      "textKeys": [
+        "action",
+        "entityType",
+        "userName"
+      ]
+    },
+    {
+      "file": "src/controller/manager/ManagerController.ts",
+      "line": 431,
+      "model": "unit",
+      "textKeys": [
+        "unitNumber"
+      ]
+    },
+    {
+      "file": "src/controller/property-owner/PropertyOwnerInvoiceController.ts",
+      "line": 58,
+      "model": "ownerInvoice",
+      "textKeys": [
+        "invoiceNumber"
+      ]
+    },
+    {
+      "file": "src/services/communication/communication-report.service.ts",
+      "line": 384,
+      "model": "smsMessage",
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/services/financial/bulk-invoice-generate.service.ts",
+      "line": 289,
+      "model": "lease",
+      "textKeys": [
+        "name",
+        "unitNumber"
+      ]
+    },
+    {
+      "file": "src/services/report/account-statement.service.ts",
+      "line": 65,
+      "model": "accountTransaction",
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/services/report/occupancy-vacancy.service.ts",
+      "line": 75,
+      "model": "unit",
+      "textKeys": [
+        "name",
+        "unitNumber"
+      ]
+    },
+    {
+      "file": "src/services/supplier/supplier.service.ts",
+      "line": 34,
+      "model": "supplier",
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/services/utility/utility-unit.service.ts",
+      "line": 91,
+      "model": "unit",
+      "textKeys": [
+        "unitNumber"
+      ]
+    }
+  ],
+  "uncoveredTextSites": [],
+  "perFile": {
+    "src/areas/assoc/association-statement.service.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/areas/assoc/association.mongo.test.ts": {
+      "sites": 2,
+      "paged": 0,
+      "keys": [
+        "unitId"
+      ]
+    },
+    "src/areas/assoc/association.service.ts": {
+      "sites": 3,
+      "paged": 0,
+      "keys": [
+        "id",
+        "name",
+        "unitId"
+      ]
+    },
+    "src/areas/assoc/building-attachment.service.ts": {
+      "sites": 3,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/areas/assoc/levy-run.service.ts": {
+      "sites": 3,
+      "paged": 0,
+      "keys": [
+        "levyNumber",
+        "unitId"
+      ]
+    },
+    "src/areas/assoc/owner-statement.service.ts": {
+      "sites": 3,
+      "paged": 0,
+      "keys": [
+        "levyNumber",
+        "levyPaymentId",
+        "receiptNumber"
+      ]
+    },
+    "src/areas/assoc/quota-basis.mongo.test.ts": {
+      "sites": 5,
+      "paged": 0,
+      "keys": [
+        "unitId"
+      ]
+    },
+    "src/areas/assoc/reconciliation.service.ts": {
+      "sites": 3,
+      "paged": 1,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/areas/core/address/address-backfill.ts": {
+      "sites": 2,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/areas/core/building-role.service.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "id",
+        "unitNumber"
+      ]
+    },
+    "src/areas/core/ownership-handover.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/areas/core/ownership.service.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/areas/core/person-directory.service.ts": {
+      "sites": 2,
+      "paged": 1,
+      "keys": [
+        "id",
+        "name"
+      ]
+    },
+    "src/areas/core/person.service.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/areas/core/property/property-backfill.ts": {
+      "sites": 4,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/areas/core/unit-handover.mongo.test.ts": {
+      "sites": 4,
+      "paged": 0,
+      "keys": [
+        "id",
+        "referenceId"
+      ]
+    },
+    "src/areas/core/unit-handover.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/areas/core/unit-history.service.ts": {
+      "sites": 3,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/areas/platform/entitlements/user-module-access.service.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "name"
+      ]
+    },
+    "src/areas/pm/building-attachment.service.ts": {
+      "sites": 3,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/areas/pm/lease-history.ts": {
+      "sites": 2,
+      "paged": 0,
+      "keys": [
+        "id",
+        "tenantId"
+      ]
+    },
+    "src/areas/pm/mandate/mandate.service.ts": {
+      "sites": 4,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/areas/pm/mandate/unit-fee-settings.service.ts": {
+      "sites": 2,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/areas/pm/rental-profile/rental-profile-backfill.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/areas/pm/rental-unit.service.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/areas/pm/reservation/reservation-link.service.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/areas/pm/reservation/reservation.service.ts": {
+      "sites": 6,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/areas/sales/building-attachment.service.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/areas/sales/deal.service.ts": {
+      "sites": 3,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/areas/sales/double-sale.ts": {
+      "sites": 5,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/areas/sales/inventory-item.service.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/areas/sales/listing.service.ts": {
+      "sites": 1,
+      "paged": 1,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/areas/sales/title/title-chain.service.ts": {
+      "sites": 3,
+      "paged": 0,
+      "keys": [
+        "id",
+        "titleChainId"
+      ]
+    },
+    "src/controller/admin/building/BuildingUnitController.ts": {
+      "sites": 1,
+      "paged": 1,
+      "keys": [
+        "unitNumber"
+      ]
+    },
+    "src/controller/admin/expense/ExpenseController.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "name"
+      ]
+    },
+    "src/controller/admin/facility/FacilityCompanyController.ts": {
+      "sites": 1,
+      "paged": 1,
+      "keys": [
+        "name"
+      ]
+    },
+    "src/controller/admin/financial/AccountController.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "name"
+      ]
+    },
+    "src/controller/admin/financial/InvoiceController.ts": {
+      "sites": 2,
+      "paged": 2,
+      "keys": [
+        "id",
+        "invoiceNumber"
+      ]
+    },
+    "src/controller/admin/financial/OwnerInvoiceController.ts": {
+      "sites": 1,
+      "paged": 1,
+      "keys": [
+        "invoiceNumber"
+      ]
+    },
+    "src/controller/admin/financial/PaymentMethodController.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "name"
+      ]
+    },
+    "src/controller/admin/hrm/AllowanceController.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "name"
+      ]
+    },
+    "src/controller/admin/hrm/DeductionController.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "name"
+      ]
+    },
+    "src/controller/admin/hrm/DesignationController.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "name"
+      ]
+    },
+    "src/controller/admin/hrm/EmployeeController.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "fullName"
+      ]
+    },
+    "src/controller/admin/inventory/InventoryController.ts": {
+      "sites": 3,
+      "paged": 0,
+      "keys": [
+        "name"
+      ]
+    },
+    "src/controller/admin/owner/OwnerFinanceController.ts": {
+      "sites": 3,
+      "paged": 3,
+      "keys": [
+        "id",
+        "name"
+      ]
+    },
+    "src/controller/admin/owner/OwnerProfileController.ts": {
+      "sites": 1,
+      "paged": 1,
+      "keys": [
+        "name",
+        "unitNumber"
+      ]
+    },
+    "src/controller/admin/owner/UnitAssignmentController.ts": {
+      "sites": 2,
+      "paged": 2,
+      "keys": [
+        "id",
+        "name",
+        "unitNumber"
+      ]
+    },
+    "src/controller/admin/pos/PosController.ts": {
+      "sites": 2,
+      "paged": 0,
+      "keys": [
+        "name"
+      ]
+    },
+    "src/controller/admin/pos/ProductController.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "name"
+      ]
+    },
+    "src/controller/admin/sms/SmsAdminController.ts": {
+      "sites": 1,
+      "paged": 1,
+      "keys": [
+        "name"
+      ]
+    },
+    "src/controller/admin/unit-type/UnitTypeCompanyController.ts": {
+      "sites": 1,
+      "paged": 1,
+      "keys": [
+        "name"
+      ]
+    },
+    "src/controller/admin/unit/UnitCompanyController.ts": {
+      "sites": 1,
+      "paged": 1,
+      "keys": [
+        "buildingId",
+        "unitNumber"
+      ]
+    },
+    "src/controller/admin/utility/UtilityCompanyController.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "name"
+      ]
+    },
+    "src/controller/admin/utility/utility-company.helpers.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "name"
+      ]
+    },
+    "src/controller/global/audit/AuditLogController.ts": {
+      "sites": 1,
+      "paged": 1,
+      "keys": [
+        "action",
+        "entityType",
+        "userName"
+      ]
+    },
+    "src/controller/global/billing/MembershipController.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "name"
+      ]
+    },
+    "src/controller/manager/ManagerController.ts": {
+      "sites": 1,
+      "paged": 1,
+      "keys": [
+        "unitNumber"
+      ]
+    },
+    "src/controller/property-owner/PropertyOwnerInvoiceController.ts": {
+      "sites": 1,
+      "paged": 1,
+      "keys": [
+        "invoiceNumber"
+      ]
+    },
+    "src/controller/utility/UtilityCustomerController.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "houseNo"
+      ]
+    },
+    "src/controller/utility/UtilityPortalController.ts": {
+      "sites": 3,
+      "paged": 0,
+      "keys": [
+        "name"
+      ]
+    },
+    "src/controller/utility/utility.helpers.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "name"
+      ]
+    },
+    "src/services/books/opening-balances.service.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "name"
+      ]
+    },
+    "src/services/communication/communication-report.service.ts": {
+      "sites": 1,
+      "paged": 1,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/services/financial/bulk-invoice-generate.service.ts": {
+      "sites": 1,
+      "paged": 1,
+      "keys": [
+        "name",
+        "unitNumber"
+      ]
+    },
+    "src/services/financial/deposit-settlement.service.ts": {
+      "sites": 2,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/services/financial/payment-allocation.service.ts": {
+      "sites": 2,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/services/owner-ledger.service.ts": {
+      "sites": 2,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/services/rent-schedule.service.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/services/report/account-statement.service.ts": {
+      "sites": 2,
+      "paged": 1,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/services/report/accounting-reports.service.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "name"
+      ]
+    },
+    "src/services/report/collected-income.service.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/services/report/occupancy-vacancy.service.ts": {
+      "sites": 1,
+      "paged": 1,
+      "keys": [
+        "name",
+        "unitNumber"
+      ]
+    },
+    "src/services/report/rent-collection-report.service.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    },
+    "src/services/subscription-plan.service.ts": {
+      "sites": 5,
+      "paged": 0,
+      "keys": [
+        "featureKey",
+        "name"
+      ]
+    },
+    "src/services/supplier/supplier-bill.service.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "name"
+      ]
+    },
+    "src/services/supplier/supplier.service.ts": {
+      "sites": 1,
+      "paged": 1,
+      "keys": [
+        "name"
+      ]
+    },
+    "src/services/utility/bulk-utility-bill.service.ts": {
+      "sites": 2,
+      "paged": 0,
+      "keys": [
+        "name"
+      ]
+    },
+    "src/services/utility/utility-unit.service.ts": {
+      "sites": 1,
+      "paged": 1,
+      "keys": [
+        "unitNumber"
+      ]
+    },
+    "src/utils/staff-assignment.ts": {
+      "sites": 1,
+      "paged": 0,
+      "keys": [
+        "id"
+      ]
+    }
+  },
+  "textSites": [
+    {
+      "file": "src/areas/assoc/association-statement.service.ts",
+      "line": 125,
+      "endLine": 125,
+      "shape": "single-line",
+      "test": false,
+      "model": "levyRun",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/assoc/association.mongo.test.ts",
+      "line": 82,
+      "endLine": 82,
+      "shape": "single-line",
+      "test": true,
+      "model": "participationQuota",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "unitId"
+      ]
+    },
+    {
+      "file": "src/areas/assoc/association.mongo.test.ts",
+      "line": 89,
+      "endLine": 89,
+      "shape": "single-line",
+      "test": true,
+      "model": "assocUnit",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "unitId"
+      ]
+    },
+    {
+      "file": "src/areas/assoc/association.service.ts",
+      "line": 629,
+      "endLine": 629,
+      "shape": "single-line",
+      "test": false,
+      "model": "assocUnit",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/assoc/association.service.ts",
+      "line": 630,
+      "endLine": 630,
+      "shape": "single-line",
+      "test": false,
+      "model": "participationQuota",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "unitId"
+      ]
+    },
+    {
+      "file": "src/areas/assoc/association.service.ts",
+      "line": 695,
+      "endLine": 695,
+      "shape": "single-line",
+      "test": false,
+      "model": "association",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id",
+        "name"
+      ]
+    },
+    {
+      "file": "src/areas/assoc/building-attachment.service.ts",
+      "line": 138,
+      "endLine": 138,
+      "shape": "single-line",
+      "test": false,
+      "model": "assocBuildingAttachment",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/assoc/building-attachment.service.ts",
+      "line": 528,
+      "endLine": 528,
+      "shape": "single-line",
+      "test": false,
+      "model": "assocReconciliation",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/assoc/building-attachment.service.ts",
+      "line": 684,
+      "endLine": 684,
+      "shape": "single-line",
+      "test": false,
+      "model": "assocBuildingAttachment",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/assoc/levy-run.service.ts",
+      "line": 389,
+      "endLine": 389,
+      "shape": "single-line",
+      "test": false,
+      "model": "assocLevyExclusion",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "unitId"
+      ]
+    },
+    {
+      "file": "src/areas/assoc/levy-run.service.ts",
+      "line": 469,
+      "endLine": 469,
+      "shape": "single-line",
+      "test": false,
+      "model": "levy",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "levyNumber"
+      ]
+    },
+    {
+      "file": "src/areas/assoc/levy-run.service.ts",
+      "line": 796,
+      "endLine": 796,
+      "shape": "single-line",
+      "test": false,
+      "model": "levy",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "levyNumber"
+      ]
+    },
+    {
+      "file": "src/areas/assoc/owner-statement.service.ts",
+      "line": 100,
+      "endLine": 100,
+      "shape": "single-line",
+      "test": false,
+      "model": "levy",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "levyNumber"
+      ]
+    },
+    {
+      "file": "src/areas/assoc/owner-statement.service.ts",
+      "line": 106,
+      "endLine": 106,
+      "shape": "single-line",
+      "test": false,
+      "model": "levyPayment",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "receiptNumber"
+      ]
+    },
+    {
+      "file": "src/areas/assoc/owner-statement.service.ts",
+      "line": 116,
+      "endLine": 116,
+      "shape": "single-line",
+      "test": false,
+      "model": "levyAllocation",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "levyPaymentId"
+      ]
+    },
+    {
+      "file": "src/areas/assoc/quota-basis.mongo.test.ts",
+      "line": 96,
+      "endLine": 96,
+      "shape": "single-line",
+      "test": true,
+      "model": "participationQuota",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "unitId"
+      ]
+    },
+    {
+      "file": "src/areas/assoc/quota-basis.mongo.test.ts",
+      "line": 132,
+      "endLine": 132,
+      "shape": "single-line",
+      "test": true,
+      "model": "participationQuota",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "unitId"
+      ]
+    },
+    {
+      "file": "src/areas/assoc/quota-basis.mongo.test.ts",
+      "line": 166,
+      "endLine": 166,
+      "shape": "single-line",
+      "test": true,
+      "model": "participationQuota",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "unitId"
+      ]
+    },
+    {
+      "file": "src/areas/assoc/quota-basis.mongo.test.ts",
+      "line": 172,
+      "endLine": 172,
+      "shape": "single-line",
+      "test": true,
+      "model": "participationQuota",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "unitId"
+      ]
+    },
+    {
+      "file": "src/areas/assoc/quota-basis.mongo.test.ts",
+      "line": 178,
+      "endLine": 178,
+      "shape": "single-line",
+      "test": true,
+      "model": "participationQuota",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "unitId"
+      ]
+    },
+    {
+      "file": "src/areas/assoc/reconciliation.service.ts",
+      "line": 247,
+      "endLine": 247,
+      "shape": "single-line",
+      "test": false,
+      "model": "association",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/assoc/reconciliation.service.ts",
+      "line": 260,
+      "endLine": 260,
+      "shape": "single-line",
+      "test": false,
+      "model": "assocReconciliation",
+      "paged": true,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/assoc/reconciliation.service.ts",
+      "line": 274,
+      "endLine": 274,
+      "shape": "single-line",
+      "test": false,
+      "model": "assocReconciliation",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/core/address/address-backfill.ts",
+      "line": 67,
+      "endLine": 67,
+      "shape": "single-line",
+      "test": false,
+      "model": "building",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/core/address/address-backfill.ts",
+      "line": 187,
+      "endLine": 187,
+      "shape": "single-line",
+      "test": false,
+      "model": "building",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/core/building-role.service.ts",
+      "line": 63,
+      "endLine": 63,
+      "shape": "single-line",
+      "test": false,
+      "model": "unit",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id",
+        "unitNumber"
+      ]
+    },
+    {
+      "file": "src/areas/core/ownership-handover.ts",
+      "line": 34,
+      "endLine": 34,
+      "shape": "single-line",
+      "test": false,
+      "model": "ownership",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/core/ownership.service.ts",
+      "line": 197,
+      "endLine": 197,
+      "shape": "single-line",
+      "test": false,
+      "model": "ownership",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/core/person-directory.service.ts",
+      "line": 95,
+      "endLine": 95,
+      "shape": "single-line",
+      "test": false,
+      "model": "person",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id",
+        "name"
+      ]
+    },
+    {
+      "file": "src/areas/core/person-directory.service.ts",
+      "line": 128,
+      "endLine": 128,
+      "shape": "single-line",
+      "test": false,
+      "model": "person",
+      "paged": true,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/core/person.service.ts",
+      "line": 151,
+      "endLine": 151,
+      "shape": "single-line",
+      "test": false,
+      "model": "person",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/core/property/property-backfill.ts",
+      "line": 88,
+      "endLine": 88,
+      "shape": "single-line",
+      "test": false,
+      "model": "building",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/core/property/property-backfill.ts",
+      "line": 120,
+      "endLine": 120,
+      "shape": "single-line",
+      "test": false,
+      "model": "unit",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/core/property/property-backfill.ts",
+      "line": 209,
+      "endLine": 209,
+      "shape": "single-line",
+      "test": false,
+      "model": "unit",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/core/property/property-backfill.ts",
+      "line": 215,
+      "endLine": 215,
+      "shape": "single-line",
+      "test": false,
+      "model": "building",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/core/unit-handover.mongo.test.ts",
+      "line": 224,
+      "endLine": 224,
+      "shape": "single-line",
+      "test": true,
+      "model": "unitEvent",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/core/unit-handover.mongo.test.ts",
+      "line": 264,
+      "endLine": 264,
+      "shape": "single-line",
+      "test": true,
+      "model": "ownerLedgerTransaction",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "referenceId"
+      ]
+    },
+    {
+      "file": "src/areas/core/unit-handover.mongo.test.ts",
+      "line": 740,
+      "endLine": 740,
+      "shape": "single-line",
+      "test": true,
+      "model": "ownership",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/core/unit-handover.mongo.test.ts",
+      "line": 761,
+      "endLine": 761,
+      "shape": "single-line",
+      "test": true,
+      "model": "unitEvent",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/core/unit-handover.ts",
+      "line": 250,
+      "endLine": 250,
+      "shape": "single-line",
+      "test": false,
+      "model": "ownership",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/core/unit-history.service.ts",
+      "line": 178,
+      "endLine": 178,
+      "shape": "single-line",
+      "test": false,
+      "model": "ownership",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/core/unit-history.service.ts",
+      "line": 426,
+      "endLine": 426,
+      "shape": "single-line",
+      "test": false,
+      "model": "ownership",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/core/unit-history.service.ts",
+      "line": 516,
+      "endLine": 516,
+      "shape": "single-line",
+      "test": false,
+      "model": "unitEvent",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/platform/entitlements/user-module-access.service.ts",
+      "line": 86,
+      "endLine": 86,
+      "shape": "single-line",
+      "test": false,
+      "model": "user",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/areas/pm/building-attachment.service.ts",
+      "line": 64,
+      "endLine": 64,
+      "shape": "single-line",
+      "test": false,
+      "model": "pmBuildingAttachment",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/pm/building-attachment.service.ts",
+      "line": 109,
+      "endLine": 109,
+      "shape": "single-line",
+      "test": false,
+      "model": "pmBuildingOwner",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/pm/building-attachment.service.ts",
+      "line": 645,
+      "endLine": 645,
+      "shape": "single-line",
+      "test": false,
+      "model": "rentalUnit",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/pm/lease-history.ts",
+      "line": 29,
+      "endLine": 29,
+      "shape": "single-line",
+      "test": false,
+      "model": "leaseTenant",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "tenantId"
+      ]
+    },
+    {
+      "file": "src/areas/pm/lease-history.ts",
+      "line": 32,
+      "endLine": 32,
+      "shape": "single-line",
+      "test": false,
+      "model": "lease",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/pm/mandate/mandate.service.ts",
+      "line": 69,
+      "endLine": 69,
+      "shape": "single-line",
+      "test": false,
+      "model": "ownership",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/pm/mandate/mandate.service.ts",
+      "line": 73,
+      "endLine": 73,
+      "shape": "single-line",
+      "test": false,
+      "model": "managementMandate",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/pm/mandate/mandate.service.ts",
+      "line": 102,
+      "endLine": 102,
+      "shape": "single-line",
+      "test": false,
+      "model": "unitFeeSettings",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/pm/mandate/mandate.service.ts",
+      "line": 192,
+      "endLine": 192,
+      "shape": "single-line",
+      "test": false,
+      "model": "unitFeeSettings",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/pm/mandate/unit-fee-settings.service.ts",
+      "line": 83,
+      "endLine": 83,
+      "shape": "single-line",
+      "test": false,
+      "model": "unitFeeSettings",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/pm/mandate/unit-fee-settings.service.ts",
+      "line": 95,
+      "endLine": 95,
+      "shape": "single-line",
+      "test": false,
+      "model": "unitFeeSettings",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/pm/rental-profile/rental-profile-backfill.ts",
+      "line": 67,
+      "endLine": 67,
+      "shape": "single-line",
+      "test": false,
+      "model": "unit",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/pm/rental-unit.service.ts",
+      "line": 24,
+      "endLine": 24,
+      "shape": "single-line",
+      "test": false,
+      "model": "rentalUnit",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/pm/reservation/reservation-link.service.ts",
+      "line": 543,
+      "endLine": 543,
+      "shape": "single-line",
+      "test": false,
+      "model": "reservationLink",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/pm/reservation/reservation.service.ts",
+      "line": 172,
+      "endLine": 172,
+      "shape": "single-line",
+      "test": false,
+      "model": "reservation",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/pm/reservation/reservation.service.ts",
+      "line": 188,
+      "endLine": 188,
+      "shape": "single-line",
+      "test": false,
+      "model": "lease",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/pm/reservation/reservation.service.ts",
+      "line": 528,
+      "endLine": 528,
+      "shape": "single-line",
+      "test": false,
+      "model": "invoice",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/pm/reservation/reservation.service.ts",
+      "line": 670,
+      "endLine": 670,
+      "shape": "single-line",
+      "test": false,
+      "model": "reservationEvent",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/pm/reservation/reservation.service.ts",
+      "line": 694,
+      "endLine": 694,
+      "shape": "single-line",
+      "test": false,
+      "model": "reservation",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/pm/reservation/reservation.service.ts",
+      "line": 716,
+      "endLine": 716,
+      "shape": "single-line",
+      "test": false,
+      "model": "reservation",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/sales/building-attachment.service.ts",
+      "line": 80,
+      "endLine": 80,
+      "shape": "single-line",
+      "test": false,
+      "model": "salesBuildingAttachment",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/sales/deal.service.ts",
+      "line": 701,
+      "endLine": 701,
+      "shape": "single-line",
+      "test": false,
+      "model": "dealEvent",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/sales/deal.service.ts",
+      "line": 702,
+      "endLine": 702,
+      "shape": "single-line",
+      "test": false,
+      "model": "dealDocument",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/sales/deal.service.ts",
+      "line": 715,
+      "endLine": 715,
+      "shape": "single-line",
+      "test": false,
+      "model": "deal",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/sales/double-sale.ts",
+      "line": 214,
+      "endLine": 214,
+      "shape": "single-line",
+      "test": false,
+      "model": "deal",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/sales/double-sale.ts",
+      "line": 221,
+      "endLine": 221,
+      "shape": "single-line",
+      "test": false,
+      "model": "dealEvent",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/sales/double-sale.ts",
+      "line": 275,
+      "endLine": 275,
+      "shape": "single-line",
+      "test": false,
+      "model": "unitEvent",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/sales/double-sale.ts",
+      "line": 715,
+      "endLine": 715,
+      "shape": "single-line",
+      "test": false,
+      "model": "doubleSaleHold",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/sales/double-sale.ts",
+      "line": 730,
+      "endLine": 730,
+      "shape": "single-line",
+      "test": false,
+      "model": "doubleSaleHold",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/sales/inventory-item.service.ts",
+      "line": 32,
+      "endLine": 32,
+      "shape": "single-line",
+      "test": false,
+      "model": "salesInventoryItem",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/sales/listing.service.ts",
+      "line": 102,
+      "endLine": 102,
+      "shape": "single-line",
+      "test": false,
+      "model": "listing",
+      "paged": true,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/sales/title/title-chain.service.ts",
+      "line": 497,
+      "endLine": 497,
+      "shape": "single-line",
+      "test": false,
+      "model": "titleChain",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/areas/sales/title/title-chain.service.ts",
+      "line": 503,
+      "endLine": 503,
+      "shape": "single-line",
+      "test": false,
+      "model": "titleLink",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "titleChainId"
+      ]
+    },
+    {
+      "file": "src/areas/sales/title/title-chain.service.ts",
+      "line": 504,
+      "endLine": 504,
+      "shape": "single-line",
+      "test": false,
+      "model": "titleEvidence",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/controller/admin/building/BuildingUnitController.ts",
+      "line": 343,
+      "endLine": 343,
+      "shape": "single-line",
+      "test": false,
+      "model": "unit",
+      "paged": true,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "unitNumber"
+      ]
+    },
+    {
+      "file": "src/controller/admin/expense/ExpenseController.ts",
+      "line": 117,
+      "endLine": 117,
+      "shape": "single-line",
+      "test": false,
+      "model": "expenseCategory",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/admin/facility/FacilityCompanyController.ts",
+      "line": 67,
+      "endLine": 67,
+      "shape": "single-line",
+      "test": false,
+      "model": "facility",
+      "paged": true,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/admin/financial/AccountController.ts",
+      "line": 39,
+      "endLine": 39,
+      "shape": "single-line",
+      "test": false,
+      "model": "account",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/admin/financial/InvoiceController.ts",
+      "line": 318,
+      "endLine": 318,
+      "shape": "single-line",
+      "test": false,
+      "model": "invoice",
+      "paged": true,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "invoiceNumber"
+      ]
+    },
+    {
+      "file": "src/controller/admin/financial/InvoiceController.ts",
+      "line": 324,
+      "endLine": 324,
+      "shape": "single-line",
+      "test": false,
+      "model": "financialPayment",
+      "paged": true,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/controller/admin/financial/OwnerInvoiceController.ts",
+      "line": 144,
+      "endLine": 144,
+      "shape": "single-line",
+      "test": false,
+      "model": "ownerInvoice",
+      "paged": true,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "invoiceNumber"
+      ]
+    },
+    {
+      "file": "src/controller/admin/financial/PaymentMethodController.ts",
+      "line": 22,
+      "endLine": 22,
+      "shape": "single-line",
+      "test": false,
+      "model": "paymentMethod",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/admin/hrm/AllowanceController.ts",
+      "line": 26,
+      "endLine": 26,
+      "shape": "single-line",
+      "test": false,
+      "model": "allowance",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/admin/hrm/DeductionController.ts",
+      "line": 26,
+      "endLine": 26,
+      "shape": "single-line",
+      "test": false,
+      "model": "deduction",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/admin/hrm/DesignationController.ts",
+      "line": 26,
+      "endLine": 26,
+      "shape": "single-line",
+      "test": false,
+      "model": "designation",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/admin/hrm/EmployeeController.ts",
+      "line": 162,
+      "endLine": 162,
+      "shape": "single-line",
+      "test": false,
+      "model": "employee",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "fullName"
+      ]
+    },
+    {
+      "file": "src/controller/admin/inventory/InventoryController.ts",
+      "line": 112,
+      "endLine": 112,
+      "shape": "single-line",
+      "test": false,
+      "model": "inventoryCategory",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/admin/inventory/InventoryController.ts",
+      "line": 413,
+      "endLine": 413,
+      "shape": "single-line",
+      "test": false,
+      "model": "inventoryItem",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/admin/inventory/InventoryController.ts",
+      "line": 448,
+      "endLine": 448,
+      "shape": "single-line",
+      "test": false,
+      "model": "inventoryItem",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/admin/owner/OwnerFinanceController.ts",
+      "line": 100,
+      "endLine": 100,
+      "shape": "single-line",
+      "test": false,
+      "model": "user",
+      "paged": true,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/admin/owner/OwnerFinanceController.ts",
+      "line": 123,
+      "endLine": 123,
+      "shape": "single-line",
+      "test": false,
+      "model": "ownerLedgerTransaction",
+      "paged": true,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/controller/admin/owner/OwnerFinanceController.ts",
+      "line": 206,
+      "endLine": 206,
+      "shape": "single-line",
+      "test": false,
+      "model": "ownerLedgerTransaction",
+      "paged": true,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/controller/admin/owner/OwnerProfileController.ts",
+      "line": 274,
+      "endLine": 277,
+      "shape": "multi-line",
+      "test": false,
+      "model": "ownership",
+      "paged": true,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name",
+        "unitNumber"
+      ],
+      "viaOptionalTextKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/admin/owner/UnitAssignmentController.ts",
+      "line": 393,
+      "endLine": 393,
+      "shape": "single-line",
+      "test": false,
+      "model": "unit",
+      "paged": true,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name",
+        "unitNumber"
+      ],
+      "viaOptionalTextKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/admin/owner/UnitAssignmentController.ts",
+      "line": 662,
+      "endLine": 662,
+      "shape": "single-line",
+      "test": false,
+      "model": "ownerLedgerTransaction",
+      "paged": true,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/controller/admin/pos/PosController.ts",
+      "line": 100,
+      "endLine": 100,
+      "shape": "single-line",
+      "test": false,
+      "model": "saleProductCategory",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/admin/pos/PosController.ts",
+      "line": 104,
+      "endLine": 104,
+      "shape": "single-line",
+      "test": false,
+      "model": "saleProduct",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/admin/pos/ProductController.ts",
+      "line": 72,
+      "endLine": 72,
+      "shape": "single-line",
+      "test": false,
+      "model": "saleProductCategory",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/admin/sms/SmsAdminController.ts",
+      "line": 361,
+      "endLine": 361,
+      "shape": "single-line",
+      "test": false,
+      "model": "user",
+      "paged": true,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/admin/unit-type/UnitTypeCompanyController.ts",
+      "line": 61,
+      "endLine": 61,
+      "shape": "single-line",
+      "test": false,
+      "model": "unitType",
+      "paged": true,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/admin/unit/UnitCompanyController.ts",
+      "line": 198,
+      "endLine": 198,
+      "shape": "single-line",
+      "test": false,
+      "model": "unit",
+      "paged": true,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "buildingId",
+        "unitNumber"
+      ]
+    },
+    {
+      "file": "src/controller/admin/utility/UtilityCompanyController.ts",
+      "line": 126,
+      "endLine": 126,
+      "shape": "single-line",
+      "test": false,
+      "model": "utilityCompany",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/admin/utility/utility-company.helpers.ts",
+      "line": 281,
+      "endLine": 281,
+      "shape": "single-line",
+      "test": false,
+      "model": "user",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/global/audit/AuditLogController.ts",
+      "line": 122,
+      "endLine": 122,
+      "shape": "single-line",
+      "test": false,
+      "model": "auditLog",
+      "paged": true,
+      "dynamic": true,
+      "dynamicResolved": {
+        "sortBy": [
+          "timestamp",
+          "action",
+          "entityType",
+          "userName"
+        ]
+      },
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "action",
+        "entityType",
+        "userName"
+      ]
+    },
+    {
+      "file": "src/controller/global/billing/MembershipController.ts",
+      "line": 33,
+      "endLine": 33,
+      "shape": "single-line",
+      "test": false,
+      "model": "company",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/manager/ManagerController.ts",
+      "line": 431,
+      "endLine": 434,
+      "shape": "multi-line",
+      "test": false,
+      "model": "unit",
+      "paged": true,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "unitNumber"
+      ]
+    },
+    {
+      "file": "src/controller/property-owner/PropertyOwnerInvoiceController.ts",
+      "line": 58,
+      "endLine": 58,
+      "shape": "single-line",
+      "test": false,
+      "model": "ownerInvoice",
+      "paged": true,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "invoiceNumber"
+      ]
+    },
+    {
+      "file": "src/controller/utility/UtilityCustomerController.ts",
+      "line": 61,
+      "endLine": 61,
+      "shape": "single-line",
+      "test": false,
+      "model": "utilityCustomer",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "houseNo"
+      ]
+    },
+    {
+      "file": "src/controller/utility/UtilityPortalController.ts",
+      "line": 224,
+      "endLine": 224,
+      "shape": "single-line",
+      "test": false,
+      "model": "utilityCompany",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/utility/UtilityPortalController.ts",
+      "line": 346,
+      "endLine": 346,
+      "shape": "single-line",
+      "test": false,
+      "model": "utilityCompany",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/utility/UtilityPortalController.ts",
+      "line": 459,
+      "endLine": 459,
+      "shape": "single-line",
+      "test": false,
+      "model": "building",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/controller/utility/utility.helpers.ts",
+      "line": 249,
+      "endLine": 249,
+      "shape": "single-line",
+      "test": false,
+      "model": "utilityCompany",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/services/books/opening-balances.service.ts",
+      "line": 131,
+      "endLine": 131,
+      "shape": "single-line",
+      "test": false,
+      "model": "account",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/services/communication/communication-report.service.ts",
+      "line": 384,
+      "endLine": 384,
+      "shape": "single-line",
+      "test": false,
+      "model": "smsMessage",
+      "paged": true,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/services/financial/bulk-invoice-generate.service.ts",
+      "line": 289,
+      "endLine": 289,
+      "shape": "single-line",
+      "test": false,
+      "model": "lease",
+      "paged": true,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name",
+        "unitNumber"
+      ],
+      "viaOptionalTextKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/services/financial/deposit-settlement.service.ts",
+      "line": 72,
+      "endLine": 72,
+      "shape": "single-line",
+      "test": false,
+      "model": "financialPayment",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/services/financial/deposit-settlement.service.ts",
+      "line": 95,
+      "endLine": 95,
+      "shape": "single-line",
+      "test": false,
+      "model": "financialPayment",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/services/financial/payment-allocation.service.ts",
+      "line": 50,
+      "endLine": 50,
+      "shape": "single-line",
+      "test": false,
+      "model": "financialPayment",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/services/financial/payment-allocation.service.ts",
+      "line": 103,
+      "endLine": 103,
+      "shape": "single-line",
+      "test": false,
+      "model": "financialPayment",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/services/owner-ledger.service.ts",
+      "line": 58,
+      "endLine": 58,
+      "shape": "single-line",
+      "test": false,
+      "model": "ownerLedgerTransaction",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/services/owner-ledger.service.ts",
+      "line": 357,
+      "endLine": 357,
+      "shape": "single-line",
+      "test": false,
+      "model": "ownerLedgerTransaction",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/services/rent-schedule.service.ts",
+      "line": 259,
+      "endLine": 259,
+      "shape": "single-line",
+      "test": false,
+      "model": "financialPayment",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/services/report/account-statement.service.ts",
+      "line": 65,
+      "endLine": 65,
+      "shape": "single-line",
+      "test": false,
+      "model": "accountTransaction",
+      "paged": true,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/services/report/account-statement.service.ts",
+      "line": 79,
+      "endLine": 79,
+      "shape": "single-line",
+      "test": false,
+      "model": "accountTransaction",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/services/report/accounting-reports.service.ts",
+      "line": 215,
+      "endLine": 215,
+      "shape": "single-line",
+      "test": false,
+      "model": "account",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/services/report/collected-income.service.ts",
+      "line": 156,
+      "endLine": 156,
+      "shape": "single-line",
+      "test": false,
+      "model": "financialPayment",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/services/report/occupancy-vacancy.service.ts",
+      "line": 75,
+      "endLine": 75,
+      "shape": "single-line",
+      "test": false,
+      "model": "unit",
+      "paged": true,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name",
+        "unitNumber"
+      ],
+      "viaOptionalTextKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/services/report/rent-collection-report.service.ts",
+      "line": 127,
+      "endLine": 127,
+      "shape": "single-line",
+      "test": false,
+      "model": "financialPayment",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    },
+    {
+      "file": "src/services/subscription-plan.service.ts",
+      "line": 86,
+      "endLine": 86,
+      "shape": "single-line",
+      "test": false,
+      "model": "subscriptionPlan",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/services/subscription-plan.service.ts",
+      "line": 88,
+      "endLine": 88,
+      "shape": "single-line",
+      "test": false,
+      "model": "subscriptionPlanFeature",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "featureKey"
+      ]
+    },
+    {
+      "file": "src/services/subscription-plan.service.ts",
+      "line": 94,
+      "endLine": 94,
+      "shape": "single-line",
+      "test": false,
+      "model": "subscriptionFeatureDefinition",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "featureKey"
+      ]
+    },
+    {
+      "file": "src/services/subscription-plan.service.ts",
+      "line": 342,
+      "endLine": 342,
+      "shape": "single-line",
+      "test": false,
+      "model": "subscriptionPlan",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/services/subscription-plan.service.ts",
+      "line": 381,
+      "endLine": 381,
+      "shape": "single-line",
+      "test": false,
+      "model": "subscriptionPlanFeature",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "featureKey"
+      ]
+    },
+    {
+      "file": "src/services/supplier/supplier-bill.service.ts",
+      "line": 467,
+      "endLine": 467,
+      "shape": "single-line",
+      "test": false,
+      "model": "supplier",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/services/supplier/supplier.service.ts",
+      "line": 34,
+      "endLine": 34,
+      "shape": "single-line",
+      "test": false,
+      "model": "supplier",
+      "paged": true,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/services/utility/bulk-utility-bill.service.ts",
+      "line": 359,
+      "endLine": 359,
+      "shape": "single-line",
+      "test": false,
+      "model": "utilityCompany",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/services/utility/bulk-utility-bill.service.ts",
+      "line": 365,
+      "endLine": 365,
+      "shape": "single-line",
+      "test": false,
+      "model": "building",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "name"
+      ]
+    },
+    {
+      "file": "src/services/utility/utility-unit.service.ts",
+      "line": 91,
+      "endLine": 91,
+      "shape": "single-line",
+      "test": false,
+      "model": "unit",
+      "paged": true,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "unitNumber"
+      ]
+    },
+    {
+      "file": "src/utils/staff-assignment.ts",
+      "line": 32,
+      "endLine": 32,
+      "shape": "single-line",
+      "test": false,
+      "model": "staffAssignment",
+      "paged": false,
+      "dynamic": false,
+      "dynamicUnresolved": false,
+      "textKeys": [
+        "id"
+      ]
+    }
+  ],
+  "plant": {
+    "plantedSites": 7,
+    "negativeTextSites": 0,
+    "negativesClean": true,
+    "expectations": [
+      {
+        "name": "TEXT single-line",
+        "pass": true
+      },
+      {
+        "name": "TEXT multi-line",
+        "pass": true
+      },
+      {
+        "name": "TEXT and PAGED (skip/take in the same call)",
+        "pass": true
+      },
+      {
+        "name": "TEXT via a RESOLVED dynamic key (z.enum)",
+        "pass": true
+      },
+      {
+        "name": "TEXT through a relation",
+        "pass": true
+      },
+      {
+        "name": "TEXT under a groupBy aggregate",
+        "pass": true
+      },
+      {
+        "name": "UNCOVERED: a text column 0003 does not ALTER reddens the sweep",
+        "pass": true
+      }
+    ],
+    "ok": true
+  }
+}

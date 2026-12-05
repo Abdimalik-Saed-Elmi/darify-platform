@@ -1,0 +1,11 @@
+{
+  "verdict": "PASS",
+  "mode": "collation-only",
+  "collation": {
+    "verdict": "PASS",
+    "expectedTextColumns": 1280,
+    "collatesC": 1280,
+    "missingColumns": [],
+    "notCollatedC": []
+  }
+}

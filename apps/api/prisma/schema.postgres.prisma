@@ -168,6 +168,19 @@ model UtilityCompany {
   /// (T-IMPORT) and never looked up by application code; ticket 17's check proves that.
   legacyId            String?                            @unique @map("legacy_id")
   name                String
+  /// TICKET 64 (option C): a POSTGRESQL-GENERATED companion, `sukaan_case_fold(name)`, added by
+  /// prisma/migrations-postgres/0004_text_search_folded_companions.sql. It exists so the
+  /// insensitive search on `name` can compare FOLDED TO FOLDED while `name` itself keeps
+  /// COLLATE "C" for MongoDB's byte order - two properties no single collation gives.
+  /// READ ONLY, AND THAT IS A HARD DATABASE ERROR, NOT A CONVENTION. PHASE 2 WRITERS: never
+  /// put this field in a create or update payload. PostgreSQL refuses the statement with
+  /// `cannot insert a non-DEFAULT value into column "name_folded"` (INSERT) or `column
+  /// "name_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
+  /// Declared optional so no write path is forced to mention it, and hidden from every
+  /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
+  /// because a response carrying it is a response MongoDB cannot produce.
+  nameFolded          String?                            @map("name_folded")
   type                UtilityType
   email               String?
   phone               String?
@@ -239,6 +252,19 @@ model UtilityCustomer {
   /// (T-IMPORT) and never looked up by application code; ticket 17's check proves that.
   legacyId         String?        @unique @map("legacy_id")
   houseNo          String         @map("house_no")
+  /// TICKET 64 (option C): a POSTGRESQL-GENERATED companion, `sukaan_case_fold(house_no)`, added by
+  /// prisma/migrations-postgres/0004_text_search_folded_companions.sql. It exists so the
+  /// insensitive search on `houseNo` can compare FOLDED TO FOLDED while `houseNo` itself keeps
+  /// COLLATE "C" for MongoDB's byte order - two properties no single collation gives.
+  /// READ ONLY, AND THAT IS A HARD DATABASE ERROR, NOT A CONVENTION. PHASE 2 WRITERS: never
+  /// put this field in a create or update payload. PostgreSQL refuses the statement with
+  /// `cannot insert a non-DEFAULT value into column "house_no_folded"` (INSERT) or `column
+  /// "house_no_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
+  /// Declared optional so no write path is forced to mention it, and hidden from every
+  /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
+  /// because a response carrying it is a response MongoDB cannot produce.
+  houseNoFolded    String?        @map("house_no_folded")
   customerName     String         @map("customer_name")
   area             String?
   isActive         Boolean        @default(true) @map("is_active")
@@ -702,6 +728,19 @@ model User {
   email                            String                    @unique
   password                         String
   name                             String
+  /// TICKET 64 (option C): a POSTGRESQL-GENERATED companion, `sukaan_case_fold(name)`, added by
+  /// prisma/migrations-postgres/0004_text_search_folded_companions.sql. It exists so the
+  /// insensitive search on `name` can compare FOLDED TO FOLDED while `name` itself keeps
+  /// COLLATE "C" for MongoDB's byte order - two properties no single collation gives.
+  /// READ ONLY, AND THAT IS A HARD DATABASE ERROR, NOT A CONVENTION. PHASE 2 WRITERS: never
+  /// put this field in a create or update payload. PostgreSQL refuses the statement with
+  /// `cannot insert a non-DEFAULT value into column "name_folded"` (INSERT) or `column
+  /// "name_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
+  /// Declared optional so no write path is forced to mention it, and hidden from every
+  /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
+  /// because a response carrying it is a response MongoDB cannot produce.
+  nameFolded                       String?                   @map("name_folded")
   role                             UserRole
   phone                            String?
   isActive                         Boolean                   @default(true) @map("is_active")
@@ -834,6 +873,19 @@ model Building {
   /// (T-IMPORT) and never looked up by application code; ticket 17's check proves that.
   legacyId                  String?                  @unique @map("legacy_id")
   name                      String
+  /// TICKET 64 (option C): a POSTGRESQL-GENERATED companion, `sukaan_case_fold(name)`, added by
+  /// prisma/migrations-postgres/0004_text_search_folded_companions.sql. It exists so the
+  /// insensitive search on `name` can compare FOLDED TO FOLDED while `name` itself keeps
+  /// COLLATE "C" for MongoDB's byte order - two properties no single collation gives.
+  /// READ ONLY, AND THAT IS A HARD DATABASE ERROR, NOT A CONVENTION. PHASE 2 WRITERS: never
+  /// put this field in a create or update payload. PostgreSQL refuses the statement with
+  /// `cannot insert a non-DEFAULT value into column "name_folded"` (INSERT) or `column
+  /// "name_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
+  /// Declared optional so no write path is forced to mention it, and hidden from every
+  /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
+  /// because a response carrying it is a response MongoDB cannot produce.
+  nameFolded                String?                  @map("name_folded")
   code                      String?
   description               String?
   buildingKind              BuildingKind             @default(MIXED_USE) @map("building_kind")
@@ -925,6 +977,19 @@ model UnitType {
   /// (T-IMPORT) and never looked up by application code; ticket 17's check proves that.
   legacyId          String?  @unique @map("legacy_id")
   name              String
+  /// TICKET 64 (option C): a POSTGRESQL-GENERATED companion, `sukaan_case_fold(name)`, added by
+  /// prisma/migrations-postgres/0004_text_search_folded_companions.sql. It exists so the
+  /// insensitive search on `name` can compare FOLDED TO FOLDED while `name` itself keeps
+  /// COLLATE "C" for MongoDB's byte order - two properties no single collation gives.
+  /// READ ONLY, AND THAT IS A HARD DATABASE ERROR, NOT A CONVENTION. PHASE 2 WRITERS: never
+  /// put this field in a create or update payload. PostgreSQL refuses the statement with
+  /// `cannot insert a non-DEFAULT value into column "name_folded"` (INSERT) or `column
+  /// "name_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
+  /// Declared optional so no write path is forced to mention it, and hidden from every
+  /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
+  /// because a response carrying it is a response MongoDB cannot produce.
+  nameFolded        String?  @map("name_folded")
   rooms             Int?
   bathrooms         Int?
   laundryRooms      Int?     @map("laundry_rooms")
@@ -953,6 +1018,19 @@ model Unit {
   /// (T-IMPORT) and never looked up by application code; ticket 17's check proves that.
   legacyId                String?                  @unique @map("legacy_id")
   unitNumber              String                   @map("unit_number")
+  /// TICKET 64 (option C): a POSTGRESQL-GENERATED companion, `sukaan_case_fold(unit_number)`, added by
+  /// prisma/migrations-postgres/0004_text_search_folded_companions.sql. It exists so the
+  /// insensitive search on `unitNumber` can compare FOLDED TO FOLDED while `unitNumber` itself keeps
+  /// COLLATE "C" for MongoDB's byte order - two properties no single collation gives.
+  /// READ ONLY, AND THAT IS A HARD DATABASE ERROR, NOT A CONVENTION. PHASE 2 WRITERS: never
+  /// put this field in a create or update payload. PostgreSQL refuses the statement with
+  /// `cannot insert a non-DEFAULT value into column "unit_number_folded"` (INSERT) or `column
+  /// "unit_number_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
+  /// Declared optional so no write path is forced to mention it, and hidden from every
+  /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
+  /// because a response carrying it is a response MongoDB cannot produce.
+  unitNumberFolded        String?                  @map("unit_number_folded")
   floorNumber             Int                      @map("floor_number")
   unitType                String                   @default("2+1") @map("unit_type")
   sizeSqm                 Float?                   @map("size_sqm")
@@ -1203,6 +1281,19 @@ model Facility {
   /// (T-IMPORT) and never looked up by application code; ticket 17's check proves that.
   legacyId    String?  @unique @map("legacy_id")
   name        String
+  /// TICKET 64 (option C): a POSTGRESQL-GENERATED companion, `sukaan_case_fold(name)`, added by
+  /// prisma/migrations-postgres/0004_text_search_folded_companions.sql. It exists so the
+  /// insensitive search on `name` can compare FOLDED TO FOLDED while `name` itself keeps
+  /// COLLATE "C" for MongoDB's byte order - two properties no single collation gives.
+  /// READ ONLY, AND THAT IS A HARD DATABASE ERROR, NOT A CONVENTION. PHASE 2 WRITERS: never
+  /// put this field in a create or update payload. PostgreSQL refuses the statement with
+  /// `cannot insert a non-DEFAULT value into column "name_folded"` (INSERT) or `column
+  /// "name_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
+  /// Declared optional so no write path is forced to mention it, and hidden from every
+  /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
+  /// because a response carrying it is a response MongoDB cannot produce.
+  nameFolded  String?  @map("name_folded")
   description String?
   isActive    Boolean  @default(true) @map("is_active")
   isDeleted   Boolean  @default(false) @map("is_deleted")
@@ -2142,6 +2233,19 @@ model PaymentMethod {
   /// (T-IMPORT) and never looked up by application code; ticket 17's check proves that.
   legacyId                String?                  @unique @map("legacy_id")
   name                    String
+  /// TICKET 64 (option C): a POSTGRESQL-GENERATED companion, `sukaan_case_fold(name)`, added by
+  /// prisma/migrations-postgres/0004_text_search_folded_companions.sql. It exists so the
+  /// insensitive search on `name` can compare FOLDED TO FOLDED while `name` itself keeps
+  /// COLLATE "C" for MongoDB's byte order - two properties no single collation gives.
+  /// READ ONLY, AND THAT IS A HARD DATABASE ERROR, NOT A CONVENTION. PHASE 2 WRITERS: never
+  /// put this field in a create or update payload. PostgreSQL refuses the statement with
+  /// `cannot insert a non-DEFAULT value into column "name_folded"` (INSERT) or `column
+  /// "name_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
+  /// Declared optional so no write path is forced to mention it, and hidden from every
+  /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
+  /// because a response carrying it is a response MongoDB cannot produce.
+  nameFolded              String?                  @map("name_folded")
   description             String?
   isActive                Boolean                  @default(true) @map("is_active")
   isDeleted               Boolean                  @default(false) @map("is_deleted")
@@ -2168,6 +2272,19 @@ model Invoice {
   /// (T-IMPORT) and never looked up by application code; ticket 17's check proves that.
   legacyId                String?            @unique @map("legacy_id")
   invoiceNumber           String             @map("invoice_number")
+  /// TICKET 64 (option C): a POSTGRESQL-GENERATED companion, `sukaan_case_fold(invoice_number)`, added by
+  /// prisma/migrations-postgres/0004_text_search_folded_companions.sql. It exists so the
+  /// insensitive search on `invoiceNumber` can compare FOLDED TO FOLDED while `invoiceNumber` itself keeps
+  /// COLLATE "C" for MongoDB's byte order - two properties no single collation gives.
+  /// READ ONLY, AND THAT IS A HARD DATABASE ERROR, NOT A CONVENTION. PHASE 2 WRITERS: never
+  /// put this field in a create or update payload. PostgreSQL refuses the statement with
+  /// `cannot insert a non-DEFAULT value into column "invoice_number_folded"` (INSERT) or `column
+  /// "invoice_number_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
+  /// Declared optional so no write path is forced to mention it, and hidden from every
+  /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
+  /// because a response carrying it is a response MongoDB cannot produce.
+  invoiceNumberFolded     String?            @map("invoice_number_folded")
   totalAmount             Float              @map("total_amount")
   /**
    * Rent / period portion of the invoice. Null on legacy rows; treat as total when deposit not included.
@@ -2390,37 +2507,50 @@ enum OwnerInvoicePaymentSource {
 /// A bill the Company issues to an Owner for one period: one Owner Service Charge
 /// line per Unit the Owner held on the period's first day. Cancelled, never deleted.
 model OwnerInvoice {
-  id            String                @id @default(cuid())
+  id                  String                @id @default(cuid())
   /// ADR-055: the ObjectId this row had in MongoDB. Written once by the import
   /// (T-IMPORT) and never looked up by application code; ticket 17's check proves that.
-  legacyId      String?               @unique @map("legacy_id")
+  legacyId            String?               @unique @map("legacy_id")
   /// OSC-YYYY-NNNN, sequential per Company and year.
-  invoiceNumber String                @map("invoice_number")
+  invoiceNumber       String                @map("invoice_number")
+  /// TICKET 64 (option C): a POSTGRESQL-GENERATED companion, `sukaan_case_fold(invoice_number)`, added by
+  /// prisma/migrations-postgres/0004_text_search_folded_companions.sql. It exists so the
+  /// insensitive search on `invoiceNumber` can compare FOLDED TO FOLDED while `invoiceNumber` itself keeps
+  /// COLLATE "C" for MongoDB's byte order - two properties no single collation gives.
+  /// READ ONLY, AND THAT IS A HARD DATABASE ERROR, NOT A CONVENTION. PHASE 2 WRITERS: never
+  /// put this field in a create or update payload. PostgreSQL refuses the statement with
+  /// `cannot insert a non-DEFAULT value into column "invoice_number_folded"` (INSERT) or `column
+  /// "invoice_number_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
+  /// Declared optional so no write path is forced to mention it, and hidden from every
+  /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
+  /// because a response carrying it is a response MongoDB cannot produce.
+  invoiceNumberFolded String?               @map("invoice_number_folded")
   /// "YYYY-MM" of periodStart while active; rewritten to "YYYY-MM:cancelled:<id>" on cancel so
   /// the unique (ownerId, periodKey) index still allows re-issuing a cancelled period.
-  periodKey     String                @map("period_key")
-  periodStart   DateTime              @map("period_start")
-  periodEnd     DateTime              @map("period_end")
-  invoiceDate   DateTime              @default(now()) @map("invoice_date")
-  dueDate       DateTime              @map("due_date")
-  unitCount     Int                   @default(0) @map("unit_count")
-  totalAmount   Float                 @map("total_amount")
-  paidAmount    Float                 @default(0) @map("paid_amount")
-  balance       Float
-  status        InvoiceStatus         @default(PENDING)
-  notes         String?
-  cancelReason  String?               @map("cancel_reason")
-  cancelledAt   DateTime?             @map("cancelled_at")
-  cancelledById String?               @map("cancelled_by_id")
-  createdById   String?               @map("created_by_id")
-  createdAt     DateTime              @default(now()) @map("created_at")
-  updatedAt     DateTime              @updatedAt @map("updated_at")
-  companyId     String                @map("company_id")
-  company       Company               @relation(fields: [companyId], references: [id])
-  ownerId       String                @map("owner_id")
-  owner         User                  @relation("OwnerInvoiceOwner", fields: [ownerId], references: [id])
-  lines         OwnerInvoiceLine[]
-  payments      OwnerInvoicePayment[]
+  periodKey           String                @map("period_key")
+  periodStart         DateTime              @map("period_start")
+  periodEnd           DateTime              @map("period_end")
+  invoiceDate         DateTime              @default(now()) @map("invoice_date")
+  dueDate             DateTime              @map("due_date")
+  unitCount           Int                   @default(0) @map("unit_count")
+  totalAmount         Float                 @map("total_amount")
+  paidAmount          Float                 @default(0) @map("paid_amount")
+  balance             Float
+  status              InvoiceStatus         @default(PENDING)
+  notes               String?
+  cancelReason        String?               @map("cancel_reason")
+  cancelledAt         DateTime?             @map("cancelled_at")
+  cancelledById       String?               @map("cancelled_by_id")
+  createdById         String?               @map("created_by_id")
+  createdAt           DateTime              @default(now()) @map("created_at")
+  updatedAt           DateTime              @updatedAt @map("updated_at")
+  companyId           String                @map("company_id")
+  company             Company               @relation(fields: [companyId], references: [id])
+  ownerId             String                @map("owner_id")
+  owner               User                  @relation("OwnerInvoiceOwner", fields: [ownerId], references: [id])
+  lines               OwnerInvoiceLine[]
+  payments            OwnerInvoicePayment[]
 
   @@unique([companyId, invoiceNumber])
   @@unique([ownerId, periodKey])
@@ -3283,29 +3413,42 @@ model PlatformWaafiPayTransaction {
 
 // ==================== AUDIT LOGGING ====================
 model AuditLog {
-  id          String   @id @default(cuid())
+  id             String   @id @default(cuid())
   /// ADR-055: the ObjectId this row had in MongoDB. Written once by the import
   /// (T-IMPORT) and never looked up by application code; ticket 17's check proves that.
-  legacyId    String?  @unique @map("legacy_id")
-  action      String
-  entityType  String   @map("entity_type")
-  entityId    String?  @map("entity_id")
-  oldData     Json?    @map("old_data")
-  newData     Json?    @map("new_data")
-  description String?
-  ipAddress   String?  @map("ip_address")
-  userAgent   String?  @map("user_agent")
-  userId      String?  @map("user_id")
-  userName    String?  @map("user_name")
-  userEmail   String?  @map("user_email")
-  userRole    String?  @map("user_role")
-  companyId   String?  @map("company_id")
-  companyName String?  @map("company_name")
-  metadata    Json?
-  timestamp   DateTime @default(now())
-  isDeleted   Boolean  @default(false) @map("is_deleted")
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
+  legacyId       String?  @unique @map("legacy_id")
+  action         String
+  entityType     String   @map("entity_type")
+  entityId       String?  @map("entity_id")
+  oldData        Json?    @map("old_data")
+  newData        Json?    @map("new_data")
+  description    String?
+  ipAddress      String?  @map("ip_address")
+  userAgent      String?  @map("user_agent")
+  userId         String?  @map("user_id")
+  userName       String?  @map("user_name")
+  /// TICKET 64 (option C): a POSTGRESQL-GENERATED companion, `sukaan_case_fold(user_name)`, added by
+  /// prisma/migrations-postgres/0004_text_search_folded_companions.sql. It exists so the
+  /// insensitive search on `userName` can compare FOLDED TO FOLDED while `userName` itself keeps
+  /// COLLATE "C" for MongoDB's byte order - two properties no single collation gives.
+  /// READ ONLY, AND THAT IS A HARD DATABASE ERROR, NOT A CONVENTION. PHASE 2 WRITERS: never
+  /// put this field in a create or update payload. PostgreSQL refuses the statement with
+  /// `cannot insert a non-DEFAULT value into column "user_name_folded"` (INSERT) or `column
+  /// "user_name_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
+  /// Declared optional so no write path is forced to mention it, and hidden from every
+  /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
+  /// because a response carrying it is a response MongoDB cannot produce.
+  userNameFolded String?  @map("user_name_folded")
+  userEmail      String?  @map("user_email")
+  userRole       String?  @map("user_role")
+  companyId      String?  @map("company_id")
+  companyName    String?  @map("company_name")
+  metadata       Json?
+  timestamp      DateTime @default(now())
+  isDeleted      Boolean  @default(false) @map("is_deleted")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
 
   @@index([action])
   @@index([entityType])
@@ -3461,6 +3604,19 @@ model InventoryCategory {
   /// (T-IMPORT) and never looked up by application code; ticket 17's check proves that.
   legacyId    String?         @unique @map("legacy_id")
   name        String
+  /// TICKET 64 (option C): a POSTGRESQL-GENERATED companion, `sukaan_case_fold(name)`, added by
+  /// prisma/migrations-postgres/0004_text_search_folded_companions.sql. It exists so the
+  /// insensitive search on `name` can compare FOLDED TO FOLDED while `name` itself keeps
+  /// COLLATE "C" for MongoDB's byte order - two properties no single collation gives.
+  /// READ ONLY, AND THAT IS A HARD DATABASE ERROR, NOT A CONVENTION. PHASE 2 WRITERS: never
+  /// put this field in a create or update payload. PostgreSQL refuses the statement with
+  /// `cannot insert a non-DEFAULT value into column "name_folded"` (INSERT) or `column
+  /// "name_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
+  /// Declared optional so no write path is forced to mention it, and hidden from every
+  /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
+  /// because a response carrying it is a response MongoDB cannot produce.
+  nameFolded  String?         @map("name_folded")
   description String?
   isActive    Boolean         @default(true) @map("is_active")
   isDeleted   Boolean         @default(false) @map("is_deleted")
@@ -3481,6 +3637,19 @@ model InventoryItem {
   /// (T-IMPORT) and never looked up by application code; ticket 17's check proves that.
   legacyId          String?                 @unique @map("legacy_id")
   name              String
+  /// TICKET 64 (option C): a POSTGRESQL-GENERATED companion, `sukaan_case_fold(name)`, added by
+  /// prisma/migrations-postgres/0004_text_search_folded_companions.sql. It exists so the
+  /// insensitive search on `name` can compare FOLDED TO FOLDED while `name` itself keeps
+  /// COLLATE "C" for MongoDB's byte order - two properties no single collation gives.
+  /// READ ONLY, AND THAT IS A HARD DATABASE ERROR, NOT A CONVENTION. PHASE 2 WRITERS: never
+  /// put this field in a create or update payload. PostgreSQL refuses the statement with
+  /// `cannot insert a non-DEFAULT value into column "name_folded"` (INSERT) or `column
+  /// "name_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
+  /// Declared optional so no write path is forced to mention it, and hidden from every
+  /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
+  /// because a response carrying it is a response MongoDB cannot produce.
+  nameFolded        String?                 @map("name_folded")
   quantityOnHand    Float                   @default(0) @map("quantity_on_hand")
   minimumStockLevel Float                   @default(0) @map("minimum_stock_level")
   location          String?
@@ -3688,6 +3857,19 @@ model Supplier {
   /// (T-IMPORT) and never looked up by application code; ticket 17's check proves that.
   legacyId         String?           @unique @map("legacy_id")
   name             String
+  /// TICKET 64 (option C): a POSTGRESQL-GENERATED companion, `sukaan_case_fold(name)`, added by
+  /// prisma/migrations-postgres/0004_text_search_folded_companions.sql. It exists so the
+  /// insensitive search on `name` can compare FOLDED TO FOLDED while `name` itself keeps
+  /// COLLATE "C" for MongoDB's byte order - two properties no single collation gives.
+  /// READ ONLY, AND THAT IS A HARD DATABASE ERROR, NOT A CONVENTION. PHASE 2 WRITERS: never
+  /// put this field in a create or update payload. PostgreSQL refuses the statement with
+  /// `cannot insert a non-DEFAULT value into column "name_folded"` (INSERT) or `column
+  /// "name_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
+  /// Declared optional so no write path is forced to mention it, and hidden from every
+  /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
+  /// because a response carrying it is a response MongoDB cannot produce.
+  nameFolded       String?           @map("name_folded")
   phone            String?
   email            String?
   address          String?
@@ -3893,6 +4075,19 @@ model SaleProductCategory {
   /// (T-IMPORT) and never looked up by application code; ticket 17's check proves that.
   legacyId    String?       @unique @map("legacy_id")
   name        String
+  /// TICKET 64 (option C): a POSTGRESQL-GENERATED companion, `sukaan_case_fold(name)`, added by
+  /// prisma/migrations-postgres/0004_text_search_folded_companions.sql. It exists so the
+  /// insensitive search on `name` can compare FOLDED TO FOLDED while `name` itself keeps
+  /// COLLATE "C" for MongoDB's byte order - two properties no single collation gives.
+  /// READ ONLY, AND THAT IS A HARD DATABASE ERROR, NOT A CONVENTION. PHASE 2 WRITERS: never
+  /// put this field in a create or update payload. PostgreSQL refuses the statement with
+  /// `cannot insert a non-DEFAULT value into column "name_folded"` (INSERT) or `column
+  /// "name_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
+  /// Declared optional so no write path is forced to mention it, and hidden from every
+  /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
+  /// because a response carrying it is a response MongoDB cannot produce.
+  nameFolded  String?       @map("name_folded")
   description String?
   isActive    Boolean       @default(true) @map("is_active")
   isDeleted   Boolean       @default(false) @map("is_deleted")
@@ -3913,6 +4108,19 @@ model SaleProduct {
   /// (T-IMPORT) and never looked up by application code; ticket 17's check proves that.
   legacyId          String?                   @unique @map("legacy_id")
   name              String
+  /// TICKET 64 (option C): a POSTGRESQL-GENERATED companion, `sukaan_case_fold(name)`, added by
+  /// prisma/migrations-postgres/0004_text_search_folded_companions.sql. It exists so the
+  /// insensitive search on `name` can compare FOLDED TO FOLDED while `name` itself keeps
+  /// COLLATE "C" for MongoDB's byte order - two properties no single collation gives.
+  /// READ ONLY, AND THAT IS A HARD DATABASE ERROR, NOT A CONVENTION. PHASE 2 WRITERS: never
+  /// put this field in a create or update payload. PostgreSQL refuses the statement with
+  /// `cannot insert a non-DEFAULT value into column "name_folded"` (INSERT) or `column
+  /// "name_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
+  /// Declared optional so no write path is forced to mention it, and hidden from every
+  /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
+  /// because a response carrying it is a response MongoDB cannot produce.
+  nameFolded        String?                   @map("name_folded")
   quantityOnHand    Float                     @default(0) @map("quantity_on_hand")
   unitOfMeasure     String                    @map("unit_of_measure")
   sellingPrice      Float                     @map("selling_price")

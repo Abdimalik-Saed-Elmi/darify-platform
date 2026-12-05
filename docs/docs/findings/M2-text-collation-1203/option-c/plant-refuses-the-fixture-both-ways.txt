@@ -1,0 +1,22 @@
+## THE PLANT REFUSES THE SHARED FIXTURE, BOTH WAYS (ticket 84's finding, merged 5 Dec 2026)
+
+Every exit code below is the PLANT'S, captured into a variable - not the exit of a pipe's last
+stage. The first version of this artifact printed "exit 0" for the refusal because it read
+tail's exit code through a pipe, which is the exact mistake this project has a rule about.
+
+1. POINTED AT THE SHARED FIXTURE'S PORT, with the retake's own variables set:
+   PLANT-REFUSED: M2_LANE_MONGO_URI points at port 27017, where the SHARED fixture lives - this plant writes a lane copy only
+   PLANT EXIT CODE = 2   (2 = refused: it could not answer for a target it must not write)
+
+2. POINTED AT A LANE PORT with no mongod on it, so it gets PAST the guard and fails on the
+   CONNECTION instead - which is what shows the guard is not what stopped run 1:
+   ServerSelection
+   ServerSelection
+   PLANT EXIT CODE = 1   (and NO PLANT-REFUSED line: the guard let it through)
+
+3. THE FIXTURE FINGERPRINT AFTER THE REFUSAL, read from the shared fixture itself:
+   Supplier documents: 5
+   This plant inserts 15. An unchanged 5 is the refusal holding.
+
+WHEN TICKET 84'S SHARED HELPER LANDS, this check moves onto it; until then the guard is
+enforced in the plant rather than asserted in its comment.

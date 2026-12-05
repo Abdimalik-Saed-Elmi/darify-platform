@@ -1,0 +1,1 @@
+MEASURE-CASE-FOLD-PASS: F js-simple-fold (E + the full-vs-simple exception table), G pg-icu-upper-lower + sentinels (the SQL twin of F) agree with MongoDB on all 397 measured pairs

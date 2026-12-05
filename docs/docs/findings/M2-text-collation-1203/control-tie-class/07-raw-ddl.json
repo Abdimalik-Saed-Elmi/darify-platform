@@ -1,0 +1,37 @@
+{
+  "verdict": "PASS",
+  "collation": {
+    "verdict": "PASS",
+    "expectedTextColumns": 1280,
+    "collatesC": 1280,
+    "missingColumns": [],
+    "notCollatedC": []
+  },
+  "ddl": "C:\\dev\\t64-wt\\apps\\api\\prisma\\migrations-postgres\\0002_raw_ddl_prisma_cannot_express.sql",
+  "ddlSha256": "d0f30bbcde3aa2b20777100fcb407927e35d2e52f65b1182e1a43c6e4110bf3d",
+  "ddlFiles": [
+    {
+      "file": "0002_raw_ddl_prisma_cannot_express.sql",
+      "sha256": "d0f30bbcde3aa2b20777100fcb407927e35d2e52f65b1182e1a43c6e4110bf3d",
+      "statements": 52
+    },
+    {
+      "file": "0003_text_collation_is_code_unit.sql",
+      "sha256": "cc17b84c84c9cd004f32f521c7e55379f15d9cffaf172dbda6cd55580289efbc",
+      "statements": 1280
+    }
+  ],
+  "exceptionsFile": "C:\\dev\\t64-wt\\apps\\api\\scripts\\postgres-boot\\raw-ddl-exceptions.json",
+  "dryRun": false,
+  "counts": {
+    "files": 2,
+    "statements": 1332,
+    "applied": 1332,
+    "declaredSkip": 0,
+    "failed": 0,
+    "staleExceptions": 0
+  },
+  "declaredSkips": [],
+  "failures": [],
+  "staleExceptions": []
+}

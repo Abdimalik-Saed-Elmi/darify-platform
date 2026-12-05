@@ -1,0 +1,28 @@
+## THE ARCHITECTURE GATE CAUGHT THE SEAM'S IMPORT, AND IT WAS RIGHT
+
+src/lib/postgres-translated-fields.ts is KERNEL (code-area-map.ts, ticket 53's line) and
+src/lib/case-fold.ts fell to the src/lib/** catch-all, which is PLATFORM. Kernel may read
+nothing. So the one import the mechanism needs was a cross-area violation, and the suite said so
+by name:
+
+  FAIL src/architecture/architecture.test.ts > adds no cross-area code dependency beyond the
+       shrink-only allowlist
+  New cross-area code dependency: src/lib/postgres-translated-fields.ts:59 (kernel) imports
+  src/lib/case-fold.ts (platform). kernel may not read platform.
+
+FIXED IN THE MAP, NOT IN THE ALLOWLIST, because code-area-map.ts says so itself about
+db-provider.ts: "an undeclared kernel file is a map gap, not a tolerated violation".
+case-fold.ts is kernel by the same test as db-provider.ts and translation-added-omit.ts -
+machinery with no business meaning (it models one engine's regex semantics), no model, and no
+import of its own.
+
+  architecture.test.ts + architecture-negative.test.ts + unmapped-files.test.ts: 93 passed,
+  0 failed, exit 0 (JSON reporter and exit code agreeing).
+
+THE LANE EVIDENCE IS UNAFFECTED AND THAT IS BLOB IDENTITY, NOT AN ARGUMENT. The fix touches
+src/architecture/code-area-map.ts, which is read only by the architecture tests; the seam the
+lane ran is byte-identical:
+  git rev-parse c436587a:apps/api/src/lib/postgres-translated-fields.ts  (the commit run1/run2 ran)
+    a6d61a75adf8c846a5742daf13ca17d308bf5537
+  git rev-parse HEAD:apps/api/src/lib/postgres-translated-fields.ts
+    a6d61a75adf8c846a5742daf13ca17d308bf5537

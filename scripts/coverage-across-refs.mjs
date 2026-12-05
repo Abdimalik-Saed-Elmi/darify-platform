@@ -8,6 +8,7 @@
  * Only PASS reports count. A planted FAIL run proves the plant, not the coverage.
  */
 import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
 
 const git = (...a) => execFileSync("git", a, { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
 
@@ -211,6 +212,35 @@ const heldOut = [...held].filter((r) => serving.has(r) || ruledSet.has(r));
 
 console.log("\nDISTINCT routes in any committed report:      ", all.size);
 console.log("DISTINCT routes in a committed PASS report:   ", passOnly.size, " (report-level; overcounts declared breakage)");
+/*
+ * --covered-routes=<file> (ticket 64): WRITE THE SET, not only its size. Every figure below is a
+ * count, so a question like "is THIS route covered?" could only be answered by re-deriving the
+ * doctrine somewhere else - and a second copy of a doctrine is a second chance to get it wrong.
+ * Opt-in and output-only: without the flag nothing is written and nothing changes.
+ */
+{
+  const flag = process.argv.find((a) => a.startsWith("--covered-routes="));
+  if (flag) {
+    const out = flag.slice("--covered-routes=".length);
+    writeFileSync(
+      out,
+      JSON.stringify(
+        {
+          gate: "coverage-across-refs",
+          takenAt: new Date().toISOString(),
+          counts: { answeringIdentically: serving.size, ownerRuledCounted: ruledCounted.length, held: heldOut.length, covered: coveredRoutes.length },
+          coveredRoutes: [...coveredRoutes].sort(),
+          answeringIdentically: [...serving].sort(),
+          heldOut: [...heldOut].sort(),
+          ownerRuledCounted: [...ruledCounted].sort(),
+        },
+        null,
+        2,
+      ) + String.fromCharCode(10),
+    );
+    console.log(`covered-route set written to ${out}`);
+  }
+}
 console.log("DISTINCT routes ANSWERING IDENTICALLY:        ", serving.size, " (statuses agree, and no 5xx, in some PASS report)");
 console.log("  agreed only on a 5xx (excluded):            ", identical.size - serving.size, " (faithfully broken - each needs an owner ruling, like PR #16)");
 console.log("owner-ruled differences counted:              ", ruledCounted.length, " of", ruled.size, "ruled (scripts/owner-ruled-differences.json; counts only with a committed PASS report)");

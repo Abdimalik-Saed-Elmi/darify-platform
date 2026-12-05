@@ -1,0 +1,1 @@
+MEASURE-CASE-FOLD-FAIL: NO candidate agrees with MongoDB on all 397 measured pairs - A js-toLowerCase: 5, C pg-lower-libc (en_US.utf8): 4, B pg-lower-icu: 5, D pg-unaccent-lower: 6

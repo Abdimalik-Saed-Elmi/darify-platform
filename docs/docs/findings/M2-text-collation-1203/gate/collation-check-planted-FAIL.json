@@ -1,0 +1,18 @@
+{
+  "verdict": "FAIL",
+  "mode": "collation-only",
+  "collation": {
+    "verdict": "FAIL",
+    "expectedTextColumns": 1280,
+    "collatesC": 1279,
+    "missingColumns": [],
+    "notCollatedC": [
+      {
+        "model": "Supplier",
+        "table": "supplier",
+        "column": "name",
+        "collation": "en_US.utf8"
+      }
+    ]
+  }
+}

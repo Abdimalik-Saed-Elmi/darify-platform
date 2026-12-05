@@ -56,6 +56,8 @@
  *     field therefore stops the PostgreSQL client from constructing, rather than 500ing one route.
  */
 
+import { caseFold } from "./case-fold";
+
 export interface DmmfField {
   name: string;
   kind: string;
@@ -156,6 +158,15 @@ const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !
 
 export class TranslatedFieldError extends Error {}
 
+/**
+ * TICKET 64, THE ONE SEAM OPTION C NEEDS. The insensitive-search operators a folded companion
+ * column can answer. `mode: "insensitive"` is dropped with them: the comparison becomes plain
+ * byte matching over two strings both folded by `caseFold`, so neither the column's collation nor
+ * its ctype is in the path at all - which is the whole point, since Prisma 6.12 cannot express a
+ * per-query collation and `COLLATE "C"` folds ASCII only.
+ */
+const FOLDABLE_INSENSITIVE_OPS = new Set(["contains", "startsWith", "endsWith", "equals"]);
+
 export interface Translator {
   args(model: string, operation: string, args: unknown): unknown;
   result(model: string, operation: string, result: unknown): unknown;
@@ -254,6 +265,67 @@ export function buildTranslator(models: readonly DmmfModel[], mongoModels: reado
     return parts.length === 1 ? parts[0] : { AND: parts };
   }
 
+  /*
+   * TICKET 64 (the owner's option C): THE FOLDED COMPANION COLUMNS, READ OUT OF THE DMMF.
+   *
+   * 0003 gives the 16 columns that are both ORDERED and SEARCHED `COLLATE "C"` so PostgreSQL orders
+   * them the way MongoDB does, and 0004 adds each one a PostgreSQL-GENERATED companion
+   * `<col>_folded = sukaan_case_fold(<col>)`. `C`'s ctype folds ASCII only, so `ILIKE` on the column
+   * itself stops matching accented case - which MongoDB DOES match - and this is where that is
+   * repaired: an insensitive search on the source field is rewritten onto the companion, with the
+   * NEEDLE folded by the application. The database's fold and the application's fold produce
+   * BYTE-IDENTICAL strings (measured: 0 differing of 397 BMP pairs,
+   * docs/docs/findings/M2-text-collation-1203/option-c/measure-case-fold.json), which is the
+   * property that makes comparing them meaningful.
+   *
+   * IT IS A DMMF DIFF, NOT A LIST. A source field has a companion exactly when the same model
+   * carries a non-list String scalar named `<field>Folded`. So a companion added by a later
+   * migration is used the day the PostgreSQL client is regenerated, with nobody remembering to
+   * list it here - and the generator that writes 0004 refuses (exit 2) if the field is missing from
+   * the schema, so the two cannot drift in either direction.
+   *
+   * ORDER IS NOT TOUCHED. `orderBy` keeps reading the SOURCE column, which is why it is `C`:
+   * MongoDB's order is byte order, and the fold is only ever a search path.
+   */
+  const foldedCompanions = new Map<string, Map<string, string>>();
+  for (const m of models) {
+    const scalars = new Map(m.fields.filter((fl) => fl.kind === "scalar" && fl.type === "String" && !fl.isList).map((fl) => [fl.name, fl]));
+    const pairs = new Map<string, string>();
+    for (const name of scalars.keys()) {
+      if (name.endsWith("Folded")) continue;
+      if (scalars.has(`${name}Folded`)) pairs.set(name, `${name}Folded`);
+    }
+    if (pairs.size) foldedCompanions.set(m.name, pairs);
+  }
+  const foldedOf = (model: string, key: string): string | undefined => foldedCompanions.get(model)?.get(key);
+
+  /**
+   * `{ contains: s, mode: "insensitive" }` on a source field -> the same operator on its companion,
+   * with the needle folded and `mode` gone. An operator this cannot fold REFUSES rather than falling
+   * through, because falling through would leave `mode: "insensitive"` on a `COLLATE "C"` column -
+   * an ILIKE that silently stops matching the accented case MongoDB matches, which is precisely the
+   * defect this ticket exists to remove. A refusal is a failing request; a fall-through is a wrong
+   * answer nobody sees.
+   */
+  function foldedFilter(model: string, key: string, v: Obj): Obj {
+    const out: Obj = {};
+    for (const [op, val] of Object.entries(v)) {
+      if (op === "mode") continue;
+      if (!FOLDABLE_INSENSITIVE_OPS.has(op)) {
+        throw new TranslatedFieldError(
+          `postgres-translated-fields: insensitive filter "${op}" on ${model}.${key} has no folded-companion translation (ticket 64); ` +
+            `the column collates "C", so leaving it insensitive would stop matching non-ASCII case that MongoDB matches`,
+        );
+      }
+      if (typeof val !== "string") {
+        throw new TranslatedFieldError(`postgres-translated-fields: insensitive "${op}" on ${model}.${key} must carry a string to fold, got ${val === null ? "null" : typeof val}`);
+      }
+      out[op] = caseFold(val);
+    }
+    if (Object.keys(out).length === 0) throw new TranslatedFieldError(`postgres-translated-fields: insensitive filter on ${model}.${key} names no operator to fold`);
+    return out;
+  }
+
   function where(model: string, w: unknown): unknown {
     if (!isObj(w)) return w;
     const out: Obj = {};
@@ -276,6 +348,11 @@ export function buildTranslator(models: readonly DmmfModel[], mongoModels: reado
           for (const [op, inner] of Object.entries(v)) nv[op] = ops.includes(op) ? where(rel.type, inner) : inner;
           out[k] = nv;
         } else out[k] = where(rel.type, v);
+        continue;
+      }
+      const companion = foldedOf(model, k);
+      if (companion !== undefined && isObj(v) && v.mode === "insensitive") {
+        out[companion] = foldedFilter(model, k, v);
         continue;
       }
       out[renameOf(model, k)] = v;
