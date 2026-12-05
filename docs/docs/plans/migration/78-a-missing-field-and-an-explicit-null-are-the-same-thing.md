@@ -32,6 +32,36 @@ them, and makes the 29 `isSet` clauses unnecessary. Patching leaves the data rag
 query on any of the other ~46 ragged fields reintroduces the bug — and **no sweep can catch it,
 because the broken form contains nothing to grep for.**
 
+## The schema-derived enumeration (criterion 1, done 5 Dec — and it corrects the numbers above)
+
+`apps/api/scripts/m2/audit-optional-scalars.mjs` takes every optional scalar out of
+`schema.prisma` (resolving collection names through `@@map`) and asks MongoDB per field how many
+documents lack it. Read-only; verdict is the exit code. Run and committed:
+`docs/docs/findings/M2-optional-scalar-audit-1205/optional-scalar-audit.json`, **exit 0**.
+
+| | sites |
+|---|---|
+| optional scalars in `schema.prisma` (126 models) | **754** |
+| measured (collection exists and holds documents) | 487 |
+| fully present — no document lacks the field | 240 |
+| **RAGGED** — some documents lack it | **78** (1738 documents) |
+| **ABSENT FROM EVERY DOCUMENT** | **169** |
+| in a collection with 0 documents | 267 |
+
+**The sample undercounted, and the part it could not see is the dangerous part.** The 5 Dec
+measurement reported 74 ragged sites and 937 documents; the schema-derived audit finds **78 and
+1738**. More importantly it finds **169 sites absent from EVERY document** — invisible to any
+sampling, and the WORST case rather than a safe one: there, `{ field: null }` matches **nothing**
+on MongoDB while after migration the column is NULL in **every row** and PostgreSQL matches
+**all** of them. The ragged case loses some rows; this case inverts the filter completely.
+Examples: `Company.taxNumber`, `Company.domain`, `UtilityCompany.email`,
+`CompanySettings.smtpHost`.
+
+**So the backfill's scope on this fixture is 78 + 169 = 247 field-sites**, not 74. The 267 sites
+in empty collections carry no documents to normalise today, but the same divergence arrives with
+their first row — the backfill must therefore be a step that can be re-run, not a one-off, and
+its idempotency is what makes that safe.
+
 ## What to build
 
 1. **Enumerate from the SCHEMA, not from a sample.** The 5 Dec measurement read field names from
