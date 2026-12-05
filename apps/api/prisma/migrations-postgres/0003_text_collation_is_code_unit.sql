@@ -24,6 +24,13 @@
 -- not touched.
 -- =====================================================================================
 
+-- NOT ATOMIC AS APPLIED. This file is written with BEGIN/COMMIT so `psql -f` would run it as one
+-- transaction, but scripts/postgres-boot/apply-raw-ddl.js - the only thing that applies it -
+-- STRIPS the wrapper and runs each statement on its own connection, deliberately, so that one
+-- failure is reported by name instead of rolling back all 1332 behind a single error message.
+-- A failure part-way therefore leaves a HALF-COLLATED database. That is caught, not hidden: the
+-- same runner reads every text column back out of pg_attribute afterwards and FAILS unless all
+-- of them are text AND collate C, so a half-applied run cannot be mistaken for a good one.
 BEGIN;
 
 -- Account -> "account"
