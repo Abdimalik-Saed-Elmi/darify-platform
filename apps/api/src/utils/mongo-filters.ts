@@ -78,6 +78,12 @@ const ABSENT_BECAME_ON_POSTGRES: ReadonlyMap<string, "null" | "false"> = new Map
   ["ReservationLink.usedAt", "null"],
   ["ReservationLink.revokedAt", "null"],
   ["Company.currentPlanId", "null"],
+  // M2 ticket 79: utilityBillPeriodWhere (UtilityPortalController.ts), the utility dashboard's period
+  // filter. MEASURED CLEAN on t79_utility_pg from the lane copy carrying ticket 79's plant - the only
+  // place it CAN be measured, because `sukaan_b23_test` holds 0 UtilityBill rows: 2 ABSENT -> NULL,
+  // 1 explicit NULL -> NULL, 3 set -> set; nullable, no default.
+  // docs/docs/findings/M2-ticket79-utility-dashboard-1205/measure/isset-utilitybill-billing-period-start.json
+  ["UtilityBill.billingPeriodStart", "null"],
 ]);
 
 function onPostgres(): boolean {

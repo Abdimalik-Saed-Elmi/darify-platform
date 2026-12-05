@@ -1,0 +1,20 @@
+mongod listening on 27441, dbpath C:/dev/t79-dbs/mongo
+mongod is PRIMARY of t79utb
+lane databases: dropped and confirmed absent: m2_utb_src, m2_utb_mongo 
+source copied: 15 collection(s) landed
+t79_utility_pg dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carried by this lane has a verdict, and none is transformed
+load 1 applied and measured
+load 2 applied and measured
+load 1 and load 2 agree on every row count AND every in-PostgreSQL checksum
+comparator run 1 exit code: 2
+RETAKE-UTILITY-BILLING-CANNOT-ANSWER: comparator run 1 produced NO report, so exit 2 is not a verdict
+AB-COMPARATOR CANNOT ANSWER: the comparator itself threw: Error: m2-utility-billing: THE PLANTED UTILITY_ADMIN IS MISSING, so /api/v1/utility/dashboard would be compared as a 403 on both sides and this lane would report PASS on a build that never exercised the route - which is exactly what ticket 79 exists to stop (RUN.md section 4, the owner's ruling of 5 December 2026). Run the retake's `plant` step (scripts/m2/plant-utility-actor-and-bills.mjs) before `lane`: it is in the driver's DEFAULT step list, so this means a step list was given WITHOUT `plant`. No UTILITY_ADMIN row in the copy is active, undeleted and carrying a utilityCompanyId.
+    at Object.plan (C:\dev\t79-wt\apps\api\scripts\ab-comparator\lane-m2-utility-billing.ts:188:13)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async main (C:\dev\t79-wt\apps\api\scripts\ab-comparator\run.ts:481:16)
+RETAKE-UTILITY-BILLING-CANNOT-ANSWER: comparator run 1 produced NO report, so exit 2 is not a verdict
+
+RETAKE-UTILITY-BILLING EXIT CODE: 2 (captured by the shell: RETAKE_EXIT_NOPLANT=2)
+COMPARATOR REPORT WRITTEN: none - ls comparator-report-run1.json says No such file

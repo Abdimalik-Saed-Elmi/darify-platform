@@ -12,6 +12,7 @@ import {
   setActiveUtilityCompany,
 } from "./utility.helpers";
 import { occupancyUnitWhere } from "@/utils/occupancy";
+import { nullOrUnsetArms } from "@/utils/mongo-filters";
 
 /** GET /api/v1/utility/my-companies */
 export const listMyUtilityCompanies = async (req: AuthRequest, res: Response) => {
@@ -149,19 +150,48 @@ const dashboardBillSelect = {
 /**
  * Period filter for utility bills: prefer billingPeriodStart (like admin
  * invoice periodStartDate); fall back to issueDate when period is unset.
+ *
+ * "WHEN PERIOD IS UNSET" IS TWO STATES, NOT ONE, AND THE TWO ENGINES DISAGREE ABOUT THEM
+ * (M2 ticket 79). On MongoDB a document written by the legacy Mongoose code has NO
+ * `billingPeriodStart` KEY AT ALL, and Prisma's `{ billingPeriodStart: null }` compiles to
+ * `$eq: null`, which does NOT match it - only `{ isSet: false }` does. On PostgreSQL the column
+ * exists on every row and an absent field was imported as NULL, so `{ billingPeriodStart: null }`
+ * matches both states - and `isSet` DOES NOT EXIST THERE: the client refuses the whole query with
+ * `Unknown argument isSet` and the dashboard answers 500.
+ *
+ * That 500 was live and no run had ever seen it, because the comparator reached this route only as
+ * a 403 (no UTILITY_ADMIN in the fixture) over 0 UtilityBill rows. MEASURED, both engines, with a
+ * planted bill in each of the three states:
+ * docs/docs/findings/M2-ticket79-utility-dashboard-1205/.
+ *
+ * So the arms come from utils/mongo-filters.ts, which keeps MongoDB's answer EXACTLY as it was -
+ * both arms, `isSet` included - and on PostgreSQL emits the one arm MEASURED to mean the same
+ * thing for THIS column (UtilityBill.billingPeriodStart: 2 ABSENT -> NULL, 1 explicit NULL -> NULL,
+ * 3 set -> set). An unmeasured column makes the helper THROW rather than guess.
+ *
+ * NOT A DELETION. Ticket 78's backfill will write an explicit null into every absent optional
+ * field, after which no document is in the absent state and `{ billingPeriodStart: null }` alone is
+ * right on BOTH engines - then this becomes a one-line deletion. Deleting the second arm BEFORE
+ * that backfill would be WRONG, and it is wrong by a measured figure, not by argument: on the
+ * planted lane copy the 2026-12 window holds FOUR bills with the arm and THREE without it on
+ * MongoDB, because the row whose key is absent falls out (the plant's own
+ * `mongoOwnAnswerForTheWindow`: armTwo_withIsSet [T79-0004, T79-0006] against
+ * armTwo_explicitNullOnly [T79-0006]).
  */
-function utilityBillPeriodWhere(from: Date, to: Date) {
+/*
+ * EXPORTED for one reason: scripts/m2/measure-utility-bill-period-where.mjs measures THIS function
+ * through the real Prisma client on both engines, rather than measuring a hand-written stand-in for
+ * it (PR #63's review: the first version of that figure was taken with raw-driver `$or`/`$exists`
+ * predicates, which measure MongoDB and not Prisma's compilation of `{ field: null }`). Nothing in
+ * `src` imports it.
+ */
+export function utilityBillPeriodWhere(from: Date, to: Date) {
   return {
     OR: [
       { billingPeriodStart: { gte: from, lte: to } },
       {
         AND: [
-          {
-            OR: [
-              { billingPeriodStart: null },
-              { billingPeriodStart: { isSet: false } },
-            ],
-          },
+          { OR: nullOrUnsetArms("billingPeriodStart", "UtilityBill") },
           { issueDate: { gte: from, lte: to } },
         ],
       },

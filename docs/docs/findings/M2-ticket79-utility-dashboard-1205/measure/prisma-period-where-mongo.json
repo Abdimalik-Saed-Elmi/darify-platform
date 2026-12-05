@@ -1,0 +1,113 @@
+{
+  "note": "COMPUTED by scripts/m2/measure-utility-bill-period-where.ts. Every count is prisma.utilityBill.count through the APPLICATION'S OWN client (lib/prisma.ts), over the REAL exported utilityBillPeriodWhere - not a hand-written stand-in, and not the raw driver.",
+  "engine": "mongodb",
+  "window": {
+    "from": "2026-11-30T21:00:00.000Z",
+    "to": "2026-12-31T20:59:59.999Z"
+  },
+  "billsInTheDatabase": 6,
+  "A_shipped": {
+    "where": {
+      "OR": [
+        {
+          "billingPeriodStart": {
+            "gte": "2026-11-30T21:00:00.000Z",
+            "lte": "2026-12-31T20:59:59.999Z"
+          }
+        },
+        {
+          "AND": [
+            {
+              "OR": [
+                {
+                  "billingPeriodStart": null
+                },
+                {
+                  "billingPeriodStart": {
+                    "isSet": false
+                  }
+                }
+              ]
+            },
+            {
+              "issueDate": {
+                "gte": "2026-11-30T21:00:00.000Z",
+                "lte": "2026-12-31T20:59:59.999Z"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "count": 4
+  },
+  "B_withoutTheIsSetArm": {
+    "armsRemoved": 1,
+    "where": {
+      "OR": [
+        {
+          "billingPeriodStart": {
+            "gte": "2026-11-30T21:00:00.000Z",
+            "lte": "2026-12-31T20:59:59.999Z"
+          }
+        },
+        {
+          "AND": [
+            {
+              "OR": [
+                {
+                  "billingPeriodStart": null
+                }
+              ]
+            },
+            {
+              "issueDate": {
+                "gte": "2026-11-30T21:00:00.000Z",
+                "lte": "2026-12-31T20:59:59.999Z"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "count": 3
+  },
+  "C_barePremises": {
+    "nullFilter": 1,
+    "isSetFalseFilter": 2
+  },
+  "checks": [
+    {
+      "name": "bills in the database",
+      "got": 6,
+      "want": 6,
+      "ok": true
+    },
+    {
+      "name": "A, the shipped filter over the 2026-12 window",
+      "got": 4,
+      "want": 4,
+      "ok": true
+    },
+    {
+      "name": "B, the same filter with the isSet arm removed",
+      "got": 3,
+      "want": 3,
+      "ok": true
+    },
+    {
+      "name": "C, Prisma { billingPeriodStart: null } (the EXPLICIT null only)",
+      "got": 1,
+      "want": 1,
+      "ok": true
+    },
+    {
+      "name": "C, Prisma { billingPeriodStart: { isSet: false } } (the two ABSENT keys)",
+      "got": 2,
+      "want": 2,
+      "ok": true
+    }
+  ],
+  "verdict": "AS CLAIMED",
+  "conclusion": "On MongoDB, measured THROUGH PRISMA: the shipped filter answers 4 and the same filter with the isSet arm deleted answers 3. The bare premise is measured too and on this column: Prisma's `{ billingPeriodStart: null }` matches 1 document - the EXPLICIT null - and not the 2 whose KEY IS ABSENT, which `{ isSet: false }` matches. So deleting the arm before ticket 78's backfill would silently drop a bill from the dashboard's own figures."
+}

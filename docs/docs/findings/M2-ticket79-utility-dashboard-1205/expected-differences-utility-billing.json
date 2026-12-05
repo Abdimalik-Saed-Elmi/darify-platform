@@ -1,0 +1,5 @@
+{
+  "note": "THE DECLARED DIFFERENCES of M2 lane m2-utility-billing (ticket 47), RE-RUN on the MERGED tree: ticket 55 (PR #27, the ADR-018 omit) and ticket 53 (PR #28, the translator). 15 read routes, 52 requests, 0 status disagreements, 0 5xx. The legacyId cause is GONE (ticket 55 hides the column; its 3 classes / 120 differences deleted). The enum-order cause is GONE too: ticket 57 declares every PostgreSQL enum in code-unit order, so UtilityType sorts ELECTRICITY, WASTE, WATER on both sides; its 2 classes / 3 differences are deleted. NO declared difference remains. NO money pointer differs, compared exactly with no epsilon. NEEDS A REVIEWER. RECORDED against MongoDB 8.2.5 m2_utb_mongo on 27351 and PostgreSQL 16.16 m2_utility_pg, both loaded by scripts/m2/fixture-lane.ts from the 15 declared collections of sukaan_b23_test.",
+  "differences": {},
+  "classes": {}
+}

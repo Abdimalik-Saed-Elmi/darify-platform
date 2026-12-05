@@ -90,6 +90,11 @@ const FIELDS = [
   { model: "ReservationLink", field: "usedAt", need: "null", via: "reservation-link.service.ts NOT_USED" },
   { model: "ReservationLink", field: "revokedAt", need: "null", via: "reservation-link.service.ts NOT_REVOKED" },
   { model: "Company", field: "currentPlanId", need: "null", via: "prisma/seed.ts assignStarterTrialToCompanies" },
+  // M2 ticket 79: utilityBillPeriodWhere (UtilityPortalController.ts), the utility dashboard's period
+  // filter. `sukaan_b23_test` holds 0 UtilityBill rows, so this column has no source document to
+  // measure there and the measurement is taken on the LANE COPY with ticket 79's plant in it: two
+  // rows with the key ABSENT, one with an EXPLICIT null, three with a date.
+  { model: "UtilityBill", field: "billingPeriodStart", need: "null", via: "UtilityPortalController.ts utilityBillPeriodWhere (GET /api/v1/utility/dashboard)" },
 ];
 // --only=Model.field,Model.field measures a subset (a lane whose model set holds only those); absent = all.
 const ONLY = (flag("only") || "").split(",").filter(Boolean);

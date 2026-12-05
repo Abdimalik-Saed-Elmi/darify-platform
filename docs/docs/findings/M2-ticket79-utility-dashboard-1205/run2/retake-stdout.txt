@@ -1,0 +1,20 @@
+mongod listening on 27441, dbpath C:/dev/t79-dbs/mongo
+mongod is PRIMARY of t79utb
+lane databases: dropped and confirmed absent: m2_utb_src, m2_utb_mongo 
+source copied: 15 collection(s) landed
+plant: PASS actor 6b79000000000000000079a1, 6 bill(s), 6b79000000000000000079a2
+t79_utility_pg dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carried by this lane has a verdict, and none is transformed
+load 1 applied and measured
+load 2 applied and measured
+load 1 and load 2 agree on every row count AND every in-PostgreSQL checksum
+comparator run 1 exit code: 0
+comparator run 1: report verdict PASS and exit code 0 - the two channels agree
+comparator run 2 exit code: 0
+comparator run 2: report verdict PASS and exit code 0 - the two channels agree
+stable: both runs verdict=PASS, 89 comparisons each, 0 difference(s) identical by key and content sha, every request's URLs and statuses identical
+drift: neither database was changed by the comparator's reads
+RETAKE-UTILITY-BILLING-PASS: mongod replset dropdbs source plant pgdb ddl lane serve compare compare2 drift
+
+RETAKE-UTILITY-BILLING EXIT CODE: 0 (the verdict; captured by the shell that ran it)

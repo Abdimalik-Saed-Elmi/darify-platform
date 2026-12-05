@@ -64,10 +64,63 @@ export const UTILITY_BILLING_RULES: NormalisationRule[] = [
   // money included - is still compared element-for-element against the SAME provider, never by position.
   { kind: "sort-array", route: "/api/v1/admin/utility-companies", pointer: "/data", by: "id", reportOrder: true, reason: "Explicit orderBy [type asc, name asc] over the UtilityType enum: MongoDB orders the strings, PostgreSQL the enum's declaration. Order kept as a declared (order) difference; members compared per provider." },
   { kind: "sort-array", route: "/api/v1/admin/bulk-utility-bills/context", pointer: "/data/providers", by: "id", reportOrder: true, reason: "Explicit orderBy [type asc, name asc] over the UtilityType enum (bulk-utility-bill.service.ts:359): as on the provider list." },
+  // ---- M2 TICKET 79 (5 December): the utility portal answers 200 instead of 403 ---------------
+  // The planted UTILITY_ADMIN and the six planted UtilityBill rows put ROWS in payloads that were
+  // empty before, so id-bearing pointers appear on four routes for the first time. DERIVED by
+  // scripts/m2/derive-resolve-id-rules.mjs from the undeclared run (this lane's rule: a resolve-id
+  // rule is never written by hand), against t79_utility_pg: 20 rule(s), and 0 (route, pointer)
+  // group that is NOT an id spelling. `/data/recentBills/[]/id` resolving on all 23 of its ids is
+  // ALSO the plant-visibility proof: the planted bills are in the compared body on BOTH engines, in
+  // the same slots, and each PostgreSQL id's legacy_id IS the MongoDB id beside it.
+  // docs/docs/findings/M2-ticket79-utility-dashboard-1205/derived-rules.txt
+  { kind: "resolve-id", route: "/api/v1/admin/utility-companies/:utilityCompanyId", pointer: "/data/users/[]/id", model: "User", reason: "1 id(s) on this route; every PostgreSQL value resolves through legacy_id to the User row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/utility-companies/:utilityCompanyId", pointer: "/data/users/[]/utilityCompanyId", model: "UtilityCompany", reason: "1 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UtilityCompany row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/utility-companies/:utilityCompanyId", pointer: "/data/users/[]/utilityCompanyIds/[]", model: "UtilityCompany", reason: "1 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UtilityCompany row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/utility-companies/:utilityCompanyId/users", pointer: "/data/[]/id", model: "User", reason: "1 id(s) on this route; every PostgreSQL value resolves through legacy_id to the User row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/utility-companies/:utilityCompanyId/users", pointer: "/data/[]/utilityCompanyId", model: "UtilityCompany", reason: "1 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UtilityCompany row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/utility-companies/:utilityCompanyId/users", pointer: "/data/[]/utilityCompanyIds/[]", model: "UtilityCompany", reason: "1 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UtilityCompany row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/utility-companies/assignable-users", pointer: "/data/[]/id", model: "User", reason: "1 id(s) on this route; every PostgreSQL value resolves through legacy_id to the User row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/utility-companies/assignable-users", pointer: "/data/[]/primaryCompany/id", model: "UtilityCompany", reason: "1 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UtilityCompany row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/utility-companies/assignable-users", pointer: "/data/[]/utilityCompany/id", model: "UtilityCompany", reason: "1 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UtilityCompany row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/utility-companies/assignable-users", pointer: "/data/[]/utilityCompanyId", model: "UtilityCompany", reason: "1 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UtilityCompany row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/admin/utility-companies/assignable-users", pointer: "/data/[]/utilityCompanyIds/[]", model: "UtilityCompany", reason: "1 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UtilityCompany row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/utility/dashboard", pointer: "/data/assignedCompanies/[]/id", model: "UtilityCompany", reason: "7 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UtilityCompany row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/utility/dashboard", pointer: "/data/companies/[]/company/id", model: "UtilityCompany", reason: "7 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UtilityCompany row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/utility/dashboard", pointer: "/data/companies/[]/company/parentCompany/id", model: "Company", reason: "7 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Company row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/utility/dashboard", pointer: "/data/companies/[]/company/parentCompanyId", model: "Company", reason: "7 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Company row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/utility/dashboard", pointer: "/data/company/id", model: "UtilityCompany", reason: "7 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UtilityCompany row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/utility/dashboard", pointer: "/data/company/parentCompany/id", model: "Company", reason: "7 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Company row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/utility/dashboard", pointer: "/data/company/parentCompanyId", model: "Company", reason: "7 id(s) on this route; every PostgreSQL value resolves through legacy_id to the Company row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/utility/dashboard", pointer: "/data/recentBills/[]/id", model: "UtilityBill", reason: "23 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UtilityBill row the MongoDB side names." },
+  { kind: "resolve-id", route: "/api/v1/utility/dashboard", pointer: "/data/recentBills/[]/utilityCompany/id", model: "UtilityCompany", reason: "23 id(s) on this route; every PostgreSQL value resolves through legacy_id to the UtilityCompany row the MongoDB side names." },
 ];
 
 /** Pointers that are money, so a money difference is tagged as money. Never normalised. */
 export const UTILITY_BILLING_MONEY_POINTERS: Record<string, string> = {
+  // ---- M2 TICKET 79: /api/v1/utility/dashboard, which answers 200 for the first time ----------
+  // Every money figure the dashboard folds, so a difference in one is TAGGED as money and compared
+  // exactly, with no epsilon. The counts beside them (totalBills, draft, sent, paid, customerCount,
+  // occupiedUnits, usage quantity) are NOT money and are deliberately not listed - they are still
+  // compared exactly, because nothing in this lane normalises a number.
+  "/data/recentBills/[]/totalAmount": "UtilityBill.totalAmount - MONEY (dashboard recent bills)",
+  "/data/aggregate/totalAmount": "sum of UtilityBill.totalAmount over the period - MONEY (dashboard aggregate)",
+  "/data/aggregate/outstandingAmount": "sum of DRAFT+SENT UtilityBill.totalAmount over the period - MONEY (dashboard aggregate)",
+  "/data/aggregate/usage/[]/billed": "usage billed across providers - MONEY (dashboard aggregate)",
+  "/data/aggregate/usage/[]/collected": "usage collected across providers - MONEY (dashboard aggregate)",
+  "/data/aggregate/usage/[]/outstanding": "usage outstanding across providers - MONEY (dashboard aggregate)",
+  "/data/companies/[]/stats/totalAmount": "sum of UtilityBill.totalAmount for one provider - MONEY (dashboard provider card)",
+  "/data/companies/[]/stats/outstandingAmount": "sum of DRAFT+SENT UtilityBill.totalAmount for one provider - MONEY (dashboard provider card)",
+  "/data/companies/[]/usage/billed": "providerUsage billed - MONEY (dashboard provider card)",
+  "/data/companies/[]/usage/collected": "providerUsage collected - MONEY (dashboard provider card)",
+  "/data/companies/[]/usage/outstanding": "providerUsage outstanding - MONEY (dashboard provider card)",
+  "/data/companies/[]/company/ratePerUnit": "UtilityCompany.ratePerUnit - RATE (dashboard provider card)",
+  "/data/companies/[]/company/fixedAmount": "UtilityCompany.fixedAmount - MONEY (dashboard provider card)",
+  "/data/stats/totalAmount": "the legacy single-company fold - MONEY (dashboard active context)",
+  "/data/stats/outstandingAmount": "the legacy single-company fold - MONEY (dashboard active context)",
+  "/data/company/ratePerUnit": "UtilityCompany.ratePerUnit - RATE (dashboard active context)",
+  "/data/company/fixedAmount": "UtilityCompany.fixedAmount - MONEY (dashboard active context)",
+  "/data/assignedCompanies/[]/ratePerUnit": "UtilityCompany.ratePerUnit - RATE (dashboard assigned list)",
+  "/data/assignedCompanies/[]/fixedAmount": "UtilityCompany.fixedAmount - MONEY (dashboard assigned list)",
   // admin/bulk-utility-bills list
   "/data/rows/[]/buyingRate": "BulkUtilityBill.buyingRate - RATE (bulk list)",
   "/data/rows/[]/suggestedTotal": "BulkUtilityBill.suggestedTotal - MONEY (bulk list)",

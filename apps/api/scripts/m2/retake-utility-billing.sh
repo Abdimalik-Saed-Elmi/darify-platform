@@ -30,19 +30,22 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 API="$(cd "$HERE/../.." && pwd)"
 OUT="${1:?usage: retake-utility-billing.sh <outdir> [step ...]}"
 shift || true
-STEPS="${*:-mongod replset dropdbs source pgdb ddl lane serve compare compare2 drift stop}"
+STEPS="${*:-mongod replset dropdbs source plant pgdb ddl lane serve compare compare2 drift stop}"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 
 # ---- THIS LANE'S OWN RESOURCES -----------------------------------------------------------------
-MONGO_PORT=27351
-REPLSET=m2utb
-DBPATH="C:/dev/m2-utb-mongo"
+# Ticket 79: OVERRIDABLE, on retake-core-admin.sh's precedent (ticket 69), so a planted re-run can
+# hold its own mongod, dbpath, PostgreSQL database and harness ports beside the lane's own. Unset,
+# every value is the lane's committed one and the run is the run it was.
+MONGO_PORT="${T79_MONGO_PORT:-27351}"
+REPLSET="${T79_REPLSET:-m2utb}"
+DBPATH="${T79_DBPATH:-C:/dev/m2-utb-mongo}"
 PG_CONTAINER="${M2_PG_CONTAINER:-sukaan-pg}"
 PG_USER="${M2_PG_USER:-sukaan}"
-PG_DB=m2_utility_pg
-HARNESS_MONGO_PORT=4751
-HARNESS_PG_PORT=4752
+PG_DB="${T79_PG_DB:-m2_utility_pg}"
+HARNESS_MONGO_PORT="${T79_HARNESS_MONGO_PORT:-4751}"
+HARNESS_PG_PORT="${T79_HARNESS_PG_PORT:-4752}"
 MONGOD="/c/Program Files/MongoDB/Server/8.2/bin/mongod.exe"
 
 LANE_MONGO="mongodb://127.0.0.1:$MONGO_PORT"
@@ -122,6 +125,20 @@ if has source; then
   rc=$?
   [ "$rc" -eq 0 ] || fail "the source copy did not land for every collection (exit $rc); see $OUT/04-source-copy.txt"
   say "source copied: $(grep -c 'landed$' "$OUT/04-source-copy.txt") collection(s) landed"
+fi
+
+# -- 2b. THE PLANT (ticket 79): THE LANE'S OWN COPY ONLY, never sukaan_b23_test ----------------
+# The owner's 5 Dec ruling: this lane's utility portal compared a 403 on both sides and its
+# UtilityBill set was empty, so /api/v1/utility/dashboard was COVERED by two refusals and two empty
+# lists. The plant gives the portal A REAL PRINCIPAL and the period filter SOMETHING TO DECIDE.
+# It runs between `source` and `pgdb` so fixture-lane.ts carries the planted rows into BOTH
+# compared sides exactly like every other fixture row.
+if has plant; then
+  node "$(winpath "$HERE/plant-utility-actor-and-bills.mjs")" > "$OUT/04b-plant.json" 2> "$OUT/04b-plant.err"
+  rc=$?
+  [ "$rc" -eq 2 ] && cannot "the plant could not answer; see $OUT/04b-plant.err"
+  [ "$rc" -eq 0 ] || fail "the plant did not land (exit $rc); see $OUT/04b-plant.json"
+  say "plant: $(node -e "const r=require(process.argv[1]);process.stdout.write(r.verdict+' actor '+r.actor.plantedUserId+', '+r.bills.length+' bill(s), '+r.customer.plantedCustomerId)" "$(winpath "$OUT/04b-plant.json")")"
 fi
 
 # -- 3. PostgreSQL from empty, then the committed baseline and the raw DDL ----------------------
