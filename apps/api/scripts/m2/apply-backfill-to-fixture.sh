@@ -107,7 +107,16 @@ const dry=r(process.argv[1]), ap=r(process.argv[2]), again=r(process.argv[3]), g
 const claims=[
  ['the apply wrote exactly what the dry run named', ap.verdict==='BACKFILL APPLIED' && ap.writtenDocuments===dry.wouldWriteDocuments],
  ['every site wrote exactly its own absent count', ap.sites.every(s=>s.modified===s.absentBefore && s.absentAfter===0)],
- ['a SECOND apply wrote 0', again.verdict==='BACKFILL APPLIED' && again.writtenDocuments===0],
+ // NON-VACUITY FIRST, the rule this ticket learned three times: a claim about an empty scope is
+ // not a claim. The apply must have had something to do, or everything below says nothing.
+ ['the scope was NOT EMPTY - 0 sites would make every claim here vacuous', ap.scopeSites>0 && ap.writtenDocuments>0 && dry.wouldWriteDocuments>0],
+ // AND THIS ONE IS VACUOUS BY CONSTRUCTION ON THE FIXTURE, labelled rather than quietly counted.
+ // The backfill TAKES ITS OWN AUDIT (the review's finding 6), and after a successful write that
+ // audit is clean - so the second run's scope is 0 and "wrote 0" is true for the wrong reason. It
+ // is kept because a NON-zero second write would still be a real failure, but genuine idempotency
+ // is proved where the scope is non-empty on both runs: the standalone round trip, 247 sites, where
+ // run 1 wrote 8438 and run 2 wrote 0 against THE SAME audited scope.
+ ['a SECOND apply wrote 0 (vacuous here by construction - the real proof is the standalone round trip at 247 sites)', again.verdict==='BACKFILL APPLIED' && again.writtenDocuments===0],
  ['the fixture gate is GREEN', gate.verdict==='FIXTURE NORMALISED' && gate.raggedSites===0 && gate.absentFromEveryDocumentSites===0],
  ['the gate measured the same sites it measured before', gate.measuredSites===r(process.argv[7]).measuredSites],
  ['only the collections the backfill claims changed', un.verdict==='AS CLAIMED'],

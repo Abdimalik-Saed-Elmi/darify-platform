@@ -71,7 +71,7 @@ or the gate will refuse a stale copy.
    declared a `{ field: null }` or `groupBy`-on-an-optional difference. Retire it in the lane's own
    change, citing the run that named it.
 2. **New undeclared differences on money routes** — the F16 shape in a filter the sweep cannot see
-   (a raw `$exists`, a partial index filter, a `groupBy`). That is **ticket 85's** subject; report
+   (a raw `$exists`, a partial index filter, a `groupBy`). That is **ticket 89's** subject; report
    it there and do not patch it in the lane.
 3. **A lane that will not boot** — `tsc` proves nothing here; the boot is the proof. The harness
    identity lines in `harness-identities.txt` name the live databases each side actually served.
@@ -82,4 +82,4 @@ or the gate will refuse a stale copy.
 **together with** its admin twin. The admin mount now answers 200/200 on a normalised database, but
 **production still has the absence**, so retiring the ruling on admin-only evidence would release a
 registration covering a route nobody measured. **Record what the manager mount answers; leave
-`scripts/owner-ruled-differences.json` alone.** Ticket 85 carries the conditional ask.
+`scripts/owner-ruled-differences.json` alone.** Ticket 89 carries the conditional ask.

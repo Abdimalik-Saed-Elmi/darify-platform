@@ -74,9 +74,16 @@ console.log('# every collection landed, asserted by a count read back from the t
  * lane drivers. The other thirteen (associations, auth-audit, core-admin, global-platform,
  * inventory, leases, m1c, maintenance-suppliers, messaging-webhooks, owner-tenant-financials,
  * settings, tenancy-people, utility-billing) each copy the source THEMSELVES, so each could forget
- * it - including the suppliers lane, whose three routes Phase 1 is waiting on. "A lane cannot
- * forget it" is only true if the gate is on the one thing every lane must pass through, and that
- * is THIS SCRIPT: it is how a lane copy comes into existence.
+ * it - including the suppliers lane, whose three routes Phase 1 was waiting on. "A lane cannot
+ * forget it" is only true if the gate is on the thing lanes pass through, and that is THIS
+ * SCRIPT: it is how a lane copy comes into existence.
+ *
+ * 22 OF THE 23 DRIVERS, NOT ALL OF THEM, and PR #67's round-2 review is what made that precise.
+ * scripts/m2/retake-core-manager.sh is its own body and migrate-core-manager.mjs reads
+ * M2_SOURCE_MONGO_* DIRECTLY, so it never comes through here. That driver now calls
+ * gate-fixture-normalised.mjs itself, against the source it is about to read, before its `migrate`
+ * step - so ticket 69's M2_CM_SOURCE_MONGO_DB override, a planted lane-local copy, is gated too.
+ * Both claims are true where they are written, and neither of them says "every".
  *
  * So the copy refuses to hand back a RAGGED copy. The judge is the same shelled audit the backfill
  * acts on, so the two cannot disagree about what "normalised" means.
