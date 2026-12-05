@@ -1,0 +1,11 @@
+{
+ "label": "FIXED: working tree on d6722020",
+ "plantedDuplicateGroups": 150,
+ "counterShape": "{ total, sample }",
+ "counterTotal": 150,
+ "upScriptDuplicates": 150,
+ "upScriptRefusalLines": [
+  "REFUSED: 150 unit-and-period(s) already carry more than one live bill. Nothing was written.",
+  "  … and 100 more"
+ ]
+}

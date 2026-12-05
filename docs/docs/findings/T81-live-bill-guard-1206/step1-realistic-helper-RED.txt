@@ -1,0 +1,100 @@
+
+ RUN  v3.2.7 C:/dev/t81-wt/apps/api
+
+ ❯ src/areas/utility/bill-index.mongo.test.ts (10 tests | 4 failed) 5827ms
+   ✓ one live utility bill per unit and period, on a real mongod > the count comes first, and on an empty collection it is zero 51ms
+   ✓ one live utility bill per unit and period, on a real mongod > creates the index, and says so only once  4737ms
+   × one live utility bill per unit and period, on a real mongod > PLANTED: a second live bill for the same unit and period is refused by the database 57ms
+     → promise resolved "{ acknowledged: true, …(1) }" instead of rejecting
+   × one live utility bill per unit and period, on a real mongod > a different period is allowed, and so is a different unit 32ms
+     → expected 4 to be 3 // Object.is equality
+   ✓ one live utility bill per unit and period, on a real mongod > A CANCELLED BILL DOES NOT BLOCK ITS PERIOD, which is the whole reason isVoided exists 59ms
+   ✓ one live utility bill per unit and period, on a real mongod > a bill with no unit, or no period, is outside the constraint and may repeat 66ms
+   ✓ one live utility bill per unit and period, on a real mongod > isVoided and status cannot drift: every voided row is cancelled and every cancelled row is voided 3ms
+   × one live utility bill per unit and period, on a real mongod > the count finds a duplicate that predates the index, which is what the first-real-data gate reads 51ms
+     → expected [] to have a length of 1 but got +0
+   × one live utility bill per unit and period, on a real mongod > the up script backfills isVoided, counts, and REFUSES over an existing duplicate 563ms
+     → and the duplicate from the previous case is found: expected 0 to be greater than or equal to 1
+   ✓ one live utility bill per unit and period, on a real mongod > the down script gives both answers, and does not assume the state it is in 61ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/areas/utility/bill-index.mongo.test.ts > one live utility bill per unit and period, on a real mongod > PLANTED: a second live bill for the same unit and period is refused by the database
+AssertionError: promise resolved "{ acknowledged: true, …(1) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "acknowledged": true,
++   "insertedId": "6b148138c16bedb20de45eb6",
+  }
+
+ ❯ src/areas/utility/bill-index.mongo.test.ts:109:32
+    107|   it("PLANTED: a second live bill for the same unit and period is refu…
+    108|     await insert(bill());
+    109|     await expect(insert(bill())).rejects.toThrow(/E11000|duplicate key…
+       |                                ^
+    110|     expect(await mongo.db(DB).collection(UTILITY_BILL_COLLECTION).coun…
+    111|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/areas/utility/bill-index.mongo.test.ts > one live utility bill per unit and period, on a real mongod > a different period is allowed, and so is a different unit
+AssertionError: expected 4 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ 4
+
+ ❯ src/areas/utility/bill-index.mongo.test.ts:116:85
+    114|     await insert(bill(OTHER_PERIOD));
+    115|     await insert(bill({ unitId: unitB }));
+    116|     expect(await mongo.db(DB).collection(UTILITY_BILL_COLLECTION).coun…
+       |                                                                                     ^
+    117|   });
+    118| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/areas/utility/bill-index.mongo.test.ts > one live utility bill per unit and period, on a real mongod > the count finds a duplicate that predates the index, which is what the first-real-data gate reads
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/areas/utility/bill-index.mongo.test.ts:175:19
+    173| 
+    174|     const dupes = await countLiveBillDuplicates(prisma);
+    175|     expect(dupes).toHaveLength(1);
+       |                   ^
+    176|     expect(dupes[0]).toMatchObject({ count: 2 });
+    177| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/areas/utility/bill-index.mongo.test.ts > one live utility bill per unit and period, on a real mongod > the up script backfills isVoided, counts, and REFUSES over an existing duplicate
+AssertionError: and the duplicate from the previous case is found: expected 0 to be greater than or equal to 1
+ ❯ src/areas/utility/bill-index.mongo.test.ts:199:85
+    197| 
+    198|     expect(refused.voided, "the cancelled bill's flag is put right fir…
+    199|     expect(refused.duplicates, "and the duplicate from the previous ca…
+       |                                                                                     ^
+    200|     expect(refused.index).toBe("NOT CREATED");
+    201|     expect(lines.join("\n")).toMatch(/REFUSED/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 6 passed (10)
+   Start at  00:25:06
+   Duration  7.20s (transform 116ms, setup 68ms, collect 565ms, tests 5.83s, environment 0ms, prepare 356ms)
+

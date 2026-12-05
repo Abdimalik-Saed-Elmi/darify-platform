@@ -1,0 +1,28 @@
+{
+ "label": "FIXED: working tree on d6722020",
+ "sha256Before": "697cdd6c4a520c8aa6d8ada26f15247cde5160510d876bde5084754280bbd2ad",
+ "sha256After": "697cdd6c4a520c8aa6d8ada26f15247cde5160510d876bde5084754280bbd2ad",
+ "identical": true,
+ "upResult": {
+  "withoutIsVoided": 1,
+  "cancelledNotVoided": 1,
+  "liveNotUnvoided": 1,
+  "existingIndex": "OTHER",
+  "voided": 0,
+  "unvoided": 0,
+  "legacy": 0,
+  "duplicates": 0,
+  "index": "CONFLICT"
+ },
+ "upLog": [
+  "1 bill(s) have no boolean isVoided (absent, null or another type); judged by status.",
+  "Flags that disagree with status, BEFORE any correction: 1 CANCELLED bill(s) not marked voided; 1 bill(s) not CANCELLED and not marked unvoided (both include bills with no boolean flag).",
+  "one_live_bill_per_unit_period: OTHER.",
+  "No unit-and-period carries more than one live bill.",
+  "CONFLICT: an index named one_live_bill_per_unit_period with ANOTHER definition is in place -",
+  "the pre-ticket-81 one, which guards nothing; createIndexes would refuse with 86 IndexKeySpecsConflict.",
+  "Nothing was written. Drop it deliberately with",
+  "  npx ts-node -P scripts/tsconfig.scripts.json scripts/utility-bill-index-down.ts --to none",
+  "and run this again. utility-bill-index-down.ts --to previous is the way back."
+ ]
+}

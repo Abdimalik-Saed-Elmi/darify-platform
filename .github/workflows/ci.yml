@@ -308,6 +308,14 @@ jobs:
       - name: Gate - and the plant proves the DIST check would notice
         run: node scripts/prove-no-dist-tests-undeclared.mjs
 
+      # Ticket 81 (F14). A partialFilterExpression that names a field its model lacks matches NO
+      # document, so its unique index guards nothing - `one_live_bill_per_unit_period` filtered on an
+      # `isDeleted` that UtilityBill does not have. Every registered filter's fields must exist on
+      # its model in schema.prisma, and every file declaring a filter must be registered. Committed
+      # RED on main on purpose (5 Dec) and wired here only once ticket 81's fix turned it green.
+      - name: Gate - no partialFilterExpression names a field its model lacks
+        run: node apps/api/scripts/m2/prove-partial-filters-name-real-fields.mjs --json
+
       # `psql -f <file>` WITHOUT ON_ERROR_STOP=1 EXITS 0 WHILE PRINTING `ROLLBACK` - measured on a
       # real PostgreSQL 16.16 on 25 November 2026: one statement of a 230-line single-transaction
       # file failed, the transaction rolled back, and psql reported success on a total no-op. Both

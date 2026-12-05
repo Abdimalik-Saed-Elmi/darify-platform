@@ -1,0 +1,44 @@
+{
+ "label": "FIXED: working tree on d6722020",
+ "p1": {
+  "planted": "2 legacy SENT, one unit+period, no isVoided key",
+  "truthGroups": 1,
+  "liveCountGroups": 1
+ },
+ "p2": {
+  "planted": "unit H: legacy SENT + legacy CANCELLED; unit K: legacy SENT; no isVoided key",
+  "truthGroups": 0,
+  "liveCountGroups": 0,
+  "informational_isVoidedNeTrueGroups": 1,
+  "upResult": {
+   "withoutIsVoided": 3,
+   "cancelledNotVoided": 1,
+   "liveNotUnvoided": 2,
+   "existingIndex": "ABSENT",
+   "voided": 0,
+   "unvoided": 0,
+   "legacy": 3,
+   "duplicates": 0,
+   "index": "CREATED"
+  },
+  "upLog": [
+   "3 bill(s) have no boolean isVoided (absent, null or another type); judged by status.",
+   "Flags that disagree with status, BEFORE any correction: 1 CANCELLED bill(s) not marked voided; 2 bill(s) not CANCELLED and not marked unvoided (both include bills with no boolean flag).",
+   "one_live_bill_per_unit_period: ABSENT.",
+   "No unit-and-period carries more than one live bill.",
+   "isVoided written on 3 bill(s) that had no boolean flag; set on 0 cancelled bill(s); cleared on 0 that are not cancelled.",
+   "one_live_bill_per_unit_period on UtilityBill: CREATED."
+  ],
+  "billsWithoutBooleanIsVoidedAfterUp": 0,
+  "isVoidedAgreesWithStatusAfterUp": true,
+  "secondLiveBillForUnitK": "REFUSED E11000"
+ },
+ "checks": {
+  "p1_liveCountSeesLegacyDuplicate": true,
+  "p2_noFalseDuplicateFromLegacyCancelled": true,
+  "p2_noBillLeftWithoutIsVoided": true,
+  "p2_isVoidedAgreesWithStatus": true,
+  "p2_indexCreated": true,
+  "p2_secondLiveBillRefused": true
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "label": "FIXED: working tree on 4f88189b",
+ "plantedDocuments": 5,
+ "sha256Before": "0d3f641c42d84fe6b098881a8486ce0d908e7863d755368df39075864f7ed92f",
+ "sha256After": "0d3f641c42d84fe6b098881a8486ce0d908e7863d755368df39075864f7ed92f",
+ "identical": true,
+ "countOnlyResult": {
+  "withoutIsVoided": 2,
+  "voided": 0,
+  "unvoided": 0,
+  "legacy": 0,
+  "duplicates": 0,
+  "index": "NOT CREATED"
+ },
+ "countOnlyLog": [
+  "2 bill(s) carry no isVoided (written before the field existed); judged by status.",
+  "No unit-and-period carries more than one live bill.",
+  "--count-only: nothing was written, and the index was not created."
+ ]
+}

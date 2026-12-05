@@ -1,0 +1,271 @@
+{
+ "checks": {
+  "startNone_upChangedTheIndexSet": true,
+  "startNone_roundTripIdentical": true,
+  "startPrevious_upRefusesWithConflictFirst": true,
+  "startPrevious_upChangedTheIndexSet": true,
+  "startPrevious_roundTripIdentical": true,
+  "planted_wrongWayBackIsReportedDifferent": true
+ },
+ "startNone": {
+  "before": [
+   {
+    "v": 2,
+    "key": {
+     "_id": 1
+    },
+    "name": "_id_"
+   }
+  ],
+  "afterUp": [
+   {
+    "v": 2,
+    "key": {
+     "_id": 1
+    },
+    "name": "_id_"
+   },
+   {
+    "v": 2,
+    "key": {
+     "unitId": 1,
+     "billingPeriodStart": 1,
+     "billingPeriodEnd": 1
+    },
+    "name": "one_live_bill_per_unit_period",
+    "unique": true,
+    "partialFilterExpression": {
+     "unitId": {
+      "$type": "objectId"
+     },
+     "billingPeriodStart": {
+      "$type": "date"
+     },
+     "billingPeriodEnd": {
+      "$type": "date"
+     },
+     "isVoided": false
+    }
+   }
+  ],
+  "after": [
+   {
+    "v": 2,
+    "key": {
+     "_id": 1
+    },
+    "name": "_id_"
+   }
+  ],
+  "steps": [
+   {
+    "withoutIsVoided": 0,
+    "cancelledNotVoided": 0,
+    "liveNotUnvoided": 0,
+    "existingIndex": "ABSENT",
+    "voided": 0,
+    "unvoided": 0,
+    "legacy": 0,
+    "duplicates": 0,
+    "index": "CREATED"
+   },
+   {
+    "dropped": "DROPPED",
+    "restored": null
+   }
+  ]
+ },
+ "startPrevious": {
+  "before": [
+   {
+    "v": 2,
+    "key": {
+     "_id": 1
+    },
+    "name": "_id_"
+   },
+   {
+    "v": 2,
+    "key": {
+     "unitId": 1,
+     "billingPeriodStart": 1,
+     "billingPeriodEnd": 1
+    },
+    "name": "one_live_bill_per_unit_period",
+    "unique": true,
+    "partialFilterExpression": {
+     "unitId": {
+      "$type": "objectId"
+     },
+     "billingPeriodStart": {
+      "$type": "date"
+     },
+     "billingPeriodEnd": {
+      "$type": "date"
+     },
+     "isDeleted": false,
+     "isVoided": false
+    }
+   }
+  ],
+  "afterUp": [
+   {
+    "v": 2,
+    "key": {
+     "_id": 1
+    },
+    "name": "_id_"
+   },
+   {
+    "v": 2,
+    "key": {
+     "unitId": 1,
+     "billingPeriodStart": 1,
+     "billingPeriodEnd": 1
+    },
+    "name": "one_live_bill_per_unit_period",
+    "unique": true,
+    "partialFilterExpression": {
+     "unitId": {
+      "$type": "objectId"
+     },
+     "billingPeriodStart": {
+      "$type": "date"
+     },
+     "billingPeriodEnd": {
+      "$type": "date"
+     },
+     "isVoided": false
+    }
+   }
+  ],
+  "after": [
+   {
+    "v": 2,
+    "key": {
+     "_id": 1
+    },
+    "name": "_id_"
+   },
+   {
+    "v": 2,
+    "key": {
+     "unitId": 1,
+     "billingPeriodStart": 1,
+     "billingPeriodEnd": 1
+    },
+    "name": "one_live_bill_per_unit_period",
+    "unique": true,
+    "partialFilterExpression": {
+     "unitId": {
+      "$type": "objectId"
+     },
+     "billingPeriodStart": {
+      "$type": "date"
+     },
+     "billingPeriodEnd": {
+      "$type": "date"
+     },
+     "isDeleted": false,
+     "isVoided": false
+    }
+   }
+  ],
+  "steps": [
+   {
+    "withoutIsVoided": 0,
+    "cancelledNotVoided": 0,
+    "liveNotUnvoided": 0,
+    "existingIndex": "OTHER",
+    "voided": 0,
+    "unvoided": 0,
+    "legacy": 0,
+    "duplicates": 0,
+    "index": "CONFLICT"
+   },
+   {
+    "dropped": "DROPPED",
+    "restored": null
+   },
+   {
+    "withoutIsVoided": 0,
+    "cancelledNotVoided": 0,
+    "liveNotUnvoided": 0,
+    "existingIndex": "ABSENT",
+    "voided": 0,
+    "unvoided": 0,
+    "legacy": 0,
+    "duplicates": 0,
+    "index": "CREATED"
+   },
+   {
+    "dropped": "DROPPED",
+    "restored": "PREVIOUS"
+   }
+  ]
+ },
+ "planted": {
+  "before": [
+   {
+    "v": 2,
+    "key": {
+     "_id": 1
+    },
+    "name": "_id_"
+   },
+   {
+    "v": 2,
+    "key": {
+     "unitId": 1,
+     "billingPeriodStart": 1,
+     "billingPeriodEnd": 1
+    },
+    "name": "one_live_bill_per_unit_period",
+    "unique": true,
+    "partialFilterExpression": {
+     "unitId": {
+      "$type": "objectId"
+     },
+     "billingPeriodStart": {
+      "$type": "date"
+     },
+     "billingPeriodEnd": {
+      "$type": "date"
+     },
+     "isDeleted": false,
+     "isVoided": false
+    }
+   }
+  ],
+  "after": [
+   {
+    "v": 2,
+    "key": {
+     "_id": 1
+    },
+    "name": "_id_"
+   }
+  ],
+  "steps": [
+   {
+    "dropped": "DROPPED",
+    "restored": null
+   },
+   {
+    "withoutIsVoided": 0,
+    "cancelledNotVoided": 0,
+    "liveNotUnvoided": 0,
+    "existingIndex": "ABSENT",
+    "voided": 0,
+    "unvoided": 0,
+    "legacy": 0,
+    "duplicates": 0,
+    "index": "CREATED"
+   },
+   {
+    "dropped": "DROPPED",
+    "restored": null
+   }
+  ]
+ }
+}

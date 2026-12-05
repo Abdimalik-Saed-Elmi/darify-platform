@@ -78,16 +78,32 @@ production holds duplicates.
 
 ## Acceptance criteria
 
-- [ ] The counter no longer filters on a non-existent field; proven by the three-arm measurement
-      re-run, with the clause-free count differing from the old one on planted data
-- [ ] Production duplicate count recorded, with the owner's ruling if it is non-zero
-- [ ] MongoDB index rebuilt over fields that exist; a second live bill refused (E11000)
-- [ ] PostgreSQL partial unique index added; a second live bill refused there too
+- [x] The counter no longer filters on a non-existent field; proven by the three-arm measurement
+      re-run, with the clause-free count differing from the old one on planted data - DONE 6 Dec:
+      on a duplicate written through `prisma.utilityBill.create`, OLD counter exit **0**, NEW exit
+      **1**; the counter now `$match`es the index's own filter. Evidence:
+      `docs/docs/findings/T81-live-bill-guard-1206/`
+- [ ] Production duplicate count recorded, with the owner's ruling if it is non-zero - OWNER'S
+      STEP, not run by the fix. The count is now SAFE to run against production: since F19's fix
+      (`BROKEN-81-CAUSES.md` §11) `utility-bill-index-up.ts --count-only` is a pure read (collection
+      sha256 identical, proven both ways), it judges bills with no `isVoided` key by their status,
+      and it reports how many such legacy bills there are (`withoutIsVoided`) - unmeasured so far
+- [ ] MongoDB index rebuilt over fields that exist; a second live bill refused (E11000) - the
+      DEFINITION is fixed in code and refuses on a real mongod (suite exit 0, 11/11, including a
+      case written through Prisma); the production REBUILD waits on the count above. A database
+      already holding the old index makes the up script stop with CONFLICT (86 IndexKeySpecsConflict,
+      exit 5), so the old index must be dropped first, deliberately, with
+      `utility-bill-index-down.ts --to none`; `--to previous` is the way back (round trip proven)
+- [ ] PostgreSQL partial unique index added; a second live bill refused there too - NOT in the
+      fix's PR by decision: a schema change on the target engine, to land as its own reviewed change.
+      Until it does, PostgreSQL has NO equivalent guard
 - [x] A sweep proving no other `partialFilterExpression` names a field its model lacks - DONE
       5 Dec: `apps/api/scripts/m2/prove-partial-filters-name-real-fields.mjs`, proven three ways
       (red on main, green when the registration names a field that exists, red on an unregistered
       site). **The class is narrow: 5 sites, 6 fields checked, exactly 1 absent** - this one. The
       mandate index, which has the same `isActive/isDeleted` shape, is sound. Evidence:
       `docs/docs/findings/M2-partial-filter-gate-1205/`
-- [ ] That gate flips to GREEN as part of this ticket's fix, and is wired into CI only then
+- [x] That gate flips to GREEN as part of this ticket's fix, and is wired into CI only then - exit
+      1 -> **0** on 6 Dec; the `ci.yml` step is added but UNVERIFIED, because GitHub Actions cannot
+      start a job on this account (billing)
       (a gate red before its fix is evidence; a red gate in CI teaches people to ignore it)
