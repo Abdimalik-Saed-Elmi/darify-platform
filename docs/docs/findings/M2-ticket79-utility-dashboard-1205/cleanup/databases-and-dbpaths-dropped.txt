@@ -25,3 +25,25 @@ free: nothing listening on 4862
 The shared fixture sukaan_b23_test on 27017 was READ ONLY throughout and is untouched: the
 plant reads no M2_SOURCE_* variable and cannot reach it, and every write in this ticket went
 to the lane copy on 27441 or to t79_utility_pg.
+
+
+=== REVIEW ROUND 1: THE RESOURCES WERE RE-TAKEN AND RELEASED AGAIN ===
+The fix round needed three more builds on the same resources - the plant-less control, the
+default-sequence green half (run3), and the Prisma measurement against run3 databases. Released
+again below, read back the same way.
+
+--- the lane mongod on 27441 ---
+stopped: nothing listening on 27441
+--- the dbpaths ---
+C:/dev/t79-dbs removed and read back as absent
+--- PostgreSQL ---
+t79_utility_pg
+DROP DATABASE
+DROP exit code: 0
+count of t79% databases remaining -> 0
+--- the harness ports ---
+free: nothing listening on 4861
+free: nothing listening on 4862
+--- the gate clone ---
+C:/dev/t79-gate-clone is kept until the merge: it is where runs A, B and C were taken and the
+only place "main alone" can be measured honestly. Nothing in it is a lane resource.
