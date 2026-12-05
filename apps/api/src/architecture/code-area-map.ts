@@ -41,6 +41,14 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     // for the same reason as db-provider.ts (prisma.ts imports them, and kernel may not read platform).
     "src/lib/postgres-translated-fields.ts",
     "src/lib/postgres-translated-fields-extension.ts",
+    // Ticket 64 (the owner's option C): MongoDB's case-insensitive match as a pure function. The
+    // kernel's own translation seam above imports it to fold the needle of an insensitive search
+    // onto a PostgreSQL-generated folded companion column, and kernel may not read platform - where
+    // the src/lib/** catch-all would otherwise put it. It is kernel by the same test as
+    // db-provider.ts and translation-added-omit.ts: machinery with NO business meaning (it models
+    // one engine's regex semantics), no model, and no import of its own. Declared here rather than
+    // allowlisted, because an undeclared kernel file is a map gap and not a tolerated violation.
+    "src/lib/case-fold.ts",
     "src/lib/logger.ts",
     "src/utils/logger.ts",
     "src/utils/errors.ts",
