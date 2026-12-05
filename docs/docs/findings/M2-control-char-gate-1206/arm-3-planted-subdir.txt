@@ -1,0 +1,4 @@
+RED: 2 control character(s) in tracked source
+  apps/api/src/__plant_control_char.ts:1  code 0x08
+  apps/api/src/__plant_control_char.ts:1  code 0x08
+EXIT=1
