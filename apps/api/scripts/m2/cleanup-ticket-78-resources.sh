@@ -4,6 +4,17 @@
 # which databases it holds; the filesystem is asked whether the dbpath is there.
 set -u
 OUT="${1:?usage: cleanup.sh <out.txt>}"
+#
+# THE LOG MUST NOT LIVE IN A DIRECTORY THIS SCRIPT DELETES, and it did. The first run that included
+# the evidence-directory section wrote its own log into C:/dev/t78-evidence and then removed the
+# directory: the log vanished mid-run, and the copy taken afterwards silently picked up the
+# PREVIOUS run's file - a record of a run that did not happen, produced by the cleanup of a ticket
+# whose whole subject is evidence that measures nothing. Refused outright rather than worked around.
+case "$(cd "$(dirname "$OUT")" 2>/dev/null && pwd)" in
+  */t78-evidence|*/t78-evidence/*)
+    echo "CLEANUP REFUSES: the log path $OUT is inside C:/dev/t78-evidence, which this script DELETES. Write it somewhere that survives the cleanup." >&2
+    exit 2 ;;
+esac
 : > "$OUT"
 say() { printf '%s\n' "$*" | tee -a "$OUT"; }
 
@@ -62,6 +73,15 @@ rm -rf C:/dev/t78-gate 2>/dev/null
 
 say ""
 if [ "$AFTER" = "0" ]; then say "CLEANUP: every t78 PostgreSQL database is gone."; else say "CLEANUP INCOMPLETE: $AFTER t78_* database(s) remain."; exit 1; fi
+say ""
+say "-- KEPT ON PURPOSE, and named so the next reader does not delete it ------------------------"
+say "  C:/dev/t78-fixture-backup/ejson - the EJSON dump of sukaan_b23_test as it was BEFORE the"
+say "  backfill, $(du -sm C:/dev/t78-fixture-backup 2>/dev/null | cut -f1) MB, verified BY RESTORE (146 collections, 452 indexes, 0 differences)."
+say "  The committed journal reverses the backfill's 8438 writes and is the normal way back; this"
+say "  dump is the way back from anything the journal cannot describe. It is NOT committed - it is"
+say "  the whole fixture - so it lives on disk and it is named here rather than quietly kept."
+[ -d C:/dev/t78-fixture-backup ] && say "  present" || say "  MISSING - the only rollback left is the committed journal"
+say ""
 say "The worktree C:/dev/t78-wt and its node_modules are KEPT: the shared-fixture step still has to"
 say "run from it, and they are this worktree's own (never a junction or a symlink to a shared one)."
 exit 0

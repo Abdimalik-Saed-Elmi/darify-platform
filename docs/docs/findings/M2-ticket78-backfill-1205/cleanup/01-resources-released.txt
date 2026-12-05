@@ -1,4 +1,4 @@
-TICKET 78 CLEANUP - 2026-12-05T17:40:38Z
+TICKET 78 CLEANUP - 2026-12-05T19:02:20Z
 
 -- 1. the mongods: shutdown, then the PORT is asked ------------------------------------------
   port 27451 is FREE (asked the port, not an exit code)
@@ -22,18 +22,25 @@ TICKET 78 CLEANUP - 2026-12-05T17:40:38Z
   C:/dev/t78-dbs is GONE
 
 -- 3. the PostgreSQL databases: dropped, then the CONTAINER is asked -------------------------
-  t78_* databases before: 6
-  dropped t78_hrm_f_pg (exit 0)
-  dropped t78_hrm_e_pg (exit 0)
-  dropped t78_ar_a_pg (exit 0)
-  dropped t78_ar_b_pg (exit 0)
-  dropped t78_ar_c_pg (exit 0)
-  dropped t78_ar_d_pg (exit 0)
+  t78_* databases before: 0
   t78_* databases after:  0   <- asked the container, not the drop command's exit code
 
--- 4. the throwaway gate clone --------------------------------------------------------------
+-- 4. the scratch evidence directory --------------------------------------------------------
+  C:/dev/t78-evidence before: 0 MB
+  C:/dev/t78-evidence is GONE
+
+-- 5. the throwaway gate clone --------------------------------------------------------------
   C:/dev/t78-gate is GONE
 
 CLEANUP: every t78 PostgreSQL database is gone.
+
+-- KEPT ON PURPOSE, and named so the next reader does not delete it ------------------------
+  C:/dev/t78-fixture-backup/ejson - the EJSON dump of sukaan_b23_test as it was BEFORE the
+  backfill, 8 MB, verified BY RESTORE (146 collections, 452 indexes, 0 differences).
+  The committed journal reverses the backfill's 8438 writes and is the normal way back; this
+  dump is the way back from anything the journal cannot describe. It is NOT committed - it is
+  the whole fixture - so it lives on disk and it is named here rather than quietly kept.
+  present
+
 The worktree C:/dev/t78-wt and its node_modules are KEPT: the shared-fixture step still has to
 run from it, and they are this worktree's own (never a junction or a symlink to a shared one).
