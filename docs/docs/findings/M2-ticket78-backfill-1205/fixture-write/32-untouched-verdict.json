@@ -1,0 +1,13 @@
+{
+ "verdict": "AS CLAIMED",
+ "before": "C:/dev/t78-evidence/fixture-write/11-sha-before.json",
+ "after": "C:/dev/t78-evidence/fixture-write/31-sha-after.json",
+ "journal": "C:/dev/t78-fixture-backup/fixture-backfill-journal.json",
+ "collectionsCompared": 146,
+ "claimedCollections": 51,
+ "changedClaimed": 51,
+ "unclaimedCollectionsUnchanged": 95,
+ "changedUnclaimed": [],
+ "unchangedClaimed": [],
+ "missing": []
+}

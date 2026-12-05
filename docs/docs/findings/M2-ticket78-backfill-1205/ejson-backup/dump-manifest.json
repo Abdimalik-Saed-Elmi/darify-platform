@@ -1,0 +1,56 @@
+{
+ "verdict": "BACKUP TAKEN",
+ "db": "t78_bson_src",
+ "takenAt": "2026-12-05T18:29:58.010Z",
+ "collections": {
+  "Empty": {
+   "file": "Empty.ejson",
+   "documents": 0,
+   "indexes": [
+    {
+     "v": 2,
+     "key": {
+      "neverUsed": 1
+     },
+     "name": "empty_collection_index"
+    }
+   ]
+  },
+  "Shapes": {
+   "file": "Shapes.ejson",
+   "documents": 3,
+   "indexes": [
+    {
+     "v": 2,
+     "key": {
+      "kind": 1,
+      "when": -1
+     },
+     "name": "kind_when_compound"
+    },
+    {
+     "v": 2,
+     "key": {
+      "kind": 1
+     },
+     "name": "kind_unique",
+     "unique": true
+    },
+    {
+     "v": 2,
+     "key": {
+      "ref": 1
+     },
+     "name": "ref_unique_partial",
+     "unique": true,
+     "partialFilterExpression": {
+      "ref": {
+       "$exists": true
+      },
+      "kind": "objectid-id"
+     }
+    }
+   ]
+  }
+ }
+}

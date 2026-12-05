@@ -148,6 +148,37 @@ if has source; then
   rc=$?
   [ "$rc" -eq 0 ] || fail "the source copy did not land for every collection (exit $rc); see $OUT/04-source-copy.txt"
   say "source copied: $(grep -c 'landed$' "$OUT/04-source-copy.txt") collection(s) landed"
+
+  # TICKET 78's FIXTURE-STATE GATE, on this lane's own copy, before anything loads from it.
+  #
+  # THE OWNER'S RULING (5 Dec, on PR #67's review): the normalised fixture is a GATE, not a memory.
+  # The review proved why from ticket 78's own artifacts - expected-differences-admin-reports.json
+  # is `{}`, which HOLDS ONLY IN A BACKFILLED WORLD, while nothing made a lane take the backfill.
+  # A declaration that is true of a database nobody guarantees you are looking at is ticket 79's
+  # silently-optional defect again. Inheritance alone is hope: a fixture restored from a stale dump,
+  # a mongod on an older dbpath, a collection re-imported by hand - each returns the old state
+  # silently, and then every `{ field: null }` filter in the lane answers differently on the two
+  # engines while the declarations say nothing is wrong.
+  #
+  # So a lane REFUSES to load from a copy that is not normalised. Until the backfill has landed on
+  # sukaan_b23_test this step is RED, and that is correct rather than inconvenient: the lane's
+  # declarations below it already assume the normalised world.
+  #
+  # ONE EXEMPTION, NAMED, WITH ITS REASON IN THE LOG: P66_FIXTURE_GATE=report. Ticket 78's own arm
+  # driver (retake-with-backfill.sh) backfills the copy BETWEEN `source` and `pgdb`, and its
+  # control arms are SUPPOSED to run on a ragged copy - that is what makes them controls. So that
+  # driver sets this, the step still RUNS and still writes its report, and the line it prints says
+  # it did not enforce. Nothing else sets it, and it is not a default.
+  node "$(winpath "$HERE/gate-fixture-normalised.mjs")" "$LANE_MONGO" "$SRC_DB" "--report=$(winpath "$OUT/04b-fixture-gate.json")" > "$OUT/04b-fixture-gate.log" 2>&1
+  rc=$?
+  [ "$rc" -eq 2 ] && cannot "the fixture-state gate could not answer (exit 2); see $OUT/04b-fixture-gate.log"
+  if [ "${P66_FIXTURE_GATE:-enforce}" = "report" ]; then
+    say "fixture state: exit $rc, REPORTED AND NOT ENFORCED (P66_FIXTURE_GATE=report - this caller backfills the copy itself after this step)"
+  elif [ "$rc" -ne 0 ]; then
+    tail -14 "$OUT/04b-fixture-gate.log" >&2
+    fail "THIS LANE'S SOURCE COPY IS NOT NORMALISED (exit $rc). A missing field and an explicit null are not the same thing in it, so a \`{ field: null }\` filter answers differently on the two engines and this lane's declarations - which assume the normalised world - cannot be read. Run ticket 78's backfill on the fixture (scripts/m2/backfill-optional-nulls.mjs, reversible) and take the copy again; see $OUT/04b-fixture-gate.json."
+  fi
+  say "fixture state: NORMALISED - no measured optional scalar is missing from any document in $SRC_DB (exit 0)"
 fi
 
 # -- 3. PostgreSQL from empty, then the committed baseline and the raw DDL ----------------------

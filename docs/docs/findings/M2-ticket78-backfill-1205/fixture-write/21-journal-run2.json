@@ -1,0 +1,11 @@
+{
+ "verdict": "BACKFILL APPLIED",
+ "mode": "apply",
+ "db": "sukaan_b23_test",
+ "auditJson": "C:/dev/t78-evidence/fixture-write/21-audit.json",
+ "auditRaggedSites": 0,
+ "auditAbsentEverywhereSites": 0,
+ "scopeSites": 0,
+ "writtenDocuments": 0,
+ "sites": []
+}

@@ -1,0 +1,48 @@
+{
+ "verdict": "AN ABSENCE ARM HAS NO NULL SIBLING",
+ "roots": [
+  "C:/dev/t78-evidence/plantroot"
+ ],
+ "filesSwept": 1,
+ "absenceArmsFound": 3,
+ "withoutANullSibling": 2,
+ "offenders": [
+  {
+   "file": "planted.ts",
+   "line": 2,
+   "field": "plainField",
+   "hasNullSibling": false,
+   "arms": "[{ plainField: false }, { plainField: { isSet: false } }]"
+  },
+  {
+   "file": "planted.ts",
+   "line": 3,
+   "field": "castField",
+   "hasNullSibling": false,
+   "arms": "[{ castField: false } as Record<\"castField\", boolean>, { castField: { isSet: false } } as Record<\"castField\", { isSet: false }>]"
+  }
+ ],
+ "sites": [
+  {
+   "file": "planted.ts",
+   "line": 2,
+   "field": "plainField",
+   "hasNullSibling": false,
+   "arms": "[{ plainField: false }, { plainField: { isSet: false } }]"
+  },
+  {
+   "file": "planted.ts",
+   "line": 3,
+   "field": "castField",
+   "hasNullSibling": false,
+   "arms": "[{ castField: false } as Record<\"castField\", boolean>, { castField: { isSet: false } } as Record<\"castField\", { isSet: false }>]"
+  },
+  {
+   "file": "planted.ts",
+   "line": 4,
+   "field": "okField",
+   "hasNullSibling": true,
+   "arms": "[{ okField: null }, { okField: { isSet: false } }]"
+  }
+ ]
+}

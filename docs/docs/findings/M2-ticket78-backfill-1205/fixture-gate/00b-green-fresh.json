@@ -1,0 +1,13 @@
+{
+ "verdict": "FIXTURE NORMALISED",
+ "db": "t78_gate_copy",
+ "takenAt": "2026-12-05T18:48:19.911Z",
+ "measuredSites": 487,
+ "fullyPresent": 487,
+ "raggedSites": 0,
+ "raggedDocuments": 0,
+ "absentFromEveryDocumentSites": 0,
+ "absentFromEveryDocumentDocuments": 0,
+ "sitesStillMissingSomewhere": [],
+ "howToFix": null
+}

@@ -141,14 +141,39 @@ export function nullOrUnsetArms<F extends string>(
   return [{ [field]: null } as Record<F, null>, { [field]: { isSet: false } } as Record<F, { isSet: false }>];
 }
 
-/** Field is false, or missing. Use inside an `AND: [...]`. `model` is the Prisma model filtered. */
+/**
+ * Field is false, or missing, OR AN EXPLICIT NULL. Use inside an `AND: [...]`. `model` is the
+ * Prisma model filtered.
+ *
+ * TICKET 78 PUT THE NULL ARM ON BOTH ENGINES, and it is not tidiness - without it the backfill
+ * breaks this helper on MongoDB. Measured on a lane copy of `sukaan_b23_test`
+ * (scripts/m2/probe-filter-arms-under-backfill.mjs, docs/docs/findings/M2-ticket78-backfill-1205/):
+ *
+ *   FinancialPayment.fromHoldingDeposit, 90 of 90 documents LACK the field
+ *   before the backfill   MongoDB 90   PostgreSQL 90   agree
+ *   after it, old arms    MongoDB  0   PostgreSQL 90   EVERY ROW DROPS OUT ON MONGODB
+ *
+ * because `{ f: false }` does not match an explicit null and `{ f: { isSet: false } }` does not
+ * match a field that is present - so a document the backfill normalised matched NEITHER arm. The
+ * four callers are money paths (collected-income.service.ts:33 and platform-report.service.ts
+ * :43/:67/:148, reaching dashboard-financials, monthly-income, rent-collection and
+ * building-performance). The comment this replaces already named the hazard - "exact only while no
+ * document holds an explicit null" - and ticket 78's backfill is what makes every one of them hold
+ * one. Cause F16, `docs/docs/findings/BROKEN-81-CAUSES.md`.
+ *
+ * The arms are now the same intent on both engines, and CORRECT BEFORE, DURING AND AFTER the
+ * backfill, which matters because the backfill is a re-runnable step and not a one-off: "not true"
+ * is false, or null, or (MongoDB only) never written. The per-column measured translation is no
+ * longer consulted for an arm - a column that landed DEFAULT false matches the false arm and one
+ * that landed NULL matches the null arm, so neither landing needs to be guessed - but it is still
+ * REQUIRED to be present, so an unmeasured column is still a STOP and not a silent guess.
+ */
 export function notTrue(field: string, model?: string) {
   if (onPostgres()) {
-    return measured("notTrue", field, model) === "false"
-      ? { OR: [{ [field]: false }] }
-      : { OR: [{ [field]: false }, { [field]: null }] };
+    measured("notTrue", field, model);
+    return { OR: [{ [field]: false }, { [field]: null }] };
   }
-  return { OR: [{ [field]: false }, { [field]: { isSet: false } }] };
+  return { OR: [{ [field]: false }, { [field]: null }, { [field]: { isSet: false } }] };
 }
 
 /** Field is null, or missing. Use inside an `AND: [...]`. `model` is the Prisma model filtered. */

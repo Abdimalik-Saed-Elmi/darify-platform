@@ -1,0 +1,15 @@
+{
+ "verdict": "CHECKSUMS TAKEN",
+ "db": "t78_bson_restored",
+ "collections": 2,
+ "collection": {
+  "Empty": {
+   "documents": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "Shapes": {
+   "documents": 3,
+   "sha256": "d5b91ae8a0e952c413e334c440dee7859e37cbe68731c09c7b8b7f3773318dc2"
+  }
+ }
+}

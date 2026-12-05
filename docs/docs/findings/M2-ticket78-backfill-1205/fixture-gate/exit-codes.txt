@@ -1,0 +1,20 @@
+00 take the lane copy (reads the shared fixture)     exit 0 (expected 0)
+00b GREEN the fresh copy of the normalised fixture   exit 0 (expected 0)
+00c plant ONE absent field on ONE document           exit 0 (expected 0)
+01 RED   one absent document is enough               exit 1 (expected 1)
+02 backfill the copy                                 exit 0 (expected 0)
+03 GREEN the copy after the backfill                 exit 0 (expected 0)
+04 down the copy (a restore from a stale dump)       exit 0 (expected 0)
+05 RED   again once the old state is back            exit 1 (expected 1)
+06 CANNOT ANSWER on an empty database                exit 2 (expected 2)
+  HOLDS    a fresh copy of the shared fixture is GREEN - the fixture itself is normalised
+  HOLDS    ONE absent document at ONE site is enough to redden it
+  HOLDS    and it names THAT site
+  HOLDS    the RED arm names every site that is missing somewhere
+  HOLDS    the gate measured the SAME sites green and red - it did not redden by measuring more
+  HOLDS    the GREEN arm measured the SAME number of sites
+  HOLDS    the GREEN arm has 0 ragged and 0 absent-everywhere
+  HOLDS    GREEN says every measured site is fully present
+  HOLDS    the DOWN arm puts the fixture BACK in the state the gate refuses
+  HOLDS    and back to EXACTLY the state the first arm saw, site for site
+07 the both-ways judge                               exit 0 (expected 0)

@@ -1,0 +1,29 @@
+{
+ "verdict": "BACKFILL APPLIED",
+ "mode": "apply",
+ "db": "t78_gate_copy",
+ "auditJson": "C:/dev/t78-evidence/gate-proof2/02-audit.json",
+ "auditRaggedSites": 1,
+ "auditAbsentEverywhereSites": 0,
+ "scopeSites": 1,
+ "writtenDocuments": 1,
+ "sites": [
+  {
+   "site": "Ownership.endDate",
+   "kind": "ragged",
+   "auditMissing": 1,
+   "auditTotal": 48,
+   "total": 48,
+   "absentBefore": 1,
+   "explicitNullBefore": 41,
+   "ids": [
+    {
+     "$oid": "6afd5936cb73743928a01e34"
+    }
+   ],
+   "modified": 1,
+   "absentAfter": 0,
+   "explicitNullAfter": 42
+  }
+ ]
+}

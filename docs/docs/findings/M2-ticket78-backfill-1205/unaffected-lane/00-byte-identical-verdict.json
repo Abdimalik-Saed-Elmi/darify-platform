@@ -1,0 +1,11 @@
+{
+ "verdict": "EVERY BODY BYTE-IDENTICAL",
+ "dirA": "C:/dev/t78-wt/.ev/armE/bodies",
+ "dirB": "C:/dev/t78-wt/.ev/armF/bodies",
+ "bodiesCompared": 166,
+ "byteIdentical": 166,
+ "bodiesThatMoved": 0,
+ "onlyInA": [],
+ "onlyInB": [],
+ "moved": []
+}

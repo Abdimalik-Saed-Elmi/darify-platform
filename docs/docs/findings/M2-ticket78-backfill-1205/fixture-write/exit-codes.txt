@@ -1,0 +1,22 @@
+TICKET 78 - the write to sukaan_b23_test on mongodb://127.0.0.1:27017, 2026-12-05T18:40:38Z
+precondition 1: the backup restores the same database (documents AND indexes)
+10 the fixture is RAGGED before the write                  exit 1 (expected 1)
+11 sha256 before                                           exit 0 (expected 0)
+12 DRY RUN (the backfill takes its own audit)              exit 0 (expected 0)
+precondition 2: the dry run names 247 sites and 8438 field-writes
+writing now - the journal is /c/dev/t78-fixture-backup/fixture-backfill-journal.json and it is the only way back
+20 APPLY to sukaan_b23_test                                exit 0 (expected 0)
+21 APPLY AGAIN (idempotency, must write 0)                 exit 0 (expected 0)
+30 the fixture gate is GREEN                               exit 0 (expected 0)
+31 sha256 after                                            exit 0 (expected 0)
+32 only the claimed collections changed                    exit 0 (expected 0)
+33 the backfill changed NO index                           exit 0 (expected 0)
+  HOLDS    the apply wrote exactly what the dry run named
+  HOLDS    every site wrote exactly its own absent count
+  HOLDS    a SECOND apply wrote 0
+  HOLDS    the fixture gate is GREEN
+  HOLDS    the gate measured the same sites it measured before
+  HOLDS    only the collections the backfill claims changed
+  HOLDS    every index is unchanged
+  HOLDS    the journal can reverse every write it made
+34 the write's judge                                       exit 0 (expected 0)

@@ -1,0 +1,8 @@
+00 sha256 the FIXTURE (read-only)                        exit 0 (expected 0)
+01 list the FIXTURE's indexes (read-only)                exit 0 (expected 0)
+02 DUMP the fixture to EJSON (read-only)                 exit 0 (expected 0)
+03 RESTORE into this ticket's own database               exit 0 (expected 0)
+04 the restore REFUSES the fixture itself                exit 2 (expected 2)
+05 sha256 the RESTORED copy                              exit 0 (expected 0)
+06 list the RESTORED copy's indexes                      exit 0 (expected 0)
+07 documents AND indexes identical                       exit 0 (expected 0)

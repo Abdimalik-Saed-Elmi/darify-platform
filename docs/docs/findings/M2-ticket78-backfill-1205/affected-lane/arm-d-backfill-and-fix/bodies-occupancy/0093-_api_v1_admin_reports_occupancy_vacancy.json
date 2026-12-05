@@ -1,0 +1,946 @@
+{
+ "route": "/api/v1/admin/reports/occupancy-vacancy",
+ "name": "occupancy and vacancy",
+ "left": {
+  "url": "/api/v1/admin/reports/occupancy-vacancy",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "kpis": {
+     "totalApartments": 49,
+     "occupied": {
+      "count": 33,
+      "percentage": 67.3
+     },
+     "rented": {
+      "count": 33,
+      "percentage": 67.3
+     },
+     "ownerOccupied": {
+      "count": 0,
+      "percentage": 0
+     },
+     "vacant": {
+      "count": 16,
+      "percentage": 32.7
+     }
+    },
+    "rows": [
+     {
+      "id": "6b1459aca334100268429684",
+      "unitNumber": "T68-NO-BUILDING",
+      "building": "—",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 350
+     },
+     {
+      "id": "6b0323b6616ad62493fb7858",
+      "unitNumber": "Suite 101",
+      "building": "Afgooye Homes",
+      "tenantName": "Sahra Mohamed Osman",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 650
+     },
+     {
+      "id": "6b0323b6616ad62493fb7859",
+      "unitNumber": "Suite 102",
+      "building": "Afgooye Homes",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": null
+     },
+     {
+      "id": "6b0323b6616ad62493fb785a",
+      "unitNumber": "Suite 201",
+      "building": "Afgooye Homes",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": null
+     },
+     {
+      "id": "6b0323b6616ad62493fb785b",
+      "unitNumber": "Suite 202",
+      "building": "Afgooye Homes",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": null
+     },
+     {
+      "id": "6b0323b6616ad62493fb785c",
+      "unitNumber": "Suite 301",
+      "building": "Afgooye Homes",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": null
+     },
+     {
+      "id": "6b0323b6616ad62493fb785d",
+      "unitNumber": "Suite 302",
+      "building": "Afgooye Homes",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": null
+     },
+     {
+      "id": "6afd5938cb73743928a01ea4",
+      "unitNumber": "101",
+      "building": "Bakara Plaza",
+      "tenantName": "Liban Ahmed Egal",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 420
+     },
+     {
+      "id": "6afd5938cb73743928a01eab",
+      "unitNumber": "102",
+      "building": "Bakara Plaza",
+      "tenantName": "Hamdi Farah Yusuf",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 420
+     },
+     {
+      "id": "6afd5938cb73743928a01eb1",
+      "unitNumber": "103",
+      "building": "Bakara Plaza",
+      "tenantName": "Said Mohamed Abdille",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 420
+     },
+     {
+      "id": "6afd5938cb73743928a01eb7",
+      "unitNumber": "104",
+      "building": "Bakara Plaza",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 420
+     },
+     {
+      "id": "6afd5938cb73743928a01ebd",
+      "unitNumber": "201",
+      "building": "Bakara Plaza",
+      "tenantName": "Ifrah Osman Dahir",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 460
+     },
+     {
+      "id": "6afd5938cb73743928a01ec4",
+      "unitNumber": "202",
+      "building": "Bakara Plaza",
+      "tenantName": "Muna Hassan Ali",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 460
+     },
+     {
+      "id": "6afd5938cb73743928a01eca",
+      "unitNumber": "203",
+      "building": "Bakara Plaza",
+      "tenantName": "Abdinasir Ahmed Elmi",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 460
+     },
+     {
+      "id": "6afd5938cb73743928a01ed0",
+      "unitNumber": "204",
+      "building": "Bakara Plaza",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 460
+     },
+     {
+      "id": "6afd5938cb73743928a01e93",
+      "unitNumber": "G01",
+      "building": "Bakara Plaza",
+      "tenantName": "Bashir Mohamed Yusuf",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 500
+     },
+     {
+      "id": "6afd5938cb73743928a01e9a",
+      "unitNumber": "G02",
+      "building": "Bakara Plaza",
+      "tenantName": "Hawa Abdullahi Hussein",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 500
+     },
+     {
+      "id": "6afd5938cb73743928a01ea0",
+      "unitNumber": "G03",
+      "building": "Bakara Plaza",
+      "tenantName": "Ayaan Abdi Mohamud",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 550
+     },
+     {
+      "id": "6afd5938cb73743928a01ea2",
+      "unitNumber": "G04",
+      "building": "Bakara Plaza",
+      "tenantName": "Abdikadir Osman Ali",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 550
+     },
+     {
+      "id": "6afd5936cb73743928a01e31",
+      "unitNumber": "101",
+      "building": "Hodan Towers",
+      "tenantName": "Hodan Abdi Farah",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 350
+     },
+     {
+      "id": "6afd5936cb73743928a01e38",
+      "unitNumber": "102",
+      "building": "Hodan Towers",
+      "tenantName": "Yusuf Omar Mohamud",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 350
+     },
+     {
+      "id": "6afd5936cb73743928a01e3e",
+      "unitNumber": "103",
+      "building": "Hodan Towers",
+      "tenantName": "Mustafe Abdi Nur",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 360
+     },
+     {
+      "id": "6afd5937cb73743928a01e44",
+      "unitNumber": "104",
+      "building": "Hodan Towers",
+      "tenantName": "Fartun Ali Mohamed",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 360
+     },
+     {
+      "id": "6afd5937cb73743928a01e4a",
+      "unitNumber": "201",
+      "building": "Hodan Towers",
+      "tenantName": "Asha Ahmed Jama",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 450
+     },
+     {
+      "id": "6afd5937cb73743928a01e50",
+      "unitNumber": "202",
+      "building": "Hodan Towers",
+      "tenantName": "Abdullahi Ismail Aden",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 450
+     },
+     {
+      "id": "6afd5937cb73743928a01e56",
+      "unitNumber": "203",
+      "building": "Hodan Towers",
+      "tenantName": "Abdiweli Hassan Farah",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 460
+     },
+     {
+      "id": "6afd5937cb73743928a01e5c",
+      "unitNumber": "204",
+      "building": "Hodan Towers",
+      "tenantName": "Najma Yusuf Ahmed",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 460
+     },
+     {
+      "id": "6afd5937cb73743928a01e62",
+      "unitNumber": "301",
+      "building": "Hodan Towers",
+      "tenantName": "Sahra Mohamed Osman",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 480
+     },
+     {
+      "id": "6afd5937cb73743928a01e68",
+      "unitNumber": "302",
+      "building": "Hodan Towers",
+      "tenantName": "Abdirashid Omar Warsame",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 480
+     },
+     {
+      "id": "6afd5937cb73743928a01e6e",
+      "unitNumber": "303",
+      "building": "Hodan Towers",
+      "tenantName": "Sagal Ibrahim Ali",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 480
+     },
+     {
+      "id": "6afd5937cb73743928a01e74",
+      "unitNumber": "304",
+      "building": "Hodan Towers",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 480
+     },
+     {
+      "id": "6afd5937cb73743928a01e7a",
+      "unitNumber": "401",
+      "building": "Hodan Towers",
+      "tenantName": "Mahad Abdullahi Jama",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 650
+     },
+     {
+      "id": "6afd5937cb73743928a01e81",
+      "unitNumber": "402",
+      "building": "Hodan Towers",
+      "tenantName": "Ubah Mohamed Hirsi",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 650
+     },
+     {
+      "id": "6afd5937cb73743928a01e87",
+      "unitNumber": "403",
+      "building": "Hodan Towers",
+      "tenantName": "Guled Ahmed Hussein",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 650
+     },
+     {
+      "id": "6afd5938cb73743928a01e8d",
+      "unitNumber": "404",
+      "building": "Hodan Towers",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 650
+     },
+     {
+      "id": "6afd5938cb73743928a01ed6",
+      "unitNumber": "101",
+      "building": "Waberi Heights",
+      "tenantName": "Zamzam Abdullahi Omar",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 320
+     },
+     {
+      "id": "6afd5938cb73743928a01edc",
+      "unitNumber": "102",
+      "building": "Waberi Heights",
+      "tenantName": "Mohamud Ali Hassan",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 320
+     },
+     {
+      "id": "6afd5939cb73743928a01ee2",
+      "unitNumber": "103",
+      "building": "Waberi Heights",
+      "tenantName": "Deeqa Ismail Farah",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 320
+     },
+     {
+      "id": "6afd5939cb73743928a01ee8",
+      "unitNumber": "104",
+      "building": "Waberi Heights",
+      "tenantName": "Hassan Yusuf Mohamed",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 320
+     },
+     {
+      "id": "6afd5939cb73743928a01eee",
+      "unitNumber": "201",
+      "building": "Waberi Heights",
+      "tenantName": "Khadra Ahmed Abdi",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 400
+     },
+     {
+      "id": "6afd5939cb73743928a01ef4",
+      "unitNumber": "202",
+      "building": "Waberi Heights",
+      "tenantName": "Ilyas Mohamed Nur",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 400
+     },
+     {
+      "id": "6afd5939cb73743928a01efa",
+      "unitNumber": "203",
+      "building": "Waberi Heights",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 400
+     },
+     {
+      "id": "6afd5939cb73743928a01f01",
+      "unitNumber": "204",
+      "building": "Waberi Heights",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 400
+     },
+     {
+      "id": "6afd5939cb73743928a01f07",
+      "unitNumber": "301",
+      "building": "Waberi Heights",
+      "tenantName": "Rahma Abdirahman Ali",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 550
+     },
+     {
+      "id": "6afd5939cb73743928a01f0d",
+      "unitNumber": "302",
+      "building": "Waberi Heights",
+      "tenantName": "Omar Abdi Hussein",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 550
+     },
+     {
+      "id": "6afd5939cb73743928a01f13",
+      "unitNumber": "303",
+      "building": "Waberi Heights",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 550
+     },
+     {
+      "id": "6afd5939cb73743928a01f19",
+      "unitNumber": "304",
+      "building": "Waberi Heights",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 550
+     },
+     {
+      "id": "6afd598fcb73743928a02bad",
+      "unitNumber": "305",
+      "building": "Waberi Heights",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 550
+     },
+     {
+      "id": "6afd598fcb73743928a02bb3",
+      "unitNumber": "306",
+      "building": "Waberi Heights",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 300
+     }
+    ]
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/occupancy-vacancy",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "kpis": {
+     "totalApartments": 49,
+     "occupied": {
+      "count": 33,
+      "percentage": 67.3
+     },
+     "rented": {
+      "count": 33,
+      "percentage": 67.3
+     },
+     "ownerOccupied": {
+      "count": 0,
+      "percentage": 0
+     },
+     "vacant": {
+      "count": 16,
+      "percentage": 32.7
+     }
+    },
+    "rows": [
+     {
+      "id": "cxlzgnwt1zym3w8bn2p7r0qsv",
+      "unitNumber": "T68-NO-BUILDING",
+      "building": "—",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 350
+     },
+     {
+      "id": "ci2bkns5ttt9onxyebiyertij",
+      "unitNumber": "Suite 101",
+      "building": "Afgooye Homes",
+      "tenantName": "Sahra Mohamed Osman",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 650
+     },
+     {
+      "id": "cfp80tgzqeo9o29jmmwrb96ye",
+      "unitNumber": "Suite 102",
+      "building": "Afgooye Homes",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": null
+     },
+     {
+      "id": "cdi6fnmyqrb6fkoes3hffq4yj",
+      "unitNumber": "Suite 201",
+      "building": "Afgooye Homes",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": null
+     },
+     {
+      "id": "ck4xw75wq4roj1rk3vpnca5ve",
+      "unitNumber": "Suite 202",
+      "building": "Afgooye Homes",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": null
+     },
+     {
+      "id": "ce6r4f0ldm231ykeuvgxfupgy",
+      "unitNumber": "Suite 301",
+      "building": "Afgooye Homes",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": null
+     },
+     {
+      "id": "cbrhgjd5bzuyyyytabgqu9pa4",
+      "unitNumber": "Suite 302",
+      "building": "Afgooye Homes",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": null
+     },
+     {
+      "id": "czh86zrcxm21lpm1cqepl5gab",
+      "unitNumber": "101",
+      "building": "Bakara Plaza",
+      "tenantName": "Liban Ahmed Egal",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 420
+     },
+     {
+      "id": "csqr4wahoxp4jvtktct2lneq4",
+      "unitNumber": "102",
+      "building": "Bakara Plaza",
+      "tenantName": "Hamdi Farah Yusuf",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 420
+     },
+     {
+      "id": "c3oc9fbc5f1z3be6icyu5cekh",
+      "unitNumber": "103",
+      "building": "Bakara Plaza",
+      "tenantName": "Said Mohamed Abdille",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 420
+     },
+     {
+      "id": "ck2duj03zexo6dykuykuohwek",
+      "unitNumber": "104",
+      "building": "Bakara Plaza",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 420
+     },
+     {
+      "id": "c77x5zdh72326nz5obz6gmqlx",
+      "unitNumber": "201",
+      "building": "Bakara Plaza",
+      "tenantName": "Ifrah Osman Dahir",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 460
+     },
+     {
+      "id": "cgdz9cpyg9w583bdkn8qwcsrd",
+      "unitNumber": "202",
+      "building": "Bakara Plaza",
+      "tenantName": "Muna Hassan Ali",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 460
+     },
+     {
+      "id": "cmy5yubqjmr86qfj6jp5ujdmi",
+      "unitNumber": "203",
+      "building": "Bakara Plaza",
+      "tenantName": "Abdinasir Ahmed Elmi",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 460
+     },
+     {
+      "id": "c9jjvczjt5i51150vul734e7g",
+      "unitNumber": "204",
+      "building": "Bakara Plaza",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 460
+     },
+     {
+      "id": "cxpzasbyhaeuqczwa1siv4j2i",
+      "unitNumber": "G01",
+      "building": "Bakara Plaza",
+      "tenantName": "Bashir Mohamed Yusuf",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 500
+     },
+     {
+      "id": "ch2lxdjzdlfk6jaecg9n0sgx6",
+      "unitNumber": "G02",
+      "building": "Bakara Plaza",
+      "tenantName": "Hawa Abdullahi Hussein",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 500
+     },
+     {
+      "id": "cgne0bj72xc1yxlexwco1aee2",
+      "unitNumber": "G03",
+      "building": "Bakara Plaza",
+      "tenantName": "Ayaan Abdi Mohamud",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 550
+     },
+     {
+      "id": "cv1t1h4aanlapliiinhjkb0r1",
+      "unitNumber": "G04",
+      "building": "Bakara Plaza",
+      "tenantName": "Abdikadir Osman Ali",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 550
+     },
+     {
+      "id": "cc2cc5pqbbrase35i3b7jpdp5",
+      "unitNumber": "101",
+      "building": "Hodan Towers",
+      "tenantName": "Hodan Abdi Farah",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 350
+     },
+     {
+      "id": "clbuvqa6a5qa8ndv3287a8xow",
+      "unitNumber": "102",
+      "building": "Hodan Towers",
+      "tenantName": "Yusuf Omar Mohamud",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 350
+     },
+     {
+      "id": "c0d85juihrq1hh4ejgbwfihtu",
+      "unitNumber": "103",
+      "building": "Hodan Towers",
+      "tenantName": "Mustafe Abdi Nur",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 360
+     },
+     {
+      "id": "c7kh0c5fjpo2mq42fzw2tqkdq",
+      "unitNumber": "104",
+      "building": "Hodan Towers",
+      "tenantName": "Fartun Ali Mohamed",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 360
+     },
+     {
+      "id": "cqzzrr7c81nex1crxozvv5ruq",
+      "unitNumber": "201",
+      "building": "Hodan Towers",
+      "tenantName": "Asha Ahmed Jama",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 450
+     },
+     {
+      "id": "cxftdo9yk92kl6u1g00ah0k6r",
+      "unitNumber": "202",
+      "building": "Hodan Towers",
+      "tenantName": "Abdullahi Ismail Aden",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 450
+     },
+     {
+      "id": "cm6fhe5k5393src36jey8kuj3",
+      "unitNumber": "203",
+      "building": "Hodan Towers",
+      "tenantName": "Abdiweli Hassan Farah",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 460
+     },
+     {
+      "id": "cryu7j22257dyu7jv1zrpldc4",
+      "unitNumber": "204",
+      "building": "Hodan Towers",
+      "tenantName": "Najma Yusuf Ahmed",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 460
+     },
+     {
+      "id": "cowrhmq2apozofgh8ktf0fipl",
+      "unitNumber": "301",
+      "building": "Hodan Towers",
+      "tenantName": "Sahra Mohamed Osman",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 480
+     },
+     {
+      "id": "ci522ed721fyxyyay8uyjj8i9",
+      "unitNumber": "302",
+      "building": "Hodan Towers",
+      "tenantName": "Abdirashid Omar Warsame",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 480
+     },
+     {
+      "id": "ce937avc11t4jxecq7vioy2ch",
+      "unitNumber": "303",
+      "building": "Hodan Towers",
+      "tenantName": "Sagal Ibrahim Ali",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 480
+     },
+     {
+      "id": "cm3hkp7eakbnk6l9tx3eysksc",
+      "unitNumber": "304",
+      "building": "Hodan Towers",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 480
+     },
+     {
+      "id": "cw5f7oe6t5ulhd230avk7k9fl",
+      "unitNumber": "401",
+      "building": "Hodan Towers",
+      "tenantName": "Mahad Abdullahi Jama",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 650
+     },
+     {
+      "id": "cvqmtjr6t8x0qywmwqgaa4qgb",
+      "unitNumber": "402",
+      "building": "Hodan Towers",
+      "tenantName": "Ubah Mohamed Hirsi",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 650
+     },
+     {
+      "id": "c54zo9wqqw1r40zogp4mz6bu8",
+      "unitNumber": "403",
+      "building": "Hodan Towers",
+      "tenantName": "Guled Ahmed Hussein",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 650
+     },
+     {
+      "id": "cdzg02bgsxrs24eypo3i8m2zd",
+      "unitNumber": "404",
+      "building": "Hodan Towers",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 650
+     },
+     {
+      "id": "ce6w12zdqdqeciwkygql1iyd5",
+      "unitNumber": "101",
+      "building": "Waberi Heights",
+      "tenantName": "Zamzam Abdullahi Omar",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 320
+     },
+     {
+      "id": "cxydckwad9a5zc6ga2tjp94qd",
+      "unitNumber": "102",
+      "building": "Waberi Heights",
+      "tenantName": "Mohamud Ali Hassan",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 320
+     },
+     {
+      "id": "c4m6zkqp2nksin51hkwq3yg23",
+      "unitNumber": "103",
+      "building": "Waberi Heights",
+      "tenantName": "Deeqa Ismail Farah",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 320
+     },
+     {
+      "id": "czovm2hkl4aqxsvwc95qsfdv1",
+      "unitNumber": "104",
+      "building": "Waberi Heights",
+      "tenantName": "Hassan Yusuf Mohamed",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 320
+     },
+     {
+      "id": "curtykl8hh2gq7mqm5kve72ag",
+      "unitNumber": "201",
+      "building": "Waberi Heights",
+      "tenantName": "Khadra Ahmed Abdi",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 400
+     },
+     {
+      "id": "cr8cliqt5szosxo71cpg739y7",
+      "unitNumber": "202",
+      "building": "Waberi Heights",
+      "tenantName": "Ilyas Mohamed Nur",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 400
+     },
+     {
+      "id": "cv99fuw0pr9hoqgz8dtqigk2v",
+      "unitNumber": "203",
+      "building": "Waberi Heights",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 400
+     },
+     {
+      "id": "c26g8uoh8mniwe4847brftofm",
+      "unitNumber": "204",
+      "building": "Waberi Heights",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 400
+     },
+     {
+      "id": "cmefqhdoo5tp8m0w15w7rqpqo",
+      "unitNumber": "301",
+      "building": "Waberi Heights",
+      "tenantName": "Rahma Abdirahman Ali",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 550
+     },
+     {
+      "id": "cldc4q1koib82p7419ciw8m75",
+      "unitNumber": "302",
+      "building": "Waberi Heights",
+      "tenantName": "Omar Abdi Hussein",
+      "occupancy": "RENTED",
+      "status": "Rented",
+      "rentAmount": 550
+     },
+     {
+      "id": "cbzc8hw76phgygqhabwtj2a45",
+      "unitNumber": "303",
+      "building": "Waberi Heights",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 550
+     },
+     {
+      "id": "cswipjuvllu50l73e3cwl53ye",
+      "unitNumber": "304",
+      "building": "Waberi Heights",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 550
+     },
+     {
+      "id": "cmnd2y2kue9yz9sx335bbmce9",
+      "unitNumber": "305",
+      "building": "Waberi Heights",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 550
+     },
+     {
+      "id": "cwn79hqwc3iimfg667l6ckboa",
+      "unitNumber": "306",
+      "building": "Waberi Heights",
+      "tenantName": "—",
+      "occupancy": "VACANT",
+      "status": "Vacant",
+      "rentAmount": 300
+     }
+    ]
+   }
+  }
+ }
+}

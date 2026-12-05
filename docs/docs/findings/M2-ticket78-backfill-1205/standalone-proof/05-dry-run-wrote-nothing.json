@@ -1,0 +1,13 @@
+{
+ "verdict": "AS CLAIMED",
+ "before": "C:/dev/t78-evidence/roundtrip7/02-sha-before.json",
+ "after": "C:/dev/t78-evidence/roundtrip7/04-sha-after-dry-run.json",
+ "journal": "C:/dev/t78-evidence/roundtrip7/05-claims-nothing.json",
+ "collectionsCompared": 85,
+ "claimedCollections": 0,
+ "changedClaimed": 0,
+ "unclaimedCollectionsUnchanged": 85,
+ "changedUnclaimed": [],
+ "unchangedClaimed": [],
+ "missing": []
+}

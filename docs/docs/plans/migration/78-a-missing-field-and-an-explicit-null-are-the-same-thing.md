@@ -91,14 +91,57 @@ write that filters an optional field.
 
 ## Acceptance criteria
 
-- [ ] Schema-derived list of optional scalars committed, with its difference from the 74 measured
-      sites explained field by field
-- [ ] Backfill idempotent (second run writes 0, proven) and reversible (down script restores the
-      before-state on a copy, proven both directions)
-- [ ] Per-field before/after counts, EJSON backup, and untouched-collection sha256s committed
-- [ ] Response-neutrality proven on an unaffected lane (bodies byte-identical) and the intended
-      change proven on each affected lane
-- [ ] Redundant `isSet` clauses deleted; harness boots; affected lanes PASS twice from nothing
-- [ ] Ticket 77's hold released with the occupancy route agreeing 49 of 49 on both engines
-- [ ] `node scripts/coverage-across-refs.mjs` quoted with its ref, delta attributed with unmerged
-      branches set aside
+- [x] Schema-derived list of optional scalars committed, with its difference from the 74 measured
+      sites explained field by field — `scripts/m2/audit-optional-scalars.mjs`, exit 0, and the
+      section above
+- [x] Backfill idempotent (second run writes **0**, proven) and reversible (down script restores
+      the before-state on a copy, proven both directions: the round trip is **byte-identical across
+      all 85 collections**) — `prove-backfill-roundtrip.sh` PASS, 17 exit codes, and
+      `judge-backfill-roundtrip.mjs` exit 0 with all twelve claims holding
+- [x] Per-field before/after counts and untouched-collection sha256s committed — **51 of 51**
+      claimed collections changed, **0 of 34** unclaimed collections changed, exit 0.
+      **EJSON backup: NOT TAKEN, and not needed yet** — nothing has been written to
+      `sukaan_b23_test`; the backup is the first step of the shared-fixture run
+- [x] Response-neutrality proven on an unaffected lane (**166 of 166 bodies byte-identical** on
+      m2-hrm-branches, whose data the backfill changed by 8349 field-writes) and the intended change
+      proven on the affected lane (m2-admin-reports, four arms, the red control taken first)
+- [ ] Redundant `isSet` clauses deleted; harness boots; affected lanes PASS twice from nothing —
+      **the lane half is done** (m2-admin-reports and m2-hrm-branches each PASS twice from nothing,
+      harness booted on both sides in each arm); **no `isSet` clause is deleted**, and F16 is the
+      measured reason why: where the sibling arm is `false` rather than `null` the arm has to be
+      REPLACED, not deleted, and the deletion belongs with the shared-fixture run
+- [x] Ticket 77's hold released with the occupancy route agreeing **49 of 49** on both engines —
+      `totals {total 49, occupied 33, vacant 16, occupancyRate 0.6735}` and **5** building rows on
+      both sides, 49 rows on both for occupancy-vacancy, quoted from the dumped bodies
+- [x] `node scripts/coverage-across-refs.mjs` quoted with its ref, delta attributed with unmerged
+      branches set aside — **COVERED 448 -> 449 of 452**, both figures taken in a throwaway
+      `clone --single-branch --branch main --no-tags` so that "main alone" means main alone
+      (`docs/docs/findings/M2-ticket78-backfill-1205/gate/`, exit 0 both times). The delta is +1
+      and fully attributed: `/admin/reports/occupancy-vacancy` comes out of the holds (4 -> 3), and
+      `/admin/reports/communication/sms-by-building` moves from owner-ruled (9 -> 8) to answering
+      identically (443 -> 444), net 0. **The gate reads `held-routes.json` from the WORKING TREE,
+      not per ref** — fetching the branch without checking it out still reported 4 of 4 held and
+      COVERED 448.
+
+## What this ticket measured that its own text had wrong (5 Dec 2026)
+
+1. **The scope is 8438 field-writes, not 1738.** The 169 absent-from-every-document sites carry
+   **6700** documents; the text counts only the ragged ones.
+2. **The fixture holds 16 explicit nulls over the 247 sites, not 3 over the whole fixture.** That is
+   why the down script is a **journal of `_id`s** and not the rule "unset every optional scalar that
+   is null": the rule would unset those sixteen and hand back a database that was never there.
+3. **The plant has to run BEFORE the audit.** `Unit.buildingId` is FULLY PRESENT in
+   `sukaan_b23_test`, so in an unplanted audit it is not in scope — and it is the one site F11 turns
+   on. The order in `retake-with-backfill.sh` is plant, audit, backfill, for that reason.
+4. **"The 29 `isSet` clauses become unnecessary" is false for one of them, and it is a money
+   filter.** `notTrue`'s MongoDB arms are `{ f: false }` and `{ f: { isSet: false } }`; an explicit
+   null matches neither, so the backfill *removes* 90 of 90 `FinancialPayment` rows from four money
+   paths on MongoDB — 157 undeclared differences, MongoDB 0 against PostgreSQL 60882.3. Cause
+   **F16**, fixed in this change with a null arm on both engines plus a syntactic gate. An arm like
+   that is REPLACED, never deleted.
+5. **The backfill also fixes an owner-ruled MongoDB PANIC.** A `groupBy` by `SmsMessage.buildingId`,
+   absent from 1 of 1 documents, answers 500 on MongoDB and 200 on PostgreSQL (issue #32, ruled (a)
+   on 2 Dec). With the explicit null it answers 200 on both, and the lane's last five declared
+   classes go stale — so m2-admin-reports now declares nothing at all. A `groupBy` by an optional
+   field is an absence test too, and it was being carried as an owner ruling rather than as a defect
+   (ticket 85).

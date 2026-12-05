@@ -1,0 +1,88 @@
+{
+ "verdict": "GATE PROVEN BOTH WAYS",
+ "claims": [
+  {
+   "claim": "a fresh copy of the shared fixture is GREEN - the fixture itself is normalised",
+   "holds": true
+  },
+  {
+   "claim": "ONE absent document at ONE site is enough to redden it",
+   "holds": true
+  },
+  {
+   "claim": "and it names THAT site",
+   "holds": true
+  },
+  {
+   "claim": "the RED arm names every site that is missing somewhere",
+   "holds": true
+  },
+  {
+   "claim": "the gate measured the SAME sites green and red - it did not redden by measuring more",
+   "holds": true
+  },
+  {
+   "claim": "the GREEN arm measured the SAME number of sites",
+   "holds": true
+  },
+  {
+   "claim": "the GREEN arm has 0 ragged and 0 absent-everywhere",
+   "holds": true
+  },
+  {
+   "claim": "GREEN says every measured site is fully present",
+   "holds": true
+  },
+  {
+   "claim": "the DOWN arm puts the fixture BACK in the state the gate refuses",
+   "holds": true
+  },
+  {
+   "claim": "and back to EXACTLY the state the first arm saw, site for site",
+   "holds": true
+  }
+ ],
+ "red": {
+  "verdict": "FIXTURE NOT NORMALISED",
+  "db": "t78_gate_copy",
+  "takenAt": "2026-12-05T18:48:23.509Z",
+  "measuredSites": 487,
+  "fullyPresent": 486,
+  "raggedSites": 1,
+  "raggedDocuments": 1,
+  "absentFromEveryDocumentSites": 0,
+  "absentFromEveryDocumentDocuments": 0,
+  "sitesStillMissingSomewhere": [
+   "Ownership.endDate (1 of 48 lack it)"
+  ],
+  "howToFix": "node scripts/m2/backfill-optional-nulls.mjs <url> <db> <audit.json> --apply <journal.json> (ticket 78; reversible by backfill-optional-nulls-down.mjs with that journal)"
+ },
+ "green": {
+  "verdict": "FIXTURE NORMALISED",
+  "db": "t78_gate_copy",
+  "takenAt": "2026-12-05T18:48:27.689Z",
+  "measuredSites": 487,
+  "fullyPresent": 487,
+  "raggedSites": 0,
+  "raggedDocuments": 0,
+  "absentFromEveryDocumentSites": 0,
+  "absentFromEveryDocumentDocuments": 0,
+  "sitesStillMissingSomewhere": [],
+  "howToFix": null
+ },
+ "again": {
+  "verdict": "FIXTURE NOT NORMALISED",
+  "db": "t78_gate_copy",
+  "takenAt": "2026-12-05T18:48:30.515Z",
+  "measuredSites": 487,
+  "fullyPresent": 486,
+  "raggedSites": 1,
+  "raggedDocuments": 1,
+  "absentFromEveryDocumentSites": 0,
+  "absentFromEveryDocumentDocuments": 0,
+  "sitesStillMissingSomewhere": [
+   "Ownership.endDate (1 of 48 lack it)"
+  ],
+  "howToFix": "node scripts/m2/backfill-optional-nulls.mjs <url> <db> <audit.json> --apply <journal.json> (ticket 78; reversible by backfill-optional-nulls-down.mjs with that journal)"
+ }
+}

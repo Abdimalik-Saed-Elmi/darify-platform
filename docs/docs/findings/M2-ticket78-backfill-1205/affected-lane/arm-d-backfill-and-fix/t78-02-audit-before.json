@@ -1,0 +1,1465 @@
+{
+ "verdict": "AUDIT COMPLETE",
+ "takenAt": "2026-12-05T18:36:38.142Z",
+ "db": "m2_p66_admin_reports_src",
+ "schemaOptionalScalarSites": 754,
+ "measuredSites": 430,
+ "fullyPresent": 206,
+ "raggedSites": 76,
+ "raggedDocuments": 1732,
+ "absentFromEveryDocumentSites": 148,
+ "absentFromEveryDocumentDocuments": 6638,
+ "sitesInEmptyCollections": 0,
+ "sitesWithNoCollection": 324,
+ "ragged": [
+  {
+   "site": "JournalEntry.reversedById",
+   "total": 311,
+   "missing": 310
+  },
+  {
+   "site": "JournalEntry.reversedAt",
+   "total": 311,
+   "missing": 310
+  },
+  {
+   "site": "Invoice.rentPeriods",
+   "total": 93,
+   "missing": 92
+  },
+  {
+   "site": "FinancialPayment.paymentPeriod",
+   "total": 90,
+   "missing": 89
+  },
+  {
+   "site": "Invoice.notes",
+   "total": 93,
+   "missing": 60
+  },
+  {
+   "site": "AuditLog.oldData",
+   "total": 60,
+   "missing": 50
+  },
+  {
+   "site": "Unit.serviceChargeOverride",
+   "total": 49,
+   "missing": 47
+  },
+  {
+   "site": "Unit.propertyId",
+   "total": 49,
+   "missing": 43
+  },
+  {
+   "site": "AuditLog.userName",
+   "total": 60,
+   "missing": 43
+  },
+  {
+   "site": "AuditLog.userEmail",
+   "total": 60,
+   "missing": 43
+  },
+  {
+   "site": "AuditLog.userRole",
+   "total": 60,
+   "missing": 43
+  },
+  {
+   "site": "Ownership.endDate",
+   "total": 48,
+   "missing": 42
+  },
+  {
+   "site": "AuditLog.companyId",
+   "total": 60,
+   "missing": 41
+  },
+  {
+   "site": "AuditLog.userAgent",
+   "total": 60,
+   "missing": 40
+  },
+  {
+   "site": "AuditLog.ipAddress",
+   "total": 60,
+   "missing": 37
+  },
+  {
+   "site": "AuditLog.newData",
+   "total": 60,
+   "missing": 34
+  },
+  {
+   "site": "AuditLog.userId",
+   "total": 60,
+   "missing": 33
+  },
+  {
+   "site": "Lease.currency",
+   "total": 33,
+   "missing": 32
+  },
+  {
+   "site": "Tenant.contactEmail",
+   "total": 32,
+   "missing": 29
+  },
+  {
+   "site": "Tenant.userId",
+   "total": 32,
+   "missing": 29
+  },
+  {
+   "site": "Expense.unitId",
+   "total": 20,
+   "missing": 19
+  },
+  {
+   "site": "Expense.maintenanceRequestId",
+   "total": 20,
+   "missing": 19
+  },
+  {
+   "site": "User.lastLogin",
+   "total": 14,
+   "missing": 12
+  },
+  {
+   "site": "AuditLog.metadata",
+   "total": 60,
+   "missing": 9
+  },
+  {
+   "site": "PosSale.voidedAt",
+   "total": 10,
+   "missing": 9
+  },
+  {
+   "site": "PosSale.voidedById",
+   "total": 10,
+   "missing": 9
+  },
+  {
+   "site": "PosSale.voidReason",
+   "total": 10,
+   "missing": 9
+  },
+  {
+   "site": "PosSale.voidCashAndBankTransactionId",
+   "total": 10,
+   "missing": 9
+  },
+  {
+   "site": "OwnerLedgerTransaction.unitId",
+   "total": 178,
+   "missing": 8
+  },
+  {
+   "site": "Unit.unitTypeId",
+   "total": 49,
+   "missing": 7
+  },
+  {
+   "site": "StockBatch.supplierId",
+   "total": 12,
+   "missing": 7
+  },
+  {
+   "site": "StockBatch.paidFromAccountId",
+   "total": 12,
+   "missing": 7
+  },
+  {
+   "site": "StockBatch.cashAndBankTransactionId",
+   "total": 12,
+   "missing": 7
+  },
+  {
+   "site": "StockBatch.totalCost",
+   "total": 12,
+   "missing": 7
+  },
+  {
+   "site": "StockBatch.enteredQuantity",
+   "total": 12,
+   "missing": 7
+  },
+  {
+   "site": "StockBatch.enteredInBuyingUnit",
+   "total": 12,
+   "missing": 7
+  },
+  {
+   "site": "StockBatch.enteredCostPerUnit",
+   "total": 12,
+   "missing": 7
+  },
+  {
+   "site": "Unit.sizeSqm",
+   "total": 49,
+   "missing": 6
+  },
+  {
+   "site": "Unit.rooms",
+   "total": 49,
+   "missing": 6
+  },
+  {
+   "site": "Unit.bathrooms",
+   "total": 49,
+   "missing": 6
+  },
+  {
+   "site": "Unit.kitchens",
+   "total": 49,
+   "missing": 6
+  },
+  {
+   "site": "Unit.monthlyRent",
+   "total": 49,
+   "missing": 6
+  },
+  {
+   "site": "Unit.annualRent",
+   "total": 49,
+   "missing": 6
+  },
+  {
+   "site": "Unit.usagePurpose",
+   "total": 49,
+   "missing": 6
+  },
+  {
+   "site": "Unit.electricityMeterSerial",
+   "total": 49,
+   "missing": 6
+  },
+  {
+   "site": "Unit.waterMeterSerial",
+   "total": 49,
+   "missing": 6
+  },
+  {
+   "site": "OwnerLedgerTransaction.referenceId",
+   "total": 178,
+   "missing": 6
+  },
+  {
+   "site": "OwnerInvoicePayment.ownerBalanceAfter",
+   "total": 8,
+   "missing": 6
+  },
+  {
+   "site": "OwnerInvoicePayment.ownerLedgerTransactionId",
+   "total": 8,
+   "missing": 6
+  },
+  {
+   "site": "Building.description",
+   "total": 4,
+   "missing": 3
+  },
+  {
+   "site": "Building.postalCode",
+   "total": 4,
+   "missing": 3
+  },
+  {
+   "site": "Building.email",
+   "total": 4,
+   "missing": 3
+  },
+  {
+   "site": "Building.imageUrl",
+   "total": 4,
+   "missing": 3
+  },
+  {
+   "site": "Building.yearRenovated",
+   "total": 4,
+   "missing": 3
+  },
+  {
+   "site": "Building.managerEmail",
+   "total": 4,
+   "missing": 3
+  },
+  {
+   "site": "Building.notes",
+   "total": 4,
+   "missing": 3
+  },
+  {
+   "site": "Building.propertyId",
+   "total": 4,
+   "missing": 3
+  },
+  {
+   "site": "Building.addressId",
+   "total": 4,
+   "missing": 3
+  },
+  {
+   "site": "MaintenanceRequest.completedAt",
+   "total": 4,
+   "missing": 3
+  },
+  {
+   "site": "UtilityCharge.createdById",
+   "total": 175,
+   "missing": 3
+  },
+  {
+   "site": "UtilityCompany.fixedAmount",
+   "total": 3,
+   "missing": 2
+  },
+  {
+   "site": "UtilityCompany.paymentInstructions",
+   "total": 3,
+   "missing": 2
+  },
+  {
+   "site": "MaintenanceRequest.scheduledAt",
+   "total": 4,
+   "missing": 2
+  },
+  {
+   "site": "MaintenanceRequest.assignedToId",
+   "total": 4,
+   "missing": 2
+  },
+  {
+   "site": "PaymentMethod.description",
+   "total": 3,
+   "missing": 2
+  },
+  {
+   "site": "UtilityCompany.ratePerUnit",
+   "total": 3,
+   "missing": 1
+  },
+  {
+   "site": "User.phone",
+   "total": 14,
+   "missing": 1
+  },
+  {
+   "site": "User.companyId",
+   "total": 14,
+   "missing": 1
+  },
+  {
+   "site": "Unit.buildingId",
+   "total": 49,
+   "missing": 1
+  },
+  {
+   "site": "MaintenanceRequest.unitId",
+   "total": 4,
+   "missing": 1
+  },
+  {
+   "site": "core_persons.email",
+   "total": 8,
+   "missing": 1
+  },
+  {
+   "site": "core_persons.phone",
+   "total": 8,
+   "missing": 1
+  },
+  {
+   "site": "core_persons.userId",
+   "total": 8,
+   "missing": 1
+  },
+  {
+   "site": "Lease.contractNumber",
+   "total": 33,
+   "missing": 1
+  },
+  {
+   "site": "Lease.termsAndConditions",
+   "total": 33,
+   "missing": 1
+  },
+  {
+   "site": "AuditLog.description",
+   "total": 60,
+   "missing": 1
+  }
+ ],
+ "absentEverywhere": [
+  {
+   "site": "JournalLine.bookRef",
+   "total": 1399,
+   "missing": 1399
+  },
+  {
+   "site": "JournalLine.fundRef",
+   "total": 1399,
+   "missing": 1399
+  },
+  {
+   "site": "RentSchedule.notes",
+   "total": 397,
+   "missing": 397
+  },
+  {
+   "site": "JournalEntry.bookRef",
+   "total": 311,
+   "missing": 311
+  },
+  {
+   "site": "OwnerLedgerTransaction.feeName",
+   "total": 178,
+   "missing": 178
+  },
+  {
+   "site": "UtilityCharge.notes",
+   "total": 175,
+   "missing": 175
+  },
+  {
+   "site": "core_unit_events.authorisedByPersonId",
+   "total": 109,
+   "missing": 109
+  },
+  {
+   "site": "FinancialPayment.discountValue",
+   "total": 90,
+   "missing": 90
+  },
+  {
+   "site": "FinancialPayment.notes",
+   "total": 90,
+   "missing": 90
+  },
+  {
+   "site": "FinancialPayment.gatewayReference",
+   "total": 90,
+   "missing": 90
+  },
+  {
+   "site": "FinancialPayment.fromHoldingDeposit",
+   "total": 90,
+   "missing": 90
+  },
+  {
+   "site": "FinancialPayment.cancelledAt",
+   "total": 90,
+   "missing": 90
+  },
+  {
+   "site": "FinancialPayment.cancelReason",
+   "total": 90,
+   "missing": 90
+  },
+  {
+   "site": "FinancialPayment.cancelledById",
+   "total": 90,
+   "missing": 90
+  },
+  {
+   "site": "AuditLog.companyName",
+   "total": 60,
+   "missing": 60
+  },
+  {
+   "site": "pm_management_mandates.closedFeeTerms",
+   "total": 56,
+   "missing": 56
+  },
+  {
+   "site": "Unit.sizeSqft",
+   "total": 49,
+   "missing": 49
+  },
+  {
+   "site": "Unit.laundryRooms",
+   "total": 49,
+   "missing": 49
+  },
+  {
+   "site": "Unit.imageUrl",
+   "total": 49,
+   "missing": 49
+  },
+  {
+   "site": "Unit.dailyRent",
+   "total": 49,
+   "missing": 49
+  },
+  {
+   "site": "Unit.weeklyRent",
+   "total": 49,
+   "missing": 49
+  },
+  {
+   "site": "Unit.biAnnualRent",
+   "total": 49,
+   "missing": 49
+  },
+  {
+   "site": "Unit.facilityId",
+   "total": 49,
+   "missing": 49
+  },
+  {
+   "site": "Ownership.residualShareHolder",
+   "total": 48,
+   "missing": 48
+  },
+  {
+   "site": "Ownership.ownerShareParts",
+   "total": 48,
+   "missing": 48
+  },
+  {
+   "site": "LedgerAccount.bookRef",
+   "total": 36,
+   "missing": 36
+  },
+  {
+   "site": "Lease.billingDay",
+   "total": 33,
+   "missing": 33
+  },
+  {
+   "site": "Lease.notes",
+   "total": 33,
+   "missing": 33
+  },
+  {
+   "site": "Lease.additionalNotes",
+   "total": 33,
+   "missing": 33
+  },
+  {
+   "site": "Lease.discountType",
+   "total": 33,
+   "missing": 33
+  },
+  {
+   "site": "Lease.discountAmount",
+   "total": 33,
+   "missing": 33
+  },
+  {
+   "site": "Lease.terminatedAt",
+   "total": 33,
+   "missing": 33
+  },
+  {
+   "site": "Lease.terminationReason",
+   "total": 33,
+   "missing": 33
+  },
+  {
+   "site": "Lease.moveOutDate",
+   "total": 33,
+   "missing": 33
+  },
+  {
+   "site": "Lease.terminationNotes",
+   "total": 33,
+   "missing": 33
+  },
+  {
+   "site": "Lease.depositDeductionCleaning",
+   "total": 33,
+   "missing": 33
+  },
+  {
+   "site": "Lease.depositDeductionDamages",
+   "total": 33,
+   "missing": 33
+  },
+  {
+   "site": "Lease.depositDeductionUnpaidRent",
+   "total": 33,
+   "missing": 33
+  },
+  {
+   "site": "Lease.depositDeductionOther",
+   "total": 33,
+   "missing": 33
+  },
+  {
+   "site": "Lease.deductionNotes",
+   "total": 33,
+   "missing": 33
+  },
+  {
+   "site": "Lease.refundStatus",
+   "total": 33,
+   "missing": 33
+  },
+  {
+   "site": "Lease.refundDate",
+   "total": 33,
+   "missing": 33
+  },
+  {
+   "site": "Lease.refundAmount",
+   "total": 33,
+   "missing": 33
+  },
+  {
+   "site": "Lease.forwardingAddress",
+   "total": 33,
+   "missing": 33
+  },
+  {
+   "site": "Lease.forwardingPhone",
+   "total": 33,
+   "missing": 33
+  },
+  {
+   "site": "Lease.forwardingEmail",
+   "total": 33,
+   "missing": 33
+  },
+  {
+   "site": "LeaseTenant.startDate",
+   "total": 33,
+   "missing": 33
+  },
+  {
+   "site": "LeaseTenant.endDate",
+   "total": 33,
+   "missing": 33
+  },
+  {
+   "site": "Tenant.title",
+   "total": 32,
+   "missing": 32
+  },
+  {
+   "site": "Tenant.photoUrl",
+   "total": 32,
+   "missing": 32
+  },
+  {
+   "site": "Tenant.reference2Name",
+   "total": 32,
+   "missing": 32
+  },
+  {
+   "site": "Tenant.reference2Phone",
+   "total": 32,
+   "missing": 32
+  },
+  {
+   "site": "Tenant.employer",
+   "total": 32,
+   "missing": 32
+  },
+  {
+   "site": "Tenant.passportNumber",
+   "total": 32,
+   "missing": 32
+  },
+  {
+   "site": "Tenant.dateOfBirth",
+   "total": 32,
+   "missing": 32
+  },
+  {
+   "site": "Tenant.notes",
+   "total": 32,
+   "missing": 32
+  },
+  {
+   "site": "Tenant.personId",
+   "total": 32,
+   "missing": 32
+  },
+  {
+   "site": "Expense.cancelledAt",
+   "total": 20,
+   "missing": 20
+  },
+  {
+   "site": "Expense.cancelReason",
+   "total": 20,
+   "missing": 20
+  },
+  {
+   "site": "Expense.cancelledById",
+   "total": 20,
+   "missing": 20
+  },
+  {
+   "site": "Expense.supplierId",
+   "total": 20,
+   "missing": 20
+  },
+  {
+   "site": "OwnerInvoice.cancelReason",
+   "total": 19,
+   "missing": 19
+  },
+  {
+   "site": "OwnerInvoice.cancelledAt",
+   "total": 19,
+   "missing": 19
+  },
+  {
+   "site": "OwnerInvoice.cancelledById",
+   "total": 19,
+   "missing": 19
+  },
+  {
+   "site": "BulkUtilityBill.cancelReason",
+   "total": 18,
+   "missing": 18
+  },
+  {
+   "site": "BulkUtilityBill.cancelledAt",
+   "total": 18,
+   "missing": 18
+  },
+  {
+   "site": "BulkUtilityBill.cancelledById",
+   "total": 18,
+   "missing": 18
+  },
+  {
+   "site": "User.utilityCompanyId",
+   "total": 14,
+   "missing": 14
+  },
+  {
+   "site": "BulkUtilityBillPayment.cancelledAt",
+   "total": 12,
+   "missing": 12
+  },
+  {
+   "site": "BulkUtilityBillPayment.cancelReason",
+   "total": 12,
+   "missing": 12
+  },
+  {
+   "site": "BulkUtilityBillPayment.cancelledById",
+   "total": 12,
+   "missing": 12
+  },
+  {
+   "site": "core_persons.title",
+   "total": 8,
+   "missing": 8
+  },
+  {
+   "site": "core_persons.gender",
+   "total": 8,
+   "missing": 8
+  },
+  {
+   "site": "core_persons.idType",
+   "total": 8,
+   "missing": 8
+  },
+  {
+   "site": "core_persons.nationalId",
+   "total": 8,
+   "missing": 8
+  },
+  {
+   "site": "core_persons.passportNumber",
+   "total": 8,
+   "missing": 8
+  },
+  {
+   "site": "core_persons.nationality",
+   "total": 8,
+   "missing": 8
+  },
+  {
+   "site": "core_persons.dateOfBirth",
+   "total": 8,
+   "missing": 8
+  },
+  {
+   "site": "core_persons.photoUrl",
+   "total": 8,
+   "missing": 8
+  },
+  {
+   "site": "OwnerInvoicePayment.cancelledAt",
+   "total": 8,
+   "missing": 8
+  },
+  {
+   "site": "OwnerInvoicePayment.cancelReason",
+   "total": 8,
+   "missing": 8
+  },
+  {
+   "site": "OwnerInvoicePayment.cancelledById",
+   "total": 8,
+   "missing": 8
+  },
+  {
+   "site": "ExpenseCategory.description",
+   "total": 6,
+   "missing": 6
+  },
+  {
+   "site": "UnitType.laundryRooms",
+   "total": 4,
+   "missing": 4
+  },
+  {
+   "site": "Account.description",
+   "total": 4,
+   "missing": 4
+  },
+  {
+   "site": "Account.bookRef",
+   "total": 4,
+   "missing": 4
+  },
+  {
+   "site": "InventoryUsage.unitCost",
+   "total": 4,
+   "missing": 4
+  },
+  {
+   "site": "SaleProduct.unitCost",
+   "total": 4,
+   "missing": 4
+  },
+  {
+   "site": "SaleProduct.notes",
+   "total": 4,
+   "missing": 4
+  },
+  {
+   "site": "UtilityCompany.email",
+   "total": 3,
+   "missing": 3
+  },
+  {
+   "site": "UtilityCompany.address",
+   "total": 3,
+   "missing": 3
+  },
+  {
+   "site": "UtilityCompany.contactPerson",
+   "total": 3,
+   "missing": 3
+  },
+  {
+   "site": "StaffAssignment.endedAt",
+   "total": 3,
+   "missing": 3
+  },
+  {
+   "site": "BankDeposit.notes",
+   "total": 3,
+   "missing": 3
+  },
+  {
+   "site": "InventoryCategory.description",
+   "total": 3,
+   "missing": 3
+  },
+  {
+   "site": "InventoryItem.location",
+   "total": 3,
+   "missing": 3
+  },
+  {
+   "site": "InventoryItem.notes",
+   "total": 3,
+   "missing": 3
+  },
+  {
+   "site": "SaleProductCategory.description",
+   "total": 2,
+   "missing": 2
+  },
+  {
+   "site": "Company.taxNumber",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "Company.registrationNumber",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "Company.domain",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "Company.logo",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "CompanySettings.autoInvoiceLastRunAt",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "CompanySettings.emailAddress",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "CompanySettings.emailPassword",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "CompanySettings.smtpHost",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "CompanySettings.smtpUsername",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "CompanySettings.fromName",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "CompanySettings.resendApiKeyEncrypted",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "CompanySettings.emailLastVerifiedAt",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "core_addresses.latitude",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "core_addresses.longitude",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "core_addresses.coordinateAccuracyM",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "core_addresses.coordinateDecimals",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.smtpHost",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.smtpUsername",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.smtpPasswordEncrypted",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.fromEmail",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.fromName",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.resendApiKeyEncrypted",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.emailLastVerifiedAt",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.smsUsername",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.smsApiPasswordEncrypted",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.smsSenderId",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.smsLastVerifiedAt",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.whatsappPhoneNumberId",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.whatsappBusinessAccountId",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.whatsappAccessTokenEncrypted",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.whatsappWebhookVerifyToken",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.whatsappLinkedPhone",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.whatsappLinkedPushName",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.whatsappWebClientId",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.whatsappLastConnectedAt",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.whatsappLastVerifiedAt",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.merchantUid",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.apiUserId",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.apiKeyEncrypted",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.apiUrl",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.webhookSecret",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.webhookSigningSecretEncrypted",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "PlatformIntegrationSettings.waafiLastVerifiedAt",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "SmsMessage.failureReason",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "SmsMessage.dlrPayload",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "SmsMessage.deliveredAt",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "SmsMessage.batchId",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "SmsMessage.buildingId",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "SmsMessage.userId",
+   "total": 1,
+   "missing": 1
+  },
+  {
+   "site": "SmsMessage.notificationId",
+   "total": 1,
+   "missing": 1
+  }
+ ],
+ "emptyCollection": [],
+ "noCollection": [
+  "UtilityCustomer.area",
+  "UtilityCustomer.tenantId",
+  "UtilityCustomer.unitId",
+  "UtilityCustomer.buildingId",
+  "UtilityBill.billingPeriodStart",
+  "UtilityBill.billingPeriodEnd",
+  "UtilityBill.dueDate",
+  "UtilityBill.notes",
+  "UtilityBill.sentAt",
+  "UtilityBill.paidAt",
+  "UtilityBill.paidAmount",
+  "UtilityBill.paidReference",
+  "UtilityBill.unitId",
+  "UtilityBill.tenantId",
+  "UtilityBill.createdById",
+  "CompanyPdfSettings.pdfBrandColor",
+  "CompanyPdfSettings.pdfAccentColor",
+  "CompanyPdfSettings.pdfHeaderLogoUrl",
+  "CompanyPdfSettings.pdfSubtitle",
+  "CompanyPdfSettings.pdfCompanyName",
+  "CompanyPdfSettings.pdfContactPhone",
+  "CompanyPdfSettings.pdfContactPhoneAlt",
+  "CompanyPdfSettings.pdfContactEmail",
+  "CompanyPdfSettings.pdfContactAddress",
+  "CompanyPdfSettings.pdfWebsite",
+  "CompanyPdfSettings.pdfTaxId",
+  "CompanyPdfSettings.pdfFooterText",
+  "CompanyPdfSettings.pdfBankDetails",
+  "UtilityCompanyPdfSettings.pdfBrandColor",
+  "UtilityCompanyPdfSettings.pdfAccentColor",
+  "UtilityCompanyPdfSettings.pdfHeaderLogoUrl",
+  "UtilityCompanyPdfSettings.pdfSubtitle",
+  "UtilityCompanyPdfSettings.pdfCompanyName",
+  "UtilityCompanyPdfSettings.pdfContactPhone",
+  "UtilityCompanyPdfSettings.pdfContactPhoneAlt",
+  "UtilityCompanyPdfSettings.pdfContactEmail",
+  "UtilityCompanyPdfSettings.pdfContactAddress",
+  "UtilityCompanyPdfSettings.pdfWebsite",
+  "UtilityCompanyPdfSettings.pdfTaxId",
+  "UtilityCompanyPdfSettings.pdfFooterText",
+  "UtilityCompanyPdfSettings.pdfBankDetails",
+  "Facility.description",
+  "Notification.readAt",
+  "Notification.relatedEntityType",
+  "Notification.relatedEntityId",
+  "NotificationDelivery.userId",
+  "NotificationDelivery.notificationId",
+  "NotificationDelivery.error",
+  "NotificationDelivery.sentAt",
+  "CompanySmsSettings.dlrWebhookSecret",
+  "CompanySmsSettings.lastVerifiedAt",
+  "CompanyWhatsAppSettings.phoneNumberId",
+  "CompanyWhatsAppSettings.businessAccountId",
+  "CompanyWhatsAppSettings.accessTokenEncrypted",
+  "CompanyWhatsAppSettings.webhookVerifyToken",
+  "CompanyWhatsAppSettings.linkedPhone",
+  "CompanyWhatsAppSettings.linkedPushName",
+  "CompanyWhatsAppSettings.webClientId",
+  "CompanyWhatsAppSettings.lastConnectedAt",
+  "CompanyWhatsAppSettings.lastVerifiedAt",
+  "UtilityCompanySmsSettings.dlrWebhookSecret",
+  "UtilityCompanySmsSettings.lastVerifiedAt",
+  "UtilityCompanyWhatsAppSettings.phoneNumberId",
+  "UtilityCompanyWhatsAppSettings.businessAccountId",
+  "UtilityCompanyWhatsAppSettings.accessTokenEncrypted",
+  "UtilityCompanyWhatsAppSettings.webhookVerifyToken",
+  "UtilityCompanyWhatsAppSettings.linkedPhone",
+  "UtilityCompanyWhatsAppSettings.linkedPushName",
+  "UtilityCompanyWhatsAppSettings.webClientId",
+  "UtilityCompanyWhatsAppSettings.lastConnectedAt",
+  "UtilityCompanyWhatsAppSettings.lastVerifiedAt",
+  "UtilityCompanyIntegrationSettings.emailAddress",
+  "UtilityCompanyIntegrationSettings.emailPassword",
+  "UtilityCompanyIntegrationSettings.smtpHost",
+  "UtilityCompanyIntegrationSettings.smtpPort",
+  "UtilityCompanyIntegrationSettings.smtpUsername",
+  "UtilityCompanyIntegrationSettings.fromName",
+  "UtilityCompanyIntegrationSettings.resendApiKeyEncrypted",
+  "UtilityCompanyIntegrationSettings.emailLastVerifiedAt",
+  "SmsBatch.buildingId",
+  "ScheduledDemoMessage.error",
+  "ScheduledDemoMessage.createdById",
+  "ScheduledDemoMessage.sentAt",
+  "Document.description",
+  "Document.expiryDate",
+  "Document.buildingId",
+  "Document.tenantId",
+  "Document.leaseId",
+  "Document.unitId",
+  "Document.visibility",
+  "InvoiceReminder.messages",
+  "Designation.code",
+  "Designation.description",
+  "Allowance.code",
+  "Allowance.description",
+  "Deduction.code",
+  "Deduction.description",
+  "Employee.email",
+  "Employee.phone",
+  "Employee.employeeCode",
+  "Employee.joiningDate",
+  "Employee.dateOfBirth",
+  "Employee.address",
+  "Employee.emergencyContactName",
+  "Employee.emergencyContactPhone",
+  "Employee.bankName",
+  "Employee.bankAccountNumber",
+  "Employee.bankAccountName",
+  "Employee.username",
+  "Employee.designationId",
+  "Employee.userId",
+  "SalaryStructure.effectiveTo",
+  "SalaryStructure.notes",
+  "SalaryAdvance.recoveredAt",
+  "SalaryAdvance.recoveredAmount",
+  "SalaryAdvance.recoveredByPayrollLineId",
+  "SalaryAdvance.reason",
+  "PayrollLine.paidAt",
+  "PayrollLine.allowanceBreakdown",
+  "PayrollLine.deductionBreakdown",
+  "PayrollLine.accountId",
+  "PayrollLine.salaryStructureId",
+  "Payslip.allowanceBreakdown",
+  "Payslip.deductionBreakdown",
+  "SubscriptionPlan.retiredAt",
+  "SubscriptionPlanVersion.createdById",
+  "CompanyOverride.amount",
+  "CompanyOverride.percent",
+  "CompanyOverride.buildings",
+  "CompanyOverride.endsOn",
+  "CompanyOverride.createdById",
+  "CompanyOverride.revokedAt",
+  "CompanyOverride.revokedById",
+  "CompanyOverride.revokedReason",
+  "CompanyMembership.planVersionId",
+  "PlatformPayment.promoCodeId",
+  "PlatformPayment.referenceId",
+  "PlatformPayment.membershipId",
+  "PlatformPayment.notes",
+  "PlatformPayment.completedAt",
+  "PromoCode.maxRedemptions",
+  "PromoCode.expiresAt",
+  "platform_waafipay_transactions.responseCode",
+  "platform_waafipay_transactions.responseMsg",
+  "platform_waafipay_transactions.waafiRequestId",
+  "platform_waafipay_transactions.rawResponse",
+  "platform_waafipay_transactions.completedAt",
+  "platform_waafipay_transactions.paymentId",
+  "company_waafipay_settings.apiUrl",
+  "company_waafipay_settings.defaultAccountId",
+  "company_waafipay_settings.webhookSecret",
+  "company_waafipay_settings.webhookSigningSecretEncrypted",
+  "company_waafipay_settings.lastVerifiedAt",
+  "company_waafipay_settings.updatedByUserId",
+  "waafipay_transactions.responseCode",
+  "waafipay_transactions.responseMsg",
+  "waafipay_transactions.waafiRequestId",
+  "waafipay_transactions.rawResponse",
+  "waafipay_transactions.completedAt",
+  "waafipay_transactions.financialPaymentId",
+  "waafipay_transactions.initiatedByUserId",
+  "waafipay_webhook_events.companyId",
+  "waafipay_webhook_events.event",
+  "InventoryStockReceipt.notes",
+  "InventoryStockReceipt.reference",
+  "InventoryStockReceipt.stockBatchId",
+  "SupplierBill.reference",
+  "SupplierBill.dueDate",
+  "SupplierBill.notes",
+  "SupplierBill.cancelReason",
+  "SupplierBill.cancelledAt",
+  "SupplierBill.cancelledById",
+  "SupplierBill.createdById",
+  "SupplierBill.buildingId",
+  "SupplierBill.unitId",
+  "SupplierPayment.reference",
+  "SupplierPayment.notes",
+  "SupplierPayment.billBalanceAfter",
+  "SupplierPayment.cashAndBankTransactionId",
+  "SupplierPayment.cancelledAt",
+  "SupplierPayment.cancelReason",
+  "SupplierPayment.cancelledById",
+  "SupplierPayment.recordedById",
+  "SupplierPayment.supplierBillId",
+  "SupplierPayment.paymentMethodId",
+  "SaleProductStockReceipt.notes",
+  "SaleProductStockReceipt.reference",
+  "SaleProductStockReceipt.stockBatchId",
+  "PosTenantPayment.notes",
+  "PosTenantPayment.unitId",
+  "PosTenantPayment.paidIntoAccountId",
+  "PosTenantPayment.paymentMethodId",
+  "PosTenantPayment.cashAndBankTransactionId",
+  "PostingFailure.sourceId",
+  "books_alarm_seen.companyId",
+  "platform_user_invitations.companyId",
+  "platform_user_invitations.acceptedAt",
+  "platform_user_invitations.createdById",
+  "sales_inventory_items.effectiveTo",
+  "sales_inventory_items.attachedByUserId",
+  "sales_inventory_items.detachedByUserId",
+  "sales_listings.listedAt",
+  "sales_listings.availableFrom",
+  "sales_listings.notes",
+  "sales_listings.createdByUserId",
+  "assoc_associations.propertyId",
+  "assoc_associations.moneyAccountId",
+  "assoc_units.effectiveTo",
+  "assoc_units.attachedById",
+  "assoc_units.detachedById",
+  "assoc_quotas.basis",
+  "assoc_quotas.basisInputThousandths",
+  "assoc_quotas.effectiveTo",
+  "assoc_quotas.createdById",
+  "sales_deals.sellerPersonId",
+  "sales_deals.agreedPriceMinor",
+  "sales_deals.depositAccountId",
+  "sales_deals.depositPaymentMethodId",
+  "sales_deals.depositReceivedAt",
+  "sales_deals.depositOutcome",
+  "sales_deals.depositSettledAt",
+  "sales_deals.depositSettledAccountId",
+  "sales_deals.createdById",
+  "assoc_budgets.memo",
+  "assoc_budgets.createdById",
+  "assoc_levy_runs.createdById",
+  "assoc_levy_runs.exclusions",
+  "assoc_levy_runs.excludedMinor",
+  "assoc_levies.unitAmountMinor",
+  "assoc_levies.unitResidualMinor",
+  "assoc_levies.ownerWeightTotal",
+  "assoc_reconciliations.leviedMinor",
+  "assoc_reconciliations.receivedMinor",
+  "assoc_reconciliations.cashRecordMinor",
+  "assoc_reconciliations.booksBankNowMinor",
+  "assoc_reconciliations.foreignCashCount",
+  "assoc_reconciliations.overAppliedMinor",
+  "assoc_reconciliations.checks",
+  "assoc_levy_payments.paymentMethodId",
+  "assoc_levy_payments.gatewayReference",
+  "assoc_levy_payments.cancelledAt",
+  "assoc_levy_payments.cancelReason",
+  "assoc_levy_payments.cancelledById",
+  "assoc_levy_payments.replacesLevyPaymentId",
+  "assoc_levy_payments.notes",
+  "assoc_levy_payments.recordedById",
+  "sales_deal_events.byUserId",
+  "sales_deal_events.note",
+  "sales_deal_events.facts",
+  "sales_deal_documents.byUserId",
+  "sales_title_chains.propertyId",
+  "sales_title_chains.addressId",
+  "sales_title_chains.plotNumber",
+  "sales_title_chains.parcelNumber",
+  "sales_title_chains.plotDescription",
+  "sales_title_chains.latitude",
+  "sales_title_chains.longitude",
+  "sales_title_chains.coordinateAccuracyM",
+  "sales_title_chains.coordinateDecimals",
+  "sales_title_chains.createdByUserId",
+  "sales_title_links.acquiredOn",
+  "sales_title_links.relinquishedOn",
+  "sales_title_links.note",
+  "sales_title_links.recordedByUserId",
+  "sales_title_evidence.titleLinkId",
+  "sales_title_evidence.personId",
+  "sales_title_evidence.documentId",
+  "sales_title_evidence.issuedOn",
+  "sales_title_evidence.reference",
+  "sales_title_evidence.issuer",
+  "sales_title_evidence.note",
+  "sales_title_evidence.recordedByUserId",
+  "sales_title_holds.titleChainId",
+  "sales_title_holds.raisedByUserId",
+  "sales_title_holds.resolutionNote",
+  "sales_title_holds.resolvedOn",
+  "sales_title_holds.resolvedAt",
+  "sales_title_holds.resolvedByUserId",
+  "sales_title_holds.resolvedByPersonId",
+  "platform_user_module_access.reason",
+  "assoc_budget_months.levyRunId",
+  "pm_reservations.depositPaymentMethodId",
+  "pm_reservations.depositOutcome",
+  "pm_reservations.depositSettledAt",
+  "pm_reservations.depositSettledAccountId",
+  "pm_reservations.convertedLeaseId",
+  "pm_reservations.transferredMinor",
+  "pm_reservations.note",
+  "pm_reservations.createdById",
+  "pm_reservation_links.usedAt",
+  "pm_reservation_links.usedReservationId",
+  "pm_reservation_links.revokedAt",
+  "pm_reservation_links.revokedReason",
+  "pm_reservation_links.createdById",
+  "pm_reservation_events.byUserId",
+  "pm_reservation_events.note",
+  "pm_reservation_events.facts",
+  "pm_building_owners.effectiveTo",
+  "pm_building_owners.recordedByUserId",
+  "pm_building_owners.endedByUserId",
+  "sales_building_attachments.effectiveTo",
+  "sales_building_attachments.ownerPersonId",
+  "sales_building_attachments.costMinor",
+  "sales_building_attachments.askingPriceMinor",
+  "sales_building_attachments.offerTerms",
+  "sales_building_attachments.description",
+  "sales_building_attachments.viewingArrangements",
+  "sales_building_attachments.attachedByUserId",
+  "sales_building_attachments.detachedByUserId",
+  "assoc_building_attachments.effectiveTo",
+  "assoc_building_attachments.foundedOn",
+  "assoc_building_attachments.bylawsDatedOn",
+  "assoc_building_attachments.ownerPersonId",
+  "assoc_building_attachments.bylawsDocumentId",
+  "assoc_building_attachments.quorumBasisPoints",
+  "assoc_building_attachments.attachedById",
+  "assoc_building_attachments.detachedById",
+  "assoc_shared_parts.note",
+  "assoc_shared_parts.effectiveTo",
+  "assoc_shared_parts.attachedById",
+  "assoc_shared_parts.detachedById",
+  "assoc_committee_members.effectiveTo",
+  "assoc_committee_members.attachedById",
+  "assoc_committee_members.detachedById"
+ ]
+}

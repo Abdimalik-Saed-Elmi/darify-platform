@@ -1,0 +1,170 @@
+{
+ "verdict": "AN ABSENCE ARM HAS NO NULL SIBLING",
+ "absenceArmsFound": 21,
+ "withoutANullSibling": 2,
+ "offenders": [
+  {
+   "file": "utils/mongo-filters.test.ts",
+   "line": 25,
+   "field": "fromSecurityDeposit",
+   "hasNullSibling": false,
+   "arms": "[{ fromSecurityDeposit: false }, { fromSecurityDeposit: { isSet: false } }]"
+  },
+  {
+   "file": "utils/mongo-filters.ts",
+   "line": 151,
+   "field": "field",
+   "hasNullSibling": false,
+   "arms": "[{ [field]: false }, { [field]: { isSet: false } }]"
+  }
+ ],
+ "sites": [
+  {
+   "file": "areas/assoc/association.service.ts",
+   "line": 47,
+   "field": "effectiveTo",
+   "hasNullSibling": true,
+   "arms": "[{ effectiveTo: null }, { effectiveTo: { isSet: false } }]"
+  },
+  {
+   "file": "areas/assoc/building-attachment.service.ts",
+   "line": 88,
+   "field": "effectiveTo",
+   "hasNullSibling": true,
+   "arms": "[{ effectiveTo: null }, { effectiveTo: { isSet: false } }]"
+  },
+  {
+   "file": "areas/assoc/levy-run.service.ts",
+   "line": 264,
+   "field": "to",
+   "hasNullSibling": true,
+   "arms": "[{ [to]: null }, { [to]: { isSet: false } }, { [to]: { gt: day } }]"
+  },
+  {
+   "file": "areas/platform/onboarding/user-invitation.service.ts",
+   "line": 72,
+   "field": "acceptedAt",
+   "hasNullSibling": true,
+   "arms": "[{ acceptedAt: null }, { acceptedAt: { isSet: false } }]"
+  },
+  {
+   "file": "areas/pm/reservation/reservation-link.service.mongo.test.ts",
+   "line": 202,
+   "field": "usedAt",
+   "hasNullSibling": true,
+   "arms": "[{ usedAt: null }, { usedAt: { isSet: false } }]"
+  },
+  {
+   "file": "areas/sales/inventory-item.service.ts",
+   "line": 40,
+   "field": "effectiveTo",
+   "hasNullSibling": true,
+   "arms": "[{ effectiveTo: null }, { effectiveTo: { isSet: false } }]"
+  },
+  {
+   "file": "areas/sales/title/title-chain.service.ts",
+   "line": 375,
+   "field": "relinquishedOn",
+   "hasNullSibling": true,
+   "arms": "[{ relinquishedOn: null }, { relinquishedOn: { isSet: false } }]"
+  },
+  {
+   "file": "utils/mongo-filters.test.ts",
+   "line": 25,
+   "field": "fromSecurityDeposit",
+   "hasNullSibling": false,
+   "arms": "[{ fromSecurityDeposit: false }, { fromSecurityDeposit: { isSet: false } }]"
+  },
+  {
+   "file": "utils/mongo-filters.test.ts",
+   "line": 27,
+   "field": "invoiceId",
+   "hasNullSibling": true,
+   "arms": "[{ invoiceId: null }, { invoiceId: { isSet: false } }]"
+  },
+  {
+   "file": "utils/mongo-filters.test.ts",
+   "line": 29,
+   "field": "cancelledAt",
+   "hasNullSibling": true,
+   "arms": "[{ cancelledAt: null }, { cancelledAt: { isSet: false } }]"
+  },
+  {
+   "file": "utils/mongo-filters.test.ts",
+   "line": 32,
+   "field": "bookRef",
+   "hasNullSibling": true,
+   "arms": "[{ bookRef: null }, { bookRef: { isSet: false } }]"
+  },
+  {
+   "file": "utils/mongo-filters.test.ts",
+   "line": 33,
+   "field": "neverMeasured",
+   "hasNullSibling": true,
+   "arms": "[{ neverMeasured: null }, { neverMeasured: { isSet: false } }]"
+  },
+  {
+   "file": "utils/mongo-filters.test.ts",
+   "line": 220,
+   "field": "ledgerAccountId",
+   "hasNullSibling": true,
+   "arms": "[{ ledgerAccountId: null }, { ledgerAccountId: { isSet: false } }]"
+  },
+  {
+   "file": "utils/mongo-filters.test.ts",
+   "line": 221,
+   "field": "baseUnitId",
+   "hasNullSibling": true,
+   "arms": "[{ baseUnitId: null }, { baseUnitId: { isSet: false } }]"
+  },
+  {
+   "file": "utils/mongo-filters.test.ts",
+   "line": 222,
+   "field": "baseUnitId",
+   "hasNullSibling": true,
+   "arms": "[{ baseUnitId: null }, { baseUnitId: { isSet: false } }]"
+  },
+  {
+   "file": "utils/mongo-filters.test.ts",
+   "line": 223,
+   "field": "usedAt",
+   "hasNullSibling": true,
+   "arms": "[{ usedAt: null }, { usedAt: { isSet: false } }]"
+  },
+  {
+   "file": "utils/mongo-filters.test.ts",
+   "line": 224,
+   "field": "revokedAt",
+   "hasNullSibling": true,
+   "arms": "[{ revokedAt: null }, { revokedAt: { isSet: false } }]"
+  },
+  {
+   "file": "utils/mongo-filters.test.ts",
+   "line": 225,
+   "field": "currentPlanId",
+   "hasNullSibling": true,
+   "arms": "[{ currentPlanId: null }, { currentPlanId: { isSet: false } }]"
+  },
+  {
+   "file": "utils/mongo-filters.test.ts",
+   "line": 238,
+   "field": "status",
+   "hasNullSibling": true,
+   "arms": "[{ status: { isSet: false } }, { status: null }, { status: \"COMPLETED\" }]"
+  },
+  {
+   "file": "utils/mongo-filters.ts",
+   "line": 151,
+   "field": "field",
+   "hasNullSibling": false,
+   "arms": "[{ [field]: false }, { [field]: { isSet: false } }]"
+  },
+  {
+   "file": "utils/mongo-filters.ts",
+   "line": 162,
+   "field": "field",
+   "hasNullSibling": true,
+   "arms": "[{ [field]: null }, { [field]: { isSet: false } }]"
+  }
+ ]
+}
