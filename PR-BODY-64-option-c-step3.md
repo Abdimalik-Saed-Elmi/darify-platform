@@ -1,9 +1,14 @@
 # Ticket 64, option C — the mechanism built, its three conditions proven, and the three suppliers holds released
 
 The owner ruled **option C** on 5 December: byte order for the sort, a collation-independent search,
-with the fold **measured against MongoDB**. Steps 1 and 2 landed on `fix/64-text-collation-c`
-(the split, and the fold at 0 divergences over 397 BMP pairs). **This PR is step 3 — the build —
-and steps 4 and 5.**
+with the fold **measured against MongoDB**. **This PR is step 3 — the build — and steps 4 and 5.**
+
+**It carries steps 1 and 2 as well, and nothing of option C is on main yet.** This branch is cut
+from `fix/64-text-collation-c` (never merged), so the diff against `main` includes the split and the
+fold — `0003` narrowed by a measurement the generator runs, `src/lib/case-fold.ts` at **0
+divergences from a real mongod over 397 BMP pairs**, and the sweeps. Those were proven in the
+previous round and are **not re-proven here**; the review that matters is of step 3 onward. PR #61
+is that previous round and is superseded by this one.
 
 `gh pr create --base main`. **Do not merge.** GitHub Actions cannot start a job on this account
 (billing), so every verdict below is a local exit code or a JSON reporter, committed.
