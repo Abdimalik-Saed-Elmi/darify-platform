@@ -14,6 +14,7 @@ Every run here used a private single-node replica set on `127.0.0.1:27481` (dbpa
 | 4b | `step4b-new-suite-on-OLD-code-RED.{json,exit}` | **1** (5 failed) | the new suite against the OLD `bill-index.ts`: the new Prisma case fails too, so it bites |
 | 7 gate before | `step7-gate-BEFORE-registration-update.{json,exit}` | **1** | the partial-filter gate, `bill-index.ts` registered with `isDeleted` |
 | 7 gate after | `step7-gate-GREEN.{json,exit}` | **0** | registered with `isVoided`; 5 sites, 6 fields, 0 absent |
+| F19 | `measure-legacy-bills-without-isvoided.{json,exit}` | **1** | the brief's premise that the up script backfills `isVoided` on legacy documents is FALSE for documents with no `isVoided` key: two legacy live bills for one unit and period are counted 0 before and after `utilityBillIndexUp({ countOnly: true })`, and none gains the key. `BROKEN-81-CAUSES.md` §11 F19 |
 | probe | `probe-new-spec-over-an-existing-OLD-index.json` | — | on a database that already holds the OLD index, the corrected `createIndexes` fails with **86 IndexKeySpecsConflict** |
 
 Script for step 2: `apps/api/scripts/m2/measure-live-bill-counter-on-prisma-shaped-duplicate.ts` —
