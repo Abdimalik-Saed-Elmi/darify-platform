@@ -1,0 +1,135 @@
+{
+ "verdict": "UNRESOLVED CITATIONS EXIST",
+ "docsScanned": 64,
+ "pathShapedCitations": 1254,
+ "resolutionRoots": [
+  "<the citing doc's own folder>",
+  "<repo root>",
+  "apps/api",
+  "apps/api/src",
+  "apps/api/scripts",
+  "apps/api/prisma",
+  "apps/api/scripts/m2",
+  "scripts"
+ ],
+ "unresolved": 297,
+ "bareFilenames": 274,
+ "carryingAFolder": 23,
+ "carryingAFolderList": [
+  {
+   "doc": "docs/docs/findings/BROKEN-81-CAUSES.md",
+   "cited": "M2-isset-translation/comparator/harness-postgres-run1.log",
+   "kind": "carries-a-folder"
+  },
+  {
+   "doc": "docs/docs/findings/BROKEN-81-CAUSES.md",
+   "cited": "findings/M2-port66-followup-1202/financial-admin/boot/08-load-order.txt",
+   "kind": "carries-a-folder"
+  },
+  {
+   "doc": "docs/docs/findings/BROKEN-81-CAUSES.md",
+   "cited": "measure/fixture-source.json",
+   "kind": "carries-a-folder"
+  },
+  {
+   "doc": "docs/docs/findings/BROKEN-81-CAUSES.md",
+   "cited": "measure/lane-copy-layout-control.json",
+   "kind": "carries-a-folder"
+  },
+  {
+   "doc": "docs/docs/findings/BROKEN-81-CAUSES.md",
+   "cited": "measure/mongo-pages-overlap.txt",
+   "kind": "carries-a-folder"
+  },
+  {
+   "doc": "docs/docs/findings/BROKEN-81-CAUSES.md",
+   "cited": "control-tie-class/comparator-report-run1.json",
+   "kind": "carries-a-folder"
+  },
+  {
+   "doc": "docs/docs/findings/BROKEN-81-CAUSES.md",
+   "cited": "control-main-code/comparator-report-run1.json",
+   "kind": "carries-a-folder"
+  },
+  {
+   "doc": "docs/docs/findings/BROKEN-81-CAUSES.md",
+   "cited": "control-main-code/still-valid-against-PR59.txt",
+   "kind": "carries-a-folder"
+  },
+  {
+   "doc": "docs/docs/findings/BROKEN-81-CAUSES.md",
+   "cited": "measure/f15-postgres.json",
+   "kind": "carries-a-folder"
+  },
+  {
+   "doc": "docs/docs/findings/BROKEN-81-CAUSES.md",
+   "cited": "measure/f15-a-get-wrote-a-row.txt",
+   "kind": "carries-a-folder"
+  },
+  {
+   "doc": "docs/docs/findings/M2-core-manager-hygiene-1126/README.md",
+   "cited": "scripts/m2/prove-order-is-a-tie.mjs",
+   "kind": "carries-a-folder"
+  },
+  {
+   "doc": "docs/docs/findings/M2-core-manager-order-control-0618/README.md",
+   "cited": "scripts/m2/recover-recorded-members.mjs",
+   "kind": "carries-a-folder"
+  },
+  {
+   "doc": "docs/docs/findings/M2-core-manager-order-control-0618/README.md",
+   "cited": "scripts/m2/was-the-plan-smaller.mjs",
+   "kind": "carries-a-folder"
+  },
+  {
+   "doc": "docs/docs/findings/M2-financial-admin-hygiene-1126/README.md",
+   "cited": "scripts/m2/prove-a-different-page-is-a-tie.mjs",
+   "kind": "carries-a-folder"
+  },
+  {
+   "doc": "docs/docs/findings/M2-inline-isset-1202/README.md",
+   "cited": "control-unported/control-file.txt",
+   "kind": "carries-a-folder"
+  },
+  {
+   "doc": "docs/docs/findings/M2-isset-translation/README.md",
+   "cited": "comparator/harness-postgres-run1.log",
+   "kind": "carries-a-folder"
+  },
+  {
+   "doc": "docs/docs/findings/M2-manager-assignment-1203/README.md",
+   "cited": "migrate/05-measure2.txt",
+   "kind": "carries-a-folder"
+  },
+  {
+   "doc": "docs/docs/findings/M2-port66-1202/README.md",
+   "cited": "pass-a/05-pgdb.log",
+   "kind": "carries-a-folder"
+  },
+  {
+   "doc": "docs/docs/findings/M2-reports-tie-1202/README.md",
+   "cited": "record/derive-input-report.json",
+   "kind": "carries-a-folder"
+  },
+  {
+   "doc": "docs/docs/findings/M2-reports-tie-1202/README.md",
+   "cited": "record/derive-output.txt",
+   "kind": "carries-a-folder"
+  },
+  {
+   "doc": "docs/docs/findings/M2-rerun-wave-1202/README.md",
+   "cited": "first-contact/classes-stale-retired.txt",
+   "kind": "carries-a-folder"
+  },
+  {
+   "doc": "docs/docs/findings/M2-rerun-wave-1202/README.md",
+   "cited": "coverage/6-merged-tree-post-43-207d994d.txt",
+   "kind": "carries-a-folder"
+  },
+  {
+   "doc": "docs/docs/findings/M2-ticket69-planted-reruns-1203/README.md",
+   "cited": "findings/BROKEN-81-CAUSES.md",
+   "kind": "carries-a-folder"
+  }
+ ]
+}
