@@ -16,7 +16,7 @@
  * the explicit-null count equals its `explicitNullBefore`. Any mismatch is exit 1.
  *
  * Same positive refusal as the up script: port 27017 and `sukaan_b23_test` are refused unless
- * SUKAAN_BACKFILL_ALLOW_SHARED=yes.
+ * SUKAAN_BACKFILL_ALLOW_SHARED=yes - the shape ticket 84 asks every plant for.
  *
  * Verdict is the exit code: 0 restored, 1 an assertion failed, 2 could not answer.
  */

@@ -1,4 +1,4 @@
-# 83 — Every place that tests for a field's ABSENCE, judged against a fixture that no longer has any
+# 85 — Every place that tests for a field's ABSENCE, judged against a fixture that no longer has any
 
 **Opened by:** ticket 78, 5 December 2026, out of cause **F16**
 (`docs/docs/findings/BROKEN-81-CAUSES.md` §9). **Blocked by:** nothing.
@@ -65,3 +65,9 @@ test-for-absence is also written as:
       superseded
 - [ ] The issue-#32 ruling either retired by the owner with ticket 78's measurement cited, or its
       standing restated
+
+**A note from main, merged the same day.** Ticket 84 asks every plant for a POSITIVE refusal of
+the shared fixture rather than a comment about an absent environment read. Ticket 78`s backfill and
+its down script already have that shape — they refuse port 27017 and a database named
+`sukaan_b23_test` whatever URI they are handed, unless `SUKAAN_BACKFILL_ALLOW_SHARED=yes` appears
+on the command line — and it is offered here as the pattern, not as ticket 84`s answer.
