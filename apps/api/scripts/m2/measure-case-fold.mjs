@@ -203,6 +203,24 @@ async function main() {
   candidates["F js-simple-fold (E + the full-vs-simple exception table)"] = pairs.map((p) => ({ fu: foldF(p.upper), fl: foldF(p.lower) }));
   candidates[`C pg-lower-libc (${dbCollation})`] = await pgFold(`lower(@ collate "${dbCollation}")`);
   if (hasIcu) candidates["B pg-lower-icu"] = await pgFold(`lower(@ collate "und-x-icu")`);
+  /*
+   * G - THE SAME FOLD, COMPUTED IN POSTGRESQL. The mechanism needs the HAYSTACK folded by the
+   * database (a generated companion column) and the NEEDLE folded by the application, so the two
+   * folds must produce the SAME STRING or the comparison is meaningless. This is F expressed in
+   * SQL: ICU's upper and lower (Unicode full mappings, like JavaScript's) with the four
+   * full-vs-simple characters protected by private-use sentinels across the conversion and restored
+   * after. Whether it really equals F is measured below, per pair, and not assumed.
+   */
+  const SENTINEL = [
+    ["İ", "", "İ"],
+    ["ı", "", "ı"],
+    ["ß", "", "ß"],
+    ["ẞ", "", "ß"],
+  ];
+  const protect = (inner) => SENTINEL.reduce((acc, [ch, sent]) => `replace(${acc}, ${lit(ch)}, ${lit(sent)})`, inner);
+  const restore = (inner) => SENTINEL.reduce((acc, [, sent, back]) => `replace(${acc}, ${lit(sent)}, ${lit(back)})`, inner);
+  const PG_FOLD = restore(`lower(upper(${protect("@")} collate "und-x-icu") collate "und-x-icu")`);
+  if (hasIcu) candidates["G pg-icu-upper-lower + sentinels (the SQL twin of F)"] = await pgFold(PG_FOLD);
   if (hasUnaccent) candidates["D pg-unaccent-lower"] = await pgFold(`unaccent(lower(@))`);
 
   // ---- compare each candidate with the reference ----------------------------------------------
@@ -221,6 +239,24 @@ async function main() {
     results[name] = { pairs: pairs.length, divergences: diverge.length, agreesEverywhere: diverge.length === 0, divergencesByRange: byRange, divergingPairs: diverge.slice(0, 60) };
   }
 
+  /*
+   * THE TWO FOLDS MUST PRODUCE THE SAME STRING, not merely give the same yes/no. The companion
+   * column holds the database's fold and the needle carries the application's, so a pair where the
+   * two folds differ while both happen to match is a latent difference, and this names it.
+   */
+  const fName = Object.keys(candidates).find((k) => k.startsWith("F "));
+  const gName = Object.keys(candidates).find((k) => k.startsWith("G "));
+  let jsVsSql = { measured: false };
+  if (fName && gName) {
+    const differ = [];
+    for (let i = 0; i < pairs.length; i++) {
+      const f = candidates[fName][i];
+      const g = candidates[gName][i];
+      if (f.fu !== g.fu || f.fl !== g.fl) differ.push({ name: pairs[i].name, upper: pairs[i].upper, js: f.fu, sql: g.fu, jsNeedle: f.fl, sqlNeedle: g.fl });
+    }
+    jsVsSql = { measured: true, pairs: pairs.length, differing: differ.length, identical: differ.length === 0, differingPairs: differ.slice(0, 40) };
+  }
+
   const agreeing = Object.entries(results).filter(([, r]) => r.agreesEverywhere).map(([n]) => n);
   const report = {
     verdict: agreeing.length ? "PASS" : "FAIL",
@@ -233,6 +269,7 @@ async function main() {
     pairsMeasured: pairs.length,
     mongoMatchCount: mongoMatches.filter(Boolean).length,
     candidatesAgreeingEverywhere: agreeing,
+    theApplicationFoldAndTheDatabaseFoldAreTheSameString: jsVsSql,
     results,
   };
   console.log(JSON.stringify(json ? report : { verdict: report.verdict, pairsMeasured: report.pairsMeasured, candidatesAgreeingEverywhere: agreeing, summary: Object.fromEntries(Object.entries(results).map(([k, v]) => [k, `${v.divergences} divergence(s)`])) }, null, 2));
