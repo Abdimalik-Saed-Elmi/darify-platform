@@ -1,0 +1,3087 @@
+{
+  "verdict": "FAIL",
+  "takenAt": "2026-12-05T16:44:26.304Z",
+  "lane": "m2-admin-reports",
+  "sides": {
+    "mongo": {
+      "provider": "mongodb",
+      "serverVersion": "MongoDB 8.2.5",
+      "database": "m2_p66_admin_reports_mongo",
+      "endpoint": "127.0.0.1:27453",
+      "probe": "$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"
+    },
+    "postgres": {
+      "provider": "postgresql",
+      "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "database": "t78_ar_b_pg",
+      "endpoint": "port 5432",
+      "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"
+    }
+  },
+  "startingPoint": {
+    "mongo": {
+      "Company": 1,
+      "CompanySettings": 1,
+      "Address": 1,
+      "Property": 1,
+      "Supplier": 5,
+      "InventoryCategory": 3,
+      "UnitOfMeasure": 10,
+      "SaleProductCategory": 2,
+      "InventoryItem": 3,
+      "SaleProduct": 4,
+      "UtilityCompany": 3,
+      "User": 14,
+      "Person": 8,
+      "Account": 4,
+      "AccountTransaction": 173,
+      "PaymentMethod": 3,
+      "Facility": 0,
+      "UnitType": 4,
+      "Building": 4,
+      "Unit": 49,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "ManagementMandate": 56,
+      "UnitFeeSettings": 41,
+      "Tenant": 32,
+      "UtilityCustomer": 0,
+      "UtilityBill": 0,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Invoice": 93,
+      "FinancialPayment": 90,
+      "LedgerAccount": 36,
+      "BooksSettings": 1,
+      "ExpenseCategory": 6,
+      "MaintenanceRequest": 4,
+      "Expense": 20,
+      "OwnerInvoice": 19,
+      "OwnerInvoiceLine": 118,
+      "OwnerLedgerTransaction": 178,
+      "BankDeposit": 3,
+      "DocumentNumberCounter": 2,
+      "Entitlement": 3,
+      "EntitlementChange": 5,
+      "UserModuleAccess": 0,
+      "PlatformIntegrationSettings": 1,
+      "AuditLog": 60,
+      "PostingFailure": 0,
+      "PmBuildingAttachment": 2,
+      "RentalProfile": 49,
+      "RentalUnit": 22,
+      "UnitEvent": 109,
+      "BulkUtilityBill": 18,
+      "UtilityCharge": 175,
+      "PosSale": 10,
+      "PosSaleLineItem": 19,
+      "StockBatch": 12,
+      "StockAdjustment": 2,
+      "InventoryUsage": 4,
+      "StockBatchDraw": 25,
+      "SmsBatch": 0,
+      "SmsMessage": 1,
+      "OutboundMessage": 1,
+      "SupplierBill": 0,
+      "OwnerInvoicePayment": 8,
+      "BulkUtilityBillPayment": 12,
+      "JournalEntry": 311,
+      "JournalLine": 1399
+    },
+    "postgres": {
+      "Company": 1,
+      "CompanySettings": 1,
+      "Address": 1,
+      "Property": 1,
+      "Supplier": 5,
+      "InventoryCategory": 3,
+      "UnitOfMeasure": 10,
+      "SaleProductCategory": 2,
+      "InventoryItem": 3,
+      "SaleProduct": 4,
+      "UtilityCompany": 3,
+      "User": 14,
+      "Person": 8,
+      "Account": 4,
+      "AccountTransaction": 173,
+      "PaymentMethod": 3,
+      "Facility": 0,
+      "UnitType": 4,
+      "Building": 4,
+      "Unit": 49,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "ManagementMandate": 56,
+      "UnitFeeSettings": 41,
+      "Tenant": 32,
+      "UtilityCustomer": 0,
+      "UtilityBill": 0,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "Invoice": 93,
+      "FinancialPayment": 90,
+      "LedgerAccount": 36,
+      "BooksSettings": 1,
+      "ExpenseCategory": 6,
+      "MaintenanceRequest": 4,
+      "Expense": 20,
+      "OwnerInvoice": 19,
+      "OwnerInvoiceLine": 118,
+      "OwnerLedgerTransaction": 178,
+      "BankDeposit": 3,
+      "DocumentNumberCounter": 2,
+      "Entitlement": 3,
+      "EntitlementChange": 5,
+      "UserModuleAccess": 0,
+      "PlatformIntegrationSettings": 1,
+      "AuditLog": 60,
+      "PostingFailure": 0,
+      "PmBuildingAttachment": 2,
+      "RentalProfile": 49,
+      "RentalUnit": 22,
+      "UnitEvent": 109,
+      "BulkUtilityBill": 18,
+      "UtilityCharge": 175,
+      "PosSale": 10,
+      "PosSaleLineItem": 19,
+      "StockBatch": 12,
+      "StockAdjustment": 2,
+      "InventoryUsage": 4,
+      "StockBatchDraw": 25,
+      "SmsBatch": 0,
+      "SmsMessage": 1,
+      "OutboundMessage": 1,
+      "SupplierBill": 0,
+      "OwnerInvoicePayment": 8,
+      "BulkUtilityBillPayment": 12,
+      "JournalEntry": 311,
+      "JournalLine": 1399
+    }
+  },
+  "routeTable": {
+    "registrations": 25,
+    "readRoutes": [
+      "/api/v1/admin/reports/account-statement",
+      "/api/v1/admin/reports/building-performance",
+      "/api/v1/admin/reports/communication/rent-reminder-effectiveness",
+      "/api/v1/admin/reports/communication/sms-by-building",
+      "/api/v1/admin/reports/communication/sms-delivery",
+      "/api/v1/admin/reports/communication/sms-export",
+      "/api/v1/admin/reports/communication/sms-failed",
+      "/api/v1/admin/reports/dashboard-financials",
+      "/api/v1/admin/reports/expense-analysis",
+      "/api/v1/admin/reports/expenses",
+      "/api/v1/admin/reports/lease-analytics",
+      "/api/v1/admin/reports/maintenance-costs",
+      "/api/v1/admin/reports/maintenance-summary",
+      "/api/v1/admin/reports/monthly-income",
+      "/api/v1/admin/reports/occupancy",
+      "/api/v1/admin/reports/occupancy-vacancy",
+      "/api/v1/admin/reports/outstanding",
+      "/api/v1/admin/reports/overdue",
+      "/api/v1/admin/reports/rent-collection",
+      "/api/v1/admin/reports/stock-valuation",
+      "/api/v1/admin/reports/tenant-history",
+      "/api/v1/admin/reports/tenant-statement",
+      "/api/v1/admin/reports/utility-profit"
+    ]
+  },
+  "coverage": {
+    "ok": true,
+    "unplanned": [],
+    "foreign": [],
+    "comparisons": 224
+  },
+  "idResolution": {
+    "how": "the PostgreSQL row's legacy_id, read back from the database by this harness. Ticket 17's no-application-lookup check exempts this path by name: the comparator is declared harness (Lane 2's ruling, 25 November 2026).",
+    "rows": 3754,
+    "nullLegacyIds": 0
+  },
+  "money": {
+    "comparedExactly": true,
+    "epsilonUsed": false,
+    "pointers": {
+      "/data/[]/monthlyRent": "Unit.monthlyRent — MONEY (MONEY-VERDICTS.md)",
+      "/data/monthlyRent": "Unit.monthlyRent — MONEY",
+      "/data/[]/annualRent": "Unit.annualRent — MONEY",
+      "/data/annualRent": "Unit.annualRent — MONEY",
+      "/data/[]/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/[]/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80: 'called a rate; it is a money amount per period, not a price per unit of measure')",
+      "/data/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80)",
+      "/api/v1/admin/reports/account-statement /data/account/openingBalance": "Account.openingBalance - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo+postgres)",
+      "/api/v1/admin/reports/account-statement /data/closingBalance": "COMPUTED MONEY, in no column: THE CASH & BANK STATEMENT'S TOTALS: the running balance after the last movement and the sums of money in and money out (services/report/account-statement.service.ts).",
+      "/api/v1/admin/reports/account-statement /data/openingBalance": "Account.openingBalance - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo+postgres)",
+      "/api/v1/admin/reports/account-statement /data/rows/[]/balance": "Account.balance - MONEY / BulkUtilityBill.balance - MONEY / Invoice.balance - MONEY / OwnerInvoice.balance - MONEY / SupplierBill.balance - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo+postgres)",
+      "/api/v1/admin/reports/account-statement /data/rows/[]/credit": "JournalLine.credit - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo+postgres)",
+      "/api/v1/admin/reports/account-statement /data/rows/[]/debit": "JournalLine.debit - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo+postgres)",
+      "/api/v1/admin/reports/account-statement /data/totalCredits": "COMPUTED MONEY, in no column: THE CASH & BANK STATEMENT'S TOTALS: the running balance after the last movement and the sums of money in and money out (services/report/account-statement.service.ts).",
+      "/api/v1/admin/reports/account-statement /data/totalDebits": "COMPUTED MONEY, in no column: THE CASH & BANK STATEMENT'S TOTALS: the running balance after the last movement and the sums of money in and money out (services/report/account-statement.service.ts).",
+      "/api/v1/admin/reports/building-performance /data/[]/expenses": "COMPUTED MONEY, in no column: Per building: collected income, expenses, and their difference - net operating income (services/report/building-performance.service.ts). Sums and a subtraction.",
+      "/api/v1/admin/reports/building-performance /data/[]/income": "COMPUTED MONEY, in no column: Per building: collected income, expenses, and their difference - net operating income (services/report/building-performance.service.ts). Sums and a subtraction.",
+      "/api/v1/admin/reports/building-performance /data/[]/noi": "COMPUTED MONEY, in no column: Per building: collected income, expenses, and their difference - net operating income (services/report/building-performance.service.ts). Sums and a subtraction.",
+      "/api/v1/admin/reports/dashboard-financials /data/depositPortionCollected": "COMPUTED MONEY, in no column: THE DASHBOARD MONEY BLOCK (services/report/dashboard-financials.service.ts, collected-income.service.ts): sums of payment allocations, of invoice balances and of expense amounts over a period. Not one of these is a column; each is a SUM over columns.",
+      "/api/v1/admin/reports/dashboard-financials /data/electricityPortionCollected": "COMPUTED MONEY, in no column: THE DASHBOARD MONEY BLOCK (services/report/dashboard-financials.service.ts, collected-income.service.ts): sums of payment allocations, of invoice balances and of expense amounts over a period. Not one of these is a column; each is a SUM over columns.",
+      "/api/v1/admin/reports/dashboard-financials /data/expensesInPeriod": "COMPUTED MONEY, in no column: THE DASHBOARD MONEY BLOCK (services/report/dashboard-financials.service.ts, collected-income.service.ts): sums of payment allocations, of invoice balances and of expense amounts over a period. Not one of these is a column; each is a SUM over columns.",
+      "/api/v1/admin/reports/dashboard-financials /data/incomeLast12Months/[]/total": "COMPUTED MONEY, in no column: THE DASHBOARD MONEY BLOCK (services/report/dashboard-financials.service.ts, collected-income.service.ts): sums of payment allocations, of invoice balances and of expense amounts over a period. Not one of these is a column; each is a SUM over columns.",
+      "/api/v1/admin/reports/dashboard-financials /data/incomeLast12Total": "COMPUTED MONEY, in no column: THE DASHBOARD MONEY BLOCK (services/report/dashboard-financials.service.ts, collected-income.service.ts): sums of payment allocations, of invoice balances and of expense amounts over a period. Not one of these is a column; each is a SUM over columns.",
+      "/api/v1/admin/reports/dashboard-financials /data/outstanding": "COMPUTED MONEY, in no column: THE DASHBOARD MONEY BLOCK (services/report/dashboard-financials.service.ts, collected-income.service.ts): sums of payment allocations, of invoice balances and of expense amounts over a period. Not one of these is a column; each is a SUM over columns.",
+      "/api/v1/admin/reports/dashboard-financials /data/overdueAmount": "COMPUTED MONEY, in no column: THE DASHBOARD MONEY BLOCK (services/report/dashboard-financials.service.ts, collected-income.service.ts): sums of payment allocations, of invoice balances and of expense amounts over a period. Not one of these is a column; each is a SUM over columns.",
+      "/api/v1/admin/reports/dashboard-financials /data/rentCollectedMTD": "COMPUTED MONEY, in no column: THE DASHBOARD MONEY BLOCK (services/report/dashboard-financials.service.ts, collected-income.service.ts): sums of payment allocations, of invoice balances and of expense amounts over a period. Not one of these is a column; each is a SUM over columns.",
+      "/api/v1/admin/reports/dashboard-financials /data/rentExpectedMTD": "COMPUTED MONEY, in no column: THE DASHBOARD MONEY BLOCK (services/report/dashboard-financials.service.ts, collected-income.service.ts): sums of payment allocations, of invoice balances and of expense amounts over a period. Not one of these is a column; each is a SUM over columns.",
+      "/api/v1/admin/reports/dashboard-financials /data/rentPortionCollected": "COMPUTED MONEY, in no column: THE DASHBOARD MONEY BLOCK (services/report/dashboard-financials.service.ts, collected-income.service.ts): sums of payment allocations, of invoice balances and of expense amounts over a period. Not one of these is a column; each is a SUM over columns.",
+      "/api/v1/admin/reports/dashboard-financials /data/utilityUsage/[]/billed": "COMPUTED MONEY, in no column: THE DASHBOARD MONEY BLOCK (services/report/dashboard-financials.service.ts, collected-income.service.ts): sums of payment allocations, of invoice balances and of expense amounts over a period. Not one of these is a column; each is a SUM over columns.",
+      "/api/v1/admin/reports/dashboard-financials /data/utilityUsage/[]/collected": "COMPUTED MONEY, in no column: THE DASHBOARD MONEY BLOCK (services/report/dashboard-financials.service.ts, collected-income.service.ts): sums of payment allocations, of invoice balances and of expense amounts over a period. Not one of these is a column; each is a SUM over columns.",
+      "/api/v1/admin/reports/dashboard-financials /data/utilityUsage/[]/outstanding": "COMPUTED MONEY, in no column: THE DASHBOARD MONEY BLOCK (services/report/dashboard-financials.service.ts, collected-income.service.ts): sums of payment allocations, of invoice balances and of expense amounts over a period. Not one of these is a column; each is a SUM over columns.",
+      "/api/v1/admin/reports/dashboard-financials /data/utilityUsage/[]/quantity": "PosSaleLineItem.quantity - QUANTITY / StockAdjustment.quantity - QUANTITY / StockBatchDraw.quantity - QUANTITY (DERIVED: the leaf key is a ruled field; seen on mongo)",
+      "/api/v1/admin/reports/dashboard-financials /data/wastePortionCollected": "COMPUTED MONEY, in no column: THE DASHBOARD MONEY BLOCK (services/report/dashboard-financials.service.ts, collected-income.service.ts): sums of payment allocations, of invoice balances and of expense amounts over a period. Not one of these is a column; each is a SUM over columns.",
+      "/api/v1/admin/reports/dashboard-financials /data/waterPortionCollected": "COMPUTED MONEY, in no column: THE DASHBOARD MONEY BLOCK (services/report/dashboard-financials.service.ts, collected-income.service.ts): sums of payment allocations, of invoice balances and of expense amounts over a period. Not one of these is a column; each is a SUM over columns.",
+      "/api/v1/admin/reports/expense-analysis /data/byBuilding/[]/total": "COMPUTED MONEY, in no column: Expense amounts summed by category, by building and by bucket (services/report/expense-analysis.service.ts).",
+      "/api/v1/admin/reports/expense-analysis /data/byCategory/[]/total": "COMPUTED MONEY, in no column: Expense amounts summed by category, by building and by bucket (services/report/expense-analysis.service.ts).",
+      "/api/v1/admin/reports/expense-analysis /data/byMonth/[]/total": "COMPUTED MONEY, in no column: Expense amounts summed by category, by building and by bucket (services/report/expense-analysis.service.ts).",
+      "/api/v1/admin/reports/expense-analysis /data/grandTotal": "PosSale.grandTotal - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo)",
+      "/api/v1/admin/reports/expenses /data/byCategory/[]/total": "COMPUTED MONEY, in no column: Expense amounts summed by category and by month (services/report/expenses-report.service.ts).",
+      "/api/v1/admin/reports/expenses /data/byDate/[]/total": "COMPUTED MONEY, in no column: Expense amounts summed by category and by month (services/report/expenses-report.service.ts).",
+      "/api/v1/admin/reports/expenses /data/grandTotal": "PosSale.grandTotal - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo)",
+      "/api/v1/admin/reports/expenses /data/rows/[]/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo)",
+      "/api/v1/admin/reports/lease-analytics /data/averageRent": "COMPUTED MONEY, in no column: The mean of Lease.rentAmount over the leases in scope, rounded to cents (services/report/lease-analytics.service.ts:100). A mean of money is money.",
+      "/api/v1/admin/reports/maintenance-costs /data/byBuilding/[]/total": "COMPUTED MONEY, in no column: Maintenance expense and supply-usage cost summed by category, building and month (services/report/maintenance-costs.service.ts).",
+      "/api/v1/admin/reports/maintenance-costs /data/byCategory/[]/total": "COMPUTED MONEY, in no column: Maintenance expense and supply-usage cost summed by category, building and month (services/report/maintenance-costs.service.ts).",
+      "/api/v1/admin/reports/maintenance-costs /data/byDate/[]/total": "COMPUTED MONEY, in no column: Maintenance expense and supply-usage cost summed by category, building and month (services/report/maintenance-costs.service.ts).",
+      "/api/v1/admin/reports/maintenance-costs /data/grandTotal": "PosSale.grandTotal - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo)",
+      "/api/v1/admin/reports/maintenance-costs /data/rows/[]/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo)",
+      "/api/v1/admin/reports/monthly-income /data/previousPeriodTotal": "COMPUTED MONEY, in no column: Collected income summed per bucket, over the range, and over the range before it (services/report/monthly-income.service.ts:77). `/data/total` IS MONEY HERE and a count on /maintenance-summary: the collision this file is keyed by route for.",
+      "/api/v1/admin/reports/monthly-income /data/series/[]/total": "COMPUTED MONEY, in no column: Collected income summed per bucket, over the range, and over the range before it (services/report/monthly-income.service.ts:77). `/data/total` IS MONEY HERE and a count on /maintenance-summary: the collision this file is keyed by route for.",
+      "/api/v1/admin/reports/monthly-income /data/total": "COMPUTED MONEY, in no column: Collected income summed per bucket, over the range, and over the range before it (services/report/monthly-income.service.ts:77). `/data/total` IS MONEY HERE and a count on /maintenance-summary: the collision this file is keyed by route for.",
+      "/api/v1/admin/reports/occupancy-vacancy /data/rows/[]/rentAmount": "Invoice.rentAmount - MONEY / Lease.rentAmount - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo+postgres)",
+      "/api/v1/admin/reports/outstanding /data/byBuilding/[]/outstanding": "COMPUTED MONEY, in no column: Open invoice balances summed per lease, split into rent and deposit, and summed again per building and overall (services/report/outstanding.service.ts).",
+      "/api/v1/admin/reports/outstanding /data/byLease/[]/depositOutstanding": "COMPUTED MONEY, in no column: Open invoice balances summed per lease, split into rent and deposit, and summed again per building and overall (services/report/outstanding.service.ts).",
+      "/api/v1/admin/reports/outstanding /data/byLease/[]/outstanding": "COMPUTED MONEY, in no column: Open invoice balances summed per lease, split into rent and deposit, and summed again per building and overall (services/report/outstanding.service.ts).",
+      "/api/v1/admin/reports/outstanding /data/byLease/[]/rentOutstanding": "COMPUTED MONEY, in no column: Open invoice balances summed per lease, split into rent and deposit, and summed again per building and overall (services/report/outstanding.service.ts).",
+      "/api/v1/admin/reports/outstanding /data/totalOutstanding": "COMPUTED MONEY, in no column: Open invoice balances summed per lease, split into rent and deposit, and summed again per building and overall (services/report/outstanding.service.ts).",
+      "/api/v1/admin/reports/overdue /data/bucketTotals/1-30/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo+postgres)",
+      "/api/v1/admin/reports/overdue /data/bucketTotals/31-60/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo+postgres)",
+      "/api/v1/admin/reports/overdue /data/bucketTotals/61-90/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo+postgres)",
+      "/api/v1/admin/reports/overdue /data/bucketTotals/90+/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo+postgres)",
+      "/api/v1/admin/reports/overdue /data/rows/[]/expectedAmount": "RentSchedule.expectedAmount - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo+postgres)",
+      "/api/v1/admin/reports/overdue /data/rows/[]/outstanding": "COMPUTED MONEY, in no column: What is still owed on an overdue invoice or schedule - `inv.balance` or `expectedAmount - paidAmount`, rounded - and the sum of them (services/report/overdue.service.ts:134-196). The total is summed IN ROW ORDER over floats, and the row order is not total: see the lane finding.",
+      "/api/v1/admin/reports/overdue /data/rows/[]/paidAmount": "BulkUtilityBill.paidAmount - MONEY / Invoice.paidAmount - MONEY / OwnerInvoice.paidAmount - MONEY / RentSchedule.paidAmount - MONEY / SupplierBill.paidAmount - MONEY / UtilityBill.paidAmount - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo+postgres)",
+      "/api/v1/admin/reports/overdue /data/totalOutstanding": "COMPUTED MONEY, in no column: What is still owed on an overdue invoice or schedule - `inv.balance` or `expectedAmount - paidAmount`, rounded - and the sum of them (services/report/overdue.service.ts:134-196). The total is summed IN ROW ORDER over floats, and the row order is not total: see the lane finding.",
+      "/api/v1/admin/reports/rent-collection /data/kpis/collectedByCharge/ELECTRICITY": "COMPUTED MONEY, in no column: THE RENT ROLL (services/report/rent-collection-report.service.ts): per invoice, what was charged and what was collected by charge kind, built in the handler from the invoice amounts and its payments' allocations; and the KPI block summing them. No model has a `charges`, `collected` or `unpaidAmount` field.",
+      "/api/v1/admin/reports/rent-collection /data/kpis/collectedByCharge/RENT": "COMPUTED MONEY, in no column: THE RENT ROLL (services/report/rent-collection-report.service.ts): per invoice, what was charged and what was collected by charge kind, built in the handler from the invoice amounts and its payments' allocations; and the KPI block summing them. No model has a `charges`, `collected` or `unpaidAmount` field.",
+      "/api/v1/admin/reports/rent-collection /data/kpis/collectedByCharge/SECURITY_DEPOSIT": "COMPUTED MONEY, in no column: THE RENT ROLL (services/report/rent-collection-report.service.ts): per invoice, what was charged and what was collected by charge kind, built in the handler from the invoice amounts and its payments' allocations; and the KPI block summing them. No model has a `charges`, `collected` or `unpaidAmount` field.",
+      "/api/v1/admin/reports/rent-collection /data/kpis/collectedByCharge/WASTE": "COMPUTED MONEY, in no column: THE RENT ROLL (services/report/rent-collection-report.service.ts): per invoice, what was charged and what was collected by charge kind, built in the handler from the invoice amounts and its payments' allocations; and the KPI block summing them. No model has a `charges`, `collected` or `unpaidAmount` field.",
+      "/api/v1/admin/reports/rent-collection /data/kpis/collectedByCharge/WATER": "COMPUTED MONEY, in no column: THE RENT ROLL (services/report/rent-collection-report.service.ts): per invoice, what was charged and what was collected by charge kind, built in the handler from the invoice amounts and its payments' allocations; and the KPI block summing them. No model has a `charges`, `collected` or `unpaidAmount` field.",
+      "/api/v1/admin/reports/rent-collection /data/kpis/totalOverdue": "COMPUTED MONEY, in no column: THE RENT ROLL (services/report/rent-collection-report.service.ts): per invoice, what was charged and what was collected by charge kind, built in the handler from the invoice amounts and its payments' allocations; and the KPI block summing them. No model has a `charges`, `collected` or `unpaidAmount` field.",
+      "/api/v1/admin/reports/rent-collection /data/kpis/totalPaid": "COMPUTED MONEY, in no column: THE RENT ROLL (services/report/rent-collection-report.service.ts): per invoice, what was charged and what was collected by charge kind, built in the handler from the invoice amounts and its payments' allocations; and the KPI block summing them. No model has a `charges`, `collected` or `unpaidAmount` field.",
+      "/api/v1/admin/reports/rent-collection /data/kpis/totalRent": "COMPUTED MONEY, in no column: THE RENT ROLL (services/report/rent-collection-report.service.ts): per invoice, what was charged and what was collected by charge kind, built in the handler from the invoice amounts and its payments' allocations; and the KPI block summing them. No model has a `charges`, `collected` or `unpaidAmount` field.",
+      "/api/v1/admin/reports/rent-collection /data/kpis/totalSecurityDeposit": "COMPUTED MONEY, in no column: THE RENT ROLL (services/report/rent-collection-report.service.ts): per invoice, what was charged and what was collected by charge kind, built in the handler from the invoice amounts and its payments' allocations; and the KPI block summing them. No model has a `charges`, `collected` or `unpaidAmount` field.",
+      "/api/v1/admin/reports/rent-collection /data/kpis/totalUnpaid": "COMPUTED MONEY, in no column: THE RENT ROLL (services/report/rent-collection-report.service.ts): per invoice, what was charged and what was collected by charge kind, built in the handler from the invoice amounts and its payments' allocations; and the KPI block summing them. No model has a `charges`, `collected` or `unpaidAmount` field.",
+      "/api/v1/admin/reports/rent-collection /data/rows/[]/charges/ELECTRICITY": "COMPUTED MONEY, in no column: THE RENT ROLL (services/report/rent-collection-report.service.ts): per invoice, what was charged and what was collected by charge kind, built in the handler from the invoice amounts and its payments' allocations; and the KPI block summing them. No model has a `charges`, `collected` or `unpaidAmount` field.",
+      "/api/v1/admin/reports/rent-collection /data/rows/[]/charges/RENT": "COMPUTED MONEY, in no column: THE RENT ROLL (services/report/rent-collection-report.service.ts): per invoice, what was charged and what was collected by charge kind, built in the handler from the invoice amounts and its payments' allocations; and the KPI block summing them. No model has a `charges`, `collected` or `unpaidAmount` field.",
+      "/api/v1/admin/reports/rent-collection /data/rows/[]/charges/SECURITY_DEPOSIT": "COMPUTED MONEY, in no column: THE RENT ROLL (services/report/rent-collection-report.service.ts): per invoice, what was charged and what was collected by charge kind, built in the handler from the invoice amounts and its payments' allocations; and the KPI block summing them. No model has a `charges`, `collected` or `unpaidAmount` field.",
+      "/api/v1/admin/reports/rent-collection /data/rows/[]/charges/WASTE": "COMPUTED MONEY, in no column: THE RENT ROLL (services/report/rent-collection-report.service.ts): per invoice, what was charged and what was collected by charge kind, built in the handler from the invoice amounts and its payments' allocations; and the KPI block summing them. No model has a `charges`, `collected` or `unpaidAmount` field.",
+      "/api/v1/admin/reports/rent-collection /data/rows/[]/charges/WATER": "COMPUTED MONEY, in no column: THE RENT ROLL (services/report/rent-collection-report.service.ts): per invoice, what was charged and what was collected by charge kind, built in the handler from the invoice amounts and its payments' allocations; and the KPI block summing them. No model has a `charges`, `collected` or `unpaidAmount` field.",
+      "/api/v1/admin/reports/rent-collection /data/rows/[]/collected/ELECTRICITY": "COMPUTED MONEY, in no column: THE RENT ROLL (services/report/rent-collection-report.service.ts): per invoice, what was charged and what was collected by charge kind, built in the handler from the invoice amounts and its payments' allocations; and the KPI block summing them. No model has a `charges`, `collected` or `unpaidAmount` field.",
+      "/api/v1/admin/reports/rent-collection /data/rows/[]/collected/RENT": "COMPUTED MONEY, in no column: THE RENT ROLL (services/report/rent-collection-report.service.ts): per invoice, what was charged and what was collected by charge kind, built in the handler from the invoice amounts and its payments' allocations; and the KPI block summing them. No model has a `charges`, `collected` or `unpaidAmount` field.",
+      "/api/v1/admin/reports/rent-collection /data/rows/[]/collected/SECURITY_DEPOSIT": "COMPUTED MONEY, in no column: THE RENT ROLL (services/report/rent-collection-report.service.ts): per invoice, what was charged and what was collected by charge kind, built in the handler from the invoice amounts and its payments' allocations; and the KPI block summing them. No model has a `charges`, `collected` or `unpaidAmount` field.",
+      "/api/v1/admin/reports/rent-collection /data/rows/[]/collected/WASTE": "COMPUTED MONEY, in no column: THE RENT ROLL (services/report/rent-collection-report.service.ts): per invoice, what was charged and what was collected by charge kind, built in the handler from the invoice amounts and its payments' allocations; and the KPI block summing them. No model has a `charges`, `collected` or `unpaidAmount` field.",
+      "/api/v1/admin/reports/rent-collection /data/rows/[]/collected/WATER": "COMPUTED MONEY, in no column: THE RENT ROLL (services/report/rent-collection-report.service.ts): per invoice, what was charged and what was collected by charge kind, built in the handler from the invoice amounts and its payments' allocations; and the KPI block summing them. No model has a `charges`, `collected` or `unpaidAmount` field.",
+      "/api/v1/admin/reports/rent-collection /data/rows/[]/collectedRent": "COMPUTED MONEY, in no column: THE RENT ROLL (services/report/rent-collection-report.service.ts): per invoice, what was charged and what was collected by charge kind, built in the handler from the invoice amounts and its payments' allocations; and the KPI block summing them. No model has a `charges`, `collected` or `unpaidAmount` field.",
+      "/api/v1/admin/reports/rent-collection /data/rows/[]/collectedSecurityDeposit": "COMPUTED MONEY, in no column: THE RENT ROLL (services/report/rent-collection-report.service.ts): per invoice, what was charged and what was collected by charge kind, built in the handler from the invoice amounts and its payments' allocations; and the KPI block summing them. No model has a `charges`, `collected` or `unpaidAmount` field.",
+      "/api/v1/admin/reports/rent-collection /data/rows/[]/paidAmount": "BulkUtilityBill.paidAmount - MONEY / Invoice.paidAmount - MONEY / OwnerInvoice.paidAmount - MONEY / RentSchedule.paidAmount - MONEY / SupplierBill.paidAmount - MONEY / UtilityBill.paidAmount - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo)",
+      "/api/v1/admin/reports/rent-collection /data/rows/[]/rentAmount": "Invoice.rentAmount - MONEY / Lease.rentAmount - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo)",
+      "/api/v1/admin/reports/rent-collection /data/rows/[]/securityDepositAmount": "Invoice.securityDepositAmount - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo)",
+      "/api/v1/admin/reports/rent-collection /data/rows/[]/totalAmount": "BulkUtilityBill.totalAmount - MONEY / Invoice.totalAmount - MONEY / JournalEntry.totalAmount - MONEY / OwnerInvoice.totalAmount - MONEY / SupplierBill.totalAmount - MONEY / UtilityBill.totalAmount - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo)",
+      "/api/v1/admin/reports/rent-collection /data/rows/[]/unpaidAmount": "COMPUTED MONEY, in no column: THE RENT ROLL (services/report/rent-collection-report.service.ts): per invoice, what was charged and what was collected by charge kind, built in the handler from the invoice amounts and its payments' allocations; and the KPI block summing them. No model has a `charges`, `collected` or `unpaidAmount` field.",
+      "/api/v1/admin/reports/stock-valuation /data/items/[]/batches/[]/costPerUnit": "StockAdjustment.costPerUnit - RATE / StockBatch.costPerUnit - RATE / StockBatchDraw.costPerUnit - RATE (DERIVED: the leaf key is a ruled field; seen on mongo)",
+      "/api/v1/admin/reports/stock-valuation /data/items/[]/batches/[]/quantityLeft": "StockBatch.quantityLeft - QUANTITY (DERIVED: the leaf key is a ruled field; seen on mongo)",
+      "/api/v1/admin/reports/stock-valuation /data/items/[]/batches/[]/value": "COMPUTED MONEY, in no column: STOCK AT COST: quantity left times the batch's own cost per unit, per batch, summed per item, per kind and overall (services/report/stock-valuation.service.ts). A QUANTITY times a RATE: money in no column.",
+      "/api/v1/admin/reports/stock-valuation /data/items/[]/quantity": "PosSaleLineItem.quantity - QUANTITY / StockAdjustment.quantity - QUANTITY / StockBatchDraw.quantity - QUANTITY (DERIVED: the leaf key is a ruled field; seen on mongo)",
+      "/api/v1/admin/reports/stock-valuation /data/items/[]/value": "COMPUTED MONEY, in no column: STOCK AT COST: quantity left times the batch's own cost per unit, per batch, summed per item, per kind and overall (services/report/stock-valuation.service.ts). A QUANTITY times a RATE: money in no column.",
+      "/api/v1/admin/reports/stock-valuation /data/totals/byKind/SHOP_PRODUCT": "COMPUTED MONEY, in no column: STOCK AT COST: quantity left times the batch's own cost per unit, per batch, summed per item, per kind and overall (services/report/stock-valuation.service.ts). A QUANTITY times a RATE: money in no column.",
+      "/api/v1/admin/reports/stock-valuation /data/totals/byKind/SUPPLY": "COMPUTED MONEY, in no column: STOCK AT COST: quantity left times the batch's own cost per unit, per batch, summed per item, per kind and overall (services/report/stock-valuation.service.ts). A QUANTITY times a RATE: money in no column.",
+      "/api/v1/admin/reports/stock-valuation /data/totals/value": "COMPUTED MONEY, in no column: STOCK AT COST: quantity left times the batch's own cost per unit, per batch, summed per item, per kind and overall (services/report/stock-valuation.service.ts). A QUANTITY times a RATE: money in no column.",
+      "/api/v1/admin/reports/tenant-history /data/balance": "Account.balance - MONEY / BulkUtilityBill.balance - MONEY / Invoice.balance - MONEY / OwnerInvoice.balance - MONEY / SupplierBill.balance - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo+postgres)",
+      "/api/v1/admin/reports/tenant-history /data/leases/[]/rentAmount": "Invoice.rentAmount - MONEY / Lease.rentAmount - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo+postgres)",
+      "/api/v1/admin/reports/tenant-history /data/recentPayments/[]/amount": "AccountTransaction.amount - MONEY / Allowance.amount - MONEY / BankDeposit.amount - MONEY / BulkUtilityBillPayment.amount - MONEY / CompanyOverride.amount - MONEY / Deduction.amount - MONEY / Expense.amount - MONEY / FinancialPayment.amount - MONEY / OwnerInvoiceLine.amount - MONEY / OwnerInvoicePayment.amount - MONEY / OwnerLedgerTransaction.amount - MONEY / PlatformPayment.amount - MONEY / PlatformWaafiPayTransaction.amount - MONEY / PosTenantPayment.amount - MONEY / SalaryAdvance.amount - MONEY / SupplierPayment.amount - MONEY / UtilityCharge.amount - MONEY / WaafiPayTransaction.amount - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo+postgres)",
+      "/api/v1/admin/reports/tenant-history /data/totalInvoiced": "COMPUTED MONEY, in no column: Aggregate sums of the tenant's invoice totals and payment amounts over the range (services/report/tenant-history.service.ts).",
+      "/api/v1/admin/reports/tenant-history /data/totalPaid": "COMPUTED MONEY, in no column: Aggregate sums of the tenant's invoice totals and payment amounts over the range (services/report/tenant-history.service.ts).",
+      "/api/v1/admin/reports/tenant-statement /data/closingBalance": "COMPUTED MONEY, in no column: THE STATEMENT'S TOTALS: the running balance after the last line and the sums of the debit and credit columns (utils/statement-lines.ts assembleStatement). The closing balance is the figure the accounting lane's plant found untagged.",
+      "/api/v1/admin/reports/tenant-statement /data/openingBalance": "Account.openingBalance - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo+postgres)",
+      "/api/v1/admin/reports/tenant-statement /data/rows/[]/balance": "Account.balance - MONEY / BulkUtilityBill.balance - MONEY / Invoice.balance - MONEY / OwnerInvoice.balance - MONEY / SupplierBill.balance - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo+postgres)",
+      "/api/v1/admin/reports/tenant-statement /data/rows/[]/credit": "JournalLine.credit - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo+postgres)",
+      "/api/v1/admin/reports/tenant-statement /data/rows/[]/debit": "JournalLine.debit - MONEY (DERIVED: the leaf key is a ruled field; seen on mongo+postgres)",
+      "/api/v1/admin/reports/tenant-statement /data/totalCredit": "COMPUTED MONEY, in no column: THE STATEMENT'S TOTALS: the running balance after the last line and the sums of the debit and credit columns (utils/statement-lines.ts assembleStatement). The closing balance is the figure the accounting lane's plant found untagged.",
+      "/api/v1/admin/reports/tenant-statement /data/totalDebit": "COMPUTED MONEY, in no column: THE STATEMENT'S TOTALS: the running balance after the last line and the sums of the debit and credit columns (utils/statement-lines.ts assembleStatement). The closing balance is the figure the accounting lane's plant found untagged.",
+      "/api/v1/admin/reports/utility-profit /data/rows/[]/cost": "COMPUTED MONEY, in no column: What the utility was bought for, what tenants were billed for it, and the difference, per building, month and utility and overall (services/report/utility-profit-rules.ts).",
+      "/api/v1/admin/reports/utility-profit /data/rows/[]/income": "COMPUTED MONEY, in no column: What the utility was bought for, what tenants were billed for it, and the difference, per building, month and utility and overall (services/report/utility-profit-rules.ts).",
+      "/api/v1/admin/reports/utility-profit /data/rows/[]/profit": "COMPUTED MONEY, in no column: What the utility was bought for, what tenants were billed for it, and the difference, per building, month and utility and overall (services/report/utility-profit-rules.ts).",
+      "/api/v1/admin/reports/utility-profit /data/totals/cost": "COMPUTED MONEY, in no column: What the utility was bought for, what tenants were billed for it, and the difference, per building, month and utility and overall (services/report/utility-profit-rules.ts).",
+      "/api/v1/admin/reports/utility-profit /data/totals/income": "COMPUTED MONEY, in no column: What the utility was bought for, what tenants were billed for it, and the difference, per building, month and utility and overall (services/report/utility-profit-rules.ts).",
+      "/api/v1/admin/reports/utility-profit /data/totals/profit": "COMPUTED MONEY, in no column: What the utility was bought for, what tenants were billed for it, and the difference, per building, month and utility and overall (services/report/utility-profit-rules.ts)."
+    }
+  },
+  "differences": [
+    {
+      "key": "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture | /data/snapshot/buildings/length",
+      "contentSha": "85190261afbddc8f69a957ab2422f84bc7587843df77c2e7a79dde1f859d18d5",
+      "pointer": "/data/snapshot/buildings/length",
+      "kind": "array length",
+      "left": 4,
+      "right": 5
+    },
+    {
+      "key": "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture | /data/snapshot/buildings/4",
+      "contentSha": "94610485afae06083640509c193157ecdb3de357f26a06e556fe0b862e2d3985",
+      "pointer": "/data/snapshot/buildings/4",
+      "kind": "type (undefined vs object)",
+      "right": {
+        "buildingId": null,
+        "buildingName": "—",
+        "total": 1,
+        "occupied": 0,
+        "vacant": 1,
+        "occupancyRate": 0
+      }
+    },
+    {
+      "key": "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture | /data/snapshot/totals/occupancyRate",
+      "contentSha": "eb6f925cc7bce52352f57299188d400173613b440be882c9caf9f3c747b6271e",
+      "pointer": "/data/snapshot/totals/occupancyRate",
+      "kind": "value",
+      "left": 0.6875,
+      "right": 0.6735
+    },
+    {
+      "key": "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture | /data/snapshot/totals/total",
+      "contentSha": "a324b58dbeaa4b73baa5b720d58c1ac56786f3493450273bfe5e0e28df962d57",
+      "pointer": "/data/snapshot/totals/total",
+      "kind": "value",
+      "left": 48,
+      "right": 49
+    },
+    {
+      "key": "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture | /data/snapshot/totals/vacant",
+      "contentSha": "018e0cffd44e552c3104060c4d53ee39ebe4c5aa02453c6fd49ec58c4937b185",
+      "pointer": "/data/snapshot/totals/vacant",
+      "kind": "value",
+      "left": 15,
+      "right": 16
+    },
+    {
+      "key": "GET /api/v1/admin/reports/occupancy | occupancy, September only | /data/snapshot/buildings/length",
+      "contentSha": "85190261afbddc8f69a957ab2422f84bc7587843df77c2e7a79dde1f859d18d5",
+      "pointer": "/data/snapshot/buildings/length",
+      "kind": "array length",
+      "left": 4,
+      "right": 5
+    },
+    {
+      "key": "GET /api/v1/admin/reports/occupancy | occupancy, September only | /data/snapshot/buildings/4",
+      "contentSha": "94610485afae06083640509c193157ecdb3de357f26a06e556fe0b862e2d3985",
+      "pointer": "/data/snapshot/buildings/4",
+      "kind": "type (undefined vs object)",
+      "right": {
+        "buildingId": null,
+        "buildingName": "—",
+        "total": 1,
+        "occupied": 0,
+        "vacant": 1,
+        "occupancyRate": 0
+      }
+    },
+    {
+      "key": "GET /api/v1/admin/reports/occupancy | occupancy, September only | /data/snapshot/totals/occupancyRate",
+      "contentSha": "eb6f925cc7bce52352f57299188d400173613b440be882c9caf9f3c747b6271e",
+      "pointer": "/data/snapshot/totals/occupancyRate",
+      "kind": "value",
+      "left": 0.6875,
+      "right": 0.6735
+    },
+    {
+      "key": "GET /api/v1/admin/reports/occupancy | occupancy, September only | /data/snapshot/totals/total",
+      "contentSha": "a324b58dbeaa4b73baa5b720d58c1ac56786f3493450273bfe5e0e28df962d57",
+      "pointer": "/data/snapshot/totals/total",
+      "kind": "value",
+      "left": 48,
+      "right": 49
+    },
+    {
+      "key": "GET /api/v1/admin/reports/occupancy | occupancy, September only | /data/snapshot/totals/vacant",
+      "contentSha": "018e0cffd44e552c3104060c4d53ee39ebe4c5aa02453c6fd49ec58c4937b185",
+      "pointer": "/data/snapshot/totals/vacant",
+      "kind": "value",
+      "left": 15,
+      "right": 16
+    },
+    {
+      "key": "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, quarterly | /data/snapshot/buildings/length",
+      "contentSha": "85190261afbddc8f69a957ab2422f84bc7587843df77c2e7a79dde1f859d18d5",
+      "pointer": "/data/snapshot/buildings/length",
+      "kind": "array length",
+      "left": 4,
+      "right": 5
+    },
+    {
+      "key": "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, quarterly | /data/snapshot/buildings/4",
+      "contentSha": "94610485afae06083640509c193157ecdb3de357f26a06e556fe0b862e2d3985",
+      "pointer": "/data/snapshot/buildings/4",
+      "kind": "type (undefined vs object)",
+      "right": {
+        "buildingId": null,
+        "buildingName": "—",
+        "total": 1,
+        "occupied": 0,
+        "vacant": 1,
+        "occupancyRate": 0
+      }
+    },
+    {
+      "key": "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, quarterly | /data/snapshot/totals/occupancyRate",
+      "contentSha": "eb6f925cc7bce52352f57299188d400173613b440be882c9caf9f3c747b6271e",
+      "pointer": "/data/snapshot/totals/occupancyRate",
+      "kind": "value",
+      "left": 0.6875,
+      "right": 0.6735
+    },
+    {
+      "key": "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, quarterly | /data/snapshot/totals/total",
+      "contentSha": "a324b58dbeaa4b73baa5b720d58c1ac56786f3493450273bfe5e0e28df962d57",
+      "pointer": "/data/snapshot/totals/total",
+      "kind": "value",
+      "left": 48,
+      "right": 49
+    },
+    {
+      "key": "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, quarterly | /data/snapshot/totals/vacant",
+      "contentSha": "018e0cffd44e552c3104060c4d53ee39ebe4c5aa02453c6fd49ec58c4937b185",
+      "pointer": "/data/snapshot/totals/vacant",
+      "kind": "value",
+      "left": 15,
+      "right": 16
+    },
+    {
+      "key": "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, yearly | /data/snapshot/buildings/length",
+      "contentSha": "85190261afbddc8f69a957ab2422f84bc7587843df77c2e7a79dde1f859d18d5",
+      "pointer": "/data/snapshot/buildings/length",
+      "kind": "array length",
+      "left": 4,
+      "right": 5
+    },
+    {
+      "key": "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, yearly | /data/snapshot/buildings/4",
+      "contentSha": "94610485afae06083640509c193157ecdb3de357f26a06e556fe0b862e2d3985",
+      "pointer": "/data/snapshot/buildings/4",
+      "kind": "type (undefined vs object)",
+      "right": {
+        "buildingId": null,
+        "buildingName": "—",
+        "total": 1,
+        "occupied": 0,
+        "vacant": 1,
+        "occupancyRate": 0
+      }
+    },
+    {
+      "key": "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, yearly | /data/snapshot/totals/occupancyRate",
+      "contentSha": "eb6f925cc7bce52352f57299188d400173613b440be882c9caf9f3c747b6271e",
+      "pointer": "/data/snapshot/totals/occupancyRate",
+      "kind": "value",
+      "left": 0.6875,
+      "right": 0.6735
+    },
+    {
+      "key": "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, yearly | /data/snapshot/totals/total",
+      "contentSha": "a324b58dbeaa4b73baa5b720d58c1ac56786f3493450273bfe5e0e28df962d57",
+      "pointer": "/data/snapshot/totals/total",
+      "kind": "value",
+      "left": 48,
+      "right": 49
+    },
+    {
+      "key": "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, yearly | /data/snapshot/totals/vacant",
+      "contentSha": "018e0cffd44e552c3104060c4d53ee39ebe4c5aa02453c6fd49ec58c4937b185",
+      "pointer": "/data/snapshot/totals/vacant",
+      "kind": "value",
+      "left": 15,
+      "right": 16
+    },
+    {
+      "key": "GET /api/v1/admin/reports/communication/sms-by-building | communication/sms-by-building, whole fixture | /(http status)",
+      "contentSha": "0281090477d6c012a7a3ccf1ddf9d2105eed4a170b765205b9eea4b3f6ba9242",
+      "pointer": "/(http status)",
+      "kind": "HTTP status",
+      "left": 500,
+      "right": 200
+    },
+    {
+      "key": "GET /api/v1/admin/reports/communication/sms-by-building | communication/sms-by-building, whole fixture | /data",
+      "contentSha": "4c48ed62bcc483071b05ba5b88a776fe8bfb5da44e56af5c54533a33927586f2",
+      "pointer": "/data",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": {
+        "rows": [
+          {
+            "buildingId": null,
+            "label": "Unassigned / company-wide",
+            "total": 1,
+            "delivered": 0,
+            "failed": 0,
+            "pendingOrSent": 1
+          }
+        ]
+      }
+    },
+    {
+      "key": "GET /api/v1/admin/reports/communication/sms-by-building | communication/sms-by-building, whole fixture | /message",
+      "contentSha": "d12eabf673531e3192c44f1bdf51ea69741f0d5b038924caf06ff6ab19eb24ff",
+      "pointer": "/message",
+      "kind": "field present on the MongoDB side only",
+      "left": "Internal server error",
+      "right": "(absent)"
+    },
+    {
+      "key": "GET /api/v1/admin/reports/communication/sms-by-building | communication/sms-by-building, whole fixture | /meta",
+      "contentSha": "0852c6d22c06d8af053302e469d42f53c4d3462010916e285b249d6fb6dd3495",
+      "pointer": "/meta",
+      "kind": "field present on the PostgreSQL side only",
+      "left": "(absent)",
+      "right": {
+        "range": {
+          "from": "2026-07-01T00:00:00.000Z",
+          "to": "2026-11-30T23:59:59.999Z"
+        }
+      }
+    },
+    {
+      "key": "GET /api/v1/admin/reports/communication/sms-by-building | communication/sms-by-building, whole fixture | /success",
+      "contentSha": "a40d7d4fbc84423a323215b1b1576c1b81e1dca4afe774f29efbeea398f868f1",
+      "pointer": "/success",
+      "kind": "value",
+      "left": false,
+      "right": true
+    }
+  ],
+  "judgement": {
+    "unexpected": [
+      "GET /api/v1/admin/reports/occupancy | occupancy, September only | /data/snapshot/buildings/4",
+      "GET /api/v1/admin/reports/occupancy | occupancy, September only | /data/snapshot/buildings/length",
+      "GET /api/v1/admin/reports/occupancy | occupancy, September only | /data/snapshot/totals/occupancyRate",
+      "GET /api/v1/admin/reports/occupancy | occupancy, September only | /data/snapshot/totals/total",
+      "GET /api/v1/admin/reports/occupancy | occupancy, September only | /data/snapshot/totals/vacant",
+      "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture | /data/snapshot/buildings/4",
+      "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture | /data/snapshot/buildings/length",
+      "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture | /data/snapshot/totals/occupancyRate",
+      "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture | /data/snapshot/totals/total",
+      "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture | /data/snapshot/totals/vacant",
+      "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, quarterly | /data/snapshot/buildings/4",
+      "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, quarterly | /data/snapshot/buildings/length",
+      "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, quarterly | /data/snapshot/totals/occupancyRate",
+      "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, quarterly | /data/snapshot/totals/total",
+      "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, quarterly | /data/snapshot/totals/vacant",
+      "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, yearly | /data/snapshot/buildings/4",
+      "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, yearly | /data/snapshot/buildings/length",
+      "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, yearly | /data/snapshot/totals/occupancyRate",
+      "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, yearly | /data/snapshot/totals/total",
+      "GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, yearly | /data/snapshot/totals/vacant"
+    ],
+    "stale": [],
+    "changed": [],
+    "unhashed": [],
+    "classesChanged": [],
+    "classesStale": [],
+    "classesDeclared": {
+      "GET /api/v1/admin/reports/communication/sms-by-building /(http status)": {
+        "members": 1,
+        "reason": "OWNER-RULED: issue #32 ruling (a), 2 Dec 2026, registered in scripts/owner-ruled-differences.json - PostgreSQL keeps working where live MongoDB panics; this 500-vs-200 is the ruled difference. THE REVERSE OF EVERY OTHER DIFFERENCE IN THIS LANE: THE OLD SYSTEM ANSWERS 500 AND THE PORT ANSWERS 200. On the company-wide request (no buildingId) the MongoDB side's Prisma QUERY ENGINE PANICS - `PrismaClientRustPanicError ... thread 'tokio-runtime-worker' panicked at query-engine/connectors/mongodb-query-connector/src/root_queries/aggregate.rs:96:95: called Option::unwrap() on a None value` - inside `prisma.smsMessage.groupBy({ by: ['buildingId'] })` at services/communication/communication-report.service.ts:175. The fixture's one SmsMessage has NO buildingId field at all (never written, not null), so the group key is absent and the MongoDB connector unwraps nothing. It reproduced on every one of this lane's passes. PostgreSQL has the column on every row, groups the message under NULL, and answers 200 with one row: `Unassigned / company-wide, total 1`. The four per-building requests filter that message out and answer 200 with an empty list on both sides. THIS IS A DEFECT IN THE OLD SYSTEM, not in the port: SMS-by-building has answered 500 in production for any range holding a message sent without a building, which is every company-wide notification. THE QUESTION FOR THE REVIEWER: is the PostgreSQL answer the one the report was meant to give - is `Unassigned / company-wide` with the message counted the intended reading of a message with no building? The handler's own label for a null group says yes; nobody has ever seen it rendered from the old system."
+      },
+      "GET /api/v1/admin/reports/communication/sms-by-building /data": {
+        "members": 1,
+        "reason": "OWNER-RULED: issue #32 ruling (a), 2 Dec 2026, registered in scripts/owner-ruled-differences.json - PostgreSQL keeps working where live MongoDB panics; this 500-vs-200 is the ruled difference. THE REVERSE OF EVERY OTHER DIFFERENCE IN THIS LANE: THE OLD SYSTEM ANSWERS 500 AND THE PORT ANSWERS 200. On the company-wide request (no buildingId) the MongoDB side's Prisma QUERY ENGINE PANICS - `PrismaClientRustPanicError ... thread 'tokio-runtime-worker' panicked at query-engine/connectors/mongodb-query-connector/src/root_queries/aggregate.rs:96:95: called Option::unwrap() on a None value` - inside `prisma.smsMessage.groupBy({ by: ['buildingId'] })` at services/communication/communication-report.service.ts:175. The fixture's one SmsMessage has NO buildingId field at all (never written, not null), so the group key is absent and the MongoDB connector unwraps nothing. It reproduced on every one of this lane's passes. PostgreSQL has the column on every row, groups the message under NULL, and answers 200 with one row: `Unassigned / company-wide, total 1`. The four per-building requests filter that message out and answer 200 with an empty list on both sides. THIS IS A DEFECT IN THE OLD SYSTEM, not in the port: SMS-by-building has answered 500 in production for any range holding a message sent without a building, which is every company-wide notification. THE QUESTION FOR THE REVIEWER: is the PostgreSQL answer the one the report was meant to give - is `Unassigned / company-wide` with the message counted the intended reading of a message with no building? The handler's own label for a null group says yes; nobody has ever seen it rendered from the old system."
+      },
+      "GET /api/v1/admin/reports/communication/sms-by-building /message": {
+        "members": 1,
+        "reason": "OWNER-RULED: issue #32 ruling (a), 2 Dec 2026, registered in scripts/owner-ruled-differences.json - PostgreSQL keeps working where live MongoDB panics; this 500-vs-200 is the ruled difference. THE REVERSE OF EVERY OTHER DIFFERENCE IN THIS LANE: THE OLD SYSTEM ANSWERS 500 AND THE PORT ANSWERS 200. On the company-wide request (no buildingId) the MongoDB side's Prisma QUERY ENGINE PANICS - `PrismaClientRustPanicError ... thread 'tokio-runtime-worker' panicked at query-engine/connectors/mongodb-query-connector/src/root_queries/aggregate.rs:96:95: called Option::unwrap() on a None value` - inside `prisma.smsMessage.groupBy({ by: ['buildingId'] })` at services/communication/communication-report.service.ts:175. The fixture's one SmsMessage has NO buildingId field at all (never written, not null), so the group key is absent and the MongoDB connector unwraps nothing. It reproduced on every one of this lane's passes. PostgreSQL has the column on every row, groups the message under NULL, and answers 200 with one row: `Unassigned / company-wide, total 1`. The four per-building requests filter that message out and answer 200 with an empty list on both sides. THIS IS A DEFECT IN THE OLD SYSTEM, not in the port: SMS-by-building has answered 500 in production for any range holding a message sent without a building, which is every company-wide notification. THE QUESTION FOR THE REVIEWER: is the PostgreSQL answer the one the report was meant to give - is `Unassigned / company-wide` with the message counted the intended reading of a message with no building? The handler's own label for a null group says yes; nobody has ever seen it rendered from the old system."
+      },
+      "GET /api/v1/admin/reports/communication/sms-by-building /meta": {
+        "members": 1,
+        "reason": "OWNER-RULED: issue #32 ruling (a), 2 Dec 2026, registered in scripts/owner-ruled-differences.json - PostgreSQL keeps working where live MongoDB panics; this 500-vs-200 is the ruled difference. THE REVERSE OF EVERY OTHER DIFFERENCE IN THIS LANE: THE OLD SYSTEM ANSWERS 500 AND THE PORT ANSWERS 200. On the company-wide request (no buildingId) the MongoDB side's Prisma QUERY ENGINE PANICS - `PrismaClientRustPanicError ... thread 'tokio-runtime-worker' panicked at query-engine/connectors/mongodb-query-connector/src/root_queries/aggregate.rs:96:95: called Option::unwrap() on a None value` - inside `prisma.smsMessage.groupBy({ by: ['buildingId'] })` at services/communication/communication-report.service.ts:175. The fixture's one SmsMessage has NO buildingId field at all (never written, not null), so the group key is absent and the MongoDB connector unwraps nothing. It reproduced on every one of this lane's passes. PostgreSQL has the column on every row, groups the message under NULL, and answers 200 with one row: `Unassigned / company-wide, total 1`. The four per-building requests filter that message out and answer 200 with an empty list on both sides. THIS IS A DEFECT IN THE OLD SYSTEM, not in the port: SMS-by-building has answered 500 in production for any range holding a message sent without a building, which is every company-wide notification. THE QUESTION FOR THE REVIEWER: is the PostgreSQL answer the one the report was meant to give - is `Unassigned / company-wide` with the message counted the intended reading of a message with no building? The handler's own label for a null group says yes; nobody has ever seen it rendered from the old system."
+      },
+      "GET /api/v1/admin/reports/communication/sms-by-building /success": {
+        "members": 1,
+        "reason": "OWNER-RULED: issue #32 ruling (a), 2 Dec 2026, registered in scripts/owner-ruled-differences.json - PostgreSQL keeps working where live MongoDB panics; this 500-vs-200 is the ruled difference. THE REVERSE OF EVERY OTHER DIFFERENCE IN THIS LANE: THE OLD SYSTEM ANSWERS 500 AND THE PORT ANSWERS 200. On the company-wide request (no buildingId) the MongoDB side's Prisma QUERY ENGINE PANICS - `PrismaClientRustPanicError ... thread 'tokio-runtime-worker' panicked at query-engine/connectors/mongodb-query-connector/src/root_queries/aggregate.rs:96:95: called Option::unwrap() on a None value` - inside `prisma.smsMessage.groupBy({ by: ['buildingId'] })` at services/communication/communication-report.service.ts:175. The fixture's one SmsMessage has NO buildingId field at all (never written, not null), so the group key is absent and the MongoDB connector unwraps nothing. It reproduced on every one of this lane's passes. PostgreSQL has the column on every row, groups the message under NULL, and answers 200 with one row: `Unassigned / company-wide, total 1`. The four per-building requests filter that message out and answer 200 with an empty list on both sides. THIS IS A DEFECT IN THE OLD SYSTEM, not in the port: SMS-by-building has answered 500 in production for any range holding a message sent without a building, which is every company-wide notification. THE QUESTION FOR THE REVIEWER: is the PostgreSQL answer the one the report was meant to give - is `Unassigned / company-wide` with the message counted the intended reading of a message with no building? The handler's own label for a null group says yes; nobody has ever seen it rendered from the old system."
+      }
+    }
+  },
+  "staleNormalisationRules": [],
+  "perRequest": [
+    {
+      "route": "/api/v1/admin/reports/dashboard-financials",
+      "name": "dashboard financials, no period",
+      "left": "/api/v1/admin/reports/dashboard-financials",
+      "right": "/api/v1/admin/reports/dashboard-financials",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/dashboard-financials",
+      "name": "dashboard financials, whole fixture",
+      "left": "/api/v1/admin/reports/dashboard-financials?from=2026-07-01&to=2026-11-30",
+      "right": "/api/v1/admin/reports/dashboard-financials?from=2026-07-01&to=2026-11-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/dashboard-financials",
+      "name": "dashboard financials, month 2026-10",
+      "left": "/api/v1/admin/reports/dashboard-financials?periodMode=month&month=2026-10",
+      "right": "/api/v1/admin/reports/dashboard-financials?periodMode=month&month=2026-10",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/dashboard-financials",
+      "name": "dashboard financials, year 2026",
+      "left": "/api/v1/admin/reports/dashboard-financials?periodMode=year&year=2026",
+      "right": "/api/v1/admin/reports/dashboard-financials?periodMode=year&year=2026",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/dashboard-financials",
+      "name": "dashboard financials, year 2026, building Afgooye Homes",
+      "left": "/api/v1/admin/reports/dashboard-financials?periodMode=year&year=2026&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/admin/reports/dashboard-financials?periodMode=year&year=2026&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/dashboard-financials",
+      "name": "dashboard financials, year 2026, building Bakara Plaza",
+      "left": "/api/v1/admin/reports/dashboard-financials?periodMode=year&year=2026&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/admin/reports/dashboard-financials?periodMode=year&year=2026&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/dashboard-financials",
+      "name": "dashboard financials, year 2026, building Hodan Towers",
+      "left": "/api/v1/admin/reports/dashboard-financials?periodMode=year&year=2026&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/reports/dashboard-financials?periodMode=year&year=2026&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/dashboard-financials",
+      "name": "dashboard financials, year 2026, building Waberi Heights",
+      "left": "/api/v1/admin/reports/dashboard-financials?periodMode=year&year=2026&buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/admin/reports/dashboard-financials?periodMode=year&year=2026&buildingId=c0sr0zdwihfk8kfe9u4a5f9al",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/rent-collection",
+      "name": "rent collection, year 2026",
+      "left": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026",
+      "right": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/rent-collection",
+      "name": "rent collection, month 2026-10",
+      "left": "/api/v1/admin/reports/rent-collection?periodMode=month&month=2026-10",
+      "right": "/api/v1/admin/reports/rent-collection?periodMode=month&month=2026-10",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/rent-collection",
+      "name": "rent collection, custom September",
+      "left": "/api/v1/admin/reports/rent-collection?periodMode=custom&from=2026-09-01&to=2026-09-30",
+      "right": "/api/v1/admin/reports/rent-collection?periodMode=custom&from=2026-09-01&to=2026-09-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/rent-collection",
+      "name": "rent collection, year 2026, status PENDING",
+      "left": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026&status=PENDING",
+      "right": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026&status=PENDING",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/rent-collection",
+      "name": "rent collection, year 2026, status PARTIALLY_PAID",
+      "left": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026&status=PARTIALLY_PAID",
+      "right": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026&status=PARTIALLY_PAID",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/rent-collection",
+      "name": "rent collection, year 2026, status PAID",
+      "left": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026&status=PAID",
+      "right": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026&status=PAID",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/rent-collection",
+      "name": "rent collection, year 2026, status OVERDUE",
+      "left": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026&status=OVERDUE",
+      "right": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026&status=OVERDUE",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/rent-collection",
+      "name": "rent collection, year 2026, status UNPAID",
+      "left": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026&status=UNPAID",
+      "right": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026&status=UNPAID",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/rent-collection",
+      "name": "rent collection, year 2026, status PAID_OR_PARTIAL",
+      "left": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026&status=PAID_OR_PARTIAL",
+      "right": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026&status=PAID_OR_PARTIAL",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/rent-collection",
+      "name": "rent collection, year 2026, building Afgooye Homes",
+      "left": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/rent-collection",
+      "name": "rent collection, year 2026, building Bakara Plaza",
+      "left": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/rent-collection",
+      "name": "rent collection, year 2026, building Hodan Towers",
+      "left": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/rent-collection",
+      "name": "rent collection, year 2026, building Waberi Heights",
+      "left": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026&buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/admin/reports/rent-collection?periodMode=year&year=2026&buildingId=c0sr0zdwihfk8kfe9u4a5f9al",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/maintenance-summary",
+      "name": "maintenance-summary, whole fixture",
+      "left": "/api/v1/admin/reports/maintenance-summary?from=2026-07-01&to=2026-11-30",
+      "right": "/api/v1/admin/reports/maintenance-summary?from=2026-07-01&to=2026-11-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/maintenance-summary",
+      "name": "maintenance-summary, September only",
+      "left": "/api/v1/admin/reports/maintenance-summary?from=2026-09-01&to=2026-09-30",
+      "right": "/api/v1/admin/reports/maintenance-summary?from=2026-09-01&to=2026-09-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/maintenance-summary",
+      "name": "maintenance-summary, whole fixture, building Afgooye Homes",
+      "left": "/api/v1/admin/reports/maintenance-summary?from=2026-07-01&to=2026-11-30&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/admin/reports/maintenance-summary?from=2026-07-01&to=2026-11-30&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/maintenance-summary",
+      "name": "maintenance-summary, whole fixture, building Bakara Plaza",
+      "left": "/api/v1/admin/reports/maintenance-summary?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/admin/reports/maintenance-summary?from=2026-07-01&to=2026-11-30&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/maintenance-summary",
+      "name": "maintenance-summary, whole fixture, building Hodan Towers",
+      "left": "/api/v1/admin/reports/maintenance-summary?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/reports/maintenance-summary?from=2026-07-01&to=2026-11-30&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/maintenance-summary",
+      "name": "maintenance-summary, whole fixture, building Waberi Heights",
+      "left": "/api/v1/admin/reports/maintenance-summary?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/admin/reports/maintenance-summary?from=2026-07-01&to=2026-11-30&buildingId=c0sr0zdwihfk8kfe9u4a5f9al",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/maintenance-costs",
+      "name": "maintenance-costs, whole fixture",
+      "left": "/api/v1/admin/reports/maintenance-costs?from=2026-07-01&to=2026-11-30",
+      "right": "/api/v1/admin/reports/maintenance-costs?from=2026-07-01&to=2026-11-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/maintenance-costs",
+      "name": "maintenance-costs, September only",
+      "left": "/api/v1/admin/reports/maintenance-costs?from=2026-09-01&to=2026-09-30",
+      "right": "/api/v1/admin/reports/maintenance-costs?from=2026-09-01&to=2026-09-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/maintenance-costs",
+      "name": "maintenance-costs, whole fixture, building Afgooye Homes",
+      "left": "/api/v1/admin/reports/maintenance-costs?from=2026-07-01&to=2026-11-30&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/admin/reports/maintenance-costs?from=2026-07-01&to=2026-11-30&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/maintenance-costs",
+      "name": "maintenance-costs, whole fixture, building Bakara Plaza",
+      "left": "/api/v1/admin/reports/maintenance-costs?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/admin/reports/maintenance-costs?from=2026-07-01&to=2026-11-30&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/maintenance-costs",
+      "name": "maintenance-costs, whole fixture, building Hodan Towers",
+      "left": "/api/v1/admin/reports/maintenance-costs?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/reports/maintenance-costs?from=2026-07-01&to=2026-11-30&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/maintenance-costs",
+      "name": "maintenance-costs, whole fixture, building Waberi Heights",
+      "left": "/api/v1/admin/reports/maintenance-costs?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/admin/reports/maintenance-costs?from=2026-07-01&to=2026-11-30&buildingId=c0sr0zdwihfk8kfe9u4a5f9al",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/expenses",
+      "name": "expenses, whole fixture",
+      "left": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30",
+      "right": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/expenses",
+      "name": "expenses, September only",
+      "left": "/api/v1/admin/reports/expenses?from=2026-09-01&to=2026-09-30",
+      "right": "/api/v1/admin/reports/expenses?from=2026-09-01&to=2026-09-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/expenses",
+      "name": "expenses, whole fixture, building Afgooye Homes",
+      "left": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/expenses",
+      "name": "expenses, whole fixture, building Bakara Plaza",
+      "left": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/expenses",
+      "name": "expenses, whole fixture, building Hodan Towers",
+      "left": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/expenses",
+      "name": "expenses, whole fixture, building Waberi Heights",
+      "left": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&buildingId=c0sr0zdwihfk8kfe9u4a5f9al",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/expense-analysis",
+      "name": "expense-analysis, whole fixture",
+      "left": "/api/v1/admin/reports/expense-analysis?from=2026-07-01&to=2026-11-30",
+      "right": "/api/v1/admin/reports/expense-analysis?from=2026-07-01&to=2026-11-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/expense-analysis",
+      "name": "expense-analysis, September only",
+      "left": "/api/v1/admin/reports/expense-analysis?from=2026-09-01&to=2026-09-30",
+      "right": "/api/v1/admin/reports/expense-analysis?from=2026-09-01&to=2026-09-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/expense-analysis",
+      "name": "expense-analysis, whole fixture, building Afgooye Homes",
+      "left": "/api/v1/admin/reports/expense-analysis?from=2026-07-01&to=2026-11-30&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/admin/reports/expense-analysis?from=2026-07-01&to=2026-11-30&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/expense-analysis",
+      "name": "expense-analysis, whole fixture, building Bakara Plaza",
+      "left": "/api/v1/admin/reports/expense-analysis?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/admin/reports/expense-analysis?from=2026-07-01&to=2026-11-30&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/expense-analysis",
+      "name": "expense-analysis, whole fixture, building Hodan Towers",
+      "left": "/api/v1/admin/reports/expense-analysis?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/reports/expense-analysis?from=2026-07-01&to=2026-11-30&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/expense-analysis",
+      "name": "expense-analysis, whole fixture, building Waberi Heights",
+      "left": "/api/v1/admin/reports/expense-analysis?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/admin/reports/expense-analysis?from=2026-07-01&to=2026-11-30&buildingId=c0sr0zdwihfk8kfe9u4a5f9al",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/monthly-income",
+      "name": "monthly-income, whole fixture",
+      "left": "/api/v1/admin/reports/monthly-income?from=2026-07-01&to=2026-11-30",
+      "right": "/api/v1/admin/reports/monthly-income?from=2026-07-01&to=2026-11-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/monthly-income",
+      "name": "monthly-income, September only",
+      "left": "/api/v1/admin/reports/monthly-income?from=2026-09-01&to=2026-09-30",
+      "right": "/api/v1/admin/reports/monthly-income?from=2026-09-01&to=2026-09-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/monthly-income",
+      "name": "monthly-income, whole fixture, building Afgooye Homes",
+      "left": "/api/v1/admin/reports/monthly-income?from=2026-07-01&to=2026-11-30&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/admin/reports/monthly-income?from=2026-07-01&to=2026-11-30&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/monthly-income",
+      "name": "monthly-income, whole fixture, building Bakara Plaza",
+      "left": "/api/v1/admin/reports/monthly-income?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/admin/reports/monthly-income?from=2026-07-01&to=2026-11-30&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/monthly-income",
+      "name": "monthly-income, whole fixture, building Hodan Towers",
+      "left": "/api/v1/admin/reports/monthly-income?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/reports/monthly-income?from=2026-07-01&to=2026-11-30&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/monthly-income",
+      "name": "monthly-income, whole fixture, building Waberi Heights",
+      "left": "/api/v1/admin/reports/monthly-income?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/admin/reports/monthly-income?from=2026-07-01&to=2026-11-30&buildingId=c0sr0zdwihfk8kfe9u4a5f9al",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/occupancy",
+      "name": "occupancy, whole fixture",
+      "left": "/api/v1/admin/reports/occupancy?from=2026-07-01&to=2026-11-30",
+      "right": "/api/v1/admin/reports/occupancy?from=2026-07-01&to=2026-11-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 5
+    },
+    {
+      "route": "/api/v1/admin/reports/occupancy",
+      "name": "occupancy, September only",
+      "left": "/api/v1/admin/reports/occupancy?from=2026-09-01&to=2026-09-30",
+      "right": "/api/v1/admin/reports/occupancy?from=2026-09-01&to=2026-09-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 5
+    },
+    {
+      "route": "/api/v1/admin/reports/occupancy",
+      "name": "occupancy, whole fixture, building Afgooye Homes",
+      "left": "/api/v1/admin/reports/occupancy?from=2026-07-01&to=2026-11-30&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/admin/reports/occupancy?from=2026-07-01&to=2026-11-30&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/occupancy",
+      "name": "occupancy, whole fixture, building Bakara Plaza",
+      "left": "/api/v1/admin/reports/occupancy?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/admin/reports/occupancy?from=2026-07-01&to=2026-11-30&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/occupancy",
+      "name": "occupancy, whole fixture, building Hodan Towers",
+      "left": "/api/v1/admin/reports/occupancy?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/reports/occupancy?from=2026-07-01&to=2026-11-30&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/occupancy",
+      "name": "occupancy, whole fixture, building Waberi Heights",
+      "left": "/api/v1/admin/reports/occupancy?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/admin/reports/occupancy?from=2026-07-01&to=2026-11-30&buildingId=c0sr0zdwihfk8kfe9u4a5f9al",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/lease-analytics",
+      "name": "lease-analytics, whole fixture",
+      "left": "/api/v1/admin/reports/lease-analytics?from=2026-07-01&to=2026-11-30",
+      "right": "/api/v1/admin/reports/lease-analytics?from=2026-07-01&to=2026-11-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/lease-analytics",
+      "name": "lease-analytics, September only",
+      "left": "/api/v1/admin/reports/lease-analytics?from=2026-09-01&to=2026-09-30",
+      "right": "/api/v1/admin/reports/lease-analytics?from=2026-09-01&to=2026-09-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/lease-analytics",
+      "name": "lease-analytics, whole fixture, building Afgooye Homes",
+      "left": "/api/v1/admin/reports/lease-analytics?from=2026-07-01&to=2026-11-30&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/admin/reports/lease-analytics?from=2026-07-01&to=2026-11-30&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/lease-analytics",
+      "name": "lease-analytics, whole fixture, building Bakara Plaza",
+      "left": "/api/v1/admin/reports/lease-analytics?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/admin/reports/lease-analytics?from=2026-07-01&to=2026-11-30&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/lease-analytics",
+      "name": "lease-analytics, whole fixture, building Hodan Towers",
+      "left": "/api/v1/admin/reports/lease-analytics?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/reports/lease-analytics?from=2026-07-01&to=2026-11-30&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/lease-analytics",
+      "name": "lease-analytics, whole fixture, building Waberi Heights",
+      "left": "/api/v1/admin/reports/lease-analytics?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/admin/reports/lease-analytics?from=2026-07-01&to=2026-11-30&buildingId=c0sr0zdwihfk8kfe9u4a5f9al",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/building-performance",
+      "name": "building-performance, whole fixture",
+      "left": "/api/v1/admin/reports/building-performance?from=2026-07-01&to=2026-11-30",
+      "right": "/api/v1/admin/reports/building-performance?from=2026-07-01&to=2026-11-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/building-performance",
+      "name": "building-performance, September only",
+      "left": "/api/v1/admin/reports/building-performance?from=2026-09-01&to=2026-09-30",
+      "right": "/api/v1/admin/reports/building-performance?from=2026-09-01&to=2026-09-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/building-performance",
+      "name": "building-performance, whole fixture, building Afgooye Homes",
+      "left": "/api/v1/admin/reports/building-performance?from=2026-07-01&to=2026-11-30&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/admin/reports/building-performance?from=2026-07-01&to=2026-11-30&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/building-performance",
+      "name": "building-performance, whole fixture, building Bakara Plaza",
+      "left": "/api/v1/admin/reports/building-performance?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/admin/reports/building-performance?from=2026-07-01&to=2026-11-30&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/building-performance",
+      "name": "building-performance, whole fixture, building Hodan Towers",
+      "left": "/api/v1/admin/reports/building-performance?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/reports/building-performance?from=2026-07-01&to=2026-11-30&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/building-performance",
+      "name": "building-performance, whole fixture, building Waberi Heights",
+      "left": "/api/v1/admin/reports/building-performance?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/admin/reports/building-performance?from=2026-07-01&to=2026-11-30&buildingId=c0sr0zdwihfk8kfe9u4a5f9al",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/monthly-income",
+      "name": "monthly-income, whole fixture, quarterly",
+      "left": "/api/v1/admin/reports/monthly-income?from=2026-07-01&to=2026-11-30&granularity=quarterly",
+      "right": "/api/v1/admin/reports/monthly-income?from=2026-07-01&to=2026-11-30&granularity=quarterly",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/expense-analysis",
+      "name": "expense-analysis, whole fixture, quarterly",
+      "left": "/api/v1/admin/reports/expense-analysis?from=2026-07-01&to=2026-11-30&granularity=quarterly",
+      "right": "/api/v1/admin/reports/expense-analysis?from=2026-07-01&to=2026-11-30&granularity=quarterly",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/occupancy",
+      "name": "occupancy, whole fixture, quarterly",
+      "left": "/api/v1/admin/reports/occupancy?from=2026-07-01&to=2026-11-30&granularity=quarterly",
+      "right": "/api/v1/admin/reports/occupancy?from=2026-07-01&to=2026-11-30&granularity=quarterly",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 5
+    },
+    {
+      "route": "/api/v1/admin/reports/monthly-income",
+      "name": "monthly-income, whole fixture, yearly",
+      "left": "/api/v1/admin/reports/monthly-income?from=2026-07-01&to=2026-11-30&granularity=yearly",
+      "right": "/api/v1/admin/reports/monthly-income?from=2026-07-01&to=2026-11-30&granularity=yearly",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/expense-analysis",
+      "name": "expense-analysis, whole fixture, yearly",
+      "left": "/api/v1/admin/reports/expense-analysis?from=2026-07-01&to=2026-11-30&granularity=yearly",
+      "right": "/api/v1/admin/reports/expense-analysis?from=2026-07-01&to=2026-11-30&granularity=yearly",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/occupancy",
+      "name": "occupancy, whole fixture, yearly",
+      "left": "/api/v1/admin/reports/occupancy?from=2026-07-01&to=2026-11-30&granularity=yearly",
+      "right": "/api/v1/admin/reports/occupancy?from=2026-07-01&to=2026-11-30&granularity=yearly",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 5
+    },
+    {
+      "route": "/api/v1/admin/reports/expenses",
+      "name": "expenses, whole fixture, category Cleaning",
+      "left": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&categoryId=6afd5936cb73743928a01e26",
+      "right": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&categoryId=cjsifn97a03gzx81h8g5u90sp",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/expenses",
+      "name": "expenses, whole fixture, category Generator Fuel",
+      "left": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&categoryId=6afd5936cb73743928a01e28",
+      "right": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&categoryId=c4419v6pwu92xgw9lz0crwj4a",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/expenses",
+      "name": "expenses, whole fixture, category Office",
+      "left": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&categoryId=6afd5936cb73743928a01e0b",
+      "right": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&categoryId=czdu4tuh657mnmsgyqg4wu20u",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/expenses",
+      "name": "expenses, whole fixture, category Other Expenses",
+      "left": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&categoryId=6afd5936cb73743928a01e0c",
+      "right": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&categoryId=c34v2hd7d0yycudb4u8ge8up7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/expenses",
+      "name": "expenses, whole fixture, category Repairs & Maintenance",
+      "left": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&categoryId=6afd5936cb73743928a01e0a",
+      "right": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&categoryId=cgeo13xtz21d1pmrd68h0wwsd",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/expenses",
+      "name": "expenses, whole fixture, category Security",
+      "left": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&categoryId=6afd5936cb73743928a01e24",
+      "right": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&categoryId=c0b6rqlvug0eatarioggpfpen",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/overdue",
+      "name": "overdue as of 2026-11-30",
+      "left": "/api/v1/admin/reports/overdue?to=2026-11-30",
+      "right": "/api/v1/admin/reports/overdue?to=2026-11-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/overdue",
+      "name": "overdue as of 2026-09-30",
+      "left": "/api/v1/admin/reports/overdue?to=2026-09-30",
+      "right": "/api/v1/admin/reports/overdue?to=2026-09-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/overdue",
+      "name": "overdue as of 2026-11-30, building Afgooye Homes",
+      "left": "/api/v1/admin/reports/overdue?to=2026-11-30&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/admin/reports/overdue?to=2026-11-30&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/overdue",
+      "name": "overdue as of 2026-11-30, building Bakara Plaza",
+      "left": "/api/v1/admin/reports/overdue?to=2026-11-30&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/admin/reports/overdue?to=2026-11-30&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/overdue",
+      "name": "overdue as of 2026-11-30, building Hodan Towers",
+      "left": "/api/v1/admin/reports/overdue?to=2026-11-30&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/reports/overdue?to=2026-11-30&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/overdue",
+      "name": "overdue as of 2026-11-30, building Waberi Heights",
+      "left": "/api/v1/admin/reports/overdue?to=2026-11-30&buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/admin/reports/overdue?to=2026-11-30&buildingId=c0sr0zdwihfk8kfe9u4a5f9al",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/outstanding",
+      "name": "outstanding by lease and building",
+      "left": "/api/v1/admin/reports/outstanding",
+      "right": "/api/v1/admin/reports/outstanding",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/outstanding",
+      "name": "outstanding, building Afgooye Homes",
+      "left": "/api/v1/admin/reports/outstanding?buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/admin/reports/outstanding?buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/outstanding",
+      "name": "outstanding, building Bakara Plaza",
+      "left": "/api/v1/admin/reports/outstanding?buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/admin/reports/outstanding?buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/outstanding",
+      "name": "outstanding, building Hodan Towers",
+      "left": "/api/v1/admin/reports/outstanding?buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/reports/outstanding?buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/outstanding",
+      "name": "outstanding, building Waberi Heights",
+      "left": "/api/v1/admin/reports/outstanding?buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/admin/reports/outstanding?buildingId=c0sr0zdwihfk8kfe9u4a5f9al",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/occupancy-vacancy",
+      "name": "occupancy and vacancy",
+      "left": "/api/v1/admin/reports/occupancy-vacancy",
+      "right": "/api/v1/admin/reports/occupancy-vacancy",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/occupancy-vacancy",
+      "name": "occupancy and vacancy, building Afgooye Homes",
+      "left": "/api/v1/admin/reports/occupancy-vacancy?buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/admin/reports/occupancy-vacancy?buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/occupancy-vacancy",
+      "name": "occupancy and vacancy, building Bakara Plaza",
+      "left": "/api/v1/admin/reports/occupancy-vacancy?buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/admin/reports/occupancy-vacancy?buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/occupancy-vacancy",
+      "name": "occupancy and vacancy, building Hodan Towers",
+      "left": "/api/v1/admin/reports/occupancy-vacancy?buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/reports/occupancy-vacancy?buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/occupancy-vacancy",
+      "name": "occupancy and vacancy, building Waberi Heights",
+      "left": "/api/v1/admin/reports/occupancy-vacancy?buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/admin/reports/occupancy-vacancy?buildingId=c0sr0zdwihfk8kfe9u4a5f9al",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593acb73743928a01f59",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593acb73743928a01f59",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=crd5qx4h0931vmbxtkpcbk4km",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593acb73743928a01f59",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593acb73743928a01f59",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=crd5qx4h0931vmbxtkpcbk4km",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593acb73743928a01f6a",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593acb73743928a01f6a",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cwun5dn716dghklayosaekqqi",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593acb73743928a01f6a",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593acb73743928a01f6a",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=cwun5dn716dghklayosaekqqi",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593acb73743928a01f7b",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593acb73743928a01f7b",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cmu50brtta9r8020s6tjvq4e4",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593acb73743928a01f7b",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593acb73743928a01f7b",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=cmu50brtta9r8020s6tjvq4e4",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593acb73743928a01f8b",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593acb73743928a01f8b",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=curqg8izw3iifda7iic81kw3e",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593acb73743928a01f8b",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593acb73743928a01f8b",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=curqg8izw3iifda7iic81kw3e",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593acb73743928a01f9b",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593acb73743928a01f9b",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cjqgbfd3z5p4om7k5uamhu3t9",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593acb73743928a01f9b",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593acb73743928a01f9b",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=cjqgbfd3z5p4om7k5uamhu3t9",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593acb73743928a01fab",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593acb73743928a01fab",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cryvp40qqcwx14rh87v3gqh15",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593acb73743928a01fab",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593acb73743928a01fab",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=cryvp40qqcwx14rh87v3gqh15",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593acb73743928a01fbb",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593acb73743928a01fbb",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=chd9mzrfezxg51206ka4qqhtt",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593acb73743928a01fbb",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593acb73743928a01fbb",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=chd9mzrfezxg51206ka4qqhtt",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593acb73743928a01fcb",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593acb73743928a01fcb",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cqlgulyhv8gcsseujikv5bwyw",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593acb73743928a01fcb",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593acb73743928a01fcb",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=cqlgulyhv8gcsseujikv5bwyw",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593bcb73743928a01fdb",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a01fdb",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cn9cbtkzzqow5wpxwe0k5jo6v",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593bcb73743928a01fdb",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a01fdb",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=cn9cbtkzzqow5wpxwe0k5jo6v",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593bcb73743928a01feb",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a01feb",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cm0q6exkkcb1ovp52q54g9hn3",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593bcb73743928a01feb",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a01feb",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=cm0q6exkkcb1ovp52q54g9hn3",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593bcb73743928a01ffb",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a01ffb",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cs6sz1xwzm3vabaohabwskw8x",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593bcb73743928a01ffb",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a01ffb",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=cs6sz1xwzm3vabaohabwskw8x",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593bcb73743928a0200b",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a0200b",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=ctpabgnarkb7d6e4mc5ygiyhw",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593bcb73743928a0200b",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a0200b",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=ctpabgnarkb7d6e4mc5ygiyhw",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593bcb73743928a0201b",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a0201b",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=c220jy4j1ve63qntuu5cxb7hx",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593bcb73743928a0201b",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a0201b",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=c220jy4j1ve63qntuu5cxb7hx",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593bcb73743928a0202b",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a0202b",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=c93rz4897rdsweidatremwrnm",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593bcb73743928a0202b",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a0202b",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=c93rz4897rdsweidatremwrnm",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593bcb73743928a0203b",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a0203b",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=counr7l4m52xaoanrcuh4e4j0",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593bcb73743928a0203b",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a0203b",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=counr7l4m52xaoanrcuh4e4j0",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593bcb73743928a0204b",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a0204b",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cs1awvdyxc5bhj5ky7sf90zf6",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593bcb73743928a0204b",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a0204b",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=cs1awvdyxc5bhj5ky7sf90zf6",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593bcb73743928a0205b",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a0205b",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cwjqtlzefok7hfyu3mnzewrmr",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593bcb73743928a0205b",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a0205b",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=cwjqtlzefok7hfyu3mnzewrmr",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593bcb73743928a0206b",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a0206b",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=ctoqm4uu52xmhrx5kep7g8aow",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593bcb73743928a0206b",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593bcb73743928a0206b",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=ctoqm4uu52xmhrx5kep7g8aow",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593ccb73743928a0207b",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a0207b",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=c7fxa2zbp367xlsmj33un29m4",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593ccb73743928a0207b",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a0207b",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=c7fxa2zbp367xlsmj33un29m4",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593ccb73743928a0208b",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a0208b",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=ce8jf0pfl857du0tgmy0cxsje",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593ccb73743928a0208b",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a0208b",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=ce8jf0pfl857du0tgmy0cxsje",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593ccb73743928a0209b",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a0209b",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cl24icj0hvmc1b52i51iep0mf",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593ccb73743928a0209b",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a0209b",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=cl24icj0hvmc1b52i51iep0mf",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593ccb73743928a020ab",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a020ab",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cztytr39zf4qmdaw3uwfemzz4",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593ccb73743928a020ab",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a020ab",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=cztytr39zf4qmdaw3uwfemzz4",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593ccb73743928a020bb",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a020bb",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=c085gdqgykwqwxbyjx2khlw06",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593ccb73743928a020bb",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a020bb",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=c085gdqgykwqwxbyjx2khlw06",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593ccb73743928a020cb",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a020cb",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cbsh1w71yj6xchhqzrcf4055j",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593ccb73743928a020cb",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a020cb",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=cbsh1w71yj6xchhqzrcf4055j",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593ccb73743928a020db",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a020db",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cjyoz7jfb3tvqe6bzmitufcw4",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593ccb73743928a020db",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a020db",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=cjyoz7jfb3tvqe6bzmitufcw4",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593ccb73743928a020eb",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a020eb",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=co6e036au9h5wgkb5jy93ny5c",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593ccb73743928a020eb",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a020eb",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=co6e036au9h5wgkb5jy93ny5c",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593ccb73743928a020fb",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a020fb",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=csodoys7s2zx0a9db2e2ot9fu",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593ccb73743928a020fb",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a020fb",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=csodoys7s2zx0a9db2e2ot9fu",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593ccb73743928a0210b",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a0210b",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cwmjp9llkwzuov3h08x73pf63",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593ccb73743928a0210b",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd593ccb73743928a0210b",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=cwmjp9llkwzuov3h08x73pf63",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd594bcb73743928a02375",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd594bcb73743928a02375",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cswvxinnaof00ixy0kau913ot",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd594bcb73743928a02375",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd594bcb73743928a02375",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=cswvxinnaof00ixy0kau913ot",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd594bcb73743928a02385",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd594bcb73743928a02385",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=c800df4nq5d71t22yn9r6bezx",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd594bcb73743928a02385",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd594bcb73743928a02385",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=c800df4nq5d71t22yn9r6bezx",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd594ccb73743928a02395",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd594ccb73743928a02395",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cgymwp9o3m5mb84ofusamjt6i",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd594ccb73743928a02395",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd594ccb73743928a02395",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=cgymwp9o3m5mb84ofusamjt6i",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd594ccb73743928a023a5",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd594ccb73743928a023a5",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=cnswzc9lcqg3li71gxvirve0t",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd594ccb73743928a023a5",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=6afd594ccb73743928a023a5",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=cnswzc9lcqg3li71gxvirve0t",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of tenant 6afd593acb73743928a01f59, September only",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-09-01&to=2026-09-30&tenantId=6afd593acb73743928a01f59",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-09-01&to=2026-09-30&tenantId=crd5qx4h0931vmbxtkpcbk4km",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593acb73743928a01f59, building Afgooye Homes",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593acb73743928a01f59&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=crd5qx4h0931vmbxtkpcbk4km&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593acb73743928a01f59, building Bakara Plaza",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593acb73743928a01f59&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=crd5qx4h0931vmbxtkpcbk4km&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593acb73743928a01f59, building Hodan Towers",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593acb73743928a01f59&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=crd5qx4h0931vmbxtkpcbk4km&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history of tenant 6afd593acb73743928a01f59, building Waberi Heights",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=6afd593acb73743928a01f59&buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30&tenantId=crd5qx4h0931vmbxtkpcbk4km&buildingId=c0sr0zdwihfk8kfe9u4a5f9al",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-history",
+      "name": "tenant history with no tenantId",
+      "left": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30",
+      "right": "/api/v1/admin/reports/tenant-history?from=2026-07-01&to=2026-11-30",
+      "status": [
+        400,
+        400
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement with no tenantId",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30",
+      "status": [
+        400,
+        400
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/tenant-statement",
+      "name": "tenant statement of a tenant that does not exist",
+      "left": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=000000000000000000000000",
+      "right": "/api/v1/admin/reports/tenant-statement?from=2026-07-01&to=2026-11-30&tenantId=000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/account-statement",
+      "name": "account statement of Cash box, whole fixture",
+      "left": "/api/v1/admin/reports/account-statement?from=2026-07-01&to=2026-11-30&accountId=6afd5936cb73743928a01e13",
+      "right": "/api/v1/admin/reports/account-statement?from=2026-07-01&to=2026-11-30&accountId=cnv07blmsb5o1sz9tg0uh6wg6",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/account-statement",
+      "name": "account statement of Cash box, September only",
+      "left": "/api/v1/admin/reports/account-statement?from=2026-09-01&to=2026-09-30&accountId=6afd5936cb73743928a01e13",
+      "right": "/api/v1/admin/reports/account-statement?from=2026-09-01&to=2026-09-30&accountId=cnv07blmsb5o1sz9tg0uh6wg6",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/account-statement",
+      "name": "account statement of EVC Plus, whole fixture",
+      "left": "/api/v1/admin/reports/account-statement?from=2026-07-01&to=2026-11-30&accountId=6afd5936cb73743928a01e16",
+      "right": "/api/v1/admin/reports/account-statement?from=2026-07-01&to=2026-11-30&accountId=cfqe1i55rucjf5tcu5m6l5cbz",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/account-statement",
+      "name": "account statement of EVC Plus, September only",
+      "left": "/api/v1/admin/reports/account-statement?from=2026-09-01&to=2026-09-30&accountId=6afd5936cb73743928a01e16",
+      "right": "/api/v1/admin/reports/account-statement?from=2026-09-01&to=2026-09-30&accountId=cfqe1i55rucjf5tcu5m6l5cbz",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/account-statement",
+      "name": "account statement of Premier Bank, whole fixture",
+      "left": "/api/v1/admin/reports/account-statement?from=2026-07-01&to=2026-11-30&accountId=6afd5936cb73743928a01e10",
+      "right": "/api/v1/admin/reports/account-statement?from=2026-07-01&to=2026-11-30&accountId=cvb8fdd8i7b0qz2sni4xuond1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/account-statement",
+      "name": "account statement of Premier Bank, September only",
+      "left": "/api/v1/admin/reports/account-statement?from=2026-09-01&to=2026-09-30&accountId=6afd5936cb73743928a01e10",
+      "right": "/api/v1/admin/reports/account-statement?from=2026-09-01&to=2026-09-30&accountId=cvb8fdd8i7b0qz2sni4xuond1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/account-statement",
+      "name": "account statement of Salaam Bank, whole fixture",
+      "left": "/api/v1/admin/reports/account-statement?from=2026-07-01&to=2026-11-30&accountId=6afd5936cb73743928a01e0d",
+      "right": "/api/v1/admin/reports/account-statement?from=2026-07-01&to=2026-11-30&accountId=cddvbl36uidyv6dafln3cixs7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/account-statement",
+      "name": "account statement of Salaam Bank, September only",
+      "left": "/api/v1/admin/reports/account-statement?from=2026-09-01&to=2026-09-30&accountId=6afd5936cb73743928a01e0d",
+      "right": "/api/v1/admin/reports/account-statement?from=2026-09-01&to=2026-09-30&accountId=cddvbl36uidyv6dafln3cixs7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/account-statement",
+      "name": "account statement with no accountId",
+      "left": "/api/v1/admin/reports/account-statement?from=2026-07-01&to=2026-11-30",
+      "right": "/api/v1/admin/reports/account-statement?from=2026-07-01&to=2026-11-30",
+      "status": [
+        400,
+        400
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/stock-valuation",
+      "name": "stock valuation as of 2026-11-30, SUPPLY",
+      "left": "/api/v1/admin/reports/stock-valuation?asOf=2026-11-30&kind=SUPPLY",
+      "right": "/api/v1/admin/reports/stock-valuation?asOf=2026-11-30&kind=SUPPLY",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/stock-valuation",
+      "name": "stock valuation as of 2026-11-30, SHOP_PRODUCT",
+      "left": "/api/v1/admin/reports/stock-valuation?asOf=2026-11-30&kind=SHOP_PRODUCT",
+      "right": "/api/v1/admin/reports/stock-valuation?asOf=2026-11-30&kind=SHOP_PRODUCT",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/stock-valuation",
+      "name": "stock valuation as of 2026-11-30, ALL",
+      "left": "/api/v1/admin/reports/stock-valuation?asOf=2026-11-30&kind=ALL",
+      "right": "/api/v1/admin/reports/stock-valuation?asOf=2026-11-30&kind=ALL",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/stock-valuation",
+      "name": "stock valuation as of 2026-08-31, ALL",
+      "left": "/api/v1/admin/reports/stock-valuation?asOf=2026-08-31&kind=ALL",
+      "right": "/api/v1/admin/reports/stock-valuation?asOf=2026-08-31&kind=ALL",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/utility-profit",
+      "name": "utility profit, 2026-06 to 2026-11",
+      "left": "/api/v1/admin/reports/utility-profit?fromMonth=2026-06&toMonth=2026-11",
+      "right": "/api/v1/admin/reports/utility-profit?fromMonth=2026-06&toMonth=2026-11",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/utility-profit",
+      "name": "utility profit, 2026-06 to 2026-11, ELECTRICITY",
+      "left": "/api/v1/admin/reports/utility-profit?fromMonth=2026-06&toMonth=2026-11&utilityType=ELECTRICITY",
+      "right": "/api/v1/admin/reports/utility-profit?fromMonth=2026-06&toMonth=2026-11&utilityType=ELECTRICITY",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/utility-profit",
+      "name": "utility profit, 2026-06 to 2026-11, WATER",
+      "left": "/api/v1/admin/reports/utility-profit?fromMonth=2026-06&toMonth=2026-11&utilityType=WATER",
+      "right": "/api/v1/admin/reports/utility-profit?fromMonth=2026-06&toMonth=2026-11&utilityType=WATER",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/utility-profit",
+      "name": "utility profit, 2026-06 to 2026-11, WASTE",
+      "left": "/api/v1/admin/reports/utility-profit?fromMonth=2026-06&toMonth=2026-11&utilityType=WASTE",
+      "right": "/api/v1/admin/reports/utility-profit?fromMonth=2026-06&toMonth=2026-11&utilityType=WASTE",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/utility-profit",
+      "name": "utility profit, 2026-06 to 2026-11, building Afgooye Homes",
+      "left": "/api/v1/admin/reports/utility-profit?fromMonth=2026-06&toMonth=2026-11&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/admin/reports/utility-profit?fromMonth=2026-06&toMonth=2026-11&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/utility-profit",
+      "name": "utility profit, 2026-06 to 2026-11, building Bakara Plaza",
+      "left": "/api/v1/admin/reports/utility-profit?fromMonth=2026-06&toMonth=2026-11&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/admin/reports/utility-profit?fromMonth=2026-06&toMonth=2026-11&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/utility-profit",
+      "name": "utility profit, 2026-06 to 2026-11, building Hodan Towers",
+      "left": "/api/v1/admin/reports/utility-profit?fromMonth=2026-06&toMonth=2026-11&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/reports/utility-profit?fromMonth=2026-06&toMonth=2026-11&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/utility-profit",
+      "name": "utility profit, 2026-06 to 2026-11, building Waberi Heights",
+      "left": "/api/v1/admin/reports/utility-profit?fromMonth=2026-06&toMonth=2026-11&buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/admin/reports/utility-profit?fromMonth=2026-06&toMonth=2026-11&buildingId=c0sr0zdwihfk8kfe9u4a5f9al",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/utility-profit",
+      "name": "utility profit, start after end",
+      "left": "/api/v1/admin/reports/utility-profit?fromMonth=2026-11&toMonth=2026-06",
+      "right": "/api/v1/admin/reports/utility-profit?fromMonth=2026-11&toMonth=2026-06",
+      "status": [
+        400,
+        400
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/sms-delivery",
+      "name": "communication/sms-delivery, whole fixture",
+      "left": "/api/v1/admin/reports/communication/sms-delivery?from=2026-07-01&to=2026-11-30",
+      "right": "/api/v1/admin/reports/communication/sms-delivery?from=2026-07-01&to=2026-11-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/sms-delivery",
+      "name": "communication/sms-delivery, whole fixture, building Afgooye Homes",
+      "left": "/api/v1/admin/reports/communication/sms-delivery?from=2026-07-01&to=2026-11-30&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/admin/reports/communication/sms-delivery?from=2026-07-01&to=2026-11-30&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/sms-delivery",
+      "name": "communication/sms-delivery, whole fixture, building Bakara Plaza",
+      "left": "/api/v1/admin/reports/communication/sms-delivery?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/admin/reports/communication/sms-delivery?from=2026-07-01&to=2026-11-30&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/sms-delivery",
+      "name": "communication/sms-delivery, whole fixture, building Hodan Towers",
+      "left": "/api/v1/admin/reports/communication/sms-delivery?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/reports/communication/sms-delivery?from=2026-07-01&to=2026-11-30&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/sms-delivery",
+      "name": "communication/sms-delivery, whole fixture, building Waberi Heights",
+      "left": "/api/v1/admin/reports/communication/sms-delivery?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/admin/reports/communication/sms-delivery?from=2026-07-01&to=2026-11-30&buildingId=c0sr0zdwihfk8kfe9u4a5f9al",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/sms-failed",
+      "name": "communication/sms-failed, whole fixture",
+      "left": "/api/v1/admin/reports/communication/sms-failed?from=2026-07-01&to=2026-11-30",
+      "right": "/api/v1/admin/reports/communication/sms-failed?from=2026-07-01&to=2026-11-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/sms-failed",
+      "name": "communication/sms-failed, whole fixture, building Afgooye Homes",
+      "left": "/api/v1/admin/reports/communication/sms-failed?from=2026-07-01&to=2026-11-30&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/admin/reports/communication/sms-failed?from=2026-07-01&to=2026-11-30&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/sms-failed",
+      "name": "communication/sms-failed, whole fixture, building Bakara Plaza",
+      "left": "/api/v1/admin/reports/communication/sms-failed?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/admin/reports/communication/sms-failed?from=2026-07-01&to=2026-11-30&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/sms-failed",
+      "name": "communication/sms-failed, whole fixture, building Hodan Towers",
+      "left": "/api/v1/admin/reports/communication/sms-failed?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/reports/communication/sms-failed?from=2026-07-01&to=2026-11-30&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/sms-failed",
+      "name": "communication/sms-failed, whole fixture, building Waberi Heights",
+      "left": "/api/v1/admin/reports/communication/sms-failed?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/admin/reports/communication/sms-failed?from=2026-07-01&to=2026-11-30&buildingId=c0sr0zdwihfk8kfe9u4a5f9al",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/sms-by-building",
+      "name": "communication/sms-by-building, whole fixture",
+      "left": "/api/v1/admin/reports/communication/sms-by-building?from=2026-07-01&to=2026-11-30",
+      "right": "/api/v1/admin/reports/communication/sms-by-building?from=2026-07-01&to=2026-11-30",
+      "status": [
+        500,
+        200
+      ],
+      "differences": 5
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/sms-by-building",
+      "name": "communication/sms-by-building, whole fixture, building Afgooye Homes",
+      "left": "/api/v1/admin/reports/communication/sms-by-building?from=2026-07-01&to=2026-11-30&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/admin/reports/communication/sms-by-building?from=2026-07-01&to=2026-11-30&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/sms-by-building",
+      "name": "communication/sms-by-building, whole fixture, building Bakara Plaza",
+      "left": "/api/v1/admin/reports/communication/sms-by-building?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/admin/reports/communication/sms-by-building?from=2026-07-01&to=2026-11-30&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/sms-by-building",
+      "name": "communication/sms-by-building, whole fixture, building Hodan Towers",
+      "left": "/api/v1/admin/reports/communication/sms-by-building?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/reports/communication/sms-by-building?from=2026-07-01&to=2026-11-30&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/sms-by-building",
+      "name": "communication/sms-by-building, whole fixture, building Waberi Heights",
+      "left": "/api/v1/admin/reports/communication/sms-by-building?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/admin/reports/communication/sms-by-building?from=2026-07-01&to=2026-11-30&buildingId=c0sr0zdwihfk8kfe9u4a5f9al",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/rent-reminder-effectiveness",
+      "name": "communication/rent-reminder-effectiveness, whole fixture",
+      "left": "/api/v1/admin/reports/communication/rent-reminder-effectiveness?from=2026-07-01&to=2026-11-30",
+      "right": "/api/v1/admin/reports/communication/rent-reminder-effectiveness?from=2026-07-01&to=2026-11-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/rent-reminder-effectiveness",
+      "name": "communication/rent-reminder-effectiveness, whole fixture, building Afgooye Homes",
+      "left": "/api/v1/admin/reports/communication/rent-reminder-effectiveness?from=2026-07-01&to=2026-11-30&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/admin/reports/communication/rent-reminder-effectiveness?from=2026-07-01&to=2026-11-30&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/rent-reminder-effectiveness",
+      "name": "communication/rent-reminder-effectiveness, whole fixture, building Bakara Plaza",
+      "left": "/api/v1/admin/reports/communication/rent-reminder-effectiveness?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/admin/reports/communication/rent-reminder-effectiveness?from=2026-07-01&to=2026-11-30&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/rent-reminder-effectiveness",
+      "name": "communication/rent-reminder-effectiveness, whole fixture, building Hodan Towers",
+      "left": "/api/v1/admin/reports/communication/rent-reminder-effectiveness?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/reports/communication/rent-reminder-effectiveness?from=2026-07-01&to=2026-11-30&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/rent-reminder-effectiveness",
+      "name": "communication/rent-reminder-effectiveness, whole fixture, building Waberi Heights",
+      "left": "/api/v1/admin/reports/communication/rent-reminder-effectiveness?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/admin/reports/communication/rent-reminder-effectiveness?from=2026-07-01&to=2026-11-30&buildingId=c0sr0zdwihfk8kfe9u4a5f9al",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/sms-export",
+      "name": "communication/sms-export, whole fixture",
+      "left": "/api/v1/admin/reports/communication/sms-export?from=2026-07-01&to=2026-11-30",
+      "right": "/api/v1/admin/reports/communication/sms-export?from=2026-07-01&to=2026-11-30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/sms-export",
+      "name": "communication/sms-export, whole fixture, building Afgooye Homes",
+      "left": "/api/v1/admin/reports/communication/sms-export?from=2026-07-01&to=2026-11-30&buildingId=6b0323b5616ad62493fb7857",
+      "right": "/api/v1/admin/reports/communication/sms-export?from=2026-07-01&to=2026-11-30&buildingId=cetgmdvv6s2hi923ngz6oefky",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/sms-export",
+      "name": "communication/sms-export, whole fixture, building Bakara Plaza",
+      "left": "/api/v1/admin/reports/communication/sms-export?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2f",
+      "right": "/api/v1/admin/reports/communication/sms-export?from=2026-07-01&to=2026-11-30&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/sms-export",
+      "name": "communication/sms-export, whole fixture, building Hodan Towers",
+      "left": "/api/v1/admin/reports/communication/sms-export?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/reports/communication/sms-export?from=2026-07-01&to=2026-11-30&buildingId=ccsdk4irfywguvtb4sv7rt9ro",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/sms-export",
+      "name": "communication/sms-export, whole fixture, building Waberi Heights",
+      "left": "/api/v1/admin/reports/communication/sms-export?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e30",
+      "right": "/api/v1/admin/reports/communication/sms-export?from=2026-07-01&to=2026-11-30&buildingId=c0sr0zdwihfk8kfe9u4a5f9al",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/sms-delivery",
+      "name": "communication/sms-delivery, whole fixture, status SENT",
+      "left": "/api/v1/admin/reports/communication/sms-delivery?from=2026-07-01&to=2026-11-30&status=SENT",
+      "right": "/api/v1/admin/reports/communication/sms-delivery?from=2026-07-01&to=2026-11-30&status=SENT",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/sms-export",
+      "name": "communication/sms-export, whole fixture, status SENT",
+      "left": "/api/v1/admin/reports/communication/sms-export?from=2026-07-01&to=2026-11-30&status=SENT",
+      "right": "/api/v1/admin/reports/communication/sms-export?from=2026-07-01&to=2026-11-30&status=SENT",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/sms-delivery",
+      "name": "communication/sms-delivery, whole fixture, status FAILED",
+      "left": "/api/v1/admin/reports/communication/sms-delivery?from=2026-07-01&to=2026-11-30&status=FAILED",
+      "right": "/api/v1/admin/reports/communication/sms-delivery?from=2026-07-01&to=2026-11-30&status=FAILED",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/sms-export",
+      "name": "communication/sms-export, whole fixture, status FAILED",
+      "left": "/api/v1/admin/reports/communication/sms-export?from=2026-07-01&to=2026-11-30&status=FAILED",
+      "right": "/api/v1/admin/reports/communication/sms-export?from=2026-07-01&to=2026-11-30&status=FAILED",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/sms-failed",
+      "name": "communication/sms-failed, whole fixture, page 1 limit 2",
+      "left": "/api/v1/admin/reports/communication/sms-failed?from=2026-07-01&to=2026-11-30&page=1&limit=2",
+      "right": "/api/v1/admin/reports/communication/sms-failed?from=2026-07-01&to=2026-11-30&page=1&limit=2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/communication/rent-reminder-effectiveness",
+      "name": "communication/rent-reminder-effectiveness, whole fixture, 30-day window",
+      "left": "/api/v1/admin/reports/communication/rent-reminder-effectiveness?from=2026-07-01&to=2026-11-30&windowDays=30",
+      "right": "/api/v1/admin/reports/communication/rent-reminder-effectiveness?from=2026-07-01&to=2026-11-30&windowDays=30",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/monthly-income",
+      "name": "monthly-income, a malformed month",
+      "left": "/api/v1/admin/reports/monthly-income?month=2026-13-01",
+      "right": "/api/v1/admin/reports/monthly-income?month=2026-13-01",
+      "status": [
+        400,
+        400
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/reports/expenses",
+      "name": "expenses, a building that is not in the company",
+      "left": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&buildingId=000000000000000000000000",
+      "right": "/api/v1/admin/reports/expenses?from=2026-07-01&to=2026-11-30&buildingId=000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    }
+  ]
+}

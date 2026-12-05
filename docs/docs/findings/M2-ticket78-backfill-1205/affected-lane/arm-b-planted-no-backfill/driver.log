@@ -1,0 +1,59 @@
+mongod listening on 27453, dbpath C:/dev/t78-dbs/p66-ar-b
+mongod is PRIMARY of t78arb
+lane databases: dropped and confirmed absent: m2_p66_admin_reports_src, m2_p66_admin_reports_mongo 
+source copied: 69 collection(s) landed
+
+RETAKE-ADMIN-REPORTS-PASS: mongod replset dropdbs source
+STEP source: exit 0
+STEP t78-plant: exit 0
+measured 430 sites: 206 fully present, 76 ragged (1732 docs), 148 absent from every document, 0 in empty collections
+STEP t78-audit: exit 0
+t78_ar_b_pg dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carried by this lane has a verdict (exit 0)
+load order: every resolved edge points at an earlier model (exit 0)
+load 1 applied and measured
+load 2 applied and measured
+load 1 and load 2 agree on every row count AND every in-PostgreSQL checksum
+legacy_id coverage equals the source document count for all 69 tables
+readback: the set declares no deferred edges and there is no readback script - nothing to read back
+mongo side, http://127.0.0.1:4873/__harness/identity, read from its live connection before any request:
+{"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_p66_admin_reports_mongo","endpoint":"127.0.0.1:27453","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+postgres side, http://127.0.0.1:4874/__harness/identity, read from its live connection before any request:
+{"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"t78_ar_b_pg","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
+[harness:mongodb] live database identity: provider=mongodb database=m2_p66_admin_reports_mongo 127.0.0.1:27453 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-admin-reports
+[harness:mongodb] route table: 25 registrations, 25 of them GET
+[harness:postgresql] live database identity: provider=postgresql database=t78_ar_b_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-admin-reports
+[harness:postgresql] route table: 25 registrations, 25 of them GET
+harness clock on both sides: Date.now() and new Date() frozen at 2026-12-01T12:00:00.000Z by scripts/m2/freeze-clock.cjs (NODE_OPTIONS --require); harness only.
+comparator run 1 exit code: 1
+      left 15 | right 16
+  GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, quarterly | /data/snapshot/buildings/4
+      left undefined | right {"buildingId":null,"buildingName":"—","total":1,"occupied":0,"vacant":1,"occupancyRate":0}
+  GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, quarterly | /data/snapshot/buildings/length
+      left 4 | right 5
+  GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, quarterly | /data/snapshot/totals/occupancyRate
+      left 0.6875 | right 0.6735
+  GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, quarterly | /data/snapshot/totals/total
+      left 48 | right 49
+  GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, quarterly | /data/snapshot/totals/vacant
+      left 15 | right 16
+  GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, yearly | /data/snapshot/buildings/4
+      left undefined | right {"buildingId":null,"buildingName":"—","total":1,"occupied":0,"vacant":1,"occupancyRate":0}
+  GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, yearly | /data/snapshot/buildings/length
+      left 4 | right 5
+  GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, yearly | /data/snapshot/totals/occupancyRate
+      left 0.6875 | right 0.6735
+  GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, yearly | /data/snapshot/totals/total
+      left 48 | right 49
+  GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, yearly | /data/snapshot/totals/vacant
+      left 15 | right 16
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (20 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved, 0 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)
+comparator run 1: FAIL and exit 1 - the channels agree
+STEP rest-of-lane: exit 1
+ARM_B_EXIT=1

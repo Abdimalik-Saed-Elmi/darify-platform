@@ -1,0 +1,65 @@
+mongod listening on 27454, dbpath C:/dev/t78-dbs/p66-ar-c
+mongod is PRIMARY of t78arc
+lane databases: dropped and confirmed absent: m2_p66_admin_reports_src, m2_p66_admin_reports_mongo 
+source copied: 69 collection(s) landed
+
+RETAKE-ADMIN-REPORTS-PASS: mongod replset dropdbs source
+STEP source: exit 0
+STEP t78-plant: exit 0
+measured 430 sites: 206 fully present, 76 ragged (1732 docs), 148 absent from every document, 0 in empty collections
+STEP t78-audit: exit 0
+DRY RUN: 224 sites, 8370 field-writes (nothing written)
+STEP t78-dry-run: exit 0
+BACKFILL APPLIED: 224 sites, 8370 field-writes
+STEP t78-apply: exit 0
+measured 430 sites: 430 fully present, 0 ragged (0 docs), 0 absent from every document, 0 in empty collections
+STEP t78-audit-after: exit 0
+t78_ar_c_pg dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carried by this lane has a verdict (exit 0)
+load order: every resolved edge points at an earlier model (exit 0)
+load 1 applied and measured
+load 2 applied and measured
+load 1 and load 2 agree on every row count AND every in-PostgreSQL checksum
+legacy_id coverage equals the source document count for all 69 tables
+readback: the set declares no deferred edges and there is no readback script - nothing to read back
+mongo side, http://127.0.0.1:4875/__harness/identity, read from its live connection before any request:
+{"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_p66_admin_reports_mongo","endpoint":"127.0.0.1:27454","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+postgres side, http://127.0.0.1:4876/__harness/identity, read from its live connection before any request:
+{"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"t78_ar_c_pg","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
+[harness:mongodb] live database identity: provider=mongodb database=m2_p66_admin_reports_mongo 127.0.0.1:27454 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-admin-reports
+[harness:mongodb] route table: 25 registrations, 25 of them GET
+[harness:postgresql] live database identity: provider=postgresql database=t78_ar_c_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-admin-reports
+[harness:postgresql] route table: 25 registrations, 25 of them GET
+harness clock on both sides: Date.now() and new Date() frozen at 2026-12-01T12:00:00.000Z by scripts/m2/freeze-clock.cjs (NODE_OPTIONS --require); harness only.
+comparator run 1 exit code: 1
+  GET /api/v1/admin/reports/monthly-income | monthly-income, whole fixture, quarterly | /data/series/4/total
+      left 0 | right 2605
+  GET /api/v1/admin/reports/monthly-income | monthly-income, whole fixture, quarterly | /data/total
+      left 0 | right 60882.3
+  GET /api/v1/admin/reports/monthly-income | monthly-income, whole fixture, yearly | /data/series/1/total
+      left 0 | right 25500
+  GET /api/v1/admin/reports/monthly-income | monthly-income, whole fixture, yearly | /data/series/2/total
+      left 0 | right 19070.2
+  GET /api/v1/admin/reports/monthly-income | monthly-income, whole fixture, yearly | /data/series/3/total
+      left 0 | right 13707.1
+  GET /api/v1/admin/reports/monthly-income | monthly-income, whole fixture, yearly | /data/series/4/total
+      left 0 | right 2605
+  GET /api/v1/admin/reports/monthly-income | monthly-income, whole fixture, yearly | /data/total
+      left 0 | right 60882.3
+
+THESE DECLARED CLASSES CLAIM NOTHING, so they are stale and come out by hand:
+  GET /api/v1/admin/reports/communication/sms-by-building /(http status)
+  GET /api/v1/admin/reports/communication/sms-by-building /data
+  GET /api/v1/admin/reports/communication/sms-by-building /message
+  GET /api/v1/admin/reports/communication/sms-by-building /meta
+  GET /api/v1/admin/reports/communication/sms-by-building /success
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (157 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved, 5 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)
+comparator run 1: FAIL and exit 1 - the channels agree
+STEP rest-of-lane: exit 1
+ARM_C_EXIT=1

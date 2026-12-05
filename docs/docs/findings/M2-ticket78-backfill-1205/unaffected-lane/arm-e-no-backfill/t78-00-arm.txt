@@ -1,0 +1,5 @@
+arm: lane=hrm-branches plant=none backfill=0 src=m2_p66_hrm_branches_src on mongodb://127.0.0.1:27456
+source exit 0
+audit exit 0
+rest-of-lane exit 1
+rest-of-lane exit 0

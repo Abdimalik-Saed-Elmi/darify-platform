@@ -1,0 +1,114 @@
+mongod listening on 27456, dbpath C:/dev/t78-dbs/p66-hrm-e2
+mongod is PRIMARY of t78hrme
+lane databases: dropped and confirmed absent: m2_p66_hrm_branches_src, m2_p66_hrm_branches_mongo 
+source copied: 68 collection(s) landed
+
+RETAKE-HRM-BRANCHES-PASS: mongod replset dropdbs source
+STEP source: exit 0
+measured 408 sites: 188 fully present, 70 ragged (1686 docs), 150 absent from every document, 0 in empty collections
+STEP t78-audit: exit 0
+t78_hrm_e_pg dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carried by this lane has a verdict (exit 0)
+load order: every resolved edge points at an earlier model (exit 0)
+load 1 applied and measured
+load 2 applied and measured
+load 1 and load 2 agree on every row count AND every in-PostgreSQL checksum
+legacy_id coverage equals the source document count for all 68 tables
+readback: the set declares no deferred edges and there is no readback script - nothing to read back
+mongo side, http://127.0.0.1:4879/__harness/identity, read from its live connection before any request:
+{"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_p66_hrm_branches_mongo","endpoint":"127.0.0.1:27456","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+postgres side, http://127.0.0.1:4880/__harness/identity, read from its live connection before any request:
+{"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"t78_hrm_e_pg","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
+[harness:mongodb] live database identity: provider=mongodb database=m2_p66_hrm_branches_mongo 127.0.0.1:27456 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-hrm-branches
+[harness:mongodb] route table: 73 registrations, 30 of them GET
+[harness:postgresql] live database identity: provider=postgresql database=t78_hrm_e_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-hrm-branches
+[harness:postgresql] route table: 73 registrations, 30 of them GET
+harness clock on both sides: Date.now() and new Date() frozen at 2026-12-01T12:00:00.000Z by scripts/m2/freeze-clock.cjs (NODE_OPTIONS --require); harness only.
+comparator run 1 exit code: 0
+comparator run 1: report verdict PASS and exit code 0 - the two channels agree
+comparator run 2 exit code: 0
+comparator run 2: report verdict PASS and exit code 0 - the two channels agree
+stable: both runs verdict=PASS, 166 comparisons each, 0 difference(s) identical by key and content sha, every request's URLs and statuses identical
+PostgreSQL: cmp measure-run2.txt measure-after-comparator.txt -> exit 0
+same  Company source-copy=1 mongo-side=1 sha256=e65b372b027970f3a11abcc040eddf13290735d73ced20972783dbba753eee76
+same  CompanySettings source-copy=1 mongo-side=1 sha256=f18248158ed2b21aaf9f1926e82533bc105f71006b661fc287e69a9efeb97dcc
+same  Address source-copy=1 mongo-side=1 sha256=19f23b0ee85fb1b3824e3bbb19867d5cdb91c7dde585f8b6f1ced1dfd2c2461e
+same  Property source-copy=1 mongo-side=1 sha256=d8f1aa29d264950d37faff8fcd256393542ff2b34a0256c18892fb3b93320043
+same  Supplier source-copy=5 mongo-side=5 sha256=a7a36be4e80414ed9fd17195213d798dc0dba59a163d7e9eb19e935700941d07
+same  UtilityCompany source-copy=3 mongo-side=3 sha256=c153403a2714b94c5a17387ac64589c4aba07fb68c3a2f490aec21fdbb1a4c1c
+same  User source-copy=14 mongo-side=14 sha256=bbd978fb7511ba92e20e2eb1efbce5c77cb029a214bec655852dc0410db85b8e
+same  Person source-copy=8 mongo-side=8 sha256=b8e652a1707e903811b05fd1388ed5f35b68053495e48ba35ea20ec7decbb9c0
+same  Account source-copy=4 mongo-side=4 sha256=d891e772b5361c7af602a207cc7dfa0e427e349d80646bc18a755360500363f0
+same  Designation source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  Allowance source-copy=1 mongo-side=1 sha256=270bf77a45e7724dea3402ade65a11b87cc4ff504f3d22beb819a9b398ce4131
+same  Deduction source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  Employee source-copy=5 mongo-side=5 sha256=51e97d8ed255605ebacb8648a1f98b4d81a0f726f9ce6f73cbac0b66d836e087
+same  SalaryStructure source-copy=5 mongo-side=5 sha256=41a8092559ac5318c0aa44292a0293eed0e1a24612f1af06fb7dddbeb83fa083
+same  SalaryStructureAllowance source-copy=3 mongo-side=3 sha256=02accf6b3a4c51ea8c899a895f75decef898e692e66eccb938b47490c44fa346
+same  SalaryStructureDeduction source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  Payroll source-copy=3 mongo-side=3 sha256=583cd42a1584ab563d862da8435b4a539b6b3241087f724018c6351ae1aa11d6
+same  PayrollLine source-copy=15 mongo-side=15 sha256=6425f610abc9154b2ff6095b83509aecd99c7680f39b6c851845482485c7efc1
+same  SalaryAdvance source-copy=1 mongo-side=1 sha256=b4badae7c67f466128d6507a4605aee90a5509be01f933f21b27f897b307b7a4
+same  Payslip source-copy=15 mongo-side=15 sha256=30541fc4090fab47827ed6a7530095120be776f8115c3f6ac724b275ebc3bcea
+same  AccountTransaction source-copy=173 mongo-side=173 sha256=55b8eefb492a07ff3b7d5a7b79b5eb42dfe2e7618e5705bfd356322b88e65c09
+same  PaymentMethod source-copy=3 mongo-side=3 sha256=05f9dea61ca5e066acb8c7adf562f9f45608f6423c6ece6c7d27a3006e61ff68
+same  Facility source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  UnitType source-copy=4 mongo-side=4 sha256=611f68fe0da6b599c93219ddb200af33aee7e4febda40698716b9255e9fa73f2
+same  Building source-copy=4 mongo-side=4 sha256=173512043a4aad88e7feba80a01c1fbdd43bddb3d02e91084f1d8f34a982b776
+same  Unit source-copy=48 mongo-side=48 sha256=fe606961b1bd695cd13b6ae0b508e88fffcbff3895e04a4296d910c723fbdd21
+same  StaffAssignment source-copy=3 mongo-side=3 sha256=dc8432239fe715131f736b63a1c0c66725ec467d821d231ac35b32ecd5195d95
+same  Ownership source-copy=48 mongo-side=48 sha256=d2d16476266862b9c6139226131a7a58423ac214af3fe41e5a807c72191a388a
+same  ManagementMandate source-copy=56 mongo-side=56 sha256=6007f811ecea0d152220f9c81f8468b0fd9c630a5e525abe3a3cde5a02b8da6c
+same  UnitFeeSettings source-copy=41 mongo-side=41 sha256=f1f9ad481b5e213ca2c35cdbb8e1da57a80ce4ff626e4d4d8403bb9f3bf3c4bc
+same  Tenant source-copy=32 mongo-side=32 sha256=64a967ccd2a1158280bdd17d2998145989331691838f438af02747e44349a085
+same  Lease source-copy=33 mongo-side=33 sha256=474a2e2d79271078d33b07ad3f1ea31d115926def07ae2270312ec3ffa2c8d10
+same  LeaseTenant source-copy=33 mongo-side=33 sha256=9003654410c4e4678c56e33fd3280d165f473cbbbe0eb3d70ca46d5a12a2738f
+same  Document source-copy=3 mongo-side=3 sha256=1ce9d82f5f051a39511e7789f9def5d3914fa886833099815a730e9bbcab22fd
+same  UtilityCustomer source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  UtilityBill source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  RentSchedule source-copy=397 mongo-side=397 sha256=45d6351973730bf8b924bf029fc67558051f588187faeef618da3f3218d05340
+same  Invoice source-copy=93 mongo-side=93 sha256=9e3bda0285f7ab2055bf320277d2bd5873abef64c97c0756809281ec5d8eedc7
+same  FinancialPayment source-copy=90 mongo-side=90 sha256=3b957b450499d8b85f66d79a9792d7e492e18a5a2d40f164ad18fffe5d1e52c1
+same  LedgerAccount source-copy=36 mongo-side=36 sha256=c2f01b1e8ad8dfc81196a283943cb21ea13478fb664f95f60b83a2ae4ebe5bdb
+same  BooksSettings source-copy=1 mongo-side=1 sha256=fc90b7950a14fd5f4c5cc0b8e8d21936f47bde2b86b8923fab2d12e59c671138
+same  ExpenseCategory source-copy=6 mongo-side=6 sha256=3124c89c035d93d8ebb63ce89bfb3efa4c8506991ba26c680746fcf97d4e6dfd
+same  MaintenanceRequest source-copy=4 mongo-side=4 sha256=1bbf7d2f2a08a746a221246a00eba9766e2ee00f7e8e63713a718f44bde162e1
+same  Expense source-copy=20 mongo-side=20 sha256=7c25363fbef2b7c30ee488e59033ead539484e5756df9ae20d1ff1999af87357
+same  OwnerInvoice source-copy=19 mongo-side=19 sha256=82d4bd89d1dcd92fa0033f328429166e575be55be96b20721d32c4e18dfd05fa
+same  OwnerInvoiceLine source-copy=118 mongo-side=118 sha256=efadb557b3600764e306abd225b6ea0ce0bdfa75ed97cc3176d983cb95fa6837
+same  OwnerLedgerTransaction source-copy=178 mongo-side=178 sha256=a626496d7b0a3d1cce5ac6bb794d9eb60b5c518bc1fd4e0ab6b1c50fee76e70d
+same  BankDeposit source-copy=3 mongo-side=3 sha256=b1e9bcbf6f944148589984aa0c2a51d81290d68891a9f1ae5208dc40c1957f36
+same  DocumentNumberCounter source-copy=2 mongo-side=2 sha256=f3b209c5000055f67c7d601695b66edcb4611e3f66c703d148d00775e33fefe6
+same  Entitlement source-copy=3 mongo-side=3 sha256=6082e12eceec868a377206dfb38c2803d26ab2521563f43d4c347a94c8db48e9
+same  EntitlementChange source-copy=5 mongo-side=5 sha256=0b4b1799390234239390d0f05246aaaa21cdb67bb7b89daa942f391a0bbc9687
+same  UserModuleAccess source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  PlatformIntegrationSettings source-copy=1 mongo-side=1 sha256=8a11e65cd75fb6fc22e91975edc39d5b7a7b6f888b2e263b5e27a81f50f8823e
+same  AuditLog source-copy=60 mongo-side=60 sha256=ac5ee1e2e63fc39cb5b0dda00ddeece135cb7cc6d028daa32e220813e0a36f00
+same  PostingFailure source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  PmBuildingAttachment source-copy=2 mongo-side=2 sha256=430406f0686b9838512d80648b84a60820fb2b4778222607a25a092f245955f2
+same  RentalProfile source-copy=48 mongo-side=48 sha256=b129739ebdde31df931bd517dd6b63f08a0695321607f53c1f09931b1410aabe
+same  RentalUnit source-copy=22 mongo-side=22 sha256=e7d9adb1341f314d168e9937c56bc42b112d051b490e85899c5387d9ecd719c1
+same  UnitLettingGuard source-copy=34 mongo-side=34 sha256=741129505e9743bddf54f05ad4b2c9c8d3738953bdcd16d7368180f43414664e
+same  UnitEvent source-copy=109 mongo-side=109 sha256=6677e2ac52329ef2500ca094938dc90710e0436aec617c9a8072989757ed0f04
+same  BulkUtilityBill source-copy=18 mongo-side=18 sha256=33bfef89febff1457b0dc1cbb67159b36d4562a0e69f9d1cd49d74c592554d14
+same  UtilityCharge source-copy=175 mongo-side=175 sha256=777670b09ff392debb3da96d0017d5161f730288746d3ada0adef90eba040826
+same  PosSale source-copy=10 mongo-side=10 sha256=d69c465d79d3ed933d81ec8f021903ef9cedd5b4d4d97cb05a7d93bbed88c8f5
+same  SupplierBill source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+same  OwnerInvoicePayment source-copy=8 mongo-side=8 sha256=e8c3084b2bf7d9fe47fc9d6ca0c8e9ebe124af8b5780ca08f826d9f55505074b
+same  BulkUtilityBillPayment source-copy=12 mongo-side=12 sha256=a2728d8a49a07ec46af8b066cc5c3dfad6d9812a808d57ca7fb24243a98b037f
+same  JournalEntry source-copy=311 mongo-side=311 sha256=77736d421f39761c8cfb36d29e6b73414ab6155ed48aa5780d1f19e4d6ab8ec9
+same  JournalLine source-copy=1399 mongo-side=1399 sha256=1a1fafe58b6eeae9102cf8d6c5033aaad54ed52e34906d1c0cb7b6276cefa3ca
+MongoDB collections moved by the comparator's reads: 0 of 68
+drift: neither database was changed by the comparator's reads
+stop-harness-port: 4879 -> asked the OS to end PID 21988 (and its children)
+stop-harness-port: 4879 is FREE (asked the port, not the exit code)
+stop-harness-port: 4880 -> asked the OS to end PID 23424 (and its children)
+stop-harness-port: 4880 is FREE (asked the port, not the exit code)
+the lane mongod on 27456 is stopped
+
+RETAKE-HRM-BRANCHES-PASS: pgdb ddl lane readback serve compare compare2 drift stop
+STEP rest-of-lane: exit 0
+ARM_E_EXIT=0
