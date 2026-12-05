@@ -1,5 +1,22 @@
 # Ticket 64, option C — handover
 
+> **SUPERSEDED, 5 December 2026 — steps 3, 4 and 5 are DONE: PR #68, branch
+> `fix/64-option-c-step3`, evidence in `option-c/step3/`.** The mechanism of section 2 is built
+> (0004's 16 generated companions, the 16 overlap columns moved into 0003, one extension seam), all
+> three of the coordinator's conditions are proven with exit codes, the lane is green from nothing
+> twice, and the three suppliers holds are released: COVERED 448 → 451.
+>
+> **AND SECTION 4 OF THIS FILE IS WRONG, which is the one thing the next reader most needs to know.**
+> It says the lane's non-ASCII search "is red on purpose and is what must turn green", citing
+> `review-pr61/lane-sees-the-class/` (exit 1). That run was taken at `f3d73b0b`, when 0003 collated
+> EVERY text column. `91795214` narrowed 0003 to 48 and put `supplier.name` back on `en_US.utf8`,
+> whose ctype folds non-ASCII exactly as MongoDB's `i` does on the measured pairs — so on the branch
+> this file describes, that comparison was already **GREEN**, and the red arm had to be manufactured
+> (`scripts/m2/plant-fold-rewrite-off.mjs`). Measured three ways on one database in
+> `step3/three-states-of-the-same-column.txt`. An instance of ticket 83's class: a committed FAIL is
+> evidence about the code that produced it, and re-citing it after the code moved asserts something
+> nobody measured.
+
 For a worker with no memory of this. The owner ruled **option C** on 5 December 2026: `COLLATE "C"`
 on the compared-only text columns, and for the columns that are both sorted *and* searched, byte
 order for `ORDER BY` plus a search path that is collation-independent, with the fold **measured
