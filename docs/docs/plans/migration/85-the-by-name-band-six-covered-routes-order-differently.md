@@ -62,11 +62,43 @@ these six.
 **Blocked by:** nothing, but step 1 is cheapest after ticket 80's resolver work. **Related:** 64
 (the split and the folded companion), 80 (the resolver), 87 (the seam's nested `not`).
 
+## Steps 2 and 3, measured (5 December 2026)
+
+Evidence: `docs/docs/findings/M2-by-name-band-1205/` (README there). Step 1 is untouched: no column
+converted, no migration, `0003`/`0004` and `scripts/held-routes.json` unchanged.
+
+**Two premises above are FALSE, and the narrowing is what showed it:**
+
+- **It is 9 of 9, not 6 of 9.** `assoc_associations.name`, `core_persons.name` and
+  `subscription_plan.name` do serve routes, and every one is a COVERED GET: their ordering sites sit
+  in SERVICE files, and ticket 64's handler-name -> exporting-file attribution attributes no route at
+  all to a file that exports no handler. `account.name` lost two covered GETs the same way. The
+  "upper bound" was not one (cause **F17** in `docs/docs/findings/BROKEN-81-CAUSES.md`).
+- **One site is a limited read.** `core_persons.name` is ordered by `searchPersons`
+  (`src/areas/core/person-directory.service.ts:95`) with a `take` of 20 (max 50): past 20 pickable
+  Persons in one company, collation decides WHICH rows `GET /api/v1/admin/persons` returns. Ticket
+  64's sweep recorded it as not paged.
+
+**Step 2 - the probe** (`apps/api/scripts/m2/prove-by-name-band-collation.mjs`, exit **0**): all
+nine columns order IDENTICALLY under `en_US.utf8` and `COLLATE "C"`, over every fixture value AND
+every value any of the 50 `m2_*`/`rrw_*` lane databases holds (lane writes add five values the
+fixture lacks), and `"C"` equals MongoDB's own `sort({name: 1})` on every column. Every adjacent
+pair in `"C"` order is decided by two letters of the SAME case with no space, punctuation or
+non-ASCII character before the difference - which is why the orders agree, not only that they do.
+**But four of the brief's six are VACUOUS on the fixture**: `deduction` and `designation` have 0
+rows, `allowance` and `company` 1. Their covered GETs cannot exercise order at all, so "latent" is
+honest for them only in the weakest sense. The probe says 1 when the data does: a planted
+`accountant` / `Zakat Officer` pair in a scratch copy gave exit **1** naming
+`GET /api/v1/admin/hrm/designations`; removed, exit **0**.
+
+**Step 3 - the narrowed lists** (`apps/api/scripts/m2/narrow-by-name-band-routes.ts`, exit **1** =
+routes ADDED): see `docs/docs/findings/M2-by-name-band-1205/narrowed-get-routes.json`.
+
 ## Acceptance criteria
 
-- [ ] A committed probe proving the six columns' current values order identically under both
-      collations — or naming the values that do not
+- [x] A committed probe proving the six columns' current values order identically under both
+      collations — or naming the values that do not (all nine; see "Steps 2 and 3, measured")
 - [ ] The 9 columns resolved into order-only or order-and-search, with the measurement committed
 - [ ] Each resolved column converted by the generator, or deliberately left with its reason recorded
-- [ ] Route attribution narrowed to the GETs that actually read each column
+- [x] Route attribution narrowed to the GETs that actually read each column (it ADDED 7 covered GETs)
 - [ ] Any lane whose columns changed re-run from nothing twice; gate line quoted with its ref

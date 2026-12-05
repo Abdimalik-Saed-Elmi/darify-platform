@@ -1,0 +1,1 @@
+probe (fixture sukaan_b23_test + every m2_/rrw_ lane, read-only) exit=0
