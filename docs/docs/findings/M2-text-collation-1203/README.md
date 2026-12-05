@@ -145,7 +145,7 @@ each with a NEGATIVE carrying identical syntax on a `DateTime` key, and no negat
 `--prove-uncovered-fails` counts the virtual uncovered column as real so the coverage verdict is
 shown able to say FAIL (exit 1) as well as PASS.
 
-**The sweep found two defects in the machinery it was copied from — see F12 and ticket 78.** The
+**The sweep found two defects in the machinery it was copied from — see F12 and ticket 80.** The
 inherited resolver attributes an `orderBy` to the nearest delegate within 40 LINES, and
 `listInvoices`' delegate is 62 lines above its own `orderBy`; the first run of this sweep failed on
 its own required site because of it. The same sweeps read COMMENT TEXT as code, which is how the
