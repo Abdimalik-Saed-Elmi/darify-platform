@@ -2,7 +2,7 @@
   "verdict": "PASS",
   "ticket": "64",
   "condition": "the owner's option C requires a fold measured against MongoDB across the BMP, not assumed",
-  "measuredAt": "2026-12-05T16:36:50.256Z",
+  "measuredAt": "2026-12-05T16:41:14.691Z",
   "reference": {
     "engine": "mongod",
     "shape": "{ $regex: <lower>, $options: \"i\" }",
@@ -48,8 +48,16 @@
   "pairsMeasured": 397,
   "mongoMatchCount": 393,
   "candidatesAgreeingEverywhere": [
-    "F js-simple-fold (E + the full-vs-simple exception table)"
+    "F js-simple-fold (E + the full-vs-simple exception table)",
+    "G pg-icu-upper-lower + sentinels (the SQL twin of F)"
   ],
+  "theApplicationFoldAndTheDatabaseFoldAreTheSameString": {
+    "measured": true,
+    "pairs": 397,
+    "differing": 0,
+    "identical": true,
+    "differingPairs": []
+  },
   "results": {
     "A js-toLowerCase": {
       "pairs": 397,
@@ -290,6 +298,13 @@
           "foldOfLower": "ς"
         }
       ]
+    },
+    "G pg-icu-upper-lower + sentinels (the SQL twin of F)": {
+      "pairs": 397,
+      "divergences": 0,
+      "agreesEverywhere": true,
+      "divergencesByRange": {},
+      "divergingPairs": []
     },
     "D pg-unaccent-lower": {
       "pairs": 397,
