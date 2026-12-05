@@ -1,0 +1,40 @@
+## THE RED ARM, MANUFACTURED, AND THE SEAM PUT BACK BYTE-IDENTICAL
+
+The brief for this work cited review-pr61/lane-sees-the-class/ (RETAKE exit 1, 3 undeclared) as the
+lane "currently FAILING". It is not: that run was taken at f3d73b0b, when 0003 collated EVERY text
+column. 91795214 narrowed 0003 to the 48 comparison-only columns, putting supplier.name back on
+en_US.utf8 - whose ctype folds non-ASCII exactly as MongoDB's `i` does on the measured pairs - so
+the lane's non-ASCII comparison was GREEN on fix/64-text-collation-c and a green run of this branch
+would have proved nothing on its own. Measured, three states of one column on one database:
+option-c/step3/three-states-of-the-same-column.txt.
+
+So the red arm is manufactured by scripts/m2/plant-fold-rewrite-off.mjs: it turns off the one seam
+that rewrites an insensitive search onto the folded companion, which leaves `mode: "insensitive"` on
+a column 0003 has collated "C" - the exact state the 16 columns would be in if 0003 took them and
+0004 did not land.
+
+--- the plant ---------------------------------------------------------------------------------
+  git rev-parse HEAD:apps/api/src/lib/postgres-translated-fields.ts   a6d61a75adf8c846a5742daf13ca17d308bf5537
+  git hash-object (working tree, before)                              a6d61a75adf8c846a5742daf13ca17d308bf5537
+  plant-fold-rewrite-off.mjs --plant   sha256 47bbc36b... -> e0e4784a...
+    line changed: if (false && companion !== undefined && isObj(v) && v.mode === "insensitive") { // TICKET 64 PLANT
+  git hash-object (working tree, planted)                             34a7425c4baa3bc38e5fd70dcf086aad1ff44367
+
+--- the lane, FROM NOTHING, with the plant and with ticket 64's Supplier plant --------------------
+  RETAKE-EXIT-CODE[red-plant-fold-off]=1
+  comparator run 1 exit code: 1, report verdict FAIL - the two channels agree
+  A/B comparator verdict: FAIL (3 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved,
+                                0 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+  the three, all on ONE request:
+    GET /api/v1/admin/suppliers | suppliers search non-ASCII 'om-with-diaeresis' | /data/length
+        left (MongoDB) 1 | right (PostgreSQL) 0      <- THE TWO ENGINES RETURN A DIFFERENT ROW COUNT
+    ... | /data/(order)   left ["6b145087bfce468302ee155b"] | right []
+    ... | /data/0         left {the capital-diaeresis supplier} | right undefined
+  the raw DDL inside this run was still right: 64 of 64 collate "C", 16 of 16 companions generated.
+  So the failure is the SEARCH REWRITE being absent and nothing else.
+
+--- the restore, checked rather than believed -----------------------------------------------------
+  plant-fold-rewrite-off.mjs --restore   sha256 e0e4784a... -> 47bbc36b...
+  git rev-parse HEAD:apps/api/src/lib/postgres-translated-fields.ts   a6d61a75adf8c846a5742daf13ca17d308bf5537
+  git hash-object (working tree, restored)                            a6d61a75adf8c846a5742daf13ca17d308bf5537
+  git status --short on that path: no output - identical to HEAD, by blob identity and not by mtime.

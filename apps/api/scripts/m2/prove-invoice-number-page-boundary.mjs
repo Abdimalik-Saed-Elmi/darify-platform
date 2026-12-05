@@ -38,6 +38,7 @@
  *       removes it - the same row, the same money, at every cut.
  *   1 = it does not. 2 = could not answer.
  */
+import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -180,6 +181,38 @@ async function main() {
 
   const reference = { full: await page(mongo, mongoWhere, PAIR.length), cut1: await page(mongo, mongoWhere, 1) };
 
+  /*
+   * TICKET 64, 0004's ORDERING CONSTRAINT, AND THIS PROVER IS THE FIRST THING IT BITES.
+   * `invoice.invoice_number` is one of the 16 columns that now carry a GENERATED folded companion
+   * (`invoice_number_folded`, 0004_text_search_folded_companions.sql), and PostgreSQL refuses to
+   * re-collate a column a generated column depends on:
+   *     ERROR: cannot alter type of a column used by a generated column
+   * The two arms below do exactly that re-collation, twice, so the companion is DROPPED first and
+   * ADDED BACK from the committed DDL's own statement afterwards. That is not a workaround: it is
+   * the documented consequence of the mechanism - "any later re-collation of one of the 16 must drop
+   * its companion first" - and this script is the proof that the consequence is live and handled
+   * rather than written down and forgotten. The restore is read out of 0004 so it cannot drift from
+   * what the migration installs.
+   */
+  const COMPANION = "invoice_number_folded";
+  const companionExists =
+    (await pg.$queryRawUnsafe(
+      `select count(*)::int as n from pg_attribute a join pg_class t on t.oid = a.attrelid
+        where t.relname = 'invoice' and a.attname = $1 and not a.attisdropped`,
+      COMPANION,
+    ))[0]?.n > 0;
+  let restoreCompanion = null;
+  if (companionExists) {
+    const ddl = fs.readFileSync(path.join(API_ROOT, "prisma", "migrations-postgres", "0004_text_search_folded_companions.sql"), "utf8");
+    const line = ddl
+      .split(String.fromCharCode(10))
+      .map((l) => l.trim())
+      .find((l) => l.startsWith(`ALTER TABLE "invoice" ADD COLUMN "${COMPANION}"`));
+    if (!line) cannot(`${COMPANION} is in the database but 0004 does not say how to add it back, so this prover will not drop it`);
+    restoreCompanion = line.trim().replace(/;$/, "");
+    await sql(`ALTER TABLE "invoice" DROP COLUMN "${COMPANION}"`);
+  }
+
   // ARM A: the column on the DATABASE collation - the defect.
   await sql(`ALTER TABLE "invoice" ALTER COLUMN "invoice_number" TYPE text COLLATE "${dbCollation}"`);
   const localeCollation = await collationOf();
@@ -189,6 +222,8 @@ async function main() {
   await sql(`ALTER TABLE "invoice" ALTER COLUMN "invoice_number" TYPE text COLLATE "C"`);
   const cCollation = await collationOf();
   const fixed = { full: await page(pg, pgWhere, PAIR.length), cut1: await page(pg, pgWhere, 1) };
+  // and the companion goes back, over a column that is now "C" - the order 0003/0004 require.
+  if (restoreCompanion) await sql(restoreCompanion);
 
   const checks = [
     {
