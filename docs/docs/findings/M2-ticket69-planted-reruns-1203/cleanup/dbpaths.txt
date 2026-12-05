@@ -34,3 +34,7 @@ FINAL: the last dbpath, deleted after its evidence was committed:
 
 The shared fixture sukaan_b23_test on 127.0.0.1:27017 was READ ONLY throughout: the plant writes
 only M2_LANE_MONGO_SRC_DB on M2_LANE_MONGO_URI and reads no M2_SOURCE_* variable at all.
+
+5 December 2026, after the PR #59 review round: C:/dev/t69-dbs is still empty (the review needed no
+lane re-run), and the throwaway gate clone C:/dev/t69-gate-clone was deleted once its three runs'
+outputs were committed under gate/.
