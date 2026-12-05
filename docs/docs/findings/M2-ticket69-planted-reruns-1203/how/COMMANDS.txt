@@ -2,9 +2,12 @@ TICKET 69 - EVERY BUILD, THE COMMAND THAT TOOK IT (3 December 2026)
 
 The three drivers beside this file are the ones that ran, copied verbatim. Each takes ONE
 from-nothing build: the retake's own steps, with the plant inserted between the lane copy and the
-PostgreSQL load, and its own exit code as the verdict. Resources: mongod 27421-27424 on dbpaths
-under C:/dev/t69-dbs (each deleted once its evidence was committed), PostgreSQL databases prefixed
-t69_ in the sukaan-pg container (dropped at the end, proof under cleanup/), harness 4871-4876.
+PostgreSQL load, and its own exit code as the verdict. Resources, and these are the figures the
+README quotes too: mongod 27421-27425 on dbpaths under C:/dev/t69-dbs (each deleted once its
+evidence was committed; 27421-27423 were also re-started read-only, one at a time, on an
+already-measured dbpath for the two probes), PostgreSQL databases prefixed t69_ in the sukaan-pg
+container (dropped at the end, proof under cleanup/), harness 4871-4878 - 4871/4872 core-admin,
+4873/4874 admin-reports, 4875/4876 reports-manager, 4877/4878 core-manager.
 The shared fixture sukaan_b23_test on 127.0.0.1:27017 was only ever READ.
 
   cd /c/dev/t69-wt
@@ -34,7 +37,7 @@ The shared fixture sukaan_b23_test on 127.0.0.1:27017 was only ever READ.
 
   # m2-core-manager (outdir, dbpath, port, replset, mongo db, PostgreSQL db, harness ports)
   bash t69-run-core-manager.sh <OUT>/core-manager/runN C:/dev/t69-dbs/core-manager-runN \
-      27422 t69cm t69_core_manager_mongo t69_core_manager_pg 4877 4878 \
+      27425 t69cm t69_core_manager_mongo t69_core_manager_pg 4877 4878 \
       --dump-bodies=<OUT>/core-manager/runN/bodies
 
   # the second defect, measured on the databases the admin-reports build left behind

@@ -1,0 +1,81 @@
+TICKET 69 / PR #59 REVIEW ITEM 1 - cause and needsReviewer restored on all 57 classes
+
+Every class: the two fields were ADDED and nothing else moved (reason, keyPattern, membersSha and
+members compared before and after, per class, and any change would have refused the write).
+
+classes: 57
+with cause: 57
+with needsReviewer: 57
+needsReviewer values: [true]
+
+causes, and the number of classes each covers (from difference-reasons-core-admin.json, the file
+main carries byte-identically - git hash-object 35a9c162 on both sides):
+   17  an orderBy whose ties the two engines break differently
+   33  the route's own orderBy sorts on a column the migration replaces
+    2  an opaque cross-table reference (`source_ref`) is not translated, so it reaches the body AND a read route rewrites history
+    5  a foreign key this lane nulls by declaration, because its target loads after it
+
+PROVED, not copied blind: for every class, main's cause equals the matching rule's name, main's
+needsReviewer equals (rule.needsReviewer !== false), and the reason this branch carried forward
+equals the rule's reason - computed with declare-differences.mjs's own matcher and its own rules
+file. The script itself cannot write either side's file: 8 of the reasons file's rules match no
+class ON MAIN'S OWN COMMITTED FILE, so it exits 1 there too (declare-main-control.txt).
+
+per class:
+  cause+needsReviewer  GET /api/v1/admin/owners/:ownerId /data/ownerships/[]/createdAt  cause="an orderBy whose ties the two engines break differently" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/owners/:ownerId /data/ownerships/[]/id  cause="an orderBy whose ties the two engines break differently" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/owners/:ownerId /data/ownerships/[]/occupancyType  cause="an orderBy whose ties the two engines break differently" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/owners/:ownerId /data/ownerships/[]/unit/id  cause="an orderBy whose ties the two engines break differently" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/owners/:ownerId /data/ownerships/[]/unit/status  cause="an orderBy whose ties the two engines break differently" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/owners/:ownerId /data/ownerships/[]/unit/unitNumber  cause="an orderBy whose ties the two engines break differently" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/owners/:ownerId /data/ownerships/[]/unitId  cause="an orderBy whose ties the two engines break differently" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/owners/:ownerId /data/ownerships/[]/updatedAt  cause="an orderBy whose ties the two engines break differently" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/owners/:ownerId/ledger /data/ownerships/[]/feeSettings/id  cause="an orderBy whose ties the two engines break differently" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/owners/:ownerId/ledger /data/ownerships/[]/id  cause="an orderBy whose ties the two engines break differently" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/owners/:ownerId/ledger /data/ownerships/[]/occupancyType  cause="an orderBy whose ties the two engines break differently" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/owners/:ownerId/ledger /data/ownerships/[]/unit/id  cause="an orderBy whose ties the two engines break differently" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/owners/:ownerId/ledger /data/ownerships/[]/unit/status  cause="an orderBy whose ties the two engines break differently" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/owners/:ownerId/ledger /data/ownerships/[]/unit/unitNumber  cause="an orderBy whose ties the two engines break differently" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/annualRent  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/bathrooms  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/building/id  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/building/name  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/buildingId  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/createdAt  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/electricityMeterSerial  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/floorNumber  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/id  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/kitchens  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/leases/[]  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/leases/[]/startDate  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/leases/length  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/monthlyRent  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/occupancy  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/rooms  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/serviceChargeOverride  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/sizeSqm  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/status  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/unitNumber  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/unitType  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/unitTypeCatalog  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/unitTypeCatalog/bathrooms  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/unitTypeCatalog/id  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/unitTypeCatalog/kitchens  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/unitTypeCatalog/name  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/unitTypeCatalog/rooms  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/unitTypeCatalog/serviceChargeRate  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/unitTypeCatalog/unitSizeSm  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/unitTypeId  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/updatedAt  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/usagePurpose  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units /data/[]/waterMeterSerial  cause="the route's own orderBy sorts on a column the migration replaces" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units/:unitId/history /data/leases/[]/leaseId  cause="an opaque cross-table reference (`source_ref`) is not translated, so it reaches the body AND a read route rewrites history" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units/:unitId/history /data/leases/[]/tenantIds/[]  cause="an opaque cross-table reference (`source_ref`) is not translated, so it reaches the body AND a read route rewrites history" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units/:unitId/history /data/ownerships/[]/endDate  cause="an orderBy whose ties the two engines break differently" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units/:unitId/history /data/ownerships/[]/isActive  cause="an orderBy whose ties the two engines break differently" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/admin/units/:unitId/history /data/ownerships/[]/ownershipId  cause="an orderBy whose ties the two engines break differently" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/global/companies/billing /data/[]/currentMembership  cause="a foreign key this lane nulls by declaration, because its target loads after it" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/global/companies/billing /data/[]/currentMembershipId  cause="a foreign key this lane nulls by declaration, because its target loads after it" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/global/companies/billing /data/[]/membershipStatus  cause="a foreign key this lane nulls by declaration, because its target loads after it" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/global/company/get /data/[]/currentMembershipId  cause="a foreign key this lane nulls by declaration, because its target loads after it" needsReviewer=true
+  cause+needsReviewer  GET /api/v1/global/company/get-by-id/:id /data/currentMembershipId  cause="a foreign key this lane nulls by declaration, because its target loads after it" needsReviewer=true

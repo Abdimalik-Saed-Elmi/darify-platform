@@ -15,9 +15,11 @@
  * build left behind: `unit.groupBy({ by: ["buildingId"] })` and `unit.count({ where: { buildingId:
  * null } })`, beside the plain count. It names the arm that loses the Unit, and it needs no harness.
  *
- * Environment: M2_MEASURE_MONGO_URL (the compared MongoDB side), M2_MEASURE_PG_URL (the compared
- * PostgreSQL side), M2_MEASURE_COMPANY_ID optional (a company id on the MongoDB side; the
- * PostgreSQL side is measured company-wide, since the ids differ between the sides).
+ * Environment: M2_MEASURE_MONGO_URL (the compared MongoDB side) and M2_MEASURE_PG_URL (the compared
+ * PostgreSQL side). Both arms are counted COMPANY-WIDE, with no company filter at all: the two sides
+ * hold different company ids, so a filter would have to be resolved per side to compare like with
+ * like, and the fixture is one company anyway. (An earlier header documented an M2_MEASURE_COMPANY_ID
+ * this script never read - PR #59 review item 4.)
  *
  * Exit: 0 measured, 2 could not measure. THE SCRIPT MAKES NO VERDICT - it prints what each engine
  * answers; the difference is the finding.
