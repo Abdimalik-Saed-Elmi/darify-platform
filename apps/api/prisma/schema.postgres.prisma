@@ -176,7 +176,7 @@ model UtilityCompany {
   /// put this field in a create or update payload. PostgreSQL refuses the statement with
   /// `cannot insert a non-DEFAULT value into column "name_folded"` (INSERT) or `column
   /// "name_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
-  /// docs/docs/findings/M2-text-collation-1203/option-c/write-refusal-both-statements.txt.
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
   /// Declared optional so no write path is forced to mention it, and hidden from every
   /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
   /// because a response carrying it is a response MongoDB cannot produce.
@@ -260,7 +260,7 @@ model UtilityCustomer {
   /// put this field in a create or update payload. PostgreSQL refuses the statement with
   /// `cannot insert a non-DEFAULT value into column "house_no_folded"` (INSERT) or `column
   /// "house_no_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
-  /// docs/docs/findings/M2-text-collation-1203/option-c/write-refusal-both-statements.txt.
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
   /// Declared optional so no write path is forced to mention it, and hidden from every
   /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
   /// because a response carrying it is a response MongoDB cannot produce.
@@ -736,7 +736,7 @@ model User {
   /// put this field in a create or update payload. PostgreSQL refuses the statement with
   /// `cannot insert a non-DEFAULT value into column "name_folded"` (INSERT) or `column
   /// "name_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
-  /// docs/docs/findings/M2-text-collation-1203/option-c/write-refusal-both-statements.txt.
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
   /// Declared optional so no write path is forced to mention it, and hidden from every
   /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
   /// because a response carrying it is a response MongoDB cannot produce.
@@ -881,7 +881,7 @@ model Building {
   /// put this field in a create or update payload. PostgreSQL refuses the statement with
   /// `cannot insert a non-DEFAULT value into column "name_folded"` (INSERT) or `column
   /// "name_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
-  /// docs/docs/findings/M2-text-collation-1203/option-c/write-refusal-both-statements.txt.
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
   /// Declared optional so no write path is forced to mention it, and hidden from every
   /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
   /// because a response carrying it is a response MongoDB cannot produce.
@@ -985,7 +985,7 @@ model UnitType {
   /// put this field in a create or update payload. PostgreSQL refuses the statement with
   /// `cannot insert a non-DEFAULT value into column "name_folded"` (INSERT) or `column
   /// "name_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
-  /// docs/docs/findings/M2-text-collation-1203/option-c/write-refusal-both-statements.txt.
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
   /// Declared optional so no write path is forced to mention it, and hidden from every
   /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
   /// because a response carrying it is a response MongoDB cannot produce.
@@ -1026,7 +1026,7 @@ model Unit {
   /// put this field in a create or update payload. PostgreSQL refuses the statement with
   /// `cannot insert a non-DEFAULT value into column "unit_number_folded"` (INSERT) or `column
   /// "unit_number_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
-  /// docs/docs/findings/M2-text-collation-1203/option-c/write-refusal-both-statements.txt.
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
   /// Declared optional so no write path is forced to mention it, and hidden from every
   /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
   /// because a response carrying it is a response MongoDB cannot produce.
@@ -1289,7 +1289,7 @@ model Facility {
   /// put this field in a create or update payload. PostgreSQL refuses the statement with
   /// `cannot insert a non-DEFAULT value into column "name_folded"` (INSERT) or `column
   /// "name_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
-  /// docs/docs/findings/M2-text-collation-1203/option-c/write-refusal-both-statements.txt.
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
   /// Declared optional so no write path is forced to mention it, and hidden from every
   /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
   /// because a response carrying it is a response MongoDB cannot produce.
@@ -2241,7 +2241,7 @@ model PaymentMethod {
   /// put this field in a create or update payload. PostgreSQL refuses the statement with
   /// `cannot insert a non-DEFAULT value into column "name_folded"` (INSERT) or `column
   /// "name_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
-  /// docs/docs/findings/M2-text-collation-1203/option-c/write-refusal-both-statements.txt.
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
   /// Declared optional so no write path is forced to mention it, and hidden from every
   /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
   /// because a response carrying it is a response MongoDB cannot produce.
@@ -2280,7 +2280,7 @@ model Invoice {
   /// put this field in a create or update payload. PostgreSQL refuses the statement with
   /// `cannot insert a non-DEFAULT value into column "invoice_number_folded"` (INSERT) or `column
   /// "invoice_number_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
-  /// docs/docs/findings/M2-text-collation-1203/option-c/write-refusal-both-statements.txt.
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
   /// Declared optional so no write path is forced to mention it, and hidden from every
   /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
   /// because a response carrying it is a response MongoDB cannot produce.
@@ -2521,7 +2521,7 @@ model OwnerInvoice {
   /// put this field in a create or update payload. PostgreSQL refuses the statement with
   /// `cannot insert a non-DEFAULT value into column "invoice_number_folded"` (INSERT) or `column
   /// "invoice_number_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
-  /// docs/docs/findings/M2-text-collation-1203/option-c/write-refusal-both-statements.txt.
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
   /// Declared optional so no write path is forced to mention it, and hidden from every
   /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
   /// because a response carrying it is a response MongoDB cannot produce.
@@ -3435,7 +3435,7 @@ model AuditLog {
   /// put this field in a create or update payload. PostgreSQL refuses the statement with
   /// `cannot insert a non-DEFAULT value into column "user_name_folded"` (INSERT) or `column
   /// "user_name_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
-  /// docs/docs/findings/M2-text-collation-1203/option-c/write-refusal-both-statements.txt.
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
   /// Declared optional so no write path is forced to mention it, and hidden from every
   /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
   /// because a response carrying it is a response MongoDB cannot produce.
@@ -3612,7 +3612,7 @@ model InventoryCategory {
   /// put this field in a create or update payload. PostgreSQL refuses the statement with
   /// `cannot insert a non-DEFAULT value into column "name_folded"` (INSERT) or `column
   /// "name_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
-  /// docs/docs/findings/M2-text-collation-1203/option-c/write-refusal-both-statements.txt.
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
   /// Declared optional so no write path is forced to mention it, and hidden from every
   /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
   /// because a response carrying it is a response MongoDB cannot produce.
@@ -3645,7 +3645,7 @@ model InventoryItem {
   /// put this field in a create or update payload. PostgreSQL refuses the statement with
   /// `cannot insert a non-DEFAULT value into column "name_folded"` (INSERT) or `column
   /// "name_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
-  /// docs/docs/findings/M2-text-collation-1203/option-c/write-refusal-both-statements.txt.
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
   /// Declared optional so no write path is forced to mention it, and hidden from every
   /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
   /// because a response carrying it is a response MongoDB cannot produce.
@@ -3865,7 +3865,7 @@ model Supplier {
   /// put this field in a create or update payload. PostgreSQL refuses the statement with
   /// `cannot insert a non-DEFAULT value into column "name_folded"` (INSERT) or `column
   /// "name_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
-  /// docs/docs/findings/M2-text-collation-1203/option-c/write-refusal-both-statements.txt.
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
   /// Declared optional so no write path is forced to mention it, and hidden from every
   /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
   /// because a response carrying it is a response MongoDB cannot produce.
@@ -4083,7 +4083,7 @@ model SaleProductCategory {
   /// put this field in a create or update payload. PostgreSQL refuses the statement with
   /// `cannot insert a non-DEFAULT value into column "name_folded"` (INSERT) or `column
   /// "name_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
-  /// docs/docs/findings/M2-text-collation-1203/option-c/write-refusal-both-statements.txt.
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
   /// Declared optional so no write path is forced to mention it, and hidden from every
   /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
   /// because a response carrying it is a response MongoDB cannot produce.
@@ -4116,7 +4116,7 @@ model SaleProduct {
   /// put this field in a create or update payload. PostgreSQL refuses the statement with
   /// `cannot insert a non-DEFAULT value into column "name_folded"` (INSERT) or `column
   /// "name_folded" can only be updated to DEFAULT` (UPDATE) - both demonstrated in
-  /// docs/docs/findings/M2-text-collation-1203/option-c/write-refusal-both-statements.txt.
+  /// docs/docs/findings/M2-text-collation-1203/option-c/step3/write-refusal-both-statements.json.
   /// Declared optional so no write path is forced to mention it, and hidden from every
   /// response by the ADR-018 translation-added omit (src/lib/translation-added-omit.ts),
   /// because a response carrying it is a response MongoDB cannot produce.
