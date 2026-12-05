@@ -8,7 +8,9 @@ matched — but the mechanism is not.
 **The mechanism is real and recurring.** During this programme a tool that silently drops one
 backslash from `\` corrupted **three edits by one worker** and **several of the coordinator's own**
 (a regex built from a string lost its `\s` and matched nothing; two Python heredocs failed on a
-mangled `'\'`). Each was caught — but F20 shows one that was not, already committed. Where one got
+mangled `'\'`). Each was caught — but F20 shows one that was not, already committed.
+
+**The trigger is specifically a DOUBLED backslash.** Every corruption observed collapsed `\\` to a single backslash — a string-built regex lost the escaping on `\\s`, a Python `'\\'` became an unterminated string. Single backslashes written inside a quoted heredoc came through intact (this paragraph was itself corrupted by the doubled-backslash fault while being written - it said the trigger collapses a single backslash - and was repaired by building every backslash from chr(92), which is the practical workaround until the tool is fixed). So the plant that proves the gate should reproduce the real failure — a source line where `\b` became a literal 0x08 — rather than an arbitrary control character. Where one got
 through unnoticed, others may have.
 
 **Measured on `main` by the reviewer:** `git grep -P '[\x00-\x08\x0B\x0C\x0E-\x1F]'` across
