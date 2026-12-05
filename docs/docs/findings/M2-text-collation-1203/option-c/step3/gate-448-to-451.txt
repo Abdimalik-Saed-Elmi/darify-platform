@@ -1,0 +1,45 @@
+## THE GATE, BOTH FIGURES TAKEN THE SAME WAY
+
+coverage-across-refs.mjs walks BOTH refs/heads AND refs/remotes/origin, so deleting a local
+branch changes nothing while it is pushed. Two workers have been caught by that in one day, and
+both times the figure was right and the method wrong, which is worse. So each figure below comes
+from a FRESH SINGLE-BRANCH CLONE whose only refs are that one branch, with core.longpaths set
+BEFORE the first run:
+
+  git clone -c core.longpaths=true --single-branch --branch main                  --no-tags <src> <dst>
+  git clone -c core.longpaths=true --single-branch --branch fix/64-option-c-step3 --no-tags <src> <dst>
+
+--- MAIN ALONE (refs: refs/heads/main, refs/remotes/origin/main) -------------------------------
+  HEAD f60fd4737a19bd4671a54f73afb7223938fe0b6a
+  DISTINCT routes in any committed report:       452
+  DISTINCT routes in a committed PASS report:    452  (report-level; overcounts declared breakage)
+  DISTINCT routes ANSWERING IDENTICALLY:         443  (statuses agree, and no 5xx, in some PASS report)
+  owner-ruled differences counted:               9  of 9 ruled (scripts/owner-ruled-differences.json; counts only with a committed PASS report)
+  held on fix tickets (excluded):                4  of 4 listed (scripts/held-routes.json; declared sort semantics - enum/NULL/collation/no-total-order-under-paging, tickets 57/63/64/72)
+  COVERED (identical + owner-ruled - held):      448  <- the coverage number
+
+--- THIS BRANCH ALONE (refs: refs/heads/fix-64-option-c-step3, its origin twin) ----------------
+  HEAD 158266c79aeca3d36074ec615841ce321da19407
+  DISTINCT routes in any committed report:       452
+  DISTINCT routes in a committed PASS report:    452  (report-level; overcounts declared breakage)
+  DISTINCT routes ANSWERING IDENTICALLY:         443  (statuses agree, and no 5xx, in some PASS report)
+  owner-ruled differences counted:               9  of 9 ruled (scripts/owner-ruled-differences.json; counts only with a committed PASS report)
+  held on fix tickets (excluded):                1  of 1 listed (scripts/held-routes.json; declared sort semantics - enum/NULL/collation/no-total-order-under-paging, tickets 57/63/64/72)
+  COVERED (identical + owner-ruled - held):      451  <- the coverage number
+
+--- THE DELTA, AND HONESTLY ATTRIBUTED -----------------------------------------------------------
+  COVERED 448 -> 451, +3, and all three are HOLD RELEASES and nothing else:
+    /api/v1/admin/supplier-accounts
+    /api/v1/admin/suppliers
+    /api/v1/manager/suppliers
+  Every other figure is IDENTICAL on the two refs - 452 reported, 443 answering identically, 9
+  owner-ruled, 2 agreeing only on a 5xx, 7 PASS-but-never-status-clean. This branch adds NO new
+  route to the corpus and removes none: it releases three routes that were already answering
+  identically but were held out because their ORDER still differed from MongoDB. held goes 4 -> 1.
+  The one that remains is /api/v1/admin/reports/occupancy-vacancy on ticket 77.
+
+  Verified from the gate's OWN emitted set rather than by subtraction
+  (gate-branch-covered-route-set.json, written by --covered-routes): each of the three is in
+  coveredRoutes AND in answeringIdentically, and heldOut is the single ticket-77 route.
+  The flag does not exist on main, which is why only the branch side emits a set - the main
+  figure is read from the gate's own printed lines.

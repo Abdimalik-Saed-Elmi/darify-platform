@@ -1,0 +1,3 @@
+DROP DATABASE
+NOTICE:  database "t64_ctl_pg" does not exist, skipping
+CREATE DATABASE

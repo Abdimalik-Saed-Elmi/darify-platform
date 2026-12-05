@@ -1,0 +1,549 @@
+{
+  "verdict": "PASS",
+  "ticket": "64",
+  "question": "for each text column: is it compared (ordered/cursored/ranged), searched insensitively, or BOTH?",
+  "measuredAt": "2026-12-05T16:30:10.664Z",
+  "sweeps": {
+    "sweep-text-orderby.mjs": {
+      "exit": 0,
+      "verdict": "PASS"
+    },
+    "sweep-insensitive-text.mjs": {
+      "exit": 1,
+      "verdict": "FAIL"
+    }
+  },
+  "counts": {
+    "textColumnsInSchema": 1280,
+    "ORDERED": 72,
+    "ORDERED_on_a_paged_read": 18,
+    "CURSORED": 1,
+    "RANGED": 1,
+    "comparisonUnion": 73,
+    "INSENSITIVE_resolved": 51,
+    "INSENSITIVE_byNameOnly_extra": 32,
+    "INSENSITIVE_union": 83,
+    "INTERSECTION_resolved": 16,
+    "INTERSECTION_withByNameOnly": 25,
+    "insensitiveSitesWithNoKeyResolved": 4
+  },
+  "THE_ANSWER": "NON-EMPTY: these columns are compared AND searched insensitively. No single collation satisfies both, so this is a design fork for the owner and not a preference to resolve here.",
+  "intersection": {
+    "resolvedOnly": [
+      {
+        "column": "audit_log.user_name",
+        "roles": [
+          "ORDERED",
+          "INSENSITIVE"
+        ],
+        "orderedOnAPagedRead": true,
+        "searchedOnAPagedRead": true
+      },
+      {
+        "column": "building.name",
+        "roles": [
+          "ORDERED",
+          "INSENSITIVE"
+        ],
+        "orderedOnAPagedRead": false,
+        "searchedOnAPagedRead": true
+      },
+      {
+        "column": "facility.name",
+        "roles": [
+          "ORDERED",
+          "INSENSITIVE"
+        ],
+        "orderedOnAPagedRead": true,
+        "searchedOnAPagedRead": true
+      },
+      {
+        "column": "inventory_category.name",
+        "roles": [
+          "ORDERED",
+          "INSENSITIVE"
+        ],
+        "orderedOnAPagedRead": false,
+        "searchedOnAPagedRead": true
+      },
+      {
+        "column": "inventory_item.name",
+        "roles": [
+          "ORDERED",
+          "INSENSITIVE"
+        ],
+        "orderedOnAPagedRead": false,
+        "searchedOnAPagedRead": true
+      },
+      {
+        "column": "invoice.invoice_number",
+        "roles": [
+          "ORDERED",
+          "INSENSITIVE"
+        ],
+        "orderedOnAPagedRead": true,
+        "searchedOnAPagedRead": true
+      },
+      {
+        "column": "owner_invoice.invoice_number",
+        "roles": [
+          "ORDERED",
+          "INSENSITIVE"
+        ],
+        "orderedOnAPagedRead": true,
+        "searchedOnAPagedRead": false
+      },
+      {
+        "column": "payment_method.name",
+        "roles": [
+          "ORDERED",
+          "INSENSITIVE"
+        ],
+        "orderedOnAPagedRead": false,
+        "searchedOnAPagedRead": false
+      },
+      {
+        "column": "sale_product.name",
+        "roles": [
+          "ORDERED",
+          "INSENSITIVE"
+        ],
+        "orderedOnAPagedRead": false,
+        "searchedOnAPagedRead": true
+      },
+      {
+        "column": "sale_product_category.name",
+        "roles": [
+          "ORDERED",
+          "INSENSITIVE"
+        ],
+        "orderedOnAPagedRead": false,
+        "searchedOnAPagedRead": true
+      },
+      {
+        "column": "supplier.name",
+        "roles": [
+          "ORDERED",
+          "INSENSITIVE"
+        ],
+        "orderedOnAPagedRead": true,
+        "searchedOnAPagedRead": true
+      },
+      {
+        "column": "unit.unit_number",
+        "roles": [
+          "ORDERED",
+          "INSENSITIVE"
+        ],
+        "orderedOnAPagedRead": true,
+        "searchedOnAPagedRead": true
+      },
+      {
+        "column": "unit_type.name",
+        "roles": [
+          "ORDERED",
+          "INSENSITIVE"
+        ],
+        "orderedOnAPagedRead": true,
+        "searchedOnAPagedRead": true
+      },
+      {
+        "column": "user.name",
+        "roles": [
+          "ORDERED",
+          "INSENSITIVE"
+        ],
+        "orderedOnAPagedRead": true,
+        "searchedOnAPagedRead": true
+      },
+      {
+        "column": "utility_company.name",
+        "roles": [
+          "ORDERED",
+          "INSENSITIVE"
+        ],
+        "orderedOnAPagedRead": false,
+        "searchedOnAPagedRead": false
+      },
+      {
+        "column": "utility_customer.house_no",
+        "roles": [
+          "ORDERED",
+          "INSENSITIVE"
+        ],
+        "orderedOnAPagedRead": false,
+        "searchedOnAPagedRead": false
+      }
+    ],
+    "includingByNameOnly": [
+      "account.name",
+      "allowance.name",
+      "assoc_associations.name",
+      "audit_log.user_name",
+      "building.name",
+      "company.name",
+      "core_persons.name",
+      "deduction.name",
+      "designation.name",
+      "expense_category.name",
+      "facility.name",
+      "inventory_category.name",
+      "inventory_item.name",
+      "invoice.invoice_number",
+      "owner_invoice.invoice_number",
+      "payment_method.name",
+      "sale_product.name",
+      "sale_product_category.name",
+      "subscription_plan.name",
+      "supplier.name",
+      "unit.unit_number",
+      "unit_type.name",
+      "user.name",
+      "utility_company.name",
+      "utility_customer.house_no"
+    ]
+  },
+  "comparisonOnly": [
+    "account_transaction.id",
+    "assoc_associations.id",
+    "assoc_building_attachments.id",
+    "assoc_levies.levy_number",
+    "assoc_levy_allocations.levy_payment_id",
+    "assoc_levy_exclusions.unit_id",
+    "assoc_levy_payments.receipt_number",
+    "assoc_levy_runs.id",
+    "assoc_quotas.unit_id",
+    "assoc_reconciliations.id",
+    "assoc_units.id",
+    "audit_log.action",
+    "audit_log.entity_type",
+    "building.id",
+    "core_persons.id",
+    "core_unit_events.id",
+    "employee.full_name",
+    "financial_payment.id",
+    "financial_payment.payment_month",
+    "invoice.id",
+    "lease.id",
+    "lease_tenant.tenant_id",
+    "owner_ledger_transaction.id",
+    "ownership.id",
+    "pm_building_attachments.id",
+    "pm_building_owners.id",
+    "pm_management_mandates.id",
+    "pm_rental_units.id",
+    "pm_reservation_events.id",
+    "pm_reservation_links.id",
+    "pm_reservations.id",
+    "sales_building_attachments.id",
+    "sales_deal_documents.id",
+    "sales_deal_events.id",
+    "sales_deals.id",
+    "sales_inventory_items.id",
+    "sales_listings.id",
+    "sales_title_chains.id",
+    "sales_title_evidence.id",
+    "sales_title_holds.id",
+    "sales_title_links.title_chain_id",
+    "sms_message.id",
+    "staff_assignment.id",
+    "subscription_feature_definition.feature_key",
+    "subscription_plan_feature.feature_key",
+    "unit.building_id",
+    "unit.id",
+    "unit_fee_settings.id"
+  ],
+  "insensitiveOnly": [
+    "account.description",
+    "account_transaction.description",
+    "allowance.description",
+    "assoc_shared_parts.name",
+    "audit_log.description",
+    "audit_log.entity_id",
+    "audit_log.user_email",
+    "building.address",
+    "building.city",
+    "building.description",
+    "bulk_utility_bill.notes",
+    "bulk_utility_bill.reference",
+    "company_waafipay_settings.merchant_uid",
+    "core_persons.title",
+    "core_properties.name",
+    "deduction.description",
+    "designation.description",
+    "document.description",
+    "document.name",
+    "email_templates.name",
+    "expense.description",
+    "expense.title",
+    "expense_category.description",
+    "facility.description",
+    "financial_payment.receipt_number",
+    "inventory_category.description",
+    "inventory_item.location",
+    "inventory_item.notes",
+    "ledger_account.name",
+    "maintenance_request.description",
+    "maintenance_request.title",
+    "notification.title",
+    "outbound_message.body",
+    "outbound_message.error",
+    "outbound_message.subject",
+    "outbound_message.to",
+    "owner_invoice_payment.receipt_number",
+    "owner_invoice_payment.reference",
+    "payment_method.description",
+    "platform_email_templates.name",
+    "pos_sale.sale_number",
+    "pos_sale_line_item.item_name",
+    "sale_product_category.description",
+    "sales_building_attachments.description",
+    "supplier.phone",
+    "supplier_bill.description",
+    "tenant.contact_email",
+    "tenant.contact_phone",
+    "tenant.display_name",
+    "tenant.national_id",
+    "tenant.passport_number",
+    "tenant.title",
+    "unit_of_measure.name",
+    "user.email",
+    "utility_company.contact_person",
+    "utility_company.email",
+    "utility_customer.area",
+    "utility_customer.customer_name"
+  ],
+  "neitherRoleCount": 1149,
+  "detail": {
+    "ordered": [
+      "account.name",
+      "account_transaction.id",
+      "allowance.name",
+      "assoc_associations.id",
+      "assoc_associations.name",
+      "assoc_building_attachments.id",
+      "assoc_levies.levy_number",
+      "assoc_levy_allocations.levy_payment_id",
+      "assoc_levy_exclusions.unit_id",
+      "assoc_levy_payments.receipt_number",
+      "assoc_levy_runs.id",
+      "assoc_quotas.unit_id",
+      "assoc_reconciliations.id",
+      "assoc_units.id",
+      "audit_log.action",
+      "audit_log.entity_type",
+      "audit_log.user_name",
+      "building.id",
+      "building.name",
+      "company.name",
+      "core_persons.id",
+      "core_persons.name",
+      "core_unit_events.id",
+      "deduction.name",
+      "designation.name",
+      "employee.full_name",
+      "expense_category.name",
+      "facility.name",
+      "financial_payment.id",
+      "inventory_category.name",
+      "inventory_item.name",
+      "invoice.id",
+      "invoice.invoice_number",
+      "lease.id",
+      "lease_tenant.tenant_id",
+      "owner_invoice.invoice_number",
+      "owner_ledger_transaction.id",
+      "ownership.id",
+      "payment_method.name",
+      "pm_building_attachments.id",
+      "pm_building_owners.id",
+      "pm_management_mandates.id",
+      "pm_rental_units.id",
+      "pm_reservation_events.id",
+      "pm_reservation_links.id",
+      "pm_reservations.id",
+      "sale_product.name",
+      "sale_product_category.name",
+      "sales_building_attachments.id",
+      "sales_deal_documents.id",
+      "sales_deal_events.id",
+      "sales_deals.id",
+      "sales_inventory_items.id",
+      "sales_listings.id",
+      "sales_title_chains.id",
+      "sales_title_evidence.id",
+      "sales_title_holds.id",
+      "sales_title_links.title_chain_id",
+      "sms_message.id",
+      "staff_assignment.id",
+      "subscription_feature_definition.feature_key",
+      "subscription_plan.name",
+      "subscription_plan_feature.feature_key",
+      "supplier.name",
+      "unit.building_id",
+      "unit.id",
+      "unit.unit_number",
+      "unit_fee_settings.id",
+      "unit_type.name",
+      "user.name",
+      "utility_company.name",
+      "utility_customer.house_no"
+    ],
+    "cursored": [
+      "sms_message.id"
+    ],
+    "ranged": [
+      "financial_payment.payment_month"
+    ],
+    "insensitiveResolved": [
+      "audit_log.description",
+      "audit_log.entity_id",
+      "audit_log.user_email",
+      "audit_log.user_name",
+      "building.address",
+      "building.city",
+      "building.name",
+      "bulk_utility_bill.notes",
+      "bulk_utility_bill.reference",
+      "company_waafipay_settings.merchant_uid",
+      "expense.description",
+      "expense.title",
+      "facility.description",
+      "facility.name",
+      "financial_payment.receipt_number",
+      "inventory_category.name",
+      "inventory_item.location",
+      "inventory_item.name",
+      "inventory_item.notes",
+      "invoice.invoice_number",
+      "maintenance_request.description",
+      "maintenance_request.title",
+      "outbound_message.body",
+      "outbound_message.error",
+      "outbound_message.subject",
+      "outbound_message.to",
+      "owner_invoice.invoice_number",
+      "owner_invoice_payment.receipt_number",
+      "owner_invoice_payment.reference",
+      "payment_method.name",
+      "pos_sale.sale_number",
+      "pos_sale_line_item.item_name",
+      "sale_product.name",
+      "sale_product_category.name",
+      "supplier.name",
+      "supplier.phone",
+      "tenant.contact_email",
+      "tenant.contact_phone",
+      "tenant.display_name",
+      "tenant.national_id",
+      "tenant.passport_number",
+      "unit.unit_number",
+      "unit_type.name",
+      "user.email",
+      "user.name",
+      "utility_company.contact_person",
+      "utility_company.email",
+      "utility_company.name",
+      "utility_customer.area",
+      "utility_customer.customer_name",
+      "utility_customer.house_no"
+    ],
+    "insensitiveByNameOnly": [
+      "account.description",
+      "account.name",
+      "account_transaction.description",
+      "allowance.description",
+      "allowance.name",
+      "assoc_associations.name",
+      "assoc_shared_parts.name",
+      "building.description",
+      "company.name",
+      "core_persons.name",
+      "core_persons.title",
+      "core_properties.name",
+      "deduction.description",
+      "deduction.name",
+      "designation.description",
+      "designation.name",
+      "document.description",
+      "document.name",
+      "email_templates.name",
+      "expense_category.description",
+      "expense_category.name",
+      "inventory_category.description",
+      "ledger_account.name",
+      "notification.title",
+      "payment_method.description",
+      "platform_email_templates.name",
+      "sale_product_category.description",
+      "sales_building_attachments.description",
+      "subscription_plan.name",
+      "supplier_bill.description",
+      "tenant.title",
+      "unit_of_measure.name"
+    ],
+    "cursorSites": [
+      {
+        "file": "src/services/communication/communication-report.service.ts",
+        "line": 389,
+        "column": "sms_message.id"
+      }
+    ],
+    "rangeSites": [
+      {
+        "file": "src/services/report/collected-income.service.ts",
+        "line": 64,
+        "column": "financial_payment.payment_month",
+        "operator": "gte"
+      },
+      {
+        "file": "src/services/report/collected-income.service.ts",
+        "line": 64,
+        "column": "financial_payment.payment_month",
+        "operator": "lte"
+      },
+      {
+        "file": "src/services/report/monthly-income.service.ts",
+        "line": 44,
+        "column": "financial_payment.payment_month",
+        "operator": "gte"
+      },
+      {
+        "file": "src/services/report/monthly-income.service.ts",
+        "line": 44,
+        "column": "financial_payment.payment_month",
+        "operator": "lte"
+      },
+      {
+        "file": "src/services/report/rent-collection-report.service.ts",
+        "line": 104,
+        "column": "financial_payment.payment_month",
+        "operator": "gte"
+      },
+      {
+        "file": "src/services/report/rent-collection-report.service.ts",
+        "line": 104,
+        "column": "financial_payment.payment_month",
+        "operator": "lte"
+      }
+    ],
+    "insensitiveSitesWithNoKeyResolved": [
+      {
+        "file": "src/areas/core/person-directory.service.ts",
+        "line": 88
+      },
+      {
+        "file": "src/controller/admin/owner/UnitAssignmentController.ts",
+        "line": 163
+      },
+      {
+        "file": "src/lib/postgres-translated-fields.ts",
+        "line": 415
+      },
+      {
+        "file": "src/lib/postgres-translated-fields.ts",
+        "line": 428
+      }
+    ]
+  }
+}

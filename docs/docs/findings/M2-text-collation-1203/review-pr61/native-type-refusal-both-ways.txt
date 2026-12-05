@@ -1,0 +1,12 @@
+## THE GENERATOR'S NATIVE-TYPE REFUSAL, BOTH WAYS
+
+2. planted: Supplier.id given @db.VarChar(64) in schema.postgres.prisma, postgres client regenerated
+   GEN-TEXT-COLLATION-DDL-CANNOT-ANSWER: 1 String field(s) carry a native type and would be
+   silently retyped to text: supplier.id @db.VarChar,64
+   exit 2  (cannot answer, not 1: a schema it cannot write DDL for is not a failed check)
+
+1. and 3. the committed schema, before the plant and after restoring it: exit 0
+
+   $ git diff --stat prisma/schema.postgres.prisma   (empty = the schema is back)
+   blob on disk: 7e466b1af3ac6ff816c1db0ca354d1c3adea3b37
+   blob at HEAD: 7e466b1af3ac6ff816c1db0ca354d1c3adea3b37

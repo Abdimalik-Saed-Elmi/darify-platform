@@ -123,6 +123,18 @@ export const m2MaintenanceSuppliers: Lane = {
     add(AS, aBy, "suppliers", AS, "Active Suppliers by name.", adminAs);
     add(AS, aBy, "suppliers includeInactive", `${AS}?includeInactive=true`, "With inactive Suppliers.", adminAs);
     add(AS, aBy, "suppliers search 'water'", `${AS}?search=water`, "The case-insensitive contains search over name and phone.", adminAs);
+    /*
+     * A NON-ASCII SEARCH, so this lane can SEE the ctype class (PR #61's review, item 4).
+     * Every search request this lane issued was ASCII - `?search=a` and `?search=water` - and
+     * `COLLATE "C"` folds ASCII case exactly as `en_US.utf8` does, so the lane could not tell the
+     * two collations apart on an insensitive search and passed while the divergence was real.
+     * `o" + "m` with a diaeresis matches ticket 64's planted "Omer"/"omer" Suppliers (diaeresis
+     * forms) ONLY where the engine folds non-ASCII case: MongoDB does, `en_US.utf8` does, `C` does
+     * not. On the UNPLANTED fixture it matches nothing on either arm, which is still a comparison
+     * and still agrees - so this request is safe to run with or without the plant, and reddens the
+     * moment a planted accented name is searched over a `C` column.
+     */
+    add(AS, aBy, "suppliers search non-ASCII 'öm'", `${AS}?search=${encodeURIComponent("öm")}`, "THE CTYPE CASE: a case-insensitive contains search whose needle is NOT ASCII. en_US.utf8 and MongoDB fold the diaeresis, COLLATE \"C\" does not, so this is the request that tells the two collations apart. Ticket 64's plant supplies the accented names it matches.", adminAs);
 
     const AR = "/api/v1/admin/reservations";
     add(AR, aBy, "reservations", AR, "The Company's Reservations newest first, with holdLive against the frozen clock. EMPTY PREMISE: 0 rows.", adminAs);

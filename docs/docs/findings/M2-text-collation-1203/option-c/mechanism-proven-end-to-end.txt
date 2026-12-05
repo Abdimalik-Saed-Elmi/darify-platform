@@ -1,0 +1,92 @@
+## OPTION C'S MECHANISM, PROVEN END TO END ON THE REAL CONTAINER (PostgreSQL 16.16, sukaan-pg)
+
+A fresh database, the committed baseline, then the sequence in the order PostgreSQL permits.
+The script is below its output; the one surprise is recorded under it.
+
+NOTE ON THIS ARTIFACT. The first capture was taken by re-running the script against the database the
+previous run had already changed, so its output was the ERROR below rather than the sequence - the
+same "a measurement must establish its own premise" mistake this ticket already made once with the
+P1 collation arm. Re-captured on a database created and baselined for this run; psql exit 0.
+
+--- output (psql exit 0, on a database created and baselined for THIS run) ---
+-- STEP 0003 FIRST: the ordering fix sets COLLATE "C" on the column
+ALTER TABLE
+-- then the fold function, IMMUTABLE despite depending on an ICU collation
+CREATE FUNCTION
+i
+-- STEP 0004 SECOND: the generated companion, which now depends on a C column
+ALTER TABLE
+C
+INSERT 0 1
+INSERT 0 5
+-- THE REGRESSION: ILIKE on a C column misses the capital-O-diaeresis row
+1
+-- THE FIX: the folded companion finds both
+2
+-- AND THE ORDER IS STILL BYTE ORDER, which is why the column is C
+BECO | Bakaara | Omer Supplies | Ömer Supplies | ömer Supplies
+
+--- what each line says ---
+  volatility 'i'       the fold function is IMMUTABLE, which a STORED generated column requires,
+                       and it is immutable even though it depends on an ICU collation.
+  name_collation C     the ordering fix is in force on the column.
+  ilike_rows 1         ILIKE on a C column MISSES the capital-diaeresis row: THE REGRESSION.
+  folded_rows 2        the generated companion finds BOTH: THE FIX.
+  byte_order           BECO | Bakaara | Omer | Omer-diaeresis | omer-diaeresis - byte order,
+                       which is MongoDB's order, so the ordering property is untouched.
+
+BOTH PROPERTIES ON ONE COLUMN, which is what the owner's option C asks for and what no single
+collation can give.
+
+## THE SURPRISE, found by running it rather than by reasoning about it
+
+  ERROR: cannot alter type of a column used by a generated column
+  DETAIL: Column "name" is used by generated column "name_folded".
+
+PostgreSQL REFUSES to change the collation of a column a generated column depends on. So the
+two migrations are ORDERED, not independent: 0003 must set COLLATE "C" BEFORE 0004 adds the
+companion. That is naturally satisfied by their numbers, but it has two consequences worth
+writing down: the 16 intersection columns must MOVE BACK INTO 0003 (option C gives them C for
+ordering; they are excluded today only because the interim state had nothing to protect their
+search), making 0003 64 columns rather than 48; and any later re-collation of one of the 16
+requires dropping its companion first.
+
+## AND THE WRITE REFUSAL, also measured
+
+  ERROR: cannot insert a non-DEFAULT value into column "name_folded"
+  DETAIL: Column "name_folded" is a generated column.
+
+Which is exactly why the column must be stripped from every write by the extension that already
+hides legacyId and the ADR-054 companyId - confirmed as a hard database error rather than
+assumed as a risk.
+
+--- the script ---
+\echo '-- STEP 0003 FIRST: the ordering fix sets COLLATE "C" on the column'
+ALTER TABLE "supplier" ALTER COLUMN "name" TYPE text COLLATE "C";
+\echo '-- then the fold function, IMMUTABLE despite depending on an ICU collation'
+CREATE OR REPLACE FUNCTION sukaan_case_fold(t text) RETURNS text
+  LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE AS $$
+  SELECT replace(replace(replace(replace(
+           lower(upper(
+             replace(replace(replace(replace($1,
+               U&'\0130', U&'\E000'), U&'\0131', U&'\E001'),
+               U&'\00DF', U&'\E002'), U&'\1E9E', U&'\E003')
+             COLLATE "und-x-icu") COLLATE "und-x-icu"),
+           U&'\E000', U&'\0130'), U&'\E001', U&'\0131'),
+           U&'\E002', U&'\00DF'), U&'\E003', U&'\00DF');
+$$;
+SELECT provolatile AS volatility FROM pg_proc WHERE proname='sukaan_case_fold';
+\echo '-- STEP 0004 SECOND: the generated companion, which now depends on a C column'
+ALTER TABLE "supplier" ADD COLUMN "name_folded" text GENERATED ALWAYS AS (sukaan_case_fold("name")) STORED;
+SELECT c.collname AS name_collation FROM pg_attribute a JOIN pg_class t ON t.oid=a.attrelid JOIN pg_collation c ON c.oid=a.attcollation WHERE t.relname='supplier' AND a.attname='name';
+INSERT INTO "company" ("id","name","phone","email","country","city","currency","timezone","updated_at")
+  VALUES ('m1','C','0','e@x.invalid','SO','M','USD','Africa/Mogadishu', now());
+INSERT INTO "supplier" ("id","name","company_id","updated_at") VALUES
+  ('s1', U&'\00D6mer Supplies','m1',now()), ('s2', U&'\00F6mer Supplies','m1',now()),
+  ('s3','Omer Supplies','m1',now()), ('s4','BECO','m1',now()), ('s5','Bakaara','m1',now());
+\echo '-- THE REGRESSION: ILIKE on a C column misses the capital-O-diaeresis row'
+SELECT count(*) AS ilike_rows FROM "supplier" WHERE "company_id"='m1' AND "name" ILIKE '%' || U&'\00F6m' || '%';
+\echo '-- THE FIX: the folded companion finds both'
+SELECT count(*) AS folded_rows FROM "supplier" WHERE "company_id"='m1' AND "name_folded" LIKE '%' || sukaan_case_fold(U&'\00F6m') || '%';
+\echo '-- AND THE ORDER IS STILL BYTE ORDER, which is why the column is C'
+SELECT string_agg("name", ' | ' ORDER BY "name") AS byte_order FROM "supplier" WHERE "company_id"='m1';

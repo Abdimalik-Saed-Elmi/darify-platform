@@ -1,0 +1,32 @@
+## THE 0004 READ-BACK, REDDENED AND GREENED AGAIN ON THE REAL CONTAINER (PostgreSQL 16.16, sukaan-pg, t64c_mech)
+
+A check that has only ever said PASS is not known to be able to say FAIL. apply-raw-ddl.js's new
+arm asserts every companion 0004 names is STORED-generated, is text, and sits over a source column
+that collates "C" - the last being how a run proves the ordering PostgreSQL enforces was kept.
+Each arm below is reddened by a single statement against the applied database and then restored.
+
+--- 1. GREEN, as applied ------------------------------------------------------------------------
+APPLY-RAW-DDL-COLLATION-PASS: 64 of 64 text column(s) are text AND collate "C", and 16 of 16 folded companion(s) are STORED-generated over a "C" source
+exit code: 0
+re-run exit code: 0
+
+--- 2. RED: the generated-ness dropped from ONE companion (supplier.name_folded) ----------------
+    ALTER TABLE "supplier" ALTER COLUMN "name_folded" DROP EXPRESSION;
+APPLY-RAW-DDL-COLLATION-FAIL: 0 not collated "C", 0 collate C but are not text, 0 missing; companions: 0 missing, 1 not generated, 0 over a source that is not "C"
+exit code: 1
+
+--- 3. RED a second way: the companion dropped entirely -----------------------------------------
+    ALTER TABLE "supplier" DROP COLUMN "name_folded";
+APPLY-RAW-DDL-COLLATION-FAIL: 0 not collated "C", 0 collate C but are not text, 0 missing; companions: 1 missing, 0 not generated, 0 over a source that is not "C"
+exit code: 1
+
+--- 4. RED a third way, and THIS is the ordering constraint: the SOURCE column back off "C" ----
+    ALTER TABLE "supplier" ADD COLUMN "name_folded" text COLLATE "C" GENERATED ALWAYS AS (sukaan_case_fold("name")) STORED;  -- restored first
+    ALTER TABLE "supplier" ALTER COLUMN "name" TYPE text COLLATE "en_US.utf8";  -- and PostgreSQL REFUSES, which is the constraint itself
+ERROR:  cannot alter type of a column used by a generated column
+DETAIL:  Column "name" is used by generated column "name_folded".
+    psql exit code: 1  (non-zero: the re-collation is REFUSED while the companion exists)
+
+--- 5. GREEN again, with everything restored ----------------------------------------------------
+APPLY-RAW-DDL-COLLATION-PASS: 64 of 64 text column(s) are text AND collate "C", and 16 of 16 folded companion(s) are STORED-generated over a "C" source
+exit code: 0

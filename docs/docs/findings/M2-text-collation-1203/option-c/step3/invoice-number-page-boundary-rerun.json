@@ -1,0 +1,191 @@
+{
+ "verdict": "PASS",
+ "ticket": "64",
+ "amendment": "3 December 2026, from PR #58's review",
+ "site": "src/controller/admin/financial/InvoiceController.ts listInvoices, GET /api/v1/{admin,manager}/financial/invoices",
+ "orderBy": [
+  {
+   "invoiceDate": "desc"
+  },
+  {
+   "createdAt": "desc"
+  },
+  {
+   "invoiceNumber": "desc"
+  }
+ ],
+ "planted": [
+  {
+   "number": "INV-25-0002",
+   "totalAmount": 1250.5,
+   "balance": 1250.5
+  },
+  {
+   "number": "INV25-0001",
+   "totalAmount": 980.25,
+   "balance": 0
+  }
+ ],
+ "whyThisPair": "position 4: '-' is 0x2D and '2' is 0x32, so byte order puts INV-25-0002 BELOW INV25-0001; en_US.utf8 ignores punctuation at the primary level and compares INV250002 against INV250001, putting INV25-0001 first. Opposite orders, so `invoiceNumber: desc` with a cut returns a different invoice.",
+ "collations": {
+  "database": "en_US.utf8",
+  "armA": "en_US.utf8",
+  "armB": "C"
+ },
+ "arms": {
+  "mongoReference": {
+   "full": [
+    {
+     "invoiceNumber": "INV25-0001",
+     "totalAmount": 980.25,
+     "balance": 0
+    },
+    {
+     "invoiceNumber": "INV-25-0002",
+     "totalAmount": 1250.5,
+     "balance": 1250.5
+    }
+   ],
+   "cut1": [
+    {
+     "invoiceNumber": "INV25-0001",
+     "totalAmount": 980.25,
+     "balance": 0
+    }
+   ]
+  },
+  "postgresLocale": {
+   "full": [
+    {
+     "invoiceNumber": "INV-25-0002",
+     "totalAmount": 1250.5,
+     "balance": 1250.5
+    },
+    {
+     "invoiceNumber": "INV25-0001",
+     "totalAmount": 980.25,
+     "balance": 0
+    }
+   ],
+   "cut1": [
+    {
+     "invoiceNumber": "INV-25-0002",
+     "totalAmount": 1250.5,
+     "balance": 1250.5
+    }
+   ]
+  },
+  "postgresCollateC": {
+   "full": [
+    {
+     "invoiceNumber": "INV25-0001",
+     "totalAmount": 980.25,
+     "balance": 0
+    },
+    {
+     "invoiceNumber": "INV-25-0002",
+     "totalAmount": 1250.5,
+     "balance": 1250.5
+    }
+   ],
+   "cut1": [
+    {
+     "invoiceNumber": "INV25-0001",
+     "totalAmount": 980.25,
+     "balance": 0
+    }
+   ]
+  }
+ },
+ "checks": [
+  {
+   "name": "the plant ties the first two orderBy keys, so the TEXT key decides",
+   "pass": true
+  },
+  {
+   "name": "DEFECT, ORDER: the locale arm orders the pair OPPOSITELY to MongoDB",
+   "pass": true,
+   "detail": {
+    "mongo": [
+     "INV25-0001",
+     "INV-25-0002"
+    ],
+    "locale": [
+     "INV-25-0002",
+     "INV25-0001"
+    ]
+   }
+  },
+  {
+   "name": "DEFECT, MEMBERSHIP: at take: 1 the two engines return a DIFFERENT INVOICE",
+   "pass": true,
+   "detail": {
+    "mongo": [
+     {
+      "invoiceNumber": "INV25-0001",
+      "totalAmount": 980.25,
+      "balance": 0
+     }
+    ],
+    "locale": [
+     {
+      "invoiceNumber": "INV-25-0002",
+      "totalAmount": 1250.5,
+      "balance": 1250.5
+     }
+    ]
+   }
+  },
+  {
+   "name": "DEFECT, MONEY: that different invoice carries DIFFERENT MONEY in the same slot",
+   "pass": true,
+   "detail": {
+    "mongo": {
+     "invoiceNumber": "INV25-0001",
+     "totalAmount": 980.25,
+     "balance": 0
+    },
+    "locale": {
+     "invoiceNumber": "INV-25-0002",
+     "totalAmount": 1250.5,
+     "balance": 1250.5
+    }
+   }
+  },
+  {
+   "name": "FIXED, ORDER: COLLATE \"C\" reproduces MongoDB's order exactly",
+   "pass": true,
+   "detail": {
+    "mongo": [
+     "INV25-0001",
+     "INV-25-0002"
+    ],
+    "fixed": [
+     "INV25-0001",
+     "INV-25-0002"
+    ]
+   }
+  },
+  {
+   "name": "FIXED, MEMBERSHIP AND MONEY: at take: 1 the same invoice with the same money",
+   "pass": true,
+   "detail": {
+    "mongo": [
+     {
+      "invoiceNumber": "INV25-0001",
+      "totalAmount": 980.25,
+      "balance": 0
+     }
+    ],
+    "fixed": [
+     {
+      "invoiceNumber": "INV25-0001",
+      "totalAmount": 980.25,
+      "balance": 0
+     }
+    ]
+   }
+  }
+ ],
+ "failed": []
+}

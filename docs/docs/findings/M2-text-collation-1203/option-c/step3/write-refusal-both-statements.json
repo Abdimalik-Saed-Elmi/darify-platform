@@ -1,0 +1,60 @@
+{
+  "verdict": "PASS",
+  "ticket": "64",
+  "condition": "(b) prove the write refusal rather than describe it",
+  "measuredAt": "2026-12-05T17:41:46.653Z",
+  "database": "postgresql://sukaan:***@127.0.0.1:5432/t64c_mech",
+  "column": "supplier.name_folded",
+  "columnIsStoredGenerated": true,
+  "sourceCollation": "C",
+  "refusals": [
+    {
+      "name": "raw INSERT names the generated column",
+      "statement": "INSERT INTO \"supplier\" (\"id\",\"name\",\"name_folded\",\"company_id\",\"updated_at\") VALUES (..., 'whatever-the-writer-thinks', ...)",
+      "mustBeRefused": true,
+      "accepted": false,
+      "postgresError": "Invalid `prisma.$executeRawUnsafe()` invocation: | Raw query failed. Code: `428C9`. Message: `ERROR: cannot insert a non-DEFAULT value into column \"name_folded\" | DETAIL: Column \"name_folded\" is a generated column.`",
+      "expectedErrorPattern": "/cannot insert a non-DEFAULT value into column/i",
+      "pass": true
+    },
+    {
+      "name": "raw UPDATE sets the generated column",
+      "statement": "UPDATE \"supplier\" SET \"name_folded\" = 'whatever-the-writer-thinks' WHERE \"id\" = ...",
+      "mustBeRefused": true,
+      "accepted": false,
+      "postgresError": "Invalid `prisma.$executeRawUnsafe()` invocation: | Raw query failed. Code: `428C9`. Message: `ERROR: column \"name_folded\" can only be updated to DEFAULT | DETAIL: Column \"name_folded\" is a generated column.`",
+      "expectedErrorPattern": "/can only be updated to DEFAULT/i",
+      "pass": true
+    },
+    {
+      "name": "prisma.supplier.create() carrying nameFolded",
+      "statement": "prisma.supplier.create({ data: { name: ..., nameFolded: \"whatever-the-writer-thinks\", ... } })",
+      "mustBeRefused": true,
+      "accepted": false,
+      "postgresError": "Invalid `prisma.supplier.create()` invocation: | Error occurred during query execution: | ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: \"428C9\", message: \"cannot insert a non-DEFAULT value into column \\\"name_folded\\\"\", severity: \"ERROR\", detail: Some(\"Column \\\"name_folded\\\" is a generated column.\"), column: None, hint: None }), transient: false })",
+      "expectedErrorPattern": "/cannot insert a non-DEFAULT value into column|can only be updated to DEFAULT/i",
+      "pass": true
+    },
+    {
+      "name": "prisma.supplier.update() carrying nameFolded",
+      "statement": "prisma.supplier.update({ where: { id: ... }, data: { nameFolded: \"whatever-the-writer-thinks\" } })",
+      "mustBeRefused": true,
+      "accepted": false,
+      "postgresError": "Invalid `prisma.supplier.update()` invocation: | Error occurred during query execution: | ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: \"428C9\", message: \"column \\\"name_folded\\\" can only be updated to DEFAULT\", severity: \"ERROR\", detail: Some(\"Column \\\"name_folded\\\" is a generated column.\"), column: None, hint: None }), transient: false })",
+      "expectedErrorPattern": "/can only be updated to DEFAULT|cannot insert a non-DEFAULT value into column/i",
+      "pass": true
+    }
+  ],
+  "converse": {
+    "name": "THE CONVERSE: a write that does not name the column is ACCEPTED, and Prisma SELECTs the fold the database computed",
+    "insertWithoutTheCompanion": "accepted",
+    "prismaRead": {
+      "name": "Ömer Supplies",
+      "nameFolded": "ömer supplies"
+    },
+    "prismaReadError": null,
+    "expectedFold": "ömer supplies",
+    "pass": true
+  },
+  "failures": []
+}

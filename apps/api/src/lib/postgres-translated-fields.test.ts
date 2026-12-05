@@ -298,3 +298,96 @@ describe("ticket 63: NULL placement on the PostgreSQL arm reproduces MongoDB's",
     expect((t.args("UtilityCompany", "findMany", { orderBy: { name: "asc" } }) as { orderBy: unknown }).orderBy).toEqual({ name: "asc" });
   });
 });
+
+
+/*
+ * TICKET 64 (the owner's option C): THE SEARCH REWRITE, WHICH IS THE WHOLE OF THE MECHANISM'S CODE.
+ *
+ * 0003 gives the 16 ordered-AND-searched columns `COLLATE "C"` (MongoDB's byte order) and 0004 adds
+ * each a PostgreSQL-GENERATED `<col>_folded`. `C`'s ctype folds ASCII only, so an `ILIKE` left on the
+ * source column would stop matching the accented case MongoDB matches - the rewrite onto the
+ * companion is what repairs it, and it must happen everywhere a `where` can reach: at the top level,
+ * inside AND/OR/NOT, and through a relation filter. Each case asserts the EXACT output, so a
+ * translator that passes the insensitive filter through unchanged fails.
+ */
+describe("ticket 64: an insensitive search is rewritten onto the folded companion column", () => {
+  const r = (name: string) => ({ name, kind: "scalar", type: "String", isList: false, isRequired: true });
+  const n = (name: string) => ({ name, kind: "scalar", type: "String", isList: false, isRequired: false });
+  const FOLD_MODELS: DmmfModel[] = [
+    ...MODELS,
+    { name: "Supplier", fields: [r("id"), r("name"), n("nameFolded"), n("phone"), r("companyId"), o("company", "Company", false)] },
+    { name: "Invoice", fields: [r("id"), r("invoiceNumber"), n("invoiceNumberFolded"), o("supplier", "Supplier", false)] },
+  ];
+  const tf = buildTranslator(FOLD_MODELS, [...MONGO, { name: "Supplier", fields: [] }, { name: "Invoice", fields: [] }]);
+
+  it("contains + mode insensitive becomes contains on the companion, with the needle folded", () => {
+    expect(tf.args("Supplier", "findMany", { where: { name: { contains: "\u00f6m", mode: "insensitive" } } })).toEqual({
+      where: { nameFolded: { contains: "\u00f6m" } },
+    });
+    // The fold is simple case folding, so the capital form folds to the same needle the column holds.
+    expect(tf.args("Supplier", "findMany", { where: { name: { contains: "\u00d6M", mode: "insensitive" } } })).toEqual({
+      where: { nameFolded: { contains: "\u00f6m" } },
+    });
+  });
+
+  it("the source column itself is NEVER touched by the rewrite: no mode, no ILIKE, nothing left behind", () => {
+    const out = tf.args("Supplier", "findMany", { where: { name: { contains: "x", mode: "insensitive" } } }) as { where: Record<string, unknown> };
+    expect(out.where.name).toBeUndefined();
+    expect(JSON.stringify(out)).not.toContain("insensitive");
+  });
+
+  it("equals, startsWith and endsWith fold too (payment_method.name is searched with equals)", () => {
+    expect(tf.args("Supplier", "findMany", { where: { name: { equals: "WaafiPay", mode: "insensitive" } } })).toEqual({ where: { nameFolded: { equals: "waafipay" } } });
+    expect(tf.args("Supplier", "findMany", { where: { name: { startsWith: "A", mode: "insensitive" } } })).toEqual({ where: { nameFolded: { startsWith: "a" } } });
+    expect(tf.args("Supplier", "findMany", { where: { name: { endsWith: "Z", mode: "insensitive" } } })).toEqual({ where: { nameFolded: { endsWith: "z" } } });
+  });
+
+  it("the lane's own shape: OR over a folded column and an unfolded one, inside AND", () => {
+    expect(
+      tf.args("Supplier", "findMany", {
+        where: { companyId: "c1", AND: [{ OR: [{ name: { contains: "\u00f6m", mode: "insensitive" } }, { phone: { contains: "\u00f6m", mode: "insensitive" } }] }] },
+        orderBy: { name: "asc" },
+        take: 500,
+      }),
+    ).toEqual({
+      where: { companyId: "c1", AND: [{ OR: [{ nameFolded: { contains: "\u00f6m" } }, { phone: { contains: "\u00f6m", mode: "insensitive" } }] }] },
+      orderBy: { name: "asc" },
+      take: 500,
+    });
+  });
+
+  it("ORDER IS NOT TOUCHED: orderBy keeps reading the source column, which is why it is COLLATE \"C\"", () => {
+    expect(tf.args("Supplier", "findMany", { orderBy: [{ name: "asc" }], where: { name: { contains: "a", mode: "insensitive" } } })).toEqual({
+      orderBy: [{ name: "asc" }],
+      where: { nameFolded: { contains: "a" } },
+    });
+  });
+
+  it("through a relation filter, and under NOT", () => {
+    expect(tf.args("Invoice", "findMany", { where: { supplier: { is: { name: { contains: "B", mode: "insensitive" } } } } })).toEqual({
+      where: { supplier: { is: { nameFolded: { contains: "b" } } } },
+    });
+    expect(tf.args("Supplier", "findMany", { where: { NOT: { name: { contains: "B", mode: "insensitive" } } } })).toEqual({ where: { NOT: { nameFolded: { contains: "b" } } } });
+  });
+
+  it("a CASE-SENSITIVE filter on the same column is left alone: byte matching already agrees with MongoDB", () => {
+    expect(tf.args("Supplier", "findMany", { where: { name: { contains: "\u00d6m" } } })).toEqual({ where: { name: { contains: "\u00d6m" } } });
+    expect(tf.args("Supplier", "findMany", { where: { name: "\u00d6mer" } })).toEqual({ where: { name: "\u00d6mer" } });
+  });
+
+  it("a column with NO companion keeps mode: insensitive (it is not COLLATE \"C\", so its ILIKE still folds)", () => {
+    expect(tf.args("Supplier", "findMany", { where: { phone: { contains: "61", mode: "insensitive" } } })).toEqual({ where: { phone: { contains: "61", mode: "insensitive" } } });
+  });
+
+  it("AN INSENSITIVE OPERATOR IT CANNOT FOLD REFUSES, rather than leaving an ILIKE on a C column", () => {
+    expect(() => tf.args("Supplier", "findMany", { where: { name: { in: ["a", "b"], mode: "insensitive" } } })).toThrow(TranslatedFieldError);
+    expect(() => tf.args("Supplier", "findMany", { where: { name: { in: ["a"], mode: "insensitive" } } })).toThrow(/has no folded-companion translation/);
+    expect(() => tf.args("Supplier", "findMany", { where: { name: { contains: null, mode: "insensitive" } } })).toThrow(/must carry a string to fold/);
+    expect(() => tf.args("Supplier", "findMany", { where: { name: { mode: "insensitive" } } })).toThrow(/names no operator to fold/);
+  });
+
+  it("the companion set is a DMMF DIFF, not a list: no `<field>Folded` in the model, no rewrite", () => {
+    const bare = buildTranslator([...MODELS, { name: "Supplier", fields: [r("id"), r("name")] }], [...MONGO, { name: "Supplier", fields: [] }]);
+    expect(bare.args("Supplier", "findMany", { where: { name: { contains: "a", mode: "insensitive" } } })).toEqual({ where: { name: { contains: "a", mode: "insensitive" } } });
+  });
+});

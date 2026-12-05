@@ -1,0 +1,35 @@
+left  (MongoDB side):    http://127.0.0.1:4795  provider=mongodb database=m2_mnt_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4796  provider=postgresql database=t64_unpl_pg server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 42 registrations on each side, 16 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 Supplier=5 UtilityCompany=3 User=14 Person=8 UnitType=4 Building=4 PmBuildingAttachment=2 PmBuildingOwner=3 Unit=48 RentalUnit=22 StaffAssignment=3 Ownership=48 Tenant=32 Lease=33 LeaseTenant=33 RentSchedule=397 Account=4 PaymentMethod=3 AccountTransaction=173 LedgerAccount=36 Invoice=93 UtilityCharge=175 FinancialPayment=90 ExpenseCategory=6 MaintenanceRequest=4 Expense=20 UnitOfMeasure=10 InventoryCategory=3 InventoryItem=3 StockBatch=12 InventoryUsage=4 StockBatchDraw=25 SupplierBill=0 SupplierPayment=0 BulkUtilityBill=18 BulkUtilityBillPayment=12 JournalEntry=311 JournalLine=1399 Reservation=0 ReservationEvent=0 (equal on both sides)
+
+lane: m2-maintenance-suppliers, 114 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 16
+  read routes a request plan reached:              16
+  (reached by more than one plan, reported not hidden) /api/v1/admin/maintenance-requests (9 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/maintenance-requests/:maintenanceId (5 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/maintenance-requests/:maintenanceId/costs (5 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/pm/buildings/:buildingId/attachments (5 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/reservations (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/supplier-accounts (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/supplier-accounts/:supplierId (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/suppliers (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/maintenance-requests (10 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/maintenance-requests/:maintenanceId (10 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/maintenance-requests/:maintenanceId/costs (8 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/suppliers (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/property-owner/maintenance-requests (7 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/property-owner/maintenance-requests/:maintenanceId (35 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/tenant/maintenance-requests (3 plans)
+
+114 comparisons, 0 difference(s), reported by name and content:
+
+
+expected to differ: 0, from C:\dev\t64-wt\apps\api\scripts\m2\expected-differences-maintenance-suppliers.json
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: PASS (0 difference(s), every one declared by name AND content)
+exit code: 0  (the report's verdict field says PASS; the two channels agree by construction and the gate asserts it)

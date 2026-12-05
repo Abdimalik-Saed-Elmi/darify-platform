@@ -1,0 +1,11 @@
+## THE READ-BACK'S NEW TYPE CHECK, BOTH WAYS
+
+1. clean:
+   exit 0
+
+2. planted: supplier.name made varchar(200) COLLATE "C" - collation still C, type no longer text
+   verdict FAIL, notText: [{"model":"Supplier","table":"supplier","column":"name","type":"character varying(200)","reason":"collates C but is not text: 0003 writes TYPE text and would have retyped it"}]
+   exit 1
+
+3. restored:
+   exit 0

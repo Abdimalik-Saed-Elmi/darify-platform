@@ -1,0 +1,37 @@
+## CLEANUP, WITH ITS OWN PROOF
+
+This ticket's resources, named at the start of the work: mongod on 27461-27468 with dbpaths under
+C:/dev/t64c-dbs, and PostgreSQL databases prefixed t64c_ in the sukaan-pg container. Every piece
+of evidence they produced is committed in this directory before any of it was deleted.
+
+--- the mongods, stopped -----------------------------------------------------------------------
+  27461 stopped
+  27462 stopped
+
+--- the dbpaths, deleted and confirmed absent ---------------------------------------------------
+  before: boundary r1 r2 red 
+  C:/dev/t64c-dbs: absent (test -e says so, not a timestamp)
+  the OTHER ticket's worktree and dbpaths were left alone: C:/dev/t64-wt present
+
+--- the PostgreSQL databases, dropped and counted back ------------------------------------------
+  before:
+    t64c_mech
+    t64c_r1_pg
+    t64c_r2_pg
+    t64c_red_pg
+    dropped t64c_r1_pg
+    dropped t64c_red_pg
+    dropped t64c_mech
+    dropped t64c_r2_pg
+  after, counted by the server and not asserted:
+    t64c_* remaining: 0
+
+  AND THE SHARED FIXTURE WAS NEVER WRITTEN. sukaan_b23_test on 27017 is read by the lane's
+  copy-source-collections step and by nothing else here; the plant REFUSES it outright (ticket
+  84, proven both ways in option-c/plant-refuses-the-fixture-both-ways.txt), and every lane run
+  above wrote only its own mongod on 27461. Its databases are untouched:
+    sukaan_b23_test: 146 collections, Supplier holds its natural 5 documents - the same 5 the
+    lane copies out and the same 5 before this work started. (An earlier line in this file read
+    "suppliers count: 0", which was my probe asking for a lower-case collection name that does
+    not exist, NOT an empty fixture. Corrected here rather than deleted, because a misread
+    number in an evidence file is exactly the thing that gets quoted later.)

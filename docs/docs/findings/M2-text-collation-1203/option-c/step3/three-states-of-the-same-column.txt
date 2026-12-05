@@ -1,0 +1,89 @@
+## WAS THE LANE'S NON-ASCII FAILURE STILL RED ON THE HANDOVER BRANCH? THE PREMISE, MEASURED.
+
+The brief I was given says the lane 'currently FAILS from nothing with 3 undeclared differences
+including /data/length'. The committed red evidence (review-pr61/lane-sees-the-class/, exit 1)
+was taken at commit f3d73b0b, when 0003 collated EVERY text column - supplier.name included.
+Commit 91795214 then NARROWED 0003 to the 48 comparison-only columns, which EXCLUDED
+supplier.name and put it back on the database collation. So the three states below are what the
+lane's non-ASCII request actually meets, and only the middle one is the one that failed.
+
+-- THREE STATES OF supplier.name, SAME DATA, SAME SEARCH, ON ONE DATABASE.
+-- The needle is lower-case o-diaeresis + m; the haystack holds the capital form.
+-- MongoDB folds it and returns 1 row (measured: option-c/measure-case-fold.json, and the
+-- lane evidence review-pr61/lane-sees-the-class/ shows Mongo returning exactly 1).
+DROP TABLE
+
+== STATE 1: the HANDOVER state - supplier.name at the database collation (en_US.utf8),
+==          which is where 0003-narrowed-to-48 left it, with ILIKE as the search ==========
+psql:/tmp/t64c-three-states.sql:5: NOTICE:  table "t64c_probe" does not exist, skipping
+CREATE TABLE
+INSERT 0 4
+ rows_found 
+------------
+          1
+(1 row)
+
+               order_of_the_rows                
+------------------------------------------------
+ Bakaara | BECO | Omer Supplies | Ömer Supplies
+(1 row)
+
+
+== STATE 2: COLLATE "C" ALONE - the order is fixed, the search is BROKEN ===================
+DROP TABLE
+CREATE TABLE
+INSERT 0 4
+ rows_found 
+------------
+          0
+(1 row)
+
+               order_of_the_rows                
+------------------------------------------------
+ BECO | Bakaara | Omer Supplies | Ömer Supplies
+(1 row)
+
+
+== STATE 3: THIS TICKET - COLLATE "C" plus the GENERATED folded companion, searched ========
+DROP TABLE
+CREATE TABLE
+INSERT 0 4
+ rows_found 
+------------
+          1
+(1 row)
+
+               order_of_the_rows                
+------------------------------------------------
+ BECO | Bakaara | Omer Supplies | Ömer Supplies
+(1 row)
+
+
+== AND WHY STATE 1 IS NOT GOOD ENOUGH: the ORDER it gives is not MongoDB's =================
+-- the invoice-number pair of the 3 Dec amendment, under each collation
+       locale_order       
+--------------------------
+ INV25-0001 | INV-25-0002
+(1 row)
+
+        byte_order        
+--------------------------
+ INV-25-0002 | INV25-0001
+(1 row)
+
+DROP TABLE
+
+psql exit code: 0
+
+--- WHAT IT SAYS -------------------------------------------------------------------------------
+  state 1  rows_found 1   the handover branch AGREES with MongoDB on this request, so the lane's
+                          non-ASCII comparison was GREEN on fix/64-text-collation-c and the
+                          committed FAIL is STALE evidence of the pre-narrowing code. The brief
+                          is wrong on this point, and it matters: the red arm of the regression
+                          test has to be MANUFACTURED on this branch, not inherited.
+           ...but its ORDER is wrong - BECO sorts after Bakaara, and the invoice pair inverts -
+           which is the defect 0003 exists for and which no search can repair.
+  state 2  rows_found 0   COLLATE "C" alone: the order is MongoDB's and the search has become
+                          the 3-undeclared failure. This is the state the mechanism must rescue,
+                          and the state the 16 columns would be in if 0003 took them without 0004.
+  state 3  rows_found 1   this ticket: byte order AND MongoDB's folding, on one column.
