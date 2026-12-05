@@ -1,0 +1,17 @@
+{
+ "verdict": "RED: a partialFilterExpression site is not registered - read its fields and register it",
+ "sitesFound": 6,
+ "sitesRegistered": 5,
+ "unregisteredSites": [
+  "areas/utility/.plant-unregistered.ts"
+ ],
+ "staleRegistrations": [],
+ "filterFieldsChecked": 6,
+ "absentFields": [
+  {
+   "site": "areas/utility/bill-index.ts",
+   "model": "UtilityBill",
+   "field": "isDeleted"
+  }
+ ]
+}
