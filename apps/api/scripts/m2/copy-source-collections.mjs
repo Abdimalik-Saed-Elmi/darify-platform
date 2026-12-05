@@ -65,3 +65,50 @@ if (bad) {
   process.exit(1);
 }
 console.log('# every collection landed, asserted by a count read back from the target.');
+
+/*
+ * TICKET 78's FIXTURE-STATE GATE LIVES HERE, and the reason it moved here is a measurement.
+ *
+ * The owner ruled (5 Dec) that the normalised fixture must be a GATE rather than a memory. It was
+ * first wired into retake-port66-lane.sh's `source` step - and that covered SEVEN of the twenty
+ * lane drivers. The other thirteen (associations, auth-audit, core-admin, global-platform,
+ * inventory, leases, m1c, maintenance-suppliers, messaging-webhooks, owner-tenant-financials,
+ * settings, tenancy-people, utility-billing) each copy the source THEMSELVES, so each could forget
+ * it - including the suppliers lane, whose three routes Phase 1 is waiting on. "A lane cannot
+ * forget it" is only true if the gate is on the one thing every lane must pass through, and that
+ * is THIS SCRIPT: it is how a lane copy comes into existence.
+ *
+ * So the copy refuses to hand back a RAGGED copy. The judge is the same shelled audit the backfill
+ * acts on, so the two cannot disagree about what "normalised" means.
+ *
+ * ONE EXEMPTION, NAMED AND NOT A DEFAULT: M2_ALLOW_RAGGED_SOURCE=yes, for the proofs that have to
+ * build a ragged copy on purpose - ticket 78's round trip, its gate proof, and its control arms.
+ * The check still RUNS and still prints what it found; only the refusal is withheld.
+ */
+{
+  const { spawnSync } = require('node:child_process');
+  // `__dirname` does not exist in an ES module; resolve against this file's own URL.
+  const gate = require('node:url').fileURLToPath(new URL('./gate-fixture-normalised.mjs', import.meta.url));
+  const ran = spawnSync(process.execPath, [gate, LANE_URI, LANE_DB], { encoding: 'utf8' });
+  const allowed = process.env.M2_ALLOW_RAGGED_SOURCE === 'yes';
+  const tail = String(ran.stderr || '').trim().split(String.fromCharCode(10)).slice(0, 10).join(String.fromCharCode(10));
+  if (ran.error || ran.status === 2) {
+    console.error(`COPY-SOURCE: the fixture-state gate could not answer (exit ${ran.status}).` + String.fromCharCode(10) + tail);
+    process.exit(2);
+  }
+  if (ran.status !== 0) {
+    console.error(`COPY-SOURCE: ${allowed ? 'the copy is RAGGED, and M2_ALLOW_RAGGED_SOURCE=yes says that is intended' : 'THIS COPY IS NOT NORMALISED'}` + String.fromCharCode(10) + tail);
+    if (!allowed) {
+      console.error(
+        'COPY-SOURCE REFUSES to hand back a ragged copy. In it a missing field and an explicit null are not the same thing, ' +
+        "so a `{ field: null }` filter answers differently on the two engines and every declaration below this lane - which " +
+        'assumes the normalised world - cannot be read. Run the ticket-78 backfill on the source ' +
+        '(scripts/m2/backfill-optional-nulls.mjs, reversible by its journal) and take the copy again. ' +
+        'If a RAGGED copy is what you meant, say so: M2_ALLOW_RAGGED_SOURCE=yes.',
+      );
+      process.exit(1);
+    }
+  } else {
+    console.log('# the copy is NORMALISED: no measured optional scalar is missing from any document (gate-fixture-normalised.mjs, exit 0).');
+  }
+}

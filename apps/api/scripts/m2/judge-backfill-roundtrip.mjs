@@ -46,6 +46,20 @@ const shaDiff = [...new Set([...Object.keys(shaBefore.collection), ...Object.key
 
 const claims = [
   ["the audit completed", auditBefore.verdict === "AUDIT COMPLETE"],
+  /*
+   * NON-VACUITY, FIRST, AND THIS CLAIM EXISTS BECAUSE THIS JUDGE PRODUCED THE FAILURE IT GUARDS.
+   *
+   * On 5 December, once sukaan_b23_test was normalised, a run of this proof whose ragged-state
+   * rebuild had silently not happened reported TWELVE CLAIMS HOLDING over a scope of ZERO sites:
+   * "the backfill's scope IS the audit's own two arrays (0 sites)", "the apply wrote exactly that
+   * count (0)", "A SECOND APPLY WROTE 0". Every one of them true, and all of them about nothing.
+   * Only the fixture-state gate's claim - the one the owner had ruled into existence hours earlier
+   * - caught it. That is the third time in this ticket that a pass about an empty measurement got
+   * past a judge, after the EJSON backup's two, so the rule is now stated where the judging is:
+   * a scope of zero is NOT PROVEN, whatever else holds.
+   */
+  ["the scope is not EMPTY - a proof over 0 sites proves nothing", scopeSites > 0 && scopeDocs > 0 && dry.scopeSites > 0],
+  ["the apply actually wrote something", run1.writtenDocuments > 0],
   [`the backfill's scope IS the audit's own two arrays (${scopeSites} sites)`, dry.scopeSites === scopeSites && run1.scopeSites === scopeSites],
   [`the dry run names the audited document count (${scopeDocs})`, dry.wouldWriteDocuments === scopeDocs],
   ["the dry run WROTE NOTHING (sha256 of every collection unmoved)", dryNeutral.verdict === "AS CLAIMED" && dryNeutral.changedUnclaimed.length === 0],

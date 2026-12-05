@@ -1,6 +1,6 @@
 {
  "verdict": "AUDIT COMPLETE",
- "takenAt": "2026-12-05T18:37:06.473Z",
+ "takenAt": "2026-12-05T18:52:55.674Z",
  "db": "t78_copy",
  "schemaOptionalScalarSites": 754,
  "measuredSites": 487,

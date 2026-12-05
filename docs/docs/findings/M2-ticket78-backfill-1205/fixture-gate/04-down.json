@@ -1,0 +1,19 @@
+{
+ "verdict": "DOWN RESTORED",
+ "db": "t78_gate_copy",
+ "journalJson": "C:/dev/t78-evidence/gate-proof2/02-journal.json",
+ "scopeSites": 1,
+ "unsetDocuments": 1,
+ "writtenDocumentsByUp": 1,
+ "restoredEveryWrite": true,
+ "sites": [
+  {
+   "site": "Ownership.endDate",
+   "unset": 1,
+   "absentAfter": 1,
+   "absentBefore": 1,
+   "explicitNullAfter": 41,
+   "explicitNullBefore": 41
+  }
+ ]
+}

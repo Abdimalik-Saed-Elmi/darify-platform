@@ -1,4 +1,5 @@
 00 take the lane copy                        exit 0 (expected 0)
+00b put the copy BACK to the pre-backfill state exit 0 (expected 0)
 01 audit the lane copy                       exit 0 (expected 0)
 02 sha256 before                             exit 0 (expected 0)
 03 dry run                                   exit 0 (expected 0)
@@ -21,6 +22,8 @@
 15b the LIVE HELPER before the backfill      exit 0 (expected 0)
 15c the fixture gate is RED once the old state is back exit 1 (expected 1)
   HOLDS     the audit completed
+  HOLDS     the scope is not EMPTY - a proof over 0 sites proves nothing
+  HOLDS     the apply actually wrote something
   HOLDS     the backfill's scope IS the audit's own two arrays (247 sites)
   HOLDS     the dry run names the audited document count (8438)
   HOLDS     the dry run WROTE NOTHING (sha256 of every collection unmoved)
