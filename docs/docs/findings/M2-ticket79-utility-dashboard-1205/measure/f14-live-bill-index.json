@@ -1,0 +1,66 @@
+{
+  "note": "COMPUTED by scripts/m2/measure-live-bill-index-guards-nothing.mjs. Every figure is an insert's own answer from the server, not a reading of the code.",
+  "url": "mongodb://127.0.0.1:27441/?replicaSet=t79utb",
+  "db": "t79_f14_scratch",
+  "arms": {
+    "A_asDeclared": {
+      "indexName": "one_live_bill_per_unit_period",
+      "partialFilterExpression": {
+        "unitId": {
+          "$type": "objectId"
+        },
+        "billingPeriodStart": {
+          "$type": "date"
+        },
+        "billingPeriodEnd": {
+          "$type": "date"
+        },
+        "isDeleted": false,
+        "isVoided": false
+      },
+      "indexCreated": true,
+      "numIndexesBefore": 1,
+      "numIndexesAfter": 2,
+      "insertedBillCarriesAnIsDeletedKey": false,
+      "secondIdenticalLiveBill": {
+        "accepted": true,
+        "code": null,
+        "message": null
+      },
+      "documentsInCollection": 2
+    },
+    "B_withoutIsDeletedClause": {
+      "indexName": "one_live_bill_per_unit_period_without_isdeleted",
+      "partialFilterExpression": {
+        "unitId": {
+          "$type": "objectId"
+        },
+        "billingPeriodStart": {
+          "$type": "date"
+        },
+        "billingPeriodEnd": {
+          "$type": "date"
+        },
+        "isVoided": false
+      },
+      "indexCreated": true,
+      "numIndexesBefore": 1,
+      "numIndexesAfter": 2,
+      "insertedBillCarriesAnIsDeletedKey": false,
+      "secondIdenticalLiveBill": {
+        "accepted": false,
+        "code": 11000,
+        "message": "E11000 duplicate key error collection: t79_f14_scratch.F14_B index: one_live_bill_per_unit_period_without_isdeleted dup key: { unitId: ObjectId('6b79000000000000000079c1'), billingPeriodStart: new Date(1796428800000), billingPeriodEnd: new Date(1796947200000) }"
+      },
+      "documentsInCollection": 1
+    },
+    "C_duplicateDetection": {
+      "documentsMatchedByTheCodesOwnMatch": 0,
+      "documentsMatchedWithoutTheIsDeletedClause": 2,
+      "duplicateGroupsReportedByTheCodesOwnPipeline": 0,
+      "duplicateGroupsReportedWithoutTheIsDeletedClause": 1
+    }
+  },
+  "verdict": "CONFIRMED",
+  "conclusion": "The `isDeleted: false` clause is the whole cause. As declared, the unique index accepts a SECOND identical live UtilityBill (its partial filter matches no document, because UtilityBill has no isDeleted field and an ABSENT field does not equal false). With the clause removed and nothing else changed, the same second insert is refused with E11000. The duplicate-detection aggregation at bill-index.ts:143 carries the same clause, so it reports 0 duplicate groups over a collection that holds one - which is why no run has ever reported this."
+}

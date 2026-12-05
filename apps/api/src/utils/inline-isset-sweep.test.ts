@@ -11,13 +11,16 @@ import { describe, expect, it } from "vitest";
  * and exits 0 only when all three agree AND the count equals --expect.
  *
  * EXPECTED_SITES is the number of inline sites still open. The 7 at ticket 59 are issue #40's.
+ * M2 ticket 79 PORTED ONE of them - controller/utility/UtilityPortalController.ts:162,
+ * utilityBillPeriodWhere, which made GET /api/v1/utility/dashboard answer 500 on PostgreSQL for a
+ * real UTILITY_ADMIN with periodMode=month - so the count is 6.
  * HOW TO CHANGE IT LEGITIMATELY:
  *   - you PORTED a site through nullOrUnsetArms (its column measured, its row in ABSENT_BECAME_ON_POSTGRES
  *     and NULL_COLUMNS, the call-site pin in mongo-filters.test.ts extended): lower it by one;
  *   - you ADDED an inline isSet: don't. Go through utils/mongo-filters.ts with the model named. Raising
  *     this number lets a new 500-on-PostgreSQL site in, and needs a written reason in the PR.
  */
-const EXPECTED_SITES = 7;
+const EXPECTED_SITES = 6;
 
 describe("inline isSet sites outside utils/mongo-filters.ts", () => {
   it(`exactly ${EXPECTED_SITES}, found identically by all three search shapes`, () => {

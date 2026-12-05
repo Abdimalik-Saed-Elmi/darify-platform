@@ -1,0 +1,132 @@
+{
+  "verdict": "PASS",
+  "db": "m2_utb_src",
+  "provider": {
+    "id": "6afd5936cb73743928a01e21",
+    "name": "Hamar Homes Electricity",
+    "type": "ELECTRICITY",
+    "isOwnCompanyUtility": true,
+    "parentCompanyId": "6afd5935cb73743928a01de2"
+  },
+  "actor": {
+    "plantedUserId": "6b79000000000000000079a1",
+    "email": "t79-utility-admin@sukaan.invalid",
+    "role": "UTILITY_ADMIN",
+    "cloneSourceUserId": "6afd5935cb73743928a01de5",
+    "cloneSourceEmail": "ahmed@gmail.com",
+    "companyId": "6afd5935cb73743928a01de2",
+    "utilityCompanyId": "6afd5936cb73743928a01e21",
+    "utilityCompanyIds": [
+      "6afd5936cb73743928a01e21"
+    ],
+    "backfillBranchEntered": false,
+    "backfillBranchEnteredWhy": "utilityCompanyIds already contains utilityCompanyId, so resolveUtilityContext never runs its prisma.user.update",
+    "utilityAdminsInCopy": 1
+  },
+  "customer": {
+    "plantedCustomerId": "6b79000000000000000079a2",
+    "houseNo": "T79-H1",
+    "unitId": "6afd5936cb73743928a01e31",
+    "buildingId": "6afd5936cb73743928a01e2e",
+    "tenantId": "ABSENT (key not present)"
+  },
+  "bills": [
+    {
+      "key": "b1",
+      "id": "6b79000000000000000079b1",
+      "billNumber": "T79-0001",
+      "status": "DRAFT",
+      "issueDate": "2026-12-06T00:00:00.000Z",
+      "billingPeriodStart": "2026-12-05T00:00:00.000Z",
+      "totalAmount": 100,
+      "createdAt": "2026-12-01T01:00:00.000Z",
+      "why": "billingPeriodStart INSIDE the 2026-12 window: the filter's first arm"
+    },
+    {
+      "key": "b2",
+      "id": "6b79000000000000000079b2",
+      "billNumber": "T79-0002",
+      "status": "SENT",
+      "issueDate": "2026-12-21T00:00:00.000Z",
+      "billingPeriodStart": "2026-12-20T00:00:00.000Z",
+      "totalAmount": 60,
+      "createdAt": "2026-12-01T02:00:00.000Z",
+      "why": "billingPeriodStart INSIDE the window, a second row so the first arm is not proven by one"
+    },
+    {
+      "key": "b3",
+      "id": "6b79000000000000000079b3",
+      "billNumber": "T79-0003",
+      "status": "DRAFT",
+      "issueDate": "2026-12-10T00:00:00.000Z",
+      "billingPeriodStart": "2026-11-10T00:00:00.000Z",
+      "totalAmount": 40,
+      "createdAt": "2026-12-01T03:00:00.000Z",
+      "why": "billingPeriodStart OUTSIDE the window with issueDate INSIDE: must be EXCLUDED, because the second arm requires the period to be unset. The row that proves the filter is not just issueDate."
+    },
+    {
+      "key": "b4",
+      "id": "6b79000000000000000079b4",
+      "billNumber": "T79-0004",
+      "status": "PAID",
+      "issueDate": "2026-12-15T00:00:00.000Z",
+      "billingPeriodStart": "ABSENT (key not present)",
+      "totalAmount": 80,
+      "createdAt": "2026-12-01T04:00:00.000Z",
+      "why": "THE PRE-BACKFILL MISSING-FIELD SHAPE: the billingPeriodStart KEY IS ABSENT, with issueDate inside the window. Matched on MongoDB only by the isSet arm; on PostgreSQL the column is NULL."
+    },
+    {
+      "key": "b5",
+      "id": "6b79000000000000000079b5",
+      "billNumber": "T79-0005",
+      "status": "PAID",
+      "issueDate": "2026-10-15T00:00:00.000Z",
+      "billingPeriodStart": "ABSENT (key not present)",
+      "totalAmount": 20,
+      "createdAt": "2026-12-01T05:00:00.000Z",
+      "why": "the missing-field shape with issueDate OUTSIDE the window: must be EXCLUDED, so the second arm is proven to be an AND and not a free pass"
+    },
+    {
+      "key": "b6",
+      "id": "6b79000000000000000079b6",
+      "billNumber": "T79-0006",
+      "status": "SENT",
+      "issueDate": "2026-12-18T00:00:00.000Z",
+      "billingPeriodStart": "EXPLICIT null",
+      "totalAmount": 100,
+      "createdAt": "2026-12-01T06:00:00.000Z",
+      "why": "an EXPLICIT null beside the absent ones, so the two states of the one field are told apart instead of assumed alike (ticket 78's premise, on live rows)"
+    }
+  ],
+  "billingPeriodStartStates": {
+    "absentKey": 2,
+    "explicitNull": 1,
+    "dated": 3,
+    "total": 6
+  },
+  "mongoOwnAnswerForTheWindow": {
+    "window": {
+      "from": "2026-12-01T00:00:00.000Z",
+      "to": "2026-12-31T23:59:59.999Z"
+    },
+    "armOne_periodInWindow": [
+      "T79-0001",
+      "T79-0002"
+    ],
+    "armTwo_withIsSet": [
+      "T79-0004",
+      "T79-0006"
+    ],
+    "armTwo_explicitNullOnly": [
+      "T79-0006"
+    ],
+    "note": "armTwo_withIsSet holds the two ABSENT-key rows whose issueDate is in the window plus the explicit-null one; armTwo_explicitNullOnly holds ONLY the explicit null. The difference between those two lists IS the defect class ticket 78 names, measured on these rows.",
+    "expectedBillsInWindow": [
+      "T79-0001",
+      "T79-0002",
+      "T79-0004",
+      "T79-0006"
+    ]
+  },
+  "usersAfter": 15
+}

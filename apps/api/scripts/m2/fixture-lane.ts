@@ -58,6 +58,8 @@ import fs from "fs";
 import path from "path";
 import { MongoClient } from "mongodb";
 import { PrismaClient as MongoPrismaClient, Prisma as MongoPrisma } from "@prisma/client";
+// M2 ticket 79: the MongoDB scalar lists that became join tables on PostgreSQL (ADR-055 / ticket 18).
+import { LINK_LISTS } from "@/lib/postgres-translated-fields";
 
 const API_ROOT = path.resolve(__dirname, "..", "..");
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -534,6 +536,105 @@ export async function loadFixture(options: {
     backfilled.set(key, { model: b.model, field: b.field, targetModel: b.targetModel, rows: (prev?.rows ?? 0) + 1 });
   }
 
+  /*
+   * ---- M2 TICKET 79: THE MongoDB SCALAR LISTS THAT BECAME JOIN TABLES, WHICH THIS LOADER DROPPED --
+   *
+   * ADR-055 / ticket 18 replaced three MongoDB `String[] @db.ObjectId` arrays with join tables
+   * (lib/postgres-translated-fields.ts `LINK_LISTS`): `User.utilityCompanyIds` ->
+   * user_utility_company, `UtilityCompany.assignedBuildingIds` -> utility_company_building,
+   * `PromoCode.companyIds` -> promo_code_company.
+   *
+   * THE GAP: the insert loop above takes its field list from the POSTGRESQL DMMF's scalars, and on
+   * PostgreSQL those three fields DO NOT EXIST - they are relations now. So every value a source
+   * document held in one of them was silently dropped, and nothing noticed, because NO FIXTURE HAD
+   * EVER HELD A ROW THAT USED ONE. The m2-utility-billing opaque-ids note records the measurement
+   * that made it invisible: "0 Users carry utilityCompanyId or a non-empty utilityCompanyIds, all 3
+   * UtilityCompany rows have an empty assignedBuildingIds, so the join tables user_utility_company
+   * and utility_company_building are EMPTY on both sides by construction, not by omission". True -
+   * and it hid a loader that could not have carried them if they had not been empty.
+   *
+   * MEASURED, not inferred (ticket 79's lane run 1, docs/docs/findings/M2-ticket79-utility-dashboard-1205/):
+   * with a planted UTILITY_ADMIN whose `utilityCompanyIds` holds one id, three admin routes reported
+   * `utilityCompanyIds` as length 1 on MongoDB and length 0 on PostgreSQL, and the join table read 0
+   * rows straight after the load and before any request. The application's own translation extension
+   * is NOT at fault and was measured separately: given the join row, it returns the array, resolves
+   * `{ has: id }` and feeds `resolveAssignedCompanyIds` correctly
+   * (scripts/m2/measure-utility-company-ids-link-list.ts).
+   *
+   * THE JOIN MODEL, ITS TWO COLUMNS AND THE FAR MODEL ARE READ OUT OF THE DMMF, never spelled here:
+   * the relation named by LINK_LISTS gives the join model, the join model's relation BACK to the
+   * owner gives the owner column, and `key` gives the far column, whose own relation gives the model
+   * to translate each element through.
+   *
+   * ORDER IS NOT CARRIED, and that is the schema's own decision, not a shortcut: the join rows have
+   * a composite primary key and no ordinal column (schema.postgres.prisma `UserUtilityCompany`,
+   * `UtilityCompanyBuilding`, `PromoCodeCompany`), because - as PromoCodeCompany's own doc comment
+   * records - the arrays were read and written as SETS, so order was never observable.
+   *
+   * IDEMPOTENT: the join rows are `onDelete: Cascade` children of the owning table, which this
+   * loader TRUNCATEs CASCADE before every load, so a second load starts from zero of them too. The
+   * count is read back from the database, like every other count here.
+   */
+  const linkRows = new Map<string, { model: string; field: string; joinModel: string; farModel: string; rows: number; elementsOutsideTheFixture: number }>();
+  for (const model of FIXTURE_MODELS) {
+    const lists = LINK_LISTS[model];
+    if (!lists) continue;
+    const ownerDmmf = dmmfByName.get(model);
+    if (!ownerDmmf) throw new Error(`the generated PostgreSQL client has no model ${model}`);
+    for (const [mongoField, link] of Object.entries(lists)) {
+      const key = `${model}.${mongoField}`;
+      const rel = ownerDmmf.fields.find((f) => f.name === link.relation && f.kind === "object");
+      if (!rel) throw new Error(`${key}: LINK_LISTS names the relation ${link.relation}, which ${model} does not have on PostgreSQL`);
+      const joinModel = rel.type;
+      const joinDmmf = dmmfByName.get(joinModel);
+      if (!joinDmmf) throw new Error(`${key}: the generated PostgreSQL client has no join model ${joinModel}`);
+      const backRel = joinDmmf.fields.find((f) => f.kind === "object" && f.type === model);
+      const ownerColumn = backRel?.relationFromFields?.[0];
+      if (!ownerColumn) throw new Error(`${key}: ${joinModel} has no relation back to ${model}, so the owning column cannot be read from the DMMF`);
+      const farRel = joinDmmf.fields.find((f) => f.kind === "object" && f.relationFromFields?.[0] === link.key);
+      if (!farRel) throw new Error(`${key}: ${joinModel} has no relation whose foreign key is ${link.key}`);
+      const farModel = farRel.type;
+      /*
+       * The SOURCE documents are re-read here rather than kept from the insert loop: the array is a
+       * MongoDB-only field and the insert loop has no reason to hold it, and re-reading keeps this
+       * pass's figures a read of the database rather than of a variable.
+       */
+      const sourceRows = (await (readBack as unknown as Record<string, { findMany: (a?: unknown) => Promise<Array<Record<string, unknown>>> }>)[
+        lower(model)
+      ].findMany()) as Array<Record<string, unknown>>;
+      const data: Array<Record<string, string>> = [];
+      let outside = 0;
+      for (const row of sourceRows) {
+        const ownerPgId = idMap.get(model)?.get(String(row.id));
+        if (!ownerPgId) throw new Error(`${key}: the ${model} row ${String(row.id)} was not inserted`);
+        const raw = row[mongoField];
+        if (!Array.isArray(raw)) continue;
+        // A SET, per the schema's own note: a repeated element would otherwise collide with the
+        // composite primary key, and MongoDB's array does not forbid one.
+        for (const element of new Set(raw.map((v) => String(v)).filter((v) => v.length))) {
+          const farPgId = idMap.get(farModel)?.get(element);
+          if (!farPgId) {
+            // The target row is outside the fixture. MongoDB allowed the dangling id; a join row
+            // cannot be null, so it is skipped and COUNTED by name, like a nulled foreign key.
+            outside++;
+            continue;
+          }
+          data.push({ [ownerColumn]: ownerPgId, [link.key]: farPgId });
+        }
+      }
+      if (data.length) {
+        await (pg as unknown as Record<string, { createMany: (a: unknown) => Promise<{ count: number }> }>)[lower(joinModel)].createMany({ data });
+      }
+      const readBackCount = await (pg as unknown as Record<string, { count: () => Promise<number> }>)[lower(joinModel)].count();
+      if (readBackCount !== data.length)
+        throw new Error(
+          `${key}: ${data.length} join row(s) were written to ${tableOf(joinModel)} and it reads back ${readBackCount}; ` +
+            "the link-list load did not land",
+        );
+      linkRows.set(key, { model, field: mongoField, joinModel, farModel, rows: data.length, elementsOutsideTheFixture: outside });
+    }
+  }
+
   await readBack.$disconnect();
   await pg.$disconnect();
 
@@ -547,6 +648,8 @@ export async function loadFixture(options: {
     postgresSide: { database: databaseOf(options.postgresUrl), counts: pgCounts },
     nulledForeignKeys: [...nulled.values()].sort((a, b) => `${a.model}.${a.field}`.localeCompare(`${b.model}.${b.field}`)),
     ...(backfilled.size ? { backfilledForeignKeys: [...backfilled.values()].sort((a, b) => `${a.model}.${a.field}`.localeCompare(`${b.model}.${b.field}`)) } : {}),
+    // M2 ticket 79: the scalar lists that became join tables, per Model.field, read back from the database.
+    linkLists: [...linkRows.values()].sort((a, b) => `${a.model}.${a.field}`.localeCompare(`${b.model}.${b.field}`)),
     idMapSha256: crypto.createHash("sha256").update(flatMap.join("\n")).digest("hex"),
     idMapRows: flatMap.length,
     embeddedIds: [...embeddedCounts.entries()].map(([column, c]) => ({ column, ...c })).sort((a, b) => a.column.localeCompare(b.column)),

@@ -1,0 +1,55 @@
+{
+  "note": "COMPUTED by scripts/m2/measure-isset-fields.mjs. Nothing here is read off the migrator's source: each figure is a count of documents and of the rows they became.",
+  "takenAt": "2026-12-05T13:23:24.157Z",
+  "mongo": "mongodb://127.0.0.1:27441/m2_utb_src?replicaSet=t79utb",
+  "postgresDatabases": [
+    "t79_utility_pg"
+  ],
+  "fields": [
+    {
+      "model": "UtilityBill",
+      "field": "billingPeriodStart",
+      "need": "null",
+      "via": "UtilityPortalController.ts utilityBillPeriodWhere (GET /api/v1/utility/dashboard)",
+      "source": {
+        "documents": 6,
+        "set": 3,
+        "ABSENT": 2,
+        "NULL": 1
+      },
+      "postgres": {
+        "t79_utility_pg": {
+          "rows": 6,
+          "databaseDefault": null,
+          "databaseNullable": "YES",
+          "sourceToColumn": {
+            "set -> set": 3,
+            "ABSENT -> NULL": 2,
+            "NULL -> NULL": 1
+          },
+          "rowsWithNoSourceDocument": 0,
+          "sourceDocumentsWithNoRow": 0
+        }
+      },
+      "verdict": "CLEAN",
+      "why": [],
+      "collection": "UtilityBill.billingPeriodStart",
+      "column": "utility_bill.billing_period_start",
+      "postgresSchema": {
+        "nullable": true,
+        "prismaDefault": null
+      },
+      "observed": {
+        "ABSENT": true,
+        "NULL": true
+      }
+    }
+  ],
+  "verdict": "CLEAN",
+  "exitCode": 0,
+  "counts": {
+    "clean": 1,
+    "stop": 0,
+    "cannotAnswer": 0
+  }
+}

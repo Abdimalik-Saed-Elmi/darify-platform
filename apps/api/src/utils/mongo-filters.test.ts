@@ -59,6 +59,9 @@ describe("mongo-filters on PostgreSQL: one measured arm per model.field, and no 
     ["ReservationLink", "usedAt"],
     ["ReservationLink", "revokedAt"],
     ["Company", "currentPlanId"],
+    // M2 ticket 79: UtilityPortalController.ts utilityBillPeriodWhere; measured CLEAN
+    // (M2-ticket79-utility-dashboard-1205/measure/isset-utilitybill-billing-period-start.json).
+    ["UtilityBill", "billingPeriodStart"],
   ];
   for (const [model, field] of NULL_COLUMNS) {
     it(`nullOrUnset ${model}.${field} is { ${field}: null } alone`, async () => {
@@ -170,6 +173,10 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
         'controller/admin/financial/UtilityChargeController.ts nullOrUnset("invoiceId", "UtilityCharge")',
         'controller/admin/maintenance/MaintenanceCostController.ts notCancelled("Expense")',
         'controller/admin/user/CompanyUsers.Controller.ts nullOrUnsetArms("utilityCompanyId", "User")',
+        // M2 ticket 79: utilityBillPeriodWhere, the utility dashboard's period filter. Before it was
+        // ported here, this site was an INLINE isSet and GET /api/v1/utility/dashboard answered 500 on
+        // PostgreSQL for a real UTILITY_ADMIN with periodMode=month.
+        'controller/utility/UtilityPortalController.ts nullOrUnsetArms("billingPeriodStart", "UtilityBill")',
         // M2 m2-global-platform (ticket 49): the platform alarm feed's three null-or-unset arms on AuditLog.companyId.
         'services/alarms/alarm-feed.service.ts nullOrUnsetArms("companyId", "AuditLog")',
         'services/books/books.service.ts nullOrUnsetArms("bookRef", ["Account", "LedgerAccount", "JournalEntry", "JournalLine"])',
@@ -202,8 +209,8 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
       ].sort(),
     );
     // 29 before the 2 Dec lanes; +3 alarm-feed (ticket 49) +1 hidden-traces pass-through (ticket 50)
-    // +7 inline isSet sites (ticket 59).
-    expect(found.length).toBe(40);
+    // +7 inline isSet sites (ticket 59); +1 utilityBillPeriodWhere (ticket 79, the utility dashboard).
+    expect(found.length).toBe(41);
   });
 
   it("the MongoDB arm of every ticket-59 site is byte-identical to the inline literal it replaced", async () => {

@@ -1,0 +1,43 @@
+{
+  "note": "COMPUTED by scripts/m2/measure-utility-company-ids-link-list.ts through the APPLICATION'S OWN prisma client (lib/prisma.ts, translation extension included). Nothing here is read off the translator's source.",
+  "engine": "postgresql",
+  "email": "t79-utility-admin@sukaan.invalid",
+  "theReadTheRoutesMake": {
+    "id": "clgzirr840br7brx2ah5kwdo7",
+    "role": "UTILITY_ADMIN",
+    "utilityCompanyId": "c1t3tyvqti4a5vund8ld5yi3c",
+    "utilityCompanyIds": [
+      "c1t3tyvqti4a5vund8ld5yi3c"
+    ],
+    "utilityCompanyIdsLength": 1
+  },
+  "joinTableRowsReadWithRawSql": [
+    {
+      "user_id": "clgzirr840br7brx2ah5kwdo7",
+      "utility_company_id": "c1t3tyvqti4a5vund8ld5yi3c",
+      "utility_company_legacy_id": "6afd5936cb73743928a01e21"
+    }
+  ],
+  "theRelationUnderneath": {
+    "id": "clgzirr840br7brx2ah5kwdo7",
+    "utilityCompanyIds": [
+      "c1t3tyvqti4a5vund8ld5yi3c"
+    ]
+  },
+  "theWhereUsersAssignedToUtilityWhereUses": {
+    "probedWith": "c1t3tyvqti4a5vund8ld5yi3c",
+    "hasArmFindsTheUser": true,
+    "note": "usersAssignedToUtilityWhere (utility-company.helpers.ts) is OR: [{ utilityCompanyId }, { utilityCompanyIds: { has } }]. If this arm finds nothing, a UTILITY_ADMIN assigned ONLY through the multi-assign array is invisible to every admin route that lists provider users - and resolveAssignedCompanyIds returns [] for him, which is a 403 on his own portal."
+  },
+  "resolveAssignedCompanyIdsAnswer": [
+    "c1t3tyvqti4a5vund8ld5yi3c"
+  ],
+  "resolveAssignedCompanyIdsIfThePrimaryWereUnset": {
+    "answer": [
+      "c1t3tyvqti4a5vund8ld5yi3c"
+    ],
+    "wouldBe403": false,
+    "note": "THE LIVE CONSEQUENCE: with no primary utilityCompanyId, the portal's scope comes from the array alone."
+  },
+  "verdict": "MEASURED"
+}

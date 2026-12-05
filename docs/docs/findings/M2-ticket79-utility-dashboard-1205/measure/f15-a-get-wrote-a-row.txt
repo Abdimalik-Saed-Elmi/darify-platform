@@ -1,0 +1,49 @@
+F15 (b) - A READ ROUTE THAT WRITES, OBSERVED DIRECTLY
+=====================================================
+Ticket 79, 5 December 2026. Taken on a build made from nothing by
+
+  bash apps/api/scripts/m2/retake-utility-billing.sh <out> mongod replset dropdbs source plant pgdb ddl lane
+
+with ticket 79's plant, BEFORE the loader's link-list fix landed, and with T79_* resources
+(mongod 27441 / replica set t79utb / dbpath C:/dev/t79-dbs/mongo, PostgreSQL t79_utility_pg,
+harness 4861/4862). The lane step exited 0 and its two loads' in-PostgreSQL measurements were
+byte-identical, so the state below is a clean, reproduced load and not a half-finished one.
+
+Each figure is a command's own output, pasted:
+
+  $ docker exec sukaan-pg psql -U sukaan -d t79_utility_pg -t -A \
+      -c "SELECT count(*) FROM public.user_utility_company"
+  0                                 <- the loader wrote NO join row (F15 (a), the loader gap)
+
+  $ curl -s -o /dev/null -w "status %{http_code}\n" \
+      -H "x-harness-user-id: <the planted actor's PostgreSQL id>" \
+      -H "x-harness-user-role: UTILITY_ADMIN" \
+      -H "x-harness-company-id: <his company's PostgreSQL id>" \
+      "http://127.0.0.1:4862/api/v1/utility/dashboard?periodMode=month"
+  status 200                        <- and this 200 is also the isSet fix working: before it,
+                                       this exact request answered 500 on this engine
+
+  $ docker exec sukaan-pg psql -U sukaan -d t79_utility_pg -t -A \
+      -c "SELECT count(*) FROM public.user_utility_company"
+  1                                 <- ONE GET WROTE ONE ROW
+
+  $ docker exec sukaan-pg psql -U sukaan -d t79_utility_pg -t -A \
+      -c "SELECT updated_at FROM public.user WHERE email='t79-utility-admin@sukaan.invalid'"
+  2026-11-23 15:28:02.651           <- UNCHANGED: the fixture's own value. @updatedAt was NOT
+                                       stamped, so no row checksum and no timestamp moved
+
+THE WRITER: controller/utility/utility.helpers.ts resolveUtilityContext backfills
+`utilityCompanyIds` with a `prisma.user.update` whenever the primary `utilityCompanyId` is missing
+from the array. With the loader gap the array was empty on PostgreSQL for every user, so the branch
+was entered on the first dashboard request.
+
+WHY NO GATE SAW IT, which is the part that matters more than the write:
+  - the retake's `drift` step compares row counts and sha256 over to_jsonb(row) for the models in
+    scripts/m2/model-set-utility-billing.txt. `user_utility_company` is a JOIN TABLE and is not one
+    of those models, so the measurement SQL never reads it;
+  - the write does not touch the `user` row itself, so the `User` table's own checksum is unchanged.
+A read route wrote, and both channels that exist to notice were looking elsewhere.
+
+IT IS NOT A PORT DIFFERENCE. The same branch fires on MongoDB for the same reason - an array that
+does not list the primary provider - so this is a live defect on the reference arm too, and it is
+recorded, not fixed, here: see F15's Status column in BROKEN-81-CAUSES.md.
