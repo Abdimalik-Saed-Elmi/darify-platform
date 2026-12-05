@@ -113,8 +113,15 @@ write that filters an optional field.
 - [x] Ticket 77's hold released with the occupancy route agreeing **49 of 49** on both engines —
       `totals {total 49, occupied 33, vacant 16, occupancyRate 0.6735}` and **5** building rows on
       both sides, 49 rows on both for occupancy-vacancy, quoted from the dumped bodies
-- [ ] `node scripts/coverage-across-refs.mjs` quoted with its ref, delta attributed with unmerged
-      branches set aside
+- [x] `node scripts/coverage-across-refs.mjs` quoted with its ref, delta attributed with unmerged
+      branches set aside — **COVERED 448 -> 449 of 452**, both figures taken in a throwaway
+      `clone --single-branch --branch main --no-tags` so that "main alone" means main alone
+      (`docs/docs/findings/M2-ticket78-backfill-1205/gate/`, exit 0 both times). The delta is +1
+      and fully attributed: `/admin/reports/occupancy-vacancy` comes out of the holds (4 -> 3), and
+      `/admin/reports/communication/sms-by-building` moves from owner-ruled (9 -> 8) to answering
+      identically (443 -> 444), net 0. **The gate reads `held-routes.json` from the WORKING TREE,
+      not per ref** — fetching the branch without checking it out still reported 4 of 4 held and
+      COVERED 448.
 
 ## What this ticket measured that its own text had wrong (5 Dec 2026)
 
@@ -137,4 +144,4 @@ write that filters an optional field.
    on 2 Dec). With the explicit null it answers 200 on both, and the lane's last five declared
    classes go stale — so m2-admin-reports now declares nothing at all. A `groupBy` by an optional
    field is an absence test too, and it was being carried as an owner ruling rather than as a defect
-   (ticket 83).
+   (ticket 85).

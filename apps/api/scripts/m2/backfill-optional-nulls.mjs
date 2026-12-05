@@ -31,7 +31,11 @@
  * REFUSALS, because this script WRITES. It refuses port 27017 and any database named
  * `sukaan_b23_test` unless SUKAAN_BACKFILL_ALLOW_SHARED=yes is set explicitly. PR #63's review
  * found that every plant's "cannot reach the shared fixture" rested on NOT READING a variable;
- * this is a positive refusal instead.
+ * this is a positive refusal instead - and TICKET 84, merged on main the same day, is the ticket that
+ * asks every plant for the same thing (zero of seven plants check port 27017 today, while
+ * retake-port66-lane.sh exports `sukaan_b23_test` into their environment). The shape here is the one
+ * that ticket wants: refuse the port and the database NAME, whatever URI the caller hands over, and
+ * make meaning the shared fixture an explicit opt-in that appears in the command line.
  *
  * Verdict is the exit code: 0 done, 1 an assertion failed, 2 could not answer.
  */
