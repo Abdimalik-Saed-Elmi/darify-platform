@@ -1,0 +1,71 @@
+{
+ "verdict": "HELPER ARMS MEASURED",
+ "label": "after-backfill",
+ "engine": "mongodb",
+ "sites": [
+  {
+   "site": "FinancialPayment.fromHoldingDeposit",
+   "helper": "notTrue",
+   "callers": "collected-income.service.ts:33, platform-report.service.ts:43/67/148",
+   "total": 90,
+   "matched": 0,
+   "where": "{\"AND\":[{\"OR\":[{\"fromHoldingDeposit\":false},{\"fromHoldingDeposit\":{\"isSet\":false}}]}]}"
+  },
+  {
+   "site": "FinancialPayment.fromSecurityDeposit",
+   "helper": "notTrue",
+   "callers": "deposit-settlement.service.ts:166, collected-income.service.ts:33, platform-report.service.ts:43/67/148",
+   "total": 90,
+   "matched": 90,
+   "where": "{\"AND\":[{\"OR\":[{\"fromSecurityDeposit\":false},{\"fromSecurityDeposit\":{\"isSet\":false}}]}]}"
+  },
+  {
+   "site": "Invoice.isUtilityOnly",
+   "helper": "notTrue",
+   "callers": "invoice.service.ts:40, rent-schedule.service.ts:251/319, utility-charge.service.ts:508",
+   "total": 93,
+   "matched": 93,
+   "where": "{\"AND\":[{\"OR\":[{\"isUtilityOnly\":false},{\"isUtilityOnly\":{\"isSet\":false}}]}]}"
+  },
+  {
+   "site": "Expense.cancelledAt",
+   "helper": "nullOrUnset",
+   "callers": "notCancelled(), the expense money paths",
+   "total": 20,
+   "matched": 20,
+   "where": "{\"AND\":[{\"OR\":[{\"cancelledAt\":null},{\"cancelledAt\":{\"isSet\":false}}]}]}"
+  },
+  {
+   "site": "Account.bookRef",
+   "helper": "nullOrUnsetArms",
+   "callers": "books.service.ts:62",
+   "total": 4,
+   "matched": 4,
+   "where": "{\"OR\":[{\"bookRef\":null},{\"bookRef\":{\"isSet\":false}}]}"
+  },
+  {
+   "site": "JournalLine.bookRef",
+   "helper": "nullOrUnsetArms",
+   "callers": "books.service.ts:62",
+   "total": 1399,
+   "matched": 1399,
+   "where": "{\"OR\":[{\"bookRef\":null},{\"bookRef\":{\"isSet\":false}}]}"
+  },
+  {
+   "site": "AuditLog.companyId",
+   "helper": "nullOrUnsetArms",
+   "callers": "alarm-feed.service.ts (platform alarms)",
+   "total": 60,
+   "matched": 41,
+   "where": "{\"OR\":[{\"companyId\":null},{\"companyId\":{\"isSet\":false}}]}"
+  },
+  {
+   "site": "User.utilityCompanyId",
+   "helper": "nullOrUnsetArms",
+   "callers": "CompanyUsers.Controller.ts:103",
+   "total": 14,
+   "matched": 14,
+   "where": "{\"OR\":[{\"utilityCompanyId\":null},{\"utilityCompanyId\":{\"isSet\":false}}]}"
+  }
+ ]
+}

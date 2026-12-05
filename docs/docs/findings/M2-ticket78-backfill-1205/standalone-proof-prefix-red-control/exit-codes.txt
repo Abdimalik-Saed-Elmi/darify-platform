@@ -1,0 +1,42 @@
+00 take the lane copy                        exit 0 (expected 0)
+01 audit the lane copy                       exit 0 (expected 0)
+02 sha256 before                             exit 0 (expected 0)
+03 dry run                                   exit 0 (expected 0)
+04 sha256 after the dry run                  exit 0 (expected 0)
+05 the dry run wrote nothing                 exit 0 (expected 0)
+06 apply                                     exit 0 (expected 0)
+07 apply again (idempotency)                 exit 0 (expected 0)
+07b a STALE audit is REFUSED                 exit 2 (expected 2)
+07c an audit with NO takenAt is REFUSED      exit 2 (expected 2)
+08 audit after                               exit 0 (expected 0)
+09 sha256 after                              exit 0 (expected 0)
+10 only the claimed collections changed      exit 0 (expected 0)
+11 LEGACY filter arms after (the F16 red control's model) exit 0 (expected 0)
+11b the LIVE HELPER after the backfill       exit 0 (expected 0)
+11c the fixture gate is GREEN after the backfill exit 0 (expected 0)
+12 down                                      exit 0 (expected 0)
+13 sha256 after down                         exit 0 (expected 0)
+14 audit after down                          exit 0 (expected 0)
+15 LEGACY filter arms before                 exit 0 (expected 0)
+15b the LIVE HELPER before the backfill      exit 0 (expected 0)
+15c the fixture gate is RED once the old state is back exit 1 (expected 1)
+  HOLDS     the audit completed
+  HOLDS     the backfill's scope IS the audit's own two arrays (247 sites)
+  HOLDS     the dry run names the audited document count (8438)
+  HOLDS     the dry run WROTE NOTHING (sha256 of every collection unmoved)
+  HOLDS     the apply wrote exactly that count (8438)
+  HOLDS     every site's write count equalled its own absent count
+  HOLDS     A SECOND APPLY WROTE 0 (idempotent)
+  HOLDS     after the backfill NO measured site is ragged or absent-everywhere
+  HOLDS     only the collections the backfill claims changed
+  HOLDS     the down script restored every write it journalled
+  HOLDS     the ROUND TRIP is byte-identical across all 85 collections
+  HOLDS     the post-down audit is the pre-backfill audit, site for site
+  DOES NOT  the LIVE HELPER matches the SAME rows after the backfill as before, at every site
+  HOLDS     the live helper was measured through the real client on BOTH sides of the backfill
+  HOLDS     the fixture gate is GREEN after the backfill and RED once the down script has run
+  LEGACY arms (pre-fix model) the backfill FIXED: Ownership.endDate, Unit.propertyId
+  LEGACY arms (pre-fix model) the backfill BROKE: FinancialPayment.fromHoldingDeposit  <- cause F16, fixed in utils/mongo-filters.ts
+  THE LIVE HELPER moved at: FinancialPayment.fromHoldingDeposit 90->0
+  the fixture gate: FIXTURE NORMALISED after the backfill, FIXTURE NOT NORMALISED after the down script
+16 the round-trip judge                      exit 1 (expected 0) <- NOT AS EXPECTED

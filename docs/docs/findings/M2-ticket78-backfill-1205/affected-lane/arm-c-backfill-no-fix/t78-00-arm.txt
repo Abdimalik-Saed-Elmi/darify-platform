@@ -1,5 +1,13 @@
 arm: lane=admin-reports plant=scripts/m2/plant-building-less-unit.mjs backfill=1 src=m2_p66_admin_reports_src on mongodb://127.0.0.1:27454
+HEAD=053684ab4b2e80e0ca0402212c2cc3b707ba0e20
+HEAD-subject=docs(m2): the findings README points at the untouched-fixture proof and the restore-proved backup
+working-tree-dirty=yes
+src/utils/mongo-filters.ts sha256=4c355aade0ee6ad82fc0d302ce95cdd4ba1fe5c95fe1ddfdeab0be919f6e829e working-blob=2f0a9ccdf98443ca518628cd3d6f12f3e4c3ccd8 HEAD-blob=35630887d23e912cb0dd2796ac30e82dee49db52
+scripts/m2/backfill-optional-nulls.mjs sha256=ade67dc05a593e109d941ee44aa672785184108d60ce78050a8f02ee6bedf6b6 working-blob=69bc35c65f2c385e77b4a14664f843d3f8fab547 HEAD-blob=c6293ebb7f707ffb4c8e5fdaacc7af84770433f6
+scripts/m2/audit-optional-scalars.mjs sha256=c1c030ba050832caba0538f5456439885cf1b8af5b77502bb62b309455944e5d working-blob=b72bdd15218cd681ffab9299d8ac32f2b76fae75 HEAD-blob=12d8e24bbeb861379670401e2aba893e67cb9fb4
+notTrue carries a null arm on MongoDB (the F16 fix is IN this arm): NO
 source exit 0
+fixture-gate-at-source exit 1
 plant exit 0
 audit exit 0
 dry-run exit 0

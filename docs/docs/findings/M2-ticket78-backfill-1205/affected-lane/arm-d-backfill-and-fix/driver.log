@@ -1,15 +1,20 @@
-mongod listening on 27455, dbpath C:/dev/t78-dbs/p66-ar-d
-mongod is PRIMARY of t78ard
+mongod listening on 27455, dbpath C:/dev/t78-dbs/rD
+mongod is PRIMARY of t78rd
 lane databases: dropped and confirmed absent: m2_p66_admin_reports_src, m2_p66_admin_reports_mongo 
 source copied: 69 collection(s) landed
+fixture state: exit 1, REPORTED AND NOT ENFORCED (P66_FIXTURE_GATE=report - this caller backfills the copy itself after this step)
+fixture state: NORMALISED - no measured optional scalar is missing from any document in m2_p66_admin_reports_src (exit 0)
 
 RETAKE-ADMIN-REPORTS-PASS: mongod replset dropdbs source
 STEP source: exit 0
+STEP t78-fixture-gate (reported, not enforced, in this driver): exit 1
 STEP t78-plant: exit 0
 measured 430 sites: 206 fully present, 76 ragged (1732 docs), 148 absent from every document, 0 in empty collections
 STEP t78-audit: exit 0
+audit taken by this process into C:/dev/t78-evidence/rD/t78-02-audit-before.json: measured 430 sites: 206 fully present, 76 ragged (1732 docs), 148 absent from every document, 0 in empty collections
 DRY RUN: 224 sites, 8370 field-writes (nothing written)
 STEP t78-dry-run: exit 0
+audit taken by this process into C:/dev/t78-evidence/rD/t78-02-audit-before.json: measured 430 sites: 206 fully present, 76 ragged (1732 docs), 148 absent from every document, 0 in empty collections
 BACKFILL APPLIED: 224 sites, 8370 field-writes
 STEP t78-apply: exit 0
 measured 430 sites: 430 fully present, 0 ragged (0 docs), 0 absent from every document, 0 in empty collections
@@ -59,7 +64,7 @@ same  PaymentMethod source-copy=3 mongo-side=3 sha256=059615566abbc71aac3235e95f
 same  Facility source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
 same  UnitType source-copy=4 mongo-side=4 sha256=40e6f8b348e9d3874c891eb12ae63f77123d82e4cd9191f836c6b8c3a733b43f
 same  Building source-copy=4 mongo-side=4 sha256=bc339732ac6d9aaaa68a60692d1d66430f5d18ff9bb3c1894ea0a5eb55f16814
-same  Unit source-copy=49 mongo-side=49 sha256=21d481d494535588b906c87502eb3db6405c991f0ae71117564f2f36ebcf83f8
+same  Unit source-copy=49 mongo-side=49 sha256=7f1beac8390a2692f51f3b1a4e5c81e139816497ddb10f8e6eb736799fd79df2
 same  StaffAssignment source-copy=3 mongo-side=3 sha256=2a8d09b18ed2649098b2eed7f34bb0d9b205371827efe417e8d5d64f923fa1d9
 same  Ownership source-copy=48 mongo-side=48 sha256=75a6c0fdc4890952dddbe9ab7b81788dfab6433ef43c1a2020c2568f67af840c
 same  ManagementMandate source-copy=56 mongo-side=56 sha256=b93fa35c1e57dd1647d987282fe124294874ccd8362d9818ec58db3e3246e12c
@@ -89,7 +94,7 @@ same  PlatformIntegrationSettings source-copy=1 mongo-side=1 sha256=6200593776e2
 same  AuditLog source-copy=60 mongo-side=60 sha256=8b0ca9266abac2123c0010f2aab29bec982566e46680406e37c0e9c4172d78d0
 same  PostingFailure source-copy=0 mongo-side=0 sha256=4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
 same  PmBuildingAttachment source-copy=2 mongo-side=2 sha256=430406f0686b9838512d80648b84a60820fb2b4778222607a25a092f245955f2
-same  RentalProfile source-copy=49 mongo-side=49 sha256=e5893d87220925b713492d4efe972607c6f649d5ef551452a04b9c991bccdf1d
+same  RentalProfile source-copy=49 mongo-side=49 sha256=17bce58ff19a373e405b886775ee6772a1dd0031e5337766730440625c48d026
 same  RentalUnit source-copy=22 mongo-side=22 sha256=e7d9adb1341f314d168e9937c56bc42b112d051b490e85899c5387d9ecd719c1
 same  UnitLettingGuard source-copy=34 mongo-side=34 sha256=741129505e9743bddf54f05ad4b2c9c8d3738953bdcd16d7368180f43414664e
 same  UnitEvent source-copy=109 mongo-side=109 sha256=77487e3d5133ef236ec5cc1f2a2a58e4121e10840ba5beec12fe55fffcdf7353
@@ -111,9 +116,9 @@ same  JournalEntry source-copy=311 mongo-side=311 sha256=7e5a4257368b158526541ac
 same  JournalLine source-copy=1399 mongo-side=1399 sha256=16bc3f383f1df95928eec2178b146c2ea622dd5c83c8d39b39ce0d509dab2e33
 MongoDB collections moved by the comparator's reads: 0 of 69
 drift: neither database was changed by the comparator's reads
-stop-harness-port: 4877 -> asked the OS to end PID 28044 (and its children)
+stop-harness-port: 4877 -> asked the OS to end PID 14476 (and its children)
 stop-harness-port: 4877 is FREE (asked the port, not the exit code)
-stop-harness-port: 4878 -> asked the OS to end PID 28052 (and its children)
+stop-harness-port: 4878 -> asked the OS to end PID 27176 (and its children)
 stop-harness-port: 4878 is FREE (asked the port, not the exit code)
 the lane mongod on 27455 is stopped
 

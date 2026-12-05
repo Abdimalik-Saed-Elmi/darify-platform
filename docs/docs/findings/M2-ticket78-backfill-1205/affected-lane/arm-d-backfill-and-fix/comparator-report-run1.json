@@ -1,6 +1,6 @@
 {
   "verdict": "PASS",
-  "takenAt": "2026-12-05T16:58:34.979Z",
+  "takenAt": "2026-12-05T18:40:13.107Z",
   "lane": "m2-admin-reports",
   "sides": {
     "mongo": {

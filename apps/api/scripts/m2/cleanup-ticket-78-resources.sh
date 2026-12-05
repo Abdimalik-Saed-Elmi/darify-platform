@@ -45,7 +45,18 @@ AFTER="$(docker exec sukaan-pg psql -U sukaan -d postgres -t -A -c "select count
 say "  t78_* databases after:  $AFTER   <- asked the container, not the drop command's exit code"
 
 say ""
-say "-- 4. the throwaway gate clone --------------------------------------------------------------"
+say "-- 4. the scratch evidence directory --------------------------------------------------------"
+# THE REVIEW'S FINDING 7: C:/dev/t78-evidence held 42 MB and this script claimed every resource was
+# released without ever naming it. Everything worth keeping out of it is COMMITTED under
+# docs/docs/findings/M2-ticket78-backfill-1205; what is left is lane logs, loaded-database dumps and
+# intermediate reports. A resource a cleanup does not name is a resource a cleanup does not release.
+EV_BEFORE="$(du -sm C:/dev/t78-evidence 2>/dev/null | cut -f1)"
+say "  C:/dev/t78-evidence before: ${EV_BEFORE:-0} MB"
+rm -rf C:/dev/t78-evidence 2>/dev/null
+[ -e C:/dev/t78-evidence ] && say "  C:/dev/t78-evidence STILL EXISTS" || say "  C:/dev/t78-evidence is GONE"
+
+say ""
+say "-- 5. the throwaway gate clone --------------------------------------------------------------"
 rm -rf C:/dev/t78-gate 2>/dev/null
 [ -e C:/dev/t78-gate ] && say "  C:/dev/t78-gate STILL EXISTS" || say "  C:/dev/t78-gate is GONE"
 

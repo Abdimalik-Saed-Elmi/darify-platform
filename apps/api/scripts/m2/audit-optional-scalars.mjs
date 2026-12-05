@@ -80,6 +80,13 @@ try {
 
   const report = {
     verdict: "AUDIT COMPLETE",
+    /* TICKET 78 adds takenAt, and it is not decoration: the backfill reads this file's own two
+     * arrays as its scope, and an audit taken BEFORE a plant does not know about the plant's
+     * absent field. (Measured: ticket 69's plant makes Unit.buildingId ragged; in an unplanted
+     * audit that site is FULLY PRESENT and out of scope - the one site F11 turns on.) The backfill
+     * refuses an audit with no takenAt and one older than its freshness window, and by default it
+     * takes its own. */
+    takenAt: new Date().toISOString(),
     db: dbName,
     schemaOptionalScalarSites: Object.values(models).reduce((a, m) => a + m.optional.length, 0),
     measuredSites: measured,

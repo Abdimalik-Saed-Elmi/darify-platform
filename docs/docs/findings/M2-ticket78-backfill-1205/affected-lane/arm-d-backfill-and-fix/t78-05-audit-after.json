@@ -1,5 +1,6 @@
 {
  "verdict": "AUDIT COMPLETE",
+ "takenAt": "2026-12-05T18:36:45.392Z",
  "db": "m2_p66_admin_reports_src",
  "schemaOptionalScalarSites": 754,
  "measuredSites": 430,

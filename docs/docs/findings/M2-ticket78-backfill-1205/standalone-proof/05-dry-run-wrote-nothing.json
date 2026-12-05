@@ -1,8 +1,8 @@
 {
  "verdict": "AS CLAIMED",
- "before": "C:/dev/t78-evidence/roundtrip2/02-sha-before.json",
- "after": "C:/dev/t78-evidence/roundtrip2/04-sha-after-dry-run.json",
- "journal": "C:/dev/t78-evidence/roundtrip2/05-claims-nothing.json",
+ "before": "C:/dev/t78-evidence/roundtrip4/02-sha-before.json",
+ "after": "C:/dev/t78-evidence/roundtrip4/04-sha-after-dry-run.json",
+ "journal": "C:/dev/t78-evidence/roundtrip4/05-claims-nothing.json",
  "collectionsCompared": 85,
  "claimedCollections": 0,
  "changedClaimed": 0,

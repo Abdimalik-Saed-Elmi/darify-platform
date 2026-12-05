@@ -30,6 +30,10 @@ const shaBefore = read("02-sha-before.json");
 const shaAfterDown = read("13-sha-after-down.json");
 const auditAfterDown = read("14-audit-after-down.json");
 const armsBefore = read("15-arms-before.json");
+const helperAfter = read("11b-helper-arms-after.json");
+const helperBefore = read("15b-helper-arms-before.json");
+const gateGreen = read("11c-gate-green.json");
+const gateRed = read("15c-gate-red.json");
 
 const siteKey = (a) => [...a.ragged, ...a.absentEverywhere].map((x) => `${x.site}:${x.missing}/${x.total}`).sort().join("|");
 const scopeDocs = auditBefore.raggedDocuments + auditBefore.absentFromEveryDocumentDocuments;
@@ -53,6 +57,23 @@ const claims = [
   ["the down script restored every write it journalled", down.verdict === "DOWN RESTORED" && down.restoredEveryWrite === true && down.unsetDocuments === run1.writtenDocuments],
   [`the ROUND TRIP is byte-identical across all ${Object.keys(shaBefore.collection).length} collections`, shaDiff.length === 0],
   ["the post-down audit is the pre-backfill audit, site for site", siteKey(auditAfterDown) === siteKey(auditBefore)],
+  /*
+   * THE REVIEW'S FINDING 4, promoted to a judged claim. The legacy probe models the PRE-FIX arms,
+   * so it goes on reporting that the backfill BROKE one - which is the historical truth and is why
+   * F16 was found. What nothing measured until now is THE HELPER AS IT STANDS: probe-helper-arms-
+   * live.ts imports it and hands its where-clause to the real generated Prisma client, so this
+   * claim moves with the helper and a restatement cannot make it pass.
+   */
+  ["the LIVE HELPER matches the SAME rows after the backfill as before, at every site",
+    helperBefore.sites.length > 0 &&
+    helperBefore.sites.length === helperAfter.sites.length &&
+    helperBefore.sites.every((b) => { const a = helperAfter.sites.find((x) => x.site === b.site); return a && a.matched === b.matched && a.total === b.total; })],
+  ["the live helper was measured through the real client on BOTH sides of the backfill",
+    helperBefore.verdict === "HELPER ARMS MEASURED" && helperAfter.verdict === "HELPER ARMS MEASURED" && helperBefore.engine === "mongodb"],
+  /* The fixture-state gate, judged on the same copy, in both directions. */
+  ["the fixture gate is GREEN after the backfill and RED once the down script has run",
+    gateGreen.verdict === "FIXTURE NORMALISED" && gateGreen.raggedSites === 0 && gateGreen.absentFromEveryDocumentSites === 0 &&
+    gateRed.verdict === "FIXTURE NOT NORMALISED" && gateRed.raggedSites + gateRed.absentFromEveryDocumentSites === scopeSites],
 ];
 
 /* Not a pass/fail claim - the measurement the ticket's premise has to be read against. */
@@ -69,13 +90,26 @@ const report = {
   dir,
   claims: claims.map(([claim, ok]) => ({ claim, holds: ok })),
   roundTripCollectionsDiffering: shaDiff,
-  filterArmsTheBackfillFIXED: fixed,
-  filterArmsTheBackfillBROKE: broken,
-  filterArms: armMoves,
+  /* NAMED for what they are: a measurement of the arms AS THEY WERE, which is the F16 record. The
+   * helper as it stands is the `liveHelper` block below, and the claims above judge THAT. */
+  legacyArmsTheBackfillFIXED: fixed,
+  legacyArmsTheBackfillBROKE_beforeTheF16Fix: broken,
+  legacyArms: armMoves,
+  liveHelper: {
+    note: "imported from @/utils/mongo-filters and run through the real generated Prisma client; no arm shape is restated here",
+    before: helperBefore.sites,
+    after: helperAfter.sites,
+    movedUnderTheBackfill: helperBefore.sites
+      .map((b) => ({ site: b.site, helper: b.helper, before: b.matched, after: (helperAfter.sites.find((x) => x.site === b.site) ?? {}).matched }))
+      .filter((m) => m.before !== m.after),
+  },
+  fixtureGate: { afterTheBackfill: gateGreen.verdict, afterTheDownScript: gateRed.verdict },
 };
 writeFileSync(join(dir, "16-judge.json"), JSON.stringify(report, null, 1));
 for (const [claim, ok] of claims) console.log(`  ${ok ? "HOLDS    " : "DOES NOT "} ${claim}`);
-console.log(`  filter arms the backfill FIXED: ${fixed.map((m) => m.site).join(", ") || "(none)"}`);
-console.log(`  filter arms the backfill BROKE: ${broken.map((m) => m.site).join(", ") || "(none)"}`);
+console.log(`  LEGACY arms (pre-fix model) the backfill FIXED: ${fixed.map((m) => m.site).join(", ") || "(none)"}`);
+console.log(`  LEGACY arms (pre-fix model) the backfill BROKE: ${broken.map((m) => m.site).join(", ") || "(none)"}  <- cause F16, fixed in utils/mongo-filters.ts`);
+console.log(`  THE LIVE HELPER moved at: ${report.liveHelper.movedUnderTheBackfill.map((m) => `${m.site} ${m.before}->${m.after}`).join(", ") || "(nowhere - every site matches the same rows)"}`);
+console.log(`  the fixture gate: ${report.fixtureGate.afterTheBackfill} after the backfill, ${report.fixtureGate.afterTheDownScript} after the down script`);
 console.error(`${report.verdict}: ${claims.length - failed.length} of ${claims.length} claims hold`);
 process.exit(failed.length ? 1 : 0);

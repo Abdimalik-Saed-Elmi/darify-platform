@@ -1,0 +1,746 @@
+{
+ "db": "sukaan_b23_test",
+ "collections": 146,
+ "indexes": 452,
+ "byCollection": {
+  "Account": [
+   "{\"key\":{},\"name\":\"Account_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"Account_isActive_idx\"}",
+   "{\"key\":{},\"name\":\"Account_type_idx\"}"
+  ],
+  "AccountTransaction": [
+   "{\"key\":{},\"name\":\"AccountTransaction_accountId_idx\"}",
+   "{\"key\":{},\"name\":\"AccountTransaction_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"AccountTransaction_createdAt_idx\"}",
+   "{\"key\":{},\"name\":\"AccountTransaction_referenceType_referenceId_idx\"}"
+  ],
+  "Allowance": [
+   "{\"key\":{},\"name\":\"Allowance_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"Allowance_isActive_idx\"}"
+  ],
+  "AuditLog": [
+   "{\"key\":{},\"name\":\"AuditLog_action_idx\"}",
+   "{\"key\":{},\"name\":\"AuditLog_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"AuditLog_entityId_idx\"}",
+   "{\"key\":{},\"name\":\"AuditLog_entityType_idx\"}",
+   "{\"key\":{},\"name\":\"AuditLog_isDeleted_idx\"}",
+   "{\"key\":{},\"name\":\"AuditLog_timestamp_idx\"}",
+   "{\"key\":{},\"name\":\"AuditLog_userId_idx\"}"
+  ],
+  "BankDeposit": [
+   "{\"key\":{},\"name\":\"BankDeposit_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"BankDeposit_depositedAt_idx\"}",
+   "{\"key\":{},\"name\":\"BankDeposit_toAccountId_idx\"}"
+  ],
+  "BooksSettings": [
+   "{\"key\":{},\"name\":\"BooksSettings_companyId_key\",\"unique\":true}"
+  ],
+  "Building": [
+   "{\"key\":{},\"name\":\"Building_addressId_idx\"}",
+   "{\"key\":{},\"name\":\"Building_buildingKind_idx\"}",
+   "{\"key\":{},\"name\":\"Building_code_idx\"}",
+   "{\"key\":{},\"name\":\"Building_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"Building_isActive_idx\"}",
+   "{\"key\":{},\"name\":\"Building_propertyId_idx\"}"
+  ],
+  "BulkUtilityBill": [
+   "{\"key\":{},\"name\":\"BulkUtilityBill_buildingId_idx\"}",
+   "{\"key\":{},\"name\":\"BulkUtilityBill_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"BulkUtilityBill_companyId_status_idx\"}",
+   "{\"key\":{},\"name\":\"BulkUtilityBill_periodStart_idx\"}",
+   "{\"key\":{},\"name\":\"BulkUtilityBill_utilityCompanyId_buildingId_periodKey_key\",\"unique\":true}"
+  ],
+  "BulkUtilityBillPayment": [
+   "{\"key\":{},\"name\":\"BulkUtilityBillPayment_bulkUtilityBillId_idx\"}",
+   "{\"key\":{},\"name\":\"BulkUtilityBillPayment_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"BulkUtilityBillPayment_paidAt_idx\"}"
+  ],
+  "Company": [
+   "{\"key\":{},\"name\":\"Company_code_idx\"}",
+   "{\"key\":{},\"name\":\"Company_currentMembershipId_idx\"}",
+   "{\"key\":{},\"name\":\"Company_currentPlanId_idx\"}",
+   "{\"key\":{},\"name\":\"Company_email_key\",\"unique\":true}"
+  ],
+  "CompanyMembership": [
+   "{\"key\":{},\"name\":\"CompanyMembership_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"CompanyMembership_endDate_idx\"}",
+   "{\"key\":{},\"name\":\"CompanyMembership_planId_idx\"}",
+   "{\"key\":{},\"name\":\"CompanyMembership_startDate_idx\"}",
+   "{\"key\":{},\"name\":\"CompanyMembership_status_idx\"}"
+  ],
+  "CompanyOverride": [
+   "{\"key\":{},\"name\":\"CompanyOverride_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"CompanyOverride_companyId_kind_idx\"}",
+   "{\"key\":{},\"name\":\"CompanyOverride_revokedAt_idx\"}"
+  ],
+  "CompanyPdfSettings": [
+   "{\"key\":{},\"name\":\"CompanyPdfSettings_companyId_key\",\"unique\":true}"
+  ],
+  "CompanySettings": [
+   "{\"key\":{},\"name\":\"CompanySettings_companyId_key\",\"unique\":true}"
+  ],
+  "CompanySmsSettings": [
+   "{\"key\":{},\"name\":\"CompanySmsSettings_companyId_key\",\"unique\":true}"
+  ],
+  "CompanyWhatsAppSettings": [
+   "{\"key\":{},\"name\":\"CompanyWhatsAppSettings_companyId_key\",\"unique\":true}"
+  ],
+  "Deduction": [
+   "{\"key\":{},\"name\":\"Deduction_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"Deduction_isActive_idx\"}"
+  ],
+  "Designation": [
+   "{\"key\":{},\"name\":\"Designation_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"Designation_isActive_idx\"}"
+  ],
+  "Document": [
+   "{\"key\":{},\"name\":\"Document_buildingId_idx\"}",
+   "{\"key\":{},\"name\":\"Document_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"Document_leaseId_idx\"}",
+   "{\"key\":{},\"name\":\"Document_tenantId_idx\"}",
+   "{\"key\":{},\"name\":\"Document_unitId_idx\"}"
+  ],
+  "DocumentNumberCounter": [
+   "{\"key\":{},\"name\":\"DocumentNumberCounter_companyId_kind_period_key\",\"unique\":true}"
+  ],
+  "Employee": [
+   "{\"key\":{},\"name\":\"Employee_companyId_email_idx\"}",
+   "{\"key\":{},\"name\":\"Employee_companyId_employeeCode_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"Employee_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"Employee_designationId_idx\"}",
+   "{\"key\":{},\"name\":\"Employee_isActive_idx\"}",
+   "{\"key\":{},\"name\":\"Employee_userId_idx\"}"
+  ],
+  "Expense": [
+   "{\"key\":{},\"name\":\"Expense_accountId_idx\"}",
+   "{\"key\":{},\"name\":\"Expense_buildingId_idx\"}",
+   "{\"key\":{},\"name\":\"Expense_categoryId_idx\"}",
+   "{\"key\":{},\"name\":\"Expense_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"Expense_createdAt_idx\"}",
+   "{\"key\":{},\"name\":\"Expense_maintenanceRequestId_idx\"}",
+   "{\"key\":{},\"name\":\"Expense_supplierId_idx\"}",
+   "{\"key\":{},\"name\":\"Expense_unitId_idx\"}"
+  ],
+  "ExpenseCategory": [
+   "{\"key\":{\"name\":1},\"name\":\"ExpenseCategory_name_companyId_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"ExpenseCategory_companyId_idx\"}"
+  ],
+  "Facility": [
+   "{\"key\":{\"name\":1},\"name\":\"Facility_companyId_name_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"Facility_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"Facility_isActive_idx\"}"
+  ],
+  "FinancialPayment": [
+   "{\"key\":{},\"name\":\"FinancialPayment_accountId_idx\"}",
+   "{\"key\":{},\"name\":\"FinancialPayment_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"FinancialPayment_invoiceId_idx\"}",
+   "{\"key\":{},\"name\":\"FinancialPayment_paidAt_idx\"}",
+   "{\"key\":{},\"name\":\"FinancialPayment_status_idx\"}",
+   "{\"key\":{},\"name\":\"FinancialPayment_tenantId_idx\"}",
+   "{\"key\":{},\"name\":\"FinancialPayment_unitId_idx\"}"
+  ],
+  "InventoryCategory": [
+   "{\"key\":{\"name\":1},\"name\":\"InventoryCategory_name_companyId_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"InventoryCategory_companyId_idx\"}"
+  ],
+  "InventoryItem": [
+   "{\"key\":{\"name\":1},\"name\":\"InventoryItem_name_idx\"}",
+   "{\"key\":{},\"name\":\"InventoryItem_categoryId_idx\"}",
+   "{\"key\":{},\"name\":\"InventoryItem_companyId_idx\"}"
+  ],
+  "InventoryStockReceipt": [
+   "{\"key\":{},\"name\":\"InventoryStockReceipt_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"InventoryStockReceipt_itemId_idx\"}",
+   "{\"key\":{},\"name\":\"InventoryStockReceipt_receivedAt_idx\"}",
+   "{\"key\":{},\"name\":\"InventoryStockReceipt_recordedById_idx\"}"
+  ],
+  "InventoryUsage": [
+   "{\"key\":{},\"name\":\"InventoryUsage_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"InventoryUsage_itemId_idx\"}",
+   "{\"key\":{},\"name\":\"InventoryUsage_maintenanceRequestId_idx\"}",
+   "{\"key\":{},\"name\":\"InventoryUsage_recordedById_idx\"}",
+   "{\"key\":{},\"name\":\"InventoryUsage_unitId_idx\"}",
+   "{\"key\":{},\"name\":\"InventoryUsage_usedAt_idx\"}"
+  ],
+  "Invoice": [
+   "{\"key\":{},\"name\":\"Invoice_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"Invoice_companyId_invoiceNumber_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"Invoice_dueDate_idx\"}",
+   "{\"key\":{},\"name\":\"Invoice_leaseId_idx\"}",
+   "{\"key\":{},\"name\":\"Invoice_status_idx\"}",
+   "{\"key\":{},\"name\":\"Invoice_tenantId_idx\"}",
+   "{\"key\":{},\"name\":\"Invoice_unitId_idx\"}"
+  ],
+  "InvoiceReminder": [
+   "{\"key\":{},\"name\":\"InvoiceReminder_companyId_invoiceId_idx\"}",
+   "{\"key\":{},\"name\":\"InvoiceReminder_invoiceId_createdAt_idx\"}"
+  ],
+  "JournalEntry": [
+   "{\"key\":{},\"name\":\"JournalEntry_companyId_date_idx\"}",
+   "{\"key\":{},\"name\":\"JournalEntry_companyId_sourceType_sourceId_idx\"}",
+   "{\"key\":{},\"name\":\"JournalEntry_postingKey_key\",\"unique\":true}"
+  ],
+  "JournalLine": [
+   "{\"key\":{},\"name\":\"JournalLine_companyId_buildingId_idx\"}",
+   "{\"key\":{},\"name\":\"JournalLine_companyId_ledgerAccountId_date_idx\"}",
+   "{\"key\":{},\"name\":\"JournalLine_companyId_ownerId_idx\"}",
+   "{\"key\":{},\"name\":\"JournalLine_companyId_supplierId_idx\"}",
+   "{\"key\":{},\"name\":\"JournalLine_journalEntryId_idx\"}"
+  ],
+  "Lease": [
+   "{\"key\":{},\"name\":\"Lease_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"Lease_endDate_idx\"}",
+   "{\"key\":{},\"name\":\"Lease_isArchived_idx\"}",
+   "{\"key\":{},\"name\":\"Lease_occupantType_idx\"}",
+   "{\"key\":{},\"name\":\"Lease_startDate_idx\"}",
+   "{\"key\":{},\"name\":\"Lease_status_idx\"}",
+   "{\"key\":{},\"name\":\"Lease_unitId_idx\"}"
+  ],
+  "LeaseTenant": [
+   "{\"key\":{},\"name\":\"LeaseTenant_leaseId_idx\"}",
+   "{\"key\":{},\"name\":\"LeaseTenant_leaseId_tenantId_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"LeaseTenant_role_idx\"}",
+   "{\"key\":{},\"name\":\"LeaseTenant_tenantId_idx\"}"
+  ],
+  "LedgerAccount": [
+   "{\"key\":{},\"name\":\"LedgerAccount_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"LedgerAccount_companyId_kind_idx\"}",
+   "{\"key\":{},\"name\":\"LedgerAccount_uniqueKey_key\",\"unique\":true}"
+  ],
+  "MaintenanceRequest": [
+   "{\"key\":{},\"name\":\"MaintenanceRequest_assignedToId_idx\"}",
+   "{\"key\":{},\"name\":\"MaintenanceRequest_buildingId_idx\"}",
+   "{\"key\":{},\"name\":\"MaintenanceRequest_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"MaintenanceRequest_createdAt_idx\"}",
+   "{\"key\":{},\"name\":\"MaintenanceRequest_reportedById_idx\"}",
+   "{\"key\":{},\"name\":\"MaintenanceRequest_status_idx\"}",
+   "{\"key\":{},\"name\":\"MaintenanceRequest_unitId_idx\"}"
+  ],
+  "Notification": [
+   "{\"key\":{},\"name\":\"Notification_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"Notification_createdAt_idx\"}",
+   "{\"key\":{},\"name\":\"Notification_readAt_idx\"}",
+   "{\"key\":{},\"name\":\"Notification_userId_idx\"}"
+  ],
+  "NotificationDelivery": [
+   "{\"key\":{},\"name\":\"NotificationDelivery_companyId_createdAt_idx\"}",
+   "{\"key\":{},\"name\":\"NotificationDelivery_companyId_dedupeKey_channel_key\",\"unique\":true}"
+  ],
+  "OutboundMessage": [
+   "{\"key\":{},\"name\":\"OutboundMessage_companyId_channel_idx\"}",
+   "{\"key\":{},\"name\":\"OutboundMessage_companyId_createdAt_idx\"}",
+   "{\"key\":{},\"name\":\"OutboundMessage_companyId_status_idx\"}",
+   "{\"key\":{},\"name\":\"OutboundMessage_to_idx\"}"
+  ],
+  "OwnerInvoice": [
+   "{\"key\":{},\"name\":\"OwnerInvoice_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"OwnerInvoice_companyId_invoiceNumber_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"OwnerInvoice_dueDate_idx\"}",
+   "{\"key\":{},\"name\":\"OwnerInvoice_ownerId_idx\"}",
+   "{\"key\":{},\"name\":\"OwnerInvoice_ownerId_periodKey_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"OwnerInvoice_periodStart_idx\"}",
+   "{\"key\":{},\"name\":\"OwnerInvoice_status_idx\"}"
+  ],
+  "OwnerInvoiceLine": [
+   "{\"key\":{},\"name\":\"OwnerInvoiceLine_companyId_buildingId_idx\"}",
+   "{\"key\":{},\"name\":\"OwnerInvoiceLine_ownerInvoiceId_idx\"}",
+   "{\"key\":{},\"name\":\"OwnerInvoiceLine_unitId_idx\"}"
+  ],
+  "OwnerInvoicePayment": [
+   "{\"key\":{},\"name\":\"OwnerInvoicePayment_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"OwnerInvoicePayment_companyId_receiptNumber_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"OwnerInvoicePayment_ownerId_idx\"}",
+   "{\"key\":{},\"name\":\"OwnerInvoicePayment_ownerInvoiceId_idx\"}",
+   "{\"key\":{},\"name\":\"OwnerInvoicePayment_paidAt_idx\"}"
+  ],
+  "OwnerLedgerTransaction": [
+   "{\"key\":{},\"name\":\"OwnerLedgerTransaction_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"OwnerLedgerTransaction_createdAt_idx\"}",
+   "{\"key\":{},\"name\":\"OwnerLedgerTransaction_ownerId_idx\"}",
+   "{\"key\":{},\"name\":\"OwnerLedgerTransaction_referenceId_idx\"}",
+   "{\"key\":{},\"name\":\"OwnerLedgerTransaction_type_idx\"}",
+   "{\"key\":{},\"name\":\"OwnerLedgerTransaction_unitId_idx\"}"
+  ],
+  "Ownership": [
+   "{\"key\":{},\"name\":\"Ownership_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"Ownership_isActive_idx\"}",
+   "{\"key\":{},\"name\":\"Ownership_occupancyType_idx\"}",
+   "{\"key\":{},\"name\":\"Ownership_ownerId_idx\"}",
+   "{\"key\":{},\"name\":\"Ownership_personId_idx\"}",
+   "{\"key\":{},\"name\":\"Ownership_unitId_idx\"}"
+  ],
+  "PaymentMethod": [
+   "{\"key\":{\"name\":1},\"name\":\"PaymentMethod_companyId_name_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"PaymentMethod_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"PaymentMethod_isActive_idx\"}"
+  ],
+  "Payroll": [
+   "{\"key\":{},\"name\":\"Payroll_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"Payroll_companyId_year_month_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"Payroll_status_idx\"}"
+  ],
+  "PayrollLine": [
+   "{\"key\":{},\"name\":\"PayrollLine_accountId_idx\"}",
+   "{\"key\":{},\"name\":\"PayrollLine_employeeId_idx\"}",
+   "{\"key\":{},\"name\":\"PayrollLine_payrollId_employeeId_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"PayrollLine_status_idx\"}"
+  ],
+  "Payslip": [
+   "{\"key\":{},\"name\":\"Payslip_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"Payslip_employeeId_idx\"}",
+   "{\"key\":{},\"name\":\"Payslip_payrollId_idx\"}",
+   "{\"key\":{},\"name\":\"Payslip_payrollLineId_key\",\"unique\":true}"
+  ],
+  "PlatformIntegrationSettings": [],
+  "PlatformPayment": [
+   "{\"key\":{},\"name\":\"PlatformPayment_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"PlatformPayment_createdAt_idx\"}",
+   "{\"key\":{},\"name\":\"PlatformPayment_membershipId_idx\"}",
+   "{\"key\":{},\"name\":\"PlatformPayment_method_idx\"}",
+   "{\"key\":{},\"name\":\"PlatformPayment_promoCodeId_idx\"}",
+   "{\"key\":{},\"name\":\"PlatformPayment_referenceId_idx\"}",
+   "{\"key\":{},\"name\":\"PlatformPayment_status_idx\"}",
+   "{\"key\":{},\"name\":\"PlatformPayment_type_idx\"}"
+  ],
+  "PosSale": [
+   "{\"key\":{},\"name\":\"PosSale_cashierId_idx\"}",
+   "{\"key\":{},\"name\":\"PosSale_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"PosSale_companyId_saleNumber_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"PosSale_paymentStatus_idx\"}",
+   "{\"key\":{},\"name\":\"PosSale_soldAt_idx\"}",
+   "{\"key\":{},\"name\":\"PosSale_tenantId_idx\"}",
+   "{\"key\":{},\"name\":\"PosSale_unitId_idx\"}"
+  ],
+  "PosSaleCounter": [
+   "{\"key\":{},\"name\":\"PosSaleCounter_companyId_key\",\"unique\":true}"
+  ],
+  "PosSaleLineItem": [
+   "{\"key\":{},\"name\":\"PosSaleLineItem_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"PosSaleLineItem_productId_idx\"}",
+   "{\"key\":{},\"name\":\"PosSaleLineItem_saleId_idx\"}"
+  ],
+  "PosTenantPayment": [
+   "{\"key\":{},\"name\":\"PosTenantPayment_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"PosTenantPayment_paidAt_idx\"}",
+   "{\"key\":{},\"name\":\"PosTenantPayment_recordedById_idx\"}",
+   "{\"key\":{},\"name\":\"PosTenantPayment_tenantId_idx\"}",
+   "{\"key\":{},\"name\":\"PosTenantPayment_unitId_idx\"}"
+  ],
+  "PostingFailure": [
+   "{\"key\":{},\"name\":\"PostingFailure_companyId_createdAt_idx\"}",
+   "{\"key\":{},\"name\":\"PostingFailure_companyId_sourceType_sourceId_idx\"}"
+  ],
+  "PromoCode": [
+   "{\"key\":{},\"name\":\"PromoCode_code_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"PromoCode_isActive_idx\"}",
+   "{\"key\":{},\"name\":\"PromoCode_isDeleted_idx\"}",
+   "{\"key\":{},\"name\":\"PromoCode_scope_idx\"}"
+  ],
+  "PromoCodeUsage": [
+   "{\"key\":{},\"name\":\"PromoCodeUsage_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"PromoCodeUsage_paymentId_idx\"}",
+   "{\"key\":{},\"name\":\"PromoCodeUsage_promoCodeId_idx\"}",
+   "{\"key\":{},\"name\":\"PromoCodeUsage_usedAt_idx\"}"
+  ],
+  "RentSchedule": [
+   "{\"key\":{},\"name\":\"RentSchedule_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"RentSchedule_dueDate_idx\"}",
+   "{\"key\":{},\"name\":\"RentSchedule_leaseId_idx\"}",
+   "{\"key\":{},\"name\":\"RentSchedule_status_idx\"}"
+  ],
+  "SalaryAdvance": [
+   "{\"key\":{},\"name\":\"SalaryAdvance_accountId_idx\"}",
+   "{\"key\":{},\"name\":\"SalaryAdvance_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"SalaryAdvance_employeeId_idx\"}",
+   "{\"key\":{},\"name\":\"SalaryAdvance_status_idx\"}"
+  ],
+  "SalaryStructure": [
+   "{\"key\":{},\"name\":\"SalaryStructure_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"SalaryStructure_effectiveFrom_idx\"}",
+   "{\"key\":{},\"name\":\"SalaryStructure_employeeId_idx\"}",
+   "{\"key\":{},\"name\":\"SalaryStructure_isActive_idx\"}"
+  ],
+  "SalaryStructureAllowance": [
+   "{\"key\":{},\"name\":\"SalaryStructureAllowance_allowanceId_idx\"}",
+   "{\"key\":{},\"name\":\"SalaryStructureAllowance_salaryStructureId_allowanceId_key\",\"unique\":true}"
+  ],
+  "SalaryStructureDeduction": [
+   "{\"key\":{},\"name\":\"SalaryStructureDeduction_deductionId_idx\"}",
+   "{\"key\":{},\"name\":\"SalaryStructureDeduction_salaryStructureId_deductionId_key\",\"unique\":true}"
+  ],
+  "SaleProduct": [
+   "{\"key\":{\"name\":1},\"name\":\"SaleProduct_name_idx\"}",
+   "{\"key\":{},\"name\":\"SaleProduct_categoryId_idx\"}",
+   "{\"key\":{},\"name\":\"SaleProduct_companyId_idx\"}"
+  ],
+  "SaleProductCategory": [
+   "{\"key\":{\"name\":1},\"name\":\"SaleProductCategory_name_companyId_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"SaleProductCategory_companyId_idx\"}"
+  ],
+  "SaleProductStockReceipt": [
+   "{\"key\":{},\"name\":\"SaleProductStockReceipt_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"SaleProductStockReceipt_productId_idx\"}",
+   "{\"key\":{},\"name\":\"SaleProductStockReceipt_receivedAt_idx\"}",
+   "{\"key\":{},\"name\":\"SaleProductStockReceipt_recordedById_idx\"}"
+  ],
+  "ScheduledDemoMessage": [
+   "{\"key\":{},\"name\":\"ScheduledDemoMessage_companyId_createdAt_idx\"}",
+   "{\"key\":{},\"name\":\"ScheduledDemoMessage_status_scheduledAt_idx\"}"
+  ],
+  "SmsBatch": [
+   "{\"key\":{},\"name\":\"SmsBatch_buildingId_idx\"}",
+   "{\"key\":{},\"name\":\"SmsBatch_companyId_createdAt_idx\"}"
+  ],
+  "SmsMessage": [
+   "{\"key\":{},\"name\":\"SmsMessage_companyId_batchId_idx\"}",
+   "{\"key\":{},\"name\":\"SmsMessage_companyId_buildingId_idx\"}",
+   "{\"key\":{},\"name\":\"SmsMessage_companyId_createdAt_idx\"}",
+   "{\"key\":{},\"name\":\"SmsMessage_providerMessageId_idx\"}",
+   "{\"key\":{},\"name\":\"SmsMessage_status_idx\"}"
+  ],
+  "StaffAssignment": [
+   "{\"key\":{},\"name\":\"StaffAssignment_buildingId_idx\"}",
+   "{\"key\":{},\"name\":\"StaffAssignment_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"StaffAssignment_isActive_idx\"}",
+   "{\"key\":{},\"name\":\"StaffAssignment_role_idx\"}",
+   "{\"key\":{},\"name\":\"StaffAssignment_userId_buildingId_role_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"StaffAssignment_userId_idx\"}"
+  ],
+  "StockAdjustment": [
+   "{\"key\":{},\"name\":\"StockAdjustment_batchId_idx\"}",
+   "{\"key\":{},\"name\":\"StockAdjustment_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"StockAdjustment_companyId_itemKind_itemId_adjustedAt_idx\"}"
+  ],
+  "StockBatch": [
+   "{\"key\":{},\"name\":\"StockBatch_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"StockBatch_companyId_itemKind_itemId_receivedAt_idx\"}",
+   "{\"key\":{},\"name\":\"StockBatch_supplierId_idx\"}"
+  ],
+  "StockBatchDraw": [
+   "{\"key\":{},\"name\":\"StockBatchDraw_batchId_idx\"}",
+   "{\"key\":{},\"name\":\"StockBatchDraw_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"StockBatchDraw_companyId_itemKind_itemId_idx\"}",
+   "{\"key\":{},\"name\":\"StockBatchDraw_sourceType_sourceId_idx\"}"
+  ],
+  "SubscriptionFeatureDefinition": [
+   "{\"key\":{},\"name\":\"SubscriptionFeatureDefinition_featureKey_key\",\"unique\":true}"
+  ],
+  "SubscriptionPlan": [
+   "{\"key\":{\"name\":1},\"name\":\"SubscriptionPlan_name_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"SubscriptionPlan_isActive_idx\"}",
+   "{\"key\":{},\"name\":\"SubscriptionPlan_isDeleted_idx\"}",
+   "{\"key\":{},\"name\":\"SubscriptionPlan_retiredAt_idx\"}",
+   "{\"key\":{},\"name\":\"SubscriptionPlan_sortOrder_idx\"}"
+  ],
+  "SubscriptionPlanFeature": [
+   "{\"key\":{},\"name\":\"SubscriptionPlanFeature_featureKey_idx\"}",
+   "{\"key\":{},\"name\":\"SubscriptionPlanFeature_planId_featureKey_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"SubscriptionPlanFeature_planId_idx\"}"
+  ],
+  "SubscriptionPlanVersion": [
+   "{\"key\":{},\"name\":\"SubscriptionPlanVersion_planId_idx\"}",
+   "{\"key\":{},\"name\":\"SubscriptionPlanVersion_planId_version_key\",\"unique\":true}"
+  ],
+  "Supplier": [
+   "{\"key\":{\"name\":1},\"name\":\"Supplier_name_companyId_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"Supplier_companyId_idx\"}"
+  ],
+  "SupplierBill": [
+   "{\"key\":{},\"name\":\"SupplierBill_companyId_billNumber_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"SupplierBill_companyId_status_idx\"}",
+   "{\"key\":{},\"name\":\"SupplierBill_companyId_supplierId_idx\"}"
+  ],
+  "SupplierPayment": [
+   "{\"key\":{},\"name\":\"SupplierPayment_companyId_supplierId_idx\"}",
+   "{\"key\":{},\"name\":\"SupplierPayment_supplierBillId_idx\"}"
+  ],
+  "Tenant": [
+   "{\"key\":{},\"name\":\"Tenant_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"Tenant_isActive_idx\"}",
+   "{\"key\":{},\"name\":\"Tenant_personId_idx\"}",
+   "{\"key\":{},\"name\":\"Tenant_userId_idx\"}"
+  ],
+  "Unit": [
+   "{\"key\":{},\"name\":\"Unit_buildingId_idx\"}",
+   "{\"key\":{},\"name\":\"Unit_buildingId_unitNumber_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"Unit_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"Unit_facilityId_idx\"}",
+   "{\"key\":{},\"name\":\"Unit_propertyId_idx\"}",
+   "{\"key\":{},\"name\":\"Unit_status_idx\"}",
+   "{\"key\":{},\"name\":\"Unit_unitTypeId_idx\"}"
+  ],
+  "UnitFeeSettings": [
+   "{\"key\":{},\"name\":\"UnitFeeSettings_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"UnitFeeSettings_mandateId_idx\"}",
+   "{\"key\":{},\"name\":\"UnitFeeSettings_unitId_idx\"}"
+  ],
+  "UnitOfMeasure": [
+   "{\"key\":{\"name\":1},\"name\":\"UnitOfMeasure_name_companyId_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"UnitOfMeasure_companyId_idx\"}"
+  ],
+  "UnitType": [
+   "{\"key\":{\"name\":1},\"name\":\"UnitType_companyId_name_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"UnitType_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"UnitType_isActive_idx\"}"
+  ],
+  "User": [
+   "{\"key\":{},\"name\":\"User_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"User_email_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"User_isActive_idx\"}",
+   "{\"key\":{},\"name\":\"User_role_idx\"}",
+   "{\"key\":{},\"name\":\"User_utilityCompanyId_idx\"}"
+  ],
+  "UtilityBill": [
+   "{\"key\":{},\"name\":\"UtilityBill_billNumber_idx\"}",
+   "{\"key\":{},\"name\":\"UtilityBill_parentCompanyId_idx\"}",
+   "{\"key\":{},\"name\":\"UtilityBill_status_idx\"}",
+   "{\"key\":{},\"name\":\"UtilityBill_tenantId_idx\"}",
+   "{\"key\":{},\"name\":\"UtilityBill_utilityCompanyId_idx\"}",
+   "{\"key\":{},\"name\":\"UtilityBill_utilityCustomerId_idx\"}"
+  ],
+  "UtilityCharge": [
+   "{\"key\":{},\"name\":\"UtilityCharge_companyId_unitId_type_idx\"}",
+   "{\"key\":{},\"name\":\"UtilityCharge_invoiceId_idx\"}",
+   "{\"key\":{},\"name\":\"UtilityCharge_leaseId_invoiceId_idx\"}"
+  ],
+  "UtilityCompany": [
+   "{\"key\":{},\"name\":\"UtilityCompany_isActive_idx\"}",
+   "{\"key\":{},\"name\":\"UtilityCompany_parentCompanyId_idx\"}",
+   "{\"key\":{},\"name\":\"UtilityCompany_type_idx\"}"
+  ],
+  "UtilityCompanyIntegrationSettings": [
+   "{\"key\":{},\"name\":\"UtilityCompanyIntegrationSettings_utilityCompanyId_key\",\"unique\":true}"
+  ],
+  "UtilityCompanyPdfSettings": [
+   "{\"key\":{},\"name\":\"UtilityCompanyPdfSettings_utilityCompanyId_key\",\"unique\":true}"
+  ],
+  "UtilityCompanySmsSettings": [
+   "{\"key\":{},\"name\":\"UtilityCompanySmsSettings_utilityCompanyId_key\",\"unique\":true}"
+  ],
+  "UtilityCompanyWhatsAppSettings": [
+   "{\"key\":{},\"name\":\"UtilityCompanyWhatsAppSettings_utilityCompanyId_key\",\"unique\":true}"
+  ],
+  "UtilityCustomer": [
+   "{\"key\":{},\"name\":\"UtilityCustomer_houseNo_idx\"}",
+   "{\"key\":{},\"name\":\"UtilityCustomer_parentCompanyId_idx\"}",
+   "{\"key\":{},\"name\":\"UtilityCustomer_tenantId_idx\"}",
+   "{\"key\":{},\"name\":\"UtilityCustomer_utilityCompanyId_idx\"}"
+  ],
+  "assoc_associations": [
+   "{\"key\":{},\"name\":\"assoc_associations_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"assoc_associations_propertyId_idx\"}"
+  ],
+  "assoc_budget_cancellations": [
+   "{\"key\":{},\"name\":\"assoc_budget_cancellations_budgetId_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"assoc_budget_cancellations_companyId_associationId_idx\"}"
+  ],
+  "assoc_budget_months": [
+   "{\"key\":{},\"name\":\"assoc_budget_months_associationId_month_key\",\"unique\":true}"
+  ],
+  "assoc_budgets": [
+   "{\"key\":{},\"name\":\"assoc_budgets_associationId_periodStart_idx\"}",
+   "{\"key\":{},\"name\":\"assoc_budgets_companyId_associationId_idx\"}"
+  ],
+  "assoc_building_attachments": [
+   "{\"key\":{},\"name\":\"assoc_building_attachments_associationId_effectiveTo_idx\"}",
+   "{\"key\":{},\"name\":\"assoc_building_attachments_buildingId_effectiveTo_idx\"}",
+   "{\"key\":{},\"name\":\"assoc_building_attachments_companyId_buildingId_idx\"}",
+   "{\"key\":{},\"name\":\"assoc_building_attachments_companyId_buildingId_openSlot_key\",\"unique\":true}"
+  ],
+  "assoc_committee_members": [
+   "{\"key\":{},\"name\":\"assoc_committee_members_associationId_effectiveTo_idx\"}",
+   "{\"key\":{},\"name\":\"assoc_committee_members_attachmentId_effectiveTo_idx\"}",
+   "{\"key\":{},\"name\":\"assoc_committee_members_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"assoc_committee_members_personId_idx\"}"
+  ],
+  "assoc_levies": [
+   "{\"key\":{},\"name\":\"assoc_levies_associationId_levyNumber_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"assoc_levies_companyId_associationId_periodStart_idx\"}",
+   "{\"key\":{},\"name\":\"assoc_levies_companyId_personId_idx\"}",
+   "{\"key\":{},\"name\":\"assoc_levies_levyRunId_unitId_personId_key\",\"unique\":true}"
+  ],
+  "assoc_levy_allocations": [
+   "{\"key\":{},\"name\":\"assoc_levy_allocations_companyId_levyId_idx\"}",
+   "{\"key\":{},\"name\":\"assoc_levy_allocations_levyPaymentId_sequence_key\",\"unique\":true}"
+  ],
+  "assoc_levy_exclusions": [
+   "{\"key\":{},\"name\":\"assoc_levy_exclusions_associationId_periodStart_unitId_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"assoc_levy_exclusions_companyId_associationId_idx\"}"
+  ],
+  "assoc_levy_payments": [
+   "{\"key\":{},\"name\":\"assoc_levy_payments_associationId_receiptNumber_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"assoc_levy_payments_companyId_associationId_personId_idx\"}",
+   "{\"key\":{},\"name\":\"assoc_levy_payments_companyId_gatewayReference_idx\"}"
+  ],
+  "assoc_levy_reopenings": [
+   "{\"key\":{},\"name\":\"assoc_levy_reopenings_companyId_levyId_idx\"}"
+  ],
+  "assoc_levy_runs": [
+   "{\"key\":{},\"name\":\"assoc_levy_runs_associationId_periodStart_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"assoc_levy_runs_companyId_associationId_idx\"}"
+  ],
+  "assoc_quotas": [
+   "{\"key\":{},\"name\":\"assoc_quotas_associationId_effectiveTo_idx\"}",
+   "{\"key\":{},\"name\":\"assoc_quotas_associationId_version_unitId_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"assoc_quotas_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"assoc_quotas_unitId_idx\"}"
+  ],
+  "assoc_reconciliation_resolutions": [
+   "{\"key\":{},\"name\":\"assoc_reconciliation_resolutions_companyId_associationId_idx\"}",
+   "{\"key\":{},\"name\":\"assoc_reconciliation_resolutions_reconciliationId_key\",\"unique\":true}"
+  ],
+  "assoc_reconciliations": [
+   "{\"key\":{},\"name\":\"assoc_reconciliations_companyId_associationId_periodStart_idx\"}"
+  ],
+  "assoc_shared_parts": [
+   "{\"key\":{},\"name\":\"assoc_shared_parts_associationId_effectiveTo_idx\"}",
+   "{\"key\":{},\"name\":\"assoc_shared_parts_attachmentId_effectiveTo_idx\"}",
+   "{\"key\":{},\"name\":\"assoc_shared_parts_companyId_buildingId_idx\"}"
+  ],
+  "assoc_units": [
+   "{\"key\":{},\"name\":\"assoc_units_associationId_effectiveTo_idx\"}",
+   "{\"key\":{},\"name\":\"assoc_units_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"assoc_units_unitId_effectiveTo_idx\"}"
+  ],
+  "books_alarm_seen": [
+   "{\"key\":{},\"name\":\"books_alarm_seen_companyId_seenAt_idx\"}",
+   "{\"key\":{},\"name\":\"books_alarm_seen_source_alarmId_key\",\"unique\":true}"
+  ],
+  "books_repost_guards": [],
+  "company_waafipay_settings": [
+   "{\"key\":{},\"name\":\"company_waafipay_settings_companyId_key\",\"unique\":true}"
+  ],
+  "core_addresses": [
+   "{\"key\":{},\"name\":\"core_addresses_companyId_idx\"}"
+  ],
+  "core_persons": [
+   "{\"key\":{},\"name\":\"core_persons_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"core_persons_userId_idx\"}"
+  ],
+  "core_properties": [
+   "{\"key\":{},\"name\":\"core_properties_companyId_idx\"}"
+  ],
+  "core_unit_events": [
+   "{\"key\":{},\"name\":\"core_unit_events_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"core_unit_events_sourceKind_sourceRef_idx\"}",
+   "{\"key\":{},\"name\":\"core_unit_events_unitId_sourceKind_idx\"}"
+  ],
+  "email_templates": [
+   "{\"key\":{},\"name\":\"email_templates_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"email_templates_companyId_type_idx\"}"
+  ],
+  "platform_email_templates": [
+   "{\"key\":{},\"name\":\"platform_email_templates_type_idx\"}"
+  ],
+  "platform_entitlement_changes": [
+   "{\"key\":{},\"name\":\"platform_entitlement_changes_companyId_capability_at_idx\"}",
+   "{\"key\":{},\"name\":\"platform_entitlement_changes_entitlementId_at_idx\"}"
+  ],
+  "platform_entitlements": [
+   "{\"key\":{},\"name\":\"platform_entitlements_companyId_capability_key\",\"unique\":true}"
+  ],
+  "platform_user_invitations": [
+   "{\"key\":{},\"name\":\"platform_user_invitations_email_idx\"}",
+   "{\"key\":{},\"name\":\"platform_user_invitations_tokenHash_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"platform_user_invitations_userId_acceptedAt_idx\"}"
+  ],
+  "platform_user_module_access": [
+   "{\"key\":{},\"name\":\"platform_user_module_access_companyId_capability_idx\"}",
+   "{\"key\":{},\"name\":\"platform_user_module_access_userId_capability_key\",\"unique\":true}"
+  ],
+  "platform_waafipay_transactions": [
+   "{\"key\":{},\"name\":\"platform_waafipay_transactions_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"platform_waafipay_transactions_paymentId_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"platform_waafipay_transactions_referenceId_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"platform_waafipay_transactions_status_idx\"}"
+  ],
+  "pm_building_attachments": [
+   "{\"key\":{},\"name\":\"pm_building_attachments_buildingId_effectiveTo_idx\"}",
+   "{\"key\":{},\"name\":\"pm_building_attachments_companyId_buildingId_idx\"}",
+   "{\"key\":{},\"name\":\"pm_building_attachments_companyId_buildingId_openSlot_key\",\"unique\":true}"
+  ],
+  "pm_building_owners": [],
+  "pm_management_mandates": [
+   "{\"key\":{},\"name\":\"one_active_mandate_per_unit\",\"partialFilterExpression\":{},\"unique\":true}",
+   "{\"key\":{},\"name\":\"pm_management_mandates_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"pm_management_mandates_ownershipId_idx\"}",
+   "{\"key\":{},\"name\":\"pm_management_mandates_unitId_idx\"}",
+   "{\"key\":{},\"name\":\"pm_management_mandates_unitId_isActive_idx\"}"
+  ],
+  "pm_rental_profiles": [
+   "{\"key\":{},\"name\":\"pm_rental_profiles_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"pm_rental_profiles_status_idx\"}",
+   "{\"key\":{},\"name\":\"pm_rental_profiles_unitId_key\",\"unique\":true}"
+  ],
+  "pm_rental_units": [
+   "{\"key\":{},\"name\":\"pm_rental_units_companyId_unitId_idx\"}",
+   "{\"key\":{},\"name\":\"pm_rental_units_unitId_effectiveTo_idx\"}"
+  ],
+  "pm_reservation_events": [
+   "{\"key\":{},\"name\":\"pm_reservation_events_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"pm_reservation_events_reservationId_createdAt_idx\"}"
+  ],
+  "pm_reservation_links": [],
+  "pm_reservations": [
+   "{\"key\":{},\"name\":\"pm_reservations_companyId_state_idx\"}",
+   "{\"key\":{},\"name\":\"pm_reservations_personId_idx\"}",
+   "{\"key\":{},\"name\":\"pm_reservations_unitId_state_idx\"}"
+  ],
+  "pm_unit_letting_guards": [],
+  "sales_building_attachments": [
+   "{\"key\":{},\"name\":\"sales_building_attachments_buildingId_effectiveTo_idx\"}",
+   "{\"key\":{},\"name\":\"sales_building_attachments_companyId_buildingId_idx\"}",
+   "{\"key\":{},\"name\":\"sales_building_attachments_companyId_buildingId_openSlot_key\",\"unique\":true}"
+  ],
+  "sales_deal_documents": [
+   "{\"key\":{},\"name\":\"sales_deal_documents_dealId_idx\"}",
+   "{\"key\":{},\"name\":\"sales_deal_documents_documentId_idx\"}"
+  ],
+  "sales_deal_events": [
+   "{\"key\":{},\"name\":\"sales_deal_events_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"sales_deal_events_dealId_createdAt_idx\"}"
+  ],
+  "sales_deals": [
+   "{\"key\":{},\"name\":\"sales_deals_companyId_state_idx\"}",
+   "{\"key\":{},\"name\":\"sales_deals_listingId_idx\"}",
+   "{\"key\":{},\"name\":\"sales_deals_unitId_idx\"}"
+  ],
+  "sales_inventory_items": [
+   "{\"key\":{},\"name\":\"sales_inventory_items_companyId_unitId_idx\"}",
+   "{\"key\":{},\"name\":\"sales_inventory_items_unitId_effectiveTo_idx\"}"
+  ],
+  "sales_listings": [
+   "{\"key\":{},\"name\":\"sales_listings_companyId_state_idx\"}",
+   "{\"key\":{},\"name\":\"sales_listings_salesInventoryItemId_state_idx\"}",
+   "{\"key\":{},\"name\":\"sales_listings_unitId_idx\"}"
+  ],
+  "sales_title_chains": [
+   "{\"key\":{},\"name\":\"sales_title_chains_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"sales_title_chains_unitId_key\",\"unique\":true}"
+  ],
+  "sales_title_evidence": [
+   "{\"key\":{},\"name\":\"sales_title_evidence_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"sales_title_evidence_titleChainId_idx\"}"
+  ],
+  "sales_title_holds": [
+   "{\"key\":{},\"name\":\"sales_title_holds_companyId_status_idx\"}",
+   "{\"key\":{},\"name\":\"sales_title_holds_dealId_fingerprint_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"sales_title_holds_unitId_idx\"}"
+  ],
+  "sales_title_links": [
+   "{\"key\":{},\"name\":\"sales_title_links_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"sales_title_links_ownerPersonId_idx\"}",
+   "{\"key\":{},\"name\":\"sales_title_links_titleChainId_sequence_key\",\"unique\":true}"
+  ],
+  "waafipay_transactions": [
+   "{\"key\":{},\"name\":\"waafipay_transactions_companyId_idx\"}",
+   "{\"key\":{},\"name\":\"waafipay_transactions_invoiceId_idx\"}",
+   "{\"key\":{},\"name\":\"waafipay_transactions_referenceId_key\",\"unique\":true}",
+   "{\"key\":{},\"name\":\"waafipay_transactions_status_idx\"}",
+   "{\"key\":{},\"name\":\"waafipay_transactions_tenantId_idx\"}"
+  ],
+  "waafipay_webhook_events": [
+   "{\"key\":{},\"name\":\"waafipay_webhook_events_eventId_key\",\"unique\":true}"
+  ]
+ }
+}

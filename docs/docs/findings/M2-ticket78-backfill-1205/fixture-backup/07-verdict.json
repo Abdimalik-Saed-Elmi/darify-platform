@@ -1,0 +1,8 @@
+{
+ "verdict": "BACKUP RESTORES THE SAME DATABASE",
+ "collectionsCompared": 146,
+ "documentsDiffering": [],
+ "indexesComparedOnTheFixture": 452,
+ "indexesComparedOnTheRestore": 452,
+ "collectionsWithDifferingIndexes": []
+}

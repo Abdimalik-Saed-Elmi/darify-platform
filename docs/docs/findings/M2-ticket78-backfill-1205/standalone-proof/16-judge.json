@@ -1,6 +1,6 @@
 {
  "verdict": "ROUND TRIP PROVEN",
- "dir": "C:/dev/t78-evidence/roundtrip2",
+ "dir": "C:/dev/t78-evidence/roundtrip4",
  "claims": [
   {
    "claim": "the audit completed",
@@ -49,10 +49,22 @@
   {
    "claim": "the post-down audit is the pre-backfill audit, site for site",
    "holds": true
+  },
+  {
+   "claim": "the LIVE HELPER matches the SAME rows after the backfill as before, at every site",
+   "holds": true
+  },
+  {
+   "claim": "the live helper was measured through the real client on BOTH sides of the backfill",
+   "holds": true
+  },
+  {
+   "claim": "the fixture gate is GREEN after the backfill and RED once the down script has run",
+   "holds": true
   }
  ],
  "roundTripCollectionsDiffering": [],
- "filterArmsTheBackfillFIXED": [
+ "legacyArmsTheBackfillFIXED": [
   {
    "site": "Ownership.endDate",
    "helper": "plain : null",
@@ -84,7 +96,7 @@
    "callers": "the occupancy reports"
   }
  ],
- "filterArmsTheBackfillBROKE": [
+ "legacyArmsTheBackfillBROKE_beforeTheF16Fix": [
   {
    "site": "FinancialPayment.fromHoldingDeposit",
    "helper": "notTrue",
@@ -101,7 +113,7 @@
    "callers": "collected-income.service.ts:33, platform-report.service.ts:43/67/148"
   }
  ],
- "filterArms": [
+ "legacyArms": [
   {
    "site": "FinancialPayment.fromHoldingDeposit",
    "helper": "notTrue",
@@ -192,5 +204,145 @@
    },
    "callers": "the occupancy reports"
   }
- ]
+ ],
+ "liveHelper": {
+  "note": "imported from @/utils/mongo-filters and run through the real generated Prisma client; no arm shape is restated here",
+  "before": [
+   {
+    "site": "FinancialPayment.fromHoldingDeposit",
+    "helper": "notTrue",
+    "callers": "collected-income.service.ts:33, platform-report.service.ts:43/67/148",
+    "total": 90,
+    "matched": 90,
+    "where": "{\"AND\":[{\"OR\":[{\"fromHoldingDeposit\":false},{\"fromHoldingDeposit\":null},{\"fromHoldingDeposit\":{\"isSet\":false}}]}]}"
+   },
+   {
+    "site": "FinancialPayment.fromSecurityDeposit",
+    "helper": "notTrue",
+    "callers": "deposit-settlement.service.ts:166, collected-income.service.ts:33, platform-report.service.ts:43/67/148",
+    "total": 90,
+    "matched": 90,
+    "where": "{\"AND\":[{\"OR\":[{\"fromSecurityDeposit\":false},{\"fromSecurityDeposit\":null},{\"fromSecurityDeposit\":{\"isSet\":false}}]}]}"
+   },
+   {
+    "site": "Invoice.isUtilityOnly",
+    "helper": "notTrue",
+    "callers": "invoice.service.ts:40, rent-schedule.service.ts:251/319, utility-charge.service.ts:508",
+    "total": 93,
+    "matched": 93,
+    "where": "{\"AND\":[{\"OR\":[{\"isUtilityOnly\":false},{\"isUtilityOnly\":null},{\"isUtilityOnly\":{\"isSet\":false}}]}]}"
+   },
+   {
+    "site": "Expense.cancelledAt",
+    "helper": "nullOrUnset",
+    "callers": "notCancelled(), the expense money paths",
+    "total": 20,
+    "matched": 20,
+    "where": "{\"AND\":[{\"OR\":[{\"cancelledAt\":null},{\"cancelledAt\":{\"isSet\":false}}]}]}"
+   },
+   {
+    "site": "Account.bookRef",
+    "helper": "nullOrUnsetArms",
+    "callers": "books.service.ts:62",
+    "total": 4,
+    "matched": 4,
+    "where": "{\"OR\":[{\"bookRef\":null},{\"bookRef\":{\"isSet\":false}}]}"
+   },
+   {
+    "site": "JournalLine.bookRef",
+    "helper": "nullOrUnsetArms",
+    "callers": "books.service.ts:62",
+    "total": 1399,
+    "matched": 1399,
+    "where": "{\"OR\":[{\"bookRef\":null},{\"bookRef\":{\"isSet\":false}}]}"
+   },
+   {
+    "site": "AuditLog.companyId",
+    "helper": "nullOrUnsetArms",
+    "callers": "alarm-feed.service.ts (platform alarms)",
+    "total": 60,
+    "matched": 41,
+    "where": "{\"OR\":[{\"companyId\":null},{\"companyId\":{\"isSet\":false}}]}"
+   },
+   {
+    "site": "User.utilityCompanyId",
+    "helper": "nullOrUnsetArms",
+    "callers": "CompanyUsers.Controller.ts:103",
+    "total": 14,
+    "matched": 14,
+    "where": "{\"OR\":[{\"utilityCompanyId\":null},{\"utilityCompanyId\":{\"isSet\":false}}]}"
+   }
+  ],
+  "after": [
+   {
+    "site": "FinancialPayment.fromHoldingDeposit",
+    "helper": "notTrue",
+    "callers": "collected-income.service.ts:33, platform-report.service.ts:43/67/148",
+    "total": 90,
+    "matched": 90,
+    "where": "{\"AND\":[{\"OR\":[{\"fromHoldingDeposit\":false},{\"fromHoldingDeposit\":null},{\"fromHoldingDeposit\":{\"isSet\":false}}]}]}"
+   },
+   {
+    "site": "FinancialPayment.fromSecurityDeposit",
+    "helper": "notTrue",
+    "callers": "deposit-settlement.service.ts:166, collected-income.service.ts:33, platform-report.service.ts:43/67/148",
+    "total": 90,
+    "matched": 90,
+    "where": "{\"AND\":[{\"OR\":[{\"fromSecurityDeposit\":false},{\"fromSecurityDeposit\":null},{\"fromSecurityDeposit\":{\"isSet\":false}}]}]}"
+   },
+   {
+    "site": "Invoice.isUtilityOnly",
+    "helper": "notTrue",
+    "callers": "invoice.service.ts:40, rent-schedule.service.ts:251/319, utility-charge.service.ts:508",
+    "total": 93,
+    "matched": 93,
+    "where": "{\"AND\":[{\"OR\":[{\"isUtilityOnly\":false},{\"isUtilityOnly\":null},{\"isUtilityOnly\":{\"isSet\":false}}]}]}"
+   },
+   {
+    "site": "Expense.cancelledAt",
+    "helper": "nullOrUnset",
+    "callers": "notCancelled(), the expense money paths",
+    "total": 20,
+    "matched": 20,
+    "where": "{\"AND\":[{\"OR\":[{\"cancelledAt\":null},{\"cancelledAt\":{\"isSet\":false}}]}]}"
+   },
+   {
+    "site": "Account.bookRef",
+    "helper": "nullOrUnsetArms",
+    "callers": "books.service.ts:62",
+    "total": 4,
+    "matched": 4,
+    "where": "{\"OR\":[{\"bookRef\":null},{\"bookRef\":{\"isSet\":false}}]}"
+   },
+   {
+    "site": "JournalLine.bookRef",
+    "helper": "nullOrUnsetArms",
+    "callers": "books.service.ts:62",
+    "total": 1399,
+    "matched": 1399,
+    "where": "{\"OR\":[{\"bookRef\":null},{\"bookRef\":{\"isSet\":false}}]}"
+   },
+   {
+    "site": "AuditLog.companyId",
+    "helper": "nullOrUnsetArms",
+    "callers": "alarm-feed.service.ts (platform alarms)",
+    "total": 60,
+    "matched": 41,
+    "where": "{\"OR\":[{\"companyId\":null},{\"companyId\":{\"isSet\":false}}]}"
+   },
+   {
+    "site": "User.utilityCompanyId",
+    "helper": "nullOrUnsetArms",
+    "callers": "CompanyUsers.Controller.ts:103",
+    "total": 14,
+    "matched": 14,
+    "where": "{\"OR\":[{\"utilityCompanyId\":null},{\"utilityCompanyId\":{\"isSet\":false}}]}"
+   }
+  ],
+  "movedUnderTheBackfill": []
+ },
+ "fixtureGate": {
+  "afterTheBackfill": "FIXTURE NORMALISED",
+  "afterTheDownScript": "FIXTURE NOT NORMALISED"
+ }
 }

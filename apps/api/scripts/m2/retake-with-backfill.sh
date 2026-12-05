@@ -41,15 +41,48 @@ mkdir -p "$OUT"; OUT="$(cd "$OUT" && pwd)"
 
 : "${P66_MONGO_PORT:?set P66_MONGO_PORT so this arm owns its own mongod}"
 SHORT="$(basename "$WRAPPER" | sed -E 's/^retake-//; s/\.sh$//')"
+API_DIR="$(cd "$HERE/../.." && pwd)"
 SRC_DB="m2_p66_$(printf '%s' "$SHORT" | tr '-' '_')_src"
 LANE_URL="mongodb://127.0.0.1:$P66_MONGO_PORT"
 say() { printf '%s\n' "$*" >&2; }
 
-printf 'arm: lane=%s plant=%s backfill=%s src=%s on %s\n' "$SHORT" "${PLANT:-none}" "$BACKFILL" "$SRC_DB" "$LANE_URL" > "$OUT/t78-00-arm.txt"
+# WHICH CODE THIS ARM RAN, written down rather than left to prose. The review's finding 3: arms C
+# and D differ ONLY by the F16 fix, and that bit existed nowhere in the committed evidence - a
+# reader could not tell arm C from "arm D that failed for another reason". So the arm records the
+# commit, whether the tree was dirty, and the sha256 AND git blob id of the files whose contents
+# decide the difference. `git hash-object` on the WORKING file, never a timestamp and never
+# `git status`: an mtime moves without content changing, and a same-length edit leaves status
+# silent.
+{
+  printf 'arm: lane=%s plant=%s backfill=%s src=%s on %s\n' "$SHORT" "${PLANT:-none}" "$BACKFILL" "$SRC_DB" "$LANE_URL"
+  printf 'HEAD=%s\n' "$(git -C "$HERE" rev-parse HEAD 2>/dev/null || echo UNKNOWN)"
+  printf 'HEAD-subject=%s\n' "$(git -C "$HERE" log -1 --format=%s 2>/dev/null || echo UNKNOWN)"
+  printf 'working-tree-dirty=%s\n' "$(if [ -n "$(git -C "$HERE" status --porcelain 2>/dev/null)" ]; then echo yes; else echo no; fi)"
+  for f in src/utils/mongo-filters.ts scripts/m2/backfill-optional-nulls.mjs scripts/m2/audit-optional-scalars.mjs; do
+    printf '%s sha256=%s working-blob=%s HEAD-blob=%s\n' "$f" \
+      "$(node -e "const c=require('crypto'),fs=require('fs');process.stdout.write(c.createHash('sha256').update(fs.readFileSync(process.argv[1])).digest('hex'))" "$API_DIR/$f" 2>/dev/null || echo UNREADABLE)" \
+      "$(git -C "$HERE" hash-object "$API_DIR/$f" 2>/dev/null || echo UNKNOWN)" \
+      "$(git -C "$HERE" rev-parse "HEAD:apps/api/$f" 2>/dev/null || echo UNKNOWN)"
+  done
+  printf 'notTrue carries a null arm on MongoDB (the F16 fix is IN this arm): %s\n' \
+    "$(if grep -qF '{ [field]: false }, { [field]: null }, { [field]: { isSet: false } }' "$API_DIR/src/utils/mongo-filters.ts" 2>/dev/null; then echo YES; else echo NO; fi)"
+} > "$OUT/t78-00-arm.txt"
 
+# This driver backfills the copy itself, below, and its control arms run on a ragged copy on
+# purpose - so the shared driver's fixture-state gate REPORTS here instead of enforcing. The
+# exemption is named rather than silent, and the step still runs and still writes its report.
+export P66_FIXTURE_GATE=report
 bash "$HERE/$(basename "$WRAPPER")" "$OUT" mongod replset dropdbs source
 rc=$?; say "STEP source: exit $rc"; echo "source exit $rc" >> "$OUT/t78-00-arm.txt"
 [ "$rc" -eq 0 ] || exit "$rc"
+
+# THE FIXTURE-STATE GATE on the lane's own copy of the source. The owner's ruling: the normalised
+# state is a GATE, not a memory. It is REPORTED here rather than enforced, because this driver's
+# whole job is to run arms with and without the backfill - an arm that has not backfilled yet is
+# SUPPOSED to be red. The enforcement point for a lane that is not a ticket-78 arm is
+# retake-port66-lane.sh's own `source` step.
+node "$HERE/gate-fixture-normalised.mjs" "$LANE_URL" "$SRC_DB" "--report=$OUT/t78-01-fixture-gate-at-source.json" > /dev/null 2>&1
+rc=$?; say "STEP t78-fixture-gate (reported, not enforced, in this driver): exit $rc"; echo "fixture-gate-at-source exit $rc" >> "$OUT/t78-00-arm.txt"
 
 if [ -n "$PLANT" ]; then
   # The plant writes M2_LANE_MONGO_SRC_DB on M2_LANE_MONGO_URI, which the wrapper exported; it

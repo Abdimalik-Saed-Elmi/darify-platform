@@ -2,7 +2,7 @@
  "verdict": "BACKFILL APPLIED",
  "mode": "apply",
  "db": "m2_p66_admin_reports_src",
- "auditJson": "C:/dev/t78-wt/.ev/armC/t78-02-audit-before.json",
+ "auditJson": "C:/dev/t78-evidence/rC/t78-02-audit-before.json",
  "auditRaggedSites": 76,
  "auditAbsentEverywhereSites": 148,
  "scopeSites": 224,
@@ -2697,5 +2697,5 @@
    "explicitNullAfter": 56
   }
  ],
- "note": "THE PER-SITE `ids` LISTS ARE NOT COMMITTED FOR A LANE ARM, and nothing else is removed. They are the down script's reversibility artifact for a database that was deleted with its dbpath when the arm finished; 8370 of them were recorded and used by nothing. Every COUNT this file is cited for - modified, absentBefore, absentAfter, explicitNullBefore, explicitNullAfter, per site - is the script's own output, untouched. The FULL journal, ids included, is committed for the standalone round-trip proof, where the down script reads it: ../../standalone-proof/06-journal-run1.json."
+ "note": "THE PER-SITE `ids` LISTS ARE NOT COMMITTED FOR A LANE ARM: they reverse a database deleted with its dbpath when the arm finished (8370 ids). Every COUNT this file is cited for is the script's own output, untouched. The FULL journal is committed where it is the only way back: ../../fixture-write/fixture-backfill-journal.json for the shared fixture, and ../../standalone-proof/06-journal-run1.json for the round trip the down script is proved on."
 }

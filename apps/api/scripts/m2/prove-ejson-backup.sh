@@ -50,6 +50,33 @@ process.exit(d.length?1:0);
 " "$WORK/01-sha-source.json" "$WORK/06-sha-restored.json" "$WORK/07-verdict.json"
 rc=$?; printf '%-40s exit %s (expected 0)%s\n' "07 source and restored sha256 equal" "$rc" "$([ "$rc" = 0 ] || printf ' <- NOT AS EXPECTED')" >> "$EX"
 [ "$rc" = 0 ] || bad=$((bad+1))
+# THE INDEXES, judged separately, because sha256-collections.mjs hashes DOCUMENTS and an index is
+# not a document: the arm the review found unrun is exactly the one a document checksum cannot see.
+node -e "
+const {MongoClient}=require('mongodb');const fs=require('fs');
+(async()=>{
+ const c=new MongoClient(process.argv[1]);await c.connect();
+ const norm=(ix)=>ix.filter(i=>i.name!=='_id_').map(({v,...rest})=>JSON.stringify(rest,Object.keys(rest).sort())).sort();
+ const out={verdict:'',collections:{}};let bad=0,total=0;
+ const src=c.db(process.argv[2]), dst=c.db(process.argv[3]);
+ const names=(await src.listCollections({},{nameOnly:true}).toArray()).map(x=>x.name).sort();
+ for(const n of names){
+  const a=norm(await src.collection(n).listIndexes().toArray());
+  const b=norm(await dst.collection(n).listIndexes().toArray());
+  const same=JSON.stringify(a)===JSON.stringify(b);
+  out.collections[n]={source:a,restored:b,identical:same};
+  total+=a.length; if(!same) bad++;
+ }
+ out.verdict=bad?'INDEXES NOT RESTORED':(total?'INDEXES RESTORED IDENTICALLY':'NO INDEX WAS PLANTED');
+ out.indexesCompared=total;
+ fs.writeFileSync(process.argv[4],JSON.stringify(out,null,1));
+ console.error(out.verdict+': '+total+' index(es) over '+names.length+' collection(s), '+bad+' collection(s) differing');
+ await c.close();
+ process.exit(bad?1:(total?0:2));
+})().catch(e=>{console.error('INDEX COMPARE CANNOT ANSWER: '+e.message);process.exit(2)});
+" "$URL" t78_bson_src t78_bson_restored "$WORK/08-index-verdict.json"
+rc=$?; printf '%-40s exit %s (expected 0)%s\n' "08 the indexes were restored identically" "$rc" "$([ "$rc" = 0 ] || printf ' <- NOT AS EXPECTED')" >> "$EX"
+[ "$rc" = 0 ] || bad=$((bad+1))
 
 node -e "const {MongoClient}=require('mongodb');(async()=>{const c=new MongoClient(process.argv[1],{directConnection:true});await c.connect();try{await c.db('admin').command({shutdown:1})}catch(e){}})().catch(()=>{})" "$URL" > /dev/null 2>&1
 sleep 2

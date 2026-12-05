@@ -1,0 +1,28 @@
+{
+ "verdict": "INDEXES RESTORED IDENTICALLY",
+ "collections": {
+  "Empty": {
+   "source": [
+    "{\"key\":{},\"name\":\"empty_collection_index\"}"
+   ],
+   "restored": [
+    "{\"key\":{},\"name\":\"empty_collection_index\"}"
+   ],
+   "identical": true
+  },
+  "Shapes": {
+   "source": [
+    "{\"key\":{},\"name\":\"kind_unique\",\"unique\":true}",
+    "{\"key\":{},\"name\":\"kind_when_compound\"}",
+    "{\"key\":{},\"name\":\"ref_unique_partial\",\"partialFilterExpression\":{},\"unique\":true}"
+   ],
+   "restored": [
+    "{\"key\":{},\"name\":\"kind_unique\",\"unique\":true}",
+    "{\"key\":{},\"name\":\"kind_when_compound\"}",
+    "{\"key\":{},\"name\":\"ref_unique_partial\",\"partialFilterExpression\":{},\"unique\":true}"
+   ],
+   "identical": true
+  }
+ },
+ "indexesCompared": 4
+}

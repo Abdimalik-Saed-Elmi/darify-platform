@@ -1,10 +1,13 @@
-mongod listening on 27453, dbpath C:/dev/t78-dbs/p66-ar-b
-mongod is PRIMARY of t78arb
+mongod listening on 27453, dbpath C:/dev/t78-dbs/rB
+mongod is PRIMARY of t78rb
 lane databases: dropped and confirmed absent: m2_p66_admin_reports_src, m2_p66_admin_reports_mongo 
 source copied: 69 collection(s) landed
+fixture state: exit 1, REPORTED AND NOT ENFORCED (P66_FIXTURE_GATE=report - this caller backfills the copy itself after this step)
+fixture state: NORMALISED - no measured optional scalar is missing from any document in m2_p66_admin_reports_src (exit 0)
 
 RETAKE-ADMIN-REPORTS-PASS: mongod replset dropdbs source
 STEP source: exit 0
+STEP t78-fixture-gate (reported, not enforced, in this driver): exit 1
 STEP t78-plant: exit 0
 measured 430 sites: 206 fully present, 76 ragged (1732 docs), 148 absent from every document, 0 in empty collections
 STEP t78-audit: exit 0
@@ -52,7 +55,7 @@ comparator run 1 exit code: 1
       left 15 | right 16
 
 coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
-A/B comparator verdict: FAIL (20 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved, 0 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+A/B comparator verdict: FAIL (25 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved, 0 stale class(es), 0 uncompared route(s), 0 stale rule(s))
 exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)
 comparator run 1: FAIL and exit 1 - the channels agree
 STEP rest-of-lane: exit 1
