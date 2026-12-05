@@ -1,0 +1,46 @@
+{
+ "route": "/api/v1/admin/suppliers",
+ "name": "admin ahmed@gmail.com: suppliers search non-ASCII 'öm'",
+ "left": {
+  "url": "/api/v1/admin/suppliers?search=%C3%B6m",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [
+    {
+     "id": "6b144f411ffee5acb765c8a1",
+     "name": "Ömer Supplies",
+     "phone": "+252616666886",
+     "email": null,
+     "address": null,
+     "notes": "Electricity supplier",
+     "isActive": true,
+     "createdAt": "2026-11-18T07:52:22.556Z",
+     "updatedAt": "2026-11-18T07:52:22.556Z",
+     "companyId": "6afd5935cb73743928a01de2"
+    }
+   ]
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/suppliers?search=%C3%B6m",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [
+    {
+     "id": "cm9ft7betcx8xx46boxisvkc7",
+     "name": "Ömer Supplies",
+     "phone": "+252616666886",
+     "email": null,
+     "address": null,
+     "notes": "Electricity supplier",
+     "isActive": true,
+     "createdAt": "2026-11-18T07:52:22.556Z",
+     "updatedAt": "2026-11-18T07:52:22.556Z",
+     "companyId": "ccahlpnpxrisdr59plrc3z68r"
+    }
+   ]
+  }
+ }
+}
