@@ -1,0 +1,2 @@
+SWEEP-TEXT-ORDERBY-FAIL: uncovered: VIRTUAL/t64-uncovered-control.ts:1 t64_planted_uncovered.plantedUncoveredName
+sweep --prove --prove-uncovered-fails exit 1
