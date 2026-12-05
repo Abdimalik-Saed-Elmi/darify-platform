@@ -1,12 +1,14 @@
 ref                                      reports verdicts   routes PASS-routes
-fix/64-text-collation                      244    FAIL/PASS    452       452
-origin                                     244    FAIL/PASS    452       452
+fix/64-text-collation                      266    FAIL/PASS    452       452
+fix/79-utility-dashboard                   258    FAIL/PASS    452       452
+origin                                     258    FAIL/PASS    452       452
 origin/fix/54-residual-notes               230    FAIL/PASS    452       452
 origin/fix/69-planted-reruns               258    FAIL/PASS    452       452
 origin/fix/72-invoice-tiebreak             244    FAIL/PASS    452       452
 origin/fix/73-manager-assignment           234    FAIL/PASS    452       452
-origin/main                                244    FAIL/PASS    452       452
+origin/main                                258    FAIL/PASS    452       452
 origin/plan/74-75-read-writes              234    FAIL/PASS    452       452
+origin/plan/78-79-null-normalisation       244    FAIL/PASS    452       452
 origin/rerun/financial-admin-unpark        230    FAIL/PASS    452       452
 origin/rerun/financial-manager-unpark      222    FAIL/PASS    452       452
 origin/rerun/reports-tie-rules             207    FAIL/PASS    452       452
@@ -57,6 +59,7 @@ origin/m2-financial-manager-retake-0818      2    FAIL          28         0
 
 incremental contribution, lanes in PASS-route order:
   +452 new  (452 in lane)  fix/64-text-collation
+  +  0 new  (452 in lane)  fix/79-utility-dashboard
   +  0 new  (452 in lane)  origin
   +  0 new  (452 in lane)  origin/fix/54-residual-notes
   +  0 new  (452 in lane)  origin/fix/69-planted-reruns
@@ -64,6 +67,7 @@ incremental contribution, lanes in PASS-route order:
   +  0 new  (452 in lane)  origin/fix/73-manager-assignment
   +  0 new  (452 in lane)  origin/main
   +  0 new  (452 in lane)  origin/plan/74-75-read-writes
+  +  0 new  (452 in lane)  origin/plan/78-79-null-normalisation
   +  0 new  (452 in lane)  origin/rerun/financial-admin-unpark
   +  0 new  (452 in lane)  origin/rerun/financial-manager-unpark
   +  0 new  (452 in lane)  origin/rerun/reports-tie-rules
@@ -117,10 +121,11 @@ DISTINCT routes in a committed PASS report:    452  (report-level; overcounts de
 DISTINCT routes ANSWERING IDENTICALLY:         443  (statuses agree, and no 5xx, in some PASS report)
   agreed only on a 5xx (excluded):             2  (faithfully broken - each needs an owner ruling, like PR #16)
 owner-ruled differences counted:               9  of 9 ruled (scripts/owner-ruled-differences.json; counts only with a committed PASS report)
-held on fix tickets (excluded):                5  of 5 listed (scripts/held-routes.json; declared sort semantics - enum/NULL/collation/no-total-order-under-paging, tickets 57/63/64/72)
-COVERED (identical + owner-ruled - held):      447  <- the coverage number
+held on fix tickets (excluded):                2  of 2 listed (scripts/held-routes.json; declared sort semantics - enum/NULL/collation/no-total-order-under-paging, tickets 57/63/64/72)
+COVERED (identical + owner-ruled - held):      450  <- the coverage number
 counted by report-level PASS but never status-clean: 7
-sum of per-lane PASS counts (double-counted):  12332
-RUN_A_EXIT=0
-ref set: every ref under refs/heads and refs/remotes/origin, with fix/64-text-collation at b4f61970 CHECKED OUT, so scripts/held-routes.json is THIS BRANCH (5 holds).
-run taken from C:/dev/t64-wt
+sum of per-lane PASS counts (double-counted):  13236
+
+GATE-EXIT-CODE=0
+ref set: every ref under refs/heads and refs/remotes/origin (origin/main 4ccd655f, PR #59 and PR #60 both landed). RUN FROM C:/dev/t64-wt with fix/64-text-collation CHECKED OUT, so scripts/held-routes.json is THIS BRANCH (2 holds).
+Same ref set as run B. The only variable is the checked-out held-routes.json: 5 holds -> 2.
