@@ -54,12 +54,6 @@ PG_USER="${M2_PG_USER:-sukaan}"
 PG_DB="${M2_MNT_PG_DB:-m2_maintenance_pg}"
 HARNESS_MONGO_PORT="${M2_MNT_HARNESS_MONGO_PORT:-4791}"
 HARNESS_PG_PORT="${M2_MNT_HARNESS_PG_PORT:-4792}"
-# TICKET 64: the comparator's expectations file, overridable for ONE reason only - a run with the
-# optional `plant` step compares a DIFFERENT FIXTURE (20 Suppliers instead of 5, so 21
-# /supplier-accounts/:supplierId requests instead of 6), and a fixture's expectations belong to
-# that fixture. The DEFAULT file stays the unplanted lane's, so a planted run can never quietly
-# re-record, or delete, a class the unplanted lane still needs.
-EXPECTED="${M2_MNT_EXPECTED:-$HERE/expected-differences-maintenance-suppliers.json}"
 MONGOD="/c/Program Files/MongoDB/Server/8.2/bin/mongod.exe"
 
 LANE_MONGO="mongodb://127.0.0.1:$MONGO_PORT"
@@ -245,7 +239,7 @@ compare_once() {
   local REPORT="$OUT/comparator-report-run$N.json"
   rm -f "$REPORT"
   (cd "$API" && npx ts-node -r tsconfig-paths/register --transpile-only scripts/ab-comparator/run.ts \
-     "--expected=$(winpath "$EXPECTED")" \
+     "--expected=$(winpath "$HERE/expected-differences-maintenance-suppliers.json")" \
      "--report=$(winpath "$REPORT")" ${M2_COMPARATOR_ARGS:-}) > "$OUT/comparator-run$N.log" 2>&1
   local crc=$?
   say "comparator run $N exit code: $crc"
