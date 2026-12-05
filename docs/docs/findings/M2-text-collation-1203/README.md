@@ -21,10 +21,12 @@ once each run's artifacts were committed), PostgreSQL `t64_*` in the `sukaan-pg`
 | The sweep, and its N+1 plant | `sweep/sweep-text-orderby.json`, `sweep/sweep-with-plant.json` | PASS, exit 0 (143 text sites, 26 PAGED, 0 uncovered) |
 | The sweep's coverage verdict reddened on purpose | `sweep/sweep-uncovered-control-FAIL.json` | **FAIL, exit 1** |
 | The invoice-number page boundary (3 Dec amendment), money in the row | `invoice-boundary/prove-invoice-number-page-boundary.json` | PASS, exit 0, 6 checks |
-| CONTROL: the lane UNPLANTED, fix in, 3 collation classes deleted | `control-unplanted/` | see §5 |
-| Run 1, FROM NOTHING, planted | `run1/` | see §5 |
-| Run 2, FROM NOTHING, planted | `run2/` | see §5 |
-| The lane databases dropped at the end | `cleanup/` | see §6 |
+| THE LANE, UNPLANTED - the acceptance criterion's run | `run-unplanted/` | **exit 0**, 114 comparisons, 0 differences |
+| THE LANE, PLANTED, from nothing | `run1/` | **exit 0**, 129 comparisons, 0 differences |
+| THE LANE, PLANTED, from nothing, again | `run2/` | **exit 0**, 129 comparisons, 0 differences |
+| CONTROL: the fix in, UNPLANTED, tie class still declared | `control-tie-class/` | exit **1** on that class alone (§7) |
+| CONTROL: `origin/main`'s CODE, no fix anywhere | `control-main-code/` | exit **1** on that class alone (§7) |
+| The lane databases and dbpaths dropped at the end | `cleanup/` | §8 |
 
 ## 1. The measurement (`measure/measure-text-collation.json`, script `apps/api/scripts/m2/measure-text-collation.ts`)
 
@@ -175,7 +177,41 @@ slot** — which is the defect ticket 72 was opened to fix, reached by another r
 returns the same invoice and the same money.
 
 
-## 6. Ticket 58's tie class came out too, and WHY is measured, not guessed
+## 6. The lane, FROM NOTHING, four times
+
+All four on this ticket's own resources — mongod 27432 on a dbpath that did not exist, `t64_*`
+created from empty in the `sukaan-pg` container, harness 4795/4796. The shared fixture
+`sukaan_b23_test` was only ever READ; the plant script cannot even name it (it reads no `M2_SOURCE_*`
+variable). The driver and the resource lines it patched into main's copy of the retake script are
+committed as `four-runs-driver.sh` / `four-runs-driver.log`.
+
+| run | code | fixture | `RETAKE-EXIT-CODE` |
+|---|---|---|---|
+| `control-main-code/` | `origin/main` `8e8ec8ad` | unplanted | **1** — ticket 58's tie class alone (§7) |
+| `run-unplanted/` | this branch | unplanted | **0** |
+| `run1/` | this branch | **planted** | **0** |
+| `run2/` | this branch | **planted** | **0** |
+
+The two planted runs, each from nothing:
+
+- **the plant asserted, not assumed**: 5 Suppliers → 20, 15 planted, exactly one of them inactive
+  so the lists' `includeInactive` request is exercised on a planted name too
+- comparator run 1 **and** run 2: report verdict PASS **and** exit code 0, the two channels agreeing
+- stable: both runs PASS, **129 comparisons each, 0 differences**, identical by key and content sha,
+  every request's URLs and statuses identical
+- judgement: 0 undeclared, 0 stale, 0 changed, 0 classes moved, 0 stale classes, and **0 declared
+  classes at all** — the lane declares nothing and differs in nothing
+- drift: neither database was changed by the comparator's reads
+- money tables: 41 models, 9775 numeric values compared exactly, 0 undeclared
+- and the lane's **own** `ddl` step proved the fix from nothing: 1332 statements across the two
+  raw-DDL files, 0 failed, **1280 of 1280** text columns read back as collating `"C"`
+
+`run-unplanted/` is the acceptance criterion's run — *"lane 51 re-run with its 3 collation classes
+deleted, status- and content-clean"* — and is the same at **114** comparisons. The 15-request gap
+between 114 and 129 is exactly the 15 planted Suppliers' `/supplier-accounts/:supplierId` requests,
+which is where the 21-vs-6 came from.
+
+## 7. Ticket 58's tie class came out too, and WHY is measured, not guessed
 
 `expected-differences-maintenance-suppliers.json` ends this change declaring **nothing**: the three
 text-collation classes (ticket 64's own, deleted because the fix removes the cause) *and* ticket
@@ -192,7 +228,7 @@ not move for it.
 | run | code | fixture | expectations | tie class | verdict |
 |---|---|---|---|---|---|
 | `control-tie-class/` | **this branch (fix in)** | **UNPLANTED**, the lane's own 5 Suppliers | the tie class still declared | **STALE, 0 members** | exit 1 on that class alone — 0 undeclared, 0 stale, 0 changed, 0 classes moved, 0 differences |
-| `control-main-code/` | **origin/main, no fix** | UNPLANTED | main's own file | see below | — |
+| `control-main-code/` | **`origin/main` `8e8ec8ad`, no fix**, its own worktree and `node_modules` | UNPLANTED | main's own file: 3 collation classes + the tie | **STALE, 0 members** — while the **3 collation classes STILL CLAIM 2 MEMBERS EACH** | exit 1 on that class alone, same 0s |
 
 The first control answers the first candidate: **the plant is not why.** The plant does change what
 the comparator compares — 20 Suppliers means **21** `/supplier-accounts/:supplierId` requests instead
@@ -202,7 +238,18 @@ irrelevant to this.
 
 The second control answers the remaining pair — my fix, or ticket 58's own build-to-build
 instability — by running the same lane from nothing at `origin/main`'s code, where no column
-collates `"C"`.
+collates `"C"`. **It is not my fix either.** At main's code the three text-collation classes still
+claim 2 members each — so main still has ticket 64's defect and the natural fixture still
+discriminates, which is worth having measured on its own — and the tie class is stale *there too*,
+the only failure. `control-main-code/still-valid-against-PR59.txt` shows PR #59 (which merged while
+these ran) changed 617 files, **0** of them under `apps/api/src` and none of them this lane's
+inputs, so the control still speaks about today's `origin/main`.
+
+So it is ticket 58's own build-to-build tie instability, which that class's reason predicted in
+writing. The consequence is recorded as **F13**: the `m2-maintenance-suppliers` lane cannot pass
+from nothing on main today, and could not before this branch existed. This change repairs it as a
+side effect. What nobody had written down is that a tie which *stops* differing is as fatal to a
+lane as one that starts — the declaration goes stale and the lane goes red.
 
 **What the lane no longer does, stated plainly.** `getSupplierProfile` still reads those bills with
 NO `orderBy` and still sorts them in JS by `billDate` desc over ties, so the lane no longer
