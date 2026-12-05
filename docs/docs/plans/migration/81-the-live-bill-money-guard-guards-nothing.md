@@ -23,6 +23,39 @@ duplicate check cannot see them. **Duplicate live bills may already exist in pro
 `0001_prisma_baseline.sql` and the Postgres `UtilityBill` model carry only non-unique indexes. So
 fixing the MongoDB filter alone leaves the guard absent on the engine the system is migrating to.
 
+## Why its own test never caught it — the root cause (measured 5 Dec, coordinator)
+
+The index has a MongoDB test suite, `src/areas/utility/bill-index.mongo.test.ts`, and it passes. It
+can only pass because of **line 53**: the suite's `bill()` helper **writes `isDeleted: false` by
+hand onto every planted document**. Prisma can never write that field — `UtilityBill` has no
+`isDeleted` in `schema.prisma` or `schema.postgres.prisma`. So the test is green precisely because
+it supplies the one field production lacks. **A test fixture that plants a field real data cannot
+carry proves nothing about real data**, and here it hid a money guard that guards nothing.
+
+`isVoided` is NOT the same trap, and it matters to say so: it is **required with `@default(false)`
+in both schemas**, so every document Prisma writes carries it, and `utility-bill-index-up.ts`
+backfills it on legacy documents. `isVoided: false` is therefore the correct live predicate. Only
+`isDeleted` is wrong.
+
+**This also means the 28 MongoDB suites matter.** `bill-index.mongo.test.ts` is one of the 28 that
+ticket 64's runs skipped under `--no-mongo`. The suites that would expose this class are the ones a
+`--no-mongo` run never executes.
+
+### What that changes about the fix
+
+- **The test's `bill()` helper must plant documents shaped the way Prisma writes them** — no
+  `isDeleted`. The moment it does, the index's uniqueness test goes RED, because the index guards
+  nothing for realistically-shaped documents. **That red is the truth and must not be suppressed**;
+  it is the proof this ticket was written for.
+- **The counter and the index definition are fixed together in code**, dropping `isDeleted` and
+  keeping `isVoided: false`, which turns that red test green honestly. Step 2's production ordering
+  is not lost by doing so: `utility-bill-index-up.ts` already **counts first and refuses over an
+  existing duplicate** (test at line 181). The danger was never the index definition — it was that
+  the counter answered 0, so the up-script's refusal could never fire. Fixing the counter is what
+  makes that refusal real.
+- **Prove it both ways:** a duplicate planted the way Prisma writes it (no `isDeleted`) gives the
+  OLD counter 0 and the NEW counter 1 — that pair of exit codes is the ticket's headline evidence.
+
 ## What to build, in this order — the order is the point
 
 1. **Fix the counter first.** `countLiveBillDuplicates` must stop filtering on `isDeleted`, so it
