@@ -1,0 +1,27 @@
+TICKET 79 - RESOURCES RELEASED, WITH THE PROOF READ BACK
+=======================================================
+Allocated to this worker: mongod ports 27441-27448, dbpaths under C:/dev/t79-dbs,
+PostgreSQL databases prefixed t79_ in the sukaan-pg container, harness ports 4861/4862.
+
+--- PostgreSQL: the t79_ databases BEFORE the drop -------------------------------------
+t79_utility_pg
+
+--- the lane mongod on 27441 ----------------------------------------------------------
+stopped: nothing listening on 27441
+
+--- the dbpaths -----------------------------------------------------------------------
+C:/dev/t79-dbs removed and read back as absent
+
+--- PostgreSQL: the drop, and the list read back AFTER it -----------------------------
+DROP DATABASE
+DROP exit code: 0
+SELECT datname FROM pg_database WHERE datname LIKE t79_% ->
+0
+
+--- the harness ports ------------------------------------------------------------------
+free: nothing listening on 4861
+free: nothing listening on 4862
+
+The shared fixture sukaan_b23_test on 27017 was READ ONLY throughout and is untouched: the
+plant reads no M2_SOURCE_* variable and cannot reach it, and every write in this ticket went
+to the lane copy on 27441 or to t79_utility_pg.

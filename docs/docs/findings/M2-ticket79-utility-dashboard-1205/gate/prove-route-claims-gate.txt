@@ -1,0 +1,12 @@
+PASS  a claim whose named report IS in the commit -> pass
+PASS  a claim naming a report that is NOT in the commit -> fail
+PASS  a claim naming no report at all -> fail
+PASS  a claim the document itself WITHDRAWS by name -> pass
+PASS  a count under the threshold is a sentence, not a coverage claim -> pass
+PASS  a commit with no documents at all -> CANNOT RUN (2), never a pass
+PASS  ticket 67: a BARE filename citation, report beside the doc -> pass
+PASS  ticket 67: a doc-relative subdir citation (plant/...) beside the doc -> pass
+PASS  ticket 67: a bare filename existing only in ANOTHER lane's directory -> fail
+PASS  ticket 67: a planted ref judged from a SUBDIRECTORY cwd -> fail, not a shrunken pass
+
+10 of 10 cases pass
