@@ -173,3 +173,42 @@ ignores the punctuation and compares `INV250002` against `INV250001`, putting `I
 Opposite orders, so the cut returns a different invoice **carrying different money in the same
 slot** — which is the defect ticket 72 was opened to fix, reached by another route. `COLLATE "C"`
 returns the same invoice and the same money.
+
+
+## 6. Ticket 58's tie class came out too, and WHY is measured, not guessed
+
+`expected-differences-maintenance-suppliers.json` ends this change declaring **nothing**: the three
+text-collation classes (ticket 64's own, deleted because the fix removes the cause) *and* ticket
+58's tie class on `GET /api/v1/admin/supplier-accounts/:supplierId /data/bills/(order)`, which came
+out for a different reason — **it claims nothing any more.** The comparator named it STALE with
+**0 members**, and a declared class that claims nothing is a false declaration that fails every
+future run of this lane.
+
+It is not ticket 64's class and **not a hold release**: tie classes are never held, so COVERED does
+not move for it.
+
+**The figure moved for two possible reasons, so each got its own control run.**
+
+| run | code | fixture | expectations | tie class | verdict |
+|---|---|---|---|---|---|
+| `control-tie-class/` | **this branch (fix in)** | **UNPLANTED**, the lane's own 5 Suppliers | the tie class still declared | **STALE, 0 members** | exit 1 on that class alone — 0 undeclared, 0 stale, 0 changed, 0 classes moved, 0 differences |
+| `control-main-code/` | **origin/main, no fix** | UNPLANTED | main's own file | see below | — |
+
+The first control answers the first candidate: **the plant is not why.** The plant does change what
+the comparator compares — 20 Suppliers means **21** `/supplier-accounts/:supplierId` requests instead
+of **6** — and that was the obvious suspect. But the UNPLANTED run, with the lane's own 5 Suppliers
+and nothing added, reports the same class stale with the same 0 members. So the 21-vs-6 is real and
+irrelevant to this.
+
+The second control answers the remaining pair — my fix, or ticket 58's own build-to-build
+instability — by running the same lane from nothing at `origin/main`'s code, where no column
+collates `"C"`.
+
+**What the lane no longer does, stated plainly.** `getSupplierProfile` still reads those bills with
+NO `orderBy` and still sorts them in JS by `billDate` desc over ties, so the lane no longer
+*exercises* that tie — it only no longer differs on it. If the tie returns on a future build it will
+arrive UNDECLARED and fail this lane, and that is ticket 58's subject, not a new defect.
+
+### The deleted class's own words, preserved so the deletion loses nothing
+
+> TIED SORT KEYS OVER A READ WITH NO ORDER BY - TICKET 58'S CLASS. getSupplierProfile reads the Supplier's bills (SupplierBill and BulkUtilityBill) with NO orderBy, then sorts them in JS by billDate desc. Every bulk bill of a Supplier for one month carries the same billDate (measured on the lane copy: the 18 BulkUtilityBills hold two billDates, 2026-09-03 and 2026-10-03, three bills per Supplier per date), and Array.prototype.sort is stable, so among tied bills the answer keeps whatever order each engine returned an unordered query in - MongoDB's natural order on one side, PostgreSQL's physical order on the other. Neither engine promises that order. ONLY THE ORDER DIFFERS, MEASURED: the sort-array rule keys each bill by its RESOLVED id and compares every bill element-for-element after the sort - kind, number, reference, description, category, building, billDate, dueDate, status, overdue, cancelReason and totalAmount, paidAmount, balance (MONEY leaves, tagged) - all identical. BOUNDED: 2 members (BECO and Mogadishu Water Agency; Banadir Waste Services' tied bills happened to come back alike), pinned by membersSha. RECORDED, NOT FOUGHT: a tie order is exactly what ticket 58 says may move between from-nothing builds, so if this class moves on a rebuild that is ticket 58's subject, not a new difference. NEEDS A REVIEWER.

@@ -1,0 +1,48 @@
+mongod listening on 27432, dbpath C:/dev/t64-dbs/ctl
+mongod is PRIMARY of m2mnt
+lane databases: dropped and confirmed absent: m2_mnt_src, m2_mnt_mongo 
+source copied: 41 collection(s) landed
+t64_ctl_pg dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carried by this lane has a verdict, and none is transformed
+load 1 applied and measured
+load 2 applied and measured
+load 1 and load 2 agree on every row count AND every in-PostgreSQL checksum
+mongo side, http://127.0.0.1:4795/__harness/identity, read from its live connection before any request:
+{"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_mnt_mongo","endpoint":"127.0.0.1:27432","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+postgres side, http://127.0.0.1:4796/__harness/identity, read from its live connection before any request:
+{"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"t64_ctl_pg","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
+[harness:mongodb] live database identity: provider=mongodb database=m2_mnt_mongo 127.0.0.1:27432 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-maintenance-suppliers
+[harness:mongodb] route table: 42 registrations, 18 of them GET
+[harness:postgresql] live database identity: provider=postgresql database=t64_ctl_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-maintenance-suppliers
+[harness:postgresql] route table: 42 registrations, 18 of them GET
+harness clock on both sides: Date.now() and new Date() frozen at 2026-12-01T12:00:00.000Z by scripts/m2/freeze-clock.cjs (NODE_OPTIONS --require); harness only.
+comparator run 1 exit code: 1
+  (reached by more than one plan, reported not hidden) /api/v1/admin/pm/buildings/:buildingId/attachments (5 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/reservations (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/supplier-accounts (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/supplier-accounts/:supplierId (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/admin/suppliers (3 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/maintenance-requests (10 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/maintenance-requests/:maintenanceId (10 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/maintenance-requests/:maintenanceId/costs (8 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/suppliers (2 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/property-owner/maintenance-requests (7 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/property-owner/maintenance-requests/:maintenanceId (35 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/tenant/maintenance-requests (3 plans)
+
+114 comparisons, 0 difference(s), reported by name and content:
+
+
+expected to differ: 0, from C:\dev\t64-wt\apps\api\scripts\m2\expected-differences-maintenance-suppliers.json
+  CLASS CLAIMS NOTHING  GET /api/v1/admin/supplier-accounts/:supplierId /data/bills/(order) (pattern GET /api/v1/admin/supplier-accounts/:supplierId | * | /data/bills/(order)) - TIED SORT KEYS OVER A READ WITH NO ORDER BY - TICKET 58'S CLASS. getSupplierProfile reads the Supplier's bills (SupplierBill and BulkUtilityBill) with NO orderBy, then sorts them in JS by billDate desc. Every bulk bill of a Supplier for one month carries the same billDate (measured on the lane copy: the 18 BulkUtilityBills hold two billDates, 2026-09-03 and 2026-10-03, three bills per Supplier per date), and Array.prototype.sort is stable, so among tied bills the answer keeps whatever order each engine returned an unordered query in - MongoDB's natural order on one side, PostgreSQL's physical order on the other. Neither engine promises that order. ONLY THE ORDER DIFFERS, MEASURED: the sort-array rule keys each bill by its RESOLVED id and compares every bill element-for-element after the sort - kind, number, reference, description, category, building, billDate, dueDate, status, overdue, cancelReason and totalAmount, paidAmount, balance (MONEY leaves, tagged) - all identical. BOUNDED: 2 members (BECO and Mogadishu Water Agency; Banadir Waste Services' tied bills happened to come back alike), pinned by membersSha. RECORDED, NOT FOUGHT: a tie order is exactly what ticket 58 says may move between from-nothing builds, so if this class moves on a rebuild that is ticket 58's subject, not a new difference. NEEDS A REVIEWER.
+
+THESE DECLARED CLASSES CLAIM NOTHING, so they are stale and come out by hand:
+  GET /api/v1/admin/supplier-accounts/:supplierId /data/bills/(order)
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (0 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved, 1 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)
+comparator run 1: FAIL and exit 1 - the channels agree
