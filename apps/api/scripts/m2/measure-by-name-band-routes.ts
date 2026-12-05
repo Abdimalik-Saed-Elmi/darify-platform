@@ -117,13 +117,52 @@ for (const [, sites] of sitesByColumn) {
   }
 }
 
-let routes: { method: string; path: string; chain: { name: string }[] }[];
-try {
-  routes = listRoutes() as typeof routes;
-} catch (e) {
-  cannot(`the application's route table could not be walked: ${(e as Error).message}`);
+/*
+ * The walker takes a ROUTER, one per mount, and the mounts are route-inventory.ts's own list -
+ * copied from there rather than from src/index.ts a second time, so there is one place that can be
+ * wrong. The first version of this script called listRoutes() with no argument and got
+ * "Cannot read properties of undefined (reading 'stack')", which is the walker saying exactly that.
+ */
+const firstLine = (e: unknown) => String((e as Error)?.message ?? e).split(String.fromCharCode(10))[0];
+const MOUNTS: Array<[string, string]> = [
+  ["/api/v1/auth", "@/routes/authRoutes"],
+  ["/api/v1/settings", "@/routes/settings/settings.Routes"],
+  ["/api/v1/global", "@/routes/global"],
+  ["/api/v1/admin", "@/routes/admin"],
+  ["/api/v1/manager", "@/routes/manager/Manager.Routes"],
+  ["/api/v1/tenant", "@/routes/tenant/TenantPortal.Routes"],
+  ["/api/v1/property-owner", "@/routes/property-owner/PropertyOwner.Routes"],
+  ["/api/v1/utility", "@/routes/utility/index"],
+  ["/api/v1/webhooks/hormuud", "@/routes/public/hormuudWebhook.routes"],
+  ["/api/v1/webhooks/waafipay", "@/routes/public/waafipayWebhook.routes"],
+  ["/api/v1/webhooks/waafipay/platform", "@/routes/public/waafipayPlatformWebhook.routes"],
+];
+const routes: { method: string; path: string; chain: { name: string }[] }[] = [];
+const mountFailures: { mount: string; module: string; why: string }[] = [];
+for (const [mount, mod] of MOUNTS) {
+  let router: unknown;
+  try {
+    // `require`, not `await import`: this script has no async wrapper and ts-node emits CommonJS,
+    // where a top-level await is a SyntaxError. tsconfig-paths/register resolves the `@/` alias.
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const imported = require(mod) as { default?: unknown };
+    router = imported.default ?? imported;
+  } catch (e) {
+    mountFailures.push({ mount, module: mod, why: firstLine(e) });
+    continue;
+  }
+  try {
+    for (const r of listRoutes(router as never)) {
+      routes.push({ method: r.method, path: `${mount}${r.path}`.replace(/\/$/, ""), chain: (r.chain ?? []) as { name: string }[] });
+    }
+  } catch (e) {
+    mountFailures.push({ mount, module: mod, why: `listRoutes threw: ${firstLine(e)}` });
+  }
 }
-if (!routes.length) cannot("the route table is empty, which cannot be right");
+if (!routes.length) cannot(`the route table is empty, which cannot be right: ${JSON.stringify(mountFailures)}`);
+// A mount that would not load could HIDE a covered route that reads a band column, so it is a
+// refusal rather than a footnote.
+if (mountFailures.length) cannot(`${mountFailures.length} mount(s) would not load, so a covered route could be hidden from this answer: ${JSON.stringify(mountFailures)}`);
 
 /** file -> the routes whose handler chain contains one of that file's exports. */
 const routesByFile = new Map<string, string[]>();
@@ -161,7 +200,7 @@ const report = {
   question: "do any COVERED routes read the nine by-name-only columns, whose order this split leaves diverging?",
   measuredAt: new Date().toISOString(),
   coveredSet: { from: COVERED, coveredRoutes: coveredRoutes.size },
-  routeTable: { routes: routes.length, source: "the application's own routers, walked by src/test-support/express-routes" },
+  routeTable: { routes: routes.length, mounts: MOUNTS.length, source: "the application's own routers, walked by src/test-support/express-routes, mounts copied from route-inventory.ts" },
   band: band.length,
   counts: {
     columns: band.length,

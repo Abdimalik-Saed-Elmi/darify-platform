@@ -105,7 +105,24 @@ emitted set (`coverage-across-refs.mjs --covered-routes=<file>`, added for this)
 re-deriving the doctrine, and maps column → orderBy site → the handlers that file exports → routes,
 via the application's own Express route table.
 
-**If any of those routes is COVERED it needs a declared difference or a hold before anything is
-released** — a covered route whose order silently differs is the defect this ticket exists to
-prevent. The answer is recorded in `by-name-band-routes.json` beside this file if the run completed;
-if that file is absent, the run did not finish and **this is the first thing to settle.**
+**ANSWERED, and the answer is NOT SAFE** (`by-name-band-routes.json`, exit 1): **6 of the 9**
+by-name-only columns are read by COVERED routes — `account.name`, `allowance.name`, `company.name`,
+`deduction.name`, `designation.name`, `expense_category.name`. Covered GET routes among them include
+`GET /api/v1/admin/financial/accounts`, `GET /api/v1/admin/hrm/allowances`,
+`GET /api/v1/admin/expenses/categories` and `GET /api/v1/global/companies/billing`. The other 3
+columns' sites serve no route at all. None of the nine has a site on a paged read, so the exposure is
+order, not membership.
+
+**It is NOT a regression this branch introduces**, and that distinction decides what to do about it:
+on main no text column collates `"C"`, so those six already diverge from MongoDB today wherever a
+discriminating value exists, undeclared. The split leaves them exactly as they were — this ticket's
+sweep is simply the first thing to COUNT them. What must not happen is releasing the three suppliers
+routes while presenting the class as fixed, which is why those holds are **restored**.
+
+**For the next worker:** the six need a declared difference or a hold *before anything is released*,
+or their 18 insensitive-search sites need resolving so the columns leave the by-name band and can be
+collated with the rest. The second is the better fix and ticket 80 is where that resolver work lives.
+One caveat on the lists in the report: attribution is handler-name → exporting file, so it
+over-attributes (every route sharing a file with a site is listed, including POST/PUT/DELETE that
+never do the ordering read). That is the safe direction — it cannot hide an affected route — but a
+narrower attribution would shorten each list.
