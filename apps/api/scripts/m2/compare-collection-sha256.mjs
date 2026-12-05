@@ -29,6 +29,7 @@ for (const s of journal.sites) {
 }
 
 const names = [...new Set([...Object.keys(before), ...Object.keys(after)])].sort();
+if (!names.length) { console.error("COMPARE CANNOT ANSWER: the two reports name no collection between them."); process.exit(2); }
 const changedUnclaimed = [], unchangedClaimed = [], changedClaimed = [], missing = [];
 for (const n of names) {
   const b = before[n], a = after[n];
