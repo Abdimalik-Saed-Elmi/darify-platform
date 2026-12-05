@@ -28,8 +28,22 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import ts from "typescript";
 
-const ROOT = new URL("../../src/", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
-const reportArg = process.argv.slice(2).find((a) => a.startsWith("--report="));
+/*
+ * TWO ROOTS, not one. The first version swept `src/` only, and the review's own sweep of
+ * `apps/api/scripts` found EIGHT more absence arms there - the comparator's lane and rules files
+ * and two backfills - every one of them already carrying a null sibling, so no live defect, but
+ * ungated. A gate that stops at `src/` would let the next one in through a lane definition, and a
+ * lane definition is exactly where a filter shape is written these days.
+ */
+const API = new URL("../../", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+const argv = process.argv.slice(2);
+const reportArg = argv.find((a) => a.startsWith("--report="));
+/* `--root=<dir>` (repeatable) replaces the two defaults. It exists so the GATE CAN BE REDDENED ON
+ * DEMAND: src/utils/isset-null-arm-sweep.test.ts points it at a temp directory holding a planted
+ * offender in BOTH arm forms - the plain literal and the `as`-cast - and asserts exit 1 with both
+ * named. A gate nobody has seen fail is a gate nobody has tested. */
+const rootArgs = argv.filter((a) => a.startsWith("--root=")).map((a) => a.slice("--root=".length));
+const ROOTS = rootArgs.length ? rootArgs : [join(API, "src"), join(API, "scripts")];
 
 function walkFiles(dir, out = []) {
   for (const name of readdirSync(dir)) {
@@ -48,27 +62,53 @@ const nameOf = (p) =>
       ? p.name.expression.getText()
       : null;
 
+/*
+ * UNWRAP THE CASTS BEFORE LOOKING AT ANYTHING, and this is the whole reason the first version of
+ * this gate was not a gate. `node.elements.filter(ts.isObjectLiteralExpression)` DISCARDS an array
+ * element that is an `as`-cast - and `nullOrUnsetArms` (utils/mongo-filters.ts:141) returns
+ * exactly that form:
+ *
+ *   return [{ [field]: null } as Record<F, null>, { [field]: { isSet: false } } as Record<F, ...>];
+ *
+ * which is the file's own house style, ten lines above the site this gate was built to protect,
+ * and it was ABSENT from the first census of 21 arms. The review planted both forms: the plain
+ * literal was flagged and the `as`-cast was invisible. So F16's own shape, written the way this
+ * file writes it, would have re-entered silently past a green gate.
+ *
+ * `satisfies` and a parenthesised expression hide a literal the same way, and so does the legacy
+ * `<T>x` assertion, so all four are unwrapped - here, and inside both predicates below, because an
+ * arm can be cast at the element AND the value can be cast inside it.
+ */
+const unwrap = (n) => {
+  let x = n;
+  while (x && (ts.isAsExpression(x) || ts.isSatisfiesExpression?.(x) || ts.isParenthesizedExpression(x) || ts.isTypeAssertionExpression?.(x))) x = x.expression;
+  return x;
+};
+const asObject = (n) => { const u = unwrap(n); return u && ts.isObjectLiteralExpression(u) ? u : null; };
+
 /** Does this object literal say `<field>: null`? */
-function selectsNull(obj, field) {
-  if (!ts.isObjectLiteralExpression(obj)) return false;
+function selectsNull(node, field) {
+  const obj = asObject(node);
+  if (!obj) return false;
   for (const p of obj.properties) {
     if (!ts.isPropertyAssignment(p)) continue;
     if (nameOf(p) !== field) continue;
-    if (p.initializer.kind === ts.SyntaxKind.NullKeyword) return true;
+    if (unwrap(p.initializer)?.kind === ts.SyntaxKind.NullKeyword) return true;
   }
   return false;
 }
 
 /** Does this object literal say `<field>: { isSet: false }`? */
-function selectsAbsent(obj, field) {
-  if (!ts.isObjectLiteralExpression(obj)) return false;
+function selectsAbsent(node, field) {
+  const obj = asObject(node);
+  if (!obj) return false;
   for (const p of obj.properties) {
     if (!ts.isPropertyAssignment(p)) continue;
     if (nameOf(p) !== field) continue;
-    const v = p.initializer;
-    if (!ts.isObjectLiteralExpression(v)) continue;
+    const v = asObject(p.initializer);
+    if (!v) continue;
     for (const q of v.properties) {
-      if (ts.isPropertyAssignment(q) && nameOf(q) === "isSet" && q.initializer.kind === ts.SyntaxKind.FalseKeyword) return true;
+      if (ts.isPropertyAssignment(q) && nameOf(q) === "isSet" && unwrap(q.initializer)?.kind === ts.SyntaxKind.FalseKeyword) return true;
     }
   }
   return false;
@@ -77,15 +117,18 @@ function selectsAbsent(obj, field) {
 let bad = 0;
 const sites = [];
 let isSetArms = 0;
+let filesSwept = 0;
 try {
-  for (const file of walkFiles(ROOT)) {
+  const files = ROOTS.flatMap((r) => walkFiles(r));
+  for (const file of files) {
     const text = readFileSync(file, "utf8");
+    filesSwept += 1;
     if (!text.includes("isSet")) continue;
     const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
     const visit = (node) => {
       /* An arm list: an array literal (the OR's value, or the array a helper returns). */
       if (ts.isArrayLiteralExpression(node)) {
-        const arms = node.elements.filter(ts.isObjectLiteralExpression);
+        const arms = node.elements.map(asObject).filter(Boolean);
         /* Which fields does this arm list select as ABSENT? */
         const fields = new Set();
         for (const arm of arms) {
@@ -97,7 +140,10 @@ try {
           isSetArms += 1;
           const hasNullSibling = arms.some((arm) => selectsNull(arm, field));
           const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
-          const site = { file: relative(ROOT, file).split(String.fromCharCode(92)).join("/"), line: line + 1, field, hasNullSibling, arms: node.getText(sf).replace(/\s+/g, " ").slice(0, 200) };
+          /* `join` normalises to backslashes on Windows while a `--root=` argument arrives with
+           * forward ones, so a raw startsWith never matches: compare resolved paths. */
+          const base = ROOTS.find((r) => !relative(r, file).startsWith("..")) ?? API;
+          const site = { file: relative(rootArgs.length ? base : API, file).split(String.fromCharCode(92)).join("/"), line: line + 1, field, hasNullSibling, arms: node.getText(sf).replace(/\s+/g, " ").slice(0, 200) };
           sites.push(site);
           if (!hasNullSibling) bad += 1;
         }
@@ -114,6 +160,8 @@ try {
 const offenders = sites.filter((s) => !s.hasNullSibling);
 const report = {
   verdict: bad ? "AN ABSENCE ARM HAS NO NULL SIBLING" : "EVERY ABSENCE ARM HAS A NULL SIBLING",
+  roots: ROOTS.map((r) => (rootArgs.length ? r : relative(API, r)).split(String.fromCharCode(92)).join("/")),
+  filesSwept,
   absenceArmsFound: isSetArms,
   withoutANullSibling: offenders.length,
   offenders,

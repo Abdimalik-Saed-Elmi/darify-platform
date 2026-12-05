@@ -2,6 +2,15 @@
 /*
  * TICKET 78 - WHICH FILTER SHAPES THE BACKFILL CHANGES THE ANSWER OF, measured per shape.
  *
+ * THIS FILE MODELS THE PRE-FIX ARMS, AND THAT IS NOW ITS ONLY JOB. It restates the arm shapes as
+ * MongoDB queries rather than importing the helper, which is what let it FIND cause F16 - and it
+ * is also why it must not be read as a measurement of the helper as it stands. The review's
+ * finding 4: no committed artifact measured the FIXED helper, so the judge reported
+ * `filterArmsTheBackfillBROKE` forever while exiting 0. The helper as it stands is measured by
+ * scripts/m2/probe-helper-arms-live.ts, which imports it and hands its where-clause to the real
+ * generated Prisma client; this file is kept, unchanged in behaviour, as the HISTORICAL RED
+ * CONTROL that names what the old arms did.
+ *
  * The ticket's premise is that the backfill makes MongoDB and PostgreSQL agree because an absent
  * field becomes an explicit null and `{ field: null }` then matches on both. That is true of the
  * `nullOrUnset` shape. It is NOT true of the `notTrue` shape, and this probe is what says so:

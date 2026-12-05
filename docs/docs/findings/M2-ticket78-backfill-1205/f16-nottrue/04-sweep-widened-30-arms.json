@@ -1,0 +1,223 @@
+{
+ "verdict": "EVERY ABSENCE ARM HAS A NULL SIBLING",
+ "roots": [
+  "src",
+  "scripts"
+ ],
+ "filesSwept": 1157,
+ "absenceArmsFound": 30,
+ "withoutANullSibling": 0,
+ "offenders": [],
+ "sites": [
+  {
+   "file": "src/areas/assoc/association.service.ts",
+   "line": 47,
+   "field": "effectiveTo",
+   "hasNullSibling": true,
+   "arms": "[{ effectiveTo: null }, { effectiveTo: { isSet: false } }]"
+  },
+  {
+   "file": "src/areas/assoc/building-attachment.service.ts",
+   "line": 88,
+   "field": "effectiveTo",
+   "hasNullSibling": true,
+   "arms": "[{ effectiveTo: null }, { effectiveTo: { isSet: false } }]"
+  },
+  {
+   "file": "src/areas/assoc/levy-run.service.ts",
+   "line": 264,
+   "field": "to",
+   "hasNullSibling": true,
+   "arms": "[{ [to]: null }, { [to]: { isSet: false } }, { [to]: { gt: day } }]"
+  },
+  {
+   "file": "src/areas/platform/onboarding/user-invitation.service.ts",
+   "line": 72,
+   "field": "acceptedAt",
+   "hasNullSibling": true,
+   "arms": "[{ acceptedAt: null }, { acceptedAt: { isSet: false } }]"
+  },
+  {
+   "file": "src/areas/pm/reservation/reservation-link.service.mongo.test.ts",
+   "line": 202,
+   "field": "usedAt",
+   "hasNullSibling": true,
+   "arms": "[{ usedAt: null }, { usedAt: { isSet: false } }]"
+  },
+  {
+   "file": "src/areas/sales/inventory-item.service.ts",
+   "line": 40,
+   "field": "effectiveTo",
+   "hasNullSibling": true,
+   "arms": "[{ effectiveTo: null }, { effectiveTo: { isSet: false } }]"
+  },
+  {
+   "file": "src/areas/sales/title/title-chain.service.ts",
+   "line": 375,
+   "field": "relinquishedOn",
+   "hasNullSibling": true,
+   "arms": "[{ relinquishedOn: null }, { relinquishedOn: { isSet: false } }]"
+  },
+  {
+   "file": "src/utils/mongo-filters.test.ts",
+   "line": 28,
+   "field": "fromSecurityDeposit",
+   "hasNullSibling": true,
+   "arms": "[{ fromSecurityDeposit: false }, { fromSecurityDeposit: null }, { fromSecurityDeposit: { isSet: false } }]"
+  },
+  {
+   "file": "src/utils/mongo-filters.test.ts",
+   "line": 30,
+   "field": "invoiceId",
+   "hasNullSibling": true,
+   "arms": "[{ invoiceId: null }, { invoiceId: { isSet: false } }]"
+  },
+  {
+   "file": "src/utils/mongo-filters.test.ts",
+   "line": 32,
+   "field": "cancelledAt",
+   "hasNullSibling": true,
+   "arms": "[{ cancelledAt: null }, { cancelledAt: { isSet: false } }]"
+  },
+  {
+   "file": "src/utils/mongo-filters.test.ts",
+   "line": 35,
+   "field": "bookRef",
+   "hasNullSibling": true,
+   "arms": "[{ bookRef: null }, { bookRef: { isSet: false } }]"
+  },
+  {
+   "file": "src/utils/mongo-filters.test.ts",
+   "line": 36,
+   "field": "neverMeasured",
+   "hasNullSibling": true,
+   "arms": "[{ neverMeasured: null }, { neverMeasured: { isSet: false } }]"
+  },
+  {
+   "file": "src/utils/mongo-filters.test.ts",
+   "line": 231,
+   "field": "ledgerAccountId",
+   "hasNullSibling": true,
+   "arms": "[{ ledgerAccountId: null }, { ledgerAccountId: { isSet: false } }]"
+  },
+  {
+   "file": "src/utils/mongo-filters.test.ts",
+   "line": 232,
+   "field": "baseUnitId",
+   "hasNullSibling": true,
+   "arms": "[{ baseUnitId: null }, { baseUnitId: { isSet: false } }]"
+  },
+  {
+   "file": "src/utils/mongo-filters.test.ts",
+   "line": 233,
+   "field": "baseUnitId",
+   "hasNullSibling": true,
+   "arms": "[{ baseUnitId: null }, { baseUnitId: { isSet: false } }]"
+  },
+  {
+   "file": "src/utils/mongo-filters.test.ts",
+   "line": 234,
+   "field": "usedAt",
+   "hasNullSibling": true,
+   "arms": "[{ usedAt: null }, { usedAt: { isSet: false } }]"
+  },
+  {
+   "file": "src/utils/mongo-filters.test.ts",
+   "line": 235,
+   "field": "revokedAt",
+   "hasNullSibling": true,
+   "arms": "[{ revokedAt: null }, { revokedAt: { isSet: false } }]"
+  },
+  {
+   "file": "src/utils/mongo-filters.test.ts",
+   "line": 236,
+   "field": "currentPlanId",
+   "hasNullSibling": true,
+   "arms": "[{ currentPlanId: null }, { currentPlanId: { isSet: false } }]"
+  },
+  {
+   "file": "src/utils/mongo-filters.test.ts",
+   "line": 249,
+   "field": "status",
+   "hasNullSibling": true,
+   "arms": "[{ status: { isSet: false } }, { status: null }, { status: \"COMPLETED\" }]"
+  },
+  {
+   "file": "src/utils/mongo-filters.ts",
+   "line": 141,
+   "field": "field",
+   "hasNullSibling": true,
+   "arms": "[{ [field]: null } as Record<F, null>, { [field]: { isSet: false } } as Record<F, { isSet: false }>]"
+  },
+  {
+   "file": "src/utils/mongo-filters.ts",
+   "line": 176,
+   "field": "field",
+   "hasNullSibling": true,
+   "arms": "[{ [field]: false }, { [field]: null }, { [field]: { isSet: false } }]"
+  },
+  {
+   "file": "src/utils/mongo-filters.ts",
+   "line": 187,
+   "field": "field",
+   "hasNullSibling": true,
+   "arms": "[{ [field]: null }, { [field]: { isSet: false } }]"
+  },
+  {
+   "file": "scripts/backfill-plan-versions.ts",
+   "line": 78,
+   "field": "planVersionId",
+   "hasNullSibling": true,
+   "arms": "[{ planVersionId: null }, { planVersionId: { isSet: false } }]"
+  },
+  {
+   "file": "scripts/backfill-warehouse-kind-and-retail-stock.ts",
+   "line": 61,
+   "field": "warehouseId",
+   "hasNullSibling": true,
+   "arms": "[{ warehouseId: null }, { warehouseId: { isSet: false } }]"
+  },
+  {
+   "file": "scripts/migrate-books-chart-of-accounts.ts",
+   "line": 39,
+   "field": "expenseDate",
+   "hasNullSibling": true,
+   "arms": "[{ expenseDate: null }, { expenseDate: { isSet: false } }]"
+  },
+  {
+   "file": "scripts/migrate-books-chart-of-accounts.ts",
+   "line": 40,
+   "field": "ledgerAccountId",
+   "hasNullSibling": true,
+   "arms": "[{ ledgerAccountId: null }, { ledgerAccountId: { isSet: false } }]"
+  },
+  {
+   "file": "scripts/migrate-units-of-measure-and-stock-batches.ts",
+   "line": 38,
+   "field": "stockOpenedAt",
+   "hasNullSibling": true,
+   "arms": "[{ stockOpenedAt: null }, { stockOpenedAt: { isSet: false } }]"
+  },
+  {
+   "file": "scripts/migrate-units-of-measure-and-stock-batches.ts",
+   "line": 39,
+   "field": "baseUnitId",
+   "hasNullSibling": true,
+   "arms": "[{ baseUnitId: null }, { baseUnitId: { isSet: false } }]"
+  },
+  {
+   "file": "scripts/open-shop-product-stock-batches.ts",
+   "line": 34,
+   "field": "stockOpenedAt",
+   "hasNullSibling": true,
+   "arms": "[{ stockOpenedAt: null }, { stockOpenedAt: { isSet: false } }]"
+  },
+  {
+   "file": "scripts/phase0-step7-renewal-proof.ts",
+   "line": 30,
+   "field": "terminatedAt",
+   "hasNullSibling": true,
+   "arms": "[{ terminatedAt: null }, { terminatedAt: { isSet: false } }]"
+  }
+ ]
+}

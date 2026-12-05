@@ -2,7 +2,7 @@
  "verdict": "DRY RUN",
  "mode": "dry-run",
  "db": "m2_p66_admin_reports_src",
- "auditJson": "C:/dev/t78-wt/.ev/armD/t78-02-audit-before.json",
+ "auditJson": "C:/dev/t78-evidence/rD/t78-02-audit-before.json",
  "auditRaggedSites": 76,
  "auditAbsentEverywhereSites": 148,
  "scopeSites": 224,

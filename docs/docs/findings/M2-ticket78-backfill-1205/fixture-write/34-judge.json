@@ -1,0 +1,39 @@
+{
+ "verdict": "FIXTURE NORMALISED AND PROVEN",
+ "claims": [
+  {
+   "claim": "the apply wrote exactly what the dry run named",
+   "holds": true
+  },
+  {
+   "claim": "every site wrote exactly its own absent count",
+   "holds": true
+  },
+  {
+   "claim": "a SECOND apply wrote 0",
+   "holds": true
+  },
+  {
+   "claim": "the fixture gate is GREEN",
+   "holds": true
+  },
+  {
+   "claim": "the gate measured the same sites it measured before",
+   "holds": true
+  },
+  {
+   "claim": "only the collections the backfill claims changed",
+   "holds": true
+  },
+  {
+   "claim": "every index is unchanged",
+   "holds": true
+  },
+  {
+   "claim": "the journal can reverse every write it made",
+   "holds": true
+  }
+ ],
+ "wroteDocuments": 8438,
+ "scopeSites": 247
+}

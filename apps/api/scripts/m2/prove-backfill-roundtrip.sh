@@ -38,23 +38,35 @@ COLLS="$(node "$HERE/list-source-collections.mjs")"
 run "00 take the lane copy" 0 env M2_LANE_MONGO_URI="$URL" M2_LANE_MONGO_SRC_DB="$DB" node "$HERE/copy-source-collections.mjs" $COLLS
 run "01 audit the lane copy" 0 node "$HERE/audit-optional-scalars.mjs" "$URL" "$DB" "$OUT/01-audit-before.json"
 run "02 sha256 before" 0 node "$HERE/sha256-collections.mjs" "$URL" "$DB" "$OUT/02-sha-before.json"
-run "03 dry run" 0 node "$HERE/backfill-optional-nulls.mjs" "$URL" "$DB" "$OUT/01-audit-before.json" --dry-run "$OUT/03-dry-run.json"
+# The backfill TAKES ITS OWN AUDIT now (the review's finding 6), into the path it is given, so the
+# scope is measured by the process that writes against the database it writes. 01-audit-before.json
+# above is this script's own independent "before" record and is NOT what the backfill acts on.
+run "03 dry run" 0 node "$HERE/backfill-optional-nulls.mjs" "$URL" "$DB" "$OUT/03-audit-taken-by-backfill.json" --dry-run "$OUT/03-dry-run.json"
 # The dry-run neutrality check compares against a journal that claims NO collection, so any moved
 # sha256 at all is an unclaimed change and the comparator exits 1.
 printf '{"sites":[]}
 ' > "$OUT/05-claims-nothing.json"
 run "04 sha256 after the dry run" 0 node "$HERE/sha256-collections.mjs" "$URL" "$DB" "$OUT/04-sha-after-dry-run.json"
 run "05 the dry run wrote nothing" 0 node "$HERE/compare-collection-sha256.mjs" "$OUT/02-sha-before.json" "$OUT/04-sha-after-dry-run.json" "$OUT/05-claims-nothing.json" "$OUT/05-dry-run-wrote-nothing.json"
-run "06 apply" 0 node "$HERE/backfill-optional-nulls.mjs" "$URL" "$DB" "$OUT/01-audit-before.json" --apply "$OUT/06-journal-run1.json"
-run "07 apply again (idempotency)" 0 node "$HERE/backfill-optional-nulls.mjs" "$URL" "$DB" "$OUT/01-audit-before.json" --apply "$OUT/07-journal-run2.json"
+# An audit file with its takenAt removed: the control for "no takenAt is refused".
+node -e "const fs=require('fs');const a=JSON.parse(fs.readFileSync(process.argv[1],'utf8'));delete a.takenAt;fs.writeFileSync(process.argv[2],JSON.stringify(a,null,1));" "$OUT/01-audit-before.json" "$OUT/07c-no-takenat-audit.json"
+run "06 apply" 0 node "$HERE/backfill-optional-nulls.mjs" "$URL" "$DB" "$OUT/06-audit-taken-by-backfill.json" --apply "$OUT/06-journal-run1.json"
+run "07 apply again (idempotency)" 0 node "$HERE/backfill-optional-nulls.mjs" "$URL" "$DB" "$OUT/07-audit-taken-by-backfill.json" --apply "$OUT/07-journal-run2.json"
+run "07b a STALE audit is REFUSED" 2 env SUKAAN_BACKFILL_AUDIT_MAX_AGE_SECONDS=0 node "$HERE/backfill-optional-nulls.mjs" "$URL" "$DB" "$OUT/01-audit-before.json" --dry-run "$OUT/07b-stale-refused.json" --audit-already-taken
+run "07c an audit with NO takenAt is REFUSED" 2 node "$HERE/backfill-optional-nulls.mjs" "$URL" "$DB" "$OUT/07c-no-takenat-audit.json" --dry-run "$OUT/07c-refused.json" --audit-already-taken
 run "08 audit after" 0 node "$HERE/audit-optional-scalars.mjs" "$URL" "$DB" "$OUT/08-audit-after.json"
 run "09 sha256 after" 0 node "$HERE/sha256-collections.mjs" "$URL" "$DB" "$OUT/09-sha-after.json"
 run "10 only the claimed collections changed" 0 node "$HERE/compare-collection-sha256.mjs" "$OUT/02-sha-before.json" "$OUT/09-sha-after.json" "$OUT/06-journal-run1.json" "$OUT/10-untouched-verdict.json"
-run "11 filter arms after" 0 node "$HERE/probe-filter-arms-under-backfill.mjs" "$URL" "$DB" after-backfill "$OUT/11-arms-after.json"
+run "11 LEGACY filter arms after (the F16 red control's model)" 0 node "$HERE/probe-filter-arms-under-backfill.mjs" "$URL" "$DB" after-backfill "$OUT/11-arms-after.json"
+# THE HELPER AS IT STANDS, imported rather than restated, through the real generated Prisma client.
+run "11b the LIVE HELPER after the backfill" 0 env SUKAAN_DB= DATABASE_URL="$URL/$DB" npx ts-node -r tsconfig-paths/register --transpile-only "$HERE/probe-helper-arms-live.ts" after-backfill "$OUT/11b-helper-arms-after.json"
+run "11c the fixture gate is GREEN after the backfill" 0 node "$HERE/gate-fixture-normalised.mjs" "$URL" "$DB" "--report=$OUT/11c-gate-green.json"
 run "12 down" 0 node "$HERE/backfill-optional-nulls-down.mjs" "$URL" "$DB" "$OUT/06-journal-run1.json" "$OUT/12-down.json"
 run "13 sha256 after down" 0 node "$HERE/sha256-collections.mjs" "$URL" "$DB" "$OUT/13-sha-after-down.json"
 run "14 audit after down" 0 node "$HERE/audit-optional-scalars.mjs" "$URL" "$DB" "$OUT/14-audit-after-down.json"
-run "15 filter arms before" 0 node "$HERE/probe-filter-arms-under-backfill.mjs" "$URL" "$DB" before-backfill "$OUT/15-arms-before.json"
+run "15 LEGACY filter arms before" 0 node "$HERE/probe-filter-arms-under-backfill.mjs" "$URL" "$DB" before-backfill "$OUT/15-arms-before.json"
+run "15b the LIVE HELPER before the backfill" 0 env SUKAAN_DB= DATABASE_URL="$URL/$DB" npx ts-node -r tsconfig-paths/register --transpile-only "$HERE/probe-helper-arms-live.ts" before-backfill "$OUT/15b-helper-arms-before.json"
+run "15c the fixture gate is RED once the old state is back" 1 node "$HERE/gate-fixture-normalised.mjs" "$URL" "$DB" "--report=$OUT/15c-gate-red.json"
 
 # The judgements a JSON reporter cannot make for itself, each its own exit code.
 node "$HERE/judge-backfill-roundtrip.mjs" "$OUT" >> "$EX" 2> "$OUT/16-judge.err"

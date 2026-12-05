@@ -14,9 +14,12 @@
  * drift: re-run the audit against the SAME database immediately before this script, and this
  * script's scope IS that audit's own answer.
  *
- *   node scripts/m2/audit-optional-scalars.mjs <url> <db> audit.json   # read-only, exit 0
  *   node scripts/m2/backfill-optional-nulls.mjs <url> <db> audit.json --dry-run  [out.json]
  *   node scripts/m2/backfill-optional-nulls.mjs <url> <db> audit.json --apply    [journal.json]
+ *
+ * It TAKES the audit itself, into `audit.json`, immediately before it writes - so the scope is
+ * measured by the process that writes, against the database it writes. `--audit-already-taken`
+ * reuses a file instead, and then that file must carry a takenAt, name this database, and be fresh.
  *
  * REVERSIBILITY IS A JOURNAL, NOT AN INVERSE RULE. `--apply` records, per site, the `_id` of
  * every document it touched. `backfill-optional-nulls-down.mjs` $unsets exactly those ids and
@@ -39,7 +42,9 @@
  *
  * Verdict is the exit code: 0 done, 1 an assertion failed, 2 could not answer.
  */
+import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { MongoClient } from "mongodb";
 import { EJSON } from "bson";
 
@@ -50,7 +55,7 @@ const DRY = flags.has("--dry-run");
 const APPLY = flags.has("--apply");
 
 if (!url || !dbName || !auditJson || (DRY === APPLY)) {
-  console.error("usage: <mongoUrl> <db> <auditJson> (--dry-run|--apply) [outJson]");
+  console.error("usage: <mongoUrl> <db> <auditJson> (--dry-run|--apply) [outJson] [--audit-already-taken]");
   process.exit(2);
 }
 
@@ -66,6 +71,32 @@ if (process.env.SUKAAN_BACKFILL_ALLOW_SHARED !== "yes") {
   }
 }
 
+/*
+ * THE AUDIT IS TAKEN HERE, BY THIS PROCESS, unless the caller insists otherwise.
+ *
+ * The first version only CHECKED the verdict and the database name, and the review found the hole:
+ * run by hand against main's committed audit it would have passed - and that audit was taken
+ * BEFORE any plant, which is the exact ordering defect this ticket's own correction 3 discovered
+ * (Unit.buildingId is FULLY PRESENT in an unplanted audit, so the one site F11 turns on would not
+ * have been in scope). "Re-run the audit first" was true of the retake driver and of nothing else.
+ *
+ * So: by default the backfill SHELLS audit-optional-scalars.mjs into the path it was given and
+ * uses what comes back. The scope is then measured by the same process that writes, against the
+ * database it writes, after whatever else has already touched it. `--audit-already-taken` keeps
+ * the old behaviour for a caller that has just run the audit itself, and it is NOT a free pass:
+ * the file must carry a takenAt, name this database, and be newer than
+ * SUKAAN_BACKFILL_AUDIT_MAX_AGE_SECONDS (default 900).
+ */
+const AUDIT_SCRIPT = fileURLToPath(new URL("./audit-optional-scalars.mjs", import.meta.url));
+if (!flags.has("--audit-already-taken")) {
+  const ran = spawnSync(process.execPath, [AUDIT_SCRIPT, url, dbName, auditJson], { encoding: "utf8", stdio: ["ignore", "ignore", "pipe"] });
+  if (ran.error || ran.status !== 0) {
+    console.error(`BACKFILL CANNOT ANSWER: the audit it shelled exited ${ran.status}: ${String(ran.stderr || ran.error || "").split(String.fromCharCode(10))[0]}`);
+    process.exit(2);
+  }
+  console.error(`audit taken by this process into ${auditJson}: ${String(ran.stderr || "").trim()}`);
+}
+
 const audit = JSON.parse(readFileSync(auditJson, "utf8"));
 if (audit.verdict !== "AUDIT COMPLETE") {
   console.error(`BACKFILL CANNOT ANSWER: ${auditJson} is not a completed audit (verdict ${audit.verdict}).`);
@@ -73,6 +104,16 @@ if (audit.verdict !== "AUDIT COMPLETE") {
 }
 if (audit.db !== dbName) {
   console.error(`BACKFILL CANNOT ANSWER: the audit was taken on "${audit.db}" and this run names "${dbName}". Re-run the audit on this database.`);
+  process.exit(2);
+}
+if (!audit.takenAt) {
+  console.error(`BACKFILL CANNOT ANSWER: ${auditJson} carries no takenAt, so there is no telling what it is an audit OF. Re-take it (drop --audit-already-taken and this process takes it).`);
+  process.exit(2);
+}
+const ageSeconds = (Date.now() - Date.parse(audit.takenAt)) / 1000;
+const maxAge = Number(process.env.SUKAAN_BACKFILL_AUDIT_MAX_AGE_SECONDS || 900);
+if (!Number.isFinite(ageSeconds) || ageSeconds > maxAge || ageSeconds < -60) {
+  console.error(`BACKFILL CANNOT ANSWER: the audit was taken ${Math.round(ageSeconds)}s ago (limit ${maxAge}s). A stale audit cannot see a plant written after it.`);
   process.exit(2);
 }
 
