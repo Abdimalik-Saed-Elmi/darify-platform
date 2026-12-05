@@ -1,0 +1,1177 @@
+{
+  "measuredAt": "2026-12-05T12:53:40.635Z",
+  "lane": "m2-core-admin",
+  "before": "C:/Users/hp/AppData/Local/Temp/claude/9038ca9e1ad8ef66/652865d3-99e3-4e45-bb6e-12bda5ce00e1/scratchpad/expected-main.json",
+  "after": "apps/api/scripts/m2/expected-differences-core-admin.json",
+  "reports": [
+    {
+      "path": "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json",
+      "verdict": "PASS",
+      "lane": "m2-core-admin",
+      "classes": 57
+    },
+    {
+      "path": "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json",
+      "verdict": "PASS",
+      "lane": "m2-core-admin",
+      "classes": 57
+    }
+  ],
+  "classes": {
+    "before": 57,
+    "after": 57,
+    "added": 0,
+    "retired": 0,
+    "moved": 33,
+    "unchanged": 24
+  },
+  "memberCountsChanged": 0,
+  "routesOfMovedClasses": [
+    "/api/v1/admin/units"
+  ],
+  "membersOfMovedClasses": 917,
+  "verdict": "PASS",
+  "problems": [],
+  "perClass": [
+    {
+      "route": "/api/v1/admin/owners/:ownerId",
+      "pointer": "/data/ownerships/[]/createdAt",
+      "membersBefore": 5,
+      "membersAfter": 5,
+      "membersShaBefore": "e5966d5407e87e8163f9634fe017ba055c981b6cccf9061f6e160a7acb38260d",
+      "membersShaAfter": "e5966d5407e87e8163f9634fe017ba055c981b6cccf9061f6e160a7acb38260d",
+      "moved": false,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 5,
+          "membersSha": "e5966d5407e87e8163f9634fe017ba055c981b6cccf9061f6e160a7acb38260d"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 5,
+          "membersSha": "e5966d5407e87e8163f9634fe017ba055c981b6cccf9061f6e160a7acb38260d"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/owners/:ownerId",
+      "pointer": "/data/ownerships/[]/id",
+      "membersBefore": 5,
+      "membersAfter": 5,
+      "membersShaBefore": "fdf4d51890aa2eaeba0c1861048d336552748bcdc314afd93cb899775f6c1562",
+      "membersShaAfter": "fdf4d51890aa2eaeba0c1861048d336552748bcdc314afd93cb899775f6c1562",
+      "moved": false,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 5,
+          "membersSha": "fdf4d51890aa2eaeba0c1861048d336552748bcdc314afd93cb899775f6c1562"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 5,
+          "membersSha": "fdf4d51890aa2eaeba0c1861048d336552748bcdc314afd93cb899775f6c1562"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/owners/:ownerId",
+      "pointer": "/data/ownerships/[]/occupancyType",
+      "membersBefore": 4,
+      "membersAfter": 4,
+      "membersShaBefore": "ad761ef2275bdf91efe606b7d735dc8b299046f0a77e029232457c1c176f5257",
+      "membersShaAfter": "ad761ef2275bdf91efe606b7d735dc8b299046f0a77e029232457c1c176f5257",
+      "moved": false,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 4,
+          "membersSha": "ad761ef2275bdf91efe606b7d735dc8b299046f0a77e029232457c1c176f5257"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 4,
+          "membersSha": "ad761ef2275bdf91efe606b7d735dc8b299046f0a77e029232457c1c176f5257"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/owners/:ownerId",
+      "pointer": "/data/ownerships/[]/unit/id",
+      "membersBefore": 5,
+      "membersAfter": 5,
+      "membersShaBefore": "ddd47242a1b351c3c1dc937497f5321aebc00e25b702ac2fae27c2eed836d827",
+      "membersShaAfter": "ddd47242a1b351c3c1dc937497f5321aebc00e25b702ac2fae27c2eed836d827",
+      "moved": false,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 5,
+          "membersSha": "ddd47242a1b351c3c1dc937497f5321aebc00e25b702ac2fae27c2eed836d827"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 5,
+          "membersSha": "ddd47242a1b351c3c1dc937497f5321aebc00e25b702ac2fae27c2eed836d827"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/owners/:ownerId",
+      "pointer": "/data/ownerships/[]/unit/status",
+      "membersBefore": 4,
+      "membersAfter": 4,
+      "membersShaBefore": "203a85ed090ddda0a1cfd376483a8c91c7c0ee9367debfbb29f5519e9d105b01",
+      "membersShaAfter": "203a85ed090ddda0a1cfd376483a8c91c7c0ee9367debfbb29f5519e9d105b01",
+      "moved": false,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 4,
+          "membersSha": "203a85ed090ddda0a1cfd376483a8c91c7c0ee9367debfbb29f5519e9d105b01"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 4,
+          "membersSha": "203a85ed090ddda0a1cfd376483a8c91c7c0ee9367debfbb29f5519e9d105b01"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/owners/:ownerId",
+      "pointer": "/data/ownerships/[]/unit/unitNumber",
+      "membersBefore": 5,
+      "membersAfter": 5,
+      "membersShaBefore": "2a1fcdc937d3626d950246569d9f080c9cac092fe4813861558d563eae738e68",
+      "membersShaAfter": "2a1fcdc937d3626d950246569d9f080c9cac092fe4813861558d563eae738e68",
+      "moved": false,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 5,
+          "membersSha": "2a1fcdc937d3626d950246569d9f080c9cac092fe4813861558d563eae738e68"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 5,
+          "membersSha": "2a1fcdc937d3626d950246569d9f080c9cac092fe4813861558d563eae738e68"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/owners/:ownerId",
+      "pointer": "/data/ownerships/[]/unitId",
+      "membersBefore": 5,
+      "membersAfter": 5,
+      "membersShaBefore": "5f0d500a63bde25efa73039742cf9fb6d51f28c08e2993a4da46a8f3e69316db",
+      "membersShaAfter": "5f0d500a63bde25efa73039742cf9fb6d51f28c08e2993a4da46a8f3e69316db",
+      "moved": false,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 5,
+          "membersSha": "5f0d500a63bde25efa73039742cf9fb6d51f28c08e2993a4da46a8f3e69316db"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 5,
+          "membersSha": "5f0d500a63bde25efa73039742cf9fb6d51f28c08e2993a4da46a8f3e69316db"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/owners/:ownerId",
+      "pointer": "/data/ownerships/[]/updatedAt",
+      "membersBefore": 5,
+      "membersAfter": 5,
+      "membersShaBefore": "e512d5005c54fd78f0c24331e57d37435eca141fe8e85f183d77696a8f7a1b8e",
+      "membersShaAfter": "e512d5005c54fd78f0c24331e57d37435eca141fe8e85f183d77696a8f7a1b8e",
+      "moved": false,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 5,
+          "membersSha": "e512d5005c54fd78f0c24331e57d37435eca141fe8e85f183d77696a8f7a1b8e"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 5,
+          "membersSha": "e512d5005c54fd78f0c24331e57d37435eca141fe8e85f183d77696a8f7a1b8e"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/owners/:ownerId/ledger",
+      "pointer": "/data/ownerships/[]/feeSettings/id",
+      "membersBefore": 5,
+      "membersAfter": 5,
+      "membersShaBefore": "8c32e1f253b3988a85755882da5f3b4c78a2683b3659798afa03d99195982e7d",
+      "membersShaAfter": "8c32e1f253b3988a85755882da5f3b4c78a2683b3659798afa03d99195982e7d",
+      "moved": false,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 5,
+          "membersSha": "8c32e1f253b3988a85755882da5f3b4c78a2683b3659798afa03d99195982e7d"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 5,
+          "membersSha": "8c32e1f253b3988a85755882da5f3b4c78a2683b3659798afa03d99195982e7d"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/owners/:ownerId/ledger",
+      "pointer": "/data/ownerships/[]/id",
+      "membersBefore": 5,
+      "membersAfter": 5,
+      "membersShaBefore": "d5f7c2b737fc324663a81d4494eec2108120679508be98d1a65d1b1b2b4a9f23",
+      "membersShaAfter": "d5f7c2b737fc324663a81d4494eec2108120679508be98d1a65d1b1b2b4a9f23",
+      "moved": false,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 5,
+          "membersSha": "d5f7c2b737fc324663a81d4494eec2108120679508be98d1a65d1b1b2b4a9f23"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 5,
+          "membersSha": "d5f7c2b737fc324663a81d4494eec2108120679508be98d1a65d1b1b2b4a9f23"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/owners/:ownerId/ledger",
+      "pointer": "/data/ownerships/[]/occupancyType",
+      "membersBefore": 4,
+      "membersAfter": 4,
+      "membersShaBefore": "f964ef458b72035d3c69767f091e40a2a730c9a0245f3d5b1330fa50c52a8979",
+      "membersShaAfter": "f964ef458b72035d3c69767f091e40a2a730c9a0245f3d5b1330fa50c52a8979",
+      "moved": false,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 4,
+          "membersSha": "f964ef458b72035d3c69767f091e40a2a730c9a0245f3d5b1330fa50c52a8979"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 4,
+          "membersSha": "f964ef458b72035d3c69767f091e40a2a730c9a0245f3d5b1330fa50c52a8979"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/owners/:ownerId/ledger",
+      "pointer": "/data/ownerships/[]/unit/id",
+      "membersBefore": 5,
+      "membersAfter": 5,
+      "membersShaBefore": "3d7a492a164e05d4adbf1bbcf84e607e3125b34eec694484e59f10df604509c6",
+      "membersShaAfter": "3d7a492a164e05d4adbf1bbcf84e607e3125b34eec694484e59f10df604509c6",
+      "moved": false,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 5,
+          "membersSha": "3d7a492a164e05d4adbf1bbcf84e607e3125b34eec694484e59f10df604509c6"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 5,
+          "membersSha": "3d7a492a164e05d4adbf1bbcf84e607e3125b34eec694484e59f10df604509c6"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/owners/:ownerId/ledger",
+      "pointer": "/data/ownerships/[]/unit/status",
+      "membersBefore": 4,
+      "membersAfter": 4,
+      "membersShaBefore": "bbed498e80d3f67ef60bc5609f5a18d79bc075a811d5852f41168a96a854016f",
+      "membersShaAfter": "bbed498e80d3f67ef60bc5609f5a18d79bc075a811d5852f41168a96a854016f",
+      "moved": false,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 4,
+          "membersSha": "bbed498e80d3f67ef60bc5609f5a18d79bc075a811d5852f41168a96a854016f"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 4,
+          "membersSha": "bbed498e80d3f67ef60bc5609f5a18d79bc075a811d5852f41168a96a854016f"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/owners/:ownerId/ledger",
+      "pointer": "/data/ownerships/[]/unit/unitNumber",
+      "membersBefore": 5,
+      "membersAfter": 5,
+      "membersShaBefore": "fdc027806b98a4d9aef5fb5ce8115829718d2034d0d49cf80de36c8ec9074cdf",
+      "membersShaAfter": "fdc027806b98a4d9aef5fb5ce8115829718d2034d0d49cf80de36c8ec9074cdf",
+      "moved": false,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 5,
+          "membersSha": "fdc027806b98a4d9aef5fb5ce8115829718d2034d0d49cf80de36c8ec9074cdf"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 5,
+          "membersSha": "fdc027806b98a4d9aef5fb5ce8115829718d2034d0d49cf80de36c8ec9074cdf"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/annualRent",
+      "membersBefore": 44,
+      "membersAfter": 44,
+      "membersShaBefore": "ec665f7fe6b48be92af111a8321f333ce4159bac50bd980a670c3d639382a9e1",
+      "membersShaAfter": "4c55a8037366d2629b36b83e671931d2a648702b49a5a6782cc5e1a73c4ab547",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 44,
+          "membersSha": "4c55a8037366d2629b36b83e671931d2a648702b49a5a6782cc5e1a73c4ab547"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 44,
+          "membersSha": "4c55a8037366d2629b36b83e671931d2a648702b49a5a6782cc5e1a73c4ab547"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/bathrooms",
+      "membersBefore": 30,
+      "membersAfter": 30,
+      "membersShaBefore": "5e5dcd97faf3c6b65a5d6f0d439f64b56ccff6821712a8e2adf306a81e270b27",
+      "membersShaAfter": "d9990413ceca21b940ea295097a4d8be36da07cd4a0c85e31c45c979cd6301d9",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 30,
+          "membersSha": "d9990413ceca21b940ea295097a4d8be36da07cd4a0c85e31c45c979cd6301d9"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 30,
+          "membersSha": "d9990413ceca21b940ea295097a4d8be36da07cd4a0c85e31c45c979cd6301d9"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/building/id",
+      "membersBefore": 48,
+      "membersAfter": 48,
+      "membersShaBefore": "28d83cc3cd15d639d9dea25c8813f0d8b317f6a0116ef60f1f95595631a50170",
+      "membersShaAfter": "07e5319088992d22bcfda3cddac4921b22b1534e58e3ff9b424b75230515ac3a",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 48,
+          "membersSha": "07e5319088992d22bcfda3cddac4921b22b1534e58e3ff9b424b75230515ac3a"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 48,
+          "membersSha": "07e5319088992d22bcfda3cddac4921b22b1534e58e3ff9b424b75230515ac3a"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/building/name",
+      "membersBefore": 48,
+      "membersAfter": 48,
+      "membersShaBefore": "738820f5ec6db326ef4f504f92f5f123f978f5d08b7397cf88b21b08e4704068",
+      "membersShaAfter": "e03d9bd0968520c08279cfa07c6dccdafba096d240e099598823e7e555cbb47a",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 48,
+          "membersSha": "e03d9bd0968520c08279cfa07c6dccdafba096d240e099598823e7e555cbb47a"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 48,
+          "membersSha": "e03d9bd0968520c08279cfa07c6dccdafba096d240e099598823e7e555cbb47a"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/buildingId",
+      "membersBefore": 48,
+      "membersAfter": 48,
+      "membersShaBefore": "e360a6577766909a10b2e267061bc99e71af973e42c6a1a7eb2a4a93a0d69853",
+      "membersShaAfter": "fc0b813bb3eea2b2e3fd277e2fbd5f9f834f6f9b0f2d0a60b91d978582baebc5",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 48,
+          "membersSha": "fc0b813bb3eea2b2e3fd277e2fbd5f9f834f6f9b0f2d0a60b91d978582baebc5"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 48,
+          "membersSha": "fc0b813bb3eea2b2e3fd277e2fbd5f9f834f6f9b0f2d0a60b91d978582baebc5"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/createdAt",
+      "membersBefore": 48,
+      "membersAfter": 48,
+      "membersShaBefore": "21165cfb8532aeb26d9f48c5b6ad5206ffe501fa599c0ef8f4c7cdc06a428b13",
+      "membersShaAfter": "643673d68484571777c10c3b5f8a70ce83ea7b5f9a9b0cc36d81723a8824e603",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 48,
+          "membersSha": "643673d68484571777c10c3b5f8a70ce83ea7b5f9a9b0cc36d81723a8824e603"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 48,
+          "membersSha": "643673d68484571777c10c3b5f8a70ce83ea7b5f9a9b0cc36d81723a8824e603"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/electricityMeterSerial",
+      "membersBefore": 48,
+      "membersAfter": 48,
+      "membersShaBefore": "82f0b8f1ee5e917337e5ad6321a5f9d97fd0c9279669af6676654cf5243a9167",
+      "membersShaAfter": "e8f617f4597b4e8e80414b29af463db73110c91f2a2c6310550bb316db5a0864",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 48,
+          "membersSha": "e8f617f4597b4e8e80414b29af463db73110c91f2a2c6310550bb316db5a0864"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 48,
+          "membersSha": "e8f617f4597b4e8e80414b29af463db73110c91f2a2c6310550bb316db5a0864"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/floorNumber",
+      "membersBefore": 24,
+      "membersAfter": 24,
+      "membersShaBefore": "2a77b5b9c06cd9848b69fd85ec0204c86f011216f7590b9140b62659c8ebe588",
+      "membersShaAfter": "a760d7bd0d8a066a24af6e9f048c4c525942d84416a02dc1a7f0087eb3367fda",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 24,
+          "membersSha": "a760d7bd0d8a066a24af6e9f048c4c525942d84416a02dc1a7f0087eb3367fda"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 24,
+          "membersSha": "a760d7bd0d8a066a24af6e9f048c4c525942d84416a02dc1a7f0087eb3367fda"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/id",
+      "membersBefore": 48,
+      "membersAfter": 48,
+      "membersShaBefore": "14320e46a85f12c5e3f8b462454dd7e3d0f7e7aab3650c40ab9a152dc2ef1a6d",
+      "membersShaAfter": "f5e333deed78bb000bea29a5ac0542feee3e8ce32fc08bc0ee94adf08a376674",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 48,
+          "membersSha": "f5e333deed78bb000bea29a5ac0542feee3e8ce32fc08bc0ee94adf08a376674"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 48,
+          "membersSha": "f5e333deed78bb000bea29a5ac0542feee3e8ce32fc08bc0ee94adf08a376674"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/kitchens",
+      "membersBefore": 16,
+      "membersAfter": 16,
+      "membersShaBefore": "841a99e5d34840adb5d73b3fda1e93fd92dc308826945155227e7d803ff911b0",
+      "membersShaAfter": "c897201d8538c40d84a5709433c655767c6ed9439a25e2ef3d44fb4d8fd09ed2",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 16,
+          "membersSha": "c897201d8538c40d84a5709433c655767c6ed9439a25e2ef3d44fb4d8fd09ed2"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 16,
+          "membersSha": "c897201d8538c40d84a5709433c655767c6ed9439a25e2ef3d44fb4d8fd09ed2"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/leases/[]",
+      "membersBefore": 20,
+      "membersAfter": 20,
+      "membersShaBefore": "8a49ecc4dea93a11a43e2a0f2e71f7098a1ac050c51237398d7f2a2cf86eca15",
+      "membersShaAfter": "d7ce31457779fa0a7df73f7c341544040746daee9a1805495c450c1f13355c12",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 20,
+          "membersSha": "d7ce31457779fa0a7df73f7c341544040746daee9a1805495c450c1f13355c12"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 20,
+          "membersSha": "d7ce31457779fa0a7df73f7c341544040746daee9a1805495c450c1f13355c12"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/leases/[]/startDate",
+      "membersBefore": 7,
+      "membersAfter": 7,
+      "membersShaBefore": "2e6778ac274a6476ce550455459ef6059fc9e2e73bc89d9dc87f4da024b41327",
+      "membersShaAfter": "f47ace053ad1634556b79013a0e152ad1d4a2916d0f4f5e6881e5a57fa673cce",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 7,
+          "membersSha": "f47ace053ad1634556b79013a0e152ad1d4a2916d0f4f5e6881e5a57fa673cce"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 7,
+          "membersSha": "f47ace053ad1634556b79013a0e152ad1d4a2916d0f4f5e6881e5a57fa673cce"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/leases/length",
+      "membersBefore": 20,
+      "membersAfter": 20,
+      "membersShaBefore": "a35e8930a4de65546b15340faa8b846ee83be8309cfd463a64b113af4ec4f3ab",
+      "membersShaAfter": "d8a3f25b4b364515066a4df6a55f7ec66c4d0ec9b5c511c369c0a17d475e33fd",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 20,
+          "membersSha": "d8a3f25b4b364515066a4df6a55f7ec66c4d0ec9b5c511c369c0a17d475e33fd"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 20,
+          "membersSha": "d8a3f25b4b364515066a4df6a55f7ec66c4d0ec9b5c511c369c0a17d475e33fd"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/monthlyRent",
+      "membersBefore": 44,
+      "membersAfter": 44,
+      "membersShaBefore": "fc56089a471e6dfac3cd4187a231ac9697e6631fd7f0efa3a1fc73cbcae10f90",
+      "membersShaAfter": "bb258644090646b9d03f5913078cb4b0389f82812586e5e14160d546de779c4a",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 44,
+          "membersSha": "bb258644090646b9d03f5913078cb4b0389f82812586e5e14160d546de779c4a"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 44,
+          "membersSha": "bb258644090646b9d03f5913078cb4b0389f82812586e5e14160d546de779c4a"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/occupancy",
+      "membersBefore": 20,
+      "membersAfter": 20,
+      "membersShaBefore": "3597cad93563b1d81ed698c48e37df4cf0767366fc87ad2ea7687f41881cd2b1",
+      "membersShaAfter": "d91d3669d89bb9557b7da035bb04fd931651c014e2b1c70071974054cbb9b74f",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 20,
+          "membersSha": "d91d3669d89bb9557b7da035bb04fd931651c014e2b1c70071974054cbb9b74f"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 20,
+          "membersSha": "d91d3669d89bb9557b7da035bb04fd931651c014e2b1c70071974054cbb9b74f"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/rooms",
+      "membersBefore": 31,
+      "membersAfter": 31,
+      "membersShaBefore": "53e4aade3805d88ecd09c4f09aa1ee072cfd2eeb3f494d23598e3e9c515c8ae7",
+      "membersShaAfter": "5e61f88d9135ca96c079b6b22ac8ee8e582e2ac4c45d2f6ba0ce3df5b82f4440",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 31,
+          "membersSha": "5e61f88d9135ca96c079b6b22ac8ee8e582e2ac4c45d2f6ba0ce3df5b82f4440"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 31,
+          "membersSha": "5e61f88d9135ca96c079b6b22ac8ee8e582e2ac4c45d2f6ba0ce3df5b82f4440"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/serviceChargeOverride",
+      "membersBefore": 4,
+      "membersAfter": 4,
+      "membersShaBefore": "d0092b4863075e11799fa1acd08117b3373e72d9bad6e93c64969c1647276871",
+      "membersShaAfter": "4d8b4fee87c62c83c9f60b7fa5f9d802c01c5c51630dfcc34bd40b3a85006c94",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 4,
+          "membersSha": "4d8b4fee87c62c83c9f60b7fa5f9d802c01c5c51630dfcc34bd40b3a85006c94"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 4,
+          "membersSha": "4d8b4fee87c62c83c9f60b7fa5f9d802c01c5c51630dfcc34bd40b3a85006c94"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/sizeSqm",
+      "membersBefore": 31,
+      "membersAfter": 31,
+      "membersShaBefore": "bfbd631b6a03fefc0a4369471e332ed229ebdf3c4f3637f4e7f8a7eaa0c1a206",
+      "membersShaAfter": "b8074394bd1e14e7002dd2971d08ed2e2c1e6f0e64f890904baaee2aefcd393c",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 31,
+          "membersSha": "b8074394bd1e14e7002dd2971d08ed2e2c1e6f0e64f890904baaee2aefcd393c"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 31,
+          "membersSha": "b8074394bd1e14e7002dd2971d08ed2e2c1e6f0e64f890904baaee2aefcd393c"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/status",
+      "membersBefore": 20,
+      "membersAfter": 20,
+      "membersShaBefore": "ba1285aad88f7e2073c0fc81fe8f06fe237c0652259cfb03c5a0f770082658ea",
+      "membersShaAfter": "b4d8a24b06cd0504464d13992b426ce504f1d2047fbea64b6bc93da8ef0c2997",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 20,
+          "membersSha": "b4d8a24b06cd0504464d13992b426ce504f1d2047fbea64b6bc93da8ef0c2997"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 20,
+          "membersSha": "b4d8a24b06cd0504464d13992b426ce504f1d2047fbea64b6bc93da8ef0c2997"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/unitNumber",
+      "membersBefore": 28,
+      "membersAfter": 28,
+      "membersShaBefore": "f90949085e3641a2fd68c55efb042bfd6204d58a940440dda8a4bc0df257f10a",
+      "membersShaAfter": "c1ea14ad884026a8f6a05a3c6b4cca4c043ba1c0da9403e9c537067e2863c70f",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 28,
+          "membersSha": "c1ea14ad884026a8f6a05a3c6b4cca4c043ba1c0da9403e9c537067e2863c70f"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 28,
+          "membersSha": "c1ea14ad884026a8f6a05a3c6b4cca4c043ba1c0da9403e9c537067e2863c70f"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/unitType",
+      "membersBefore": 31,
+      "membersAfter": 31,
+      "membersShaBefore": "19dffa81c741f2736476f54565490f7c8fd62f090360beee7f0a5d83b49086b0",
+      "membersShaAfter": "697474f699cd0cd19c995df91d6b77447f6cf6d1c7b1d605ff39c01916ee0319",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 31,
+          "membersSha": "697474f699cd0cd19c995df91d6b77447f6cf6d1c7b1d605ff39c01916ee0319"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 31,
+          "membersSha": "697474f699cd0cd19c995df91d6b77447f6cf6d1c7b1d605ff39c01916ee0319"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/unitTypeCatalog",
+      "membersBefore": 14,
+      "membersAfter": 14,
+      "membersShaBefore": "d1c07ef944d7ed3209f43d8966f134d0b73308251df9646f70d45c1845f9286c",
+      "membersShaAfter": "38eaa9b3d7b58573ac21aeae4c9850660604a332eb0b131317c491081d5d328a",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 14,
+          "membersSha": "38eaa9b3d7b58573ac21aeae4c9850660604a332eb0b131317c491081d5d328a"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 14,
+          "membersSha": "38eaa9b3d7b58573ac21aeae4c9850660604a332eb0b131317c491081d5d328a"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/unitTypeCatalog/bathrooms",
+      "membersBefore": 17,
+      "membersAfter": 17,
+      "membersShaBefore": "96ba53ced5e8fa0d448a7cde3a7514952601a81bff0b9f6ab79106bfc3c28559",
+      "membersShaAfter": "071a66d77640f7712f407fb96678bba49b00fbe0ab76c9041c23dcced6ed32a5",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 17,
+          "membersSha": "071a66d77640f7712f407fb96678bba49b00fbe0ab76c9041c23dcced6ed32a5"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 17,
+          "membersSha": "071a66d77640f7712f407fb96678bba49b00fbe0ab76c9041c23dcced6ed32a5"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/unitTypeCatalog/id",
+      "membersBefore": 17,
+      "membersAfter": 17,
+      "membersShaBefore": "60cea2540113e46b79fccc457f53a5899992c49b3715fa035ac63a3fd72fd22b",
+      "membersShaAfter": "315b8c42761cc405ba56e93fc73ee815882c3af2ada931670fecc8549e446648",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 17,
+          "membersSha": "315b8c42761cc405ba56e93fc73ee815882c3af2ada931670fecc8549e446648"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 17,
+          "membersSha": "315b8c42761cc405ba56e93fc73ee815882c3af2ada931670fecc8549e446648"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/unitTypeCatalog/kitchens",
+      "membersBefore": 4,
+      "membersAfter": 4,
+      "membersShaBefore": "89189ac81fce38d3e5c147a849fe43460e0ed47c445a70adab57073b6558a5ef",
+      "membersShaAfter": "01317106d5236b4b4b259cab9859c809d9e7e77e72bbafe88fb24b3eb32dfb1b",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 4,
+          "membersSha": "01317106d5236b4b4b259cab9859c809d9e7e77e72bbafe88fb24b3eb32dfb1b"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 4,
+          "membersSha": "01317106d5236b4b4b259cab9859c809d9e7e77e72bbafe88fb24b3eb32dfb1b"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/unitTypeCatalog/name",
+      "membersBefore": 17,
+      "membersAfter": 17,
+      "membersShaBefore": "5202fcda95aa2293e0538d56da29488e4488001735aac649f58ab0d7d5537fe4",
+      "membersShaAfter": "69328873ea352d4956f2f462f73e3380e1699dc0ad37513527098b9c35c3dd75",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 17,
+          "membersSha": "69328873ea352d4956f2f462f73e3380e1699dc0ad37513527098b9c35c3dd75"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 17,
+          "membersSha": "69328873ea352d4956f2f462f73e3380e1699dc0ad37513527098b9c35c3dd75"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/unitTypeCatalog/rooms",
+      "membersBefore": 17,
+      "membersAfter": 17,
+      "membersShaBefore": "d36e71c5486c13a8545a457a3f765c5c3552c068d144e016216a2aafcd262287",
+      "membersShaAfter": "7ff8a16b6607db4875e04821fb968c49555d6d93cd27777679f811afabd9c2c9",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 17,
+          "membersSha": "7ff8a16b6607db4875e04821fb968c49555d6d93cd27777679f811afabd9c2c9"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 17,
+          "membersSha": "7ff8a16b6607db4875e04821fb968c49555d6d93cd27777679f811afabd9c2c9"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/unitTypeCatalog/serviceChargeRate",
+      "membersBefore": 17,
+      "membersAfter": 17,
+      "membersShaBefore": "5bc1a3ef9bd025cc7dc45ea4007dc92ea880c07d98391a85f5c9c16504316945",
+      "membersShaAfter": "9a67a1947c9d81e2ce6c844715974372664d7a5c82796968851a3499578d9253",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 17,
+          "membersSha": "9a67a1947c9d81e2ce6c844715974372664d7a5c82796968851a3499578d9253"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 17,
+          "membersSha": "9a67a1947c9d81e2ce6c844715974372664d7a5c82796968851a3499578d9253"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/unitTypeCatalog/unitSizeSm",
+      "membersBefore": 17,
+      "membersAfter": 17,
+      "membersShaBefore": "a47b8d7905fe657c6e0bc0913e05ccdc2c97bc62f3fa89062b7e90ea6261d568",
+      "membersShaAfter": "4b1b8087d37bba206afeba22efed10420fb3538dabc95d1b0d34ea67465edd57",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 17,
+          "membersSha": "4b1b8087d37bba206afeba22efed10420fb3538dabc95d1b0d34ea67465edd57"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 17,
+          "membersSha": "4b1b8087d37bba206afeba22efed10420fb3538dabc95d1b0d34ea67465edd57"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/unitTypeId",
+      "membersBefore": 31,
+      "membersAfter": 31,
+      "membersShaBefore": "8b58f72225a839e2b5ebea607db25e7f2fcd2e668e2f5a2bf396b64267681088",
+      "membersShaAfter": "db6b8b2048399899eb7460b7eca971e0a84f3f4619095b280ee8f78f4d7d1b01",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 31,
+          "membersSha": "db6b8b2048399899eb7460b7eca971e0a84f3f4619095b280ee8f78f4d7d1b01"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 31,
+          "membersSha": "db6b8b2048399899eb7460b7eca971e0a84f3f4619095b280ee8f78f4d7d1b01"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/updatedAt",
+      "membersBefore": 48,
+      "membersAfter": 48,
+      "membersShaBefore": "60042cb64ecb54efdc5096c90ed5d8420a2b56d788f3509fd598b50110765145",
+      "membersShaAfter": "20b481cd0b6068b771384f0e5fbb4e0145f285a0c1e9ef6bfcae5e8be8d72651",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 48,
+          "membersSha": "20b481cd0b6068b771384f0e5fbb4e0145f285a0c1e9ef6bfcae5e8be8d72651"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 48,
+          "membersSha": "20b481cd0b6068b771384f0e5fbb4e0145f285a0c1e9ef6bfcae5e8be8d72651"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/usagePurpose",
+      "membersBefore": 16,
+      "membersAfter": 16,
+      "membersShaBefore": "d218274c0e64f8ffd20148d09a43e1c6a93529e81c65e597ccc1b72014700ec7",
+      "membersShaAfter": "05615143c61d7f86db4b66a9142aaa66e27c97bf29bd993c86f0f3ba54065c4a",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 16,
+          "membersSha": "05615143c61d7f86db4b66a9142aaa66e27c97bf29bd993c86f0f3ba54065c4a"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 16,
+          "membersSha": "05615143c61d7f86db4b66a9142aaa66e27c97bf29bd993c86f0f3ba54065c4a"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units",
+      "pointer": "/data/[]/waterMeterSerial",
+      "membersBefore": 44,
+      "membersAfter": 44,
+      "membersShaBefore": "ccbf94f2f75eb5d51f75df5995eef7b4384c3a1a71ea89f7b8de9122669c7b96",
+      "membersShaAfter": "de5355f3e0c4ee4585645e63f1c1f335c73f3c97bc6b8a47fccf2f6035faee1c",
+      "moved": true,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 44,
+          "membersSha": "de5355f3e0c4ee4585645e63f1c1f335c73f3c97bc6b8a47fccf2f6035faee1c"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 44,
+          "membersSha": "de5355f3e0c4ee4585645e63f1c1f335c73f3c97bc6b8a47fccf2f6035faee1c"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units/:unitId/history",
+      "pointer": "/data/leases/[]/leaseId",
+      "membersBefore": 33,
+      "membersAfter": 33,
+      "membersShaBefore": "4989764e6953293854fb59bae3f2f3bbdc7ec134195384c04eb0228c819edf3e",
+      "membersShaAfter": "4989764e6953293854fb59bae3f2f3bbdc7ec134195384c04eb0228c819edf3e",
+      "moved": false,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 33,
+          "membersSha": "4989764e6953293854fb59bae3f2f3bbdc7ec134195384c04eb0228c819edf3e"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 33,
+          "membersSha": "4989764e6953293854fb59bae3f2f3bbdc7ec134195384c04eb0228c819edf3e"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units/:unitId/history",
+      "pointer": "/data/leases/[]/tenantIds/[]",
+      "membersBefore": 33,
+      "membersAfter": 33,
+      "membersShaBefore": "1783a4c9c3d5b3d75f9b10ef742967e2e0ec3ece237d4e66835209e1cc059061",
+      "membersShaAfter": "1783a4c9c3d5b3d75f9b10ef742967e2e0ec3ece237d4e66835209e1cc059061",
+      "moved": false,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 33,
+          "membersSha": "1783a4c9c3d5b3d75f9b10ef742967e2e0ec3ece237d4e66835209e1cc059061"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 33,
+          "membersSha": "1783a4c9c3d5b3d75f9b10ef742967e2e0ec3ece237d4e66835209e1cc059061"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units/:unitId/history",
+      "pointer": "/data/ownerships/[]/endDate",
+      "membersBefore": 2,
+      "membersAfter": 2,
+      "membersShaBefore": "617d981bac12df9c55cf6777beb265447f9f1ca0ce4b6a37e229c01815efa1ec",
+      "membersShaAfter": "617d981bac12df9c55cf6777beb265447f9f1ca0ce4b6a37e229c01815efa1ec",
+      "moved": false,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 2,
+          "membersSha": "617d981bac12df9c55cf6777beb265447f9f1ca0ce4b6a37e229c01815efa1ec"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 2,
+          "membersSha": "617d981bac12df9c55cf6777beb265447f9f1ca0ce4b6a37e229c01815efa1ec"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units/:unitId/history",
+      "pointer": "/data/ownerships/[]/isActive",
+      "membersBefore": 2,
+      "membersAfter": 2,
+      "membersShaBefore": "10f0efbea99862ae5799a6997cc73e21bee1c517b49af910e5e0ab032364693c",
+      "membersShaAfter": "10f0efbea99862ae5799a6997cc73e21bee1c517b49af910e5e0ab032364693c",
+      "moved": false,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 2,
+          "membersSha": "10f0efbea99862ae5799a6997cc73e21bee1c517b49af910e5e0ab032364693c"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 2,
+          "membersSha": "10f0efbea99862ae5799a6997cc73e21bee1c517b49af910e5e0ab032364693c"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/admin/units/:unitId/history",
+      "pointer": "/data/ownerships/[]/ownershipId",
+      "membersBefore": 2,
+      "membersAfter": 2,
+      "membersShaBefore": "74b212b0fb4242b2b1ca2565cd340d8b908bc255b4c6fe7bec109c77434a0a37",
+      "membersShaAfter": "74b212b0fb4242b2b1ca2565cd340d8b908bc255b4c6fe7bec109c77434a0a37",
+      "moved": false,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 2,
+          "membersSha": "74b212b0fb4242b2b1ca2565cd340d8b908bc255b4c6fe7bec109c77434a0a37"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 2,
+          "membersSha": "74b212b0fb4242b2b1ca2565cd340d8b908bc255b4c6fe7bec109c77434a0a37"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/global/companies/billing",
+      "pointer": "/data/[]/currentMembership",
+      "membersBefore": 1,
+      "membersAfter": 1,
+      "membersShaBefore": "b72f400797a992e6b50184473e70a934471b48177719769d64afc798fc731553",
+      "membersShaAfter": "b72f400797a992e6b50184473e70a934471b48177719769d64afc798fc731553",
+      "moved": false,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 1,
+          "membersSha": "b72f400797a992e6b50184473e70a934471b48177719769d64afc798fc731553"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 1,
+          "membersSha": "b72f400797a992e6b50184473e70a934471b48177719769d64afc798fc731553"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/global/companies/billing",
+      "pointer": "/data/[]/currentMembershipId",
+      "membersBefore": 1,
+      "membersAfter": 1,
+      "membersShaBefore": "a7178724b4256053eefbd72700ea4b335646e1d4b494d9d9e8cd6af8e890a8a1",
+      "membersShaAfter": "a7178724b4256053eefbd72700ea4b335646e1d4b494d9d9e8cd6af8e890a8a1",
+      "moved": false,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 1,
+          "membersSha": "a7178724b4256053eefbd72700ea4b335646e1d4b494d9d9e8cd6af8e890a8a1"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 1,
+          "membersSha": "a7178724b4256053eefbd72700ea4b335646e1d4b494d9d9e8cd6af8e890a8a1"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/global/companies/billing",
+      "pointer": "/data/[]/membershipStatus",
+      "membersBefore": 1,
+      "membersAfter": 1,
+      "membersShaBefore": "1027e21c185aa3f466ac7b9d9fc9a3bf9c8cc2ea3f75bb39ef120ef8129b9596",
+      "membersShaAfter": "1027e21c185aa3f466ac7b9d9fc9a3bf9c8cc2ea3f75bb39ef120ef8129b9596",
+      "moved": false,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 1,
+          "membersSha": "1027e21c185aa3f466ac7b9d9fc9a3bf9c8cc2ea3f75bb39ef120ef8129b9596"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 1,
+          "membersSha": "1027e21c185aa3f466ac7b9d9fc9a3bf9c8cc2ea3f75bb39ef120ef8129b9596"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/global/company/get",
+      "pointer": "/data/[]/currentMembershipId",
+      "membersBefore": 1,
+      "membersAfter": 1,
+      "membersShaBefore": "a85ddd44144a49fa2b74e08cb25f564c5759fd9ee6a717191ded3424a0d7429d",
+      "membersShaAfter": "a85ddd44144a49fa2b74e08cb25f564c5759fd9ee6a717191ded3424a0d7429d",
+      "moved": false,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 1,
+          "membersSha": "a85ddd44144a49fa2b74e08cb25f564c5759fd9ee6a717191ded3424a0d7429d"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 1,
+          "membersSha": "a85ddd44144a49fa2b74e08cb25f564c5759fd9ee6a717191ded3424a0d7429d"
+        }
+      }
+    },
+    {
+      "route": "/api/v1/global/company/get-by-id/:id",
+      "pointer": "/data/currentMembershipId",
+      "membersBefore": 1,
+      "membersAfter": 1,
+      "membersShaBefore": "a7fd436bbf314c3f5a4aeaef11100c49a80b75d051fbc32a10a574438f137467",
+      "membersShaAfter": "a7fd436bbf314c3f5a4aeaef11100c49a80b75d051fbc32a10a574438f137467",
+      "moved": false,
+      "memberCountChanged": false,
+      "derived": {
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json": {
+          "members": 1,
+          "membersSha": "a7fd436bbf314c3f5a4aeaef11100c49a80b75d051fbc32a10a574438f137467"
+        },
+        "docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json": {
+          "members": 1,
+          "membersSha": "a7fd436bbf314c3f5a4aeaef11100c49a80b75d051fbc32a10a574438f137467"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+ "route": "/api/v1/property-owner/units/:unitId",
+ "name": "owner abdirahman.owner@hamarhomes.test: his unit 6b1167f8ac01325eac09245b",
+ "left": {
+  "url": "/api/v1/property-owner/units/6b1167f8ac01325eac09245b",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "ownership": {
+     "id": "6b1167f8ac01325eac09245d",
+     "startDate": "2025-08-01T09:00:00.000Z",
+     "endDate": null,
+     "isActive": true
+    },
+    "unit": {
+     "id": "6b1167f8ac01325eac09245b",
+     "unitNumber": "T68-NO-BUILDING",
+     "floorNumber": 3,
+     "unitType": "3+1",
+     "sizeSqm": 120,
+     "sizeSqft": null,
+     "rooms": 3,
+     "bathrooms": 2,
+     "laundryRooms": null,
+     "kitchens": 1,
+     "imageUrl": null,
+     "monthlyRent": 480,
+     "dailyRent": null,
+     "weeklyRent": null,
+     "biAnnualRent": null,
+     "annualRent": 5760,
+     "status": "AVAILABLE",
+     "usagePurpose": "Residential",
+     "electricityMeterSerial": "EM-HT-304",
+     "waterMeterSerial": "WM-HT-304",
+     "serviceChargeOverride": null,
+     "isDeleted": false,
+     "createdAt": "2026-11-18T07:52:23.672Z",
+     "updatedAt": "2026-11-18T07:52:23.672Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "buildingId": null,
+     "facilityId": null,
+     "unitTypeId": "6afd5936cb73743928a01e2b",
+     "building": null
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/property-owner/units/cai7nrq6i4u3vh6zl9ht6uzp8",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "ownership": {
+     "id": "cqpjbg29zbm1nr3r1qzaj69az",
+     "startDate": "2025-08-01T09:00:00.000Z",
+     "endDate": null,
+     "isActive": true
+    },
+    "unit": {
+     "id": "cai7nrq6i4u3vh6zl9ht6uzp8",
+     "unitNumber": "T68-NO-BUILDING",
+     "floorNumber": 3,
+     "unitType": "3+1",
+     "sizeSqm": 120,
+     "sizeSqft": null,
+     "rooms": 3,
+     "bathrooms": 2,
+     "laundryRooms": null,
+     "kitchens": 1,
+     "imageUrl": null,
+     "monthlyRent": 480,
+     "dailyRent": null,
+     "weeklyRent": null,
+     "biAnnualRent": null,
+     "annualRent": 5760,
+     "status": "AVAILABLE",
+     "usagePurpose": "Residential",
+     "electricityMeterSerial": "EM-HT-304",
+     "waterMeterSerial": "WM-HT-304",
+     "serviceChargeOverride": null,
+     "isDeleted": false,
+     "createdAt": "2026-11-18T07:52:23.672Z",
+     "updatedAt": "2026-11-18T07:52:23.672Z",
+     "companyId": "c36u4fw80sa5bfyd6h2a5r54q",
+     "buildingId": null,
+     "facilityId": null,
+     "unitTypeId": "cl8tzppbzcf6b9ej4igk9iv54",
+     "building": null
+    }
+   }
+  }
+ }
+}

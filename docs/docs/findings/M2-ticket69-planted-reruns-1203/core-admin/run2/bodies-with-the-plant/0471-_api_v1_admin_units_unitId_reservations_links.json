@@ -1,0 +1,20 @@
+{
+ "route": "/api/v1/admin/units/:unitId/reservations/links",
+ "name": "reservation links of unit T68-NO-BUILDING",
+ "left": {
+  "url": "/api/v1/admin/units/6b11690000000000000069a1/reservations/links",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": []
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/units/cofapdus7d08lahxn1lgr1q64/reservations/links",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": []
+  }
+ }
+}

@@ -1,0 +1,14 @@
+TICKET 69 - THE t69_* POSTGRESQL DATABASES, DROPPED (3 December 2026)
+
+before:
+  t69_admin_reports_pg
+  t69_core_admin_pg
+  t69_core_manager_pg
+  t69_reports_manager_pg
+  dropped t69_admin_reports_pg (exit 0)
+  dropped t69_core_manager_pg (exit 0)
+  dropped t69_reports_manager_pg (exit 0)
+  dropped t69_core_admin_pg (exit 0)
+
+after:
+  t69_* databases remaining: (none)

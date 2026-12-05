@@ -1,0 +1,40 @@
+TICKET 69 - THE LANE DBPATHS, DELETED ONCE THEIR EVIDENCE WAS COMMITTED (3 December 2026)
+
+before:
+  admin-reports-run1
+  core-admin-fixed1
+  core-admin-fixed2
+  core-admin-pass1
+  core-admin-pass2
+  core-admin-record
+  core-admin-record2
+  core-admin-run1
+  core-manager-run1
+  core-manager-run2
+  reports-manager-run1
+  reports-manager-run2
+  deleted core-admin-run1
+  deleted core-admin-record
+  deleted core-admin-record2
+  deleted core-admin-pass1
+  deleted core-admin-pass2
+  deleted admin-reports-run1
+  deleted reports-manager-run1
+  deleted reports-manager-run2
+  deleted core-manager-run1
+  deleted core-manager-run2
+  deleted core-admin-fixed1
+
+after (only the build still running keeps its dbpath):
+  core-admin-fixed2
+
+FINAL: the last dbpath, deleted after its evidence was committed:
+  deleted core-admin-fixed2
+  C:/dev/t69-dbs now holds: (nothing)
+
+The shared fixture sukaan_b23_test on 127.0.0.1:27017 was READ ONLY throughout: the plant writes
+only M2_LANE_MONGO_SRC_DB on M2_LANE_MONGO_URI and reads no M2_SOURCE_* variable at all.
+
+5 December 2026, after the PR #59 review round: C:/dev/t69-dbs is still empty (the review needed no
+lane re-run), and the throwaway gate clone C:/dev/t69-gate-clone was deleted once its three runs'
+outputs were committed under gate/.

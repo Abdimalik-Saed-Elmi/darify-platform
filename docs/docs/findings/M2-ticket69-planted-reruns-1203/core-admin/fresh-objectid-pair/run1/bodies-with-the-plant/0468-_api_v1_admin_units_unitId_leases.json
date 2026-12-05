@@ -1,0 +1,20 @@
+{
+ "route": "/api/v1/admin/units/:unitId/leases",
+ "name": "leases of unit T68-NO-BUILDING",
+ "left": {
+  "url": "/api/v1/admin/units/6b1163ad22a0bd281d850fdf/leases",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": []
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/units/cu9ns7wehlp0xxyge87xo07b3/leases",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": []
+  }
+ }
+}

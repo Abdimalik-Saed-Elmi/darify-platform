@@ -1,0 +1,184 @@
+{
+ "route": "/api/v1/admin/reports/occupancy",
+ "name": "occupancy, whole fixture, quarterly",
+ "left": {
+  "url": "/api/v1/admin/reports/occupancy?from=2026-07-01&to=2026-11-30&granularity=quarterly",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "snapshot": {
+     "buildings": [
+      {
+       "buildingId": "6afd5936cb73743928a01e2e",
+       "buildingName": "Hodan Towers",
+       "total": 16,
+       "occupied": 14,
+       "vacant": 2,
+       "occupancyRate": 0.875
+      },
+      {
+       "buildingId": "6afd5936cb73743928a01e30",
+       "buildingName": "Waberi Heights",
+       "total": 14,
+       "occupied": 8,
+       "vacant": 6,
+       "occupancyRate": 0.5714
+      },
+      {
+       "buildingId": "6afd5936cb73743928a01e2f",
+       "buildingName": "Bakara Plaza",
+       "total": 12,
+       "occupied": 10,
+       "vacant": 2,
+       "occupancyRate": 0.8333
+      },
+      {
+       "buildingId": "6b0323b5616ad62493fb7857",
+       "buildingName": "Afgooye Homes",
+       "total": 6,
+       "occupied": 1,
+       "vacant": 5,
+       "occupancyRate": 0.1667
+      }
+     ],
+     "totals": {
+      "total": 48,
+      "occupied": 33,
+      "vacant": 15,
+      "occupancyRate": 0.6875
+     }
+    },
+    "trend": {
+     "series": [
+      {
+       "month": "2026-07",
+       "occupiedUnits": 33,
+       "totalUnits": 49
+      },
+      {
+       "month": "2026-08",
+       "occupiedUnits": 33,
+       "totalUnits": 49
+      },
+      {
+       "month": "2026-09",
+       "occupiedUnits": 33,
+       "totalUnits": 49
+      },
+      {
+       "month": "2026-10",
+       "occupiedUnits": 33,
+       "totalUnits": 49
+      },
+      {
+       "month": "2026-11",
+       "occupiedUnits": 33,
+       "totalUnits": 49
+      }
+     ]
+    }
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/occupancy?from=2026-07-01&to=2026-11-30&granularity=quarterly",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "snapshot": {
+     "buildings": [
+      {
+       "buildingId": "ccsdk4irfywguvtb4sv7rt9ro",
+       "buildingName": "Hodan Towers",
+       "total": 16,
+       "occupied": 14,
+       "vacant": 2,
+       "occupancyRate": 0.875
+      },
+      {
+       "buildingId": "c0sr0zdwihfk8kfe9u4a5f9al",
+       "buildingName": "Waberi Heights",
+       "total": 14,
+       "occupied": 8,
+       "vacant": 6,
+       "occupancyRate": 0.5714
+      },
+      {
+       "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+       "buildingName": "Bakara Plaza",
+       "total": 12,
+       "occupied": 10,
+       "vacant": 2,
+       "occupancyRate": 0.8333
+      },
+      {
+       "buildingId": "cetgmdvv6s2hi923ngz6oefky",
+       "buildingName": "Afgooye Homes",
+       "total": 6,
+       "occupied": 1,
+       "vacant": 5,
+       "occupancyRate": 0.1667
+      },
+      {
+       "buildingId": null,
+       "buildingName": "—",
+       "total": 1,
+       "occupied": 0,
+       "vacant": 1,
+       "occupancyRate": 0
+      }
+     ],
+     "totals": {
+      "total": 49,
+      "occupied": 33,
+      "vacant": 16,
+      "occupancyRate": 0.6735
+     }
+    },
+    "trend": {
+     "series": [
+      {
+       "month": "2026-07",
+       "occupiedUnits": 33,
+       "totalUnits": 49
+      },
+      {
+       "month": "2026-08",
+       "occupiedUnits": 33,
+       "totalUnits": 49
+      },
+      {
+       "month": "2026-09",
+       "occupiedUnits": 33,
+       "totalUnits": 49
+      },
+      {
+       "month": "2026-10",
+       "occupiedUnits": 33,
+       "totalUnits": 49
+      },
+      {
+       "month": "2026-11",
+       "occupiedUnits": 33,
+       "totalUnits": 49
+      }
+     ]
+    }
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

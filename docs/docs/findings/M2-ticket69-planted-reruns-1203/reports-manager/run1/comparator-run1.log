@@ -1,0 +1,78 @@
+left  (MongoDB side):    http://127.0.0.1:4875  provider=mongodb database=m2_p66_reports_manager_mongo server="MongoDB 8.2.5"
+right (PostgreSQL side): http://127.0.0.1:4876  provider=postgresql database=t69_reports_manager_pg server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+both identities were read back out of each side's own live connection, not from its configuration.
+
+route table: 25 registrations on each side, 23 of them read routes of this aggregate.
+starting point, read back from both databases: Company=1 CompanySettings=1 Address=1 Property=1 Supplier=5 UtilityCompany=3 User=14 Person=8 UnitType=4 Building=4 Facility=0 Unit=49 StaffAssignment=3 Ownership=49 Tenant=32 Lease=33 LeaseTenant=33 RentSchedule=397 MaintenanceRequest=4 Document=3 Account=4 LedgerAccount=36 PaymentMethod=3 BankDeposit=3 Invoice=93 InvoiceReminder=0 FinancialPayment=90 AccountTransaction=173 OwnerInvoice=19 OwnerInvoiceLine=118 OwnerLedgerTransaction=178 OwnerInvoicePayment=8 UtilityCharge=175 UnitFeeSettings=41 UnitOfMeasure=10 UtilityCustomer=0 UtilityBill=0 PmBuildingAttachment=2 RentalUnit=22 RentalProfile=49 JournalEntry=311 JournalLine=1399 WaafiPayTransaction=0 DocumentNumberCounter=2 BooksSettings=1 ExpenseCategory=6 Expense=20 BulkUtilityBill=18 BulkUtilityBillPayment=12 InventoryCategory=3 InventoryItem=3 SaleProductCategory=2 SaleProduct=4 StockBatch=12 StockAdjustment=2 StockBatchDraw=25 SmsBatch=0 SmsMessage=1 OutboundMessage=1 (equal on both sides)
+
+lane: m2-reports-manager, 162 request plan(s) built from the MongoDB side's own rows
+
+  read routes enumerated from the running harness: 23
+  read routes a request plan reached:              23
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/account-statement (10 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/building-performance (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/communication/rent-reminder-effectiveness (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/communication/sms-by-building (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/communication/sms-delivery (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/communication/sms-export (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/communication/sms-failed (4 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/dashboard-financials (10 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/expense-analysis (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/expenses (10 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/lease-analytics (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/maintenance-costs (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/maintenance-summary (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/monthly-income (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/occupancy (8 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/occupancy-vacancy (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/outstanding (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/overdue (6 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/rent-collection (10 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/stock-valuation (8 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/tenant-history (14 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/tenant-statement (10 plans)
+  (reached by more than one plan, reported not hidden) /api/v1/manager/reports/utility-profit (8 plans)
+
+162 comparisons, 10 difference(s), reported by name and content:
+
+  GET /api/v1/manager/reports/communication/sms-by-building | manager hassan.manager@hamarhomes.test: communication/sms-by-building | /(http status)
+      left  (MongoDB):    500
+      right (PostgreSQL): 200
+  GET /api/v1/manager/reports/communication/sms-by-building | manager hassan.manager@hamarhomes.test: communication/sms-by-building | /data
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): {"rows":[{"buildingId":null,"label":"Unassigned / company-wide","total":1,"delivered":0,"failed":0,"pendingOrSent":1}]}
+  GET /api/v1/manager/reports/communication/sms-by-building | manager hassan.manager@hamarhomes.test: communication/sms-by-building | /message
+      left  (MongoDB):    "Internal server error"
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/communication/sms-by-building | manager hassan.manager@hamarhomes.test: communication/sms-by-building | /meta
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+  GET /api/v1/manager/reports/communication/sms-by-building | manager hassan.manager@hamarhomes.test: communication/sms-by-building | /success
+      left  (MongoDB):    false
+      right (PostgreSQL): true
+  GET /api/v1/manager/reports/communication/sms-by-building | manager sahra.manager@hamarhomes.test: communication/sms-by-building | /(http status)
+      left  (MongoDB):    500
+      right (PostgreSQL): 200
+  GET /api/v1/manager/reports/communication/sms-by-building | manager sahra.manager@hamarhomes.test: communication/sms-by-building | /data
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): {"rows":[{"buildingId":null,"label":"Unassigned / company-wide","total":1,"delivered":0,"failed":0,"pendingOrSent":1}]}
+  GET /api/v1/manager/reports/communication/sms-by-building | manager sahra.manager@hamarhomes.test: communication/sms-by-building | /message
+      left  (MongoDB):    "Internal server error"
+      right (PostgreSQL): "(absent)"
+  GET /api/v1/manager/reports/communication/sms-by-building | manager sahra.manager@hamarhomes.test: communication/sms-by-building | /meta
+      left  (MongoDB):    "(absent)"
+      right (PostgreSQL): {"range":{"from":"2026-07-01T00:00:00.000Z","to":"2026-11-25T23:59:59.999Z"}}
+  GET /api/v1/manager/reports/communication/sms-by-building | manager sahra.manager@hamarhomes.test: communication/sms-by-building | /success
+      left  (MongoDB):    false
+      right (PostgreSQL): true
+
+expected to differ: 0, from C:\dev\t69-wt\apps\api\scripts\m2\expected-differences-reports-manager.json
+  class as declared     GET /api/v1/manager/reports/communication/sms-by-building /(http status): 2 member(s) - OWNER-RULED: issue #32 ruling (a), 2 Dec 2026, registered in scripts/owner-ruled-differences.json - PostgreSQL keeps working where live MongoDB panics; this 500-vs-200 is the ruled difference. THE REVERSE OF EVERY OTHER DIFFERENCE HERE: THE MONGODB SIDE ANSWERS 500 AND THE POSTGRESQL SIDE ANSWERS 200. `prisma.smsMessage.groupBy({ by: ["buildingId", "status"] })` (services/communication/communication-report.service.ts:175) makes the MongoDB query engine PANIC - `PrismaClientRustPanicError: called Option::unwrap() on a None value` - because the live source's one SmsMessage has NO `buildingId` field at all (it was never written, which on MongoDB is not the same as null). PostgreSQL has a NULL there and answers `{"rows":[{"buildingId":null,"label":"Unassigned / company-wide","total":1,...}]}`. This is not a harness artifact: the document is the live source's own, copied byte for byte, and the same request narrowed to a building answers 200 on both sides because the filter excludes the document before the group runs. THE QUESTION FOR THE REVIEWER: the port FIXES a crash the old system has today for any company holding an SMS with no building - is the PostgreSQL answer the intended one, and should the old system be patched before cutover or left to be replaced?
+  class as declared     GET /api/v1/manager/reports/communication/sms-by-building /data: 2 member(s) - OWNER-RULED: issue #32 ruling (a), 2 Dec 2026, registered in scripts/owner-ruled-differences.json - PostgreSQL keeps working where live MongoDB panics; this 500-vs-200 is the ruled difference. THE REVERSE OF EVERY OTHER DIFFERENCE HERE: THE MONGODB SIDE ANSWERS 500 AND THE POSTGRESQL SIDE ANSWERS 200. `prisma.smsMessage.groupBy({ by: ["buildingId", "status"] })` (services/communication/communication-report.service.ts:175) makes the MongoDB query engine PANIC - `PrismaClientRustPanicError: called Option::unwrap() on a None value` - because the live source's one SmsMessage has NO `buildingId` field at all (it was never written, which on MongoDB is not the same as null). PostgreSQL has a NULL there and answers `{"rows":[{"buildingId":null,"label":"Unassigned / company-wide","total":1,...}]}`. This is not a harness artifact: the document is the live source's own, copied byte for byte, and the same request narrowed to a building answers 200 on both sides because the filter excludes the document before the group runs. THE QUESTION FOR THE REVIEWER: the port FIXES a crash the old system has today for any company holding an SMS with no building - is the PostgreSQL answer the intended one, and should the old system be patched before cutover or left to be replaced?
+  class as declared     GET /api/v1/manager/reports/communication/sms-by-building /message: 2 member(s) - OWNER-RULED: issue #32 ruling (a), 2 Dec 2026, registered in scripts/owner-ruled-differences.json - PostgreSQL keeps working where live MongoDB panics; this 500-vs-200 is the ruled difference. THE REVERSE OF EVERY OTHER DIFFERENCE HERE: THE MONGODB SIDE ANSWERS 500 AND THE POSTGRESQL SIDE ANSWERS 200. `prisma.smsMessage.groupBy({ by: ["buildingId", "status"] })` (services/communication/communication-report.service.ts:175) makes the MongoDB query engine PANIC - `PrismaClientRustPanicError: called Option::unwrap() on a None value` - because the live source's one SmsMessage has NO `buildingId` field at all (it was never written, which on MongoDB is not the same as null). PostgreSQL has a NULL there and answers `{"rows":[{"buildingId":null,"label":"Unassigned / company-wide","total":1,...}]}`. This is not a harness artifact: the document is the live source's own, copied byte for byte, and the same request narrowed to a building answers 200 on both sides because the filter excludes the document before the group runs. THE QUESTION FOR THE REVIEWER: the port FIXES a crash the old system has today for any company holding an SMS with no building - is the PostgreSQL answer the intended one, and should the old system be patched before cutover or left to be replaced?
+  class as declared     GET /api/v1/manager/reports/communication/sms-by-building /meta: 2 member(s) - OWNER-RULED: issue #32 ruling (a), 2 Dec 2026, registered in scripts/owner-ruled-differences.json - PostgreSQL keeps working where live MongoDB panics; this 500-vs-200 is the ruled difference. THE REVERSE OF EVERY OTHER DIFFERENCE HERE: THE MONGODB SIDE ANSWERS 500 AND THE POSTGRESQL SIDE ANSWERS 200. `prisma.smsMessage.groupBy({ by: ["buildingId", "status"] })` (services/communication/communication-report.service.ts:175) makes the MongoDB query engine PANIC - `PrismaClientRustPanicError: called Option::unwrap() on a None value` - because the live source's one SmsMessage has NO `buildingId` field at all (it was never written, which on MongoDB is not the same as null). PostgreSQL has a NULL there and answers `{"rows":[{"buildingId":null,"label":"Unassigned / company-wide","total":1,...}]}`. This is not a harness artifact: the document is the live source's own, copied byte for byte, and the same request narrowed to a building answers 200 on both sides because the filter excludes the document before the group runs. THE QUESTION FOR THE REVIEWER: the port FIXES a crash the old system has today for any company holding an SMS with no building - is the PostgreSQL answer the intended one, and should the old system be patched before cutover or left to be replaced?
+  class as declared     GET /api/v1/manager/reports/communication/sms-by-building /success: 2 member(s) - OWNER-RULED: issue #32 ruling (a), 2 Dec 2026, registered in scripts/owner-ruled-differences.json - PostgreSQL keeps working where live MongoDB panics; this 500-vs-200 is the ruled difference. THE REVERSE OF EVERY OTHER DIFFERENCE HERE: THE MONGODB SIDE ANSWERS 500 AND THE POSTGRESQL SIDE ANSWERS 200. `prisma.smsMessage.groupBy({ by: ["buildingId", "status"] })` (services/communication/communication-report.service.ts:175) makes the MongoDB query engine PANIC - `PrismaClientRustPanicError: called Option::unwrap() on a None value` - because the live source's one SmsMessage has NO `buildingId` field at all (it was never written, which on MongoDB is not the same as null). PostgreSQL has a NULL there and answers `{"rows":[{"buildingId":null,"label":"Unassigned / company-wide","total":1,...}]}`. This is not a harness artifact: the document is the live source's own, copied byte for byte, and the same request narrowed to a building answers 200 on both sides because the filter excludes the document before the group runs. THE QUESTION FOR THE REVIEWER: the port FIXES a crash the old system has today for any company holding an SMS with no building - is the PostgreSQL answer the intended one, and should the old system be patched before cutover or left to be replaced?
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: PASS (10 difference(s), every one declared by name AND content)
+exit code: 0  (the report's verdict field says PASS; the two channels agree by construction and the gate asserts it)

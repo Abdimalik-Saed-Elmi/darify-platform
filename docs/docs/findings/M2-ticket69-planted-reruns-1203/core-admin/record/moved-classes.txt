@@ -1,0 +1,40 @@
+classes: 57 (before 57), added 0, retired 0, MOVED 33, unchanged 24
+member counts changed: 0
+routes carrying a moved class: /api/v1/admin/units
+members inside the moved classes: 917
+  MOVED  44 -> 44 members  ec665f7fe6b4 -> 4c55a8037366  /api/v1/admin/units /data/[]/annualRent
+  MOVED  30 -> 30 members  5e5dcd97faf3 -> d9990413ceca  /api/v1/admin/units /data/[]/bathrooms
+  MOVED  48 -> 48 members  28d83cc3cd15 -> 07e531908899  /api/v1/admin/units /data/[]/building/id
+  MOVED  48 -> 48 members  738820f5ec6d -> e03d9bd09685  /api/v1/admin/units /data/[]/building/name
+  MOVED  48 -> 48 members  e360a6577766 -> fc0b813bb3ee  /api/v1/admin/units /data/[]/buildingId
+  MOVED  48 -> 48 members  21165cfb8532 -> 643673d68484  /api/v1/admin/units /data/[]/createdAt
+  MOVED  48 -> 48 members  82f0b8f1ee5e -> e8f617f4597b  /api/v1/admin/units /data/[]/electricityMeterSerial
+  MOVED  24 -> 24 members  2a77b5b9c06c -> a760d7bd0d8a  /api/v1/admin/units /data/[]/floorNumber
+  MOVED  48 -> 48 members  14320e46a85f -> f5e333deed78  /api/v1/admin/units /data/[]/id
+  MOVED  16 -> 16 members  841a99e5d348 -> c897201d8538  /api/v1/admin/units /data/[]/kitchens
+  MOVED  20 -> 20 members  8a49ecc4dea9 -> d7ce31457779  /api/v1/admin/units /data/[]/leases/[]
+  MOVED  7 -> 7 members  2e6778ac274a -> f47ace053ad1  /api/v1/admin/units /data/[]/leases/[]/startDate
+  MOVED  20 -> 20 members  a35e8930a4de -> d8a3f25b4b36  /api/v1/admin/units /data/[]/leases/length
+  MOVED  44 -> 44 members  fc56089a471e -> bb2586440906  /api/v1/admin/units /data/[]/monthlyRent
+  MOVED  20 -> 20 members  3597cad93563 -> d91d3669d89b  /api/v1/admin/units /data/[]/occupancy
+  MOVED  31 -> 31 members  53e4aade3805 -> 5e61f88d9135  /api/v1/admin/units /data/[]/rooms
+  MOVED  4 -> 4 members  d0092b486307 -> 4d8b4fee87c6  /api/v1/admin/units /data/[]/serviceChargeOverride
+  MOVED  31 -> 31 members  bfbd631b6a03 -> b8074394bd1e  /api/v1/admin/units /data/[]/sizeSqm
+  MOVED  20 -> 20 members  ba1285aad88f -> b4d8a24b06cd  /api/v1/admin/units /data/[]/status
+  MOVED  28 -> 28 members  f90949085e36 -> c1ea14ad8840  /api/v1/admin/units /data/[]/unitNumber
+  MOVED  31 -> 31 members  19dffa81c741 -> 697474f699cd  /api/v1/admin/units /data/[]/unitType
+  MOVED  14 -> 14 members  d1c07ef944d7 -> 38eaa9b3d7b5  /api/v1/admin/units /data/[]/unitTypeCatalog
+  MOVED  17 -> 17 members  96ba53ced5e8 -> 071a66d77640  /api/v1/admin/units /data/[]/unitTypeCatalog/bathrooms
+  MOVED  17 -> 17 members  60cea2540113 -> 315b8c42761c  /api/v1/admin/units /data/[]/unitTypeCatalog/id
+  MOVED  4 -> 4 members  89189ac81fce -> 01317106d523  /api/v1/admin/units /data/[]/unitTypeCatalog/kitchens
+  MOVED  17 -> 17 members  5202fcda95aa -> 69328873ea35  /api/v1/admin/units /data/[]/unitTypeCatalog/name
+  MOVED  17 -> 17 members  d36e71c5486c -> 7ff8a16b6607  /api/v1/admin/units /data/[]/unitTypeCatalog/rooms
+  MOVED  17 -> 17 members  5bc1a3ef9bd0 -> 9a67a1947c9d  /api/v1/admin/units /data/[]/unitTypeCatalog/serviceChargeRate
+  MOVED  17 -> 17 members  a47b8d7905fe -> 4b1b8087d37b  /api/v1/admin/units /data/[]/unitTypeCatalog/unitSizeSm
+  MOVED  31 -> 31 members  8b58f72225a8 -> db6b8b204839  /api/v1/admin/units /data/[]/unitTypeId
+  MOVED  48 -> 48 members  60042cb64ecb -> 20b481cd0b60  /api/v1/admin/units /data/[]/updatedAt
+  MOVED  16 -> 16 members  d218274c0e64 -> 05615143c61d  /api/v1/admin/units /data/[]/usagePurpose
+  MOVED  44 -> 44 members  ccbf94f2f75e -> de5355f3e0c4  /api/v1/admin/units /data/[]/waterMeterSerial
+derived from docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run1/comparator-report-run1.json (verdict PASS): 57 class(es)
+derived from docs/docs/findings/M2-ticket69-planted-reruns-1203/core-admin/run2/comparator-report-run1.json (verdict PASS): 57 class(es)
+every declared pin is re-derivable from both committed PASS reports; no class added, none retired, no member count changed, and no member names the planted Unit

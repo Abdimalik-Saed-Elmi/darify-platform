@@ -1,0 +1,96 @@
+{
+ "route": "/api/v1/admin/units/:unitId/assignment",
+ "name": "assignment of unit T68-NO-BUILDING",
+ "left": {
+  "url": "/api/v1/admin/units/6b115d2dd93480fa2a90d11c/assignment",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "unit": {
+     "id": "6b115d2dd93480fa2a90d11c",
+     "unitNumber": "T68-NO-BUILDING",
+     "floorNumber": 1,
+     "status": "AVAILABLE",
+     "monthlyRent": 350,
+     "rooms": 2,
+     "bathrooms": 1,
+     "sizeSqm": 85,
+     "unitType": "2+1",
+     "building": null
+    },
+    "assignment": {
+     "id": "6b115d2dd93480fa2a90d11e",
+     "occupancyType": "VACANT",
+     "startDate": "2025-08-01T09:00:00.000Z",
+     "endDate": null,
+     "isActive": true,
+     "ownerId": "6afd5935cb73743928a01de6",
+     "createdAt": "2026-11-18T07:52:22.773Z",
+     "updatedAt": "2026-12-03T12:19:26.923Z",
+     "owner": {
+      "id": "6afd5935cb73743928a01de6",
+      "name": "Abdirahman Warsame Ali",
+      "email": "abdirahman.owner@hamarhomes.test",
+      "phone": "+252616666886",
+      "isActive": true,
+      "createdAt": "2026-11-18T07:52:21.808Z"
+     }
+    },
+    "ownerBalance": 0,
+    "feeSettings": null,
+    "activeLease": null,
+    "leases": [],
+    "ledgerTransactions": [],
+    "invoices": [],
+    "locked": true
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/units/c1yqoww6v2pwjcbfolah014yx/assignment",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "unit": {
+     "id": "c1yqoww6v2pwjcbfolah014yx",
+     "unitNumber": "T68-NO-BUILDING",
+     "floorNumber": 1,
+     "status": "AVAILABLE",
+     "monthlyRent": 350,
+     "rooms": 2,
+     "bathrooms": 1,
+     "sizeSqm": 85,
+     "unitType": "2+1",
+     "building": null
+    },
+    "assignment": {
+     "id": "ct2sfflkg3wgb7pm9wctj35vz",
+     "occupancyType": "VACANT",
+     "startDate": "2025-08-01T09:00:00.000Z",
+     "endDate": null,
+     "isActive": true,
+     "ownerId": "cf6ogjxu5fulbt1t4u0zce1j9",
+     "createdAt": "2026-11-18T07:52:22.773Z",
+     "updatedAt": "2026-12-03T12:19:26.806Z",
+     "owner": {
+      "id": "cf6ogjxu5fulbt1t4u0zce1j9",
+      "name": "Abdirahman Warsame Ali",
+      "email": "abdirahman.owner@hamarhomes.test",
+      "phone": "+252616666886",
+      "isActive": true,
+      "createdAt": "2026-11-18T07:52:21.808Z"
+     }
+    },
+    "ownerBalance": 0,
+    "feeSettings": null,
+    "activeLease": null,
+    "leases": [],
+    "ledgerTransactions": [],
+    "invoices": [],
+    "locked": true
+   }
+  }
+ }
+}

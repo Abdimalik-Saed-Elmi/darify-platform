@@ -1,0 +1,25 @@
+   0 class(es)  the translated schema's own legacy_id column reaches the response body
+   0 class(es)  application code validates an id against the shape of an ObjectId, so a cuid is refused
+   2 class(es)  an opaque cross-table reference (`source_ref`) is not translated, so it reaches the body AND a read route rewrites history
+   5 class(es)  a foreign key this lane nulls by declaration, because its target loads after it
+   0 class(es)  a MongoDB-only scalar list field that the relational schema does not have
+   0 class(es)  the denormalised company scope the translated schema adds reaches the response body
+   0 class(es)  application code validates an id against the shape of an ObjectId, so a cuid is refused
+   0 class(es)  application code validates an id against the shape of an ObjectId, so a cuid is refused
+   0 class(es)  a MongoDB-only Prisma filter (`isSet`) in application query code
+   0 class(es)  a MongoDB-only Prisma filter (`isSet`) in application query code
+  33 class(es)  the route's own orderBy sorts on a column the migration replaces
+   8 class(es)  an orderBy whose ties the two engines break differently
+   6 class(es)  an orderBy whose ties the two engines break differently
+   3 class(es)  an orderBy whose ties the two engines break differently
+
+# THESE REASONS MATCHED NOTHING, so they are stale declarations:
+#   the translated schema's own legacy_id column reaches the response body
+#   application code validates an id against the shape of an ObjectId, so a cuid is refused
+#   application code validates an id against the shape of an ObjectId, so a cuid is refused
+#   application code validates an id against the shape of an ObjectId, so a cuid is refused
+#   a MongoDB-only Prisma filter (`isSet`) in application query code
+#   a MongoDB-only Prisma filter (`isSet`) in application query code
+#   a MongoDB-only scalar list field that the relational schema does not have
+#   the denormalised company scope the translated schema adds reaches the response body
+DECLARE-DIFFERENCES: 0 class(es) with no reason, 8 stale reason(s)

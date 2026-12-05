@@ -1,0 +1,27 @@
+comparator run 1 exit code: 1
+      left 15 | right 16
+  GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, quarterly | /data/snapshot/buildings/4
+      left undefined | right {"buildingId":null,"buildingName":"—","total":1,"occupied":0,"vacant":1,"occupancyRate":0}
+  GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, quarterly | /data/snapshot/buildings/length
+      left 4 | right 5
+  GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, quarterly | /data/snapshot/totals/occupancyRate
+      left 0.6875 | right 0.6735
+  GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, quarterly | /data/snapshot/totals/total
+      left 48 | right 49
+  GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, quarterly | /data/snapshot/totals/vacant
+      left 15 | right 16
+  GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, yearly | /data/snapshot/buildings/4
+      left undefined | right {"buildingId":null,"buildingName":"—","total":1,"occupied":0,"vacant":1,"occupancyRate":0}
+  GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, yearly | /data/snapshot/buildings/length
+      left 4 | right 5
+  GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, yearly | /data/snapshot/totals/occupancyRate
+      left 0.6875 | right 0.6735
+  GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, yearly | /data/snapshot/totals/total
+      left 48 | right 49
+  GET /api/v1/admin/reports/occupancy | occupancy, whole fixture, yearly | /data/snapshot/totals/vacant
+      left 15 | right 16
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (20 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved, 0 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)
+comparator run 1: FAIL and exit 1 - the channels agree

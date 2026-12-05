@@ -1,0 +1,62 @@
+{
+ "route": "/api/v1/admin/units/:unitId/ownerships",
+ "name": "ownerships of unit T68-NO-BUILDING",
+ "left": {
+  "url": "/api/v1/admin/units/6b11690000000000000069a1/ownerships",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [
+    {
+     "id": "6b11690000000000000069a3",
+     "startDate": "2025-08-01T09:00:00.000Z",
+     "endDate": null,
+     "occupancyType": "VACANT",
+     "isActive": true,
+     "isDeleted": false,
+     "createdAt": "2026-11-18T07:52:23.693Z",
+     "updatedAt": "2026-11-18T07:52:23.693Z",
+     "companyId": "6afd5935cb73743928a01de2",
+     "unitId": "6b11690000000000000069a1",
+     "ownerId": "6afd5935cb73743928a01de6",
+     "owner": {
+      "id": "6afd5935cb73743928a01de6",
+      "name": "Abdirahman Warsame Ali",
+      "email": "abdirahman.owner@hamarhomes.test",
+      "role": "PROPERTY_OWNER",
+      "phone": "+252616666886"
+     }
+    }
+   ]
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/units/cofapdus7d08lahxn1lgr1q64/ownerships",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": [
+    {
+     "id": "cn6pzrjmrxij3o2hhefiboqv9",
+     "startDate": "2025-08-01T09:00:00.000Z",
+     "endDate": null,
+     "occupancyType": "VACANT",
+     "isActive": true,
+     "isDeleted": false,
+     "createdAt": "2026-11-18T07:52:23.693Z",
+     "updatedAt": "2026-11-18T07:52:23.693Z",
+     "companyId": "ccahlpnpxrisdr59plrc3z68r",
+     "unitId": "cofapdus7d08lahxn1lgr1q64",
+     "ownerId": "cf6ogjxu5fulbt1t4u0zce1j9",
+     "owner": {
+      "id": "cf6ogjxu5fulbt1t4u0zce1j9",
+      "name": "Abdirahman Warsame Ali",
+      "email": "abdirahman.owner@hamarhomes.test",
+      "role": "PROPERTY_OWNER",
+      "phone": "+252616666886"
+     }
+    }
+   ]
+  }
+ }
+}

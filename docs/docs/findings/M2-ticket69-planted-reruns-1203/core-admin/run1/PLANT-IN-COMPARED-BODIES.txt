@@ -1,0 +1,18 @@
+THE PLANT IN THE COMPARED PAYLOADS - m2-core-admin run1 (--dump-bodies over all 511 compared requests)
+
+THE HELD ROUTE, GET /api/v1/admin/owners/:ownerId/units: 7 compared requests, of which 1 carries the planted Unit
+  -> 0491-_api_v1_admin_owners_ownerId_units.json: 10 rows on each side, the planted Unit at INDEX 0 on BOTH, 200/200.
+
+Every payload that carries the planted Unit (kept in bodies-with-the-plant/):
+  0079-_api_v1_admin_units.json
+  0128-_api_v1_admin_units_unitId.json
+  0465-_api_v1_admin_units_unitId_history.json
+  0466-_api_v1_admin_units_unitId_assignment.json
+  0467-_api_v1_admin_units_unitId_fee_settings.json
+  0468-_api_v1_admin_units_unitId_leases.json
+  0469-_api_v1_admin_units_unitId_ownerships.json
+  0470-_api_v1_admin_units_unitId_reservations.json
+  0471-_api_v1_admin_units_unitId_reservations_links.json
+  0488-_api_v1_admin_owners_ownerId.json
+  0489-_api_v1_admin_owners_ownerId_ledger.json
+  0491-_api_v1_admin_owners_ownerId_units.json

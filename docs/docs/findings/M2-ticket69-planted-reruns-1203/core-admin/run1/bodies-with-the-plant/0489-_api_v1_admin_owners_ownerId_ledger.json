@@ -1,0 +1,788 @@
+{
+ "route": "/api/v1/admin/owners/:ownerId/ledger",
+ "name": "ledger of owner Abdirahman Warsame Ali",
+ "left": {
+  "url": "/api/v1/admin/owners/6afd5935cb73743928a01de6/ledger",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "owner": {
+     "id": "6afd5935cb73743928a01de6",
+     "name": "Abdirahman Warsame Ali",
+     "email": "abdirahman.owner@hamarhomes.test",
+     "phone": "+252616666886",
+     "isActive": true
+    },
+    "balance": 0,
+    "ownerships": [
+     {
+      "id": "6afd5936cb73743928a01e34",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5936cb73743928a01e31",
+       "unitNumber": "101",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5936cb73743928a01e37",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5936cb73743928a01e3a",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5936cb73743928a01e38",
+       "unitNumber": "102",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5936cb73743928a01e3d",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5936cb73743928a01e40",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5936cb73743928a01e3e",
+       "unitNumber": "103",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5937cb73743928a01e43",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e46",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5937cb73743928a01e44",
+       "unitNumber": "104",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5937cb73743928a01e49",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e4c",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5937cb73743928a01e4a",
+       "unitNumber": "201",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5937cb73743928a01e4f",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e52",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5937cb73743928a01e50",
+       "unitNumber": "202",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5937cb73743928a01e55",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e58",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5937cb73743928a01e56",
+       "unitNumber": "203",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5937cb73743928a01e5b",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e5e",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5937cb73743928a01e5c",
+       "unitNumber": "204",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5937cb73743928a01e61",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e64",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5937cb73743928a01e62",
+       "unitNumber": "301",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5937cb73743928a01e67",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e6a",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5937cb73743928a01e68",
+       "unitNumber": "302",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5937cb73743928a01e6d",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e70",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5937cb73743928a01e6e",
+       "unitNumber": "303",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5937cb73743928a01e73",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5937cb73743928a01e76",
+      "occupancyType": "VACANT",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5937cb73743928a01e74",
+       "unitNumber": "304",
+       "status": "AVAILABLE",
+       "building": {
+        "id": "6afd5936cb73743928a01e2e",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5937cb73743928a01e79",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5938cb73743928a01ed8",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5938cb73743928a01ed6",
+       "unitNumber": "101",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5938cb73743928a01edb",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5938cb73743928a01ede",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5938cb73743928a01edc",
+       "unitNumber": "102",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5939cb73743928a01ee1",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5939cb73743928a01ee4",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5939cb73743928a01ee2",
+       "unitNumber": "103",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5939cb73743928a01ee7",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6afd5939cb73743928a01eea",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6afd5939cb73743928a01ee8",
+       "unitNumber": "104",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "6afd5936cb73743928a01e30",
+        "name": "Waberi Heights"
+       }
+      },
+      "feeSettings": {
+       "id": "6afd5939cb73743928a01eed",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "6b11690000000000000069a3",
+      "occupancyType": "VACANT",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "6b11690000000000000069a1",
+       "unitNumber": "T68-NO-BUILDING",
+       "status": "AVAILABLE",
+       "building": null
+      },
+      "feeSettings": null
+     }
+    ],
+    "transactions": []
+   },
+   "pagination": {
+    "page": 1,
+    "limit": 50,
+    "totalItems": 0,
+    "totalPages": 1
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/owners/cf6ogjxu5fulbt1t4u0zce1j9/ledger",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "owner": {
+     "id": "cf6ogjxu5fulbt1t4u0zce1j9",
+     "name": "Abdirahman Warsame Ali",
+     "email": "abdirahman.owner@hamarhomes.test",
+     "phone": "+252616666886",
+     "isActive": true
+    },
+    "balance": 0,
+    "ownerships": [
+     {
+      "id": "ctwd4ow60shvx2mcmhocjzvam",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "csufeiihx3t74r88mfkntqx6s",
+       "unitNumber": "101",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "cly3qbwqh7s4uxqlvis1gg9ah",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "ci6e67jtvbsb5riq2j4t8jept",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "c5utjfh9em95ekyrcebtmspww",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "cu6islcam22mpo9u11iquv4gv",
+       "unitNumber": "102",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "cly3qbwqh7s4uxqlvis1gg9ah",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "cdcjzbdfzwe97c7e52gxeeznz",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "cnjnklttdeygwyf4zbrr2cc6k",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "cy6gwziqd4evhbo1qht0wzin6",
+       "unitNumber": "103",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "cly3qbwqh7s4uxqlvis1gg9ah",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "cynron3jhqadwm1ix4hwjwsip",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "cf5x6ec3zff7txwpc4spw45fp",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "cmbvrx78lu93zdm7gpwa7fmzs",
+       "unitNumber": "104",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "cly3qbwqh7s4uxqlvis1gg9ah",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "ctzr5xpqjaciqgvyek1bh2b5n",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "co0ske6tpbkai804gibwgvjl2",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "cmg49oj79k0wa15zu1x7ngkgu",
+       "unitNumber": "201",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "cly3qbwqh7s4uxqlvis1gg9ah",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "ck3t844pilfgpw4klcb4h5trz",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "cwk2amwei4bmuyd7k743cjxzr",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "c1ufni64hi92p50ekse26vgx4",
+       "unitNumber": "202",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "cly3qbwqh7s4uxqlvis1gg9ah",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "ceiuud1zpm1xp2ckmyxo0a40m",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "cgwc5sqal3mkq1mmnnbi38l13",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "ce4pvd6xesuzwbpsyx3usitw3",
+       "unitNumber": "203",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "cly3qbwqh7s4uxqlvis1gg9ah",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "cm0lqxpngcmu9ksz70d8vyl71",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "cwa153ogvp85d7ogpd64ax816",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "cgqi8ev43cw4qhcvd7bowoqns",
+       "unitNumber": "204",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "cly3qbwqh7s4uxqlvis1gg9ah",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "cu3ezenmno2v42q33z09spgpr",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "clui4br6umx1kkbh9gahgakej",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "c6e93nxn36ojx1pf5590lw36k",
+       "unitNumber": "301",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "cly3qbwqh7s4uxqlvis1gg9ah",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "c8pt44c4zsdzjo9vh58ppzpgd",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "czz4dxnako1glmby5jev35gzh",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "c99wmr6vklyg30evjvul30sk1",
+       "unitNumber": "302",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "cly3qbwqh7s4uxqlvis1gg9ah",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "ccdy1eremfl14d0byyuoeos7q",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "c4ndsw1n9jfvvoxjhggivygm4",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "cczuaqg8f92ude68c93j8seru",
+       "unitNumber": "303",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "cly3qbwqh7s4uxqlvis1gg9ah",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "cjv0mhzdcionmuqf0p8fgstxo",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "c25po1wnofd9788f1krz1cq09",
+      "occupancyType": "VACANT",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "ctx0bdrsk5s9b0myh10ecr3c6",
+       "unitNumber": "304",
+       "status": "AVAILABLE",
+       "building": {
+        "id": "cly3qbwqh7s4uxqlvis1gg9ah",
+        "name": "Hodan Towers"
+       }
+      },
+      "feeSettings": {
+       "id": "cwakdlepv3k5wdgu5mnisjw5b",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "c4cs7fub9mrzjippaab7ygxvd",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "c8ks9z3ar1g1wmixxwt595zwu",
+       "unitNumber": "101",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "ccwwmoe4l09mbf6a3kjqwx3tt",
+        "name": "Waberi Heights"
+       }
+      },
+      "feeSettings": {
+       "id": "ccphwnbz8beuktver1ymk0evb",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "c5ryx4fab5he6yx9yona5ydby",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "ccaojez574xus2a24qztmilsi",
+       "unitNumber": "102",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "ccwwmoe4l09mbf6a3kjqwx3tt",
+        "name": "Waberi Heights"
+       }
+      },
+      "feeSettings": {
+       "id": "cjjbdnyv8ayxqt8v0s42n8oli",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "c8nn4ifg9xvaihcc2k4hnpkjs",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "ct1yihjmeu8gso1um2ip2ovf2",
+       "unitNumber": "103",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "ccwwmoe4l09mbf6a3kjqwx3tt",
+        "name": "Waberi Heights"
+       }
+      },
+      "feeSettings": {
+       "id": "cqzcehhn98z1d2mwv53cn5fv4",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "cxb1uawvepse2c95zbdja6hv1",
+      "occupancyType": "RENTAL",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "c2k1n7zqwyis5mqnp0ghs7ge9",
+       "unitNumber": "104",
+       "status": "OCCUPIED",
+       "building": {
+        "id": "ccwwmoe4l09mbf6a3kjqwx3tt",
+        "name": "Waberi Heights"
+       }
+      },
+      "feeSettings": {
+       "id": "c0k0d9l70lbfyul5pzkp0dtrv",
+       "serviceFeeType": "PERCENTAGE",
+       "serviceFeeValue": 10,
+       "additionalFees": []
+      }
+     },
+     {
+      "id": "cn6pzrjmrxij3o2hhefiboqv9",
+      "occupancyType": "VACANT",
+      "isActive": true,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "unit": {
+       "id": "cofapdus7d08lahxn1lgr1q64",
+       "unitNumber": "T68-NO-BUILDING",
+       "status": "AVAILABLE",
+       "building": null
+      },
+      "feeSettings": null
+     }
+    ],
+    "transactions": []
+   },
+   "pagination": {
+    "page": 1,
+    "limit": 50,
+    "totalItems": 0,
+    "totalPages": 1
+   }
+  }
+ }
+}

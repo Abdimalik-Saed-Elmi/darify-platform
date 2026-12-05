@@ -1,0 +1,128 @@
+{
+ "route": "/api/v1/admin/reports/occupancy",
+ "name": "occupancy, whole fixture, building Bakara Plaza",
+ "left": {
+  "url": "/api/v1/admin/reports/occupancy?from=2026-07-01&to=2026-11-30&buildingId=6afd5936cb73743928a01e2f",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "snapshot": {
+     "buildings": [
+      {
+       "buildingId": "6afd5936cb73743928a01e2f",
+       "buildingName": "Bakara Plaza",
+       "total": 12,
+       "occupied": 10,
+       "vacant": 2,
+       "occupancyRate": 0.8333
+      }
+     ],
+     "totals": {
+      "total": 12,
+      "occupied": 10,
+      "vacant": 2,
+      "occupancyRate": 0.8333
+     }
+    },
+    "trend": {
+     "series": [
+      {
+       "month": "2026-07",
+       "occupiedUnits": 10,
+       "totalUnits": 12
+      },
+      {
+       "month": "2026-08",
+       "occupiedUnits": 10,
+       "totalUnits": 12
+      },
+      {
+       "month": "2026-09",
+       "occupiedUnits": 10,
+       "totalUnits": 12
+      },
+      {
+       "month": "2026-10",
+       "occupiedUnits": 10,
+       "totalUnits": 12
+      },
+      {
+       "month": "2026-11",
+       "occupiedUnits": 10,
+       "totalUnits": 12
+      }
+     ]
+    }
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/reports/occupancy?from=2026-07-01&to=2026-11-30&buildingId=cjbg3ueo1apou4hhq0fx7y4ip",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "snapshot": {
+     "buildings": [
+      {
+       "buildingId": "cjbg3ueo1apou4hhq0fx7y4ip",
+       "buildingName": "Bakara Plaza",
+       "total": 12,
+       "occupied": 10,
+       "vacant": 2,
+       "occupancyRate": 0.8333
+      }
+     ],
+     "totals": {
+      "total": 12,
+      "occupied": 10,
+      "vacant": 2,
+      "occupancyRate": 0.8333
+     }
+    },
+    "trend": {
+     "series": [
+      {
+       "month": "2026-07",
+       "occupiedUnits": 10,
+       "totalUnits": 12
+      },
+      {
+       "month": "2026-08",
+       "occupiedUnits": 10,
+       "totalUnits": 12
+      },
+      {
+       "month": "2026-09",
+       "occupiedUnits": 10,
+       "totalUnits": 12
+      },
+      {
+       "month": "2026-10",
+       "occupiedUnits": 10,
+       "totalUnits": 12
+      },
+      {
+       "month": "2026-11",
+       "occupiedUnits": 10,
+       "totalUnits": 12
+      }
+     ]
+    }
+   },
+   "meta": {
+    "range": {
+     "from": "2026-07-01T00:00:00.000Z",
+     "to": "2026-11-30T23:59:59.999Z"
+    }
+   }
+  }
+ }
+}

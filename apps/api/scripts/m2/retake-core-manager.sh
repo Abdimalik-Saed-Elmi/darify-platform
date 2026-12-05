@@ -45,7 +45,9 @@ MONGOD="/c/Program Files/MongoDB/Server/8.2/bin/mongod.exe"
 
 export M2_LANE_MONGO_HOST="127.0.0.1:$MONGO_PORT" M2_LANE_REPLSET="$REPLSET"
 # run-core-manager.sh / migrate-core-manager.mjs: the shared fixture is READ, this lane's mongod written.
-export M2_SOURCE_MONGO_URL="mongodb://127.0.0.1:27017" M2_SOURCE_MONGO_DB="sukaan_b23_test"
+# Ticket 69: both overridable, so a PLANTED re-run can read a LANE-LOCAL copy of the fixture (the
+# plant writes the copy, never the shared fixture). Unset, the driver reads the shared fixture as always.
+export M2_SOURCE_MONGO_URL="${M2_CM_SOURCE_MONGO_URL:-mongodb://127.0.0.1:27017}" M2_SOURCE_MONGO_DB="${M2_CM_SOURCE_MONGO_DB:-sukaan_b23_test}"
 export M2_MONGO_URL="mongodb://127.0.0.1:$MONGO_PORT/?replicaSet=$REPLSET" M2_MONGO_DB="$MDB"
 export M2_PG_DB="$PG_DB"
 export DATABASE_URL_POSTGRES="postgresql://sukaan:sukaan@localhost:5432/$PG_DB"

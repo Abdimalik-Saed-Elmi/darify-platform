@@ -1,0 +1,7 @@
+STEP a (mongod replset) exit 0
+STEP b0 (collections out of the DMMF) exit 0
+STEP b1 (lane copy of the fixture into t69_core_manager_mongo_src) exit 0
+STEP b2 (plant, T69_PLANT_OWNERSHIP=1, db t69_core_manager_mongo_src) exit 0
+STEP c (pgdb ddl migrate serve) exit 0
+STEP d (compare compare2, args: --dump-bodies=C:\dev\t69-wt\docs\docs\findings\M2-ticket69-planted-reruns-1203\core-manager\run2\bodies) exit 0
+STEP e (stop) exit 0

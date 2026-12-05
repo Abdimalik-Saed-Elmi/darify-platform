@@ -1,0 +1,54 @@
+{
+ "route": "/api/v1/admin/units/:unitId/history",
+ "name": "history of unit T68-NO-BUILDING",
+ "left": {
+  "url": "/api/v1/admin/units/6b1163ad22a0bd281d850fdf/history",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "unitId": "6b1163ad22a0bd281d850fdf",
+    "roles": [],
+    "ownerships": [
+     {
+      "ownershipId": "6b1163ad22a0bd281d850fe1",
+      "personId": "6afd5936cb73743928a01e33",
+      "ownerId": "6afd5935cb73743928a01de6",
+      "name": "Abdirahman Warsame Ali",
+      "ownerShare": 10000,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "isActive": true
+     }
+    ],
+    "leases": [],
+    "events": []
+   }
+  }
+ },
+ "right": {
+  "url": "/api/v1/admin/units/cu9ns7wehlp0xxyge87xo07b3/history",
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "unitId": "cu9ns7wehlp0xxyge87xo07b3",
+    "roles": [],
+    "ownerships": [
+     {
+      "ownershipId": "ccaechjhcn434s3lycx1buhv9",
+      "personId": "cno1jd6yd3r5hcq99ol813t9g",
+      "ownerId": "cf6ogjxu5fulbt1t4u0zce1j9",
+      "name": "Abdirahman Warsame Ali",
+      "ownerShare": 10000,
+      "startDate": "2025-08-01T09:00:00.000Z",
+      "endDate": null,
+      "isActive": true
+     }
+    ],
+    "leases": [],
+    "events": []
+   }
+  }
+ }
+}

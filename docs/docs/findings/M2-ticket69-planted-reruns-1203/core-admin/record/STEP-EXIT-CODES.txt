@@ -1,0 +1,5 @@
+STEP a (mongod replset dropdbs source) exit 0
+STEP b (plant, T69_PLANT_OWNERSHIP=1) exit 0
+STEP c (pgdb ddl lane serve) exit 0
+STEP d (compare drift, args: --record) exit 2
+STEP e (stop) exit 0
