@@ -1,0 +1,12 @@
+{
+ "label": "OLD counter (before fix, 246ad2c6)",
+ "plantedThroughPrisma": 2,
+ "plantedDocsCarryIsDeletedKey": false,
+ "plantedDocsIsVoided": [
+  false,
+  false
+ ],
+ "trueDuplicateGroups": 1,
+ "duplicateGroupsReportedByCounter": 0,
+ "groups": []
+}
