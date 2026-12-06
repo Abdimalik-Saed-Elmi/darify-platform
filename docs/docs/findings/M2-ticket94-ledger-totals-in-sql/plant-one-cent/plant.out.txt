@@ -1,0 +1,11 @@
+    current_database     
+-------------------------
+ t94_accounting_pg_plant
+(1 row)
+
+        legacy_id         | credit 
+--------------------------+--------
+ 6afd593fcb73743928a021af | 700.01
+(1 row)
+
+UPDATE 1

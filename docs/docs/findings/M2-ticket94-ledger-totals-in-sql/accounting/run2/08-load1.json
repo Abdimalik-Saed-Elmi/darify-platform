@@ -1,0 +1,833 @@
+{
+  "gate": "m2-accounting-migration",
+  "modelSet": "C:\\dev\\t94\\apps\\api\\scripts\\m2\\model-set-accounting.json",
+  "takenAt": "2026-12-06T05:09:11.341Z",
+  "source": {
+    "url": "mongodb://127.0.0.1:27942/?replicaSet=t94ac2",
+    "database": "m2_p66_accounting_src"
+  },
+  "mongoSide": {
+    "url": "mongodb://127.0.0.1:27942/?replicaSet=t94ac2",
+    "database": "m2_p66_accounting_mongo",
+    "counts": {
+      "Company": 1,
+      "CompanySettings": 1,
+      "Address": 1,
+      "Property": 1,
+      "Supplier": 5,
+      "UtilityCompany": 3,
+      "User": 14,
+      "Person": 8,
+      "Account": 4,
+      "AccountTransaction": 173,
+      "PaymentMethod": 3,
+      "Facility": 0,
+      "UnitType": 4,
+      "Building": 4,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "ManagementMandate": 56,
+      "UnitFeeSettings": 41,
+      "Tenant": 32,
+      "Lease": 33,
+      "RentSchedule": 397,
+      "Invoice": 93,
+      "FinancialPayment": 90,
+      "LedgerAccount": 36,
+      "BooksSettings": 1,
+      "ExpenseCategory": 6,
+      "MaintenanceRequest": 4,
+      "Expense": 20,
+      "OwnerInvoice": 19,
+      "OwnerInvoiceLine": 118,
+      "OwnerLedgerTransaction": 178,
+      "BankDeposit": 3,
+      "DocumentNumberCounter": 2,
+      "Entitlement": 3,
+      "EntitlementChange": 5,
+      "UserModuleAccess": 0,
+      "PlatformIntegrationSettings": 1,
+      "AuditLog": 60,
+      "PostingFailure": 0,
+      "PmBuildingAttachment": 2,
+      "RentalProfile": 48,
+      "RentalUnit": 22,
+      "UnitLettingGuard": 34,
+      "UnitEvent": 109,
+      "BulkUtilityBill": 18,
+      "UtilityCharge": 175,
+      "PosSale": 10,
+      "SupplierBill": 0,
+      "OwnerInvoicePayment": 8,
+      "BulkUtilityBillPayment": 12,
+      "JournalEntry": 311,
+      "JournalLine": 1399
+    }
+  },
+  "postgresSide": {
+    "url": "postgresql://sukaan:***@localhost:5432/t94_accounting_pg_r2",
+    "database": "t94_accounting_pg_r2",
+    "counts": {
+      "Company": 1,
+      "CompanySettings": 1,
+      "Address": 1,
+      "Property": 1,
+      "Supplier": 5,
+      "UtilityCompany": 3,
+      "User": 14,
+      "Person": 8,
+      "Account": 4,
+      "AccountTransaction": 173,
+      "PaymentMethod": 3,
+      "Facility": 0,
+      "UnitType": 4,
+      "Building": 4,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "ManagementMandate": 56,
+      "UnitFeeSettings": 41,
+      "Tenant": 32,
+      "Lease": 33,
+      "RentSchedule": 397,
+      "Invoice": 93,
+      "FinancialPayment": 90,
+      "LedgerAccount": 36,
+      "BooksSettings": 1,
+      "ExpenseCategory": 6,
+      "MaintenanceRequest": 4,
+      "Expense": 20,
+      "OwnerInvoice": 19,
+      "OwnerInvoiceLine": 118,
+      "OwnerLedgerTransaction": 178,
+      "BankDeposit": 3,
+      "DocumentNumberCounter": 2,
+      "Entitlement": 3,
+      "EntitlementChange": 5,
+      "UserModuleAccess": 0,
+      "PlatformIntegrationSettings": 1,
+      "AuditLog": 60,
+      "PostingFailure": 0,
+      "PmBuildingAttachment": 2,
+      "RentalProfile": 48,
+      "RentalUnit": 22,
+      "UnitLettingGuard": 34,
+      "UnitEvent": 109,
+      "BulkUtilityBill": 18,
+      "UtilityCharge": 175,
+      "PosSale": 10,
+      "SupplierBill": 0,
+      "OwnerInvoicePayment": 8,
+      "BulkUtilityBillPayment": 12,
+      "JournalEntry": 311,
+      "JournalLine": 1399
+    }
+  },
+  "sourceCounts": {
+    "Company": 1,
+    "CompanySettings": 1,
+    "Address": 1,
+    "Property": 1,
+    "Supplier": 5,
+    "UtilityCompany": 3,
+    "User": 14,
+    "Person": 8,
+    "Account": 4,
+    "AccountTransaction": 173,
+    "PaymentMethod": 3,
+    "Facility": 0,
+    "UnitType": 4,
+    "Building": 4,
+    "Unit": 48,
+    "StaffAssignment": 3,
+    "Ownership": 48,
+    "ManagementMandate": 56,
+    "UnitFeeSettings": 41,
+    "Tenant": 32,
+    "Lease": 33,
+    "RentSchedule": 397,
+    "Invoice": 93,
+    "FinancialPayment": 90,
+    "LedgerAccount": 36,
+    "BooksSettings": 1,
+    "ExpenseCategory": 6,
+    "MaintenanceRequest": 4,
+    "Expense": 20,
+    "OwnerInvoice": 19,
+    "OwnerInvoiceLine": 118,
+    "OwnerLedgerTransaction": 178,
+    "BankDeposit": 3,
+    "DocumentNumberCounter": 2,
+    "Entitlement": 3,
+    "EntitlementChange": 5,
+    "UserModuleAccess": 0,
+    "PlatformIntegrationSettings": 1,
+    "AuditLog": 60,
+    "PostingFailure": 0,
+    "PmBuildingAttachment": 2,
+    "RentalProfile": 48,
+    "RentalUnit": 22,
+    "UnitLettingGuard": 34,
+    "UnitEvent": 109,
+    "BulkUtilityBill": 18,
+    "UtilityCharge": 175,
+    "PosSale": 10,
+    "SupplierBill": 0,
+    "OwnerInvoicePayment": 8,
+    "BulkUtilityBillPayment": 12,
+    "JournalEntry": 311,
+    "JournalLine": 1399
+  },
+  "moneyFields": {
+    "Address.latitude": {
+      "verdict": "GEO",
+      "scale": 1
+    },
+    "Address.longitude": {
+      "verdict": "GEO",
+      "scale": 1
+    },
+    "Address.coordinateAccuracyM": {
+      "verdict": "QUANTITY",
+      "scale": 1
+    },
+    "UtilityCompany.ratePerUnit": {
+      "verdict": "RATE",
+      "scale": 1
+    },
+    "UtilityCompany.fixedAmount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "UtilityCompany.buyingRate": {
+      "verdict": "RATE",
+      "scale": 1
+    },
+    "Account.balance": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Account.openingBalance": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "AccountTransaction.amount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "AccountTransaction.balanceAfter": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "UnitType.unitSizeSm": {
+      "verdict": "QUANTITY",
+      "scale": 1
+    },
+    "UnitType.serviceChargeRate": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Unit.sizeSqm": {
+      "verdict": "QUANTITY",
+      "scale": 1
+    },
+    "Unit.sizeSqft": {
+      "verdict": "QUANTITY",
+      "scale": 1
+    },
+    "Unit.monthlyRent": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Unit.dailyRent": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Unit.weeklyRent": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Unit.biAnnualRent": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Unit.annualRent": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Unit.serviceChargeOverride": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "UnitFeeSettings.serviceFeeValue": {
+      "verdict": "SPLIT",
+      "scale": 1
+    },
+    "Lease.rentAmount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Lease.securityDeposit": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Lease.discountAmount": {
+      "verdict": "SPLIT",
+      "scale": 1
+    },
+    "Lease.depositDeductionCleaning": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Lease.depositDeductionDamages": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Lease.depositDeductionUnpaidRent": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Lease.depositDeductionOther": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Lease.refundAmount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "RentSchedule.expectedAmount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "RentSchedule.paidAmount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Invoice.totalAmount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Invoice.rentAmount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Invoice.securityDepositAmount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Invoice.waterAmount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Invoice.electricityAmount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Invoice.wasteAmount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Invoice.paidAmount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Invoice.balance": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "FinancialPayment.amount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "FinancialPayment.billedAmount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "FinancialPayment.discountValue": {
+      "verdict": "SPLIT",
+      "scale": 1
+    },
+    "FinancialPayment.allocatedRent": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "FinancialPayment.allocatedDeposit": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "FinancialPayment.allocatedWater": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "FinancialPayment.allocatedElectricity": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "FinancialPayment.allocatedWaste": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "Expense.amount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "OwnerInvoice.totalAmount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "OwnerInvoice.paidAmount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "OwnerInvoice.balance": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "OwnerInvoiceLine.rate": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "OwnerInvoiceLine.amount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "OwnerLedgerTransaction.amount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "OwnerLedgerTransaction.runningBalance": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "BankDeposit.amount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "RentalProfile.monthlyRent": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "RentalProfile.dailyRent": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "RentalProfile.weeklyRent": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "RentalProfile.biAnnualRent": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "RentalProfile.annualRent": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "RentalProfile.serviceChargeOverride": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "BulkUtilityBill.usage": {
+      "verdict": "QUANTITY",
+      "scale": 1
+    },
+    "BulkUtilityBill.buyingRate": {
+      "verdict": "RATE",
+      "scale": 1
+    },
+    "BulkUtilityBill.suggestedTotal": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "BulkUtilityBill.totalAmount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "BulkUtilityBill.paidAmount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "BulkUtilityBill.balance": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "UtilityCharge.previousReading": {
+      "verdict": "QUANTITY",
+      "scale": 1
+    },
+    "UtilityCharge.currentReading": {
+      "verdict": "QUANTITY",
+      "scale": 1
+    },
+    "UtilityCharge.unitsUsed": {
+      "verdict": "QUANTITY",
+      "scale": 1
+    },
+    "UtilityCharge.ratePerUnit": {
+      "verdict": "RATE",
+      "scale": 1
+    },
+    "UtilityCharge.amount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "PosSale.grandTotal": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "PosSale.subtotal": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "PosSale.discountAmount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "PosSale.amountPaid": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "PosSale.amountOwed": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "SupplierBill.totalAmount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "SupplierBill.paidAmount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "SupplierBill.balance": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "OwnerInvoicePayment.amount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "OwnerInvoicePayment.invoiceBalanceAfter": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "OwnerInvoicePayment.ownerBalanceAfter": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "BulkUtilityBillPayment.amount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "BulkUtilityBillPayment.billBalanceAfter": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "JournalEntry.totalAmount": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "JournalLine.debit": {
+      "verdict": "MONEY",
+      "scale": 1
+    },
+    "JournalLine.credit": {
+      "verdict": "MONEY",
+      "scale": 1
+    }
+  },
+  "nulledForeignKeys": [
+    {
+      "model": "Company",
+      "field": "currentMembershipId",
+      "targetModel": "CompanyMembership",
+      "rows": 1
+    },
+    {
+      "model": "Company",
+      "field": "currentPlanId",
+      "targetModel": "SubscriptionPlan",
+      "rows": 1
+    }
+  ],
+  "derivedTables": {},
+  "refusals": [],
+  "unresolvedDiscriminated": [
+    {
+      "key": "JournalEntry.sourceId:ADVANCE_RECOVERY",
+      "model": "JournalEntry",
+      "field": "sourceId",
+      "targetModel": "SalaryAdvance (outside the declared set)",
+      "rows": 1
+    },
+    {
+      "key": "JournalEntry.sourceId:PAYROLL_LINE",
+      "model": "JournalEntry",
+      "field": "sourceId",
+      "targetModel": "PayrollLine (outside the declared set)",
+      "rows": 15
+    },
+    {
+      "key": "JournalEntry.sourceId:SALARY_ADVANCE",
+      "model": "JournalEntry",
+      "field": "sourceId",
+      "targetModel": "SalaryAdvance (outside the declared set)",
+      "rows": 1
+    },
+    {
+      "key": "JournalEntry.sourceId:SHOP_ACCOUNT_PAYMENT",
+      "model": "JournalEntry",
+      "field": "sourceId",
+      "targetModel": "PosTenantPayment (outside the declared set)",
+      "rows": 2
+    },
+    {
+      "key": "JournalEntry.sourceId:STOCK_ADJUSTMENT",
+      "model": "JournalEntry",
+      "field": "sourceId",
+      "targetModel": "StockAdjustment (outside the declared set)",
+      "rows": 2
+    },
+    {
+      "key": "JournalEntry.sourceId:STOCK_IN",
+      "model": "JournalEntry",
+      "field": "sourceId",
+      "targetModel": "StockBatch (outside the declared set)",
+      "rows": 5
+    },
+    {
+      "key": "JournalEntry.sourceId:SUPPLY_USAGE",
+      "model": "JournalEntry",
+      "field": "sourceId",
+      "targetModel": "InventoryUsage (outside the declared set)",
+      "rows": 4
+    }
+  ],
+  "embeddedIds": [
+    {
+      "column": "JournalEntry.postingKey",
+      "rewritten": 594,
+      "leftUnresolved": 30
+    },
+    {
+      "column": "LedgerAccount.uniqueKey",
+      "rewritten": 43,
+      "leftUnresolved": 0
+    }
+  ],
+  "tables": [
+    {
+      "model": "Company",
+      "table": "company"
+    },
+    {
+      "model": "CompanySettings",
+      "table": "company_settings"
+    },
+    {
+      "model": "Address",
+      "table": "core_addresses"
+    },
+    {
+      "model": "Property",
+      "table": "core_properties"
+    },
+    {
+      "model": "Supplier",
+      "table": "supplier"
+    },
+    {
+      "model": "UtilityCompany",
+      "table": "utility_company"
+    },
+    {
+      "model": "User",
+      "table": "user"
+    },
+    {
+      "model": "Person",
+      "table": "core_persons"
+    },
+    {
+      "model": "Account",
+      "table": "account"
+    },
+    {
+      "model": "AccountTransaction",
+      "table": "account_transaction"
+    },
+    {
+      "model": "PaymentMethod",
+      "table": "payment_method"
+    },
+    {
+      "model": "Facility",
+      "table": "facility"
+    },
+    {
+      "model": "UnitType",
+      "table": "unit_type"
+    },
+    {
+      "model": "Building",
+      "table": "building"
+    },
+    {
+      "model": "Unit",
+      "table": "unit"
+    },
+    {
+      "model": "StaffAssignment",
+      "table": "staff_assignment"
+    },
+    {
+      "model": "Ownership",
+      "table": "ownership"
+    },
+    {
+      "model": "ManagementMandate",
+      "table": "pm_management_mandates"
+    },
+    {
+      "model": "UnitFeeSettings",
+      "table": "unit_fee_settings"
+    },
+    {
+      "model": "Tenant",
+      "table": "tenant"
+    },
+    {
+      "model": "Lease",
+      "table": "lease"
+    },
+    {
+      "model": "RentSchedule",
+      "table": "rent_schedule"
+    },
+    {
+      "model": "Invoice",
+      "table": "invoice"
+    },
+    {
+      "model": "FinancialPayment",
+      "table": "financial_payment"
+    },
+    {
+      "model": "LedgerAccount",
+      "table": "ledger_account"
+    },
+    {
+      "model": "BooksSettings",
+      "table": "books_settings"
+    },
+    {
+      "model": "ExpenseCategory",
+      "table": "expense_category"
+    },
+    {
+      "model": "MaintenanceRequest",
+      "table": "maintenance_request"
+    },
+    {
+      "model": "Expense",
+      "table": "expense"
+    },
+    {
+      "model": "OwnerInvoice",
+      "table": "owner_invoice"
+    },
+    {
+      "model": "OwnerInvoiceLine",
+      "table": "owner_invoice_line"
+    },
+    {
+      "model": "OwnerLedgerTransaction",
+      "table": "owner_ledger_transaction"
+    },
+    {
+      "model": "BankDeposit",
+      "table": "bank_deposit"
+    },
+    {
+      "model": "DocumentNumberCounter",
+      "table": "document_number_counter"
+    },
+    {
+      "model": "Entitlement",
+      "table": "platform_entitlements"
+    },
+    {
+      "model": "EntitlementChange",
+      "table": "platform_entitlement_changes"
+    },
+    {
+      "model": "UserModuleAccess",
+      "table": "platform_user_module_access"
+    },
+    {
+      "model": "PlatformIntegrationSettings",
+      "table": "platform_integration_settings"
+    },
+    {
+      "model": "AuditLog",
+      "table": "audit_log"
+    },
+    {
+      "model": "PostingFailure",
+      "table": "posting_failure"
+    },
+    {
+      "model": "PmBuildingAttachment",
+      "table": "pm_building_attachments"
+    },
+    {
+      "model": "RentalProfile",
+      "table": "pm_rental_profiles"
+    },
+    {
+      "model": "RentalUnit",
+      "table": "pm_rental_units"
+    },
+    {
+      "model": "UnitLettingGuard",
+      "table": "pm_unit_letting_guards"
+    },
+    {
+      "model": "UnitEvent",
+      "table": "core_unit_events"
+    },
+    {
+      "model": "BulkUtilityBill",
+      "table": "bulk_utility_bill"
+    },
+    {
+      "model": "UtilityCharge",
+      "table": "utility_charge"
+    },
+    {
+      "model": "PosSale",
+      "table": "pos_sale"
+    },
+    {
+      "model": "SupplierBill",
+      "table": "supplier_bill"
+    },
+    {
+      "model": "OwnerInvoicePayment",
+      "table": "owner_invoice_payment"
+    },
+    {
+      "model": "BulkUtilityBillPayment",
+      "table": "bulk_utility_bill_payment"
+    },
+    {
+      "model": "JournalEntry",
+      "table": "journal_entry"
+    },
+    {
+      "model": "JournalLine",
+      "table": "journal_line"
+    }
+  ]
+}

@@ -1,0 +1,243 @@
+{
+  "ticket": 94,
+  "postgres": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "schema": "t94_measure_33132",
+  "A_cast": {
+    "question": "is float8::numeric the exact value of the double?",
+    "doubles": 4013,
+    "castEqualsExactBinaryValue": 615,
+    "shortestTextEqualsExactBinaryValue": 759,
+    "centsDoubles": 2000,
+    "centsCastEqualsExactBinaryValue": 92,
+    "examples": [
+      {
+        "x": "0.1",
+        "exact": "0.1000000000000000055511151231257827021181583404541015625",
+        "cast": "0.1"
+      },
+      {
+        "x": "0.2",
+        "exact": "0.200000000000000011102230246251565404236316680908203125",
+        "cast": "0.2"
+      },
+      {
+        "x": "0.3",
+        "exact": "0.299999999999999988897769753748434595763683319091796875",
+        "cast": "0.3"
+      },
+      {
+        "x": "0.30000000000000004",
+        "exact": "0.3000000000000000444089209850062616169452667236328125",
+        "cast": "0.3"
+      },
+      {
+        "x": "10000000000000002",
+        "exact": "10000000000000002",
+        "cast": "10000000000000000"
+      },
+      {
+        "x": "9007199254740994",
+        "exact": "9007199254740994",
+        "cast": "9007199254740990"
+      }
+    ]
+  },
+  "B_candidateSums": {
+    "note": "counts are groups whose total equals exactSum bit for bit",
+    "byKind": {
+      "cents-10": {
+        "groups": 300,
+        "decimal15": 236,
+        "shortest": 236,
+        "float8": 161,
+        "bits": 300
+      },
+      "cents-5": {
+        "groups": 300,
+        "decimal15": 206,
+        "shortest": 206,
+        "float8": 191,
+        "bits": 300
+      },
+      "cents-3": {
+        "groups": 300,
+        "decimal15": 214,
+        "shortest": 214,
+        "float8": 246,
+        "bits": 300
+      },
+      "cents-2": {
+        "groups": 300,
+        "decimal15": 208,
+        "shortest": 208,
+        "float8": 300,
+        "bits": 300
+      },
+      "cents-50": {
+        "groups": 300,
+        "decimal15": 281,
+        "shortest": 281,
+        "float8": 90,
+        "bits": 300
+      },
+      "cents-200": {
+        "groups": 300,
+        "decimal15": 295,
+        "shortest": 295,
+        "float8": 50,
+        "bits": 300
+      },
+      "adversarial": {
+        "groups": 11,
+        "decimal15": 6,
+        "shortest": 7,
+        "float8": 3,
+        "bits": 11
+      }
+    },
+    "adversarial": [
+      {
+        "xs": [
+          999999999999.99,
+          0.01
+        ],
+        "exactSum": 1000000000000,
+        "decimal15": 1000000000000,
+        "shortest": 1000000000000,
+        "bits": 1000000000000
+      },
+      {
+        "xs": [
+          108.14,
+          -5.31,
+          128.3
+        ],
+        "exactSum": 231.13000000000002,
+        "decimal15": 231.13,
+        "shortest": 231.13,
+        "bits": 231.13000000000002
+      },
+      {
+        "xs": [
+          1e+100,
+          1,
+          -1e+100
+        ],
+        "exactSum": 1,
+        "decimal15": 1,
+        "shortest": 1,
+        "bits": 1
+      },
+      {
+        "xs": [
+          10000000000000000,
+          1,
+          1
+        ],
+        "exactSum": 10000000000000002,
+        "decimal15": 10000000000000002,
+        "shortest": 10000000000000002,
+        "bits": 10000000000000002
+      },
+      {
+        "xs": [
+          0.1,
+          0.2
+        ],
+        "exactSum": 0.30000000000000004,
+        "decimal15": 0.3,
+        "shortest": 0.3,
+        "bits": 0.30000000000000004
+      },
+      {
+        "xs": [
+          10000000000000002,
+          -10000000000000000,
+          0.01
+        ],
+        "exactSum": 2.01,
+        "decimal15": 0.01,
+        "shortest": 2.01,
+        "bits": 2.01
+      },
+      {
+        "xs": [
+          1,
+          1.1102230246251565e-16,
+          9.332636185032189e-302
+        ],
+        "exactSum": 1.0000000000000002,
+        "decimal15": 1.0000000000000002,
+        "shortest": 1,
+        "bits": 1.0000000000000002
+      },
+      {
+        "xs": [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ],
+        "exactSum": 1,
+        "decimal15": 1,
+        "shortest": 1,
+        "bits": 1
+      },
+      {
+        "xs": [
+          0.1,
+          0.2,
+          0.3
+        ],
+        "exactSum": 0.6,
+        "decimal15": 0.6,
+        "shortest": 0.6,
+        "bits": 0.6
+      },
+      {
+        "xs": [
+          9007199254740992,
+          1,
+          1
+        ],
+        "exactSum": 9007199254740994,
+        "decimal15": 9007199254740992,
+        "shortest": 9007199254740994,
+        "bits": 9007199254740994
+      },
+      {
+        "xs": [
+          -21.92,
+          -10.74,
+          47.44
+        ],
+        "exactSum": 14.779999999999996,
+        "decimal15": 14.78,
+        "shortest": 14.78,
+        "bits": 14.779999999999996
+      }
+    ]
+  },
+  "C_cost": {
+    "lines": 500000,
+    "accounts": 60,
+    "ticket92": {
+      "rowsCrossed": 500000,
+      "medianMs": 12031
+    },
+    "ticket94": {
+      "rowsCrossed": 60,
+      "medianMs": 1358
+    },
+    "ticket94AsOfOneYear": {
+      "medianMs": 218
+    },
+    "accountsWhereBothAgreeBitForBit": 60
+  }
+}
