@@ -90,3 +90,40 @@ not exist is still 404"). Green on the branch: `test-green-branch.json` (29/29).
 Also seen while reading, outside the census's net: `tenant-history`'s optional `buildingId` is checked
 only for the Company, not against the manager's buildings (FOLLOW-UP E, a building-keyed check, the
 13-of-23 `managerReportScope` finding already recorded in lane-m2-reports-manager.ts).
+
+## The A/B lanes the fix moves - and what they measured
+
+The issue said "64 manager requests answered 200, including out-of-scope ones" - lane `m2-tenancy-people`.
+The census adds three more lanes that ask a fixed route through a manager: `m2-pos` (tenant-units,
+ledger), `m2-financial-manager` (payment-context), `m2-reports-manager` (tenant-history, tenant-statement).
+No lane drives the write routes.
+
+**The brief expected 403 on BOTH arms. It is not what happens, measured:** the PostgreSQL side answers
+200 for a tenant in the manager's buildings and 403 outside them; the **MongoDB side answers 500 to
+every manager request on every fixed route**, because `denyIfManagerTenantDenied` is itself issue #25's
+connector failure (Prisma 6.12 on MongoDB fails `managerTenantVisibleWhere`'s OR of `some` + `none`) -
+the cause already declared under ruling #25(a) for `GET /manager/tenants/:tenantId`. So the lanes FAIL
+until that is declared. It was declared from each lane's own `run.ts --record` on this branch, carried
+in by `apps/api/scripts/m2/merge-security-26-classes.mjs`, which refuses any recorded class outside the
+fixed routes: every pre-existing class came back byte-identical (same members, same membersSha).
+
+| lane | classes added (cause `security-26-manager-tenant-scope-mongo-500`) | requests | rules removed |
+|---|---|---|---|
+| m2-tenancy-people | 5, manager documents | 64: MongoDB 500 x64; PostgreSQL 200 x32, 403 x32 | 0 |
+| m2-pos | 10, tenant-units + ledger | 10 + 10: MongoDB 500; PostgreSQL 200 x7, 403 x3 each | 39 |
+| m2-financial-manager | 5, payment-context | 12: MongoDB 500 x12; PostgreSQL 200 x6, 403 x6 | 5 |
+| m2-reports-manager | 14, tenant-history + tenant-statement | 14 + 10: MongoDB 500; PostgreSQL 200 x12 / x8, 403 x2 / x2 | 4 |
+
+"Rules removed": the resolve-id normalisation rules of those manager routes now match nothing (no
+MongoDB body carries the ids) and a rule that matches nothing fails the run; only rules on the fixed
+routes were removed (`drop-security-26-stale-rules.mjs` for pos and financial-manager; by hand, 4 lines,
+for reports-manager). The tenancy lane's plan comment that the manager form "answers for a tenant
+outside his buildings too - preserved" and the reports lane's two SCOPE PROBE reasons are updated.
+
+**Re-run twice from nothing on this branch**, each lane on its own resources (mongod 27611 / 27621 /
+27631 / 27641, harness 4911-4942, PostgreSQL databases `i26_*_pg`, dbpaths under `C:/dev/i26-dbs`), each
+retake running the comparator twice plus the stability and drift steps: `lanes/<lane>-r1`, `lanes/<lane>-r2`
+hold each retake's run-1 report, stability, harness identities, drift and verdict line. All eight
+retakes: PASS. (`ten` and `rm` were retaken on the tree of 514f91f7; the later commit 05734757 moves only
+the POS refusal into a route guard and its fault branch, which neither lane reaches; `pos` and `fm` were
+retaken on 05734757.)
