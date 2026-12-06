@@ -1,0 +1,4 @@
+stop-harness-port: 4793 -> asked the OS to end PID 18696 (and its children)
+stop-harness-port: 4793 is FREE (asked the port, not the exit code)
+stop-harness-port: 4794 -> asked the OS to end PID 18964 (and its children)
+stop-harness-port: 4794 is FREE (asked the port, not the exit code)
