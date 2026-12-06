@@ -1,0 +1,1 @@
+{"round":2,"at":"2026-12-05T22:00:09Z","dbpath":"C:/dev/t81-dbs","existsAfterRemoval":false,"listenersOn27481to27488":0,"note":"the first attempt ran while mongod was still releasing mongod.lock and recorded existsAfterRemoval true (commit 28f98d73); this is the retry after it exited"}

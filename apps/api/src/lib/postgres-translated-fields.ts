@@ -326,6 +326,30 @@ export function buildTranslator(models: readonly DmmfModel[], mongoModels: reado
     return out;
   }
 
+  /**
+   * Ticket 87. The branch above reads `mode` at the TOP of a field filter only, so a `mode` written
+   * one level down - `{ name: { not: { contains: s, mode: "insensitive" } } }` - would pass through
+   * to the `"C"` source column with `mode` still on it. Measured on scratch databases of both
+   * engines (scripts/m2/probe-nested-not-mode.ts): Prisma's NestedStringFilter has no `mode`, so
+   * both engines reject that shape ("Unknown argument `mode`"). It was never a silent ILIKE; but the
+   * invariant the comment above promises belonged to an engine validator, not to this seam. So the
+   * seam enforces it: a `mode` anywhere below the top of a companion-bearing key's filter refuses,
+   * with its path. Refusal rather than translation because the shape is not valid Prisma on either
+   * engine - there is no MongoDB answer to reproduce.
+   */
+  function refuseNestedMode(model: string, key: string, v: unknown, at: string[] = []): void {
+    if (!isObj(v)) return;
+    for (const [op, inner] of Object.entries(v)) {
+      if (op === "mode" && at.length > 0) {
+        throw new TranslatedFieldError(
+          `postgres-translated-fields: "mode" nested under "${at.join(".")}" on ${model}.${key} (ticket 87); the column collates "C" and has a folded ` +
+            `companion, so a nested mode cannot be honoured there - write mode beside the operators, at the top of the field filter`,
+        );
+      }
+      if (isObj(inner)) refuseNestedMode(model, key, inner, [...at, op]);
+    }
+  }
+
   function where(model: string, w: unknown): unknown {
     if (!isObj(w)) return w;
     const out: Obj = {};
@@ -355,6 +379,7 @@ export function buildTranslator(models: readonly DmmfModel[], mongoModels: reado
         out[companion] = foldedFilter(model, k, v);
         continue;
       }
+      if (companion !== undefined) refuseNestedMode(model, k, v);
       out[renameOf(model, k)] = v;
     }
     if (extraAnd.length) {

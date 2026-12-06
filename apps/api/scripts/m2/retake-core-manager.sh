@@ -103,6 +103,30 @@ if has ddl; then
   [ "$rc" -eq 0 ] || fail "the raw DDL did not apply (exit $rc)"
   say "raw DDL applied"
 fi
+# TICKET 78's FIXTURE-STATE GATE, on whatever source this driver is pointed at.
+#
+# THE REVIEW OF PR #67 FOUND THE ONE DRIVER THE GATE COULD NOT SEE. Every other lane takes its copy
+# through scripts/m2/copy-source-collections.mjs, which refuses a ragged copy; this one is its own
+# body and migrate-core-manager.mjs reads M2_SOURCE_MONGO_* DIRECTLY, so it never passes through
+# that check. No live defect - unset, it reads the shared fixture, which is normalised - but ticket
+# 69's own override (M2_CM_SOURCE_MONGO_DB, for a planted lane-local copy) would go UNGATED, and a
+# planted copy taken from a stale dump is exactly the case the owner's ruling is about.
+#
+# So the gate is asked here, against the source this run will actually read, before it reads it.
+if has migrate; then
+  node "$(winpath "$HERE/gate-fixture-normalised.mjs")" "$M2_SOURCE_MONGO_URL" "$M2_SOURCE_MONGO_DB"     "--report=$(winpath "$OUT/04b-fixture-gate.json")" > "$OUT/04b-fixture-gate.log" 2>&1
+  rc=$?
+  [ "$rc" -eq 2 ] && cannot "the fixture-state gate could not answer for $M2_SOURCE_MONGO_DB (exit 2); see $OUT/04b-fixture-gate.log"
+  if [ "${M2_CM_FIXTURE_GATE:-enforce}" = "report" ]; then
+    say "fixture state of $M2_SOURCE_MONGO_DB: exit $rc, REPORTED AND NOT ENFORCED (M2_CM_FIXTURE_GATE=report)"
+  elif [ "$rc" -ne 0 ]; then
+    tail -14 "$OUT/04b-fixture-gate.log" >&2
+    fail "THE SOURCE THIS LANE READS ($M2_SOURCE_MONGO_DB) IS NOT NORMALISED (exit $rc). A missing field and an explicit null are not the same thing in it, so a { field: null } filter answers differently on the two engines and this lane's declarations cannot be read. Run ticket 78's backfill on it (scripts/m2/backfill-optional-nulls.mjs, reversible by its journal); see $OUT/04b-fixture-gate.json."
+  else
+    say "fixture state of $M2_SOURCE_MONGO_DB: NORMALISED (exit 0)"
+  fi
+fi
+
 if has migrate; then
   bash "$HERE/run-core-manager.sh" "$(winpath "$OUT/migrate")" > "$OUT/05-migrate.log" 2>&1
   rc=$?

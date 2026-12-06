@@ -32,7 +32,7 @@ const SCHEMA = join(API, "prisma", "schema.prisma");
  * fixed field list of its own - its CALLERS are what must be registered.
  */
 const REGISTERED = [
-  { file: "areas/utility/bill-index.ts",                 model: "UtilityBill",       fields: ["unitId", "billingPeriodStart", "billingPeriodEnd", "isDeleted"] },
+  { file: "areas/utility/bill-index.ts",                 model: "UtilityBill",       fields: ["unitId", "billingPeriodStart", "billingPeriodEnd", "isVoided"] },
   { file: "areas/pm/mandate/mandate-index.ts",           model: "ManagementMandate", fields: ["isActive", "isDeleted"] },
   { file: "lib/partial-unique-indexes.ts",               model: null, fields: [] },
   { file: "config/uniqueness-cutoff.ts",                 model: null, fields: [] },

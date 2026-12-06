@@ -46,6 +46,10 @@
  * VERDICT (exit code; the JSON's `verdict` says the same): 0 = every required site is on the list
  * with its expected tags and every `mode:` found resolved to a key; 1 = not; 2 = could not answer.
  *
+ * TICKET 87 adds the NESTING each mode sits in (top-level, not-beside-mode, mode-under-not) and the
+ * operators at the top of its filter object, so the census sees shapes under nesting; and a
+ * mode-under-not site fails the verdict, because no engine accepts that shape.
+ *
  * Usage: node scripts/m2/sweep-insensitive-text.mjs [--json]
  */
 import fs from "node:fs";
@@ -97,6 +101,33 @@ function owningKey(text, at) {
   return null;
 }
 
+/**
+ * Ticket 87: the keys at the TOP of an object literal's text (depth 1 only), so a site can say
+ * whether `not` sits beside its `mode` or the `mode` sits inside a `not`. Quote- and depth-aware.
+ */
+function topLevelKeys(objText) {
+  const keys = [];
+  let depth = 0;
+  let q = null;
+  for (let i = 0; i < objText.length; i++) {
+    const c = objText[i];
+    if (q) {
+      if (c === "\\") i++;
+      else if (c === q) q = null;
+      continue;
+    }
+    if (c === '"' || c === "'" || c === "`") q = c;
+    else if (c === "{" || c === "[" || c === "(") depth++;
+    else if (c === "}" || c === "]" || c === ")") depth--;
+    else if (depth === 1 && /[A-Za-z_$]/.test(c) && !/[\w$]/.test(objText[i - 1] ?? "")) {
+      const m = /^([A-Za-z_$][\w$]*)\s*:/.exec(objText.slice(i));
+      if (m) keys.push(m[1]);
+      while (i + 1 < objText.length && /[\w$]/.test(objText[i + 1])) i++;
+    }
+  }
+  return keys;
+}
+
 const sites = [];
 const dropped = []; // `mode:` keys that are not Prisma's, with the reason each was dropped
 for (const file of listFiles(ROOT)) {
@@ -112,11 +143,9 @@ for (const file of listFiles(ROOT)) {
     if (isDefault) continue;
     const dynamic = !literal;
     // a dynamic mode is counted apart and NEVER dropped: it may be "insensitive" at runtime
-    const key = owningKey(text, m.index);
+    const ownKey = owningKey(text, m.index);
     const { model, root } = r.resolveModelAt(roots, m.index);
     const paged = r.pagedAt(roots, m.index, text);
-    const f = key && model ? r.field(model, key) : undefined;
-    const column = key && model && f && f.type === "String" && !f.relation && !f.list ? r.dbNameOf(model, key) : null;
     // the operator the insensitive mode qualifies, for the report
     const objStart = (() => {
       let depth = 0;
@@ -127,6 +156,16 @@ for (const file of listFiles(ROOT)) {
       return -1;
     })();
     const obj = objStart >= 0 ? readValue(text, objStart).value : "";
+    /*
+     * Ticket 87: the NESTING the mode sits in. `{ name: { not: { contains, mode } } }` puts the
+     * mode's own object under `not`, so its owning key is `not` and the FIELD is one object further
+     * out; `{ name: { mode, not: {...} } }` puts `not` beside it. Both are recorded, because the
+     * seam's top-level-only test is exactly what a nested shape slips past.
+     */
+    const modeUnderNot = ownKey === "not";
+    const key = modeUnderNot && objStart > 0 ? owningKey(text, objStart - 1) : ownKey;
+    const topKeys = topLevelKeys(obj);
+    const nesting = modeUnderNot ? "mode-under-not" : topKeys.includes("not") ? "not-beside-mode" : "top-level";
     const ops = [...obj.matchAll(/\b(contains|startsWith|endsWith|equals|in|notIn|not|search)\s*:/g)].map((x) => x[1]);
     /*
      * IS THIS A PRISMA `mode` AT ALL? `mode:` is an ordinary key name in this codebase - a
@@ -136,6 +175,8 @@ for (const file of listFiles(ROOT)) {
      * in the same object is the test. A site that fails it is NOT A SITE and is dropped with its
      * reason, rather than carried as an unresolved one and inflating the number that matters.
      */
+    const f = key && model ? r.field(model, key) : undefined;
+    const column = key && model && f && f.type === "String" && !f.relation && !f.list ? r.dbNameOf(model, key) : null;
     if (ops.length === 0) {
       dropped.push({ file: rel, line: lineOf(m.index), key, value: raw, why: "no Prisma string-filter operator in the same object: this is not a Prisma `mode`" });
       continue;
@@ -151,6 +192,8 @@ for (const file of listFiles(ROOT)) {
       rootedBy: root ? root.from : null,
       column,
       operators: [...new Set(ops)].sort(),
+      topLevelOperators: [...new Set(topKeys.filter((k) => k !== "mode"))].sort(),
+      nesting,
       paged,
     });
   }
@@ -172,7 +215,18 @@ const required = requires.map((q) => {
   return { ...q, ok: hits.length > 0 && (q.paged === null || hits.some((h) => h.paged === q.paged)), columns: [...new Set(hits.map((h) => h.column))].sort() };
 });
 
-const verdict = required.every((q) => q.ok) && unresolved.length === 0 ? "PASS" : "FAIL";
+// Ticket 87: a mode under `not` is not valid Prisma on either engine (NestedStringFilter has no
+// `mode`; measured by scripts/m2/probe-nested-not-mode.ts) and the seam now refuses it - so a source
+// site written that way is a request that fails, and the sweep fails with it.
+const modeUnderNot = real.filter((s) => s.nesting === "mode-under-not");
+const byNesting = {};
+for (const s of real) byNesting[s.nesting] = (byNesting[s.nesting] ?? 0) + 1;
+const operatorShapes = {};
+for (const s of real) {
+  const shape = `${s.nesting}:${s.topLevelOperators.join("+") || "-"}`;
+  operatorShapes[shape] = (operatorShapes[shape] ?? 0) + 1;
+}
+const verdict = required.every((q) => q.ok) && unresolved.length === 0 && modeUnderNot.length === 0 ? "PASS" : "FAIL";
 const perFile = {};
 for (const s of real) (perFile[s.file] ??= []).push(s.column ?? `UNRESOLVED(${s.key}@${s.line})`);
 
@@ -192,7 +246,11 @@ const report = {
     distinctFiles: Object.keys(perFile).length,
     pagedSites: real.filter((s) => s.paged === true).length,
     distinctPagedColumns: pagedColumns.length,
+    byNesting,
+    modeUnderNot: modeUnderNot.length,
   },
+  operatorShapes,
+  modeUnderNotSites: modeUnderNot,
   required,
   insensitiveColumns: columns,
   insensitiveColumnsOnPagedReads: pagedColumns,
@@ -206,6 +264,6 @@ console.log(JSON.stringify(json ? report : { verdict, counts: report.counts, req
 console.error(
   verdict === "PASS"
     ? `SWEEP-INSENSITIVE-TEXT-PASS: ${real.length} non-test site(s) over ${columns.length} distinct text column(s), ${report.counts.pagedSites} of them PAGED`
-    : `SWEEP-INSENSITIVE-TEXT-FAIL: ${[...required.filter((q) => !q.ok).map((q) => `required site missing: ${q.what}`), ...(unresolved.length ? [`${unresolved.length} site(s) whose column could not be resolved`] : [])].join("; ")}`,
+    : `SWEEP-INSENSITIVE-TEXT-FAIL: ${[...required.filter((q) => !q.ok).map((q) => `required site missing: ${q.what}`), ...(unresolved.length ? [`${unresolved.length} site(s) whose column could not be resolved`] : []), ...(modeUnderNot.length ? [`${modeUnderNot.length} site(s) with mode nested under not (ticket 87): ${modeUnderNot.map((x) => `${x.file}:${x.line}`).join(", ")}`] : [])].join("; ")}`,
 );
 process.exit(verdict === "PASS" ? 0 : 1);

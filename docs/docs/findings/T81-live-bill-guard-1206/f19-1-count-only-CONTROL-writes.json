@@ -1,0 +1,18 @@
+{
+ "label": "CONTROL: today's up script (236e71fb)",
+ "plantedDocuments": 5,
+ "sha256Before": "fcce830267a57346688433b64ee28f080d583a7450cd809b997c41e7070336f9",
+ "sha256After": "04fe35a7f958dd585a9ad275fcdf3fa7a84121573f0c0f170580be405a62b560",
+ "identical": false,
+ "countOnlyResult": {
+  "voided": 1,
+  "unvoided": 1,
+  "duplicates": 0,
+  "index": "NOT CREATED"
+ },
+ "countOnlyLog": [
+  "isVoided set on 1 cancelled bill(s); cleared on 1 that are not cancelled.",
+  "No unit-and-period carries more than one live bill.",
+  "--count-only: the index was not created."
+ ]
+}

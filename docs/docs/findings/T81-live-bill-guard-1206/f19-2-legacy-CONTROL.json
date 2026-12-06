@@ -1,0 +1,36 @@
+{
+ "label": "CONTROL: code at 4f88189b, before the F19 fix",
+ "p1": {
+  "planted": "2 legacy SENT, one unit+period, no isVoided key",
+  "truthGroups": 1,
+  "liveCountGroups": 0
+ },
+ "p2": {
+  "planted": "unit H: legacy SENT + legacy CANCELLED; unit K: legacy SENT; no isVoided key",
+  "truthGroups": 0,
+  "liveCountGroups": 0,
+  "informational_isVoidedNeTrueGroups": 1,
+  "upResult": {
+   "voided": 0,
+   "unvoided": 0,
+   "duplicates": 0,
+   "index": "CREATED"
+  },
+  "upLog": [
+   "isVoided set on 0 cancelled bill(s); cleared on 0 that are not cancelled.",
+   "No unit-and-period carries more than one live bill.",
+   "one_live_bill_per_unit_period on UtilityBill: CREATED."
+  ],
+  "billsWithoutBooleanIsVoidedAfterUp": 3,
+  "isVoidedAgreesWithStatusAfterUp": false,
+  "secondLiveBillForUnitK": "ACCEPTED"
+ },
+ "checks": {
+  "p1_liveCountSeesLegacyDuplicate": false,
+  "p2_noFalseDuplicateFromLegacyCancelled": true,
+  "p2_noBillLeftWithoutIsVoided": false,
+  "p2_isVoidedAgreesWithStatus": false,
+  "p2_indexCreated": true,
+  "p2_secondLiveBillRefused": false
+ }
+}

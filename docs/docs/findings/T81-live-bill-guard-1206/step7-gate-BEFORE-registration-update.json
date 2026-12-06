@@ -1,0 +1,15 @@
+{
+ "verdict": "RED: a partialFilterExpression names a field its model lacks - that index guards NOTHING",
+ "sitesFound": 5,
+ "sitesRegistered": 5,
+ "unregisteredSites": [],
+ "staleRegistrations": [],
+ "filterFieldsChecked": 6,
+ "absentFields": [
+  {
+   "site": "areas/utility/bill-index.ts",
+   "model": "UtilityBill",
+   "field": "isDeleted"
+  }
+ ]
+}

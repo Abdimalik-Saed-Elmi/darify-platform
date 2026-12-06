@@ -1,0 +1,7 @@
+[harness:postgresql] live database identity: provider=postgresql database=t87_scratch port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-maintenance-suppliers
+[harness:postgresql] route table: 42 registrations, 18 of them GET
+[harness:postgresql] LISTENING on http://127.0.0.1:4687
+[harness:postgresql] GET /api/v1/admin/suppliers?search=%C3%96 -> 200 | served from: provider=postgresql database=t87_scratch port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] GET /api/v1/admin/suppliers?search=%C3%96 -> 200 | served from: provider=postgresql database=t87_scratch port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+GET /api/v1/admin/suppliers?search=%C3%96 -> 200

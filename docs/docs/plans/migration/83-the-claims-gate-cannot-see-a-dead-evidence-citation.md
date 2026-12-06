@@ -21,6 +21,49 @@ relative paths written by hand, and ticket 67 already established the rule those
 a citation is read the way its document's author wrote it, and anything crossing into another
 directory must be root-qualified.
 
+## Measured before building (coordinator, 6 Dec) — read this before writing the gate
+
+`apps/api/scripts/m2/census-evidence-citations.mjs` (read-only; exit 0 = all resolve, 1 = some do
+not, 2 = cannot answer), output committed at `docs/docs/findings/M2-citation-census-1206/census.json`:
+
+| | |
+|---|---|
+| docs scanned (`BROKEN-81-CAUSES.md` + every findings `README.md`) | 64 |
+| path-shaped citations | **1254** |
+| unresolved | **297** |
+| — bare filenames (`comparator-report-run1.json`, no folder) | 274 |
+| — carrying a folder | **23** |
+
+**The trap that nearly produced a useless gate.** The first resolver tried only the citing doc's own
+folder and the repo root, and reported **566 of 1186** unresolved. That was the resolver, not the
+docs: these findings cite source files relative to `apps/api/src` (`utils/mongo-filters.ts`), which
+is a sound and consistent convention. The resolution roots that match how the docs are actually
+written are: the citing doc's folder, the repo root, `apps/api`, `apps/api/src`,
+`apps/api/scripts`, `apps/api/prisma`, `apps/api/scripts/m2` and `scripts`. **A gate built on the
+first resolver would have been so noisy that it would be ignored, or loosened until it caught
+nothing.**
+
+**The 23 carrying a folder are the real signal**, and most are in `BROKEN-81-CAUSES.md`, which cites
+paths relative to *the finding each row is about* rather than to itself — `measure/f15-postgres.json`
+lives under `M2-ticket79-utility-dashboard-1205/`. Those files exist; a reader cannot follow the
+path. That is ticket 67's rule being broken: **a citation crossing into another directory must be
+root-qualified.** The fix there is to qualify the paths, not to teach the gate to guess.
+
+**The 274 bare filenames are the design decision this ticket has to make.** A bare
+`comparator-report-run1.json` in a lane README usually means "in one of this lane's run folders".
+Either the gate searches the citing doc's subtree for a unique match (and fails on zero OR on more
+than one, since an ambiguous citation is as unfollowable as a dead one), or the docs are required to
+qualify bare names. Measure how many of the 274 resolve to exactly one file in their doc's subtree
+before choosing.
+
+**Performance is part of correctness here.** The census's first version stat-ed every file under
+the findings tree — tens of thousands of committed evidence files — and took **over five minutes**
+on Windows. Switching to `readdirSync(..., { withFileTypes: true })` took it **under one second**,
+same result. A gate that slow in CI is a gate people learn to skip.
+
+**Do not edit `BROKEN-81-CAUSES.md` while a lane wave or a worker is writing to it** — it is the most
+concurrently-edited file in the repository and the one with the most offenders.
+
 ## What to build
 
 - Extend the ruling-J gate, or add a sibling gate, that resolves **every** file path cited in

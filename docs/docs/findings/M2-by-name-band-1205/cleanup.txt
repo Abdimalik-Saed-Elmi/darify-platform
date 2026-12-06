@@ -1,0 +1,16 @@
+# ticket 85 scratch cleanup, 2026-12-05T21:01:20Z
+## before
+t85_probe
+C:/dev/t85-dbs/m27471
+C:/dev/t85-dbs/m27471.log
+## drop database t85_probe
+DROP DATABASE
+exit=0
+## shutdown mongod 127.0.0.1:27471
+Error: read ECONNRESET  (expected: the server closes the connection as it shuts down; mongod then exited 0)
+## remove C:/dev/t85-dbs
+exit=0
+## after
+t85_* databases: 0
+C:/dev/t85-dbs exists: no
+port 27471 answering: no

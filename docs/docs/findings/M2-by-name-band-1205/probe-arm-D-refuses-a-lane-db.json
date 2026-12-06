@@ -1,0 +1,4 @@
+{
+  "verdict": "CANNOT ANSWER",
+  "reason": "refusing PostgreSQL database 'm2_global_pg': only a t85_* scratch database may be written, even with TEMP tables"
+}

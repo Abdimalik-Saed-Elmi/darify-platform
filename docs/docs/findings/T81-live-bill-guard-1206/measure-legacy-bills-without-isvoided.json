@@ -1,0 +1,39 @@
+{
+ "planted": {
+  "legacyLiveSameUnitPeriod": 2,
+  "legacyCancelled": 1,
+  "isVoidedKeyPresentOnAny": false
+ },
+ "duplicateGroupsBeforeUpScript": 0,
+ "upScript": {
+  "voided": 0,
+  "unvoided": 0,
+  "duplicates": 0,
+  "index": "NOT CREATED"
+ },
+ "upScriptLog": [
+  "isVoided set on 0 cancelled bill(s); cleared on 0 that are not cancelled.",
+  "No unit-and-period carries more than one live bill.",
+  "--count-only: the index was not created."
+ ],
+ "afterUpScript": [
+  {
+   "status": "SENT",
+   "hasIsVoidedKey": false,
+   "isVoided": null
+  },
+  {
+   "status": "SENT",
+   "hasIsVoidedKey": false,
+   "isVoided": null
+  },
+  {
+   "status": "CANCELLED",
+   "hasIsVoidedKey": false,
+   "isVoided": null
+  }
+ ],
+ "truth": {
+  "duplicateGroups": 1
+ }
+}

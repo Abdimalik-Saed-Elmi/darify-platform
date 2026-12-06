@@ -1,0 +1,3 @@
+# node scripts/coverage-across-refs.mjs --covered-routes=covered-route-set-452.json, from the monorepo root at origin/main 17829ba66fd39d98a9ef13709891479eb3109f05, 2026-12-05
+COVERED (identical + owner-ruled - held):      452  <- the coverage number
+exit=0

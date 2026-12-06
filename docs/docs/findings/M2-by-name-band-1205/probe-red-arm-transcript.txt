@@ -1,0 +1,25 @@
+# ticket 85 step 2: the probe's red arm, on a SCRATCH copy (mongod 127.0.0.1:27471, db t85_scratch)
+# the nine collections were copied from sukaan_b23_test by find() (read-only on the fixture)
+# taken 2026-12-05T21:00:39Z at worktree base origin/main 17829ba66fd39d98a9ef13709891479eb3109f05
+## documents in the scratch copy, per collection:
+Account 4
+Allowance 1
+Company 1
+Deduction 0
+Designation 0
+ExpenseCategory 6
+assoc_associations 0
+core_persons 8
+SubscriptionPlan 4
+## arm A: scratch copy, nothing planted
+exit=0
+## plant: Designation gets two names whose order is decided by CASE: 'accountant' (lower-case initial) and 'Zakat Officer'
+##   en_US.utf8 puts accountant first (a < z at the first level; case is a later level); C puts Zakat Officer first (0x5A < 0x61)
+2 inserted
+## arm B: planted
+exit=1
+2 removed; 0 Designation documents left
+## arm C: plant removed
+exit=0
+## arm D: pointed at a shared lane database (m2_global_pg) it must refuse before writing anything
+exit=2

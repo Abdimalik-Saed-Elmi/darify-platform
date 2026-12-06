@@ -240,6 +240,21 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
     }
   });
 
+  /*
+   * THE 30-SECOND BUDGET ON THE NEXT TWO TESTS, and why it is a budget rather than a workaround.
+   *
+   * Both do a COLD dynamic `import("@/services/shop/shop-account.service")` after
+   * `vi.resetModules()`, which transpiles a large module graph. There is no `testTimeout` anywhere
+   * in this repository, so these were running on vitest's DEFAULT 5000 ms - a number nobody chose.
+   * Measured 5 December 2026: the first of them takes ~967 ms alone and the second ~913 ms once the
+   * graph is warm, so the headroom is five-fold; but beside a sibling file that spawns an
+   * 18.8-second sweep (utils/inline-isset-sweep.test.ts, and now isset-null-arm-sweep.test.ts),
+   * CPU contention ate it and the first test TIMED OUT four attempts out of four. On an idle box it
+   * passes 44 of 44, twice - the signature of a load-dependent flake, not a broken test.
+   *
+   * The assertion itself is a BYTE COMPARISON of an exported constant and has no timing semantics
+   * at all, so a 5-second ceiling is not measuring anything worth measuring. 30 seconds is.
+   */
   it("NOT_VOIDED_SALE itself (the exported constant) is byte-identical on MongoDB to its a786a51a literal", async () => {
     // Loaded under the MongoDB provider. The literal listed { isSet: false } first; the port's
     // .reverse() of the helper's arms is what keeps that order.
@@ -248,13 +263,13 @@ describe("mongo-filters: every call site in src is pinned to the model it names"
     expect(JSON.stringify(NOT_VOIDED_SALE)).toBe(
       JSON.stringify({ OR: [{ status: { isSet: false } }, { status: null }, { status: "COMPLETED" }] }),
     );
-  });
+  }, 30_000);
 
   it("NOT_VOIDED_SALE itself on PostgreSQL: NULL or COMPLETED, and no isSet", async () => {
     await load("postgres");
     const { NOT_VOIDED_SALE } = await import("@/services/shop/shop-account.service");
     expect(NOT_VOIDED_SALE).toEqual({ OR: [{ status: null }, { status: "COMPLETED" }] });
-  });
+  }, 30_000);
 
   it("the sources hold the ported shapes (a reverted site, or a lost .reverse(), fails here)", () => {
     const read = (p: string) => fs.readFileSync(path.join(SRC, p), "utf8");

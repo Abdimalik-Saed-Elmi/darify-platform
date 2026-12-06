@@ -1,0 +1,13 @@
+{
+ "question": "what does the corrected ensureOneLiveBillPerUnitPeriodIndex meet on a database that already holds the OLD index?",
+ "oldCreated": {
+  "ok": 1,
+  "numIndexesBefore": 1,
+  "numIndexesAfter": 2
+ },
+ "newSpecOverOld": {
+  "ok": 0,
+  "code": 86,
+  "codeName": "IndexKeySpecsConflict"
+ }
+}

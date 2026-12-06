@@ -1,0 +1,386 @@
+{
+  "probe": "probe-nested-not-mode.ts",
+  "mongo": {
+    "database": "t87_probe",
+    "absentRowsPlanted": 1
+  },
+  "postgres": {
+    "database": "t87_scratch",
+    "rowsLeftAfterRollback": 0
+  },
+  "shapes": {
+    "topLevelContains": {
+      "mongo": {
+        "where": {
+          "userName": {
+            "contains": "Ö",
+            "mode": "insensitive"
+          }
+        },
+        "ids": [
+          "lower",
+          "upper"
+        ]
+      },
+      "pgRaw": {
+        "where": {
+          "userName": {
+            "contains": "Ö",
+            "mode": "insensitive"
+          }
+        },
+        "ids": [
+          "upper"
+        ]
+      },
+      "pgTranslated": {
+        "where": {
+          "userNameFolded": {
+            "contains": "ö"
+          }
+        },
+        "ids": [
+          "lower",
+          "upper"
+        ]
+      },
+      "verdict": "SAME"
+    },
+    "modeInsideNot": {
+      "mongo": {
+        "where": {
+          "userName": {
+            "not": {
+              "contains": "Ö",
+              "mode": "insensitive"
+            }
+          }
+        },
+        "engineError": "Unknown argument `mode`. Did you mean `lte`? Available options are marked with ?."
+      },
+      "pgRaw": {
+        "where": {
+          "userName": {
+            "not": {
+              "contains": "Ö",
+              "mode": "insensitive"
+            }
+          }
+        },
+        "engineError": "Unknown argument `mode`. Did you mean `lte`? Available options are marked with ?."
+      },
+      "pgTranslated": {
+        "where": {
+          "userName": {
+            "not": {
+              "contains": "Ö",
+              "mode": "insensitive"
+            }
+          }
+        },
+        "engineError": "Unknown argument `mode`. Did you mean `lte`? Available options are marked with ?."
+      },
+      "verdict": "BOTH-REFUSE"
+    },
+    "outerModeNotContains": {
+      "mongo": {
+        "where": {
+          "userName": {
+            "mode": "insensitive",
+            "not": {
+              "contains": "Ö"
+            }
+          }
+        },
+        "ids": [
+          "null",
+          "plain"
+        ]
+      },
+      "pgRaw": {
+        "where": {
+          "userName": {
+            "mode": "insensitive",
+            "not": {
+              "contains": "Ö"
+            }
+          }
+        },
+        "ids": [
+          "lower",
+          "plain"
+        ]
+      },
+      "pgTranslated": {
+        "where": {
+          "userName": {
+            "mode": "insensitive",
+            "not": {
+              "contains": "Ö"
+            }
+          }
+        },
+        "refused": "postgres-translated-fields: insensitive filter \"not\" on AuditLog.userName has no folded-companion translation (ticket 64); the column collates \"C\", so leaving it insensitive would stop matching non-AS"
+      },
+      "verdict": "PG-REFUSES-WHAT-MONGO-ANSWERS"
+    },
+    "outerModeNotString": {
+      "mongo": {
+        "where": {
+          "userName": {
+            "mode": "insensitive",
+            "not": "ÖM STORE"
+          }
+        },
+        "ids": [
+          "null",
+          "plain"
+        ]
+      },
+      "pgRaw": {
+        "where": {
+          "userName": {
+            "mode": "insensitive",
+            "not": "ÖM STORE"
+          }
+        },
+        "ids": [
+          "lower",
+          "plain"
+        ]
+      },
+      "pgTranslated": {
+        "where": {
+          "userName": {
+            "mode": "insensitive",
+            "not": "ÖM STORE"
+          }
+        },
+        "refused": "postgres-translated-fields: insensitive filter \"not\" on AuditLog.userName has no folded-companion translation (ticket 64); the column collates \"C\", so leaving it insensitive would stop matching non-AS"
+      },
+      "verdict": "PG-REFUSES-WHAT-MONGO-ANSWERS"
+    },
+    "outerModeNotEquals": {
+      "mongo": {
+        "where": {
+          "userName": {
+            "mode": "insensitive",
+            "not": {
+              "equals": "ÖM STORE"
+            }
+          }
+        },
+        "ids": [
+          "null",
+          "plain"
+        ]
+      },
+      "pgRaw": {
+        "where": {
+          "userName": {
+            "mode": "insensitive",
+            "not": {
+              "equals": "ÖM STORE"
+            }
+          }
+        },
+        "ids": [
+          "lower",
+          "plain"
+        ]
+      },
+      "pgTranslated": {
+        "where": {
+          "userName": {
+            "mode": "insensitive",
+            "not": {
+              "equals": "ÖM STORE"
+            }
+          }
+        },
+        "refused": "postgres-translated-fields: insensitive filter \"not\" on AuditLog.userName has no folded-companion translation (ticket 64); the column collates \"C\", so leaving it insensitive would stop matching non-AS"
+      },
+      "verdict": "PG-REFUSES-WHAT-MONGO-ANSWERS"
+    },
+    "outerModeNotStartsWith": {
+      "mongo": {
+        "where": {
+          "userName": {
+            "mode": "insensitive",
+            "not": {
+              "startsWith": "öm s"
+            }
+          }
+        },
+        "ids": [
+          "null",
+          "plain"
+        ]
+      },
+      "pgRaw": {
+        "where": {
+          "userName": {
+            "mode": "insensitive",
+            "not": {
+              "startsWith": "öm s"
+            }
+          }
+        },
+        "ids": [
+          "plain",
+          "upper"
+        ]
+      },
+      "pgTranslated": {
+        "where": {
+          "userName": {
+            "mode": "insensitive",
+            "not": {
+              "startsWith": "öm s"
+            }
+          }
+        },
+        "refused": "postgres-translated-fields: insensitive filter \"not\" on AuditLog.userName has no folded-companion translation (ticket 64); the column collates \"C\", so leaving it insensitive would stop matching non-AS"
+      },
+      "verdict": "PG-REFUSES-WHAT-MONGO-ANSWERS"
+    },
+    "outerModeNotNotContains": {
+      "mongo": {
+        "where": {
+          "userName": {
+            "mode": "insensitive",
+            "not": {
+              "not": {
+                "contains": "Ö"
+              }
+            }
+          }
+        },
+        "ids": [
+          "lower",
+          "upper"
+        ]
+      },
+      "pgRaw": {
+        "where": {
+          "userName": {
+            "mode": "insensitive",
+            "not": {
+              "not": {
+                "contains": "Ö"
+              }
+            }
+          }
+        },
+        "ids": [
+          "upper"
+        ]
+      },
+      "pgTranslated": {
+        "where": {
+          "userName": {
+            "mode": "insensitive",
+            "not": {
+              "not": {
+                "contains": "Ö"
+              }
+            }
+          }
+        },
+        "refused": "postgres-translated-fields: insensitive filter \"not\" on AuditLog.userName has no folded-companion translation (ticket 64); the column collates \"C\", so leaving it insensitive would stop matching non-AS"
+      },
+      "verdict": "PG-REFUSES-WHAT-MONGO-ANSWERS"
+    },
+    "outerModeContainsAndNot": {
+      "mongo": {
+        "where": {
+          "userName": {
+            "mode": "insensitive",
+            "contains": "m",
+            "not": {
+              "contains": "Ö"
+            }
+          }
+        },
+        "ids": []
+      },
+      "pgRaw": {
+        "where": {
+          "userName": {
+            "mode": "insensitive",
+            "contains": "m",
+            "not": {
+              "contains": "Ö"
+            }
+          }
+        },
+        "ids": [
+          "lower"
+        ]
+      },
+      "pgTranslated": {
+        "where": {
+          "userName": {
+            "mode": "insensitive",
+            "contains": "m",
+            "not": {
+              "contains": "Ö"
+            }
+          }
+        },
+        "refused": "postgres-translated-fields: insensitive filter \"not\" on AuditLog.userName has no folded-companion translation (ticket 64); the column collates \"C\", so leaving it insensitive would stop matching non-AS"
+      },
+      "verdict": "PG-REFUSES-WHAT-MONGO-ANSWERS"
+    },
+    "outerModeNotIn": {
+      "mongo": {
+        "where": {
+          "userName": {
+            "mode": "insensitive",
+            "not": {
+              "in": [
+                "ÖM STORE"
+              ]
+            }
+          }
+        },
+        "ids": [
+          "null",
+          "plain"
+        ]
+      },
+      "pgRaw": {
+        "where": {
+          "userName": {
+            "mode": "insensitive",
+            "not": {
+              "in": [
+                "ÖM STORE"
+              ]
+            }
+          }
+        },
+        "ids": [
+          "plain",
+          "upper"
+        ]
+      },
+      "pgTranslated": {
+        "where": {
+          "userName": {
+            "mode": "insensitive",
+            "not": {
+              "in": [
+                "ÖM STORE"
+              ]
+            }
+          }
+        },
+        "refused": "postgres-translated-fields: insensitive filter \"not\" on AuditLog.userName has no folded-companion translation (ticket 64); the column collates \"C\", so leaving it insensitive would stop matching non-AS"
+      },
+      "verdict": "PG-REFUSES-WHAT-MONGO-ANSWERS"
+    }
+  },
+  "differing": [],
+  "exit": 0
+}

@@ -158,7 +158,7 @@ retires a class from — and they come out in the same change, per `held-routes.
 **The OWNER RULING is not retired here**: `scripts/owner-ruled-differences.json` still registers
 this route and its manager twin under issue #32, because only the owner retires an owner ruling.
 Ticket 85 carries the measurement and asks. **The manager mount was not run** and is very likely
-fixed the same way — that is ticket 85's, not this change's.
+fixed the same way — that is ticket 89's, not this change's.
 
 ## 6. The fixture is untouched, and that is MEASURED
 
