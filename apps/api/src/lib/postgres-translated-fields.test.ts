@@ -386,6 +386,41 @@ describe("ticket 64: an insensitive search is rewritten onto the folded companio
     expect(() => tf.args("Supplier", "findMany", { where: { name: { mode: "insensitive" } } })).toThrow(/names no operator to fold/);
   });
 
+  /*
+   * TICKET 87. The insensitive branch above tests `mode` at the TOP of a field filter only, so a
+   * `mode` written one level down - under a field-level `not` - used to fall through to the source
+   * column untouched. Measured (scripts/m2/probe-nested-not-mode.ts, both engines on scratch
+   * databases): Prisma's NestedStringFilter has no `mode`, so BOTH engines reject that shape with
+   * "Unknown argument `mode`" - it was never a silent ILIKE, but the guarantee belonged to an engine
+   * validator rather than to this seam. Now the seam refuses it itself, by name, at any depth.
+   */
+  it("ticket 87: a `mode` nested under a field-level `not` on a companion-bearing key REFUSES, it does not pass through", () => {
+    expect(() => tf.args("Supplier", "findMany", { where: { name: { not: { contains: "\u00f6", mode: "insensitive" } } } })).toThrow(TranslatedFieldError);
+    expect(() => tf.args("Supplier", "findMany", { where: { name: { not: { contains: "\u00f6", mode: "insensitive" } } } })).toThrow(/nested under "not"/);
+    // at any depth, beside other operators, and through every path a `where` can take
+    expect(() => tf.args("Supplier", "findMany", { where: { name: { not: { not: { equals: "a", mode: "insensitive" } } } } })).toThrow(/nested under "not\.not"/);
+    expect(() => tf.args("Supplier", "findMany", { where: { name: { startsWith: "a", not: { contains: "b", mode: "insensitive" } } } })).toThrow(TranslatedFieldError);
+    expect(() => tf.args("Supplier", "findMany", { where: { OR: [{ NOT: { name: { not: { contains: "b", mode: "insensitive" } } } }] } })).toThrow(TranslatedFieldError);
+    expect(() => tf.args("Invoice", "findMany", { where: { supplier: { is: { name: { not: { contains: "b", mode: "insensitive" } } } } } })).toThrow(TranslatedFieldError);
+    expect(() => tf.args("Invoice", "count", { where: { invoiceNumber: { not: { contains: "b", mode: "insensitive" } } } })).toThrow(TranslatedFieldError);
+  });
+
+  it("ticket 87: an insensitive `not` written the way Prisma accepts it (mode beside not) still refuses, for the measured reason", () => {
+    // MongoDB answers these and matches an explicit-null row; PostgreSQL's NOT drops NULL. A
+    // translation would have to reproduce that, so until a route needs it the seam refuses loudly.
+    expect(() => tf.args("Supplier", "findMany", { where: { name: { mode: "insensitive", not: { contains: "\u00d6" } } } })).toThrow(/insensitive filter "not"/);
+    expect(() => tf.args("Supplier", "findMany", { where: { name: { mode: "insensitive", not: "\u00d6m" } } })).toThrow(/insensitive filter "not"/);
+  });
+
+  it("ticket 87: a `not` with no `mode` anywhere, and a nested mode on a column with NO companion, are left alone", () => {
+    expect(tf.args("Supplier", "findMany", { where: { name: { not: { contains: "\u00d6" } } } })).toEqual({ where: { name: { not: { contains: "\u00d6" } } } });
+    expect(tf.args("Supplier", "findMany", { where: { name: { not: "x" } } })).toEqual({ where: { name: { not: "x" } } });
+    expect(tf.args("Supplier", "findMany", { where: { name: { not: null } } })).toEqual({ where: { name: { not: null } } });
+    expect(tf.args("Supplier", "findMany", { where: { phone: { not: { contains: "6", mode: "insensitive" } } } })).toEqual({
+      where: { phone: { not: { contains: "6", mode: "insensitive" } } },
+    });
+  });
+
   it("the companion set is a DMMF DIFF, not a list: no `<field>Folded` in the model, no rewrite", () => {
     const bare = buildTranslator([...MODELS, { name: "Supplier", fields: [r("id"), r("name")] }], [...MONGO, { name: "Supplier", fields: [] }]);
     expect(bare.args("Supplier", "findMany", { where: { name: { contains: "a", mode: "insensitive" } } })).toEqual({ where: { name: { contains: "a", mode: "insensitive" } } });
