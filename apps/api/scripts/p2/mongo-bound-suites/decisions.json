@@ -409,6 +409,36 @@
     "src/validation/admin/association/quota-lower-bound.test.ts": {
       "decision": "move",
       "reason": "One of its cases parses with unitHandoverSchema; re-pointed at the DTO with the rest of UnitHandoverValidation.ts, as unit-handover-company-seller.test.ts."
+    },
+    "scripts/p2/lane-split/plant-delete-module-routers.mjs": {
+      "decision": "keep-pinned",
+      "reason": "#121's deletion plant: it deletes the module's router files in a THROWAWAY worktree to prove a lane loads only its own routers. Its proof is committed (scripts/p2/lane-split/lazy-proof.json); once a deletion PR deletes those files for real there is nothing left for it to delete, and it refuses by name.",
+      "pinned": {
+        "lane": "m1c",
+        "recording": "scripts/p2/recordings/reads/",
+        "generator": "scripts/p2/mongo-bound-suites/record-replay.mjs record, upstream = the pinned worktree's scripts/postgres-boot/serve-aggregate.ts on MongoDB",
+        "how": "Run only against the pinned worktree (the last tree that still has the module's routers); never against main after the deletion."
+      }
+    },
+    "scripts/p2/lane-split/prove-pin.mjs": {
+      "decision": "keep-pinned",
+      "reason": "#121's pin-tag prover: it boots this tree's harness on lane m1c as a recording generator and proves record-replay.mjs refuses an unpushed tag, a bare --ref and a dirty generator, and that check catches a moved header. The generator is the pinned tree by definition.",
+      "pinned": {
+        "lane": "m1c",
+        "recording": "scripts/p2/recordings/reads/",
+        "generator": "scripts/p2/mongo-bound-suites/record-replay.mjs record, upstream = the pinned worktree's scripts/postgres-boot/serve-aggregate.ts on MongoDB",
+        "how": "Run from the pinned worktree at the pushed p2-pin tag; after a deletion main's m1c lane no longer boots, which is the point."
+      }
+    },
+    "scripts/p2/lane-split/route-tables.mjs": {
+      "decision": "keep-pinned",
+      "reason": "#121's route-table capture: it boots every harness lane and reads back /__harness/route-table. After a deletion the module lanes refuse by name (it records that as DID NOT BOOT); the other lanes still answer, which is what prove-lazy.mjs judges.",
+      "pinned": {
+        "lane": "m1c",
+        "recording": "scripts/p2/recordings/reads/",
+        "generator": "scripts/p2/mongo-bound-suites/record-replay.mjs record, upstream = the pinned worktree's scripts/postgres-boot/serve-aggregate.ts on MongoDB",
+        "how": "Before a deletion: run on the pinned worktree for the full table. After: run on main to show only the module lanes are gone."
+      }
     }
   }
 }

@@ -23,9 +23,9 @@ with `apps/` or `docs/`.
    - Both halves are proven: the generator works on a pinned worktree, including a drifted pin, and
      the unchanged `run.ts` passes against a replay and fails on a planted recorded value.
    - A native replay arm in `run.ts` is follow-up **#122**.
-4. **Four of the five module lanes are mixed.** They mount the module beside other groups, so they
-   cannot be removed from main's harness by a deletion PR. Splitting them into module-only lanes is
-   follow-up **#121**, and it must land before the first deletion.
+4. **Four of the five module lanes were mixed; #121 split them.** Each is now `<lane>-module` (the
+   module only) and `<lane>-rest`, and a lane loads only its own routers. Deleting the module's
+   routers stops the module lanes by name and no other lane (§2.4).
 5. **The Phase 0 backfills import nothing from the handlers.** The gate proves it, and CI typechecks
    the scripts that run them.
 
@@ -255,12 +255,37 @@ There is a second problem. `serve-aggregate.ts` imports `Building.Routes` at the
 `lane-mounts.ts` imports ten module routers for every lane. Deleting one router file therefore stops
 **every** lane from compiling, including the 17 lanes that never mount the module.
 
-**Recommendation, filed as #121 (`ready-for-agent`, `model:opus`), to land BEFORE the first deletion
-(slice 5):**
-- split the mixed lanes into module-only lanes, proved by route tables that are unchanged in union;
-- make router imports lazy per lane, proved by a deletion plant in both directions;
-- `/__harness/identity` states the serving tree's git SHA, and every report carries it;
-- pin refs are pushed tags (`p2-pin/<group>/<date>`).
+**Done in #121, before the first deletion (slice 5):**
+- **Split.** `m2-core-admin`, `m2-core-manager`, `m2-tenancy-people` and `m2-hrm-branches` are gone;
+  each is `<lane>-module` + `<lane>-rest`. An old name is refused, naming its halves. `reach.json` →
+  `totals.mixedModuleLanes` is **0**, and the gate holds it there. `/admin/branches` is the module's
+  (Branch.Routes.ts re-exports `branchCoreRoutes`), so it is in `m2-hrm-branches-module`.
+  Proof: `apps/api/scripts/p2/lane-split/` - `route-tables.before.json` (base c7af2230) and
+  `route-tables.after.json`, judged by `prove-split.mjs` into `split-proof.json`: per old lane, the
+  union of its halves is its table byte for byte (empty diff); every other lane is equal in order;
+  at runtime every `-module` lane serves only module routes (plus the one route `inventory.json`
+  lists as carved out of a module router file: platform's owner login on Person.Routes.ts), and no
+  other lane serves one.
+- **Lazy.** `scripts/postgres-boot/lanes/<lane>.ts` holds each lane's mounts; `lane-mounts.ts`
+  `require`s only the served lane's file, and `serve-aggregate.ts` imports no router. A lane that
+  cannot load or mount its routers refuses: `harness lane <lane> cannot load its routers`. CI
+  typechecks the lane files one by one (`tsconfig.lanes.json`). Proof: `plant-delete-module-routers.mjs`
+  deletes the module's router files in a throwaway worktree; `prove-lazy.mjs` judges `lazy-proof.json`
+  - every module lane refuses by name, every other lane boots with an unchanged table, and the
+  typecheck fails only in module lane files.
+- **Comparator halves.** `ab-comparator/lanes.ts` derives each half from the old lane
+  (`lane-split.ts`): plan and rules restricted to its routes; `run.ts` sets aside the other half's
+  declared differences (counted in the report as `declarationsSetAside`) and refuses `--record`. The
+  retake drivers take `RETAKE_LANE=<half>`; `lane-split/retake-split-lane.sh <half> <slot> <out>` runs
+  one from nothing on its own mongod, dbpath, PostgreSQL database and ports.
+- **Identity.** `serving-tree.ts` measures, at boot, from the serving tree itself: `git rev-parse HEAD`
+  and `git status --porcelain` over apps/api, package.json and pnpm-lock.yaml. `/__harness/identity`
+  (and the write comparator's `/__p2/identity`) answer `servingTree {sha, dirty, dirtyPaths}`. A tree
+  that cannot be measured does not serve. Both comparators refuse (exit 2) an arm that does not state
+  its commit, and every report carries `trees.{mongo,postgres}.{sha,dirty}`. A dirty tree is
+  **flagged** by the harness and **refused** by the recorder.
+- **Pin tags.** Annotated, pushed, never moved: `p2-pin/<group>/<yyyy-mm-dd>` (first:
+  `p2-pin/buildings-core/2026-12-06`). See §3.2.
 
 ---
 
@@ -299,8 +324,15 @@ with the same three results.
 
 The tool is `record-replay.mjs`, which has two modes:
 - **record:** a proxy in front of the generator's harness writes every answer `run.ts` asks for,
-  identity and route table included, as NDJSON. The header carries the ref and the fixture md5. A key
-  that answers differently on a repeat is refused.
+  identity and route table included, as NDJSON. The header carries the fixture md5. A key that answers
+  differently on a repeat is refused. Since #121 it takes `--tag p2-pin/<group>/<yyyy-mm-dd>` (the old
+  `--ref` is refused) and refuses to start unless the generator states a **clean** serving tree and
+  `git ls-remote origin` lists the tag naming exactly that commit. The header carries `pinnedRef` (the
+  tag), `pinnedSha` and the generator's identity.
+- **check:** `record-replay.mjs check --file <rec>` re-verifies a committed recording: its tag is
+  still on origin naming `pinnedSha`, and every recorded identity states that clean commit.
+  `lane-split/prove-pin.mjs` proves it both ways (`pin-proof.json`): a pushed tag records and checks;
+  an unpushed tag, a bare `--ref` and a dirty generator are refused; a moved header fails `check`.
 - **replay:** serves those answers. A request that was not recorded gets 599, and a fixture
   fingerprint that differs from the recorded one refuses to start.
 
@@ -376,7 +408,12 @@ a rule the product no longer used. Those tests import both services by name (`pr
 | regenerate `reach.json` | `… reach.mjs --write` | refuses (exit 1, `REFUSED`) while anything is undecided, vanished, dropped or badly decided |
 | prove the gate both ways | `bash apps/api/scripts/p2/mongo-bound-suites/prove-gate.sh [out.json]` | `gate-proof.json` |
 | prove the generator | `node …/prove-read-reference.mjs <pinned-worktree> <out>` | `read-reference-proof/proof.json` |
-| prove the replay | `node …/prove-replay.mjs <out> [<generator apps/api>]` | `replay-proof/replay-proof.json` |
+| prove the replay | `node …/prove-replay.mjs <out> [<generator apps/api>] --tag <p2-pin tag>` | `replay-proof/replay-proof.json` |
+| check a recording's pin | `node …/record-replay.mjs check --file <rec>` | exit code + JSON `verdict` |
+| prove the split (#121) | `node apps/api/scripts/p2/lane-split/prove-split.mjs --before … --after … --out …` | `lane-split/split-proof.json` |
+| prove lazy lanes (#121) | `node …/lane-split/prove-lazy.mjs …` (see its header) | `lane-split/lazy-proof.json` |
+| prove pin tags (#121) | `node …/lane-split/prove-pin.mjs --tag <p2-pin tag> --out <dir outside the repo>` | `lane-split/pin-proof.json` |
+| lane typecheck (#121) | `tsc -p apps/api/scripts/postgres-boot/tsconfig.lanes.json` | exit code |
 | backfill runners | `tsc -p apps/api/scripts/p2/mongo-bound-suites/tsconfig.backfills.json` | exit code |
 
 `prove-gate.sh` plants against real files, and each plant is asserted to have landed.
