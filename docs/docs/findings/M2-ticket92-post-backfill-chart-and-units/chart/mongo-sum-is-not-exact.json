@@ -1,0 +1,69 @@
+{
+  "verdict": "REFUTED-MONGO-SUM-IS-NOT-ALWAYS-EXACT",
+  "trials": 1600,
+  "misses": 67,
+  "bySize": {
+    "3": {
+      "trials": 400,
+      "mongoNotExact": 27
+    },
+    "10": {
+      "trials": 400,
+      "mongoNotExact": 30
+    },
+    "50": {
+      "trials": 400,
+      "mongoNotExact": 8
+    },
+    "200": {
+      "trials": 400,
+      "mongoNotExact": 2
+    }
+  },
+  "orderDependentOnReversal": 71,
+  "maxUlpsFromExact": 16,
+  "worst": {
+    "lines": [
+      16.37,
+      23.78,
+      -38.47
+    ],
+    "mongoGroupSum": 1.6800000000000068,
+    "exactSum": 1.6800000000000033,
+    "ulpsOfTheExactSum": 16,
+    "ulpsOfTheLargestLine": 0.5
+  },
+  "missesThatMoveACent": 0,
+  "examples": [
+    {
+      "lines": [
+        108.14,
+        -5.31,
+        128.3
+      ],
+      "mongoGroupSum": 231.13,
+      "mongoReversed": 231.13,
+      "exactSum": 231.13000000000002
+    },
+    {
+      "lines": [
+        -21.92,
+        -10.74,
+        47.44
+      ],
+      "mongoGroupSum": 14.779999999999994,
+      "mongoReversed": 14.779999999999994,
+      "exactSum": 14.779999999999996
+    },
+    {
+      "lines": [
+        50.37,
+        128.27,
+        120.06
+      ],
+      "mongoGroupSum": 298.70000000000005,
+      "mongoReversed": 298.7,
+      "exactSum": 298.7
+    }
+  ]
+}

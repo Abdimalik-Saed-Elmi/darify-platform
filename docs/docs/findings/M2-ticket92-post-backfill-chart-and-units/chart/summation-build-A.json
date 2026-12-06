@@ -1,0 +1,111 @@
+{
+  "verdict": "MEASURED",
+  "totals": 62,
+  "mongoSumEqualsExact": 62,
+  "naiveByIdEqualsExact": 53,
+  "pgSqlEqualsPgHeapNaive": 62,
+  "pgSqlEqualsExact": 53,
+  "pgPrismaEqualsExact": 58,
+  "pgPrismaEqualsPgSql": 55,
+  "differingFromExact": [
+    {
+      "ledgerAccount": "6afd5936cb73743928a01e06",
+      "side": "debit",
+      "lines": 18,
+      "mongoSum": 5254,
+      "exact": 5254,
+      "naiveById": 5253.999999999999,
+      "pgSql": 5253.999999999999,
+      "pgHeapNaive": 5253.999999999999,
+      "pgPrisma": 5253.999999999999
+    },
+    {
+      "ledgerAccount": "6afd5935cb73743928a01df7",
+      "side": "credit",
+      "lines": 209,
+      "mongoSum": 6029.2,
+      "exact": 6029.2,
+      "naiveById": 6029.2,
+      "pgSql": 6029.200000000001,
+      "pgHeapNaive": 6029.200000000001,
+      "pgPrisma": 6029.200000000001
+    },
+    {
+      "ledgerAccount": "6afd5936cb73743928a01e0f",
+      "side": "debit",
+      "lines": 61,
+      "mongoSum": 31779.2,
+      "exact": 31779.2,
+      "naiveById": 31779.200000000004,
+      "pgSql": 31779.200000000004,
+      "pgHeapNaive": 31779.200000000004,
+      "pgPrisma": 31779.2
+    },
+    {
+      "ledgerAccount": "6afd5936cb73743928a01dff",
+      "side": "credit",
+      "lines": 61,
+      "mongoSum": 2565.4,
+      "exact": 2565.4,
+      "naiveById": 2565.4000000000005,
+      "pgSql": 2565.4000000000005,
+      "pgHeapNaive": 2565.4000000000005,
+      "pgPrisma": 2565.400000000001
+    },
+    {
+      "ledgerAccount": "6afd5936cb73743928a01e12",
+      "side": "debit",
+      "lines": 29,
+      "mongoSum": 22189.4,
+      "exact": 22189.4,
+      "naiveById": 22189.399999999998,
+      "pgSql": 22189.399999999998,
+      "pgHeapNaive": 22189.399999999998,
+      "pgPrisma": 22189.4
+    },
+    {
+      "ledgerAccount": "6afd5935cb73743928a01df4",
+      "side": "credit",
+      "lines": 94,
+      "mongoSum": 32611.46,
+      "exact": 32611.46,
+      "naiveById": 32611.459999999992,
+      "pgSql": 32611.459999999992,
+      "pgHeapNaive": 32611.459999999992,
+      "pgPrisma": 32611.45999999999
+    },
+    {
+      "ledgerAccount": "6afd5935cb73743928a01df6",
+      "side": "debit",
+      "lines": 125,
+      "mongoSum": 3776.8,
+      "exact": 3776.8,
+      "naiveById": 3776.7999999999997,
+      "pgSql": 3776.7999999999997,
+      "pgHeapNaive": 3776.7999999999997,
+      "pgPrisma": 3776.8
+    },
+    {
+      "ledgerAccount": "6afd5935cb73743928a01df6",
+      "side": "credit",
+      "lines": 125,
+      "mongoSum": 10424.1,
+      "exact": 10424.1,
+      "naiveById": 10424.1,
+      "pgSql": 10424.100000000002,
+      "pgHeapNaive": 10424.100000000002,
+      "pgPrisma": 10424.1
+    },
+    {
+      "ledgerAccount": "6afd5936cb73743928a01e15",
+      "side": "debit",
+      "lines": 41,
+      "mongoSum": 14904.3,
+      "exact": 14904.3,
+      "naiveById": 14904.300000000001,
+      "pgSql": 14904.300000000001,
+      "pgHeapNaive": 14904.300000000001,
+      "pgPrisma": 14904.3
+    }
+  ]
+}
