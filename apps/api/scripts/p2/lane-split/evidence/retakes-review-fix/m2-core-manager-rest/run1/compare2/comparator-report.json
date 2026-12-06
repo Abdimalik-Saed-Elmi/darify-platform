@@ -1,0 +1,3002 @@
+{
+  "verdict": "PASS",
+  "takenAt": "2026-12-06T16:44:08.714Z",
+  "lane": "m2-core-manager-rest",
+  "splitFrom": "m2-core-manager",
+  "splitHalf": "rest",
+  "declarationsSetAside": {
+    "differences": 0,
+    "classes": 1
+  },
+  "trees": {
+    "mongo": {
+      "sha": "c886328a087d01e814f3dc33f1b6ef7ed1edd544",
+      "dirty": false
+    },
+    "postgres": {
+      "sha": "c886328a087d01e814f3dc33f1b6ef7ed1edd544",
+      "dirty": false
+    }
+  },
+  "sides": {
+    "mongo": {
+      "provider": "mongodb",
+      "serverVersion": "MongoDB 8.2.5",
+      "database": "m2_core_manager_mongo_t53",
+      "endpoint": "127.0.0.1:27810",
+      "probe": "$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }",
+      "lane": "m2-core-manager-rest",
+      "servingTree": {
+        "sha": "c886328a087d01e814f3dc33f1b6ef7ed1edd544",
+        "dirty": false,
+        "dirtyPaths": [],
+        "dirtyPathCount": 0,
+        "scope": [
+          "apps/api",
+          "package.json",
+          "pnpm-lock.yaml"
+        ],
+        "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+        "measuredAt": "2026-12-06T16:40:49.832Z"
+      }
+    },
+    "postgres": {
+      "provider": "postgresql",
+      "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "database": "i121_s1",
+      "endpoint": "port 5432",
+      "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
+      "lane": "m2-core-manager-rest",
+      "servingTree": {
+        "sha": "c886328a087d01e814f3dc33f1b6ef7ed1edd544",
+        "dirty": false,
+        "dirtyPaths": [],
+        "dirtyPathCount": 0,
+        "scope": [
+          "apps/api",
+          "package.json",
+          "pnpm-lock.yaml"
+        ],
+        "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+        "measuredAt": "2026-12-06T16:40:49.248Z"
+      }
+    }
+  },
+  "startingPoint": {
+    "mongo": {
+      "Company": 1,
+      "UtilityCompany": 3,
+      "User": 14,
+      "UnitType": 4,
+      "Building": 4,
+      "Facility": 0,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "MaintenanceRequest": 4,
+      "Document": 3,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "Invoice": 93,
+      "FinancialPayment": 90,
+      "OwnerLedgerTransaction": 178,
+      "UnitFeeSettings": 41,
+      "UnitOfMeasure": 10,
+      "UtilityCustomer": 0,
+      "UtilityBill": 0,
+      "PmBuildingAttachment": 2,
+      "RentalUnit": 22,
+      "RentalProfile": 48
+    },
+    "postgres": {
+      "Company": 1,
+      "UtilityCompany": 3,
+      "User": 14,
+      "UnitType": 4,
+      "Building": 4,
+      "Facility": 0,
+      "Unit": 48,
+      "StaffAssignment": 3,
+      "Ownership": 48,
+      "Tenant": 32,
+      "Lease": 33,
+      "LeaseTenant": 33,
+      "RentSchedule": 397,
+      "MaintenanceRequest": 4,
+      "Document": 3,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "Invoice": 93,
+      "FinancialPayment": 90,
+      "OwnerLedgerTransaction": 178,
+      "UnitFeeSettings": 41,
+      "UnitOfMeasure": 10,
+      "UtilityCustomer": 0,
+      "UtilityBill": 0,
+      "PmBuildingAttachment": 2,
+      "RentalUnit": 22,
+      "RentalProfile": 48
+    }
+  },
+  "routeTable": {
+    "registrations": 37,
+    "readRoutes": [
+      "/api/v1/manager/buildings/:buildingId/maintenance-requests",
+      "/api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+      "/api/v1/manager/owners",
+      "/api/v1/manager/owners/:ownerId",
+      "/api/v1/manager/owners/:ownerId/ledger",
+      "/api/v1/manager/owners/:ownerId/summary",
+      "/api/v1/manager/owners/:ownerId/units",
+      "/api/v1/manager/units-of-measure",
+      "/api/v1/manager/units/:unitId/assignment",
+      "/api/v1/manager/units/:unitId/fee-settings",
+      "/api/v1/manager/units/:unitId/leases",
+      "/api/v1/property-owner/units",
+      "/api/v1/property-owner/units/:unitId",
+      "/api/v1/utility/my-companies",
+      "/api/v1/utility/occupied-units",
+      "/api/v1/utility/units/:unitId/billing-context",
+      "/api/v1/utility/units/:unitId/pending-bills",
+      "/api/v1/utility/units/:unitId/statement-reminder-context"
+    ]
+  },
+  "coverage": {
+    "ok": true,
+    "unplanned": [],
+    "foreign": [],
+    "comparisons": 256
+  },
+  "idResolution": {
+    "how": "the PostgreSQL row's legacy_id, read back from the database by this harness. Ticket 17's no-application-lookup check exempts this path by name: the comparator is declared harness (Lane 2's ruling, 25 November 2026).",
+    "rows": 1118,
+    "nullLegacyIds": 0
+  },
+  "money": {
+    "comparedExactly": true,
+    "epsilonUsed": false,
+    "pointers": {
+      "/data/[]/monthlyRent": "Unit.monthlyRent — MONEY (MONEY-VERDICTS.md)",
+      "/data/monthlyRent": "Unit.monthlyRent — MONEY",
+      "/data/[]/annualRent": "Unit.annualRent — MONEY",
+      "/data/annualRent": "Unit.annualRent — MONEY",
+      "/data/[]/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/[]/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80: 'called a rate; it is a money amount per period, not a price per unit of measure')",
+      "/data/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80)"
+    }
+  },
+  "differences": [],
+  "judgement": {
+    "unexpected": [],
+    "stale": [],
+    "changed": [],
+    "unhashed": [],
+    "classesChanged": [],
+    "classesStale": [],
+    "classesDeclared": {}
+  },
+  "staleNormalisationRules": [],
+  "perRequest": [
+    {
+      "route": "/api/v1/manager/owners",
+      "name": "manager hassan.manager@hamarhomes.test: the owners he can see",
+      "left": "/api/v1/manager/owners",
+      "right": "/api/v1/manager/owners",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units-of-measure",
+      "name": "manager hassan.manager@hamarhomes.test: the company's units of measure",
+      "left": "/api/v1/manager/units-of-measure",
+      "right": "/api/v1/manager/units-of-measure",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/buildings/:buildingId/maintenance-requests",
+      "name": "manager hassan.manager@hamarhomes.test: maintenance requests of Hodan Towers",
+      "left": "/api/v1/manager/buildings/6afd5936cb73743928a01e2e/maintenance-requests",
+      "right": "/api/v1/manager/buildings/ccsdk4irfywguvtb4sv7rt9ro/maintenance-requests",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+      "name": "manager hassan.manager@hamarhomes.test: maintenance 6afd5968cb73743928a0270e of Hodan Towers",
+      "left": "/api/v1/manager/buildings/6afd5936cb73743928a01e2e/maintenance-requests/6afd5968cb73743928a0270e",
+      "right": "/api/v1/manager/buildings/ccsdk4irfywguvtb4sv7rt9ro/maintenance-requests/ch4ojsdnctndjavart4diw82x",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+      "name": "manager hassan.manager@hamarhomes.test: maintenance 6afd598dcb73743928a02b0b of Hodan Towers",
+      "left": "/api/v1/manager/buildings/6afd5936cb73743928a01e2e/maintenance-requests/6afd598dcb73743928a02b0b",
+      "right": "/api/v1/manager/buildings/ccsdk4irfywguvtb4sv7rt9ro/maintenance-requests/csdm9juhddxeqtngrsfh1nxmp",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 101",
+      "left": "/api/v1/manager/units/6afd5936cb73743928a01e31/assignment",
+      "right": "/api/v1/manager/units/cc2cc5pqbbrase35i3b7jpdp5/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 101",
+      "left": "/api/v1/manager/units/6afd5936cb73743928a01e31/fee-settings",
+      "right": "/api/v1/manager/units/cc2cc5pqbbrase35i3b7jpdp5/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 101",
+      "left": "/api/v1/manager/units/6afd5936cb73743928a01e31/leases",
+      "right": "/api/v1/manager/units/cc2cc5pqbbrase35i3b7jpdp5/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 102",
+      "left": "/api/v1/manager/units/6afd5936cb73743928a01e38/assignment",
+      "right": "/api/v1/manager/units/clbuvqa6a5qa8ndv3287a8xow/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 102",
+      "left": "/api/v1/manager/units/6afd5936cb73743928a01e38/fee-settings",
+      "right": "/api/v1/manager/units/clbuvqa6a5qa8ndv3287a8xow/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 102",
+      "left": "/api/v1/manager/units/6afd5936cb73743928a01e38/leases",
+      "right": "/api/v1/manager/units/clbuvqa6a5qa8ndv3287a8xow/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 103",
+      "left": "/api/v1/manager/units/6afd5936cb73743928a01e3e/assignment",
+      "right": "/api/v1/manager/units/c0d85juihrq1hh4ejgbwfihtu/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 103",
+      "left": "/api/v1/manager/units/6afd5936cb73743928a01e3e/fee-settings",
+      "right": "/api/v1/manager/units/c0d85juihrq1hh4ejgbwfihtu/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 103",
+      "left": "/api/v1/manager/units/6afd5936cb73743928a01e3e/leases",
+      "right": "/api/v1/manager/units/c0d85juihrq1hh4ejgbwfihtu/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 104",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e44/assignment",
+      "right": "/api/v1/manager/units/c7kh0c5fjpo2mq42fzw2tqkdq/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 104",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e44/fee-settings",
+      "right": "/api/v1/manager/units/c7kh0c5fjpo2mq42fzw2tqkdq/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 104",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e44/leases",
+      "right": "/api/v1/manager/units/c7kh0c5fjpo2mq42fzw2tqkdq/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 201",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e4a/assignment",
+      "right": "/api/v1/manager/units/cqzzrr7c81nex1crxozvv5ruq/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 201",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e4a/fee-settings",
+      "right": "/api/v1/manager/units/cqzzrr7c81nex1crxozvv5ruq/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 201",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e4a/leases",
+      "right": "/api/v1/manager/units/cqzzrr7c81nex1crxozvv5ruq/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 202",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e50/assignment",
+      "right": "/api/v1/manager/units/cxftdo9yk92kl6u1g00ah0k6r/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 202",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e50/fee-settings",
+      "right": "/api/v1/manager/units/cxftdo9yk92kl6u1g00ah0k6r/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 202",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e50/leases",
+      "right": "/api/v1/manager/units/cxftdo9yk92kl6u1g00ah0k6r/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 203",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e56/assignment",
+      "right": "/api/v1/manager/units/cm6fhe5k5393src36jey8kuj3/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 203",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e56/fee-settings",
+      "right": "/api/v1/manager/units/cm6fhe5k5393src36jey8kuj3/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 203",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e56/leases",
+      "right": "/api/v1/manager/units/cm6fhe5k5393src36jey8kuj3/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 204",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e5c/assignment",
+      "right": "/api/v1/manager/units/cryu7j22257dyu7jv1zrpldc4/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 204",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e5c/fee-settings",
+      "right": "/api/v1/manager/units/cryu7j22257dyu7jv1zrpldc4/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 204",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e5c/leases",
+      "right": "/api/v1/manager/units/cryu7j22257dyu7jv1zrpldc4/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 301",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e62/assignment",
+      "right": "/api/v1/manager/units/cowrhmq2apozofgh8ktf0fipl/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 301",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e62/fee-settings",
+      "right": "/api/v1/manager/units/cowrhmq2apozofgh8ktf0fipl/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 301",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e62/leases",
+      "right": "/api/v1/manager/units/cowrhmq2apozofgh8ktf0fipl/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 302",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e68/assignment",
+      "right": "/api/v1/manager/units/ci522ed721fyxyyay8uyjj8i9/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 302",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e68/fee-settings",
+      "right": "/api/v1/manager/units/ci522ed721fyxyyay8uyjj8i9/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 302",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e68/leases",
+      "right": "/api/v1/manager/units/ci522ed721fyxyyay8uyjj8i9/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 303",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e6e/assignment",
+      "right": "/api/v1/manager/units/ce937avc11t4jxecq7vioy2ch/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 303",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e6e/fee-settings",
+      "right": "/api/v1/manager/units/ce937avc11t4jxecq7vioy2ch/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 303",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e6e/leases",
+      "right": "/api/v1/manager/units/ce937avc11t4jxecq7vioy2ch/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 304",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e74/assignment",
+      "right": "/api/v1/manager/units/cm3hkp7eakbnk6l9tx3eysksc/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 304",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e74/fee-settings",
+      "right": "/api/v1/manager/units/cm3hkp7eakbnk6l9tx3eysksc/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 304",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e74/leases",
+      "right": "/api/v1/manager/units/cm3hkp7eakbnk6l9tx3eysksc/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 401",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e7a/assignment",
+      "right": "/api/v1/manager/units/cw5f7oe6t5ulhd230avk7k9fl/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 401",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e7a/fee-settings",
+      "right": "/api/v1/manager/units/cw5f7oe6t5ulhd230avk7k9fl/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 401",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e7a/leases",
+      "right": "/api/v1/manager/units/cw5f7oe6t5ulhd230avk7k9fl/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 402",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e81/assignment",
+      "right": "/api/v1/manager/units/cvqmtjr6t8x0qywmwqgaa4qgb/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 402",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e81/fee-settings",
+      "right": "/api/v1/manager/units/cvqmtjr6t8x0qywmwqgaa4qgb/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 402",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e81/leases",
+      "right": "/api/v1/manager/units/cvqmtjr6t8x0qywmwqgaa4qgb/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 403",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e87/assignment",
+      "right": "/api/v1/manager/units/c54zo9wqqw1r40zogp4mz6bu8/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 403",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e87/fee-settings",
+      "right": "/api/v1/manager/units/c54zo9wqqw1r40zogp4mz6bu8/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 403",
+      "left": "/api/v1/manager/units/6afd5937cb73743928a01e87/leases",
+      "right": "/api/v1/manager/units/c54zo9wqqw1r40zogp4mz6bu8/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 404",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01e8d/assignment",
+      "right": "/api/v1/manager/units/cdzg02bgsxrs24eypo3i8m2zd/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 404",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01e8d/fee-settings",
+      "right": "/api/v1/manager/units/cdzg02bgsxrs24eypo3i8m2zd/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 404",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01e8d/leases",
+      "right": "/api/v1/manager/units/cdzg02bgsxrs24eypo3i8m2zd/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/buildings/:buildingId/maintenance-requests",
+      "name": "manager hassan.manager@hamarhomes.test: maintenance requests of Waberi Heights",
+      "left": "/api/v1/manager/buildings/6afd5936cb73743928a01e30/maintenance-requests",
+      "right": "/api/v1/manager/buildings/c0sr0zdwihfk8kfe9u4a5f9al/maintenance-requests",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+      "name": "manager hassan.manager@hamarhomes.test: maintenance 6afd598dcb73743928a02b0a of Waberi Heights",
+      "left": "/api/v1/manager/buildings/6afd5936cb73743928a01e30/maintenance-requests/6afd598dcb73743928a02b0a",
+      "right": "/api/v1/manager/buildings/c0sr0zdwihfk8kfe9u4a5f9al/maintenance-requests/c1majyqe0e6vl8y10qt5v9ipa",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 101",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01ed6/assignment",
+      "right": "/api/v1/manager/units/ce6w12zdqdqeciwkygql1iyd5/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 101",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01ed6/fee-settings",
+      "right": "/api/v1/manager/units/ce6w12zdqdqeciwkygql1iyd5/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 101",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01ed6/leases",
+      "right": "/api/v1/manager/units/ce6w12zdqdqeciwkygql1iyd5/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 102",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01edc/assignment",
+      "right": "/api/v1/manager/units/cxydckwad9a5zc6ga2tjp94qd/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 102",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01edc/fee-settings",
+      "right": "/api/v1/manager/units/cxydckwad9a5zc6ga2tjp94qd/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 102",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01edc/leases",
+      "right": "/api/v1/manager/units/cxydckwad9a5zc6ga2tjp94qd/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 103",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01ee2/assignment",
+      "right": "/api/v1/manager/units/c4m6zkqp2nksin51hkwq3yg23/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 103",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01ee2/fee-settings",
+      "right": "/api/v1/manager/units/c4m6zkqp2nksin51hkwq3yg23/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 103",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01ee2/leases",
+      "right": "/api/v1/manager/units/c4m6zkqp2nksin51hkwq3yg23/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 104",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01ee8/assignment",
+      "right": "/api/v1/manager/units/czovm2hkl4aqxsvwc95qsfdv1/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 104",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01ee8/fee-settings",
+      "right": "/api/v1/manager/units/czovm2hkl4aqxsvwc95qsfdv1/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 104",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01ee8/leases",
+      "right": "/api/v1/manager/units/czovm2hkl4aqxsvwc95qsfdv1/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 201",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01eee/assignment",
+      "right": "/api/v1/manager/units/curtykl8hh2gq7mqm5kve72ag/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 201",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01eee/fee-settings",
+      "right": "/api/v1/manager/units/curtykl8hh2gq7mqm5kve72ag/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 201",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01eee/leases",
+      "right": "/api/v1/manager/units/curtykl8hh2gq7mqm5kve72ag/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 202",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01ef4/assignment",
+      "right": "/api/v1/manager/units/cr8cliqt5szosxo71cpg739y7/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 202",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01ef4/fee-settings",
+      "right": "/api/v1/manager/units/cr8cliqt5szosxo71cpg739y7/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 202",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01ef4/leases",
+      "right": "/api/v1/manager/units/cr8cliqt5szosxo71cpg739y7/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 203",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01efa/assignment",
+      "right": "/api/v1/manager/units/cv99fuw0pr9hoqgz8dtqigk2v/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 203",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01efa/fee-settings",
+      "right": "/api/v1/manager/units/cv99fuw0pr9hoqgz8dtqigk2v/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 203",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01efa/leases",
+      "right": "/api/v1/manager/units/cv99fuw0pr9hoqgz8dtqigk2v/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 204",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01f01/assignment",
+      "right": "/api/v1/manager/units/c26g8uoh8mniwe4847brftofm/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 204",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01f01/fee-settings",
+      "right": "/api/v1/manager/units/c26g8uoh8mniwe4847brftofm/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 204",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01f01/leases",
+      "right": "/api/v1/manager/units/c26g8uoh8mniwe4847brftofm/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 301",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01f07/assignment",
+      "right": "/api/v1/manager/units/cmefqhdoo5tp8m0w15w7rqpqo/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 301",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01f07/fee-settings",
+      "right": "/api/v1/manager/units/cmefqhdoo5tp8m0w15w7rqpqo/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 301",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01f07/leases",
+      "right": "/api/v1/manager/units/cmefqhdoo5tp8m0w15w7rqpqo/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 302",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01f0d/assignment",
+      "right": "/api/v1/manager/units/cldc4q1koib82p7419ciw8m75/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 302",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01f0d/fee-settings",
+      "right": "/api/v1/manager/units/cldc4q1koib82p7419ciw8m75/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 302",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01f0d/leases",
+      "right": "/api/v1/manager/units/cldc4q1koib82p7419ciw8m75/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 303",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01f13/assignment",
+      "right": "/api/v1/manager/units/cbzc8hw76phgygqhabwtj2a45/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 303",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01f13/fee-settings",
+      "right": "/api/v1/manager/units/cbzc8hw76phgygqhabwtj2a45/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 303",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01f13/leases",
+      "right": "/api/v1/manager/units/cbzc8hw76phgygqhabwtj2a45/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 304",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01f19/assignment",
+      "right": "/api/v1/manager/units/cswipjuvllu50l73e3cwl53ye/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 304",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01f19/fee-settings",
+      "right": "/api/v1/manager/units/cswipjuvllu50l73e3cwl53ye/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 304",
+      "left": "/api/v1/manager/units/6afd5939cb73743928a01f19/leases",
+      "right": "/api/v1/manager/units/cswipjuvllu50l73e3cwl53ye/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 305",
+      "left": "/api/v1/manager/units/6afd598fcb73743928a02bad/assignment",
+      "right": "/api/v1/manager/units/cmnd2y2kue9yz9sx335bbmce9/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 305",
+      "left": "/api/v1/manager/units/6afd598fcb73743928a02bad/fee-settings",
+      "right": "/api/v1/manager/units/cmnd2y2kue9yz9sx335bbmce9/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 305",
+      "left": "/api/v1/manager/units/6afd598fcb73743928a02bad/leases",
+      "right": "/api/v1/manager/units/cmnd2y2kue9yz9sx335bbmce9/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager hassan.manager@hamarhomes.test: assignment of unit 306",
+      "left": "/api/v1/manager/units/6afd598fcb73743928a02bb3/assignment",
+      "right": "/api/v1/manager/units/cwn79hqwc3iimfg667l6ckboa/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager hassan.manager@hamarhomes.test: fee settings of unit 306",
+      "left": "/api/v1/manager/units/6afd598fcb73743928a02bb3/fee-settings",
+      "right": "/api/v1/manager/units/cwn79hqwc3iimfg667l6ckboa/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager hassan.manager@hamarhomes.test: leases of unit 306",
+      "left": "/api/v1/manager/units/6afd598fcb73743928a02bb3/leases",
+      "right": "/api/v1/manager/units/cwn79hqwc3iimfg667l6ckboa/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId",
+      "name": "manager hassan.manager@hamarhomes.test: owner abdikarim.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01dea",
+      "right": "/api/v1/manager/owners/cp6uwz4apol4oqwi11kpkgaje",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/units",
+      "name": "manager hassan.manager@hamarhomes.test: units of owner abdikarim.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01dea/units",
+      "right": "/api/v1/manager/owners/cp6uwz4apol4oqwi11kpkgaje/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/summary",
+      "name": "manager hassan.manager@hamarhomes.test: summary of owner abdikarim.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01dea/summary",
+      "right": "/api/v1/manager/owners/cp6uwz4apol4oqwi11kpkgaje/summary",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/ledger",
+      "name": "manager hassan.manager@hamarhomes.test: ledger of owner abdikarim.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01dea/ledger",
+      "right": "/api/v1/manager/owners/cp6uwz4apol4oqwi11kpkgaje/ledger",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId",
+      "name": "manager hassan.manager@hamarhomes.test: owner abdimaliksaedelmi@gmail.com",
+      "left": "/api/v1/manager/owners/6b0326ec616ad62493fb78ab",
+      "right": "/api/v1/manager/owners/cksn0iup3zvat1suhbv92zhdm",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/units",
+      "name": "manager hassan.manager@hamarhomes.test: units of owner abdimaliksaedelmi@gmail.com",
+      "left": "/api/v1/manager/owners/6b0326ec616ad62493fb78ab/units",
+      "right": "/api/v1/manager/owners/cksn0iup3zvat1suhbv92zhdm/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/summary",
+      "name": "manager hassan.manager@hamarhomes.test: summary of owner abdimaliksaedelmi@gmail.com",
+      "left": "/api/v1/manager/owners/6b0326ec616ad62493fb78ab/summary",
+      "right": "/api/v1/manager/owners/cksn0iup3zvat1suhbv92zhdm/summary",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/ledger",
+      "name": "manager hassan.manager@hamarhomes.test: ledger of owner abdimaliksaedelmi@gmail.com",
+      "left": "/api/v1/manager/owners/6b0326ec616ad62493fb78ab/ledger",
+      "right": "/api/v1/manager/owners/cksn0iup3zvat1suhbv92zhdm/ledger",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId",
+      "name": "manager hassan.manager@hamarhomes.test: owner abdirahman.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de6",
+      "right": "/api/v1/manager/owners/cgvbqcn68o1oss4uvqveuehsi",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/units",
+      "name": "manager hassan.manager@hamarhomes.test: units of owner abdirahman.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de6/units",
+      "right": "/api/v1/manager/owners/cgvbqcn68o1oss4uvqveuehsi/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/summary",
+      "name": "manager hassan.manager@hamarhomes.test: summary of owner abdirahman.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de6/summary",
+      "right": "/api/v1/manager/owners/cgvbqcn68o1oss4uvqveuehsi/summary",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/ledger",
+      "name": "manager hassan.manager@hamarhomes.test: ledger of owner abdirahman.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de6/ledger",
+      "right": "/api/v1/manager/owners/cgvbqcn68o1oss4uvqveuehsi/ledger",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId",
+      "name": "manager hassan.manager@hamarhomes.test: owner fadumo.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de7",
+      "right": "/api/v1/manager/owners/culaukqjlranok3kvjfqpkpi8",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/units",
+      "name": "manager hassan.manager@hamarhomes.test: units of owner fadumo.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de7/units",
+      "right": "/api/v1/manager/owners/culaukqjlranok3kvjfqpkpi8/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/summary",
+      "name": "manager hassan.manager@hamarhomes.test: summary of owner fadumo.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de7/summary",
+      "right": "/api/v1/manager/owners/culaukqjlranok3kvjfqpkpi8/summary",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/ledger",
+      "name": "manager hassan.manager@hamarhomes.test: ledger of owner fadumo.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de7/ledger",
+      "right": "/api/v1/manager/owners/culaukqjlranok3kvjfqpkpi8/ledger",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId",
+      "name": "manager hassan.manager@hamarhomes.test: owner khadija.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de9",
+      "right": "/api/v1/manager/owners/chrv2ndmnk8mgx5yj25klfp9u",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/units",
+      "name": "manager hassan.manager@hamarhomes.test: units of owner khadija.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de9/units",
+      "right": "/api/v1/manager/owners/chrv2ndmnk8mgx5yj25klfp9u/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/summary",
+      "name": "manager hassan.manager@hamarhomes.test: summary of owner khadija.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de9/summary",
+      "right": "/api/v1/manager/owners/chrv2ndmnk8mgx5yj25klfp9u/summary",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/ledger",
+      "name": "manager hassan.manager@hamarhomes.test: ledger of owner khadija.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de9/ledger",
+      "right": "/api/v1/manager/owners/chrv2ndmnk8mgx5yj25klfp9u/ledger",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId",
+      "name": "manager hassan.manager@hamarhomes.test: owner mohamed.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de8",
+      "right": "/api/v1/manager/owners/cx6vdfc57pxues1zuizqztame",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/units",
+      "name": "manager hassan.manager@hamarhomes.test: units of owner mohamed.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de8/units",
+      "right": "/api/v1/manager/owners/cx6vdfc57pxues1zuizqztame/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/summary",
+      "name": "manager hassan.manager@hamarhomes.test: summary of owner mohamed.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de8/summary",
+      "right": "/api/v1/manager/owners/cx6vdfc57pxues1zuizqztame/summary",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/ledger",
+      "name": "manager hassan.manager@hamarhomes.test: ledger of owner mohamed.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de8/ledger",
+      "right": "/api/v1/manager/owners/cx6vdfc57pxues1zuizqztame/ledger",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId",
+      "name": "manager hassan.manager@hamarhomes.test: owner nimco.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01deb",
+      "right": "/api/v1/manager/owners/ccktuzmxoqo4llw4cbej6r79k",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/units",
+      "name": "manager hassan.manager@hamarhomes.test: units of owner nimco.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01deb/units",
+      "right": "/api/v1/manager/owners/ccktuzmxoqo4llw4cbej6r79k/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/summary",
+      "name": "manager hassan.manager@hamarhomes.test: summary of owner nimco.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01deb/summary",
+      "right": "/api/v1/manager/owners/ccktuzmxoqo4llw4cbej6r79k/summary",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/ledger",
+      "name": "manager hassan.manager@hamarhomes.test: ledger of owner nimco.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01deb/ledger",
+      "right": "/api/v1/manager/owners/ccktuzmxoqo4llw4cbej6r79k/ledger",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners",
+      "name": "manager sahra.manager@hamarhomes.test: the owners he can see",
+      "left": "/api/v1/manager/owners",
+      "right": "/api/v1/manager/owners",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units-of-measure",
+      "name": "manager sahra.manager@hamarhomes.test: the company's units of measure",
+      "left": "/api/v1/manager/units-of-measure",
+      "right": "/api/v1/manager/units-of-measure",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/buildings/:buildingId/maintenance-requests",
+      "name": "manager sahra.manager@hamarhomes.test: maintenance requests of Bakara Plaza",
+      "left": "/api/v1/manager/buildings/6afd5936cb73743928a01e2f/maintenance-requests",
+      "right": "/api/v1/manager/buildings/cjbg3ueo1apou4hhq0fx7y4ip/maintenance-requests",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId",
+      "name": "manager sahra.manager@hamarhomes.test: maintenance 6afd598dcb73743928a02b09 of Bakara Plaza",
+      "left": "/api/v1/manager/buildings/6afd5936cb73743928a01e2f/maintenance-requests/6afd598dcb73743928a02b09",
+      "right": "/api/v1/manager/buildings/cjbg3ueo1apou4hhq0fx7y4ip/maintenance-requests/cvhcfklggqmj3jfd9v1o3sn1t",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager sahra.manager@hamarhomes.test: assignment of unit 101",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01ea4/assignment",
+      "right": "/api/v1/manager/units/czh86zrcxm21lpm1cqepl5gab/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager sahra.manager@hamarhomes.test: fee settings of unit 101",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01ea4/fee-settings",
+      "right": "/api/v1/manager/units/czh86zrcxm21lpm1cqepl5gab/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager sahra.manager@hamarhomes.test: leases of unit 101",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01ea4/leases",
+      "right": "/api/v1/manager/units/czh86zrcxm21lpm1cqepl5gab/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager sahra.manager@hamarhomes.test: assignment of unit 102",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01eab/assignment",
+      "right": "/api/v1/manager/units/csqr4wahoxp4jvtktct2lneq4/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager sahra.manager@hamarhomes.test: fee settings of unit 102",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01eab/fee-settings",
+      "right": "/api/v1/manager/units/csqr4wahoxp4jvtktct2lneq4/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager sahra.manager@hamarhomes.test: leases of unit 102",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01eab/leases",
+      "right": "/api/v1/manager/units/csqr4wahoxp4jvtktct2lneq4/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager sahra.manager@hamarhomes.test: assignment of unit 103",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01eb1/assignment",
+      "right": "/api/v1/manager/units/c3oc9fbc5f1z3be6icyu5cekh/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager sahra.manager@hamarhomes.test: fee settings of unit 103",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01eb1/fee-settings",
+      "right": "/api/v1/manager/units/c3oc9fbc5f1z3be6icyu5cekh/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager sahra.manager@hamarhomes.test: leases of unit 103",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01eb1/leases",
+      "right": "/api/v1/manager/units/c3oc9fbc5f1z3be6icyu5cekh/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager sahra.manager@hamarhomes.test: assignment of unit 104",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01eb7/assignment",
+      "right": "/api/v1/manager/units/ck2duj03zexo6dykuykuohwek/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager sahra.manager@hamarhomes.test: fee settings of unit 104",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01eb7/fee-settings",
+      "right": "/api/v1/manager/units/ck2duj03zexo6dykuykuohwek/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager sahra.manager@hamarhomes.test: leases of unit 104",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01eb7/leases",
+      "right": "/api/v1/manager/units/ck2duj03zexo6dykuykuohwek/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager sahra.manager@hamarhomes.test: assignment of unit 201",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01ebd/assignment",
+      "right": "/api/v1/manager/units/c77x5zdh72326nz5obz6gmqlx/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager sahra.manager@hamarhomes.test: fee settings of unit 201",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01ebd/fee-settings",
+      "right": "/api/v1/manager/units/c77x5zdh72326nz5obz6gmqlx/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager sahra.manager@hamarhomes.test: leases of unit 201",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01ebd/leases",
+      "right": "/api/v1/manager/units/c77x5zdh72326nz5obz6gmqlx/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager sahra.manager@hamarhomes.test: assignment of unit 202",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01ec4/assignment",
+      "right": "/api/v1/manager/units/cgdz9cpyg9w583bdkn8qwcsrd/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager sahra.manager@hamarhomes.test: fee settings of unit 202",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01ec4/fee-settings",
+      "right": "/api/v1/manager/units/cgdz9cpyg9w583bdkn8qwcsrd/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager sahra.manager@hamarhomes.test: leases of unit 202",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01ec4/leases",
+      "right": "/api/v1/manager/units/cgdz9cpyg9w583bdkn8qwcsrd/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager sahra.manager@hamarhomes.test: assignment of unit 203",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01eca/assignment",
+      "right": "/api/v1/manager/units/cmy5yubqjmr86qfj6jp5ujdmi/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager sahra.manager@hamarhomes.test: fee settings of unit 203",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01eca/fee-settings",
+      "right": "/api/v1/manager/units/cmy5yubqjmr86qfj6jp5ujdmi/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager sahra.manager@hamarhomes.test: leases of unit 203",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01eca/leases",
+      "right": "/api/v1/manager/units/cmy5yubqjmr86qfj6jp5ujdmi/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager sahra.manager@hamarhomes.test: assignment of unit 204",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01ed0/assignment",
+      "right": "/api/v1/manager/units/c9jjvczjt5i51150vul734e7g/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager sahra.manager@hamarhomes.test: fee settings of unit 204",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01ed0/fee-settings",
+      "right": "/api/v1/manager/units/c9jjvczjt5i51150vul734e7g/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager sahra.manager@hamarhomes.test: leases of unit 204",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01ed0/leases",
+      "right": "/api/v1/manager/units/c9jjvczjt5i51150vul734e7g/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager sahra.manager@hamarhomes.test: assignment of unit G01",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01e93/assignment",
+      "right": "/api/v1/manager/units/cxpzasbyhaeuqczwa1siv4j2i/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager sahra.manager@hamarhomes.test: fee settings of unit G01",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01e93/fee-settings",
+      "right": "/api/v1/manager/units/cxpzasbyhaeuqczwa1siv4j2i/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager sahra.manager@hamarhomes.test: leases of unit G01",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01e93/leases",
+      "right": "/api/v1/manager/units/cxpzasbyhaeuqczwa1siv4j2i/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager sahra.manager@hamarhomes.test: assignment of unit G02",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01e9a/assignment",
+      "right": "/api/v1/manager/units/ch2lxdjzdlfk6jaecg9n0sgx6/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager sahra.manager@hamarhomes.test: fee settings of unit G02",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01e9a/fee-settings",
+      "right": "/api/v1/manager/units/ch2lxdjzdlfk6jaecg9n0sgx6/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager sahra.manager@hamarhomes.test: leases of unit G02",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01e9a/leases",
+      "right": "/api/v1/manager/units/ch2lxdjzdlfk6jaecg9n0sgx6/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager sahra.manager@hamarhomes.test: assignment of unit G03",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01ea0/assignment",
+      "right": "/api/v1/manager/units/cgne0bj72xc1yxlexwco1aee2/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager sahra.manager@hamarhomes.test: fee settings of unit G03",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01ea0/fee-settings",
+      "right": "/api/v1/manager/units/cgne0bj72xc1yxlexwco1aee2/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager sahra.manager@hamarhomes.test: leases of unit G03",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01ea0/leases",
+      "right": "/api/v1/manager/units/cgne0bj72xc1yxlexwco1aee2/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/assignment",
+      "name": "manager sahra.manager@hamarhomes.test: assignment of unit G04",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01ea2/assignment",
+      "right": "/api/v1/manager/units/cv1t1h4aanlapliiinhjkb0r1/assignment",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/fee-settings",
+      "name": "manager sahra.manager@hamarhomes.test: fee settings of unit G04",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01ea2/fee-settings",
+      "right": "/api/v1/manager/units/cv1t1h4aanlapliiinhjkb0r1/fee-settings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/units/:unitId/leases",
+      "name": "manager sahra.manager@hamarhomes.test: leases of unit G04",
+      "left": "/api/v1/manager/units/6afd5938cb73743928a01ea2/leases",
+      "right": "/api/v1/manager/units/cv1t1h4aanlapliiinhjkb0r1/leases",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId",
+      "name": "manager sahra.manager@hamarhomes.test: owner abdikarim.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01dea",
+      "right": "/api/v1/manager/owners/cp6uwz4apol4oqwi11kpkgaje",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/units",
+      "name": "manager sahra.manager@hamarhomes.test: units of owner abdikarim.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01dea/units",
+      "right": "/api/v1/manager/owners/cp6uwz4apol4oqwi11kpkgaje/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/summary",
+      "name": "manager sahra.manager@hamarhomes.test: summary of owner abdikarim.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01dea/summary",
+      "right": "/api/v1/manager/owners/cp6uwz4apol4oqwi11kpkgaje/summary",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/ledger",
+      "name": "manager sahra.manager@hamarhomes.test: ledger of owner abdikarim.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01dea/ledger",
+      "right": "/api/v1/manager/owners/cp6uwz4apol4oqwi11kpkgaje/ledger",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId",
+      "name": "manager sahra.manager@hamarhomes.test: owner abdimaliksaedelmi@gmail.com",
+      "left": "/api/v1/manager/owners/6b0326ec616ad62493fb78ab",
+      "right": "/api/v1/manager/owners/cksn0iup3zvat1suhbv92zhdm",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/units",
+      "name": "manager sahra.manager@hamarhomes.test: units of owner abdimaliksaedelmi@gmail.com",
+      "left": "/api/v1/manager/owners/6b0326ec616ad62493fb78ab/units",
+      "right": "/api/v1/manager/owners/cksn0iup3zvat1suhbv92zhdm/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/summary",
+      "name": "manager sahra.manager@hamarhomes.test: summary of owner abdimaliksaedelmi@gmail.com",
+      "left": "/api/v1/manager/owners/6b0326ec616ad62493fb78ab/summary",
+      "right": "/api/v1/manager/owners/cksn0iup3zvat1suhbv92zhdm/summary",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/ledger",
+      "name": "manager sahra.manager@hamarhomes.test: ledger of owner abdimaliksaedelmi@gmail.com",
+      "left": "/api/v1/manager/owners/6b0326ec616ad62493fb78ab/ledger",
+      "right": "/api/v1/manager/owners/cksn0iup3zvat1suhbv92zhdm/ledger",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId",
+      "name": "manager sahra.manager@hamarhomes.test: owner abdirahman.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de6",
+      "right": "/api/v1/manager/owners/cgvbqcn68o1oss4uvqveuehsi",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/units",
+      "name": "manager sahra.manager@hamarhomes.test: units of owner abdirahman.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de6/units",
+      "right": "/api/v1/manager/owners/cgvbqcn68o1oss4uvqveuehsi/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/summary",
+      "name": "manager sahra.manager@hamarhomes.test: summary of owner abdirahman.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de6/summary",
+      "right": "/api/v1/manager/owners/cgvbqcn68o1oss4uvqveuehsi/summary",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/ledger",
+      "name": "manager sahra.manager@hamarhomes.test: ledger of owner abdirahman.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de6/ledger",
+      "right": "/api/v1/manager/owners/cgvbqcn68o1oss4uvqveuehsi/ledger",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId",
+      "name": "manager sahra.manager@hamarhomes.test: owner fadumo.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de7",
+      "right": "/api/v1/manager/owners/culaukqjlranok3kvjfqpkpi8",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/units",
+      "name": "manager sahra.manager@hamarhomes.test: units of owner fadumo.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de7/units",
+      "right": "/api/v1/manager/owners/culaukqjlranok3kvjfqpkpi8/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/summary",
+      "name": "manager sahra.manager@hamarhomes.test: summary of owner fadumo.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de7/summary",
+      "right": "/api/v1/manager/owners/culaukqjlranok3kvjfqpkpi8/summary",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/ledger",
+      "name": "manager sahra.manager@hamarhomes.test: ledger of owner fadumo.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de7/ledger",
+      "right": "/api/v1/manager/owners/culaukqjlranok3kvjfqpkpi8/ledger",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId",
+      "name": "manager sahra.manager@hamarhomes.test: owner khadija.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de9",
+      "right": "/api/v1/manager/owners/chrv2ndmnk8mgx5yj25klfp9u",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/units",
+      "name": "manager sahra.manager@hamarhomes.test: units of owner khadija.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de9/units",
+      "right": "/api/v1/manager/owners/chrv2ndmnk8mgx5yj25klfp9u/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/summary",
+      "name": "manager sahra.manager@hamarhomes.test: summary of owner khadija.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de9/summary",
+      "right": "/api/v1/manager/owners/chrv2ndmnk8mgx5yj25klfp9u/summary",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/ledger",
+      "name": "manager sahra.manager@hamarhomes.test: ledger of owner khadija.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de9/ledger",
+      "right": "/api/v1/manager/owners/chrv2ndmnk8mgx5yj25klfp9u/ledger",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId",
+      "name": "manager sahra.manager@hamarhomes.test: owner mohamed.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de8",
+      "right": "/api/v1/manager/owners/cx6vdfc57pxues1zuizqztame",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/units",
+      "name": "manager sahra.manager@hamarhomes.test: units of owner mohamed.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de8/units",
+      "right": "/api/v1/manager/owners/cx6vdfc57pxues1zuizqztame/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/summary",
+      "name": "manager sahra.manager@hamarhomes.test: summary of owner mohamed.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de8/summary",
+      "right": "/api/v1/manager/owners/cx6vdfc57pxues1zuizqztame/summary",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/ledger",
+      "name": "manager sahra.manager@hamarhomes.test: ledger of owner mohamed.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01de8/ledger",
+      "right": "/api/v1/manager/owners/cx6vdfc57pxues1zuizqztame/ledger",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId",
+      "name": "manager sahra.manager@hamarhomes.test: owner nimco.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01deb",
+      "right": "/api/v1/manager/owners/ccktuzmxoqo4llw4cbej6r79k",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/units",
+      "name": "manager sahra.manager@hamarhomes.test: units of owner nimco.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01deb/units",
+      "right": "/api/v1/manager/owners/ccktuzmxoqo4llw4cbej6r79k/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/summary",
+      "name": "manager sahra.manager@hamarhomes.test: summary of owner nimco.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01deb/summary",
+      "right": "/api/v1/manager/owners/ccktuzmxoqo4llw4cbej6r79k/summary",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/manager/owners/:ownerId/ledger",
+      "name": "manager sahra.manager@hamarhomes.test: ledger of owner nimco.owner@hamarhomes.test",
+      "left": "/api/v1/manager/owners/6afd5935cb73743928a01deb/ledger",
+      "right": "/api/v1/manager/owners/ccktuzmxoqo4llw4cbej6r79k/ledger",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units",
+      "name": "owner abdikarim.owner@hamarhomes.test: his own units",
+      "left": "/api/v1/property-owner/units",
+      "right": "/api/v1/property-owner/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdikarim.owner@hamarhomes.test: his unit 6afd5938cb73743928a01ebd",
+      "left": "/api/v1/property-owner/units/6afd5938cb73743928a01ebd",
+      "right": "/api/v1/property-owner/units/c77x5zdh72326nz5obz6gmqlx",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdikarim.owner@hamarhomes.test: his unit 6afd5938cb73743928a01ec4",
+      "left": "/api/v1/property-owner/units/6afd5938cb73743928a01ec4",
+      "right": "/api/v1/property-owner/units/cgdz9cpyg9w583bdkn8qwcsrd",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdikarim.owner@hamarhomes.test: his unit 6afd5938cb73743928a01eca",
+      "left": "/api/v1/property-owner/units/6afd5938cb73743928a01eca",
+      "right": "/api/v1/property-owner/units/cmy5yubqjmr86qfj6jp5ujdmi",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdikarim.owner@hamarhomes.test: his unit 6afd5938cb73743928a01ed0",
+      "left": "/api/v1/property-owner/units/6afd5938cb73743928a01ed0",
+      "right": "/api/v1/property-owner/units/c9jjvczjt5i51150vul734e7g",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units",
+      "name": "owner abdimaliksaedelmi@gmail.com: his own units",
+      "left": "/api/v1/property-owner/units",
+      "right": "/api/v1/property-owner/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdimaliksaedelmi@gmail.com: his unit 6b0323b6616ad62493fb7858",
+      "left": "/api/v1/property-owner/units/6b0323b6616ad62493fb7858",
+      "right": "/api/v1/property-owner/units/ci2bkns5ttt9onxyebiyertij",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdimaliksaedelmi@gmail.com: his unit 6b0323b6616ad62493fb7859",
+      "left": "/api/v1/property-owner/units/6b0323b6616ad62493fb7859",
+      "right": "/api/v1/property-owner/units/cfp80tgzqeo9o29jmmwrb96ye",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdimaliksaedelmi@gmail.com: his unit 6b0323b6616ad62493fb785a",
+      "left": "/api/v1/property-owner/units/6b0323b6616ad62493fb785a",
+      "right": "/api/v1/property-owner/units/cdi6fnmyqrb6fkoes3hffq4yj",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdimaliksaedelmi@gmail.com: his unit 6b0323b6616ad62493fb785b",
+      "left": "/api/v1/property-owner/units/6b0323b6616ad62493fb785b",
+      "right": "/api/v1/property-owner/units/ck4xw75wq4roj1rk3vpnca5ve",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdimaliksaedelmi@gmail.com: his unit 6b0323b6616ad62493fb785c",
+      "left": "/api/v1/property-owner/units/6b0323b6616ad62493fb785c",
+      "right": "/api/v1/property-owner/units/ce6r4f0ldm231ykeuvgxfupgy",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdimaliksaedelmi@gmail.com: his unit 6b0323b6616ad62493fb785d",
+      "left": "/api/v1/property-owner/units/6b0323b6616ad62493fb785d",
+      "right": "/api/v1/property-owner/units/cbrhgjd5bzuyyyytabgqu9pa4",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdimaliksaedelmi@gmail.com: his unit 6b0323b6616ad62493fb7858",
+      "left": "/api/v1/property-owner/units/6b0323b6616ad62493fb7858",
+      "right": "/api/v1/property-owner/units/ci2bkns5ttt9onxyebiyertij",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdimaliksaedelmi@gmail.com: his unit 6b0323b6616ad62493fb7859",
+      "left": "/api/v1/property-owner/units/6b0323b6616ad62493fb7859",
+      "right": "/api/v1/property-owner/units/cfp80tgzqeo9o29jmmwrb96ye",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units",
+      "name": "owner abdirahman.owner@hamarhomes.test: his own units",
+      "left": "/api/v1/property-owner/units",
+      "right": "/api/v1/property-owner/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdirahman.owner@hamarhomes.test: his unit 6afd5936cb73743928a01e31",
+      "left": "/api/v1/property-owner/units/6afd5936cb73743928a01e31",
+      "right": "/api/v1/property-owner/units/cc2cc5pqbbrase35i3b7jpdp5",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdirahman.owner@hamarhomes.test: his unit 6afd5936cb73743928a01e38",
+      "left": "/api/v1/property-owner/units/6afd5936cb73743928a01e38",
+      "right": "/api/v1/property-owner/units/clbuvqa6a5qa8ndv3287a8xow",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdirahman.owner@hamarhomes.test: his unit 6afd5936cb73743928a01e3e",
+      "left": "/api/v1/property-owner/units/6afd5936cb73743928a01e3e",
+      "right": "/api/v1/property-owner/units/c0d85juihrq1hh4ejgbwfihtu",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdirahman.owner@hamarhomes.test: his unit 6afd5937cb73743928a01e44",
+      "left": "/api/v1/property-owner/units/6afd5937cb73743928a01e44",
+      "right": "/api/v1/property-owner/units/c7kh0c5fjpo2mq42fzw2tqkdq",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdirahman.owner@hamarhomes.test: his unit 6afd5937cb73743928a01e4a",
+      "left": "/api/v1/property-owner/units/6afd5937cb73743928a01e4a",
+      "right": "/api/v1/property-owner/units/cqzzrr7c81nex1crxozvv5ruq",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdirahman.owner@hamarhomes.test: his unit 6afd5937cb73743928a01e50",
+      "left": "/api/v1/property-owner/units/6afd5937cb73743928a01e50",
+      "right": "/api/v1/property-owner/units/cxftdo9yk92kl6u1g00ah0k6r",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdirahman.owner@hamarhomes.test: his unit 6afd5937cb73743928a01e56",
+      "left": "/api/v1/property-owner/units/6afd5937cb73743928a01e56",
+      "right": "/api/v1/property-owner/units/cm6fhe5k5393src36jey8kuj3",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdirahman.owner@hamarhomes.test: his unit 6afd5937cb73743928a01e5c",
+      "left": "/api/v1/property-owner/units/6afd5937cb73743928a01e5c",
+      "right": "/api/v1/property-owner/units/cryu7j22257dyu7jv1zrpldc4",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdirahman.owner@hamarhomes.test: his unit 6afd5937cb73743928a01e62",
+      "left": "/api/v1/property-owner/units/6afd5937cb73743928a01e62",
+      "right": "/api/v1/property-owner/units/cowrhmq2apozofgh8ktf0fipl",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdirahman.owner@hamarhomes.test: his unit 6afd5937cb73743928a01e68",
+      "left": "/api/v1/property-owner/units/6afd5937cb73743928a01e68",
+      "right": "/api/v1/property-owner/units/ci522ed721fyxyyay8uyjj8i9",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdirahman.owner@hamarhomes.test: his unit 6afd5937cb73743928a01e6e",
+      "left": "/api/v1/property-owner/units/6afd5937cb73743928a01e6e",
+      "right": "/api/v1/property-owner/units/ce937avc11t4jxecq7vioy2ch",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdirahman.owner@hamarhomes.test: his unit 6afd5937cb73743928a01e74",
+      "left": "/api/v1/property-owner/units/6afd5937cb73743928a01e74",
+      "right": "/api/v1/property-owner/units/cm3hkp7eakbnk6l9tx3eysksc",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdirahman.owner@hamarhomes.test: his unit 6afd5938cb73743928a01ed6",
+      "left": "/api/v1/property-owner/units/6afd5938cb73743928a01ed6",
+      "right": "/api/v1/property-owner/units/ce6w12zdqdqeciwkygql1iyd5",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdirahman.owner@hamarhomes.test: his unit 6afd5938cb73743928a01edc",
+      "left": "/api/v1/property-owner/units/6afd5938cb73743928a01edc",
+      "right": "/api/v1/property-owner/units/cxydckwad9a5zc6ga2tjp94qd",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdirahman.owner@hamarhomes.test: his unit 6afd5939cb73743928a01ee2",
+      "left": "/api/v1/property-owner/units/6afd5939cb73743928a01ee2",
+      "right": "/api/v1/property-owner/units/c4m6zkqp2nksin51hkwq3yg23",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner abdirahman.owner@hamarhomes.test: his unit 6afd5939cb73743928a01ee8",
+      "left": "/api/v1/property-owner/units/6afd5939cb73743928a01ee8",
+      "right": "/api/v1/property-owner/units/czovm2hkl4aqxsvwc95qsfdv1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units",
+      "name": "owner fadumo.owner@hamarhomes.test: his own units",
+      "left": "/api/v1/property-owner/units",
+      "right": "/api/v1/property-owner/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner fadumo.owner@hamarhomes.test: his unit 6afd5937cb73743928a01e7a",
+      "left": "/api/v1/property-owner/units/6afd5937cb73743928a01e7a",
+      "right": "/api/v1/property-owner/units/cw5f7oe6t5ulhd230avk7k9fl",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner fadumo.owner@hamarhomes.test: his unit 6afd5937cb73743928a01e81",
+      "left": "/api/v1/property-owner/units/6afd5937cb73743928a01e81",
+      "right": "/api/v1/property-owner/units/cvqmtjr6t8x0qywmwqgaa4qgb",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner fadumo.owner@hamarhomes.test: his unit 6afd5937cb73743928a01e87",
+      "left": "/api/v1/property-owner/units/6afd5937cb73743928a01e87",
+      "right": "/api/v1/property-owner/units/c54zo9wqqw1r40zogp4mz6bu8",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner fadumo.owner@hamarhomes.test: his unit 6afd5938cb73743928a01e8d",
+      "left": "/api/v1/property-owner/units/6afd5938cb73743928a01e8d",
+      "right": "/api/v1/property-owner/units/cdzg02bgsxrs24eypo3i8m2zd",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner fadumo.owner@hamarhomes.test: his unit 6afd5939cb73743928a01eee",
+      "left": "/api/v1/property-owner/units/6afd5939cb73743928a01eee",
+      "right": "/api/v1/property-owner/units/curtykl8hh2gq7mqm5kve72ag",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner fadumo.owner@hamarhomes.test: his unit 6afd5939cb73743928a01ef4",
+      "left": "/api/v1/property-owner/units/6afd5939cb73743928a01ef4",
+      "right": "/api/v1/property-owner/units/cr8cliqt5szosxo71cpg739y7",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units",
+      "name": "owner khadija.owner@hamarhomes.test: his own units",
+      "left": "/api/v1/property-owner/units",
+      "right": "/api/v1/property-owner/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner khadija.owner@hamarhomes.test: his unit 6afd5939cb73743928a01efa",
+      "left": "/api/v1/property-owner/units/6afd5939cb73743928a01efa",
+      "right": "/api/v1/property-owner/units/cv99fuw0pr9hoqgz8dtqigk2v",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner khadija.owner@hamarhomes.test: his unit 6afd5939cb73743928a01f01",
+      "left": "/api/v1/property-owner/units/6afd5939cb73743928a01f01",
+      "right": "/api/v1/property-owner/units/c26g8uoh8mniwe4847brftofm",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner khadija.owner@hamarhomes.test: his unit 6afd5939cb73743928a01f07",
+      "left": "/api/v1/property-owner/units/6afd5939cb73743928a01f07",
+      "right": "/api/v1/property-owner/units/cmefqhdoo5tp8m0w15w7rqpqo",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner khadija.owner@hamarhomes.test: his unit 6afd5939cb73743928a01f0d",
+      "left": "/api/v1/property-owner/units/6afd5939cb73743928a01f0d",
+      "right": "/api/v1/property-owner/units/cldc4q1koib82p7419ciw8m75",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner khadija.owner@hamarhomes.test: his unit 6afd5939cb73743928a01f13",
+      "left": "/api/v1/property-owner/units/6afd5939cb73743928a01f13",
+      "right": "/api/v1/property-owner/units/cbzc8hw76phgygqhabwtj2a45",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner khadija.owner@hamarhomes.test: his unit 6afd5939cb73743928a01f19",
+      "left": "/api/v1/property-owner/units/6afd5939cb73743928a01f19",
+      "right": "/api/v1/property-owner/units/cswipjuvllu50l73e3cwl53ye",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner khadija.owner@hamarhomes.test: his unit 6afd598fcb73743928a02bad",
+      "left": "/api/v1/property-owner/units/6afd598fcb73743928a02bad",
+      "right": "/api/v1/property-owner/units/cmnd2y2kue9yz9sx335bbmce9",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner khadija.owner@hamarhomes.test: his unit 6afd598fcb73743928a02bb3",
+      "left": "/api/v1/property-owner/units/6afd598fcb73743928a02bb3",
+      "right": "/api/v1/property-owner/units/cwn79hqwc3iimfg667l6ckboa",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units",
+      "name": "owner mohamed.owner@hamarhomes.test: his own units",
+      "left": "/api/v1/property-owner/units",
+      "right": "/api/v1/property-owner/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner mohamed.owner@hamarhomes.test: his unit 6afd5938cb73743928a01ea4",
+      "left": "/api/v1/property-owner/units/6afd5938cb73743928a01ea4",
+      "right": "/api/v1/property-owner/units/czh86zrcxm21lpm1cqepl5gab",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner mohamed.owner@hamarhomes.test: his unit 6afd5938cb73743928a01eab",
+      "left": "/api/v1/property-owner/units/6afd5938cb73743928a01eab",
+      "right": "/api/v1/property-owner/units/csqr4wahoxp4jvtktct2lneq4",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner mohamed.owner@hamarhomes.test: his unit 6afd5938cb73743928a01eb1",
+      "left": "/api/v1/property-owner/units/6afd5938cb73743928a01eb1",
+      "right": "/api/v1/property-owner/units/c3oc9fbc5f1z3be6icyu5cekh",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner mohamed.owner@hamarhomes.test: his unit 6afd5938cb73743928a01eb7",
+      "left": "/api/v1/property-owner/units/6afd5938cb73743928a01eb7",
+      "right": "/api/v1/property-owner/units/ck2duj03zexo6dykuykuohwek",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units",
+      "name": "owner nimco.owner@hamarhomes.test: his own units",
+      "left": "/api/v1/property-owner/units",
+      "right": "/api/v1/property-owner/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner nimco.owner@hamarhomes.test: his unit 6afd5938cb73743928a01e93",
+      "left": "/api/v1/property-owner/units/6afd5938cb73743928a01e93",
+      "right": "/api/v1/property-owner/units/cxpzasbyhaeuqczwa1siv4j2i",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/property-owner/units/:unitId",
+      "name": "owner nimco.owner@hamarhomes.test: his unit 6afd5938cb73743928a01e9a",
+      "left": "/api/v1/property-owner/units/6afd5938cb73743928a01e9a",
+      "right": "/api/v1/property-owner/units/ch2lxdjzdlfk6jaecg9n0sgx6",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/my-companies",
+      "name": "utility: the service providers assigned to me",
+      "left": "/api/v1/utility/my-companies",
+      "right": "/api/v1/utility/my-companies",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/occupied-units",
+      "name": "utility: the occupied units to bill",
+      "left": "/api/v1/utility/occupied-units",
+      "right": "/api/v1/utility/occupied-units",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/units/:unitId/billing-context",
+      "name": "utility: billing context of unit 101",
+      "left": "/api/v1/utility/units/6afd5936cb73743928a01e31/billing-context",
+      "right": "/api/v1/utility/units/cc2cc5pqbbrase35i3b7jpdp5/billing-context",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/units/:unitId/pending-bills",
+      "name": "utility: pending bills of unit 101",
+      "left": "/api/v1/utility/units/6afd5936cb73743928a01e31/pending-bills",
+      "right": "/api/v1/utility/units/cc2cc5pqbbrase35i3b7jpdp5/pending-bills",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/units/:unitId/statement-reminder-context",
+      "name": "utility: statement reminder context of unit 101",
+      "left": "/api/v1/utility/units/6afd5936cb73743928a01e31/statement-reminder-context",
+      "right": "/api/v1/utility/units/cc2cc5pqbbrase35i3b7jpdp5/statement-reminder-context",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/units/:unitId/billing-context",
+      "name": "utility: billing context of unit 101",
+      "left": "/api/v1/utility/units/6afd5938cb73743928a01ea4/billing-context",
+      "right": "/api/v1/utility/units/czh86zrcxm21lpm1cqepl5gab/billing-context",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/units/:unitId/pending-bills",
+      "name": "utility: pending bills of unit 101",
+      "left": "/api/v1/utility/units/6afd5938cb73743928a01ea4/pending-bills",
+      "right": "/api/v1/utility/units/czh86zrcxm21lpm1cqepl5gab/pending-bills",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/units/:unitId/statement-reminder-context",
+      "name": "utility: statement reminder context of unit 101",
+      "left": "/api/v1/utility/units/6afd5938cb73743928a01ea4/statement-reminder-context",
+      "right": "/api/v1/utility/units/czh86zrcxm21lpm1cqepl5gab/statement-reminder-context",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    }
+  ]
+}

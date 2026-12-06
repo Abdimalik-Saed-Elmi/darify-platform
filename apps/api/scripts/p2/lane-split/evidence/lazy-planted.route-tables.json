@@ -4,29 +4,29 @@
     {
       "lane": "m1c",
       "booted": false,
-      "pid": 29200,
+      "pid": 16220,
       "exitCode": 2,
       "logTail": [
         "[harness:postgresql] live database identity: provider=postgresql database=i121_boot port 5432 server=\"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit\" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`",
-        "[harness:postgresql] serving tree: git aaa211182bdcb6897b56d44b705056df47474281 clean",
-        "[harness:postgresql] REFUSING TO SERVE: harness lane m1c cannot mount its routers (scripts/postgres-boot/lanes/): Router.use() requires a middleware function but got a undefined"
+        "[harness:postgresql] serving tree: git b43abfc215d50eafe71dd0250d61b5262f222ed5 clean",
+        "[harness:postgresql] REFUSING TO SERVE: harness lane m1c cannot load its routers (scripts/postgres-boot/lanes/): Cannot find module '@/routes/admin/building/Building.Routes'"
       ]
     },
     {
       "lane": "m2-core-manager-module",
       "booted": false,
-      "pid": 31236,
+      "pid": 21804,
       "exitCode": 2,
       "logTail": [
         "[harness:postgresql] live database identity: provider=postgresql database=i121_boot port 5432 server=\"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit\" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`",
-        "[harness:postgresql] serving tree: git aaa211182bdcb6897b56d44b705056df47474281 clean",
-        "[harness:postgresql] REFUSING TO SERVE: harness lane m2-core-manager-module cannot load its routers (scripts/postgres-boot/lanes/): Cannot find module '@/routes/admin/unit/UnitCompany.Routes'"
+        "[harness:postgresql] serving tree: git b43abfc215d50eafe71dd0250d61b5262f222ed5 clean",
+        "[harness:postgresql] REFUSING TO SERVE: harness lane m2-core-manager-module cannot load its routers (scripts/postgres-boot/lanes/): Cannot find module '@/routes/admin/building/Building.Routes'"
       ]
     },
     {
       "lane": "m2-core-manager-rest",
       "booted": true,
-      "pid": 26788,
+      "pid": 26340,
       "identity": {
         "provider": "postgresql",
         "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
@@ -35,7 +35,7 @@
         "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
         "lane": "m2-core-manager-rest",
         "servingTree": {
-          "sha": "aaa211182bdcb6897b56d44b705056df47474281",
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
           "dirty": false,
           "dirtyPaths": [],
           "dirtyPathCount": 0,
@@ -45,7 +45,7 @@
             "pnpm-lock.yaml"
           ],
           "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
-          "measuredAt": "2026-12-06T13:55:33.145Z"
+          "measuredAt": "2026-12-06T16:54:40.280Z"
         }
       },
       "registrations": 37,
@@ -203,7 +203,7 @@
     {
       "lane": "m2-settings",
       "booted": true,
-      "pid": 22888,
+      "pid": 31988,
       "identity": {
         "provider": "postgresql",
         "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
@@ -212,7 +212,7 @@
         "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
         "lane": "m2-settings",
         "servingTree": {
-          "sha": "aaa211182bdcb6897b56d44b705056df47474281",
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
           "dirty": false,
           "dirtyPaths": [],
           "dirtyPathCount": 0,
@@ -222,7 +222,7 @@
             "pnpm-lock.yaml"
           ],
           "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
-          "measuredAt": "2026-12-06T13:56:00.973Z"
+          "measuredAt": "2026-12-06T16:55:12.146Z"
         }
       },
       "registrations": 45,
@@ -412,7 +412,7 @@
     {
       "lane": "m2-associations",
       "booted": true,
-      "pid": 32324,
+      "pid": 18952,
       "identity": {
         "provider": "postgresql",
         "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
@@ -421,7 +421,7 @@
         "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
         "lane": "m2-associations",
         "servingTree": {
-          "sha": "aaa211182bdcb6897b56d44b705056df47474281",
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
           "dirty": false,
           "dirtyPaths": [],
           "dirtyPathCount": 0,
@@ -431,7 +431,7 @@
             "pnpm-lock.yaml"
           ],
           "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
-          "measuredAt": "2026-12-06T13:56:23.877Z"
+          "measuredAt": "2026-12-06T16:55:42.581Z"
         }
       },
       "registrations": 36,
@@ -585,7 +585,7 @@
     {
       "lane": "m2-associations-seed",
       "booted": true,
-      "pid": 560,
+      "pid": 10300,
       "identity": {
         "provider": "postgresql",
         "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
@@ -594,7 +594,7 @@
         "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
         "lane": "m2-associations-seed",
         "servingTree": {
-          "sha": "aaa211182bdcb6897b56d44b705056df47474281",
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
           "dirty": false,
           "dirtyPaths": [],
           "dirtyPathCount": 0,
@@ -604,7 +604,7 @@
             "pnpm-lock.yaml"
           ],
           "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
-          "measuredAt": "2026-12-06T13:56:43.799Z"
+          "measuredAt": "2026-12-06T16:56:09.859Z"
         }
       },
       "registrations": 39,
@@ -770,7 +770,7 @@
     {
       "lane": "m2-inventory",
       "booted": true,
-      "pid": 29052,
+      "pid": 14876,
       "identity": {
         "provider": "postgresql",
         "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
@@ -779,7 +779,7 @@
         "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
         "lane": "m2-inventory",
         "servingTree": {
-          "sha": "aaa211182bdcb6897b56d44b705056df47474281",
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
           "dirty": false,
           "dirtyPaths": [],
           "dirtyPathCount": 0,
@@ -789,7 +789,7 @@
             "pnpm-lock.yaml"
           ],
           "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
-          "measuredAt": "2026-12-06T13:57:08.466Z"
+          "measuredAt": "2026-12-06T16:56:31.580Z"
         }
       },
       "registrations": 42,
@@ -967,7 +967,7 @@
     {
       "lane": "m2-leases",
       "booted": true,
-      "pid": 29572,
+      "pid": 24044,
       "identity": {
         "provider": "postgresql",
         "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
@@ -976,7 +976,7 @@
         "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
         "lane": "m2-leases",
         "servingTree": {
-          "sha": "aaa211182bdcb6897b56d44b705056df47474281",
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
           "dirty": false,
           "dirtyPaths": [],
           "dirtyPathCount": 0,
@@ -986,7 +986,7 @@
             "pnpm-lock.yaml"
           ],
           "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
-          "measuredAt": "2026-12-06T13:57:25.169Z"
+          "measuredAt": "2026-12-06T16:56:42.238Z"
         }
       },
       "registrations": 38,
@@ -1148,20 +1148,20 @@
     {
       "lane": "m2-tenancy-people-module",
       "booted": false,
-      "pid": 27772,
+      "pid": 14052,
       "exitCode": 2,
       "logTail": [
         "[harness:postgresql] live database identity: provider=postgresql database=i121_boot port 5432 server=\"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit\" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`",
-        "[harness:postgresql] serving tree: git aaa211182bdcb6897b56d44b705056df47474281 clean",
-        "[13:57:58] ⚠ ⚠️  JWT_SECRET_KEY appears to be weak. Consider using a stronger secret.",
-        "[13:57:58] ✓ ✅ JWT_SECRET_KEY validated successfully",
+        "[harness:postgresql] serving tree: git b43abfc215d50eafe71dd0250d61b5262f222ed5 clean",
+        "[16:56:58] ⚠ ⚠️  JWT_SECRET_KEY appears to be weak. Consider using a stronger secret.",
+        "[16:56:58] ✓ ✅ JWT_SECRET_KEY validated successfully",
         "[harness:postgresql] REFUSING TO SERVE: harness lane m2-tenancy-people-module cannot load its routers (scripts/postgres-boot/lanes/): Cannot find module '@/routes/admin/facility/FacilityCompany.Routes'"
       ]
     },
     {
       "lane": "m2-tenancy-people-rest",
       "booted": true,
-      "pid": 24768,
+      "pid": 17712,
       "identity": {
         "provider": "postgresql",
         "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
@@ -1170,7 +1170,7 @@
         "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
         "lane": "m2-tenancy-people-rest",
         "servingTree": {
-          "sha": "aaa211182bdcb6897b56d44b705056df47474281",
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
           "dirty": false,
           "dirtyPaths": [],
           "dirtyPathCount": 0,
@@ -1180,7 +1180,7 @@
             "pnpm-lock.yaml"
           ],
           "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
-          "measuredAt": "2026-12-06T13:58:11.660Z"
+          "measuredAt": "2026-12-06T16:57:04.212Z"
         }
       },
       "registrations": 38,
@@ -1342,7 +1342,7 @@
     {
       "lane": "m2-utility-billing",
       "booted": true,
-      "pid": 19908,
+      "pid": 30016,
       "identity": {
         "provider": "postgresql",
         "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
@@ -1351,7 +1351,7 @@
         "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
         "lane": "m2-utility-billing",
         "servingTree": {
-          "sha": "aaa211182bdcb6897b56d44b705056df47474281",
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
           "dirty": false,
           "dirtyPaths": [],
           "dirtyPathCount": 0,
@@ -1361,7 +1361,7 @@
             "pnpm-lock.yaml"
           ],
           "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
-          "measuredAt": "2026-12-06T13:58:40.108Z"
+          "measuredAt": "2026-12-06T16:57:18.873Z"
         }
       },
       "registrations": 27,
@@ -1479,7 +1479,7 @@
     {
       "lane": "m2-owner-tenant-financials",
       "booted": true,
-      "pid": 24548,
+      "pid": 3940,
       "identity": {
         "provider": "postgresql",
         "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
@@ -1488,7 +1488,7 @@
         "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
         "lane": "m2-owner-tenant-financials",
         "servingTree": {
-          "sha": "aaa211182bdcb6897b56d44b705056df47474281",
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
           "dirty": false,
           "dirtyPaths": [],
           "dirtyPathCount": 0,
@@ -1498,7 +1498,7 @@
             "pnpm-lock.yaml"
           ],
           "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
-          "measuredAt": "2026-12-06T13:58:59.974Z"
+          "measuredAt": "2026-12-06T16:57:31.426Z"
         }
       },
       "registrations": 13,
@@ -1560,7 +1560,7 @@
     {
       "lane": "m2-global-platform",
       "booted": true,
-      "pid": 6432,
+      "pid": 2672,
       "identity": {
         "provider": "postgresql",
         "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
@@ -1569,7 +1569,7 @@
         "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
         "lane": "m2-global-platform",
         "servingTree": {
-          "sha": "aaa211182bdcb6897b56d44b705056df47474281",
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
           "dirty": false,
           "dirtyPaths": [],
           "dirtyPathCount": 0,
@@ -1579,7 +1579,7 @@
             "pnpm-lock.yaml"
           ],
           "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
-          "measuredAt": "2026-12-06T13:59:18.486Z"
+          "measuredAt": "2026-12-06T16:57:42.048Z"
         }
       },
       "registrations": 47,
@@ -1777,7 +1777,7 @@
     {
       "lane": "m2-messaging-webhooks",
       "booted": true,
-      "pid": 26500,
+      "pid": 24864,
       "identity": {
         "provider": "postgresql",
         "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
@@ -1786,7 +1786,7 @@
         "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
         "lane": "m2-messaging-webhooks",
         "servingTree": {
-          "sha": "aaa211182bdcb6897b56d44b705056df47474281",
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
           "dirty": false,
           "dirtyPaths": [],
           "dirtyPathCount": 0,
@@ -1796,7 +1796,7 @@
             "pnpm-lock.yaml"
           ],
           "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
-          "measuredAt": "2026-12-06T13:59:36.413Z"
+          "measuredAt": "2026-12-06T16:57:55.041Z"
         }
       },
       "registrations": 27,
@@ -1914,7 +1914,7 @@
     {
       "lane": "m2-maintenance-suppliers",
       "booted": true,
-      "pid": 24852,
+      "pid": 28568,
       "identity": {
         "provider": "postgresql",
         "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
@@ -1923,7 +1923,7 @@
         "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
         "lane": "m2-maintenance-suppliers",
         "servingTree": {
-          "sha": "aaa211182bdcb6897b56d44b705056df47474281",
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
           "dirty": false,
           "dirtyPaths": [],
           "dirtyPathCount": 0,
@@ -1933,7 +1933,7 @@
             "pnpm-lock.yaml"
           ],
           "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
-          "measuredAt": "2026-12-06T13:59:56.939Z"
+          "measuredAt": "2026-12-06T16:58:10.083Z"
         }
       },
       "registrations": 42,
@@ -2111,7 +2111,7 @@
     {
       "lane": "m2-auth-audit",
       "booted": true,
-      "pid": 20120,
+      "pid": 31612,
       "identity": {
         "provider": "postgresql",
         "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
@@ -2120,7 +2120,7 @@
         "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
         "lane": "m2-auth-audit",
         "servingTree": {
-          "sha": "aaa211182bdcb6897b56d44b705056df47474281",
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
           "dirty": false,
           "dirtyPaths": [],
           "dirtyPathCount": 0,
@@ -2130,7 +2130,7 @@
             "pnpm-lock.yaml"
           ],
           "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
-          "measuredAt": "2026-12-06T14:00:19.933Z"
+          "measuredAt": "2026-12-06T16:58:25.292Z"
         }
       },
       "registrations": 14,
@@ -2196,7 +2196,7 @@
     {
       "lane": "m2-accounting",
       "booted": true,
-      "pid": 31476,
+      "pid": 9764,
       "identity": {
         "provider": "postgresql",
         "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
@@ -2205,7 +2205,7 @@
         "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
         "lane": "m2-accounting",
         "servingTree": {
-          "sha": "aaa211182bdcb6897b56d44b705056df47474281",
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
           "dirty": false,
           "dirtyPaths": [],
           "dirtyPathCount": 0,
@@ -2215,7 +2215,7 @@
             "pnpm-lock.yaml"
           ],
           "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
-          "measuredAt": "2026-12-06T14:03:31.889Z"
+          "measuredAt": "2026-12-06T16:58:35.903Z"
         }
       },
       "registrations": 29,
@@ -2341,18 +2341,18 @@
     {
       "lane": "m2-core-admin-module",
       "booted": false,
-      "pid": 27500,
+      "pid": 21204,
       "exitCode": 2,
       "logTail": [
         "[harness:postgresql] live database identity: provider=postgresql database=i121_boot port 5432 server=\"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit\" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`",
-        "[harness:postgresql] serving tree: git aaa211182bdcb6897b56d44b705056df47474281 clean",
-        "[harness:postgresql] REFUSING TO SERVE: harness lane m2-core-admin-module cannot load its routers (scripts/postgres-boot/lanes/): Cannot find module '@/routes/admin/unit/UnitCompany.Routes'"
+        "[harness:postgresql] serving tree: git b43abfc215d50eafe71dd0250d61b5262f222ed5 clean",
+        "[harness:postgresql] REFUSING TO SERVE: harness lane m2-core-admin-module cannot load its routers (scripts/postgres-boot/lanes/): Cannot find module '@/routes/admin/building/Building.Routes'"
       ]
     },
     {
       "lane": "m2-core-admin-rest",
       "booted": true,
-      "pid": 19496,
+      "pid": 27676,
       "identity": {
         "provider": "postgresql",
         "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
@@ -2361,7 +2361,7 @@
         "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
         "lane": "m2-core-admin-rest",
         "servingTree": {
-          "sha": "aaa211182bdcb6897b56d44b705056df47474281",
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
           "dirty": false,
           "dirtyPaths": [],
           "dirtyPathCount": 0,
@@ -2371,7 +2371,7 @@
             "pnpm-lock.yaml"
           ],
           "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
-          "measuredAt": "2026-12-06T14:00:48.201Z"
+          "measuredAt": "2026-12-06T16:58:55.719Z"
         }
       },
       "registrations": 51,
@@ -2585,7 +2585,7 @@
     {
       "lane": "m2-financial-admin",
       "booted": true,
-      "pid": 22540,
+      "pid": 24732,
       "identity": {
         "provider": "postgresql",
         "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
@@ -2594,7 +2594,7 @@
         "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
         "lane": "m2-financial-admin",
         "servingTree": {
-          "sha": "aaa211182bdcb6897b56d44b705056df47474281",
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
           "dirty": false,
           "dirtyPaths": [],
           "dirtyPathCount": 0,
@@ -2604,7 +2604,7 @@
             "pnpm-lock.yaml"
           ],
           "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
-          "measuredAt": "2026-12-06T14:01:04.605Z"
+          "measuredAt": "2026-12-06T16:59:13.522Z"
         }
       },
       "registrations": 65,
@@ -2874,7 +2874,7 @@
     {
       "lane": "m2-financial-manager",
       "booted": true,
-      "pid": 30636,
+      "pid": 31892,
       "identity": {
         "provider": "postgresql",
         "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
@@ -2883,7 +2883,7 @@
         "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
         "lane": "m2-financial-manager",
         "servingTree": {
-          "sha": "aaa211182bdcb6897b56d44b705056df47474281",
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
           "dirty": false,
           "dirtyPaths": [],
           "dirtyPathCount": 0,
@@ -2893,7 +2893,7 @@
             "pnpm-lock.yaml"
           ],
           "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
-          "measuredAt": "2026-12-06T14:01:18.215Z"
+          "measuredAt": "2026-12-06T16:59:27.510Z"
         }
       },
       "registrations": 65,
@@ -3163,7 +3163,7 @@
     {
       "lane": "m2-admin-reports",
       "booted": true,
-      "pid": 18280,
+      "pid": 29008,
       "identity": {
         "provider": "postgresql",
         "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
@@ -3172,7 +3172,7 @@
         "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
         "lane": "m2-admin-reports",
         "servingTree": {
-          "sha": "aaa211182bdcb6897b56d44b705056df47474281",
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
           "dirty": false,
           "dirtyPaths": [],
           "dirtyPathCount": 0,
@@ -3182,7 +3182,7 @@
             "pnpm-lock.yaml"
           ],
           "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
-          "measuredAt": "2026-12-06T14:01:33.138Z"
+          "measuredAt": "2026-12-06T16:59:44.044Z"
         }
       },
       "registrations": 25,
@@ -3292,7 +3292,7 @@
     {
       "lane": "m2-reports-manager",
       "booted": true,
-      "pid": 26512,
+      "pid": 21356,
       "identity": {
         "provider": "postgresql",
         "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
@@ -3301,7 +3301,7 @@
         "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
         "lane": "m2-reports-manager",
         "servingTree": {
-          "sha": "aaa211182bdcb6897b56d44b705056df47474281",
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
           "dirty": false,
           "dirtyPaths": [],
           "dirtyPathCount": 0,
@@ -3311,7 +3311,7 @@
             "pnpm-lock.yaml"
           ],
           "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
-          "measuredAt": "2026-12-06T14:01:46.594Z"
+          "measuredAt": "2026-12-06T16:59:55.827Z"
         }
       },
       "registrations": 25,
@@ -3421,20 +3421,18 @@
     {
       "lane": "m2-hrm-branches-module",
       "booted": false,
-      "pid": 31220,
+      "pid": 26516,
       "exitCode": 2,
       "logTail": [
         "[harness:postgresql] live database identity: provider=postgresql database=i121_boot port 5432 server=\"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit\" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`",
-        "[harness:postgresql] serving tree: git aaa211182bdcb6897b56d44b705056df47474281 clean",
-        "[14:02:09] ⚠ ⚠️  JWT_SECRET_KEY appears to be weak. Consider using a stronger secret.",
-        "[14:02:09] ✓ ✅ JWT_SECRET_KEY validated successfully",
-        "[harness:postgresql] REFUSING TO SERVE: harness lane m2-hrm-branches-module cannot load its routers (scripts/postgres-boot/lanes/): Cannot find module '@/routes/admin/branch/Branch.Routes'"
+        "[harness:postgresql] serving tree: git b43abfc215d50eafe71dd0250d61b5262f222ed5 clean",
+        "[harness:postgresql] REFUSING TO SERVE: harness lane m2-hrm-branches-module cannot load its routers (scripts/postgres-boot/lanes/): Cannot find module '@/routes/admin/building/Building.Routes'"
       ]
     },
     {
       "lane": "m2-hrm-branches-rest",
       "booted": true,
-      "pid": 25724,
+      "pid": 23616,
       "identity": {
         "provider": "postgresql",
         "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
@@ -3443,7 +3441,7 @@
         "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
         "lane": "m2-hrm-branches-rest",
         "servingTree": {
-          "sha": "aaa211182bdcb6897b56d44b705056df47474281",
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
           "dirty": false,
           "dirtyPaths": [],
           "dirtyPathCount": 0,
@@ -3453,7 +3451,7 @@
             "pnpm-lock.yaml"
           ],
           "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
-          "measuredAt": "2026-12-06T14:02:29.964Z"
+          "measuredAt": "2026-12-06T17:00:11.052Z"
         }
       },
       "registrations": 58,
@@ -3695,7 +3693,7 @@
     {
       "lane": "m2-pos",
       "booted": true,
-      "pid": 30916,
+      "pid": 10180,
       "identity": {
         "provider": "postgresql",
         "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
@@ -3704,7 +3702,7 @@
         "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port",
         "lane": "m2-pos",
         "servingTree": {
-          "sha": "aaa211182bdcb6897b56d44b705056df47474281",
+          "sha": "b43abfc215d50eafe71dd0250d61b5262f222ed5",
           "dirty": false,
           "dirtyPaths": [],
           "dirtyPathCount": 0,
@@ -3714,7 +3712,7 @@
             "pnpm-lock.yaml"
           ],
           "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
-          "measuredAt": "2026-12-06T14:02:56.420Z"
+          "measuredAt": "2026-12-06T17:00:25.900Z"
         }
       },
       "registrations": 50,
@@ -3921,11 +3919,5 @@
         }
       ]
     }
-  ],
-  "recaptured": {
-    "lanes": [
-      "m2-accounting"
-    ],
-    "why": "first capture: PostgreSQL at localhost:5432 did not answer the boot probe (Docker under load; the refusal names the database, not a router); re-taken alone with the same tool on the same commit"
-  }
+  ]
 }

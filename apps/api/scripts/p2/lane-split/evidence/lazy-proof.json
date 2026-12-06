@@ -5,6 +5,7 @@
   "plant": {
     "plant": "delete the buildings/core module's Express routers (#121)",
     "deleted": [
+      "src/routes/admin/building/Building.Routes.ts",
       "src/routes/admin/building/BuildingBusinesses.Routes.ts",
       "src/routes/admin/unit/UnitCompany.Routes.ts",
       "src/routes/admin/unit/OwnershipUnderUnit.Routes.ts",
@@ -15,25 +16,14 @@
       "src/routes/admin/person/Person.Routes.ts",
       "src/routes/admin/branch/Branch.Routes.ts"
     ],
-    "rewritten": {
-      "file": "src/routes/admin/building/Building.Routes.ts",
-      "exportsRemoved": [
-        "buildingCoreRoutes",
-        "managerBuildingCoreRoutes",
-        "branchCoreRoutes",
-        "buildingUnitsRoutes"
-      ],
-      "exportsKept": [
-        "buildingMaintenanceRoutes"
-      ]
-    }
+    "rewritten": []
   },
   "servedBy": {
     "control": [
-      "3832df35562a0bed574b099a6dd19f0fef0cfb38"
+      "c886328a087d01e814f3dc33f1b6ef7ed1edd544"
     ],
     "planted": [
-      "aaa211182bdcb6897b56d44b705056df47474281"
+      "b43abfc215d50eafe71dd0250d61b5262f222ed5"
     ]
   },
   "typecheck": {
@@ -57,13 +47,13 @@
       "module": true,
       "plantedBooted": false,
       "plantedExitCode": 2,
-      "refusedByName": "[harness:postgresql] REFUSING TO SERVE: harness lane m1c cannot mount its routers (scripts/postgres-boot/lanes/): Router.use() requires a middleware function but got a undefined"
+      "refusedByName": "[harness:postgresql] REFUSING TO SERVE: harness lane m1c cannot load its routers (scripts/postgres-boot/lanes/): Cannot find module '@/routes/admin/building/Building.Routes'"
     },
     "m2-core-manager-module": {
       "module": true,
       "plantedBooted": false,
       "plantedExitCode": 2,
-      "refusedByName": "[harness:postgresql] REFUSING TO SERVE: harness lane m2-core-manager-module cannot load its routers (scripts/postgres-boot/lanes/): Cannot find module '@/routes/admin/unit/UnitCompany.Routes'"
+      "refusedByName": "[harness:postgresql] REFUSING TO SERVE: harness lane m2-core-manager-module cannot load its routers (scripts/postgres-boot/lanes/): Cannot find module '@/routes/admin/building/Building.Routes'"
     },
     "m2-core-manager-rest": {
       "module": false,
@@ -159,7 +149,7 @@
       "module": true,
       "plantedBooted": false,
       "plantedExitCode": 2,
-      "refusedByName": "[harness:postgresql] REFUSING TO SERVE: harness lane m2-core-admin-module cannot load its routers (scripts/postgres-boot/lanes/): Cannot find module '@/routes/admin/unit/UnitCompany.Routes'"
+      "refusedByName": "[harness:postgresql] REFUSING TO SERVE: harness lane m2-core-admin-module cannot load its routers (scripts/postgres-boot/lanes/): Cannot find module '@/routes/admin/building/Building.Routes'"
     },
     "m2-core-admin-rest": {
       "module": false,
@@ -195,7 +185,7 @@
       "module": true,
       "plantedBooted": false,
       "plantedExitCode": 2,
-      "refusedByName": "[harness:postgresql] REFUSING TO SERVE: harness lane m2-hrm-branches-module cannot load its routers (scripts/postgres-boot/lanes/): Cannot find module '@/routes/admin/branch/Branch.Routes'"
+      "refusedByName": "[harness:postgresql] REFUSING TO SERVE: harness lane m2-hrm-branches-module cannot load its routers (scripts/postgres-boot/lanes/): Cannot find module '@/routes/admin/building/Building.Routes'"
     },
     "m2-hrm-branches-rest": {
       "module": false,

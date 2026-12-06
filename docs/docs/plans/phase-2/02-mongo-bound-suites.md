@@ -282,7 +282,11 @@ There is a second problem. `serve-aggregate.ts` imports `Building.Routes` at the
   `BuildingMaintenance.Routes.ts`; `reach.mjs` classes a lane by the module router FILES it loads too
   (`loadsModuleRouterFiles`), a mixed lane is a gate failure naming the lane and what it mixes, and
   `--write` refuses to pin one. `prove-gate.sh` arm `plant-mixed-lane` (the review's plant: `/hrm` in
-  `m2-hrm-branches-module`) must FAIL and its `--write` must be REFUSED.
+  `m2-hrm-branches-module`) must FAIL and its `--write` must be REFUSED. Re-proved at the fix (c886328a/9f97eb92):
+  route tables equal to the previous ones in order (`evidence/split-proof.json`), the plant deleting
+  ten files and rewriting none (`evidence/lazy-proof.json`), `evidence/gate-proof.json` 27/27 arms as
+  stated, and the three `-rest` lanes whose files changed re-taken once from nothing, PASS
+  (`evidence/retakes-review-fix/`).
 - **Comparator halves.** `ab-comparator/lanes.ts` derives each half from the old lane
   (`lane-split.ts`): plan and rules restricted to its routes; `run.ts` sets aside the other half's
   declared differences (counted in the report as `declarationsSetAside`) and refuses `--record`. The
