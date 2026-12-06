@@ -1,0 +1,21 @@
+# P2-02 (issue #100) p2-core-writes: the fixture both arms are built from, IN LOAD ORDER (a parent
+# before anything that points at it). What POST /admin/facilities reads and writes, and the graph the
+# real guard chain hangs from: authenticate (User + Company; StaffAssignment via
+# resolveStaffBuildingIdsForUser; Company.currentMembership and PlatformIntegrationSettings via
+# resolveCompanyAccess), the handler (Facility, AuditLog). CompanyMembership closes a cycle with
+# Company and is loaded with fixture-lane.ts's `backfill` (Company.currentMembershipId), as
+# m2-global-platform loads it, so the membership branch of requireWritableCompany is reached on BOTH
+# arms. The Subscription* rows are CompanyMembership's required parents.
+SubscriptionFeatureDefinition
+SubscriptionPlan
+SubscriptionPlanVersion
+SubscriptionPlanFeature
+Company
+User
+CompanyMembership
+PlatformIntegrationSettings
+UnitType
+Building
+StaffAssignment
+Facility
+AuditLog
