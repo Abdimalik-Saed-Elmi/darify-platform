@@ -1,0 +1,5 @@
+mongod listening on 27301, dbpath C:/dev/m2-assoc-mongo
+mongod is PRIMARY of m2asc
+
+RETAKE-ASSOCIATIONS-PASS: mongod replset
+PRESTEPS rc=0

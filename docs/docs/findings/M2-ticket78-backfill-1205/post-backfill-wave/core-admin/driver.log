@@ -1,0 +1,48 @@
+mongod listening on 27451, dbpath C:/dev/m2-p66-core-admin-mongo
+mongod is PRIMARY of m2p66
+lane databases: dropped and confirmed absent: m2_p66_core_admin_src, m2_p66_core_admin_mongo 
+source copied: 33 collection(s) landed
+m2_p66_core_admin_pg dropped, created from empty, baseline applied
+raw DDL applied
+money gate: every Float carried by this lane has a verdict, and none is transformed
+load 1 applied and measured
+load 2 applied and measured
+load 1 and load 2 agree on every row count AND every in-PostgreSQL checksum
+mongo side, http://127.0.0.1:4851/__harness/identity, read from its live connection before any request:
+{"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"m2_p66_core_admin_mongo","endpoint":"127.0.0.1:27451","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+postgres side, http://127.0.0.1:4852/__harness/identity, read from its live connection before any request:
+{"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"m2_p66_core_admin_pg","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
+[harness:mongodb] live database identity: provider=mongodb database=m2_p66_core_admin_mongo 127.0.0.1:27451 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-core-admin
+[harness:mongodb] route table: 76 registrations, 36 of them GET
+[harness:postgresql] live database identity: provider=postgresql database=m2_p66_core_admin_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-core-admin
+[harness:postgresql] route table: 76 registrations, 36 of them GET
+harness clock on both sides: Date.now() and new Date() frozen at 2026-12-01T12:00:00.000Z by scripts/m2/freeze-clock.cjs (NODE_OPTIONS --require); harness only.
+comparator run 1 exit code: 1
+  GET /api/v1/admin/units /data/[]/unitTypeCatalog/rooms
+      recorded 17 member(s), membersSha 7ff8a16b6607db4875e04821fb968c49555d6d93cd27777679f811afabd9c2c9
+      found    17 member(s), membersSha d36e71c5486c13a8545a457a3f765c5c3552c068d144e016216a2aafcd262287
+  GET /api/v1/admin/units /data/[]/unitTypeCatalog/serviceChargeRate
+      recorded 17 member(s), membersSha 9a67a1947c9d81e2ce6c844715974372664d7a5c82796968851a3499578d9253
+      found    17 member(s), membersSha 5bc1a3ef9bd025cc7dc45ea4007dc92ea880c07d98391a85f5c9c16504316945
+  GET /api/v1/admin/units /data/[]/unitTypeCatalog/unitSizeSm
+      recorded 17 member(s), membersSha 4b1b8087d37bba206afeba22efed10420fb3538dabc95d1b0d34ea67465edd57
+      found    17 member(s), membersSha a47b8d7905fe657c6e0bc0913e05ccdc2c97bc62f3fa89062b7e90ea6261d568
+  GET /api/v1/admin/units /data/[]/unitTypeId
+      recorded 31 member(s), membersSha db6b8b2048399899eb7460b7eca971e0a84f3f4619095b280ee8f78f4d7d1b01
+      found    31 member(s), membersSha 8b58f72225a839e2b5ebea607db25e7f2fcd2e668e2f5a2bf396b64267681088
+  GET /api/v1/admin/units /data/[]/updatedAt
+      recorded 48 member(s), membersSha 20b481cd0b6068b771384f0e5fbb4e0145f285a0c1e9ef6bfcae5e8be8d72651
+      found    48 member(s), membersSha 60042cb64ecb54efdc5096c90ed5d8420a2b56d788f3509fd598b50110765145
+  GET /api/v1/admin/units /data/[]/usagePurpose
+      recorded 16 member(s), membersSha 05615143c61d7f86db4b66a9142aaa66e27c97bf29bd993c86f0f3ba54065c4a
+      found    16 member(s), membersSha d218274c0e64f8ffd20148d09a43e1c6a93529e81c65e597ccc1b72014700ec7
+  GET /api/v1/admin/units /data/[]/waterMeterSerial
+      recorded 44 member(s), membersSha de5355f3e0c4ee4585645e63f1c1f335c73f3c97bc6b8a47fccf2f6035faee1c
+      found    44 member(s), membersSha ccbf94f2f75eb5d51f75df5995eef7b4384c3a1a71ea89f7b8de9122669c7b96
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (0 undeclared, 0 stale, 0 changed, 0 unhashed, 33 class(es) moved, 0 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)
+comparator run 1: FAIL and exit 1 - the channels agree
