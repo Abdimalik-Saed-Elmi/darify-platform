@@ -73,8 +73,15 @@ export AB_POSTGRES_BASE="http://127.0.0.1:$HARNESS_PG_PORT"
 export DATABASE_URL="$AB_MONGO_URL"
 export DATABASE_URL_POSTGRES="$AB_POSTGRES_URL"
 export AB_FIXTURE_DERIVED_IDS=1
-export AB_LANE=m2-tenancy-people
-export HARNESS_LANE=m2-tenancy-people
+# #121: m2-tenancy-people is SPLIT (scripts/postgres-boot/lanes/): m2-tenancy-people-module mounts the buildings/core module's
+# routers and nothing else, m2-tenancy-people-rest the rest. A from-nothing retake takes ONE half, named by
+# RETAKE_LANE; the declarations file is the old lane's, and the comparator sets aside the other half's.
+case "${RETAKE_LANE:-}" in
+  m2-tenancy-people-module|m2-tenancy-people-rest) ;;
+  *) printf '%s\n' "RETAKE-TENANCY-PEOPLE-CANNOT-ANSWER: set RETAKE_LANE=m2-tenancy-people-module or m2-tenancy-people-rest (#121 split m2-tenancy-people; got '${RETAKE_LANE:-}')" >&2; exit 2 ;;
+esac
+export AB_LANE="$RETAKE_LANE"
+export HARNESS_LANE="$RETAKE_LANE"
 export JWT_SECRET_KEY="${JWT_SECRET_KEY:-harness-only-not-a-secret-at-least-32-characters-long}"
 
 AB_FIXTURE_MODELS="$(tr -d '\r' < "$HERE/model-set-tenancy-people.txt" | grep -v '^#' | grep -v '^$' | paste -sd, -)"

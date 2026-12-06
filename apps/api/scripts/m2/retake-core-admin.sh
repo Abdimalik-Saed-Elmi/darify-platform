@@ -85,8 +85,21 @@ export AB_POSTGRES_BASE="http://127.0.0.1:$HARNESS_PG_PORT"
 export DATABASE_URL="$AB_MONGO_URL"
 export DATABASE_URL_POSTGRES="$AB_POSTGRES_URL"
 export AB_FIXTURE_DERIVED_IDS=1
-export AB_LANE=m2-core-admin
-export HARNESS_LANE=m2-core-admin
+# #121: m2-core-admin is SPLIT (scripts/postgres-boot/lanes/): m2-core-admin-module mounts the buildings/core module's
+# routers and nothing else, m2-core-admin-rest the rest. A from-nothing retake takes ONE half, named by
+# RETAKE_LANE; the declarations file is the old lane's, and the comparator sets aside the other half's.
+case "${RETAKE_LANE:-}" in
+  m2-core-admin-module|m2-core-admin-rest) ;;
+  *) printf '%s\n' "RETAKE-CORE-ADMIN-CANNOT-ANSWER: set RETAKE_LANE=m2-core-admin-module or m2-core-admin-rest (#121 split m2-core-admin; got '${RETAKE_LANE:-}')" >&2; exit 2 ;;
+esac
+export AB_LANE="$RETAKE_LANE"
+export HARNESS_LANE="$RETAKE_LANE"
+# The drift ONE pass writes is per half: GET /units/:unitId/assignment (the rest) appends the UnitEvent
+# corrections (declared-drift-core-admin.json, unchanged); the module half declares none.
+case "$RETAKE_LANE" in
+  m2-core-admin-module) DRIFT_DECLARED="declared-drift-core-admin-module.json" ;;
+  *) DRIFT_DECLARED="declared-drift-core-admin.json" ;;
+esac
 export JWT_SECRET_KEY="${JWT_SECRET_KEY:-harness-only-not-a-secret-at-least-32-characters-long}"
 
 AB_FIXTURE_MODELS="$(tr -d '\r' < "$HERE/model-set-core-admin.txt" | grep -v '^#' | grep -v '^$' | paste -sd, -)"
@@ -274,12 +287,12 @@ fi
 
 # -- 7. THE DECLARED DRIFT: three of this lane's read routes write, so the drift must be EXACTLY the declared one --
 if has drift; then
-  (cd "$API" && node scripts/m2/compare-row-counts.mjs "--declared=$(winpath "$HERE/declared-drift-core-admin.json")") > "$OUT/row-counts-after-comparator.txt" 2>&1
+  (cd "$API" && node scripts/m2/compare-row-counts.mjs "--declared=$(winpath "$HERE/$DRIFT_DECLARED")") > "$OUT/row-counts-after-comparator.txt" 2>&1
   rc=$?
   cat "$OUT/row-counts-after-comparator.txt" >&2
   [ "$rc" -eq 2 ] && cannot "the declared-drift check could not answer; see $OUT/row-counts-after-comparator.txt"
   [ "$rc" -eq 0 ] || fail "the drift after the comparator is not the declared drift (exit $rc); see $OUT/row-counts-after-comparator.txt"
-  say "drift: exactly the declared drift (declared-drift-core-admin.json)"
+  say "drift: exactly the declared drift ($DRIFT_DECLARED)"
 fi
 
 if has stop; then

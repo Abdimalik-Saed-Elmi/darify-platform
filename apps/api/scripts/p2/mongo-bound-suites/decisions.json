@@ -13,7 +13,7 @@
     },
     "scripts/ab-comparator/run.ts": {
       "decision": "keep-pinned",
-      "reason": "The A/B read comparator. Unchanged code; after a module's deletion its lanes (m1c, m2-core-admin, m2-core-manager, m2-tenancy-people, m2-hrm-branches' branch units) take arm A from the pinned ref's harness and arm B from main.",
+      "reason": "The A/B read comparator. Unchanged code; after a module's deletion its module lanes (m1c, m2-core-admin-module, m2-core-manager-module, m2-tenancy-people-module, m2-hrm-branches-module - #121 split the four mixed lanes) take arm A from the pinned ref's harness and arm B from main.",
       "pinned": {
         "lane": "m1c",
         "recording": "scripts/p2/recordings/reads/",
@@ -42,7 +42,7 @@
             "GET /api/v1/admin/units/:unitId"
           ],
           "reason": "scenario.ts:241-244 calls UnitCompanyController.listCompanyUnits and makeGetCompanyUnitById for the unit screens. The NestJS port runs on PostgreSQL only (owner ruling Q2) and the golden master is MongoDB-only, so the golden master cannot call the ported handler. In the PR that deletes these two handlers, the golden master stops calling them.",
-          "fallback": "Named, not silent: the two screens ('unit list', 'unit detail') leave the canonical output in that PR, declared by name in golden-master/expected-differences.json, and those reads are judged by the m2-core-admin lane's recording of GET /units and GET /units/:unitId at the pinned ref."
+          "fallback": "Named, not silent: the two screens ('unit list', 'unit detail') leave the canonical output in that PR, declared by name in golden-master/expected-differences.json, and those reads are judged by the m2-core-admin-module lane's recording of GET /units and GET /units/:unitId at the pinned ref."
         }
       ]
     },
@@ -73,20 +73,20 @@
     },
     "scripts/m2/plant-core-manager.sh": {
       "decision": "keep-pinned",
-      "reason": "The m2-core-manager lane's plant; the lane mounts the module's manager routers (MIXED).",
+      "reason": "The m2-core-manager lane's plant (a Unit): AB_LANE defaults to m2-core-manager-module, the half that mounts the module's manager routers (#121 split the lane).",
       "pinned": {
-        "lane": "m2-core-manager",
-        "recording": "scripts/p2/recordings/reads/m2-core-manager/",
+        "lane": "m2-core-manager-module",
+        "recording": "scripts/p2/recordings/reads/m2-core-manager-module/",
         "generator": "scripts/p2/mongo-bound-suites/record-replay.mjs record, upstream = the pinned worktree's scripts/postgres-boot/serve-aggregate.ts on MongoDB",
         "how": "The plant lands on main's PostgreSQL side and must redden the comparator against the lane's recording."
       }
     },
     "scripts/m2/plant-tenancy-people.sh": {
       "decision": "keep-pinned",
-      "reason": "The m2-tenancy-people lane's plant (on unit-type routes): its lane mounts the module's facility, unit-type and person routers (lane-mounts.ts m2-tenancy-people).",
+      "reason": "The m2-tenancy-people lane's plant (on unit-type routes): RETAKE_LANE defaults to m2-tenancy-people-module, the half that mounts the module's facility, unit-type and person routers (#121 split the lane).",
       "pinned": {
-        "lane": "m2-tenancy-people",
-        "recording": "scripts/p2/recordings/reads/m2-tenancy-people/",
+        "lane": "m2-tenancy-people-module",
+        "recording": "scripts/p2/recordings/reads/m2-tenancy-people-module/",
         "generator": "scripts/p2/mongo-bound-suites/record-replay.mjs record, upstream = the pinned worktree's scripts/postgres-boot/serve-aggregate.ts on MongoDB",
         "how": "The plant still lands on main's PostgreSQL side and must redden the comparator against the lane's recording."
       }
@@ -113,22 +113,22 @@
     },
     "scripts/m2/retake-core-admin.sh": {
       "decision": "keep-pinned",
-      "reason": "The m2-core-admin lane: the module's 22 admin reads (lane-mounts.ts m2-core-admin mounts buildings, units, ownerships, history, businesses).",
+      "reason": "The m2-core-admin lane, split by #121: RETAKE_LANE=m2-core-admin-module is the module's 22 admin reads (buildings, units, ownerships, history, businesses - lanes/m2-core-admin-module.ts); m2-core-admin-rest is the rest (pm maintenance, owners, units-of-measure, unit leases/reservations/assignment/fee-settings, global company) and stays on main.",
       "pinned": {
-        "lane": "m2-core-admin",
-        "recording": "scripts/p2/recordings/reads/m2-core-admin/",
+        "lane": "m2-core-admin-module",
+        "recording": "scripts/p2/recordings/reads/m2-core-admin-module/",
         "generator": "scripts/p2/mongo-bound-suites/record-replay.mjs record, upstream = the pinned worktree's scripts/postgres-boot/serve-aggregate.ts on MongoDB",
-        "how": "Run against the pinned worktree to (re)generate the lane's recording; on main the lane replays it. The lane is MIXED (pm maintenance beside the module): see the lane-split follow-up."
+        "how": "Run with RETAKE_LANE=m2-core-admin-module against the pinned worktree to (re)generate the module half's recording; on main that half replays it. m2-core-admin-rest runs on main as today."
       }
     },
     "scripts/m2/retake-core-manager.sh": {
       "decision": "keep-pinned",
       "reason": "The m2-core-manager lane from nothing; reaches the harness through its sibling serve-both.sh ($HERE/serve-both.sh), which the first measurement missed.",
       "pinned": {
-        "lane": "m2-core-manager",
-        "recording": "scripts/p2/recordings/reads/m2-core-manager/",
+        "lane": "m2-core-manager-module",
+        "recording": "scripts/p2/recordings/reads/m2-core-manager-module/",
         "generator": "scripts/p2/mongo-bound-suites/record-replay.mjs record, upstream = the pinned worktree's scripts/postgres-boot/serve-aggregate.ts on MongoDB",
-        "how": "Run against the pinned worktree to (re)generate the lane's recording."
+        "how": "Run with RETAKE_LANE=m2-core-manager-module against the pinned worktree to (re)generate the module half's recording; m2-core-manager-rest (#121) runs on main."
       }
     },
     "scripts/m2/retake-global-platform.sh": {
@@ -173,12 +173,12 @@
     },
     "scripts/m2/retake-port66-lane.sh": {
       "decision": "keep-pinned",
-      "reason": "The driver of the eight ticket-66 lanes; two of them are the module's (m2-core-admin; m2-hrm-branches mounts buildingUnitsRoutes at /branches/:branchId/units). The other six stay on main unchanged.",
+      "reason": "The driver of the eight ticket-66 lanes; m2-hrm-branches is split by #121 and its module half (m2-hrm-branches-module: /branches and /branches/:branchId/units - Branch.Routes.ts re-exports the module's branchCoreRoutes) is the module's. The other six, and m2-hrm-branches-rest, stay on main unchanged.",
       "pinned": {
-        "lane": "m2-core-admin",
-        "recording": "scripts/p2/recordings/reads/m2-core-admin/",
+        "lane": "m2-hrm-branches-module",
+        "recording": "scripts/p2/recordings/reads/m2-hrm-branches-module/",
         "generator": "scripts/p2/mongo-bound-suites/record-replay.mjs record, upstream = the pinned worktree's scripts/postgres-boot/serve-aggregate.ts on MongoDB",
-        "how": "For P66_LANE=m2-core-admin and m2-hrm-branches (both MIXED) it generates at the pinned worktree; the other six port66 lanes run as today."
+        "how": "For P66_LANE=m2-hrm-branches-module (RETAKE_LANE through retake-hrm-branches.sh) it generates at the pinned worktree; every other lane it drives runs on main as today."
       }
     },
     "scripts/m2/retake-settings.sh": {
@@ -188,12 +188,12 @@
     },
     "scripts/m2/retake-tenancy-people.sh": {
       "decision": "keep-pinned",
-      "reason": "The m2-tenancy-people lane mounts the module's facility, unit-type and person routers (admin and manager).",
+      "reason": "The m2-tenancy-people lane, split by #121: RETAKE_LANE=m2-tenancy-people-module mounts the module's facility, unit-type and person routers (admin and manager) and nothing else; m2-tenancy-people-rest (tenants, users, unit assignments) stays on main.",
       "pinned": {
-        "lane": "m2-tenancy-people",
-        "recording": "scripts/p2/recordings/reads/m2-tenancy-people/",
+        "lane": "m2-tenancy-people-module",
+        "recording": "scripts/p2/recordings/reads/m2-tenancy-people-module/",
         "generator": "scripts/p2/mongo-bound-suites/record-replay.mjs record, upstream = the pinned worktree's scripts/postgres-boot/serve-aggregate.ts on MongoDB",
-        "how": "Generates the lane's recording at the pinned worktree; the lane is MIXED (tenants, owners beside facilities/unit-types/persons)."
+        "how": "Generates the module half's recording at the pinned worktree (RETAKE_LANE=m2-tenancy-people-module)."
       }
     },
     "scripts/m2/retake-utility-billing.sh": {
@@ -210,10 +210,10 @@
       "decision": "keep-pinned",
       "reason": "The m2-core-manager lane: the module's 13 manager reads.",
       "pinned": {
-        "lane": "m2-core-manager",
-        "recording": "scripts/p2/recordings/reads/m2-core-manager/",
+        "lane": "m2-core-manager-module",
+        "recording": "scripts/p2/recordings/reads/m2-core-manager-module/",
         "generator": "scripts/p2/mongo-bound-suites/record-replay.mjs record, upstream = the pinned worktree's scripts/postgres-boot/serve-aggregate.ts on MongoDB",
-        "how": "AB_MONGO_BASE = the replay of the lane's recording; the lane is MIXED."
+        "how": "AB_MONGO_BASE = the replay of the module half's recording, AB_LANE=m2-core-manager-module (#121 split the lane)."
       }
     },
     "scripts/m2/seed-associations.mjs": {
@@ -223,10 +223,10 @@
     },
     "scripts/m2/serve-both.sh": {
       "decision": "keep-pinned",
-      "reason": "Brings up both sides of the m2-core-admin lane (its default HARNESS_MOUNTS).",
+      "reason": "Brings up both harness sides; its HARNESS_MOUNTS default names m2-core-admin-module (#121). serve-aggregate.ts mounts by HARNESS_LANE, which its callers set.",
       "pinned": {
-        "lane": "m2-core-admin",
-        "recording": "scripts/p2/recordings/reads/m2-core-admin/",
+        "lane": "m2-core-admin-module",
+        "recording": "scripts/p2/recordings/reads/m2-core-admin-module/",
         "generator": "scripts/p2/mongo-bound-suites/record-replay.mjs record, upstream = the pinned worktree's scripts/postgres-boot/serve-aggregate.ts on MongoDB",
         "how": "Its mongo side is started from the pinned worktree only to generate the recording."
       }

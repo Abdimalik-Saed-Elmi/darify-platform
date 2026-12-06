@@ -57,7 +57,15 @@ export AB_MONGO_URL="mongodb://127.0.0.1:$MONGO_PORT/$MDB?replicaSet=$REPLSET"
 export AB_POSTGRES_URL="$DATABASE_URL_POSTGRES"
 export JWT_SECRET_KEY="m2-core-manager-harness-jwt-secret-key-not-a-real-one"
 # serve-aggregate.ts mounts by HARNESS_LANE (default m1c); serve-both.sh only sets HARNESS_MOUNTS.
-export HARNESS_LANE=m2-core-manager
+# #121: m2-core-manager is SPLIT (scripts/postgres-boot/lanes/): m2-core-manager-module mounts the buildings/core module's
+# routers and nothing else, m2-core-manager-rest the rest. A from-nothing retake takes ONE half, named by
+# RETAKE_LANE; the declarations file is the old lane's, and the comparator sets aside the other half's.
+case "${RETAKE_LANE:-}" in
+  m2-core-manager-module|m2-core-manager-rest) ;;
+  *) printf '%s\n' "RETAKE-CORE-MANAGER-CANNOT-ANSWER: set RETAKE_LANE=m2-core-manager-module or m2-core-manager-rest (#121 split m2-core-manager; got '${RETAKE_LANE:-}')" >&2; exit 2 ;;
+esac
+export HARNESS_LANE="$RETAKE_LANE"
+export AB_LANE="$RETAKE_LANE"  # run-comparator-core-manager.sh compares the same half
 
 winpath() { if command -v cygpath > /dev/null 2>&1; then cygpath -w "$1"; else printf '%s' "$1"; fi; }
 say() { printf '%s\n' "$*" >&2; }
@@ -139,7 +147,7 @@ if has serve; then
   rc=$?
   [ "$rc" -eq 0 ] || cannot "a harness port was held before serving and would not free"
   M2_MONGO_PORT="$HARNESS_MONGO_PORT" M2_PG_PORT="$HARNESS_PG_PORT" \
-    M2_MONGO_DB_URL="$AB_MONGO_URL" M2_PG_DB_URL="$AB_POSTGRES_URL" HARNESS_MOUNTS=m2-core-manager \
+    M2_MONGO_DB_URL="$AB_MONGO_URL" M2_PG_DB_URL="$AB_POSTGRES_URL" HARNESS_MOUNTS="$HARNESS_LANE" \
     bash "$HERE/serve-both.sh" "$OUT/serve" start > "$OUT/06-serve.log" 2>&1
   rc=$?
   [ "$rc" -eq 0 ] || { tail -30 "$OUT/06-serve.log" >&2; cannot "a harness side never stated its identity (exit $rc)"; }

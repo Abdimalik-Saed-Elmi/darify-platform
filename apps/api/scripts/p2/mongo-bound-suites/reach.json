@@ -43,7 +43,14 @@
     ],
     "mounts": [
       "scripts/p2/core-writes/module.ts",
-      "scripts/postgres-boot/lane-mounts.ts",
+      "scripts/postgres-boot/lanes/m1c.ts",
+      "scripts/postgres-boot/lanes/m2-core-admin-module.ts",
+      "scripts/postgres-boot/lanes/m2-core-admin-rest.ts",
+      "scripts/postgres-boot/lanes/m2-core-manager-module.ts",
+      "scripts/postgres-boot/lanes/m2-core-manager-rest.ts",
+      "scripts/postgres-boot/lanes/m2-hrm-branches-module.ts",
+      "scripts/postgres-boot/lanes/m2-hrm-branches-rest.ts",
+      "scripts/postgres-boot/lanes/m2-tenancy-people-module.ts",
       "scripts/postgres-boot/serve-aggregate.ts",
       "src/routes/admin/branch/Branch.Routes.ts",
       "src/routes/admin/index.ts",
@@ -69,18 +76,21 @@
     "mountNamingNoneAndWalkingNone": 1,
     "namingOnlySegments": 4,
     "ownModuleLane": 13,
-    "mixedModuleLanes": 4
+    "mixedModuleLanes": 0
   },
   "lanes": {
     "m1c": {
+      "file": "scripts/postgres-boot/lanes/m1c.ts",
       "mountsModule": true,
       "moduleRouters": [
         "buildingCoreRoutes",
         "buildingUnitsRoutes"
       ],
+      "otherMounts": 0,
       "kind": "module-only"
     },
-    "m2-core-manager": {
+    "m2-core-manager-module": {
+      "file": "scripts/postgres-boot/lanes/m2-core-manager-module.ts",
       "mountsModule": true,
       "moduleRouters": [
         "buildingUnitsRoutes",
@@ -88,78 +98,120 @@
         "ownershipUnderUnitRoutes",
         "unitCompanyRoutes"
       ],
-      "kind": "mixed"
+      "otherMounts": 0,
+      "kind": "module-only"
     },
-    "m2-settings": {
+    "m2-core-manager-rest": {
+      "file": "scripts/postgres-boot/lanes/m2-core-manager-rest.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "otherMounts": 13,
+      "kind": "none"
+    },
+    "m2-settings": {
+      "file": "scripts/postgres-boot/lanes/m2-settings.ts",
+      "mountsModule": false,
+      "moduleRouters": [],
+      "otherMounts": 8,
       "kind": "none"
     },
     "m2-associations": {
+      "file": "scripts/postgres-boot/lanes/m2-associations.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "otherMounts": 6,
       "kind": "none"
     },
     "m2-associations-seed": {
+      "file": "scripts/postgres-boot/lanes/m2-associations.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "otherMounts": 6,
       "kind": "none"
     },
     "m2-inventory": {
+      "file": "scripts/postgres-boot/lanes/m2-inventory.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "otherMounts": 1,
       "kind": "none"
     },
     "m2-leases": {
+      "file": "scripts/postgres-boot/lanes/m2-leases.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "otherMounts": 8,
       "kind": "none"
     },
-    "m2-tenancy-people": {
+    "m2-tenancy-people-module": {
+      "file": "scripts/postgres-boot/lanes/m2-tenancy-people-module.ts",
       "mountsModule": true,
       "moduleRouters": [
         "facilityCompanyRoutes",
         "personRoutes",
         "unitTypeCompanyRoutes"
       ],
-      "kind": "mixed"
+      "otherMounts": 0,
+      "kind": "module-only"
     },
-    "m2-utility-billing": {
+    "m2-tenancy-people-rest": {
+      "file": "scripts/postgres-boot/lanes/m2-tenancy-people-rest.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "otherMounts": 5,
+      "kind": "none"
+    },
+    "m2-utility-billing": {
+      "file": "scripts/postgres-boot/lanes/m2-utility-billing.ts",
+      "mountsModule": false,
+      "moduleRouters": [],
+      "otherMounts": 10,
       "kind": "none"
     },
     "m2-owner-tenant-financials": {
+      "file": "scripts/postgres-boot/lanes/m2-owner-tenant-financials.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "otherMounts": 11,
       "kind": "none"
     },
     "m2-global-platform": {
+      "file": "scripts/postgres-boot/lanes/m2-global-platform.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "otherMounts": 17,
       "kind": "none"
     },
     "m2-messaging-webhooks": {
+      "file": "scripts/postgres-boot/lanes/m2-messaging-webhooks.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "otherMounts": 10,
       "kind": "none"
     },
     "m2-maintenance-suppliers": {
+      "file": "scripts/postgres-boot/lanes/m2-maintenance-suppliers.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "otherMounts": 8,
       "kind": "none"
     },
     "m2-auth-audit": {
+      "file": "scripts/postgres-boot/lanes/m2-auth-audit.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "otherMounts": 6,
       "kind": "none"
     },
     "m2-accounting": {
+      "file": "scripts/postgres-boot/lanes/m2-accounting.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "otherMounts": 22,
       "kind": "none"
     },
-    "m2-core-admin": {
+    "m2-core-admin-module": {
+      "file": "scripts/postgres-boot/lanes/m2-core-admin-module.ts",
       "mountsModule": true,
       "moduleRouters": [
         "buildingBusinessesRoutes",
@@ -169,38 +221,66 @@
         "unitCompanyRoutes",
         "unitHistoryRoutes"
       ],
-      "kind": "mixed"
+      "otherMounts": 0,
+      "kind": "module-only"
     },
-    "m2-financial-admin": {
+    "m2-core-admin-rest": {
+      "file": "scripts/postgres-boot/lanes/m2-core-admin-rest.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "otherMounts": 10,
+      "kind": "none"
+    },
+    "m2-financial-admin": {
+      "file": "scripts/postgres-boot/lanes/m2-financial-admin.ts",
+      "mountsModule": false,
+      "moduleRouters": [],
+      "otherMounts": 2,
       "kind": "none"
     },
     "m2-financial-manager": {
+      "file": "scripts/postgres-boot/lanes/m2-financial-manager.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "otherMounts": 2,
       "kind": "none"
     },
     "m2-admin-reports": {
+      "file": "scripts/postgres-boot/lanes/m2-admin-reports.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "otherMounts": 1,
       "kind": "none"
     },
     "m2-reports-manager": {
+      "file": "scripts/postgres-boot/lanes/m2-reports-manager.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "otherMounts": 1,
       "kind": "none"
     },
-    "m2-hrm-branches": {
+    "m2-hrm-branches-module": {
+      "file": "scripts/postgres-boot/lanes/m2-hrm-branches-module.ts",
       "mountsModule": true,
       "moduleRouters": [
+        "branchRoutes",
         "buildingUnitsRoutes"
       ],
-      "kind": "mixed"
+      "otherMounts": 0,
+      "kind": "module-only"
     },
-    "m2-pos": {
+    "m2-hrm-branches-rest": {
+      "file": "scripts/postgres-boot/lanes/m2-hrm-branches-rest.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "otherMounts": 4,
+      "kind": "none"
+    },
+    "m2-pos": {
+      "file": "scripts/postgres-boot/lanes/m2-pos.ts",
+      "mountsModule": false,
+      "moduleRouters": [],
+      "otherMounts": 1,
       "kind": "none"
     }
   },
@@ -488,11 +568,11 @@
       ],
       "walksRoutes": true,
       "ownLanes": [
-        "m1c"
+        "m2-core-manager-module"
       ],
-      "ownLanesFrom": "default",
+      "ownLanesFrom": "named",
       "ownModuleLanes": [
-        "m1c"
+        "m2-core-manager-module"
       ]
     },
     {
@@ -547,11 +627,11 @@
       ],
       "walksRoutes": true,
       "ownLanes": [
-        "m1c"
+        "m2-tenancy-people-module"
       ],
-      "ownLanesFrom": "default",
+      "ownLanesFrom": "named",
       "ownModuleLanes": [
-        "m1c"
+        "m2-tenancy-people-module"
       ]
     },
     {
@@ -774,11 +854,12 @@
       ],
       "walksRoutes": true,
       "ownLanes": [
-        "m2-core-admin"
+        "m2-core-admin-module",
+        "m2-core-admin-rest"
       ],
       "ownLanesFrom": "named",
       "ownModuleLanes": [
-        "m2-core-admin"
+        "m2-core-admin-module"
       ]
     },
     {
@@ -832,11 +913,12 @@
       ],
       "walksRoutes": true,
       "ownLanes": [
-        "m2-core-manager"
+        "m2-core-manager-module",
+        "m2-core-manager-rest"
       ],
       "ownLanesFrom": "named",
       "ownModuleLanes": [
-        "m2-core-manager"
+        "m2-core-manager-module"
       ]
     },
     {
@@ -1398,11 +1480,12 @@
       ],
       "walksRoutes": true,
       "ownLanes": [
-        "m2-tenancy-people"
+        "m2-tenancy-people-module",
+        "m2-tenancy-people-rest"
       ],
       "ownLanesFrom": "named",
       "ownModuleLanes": [
-        "m2-tenancy-people"
+        "m2-tenancy-people-module"
       ]
     },
     {
@@ -1523,11 +1606,12 @@
       ],
       "walksRoutes": true,
       "ownLanes": [
-        "m2-core-manager"
+        "m2-core-manager-module",
+        "m2-core-manager-rest"
       ],
       "ownLanesFrom": "named",
       "ownModuleLanes": [
-        "m2-core-manager"
+        "m2-core-manager-module"
       ]
     },
     {
@@ -1576,11 +1660,11 @@
       "moduleSegments": [],
       "walksRoutes": false,
       "ownLanes": [
-        "m2-core-admin"
+        "m2-core-admin-module"
       ],
       "ownLanesFrom": "named",
       "ownModuleLanes": [
-        "m2-core-admin"
+        "m2-core-admin-module"
       ]
     },
     {

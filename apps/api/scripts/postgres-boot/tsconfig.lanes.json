@@ -1,0 +1,6 @@
+{
+  "$comment": "#121: the harness lanes typecheck, one file per lane (lanes/*.ts), with lane-mounts.ts's lane -> file map. A lane file imports exactly the routers its lane mounts, so deleting a module router file fails THIS check in the module lanes' files, by name, and in no other (scripts/p2/lane-split/ proves it both ways). CI: tsc -p apps/api/scripts/postgres-boot/tsconfig.lanes.json.",
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "noEmit": true, "rootDir": "../..", "declaration": false, "declarationMap": false, "sourceMap": false, "incremental": false },
+  "include": ["./lane-mounts.ts", "./lanes/*.ts", "./serving-tree.ts", "../ab-comparator/lane-split.ts", "../../src/types/*.d.ts"]
+}

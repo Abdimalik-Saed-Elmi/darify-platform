@@ -41,6 +41,7 @@ import { createLegacyExpressApp } from "@/legacy-express-app";
 import { createGateway } from "@/gateway/create-gateway";
 import { readLiveDatabaseIdentity, identityLine, type LiveDatabaseIdentity } from "../../postgres-boot/live-database-identity";
 import { installArmHooks, hookContext, HOOK_HEADERS, type HookCtx } from "./arm-hooks";
+import { measureServingTree, servingTreeLine, type ServingTree } from "../../postgres-boot/serving-tree";
 
 const PORT = Number(process.env.P2_ARM_PORT || 0);
 const ASKED_FOR = (process.env.SUKAAN_DB || "mongo").toLowerCase() === "postgres" ? "postgresql" : "mongodb";
@@ -87,6 +88,15 @@ async function main() {
     process.exit(2);
   }
   log(identityLine(identity, "live database identity"));
+  // #121: the code this arm serves - its tree's commit and whether it is dirty, measured from its own tree.
+  let servingTree: ServingTree;
+  try {
+    servingTree = measureServingTree(__dirname);
+  } catch (e) {
+    log(`REFUSING TO SERVE: the serving tree's git commit could not be measured: ${(e as Error).message}`);
+    process.exit(2);
+  }
+  log(servingTreeLine(servingTree));
   installArmHooks(ASKED_FOR);
 
   const { app } = createLegacyExpressApp();
@@ -95,7 +105,7 @@ async function main() {
   const server = http.createServer((req, res) => {
     if (req.method === "GET" && req.url === "/__p2/identity") {
       readLiveDatabaseIdentity(prisma as never)
-        .then((id) => { res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify(id)); })
+        .then((id) => { res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify({ ...id, servingTree })); })
         .catch((e) => { res.writeHead(503, { "Content-Type": "application/json" }); res.end(JSON.stringify({ error: (e as Error).message })); });
       return;
     }

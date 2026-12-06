@@ -1,0 +1,29 @@
+/*
+ * THE HARNESS LANE `m2-financial-admin` (scripts/postgres-boot/lane-mounts.ts says what a lane is).
+ *
+ * #121: each lane is its own file, loaded by lane-mounts.ts ONLY when that lane is served, so a lane
+ * imports exactly the routers it mounts. The block below is the lane's `if (lane === ...)` block of
+ * lane-mounts.ts at c7af2230, moved VERBATIM - its mounts, their order and their comments are unchanged.
+ */
+import { Router, type Express } from "express";
+import { UserRole } from "@prisma/client";
+import { requireWritableCompany } from "@/middlewares/company-access";
+import { authorize } from "@/middlewares/auth";
+import financialRoutes from "@/routes/admin/financial/Financial.Routes";
+import { ownerPaymentsRouter } from "@/routes/admin/owner/UnitAssignment.Routes";
+
+export function mount(app: Express): void {
+  /*
+   * M2 lane `m2-financial-admin`, PORTED BY TICKET 66 from origin/m2-financial-admin-hygiene-1126
+   * (43cb50c4), unchanged: the 28 read routes of admin/financial, the application's own routers
+   * imported whole, at routes/admin/index.ts:224-225 (re-read on main), behind requireWritableCompany
+   * and authorize(ADMIN). Their write registrations are mounted too; the comparator issues GETs only.
+   */
+  const admin = Router();
+  admin.use(requireWritableCompany);
+  admin.use(authorize(UserRole.ADMIN));
+  admin.use("/financial/owner-payments", ownerPaymentsRouter); // admin/index.ts:224
+  admin.use("/financial", financialRoutes); // admin/index.ts:225
+  app.use("/api/v1/admin", admin);
+  return;
+}

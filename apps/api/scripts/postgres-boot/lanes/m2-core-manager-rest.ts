@@ -1,0 +1,58 @@
+/*
+ * THE HARNESS LANE `m2-core-manager-rest` (#121): everything of m2-core-manager that is not the module.
+ *
+ * #121 split the MIXED lane `m2-core-manager` of lane-mounts.ts (c7af2230) in two: `m2-core-manager-module` mounts the
+ * buildings/core module's routers and nothing else, `m2-core-manager-rest` mounts the rest. Each half is
+ * that block's mounts, VERBATIM, in that block's order, behind that block's portal middleware; the
+ * union of the two route tables is the old lane's table (scripts/p2/lane-split/proof.json). The
+ * comparator lane of the same name (scripts/ab-comparator/lanes.ts) compares exactly this half.
+ */
+import { Router, type Express } from "express";
+import { UserRole } from "@prisma/client";
+import { requireWritableCompany } from "@/middlewares/company-access";
+import { checkRole } from "@/middlewares/roles";
+import { requireManagerScope } from "@/utils/manager-scope";
+import { buildingMaintenanceRoutes } from "@/routes/admin/building/Building.Routes";
+import leaseUnderUnitRoutes from "@/routes/admin/lease/LeaseUnderUnit.Routes";
+import { assignmentRouter as unitAssignmentRoutes, feeSettingsRouter as unitFeeSettingsRoutes } from "@/routes/admin/owner/UnitOwnerExtras.Routes";
+import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
+import unitsOfMeasureRoutes from "@/routes/admin/inventory/UnitsOfMeasure.Routes";
+import { getPropertyOwnerUnitById, listPropertyOwnerUnits } from "@/controller/property-owner/PropertyOwnerController";
+import { getUnitBillingContext, getUnitPendingBills, listMyUtilityCompanies, listOccupiedUnitsForBilling } from "@/controller/utility/UtilityPortalController";
+import { getUnitStatementReminderContextHandler } from "@/controller/utility/UnitStatementReminderController";
+
+export function mount(app: Express): void {
+  // ---- the manager portal, in Manager.Routes.ts's own middleware order and mount order -----
+  // buildingMaintenanceRoutes is pm's (exported by the module's Building.Routes.ts, not the module's).
+  const manager = Router();
+  manager.use(requireWritableCompany);
+  manager.use(checkRole([UserRole.MANAGER]));
+  manager.use(requireManagerScope);
+  // Manager.Routes.ts:71-74 - the specific /units/:unitId/* mounts come BEFORE /units.
+  manager.use("/units/:unitId/leases", leaseUnderUnitRoutes);
+  manager.use("/units/:unitId/assignment", unitAssignmentRoutes);
+  manager.use("/units/:unitId/fee-settings", unitFeeSettingsRoutes);
+  manager.use("/owners", ownerRoutes);
+  manager.use("/buildings/:buildingId/maintenance-requests", buildingMaintenanceRoutes);
+  manager.use("/units-of-measure", unitsOfMeasureRoutes);
+  app.use("/api/v1/manager", manager);
+
+  // ---- the property-owner portal: the two unit reads, at PropertyOwner.Routes.ts's paths ----
+  const propertyOwner = Router();
+  propertyOwner.use(requireWritableCompany);
+  propertyOwner.use(checkRole([UserRole.PROPERTY_OWNER]));
+  propertyOwner.get("/units", listPropertyOwnerUnits);
+  propertyOwner.get("/units/:unitId", getPropertyOwnerUnitById);
+  app.use("/api/v1/property-owner", propertyOwner);
+
+  // ---- the utility portal: the five reads of these groups, at utility/index.ts's paths ------
+  const utility = Router();
+  utility.use(requireWritableCompany);
+  utility.use(checkRole([UserRole.UTILITY_ADMIN]));
+  utility.get("/my-companies", listMyUtilityCompanies);
+  utility.get("/occupied-units", listOccupiedUnitsForBilling);
+  utility.get("/units/:unitId/pending-bills", getUnitPendingBills);
+  utility.get("/units/:unitId/statement-reminder-context", getUnitStatementReminderContextHandler);
+  utility.get("/units/:unitId/billing-context", getUnitBillingContext);
+  app.use("/api/v1/utility", utility);
+}
