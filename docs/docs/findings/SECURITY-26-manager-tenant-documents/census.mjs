@@ -1,7 +1,7 @@
 // SECURITY #26 census: every route reachable under the manager mount (the only place
 // req.managerScope is set: utils/manager-scope.ts requireManagerScope, mounted router-wide in
-// routes/manager/Manager.Routes.ts). For each route: its handler(s), whether the handler body
-// names a tenant (tenantId / tenant-owned record), and whether it applies any manager-scope check.
+// routes/manager/Manager.Routes.ts). For each route: its handler, the keys that name one record
+// (tenant, lease, payment, sale), and the manager-scope check BOUND to each key (see THE KEYS below).
 // Usage (from the repo root): node docs/docs/findings/SECURITY-26-manager-tenant-documents/census.mjs
 import fs from "node:fs";
 import path from "node:path";
@@ -68,7 +68,56 @@ function handlerBody(spec, name) {
 }
 
 const SCOPE = /denyIfManager\w*|managerScope|manager\w*(Where|Filter|Scope)\w*|managerUnitIdsOutsidePm|leaseUnitIdsOutsidePm|requireManager\w*|BUILDING_ACCESS_DENIED/;
-const TENANT = /\btenantId\b|params\.tenantId|leaseTenant|\btenant\b/;
+const SCOPE_G = new RegExp(SCOPE.source, "g");
+
+/*
+ * THE KEYS (review round, 6 Dec 2026). A route is keyed by what names one record: a path parameter of a
+ * tenant, lease, payment or sale class, or a tenantId read out of the body or the query. The first census
+ * flagged only on a body regex and cleared a route if a scope helper was MENTIONED anywhere in the
+ * handler - which cleared addLeaseTenant-style handlers whose check guards something else. Now each key
+ * must be BOUND to a check:
+ *   - a denyIfManager*(req, res, <expr>) call whose <expr> names the key, or a variable loaded from a
+ *     statement that names the key (one hop: `const lease = await assertLeaseInCompany(leaseId, ..)`), or
+ *   - one statement that names the key (or such a variable) AND a manager where/scope helper (a query
+ *     filtered by the manager's buildings), or
+ *   - a route guard on Manager.Routes.ts for the same verb and path.
+ * A helper mentioned but bound to no key is reported as "unbound", and still FLAGs.
+ */
+const KEY_CLASS = [
+  ["tenant", /^tenantId$/],
+  ["lease", /^(leaseId|leaseTenantId)$/],
+  ["payment", /^(paymentId|invoiceId|billId|receiptId|chargeId)$/],
+  ["sale", /^saleId$/],
+];
+const classOf = (k) => (KEY_CLASS.find(([, re]) => re.test(k)) || ["other"])[0];
+const BODY_TENANT = /\b(?:body|data|query)\??\.tenantId\b|\btenantId\b[^;=]*\}\s*=\s*(?:req\.(?:body|query)|parsed\.data|body|data)\b/;
+
+function statements(body) {
+  return body.split(/;\s*\n|\n\s*\n/);
+}
+function keysOf(path, body) {
+  const keys = [...path.matchAll(/:([A-Za-z_]\w*)/g)].map((m) => m[1]).filter((k) => classOf(k) !== "other");
+  if (body && BODY_TENANT.test(body) && !keys.includes("tenantId")) keys.push("tenantId");
+  return keys;
+}
+function bound(body, key) {
+  if (!body) return null;
+  const names = new Set([key]);
+  const stmts = statements(body);
+  const mentions = (txt) => [...names].some((n) => new RegExp("\\b" + n + "\\b").test(txt));
+  for (const st of stmts) {
+    const m = st.match(/(?:const|let)\s+(?:\{([^}]*)\}|([A-Za-z_$][\w$]*))\s*=/);
+    if (m && mentions(st.slice(st.indexOf("=")))) {
+      if (m[2]) names.add(m[2]);
+      else for (const p of m[1].split(",")) { const n = p.split(":").pop().trim(); if (n) names.add(n); }
+    }
+  }
+  for (const m of body.matchAll(/denyIfManager\w*\(\s*req\s*,\s*res\s*,([^;]*?)\)\s*\)?\s*(?:return|;|\))/g)) {
+    if (mentions(m[1])) return m[0].match(/denyIfManager\w*/)[0];
+  }
+  for (const st of stmts) if (/manager\w*(Where|Filter)\w*|managerScope/.test(st) && mentions(st)) return (st.match(/manager\w*(Where|Filter)\w*|managerScope/) || [""])[0];
+  return null;
+}
 
 const managerFile = path.join(API, "routes/manager/Manager.Routes.ts");
 const msrc = read(managerFile);
@@ -86,15 +135,19 @@ function walk(file, routerName, prefix) {
     }
     const handlers = r.names.filter((n) => r.imp[n] && /\/controller\//.test(r.imp[n].spec));
     const last = handlers[handlers.length - 1];
-    if (!last) { rows.push({ verb: r.verb, path: full, handler: "(inline)", tenant: "?", scope: "?" }); continue; }
+    if (!last) { rows.push({ verb: r.verb, path: full, handler: "(inline)", keys: "?", unbound: ["?"], scope: "?" }); continue; }
     const { file: cf, body } = handlerBody(r.imp[last].spec, r.imp[last].name);
     const mw = r.names.filter((n) => r.imp[n] && /middlewares|utils/.test(r.imp[n].spec));
+    const keys = keysOf(full, body);
+    const checks = keys.map((k) => [k, bound(body, k)]);
+    const seen = body ? [...new Set(body.match(SCOPE_G) || [])] : [];
     rows.push({
       verb: r.verb,
       path: full,
       handler: r.imp[last].name + " (" + path.relative(API, cf).split(path.sep).join("/") + ")",
-      tenant: body && TENANT.test(body) ? (body.match(/params\.tenantId|\{\s*[^}]*\btenantId\b[^}]*\}\s*=\s*req\.params/) ? "PARAM" : "yes") : "no",
-      scope: body && SCOPE.test(body) ? body.match(SCOPE)[0] : mw.some((n) => /manager/i.test(n)) ? "route-mw" : "NONE",
+      keys: keys.map((k) => `${k} (${classOf(k)})`).join(", ") || "-",
+      unbound: keys.filter((k, i) => !checks[i][1]),
+      scope: checks.length ? checks.map(([k, c]) => `${k}: ${c || (seen.length ? "unbound (" + seen.join(" ") + ")" : "NONE")}`).join("; ") : seen.join(" ") || (mw.some((n) => /manager/i.test(n)) ? "route-mw" : "-"),
     });
   }
 }
@@ -113,7 +166,7 @@ for (const r of routerVerbs) {
 for (const r of routerVerbs) {
   if (r.verb !== "USE") {
     if (guarded.has(`${r.verb} ${r.path}`)) continue; // reported on the route it guards
-    rows.push({ verb: r.verb, path: r.path, handler: r.names.filter((n) => mimp[n]).pop(), tenant: "-", scope: "own" });
+    rows.push({ verb: r.verb, path: r.path, handler: r.names.filter((n) => mimp[n]).pop(), keys: "-", unbound: [], scope: "own" });
     continue;
   }
   for (const n of r.names) {
@@ -121,9 +174,14 @@ for (const r of routerVerbs) {
     if (i && /\/routes\//.test(i.spec)) walk(resolveAlias(i.spec), i.name, r.path);
   }
 }
-for (const x of rows) if (x.scope === "NONE" && guarded.has(`${x.verb} ${x.path}`)) x.scope = "route-guard " + guarded.get(`${x.verb} ${x.path}`);
-const flag = (x) => (x.tenant !== "no" && x.tenant !== "-" && x.scope === "NONE" ? "FLAG" : "");
-console.log("| flag | verb | /api/manager path | handler | names a tenant | scope check seen |");
+for (const x of rows) {
+  const g = guarded.get(`${x.verb} ${x.path}`);
+  if (g && x.unbound.length) { x.scope = `route-guard ${g}` + (x.scope ? ` (handler: ${x.scope})` : ""); x.unbound = []; }
+}
+const flag = (x) => (x.unbound.length ? "FLAG" : "");
+console.log("| flag | verb | /api/manager path | handler | keys (class) | scope check bound to each key |");
 console.log("|---|---|---|---|---|---|");
-for (const x of rows) console.log(`| ${flag(x)} | ${x.verb} | ${x.path} | ${x.handler} | ${x.tenant} | ${x.scope} |`);
-console.error(`routes=${rows.length} flagged=${rows.filter(flag).length}`);
+for (const x of rows) console.log(`| ${flag(x)} | ${x.verb} | ${x.path} | ${x.handler} | ${x.keys} | ${x.scope} |`);
+const byClass = {};
+for (const x of rows.filter(flag)) for (const k of x.unbound) byClass[classOf(k)] = (byClass[classOf(k)] || 0) + 1;
+console.error(`routes=${rows.length} flagged=${rows.filter(flag).length} unbound-keys-by-class=${JSON.stringify(byClass)}`);
