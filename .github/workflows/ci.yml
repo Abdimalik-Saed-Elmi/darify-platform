@@ -181,6 +181,19 @@ jobs:
             psql -v ON_ERROR_STOP=1 "$DATABASE_URL" -f .github/sql/ci-smoke.sql
           fi
 
+      # Issue #111. ledger-totals.postgres.test.ts (ticket 94) proves getLedgerTotals bit for bit on a
+      # REAL PostgreSQL and skips its 4 tests unless LEDGER_TOTALS_PG_URL is set. It gets a database of
+      # its own on this PostgreSQL 16 service, created here from nothing on every run; the test writes
+      # and drops its own schema inside it. The Test step below sets the URL, so the suite RUNS here:
+      # suite-shards.js registers it in POSTGRES_SUITES, and a skip while its URL is set fails the gate
+      # whatever is declared. CI never declares --no-postgres.
+      - name: Create the ledger-totals test database (issue 111)
+        env:
+          DATABASE_URL: ${{ env.POSTGRES_URL }}
+        run: |
+          set -euo pipefail
+          psql -v ON_ERROR_STOP=1 "$DATABASE_URL" -c 'CREATE DATABASE ledger_totals_ci'
+
       - name: Start a mongod replica set
         run: |
           set -euo pipefail
@@ -269,6 +282,12 @@ jobs:
           TITLE_TEST_URL: mongodb://127.0.0.1:27017/?replicaSet=rs0&directConnection=true
           ASSOC_MONGO_TEST_URL: mongodb://127.0.0.1:27017/assoc_ci_test?replicaSet=rs0&directConnection=true
           RESERVATION_LINK_TEST_DB: b19_pm_reservation_link_ci_test
+          #
+          # ISSUE 111 - THE REAL-POSTGRES SUITE. The database is the one the step above creates on the
+          # PostgreSQL 16 service. Unset, the suite would skip and suite-shards.js would fail the gate
+          # (it is registered in POSTGRES_SUITES; only a declared --no-postgres run with this URL unset
+          # may skip it, and CI declares nothing).
+          LEDGER_TOTALS_PG_URL: postgresql://sukaan:sukaan@localhost:5432/ledger_totals_ci
         run: pnpm exec turbo run test --force
 
       - name: Build

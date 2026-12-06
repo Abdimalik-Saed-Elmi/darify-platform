@@ -27,6 +27,20 @@
  *      than using vitest's `--shard`, the coverage check is what proves the partition. This plant
  *      drops one file from the deal and requires the gate to notice that it ran nowhere - the defence
  *      against a sharded gate going green by running less. Its victim is the gate itself.
+ *
+ * THE REAL-POSTGRES DECLARATION (issue #111). `--no-postgres` excuses a wholly skipped
+ * `*.postgres.test.ts` only if it is registered with its URL variable AND that variable is unset. Each
+ * arm below is one half of that sentence, proved on the real gate:
+ *
+ *   E  a PLAIN test file that skips everything, with BOTH declarations made. Still a fault: neither
+ *      declaration may excuse a file outside its own kind ("RAN NOTHING" is not weakened).
+ *   F  a `*.postgres.test.ts` that skips but is NOT registered, declared. Still a fault.
+ *   G  the registered ledger-totals suite, URL unset, NOT declared. A fault (this was main's red).
+ *   H  CONTROL - the same, declared. Excused, and listed by name in declaredPostgresSkips. Without
+ *      this arm the three above could all be red for some other reason.
+ *   I  the registered suite made to skip while its URL IS SET (CI's case), declared. A fault: a
+ *      declaration excuses a missing database, never a suite that was given one and tested nothing.
+ *      The URL points at port 1 and is never dialled - the planted suite skips before any connection.
  */
 const { spawnSync } = require("node:child_process");
 const crypto = require("node:crypto");
@@ -39,6 +53,10 @@ const GATE = path.join(__dirname, "suite-shards.js");
 const TEST_VICTIM = path.join(ROOT, "src", "lib", "money-minor.test.ts");
 const ONLY = "src/lib";
 const OUT = path.join(os.tmpdir(), "prove-suite-shards");
+const PG_SUITE = path.join(ROOT, "src", "services", "books", "ledger-totals.postgres.test.ts");
+const PG_ONLY = "ledger-totals.postgres";
+const SKIPPING =
+  'import { describe, it } from "vitest";\ndescribe.skip("PLANTED i111: skips everything", () => { it("never runs", () => {}); });\n';
 
 const hash = (b) =>
   crypto.createHash("sha256").update(b).digest("hex").slice(0, 16);
@@ -81,6 +99,63 @@ const PLANTS = [
       "the coverage check reporting a file that ran nowhere, with every shard itself still green",
     ok: (v) => v.missing.length === 1 && v.broken.length === 0,
   },
+  {
+    id: "E",
+    what: "a PLAIN test file that skips everything, with --no-mongo AND --no-postgres declared",
+    create: path.join(ROOT, "src", "lib", "planted-i111-skip.test.ts"),
+    content: SKIPPING,
+    wants: "the file refused by name as RAN NOTHING that no declaration can excuse",
+    ok: (v) =>
+      v.broken.some(
+        (b) => b.includes("planted-i111-skip.test.ts RAN NOTHING") && b.includes("no declaration"),
+      ),
+  },
+  {
+    id: "F",
+    what: "an UNREGISTERED *.postgres.test.ts that skips, --no-postgres declared",
+    create: path.join(ROOT, "src", "lib", "planted-i111.postgres.test.ts"),
+    content: SKIPPING,
+    wants: "the file refused as not registered in POSTGRES_SUITES",
+    ok: (v) =>
+      v.broken.some(
+        (b) => b.includes("planted-i111.postgres.test.ts RAN NOTHING") && b.includes("not registered"),
+      ),
+  },
+  {
+    id: "G",
+    what: "the registered ledger-totals suite, LEDGER_TOTALS_PG_URL unset, NOT declared",
+    only: PG_ONLY,
+    flags: ["--no-mongo"],
+    wants: "the suite refused, naming the unset variable and the declaration",
+    ok: (v) =>
+      v.broken.some((b) => b.includes("LEDGER_TOTALS_PG_URL is unset")) &&
+      v.declaredPostgresSkips.length === 0,
+  },
+  {
+    id: "H",
+    control: true,
+    what: "CONTROL - the registered suite, LEDGER_TOTALS_PG_URL unset, --no-postgres declared",
+    only: PG_ONLY,
+    wants: "no shard fault, and the suite listed by name in declaredPostgresSkips",
+    ok: (v) =>
+      v.broken.length === 0 &&
+      v.noPostgres === true &&
+      v.declaredPostgresSkips.length === 1 &&
+      v.declaredPostgresSkips[0] === "src/services/books/ledger-totals.postgres.test.ts",
+  },
+  {
+    id: "I",
+    what: "the registered suite made to skip while LEDGER_TOTALS_PG_URL IS SET, --no-postgres declared",
+    only: PG_ONLY,
+    victim: PG_SUITE,
+    find: "describe.skipIf(!URL_)(",
+    put: "describe.skipIf(true)(",
+    env: { LEDGER_TOTALS_PG_URL: "postgresql://never:never@127.0.0.1:1/i111_never_dialled" },
+    wants: "the suite refused because its URL IS SET, whatever is declared",
+    ok: (v) =>
+      v.broken.some((b) => b.includes("LEDGER_TOTALS_PG_URL IS SET")) &&
+      v.declaredPostgresSkips.length === 0,
+  },
 ];
 
 /*
@@ -93,14 +168,26 @@ const PLANTS = [
  * TIER2_INDEX_TEST_URL here instead would make the gate's own proof need a database to answer, which
  * is the opposite of what a proof should need.
  */
-function runGate() {
+function runGate(p = {}) {
+  /* The proof must not depend on the prover's own shell: the declarations and the URL are set per
+   * arm, from a clean slate, never inherited. */
+  const env = { ...process.env, ...(p.env || {}) };
+  for (const k of ["SUITE_NO_MONGO", "SUITE_NO_POSTGRES"]) delete env[k];
+  if (!(p.env && p.env.LEDGER_TOTALS_PG_URL)) delete env.LEDGER_TOTALS_PG_URL;
   const r = spawnSync(
     process.execPath,
-    [GATE, "--shards=4", `--out=${OUT}`, `--only=${ONLY}`, "--no-mongo"],
+    [
+      GATE,
+      "--shards=4",
+      `--out=${OUT}`,
+      `--only=${p.only || ONLY}`,
+      ...(p.flags || ["--no-mongo", "--no-postgres"]),
+    ],
     {
       cwd: ROOT,
       encoding: "utf8",
       maxBuffer: 64 * 1024 * 1024,
+      env,
     },
   );
   let verdict = null;
@@ -162,27 +249,53 @@ console.log(
 /* ---- the plants ---- */
 let caught = 0;
 for (const p of PLANTS) {
-  const original = fs.readFileSync(p.victim);
-  const originalHash = hash(original);
-  const text = original.toString("utf8");
-  const nl = text.includes("\r\n") ? "\r\n" : "\n";
-  const hits = text.split(p.find).length - 1;
-  if (hits !== 1) {
-    console.error(
-      `COULD NOT PLANT ${p.id}: the anchor ${JSON.stringify(p.find)} occurs ${hits} times in ${path.relative(ROOT, p.victim)}, not once.`,
-    );
-    continue;
+  let r;
+  let originalHash;
+  let restored;
+  if (p.create) {
+    /* A planted NEW file: written, the gate run, then removed. "Restored" means it no longer exists. */
+    if (fs.existsSync(p.create)) {
+      console.error(`COULD NOT PLANT ${p.id}: ${path.relative(ROOT, p.create)} already exists.`);
+      continue;
+    }
+    fs.writeFileSync(p.create, p.content);
+    try {
+      r = runGate(p);
+    } finally {
+      fs.rmSync(p.create, { force: true });
+    }
+    originalHash = "(absent)";
+    restored = fs.existsSync(p.create) ? "STILL PRESENT" : "(absent)";
+  } else if (p.victim) {
+    const original = fs.readFileSync(p.victim);
+    originalHash = hash(original);
+    const text = original.toString("utf8");
+    const nl = text.includes("\r\n") ? "\r\n" : "\n";
+    const hits = text.split(p.find).length - 1;
+    if (hits !== 1) {
+      console.error(
+        `COULD NOT PLANT ${p.id}: the anchor ${JSON.stringify(p.find)} occurs ${hits} times in ${path.relative(ROOT, p.victim)}, not once.`,
+      );
+      continue;
+    }
+    fs.writeFileSync(p.victim, text.replace(p.find, p.put.split("\n").join(nl)));
+    try {
+      r = runGate(p);
+    } finally {
+      fs.writeFileSync(p.victim, original);
+    }
+    restored = hash(fs.readFileSync(p.victim));
+  } else {
+    /* A control: nothing planted. */
+    r = runGate(p);
+    originalHash = "(nothing planted)";
+    restored = originalHash;
   }
-
-  fs.writeFileSync(p.victim, text.replace(p.find, p.put.split("\n").join(nl)));
-  const r = runGate();
-  fs.writeFileSync(p.victim, original);
-  const restored = hash(fs.readFileSync(p.victim));
 
   const v = r.verdict;
   console.log(`PLANT ${p.id}  ${p.what}`);
   console.log(
-    `  victim         : ${path.relative(ROOT, p.victim)}  sha256-16 ${originalHash}`,
+    `  victim         : ${p.create || p.victim ? path.relative(ROOT, p.create || p.victim) : "(none)"}  sha256-16 ${originalHash}`,
   );
   console.log(`  wanted         : ${p.wants}`);
   console.log(`  gate exit      : ${r.exit}`);
@@ -210,8 +323,10 @@ for (const p of PLANTS) {
   );
 
   const ok = Boolean(v) && r.exit === 1 && restored === originalHash && p.ok(v);
+  if (v && v.declaredPostgresSkips)
+    console.log(`  pg declared    : ${JSON.stringify(v.declaredPostgresSkips)}`);
   console.log(
-    `  ${ok ? "CAUGHT" : "*** HOLE: THE GATE DID NOT CATCH THIS ***"}\n`,
+    `  ${ok ? (p.control ? "HELD (control: excused exactly as declared)" : "CAUGHT") : "*** HOLE: THE GATE DID NOT DO THIS ***"}\n`,
   );
   if (ok) caught += 1;
 }

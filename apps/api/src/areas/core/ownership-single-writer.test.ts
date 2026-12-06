@@ -35,6 +35,13 @@ const EXCEPTIONS: Record<string, string> = {
     "expression - so a read is admitted by name, as the step 9 check already is.",
   "scripts/ab-comparator/lane-m2-core-admin.ts":
     "A/B comparator lane plan (M2 m2-core-admin, ported by ticket 66 byte-for-byte from its Nov-26 branch): read-only find() on the collection to plan the owner reads; it never writes.",
+  "scripts/p2/core-writes/observe.ts":
+    "P2-01 write observer (issue #99): its one driver handle on the collection by name is a read-only " +
+    "find() that picks the fixture's active Ownerships to aim the ownership routes at. The Ownership " +
+    "changes it records are made by the application's own routes over HTTP, i.e. by the core service. " +
+    "Its only driver writes are freshCopy()'s clone of every collection (by variable, not by name) into " +
+    "its own throwaway work database, which it drops first and which may never be 27017's fixture. " +
+    "Added 6 Dec 2026: merged with P2-01 (PR #112) without the full suite run, and main was red until this.",
 };
 
 const WRITE = String.raw`(create|createMany|createManyAndReturn|update|updateMany|updateManyAndReturn|upsert|delete|deleteMany)`;

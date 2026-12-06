@@ -3,8 +3,11 @@
  *
  * Runs only when LEDGER_TOTALS_PG_URL names a scratch database the test may write a schema into
  * (it creates and drops its own schema, `t94_ledger_totals_<pid>`, holding only a `journal_line` table
- * cut from migrations-postgres/0001). Without it the file reports itself skipped; it is evidence run
- * by hand, with its JSON report committed (docs/docs/findings/M2-ticket94-ledger-totals-in-sql/).
+ * cut from migrations-postgres/0001). Without it the file reports itself skipped. Issue #111: CI's gate
+ * job sets it (its own `ledger_totals_ci` database on the PostgreSQL 16 service), and
+ * scripts/suite-shards.js registers this file in POSTGRES_SUITES - a skip fails the gate unless the run
+ * declares --no-postgres AND the URL is unset. Ticket 94's hand-run JSON stays committed in
+ * docs/docs/findings/M2-ticket94-ledger-totals-in-sql/; the cutover re-run is in plan 94's Outcome.
  *
  *  1. THE BOUND: N journal lines over A accounts cross the wire as at most A rows (ticket 92's read
  *     moved N).

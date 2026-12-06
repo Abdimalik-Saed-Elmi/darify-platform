@@ -102,8 +102,11 @@ async function main(): Promise<void> {
    * would silently shrink M2's scope - and a route outside the inventory is both unreached and
    * invisible, which is the one combination the verdict cannot see.
    */
-  const indexSrc = fs.readFileSync(path.join(__dirname, "..", "..", "src", "index.ts"), "utf8");
+  // P2-03: the mounts moved, unchanged, from src/index.ts into src/legacy-express-app.ts (the app factory
+  // the NestJS gateway serves). A file with no mount at all would make this check pass on nothing, so it dies.
+  const indexSrc = fs.readFileSync(path.join(__dirname, "..", "..", "src", "legacy-express-app.ts"), "utf8");
   const mountedInIndex = [...indexSrc.matchAll(/app\.use\(\s*"(\/api\/v1\/[^"]+)"/g)].map((m) => m[1]);
+  if (!mountedInIndex.length) die("src/legacy-express-app.ts mounts nothing under /api/v1, so the mount cross-check would check nothing");
   const missing = mountedInIndex.filter((m) => !MOUNTS.some(([mm]) => mm === m));
   if (missing.length) die(`src/index.ts mounts ${missing.join(", ")} and this inventory does not`);
 

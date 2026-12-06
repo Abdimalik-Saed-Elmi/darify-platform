@@ -150,6 +150,12 @@
       "match": "str.replace(/[0-9a-f]{24}/gi, (tok) => {",
       "class": "harness-fixture-translation",
       "reason": "Ticket 66: the lane-owned loader of m2-reports-manager (its Nov-26 branch's migrate-core-manager.mjs) rewrites Mongo hex ids EMBEDDED in declared string columns (P66_EMBEDDED_IDS: LedgerAccount.uniqueKey, JournalEntry.postingKey) into the row's derived PostgreSQL id. Its INPUT is the Mongo fixture, so it must match ObjectIds and must not become provider-aware - the fixture-lane.ts rewriteEmbedded verdict, same reason."
+    },
+    {
+      "file": "apps/api/scripts/p2/core-writes/observe.ts",
+      "match": "/^[0-9a-f]{24}$/.test(v) ? new ObjectId(v) : v",
+      "class": "mongo-driver-tool",
+      "reason": "P2-01's write observer (issue #99) queries its own throwaway MongoDB copy through the `mongodb` driver (import { MongoClient, ObjectId } from \"mongodb\") and turns a 24-hex lookup value into an ObjectId, because Prisma stores @db.ObjectId columns as ObjectIds. It refuses nothing and validates no input; it runs only against MongoDB (it dies unless SUKAAN_DB is unset or mongo). recordIdPattern would be wrong here (it is provider-aware), and ObjectId.isValid would also accept any 12-character string. Same verdict as counter-floor-survey.ts. Left exactly as written. Added 6 Dec 2026: merged with P2-01 (PR #112) without the full suite run, which kept main red until this verdict."
     }
   ]
 }

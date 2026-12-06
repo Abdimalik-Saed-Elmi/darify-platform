@@ -142,6 +142,34 @@ const rel = (f) =>
 const IS_MONGO_SUITE = (f) => norm(f).endsWith(".mongo.test.ts");
 
 /*
+ * THE REAL-POSTGRES SUITES, DECLARED THE SAME WAY - AND HELD TIGHTER (issue #111, 6 December 2026).
+ *
+ * Ticket 94 (PR #98) added `ledger-totals.postgres.test.ts`, which skips its four tests unless
+ * LEDGER_TOTALS_PG_URL names a scratch PostgreSQL. With the variable unset this gate refused it as
+ * "not a mongo suite, so no declaration can excuse it" - correctly by the rule, and it left main red
+ * for everyone without a scratch PostgreSQL. The answer is not to loosen "RAN NOTHING"; it is the
+ * mongo answer, a declaration: --no-postgres (or SUITE_NO_POSTGRES=1).
+ *
+ * TIGHTER THAN THE MONGO DECLARATION IN TWO WAYS, because each suite's switch is ONE variable this
+ * gate can read:
+ *   1. A real-Postgres suite is excused only if it is REGISTERED below with the variable that gates
+ *      it. A `*.postgres.test.ts` that is not registered is never excused, declared or not - so a new
+ *      one cannot ride in on an old declaration without saying what switches it.
+ *   2. The declaration excuses a skip ONLY WHILE THAT VARIABLE IS UNSET. Where the URL is set (CI's
+ *      gate job sets it), a skip means the suite was given a database and still tested nothing, and
+ *      that fails whatever is declared.
+ * Every registered entry must name a file in the suite (the OWN_SHARD rule): a renamed suite must not
+ * silently drop out of the register.
+ */
+const IS_POSTGRES_SUITE = (f) => norm(f).endsWith(".postgres.test.ts");
+const POSTGRES_SUITES = {
+  "src/services/books/ledger-totals.postgres.test.ts": "LEDGER_TOTALS_PG_URL",
+};
+const NO_POSTGRES =
+  process.argv.slice(2).includes("--no-postgres") ||
+  !!process.env.SUITE_NO_POSTGRES;
+
+/*
  * `fail()` MUST NOT CLOBBER THE DETAILED VERDICT, and in the first draft it did - found by this
  * gate's own first proof run on 21 November 2026. The thin { pass: false, reason } object landed on
  * top of the full report, so the machine-readable channel lost its per-shard rows and its list of
@@ -225,6 +253,15 @@ function partition(expected) {
       fail(
         `OWN_SHARD names ${missed.join(", ")}, which is not in the suite any more. A renamed file ` +
           "must not silently lose its own shard - update OWN_SHARD in this script.",
+      );
+    }
+    const unregistered = Object.keys(POSTGRES_SUITES).filter(
+      (want) => !expected.some((f) => rel(f) === want),
+    );
+    if (unregistered.length) {
+      fail(
+        `POSTGRES_SUITES names ${unregistered.join(", ")}, which is not in the suite any more. A ` +
+          "renamed real-Postgres suite must not silently leave the register - update POSTGRES_SUITES.",
       );
     }
   }
@@ -324,12 +361,17 @@ function runShard(shard, n, of) {
     const a = t.assertionResults || [];
     const ran = a.filter((x) => RAN.has(x.status)).length;
     const skipped = a.filter((x) => SKIPPED.has(x.status)).length;
-    if (ran === 0 && (skipped > 0 || a.length === 0))
+    if (ran === 0 && (skipped > 0 || a.length === 0)) {
+      const urlVar = POSTGRES_SUITES[rel(t.name)] || null;
       out.hollow.push({
         file: rel(t.name),
         skipped,
         mongo: IS_MONGO_SUITE(t.name),
+        postgres: IS_POSTGRES_SUITE(t.name),
+        urlVar,
+        urlSet: urlVar ? !!process.env[urlVar] : undefined,
       });
+    }
     else if (skipped > 0)
       out.partial.push({ file: rel(t.name), ran, skipped });
   }
@@ -437,6 +479,22 @@ for (const r of runs) {
    */
   for (const h of r.hollow || []) {
     if (h.mongo && NO_MONGO) continue;
+    if (h.postgres) {
+      if (NO_POSTGRES && h.urlVar && !h.urlSet) continue;
+      faults.push(
+        !h.urlVar
+          ? `${h.file} RAN NOTHING - ${h.skipped} test(s) skipped. It is a real-Postgres suite that is ` +
+              "not registered in POSTGRES_SUITES with the variable that switches it, so no declaration " +
+              "can excuse it"
+          : h.urlSet
+            ? `${h.file} RAN NOTHING - ${h.skipped} test(s) skipped although ${h.urlVar} IS SET. A ` +
+              "suite given its database that still tests nothing is a fault no declaration excuses"
+            : `${h.file} RAN NOTHING - ${h.skipped} test(s) skipped, because ${h.urlVar} is unset. A ` +
+              "suite that skips is not a suite that passed; set it to a scratch PostgreSQL, or " +
+              "declare --no-postgres to run without it",
+      );
+      continue;
+    }
     faults.push(
       h.mongo
         ? `${h.file} RAN NOTHING - ${h.skipped} test(s) skipped. Its own env switch did not match; ` +
@@ -517,8 +575,20 @@ const declaredSkips = hollowAll
   .filter((h) => h.mongo)
   .map((h) => h.file)
   .sort();
+const declaredPostgresSkips = hollowAll
+  .filter((h) => h.postgres && NO_POSTGRES && h.urlVar && !h.urlSet)
+  .map((h) => h.file)
+  .sort();
 const partialAll = [];
 for (const r of runs) for (const q of r.partial || []) partialAll.push(q);
+if (NO_POSTGRES) {
+  console.log(
+    "\nDECLARED: --no-postgres. " +
+      `${declaredPostgresSkips.length} registered real-Postgres suite(s) ran nothing with their URL ` +
+      "unset and are excused by the declaration. verdict.json records it as noPostgres: true.",
+  );
+  for (const f of declaredPostgresSkips) console.log(`  NOT TESTED:   ${f}`);
+}
 if (NO_MONGO) {
   console.log(
     "\nDECLARED: --no-mongo. " +
@@ -543,8 +613,10 @@ fs.writeFileSync(
       only: ONLY || undefined,
       /* A green from a declared no-mongo run must never read as a green from the whole suite. */
       noMongo: NO_MONGO,
-      wholeSuiteTested: pass && !NO_MONGO,
+      noPostgres: NO_POSTGRES,
+      wholeSuiteTested: pass && !NO_MONGO && !declaredPostgresSkips.length,
       declaredSkips,
+      declaredPostgresSkips,
       hollowFiles: hollowAll,
       partlySkipped: partialAll,
       ownShard: OWN_SHARD,
@@ -577,11 +649,20 @@ if (!pass) {
   for (const b of broken) console.error(`  ${b}`);
   fail([...broken, ...coverage].join(" | "));
 }
+if (declaredPostgresSkips.length)
+  console.log(
+    `\nSUITE SHARDS: ${declaredPostgresSkips.length} declared real-Postgres suite(s) ran nothing ` +
+      "(--no-postgres, URL unset): THIS IS NOT THE WHOLE SUITE either.",
+  );
 console.log(
   NO_MONGO
     ? "\nSUITE SHARDS: PASS, BUT NOT THE WHOLE SUITE - every shard green in both channels and " +
         `every file present, BUT ${declaredSkips.length} declared mongo suite(s) ran nothing. This ` +
         "is the no-mongo run; it does not clear what those suites exist to prove."
-    : "\nSUITE SHARDS: PASS - every shard green in both channels, every file ran something, and " +
+    : declaredPostgresSkips.length
+      ? "\nSUITE SHARDS: PASS, BUT NOT THE WHOLE SUITE - every shard green in both channels and " +
+        `every file present, BUT ${declaredPostgresSkips.length} declared real-Postgres suite(s) ran ` +
+        "nothing. This is the no-postgres run; it does not clear what those suites exist to prove."
+      : "\nSUITE SHARDS: PASS - every shard green in both channels, every file ran something, and " +
         "together they are the whole suite.",
 );
