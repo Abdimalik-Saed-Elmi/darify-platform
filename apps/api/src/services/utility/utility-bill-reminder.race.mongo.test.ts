@@ -68,9 +68,20 @@ describe.skipIf(!env.local)("ticket 90: a cancel racing the send, on a real mong
   const parentCompanyId = new ObjectId().toHexString();
   let utilityCustomerId: string;
 
-  // The cancel route's write, verbatim (UtilityBillController.deleteUtilityBill).
+  // The cancel route's write, verbatim (UtilityBillController.deleteUtilityBill; conditional since
+  // ticket 96 - a PAID bill is never cancellable).
   const cancel = (id: string) =>
-    prisma.utilityBill.update({ where: { id }, data: { status: "CANCELLED", isVoided: true } });
+    prisma.utilityBill.updateMany({
+      where: { id, status: { in: ["DRAFT", "SENT"] } },
+      data: { status: "CANCELLED", isVoided: true },
+    });
+
+  // Mark-paid's write, verbatim (UtilityBillController.markUtilityBillPaid).
+  const markPaid = (id: string) =>
+    prisma.utilityBill.updateMany({
+      where: { id, status: { in: ["DRAFT", "SENT"] } },
+      data: { status: "PAID", paidAt: new Date(), paidAmount: 120, paidMethod: "CASH" },
+    });
 
   const makeBill = async (status: "DRAFT" | "SENT") =>
     prisma.utilityBill.create({
@@ -227,5 +238,54 @@ describe.skipIf(!env.local)("ticket 90: a cancel racing the send, on a real mong
       expect(await markUtilityBillSentIfStillSendable(bill.id)).toBe(true);
       expect((await read(bill.id))?.status).toBe("SENT");
     }
+  });
+  /*
+   * TICKET 96: the send also stops when the bill is recorded as PAID meanwhile - and must say "paid",
+   * not "cancelled". Ticket 90 worded every stop as a cancel.
+   */
+  it("mark-paid landing after the check and before the first message: nothing sent, and the reason says paid", async () => {
+    const bill = await makeBill("DRAFT");
+    env.hook.beforeSend = async () => {
+      await markPaid(bill.id);
+    };
+    const { results, statusWritten } = await send(bill.id);
+    expect(vi.mocked(sendEmailLogged)).not.toHaveBeenCalled();
+    expect(statusWritten).toBe(false);
+    expect(results).toHaveLength(1);
+    expect(results[0]).toMatchObject({ channel: "email", success: false });
+    expect(results[0].error).toMatch(/paid/);
+    expect(results[0].error).not.toMatch(/cancel/i);
+    expect((await read(bill.id))?.status).toBe("PAID");
+  });
+
+  it("mark-paid landing while the message is out: the bill stays PAID, not written back to SENT", async () => {
+    const bill = await makeBill("SENT");
+    env.hook.duringSend = async () => {
+      await markPaid(bill.id);
+    };
+    const { statusWritten } = await send(bill.id);
+    expect(statusWritten).toBe(false);
+    const row = await read(bill.id);
+    expect(row?.status).toBe("PAID");
+    expect(row?.isVoided).not.toBe(true);
+  });
+
+  it("a reminder whose bill is paid after the check sends nothing, and says paid", async () => {
+    const bill = await makeBill("SENT");
+    env.hook.beforeSend = async () => {
+      await markPaid(bill.id);
+    };
+    const { results } = await sendUtilityBillReminder({ utilityCompanyId, parentCompanyId, billId: bill.id, channels: ["email"], toEmail: "t@example.test" });
+    expect(vi.mocked(sendEmailLogged)).not.toHaveBeenCalled();
+    expect(results[0].error).toMatch(/paid while the reminder/);
+  });
+
+  it("a cancelled stop is still worded as a cancel", async () => {
+    const bill = await makeBill("DRAFT");
+    env.hook.beforeSend = async () => {
+      await cancel(bill.id);
+    };
+    const { results } = await send(bill.id);
+    expect(results[0].error).toMatch(/cancelled while it was being sent/);
   });
 });
