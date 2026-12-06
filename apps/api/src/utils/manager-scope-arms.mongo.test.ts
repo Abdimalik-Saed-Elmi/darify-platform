@@ -14,7 +14,7 @@ import { managerTenantVisibleWhere } from "@/utils/manager-scope";
  * OR[none, some] the lookup that joins Lease -> Unit survives and both arms read from it.
  *
  * Runs only when TIER2_INDEX_TEST_URL is set, and only against 127.0.0.1, e.g.
- *   TIER2_INDEX_TEST_URL=mongodb://127.0.0.1:27651/?replicaSet=rs0&directConnection=true npx vitest run src/utils/manager-scope.mongo-arms.test.ts
+ *   TIER2_INDEX_TEST_URL=mongodb://127.0.0.1:27651/?replicaSet=rs0&directConnection=true npx vitest run src/utils/manager-scope-arms.mongo.test.ts
  * It uses its own database (i26_manager_scope_arms_test), dropped at the start and the end.
  *
  * Proved both ways: with the two arms of managerTenantVisibleWhere swapped back, the first describe

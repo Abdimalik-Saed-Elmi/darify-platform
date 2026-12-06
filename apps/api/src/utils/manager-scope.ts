@@ -242,7 +242,7 @@ export function managerTenantVisibleWhere(
   // request through this filter answered 500 on MongoDB (issue #25) unless the tenant had no lease.
   // With `none` first, the `some` arm's lookup - the one that also joins Lease -> Unit - is the one
   // that survives, and the `none` arm only reads fields that lookup carries too. PostgreSQL does not
-  // care. Pinned by src/utils/manager-scope.mongo-arms.test.ts: do not reorder these arms.
+  // care. Pinned by src/utils/manager-scope-arms.mongo.test.ts: do not reorder these arms.
   return {
     OR: [
       {
