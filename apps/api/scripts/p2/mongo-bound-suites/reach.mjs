@@ -54,6 +54,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -79,6 +80,19 @@ export const MODULE_ROUTER_FILES = [
   "src/routes/admin/facility/FacilityCompany.Routes.ts",
   "src/routes/admin/person/Person.Routes.ts",
 ];
+
+/** WHICH EXPORTS of the router files are the module's routers (core-writes/module.ts MODULE_ROUTERS): Building.Routes.ts also exports pm's buildingMaintenanceRoutes. */
+export const MODULE_ROUTER_EXPORTS = {
+  "src/routes/admin/building/Building.Routes.ts": ["buildingCoreRoutes", "managerBuildingCoreRoutes", "branchCoreRoutes", "buildingUnitsRoutes"],
+  "src/routes/admin/building/BuildingBusinesses.Routes.ts": ["default"],
+  "src/routes/admin/unit/UnitCompany.Routes.ts": ["default"],
+  "src/routes/admin/unit/OwnershipUnderUnit.Routes.ts": ["default"],
+  "src/routes/admin/unit/OwnershipById.Routes.ts": ["default"],
+  "src/routes/admin/unit/UnitHandover.Routes.ts": ["unitHandoverRoutes", "unitHistoryRoutes"],
+  "src/routes/admin/unit-type/UnitTypeCompany.Routes.ts": ["default"],
+  "src/routes/admin/facility/FacilityCompany.Routes.ts": ["default"],
+  "src/routes/admin/person/Person.Routes.ts": ["default"],
+};
 
 /** Controllers imported by a module router file that belong to ANOTHER area (plan 1.1), with why. */
 export const NOT_MODULE_CONTROLLERS = {
@@ -169,14 +183,37 @@ function resolveSpec(fromAbs, spec) {
  * A shell script has no parser here: its non-comment lines stand for its strings.
  */
 function literalsOf(abs, text) {
-  if (abs.endsWith(".sh")) return { strings: text.split(/\r?\n/).filter((l) => !/^\s*#/.test(l)), mocks: [], shell: true };
+  if (abs.endsWith(".sh")) return { strings: text.split(/\r?\n/).filter((l) => !/^\s*#/.test(l)), joins: [], mocks: [], shell: true };
   const kind = abs.endsWith(".tsx") ? ts.ScriptKind.TSX : abs.endsWith(".ts") ? ts.ScriptKind.TS : ts.ScriptKind.JS;
-  const sf = ts.createSourceFile(abs, text, ts.ScriptTarget.Latest, false, kind);
+  const sf = ts.createSourceFile(abs, text, ts.ScriptTarget.Latest, true, kind);
   const strings = [];
   const mocks = [];
+  const joins = [];
+  const lit = (n) => (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n) ? n.text
+    : ts.isTemplateExpression(n) ? n.head.text + n.templateSpans.map((sp) => "${X}" + sp.literal.text).join("") : null);
+  const isPlus = (n) => ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.PlusToken;
+  const fold = (n) => { // "a" + x + "/b" -> "a${X}/b"; a non-string operand stands for a substitution
+    if (isPlus(n)) return fold(n.left) + fold(n.right);
+    if (ts.isParenthesizedExpression(n)) return fold(n.expression);
+    const s = lit(n);
+    return s ?? "${X}";
+  };
   const visit = (n) => {
-    if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) strings.push(n.text);
-    else if (ts.isTemplateExpression(n)) strings.push(n.head.text + n.templateSpans.map((sp) => "${X}" + sp.literal.text).join(""));
+    if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n) || ts.isTemplateExpression(n)) strings.push(lit(n));
+    // a string built by concatenation is ALSO a string (only the top of a + chain, and only if it holds a literal)
+    if (isPlus(n) && !(n.parent && isPlus(n.parent))) {
+      const f = fold(n);
+      if (f.replace(/\$\{X\}/g, "").length) strings.push(f);
+    }
+    // path.join / path.resolve / join / resolve (...literals) and [...literals].join("/"): a path built from fragments
+    if (ts.isCallExpression(n)) {
+      const callee = n.expression.getText(sf);
+      if (/(^|\.)(join|resolve)$/.test(callee) && !/\]\s*\.join$/.test(callee) && n.arguments.length > 1)
+        joins.push(n.arguments.map((a) => lit(a) ?? "${X}").join("/"));
+      if (/\.join$/.test(callee) && ts.isPropertyAccessExpression(n.expression) && ts.isArrayLiteralExpression(n.expression.expression) &&
+          n.arguments[0] && lit(n.arguments[0]) === "/")
+        joins.push(n.expression.expression.elements.map((a) => lit(a) ?? "${X}").join("/"));
+    }
     if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && ts.isIdentifier(n.expression.expression) &&
         n.expression.expression.text === "vi" && ["mock", "doMock"].includes(n.expression.name.text) &&
         n.arguments[0] && ts.isStringLiteralLike(n.arguments[0]))
@@ -184,23 +221,67 @@ function literalsOf(abs, text) {
     ts.forEachChild(n, visit);
   };
   visit(sf);
-  return { strings, mocks, shell: false };
+  return { strings: [...strings, ...joins], joins, mocks, shell: false };
 }
 
 const PATHLIKE = /^(?:\.{0,2}\/)?[\w./-]*?(?:src|scripts)\/[\w./-]+\.(?:ts|mjs|js|cjs|sh)$/;
 const SH_TOKEN = /[^\s"'=;|&()<>]+/g;
 
-/** Spawn edges: a literal (or a shell token) that is exactly a path to an existing file. */
+const SH_VAR_PATH = /^\$\{?\w+\}?\/([\w./-]+\.(?:ts|mjs|js|cjs|sh))$/;
+const CODE_TAIL = /\.(?:ts|mjs|js|cjs|sh)$/;
+
+/** All files under apps/api/src and apps/api/scripts, by forward-slash path, for suffix matching. */
+let FILE_INDEX = null;
+
+/**
+ * Path edges: a literal (or a shell token) that is exactly a path to an existing file; a shell token
+ * `$HERE/x.sh` / `${API}/scripts/x.ts` (the repo's sibling idiom: the variable is the script's own
+ * directory or a root, so the rest is tried against the file's directory and the roots); and a
+ * path BUILT from fragments - path.join("..", "controller", "admin", "building", "BuildingController.ts")
+ * or ["src", ..., "x.ts"].join("/") - matched by suffix against the files that exist.
+ */
 function spawnTargets(fromAbs, lits, roots) {
   const cands = [];
-  if (lits.shell) for (const l of lits.strings) for (const m of l.matchAll(SH_TOKEN)) { if (PATHLIKE.test(m[0])) cands.push(m[0]); }
-  else for (const s of lits.strings) if (PATHLIKE.test(s.trim())) cands.push(s.trim());
+  const suffixes = [];
+  if (lits.shell) {
+    for (const l of lits.strings) for (const m of l.matchAll(SH_TOKEN)) {
+      if (PATHLIKE.test(m[0])) cands.push(m[0]);
+      const v = SH_VAR_PATH.exec(m[0]);
+      if (v) { cands.push(v[1]); cands.push("scripts/" + v[1]); }
+    }
+  } else {
+    for (const s of lits.strings) if (PATHLIKE.test(s.trim())) cands.push(s.trim());
+    for (const j of lits.joins) {
+      const parts = j.split("/").filter((p) => p && p !== "." && p !== ".." && p !== "${X}");
+      if (parts.length >= 2 && CODE_TAIL.test(parts[parts.length - 1]) && !parts.some((p) => p.includes("${X}"))) suffixes.push(parts.join("/"));
+    }
+  }
   const out = new Set();
   for (const s of cands) {
     for (const r of [path.dirname(fromAbs), ...roots]) {
       const t = path.resolve(r, s);
       if (t !== fromAbs && isFile(t)) { out.add(t); break; }
     }
+  }
+  for (const s of suffixes) for (const f of FILE_INDEX ?? []) if (f.rel === s || f.rel.endsWith("/" + s)) if (f.abs !== fromAbs) out.add(f.abs);
+  return [...out];
+}
+
+/**
+ * A specifier with a substitution - `import(\`@/controller/admin/building/${ctl}\`)` - loads one of
+ * the files its fixed part names: every code file in that directory whose name fits the pattern.
+ */
+function templateTargets(fromAbs, lits) {
+  const out = new Set();
+  for (const s of lits.strings) {
+    if (!s.includes("${X}") || !/^(@\/|\.\.?\/)/.test(s)) continue;
+    const head = s.slice(0, s.indexOf("${X}"));
+    const dirSpec = head.slice(0, head.lastIndexOf("/") + 1);
+    if (!dirSpec) continue;
+    const dir = dirSpec.startsWith("@/") ? path.join(API, "src", dirSpec.slice(2)) : path.resolve(path.dirname(fromAbs), dirSpec);
+    if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) continue;
+    const nameRe = new RegExp("^" + s.slice(dirSpec.length).split("${X}").map((x) => x.replace(/[.*+?^$()|[\]\\{}]/g, "\\$&")).join(".*") + "(\\.(ts|js|mjs|cjs))?$");
+    for (const e of fs.readdirSync(dir)) if (nameRe.test(e) && CODE_EXT.some((x) => e.endsWith(x)) && !/\.test\.ts$/.test(e)) out.add(path.join(dir, e));
   }
   return [...out];
 }
@@ -239,6 +320,85 @@ function hitPathsOf(lits, routes) {
   return [...hits].sort();
 }
 
+const SEGMENT_SET = new Set(SEGMENTS.split("|"));
+const TS_HTTP = /\bfetch\s*\(|supertest|\brequest\s*\(|\baxios\b|http\.request|\.get\s*\(\s*`|createServer/;
+const SH_HTTP = /\bcurl\b|\bwget\b/;
+
+/**
+ * A module route segment named as a FRAGMENT in a file that makes HTTP calls: "facilities" or
+ * "/unit-types" joined onto a base at run time (`[base, "admin", "facilities"].join("/")`,
+ * `curl "$BASE/admin/$SEG"` with SEG=facilities). Static literals cannot rebuild the URL, so the file
+ * is listed with the segments it names and must be decided like a file that names a route.
+ */
+function segmentsOf(lits, text) {
+  const http = lits.shell ? SH_HTTP.test(lits.strings.join("\n")) : TS_HTTP.test(text) || lits.strings.some((s) => /^https?:\/\/|127\.0\.0\.1|localhost/.test(s));
+  if (!http) return [];
+  const out = new Set();
+  if (lits.shell) {
+    for (const l of lits.strings) for (const m of l.matchAll(/[^\s"'=;|&()<>/$]+/g)) if (SEGMENT_SET.has(m[0])) out.add(m[0]);
+  } else {
+    for (const s of lits.strings) {
+      const m = /^\/?([\w-]+)\/?$/.exec(s.trim());
+      if (m && SEGMENT_SET.has(m[1])) out.add(m[1]);
+      for (const part of s.split("/")) if (s.includes("${X}") && SEGMENT_SET.has(part)) out.add(part);
+    }
+  }
+  return [...out].sort();
+}
+
+/**
+ * The harness lanes (scripts/postgres-boot/lane-mounts.ts): which lanes mount a module router, and
+ * which of those ALSO mount other groups' routers (a MIXED lane cannot be served from main once the
+ * module's routers are deleted, nor from the pinned ref for the other groups' sake).
+ */
+function laneTable() {
+  const f = path.join(API, "scripts/postgres-boot/lane-mounts.ts");
+  const text = fs.readFileSync(f, "utf8");
+  const sf = ts.createSourceFile(f, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const routerIds = new Map(); // identifier -> "module" | "other"
+  const routerAbs = new Set(MODULE_ROUTER_FILES.map((r) => path.join(API, r)));
+  let lanes = [];
+  const visit = (n) => {
+    if (ts.isImportDeclaration(n) && ts.isStringLiteral(n.moduleSpecifier) && n.moduleSpecifier.text.startsWith("@/routes/") && n.importClause) {
+      const r = resolveSpec(f, n.moduleSpecifier.text);
+      const exportsOf = r && routerAbs.has(r) ? MODULE_ROUTER_EXPORTS[rel(r)] ?? [] : [];
+      const ic = n.importClause;
+      if (ic.name) routerIds.set(ic.name.text, exportsOf.includes("default") ? "module" : "other");
+      if (ic.namedBindings && ts.isNamedImports(ic.namedBindings))
+        for (const el of ic.namedBindings.elements) routerIds.set(el.name.text, exportsOf.includes((el.propertyName ?? el.name).text) ? "module" : "other");
+    }
+    if (ts.isVariableDeclaration(n) && n.name.getText(sf) === "LANES" && n.initializer) {
+      lanes = [...n.initializer.getText(sf).matchAll(/"([\w-]+)"/g)].map((m) => m[1]);
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(sf);
+  const table = Object.fromEntries(lanes.map((l) => [l, { module: [], other: 0 }]));
+  const visitIf = (n) => {
+    if (ts.isIfStatement(n) && /\blane\s*===\s*"/.test(n.expression.getText(sf))) {
+      const named = [...n.expression.getText(sf).matchAll(/lane\s*===\s*"([\w-]+)"/g)].map((m) => m[1]);
+      const mod = new Set();
+      let other = 0;
+      const ids = (m) => { if (ts.isIdentifier(m) && routerIds.has(m.text)) { if (routerIds.get(m.text) === "module") mod.add(m.text); else other++; } ts.forEachChild(m, ids); };
+      ids(n.thenStatement);
+      for (const l of named) if (table[l]) { table[l].module = [...new Set([...table[l].module, ...mod])].sort(); table[l].other += other; }
+    }
+    ts.forEachChild(n, visitIf);
+  };
+  visitIf(sf);
+  const out = {};
+  for (const [l, v] of Object.entries(table)) out[l] = { mountsModule: v.module.length > 0, moduleRouters: v.module, kind: v.module.length ? (v.other ? "mixed" : "module-only") : "none" };
+  return out;
+}
+
+/** The lanes a harness file names as its own (AB_LANE=x, HARNESS_LANE=x, a lane name as a literal). */
+function lanesOf(lits, laneNames) {
+  const out = new Set();
+  if (lits.shell) { for (const l of lits.strings) for (const m of l.matchAll(/[^\s"'=;|&()<>{}:$-][^\s"'=;|&()<>{}:$]*/g)) if (laneNames.has(m[0])) out.add(m[0]); }
+  else for (const s of lits.strings) if (laneNames.has(s.trim())) out.add(s.trim());
+  return [...out].sort();
+}
+
 export function measure() {
   const routes = moduleRoutes();
   const problems = [];
@@ -249,6 +409,7 @@ export function measure() {
 
   const files = walk(path.join(API, "src"), [], CODE_EXT).concat(walk(path.join(API, "scripts"), [], [...CODE_EXT, ".sh"]));
   const text = new Map(files.map((f) => [f, fs.readFileSync(f, "utf8")]));
+  FILE_INDEX = files.map((abs) => ({ abs, rel: rel(abs) }));
   const lits = new Map(files.map((f) => [f, literalsOf(f, text.get(f))]));
   const edges = new Map(); // abs -> Map(target abs -> "import" | "mock" | "path")
   const importers = new Map(); // abs -> Set(abs), import edges only
@@ -270,6 +431,7 @@ export function measure() {
         const r = resolveSpec(f, x);
         if (r && !out.has(r)) out.set(r, "dyn");
       }
+      for (const r of templateTargets(f, lits.get(f))) if (!out.has(r)) out.set(r, "dyn");
     }
     if (isTest(f) || rel(f).startsWith("scripts/"))
       for (const r of spawnTargets(f, lits.get(f), [API, REPO])) if (!out.has(r)) out.set(r, "path");
@@ -380,16 +542,35 @@ export function measure() {
   for (const f of BACKFILL_FILES.backfills)
     backfillImporters[f] = [...(importers.get(path.join(API, f)) ?? [])].map(rel).sort();
 
+  const lanes = laneTable();
+  const laneNames = new Set(Object.keys(lanes));
+  const HARNESS_ENTRY = ["scripts/ab-comparator/run.ts", "scripts/postgres-boot/serve-aggregate.ts"].map((x) => path.join(API, x));
+
   const entries = [];
   const consider = (abs, kind) => {
     if (surface.has(abs)) return;
     const direct = chainTo(abs, true);
     const viaMount = direct ? null : chainTo(abs, false);
     const hitSet = new Set();
-    for (const h of scriptsClosure(abs)) for (const p of hitPathsOf(lits.get(h) ?? literalsOf(h, fs.readFileSync(h, "utf8")), routes)) hitSet.add(p);
+    const segSet = new Set();
+    const closure = scriptsClosure(abs);
+    for (const h of closure) {
+      const l = lits.get(h) ?? literalsOf(h, fs.readFileSync(h, "utf8"));
+      for (const p of hitPathsOf(l, routes)) hitSet.add(p);
+      for (const g of segmentsOf(l, text.get(h) ?? fs.readFileSync(h, "utf8"))) segSet.add(g);
+    }
     const hitPaths = [...hitSet].sort();
-    if (!direct && !viaMount && !hitPaths.length) return;
-    entries.push({ file: rel(abs), kind, reach: direct ? "direct" : viaMount ? "mount" : "http", chain: direct ?? viaMount ?? [], hitPaths, walksRoutes: walksRoutes(abs) });
+    const moduleSegments = [...segSet].sort();
+    if (!direct && !viaMount && !hitPaths.length && !moduleSegments.length) return;
+    // its OWN lanes: the lanes its own literals name; none named while it runs the comparator or the
+    // harness means the default lane, m1c (run.ts / serve-aggregate.ts: `|| "m1c"`)
+    let ownLanes = lanesOf(lits.get(abs), laneNames);
+    let ownLanesFrom = ownLanes.length ? "named" : "none";
+    if (!ownLanes.length && closure.some((c) => HARNESS_ENTRY.includes(c)) && !HARNESS_ENTRY.includes(abs) && kind === "harness") { ownLanes = ["m1c"]; ownLanesFrom = "default"; }
+    entries.push({
+      file: rel(abs), kind, reach: direct ? "direct" : viaMount ? "mount" : "http", chain: direct ?? viaMount ?? [], hitPaths, moduleSegments,
+      walksRoutes: walksRoutes(abs), ownLanes, ownLanesFrom, ownModuleLanes: ownLanes.filter((l) => lanes[l]?.mountsModule),
+    });
   };
   const SELF_DIR = rel(HERE) + "/"; // this gate names the surface by path; it is the measurement, not a suite
   for (const f of files) if (isTest(f) && !rel(f).startsWith(SELF_DIR)) consider(f, "vitest");
@@ -400,13 +581,18 @@ export function measure() {
   }
   // outside apps/api: process-level harnesses that call the API over HTTP or spawn a reaching apps/api file
   const reachingApi = new Set(entries.map((e) => e.file));
-  const outside = walk(path.join(REPO, "apps/web/harness"), [], CODE_EXT).concat(walk(path.join(REPO, "scripts"), [], CODE_EXT));
+  // the web: every test file anywhere under apps/web (not only harness/) and every harness file
+  const WEB_TEST = /\.(test|spec)\.[cm]?[jt]sx?$/;
+  const outside = walk(path.join(REPO, "apps/web"), [], [...CODE_EXT, ".jsx"]).filter((f) => WEB_TEST.test(f) || relRepo(f).startsWith("apps/web/harness/"))
+    .concat(walk(path.join(REPO, "scripts"), [], CODE_EXT));
   for (const f of outside) {
-    const l = literalsOf(f, fs.readFileSync(f, "utf8"));
+    const t = fs.readFileSync(f, "utf8");
+    const l = literalsOf(f, t);
     const hitPaths = hitPathsOf(l, routes);
+    const moduleSegments = segmentsOf(l, t);
     const spawns = spawnTargets(f, l, [REPO, API]).map(rel).filter((s) => reachingApi.has(s));
-    if (!hitPaths.length && !spawns.length) continue;
-    entries.push({ file: "../../" + relRepo(f), kind: "outside-api", reach: hitPaths.length ? "http" : "path", chain: spawns.map((x) => `-path-> ${x}`), hitPaths, walksRoutes: false });
+    if (!hitPaths.length && !spawns.length && !moduleSegments.length) continue;
+    entries.push({ file: "../../" + relRepo(f), kind: "outside-api", reach: hitPaths.length || moduleSegments.length ? "http" : "path", chain: spawns.map((x) => `-path-> ${x}`), hitPaths, moduleSegments, walksRoutes: false, ownLanes: [], ownLanesFrom: "none", ownModuleLanes: [] });
   }
   entries.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
   const count = (pred) => entries.filter(pred).length;
@@ -436,36 +622,107 @@ export function measure() {
         mountNamingModuleRoutes: count((e) => e.reach === "mount" && e.hitPaths.length > 0),
         mountNamingNoModuleRoute: count((e) => e.reach === "mount" && e.hitPaths.length === 0),
         walksRoutes: count((e) => e.walksRoutes),
-        mountNamingNoneAndWalkingNone: count((e) => e.reach === "mount" && e.hitPaths.length === 0 && !e.walksRoutes),
+        mountNamingNoneAndWalkingNone: count((e) => e.reach === "mount" && e.hitPaths.length === 0 && !e.walksRoutes && !e.moduleSegments.length),
+        namingOnlySegments: count((e) => !e.hitPaths.length && e.moduleSegments.length > 0),
+        ownModuleLane: count((e) => e.ownModuleLanes.length > 0),
+        mixedModuleLanes: Object.values(lanes).filter((v) => v.kind === "mixed").length,
       },
+      lanes,
       backfills: { closures: backfills, importers: backfillImporters },
       entries,
     },
   };
 }
 
+/**
+ * The decisions as committed at the bases a change is judged against: origin/main (what the PR
+ * would change) and HEAD (what this commit says). A decided file can only leave by keeping its
+ * entry - with `movedTo` naming where its assertions went, or `noLongerReaches` - so deleting a test
+ * AND its entry is caught against the base, not trusted from the working tree.
+ */
+function decisionsAtBases() {
+  const relDec = path.relative(REPO, DECISIONS_JSON).split(path.sep).join("/");
+  const out = {};
+  for (const base of ["origin/main", "HEAD"]) {
+    try {
+      const t = execFileSync("git", ["show", `${base}:${relDec}`], { cwd: REPO, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+      out[base] = JSON.parse(t).files ?? {};
+    } catch { /* the base does not hold the file (yet): nothing was decided there */ }
+  }
+  return out;
+}
+
+const longText = (x, n = 20) => typeof x === "string" && x.trim().length >= n;
+const existsRel = (p) => isFile(path.resolve(API, p));
+const RECORDINGS_DIR = "scripts/p2/recordings/";
+
+function judgeOne(f, d, e, lanes, routeClass, bad) {
+  const where = d.part ? `${f} [${d.part}]` : f;
+  if (!DECISION_VALUES.includes(d.decision) && !(d.part && d.decision === "deferred")) bad.push(`${where}: decision "${d.decision}" is not one of ${DECISION_VALUES.join(", ")}`);
+  if (!longText(d.reason)) bad.push(`${where}: no written reason`);
+  if (d.decision === "retire" && !longText(d.coveredBy, 10)) bad.push(`${where}: retire without coveredBy (the comparator scenario that expresses it)`);
+  if (d.decision === "keep-pinned") {
+    const p = d.pinned;
+    if (!p || typeof p !== "object") bad.push(`${where}: keep-pinned without a structured "pinned" {lane, recording, generator}`);
+    else {
+      if (p.lane !== null && !(typeof p.lane === "string" && lanes[p.lane])) bad.push(`${where}: pinned.lane "${p.lane}" is not a harness lane (lane-mounts.ts LANES) and not null`);
+      else if (p.lane && !lanes[p.lane].mountsModule) bad.push(`${where}: pinned.lane "${p.lane}" mounts no module router - there is nothing of the module to pin`);
+      if (e && p.lane && e.ownLanesFrom === "named" && e.ownModuleLanes.length && !e.ownModuleLanes.includes(p.lane)) bad.push(`${where}: pinned.lane "${p.lane}" is not one of its own module lanes (${e.ownModuleLanes.join(", ")})`);
+      if (e && !p.lane && e.ownModuleLanes.length) bad.push(`${where}: pinned.lane is null, but its own lanes ${e.ownModuleLanes.join(", ")} mount the module`);
+      if (!(typeof p.recording === "string" && p.recording.startsWith(RECORDINGS_DIR) && p.recording.length > RECORDINGS_DIR.length)) bad.push(`${where}: pinned.recording must name a path under ${RECORDINGS_DIR}`);
+      const gen = typeof p.generator === "string" ? [...p.generator.matchAll(/(?:^|\s)((?:scripts|src)\/[\w./-]+)/g)].map((m) => m[1]) : [];
+      if (!gen.length || !gen.every(existsRel)) bad.push(`${where}: pinned.generator must name the existing script that generates the recording (got ${JSON.stringify(p.generator)})`);
+    }
+  }
+  if (d.decision === "deferred") {
+    if (!/^Phase [3-5]$/.test(d.untilPhase ?? "")) bad.push(`${where}: deferred without untilPhase "Phase 3".."Phase 5"`);
+    const rs = d.routes ?? [];
+    if (!rs.length) bad.push(`${where}: deferred names no routes`);
+    for (const r of rs) if (routeClass[r] !== "MONEY") bad.push(`${where}: deferred route ${r} is ${routeClass[r] ?? "not a module write"}, not MONEY - only a money write waits past Phase 2`);
+  }
+  if (!e) return;
+  if (d.decision === "retire" && (e.reach === "direct" || (!e.hitPaths.length && !e.walksRoutes)))
+    bad.push(`${where}: retired, but it imports the surface directly or names no module route - the comparator cannot express its assertions; it moves`);
+  if (d.decision === "stays") {
+    if (e.reach === "direct") bad.push(`${where}: "stays", but it imports the surface directly - deleting the handler breaks it`);
+    if (e.ownModuleLanes.length) bad.push(`${where}: "stays", but its own lane(s) ${e.ownModuleLanes.join(", ")} mount module routers`);
+    if ((e.hitPaths.length || e.walksRoutes || e.moduleSegments.length) && !longText(d.whyNotACall))
+      bad.push(`${where}: "stays", but it names module routes (${e.hitPaths.length}) or segments (${e.moduleSegments.length}) or walks a router (${e.walksRoutes}) and gives no whyNotACall`);
+  }
+}
+
 export function judge(computed) {
   const problems = [...computed.problems];
   const decisions = isFile(DECISIONS_JSON) ? JSON.parse(fs.readFileSync(DECISIONS_JSON, "utf8")).files ?? {} : {};
+  const lanes = computed.reach.lanes;
+  const inv = JSON.parse(fs.readFileSync(INVENTORY_JSON, "utf8"));
+  const routeClass = Object.fromEntries(inv.routes.map((r) => [r.key, r.class]));
   const byFile = new Map(computed.reach.entries.map((e) => [e.file, e]));
   const undecided = [...byFile.keys()].filter((f) => !decisions[f]);
-  const staleDecisions = Object.keys(decisions).filter((f) => !byFile.has(f));
+  const staleDecisions = [];
+  const vanished = [];
+  const dropped = [];
   const badDecisions = [];
   for (const [f, d] of Object.entries(decisions)) {
-    if (!DECISION_VALUES.includes(d.decision)) badDecisions.push(`${f}: decision "${d.decision}" is not one of ${DECISION_VALUES.join(", ")}`);
-    if (!d.reason || String(d.reason).trim().length < 20) badDecisions.push(`${f}: no written reason`);
     const e = byFile.get(f);
-    if (!e) continue;
-    if (d.decision === "retire" && (e.reach === "direct" || !e.hitPaths.length))
-      badDecisions.push(`${f}: retired, but it imports the surface directly or names no module route - the comparator cannot express its assertions; it moves`);
-    if (d.decision === "stays" && e.reach === "direct")
-      badDecisions.push(`${f}: "stays", but it imports the surface directly - deleting the handler breaks it`);
-    if (d.decision === "stays" && (e.hitPaths.length || e.walksRoutes) && !(d.whyNotACall && String(d.whyNotACall).trim().length >= 20))
-      badDecisions.push(`${f}: "stays", but it names module routes (${e.hitPaths.length}) or walks a router (${e.walksRoutes}) and gives no whyNotACall`);
-    if (d.decision === "keep-pinned" && !d.pinnedHow) badDecisions.push(`${f}: keep-pinned without pinnedHow`);
-    if (d.decision === "retire" && !d.coveredBy) badDecisions.push(`${f}: retire without coveredBy (the comparator scenario that expresses it)`);
+    if (!e) {
+      if (!existsRel(f)) { // the file is gone: its entry must say where its assertions went
+        const to = Array.isArray(d.movedTo) ? d.movedTo : [];
+        if (!to.length || !to.every(existsRel)) vanished.push(`${f}: deleted, and its entry names no existing movedTo (${JSON.stringify(d.movedTo ?? null)}) - a decided test never just disappears`);
+        continue;
+      }
+      if (!longText(d.noLongerReaches)) staleDecisions.push(f);
+      continue;
+    }
+    if (d.decision === "split") {
+      if (!Array.isArray(d.parts) || d.parts.length < 2) badDecisions.push(`${f}: split with fewer than two parts`);
+      for (const p of d.parts ?? []) judgeOne(f, p, e, lanes, routeClass, badDecisions);
+      if (!longText(d.reason)) badDecisions.push(`${f}: no written reason`);
+    } else judgeOne(f, d, e, lanes, routeClass, badDecisions);
   }
-  return { problems, undecided, staleDecisions, badDecisions };
+  for (const [base, files] of Object.entries(decisionsAtBases()))
+    for (const f of Object.keys(files)) if (!decisions[f]) dropped.push(`${f}: decided at ${base}, and its entry is gone - keep it with movedTo or noLongerReaches`);
+  return { problems, undecided, staleDecisions, vanished, dropped: [...new Set(dropped)], badDecisions };
 }
 
 const stable = (o) => JSON.stringify(o, null, 2) + "\n";
@@ -482,7 +739,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const j = judge(computed);
   const want = stable(computed.reach);
   const have = isFile(REACH_JSON) ? fs.readFileSync(REACH_JSON, "utf8").replace(/\r\n/g, "\n") : null;
-  if (write && (j.undecided.length || j.problems.length)) {
+  if (write && (j.undecided.length || j.problems.length || j.vanished.length || j.dropped.length || j.badDecisions.length)) {
     process.stdout.write(JSON.stringify({ gate: "p2-04-mongo-bound-suites", verdict: "REFUSED", reason: "decide every reaching file before pinning", ...j }, null, 2) + "\n");
     process.exit(1);
   }
@@ -490,7 +747,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const stale = !write && have !== want;
   const now = computed.reach.entries.map((e) => e.file);
   const pinned = have ? JSON.parse(have).entries.map((e) => e.file) : [];
-  const ok = !stale && !j.undecided.length && !j.staleDecisions.length && !j.badDecisions.length && !j.problems.length;
+  const ok = !stale && !j.undecided.length && !j.staleDecisions.length && !j.vanished.length && !j.dropped.length && !j.badDecisions.length && !j.problems.length;
   const out = {
     gate: "p2-04-mongo-bound-suites",
     verdict: ok ? "PASS" : "FAIL",

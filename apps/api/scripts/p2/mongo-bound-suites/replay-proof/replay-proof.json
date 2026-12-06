@@ -1,0 +1,73 @@
+{
+  "proof": "p2-04-replay",
+  "verdict": "AS-STATED",
+  "generatorRef": "abddc00725ed86ced11c4ad9b860b58ed4ef2655",
+  "recording": "m1c.ndjson",
+  "results": [
+    {
+      "arm": "generate",
+      "want": "exit 0, PASS; header names the generator's sha and the fixture md5",
+      "gotExit": 0,
+      "report": {
+        "verdict": "PASS",
+        "readRoutes": 6,
+        "comparisons": 66,
+        "undeclared": []
+      },
+      "header": {
+        "recording": "p2-04 raw responses",
+        "pinnedRef": "abddc00725ed86ced11c4ad9b860b58ed4ef2655",
+        "upstream": "http://127.0.0.1:4795",
+        "fixture": {
+          "kind": "mongodb-dbHash-md5",
+          "database": "sukaan_ab_mongo",
+          "md5": "06411cdccd7fc8661f7e805a435c1988"
+        },
+        "recordedAt": "2026-12-06T11:39:20.161Z"
+      },
+      "recordedAnswers": 68,
+      "asStated": true
+    },
+    {
+      "arm": "replay",
+      "want": "exit 0, PASS with no legacy app behind arm A",
+      "gotExit": 0,
+      "report": {
+        "verdict": "PASS",
+        "readRoutes": 6,
+        "comparisons": 66,
+        "undeclared": []
+      },
+      "legacyAppRunning": false,
+      "asStated": true
+    },
+    {
+      "arm": "plant",
+      "want": "exit 1, FAIL, an undeclared difference on the planted Building",
+      "plantedFrom": "Afgooye Homes",
+      "gotExit": 1,
+      "report": {
+        "verdict": "FAIL",
+        "readRoutes": 6,
+        "comparisons": 66,
+        "undeclared": [
+          "GET /api/v1/admin/buildings | the company's buildings, default paging | /data/0/name"
+        ]
+      },
+      "named": true,
+      "asStated": true
+    },
+    {
+      "arm": "fixture",
+      "want": "replay refuses to start, exit 2",
+      "gotExit": 2,
+      "asStated": true
+    },
+    {
+      "arm": "mongo-read-only",
+      "before": "06411cdccd7fc8661f7e805a435c1988",
+      "after": "06411cdccd7fc8661f7e805a435c1988",
+      "asStated": true
+    }
+  ]
+}

@@ -55,18 +55,154 @@
     }
   },
   "totals": {
-    "entries": 51,
-    "vitest": 20,
-    "harness": 30,
+    "entries": 61,
+    "vitest": 23,
+    "harness": 37,
     "outsideApi": 1,
-    "direct": 16,
-    "mount": 15,
-    "http": 20,
+    "direct": 17,
+    "mount": 33,
+    "http": 11,
     "path": 0,
-    "mountNamingModuleRoutes": 9,
-    "mountNamingNoModuleRoute": 6,
-    "walksRoutes": 27,
-    "mountNamingNoneAndWalkingNone": 0
+    "mountNamingModuleRoutes": 26,
+    "mountNamingNoModuleRoute": 7,
+    "walksRoutes": 30,
+    "mountNamingNoneAndWalkingNone": 1,
+    "namingOnlySegments": 4,
+    "ownModuleLane": 13,
+    "mixedModuleLanes": 4
+  },
+  "lanes": {
+    "m1c": {
+      "mountsModule": true,
+      "moduleRouters": [
+        "buildingCoreRoutes",
+        "buildingUnitsRoutes"
+      ],
+      "kind": "module-only"
+    },
+    "m2-core-manager": {
+      "mountsModule": true,
+      "moduleRouters": [
+        "buildingUnitsRoutes",
+        "managerBuildingCoreRoutes",
+        "ownershipUnderUnitRoutes",
+        "unitCompanyRoutes"
+      ],
+      "kind": "mixed"
+    },
+    "m2-settings": {
+      "mountsModule": false,
+      "moduleRouters": [],
+      "kind": "none"
+    },
+    "m2-associations": {
+      "mountsModule": false,
+      "moduleRouters": [],
+      "kind": "none"
+    },
+    "m2-associations-seed": {
+      "mountsModule": false,
+      "moduleRouters": [],
+      "kind": "none"
+    },
+    "m2-inventory": {
+      "mountsModule": false,
+      "moduleRouters": [],
+      "kind": "none"
+    },
+    "m2-leases": {
+      "mountsModule": false,
+      "moduleRouters": [],
+      "kind": "none"
+    },
+    "m2-tenancy-people": {
+      "mountsModule": true,
+      "moduleRouters": [
+        "facilityCompanyRoutes",
+        "personRoutes",
+        "unitTypeCompanyRoutes"
+      ],
+      "kind": "mixed"
+    },
+    "m2-utility-billing": {
+      "mountsModule": false,
+      "moduleRouters": [],
+      "kind": "none"
+    },
+    "m2-owner-tenant-financials": {
+      "mountsModule": false,
+      "moduleRouters": [],
+      "kind": "none"
+    },
+    "m2-global-platform": {
+      "mountsModule": false,
+      "moduleRouters": [],
+      "kind": "none"
+    },
+    "m2-messaging-webhooks": {
+      "mountsModule": false,
+      "moduleRouters": [],
+      "kind": "none"
+    },
+    "m2-maintenance-suppliers": {
+      "mountsModule": false,
+      "moduleRouters": [],
+      "kind": "none"
+    },
+    "m2-auth-audit": {
+      "mountsModule": false,
+      "moduleRouters": [],
+      "kind": "none"
+    },
+    "m2-accounting": {
+      "mountsModule": false,
+      "moduleRouters": [],
+      "kind": "none"
+    },
+    "m2-core-admin": {
+      "mountsModule": true,
+      "moduleRouters": [
+        "buildingBusinessesRoutes",
+        "buildingCoreRoutes",
+        "buildingUnitsRoutes",
+        "ownershipUnderUnitRoutes",
+        "unitCompanyRoutes",
+        "unitHistoryRoutes"
+      ],
+      "kind": "mixed"
+    },
+    "m2-financial-admin": {
+      "mountsModule": false,
+      "moduleRouters": [],
+      "kind": "none"
+    },
+    "m2-financial-manager": {
+      "mountsModule": false,
+      "moduleRouters": [],
+      "kind": "none"
+    },
+    "m2-admin-reports": {
+      "mountsModule": false,
+      "moduleRouters": [],
+      "kind": "none"
+    },
+    "m2-reports-manager": {
+      "mountsModule": false,
+      "moduleRouters": [],
+      "kind": "none"
+    },
+    "m2-hrm-branches": {
+      "mountsModule": true,
+      "moduleRouters": [
+        "buildingUnitsRoutes"
+      ],
+      "kind": "mixed"
+    },
+    "m2-pos": {
+      "mountsModule": false,
+      "moduleRouters": [],
+      "kind": "none"
+    }
   },
   "backfills": {
     "closures": {
@@ -143,7 +279,16 @@
         "/api/v1/manager/facilities",
         "/api/v1/manager/units"
       ],
-      "walksRoutes": false
+      "moduleSegments": [
+        "branches",
+        "buildings",
+        "facilities",
+        "units"
+      ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "scripts/ab-comparator/normalisation-rules.test.ts",
@@ -166,7 +311,11 @@
         "/api/v1/manager/units/:unitId",
         "/api/v1/manager/units/:unitId/ownerships"
       ],
-      "walksRoutes": false
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "scripts/ab-comparator/run.ts",
@@ -210,7 +359,17 @@
         "/api/v1/manager/units/:unitId",
         "/api/v1/manager/units/:unitId/ownerships"
       ],
-      "walksRoutes": true
+      "moduleSegments": [
+        "buildings"
+      ],
+      "walksRoutes": true,
+      "ownLanes": [
+        "m1c"
+      ],
+      "ownLanesFrom": "named",
+      "ownModuleLanes": [
+        "m1c"
+      ]
     },
     {
       "file": "scripts/golden-master/run.ts",
@@ -225,7 +384,13 @@
         "/api/v1/admin/units/:unitId/ownerships",
         "/api/v1/manager/units"
       ],
-      "walksRoutes": false
+      "moduleSegments": [
+        "units"
+      ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "scripts/m2/measure-by-name-band-routes.ts",
@@ -236,7 +401,30 @@
         "-import-> src/routes/admin/building/Building.Routes.ts"
       ],
       "hitPaths": [],
-      "walksRoutes": true
+      "moduleSegments": [],
+      "walksRoutes": true,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "scripts/m2/measure-volatile-settings.mjs",
+      "kind": "harness",
+      "reach": "http",
+      "chain": [],
+      "hitPaths": [
+        "/api/v1/admin/buildings",
+        "/api/v1/admin/buildings/:buildingId",
+        "/api/v1/admin/buildings/:buildingId/location",
+        "/api/v1/admin/buildings/:buildingId/report",
+        "/api/v1/admin/buildings/:buildingId/units",
+        "/api/v1/admin/buildings/:buildingId/units/:unitId"
+      ],
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "scripts/m2/narrow-by-name-band-routes.ts",
@@ -247,18 +435,124 @@
         "-import-> src/routes/admin/building/Building.Routes.ts"
       ],
       "hitPaths": [],
-      "walksRoutes": true
+      "moduleSegments": [],
+      "walksRoutes": true,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
-      "file": "scripts/m2/plant-tenancy-people.sh",
+      "file": "scripts/m2/plant-core-manager.sh",
       "kind": "harness",
       "reach": "http",
       "chain": [],
       "hitPaths": [
+        "/api/v1/admin/branches",
+        "/api/v1/admin/branches/:branchId",
+        "/api/v1/admin/branches/:branchId/report",
+        "/api/v1/admin/branches/:branchId/units",
+        "/api/v1/admin/branches/:branchId/units/:unitId",
+        "/api/v1/admin/buildings",
+        "/api/v1/admin/buildings/:buildingId",
+        "/api/v1/admin/buildings/:buildingId/businesses",
+        "/api/v1/admin/buildings/:buildingId/location",
+        "/api/v1/admin/buildings/:buildingId/report",
+        "/api/v1/admin/buildings/:buildingId/units",
+        "/api/v1/admin/buildings/:buildingId/units/:unitId",
+        "/api/v1/admin/facilities",
+        "/api/v1/admin/facilities/:facilityId",
+        "/api/v1/admin/persons",
+        "/api/v1/admin/persons/:personId",
+        "/api/v1/admin/unit-types",
         "/api/v1/admin/unit-types/:unitTypeId",
-        "/api/v1/manager/unit-types/:unitTypeId"
+        "/api/v1/admin/units",
+        "/api/v1/admin/units/:unitId",
+        "/api/v1/admin/units/:unitId/history",
+        "/api/v1/admin/units/:unitId/ownerships",
+        "/api/v1/manager/buildings",
+        "/api/v1/manager/buildings/:buildingId",
+        "/api/v1/manager/buildings/:buildingId/location",
+        "/api/v1/manager/buildings/:buildingId/report",
+        "/api/v1/manager/buildings/:buildingId/units",
+        "/api/v1/manager/buildings/:buildingId/units/:unitId",
+        "/api/v1/manager/facilities",
+        "/api/v1/manager/facilities/:facilityId",
+        "/api/v1/manager/unit-types",
+        "/api/v1/manager/unit-types/:unitTypeId",
+        "/api/v1/manager/units",
+        "/api/v1/manager/units/:unitId",
+        "/api/v1/manager/units/:unitId/ownerships"
       ],
-      "walksRoutes": false
+      "moduleSegments": [
+        "buildings"
+      ],
+      "walksRoutes": true,
+      "ownLanes": [
+        "m1c"
+      ],
+      "ownLanesFrom": "default",
+      "ownModuleLanes": [
+        "m1c"
+      ]
+    },
+    {
+      "file": "scripts/m2/plant-tenancy-people.sh",
+      "kind": "harness",
+      "reach": "mount",
+      "chain": [
+        "-path-> scripts/m2/retake-tenancy-people.sh",
+        "-path-> scripts/m2/serve-both.sh",
+        "-path-> scripts/postgres-boot/serve-aggregate.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [
+        "/api/v1/admin/branches",
+        "/api/v1/admin/branches/:branchId",
+        "/api/v1/admin/branches/:branchId/report",
+        "/api/v1/admin/branches/:branchId/units",
+        "/api/v1/admin/branches/:branchId/units/:unitId",
+        "/api/v1/admin/buildings",
+        "/api/v1/admin/buildings/:buildingId",
+        "/api/v1/admin/buildings/:buildingId/businesses",
+        "/api/v1/admin/buildings/:buildingId/location",
+        "/api/v1/admin/buildings/:buildingId/report",
+        "/api/v1/admin/buildings/:buildingId/units",
+        "/api/v1/admin/buildings/:buildingId/units/:unitId",
+        "/api/v1/admin/facilities",
+        "/api/v1/admin/facilities/:facilityId",
+        "/api/v1/admin/persons",
+        "/api/v1/admin/persons/:personId",
+        "/api/v1/admin/unit-types",
+        "/api/v1/admin/unit-types/:unitTypeId",
+        "/api/v1/admin/units",
+        "/api/v1/admin/units/:unitId",
+        "/api/v1/admin/units/:unitId/history",
+        "/api/v1/admin/units/:unitId/ownerships",
+        "/api/v1/manager/buildings",
+        "/api/v1/manager/buildings/:buildingId",
+        "/api/v1/manager/buildings/:buildingId/location",
+        "/api/v1/manager/buildings/:buildingId/report",
+        "/api/v1/manager/buildings/:buildingId/units",
+        "/api/v1/manager/buildings/:buildingId/units/:unitId",
+        "/api/v1/manager/facilities",
+        "/api/v1/manager/facilities/:facilityId",
+        "/api/v1/manager/unit-types",
+        "/api/v1/manager/unit-types/:unitTypeId",
+        "/api/v1/manager/units",
+        "/api/v1/manager/units/:unitId",
+        "/api/v1/manager/units/:unitId/ownerships"
+      ],
+      "moduleSegments": [
+        "buildings"
+      ],
+      "walksRoutes": true,
+      "ownLanes": [
+        "m1c"
+      ],
+      "ownLanesFrom": "default",
+      "ownModuleLanes": [
+        "m1c"
+      ]
     },
     {
       "file": "scripts/m2/prove-m1c-unmoved.sh",
@@ -305,7 +599,17 @@
         "/api/v1/manager/units/:unitId",
         "/api/v1/manager/units/:unitId/ownerships"
       ],
-      "walksRoutes": true
+      "moduleSegments": [
+        "buildings"
+      ],
+      "walksRoutes": true,
+      "ownLanes": [
+        "m1c"
+      ],
+      "ownLanesFrom": "named",
+      "ownModuleLanes": [
+        "m1c"
+      ]
     },
     {
       "file": "scripts/m2/retake-associations.sh",
@@ -352,13 +656,26 @@
         "/api/v1/manager/units/:unitId",
         "/api/v1/manager/units/:unitId/ownerships"
       ],
-      "walksRoutes": true
+      "moduleSegments": [
+        "buildings"
+      ],
+      "walksRoutes": true,
+      "ownLanes": [
+        "m2-associations",
+        "m2-associations-seed"
+      ],
+      "ownLanesFrom": "named",
+      "ownModuleLanes": []
     },
     {
       "file": "scripts/m2/retake-auth-audit.sh",
       "kind": "harness",
-      "reach": "http",
-      "chain": [],
+      "reach": "mount",
+      "chain": [
+        "-path-> scripts/m2/serve-both.sh",
+        "-path-> scripts/postgres-boot/serve-aggregate.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
       "hitPaths": [
         "/api/v1/admin/branches",
         "/api/v1/admin/branches/:branchId",
@@ -396,13 +713,25 @@
         "/api/v1/manager/units/:unitId",
         "/api/v1/manager/units/:unitId/ownerships"
       ],
-      "walksRoutes": true
+      "moduleSegments": [
+        "buildings"
+      ],
+      "walksRoutes": true,
+      "ownLanes": [
+        "m2-auth-audit"
+      ],
+      "ownLanesFrom": "named",
+      "ownModuleLanes": []
     },
     {
       "file": "scripts/m2/retake-core-admin.sh",
       "kind": "harness",
-      "reach": "http",
-      "chain": [],
+      "reach": "mount",
+      "chain": [
+        "-path-> scripts/m2/serve-both.sh",
+        "-path-> scripts/postgres-boot/serve-aggregate.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
       "hitPaths": [
         "/api/v1/admin/branches",
         "/api/v1/admin/branches/:branchId",
@@ -440,13 +769,85 @@
         "/api/v1/manager/units/:unitId",
         "/api/v1/manager/units/:unitId/ownerships"
       ],
-      "walksRoutes": true
+      "moduleSegments": [
+        "buildings"
+      ],
+      "walksRoutes": true,
+      "ownLanes": [
+        "m2-core-admin"
+      ],
+      "ownLanesFrom": "named",
+      "ownModuleLanes": [
+        "m2-core-admin"
+      ]
+    },
+    {
+      "file": "scripts/m2/retake-core-manager.sh",
+      "kind": "harness",
+      "reach": "mount",
+      "chain": [
+        "-path-> scripts/m2/serve-both.sh",
+        "-path-> scripts/postgres-boot/serve-aggregate.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [
+        "/api/v1/admin/branches",
+        "/api/v1/admin/branches/:branchId",
+        "/api/v1/admin/branches/:branchId/report",
+        "/api/v1/admin/branches/:branchId/units",
+        "/api/v1/admin/branches/:branchId/units/:unitId",
+        "/api/v1/admin/buildings",
+        "/api/v1/admin/buildings/:buildingId",
+        "/api/v1/admin/buildings/:buildingId/businesses",
+        "/api/v1/admin/buildings/:buildingId/location",
+        "/api/v1/admin/buildings/:buildingId/report",
+        "/api/v1/admin/buildings/:buildingId/units",
+        "/api/v1/admin/buildings/:buildingId/units/:unitId",
+        "/api/v1/admin/facilities",
+        "/api/v1/admin/facilities/:facilityId",
+        "/api/v1/admin/persons",
+        "/api/v1/admin/persons/:personId",
+        "/api/v1/admin/unit-types",
+        "/api/v1/admin/unit-types/:unitTypeId",
+        "/api/v1/admin/units",
+        "/api/v1/admin/units/:unitId",
+        "/api/v1/admin/units/:unitId/history",
+        "/api/v1/admin/units/:unitId/ownerships",
+        "/api/v1/manager/buildings",
+        "/api/v1/manager/buildings/:buildingId",
+        "/api/v1/manager/buildings/:buildingId/location",
+        "/api/v1/manager/buildings/:buildingId/report",
+        "/api/v1/manager/buildings/:buildingId/units",
+        "/api/v1/manager/buildings/:buildingId/units/:unitId",
+        "/api/v1/manager/facilities",
+        "/api/v1/manager/facilities/:facilityId",
+        "/api/v1/manager/unit-types",
+        "/api/v1/manager/unit-types/:unitTypeId",
+        "/api/v1/manager/units",
+        "/api/v1/manager/units/:unitId",
+        "/api/v1/manager/units/:unitId/ownerships"
+      ],
+      "moduleSegments": [
+        "buildings"
+      ],
+      "walksRoutes": true,
+      "ownLanes": [
+        "m2-core-manager"
+      ],
+      "ownLanesFrom": "named",
+      "ownModuleLanes": [
+        "m2-core-manager"
+      ]
     },
     {
       "file": "scripts/m2/retake-global-platform.sh",
       "kind": "harness",
-      "reach": "http",
-      "chain": [],
+      "reach": "mount",
+      "chain": [
+        "-path-> scripts/m2/serve-both.sh",
+        "-path-> scripts/postgres-boot/serve-aggregate.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
       "hitPaths": [
         "/api/v1/admin/branches",
         "/api/v1/admin/branches/:branchId",
@@ -484,13 +885,25 @@
         "/api/v1/manager/units/:unitId",
         "/api/v1/manager/units/:unitId/ownerships"
       ],
-      "walksRoutes": true
+      "moduleSegments": [
+        "buildings"
+      ],
+      "walksRoutes": true,
+      "ownLanes": [
+        "m2-global-platform"
+      ],
+      "ownLanesFrom": "named",
+      "ownModuleLanes": []
     },
     {
       "file": "scripts/m2/retake-inventory.sh",
       "kind": "harness",
-      "reach": "http",
-      "chain": [],
+      "reach": "mount",
+      "chain": [
+        "-path-> scripts/m2/serve-both.sh",
+        "-path-> scripts/postgres-boot/serve-aggregate.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
       "hitPaths": [
         "/api/v1/admin/branches",
         "/api/v1/admin/branches/:branchId",
@@ -528,13 +941,25 @@
         "/api/v1/manager/units/:unitId",
         "/api/v1/manager/units/:unitId/ownerships"
       ],
-      "walksRoutes": true
+      "moduleSegments": [
+        "buildings"
+      ],
+      "walksRoutes": true,
+      "ownLanes": [
+        "m2-inventory"
+      ],
+      "ownLanesFrom": "named",
+      "ownModuleLanes": []
     },
     {
       "file": "scripts/m2/retake-leases.sh",
       "kind": "harness",
-      "reach": "http",
-      "chain": [],
+      "reach": "mount",
+      "chain": [
+        "-path-> scripts/m2/serve-both.sh",
+        "-path-> scripts/postgres-boot/serve-aggregate.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
       "hitPaths": [
         "/api/v1/admin/branches",
         "/api/v1/admin/branches/:branchId",
@@ -572,13 +997,25 @@
         "/api/v1/manager/units/:unitId",
         "/api/v1/manager/units/:unitId/ownerships"
       ],
-      "walksRoutes": true
+      "moduleSegments": [
+        "buildings"
+      ],
+      "walksRoutes": true,
+      "ownLanes": [
+        "m2-leases"
+      ],
+      "ownLanesFrom": "named",
+      "ownModuleLanes": []
     },
     {
       "file": "scripts/m2/retake-m1c.sh",
       "kind": "harness",
-      "reach": "http",
-      "chain": [],
+      "reach": "mount",
+      "chain": [
+        "-path-> scripts/m2/serve-both.sh",
+        "-path-> scripts/postgres-boot/serve-aggregate.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
       "hitPaths": [
         "/api/v1/admin/branches",
         "/api/v1/admin/branches/:branchId",
@@ -616,13 +1053,27 @@
         "/api/v1/manager/units/:unitId",
         "/api/v1/manager/units/:unitId/ownerships"
       ],
-      "walksRoutes": true
+      "moduleSegments": [
+        "buildings"
+      ],
+      "walksRoutes": true,
+      "ownLanes": [
+        "m1c"
+      ],
+      "ownLanesFrom": "named",
+      "ownModuleLanes": [
+        "m1c"
+      ]
     },
     {
       "file": "scripts/m2/retake-maintenance-suppliers.sh",
       "kind": "harness",
-      "reach": "http",
-      "chain": [],
+      "reach": "mount",
+      "chain": [
+        "-path-> scripts/m2/serve-both.sh",
+        "-path-> scripts/postgres-boot/serve-aggregate.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
       "hitPaths": [
         "/api/v1/admin/branches",
         "/api/v1/admin/branches/:branchId",
@@ -660,13 +1111,25 @@
         "/api/v1/manager/units/:unitId",
         "/api/v1/manager/units/:unitId/ownerships"
       ],
-      "walksRoutes": true
+      "moduleSegments": [
+        "buildings"
+      ],
+      "walksRoutes": true,
+      "ownLanes": [
+        "m2-maintenance-suppliers"
+      ],
+      "ownLanesFrom": "named",
+      "ownModuleLanes": []
     },
     {
       "file": "scripts/m2/retake-messaging-webhooks.sh",
       "kind": "harness",
-      "reach": "http",
-      "chain": [],
+      "reach": "mount",
+      "chain": [
+        "-path-> scripts/m2/serve-both.sh",
+        "-path-> scripts/postgres-boot/serve-aggregate.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
       "hitPaths": [
         "/api/v1/admin/branches",
         "/api/v1/admin/branches/:branchId",
@@ -704,13 +1167,25 @@
         "/api/v1/manager/units/:unitId",
         "/api/v1/manager/units/:unitId/ownerships"
       ],
-      "walksRoutes": true
+      "moduleSegments": [
+        "buildings"
+      ],
+      "walksRoutes": true,
+      "ownLanes": [
+        "m2-messaging-webhooks"
+      ],
+      "ownLanesFrom": "named",
+      "ownModuleLanes": []
     },
     {
       "file": "scripts/m2/retake-owner-tenant-financials.sh",
       "kind": "harness",
-      "reach": "http",
-      "chain": [],
+      "reach": "mount",
+      "chain": [
+        "-path-> scripts/m2/serve-both.sh",
+        "-path-> scripts/postgres-boot/serve-aggregate.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
       "hitPaths": [
         "/api/v1/admin/branches",
         "/api/v1/admin/branches/:branchId",
@@ -748,13 +1223,25 @@
         "/api/v1/manager/units/:unitId",
         "/api/v1/manager/units/:unitId/ownerships"
       ],
-      "walksRoutes": true
+      "moduleSegments": [
+        "buildings"
+      ],
+      "walksRoutes": true,
+      "ownLanes": [
+        "m2-owner-tenant-financials"
+      ],
+      "ownLanesFrom": "named",
+      "ownModuleLanes": []
     },
     {
       "file": "scripts/m2/retake-port66-lane.sh",
       "kind": "harness",
-      "reach": "http",
-      "chain": [],
+      "reach": "mount",
+      "chain": [
+        "-path-> scripts/m2/serve-both.sh",
+        "-path-> scripts/postgres-boot/serve-aggregate.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
       "hitPaths": [
         "/api/v1/admin/branches",
         "/api/v1/admin/branches/:branchId",
@@ -792,13 +1279,27 @@
         "/api/v1/manager/units/:unitId",
         "/api/v1/manager/units/:unitId/ownerships"
       ],
-      "walksRoutes": true
+      "moduleSegments": [
+        "buildings"
+      ],
+      "walksRoutes": true,
+      "ownLanes": [
+        "m1c"
+      ],
+      "ownLanesFrom": "default",
+      "ownModuleLanes": [
+        "m1c"
+      ]
     },
     {
       "file": "scripts/m2/retake-settings.sh",
       "kind": "harness",
-      "reach": "http",
-      "chain": [],
+      "reach": "mount",
+      "chain": [
+        "-path-> scripts/m2/serve-both.sh",
+        "-path-> scripts/postgres-boot/serve-aggregate.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
       "hitPaths": [
         "/api/v1/admin/branches",
         "/api/v1/admin/branches/:branchId",
@@ -836,13 +1337,25 @@
         "/api/v1/manager/units/:unitId",
         "/api/v1/manager/units/:unitId/ownerships"
       ],
-      "walksRoutes": true
+      "moduleSegments": [
+        "buildings"
+      ],
+      "walksRoutes": true,
+      "ownLanes": [
+        "m2-settings"
+      ],
+      "ownLanesFrom": "named",
+      "ownModuleLanes": []
     },
     {
       "file": "scripts/m2/retake-tenancy-people.sh",
       "kind": "harness",
-      "reach": "http",
-      "chain": [],
+      "reach": "mount",
+      "chain": [
+        "-path-> scripts/m2/serve-both.sh",
+        "-path-> scripts/postgres-boot/serve-aggregate.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
       "hitPaths": [
         "/api/v1/admin/branches",
         "/api/v1/admin/branches/:branchId",
@@ -880,13 +1393,27 @@
         "/api/v1/manager/units/:unitId",
         "/api/v1/manager/units/:unitId/ownerships"
       ],
-      "walksRoutes": true
+      "moduleSegments": [
+        "buildings"
+      ],
+      "walksRoutes": true,
+      "ownLanes": [
+        "m2-tenancy-people"
+      ],
+      "ownLanesFrom": "named",
+      "ownModuleLanes": [
+        "m2-tenancy-people"
+      ]
     },
     {
       "file": "scripts/m2/retake-utility-billing.sh",
       "kind": "harness",
-      "reach": "http",
-      "chain": [],
+      "reach": "mount",
+      "chain": [
+        "-path-> scripts/m2/serve-both.sh",
+        "-path-> scripts/postgres-boot/serve-aggregate.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
       "hitPaths": [
         "/api/v1/admin/branches",
         "/api/v1/admin/branches/:branchId",
@@ -924,7 +1451,15 @@
         "/api/v1/manager/units/:unitId",
         "/api/v1/manager/units/:unitId/ownerships"
       ],
-      "walksRoutes": true
+      "moduleSegments": [
+        "buildings"
+      ],
+      "walksRoutes": true,
+      "ownLanes": [
+        "m2-utility-billing"
+      ],
+      "ownLanesFrom": "named",
+      "ownModuleLanes": []
     },
     {
       "file": "scripts/m2/route-inventory.ts",
@@ -935,7 +1470,11 @@
         "-import-> src/routes/admin/building/Building.Routes.ts"
       ],
       "hitPaths": [],
-      "walksRoutes": true
+      "moduleSegments": [],
+      "walksRoutes": true,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "scripts/m2/run-comparator-core-manager.sh",
@@ -979,7 +1518,31 @@
         "/api/v1/manager/units/:unitId",
         "/api/v1/manager/units/:unitId/ownerships"
       ],
-      "walksRoutes": true
+      "moduleSegments": [
+        "buildings"
+      ],
+      "walksRoutes": true,
+      "ownLanes": [
+        "m2-core-manager"
+      ],
+      "ownLanesFrom": "named",
+      "ownModuleLanes": [
+        "m2-core-manager"
+      ]
+    },
+    {
+      "file": "scripts/m2/seed-associations.mjs",
+      "kind": "harness",
+      "reach": "http",
+      "chain": [],
+      "hitPaths": [],
+      "moduleSegments": [
+        "buildings"
+      ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "scripts/m2/serve-both.sh",
@@ -1010,7 +1573,15 @@
         "/api/v1/manager/units/:unitId",
         "/api/v1/manager/units/:unitId/ownerships"
       ],
-      "walksRoutes": false
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [
+        "m2-core-admin"
+      ],
+      "ownLanesFrom": "named",
+      "ownModuleLanes": [
+        "m2-core-admin"
+      ]
     },
     {
       "file": "scripts/m2/sweep-whole-row-routes.ts",
@@ -1021,7 +1592,11 @@
         "-import-> src/routes/admin/building/Building.Routes.ts"
       ],
       "hitPaths": [],
-      "walksRoutes": true
+      "moduleSegments": [],
+      "walksRoutes": true,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "scripts/objectid-sweep/probe-harness-location.js",
@@ -1052,7 +1627,17 @@
         "/api/v1/manager/units/:unitId",
         "/api/v1/manager/units/:unitId/ownerships"
       ],
-      "walksRoutes": false
+      "moduleSegments": [
+        "buildings"
+      ],
+      "walksRoutes": false,
+      "ownLanes": [
+        "m1c"
+      ],
+      "ownLanesFrom": "named",
+      "ownModuleLanes": [
+        "m1c"
+      ]
     },
     {
       "file": "scripts/p2/core-writes/inventory.ts",
@@ -1067,7 +1652,11 @@
         "/api/v1/admin/buildings",
         "/api/v1/manager/buildings"
       ],
-      "walksRoutes": true
+      "moduleSegments": [],
+      "walksRoutes": true,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "scripts/p2/core-writes/observe.sh",
@@ -1124,7 +1713,19 @@
         "/api/v1/manager/units/upload/:unitId/gallery",
         "/api/v1/manager/units/upload/:unitId/image"
       ],
-      "walksRoutes": false
+      "moduleSegments": [
+        "branches",
+        "buildings",
+        "facilities",
+        "ownerships",
+        "persons",
+        "unit-types",
+        "units"
+      ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "scripts/p2/core-writes/observe.ts",
@@ -1180,20 +1781,91 @@
         "/api/v1/manager/units/upload/:unitId/gallery",
         "/api/v1/manager/units/upload/:unitId/image"
       ],
-      "walksRoutes": false
+      "moduleSegments": [
+        "branches",
+        "buildings",
+        "facilities",
+        "ownerships",
+        "persons",
+        "unit-types",
+        "units"
+      ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "scripts/p2/core-writes/prove-gate.sh",
       "kind": "harness",
-      "reach": "http",
-      "chain": [],
+      "reach": "direct",
+      "chain": [
+        "-path-> src/routes/admin/facility/FacilityCompany.Routes.ts"
+      ],
       "hitPaths": [
         "/api/v1/admin/buildings",
         "/api/v1/admin/buildings/:buildingId/units/:unitId",
         "/api/v1/admin/facilities/:facilityId",
         "/api/v1/manager/buildings"
       ],
-      "walksRoutes": false
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "scripts/p2/write-comparator/run-lane.sh",
+      "kind": "harness",
+      "reach": "mount",
+      "chain": [
+        "-path-> scripts/p2/write-comparator/serve-arm.ts",
+        "-import-> src/legacy-express-app.ts",
+        "-import-> src/routes/admin/index.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [
+        "/api/v1/admin/facilities"
+      ],
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "scripts/p2/write-comparator/run.ts",
+      "kind": "harness",
+      "reach": "mount",
+      "chain": [
+        "-import-> scripts/p2/write-comparator/bindings.ts",
+        "-path-> src/routes/admin/index.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [
+        "/api/v1/admin/facilities"
+      ],
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "scripts/p2/write-comparator/serve-arm.ts",
+      "kind": "harness",
+      "reach": "mount",
+      "chain": [
+        "-import-> src/legacy-express-app.ts",
+        "-import-> src/routes/admin/index.ts",
+        "-import-> src/routes/admin/building/Building.Routes.ts"
+      ],
+      "hitPaths": [],
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "scripts/postgres-boot/serve-aggregate.ts",
@@ -1223,7 +1895,15 @@
         "/api/v1/manager/units/:unitId",
         "/api/v1/manager/units/:unitId/ownerships"
       ],
-      "walksRoutes": true
+      "moduleSegments": [],
+      "walksRoutes": true,
+      "ownLanes": [
+        "m1c"
+      ],
+      "ownLanesFrom": "named",
+      "ownModuleLanes": [
+        "m1c"
+      ]
     },
     {
       "file": "src/architecture/brief11-s5-kernel.test.ts",
@@ -1233,7 +1913,11 @@
         "-path-> src/routes/admin/unit/UnitCompany.Routes.ts"
       ],
       "hitPaths": [],
-      "walksRoutes": false
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "src/architecture/composition-root.test.ts",
@@ -1243,7 +1927,11 @@
         "-path-> src/routes/admin/building/Building.Routes.ts"
       ],
       "hitPaths": [],
-      "walksRoutes": false
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "src/areas/core/ownership-single-writer.test.ts",
@@ -1312,7 +2000,19 @@
         "/api/v1/manager/units/upload/:unitId/gallery",
         "/api/v1/manager/units/upload/:unitId/image"
       ],
-      "walksRoutes": false
+      "moduleSegments": [
+        "branches",
+        "buildings",
+        "facilities",
+        "ownerships",
+        "persons",
+        "unit-types",
+        "units"
+      ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "src/areas/core/unit-handover.mongo.test.ts",
@@ -1322,7 +2022,11 @@
         "-import-> src/routes/admin/unit/UnitHandover.Routes.ts"
       ],
       "hitPaths": [],
-      "walksRoutes": false
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "src/areas/platform/access/pm-write-gate.test.ts",
@@ -1343,7 +2047,11 @@
         "/api/v1/manager/unit-types",
         "/api/v1/manager/units"
       ],
-      "walksRoutes": false
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "src/areas/platform/owner-login/owner-login.mongo.test.ts",
@@ -1353,7 +2061,11 @@
         "-import-> src/routes/admin/unit/UnitHandover.Routes.ts"
       ],
       "hitPaths": [],
-      "walksRoutes": false
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "src/areas/pm/rental-profile/unit-creators.test.ts",
@@ -1363,7 +2075,25 @@
         "-path-> src/controller/admin/building/BuildingUnitController.ts"
       ],
       "hitPaths": [],
-      "walksRoutes": false
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/areas/sales/deal-papers-private.test.ts",
+      "kind": "vitest",
+      "reach": "http",
+      "chain": [],
+      "hitPaths": [],
+      "moduleSegments": [
+        "units"
+      ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "src/controller/admin/building/BuildingController.photo.test.ts",
@@ -1373,7 +2103,11 @@
         "-import-> src/controller/admin/building/BuildingController.ts"
       ],
       "hitPaths": [],
-      "walksRoutes": false
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "src/controller/admin/building/BuildingController.pin.test.ts",
@@ -1385,7 +2119,11 @@
       "hitPaths": [
         "/api/v1/admin/buildings"
       ],
-      "walksRoutes": false
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "src/controller/admin/sales/TitleController.private-acl.test.ts",
@@ -1395,7 +2133,11 @@
         "-import-> src/controller/admin/unit/UnitCompanyController.ts"
       ],
       "hitPaths": [],
-      "walksRoutes": false
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "src/controller/admin/unit/UnitCompanyController.photo.test.ts",
@@ -1405,7 +2147,11 @@
         "-import-> src/controller/admin/unit/UnitCompanyController.ts"
       ],
       "hitPaths": [],
-      "walksRoutes": false
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "src/controller/manager/manager-pm-scope.b17.test.ts",
@@ -1415,7 +2161,11 @@
         "-import-> src/controller/admin/unit/UnitCompanyController.ts"
       ],
       "hitPaths": [],
-      "walksRoutes": false
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "src/gateway/gateway-fall-through.test.ts",
@@ -1431,7 +2181,13 @@
         "/api/v1/admin/buildings/upload/:buildingId/image",
         "/api/v1/admin/facilities"
       ],
-      "walksRoutes": false
+      "moduleSegments": [
+        "buildings"
+      ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "src/gateway/gateway-read-sweep.test.ts",
@@ -1443,7 +2199,39 @@
         "-import-> src/routes/admin/building/Building.Routes.ts"
       ],
       "hitPaths": [],
-      "walksRoutes": true
+      "moduleSegments": [],
+      "walksRoutes": true,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/lib/digitalocean-spaces.private.test.ts",
+      "kind": "vitest",
+      "reach": "http",
+      "chain": [],
+      "hitPaths": [],
+      "moduleSegments": [
+        "units"
+      ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
+    },
+    {
+      "file": "src/lib/private-acl-plan.test.ts",
+      "kind": "vitest",
+      "reach": "http",
+      "chain": [],
+      "hitPaths": [],
+      "moduleSegments": [
+        "units"
+      ],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "src/routes/admin/module-switch-proof.test.ts",
@@ -1456,7 +2244,11 @@
         "/api/v1/admin/units/:unitId/handover",
         "/api/v1/admin/units/:unitId/history"
       ],
-      "walksRoutes": true
+      "moduleSegments": [],
+      "walksRoutes": true,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "src/routes/admin/pm-routes-characterisation.test.ts",
@@ -1467,7 +2259,11 @@
         "-import-> src/routes/admin/building/Building.Routes.ts"
       ],
       "hitPaths": [],
-      "walksRoutes": true
+      "moduleSegments": [],
+      "walksRoutes": true,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "src/routes/admin/pm-write-route-count.test.ts",
@@ -1489,7 +2285,11 @@
         "/api/v1/manager/unit-types",
         "/api/v1/manager/units"
       ],
-      "walksRoutes": true
+      "moduleSegments": [],
+      "walksRoutes": true,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "src/routes/admin/unit/unit-handover-company-seller.test.ts",
@@ -1499,7 +2299,11 @@
         "-import-> src/validation/admin/unit/UnitHandoverValidation.ts"
       ],
       "hitPaths": [],
-      "walksRoutes": false
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     },
     {
       "file": "src/validation/admin/association/quota-lower-bound.test.ts",
@@ -1509,7 +2313,11 @@
         "-import-> src/validation/admin/unit/UnitHandoverValidation.ts"
       ],
       "hitPaths": [],
-      "walksRoutes": false
+      "moduleSegments": [],
+      "walksRoutes": false,
+      "ownLanes": [],
+      "ownLanesFrom": "none",
+      "ownModuleLanes": []
     }
   ]
 }
