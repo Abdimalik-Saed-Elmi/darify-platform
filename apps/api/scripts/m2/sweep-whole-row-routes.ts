@@ -275,8 +275,11 @@ async function measure() {
   }
   if (!routes.length) die("no routes enumerated", failures);
   if (failures.length) die("a mount failed to load, so the sweep would under-report", failures);
-  const indexSrc = fs.readFileSync(path.join(SRC, "index.ts"), "utf8");
-  const missing = [...indexSrc.matchAll(/app\.use\(\s*"(\/api\/v1\/[^"]+)"/g)].map((x) => x[1]).filter((p) => !MOUNTS.some(([mm]) => mm === p));
+  // P2-03: the mounts moved, unchanged, from src/index.ts into src/legacy-express-app.ts; none found dies.
+  const indexSrc = fs.readFileSync(path.join(SRC, "legacy-express-app.ts"), "utf8");
+  const mounted = [...indexSrc.matchAll(/app\.use\(\s*"(\/api\/v1\/[^"]+)"/g)].map((x) => x[1]);
+  if (!mounted.length) die("src/legacy-express-app.ts mounts nothing under /api/v1, so the mount cross-check would check nothing");
+  const missing = mounted.filter((p) => !MOUNTS.some(([mm]) => mm === p));
   if (missing.length) die(`src/index.ts mounts ${missing.join(", ")} and this sweep does not`);
 
   const wholeRow: Array<{ route: string; handler: string; sites: number; models: string[] }> = [];

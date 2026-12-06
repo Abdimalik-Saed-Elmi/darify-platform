@@ -30,7 +30,9 @@
  * Environment: SUKAAN_DB (mongo|postgres), DATABASE_URL or DATABASE_URL_POSTGRES, HARNESS_PORT,
  * HARNESS_COMPANY_ID (the company req.user carries), HARNESS_PLANT_ROUTE (the coverage plant).
  */
+import http from "http";
 import express, { type NextFunction, type Request, type Response } from "express";
+import { createGateway } from "@/gateway/create-gateway";
 import prisma from "@/lib/prisma";
 import { buildingCoreRoutes, managerBuildingCoreRoutes } from "@/routes/admin/building/Building.Routes";
 import { identityLine, readLiveDatabaseIdentity, type LiveDatabaseIdentity } from "./live-database-identity";
@@ -156,7 +158,22 @@ async function main() {
     res.status(200).json({ routes: enumerateRouteTable(app) });
   });
 
-  const server = app.listen(PORT, () => {
+  /*
+   * P2-03: THE HARNESS SERVES THROUGH THE NESTJS GATEWAY, as src/index.ts does. Nest routes nothing, so
+   * every request - the compared routes and `/__harness/*` alike - falls through to this Express app
+   * unchanged. Before P2-03 this line was `app.listen(PORT, ...)`, i.e. http.createServer(app); the
+   * gateway's handler now stands where `app` stood, and the boot line below says which one is serving,
+   * read from the server itself rather than assumed.
+   */
+  const gateway = await createGateway(app);
+  const gatewayHandler = gateway.getHttpAdapter().getInstance();
+  const server = http.createServer(gatewayHandler);
+  server.listen(PORT, () => {
+    const requestListener = server.listeners("request")[0];
+    log(
+      `GATEWAY: the request handler is ${requestListener === gatewayHandler ? "the NestJS gateway (legacy app as its fallback)" : requestListener === app ? "THE BARE EXPRESS APP" : "UNKNOWN"}; ` +
+        `@nestjs/core ${require("@nestjs/core/package.json").version}`,
+    );
     const table = enumerateRouteTable(app);
     log(`route table: ${table.length} registrations, ${table.filter((r) => r.method === "GET").length} of them GET`);
     log(`LISTENING on http://127.0.0.1:${PORT}`);
