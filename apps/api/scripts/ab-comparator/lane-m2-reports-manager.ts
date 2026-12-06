@@ -224,14 +224,14 @@ export const m2ReportsManager: Lane = {
           route: `${R}/tenant-history`,
           name: `manager ${who}: tenant-history of a tenant OUTSIDE his buildings (${String(notMine.displayName)})`,
           template: `${R}/tenant-history?tenantId={Tenant:${id(notMine._id)}}&${W}`,
-          reason: "SCOPE PROBE, NOT A NEGATIVE CONTROL: this handler never calls managerReportScope, so nothing in it refuses a tenant whose every lease is in a building the manager is not assigned. Whatever both sides answer is recorded; a 200 with money in it is a finding about the application.",
+          reason: "SCOPE PROBE. Before SECURITY #26 this handler refused nothing and both sides answered 200 with the tenant's money (the finding). Since the owner's ruling of 6 Dec 2026 it calls denyIfManagerTenantDenied: PostgreSQL answers 403 BUILDING_ACCESS_DENIED, MongoDB 500 (issue #25's connector failure in the check) - declared in expected-differences-reports-manager.json.",
           as,
         });
         out.push({
           route: `${R}/tenant-statement`,
           name: `manager ${who}: tenant-statement of a tenant OUTSIDE his buildings (${String(notMine.displayName)})`,
           template: `${R}/tenant-statement?tenantId={Tenant:${id(notMine._id)}}&${W}`,
-          reason: "SCOPE PROBE, as on tenant-history: the handler takes companyId and tenantId and nothing of the manager's scope.",
+          reason: "SCOPE PROBE, as on tenant-history: refused since SECURITY #26 (403 on PostgreSQL, 500 on MongoDB), declared.",
           as,
         });
       }
