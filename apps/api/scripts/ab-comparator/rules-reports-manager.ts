@@ -31,9 +31,10 @@ export const REPORTS_MANAGER_RULES: NormalisationRule[] = [
   { kind: "resolve-id", route: `${R}/outstanding`, pointer: "/data/byBuilding/[]/buildingId", model: "Building", reason: `The id of a Building in the by-building totals. ${READ_FROM_THE_DATA}` },
   { kind: "resolve-id", route: `${R}/outstanding`, pointer: "/data/byLease/[]/buildingId", model: "Building", reason: `The id of the Building a lease's unit stands in. ${READ_FROM_THE_DATA}` },
   { kind: "resolve-id", route: `${R}/outstanding`, pointer: "/data/byLease/[]/leaseId", model: "Lease", reason: `The id of a Lease with an outstanding balance. ${READ_FROM_THE_DATA}` },
-  // SECURITY #26 (6 Dec 2026): the four resolve-id rules of tenant-history and tenant-statement are gone - the MongoDB side
-  // now answers 500 on every manager request there (issue #25's connector failure inside denyIfManagerTenantDenied), so
-  // no MongoDB body carries the ids they resolved and each matched nothing. The expected differences declare the routes.
+  { kind: "resolve-id", route: `${R}/tenant-history`, pointer: "/data/leases/[]/id", model: "Lease", reason: `The id of one of the tenant's Leases. ${READ_FROM_THE_DATA}` },
+  { kind: "resolve-id", route: `${R}/tenant-history`, pointer: "/data/recentPayments/[]/id", model: "FinancialPayment", reason: `The id of one of the tenant's 20 most recent FinancialPayments. ${READ_FROM_THE_DATA}` },
+  { kind: "resolve-id", route: `${R}/tenant-history`, pointer: "/data/tenant/id", model: "Tenant", reason: `The id of the Tenant the history is of. ${READ_FROM_THE_DATA}` },
+  { kind: "resolve-id", route: `${R}/tenant-statement`, pointer: "/data/tenant/id", model: "Tenant", reason: `The id of the Tenant the statement is of. ${READ_FROM_THE_DATA}` },
 
   /*
    * ---- GET /reports/overdue: A FIELD THAT HOLDS TWO KINDS OF ID, AND A LIST WITH NO ORDER ------

@@ -235,8 +235,21 @@ export function managerTenantVisibleWhere(
   const ids = req.managerScope?.buildingIds;
   if (!ids?.length) return undefined;
   const buildingId = ids.length === 1 ? ids[0] : { in: ids };
+  // THE ORDER OF THE TWO ARMS IS LOAD-BEARING ON MongoDB (SECURITY #26 review, 6 Dec 2026). Prisma
+  // 6.12's MongoDB connector emits one $lookup per arm into the SAME alias (`LeaseTenantToTenant`), and
+  // the later stage overwrites the earlier. With `some` first, the `none` arm's lookup (which joins no
+  // Unit) won, and the `some` arm's `$size: "$$elem.LeaseToUnit"` read a missing field: every manager
+  // request through this filter answered 500 on MongoDB (issue #25) unless the tenant had no lease.
+  // With `none` first, the `some` arm's lookup - the one that also joins Lease -> Unit - is the one
+  // that survives, and the `none` arm only reads fields that lookup carries too. PostgreSQL does not
+  // care. Pinned by src/utils/manager-scope.mongo-arms.test.ts: do not reorder these arms.
   return {
     OR: [
+      {
+        leaseTenants: {
+          none: { isDeleted: false, lease: { isDeleted: false } },
+        },
+      },
       {
         leaseTenants: {
           some: {
@@ -246,11 +259,6 @@ export function managerTenantVisibleWhere(
               unit: { buildingId, isDeleted: false },
             },
           },
-        },
-      },
-      {
-        leaseTenants: {
-          none: { isDeleted: false, lease: { isDeleted: false } },
         },
       },
     ],
