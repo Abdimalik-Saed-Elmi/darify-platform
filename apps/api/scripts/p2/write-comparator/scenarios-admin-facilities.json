@@ -636,6 +636,44 @@
       ]
     },
     {
+      "name": "create-name-at-the-cap",
+      "covers": [
+        "handler:2xx"
+      ],
+      "why": "Issue #117 (owner ruling 6 Dec 2026): a name of exactly 200 characters is accepted on both arms.",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "At the cap xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          "expect": {
+            "status": 201
+          }
+        }
+      ]
+    },
+    {
+      "name": "refuse-name-over-the-cap",
+      "covers": [],
+      "why": "Issue #117 (owner ruling 6 Dec 2026): a name of 201 characters is refused with the house 400 shape and \"Name must be 200 characters or fewer\", identically on both arms. It claims no cover tag because the frozen tag vocabulary (run.ts tagMet, bindings.ts validationTags) has no too-long kind; the expectation (400 on both arms) and the identical-response rule are what judge it.",
+      "requests": [
+        {
+          "actor": "admin",
+          "method": "POST",
+          "path": "/api/v1/admin/facilities",
+          "body": {
+            "name": "Over the cap yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+          },
+          "expect": {
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
       "name": "refuse-description-not-a-string",
       "covers": [
         "validation:description:wrong-type"

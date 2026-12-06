@@ -1,7 +1,6 @@
 import { Router } from "express";
 import {
   createCompanyFacilitiesBulk,
-  createCompanyFacility,
   deleteCompanyFacility,
   getCompanyFacilityById,
   listCompanyFacilities,
@@ -12,7 +11,7 @@ const router = Router();
 
 router.get("/", listCompanyFacilities);
 router.post("/bulk", createCompanyFacilitiesBulk);
-router.post("/", createCompanyFacility);
+// POST "/" is served by NestJS (#103, src/areas/core/facility) on both mounts; this router no longer has it.
 router.get("/:facilityId", getCompanyFacilityById);
 router.put("/:facilityId", updateCompanyFacility);
 router.delete("/:facilityId", deleteCompanyFacility);

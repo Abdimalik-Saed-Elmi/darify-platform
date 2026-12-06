@@ -6,7 +6,6 @@ import { createAuditLog } from "@/lib/audit-log-writer";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import {
   facilityBulkCreateSchema,
-  facilityCompanyCreateSchema,
   facilityListQuerySchema,
   facilityUpdateSchema,
 } from "@/validation/admin/building/BuildingValidation";
@@ -115,68 +114,7 @@ export const getCompanyFacilityById = async (req: Request, res: Response) => {
   }
 };
 
-/** POST /admin/facilities */
-export const createCompanyFacility = async (req: Request, res: Response) => {
-  try {
-    const companyId = getCompanyIdOrRespond(req, res);
-    if (!companyId) return;
-
-    const parsed = facilityCompanyCreateSchema.safeParse(req.body);
-    if (!parsed.success) {
-      return res.status(400).json({
-        success: false,
-        error: parsed.error.flatten().fieldErrors,
-      });
-    }
-
-    const { name, description } = parsed.data;
-
-    try {
-      const facility = await prisma.facility.create({
-        data: {
-          name,
-          description: description ?? null,
-          companyId,
-        },
-      });
-
-      await createAuditLog({
-        action: "CREATE",
-        entityType: "FACILITY",
-        entityId: facility.id,
-        newData: facility,
-        description: `Created facility ${facility.name}`,
-        ipAddress: req.ip,
-        userAgent: req.get("User-Agent"),
-        userId: req.user?.id,
-        userName: req.user?.name,
-        userEmail: req.user?.email,
-        userRole: req.user?.role,
-        companyId,
-      });
-
-      return res.status(201).json({
-        success: true,
-        data: facility,
-        message: "Facility created successfully",
-      });
-    } catch (e: unknown) {
-      if (isUniqueConstraintViolation(e)) {
-        return res.status(409).json({
-          success: false,
-          error: "A facility with this name already exists for your company.",
-        });
-      }
-      throw e;
-    }
-  } catch (error) {
-    logger.error("Error creating facility:", error);
-    return res.status(500).json({
-      success: false,
-      error: "Failed to create facility",
-    });
-  }
-};
+/* POST /admin/facilities and /manager/facilities moved to NestJS (#103): src/areas/core/facility. */
 
 /** POST /admin/facilities/bulk */
 export const createCompanyFacilitiesBulk = async (

@@ -1,0 +1,52 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_p205 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git 1fccf6741f7e8b07ed866096b4e98e159590ce42 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4822
+[12:00:00 PM] POST /api/v1/admin/facilities 201 103.877ms
+[12:00:00 PM] POST /api/v1/admin/facilities 201 44.049ms
+[12:00:00 PM] POST /api/v1/admin/facilities 201 102.089ms
+[12:00:00 PM] POST /api/v1/admin/facilities 201 29.697ms
+[12:00:00 PM] POST /api/v1/admin/facilities 201 42.021ms
+[12:00:00 PM] POST /api/v1/admin/facilities 201 32.952ms
+[12:00:00 PM] POST /api/v1/admin/facilities 201 120.434ms
+[12:00:00 PM] POST /api/v1/admin/facilities 409 32.416ms
+[12:00:00 PM] POST /api/v1/admin/facilities 401 1.887ms
+[12:00:00 PM] POST /api/v1/admin/facilities 401 2.477ms
+[12:00:00 PM] POST /api/v1/admin/facilities 401 2.398ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 3.457ms
+[12:00:00 PM] POST /api/v1/admin/facilities 401 1.373ms
+[12:00:00 PM] POST /api/v1/admin/facilities 401 5.117ms
+[12:00:00 PM] POST /api/v1/admin/facilities 403 5.724ms
+[12:00:00 PM] POST /api/v1/admin/facilities 500 3.067ms
+[12:00:00 PM] POST /api/v1/admin/facilities 403 7.023ms
+[12:00:00 PM] POST /api/v1/admin/facilities 403 9.385ms
+[12:00:00 PM] POST /api/v1/admin/facilities 403 10.996ms
+[12:00:00 PM] POST /api/v1/admin/facilities 403 5.433ms
+[12:00:00 PM] POST /api/v1/admin/facilities 403 11.650ms
+[12:00:00 PM] POST /api/v1/admin/facilities 403 11.872ms
+[12:00:00 PM] POST /api/v1/admin/facilities 403 11.560ms
+[12:00:00 PM] POST /api/v1/admin/facilities 403 12.062ms
+[12:00:00 PM] POST /api/v1/admin/facilities 400 13.593ms
+[12:00:00 PM] POST /api/v1/admin/facilities 400 14.899ms
+[12:00:00 PM] POST /api/v1/admin/facilities 400 12.535ms
+[12:00:00 PM] POST /api/v1/admin/facilities 201 28.446ms
+[12:00:00 PM] POST /api/v1/admin/facilities 400 14.123ms
+[12:00:00 PM] POST /api/v1/admin/facilities 400 14.048ms
+[12:00:00 PM] POST /api/v1/admin/facilities 400 11.773ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating facility:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\p2-103-wt\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\p2-103-wt\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\p2-103-wt\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\p2-103-wt\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\p2-103-wt\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\p2-103-wt\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\p2-103-wt\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\p2-103-wt\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\p2-103-wt\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\p2-103-wt\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\p2-103-wt\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\p2-103-wt\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\p2-103-wt\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] POST /api/v1/admin/facilities 500 41.393ms

@@ -69,6 +69,7 @@ vi.mock("@/utils/logger", () => ({ default: { error: () => undefined, warn: () =
 
 import { FakePrisma } from "@/test-support/fake-prisma";
 import { fillPath, listRoutes, type ListedRoute } from "@/test-support/express-routes";
+import { FACILITY_CREATE_ROUTES } from "@/areas/core/facility/presentation/facility.routes";
 
 /**
  * Brief 12 integration: re-recorded by this file (SW_CHAR_OUT) on the integrated line, with the seed at the
@@ -122,6 +123,8 @@ const canon = (v: unknown) => JSON.stringify(sortKeys(v));
  * So: if these two cases fail on settings routes, check for a `.env` before you check the code.
  */
 const FIXTURE = path.join(__dirname, "__fixtures__", "pm-routes-at-b12-integration.json");
+/** #103: admin routes served by NestJS since, named as this sweep names them (relative to /api/v1/admin). */
+const HANDED_OVER_TO_NEST = [`POST /${FACILITY_CREATE_ROUTES.admin.replace(/^api\/v1\/admin\//, "")}`];
 const C = "665f0000000000000000c001";
 const ADMIN = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan", role: "ADMIN", companyId: C };
 const IDS = {
@@ -359,6 +362,12 @@ describe("PM's admin routes answer exactly as on the base commit, for a Company 
       );
     }
     const recorded = JSON.parse(fs.readFileSync(FIXTURE, "utf8")) as typeof now;
+    // #103: a route the legacy app HANDED OVER to NestJS is no longer on this router - it is judged by its
+    // own recording (src/gateway/post-facilities-handover.test.ts). It leaves this sweep BY NAME, and the
+    // routes missing from the sweep must be exactly the handed-over ones, so nothing else can vanish here.
+    const missing = Object.keys(recorded).filter((k) => !(k in now)).sort();
+    expect(missing, "routes gone from the legacy admin router").toEqual([...HANDED_OVER_TO_NEST].sort());
+    for (const k of HANDED_OVER_TO_NEST) delete recorded[k];
     const statuses: Record<string, number> = {};
     for (const v of Object.values(now)) statuses[v.status] = (statuses[v.status] ?? 0) + 1;
     console.info(`[pm characterisation] ${Object.keys(now).length} PM routes; statuses ${JSON.stringify(statuses)}`);
