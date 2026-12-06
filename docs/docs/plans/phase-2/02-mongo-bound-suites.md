@@ -54,7 +54,8 @@ Beyond those 13, 10 more vitest files reach the module:
 **The surface that a port deletes.**
 - **Routers.** The 9 router files that `scripts/p2/core-writes/module.ts` walks.
   `MODULE_ROUTER_EXPORTS` names which of each file's exports are the module's routers;
-  `Building.Routes.ts` also exports pm's `buildingMaintenanceRoutes`, which is not.
+  `Building.Routes.ts` used to export pm's `buildingMaintenanceRoutes` too; #121 moved it into its own
+  file, `BuildingMaintenance.Routes.ts` (same router, same handlers, same mount order).
 - **Controllers.** The 9 controllers those routers import. Two other controllers are named as other
   areas' (`BuildingMaintenanceController` is pm's, `owner-login.controller` is platform's).
 - **Handler-private files.** 5 files outside `src/areas/` that only the controllers import.
@@ -270,9 +271,18 @@ There is a second problem. `serve-aggregate.ts` imports `Building.Routes` at the
   `require`s only the served lane's file, and `serve-aggregate.ts` imports no router. A lane that
   cannot load or mount its routers refuses: `harness lane <lane> cannot load its routers`. CI
   typechecks the lane files one by one (`tsconfig.lanes.json`). Proof: `plant-delete-module-routers.mjs`
-  deletes the module's router files (and Branch.Routes.ts, only a re-export of one) in a throwaway worktree; `prove-lazy.mjs` judges `evidence/lazy-proof.json`
-  - every module lane refuses by name, every other lane boots with an unchanged table, and the
-  typecheck fails only in module lane files.
+  DELETES every module router file outright (and Branch.Routes.ts, only a re-export of one; nothing is
+  rewritten) in a throwaway worktree; `prove-lazy.mjs` judges `evidence/lazy-proof.json` - every
+  module lane refuses by name, every other lane boots with an unchanged table, and the typecheck fails
+  only in module lane files.
+- **By file, gated (#121 review).** The review found three `-rest` lanes taking pm's
+  `buildingMaintenanceRoutes` from `Building.Routes.ts`: they loaded the module's router file (all four
+  module routers and their controllers) while `reach.mjs` read them as `none`, because it classed by
+  export name; and nothing failed the gate on a mixed lane. Fixed: the maintenance router moved to
+  `BuildingMaintenance.Routes.ts`; `reach.mjs` classes a lane by the module router FILES it loads too
+  (`loadsModuleRouterFiles`), a mixed lane is a gate failure naming the lane and what it mixes, and
+  `--write` refuses to pin one. `prove-gate.sh` arm `plant-mixed-lane` (the review's plant: `/hrm` in
+  `m2-hrm-branches-module`) must FAIL and its `--write` must be REFUSED.
 - **Comparator halves.** `ab-comparator/lanes.ts` derives each half from the old lane
   (`lane-split.ts`): plan and rules restricted to its routes; `run.ts` sets aside the other half's
   declared differences (counted in the report as `declarationsSetAside`) and refuses `--record`. The

@@ -81,7 +81,7 @@
  *      `<lane>-module` (the module's routers only) and `<lane>-rest` (the rest). A module lane can then
  *      be served from the pinned ref - or replayed from its recording - while the rest stays on main.
  *      reach.mjs measures it: `totals.mixedModuleLanes` must be 0. The union of the two halves' route
- *      tables is the old lane's table (scripts/p2/lane-split/proof.json).
+ *      tables is the old lane's table (scripts/p2/lane-split/evidence/split-proof.json).
  */
 import type { Express } from "express";
 

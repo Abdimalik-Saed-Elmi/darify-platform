@@ -11,11 +11,8 @@ import dashboardRoutes from "./dashboard/DashboardRoutes";
 import branchRoutes from "./branch/Branch.Routes";
 import branchUserRoutes from "./branch/BranchUsers.Routes";
 import branchReportRoutes from "./branch/BranchReport.Routes";
-import {
-  buildingCoreRoutes,
-  buildingMaintenanceRoutes,
-  buildingUnitsRoutes,
-} from "./building/Building.Routes";
+import { buildingCoreRoutes, buildingUnitsRoutes } from "./building/Building.Routes";
+import { buildingMaintenanceRoutes } from "./building/BuildingMaintenance.Routes";
 import unitCompanyRoutes from "./unit/UnitCompany.Routes";
 import ownershipUnderUnitRoutes from "./unit/OwnershipUnderUnit.Routes";
 import ownershipByIdRoutes from "./unit/OwnershipById.Routes";

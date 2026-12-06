@@ -81,7 +81,7 @@ export const MODULE_ROUTER_FILES = [
   "src/routes/admin/person/Person.Routes.ts",
 ];
 
-/** WHICH EXPORTS of the router files are the module's routers (core-writes/module.ts MODULE_ROUTERS): Building.Routes.ts also exports pm's buildingMaintenanceRoutes. */
+/** WHICH EXPORTS of the router files are the module's routers (core-writes/module.ts MODULE_ROUTERS). #121 moved pm's buildingMaintenanceRoutes out of Building.Routes.ts into BuildingMaintenance.Routes.ts; a lane is judged by the FILES it loads too (laneTable), so an export that is not the module's, taken from a module router file, still makes the lane load that file. */
 export const MODULE_ROUTER_EXPORTS = {
   "src/routes/admin/building/Building.Routes.ts": ["buildingCoreRoutes", "managerBuildingCoreRoutes", "branchCoreRoutes", "buildingUnitsRoutes"],
   "src/routes/admin/building/BuildingBusinesses.Routes.ts": ["default"],
@@ -96,8 +96,8 @@ export const MODULE_ROUTER_EXPORTS = {
 
 /** Controllers imported by a module router file that belong to ANOTHER area (plan 1.1), with why. */
 export const NOT_MODULE_CONTROLLERS = {
-  "src/controller/admin/building/BuildingMaintenanceController.ts":
-    "pm's maintenance requests, mounted on Building.Routes.ts beside the module (core-writes inventory neighboursOutsideModule)",
+  // #121: pm's BuildingMaintenanceController is no longer here - its router moved out of Building.Routes.ts
+  // into BuildingMaintenance.Routes.ts, so no module router file imports it.
   "src/areas/platform/owner-login/owner-login.controller.ts":
     "platform's owner login, carved out of Person.Routes.ts (core-writes inventory carvedOut)",
 };
@@ -346,6 +346,12 @@ function segmentsOf(lits, text) {
  *   - OTHER: an import from @/routes/ or a controller (src/controller/, *.controller.ts) that is not;
  *   - and only what the file MOUNTS counts: an identifier inside the arguments of a `.use(` / `.get(`
  *     / ... call (registerBooksModulePorts() is a composition-root call, not a mount).
+ *   - BY FILE TOO (#121 review): any import that resolves to a module router file - or to a file that
+ *     re-exports from one - LOADS that file (and every module router and controller it builds), whatever
+ *     export it names. Such a lane is a module lane (`loadsModuleRouterFiles`): if it also mounts anything
+ *     else it is MIXED. The first version classed by export name only, so a -rest lane taking pm's
+ *     buildingMaintenanceRoutes from Building.Routes.ts read as "none" while loading the module.
+ * A MIXED lane is a gate failure (judge -> problems), and --write refuses to pin one.
  * A lane with no file, a file that does not exist, or a map that does not cover LANES is a problem.
  */
 const MOUNT_CALLS = new Set(["use", "get", "post", "put", "patch", "delete", "all"]);
@@ -385,17 +391,31 @@ function laneTable(problems = []) {
     }
     return null;
   };
+  // The module router file `abs` IS or re-exports from (one hop); null when neither.
+  const moduleFileOf = (abs) => {
+    if (!abs) return null;
+    if (routerAbs.has(abs)) return rel(abs);
+    for (const st of parse(abs).statements) {
+      if ((!ts.isExportDeclaration(st) && !ts.isImportDeclaration(st)) || !st.moduleSpecifier || !ts.isStringLiteral(st.moduleSpecifier)) continue;
+      const target = resolveSpec(abs, st.moduleSpecifier.text);
+      if (target && routerAbs.has(target)) return rel(target);
+    }
+    return null;
+  };
   const out = {};
   for (const l of lanes) {
     const file = laneFile[l];
     if (!file) { problems.push(`lane-mounts.ts: lane ${l} has no file in LANE_FILES that exists`); out[l] = { mountsModule: false, moduleRouters: [], kind: "unread" }; continue; }
     const lsf = parse(file);
     const ids = new Map(); // local -> "module" | "other"
+    const loads = new Set(); // module router files this lane's file loads, whatever it takes from them
     for (const st of lsf.statements) {
       if (!ts.isImportDeclaration(st) || !ts.isStringLiteral(st.moduleSpecifier) || !st.importClause || st.importClause.isTypeOnly) continue;
       const spec = st.moduleSpecifier.text;
       const r = resolveSpec(file, spec);
       const otherish = spec.startsWith("@/routes/") || (r && isController(rel(r)));
+      const mf = moduleFileOf(r);
+      if (mf) loads.add(mf);
       const ic = st.importClause;
       const add = (local, exported) => {
         if (moduleExportOf(r, exported)) ids.set(local, "module");
@@ -413,12 +433,15 @@ function laneTable(problems = []) {
       ts.forEachChild(n, calls);
     };
     calls(lsf);
+    const isModule = mod.size > 0 || loads.size > 0;
     out[l] = {
       file: rel(file),
       mountsModule: mod.size > 0,
       moduleRouters: [...mod].sort(),
+      loadsModuleRouterFiles: [...loads].sort(),
       otherMounts: other.size,
-      kind: mod.size ? (other.size ? "mixed" : "module-only") : "none",
+      otherRouters: [...other].sort(),
+      kind: isModule ? (other.size ? "mixed" : "module-only") : "none",
     };
   }
   for (const k of Object.keys(laneFile)) if (!lanes.includes(k)) problems.push(`lane-mounts.ts: LANE_FILES names ${k}, which is not in LANES`);
@@ -727,6 +750,11 @@ function judgeOne(f, d, e, lanes, routeClass, bad) {
 
 export function judge(computed) {
   const problems = [...computed.problems];
+  // #121: a lane that loads the module AND mounts anything else cannot be served once the module's routers
+  // are deleted. totals.mixedModuleLanes must be 0; each mixed lane is named with what it mixes.
+  for (const [lane, v] of Object.entries(computed.reach.lanes ?? {}))
+    if (v.kind === "mixed")
+      problems.push(`mixed lane ${lane} (${v.file}): module ${[...v.moduleRouters, ...v.loadsModuleRouterFiles].join(", ")} beside other routers ${v.otherRouters.join(", ")} - split it (#121)`);
   const decisions = isFile(DECISIONS_JSON) ? JSON.parse(fs.readFileSync(DECISIONS_JSON, "utf8")).files ?? {} : {};
   const lanes = computed.reach.lanes;
   const inv = JSON.parse(fs.readFileSync(INVENTORY_JSON, "utf8"));

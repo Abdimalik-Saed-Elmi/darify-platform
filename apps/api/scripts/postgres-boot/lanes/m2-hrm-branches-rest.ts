@@ -4,13 +4,13 @@
  * #121 split the MIXED lane `m2-hrm-branches` of lane-mounts.ts (c7af2230) in two: `m2-hrm-branches-module` mounts the
  * buildings/core module's routers and nothing else, `m2-hrm-branches-rest` mounts the rest. Each half is
  * that block's mounts, VERBATIM, in that block's order, behind that block's portal middleware; the
- * union of the two route tables is the old lane's table (scripts/p2/lane-split/proof.json). The
+ * union of the two route tables is the old lane's table (scripts/p2/lane-split/evidence/split-proof.json). The
  * comparator lane of the same name (scripts/ab-comparator/lanes.ts) compares exactly this half.
  */
 import { Router, type Express } from "express";
 import { UserRole } from "@prisma/client";
 import { requireWritableCompany } from "@/middlewares/company-access";
-import { buildingMaintenanceRoutes } from "@/routes/admin/building/Building.Routes";
+import { buildingMaintenanceRoutes } from "@/routes/admin/building/BuildingMaintenance.Routes";
 import { authorize } from "@/middlewares/auth";
 import { requirePmForWrites } from "@/areas/platform/access/pm-write-gate";
 import { registerBooksModulePorts } from "@/routes/books-module-ports";
@@ -23,8 +23,8 @@ export function mount(app: Express): void {
    * M2 lane `m2-hrm-branches`, PORTED BY TICKET 66 from origin/m2-hrm-branches (dd2d600b): admin/branches'
    * users, reports and maintenance-requests children, and admin/hrm, at routes/admin/index.ts:204-207
    * and :226 (re-read on main), behind requireWritableCompany and authorize(ADMIN), with
-   * registerBooksModulePorts(). buildingMaintenanceRoutes is pm's (exported by the module's
-   * Building.Routes.ts, not the module's).
+   * registerBooksModulePorts(). buildingMaintenanceRoutes is pm's, in its own file
+   * BuildingMaintenance.Routes.ts (#121), not a module router file.
    */
   registerBooksModulePorts();
   const admin = Router();

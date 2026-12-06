@@ -4,7 +4,7 @@
  * #121 split the MIXED lane `m2-core-manager` of lane-mounts.ts (c7af2230) in two: `m2-core-manager-module` mounts the
  * buildings/core module's routers and nothing else, `m2-core-manager-rest` mounts the rest. Each half is
  * that block's mounts, VERBATIM, in that block's order, behind that block's portal middleware; the
- * union of the two route tables is the old lane's table (scripts/p2/lane-split/proof.json). The
+ * union of the two route tables is the old lane's table (scripts/p2/lane-split/evidence/split-proof.json). The
  * comparator lane of the same name (scripts/ab-comparator/lanes.ts) compares exactly this half.
  */
 import { Router, type Express } from "express";
@@ -12,7 +12,7 @@ import { UserRole } from "@prisma/client";
 import { requireWritableCompany } from "@/middlewares/company-access";
 import { checkRole } from "@/middlewares/roles";
 import { requireManagerScope } from "@/utils/manager-scope";
-import { buildingMaintenanceRoutes } from "@/routes/admin/building/Building.Routes";
+import { buildingMaintenanceRoutes } from "@/routes/admin/building/BuildingMaintenance.Routes";
 import leaseUnderUnitRoutes from "@/routes/admin/lease/LeaseUnderUnit.Routes";
 import { assignmentRouter as unitAssignmentRoutes, feeSettingsRouter as unitFeeSettingsRoutes } from "@/routes/admin/owner/UnitOwnerExtras.Routes";
 import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
@@ -23,7 +23,7 @@ import { getUnitStatementReminderContextHandler } from "@/controller/utility/Uni
 
 export function mount(app: Express): void {
   // ---- the manager portal, in Manager.Routes.ts's own middleware order and mount order -----
-  // buildingMaintenanceRoutes is pm's (exported by the module's Building.Routes.ts, not the module's).
+  // buildingMaintenanceRoutes is pm's, in its own file BuildingMaintenance.Routes.ts (#121), not a module router file.
   const manager = Router();
   manager.use(requireWritableCompany);
   manager.use(checkRole([UserRole.MANAGER]));

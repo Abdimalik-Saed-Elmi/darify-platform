@@ -24,6 +24,8 @@
 #   plant-backfill  property-backfill.ts imports BuildingController      -> exit 1, problems name the backfill
 #   backfill-typecheck-clean  tsc -p tsconfig.backfills.json on the clean tree   -> exit 0
 #   plant-backfill-type       a type error appended to property-backfill.ts       -> tsc exit 2, its output names the file
+#   plant-mixed-lane          lanes/m2-hrm-branches-module.ts also mounts /hrm (the #121 review's plant)
+#                             -> exit 1, problems name "mixed lane m2-hrm-branches-module"; --write -> exit 1 REFUSED
 #   rewrite         --write twice on the clean tree                      -> both byte-identical to the committed reach.json
 # The verdict of each arm is the gate's EXIT CODE plus the JSON field that names the file.
 # Exit 0 = every arm answered as stated; 1 = one did not; 2 = an arm could not be set up.
@@ -36,6 +38,7 @@ GATE="$HERE/reach.mjs"
 DEC="$HERE/decisions.json"
 REACH="$HERE/reach.json"
 BACKFILL="$API/src/areas/core/property/property-backfill.ts"
+MLANE="$API/scripts/postgres-boot/lanes/m2-hrm-branches-module.ts"
 P_IMPORT="$API/src/controller/admin/facility/FacilityCompanyController.p204plant.test.ts"
 P_HTTP="$API/scripts/p2/p204plant-http.test.ts"
 P_WALK="$API/src/routes/admin/p204plant-walk.test.ts"
@@ -50,7 +53,7 @@ results=()
 bad=0
 
 committed() { [ "$(git -C "$REPO" hash-object "$1")" = "$(git -C "$REPO" rev-parse "HEAD:${1#$REPO/}")" ]; }
-for f in "$DEC" "$REACH" "$BACKFILL" "$GATE"; do committed "$f" || { echo "$f differs from HEAD; prove on a committed tree" >&2; exit 2; }; done
+for f in "$DEC" "$REACH" "$BACKFILL" "$GATE" "$MLANE"; do committed "$f" || { echo "$f differs from HEAD; prove on a committed tree" >&2; exit 2; }; done
 cp "$REACH" "$TMP/reach.pre"
 for f in "$P_IMPORT" "$P_HTTP" "$P_WALK" "$P_JOIN" "$P_TPL" "$P_READ" "$P_SH" "$P_WEB"; do [ ! -e "$f" ] || { echo "$f exists before the plant" >&2; exit 2; }; done
 
@@ -221,6 +224,16 @@ echo "{\"verdict\":$([ "$rc" = 0 ] && echo '"PASS"' || echo '"FAIL"'),\"names\":
 arm plant-backfill-type "" 2 names "property-backfill.ts" "$rc"
 cp "$TMP/backfill.bak" "$BACKFILL"
 committed "$BACKFILL" || { echo "property-backfill.ts not restored" >&2; exit 2; }
+
+# ---- plant-mixed-lane: a module lane that also mounts another group's router (#121 review) ----
+cp "$MLANE" "$TMP/mlane.bak"
+printf '%s\n' 'import p204PlantHrm from "@/routes/admin/hrm/Hrm.Routes"; // P2-04 PLANT' 'export function p204PlantMixed(app: Express): void { app.use("/api/v1/admin/hrm", p204PlantHrm); } // P2-04 PLANT' >> "$MLANE"
+[ "$(grep -c 'P2-04 PLANT' "$MLANE")" = 2 ] || { echo "plant-mixed-lane did not land" >&2; exit 2; }
+rc=$(run_gate "$REPO"); arm plant-mixed-lane "" 1 problems "mixed lane m2-hrm-branches-module" "$rc"
+rc=$(run_gate "$REPO" --write); arm plant-mixed-lane-write "" 1 verdict REFUSED "$rc"
+cp "$TMP/mlane.bak" "$MLANE"
+committed "$MLANE" || { echo "m2-hrm-branches-module.ts not restored" >&2; exit 2; }
+cmp -s "$REACH" "$TMP/reach.pre" || { echo "reach.json moved during plant-mixed-lane" >&2; exit 2; }
 
 # ---- rewrite: --write twice on the clean tree is byte-identical ----
 cp "$REACH" "$TMP/reach.bak"

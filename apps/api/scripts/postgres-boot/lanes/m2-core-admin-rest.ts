@@ -4,11 +4,11 @@
  * #121 split the MIXED lane `m2-core-admin` of lane-mounts.ts (c7af2230) in two: `m2-core-admin-module` mounts the
  * buildings/core module's routers and nothing else, `m2-core-admin-rest` mounts the rest. Each half is
  * that block's mounts, VERBATIM, in that block's order, behind that block's portal middleware; the
- * union of the two route tables is the old lane's table (scripts/p2/lane-split/proof.json). The
+ * union of the two route tables is the old lane's table (scripts/p2/lane-split/evidence/split-proof.json). The
  * comparator lane of the same name (scripts/ab-comparator/lanes.ts) compares exactly this half.
  */
 import { Router, type Express } from "express";
-import { buildingMaintenanceRoutes } from "@/routes/admin/building/Building.Routes";
+import { buildingMaintenanceRoutes } from "@/routes/admin/building/BuildingMaintenance.Routes";
 import leaseUnderUnitRoutes from "@/routes/admin/lease/LeaseUnderUnit.Routes";
 import { assignmentRouter as unitAssignmentRoutes, feeSettingsRouter as unitFeeSettingsRoutes } from "@/routes/admin/owner/UnitOwnerExtras.Routes";
 import ownerRoutes from "@/routes/admin/owner/Owner.Routes";
@@ -26,9 +26,8 @@ export function mount(app: Express): void {
    * replaced, by the header middleware every lane uses). Paths: routes/admin/index.ts:148-219 and
    * routes/global/index.ts:56-67.
    *
-   * buildingMaintenanceRoutes is pm's maintenance router; it is EXPORTED by Building.Routes.ts, the
-   * module's router file, but it is not the module's (reach.mjs MODULE_ROUTER_EXPORTS). Until the
-   * deletion PR moves it out of that file, this half loads that file for it.
+   * buildingMaintenanceRoutes is pm's maintenance router, in its own file BuildingMaintenance.Routes.ts
+   * (#121 moved it out of the module's Building.Routes.ts), so this half loads no module router file.
    */
   app.use("/api/v1/admin/units/:unitId/leases", requirePmForWrites("/units/:unitId/leases"), leaseUnderUnitRoutes);
   app.use("/api/v1/admin/units/:unitId/reservations", requirePmForWrites("/units/:unitId/reservations"), reservationUnderUnitRoutes);

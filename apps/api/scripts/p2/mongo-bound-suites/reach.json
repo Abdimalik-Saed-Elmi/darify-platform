@@ -45,11 +45,8 @@
       "scripts/p2/core-writes/module.ts",
       "scripts/postgres-boot/lanes/m1c.ts",
       "scripts/postgres-boot/lanes/m2-core-admin-module.ts",
-      "scripts/postgres-boot/lanes/m2-core-admin-rest.ts",
       "scripts/postgres-boot/lanes/m2-core-manager-module.ts",
-      "scripts/postgres-boot/lanes/m2-core-manager-rest.ts",
       "scripts/postgres-boot/lanes/m2-hrm-branches-module.ts",
-      "scripts/postgres-boot/lanes/m2-hrm-branches-rest.ts",
       "scripts/postgres-boot/lanes/m2-tenancy-people-module.ts",
       "scripts/postgres-boot/serve-aggregate.ts",
       "src/routes/admin/branch/Branch.Routes.ts",
@@ -57,7 +54,6 @@
       "src/routes/manager/Manager.Routes.ts"
     ],
     "notModuleControllers": {
-      "src/controller/admin/building/BuildingMaintenanceController.ts": "pm's maintenance requests, mounted on Building.Routes.ts beside the module (core-writes inventory neighboursOutsideModule)",
       "src/areas/platform/owner-login/owner-login.controller.ts": "platform's owner login, carved out of Person.Routes.ts (core-writes inventory carvedOut)"
     }
   },
@@ -66,11 +62,11 @@
     "vitest": 23,
     "harness": 40,
     "outsideApi": 1,
-    "direct": 18,
-    "mount": 35,
+    "direct": 19,
+    "mount": 34,
     "http": 11,
     "path": 0,
-    "mountNamingModuleRoutes": 28,
+    "mountNamingModuleRoutes": 27,
     "mountNamingNoModuleRoute": 7,
     "walksRoutes": 31,
     "mountNamingNoneAndWalkingNone": 1,
@@ -86,7 +82,11 @@
         "buildingCoreRoutes",
         "buildingUnitsRoutes"
       ],
+      "loadsModuleRouterFiles": [
+        "src/routes/admin/building/Building.Routes.ts"
+      ],
       "otherMounts": 0,
+      "otherRouters": [],
       "kind": "module-only"
     },
     "m2-core-manager-module": {
@@ -98,49 +98,115 @@
         "ownershipUnderUnitRoutes",
         "unitCompanyRoutes"
       ],
+      "loadsModuleRouterFiles": [
+        "src/routes/admin/building/Building.Routes.ts",
+        "src/routes/admin/unit/OwnershipUnderUnit.Routes.ts",
+        "src/routes/admin/unit/UnitCompany.Routes.ts"
+      ],
       "otherMounts": 0,
+      "otherRouters": [],
       "kind": "module-only"
     },
     "m2-core-manager-rest": {
       "file": "scripts/postgres-boot/lanes/m2-core-manager-rest.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "loadsModuleRouterFiles": [],
       "otherMounts": 13,
+      "otherRouters": [
+        "buildingMaintenanceRoutes",
+        "getPropertyOwnerUnitById",
+        "getUnitBillingContext",
+        "getUnitPendingBills",
+        "getUnitStatementReminderContextHandler",
+        "leaseUnderUnitRoutes",
+        "listMyUtilityCompanies",
+        "listOccupiedUnitsForBilling",
+        "listPropertyOwnerUnits",
+        "ownerRoutes",
+        "unitAssignmentRoutes",
+        "unitFeeSettingsRoutes",
+        "unitsOfMeasureRoutes"
+      ],
       "kind": "none"
     },
     "m2-settings": {
       "file": "scripts/postgres-boot/lanes/m2-settings.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "loadsModuleRouterFiles": [],
       "otherMounts": 8,
+      "otherRouters": [
+        "emailTemplatesRoutes",
+        "exportSystemConfig",
+        "getSystemHealth",
+        "getSystemSettings",
+        "getUtilitySettings",
+        "integrationSettingsRoutes",
+        "utilityPdfRoutes",
+        "utilitySettingsIntegrationRoutes"
+      ],
       "kind": "none"
     },
     "m2-associations": {
       "file": "scripts/postgres-boot/lanes/m2-associations.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "loadsModuleRouterFiles": [],
       "otherMounts": 6,
+      "otherRouters": [
+        "assocLevyRoutes",
+        "associationRoutes",
+        "associationStatementRoutes",
+        "createCashAndBankAccount",
+        "globalEntitlementRoutes",
+        "levyPaymentRoutes"
+      ],
       "kind": "none"
     },
     "m2-associations-seed": {
       "file": "scripts/postgres-boot/lanes/m2-associations.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "loadsModuleRouterFiles": [],
       "otherMounts": 6,
+      "otherRouters": [
+        "assocLevyRoutes",
+        "associationRoutes",
+        "associationStatementRoutes",
+        "createCashAndBankAccount",
+        "globalEntitlementRoutes",
+        "levyPaymentRoutes"
+      ],
       "kind": "none"
     },
     "m2-inventory": {
       "file": "scripts/postgres-boot/lanes/m2-inventory.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "loadsModuleRouterFiles": [],
       "otherMounts": 1,
+      "otherRouters": [
+        "inventoryRoutes"
+      ],
       "kind": "none"
     },
     "m2-leases": {
       "file": "scripts/postgres-boot/lanes/m2-leases.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "loadsModuleRouterFiles": [],
       "otherMounts": 8,
+      "otherRouters": [
+        "getTenantLease",
+        "leaseDocumentsRoutes",
+        "leaseRoutes",
+        "leaseTenantsUnderLeaseRouter",
+        "listTenantLeasePayments",
+        "listTenantLeaseSchedules",
+        "listTenantLeases",
+        "rentScheduleUnderLeaseRouter"
+      ],
       "kind": "none"
     },
     "m2-tenancy-people-module": {
@@ -151,63 +217,182 @@
         "personRoutes",
         "unitTypeCompanyRoutes"
       ],
+      "loadsModuleRouterFiles": [
+        "src/routes/admin/facility/FacilityCompany.Routes.ts",
+        "src/routes/admin/person/Person.Routes.ts",
+        "src/routes/admin/unit-type/UnitTypeCompany.Routes.ts"
+      ],
       "otherMounts": 0,
+      "otherRouters": [],
       "kind": "module-only"
     },
     "m2-tenancy-people-rest": {
       "file": "scripts/postgres-boot/lanes/m2-tenancy-people-rest.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "loadsModuleRouterFiles": [],
       "otherMounts": 5,
+      "otherRouters": [
+        "companyUsersRoutes",
+        "leaseUnderTenantRoutes",
+        "tenantDocumentsRoutes",
+        "tenantRoutes",
+        "unitAssignmentListRoutes"
+      ],
       "kind": "none"
     },
     "m2-utility-billing": {
       "file": "scripts/postgres-boot/lanes/m2-utility-billing.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "loadsModuleRouterFiles": [],
       "otherMounts": 10,
+      "otherRouters": [
+        "bulkUtilityBillRoutes",
+        "getTenantUtilityBill",
+        "getUtilityBill",
+        "getUtilityBillReminderContextHandler",
+        "getUtilityBillSendContextHandler",
+        "getUtilityDashboard",
+        "listPropertyBuildings",
+        "listTenantUtilityBills",
+        "listUtilityBills",
+        "utilityCompanyRoutes"
+      ],
       "kind": "none"
     },
     "m2-owner-tenant-financials": {
       "file": "scripts/postgres-boot/lanes/m2-owner-tenant-financials.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "loadsModuleRouterFiles": [],
       "otherMounts": 11,
+      "otherRouters": [
+        "getManagerFinancialsOverview",
+        "getMyOwnerInvoice",
+        "getMyOwnerInvoicePayment",
+        "getOwnerPortalPdfContext",
+        "getPropertyOwnerFinancialsOverview",
+        "getTenantInvoice",
+        "getTenantWaafiPaymentStatus",
+        "listMyOwnerInvoicePayments",
+        "listMyOwnerInvoices",
+        "listTenantInvoices",
+        "listTenantPayments"
+      ],
       "kind": "none"
     },
     "m2-global-platform": {
       "file": "scripts/postgres-boot/lanes/m2-global-platform.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "loadsModuleRouterFiles": [],
       "otherMounts": 17,
+      "otherRouters": [
+        "companyAlarmRoutes",
+        "getAdminPropertyDashboard",
+        "getAllUsers",
+        "getGlobalDashboardOverview",
+        "getManagerDashboard",
+        "getPlatformDashboard",
+        "getPropertyOwnerDashboard",
+        "getTenantDashboard",
+        "getUserById",
+        "globalEntitlementRoutes",
+        "globalReportRoutes",
+        "moduleAccessRoutes",
+        "overridesRoutes",
+        "paymentsRoutes",
+        "plansRoutes",
+        "platformAlarmRoutes",
+        "promoCodesRoutes"
+      ],
       "kind": "none"
     },
     "m2-messaging-webhooks": {
       "file": "scripts/postgres-boot/lanes/m2-messaging-webhooks.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "loadsModuleRouterFiles": [],
       "otherMounts": 10,
+      "otherRouters": [
+        "automationRoutes",
+        "communicationAdminRoutes",
+        "getManagerCommunication",
+        "hormuudWebhookRoutes",
+        "notificationRoutes",
+        "outboundMessageRoutes",
+        "smsAdminRoutes",
+        "smsManagerRoutes",
+        "waafipayPlatformWebhookRoutes",
+        "waafipayWebhookRoutes"
+      ],
       "kind": "none"
     },
     "m2-maintenance-suppliers": {
       "file": "scripts/postgres-boot/lanes/m2-maintenance-suppliers.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "loadsModuleRouterFiles": [],
       "otherMounts": 8,
+      "otherRouters": [
+        "getPropertyOwnerMaintenanceById",
+        "listPropertyOwnerMaintenanceRequests",
+        "listTenantMaintenanceRequests",
+        "maintenanceCompanyRoutes",
+        "pmBuildingAttachmentRoutes",
+        "reservationRoutes",
+        "supplierAccountRoutes",
+        "supplierRoutes"
+      ],
       "kind": "none"
     },
     "m2-auth-audit": {
       "file": "scripts/postgres-boot/lanes/m2-auth-audit.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "loadsModuleRouterFiles": [],
       "otherMounts": 6,
+      "otherRouters": [
+        "adminAuditRoutes",
+        "checkAuth",
+        "checkInvitation",
+        "getProfile",
+        "globalAuditRoutes",
+        "viewReservationLink"
+      ],
       "kind": "none"
     },
     "m2-accounting": {
       "file": "scripts/postgres-boot/lanes/m2-accounting.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "loadsModuleRouterFiles": [],
       "otherMounts": 22,
+      "otherRouters": [
+        "getBalanceSheet",
+        "getBooksSettings",
+        "getChart",
+        "getExpenseById",
+        "getExpenseCategories",
+        "getExpenseCategoryById",
+        "getExpenseSummaryByCategory",
+        "getExpenses",
+        "getExpensesBreakdown",
+        "getHealthCheck",
+        "getJournalEntry",
+        "getLedgerAccountHistoryHandler",
+        "getLedgerAccounts",
+        "getManualJournals",
+        "getOpeningBalancesHandler",
+        "getProfitAndLoss",
+        "getSplitProblems",
+        "getSystemStartChangePreview",
+        "getSystemStartPreview",
+        "getTenantBalances",
+        "getTenantReceivable",
+        "getTrialBalance"
+      ],
       "kind": "none"
     },
     "m2-core-admin-module": {
@@ -221,42 +406,81 @@
         "unitCompanyRoutes",
         "unitHistoryRoutes"
       ],
+      "loadsModuleRouterFiles": [
+        "src/routes/admin/building/Building.Routes.ts",
+        "src/routes/admin/building/BuildingBusinesses.Routes.ts",
+        "src/routes/admin/unit/OwnershipUnderUnit.Routes.ts",
+        "src/routes/admin/unit/UnitCompany.Routes.ts",
+        "src/routes/admin/unit/UnitHandover.Routes.ts"
+      ],
       "otherMounts": 0,
+      "otherRouters": [],
       "kind": "module-only"
     },
     "m2-core-admin-rest": {
       "file": "scripts/postgres-boot/lanes/m2-core-admin-rest.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "loadsModuleRouterFiles": [],
       "otherMounts": 10,
+      "otherRouters": [
+        "buildingMaintenanceRoutes",
+        "coreAdminCompanyController",
+        "getCompanyTimeZoneOptions",
+        "globalBillingRoutes",
+        "leaseUnderUnitRoutes",
+        "ownerRoutes",
+        "reservationUnderUnitRoutes",
+        "unitAssignmentRoutes",
+        "unitFeeSettingsRoutes",
+        "unitsOfMeasureRoutes"
+      ],
       "kind": "none"
     },
     "m2-financial-admin": {
       "file": "scripts/postgres-boot/lanes/m2-financial-admin.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "loadsModuleRouterFiles": [],
       "otherMounts": 2,
+      "otherRouters": [
+        "financialRoutes",
+        "ownerPaymentsRouter"
+      ],
       "kind": "none"
     },
     "m2-financial-manager": {
       "file": "scripts/postgres-boot/lanes/m2-financial-manager.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "loadsModuleRouterFiles": [],
       "otherMounts": 2,
+      "otherRouters": [
+        "financialRoutes",
+        "ownerPaymentsRouter"
+      ],
       "kind": "none"
     },
     "m2-admin-reports": {
       "file": "scripts/postgres-boot/lanes/m2-admin-reports.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "loadsModuleRouterFiles": [],
       "otherMounts": 1,
+      "otherRouters": [
+        "reportRoutes"
+      ],
       "kind": "none"
     },
     "m2-reports-manager": {
       "file": "scripts/postgres-boot/lanes/m2-reports-manager.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "loadsModuleRouterFiles": [],
       "otherMounts": 1,
+      "otherRouters": [
+        "reportRoutes"
+      ],
       "kind": "none"
     },
     "m2-hrm-branches-module": {
@@ -266,21 +490,36 @@
         "branchRoutes",
         "buildingUnitsRoutes"
       ],
+      "loadsModuleRouterFiles": [
+        "src/routes/admin/building/Building.Routes.ts"
+      ],
       "otherMounts": 0,
+      "otherRouters": [],
       "kind": "module-only"
     },
     "m2-hrm-branches-rest": {
       "file": "scripts/postgres-boot/lanes/m2-hrm-branches-rest.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "loadsModuleRouterFiles": [],
       "otherMounts": 4,
+      "otherRouters": [
+        "branchReportRoutes",
+        "branchUserRoutes",
+        "buildingMaintenanceRoutes",
+        "hrmRoutes"
+      ],
       "kind": "none"
     },
     "m2-pos": {
       "file": "scripts/postgres-boot/lanes/m2-pos.ts",
       "mountsModule": false,
       "moduleRouters": [],
+      "loadsModuleRouterFiles": [],
       "otherMounts": 1,
+      "otherRouters": [
+        "posRoutes"
+      ],
       "kind": "none"
     }
   },
@@ -1996,10 +2235,13 @@
     {
       "file": "scripts/p2/lane-split/route-tables.mjs",
       "kind": "harness",
-      "reach": "mount",
+      "reach": "direct",
       "chain": [
-        "-path-> scripts/postgres-boot/serve-aggregate.ts",
-        "-import-> src/routes/admin/building/Building.Routes.ts"
+        "-path-> scripts/postgres-boot/lane-mounts.ts",
+        "-import-> scripts/postgres-boot/lanes/m2-hrm-branches-rest.ts",
+        "-import-> src/routes/admin/branch/BranchReport.Routes.ts",
+        "-import-> src/controller/admin/branch/Branch.Controller.ts",
+        "-import-> src/controller/admin/building/BuildingController.ts"
       ],
       "hitPaths": [
         "/api/v1/admin/branches",

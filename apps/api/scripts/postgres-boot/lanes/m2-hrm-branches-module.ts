@@ -4,7 +4,7 @@
  * #121 split the MIXED lane `m2-hrm-branches` of lane-mounts.ts (c7af2230) in two: `m2-hrm-branches-module` mounts the
  * buildings/core module's routers and nothing else, `m2-hrm-branches-rest` mounts the rest. Each half is
  * that block's mounts, VERBATIM, in that block's order, behind that block's portal middleware; the
- * union of the two route tables is the old lane's table (scripts/p2/lane-split/proof.json). The
+ * union of the two route tables is the old lane's table (scripts/p2/lane-split/evidence/split-proof.json). The
  * comparator lane of the same name (scripts/ab-comparator/lanes.ts) compares exactly this half.
  */
 import { Router, type Express } from "express";

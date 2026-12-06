@@ -23,13 +23,6 @@ import {
   listUnits,
   updateUnit,
 } from "@/controller/admin/building/BuildingUnitController";
-import {
-  createMaintenanceRequest,
-  deleteMaintenanceRequest,
-  getMaintenanceById,
-  listMaintenanceRequests,
-  updateMaintenanceRequest,
-} from "@/controller/admin/building/BuildingMaintenanceController";
 
 // ----- brief 17 -----
 // Core cannot read the Company, so its country (the building pin's default, R10-C3) is handed in here.
@@ -102,15 +95,3 @@ function buildUnitsRoutes(): Router {
 }
 
 export const buildingUnitsRoutes = buildUnitsRoutes();
-
-function buildMaintenanceRoutes(): Router {
-  const router = Router({ mergeParams: true });
-  router.get("/", listMaintenanceRequests);
-  router.post("/", createMaintenanceRequest);
-  router.get("/:maintenanceId", getMaintenanceById);
-  router.put("/:maintenanceId", updateMaintenanceRequest);
-  router.delete("/:maintenanceId", deleteMaintenanceRequest);
-  return router;
-}
-
-export const buildingMaintenanceRoutes = buildMaintenanceRoutes();
