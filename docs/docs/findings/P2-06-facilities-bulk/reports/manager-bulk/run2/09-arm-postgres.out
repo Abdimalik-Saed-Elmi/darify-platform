@@ -1,0 +1,57 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_p206 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git c2012fe46c1846bb09c56efb31c6daee74179bb9 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4852
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 201 109.304ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 201 39.205ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 201 33.776ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 201 32.275ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 201 37.617ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 201 82.040ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 201 33.499ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 400 15.040ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 201 34.465ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 409 34.090ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 409 25.734ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 400 15.549ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 400 13.703ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 400 13.776ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 400 13.277ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 400 13.704ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 400 14.685ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 400 13.824ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 401 0.460ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 401 1.361ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 401 1.357ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 2.310ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 401 0.730ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 401 4.436ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 403 4.255ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 500 1.754ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 403 6.909ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 403 9.844ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 403 11.441ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 403 11.597ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 403 5.206ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 403 12.155ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 403 11.584ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 403 12.048ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 403 11.587ms
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 404 16.424ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError bulk creating facilities:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\dp-104-facilities\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\dp-104-facilities\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\dp-104-facilities\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\dp-104-facilities\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\dp-104-facilities\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\dp-104-facilities\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\dp-104-facilities\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\dp-104-facilities\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\dp-104-facilities\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\dp-104-facilities\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\dp-104-facilities\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\dp-104-facilities\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\dp-104-facilities\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] POST /api/v1/manager/facilities/bulk 500 31.469ms

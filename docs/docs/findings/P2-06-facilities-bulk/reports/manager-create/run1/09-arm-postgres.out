@@ -1,0 +1,54 @@
+[12:00:00] ✓ ✅ JWT_SECRET_KEY validated successfully
+[p2-arm:postgresql] live database identity: provider=postgresql database=p202_p206 port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[p2-arm:postgresql] serving tree: git c2012fe46c1846bb09c56efb31c6daee74179bb9 clean
+[p2-arm:postgresql] serving the gateway over createLegacyExpressApp() on 127.0.0.1:4852
+[12:00:00 PM] POST /api/v1/manager/facilities 201 157.655ms
+[12:00:00 PM] POST /api/v1/manager/facilities 201 120.155ms
+[12:00:00 PM] POST /api/v1/manager/facilities 201 283.428ms
+[12:00:00 PM] POST /api/v1/manager/facilities 201 101.421ms
+[12:00:00 PM] POST /api/v1/manager/facilities 201 94.641ms
+[12:00:00 PM] POST /api/v1/manager/facilities 201 190.979ms
+[12:00:00 PM] POST /api/v1/manager/facilities 201 41.992ms
+[12:00:00 PM] POST /api/v1/manager/facilities 409 33.480ms
+[12:00:00 PM] POST /api/v1/manager/facilities 401 1.461ms
+[12:00:00 PM] POST /api/v1/manager/facilities 401 2.092ms
+[12:00:00 PM] POST /api/v1/manager/facilities 401 2.470ms
+[12:00:00 PM] POST /api/v1/auth/logout 200 1.553ms
+[12:00:00 PM] POST /api/v1/manager/facilities 401 1.020ms
+[12:00:00 PM] POST /api/v1/manager/facilities 401 6.166ms
+[12:00:00 PM] POST /api/v1/manager/facilities 403 6.399ms
+[12:00:00 PM] POST /api/v1/manager/facilities 500 1.748ms
+[12:00:00 PM] POST /api/v1/manager/facilities 403 6.202ms
+[12:00:00 PM] POST /api/v1/manager/facilities 403 9.471ms
+[12:00:00 PM] POST /api/v1/manager/facilities 403 16.810ms
+[12:00:00 PM] POST /api/v1/manager/facilities 403 12.819ms
+[12:00:00 PM] POST /api/v1/manager/facilities 403 6.216ms
+[12:00:00 PM] POST /api/v1/manager/facilities 403 11.708ms
+[12:00:00 PM] POST /api/v1/manager/facilities 403 11.318ms
+[12:00:00 PM] POST /api/v1/manager/facilities 403 12.484ms
+[12:00:00 PM] POST /api/v1/manager/facilities 403 11.765ms
+[12:00:00 PM] POST /api/v1/manager/facilities 404 13.769ms
+[12:00:00 PM] POST /api/v1/manager/facilities 400 14.367ms
+[12:00:00 PM] POST /api/v1/manager/facilities 400 15.262ms
+[12:00:00 PM] POST /api/v1/manager/facilities 400 18.594ms
+[12:00:00 PM] POST /api/v1/manager/facilities 201 32.159ms
+[12:00:00 PM] POST /api/v1/manager/facilities 400 13.943ms
+[12:00:00 PM] POST /api/v1/manager/facilities 400 14.102ms
+[12:00:00 PM] POST /api/v1/manager/facilities 400 13.759ms
+[90m[12:00:00][0m [41m[37m[1m ERROR [0m ❌ [31mError creating facility:[0m
+[31mError: p2-write-comparator: injected fault at AuditLog.create (a harness hook, declared by the scenario)
+    at C:\dev\dp-104-facilities\apps\api\scripts\p2\write-comparator\arm-hooks.ts:90:13
+    at C:\dev\dp-104-facilities\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9631
+    at Object.runInChildSpan (C:\dev\dp-104-facilities\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\dp-104-facilities\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at l (C:\dev\dp-104-facilities\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:9600)
+    at C:\dev\dp-104-facilities\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10112
+    at AsyncResource.runInAsyncScope (node:async_hooks:211:14)
+    at C:\dev\dp-104-facilities\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10092
+    at Object.runInChildSpan (C:\dev\dp-104-facilities\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1549)
+    at Io.runInChildSpan (C:\dev\dp-104-facilities\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1913)
+    at r._request (C:\dev\dp-104-facilities\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:133:10015)
+    at e._createPrismaPromise.action (C:\dev\dp-104-facilities\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:34:5390)
+    at o (C:\dev\dp-104-facilities\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1018)
+    at Proxy.then (C:\dev\dp-104-facilities\apps\api\node_modules\.prisma\client-postgres\runtime\library.js:124:1114)[0m
+[12:00:00 PM] POST /api/v1/manager/facilities 500 36.296ms
