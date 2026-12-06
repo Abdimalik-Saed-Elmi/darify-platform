@@ -14,7 +14,10 @@
     "TIER2_INDEX_TEST_URL",
     "ASSOC_MONGO_TEST_URL",
     "TITLE_TEST_URL",
-    "RESERVATION_LINK_TEST_DB"
+    "RESERVATION_LINK_TEST_DB",
+    // Issue #111: the real-Postgres ledger-totals suite's switch. Without it here, CI's Test step
+    // could set it and the suite would still skip (and the gate would fail, as registered).
+    "LEDGER_TOTALS_PG_URL"
   ],
   "tasks": {
     "build": {
