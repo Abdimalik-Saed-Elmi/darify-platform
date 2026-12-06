@@ -1,0 +1,10 @@
+
+ RUN  v3.2.7 C:/dev/t92-fix/apps/api
+
+ ✓ src/utils/exact-sum.test.ts (5 tests) 28ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  04:20:34
+   Duration  685ms (transform 71ms, setup 45ms, collect 48ms, tests 28ms, environment 0ms, prepare 191ms)
+

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { exactSum } from "./exact-sum";
 
 describe("exactSum (ticket 92)", () => {
+  // NOT a claim about MongoDB: MongoDB's $sum is not always this value (ticket 92 review round,
+  // scripts/m2/measure-92-mongo-sum-is-not-exact.mjs). This pins exactSum against exact arithmetic only.
   it("is the correctly rounded sum where left-to-right addition is not", () => {
     const tenths = Array.from({ length: 10 }, () => 0.1);
     expect(tenths.reduce((s, x) => s + x, 0)).not.toBe(1);
@@ -44,5 +46,11 @@ describe("exactSum (ticket 92)", () => {
     expect(exactSum([])).toBe(0);
     expect(Object.is(exactSum([-0, -0]), 0)).toBe(true);
     expect(() => exactSum([1, Number.NaN])).toThrow(/not a finite number/);
+  });
+
+  it("refuses a total that is not finite, rather than answering NaN or Infinity", () => {
+    // 1e308 + 1e308 overflows to Infinity inside the partials; the running total must not leak out.
+    expect(() => exactSum([1e308, 1e308, -1e308])).toThrow(/not finite/);
+    expect(() => exactSum([Number.MAX_VALUE, Number.MAX_VALUE])).toThrow(/not finite/);
   });
 });

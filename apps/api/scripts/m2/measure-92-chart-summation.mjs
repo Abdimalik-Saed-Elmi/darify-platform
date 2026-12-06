@@ -13,7 +13,9 @@
  *   pgPrisma      what Prisma's groupBy hands the application on PostgreSQL
  *
  *   node scripts/m2/measure-92-chart-summation.mjs --mongo=<url> --mongo-db=<db> --pg=<url>
- * Exit 0 when the measurement holds: mongoSum == exact everywhere, pgSql == pgHeapNaive everywhere.
+ * Exit 0 when the measurement holds ON THE BUILD IT READS: mongoSum == exact everywhere, pgSql ==
+ * pgHeapNaive everywhere. mongoSum == exact is a fact about THAT data, not about MongoDB: $sum is not
+ * the exact sum in general (measure-92-mongo-sum-is-not-exact.mjs: 67 misses in 1,600 random groups).
  * Exit 1 when either does not. Exit 2 could not answer.
  */
 import { MongoClient } from "mongodb";

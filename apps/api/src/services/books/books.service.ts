@@ -764,9 +764,13 @@ export async function getLedgerTotals(
      * TICKET 92: PostgreSQL's SUM(float8) adds the Float amounts left to right in whatever order its
      * scan meets the rows, so the same lines total a few ulps apart from one build to the next
      * (measured: two from-nothing builds of one fixture disagreed on the chart's totals), and
-     * Prisma hands an aggregate back rounded to 16 significant digits on top. MongoDB's $sum
-     * returns the correctly rounded sum. The lines are read and summed exactly here instead, so
-     * PostgreSQL answers what MongoDB answers, whatever the scan order.
+     * Prisma hands an aggregate back rounded to 16 significant digits on top. The lines are read
+     * and summed exactly here instead (exactSum), so PostgreSQL's total no longer depends on the
+     * scan order. MongoDB's $sum is NOT always the exact sum (it missed it in 67 of 1,600 random
+     * cent groups, by at most a fraction of a cent: scripts/m2/measure-92-mongo-sum-is-not-exact.mjs);
+     * it matched on all 62 totals of the shared fixture only. A residual 1-ulp A/B difference on
+     * small account groups is therefore possible - a loud false alarm, never a cent. Cost: one row
+     * per journal line crosses the wire per call; ticket 94 owns it.
      */
     const lines = await db.journalLine.findMany({ where, select: { ledgerAccountId: true, debit: true, credit: true } });
     const by = new Map<string, { debit: number[]; credit: number[] }>();

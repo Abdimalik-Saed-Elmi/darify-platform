@@ -26,8 +26,8 @@ was measured before anything was changed; the plan is `docs/docs/plans/migration
 
 * `chart/summation-build-A.json` - `measure-92-chart-summation.mjs` **exit 0** on one unfixed lane build:
   MongoDB's `$group/$sum` equals the **correctly rounded exact sum** on **62 of 62** per-account
-  debit/credit totals (left-to-right in `_id` order would match only 53), so MongoDB has no summation order
-  to reproduce. PostgreSQL's `SUM(float8)` (the statement Prisma emits, `HashAggregate` over a `Seq Scan`)
+  debit/credit totals **of this fixture** (left-to-right in `_id` order would match only 53). **That is
+  not a property of MongoDB** (review round, below): `$sum` is not the exact sum in general. PostgreSQL's `SUM(float8)` (the statement Prisma emits, `HashAggregate` over a `Seq Scan`)
   equals left-to-right addition in **heap (ctid) order on 62 of 62**, and matches the exact sum on 53.
   Prisma then hands the aggregate back rounded to 16 significant digits (equal to the SQL value on 55).
 * The heap order is **not reproducible across from-nothing builds** of one fixture (the loader upserts
@@ -42,12 +42,32 @@ was measured before anything was changed; the plan is `docs/docs/plans/migration
   backfill (JournalLine.bookRef and .fundRef absent -> null on 1399 of 1399; natural order, `_id` order and
   every amount unchanged, measured against the EJSON backup) changed neither engine's answer.
 * Fix: `getLedgerTotals` on PostgreSQL reads the lines and sums them with `exactSum`
-  (`src/utils/exact-sum.ts`, Shewchuk / `math.fsum`, order-independent) - the value MongoDB returns.
+  (`src/utils/exact-sum.ts`, Shewchuk / `math.fsum`, order-independent) - the exact sum, which is the
+  value MongoDB returned on every total of this fixture, but not always the value MongoDB returns.
   MongoDB's arm is untouched. The two declared classes are retired, not re-declared.
 * `chart/build-B-fixed-clean-comparator-report.json` - the fixed code, classes retired: **PASS, exit 0**.
 * `chart/plant-one-cent/` - one cent planted on one PostgreSQL journal line of the 60882.3 account:
   **FAIL, exit 1, 185 undeclared**, among them `groups/0/accounts/4/credit` 60882.3 vs 60882.31, the
   group total and the balance. No chart class remains that could absorb it.
+
+## 2b. Review round: MongoDB's `$sum` is NOT the exact sum in general
+
+The first cut said MongoDB returns the correctly rounded sum. A money review measured it false, and this
+ticket reproduced it on a scratch mongod of its own (`chart/mongo-sum-is-not-exact.json`,
+`measure-92-mongo-sum-is-not-exact.mjs` **exit 0**, nothing written, `$documents` only): in 1,600 random
+cent groups `$group/$sum` missed the exact sum **67** times (groups of 3 lines: 27 of 400; 10: 30; 50: 8;
+200: 2) and changed in **71** when the lines were reversed. **No miss moved a cent.** The committed
+counterexamples are checked independently in exact rational arithmetic (`chart/verify-counterexamples.py`,
+`.out.txt`): e.g. three lines MongoDB sums to 231.13 whose exact sum is 231.13000000000002, which is
+exactSum's answer. The 62 of 62 on this fixture is real, but partly luck (accounts of 18-209 lines).
+
+**Residual risk, stated:** on data with small account groups the lane can report a 1-ulp difference on
+the chart, trial balance or balance sheet. That is a false alarm that fails loudly; it is never a hidden
+money error, because PostgreSQL's side is the exact one and no class is declared to absorb it. Ticket 94
+owns it together with the cost of reading every line (`getLedgerTotals` on PostgreSQL).
+
+`exactSum` now also refuses a total that is not finite (`[1e308, 1e308, -1e308]` returned NaN):
+`chart/exact-sum-nonfinite-red.txt` (the new test failing on the old code), `-green.txt` (passing).
 
 ## 3. The lanes, from nothing, twice each (`run-post-backfill-wave.sh`, own ports and databases)
 

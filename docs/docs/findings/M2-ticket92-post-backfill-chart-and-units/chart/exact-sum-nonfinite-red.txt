@@ -1,0 +1,38 @@
+
+ RUN  v3.2.7 C:/dev/t92-fix/apps/api
+
+ ❯ src/utils/exact-sum.test.ts (5 tests | 1 failed) 34ms
+   ✓ exactSum (ticket 92) > is the correctly rounded sum where left-to-right addition is not 2ms
+   ✓ exactSum (ticket 92) > rounds a half-way exact sum the way the partials below it say (CPython's fsum cases) 0ms
+   ✓ exactSum (ticket 92) > gives the same answer in every order, where left-to-right addition does not 16ms
+   ✓ exactSum (ticket 92) > answers 0 for nothing, never -0, and refuses a non-finite value 1ms
+   × exactSum (ticket 92) > refuses a total that is not finite, rather than answering NaN or Infinity 13ms
+     → expected [Function] to throw an error
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/utils/exact-sum.test.ts > exactSum (ticket 92) > refuses a total that is not finite, rather than answering NaN or Infinity
+AssertionError: expected [Function] to throw an error
+
+- Expected: 
+null
+
++ Received: 
+undefined
+
+ ❯ src/utils/exact-sum.test.ts:51:52
+     49|   it("refuses a total that is not finite, rather than answering NaN or…
+     50|     // 1e308 + 1e308 overflows to Infinity inside the partials; the ru…
+     51|     expect(() => exactSum([1e308, 1e308, -1e308])).toThrow(/not finite…
+       |                                                    ^
+     52|     expect(() => exactSum([Number.MAX_VALUE, Number.MAX_VALUE])).toThr…
+     53|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  04:20:30
+   Duration  839ms (transform 67ms, setup 36ms, collect 51ms, tests 34ms, environment 0ms, prepare 179ms)
+

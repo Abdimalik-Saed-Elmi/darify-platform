@@ -1,0 +1,4 @@
+{"lines": 3, "mongoGroupSum": 231.13, "exactRationalRounded": 231.13000000000002, "exactSumAgrees": true, "mongoIsExact": false}
+{"lines": 3, "mongoGroupSum": 14.779999999999994, "exactRationalRounded": 14.779999999999996, "exactSumAgrees": true, "mongoIsExact": false}
+{"lines": 3, "mongoGroupSum": 298.70000000000005, "exactRationalRounded": 298.7, "exactSumAgrees": true, "mongoIsExact": false}
+{"lines": 3, "mongoGroupSum": 1.6800000000000068, "exactRationalRounded": 1.6800000000000033, "exactSumAgrees": true, "mongoIsExact": false}
