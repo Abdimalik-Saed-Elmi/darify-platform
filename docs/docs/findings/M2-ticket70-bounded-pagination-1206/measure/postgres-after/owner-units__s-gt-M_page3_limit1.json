@@ -1,0 +1,47 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "data": [
+      {
+        "ownershipId": "c5utjfh9em95ekyrcebtmspww",
+        "startDate": "2025-08-01T09:00:00.000Z",
+        "unit": {
+          "id": "cu6islcam22mpo9u11iquv4gv",
+          "unitNumber": "102",
+          "floorNumber": 1,
+          "building": {
+            "id": "cly3qbwqh7s4uxqlvis1gg9ah",
+            "name": "Hodan Towers"
+          },
+          "unitType": "2+1"
+        },
+        "occupancy": "RENTED",
+        "leaseId": "cyosr737208uzc3cix5l2bsve",
+        "tenant": {
+          "id": "ct00882jivn5zagv2j79vgmys",
+          "name": "Yusuf Omar Mohamud",
+          "phone": "+252616666886"
+        },
+        "feeSettings": {
+          "id": "cdcjzbdfzwe97c7e52gxeeznz",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 10,
+          "additionalFees": []
+        },
+        "serviceCharge": {
+          "amount": 20,
+          "source": "UNIT_TYPE",
+          "override": null,
+          "unitTypeRate": 20
+        }
+      }
+    ],
+    "pagination": {
+      "page": 3,
+      "limit": 1,
+      "totalItems": 17,
+      "totalPages": 17
+    }
+  }
+}

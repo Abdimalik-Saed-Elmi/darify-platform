@@ -1,0 +1,146 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "data": [
+      {
+        "id": "cnx6a38ja19epkcyypxg6h7j1",
+        "unitNumber": "Suite 201",
+        "floorNumber": 2,
+        "unitType": "Other",
+        "status": "AVAILABLE",
+        "monthlyRent": null,
+        "buildingId": "cju1xrebi86apfbde6j8in4d2",
+        "building": {
+          "id": "cju1xrebi86apfbde6j8in4d2",
+          "name": "Afgooye Homes"
+        },
+        "updatedAt": "2026-11-22T17:17:42.131Z",
+        "assignment": null,
+        "activeLease": null,
+        "feeSettings": null
+      },
+      {
+        "id": "cz7zmklksxinup88d92up7uig",
+        "unitNumber": "Suite 202",
+        "floorNumber": 2,
+        "unitType": "Other",
+        "status": "AVAILABLE",
+        "monthlyRent": null,
+        "buildingId": "cju1xrebi86apfbde6j8in4d2",
+        "building": {
+          "id": "cju1xrebi86apfbde6j8in4d2",
+          "name": "Afgooye Homes"
+        },
+        "updatedAt": "2026-11-22T17:17:42.131Z",
+        "assignment": null,
+        "activeLease": null,
+        "feeSettings": null
+      },
+      {
+        "id": "cziau3ww0hdhli3d5tlu6xf5u",
+        "unitNumber": "Suite 301",
+        "floorNumber": 3,
+        "unitType": "Other",
+        "status": "AVAILABLE",
+        "monthlyRent": null,
+        "buildingId": "cju1xrebi86apfbde6j8in4d2",
+        "building": {
+          "id": "cju1xrebi86apfbde6j8in4d2",
+          "name": "Afgooye Homes"
+        },
+        "updatedAt": "2026-11-22T17:17:42.131Z",
+        "assignment": null,
+        "activeLease": null,
+        "feeSettings": null
+      },
+      {
+        "id": "cnytwfjy1hgkk7946fwbhtq1e",
+        "unitNumber": "Suite 302",
+        "floorNumber": 3,
+        "unitType": "Other",
+        "status": "AVAILABLE",
+        "monthlyRent": null,
+        "buildingId": "cju1xrebi86apfbde6j8in4d2",
+        "building": {
+          "id": "cju1xrebi86apfbde6j8in4d2",
+          "name": "Afgooye Homes"
+        },
+        "updatedAt": "2026-11-22T17:17:42.131Z",
+        "assignment": null,
+        "activeLease": null,
+        "feeSettings": null
+      },
+      {
+        "id": "cq6b1dxjrkttewvlevi5g2jo4",
+        "unitNumber": "G03",
+        "floorNumber": 0,
+        "unitType": "Shop",
+        "status": "OCCUPIED",
+        "monthlyRent": 550,
+        "buildingId": "cr1wjvcbi9b6u9ss4ikml5dv7",
+        "building": {
+          "id": "cr1wjvcbi9b6u9ss4ikml5dv7",
+          "name": "Bakara Plaza"
+        },
+        "updatedAt": "2026-11-18T07:52:27.894Z",
+        "assignment": null,
+        "activeLease": {
+          "id": "c8fs12gbhyswq582omf6brrdz",
+          "occupantType": "TENANT",
+          "status": "ACTIVE",
+          "rentAmount": 550,
+          "tenant": {
+            "id": "cidjuwqt0xh0041xq0usqfvr7",
+            "displayName": "Ayaan Abdi Mohamud",
+            "contactEmail": null,
+            "contactPhone": "+252616666886"
+          }
+        },
+        "feeSettings": null
+      },
+      {
+        "id": "cg140zsiey528qbthm7va3hdb",
+        "unitNumber": "G04",
+        "floorNumber": 0,
+        "unitType": "Shop",
+        "status": "OCCUPIED",
+        "monthlyRent": 550,
+        "buildingId": "cr1wjvcbi9b6u9ss4ikml5dv7",
+        "building": {
+          "id": "cr1wjvcbi9b6u9ss4ikml5dv7",
+          "name": "Bakara Plaza"
+        },
+        "updatedAt": "2026-11-18T07:52:27.985Z",
+        "assignment": null,
+        "activeLease": {
+          "id": "cqrcl8mgz8s78s449tfi3l6d1",
+          "occupantType": "TENANT",
+          "status": "ACTIVE",
+          "rentAmount": 550,
+          "tenant": {
+            "id": "c3hp5u1ceqbf8t2tm0s0n2ywo",
+            "displayName": "Abdikadir Osman Ali",
+            "contactEmail": null,
+            "contactPhone": "+252616666886"
+          }
+        },
+        "feeSettings": null
+      }
+    ],
+    "meta": {
+      "assigned": 43,
+      "rental": 31,
+      "ownerOccupied": 0,
+      "vacant": 12,
+      "unassigned": 6,
+      "totalUnits": 49
+    },
+    "pagination": {
+      "page": 1,
+      "limit": 20,
+      "totalItems": 6,
+      "totalPages": 1
+    }
+  }
+}

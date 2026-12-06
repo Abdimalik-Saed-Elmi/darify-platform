@@ -1,0 +1,311 @@
+{
+  "mongo": "C:/dev/t70/docs/docs/findings/M2-ticket70-bounded-pagination-1206/measure/mongo-after/summary.json",
+  "postgres": "C:/dev/t70/docs/docs/findings/M2-ticket70-bounded-pagination-1206/measure/postgres-after/summary.json",
+  "bound": true,
+  "cases": 20,
+  "casesWithThePlantInThePage": 8,
+  "rows": [
+    {
+      "case": "unit-assignments__s-lt-M_page1_limit1",
+      "pageLength": 1,
+      "totalItems": 49,
+      "limit": 1,
+      "plantIndexInPage": 0,
+      "rowsRead": {
+        "mongo": 1,
+        "postgres": 1
+      },
+      "sortedReads": {
+        "mongo": 1,
+        "postgres": 1
+      }
+    },
+    {
+      "case": "unit-assignments__straddle_page1_limit2",
+      "pageLength": 2,
+      "totalItems": 49,
+      "limit": 2,
+      "plantIndexInPage": 0,
+      "rowsRead": {
+        "mongo": 2,
+        "postgres": 2
+      },
+      "sortedReads": {
+        "mongo": 1,
+        "postgres": 2
+      }
+    },
+    {
+      "case": "unit-assignments__s-eq-M_page2_limit1",
+      "pageLength": 1,
+      "totalItems": 49,
+      "limit": 1,
+      "plantIndexInPage": -1,
+      "rowsRead": {
+        "mongo": 1,
+        "postgres": 1
+      },
+      "sortedReads": {
+        "mongo": 1,
+        "postgres": 1
+      }
+    },
+    {
+      "case": "unit-assignments__s-gt-M_page3_limit1",
+      "pageLength": 1,
+      "totalItems": 49,
+      "limit": 1,
+      "plantIndexInPage": -1,
+      "rowsRead": {
+        "mongo": 1,
+        "postgres": 1
+      },
+      "sortedReads": {
+        "mongo": 1,
+        "postgres": 1
+      }
+    },
+    {
+      "case": "unit-assignments__default_page1_limit20",
+      "pageLength": 20,
+      "totalItems": 49,
+      "limit": 20,
+      "plantIndexInPage": 0,
+      "rowsRead": {
+        "mongo": 20,
+        "postgres": 20
+      },
+      "sortedReads": {
+        "mongo": 1,
+        "postgres": 2
+      }
+    },
+    {
+      "case": "unit-assignments__page2_limit5",
+      "pageLength": 5,
+      "totalItems": 49,
+      "limit": 5,
+      "plantIndexInPage": -1,
+      "rowsRead": {
+        "mongo": 5,
+        "postgres": 5
+      },
+      "sortedReads": {
+        "mongo": 1,
+        "postgres": 1
+      }
+    },
+    {
+      "case": "unit-assignments__last-partial_page3_limit20",
+      "pageLength": 9,
+      "totalItems": 49,
+      "limit": 20,
+      "plantIndexInPage": -1,
+      "rowsRead": {
+        "mongo": 9,
+        "postgres": 9
+      },
+      "sortedReads": {
+        "mongo": 1,
+        "postgres": 1
+      }
+    },
+    {
+      "case": "unit-assignments__beyond_page99_limit10",
+      "pageLength": 0,
+      "totalItems": 49,
+      "limit": 10,
+      "plantIndexInPage": -1,
+      "rowsRead": {
+        "mongo": 0,
+        "postgres": 0
+      },
+      "sortedReads": {
+        "mongo": 1,
+        "postgres": 1
+      }
+    },
+    {
+      "case": "unit-assignments__empty-missing-block_search-building",
+      "pageLength": 5,
+      "totalItems": 6,
+      "limit": 5,
+      "plantIndexInPage": -1,
+      "rowsRead": {
+        "mongo": 5,
+        "postgres": 5
+      },
+      "sortedReads": {
+        "mongo": 1,
+        "postgres": 1
+      }
+    },
+    {
+      "case": "unit-assignments__all-missing-block_search-plant",
+      "pageLength": 1,
+      "totalItems": 1,
+      "limit": 5,
+      "plantIndexInPage": 0,
+      "rowsRead": {
+        "mongo": 1,
+        "postgres": 1
+      },
+      "sortedReads": {
+        "mongo": 1,
+        "postgres": 2
+      }
+    },
+    {
+      "case": "unit-assignments__unassigned-only",
+      "pageLength": 6,
+      "totalItems": 6,
+      "limit": 20,
+      "plantIndexInPage": -1,
+      "rowsRead": {
+        "mongo": 6,
+        "postgres": 6
+      },
+      "sortedReads": {
+        "mongo": 1,
+        "postgres": 1
+      }
+    },
+    {
+      "case": "owner-units__s-lt-M_page1_limit1",
+      "pageLength": 1,
+      "totalItems": 17,
+      "limit": 1,
+      "plantIndexInPage": 0,
+      "rowsRead": {
+        "mongo": 1,
+        "postgres": 1
+      },
+      "sortedReads": {
+        "mongo": 1,
+        "postgres": 1
+      }
+    },
+    {
+      "case": "owner-units__straddle_page1_limit2",
+      "pageLength": 2,
+      "totalItems": 17,
+      "limit": 2,
+      "plantIndexInPage": 0,
+      "rowsRead": {
+        "mongo": 2,
+        "postgres": 2
+      },
+      "sortedReads": {
+        "mongo": 1,
+        "postgres": 2
+      }
+    },
+    {
+      "case": "owner-units__s-eq-M_page2_limit1",
+      "pageLength": 1,
+      "totalItems": 17,
+      "limit": 1,
+      "plantIndexInPage": -1,
+      "rowsRead": {
+        "mongo": 1,
+        "postgres": 1
+      },
+      "sortedReads": {
+        "mongo": 1,
+        "postgres": 1
+      }
+    },
+    {
+      "case": "owner-units__s-gt-M_page3_limit1",
+      "pageLength": 1,
+      "totalItems": 17,
+      "limit": 1,
+      "plantIndexInPage": -1,
+      "rowsRead": {
+        "mongo": 1,
+        "postgres": 1
+      },
+      "sortedReads": {
+        "mongo": 1,
+        "postgres": 1
+      }
+    },
+    {
+      "case": "owner-units__default_page1_limit10",
+      "pageLength": 10,
+      "totalItems": 17,
+      "limit": 10,
+      "plantIndexInPage": 0,
+      "rowsRead": {
+        "mongo": 10,
+        "postgres": 10
+      },
+      "sortedReads": {
+        "mongo": 1,
+        "postgres": 2
+      }
+    },
+    {
+      "case": "owner-units__last-partial_page2_limit10",
+      "pageLength": 7,
+      "totalItems": 17,
+      "limit": 10,
+      "plantIndexInPage": -1,
+      "rowsRead": {
+        "mongo": 7,
+        "postgres": 7
+      },
+      "sortedReads": {
+        "mongo": 1,
+        "postgres": 1
+      }
+    },
+    {
+      "case": "owner-units__beyond_page99_limit10",
+      "pageLength": 0,
+      "totalItems": 17,
+      "limit": 10,
+      "plantIndexInPage": -1,
+      "rowsRead": {
+        "mongo": 0,
+        "postgres": 0
+      },
+      "sortedReads": {
+        "mongo": 1,
+        "postgres": 1
+      }
+    },
+    {
+      "case": "owner-units__empty-missing-block_search-building",
+      "pageLength": 0,
+      "totalItems": 0,
+      "limit": 5,
+      "plantIndexInPage": -1,
+      "rowsRead": {
+        "mongo": 0,
+        "postgres": 0
+      },
+      "sortedReads": {
+        "mongo": 1,
+        "postgres": 1
+      }
+    },
+    {
+      "case": "owner-units__all-missing-block_search-plant",
+      "pageLength": 1,
+      "totalItems": 1,
+      "limit": 5,
+      "plantIndexInPage": 0,
+      "rowsRead": {
+        "mongo": 1,
+        "postgres": 1
+      },
+      "sortedReads": {
+        "mongo": 1,
+        "postgres": 2
+      }
+    }
+  ],
+  "problems": [],
+  "verdict": "PASS"
+}

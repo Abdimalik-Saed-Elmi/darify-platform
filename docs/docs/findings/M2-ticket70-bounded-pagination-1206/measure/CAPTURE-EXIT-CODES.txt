@@ -1,0 +1,5 @@
+capture mongo-before (mongo) exit 0
+capture mongo-after (mongo) exit 0
+capture mongo-before-again (mongo) exit 0
+capture postgres-before (postgres) exit 0
+capture postgres-after (postgres) exit 0

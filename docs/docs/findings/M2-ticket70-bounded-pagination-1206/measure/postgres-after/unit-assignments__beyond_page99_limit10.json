@@ -1,0 +1,21 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "data": [],
+    "meta": {
+      "assigned": 43,
+      "rental": 31,
+      "ownerOccupied": 0,
+      "vacant": 12,
+      "unassigned": 6,
+      "totalUnits": 49
+    },
+    "pagination": {
+      "page": 99,
+      "limit": 10,
+      "totalItems": 49,
+      "totalPages": 5
+    }
+  }
+}

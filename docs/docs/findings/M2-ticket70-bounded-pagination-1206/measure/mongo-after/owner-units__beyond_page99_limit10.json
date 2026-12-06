@@ -1,0 +1,13 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "data": [],
+    "pagination": {
+      "page": 99,
+      "limit": 10,
+      "totalItems": 17,
+      "totalPages": 2
+    }
+  }
+}

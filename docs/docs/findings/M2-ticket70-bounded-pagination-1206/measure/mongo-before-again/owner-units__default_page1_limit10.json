@@ -1,0 +1,332 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "data": [
+      {
+        "ownershipId": "6b11690000000000000069a3",
+        "startDate": "2025-08-01T09:00:00.000Z",
+        "unit": {
+          "id": "6b11690000000000000069a1",
+          "unitNumber": "T68-NO-BUILDING",
+          "floorNumber": 3,
+          "building": null,
+          "unitType": "3+1"
+        },
+        "occupancy": "VACANT",
+        "leaseId": null,
+        "tenant": null,
+        "feeSettings": null,
+        "serviceCharge": {
+          "amount": 30,
+          "source": "UNIT_TYPE",
+          "override": null,
+          "unitTypeRate": 30
+        }
+      },
+      {
+        "ownershipId": "6afd5936cb73743928a01e34",
+        "startDate": "2025-08-01T09:00:00.000Z",
+        "unit": {
+          "id": "6afd5936cb73743928a01e31",
+          "unitNumber": "101",
+          "floorNumber": 1,
+          "building": {
+            "id": "6afd5936cb73743928a01e2e",
+            "name": "Hodan Towers"
+          },
+          "unitType": "2+1"
+        },
+        "occupancy": "RENTED",
+        "leaseId": "6afd593acb73743928a01f5a",
+        "tenant": {
+          "id": "6afd593acb73743928a01f59",
+          "name": "Hodan Abdi Farah",
+          "phone": "+252616666886"
+        },
+        "feeSettings": {
+          "id": "6afd5936cb73743928a01e37",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 10,
+          "additionalFees": []
+        },
+        "serviceCharge": {
+          "amount": 20,
+          "source": "UNIT_TYPE",
+          "override": null,
+          "unitTypeRate": 20
+        }
+      },
+      {
+        "ownershipId": "6afd5936cb73743928a01e3a",
+        "startDate": "2025-08-01T09:00:00.000Z",
+        "unit": {
+          "id": "6afd5936cb73743928a01e38",
+          "unitNumber": "102",
+          "floorNumber": 1,
+          "building": {
+            "id": "6afd5936cb73743928a01e2e",
+            "name": "Hodan Towers"
+          },
+          "unitType": "2+1"
+        },
+        "occupancy": "RENTED",
+        "leaseId": "6afd593acb73743928a01f6b",
+        "tenant": {
+          "id": "6afd593acb73743928a01f6a",
+          "name": "Yusuf Omar Mohamud",
+          "phone": "+252616666886"
+        },
+        "feeSettings": {
+          "id": "6afd5936cb73743928a01e3d",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 10,
+          "additionalFees": []
+        },
+        "serviceCharge": {
+          "amount": 20,
+          "source": "UNIT_TYPE",
+          "override": null,
+          "unitTypeRate": 20
+        }
+      },
+      {
+        "ownershipId": "6afd5936cb73743928a01e40",
+        "startDate": "2025-08-01T09:00:00.000Z",
+        "unit": {
+          "id": "6afd5936cb73743928a01e3e",
+          "unitNumber": "103",
+          "floorNumber": 1,
+          "building": {
+            "id": "6afd5936cb73743928a01e2e",
+            "name": "Hodan Towers"
+          },
+          "unitType": "2+1"
+        },
+        "occupancy": "RENTED",
+        "leaseId": "6afd593bcb73743928a01fdc",
+        "tenant": {
+          "id": "6afd593bcb73743928a01fdb",
+          "name": "Mustafe Abdi Nur",
+          "phone": "+252616666886"
+        },
+        "feeSettings": {
+          "id": "6afd5937cb73743928a01e43",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 10,
+          "additionalFees": []
+        },
+        "serviceCharge": {
+          "amount": 20,
+          "source": "UNIT_TYPE",
+          "override": null,
+          "unitTypeRate": 20
+        }
+      },
+      {
+        "ownershipId": "6afd5937cb73743928a01e46",
+        "startDate": "2025-08-01T09:00:00.000Z",
+        "unit": {
+          "id": "6afd5937cb73743928a01e44",
+          "unitNumber": "104",
+          "floorNumber": 1,
+          "building": {
+            "id": "6afd5936cb73743928a01e2e",
+            "name": "Hodan Towers"
+          },
+          "unitType": "2+1"
+        },
+        "occupancy": "RENTED",
+        "leaseId": "6afd593bcb73743928a01fec",
+        "tenant": {
+          "id": "6afd593bcb73743928a01feb",
+          "name": "Fartun Ali Mohamed",
+          "phone": "+252616666886"
+        },
+        "feeSettings": {
+          "id": "6afd5937cb73743928a01e49",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 10,
+          "additionalFees": []
+        },
+        "serviceCharge": {
+          "amount": 20,
+          "source": "UNIT_TYPE",
+          "override": null,
+          "unitTypeRate": 20
+        }
+      },
+      {
+        "ownershipId": "6afd5937cb73743928a01e4c",
+        "startDate": "2025-08-01T09:00:00.000Z",
+        "unit": {
+          "id": "6afd5937cb73743928a01e4a",
+          "unitNumber": "201",
+          "floorNumber": 2,
+          "building": {
+            "id": "6afd5936cb73743928a01e2e",
+            "name": "Hodan Towers"
+          },
+          "unitType": "3+1"
+        },
+        "occupancy": "RENTED",
+        "leaseId": "6afd593acb73743928a01f7c",
+        "tenant": {
+          "id": "6afd593acb73743928a01f7b",
+          "name": "Asha Ahmed Jama",
+          "phone": "+252616666886"
+        },
+        "feeSettings": {
+          "id": "6afd5937cb73743928a01e4f",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 10,
+          "additionalFees": []
+        },
+        "serviceCharge": {
+          "amount": 30,
+          "source": "UNIT_TYPE",
+          "override": null,
+          "unitTypeRate": 30
+        }
+      },
+      {
+        "ownershipId": "6afd5937cb73743928a01e52",
+        "startDate": "2025-08-01T09:00:00.000Z",
+        "unit": {
+          "id": "6afd5937cb73743928a01e50",
+          "unitNumber": "202",
+          "floorNumber": 2,
+          "building": {
+            "id": "6afd5936cb73743928a01e2e",
+            "name": "Hodan Towers"
+          },
+          "unitType": "3+1"
+        },
+        "occupancy": "RENTED",
+        "leaseId": "6afd593acb73743928a01f8c",
+        "tenant": {
+          "id": "6afd593acb73743928a01f8b",
+          "name": "Abdullahi Ismail Aden",
+          "phone": "+252616666886"
+        },
+        "feeSettings": {
+          "id": "6afd5937cb73743928a01e55",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 10,
+          "additionalFees": []
+        },
+        "serviceCharge": {
+          "amount": 30,
+          "source": "UNIT_TYPE",
+          "override": null,
+          "unitTypeRate": 30
+        }
+      },
+      {
+        "ownershipId": "6afd5937cb73743928a01e58",
+        "startDate": "2025-08-01T09:00:00.000Z",
+        "unit": {
+          "id": "6afd5937cb73743928a01e56",
+          "unitNumber": "203",
+          "floorNumber": 2,
+          "building": {
+            "id": "6afd5936cb73743928a01e2e",
+            "name": "Hodan Towers"
+          },
+          "unitType": "3+1"
+        },
+        "occupancy": "RENTED",
+        "leaseId": "6afd593bcb73743928a01ffc",
+        "tenant": {
+          "id": "6afd593bcb73743928a01ffb",
+          "name": "Abdiweli Hassan Farah",
+          "phone": "+252616666886"
+        },
+        "feeSettings": {
+          "id": "6afd5937cb73743928a01e5b",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 10,
+          "additionalFees": []
+        },
+        "serviceCharge": {
+          "amount": 30,
+          "source": "UNIT_TYPE",
+          "override": null,
+          "unitTypeRate": 30
+        }
+      },
+      {
+        "ownershipId": "6afd5937cb73743928a01e5e",
+        "startDate": "2025-08-01T09:00:00.000Z",
+        "unit": {
+          "id": "6afd5937cb73743928a01e5c",
+          "unitNumber": "204",
+          "floorNumber": 2,
+          "building": {
+            "id": "6afd5936cb73743928a01e2e",
+            "name": "Hodan Towers"
+          },
+          "unitType": "3+1"
+        },
+        "occupancy": "RENTED",
+        "leaseId": "6afd593bcb73743928a0200c",
+        "tenant": {
+          "id": "6afd593bcb73743928a0200b",
+          "name": "Najma Yusuf Ahmed",
+          "phone": "+252616666886"
+        },
+        "feeSettings": {
+          "id": "6afd5937cb73743928a01e61",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 10,
+          "additionalFees": []
+        },
+        "serviceCharge": {
+          "amount": 30,
+          "source": "UNIT_TYPE",
+          "override": null,
+          "unitTypeRate": 30
+        }
+      },
+      {
+        "ownershipId": "6afd5937cb73743928a01e64",
+        "startDate": "2025-08-01T09:00:00.000Z",
+        "unit": {
+          "id": "6afd5937cb73743928a01e62",
+          "unitNumber": "301",
+          "floorNumber": 3,
+          "building": {
+            "id": "6afd5936cb73743928a01e2e",
+            "name": "Hodan Towers"
+          },
+          "unitType": "3+1"
+        },
+        "occupancy": "RENTED",
+        "leaseId": "6afd593acb73743928a01f9c",
+        "tenant": {
+          "id": "6afd593acb73743928a01f9b",
+          "name": "Sahra Mohamed Osman",
+          "phone": "+252616666886"
+        },
+        "feeSettings": {
+          "id": "6afd5937cb73743928a01e67",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 10,
+          "additionalFees": []
+        },
+        "serviceCharge": {
+          "amount": 30,
+          "source": "UNIT_TYPE",
+          "override": null,
+          "unitTypeRate": 30
+        }
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "limit": 10,
+      "totalItems": 17,
+      "totalPages": 2
+    }
+  }
+}

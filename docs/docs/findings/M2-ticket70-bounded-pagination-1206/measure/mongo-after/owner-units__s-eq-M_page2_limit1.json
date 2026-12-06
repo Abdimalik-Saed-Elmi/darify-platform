@@ -1,0 +1,47 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "data": [
+      {
+        "ownershipId": "6afd5936cb73743928a01e34",
+        "startDate": "2025-08-01T09:00:00.000Z",
+        "unit": {
+          "id": "6afd5936cb73743928a01e31",
+          "unitNumber": "101",
+          "floorNumber": 1,
+          "building": {
+            "id": "6afd5936cb73743928a01e2e",
+            "name": "Hodan Towers"
+          },
+          "unitType": "2+1"
+        },
+        "occupancy": "RENTED",
+        "leaseId": "6afd593acb73743928a01f5a",
+        "tenant": {
+          "id": "6afd593acb73743928a01f59",
+          "name": "Hodan Abdi Farah",
+          "phone": "+252616666886"
+        },
+        "feeSettings": {
+          "id": "6afd5936cb73743928a01e37",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 10,
+          "additionalFees": []
+        },
+        "serviceCharge": {
+          "amount": 20,
+          "source": "UNIT_TYPE",
+          "override": null,
+          "unitTypeRate": 20
+        }
+      }
+    ],
+    "pagination": {
+      "page": 2,
+      "limit": 1,
+      "totalItems": 17,
+      "totalPages": 17
+    }
+  }
+}

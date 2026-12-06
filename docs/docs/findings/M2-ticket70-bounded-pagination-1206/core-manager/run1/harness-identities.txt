@@ -1,0 +1,8 @@
+{"provider":"mongodb","serverVersion":"MongoDB 8.2.5","database":"t70_cm1_mongo","endpoint":"127.0.0.1:27721","probe":"$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"}
+{"provider":"postgresql","serverVersion":"PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","database":"t70_cm1_pg","endpoint":"port 5432","probe":"SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"}
+[harness:mongodb] live database identity: provider=mongodb database=t70_cm1_mongo 127.0.0.1:27721 server="MongoDB 8.2.5" read back by `$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }`
+[harness:mongodb] lane: m2-core-manager
+[harness:mongodb] route table: 60 registrations, 29 of them GET
+[harness:postgresql] live database identity: provider=postgresql database=t70_cm1_pg port 5432 server="PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit" read back by `SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port`
+[harness:postgresql] lane: m2-core-manager
+[harness:postgresql] route table: 60 registrations, 29 of them GET

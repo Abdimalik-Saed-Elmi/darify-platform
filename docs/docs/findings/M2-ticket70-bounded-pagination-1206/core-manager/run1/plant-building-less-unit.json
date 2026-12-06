@@ -1,0 +1,26 @@
+{
+  "verdict": "PASS",
+  "db": "t70_cm1_mongo_src",
+  "plantedId": "6b11690000000000000069a1",
+  "unitNumber": "T68-NO-BUILDING",
+  "cloneSourceId": "6afd5937cb73743928a01e74",
+  "cloneSourceUnitNumber": "304",
+  "cloneSourceStatus": "AVAILABLE",
+  "rentalProfileCloned": true,
+  "rentalProfileStatus": "AVAILABLE",
+  "ownershipPlanted": true,
+  "ownership": {
+    "plantedOwnershipId": "6b11690000000000000069a3",
+    "cloneSourceOwnershipId": "6afd5937cb73743928a01e76",
+    "ownerId": "6afd5935cb73743928a01de6",
+    "companyId": "6afd5935cb73743928a01de2",
+    "ownerShare": 10000,
+    "occupancyType": "VACANT",
+    "activeLeasesOnCloneSource": 0,
+    "ownershipsOnPlantedUnit": 1,
+    "ownershipsInCopy": 49
+  },
+  "companyId": "6afd5935cb73743928a01de2",
+  "unitsBefore": 48,
+  "unitsAfter": 49
+}

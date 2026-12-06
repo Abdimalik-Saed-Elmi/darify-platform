@@ -1,0 +1,20 @@
+== PostgreSQL t70_* before drop
+t70_ar1_pg
+t70_ar2_pg
+t70_rm1_pg
+t70_rm2_pg
+DROP DATABASE
+DROP DATABASE
+DROP DATABASE
+DROP DATABASE
+== PostgreSQL t70_* after drop (empty = none)
+== dbpaths under C:/dev/t70-dbs before delete
+ar1
+ar2
+rm1
+rm2
+== C:/dev/t70-dbs exists after delete?
+no
+== listeners on 27700-27800 and 4960-5000
+0
+Sun, Dec  6, 2026  2:31:54 AM

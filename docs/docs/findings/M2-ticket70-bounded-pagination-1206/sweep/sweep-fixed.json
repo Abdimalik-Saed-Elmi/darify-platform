@@ -1,0 +1,74 @@
+{
+  "detector": "scripts/m2/sweep-orderby-nullable.mjs --json --prove (ticket 63's committed sweep)",
+  "ref": "ef6afddd544693ac6add3e7c0bbf822f56f2197a",
+  "dirty": true,
+  "detectorPlant_viaOptional": {
+    "base": 4,
+    "planted": 5,
+    "negative": 4,
+    "expectedRise": 1,
+    "ok": true
+  },
+  "viaOptionalSites": [
+    {
+      "file": "src/controller/admin/owner/OwnerProfileController.ts",
+      "line": 274,
+      "endLine": 277,
+      "model": "ownership",
+      "keys": [
+        "name"
+      ],
+      "treatment": "two-block",
+      "paged": true,
+      "ok": true
+    },
+    {
+      "file": "src/controller/admin/owner/UnitAssignmentController.ts",
+      "line": 392,
+      "endLine": 392,
+      "model": "unit",
+      "keys": [
+        "name"
+      ],
+      "treatment": "two-block",
+      "paged": true,
+      "ok": true
+    },
+    {
+      "file": "src/services/financial/bulk-invoice-generate.service.ts",
+      "line": 289,
+      "endLine": 289,
+      "model": "lease",
+      "keys": [
+        "name"
+      ],
+      "treatment": "in-memory-sort-decides",
+      "paged": false,
+      "ok": true
+    },
+    {
+      "file": "src/services/report/occupancy-vacancy.service.ts",
+      "line": 75,
+      "endLine": 75,
+      "model": "unit",
+      "keys": [
+        "name"
+      ],
+      "treatment": "repartition",
+      "paged": false,
+      "ok": true
+    }
+  ],
+  "problems": [],
+  "plant": {
+    "planted": {
+      "sites": 5,
+      "flipsVerdict": true
+    },
+    "negative": {
+      "problems": 0,
+      "stillPass": true
+    }
+  },
+  "verdict": "PASS"
+}

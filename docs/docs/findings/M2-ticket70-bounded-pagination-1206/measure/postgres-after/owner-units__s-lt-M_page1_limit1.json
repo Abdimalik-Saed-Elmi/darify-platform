@@ -1,0 +1,35 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "data": [
+      {
+        "ownershipId": "cn6pzrjmrxij3o2hhefiboqv9",
+        "startDate": "2025-08-01T09:00:00.000Z",
+        "unit": {
+          "id": "cofapdus7d08lahxn1lgr1q64",
+          "unitNumber": "T68-NO-BUILDING",
+          "floorNumber": 3,
+          "building": null,
+          "unitType": "3+1"
+        },
+        "occupancy": "VACANT",
+        "leaseId": null,
+        "tenant": null,
+        "feeSettings": null,
+        "serviceCharge": {
+          "amount": 30,
+          "source": "UNIT_TYPE",
+          "override": null,
+          "unitTypeRate": 30
+        }
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "limit": 1,
+      "totalItems": 17,
+      "totalPages": 17
+    }
+  }
+}

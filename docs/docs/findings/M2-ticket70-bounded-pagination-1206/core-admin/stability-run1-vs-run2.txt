@@ -1,0 +1,1 @@
+stable: both runs verdict=PASS, 511 comparisons each, 1060 difference(s) identical by key and content sha, every request's URLs and statuses identical

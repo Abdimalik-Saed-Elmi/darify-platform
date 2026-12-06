@@ -1,0 +1,378 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "data": [
+      {
+        "id": "6afd5939cb73743928a01ef4",
+        "unitNumber": "202",
+        "floorNumber": 2,
+        "unitType": "3+1",
+        "status": "OCCUPIED",
+        "monthlyRent": 400,
+        "buildingId": "6afd5936cb73743928a01e30",
+        "building": {
+          "id": "6afd5936cb73743928a01e30",
+          "name": "Waberi Heights"
+        },
+        "updatedAt": "2026-11-18T07:52:44.421Z",
+        "assignment": {
+          "id": "6afd5939cb73743928a01ef6",
+          "occupancyType": "RENTAL",
+          "startDate": "2025-08-01T09:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "6afd5935cb73743928a01de7",
+          "createdAt": "2026-11-18T07:52:25.285Z",
+          "updatedAt": "2026-11-18T07:52:44.421Z",
+          "owner": {
+            "id": "6afd5935cb73743928a01de7",
+            "name": "Fadumo Ali Nur",
+            "email": "fadumo.owner@hamarhomes.test",
+            "phone": "+252616666886"
+          }
+        },
+        "activeLease": {
+          "id": "6afd594ccb73743928a023a6",
+          "occupantType": "TENANT",
+          "status": "ACTIVE",
+          "rentAmount": 400,
+          "tenant": {
+            "id": "6afd594ccb73743928a023a5",
+            "displayName": "Ilyas Mohamed Nur",
+            "contactEmail": null,
+            "contactPhone": "+252616666886"
+          }
+        },
+        "feeSettings": {
+          "id": "6afd5939cb73743928a01ef9",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 8,
+          "additionalFees": []
+        }
+      },
+      {
+        "id": "6afd5939cb73743928a01efa",
+        "unitNumber": "203",
+        "floorNumber": 2,
+        "unitType": "3+1",
+        "status": "AVAILABLE",
+        "monthlyRent": 400,
+        "buildingId": "6afd5936cb73743928a01e30",
+        "building": {
+          "id": "6afd5936cb73743928a01e30",
+          "name": "Waberi Heights"
+        },
+        "updatedAt": "2026-11-18T07:52:25.361Z",
+        "assignment": {
+          "id": "6afd5939cb73743928a01efd",
+          "occupancyType": "VACANT",
+          "startDate": "2025-08-01T09:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "6afd5935cb73743928a01de9",
+          "createdAt": "2026-11-18T07:52:25.361Z",
+          "updatedAt": "2026-11-18T07:52:25.361Z",
+          "owner": {
+            "id": "6afd5935cb73743928a01de9",
+            "name": "Khadija Abdullahi Farah",
+            "email": "khadija.owner@hamarhomes.test",
+            "phone": "+252616666886"
+          }
+        },
+        "activeLease": null,
+        "feeSettings": {
+          "id": "6afd5939cb73743928a01f00",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 10,
+          "additionalFees": []
+        }
+      },
+      {
+        "id": "6afd5939cb73743928a01f01",
+        "unitNumber": "204",
+        "floorNumber": 2,
+        "unitType": "3+1",
+        "status": "AVAILABLE",
+        "monthlyRent": 400,
+        "buildingId": "6afd5936cb73743928a01e30",
+        "building": {
+          "id": "6afd5936cb73743928a01e30",
+          "name": "Waberi Heights"
+        },
+        "updatedAt": "2026-11-18T07:52:25.434Z",
+        "assignment": {
+          "id": "6afd5939cb73743928a01f03",
+          "occupancyType": "VACANT",
+          "startDate": "2025-08-01T09:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "6afd5935cb73743928a01de9",
+          "createdAt": "2026-11-18T07:52:25.434Z",
+          "updatedAt": "2026-11-18T07:52:25.434Z",
+          "owner": {
+            "id": "6afd5935cb73743928a01de9",
+            "name": "Khadija Abdullahi Farah",
+            "email": "khadija.owner@hamarhomes.test",
+            "phone": "+252616666886"
+          }
+        },
+        "activeLease": null,
+        "feeSettings": {
+          "id": "6afd5939cb73743928a01f06",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 10,
+          "additionalFees": []
+        }
+      },
+      {
+        "id": "6afd5939cb73743928a01f07",
+        "unitNumber": "301",
+        "floorNumber": 3,
+        "unitType": "4+1",
+        "status": "OCCUPIED",
+        "monthlyRent": 550,
+        "buildingId": "6afd5936cb73743928a01e30",
+        "building": {
+          "id": "6afd5936cb73743928a01e30",
+          "name": "Waberi Heights"
+        },
+        "updatedAt": "2026-11-18T07:52:28.832Z",
+        "assignment": {
+          "id": "6afd5939cb73743928a01f09",
+          "occupancyType": "RENTAL",
+          "startDate": "2025-08-01T09:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "6afd5935cb73743928a01de9",
+          "createdAt": "2026-11-18T07:52:25.504Z",
+          "updatedAt": "2026-11-18T07:52:28.832Z",
+          "owner": {
+            "id": "6afd5935cb73743928a01de9",
+            "name": "Khadija Abdullahi Farah",
+            "email": "khadija.owner@hamarhomes.test",
+            "phone": "+252616666886"
+          }
+        },
+        "activeLease": {
+          "id": "6afd593ccb73743928a020fc",
+          "occupantType": "TENANT",
+          "status": "ACTIVE",
+          "rentAmount": 550,
+          "tenant": {
+            "id": "6afd593ccb73743928a020fb",
+            "displayName": "Rahma Abdirahman Ali",
+            "contactEmail": null,
+            "contactPhone": "+252616666886"
+          }
+        },
+        "feeSettings": {
+          "id": "6afd5939cb73743928a01f0c",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 10,
+          "additionalFees": []
+        }
+      },
+      {
+        "id": "6afd5939cb73743928a01f0d",
+        "unitNumber": "302",
+        "floorNumber": 3,
+        "unitType": "4+1",
+        "status": "OCCUPIED",
+        "monthlyRent": 550,
+        "buildingId": "6afd5936cb73743928a01e30",
+        "building": {
+          "id": "6afd5936cb73743928a01e30",
+          "name": "Waberi Heights"
+        },
+        "updatedAt": "2026-11-18T07:52:28.924Z",
+        "assignment": {
+          "id": "6afd5939cb73743928a01f0f",
+          "occupancyType": "RENTAL",
+          "startDate": "2025-08-01T09:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "6afd5935cb73743928a01de9",
+          "createdAt": "2026-11-18T07:52:25.578Z",
+          "updatedAt": "2026-11-18T07:52:28.924Z",
+          "owner": {
+            "id": "6afd5935cb73743928a01de9",
+            "name": "Khadija Abdullahi Farah",
+            "email": "khadija.owner@hamarhomes.test",
+            "phone": "+252616666886"
+          }
+        },
+        "activeLease": {
+          "id": "6afd593ccb73743928a0210c",
+          "occupantType": "TENANT",
+          "status": "ACTIVE",
+          "rentAmount": 550,
+          "tenant": {
+            "id": "6afd593ccb73743928a0210b",
+            "displayName": "Omar Abdi Hussein",
+            "contactEmail": null,
+            "contactPhone": "+252616666886"
+          }
+        },
+        "feeSettings": {
+          "id": "6afd5939cb73743928a01f12",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 10,
+          "additionalFees": []
+        }
+      },
+      {
+        "id": "6afd5939cb73743928a01f13",
+        "unitNumber": "303",
+        "floorNumber": 3,
+        "unitType": "4+1",
+        "status": "AVAILABLE",
+        "monthlyRent": 550,
+        "buildingId": "6afd5936cb73743928a01e30",
+        "building": {
+          "id": "6afd5936cb73743928a01e30",
+          "name": "Waberi Heights"
+        },
+        "updatedAt": "2026-11-18T07:52:25.652Z",
+        "assignment": {
+          "id": "6afd5939cb73743928a01f15",
+          "occupancyType": "VACANT",
+          "startDate": "2025-08-01T09:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "6afd5935cb73743928a01de9",
+          "createdAt": "2026-11-18T07:52:25.652Z",
+          "updatedAt": "2026-11-18T07:52:25.652Z",
+          "owner": {
+            "id": "6afd5935cb73743928a01de9",
+            "name": "Khadija Abdullahi Farah",
+            "email": "khadija.owner@hamarhomes.test",
+            "phone": "+252616666886"
+          }
+        },
+        "activeLease": null,
+        "feeSettings": {
+          "id": "6afd5939cb73743928a01f18",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 10,
+          "additionalFees": []
+        }
+      },
+      {
+        "id": "6afd5939cb73743928a01f19",
+        "unitNumber": "304",
+        "floorNumber": 3,
+        "unitType": "4+1",
+        "status": "AVAILABLE",
+        "monthlyRent": 550,
+        "buildingId": "6afd5936cb73743928a01e30",
+        "building": {
+          "id": "6afd5936cb73743928a01e30",
+          "name": "Waberi Heights"
+        },
+        "updatedAt": "2026-11-18T07:52:25.724Z",
+        "assignment": {
+          "id": "6afd5939cb73743928a01f1b",
+          "occupancyType": "VACANT",
+          "startDate": "2025-08-01T09:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "6afd5935cb73743928a01de9",
+          "createdAt": "2026-11-18T07:52:25.724Z",
+          "updatedAt": "2026-11-18T07:52:25.724Z",
+          "owner": {
+            "id": "6afd5935cb73743928a01de9",
+            "name": "Khadija Abdullahi Farah",
+            "email": "khadija.owner@hamarhomes.test",
+            "phone": "+252616666886"
+          }
+        },
+        "activeLease": null,
+        "feeSettings": {
+          "id": "6afd5939cb73743928a01f1e",
+          "serviceFeeType": "PERCENTAGE",
+          "serviceFeeValue": 10,
+          "additionalFees": []
+        }
+      },
+      {
+        "id": "6afd598fcb73743928a02bad",
+        "unitNumber": "305",
+        "floorNumber": 3,
+        "unitType": "4+1",
+        "status": "AVAILABLE",
+        "monthlyRent": 550,
+        "buildingId": "6afd5936cb73743928a01e30",
+        "building": {
+          "id": "6afd5936cb73743928a01e30",
+          "name": "Waberi Heights"
+        },
+        "updatedAt": "2026-11-18T07:53:51.586Z",
+        "assignment": {
+          "id": "6afd598fcb73743928a02baf",
+          "occupancyType": "VACANT",
+          "startDate": "2026-11-01T00:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "6afd5935cb73743928a01de9",
+          "createdAt": "2026-11-18T07:53:51.586Z",
+          "updatedAt": "2026-11-18T07:53:51.586Z",
+          "owner": {
+            "id": "6afd5935cb73743928a01de9",
+            "name": "Khadija Abdullahi Farah",
+            "email": "khadija.owner@hamarhomes.test",
+            "phone": "+252616666886"
+          }
+        },
+        "activeLease": null,
+        "feeSettings": null
+      },
+      {
+        "id": "6afd598fcb73743928a02bb3",
+        "unitNumber": "306",
+        "floorNumber": 3,
+        "unitType": "Other",
+        "status": "AVAILABLE",
+        "monthlyRent": 300,
+        "buildingId": "6afd5936cb73743928a01e30",
+        "building": {
+          "id": "6afd5936cb73743928a01e30",
+          "name": "Waberi Heights"
+        },
+        "updatedAt": "2026-11-18T07:53:51.658Z",
+        "assignment": {
+          "id": "6afd598fcb73743928a02bb5",
+          "occupancyType": "VACANT",
+          "startDate": "2026-11-01T00:00:00.000Z",
+          "endDate": null,
+          "isActive": true,
+          "ownerId": "6afd5935cb73743928a01de9",
+          "createdAt": "2026-11-18T07:53:51.658Z",
+          "updatedAt": "2026-11-18T07:53:51.658Z",
+          "owner": {
+            "id": "6afd5935cb73743928a01de9",
+            "name": "Khadija Abdullahi Farah",
+            "email": "khadija.owner@hamarhomes.test",
+            "phone": "+252616666886"
+          }
+        },
+        "activeLease": null,
+        "feeSettings": null
+      }
+    ],
+    "meta": {
+      "assigned": 43,
+      "rental": 31,
+      "ownerOccupied": 0,
+      "vacant": 12,
+      "unassigned": 6,
+      "totalUnits": 49
+    },
+    "pagination": {
+      "page": 3,
+      "limit": 20,
+      "totalItems": 49,
+      "totalPages": 3
+    }
+  }
+}

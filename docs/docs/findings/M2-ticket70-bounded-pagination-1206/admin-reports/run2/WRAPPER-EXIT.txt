@@ -1,0 +1,1 @@
+WRAPPER admin-reports exit 0

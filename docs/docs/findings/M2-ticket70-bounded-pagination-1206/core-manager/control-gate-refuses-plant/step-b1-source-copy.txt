@@ -1,0 +1,31 @@
+# read mongodb://127.0.0.1:27017/sukaan_b23_test -> write mongodb://127.0.0.1:27721/t70_cm1_mongo_src
+Company|read=1|wroteAndReadBack=1|landed
+UtilityCompany|read=3|wroteAndReadBack=3|landed
+User|read=14|wroteAndReadBack=14|landed
+UnitType|read=4|wroteAndReadBack=4|landed
+Building|read=4|wroteAndReadBack=4|landed
+Facility|read=0|wroteAndReadBack=0|landed
+Unit|read=48|wroteAndReadBack=48|landed
+StaffAssignment|read=3|wroteAndReadBack=3|landed
+Ownership|read=48|wroteAndReadBack=48|landed
+pm_management_mandates|read=56|wroteAndReadBack=56|landed
+Tenant|read=32|wroteAndReadBack=32|landed
+Lease|read=33|wroteAndReadBack=33|landed
+LeaseTenant|read=33|wroteAndReadBack=33|landed
+RentSchedule|read=397|wroteAndReadBack=397|landed
+MaintenanceRequest|read=4|wroteAndReadBack=4|landed
+Document|read=3|wroteAndReadBack=3|landed
+Account|read=4|wroteAndReadBack=4|landed
+PaymentMethod|read=3|wroteAndReadBack=3|landed
+Invoice|read=93|wroteAndReadBack=93|landed
+FinancialPayment|read=90|wroteAndReadBack=90|landed
+OwnerLedgerTransaction|read=178|wroteAndReadBack=178|landed
+UnitFeeSettings|read=41|wroteAndReadBack=41|landed
+UnitOfMeasure|read=10|wroteAndReadBack=10|landed
+UtilityCustomer|read=0|wroteAndReadBack=0|landed
+UtilityBill|read=0|wroteAndReadBack=0|landed
+pm_building_attachments|read=2|wroteAndReadBack=2|landed
+pm_rental_units|read=22|wroteAndReadBack=22|landed
+pm_rental_profiles|read=48|wroteAndReadBack=48|landed
+# every collection landed, asserted by a count read back from the target.
+# the copy is NORMALISED: no measured optional scalar is missing from any document (gate-fixture-normalised.mjs, exit 0).

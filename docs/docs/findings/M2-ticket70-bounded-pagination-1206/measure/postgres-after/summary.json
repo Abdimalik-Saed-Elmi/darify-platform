@@ -1,0 +1,419 @@
+{
+  "arm": "postgres",
+  "frozenNow": "2026-12-01T12:00:00.000Z",
+  "plantUnitNumber": "T68-NO-BUILDING",
+  "searchBuilding": "Afgooye Homes",
+  "cases": {
+    "unit-assignments__s-lt-M_page1_limit1": {
+      "query": {
+        "page": "1",
+        "limit": "1"
+      },
+      "status": 200,
+      "labels": [
+        "-/T68-NO-BUILDING"
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 1,
+        "totalItems": 49,
+        "totalPages": 49
+      },
+      "rowsRead": 1,
+      "sortedReads": 1
+    },
+    "unit-assignments__straddle_page1_limit2": {
+      "query": {
+        "page": "1",
+        "limit": "2"
+      },
+      "status": 200,
+      "labels": [
+        "-/T68-NO-BUILDING",
+        "Afgooye Homes/Suite 101"
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 2,
+        "totalItems": 49,
+        "totalPages": 25
+      },
+      "rowsRead": 2,
+      "sortedReads": 2
+    },
+    "unit-assignments__s-eq-M_page2_limit1": {
+      "query": {
+        "page": "2",
+        "limit": "1"
+      },
+      "status": 200,
+      "labels": [
+        "Afgooye Homes/Suite 101"
+      ],
+      "pagination": {
+        "page": 2,
+        "limit": 1,
+        "totalItems": 49,
+        "totalPages": 49
+      },
+      "rowsRead": 1,
+      "sortedReads": 1
+    },
+    "unit-assignments__s-gt-M_page3_limit1": {
+      "query": {
+        "page": "3",
+        "limit": "1"
+      },
+      "status": 200,
+      "labels": [
+        "Afgooye Homes/Suite 102"
+      ],
+      "pagination": {
+        "page": 3,
+        "limit": 1,
+        "totalItems": 49,
+        "totalPages": 49
+      },
+      "rowsRead": 1,
+      "sortedReads": 1
+    },
+    "unit-assignments__default_page1_limit20": {
+      "query": {},
+      "status": 200,
+      "labels": [
+        "-/T68-NO-BUILDING",
+        "Afgooye Homes/Suite 101",
+        "Afgooye Homes/Suite 102",
+        "Afgooye Homes/Suite 201",
+        "Afgooye Homes/Suite 202",
+        "Afgooye Homes/Suite 301",
+        "Afgooye Homes/Suite 302",
+        "Bakara Plaza/101",
+        "Bakara Plaza/102",
+        "Bakara Plaza/103",
+        "Bakara Plaza/104",
+        "Bakara Plaza/201",
+        "Bakara Plaza/202",
+        "Bakara Plaza/203",
+        "Bakara Plaza/204",
+        "Bakara Plaza/G01",
+        "Bakara Plaza/G02",
+        "Bakara Plaza/G03",
+        "Bakara Plaza/G04",
+        "Hodan Towers/101"
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "totalItems": 49,
+        "totalPages": 3
+      },
+      "rowsRead": 20,
+      "sortedReads": 2
+    },
+    "unit-assignments__page2_limit5": {
+      "query": {
+        "page": "2",
+        "limit": "5"
+      },
+      "status": 200,
+      "labels": [
+        "Afgooye Homes/Suite 301",
+        "Afgooye Homes/Suite 302",
+        "Bakara Plaza/101",
+        "Bakara Plaza/102",
+        "Bakara Plaza/103"
+      ],
+      "pagination": {
+        "page": 2,
+        "limit": 5,
+        "totalItems": 49,
+        "totalPages": 10
+      },
+      "rowsRead": 5,
+      "sortedReads": 1
+    },
+    "unit-assignments__last-partial_page3_limit20": {
+      "query": {
+        "page": "3",
+        "limit": "20"
+      },
+      "status": 200,
+      "labels": [
+        "Waberi Heights/202",
+        "Waberi Heights/203",
+        "Waberi Heights/204",
+        "Waberi Heights/301",
+        "Waberi Heights/302",
+        "Waberi Heights/303",
+        "Waberi Heights/304",
+        "Waberi Heights/305",
+        "Waberi Heights/306"
+      ],
+      "pagination": {
+        "page": 3,
+        "limit": 20,
+        "totalItems": 49,
+        "totalPages": 3
+      },
+      "rowsRead": 9,
+      "sortedReads": 1
+    },
+    "unit-assignments__beyond_page99_limit10": {
+      "query": {
+        "page": "99",
+        "limit": "10"
+      },
+      "status": 200,
+      "labels": [],
+      "pagination": {
+        "page": 99,
+        "limit": 10,
+        "totalItems": 49,
+        "totalPages": 5
+      },
+      "rowsRead": 0,
+      "sortedReads": 1
+    },
+    "unit-assignments__empty-missing-block_search-building": {
+      "query": {
+        "page": "1",
+        "limit": "5",
+        "search": "Afgooye Homes"
+      },
+      "status": 200,
+      "labels": [
+        "Afgooye Homes/Suite 101",
+        "Afgooye Homes/Suite 102",
+        "Afgooye Homes/Suite 201",
+        "Afgooye Homes/Suite 202",
+        "Afgooye Homes/Suite 301"
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 5,
+        "totalItems": 6,
+        "totalPages": 2
+      },
+      "rowsRead": 5,
+      "sortedReads": 1
+    },
+    "unit-assignments__all-missing-block_search-plant": {
+      "query": {
+        "page": "1",
+        "limit": "5",
+        "search": "T68-NO-BUILDING"
+      },
+      "status": 200,
+      "labels": [
+        "-/T68-NO-BUILDING"
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 5,
+        "totalItems": 1,
+        "totalPages": 1
+      },
+      "rowsRead": 1,
+      "sortedReads": 2
+    },
+    "unit-assignments__unassigned-only": {
+      "query": {
+        "unassignedOnly": "true"
+      },
+      "status": 200,
+      "labels": [
+        "Afgooye Homes/Suite 201",
+        "Afgooye Homes/Suite 202",
+        "Afgooye Homes/Suite 301",
+        "Afgooye Homes/Suite 302",
+        "Bakara Plaza/G03",
+        "Bakara Plaza/G04"
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 20,
+        "totalItems": 6,
+        "totalPages": 1
+      },
+      "rowsRead": 6,
+      "sortedReads": 1
+    },
+    "owner-units__s-lt-M_page1_limit1": {
+      "query": {
+        "page": "1",
+        "limit": "1"
+      },
+      "status": 200,
+      "labels": [
+        "-/T68-NO-BUILDING"
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 1,
+        "totalItems": 17,
+        "totalPages": 17
+      },
+      "rowsRead": 1,
+      "sortedReads": 1
+    },
+    "owner-units__straddle_page1_limit2": {
+      "query": {
+        "page": "1",
+        "limit": "2"
+      },
+      "status": 200,
+      "labels": [
+        "-/T68-NO-BUILDING",
+        "Hodan Towers/101"
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 2,
+        "totalItems": 17,
+        "totalPages": 9
+      },
+      "rowsRead": 2,
+      "sortedReads": 2
+    },
+    "owner-units__s-eq-M_page2_limit1": {
+      "query": {
+        "page": "2",
+        "limit": "1"
+      },
+      "status": 200,
+      "labels": [
+        "Hodan Towers/101"
+      ],
+      "pagination": {
+        "page": 2,
+        "limit": 1,
+        "totalItems": 17,
+        "totalPages": 17
+      },
+      "rowsRead": 1,
+      "sortedReads": 1
+    },
+    "owner-units__s-gt-M_page3_limit1": {
+      "query": {
+        "page": "3",
+        "limit": "1"
+      },
+      "status": 200,
+      "labels": [
+        "Hodan Towers/102"
+      ],
+      "pagination": {
+        "page": 3,
+        "limit": 1,
+        "totalItems": 17,
+        "totalPages": 17
+      },
+      "rowsRead": 1,
+      "sortedReads": 1
+    },
+    "owner-units__default_page1_limit10": {
+      "query": {
+        "page": "1",
+        "limit": "10"
+      },
+      "status": 200,
+      "labels": [
+        "-/T68-NO-BUILDING",
+        "Hodan Towers/101",
+        "Hodan Towers/102",
+        "Hodan Towers/103",
+        "Hodan Towers/104",
+        "Hodan Towers/201",
+        "Hodan Towers/202",
+        "Hodan Towers/203",
+        "Hodan Towers/204",
+        "Hodan Towers/301"
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "totalItems": 17,
+        "totalPages": 2
+      },
+      "rowsRead": 10,
+      "sortedReads": 2
+    },
+    "owner-units__last-partial_page2_limit10": {
+      "query": {
+        "page": "2",
+        "limit": "10"
+      },
+      "status": 200,
+      "labels": [
+        "Hodan Towers/302",
+        "Hodan Towers/303",
+        "Hodan Towers/304",
+        "Waberi Heights/101",
+        "Waberi Heights/102",
+        "Waberi Heights/103",
+        "Waberi Heights/104"
+      ],
+      "pagination": {
+        "page": 2,
+        "limit": 10,
+        "totalItems": 17,
+        "totalPages": 2
+      },
+      "rowsRead": 7,
+      "sortedReads": 1
+    },
+    "owner-units__beyond_page99_limit10": {
+      "query": {
+        "page": "99",
+        "limit": "10"
+      },
+      "status": 200,
+      "labels": [],
+      "pagination": {
+        "page": 99,
+        "limit": 10,
+        "totalItems": 17,
+        "totalPages": 2
+      },
+      "rowsRead": 0,
+      "sortedReads": 1
+    },
+    "owner-units__empty-missing-block_search-building": {
+      "query": {
+        "page": "1",
+        "limit": "5",
+        "search": "Afgooye Homes"
+      },
+      "status": 200,
+      "labels": [],
+      "pagination": {
+        "page": 1,
+        "limit": 5,
+        "totalItems": 0,
+        "totalPages": 1
+      },
+      "rowsRead": 0,
+      "sortedReads": 1
+    },
+    "owner-units__all-missing-block_search-plant": {
+      "query": {
+        "page": "1",
+        "limit": "5",
+        "search": "T68-NO-BUILDING"
+      },
+      "status": 200,
+      "labels": [
+        "-/T68-NO-BUILDING"
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 5,
+        "totalItems": 1,
+        "totalPages": 1
+      },
+      "rowsRead": 1,
+      "sortedReads": 2
+    }
+  }
+}

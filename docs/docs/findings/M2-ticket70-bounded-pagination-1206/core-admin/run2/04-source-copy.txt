@@ -1,0 +1,36 @@
+# read mongodb://127.0.0.1:27017/sukaan_b23_test -> write mongodb://127.0.0.1:27712/m2_p66_core_admin_src
+SubscriptionPlan|read=4|wroteAndReadBack=4|landed
+SubscriptionFeatureDefinition|read=15|wroteAndReadBack=15|landed
+Company|read=1|wroteAndReadBack=1|landed
+CompanySettings|read=1|wroteAndReadBack=1|landed
+User|read=14|wroteAndReadBack=14|landed
+SubscriptionPlanVersion|read=4|wroteAndReadBack=4|landed
+SubscriptionPlanFeature|read=45|wroteAndReadBack=45|landed
+CompanyMembership|read=1|wroteAndReadBack=1|landed
+core_persons|read=8|wroteAndReadBack=8|landed
+core_addresses|read=1|wroteAndReadBack=1|landed
+core_properties|read=1|wroteAndReadBack=1|landed
+Building|read=4|wroteAndReadBack=4|landed
+UnitType|read=4|wroteAndReadBack=4|landed
+Facility|read=0|wroteAndReadBack=0|landed
+Unit|read=48|wroteAndReadBack=48|landed
+UnitOfMeasure|read=10|wroteAndReadBack=10|landed
+core_unit_events|read=109|wroteAndReadBack=109|landed
+Ownership|read=48|wroteAndReadBack=48|landed
+pm_management_mandates|read=56|wroteAndReadBack=56|landed
+UnitFeeSettings|read=41|wroteAndReadBack=41|landed
+Tenant|read=32|wroteAndReadBack=32|landed
+Lease|read=33|wroteAndReadBack=33|landed
+LeaseTenant|read=33|wroteAndReadBack=33|landed
+StaffAssignment|read=3|wroteAndReadBack=3|landed
+Document|read=3|wroteAndReadBack=3|landed
+MaintenanceRequest|read=4|wroteAndReadBack=4|landed
+pm_rental_profiles|read=48|wroteAndReadBack=48|landed
+pm_rental_units|read=22|wroteAndReadBack=22|landed
+pm_reservations|read=0|wroteAndReadBack=0|landed
+pm_reservation_links|read=1|wroteAndReadBack=1|landed
+pm_unit_letting_guards|read=34|wroteAndReadBack=34|landed
+pm_building_attachments|read=2|wroteAndReadBack=2|landed
+pm_building_owners|read=3|wroteAndReadBack=3|landed
+# every collection landed, asserted by a count read back from the target.
+# the copy is NORMALISED: no measured optional scalar is missing from any document (gate-fixture-normalised.mjs, exit 0).

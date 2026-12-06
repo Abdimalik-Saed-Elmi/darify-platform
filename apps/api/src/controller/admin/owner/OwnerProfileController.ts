@@ -8,7 +8,7 @@ import logger from "@/utils/logger";
 import { createAuditLog } from "@/controller/global/audit/AuditLogController";
 import { getCompanyIdOrRespond } from "@/utils/company-context";
 import { usePostgres } from "@/lib/db-provider";
-import { mongoMissingRelationOrder } from "@/lib/missing-relation-sort";
+import { pageAcrossMissingRelation } from "@/lib/missing-relation-sort";
 import {
   denyIfManagerBuildingDenied,
   managerBuildingIdFilter,
@@ -263,14 +263,14 @@ export const listOwnerUnits = async (req: Request, res: Response) => {
         }
       : base;
 
-    const [fetched, totalItems] = await Promise.all([
+    // Ticket 68: the sort crosses Unit's OPTIONAL building, and PostgreSQL's LEFT JOIN NULL
+    // sorts opposite to MongoDB's missing relation on both directions (measured; Prisma has
+    // no `nulls` for a relation's field - measurement arm P3).
+    const skip = (page - 1) * limit;
+    const findOwnerships = (ownershipWhere: Prisma.OwnershipWhereInput, slice: { skip: number; take: number }) =>
       prisma.ownership.findMany({
-        where,
-        // Ticket 68: the sort crosses Unit's OPTIONAL building, and PostgreSQL's LEFT JOIN NULL
-        // sorts opposite to MongoDB's missing relation on both directions (measured; Prisma has
-        // no `nulls` for a relation's field - measurement arm P3). On PostgreSQL the page is
-        // cut AFTER the repartition below; the MongoDB arm pages in the query, exactly as before.
-        ...(usePostgres ? {} : { skip: (page - 1) * limit, take: limit }),
+        where: ownershipWhere,
+        ...slice,
         orderBy: [
           { unit: { building: { name: "asc" } } },
           { unit: { unitNumber: "asc" } },
@@ -318,20 +318,39 @@ export const listOwnerUnits = async (req: Request, res: Response) => {
             },
           },
         },
-      }),
-      prisma.ownership.count({ where }),
-    ]);
-    // Ticket 68: building-less Units move, as one stable block, to where MongoDB sorts them.
-    // PARITY-FIRST TRADEOFF, documented: on the PostgreSQL arm this request reads the WHOLE
-    // matching set (O(matching Ownerships of the owner) per page) so the page can be cut after
-    // the repartition. Ticket 70 owns the bounded two-block successor (missing block and
-    // present block paged separately), due before Phase 2 writes or any cutover traffic.
-    const rows = usePostgres
-      ? mongoMissingRelationOrder(fetched, (r) => r.unit.building === null, "asc").slice(
-          (page - 1) * limit,
-          page * limit,
-        )
-      : fetched;
+      });
+    let rows: Awaited<ReturnType<typeof findOwnerships>>;
+    let totalItems: number;
+    if (usePostgres) {
+      // Ticket 70: BOUNDED. MongoDB's page is the building-less block (first, ascending) followed
+      // by the rest, each already in the same order on both engines - so the two blocks are paged
+      // separately in the database and concatenated: at most `limit` rows read, never the whole
+      // matching set (ticket 68's post-fetch repartition read every matching Ownership per request).
+      // The block predicate is the RELATION (`unit.building: { is: null }`), as the sort's LEFT JOIN sees it.
+      const [total, missingCount] = await Promise.all([
+        prisma.ownership.count({ where }),
+        prisma.ownership.count({ where: { AND: [where, { unit: { building: { is: null } } }] } }),
+      ]);
+      totalItems = total;
+      rows = await pageAcrossMissingRelation({
+        skip,
+        take: limit,
+        missingCount,
+        totalCount: total,
+        direction: "asc",
+        fetchBlock: (block, slice) =>
+          findOwnerships(
+            { AND: [where, { unit: { building: block === "missing" ? { is: null } : { isNot: null } } }] },
+            slice,
+          ),
+      });
+    } else {
+      // The MongoDB arm: the one paged query it always ran (same where, skip, take, orderBy, select).
+      [rows, totalItems] = await Promise.all([
+        findOwnerships(where, { skip, take: limit }),
+        prisma.ownership.count({ where }),
+      ]);
+    }
     // Phase 0 step 9 (ADR-005): the Management Charge override comes from the pm RentalProfile.
     const rentals = await readRentalProfiles(prisma, rows.map((r) => r.unit.id));
 
