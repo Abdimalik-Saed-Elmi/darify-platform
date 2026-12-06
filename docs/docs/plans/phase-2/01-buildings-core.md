@@ -11,7 +11,7 @@ same day its replacement lands … backlog item 1 is built in from the start."*
 
 ---
 
-## 0. The three facts that shape everything else
+## 0. The four facts that shape everything else
 
 1. **There is no NestJS application in this repository.** No `@nestjs/*` dependency in any
    `package.json`; `api/package.json` is `skyproperty-backend`, *"Express, TypeScript, and Prisma"*,
@@ -27,6 +27,10 @@ same day its replacement lands … backlog item 1 is built in from the start."*
    APPLICATION'S OWN paths"* (`api/scripts/postgres-boot/lane-mounts.ts:1-6`). The comparator is
    GET-only by construction (`api/scripts/ab-comparator/route-table.ts:89`). **No write has ever been
    compared, on either stack.**
+4. **No guard comes with a route.** A NestJS route never passes the Express router chain
+   (`routes/admin/index.ts:100-104`: `authenticate`, `requireWritableCompany`, `authorize(ADMIN)`;
+   `routes/manager/Manager.Routes.ts:60-62`: `requireWritableCompany`, `checkRole([MANAGER])`,
+   `requireManagerScope`). Every port reproduces them, and the comparator proves each refusal.
 
 So Phase 2's first module is also the first NestJS code, the first gateway and the first write oracle.
 The tickets in §6 are ordered so that each of those is proven on its own before a route moves.
@@ -52,6 +56,7 @@ outside the PM write gate (`:110-145`).
 | mount | admin | manager | router |
 |---|---|---|---|
 | `/buildings` | `:197` | `:95` (create refused, `Building.Routes.ts:50-57`) | `routes/admin/building/Building.Routes.ts:39-91` |
+| `/branches` (legacy alias of `/buildings`, `:branchId`) | `:210` | — | `branchCoreRoutes = buildCoreRoutes(true)` (`Building.Routes.ts:91`), re-exported by `routes/admin/branch/Branch.Routes.ts:1` |
 | `/buildings/:buildingId/units` | `:198` | `:96` | `Building.Routes.ts:93-104` |
 | `/branches/:branchId/units` (legacy alias) | `:206` | — | same |
 | `/buildings/:buildingId/businesses` (GET only) | `:190` | — | `BuildingBusinesses.Routes.ts:38` |
@@ -91,17 +96,18 @@ Admin mounts (paths under `/api/v1/admin`). Handlers in `api/src/controller/admi
 | U3 | `PUT /buildings/:buildingId/units/:unitId` | `BuildingUnitController.ts:874` | Unit (`:955`), RentalProfile via `handRentalFieldsToPm` (`:964`), AuditLog | TERM |
 | U4 | `DELETE /buildings/:buildingId/units/:unitId` | `BuildingUnitController.ts:1008` | Unit soft delete (`:1048`), AuditLog | NO |
 | U1′–U4′ | the same four under `/branches/:branchId/units` | same handlers (`index.ts:206`) | same | as U1–U4 |
-| C1 | `POST /units/bulk-assign-type` | `unit/UnitCompanyController.ts:337` | Unit `updateMany` (`:398`) | NO |
+| B1′–B6′ | the same six under `/branches` (`POST /branches`, `/branches/upload/:buildingId/{image,gallery}`, `PATCH /branches/:branchId/toggle-status`, `PUT`, `DELETE /branches/:branchId`) | same handlers (`index.ts:210`) | same | as B1–B6 |
+| C1 | `POST /units/bulk-assign-type` | `unit/UnitCompanyController.ts:337` | Unit `updateMany` (`:398`), AuditLog (`:410`) | TERM — `unitTypeId` decides the resolved service charge (`services/service-charge-rate.service.ts:49-61`) |
 | C2 | `POST /units/upload/:unitId/image` | `UnitCompanyController.ts:449` | Document (`:503`), Unit (`:522`) | NO |
 | C3 | `POST /units/upload/:unitId/gallery` | `UnitCompanyController.ts:541` | Document (`:605`), Unit | NO |
 | T1 | `POST /unit-types/bulk` | `unit-type/UnitTypeCompanyController.ts:182` | UnitType (`:236`), AuditLog (`:253`) | TERM — `UnitType.serviceChargeRate` (`MONEY-VERDICTS.md:80`) |
 | T2 | `POST /unit-types` | `UnitTypeCompanyController.ts:113` | UnitType (`:129`), AuditLog | TERM |
 | T3 | `PUT /unit-types/:unitTypeId` | `UnitTypeCompanyController.ts:320` | UnitType (`:356`), AuditLog | TERM |
-| T4 | `DELETE /unit-types/:unitTypeId` | `UnitTypeCompanyController.ts:414` | UnitType soft delete (`:439`) | NO |
-| F1 | `POST /facilities/bulk` | `facility/FacilityCompanyController.ts:182` | Facility (`:203`) | NO |
-| F2 | `POST /facilities` | `FacilityCompanyController.ts:119` | Facility (`:135`) | NO |
-| F3 | `PUT /facilities/:facilityId` | `FacilityCompanyController.ts:253` | Facility (`:289`) | NO |
-| F4 | `DELETE /facilities/:facilityId` | `FacilityCompanyController.ts:338` | Facility soft delete (`:363`) | NO |
+| T4 | `DELETE /unit-types/:unitTypeId` | `UnitTypeCompanyController.ts:414` | UnitType soft delete (`:439`), AuditLog (`:444`) | NO, measured: the rate is resolved through `unitTypeCatalog` with no `isDeleted` filter (`service-charge-rate.service.ts:27-30`), so a soft-deleted type still charges the same — the comparator scenario pins this |
+| F1 | `POST /facilities/bulk` | `facility/FacilityCompanyController.ts:182` | Facility (`:203`), AuditLog (`:213`) | NO |
+| F2 | `POST /facilities` | `FacilityCompanyController.ts:119` | Facility (`:135`), AuditLog (`:143`) | NO |
+| F3 | `PUT /facilities/:facilityId` | `FacilityCompanyController.ts:253` | Facility (`:289`), AuditLog (`:298`) | NO |
+| F4 | `DELETE /facilities/:facilityId` | `FacilityCompanyController.ts:338` | Facility soft delete (`:363`), AuditLog (`:368`) | NO |
 | P1 | `POST /persons` | `areas/core/person-directory.controller.ts:80` → `person-directory.service.ts:134` | Person | NO |
 | O1 | `POST /units/:unitId/ownerships` | `unit/OwnershipController.ts:88` | Ownership, + observers | **MONEY** |
 | O2 | `PUT /ownerships/:ownershipId` | `OwnershipController.ts:179` | Ownership (`changeOwnership`), Unit occupancy, + observers | **MONEY** |
@@ -111,8 +117,23 @@ Admin mounts (paths under `/api/v1/admin`). Handlers in `api/src/controller/admi
 Manager mounts (`/api/v1/manager`): B1–B6 (B1 is the 403 stub `MANAGER_CREATE_BUILDING_FORBIDDEN`,
 `Building.Routes.ts:50-57`), U1–U4, C1–C3, T1–T4, F1–F4 = **21 no-money**, and O1–O3 = **3 money**.
 
-**Totals, by reading the routers: 54 write registrations — 47 no-money (16 of them TERM), 7 money.**
-Admin 30 (26 + 4), manager 24 (21 + 3). Ticket P2-01 replaces this reading with a router walk.
+**Totals: 60 write registrations — 53 no-money (18 of them TERM: B1, B1′, U1–U3, U1′–U3′, C1, T1–T3
+on admin; U1–U3, C1, T1–T3 on manager), 7 money.** Admin 36 (32 + 4), manager 24 (21 + 3). The 60 agree
+with the router walk already committed: `api/scripts/m2/route-inventory.json` `writesExcluded` (taken
+25 Nov), filtered to the module's mounts, lists exactly these 60 and the same 7 money routes. The first
+edition of this plan said 54: it missed the `/branches` alias of the building router. Slice 1 pins the
+walk so the count cannot be read by eye again.
+
+**`POST /branches` is a second, ownerless building-registration door**, used by
+`apps/web/app/dashboard/admin/branch/new/page.tsx:126-129`. **Owner ruling, 6 Dec: retire it.** The web
+page moves to the normal building wizard (with Phase 4 unless trivial), and the `/branches` building
+router is deleted in slice 11 with `POST /buildings`.
+
+**The model sets are a first reading.** Slice 1 replaces them with the models each registration is
+*observed* to change in the comparator's row delta. Only persons and ownership have services under
+`src/areas/core/**`; facility, unit-type, building and unit logic is inline Prisma in the handlers
+(above), so each port is an **extraction** into an application service under ADR-057's rule — the
+DTO declares the frozen shape — not a wrapper around an existing service.
 
 **Why the seven are money, and excluded to Phase 3:**
 - **O1–O3**: every Ownership write calls `notifyOwnershipObservers` (`areas/core/ownership.service.ts:69,92`);
@@ -135,13 +156,15 @@ Measured in a fresh `git clone -c core.longpaths=true --single-branch --branch m
 set itself (`scripts/coverage-across-refs.mjs:216-236`), so the intersection below is with the set, not
 a count.
 
-The module's 32 GET routes (from the routers in §1.1), intersected: **32 of 32 COVERED, none of them
-owner-ruled** (all answer identically).
+The module's 35 GET routes (from the routers in §1.1), intersected: **35 of 35 COVERED, none of them
+owner-ruled** (all answer identically). Re-measured for this revision in a second fresh clone at the
+same `9160257e`: exit 0, COVERED 452, 35 of 35.
 
 - admin: `/buildings`, `/buildings/:buildingId`, `…/report`, `…/location`, `…/businesses`, `…/units`,
   `…/units/:unitId`, `/branches/:branchId/units`, `…/units/:unitId`, `/units`, `/units/:unitId`,
   `/units/:unitId/ownerships`, `/units/:unitId/history`, `/unit-types`, `/unit-types/:unitTypeId`,
-  `/facilities`, `/facilities/:facilityId`, `/persons`, `/persons/:personId` (19);
+  `/facilities`, `/facilities/:facilityId`, `/persons`, `/persons/:personId`, and the `/branches` alias's
+  `/branches`, `/branches/:branchId`, `/branches/:branchId/report` (22);
 - manager: `/buildings`, `/buildings/:buildingId`, `…/report`, `…/location`, `…/units`, `…/units/:unitId`,
   `/units`, `/units/:unitId`, `/units/:unitId/ownerships`, `/unit-types`, `/unit-types/:unitTypeId`,
   `/facilities`, `/facilities/:facilityId` (13).
@@ -174,43 +197,43 @@ it: the GET that writes (tickets 74/82) is `GET /units/:unitId/assignment`, a pm
 - **ADR-049** (`ADR-049-…md:10`): *"This system has **no production**."* `RUN.md` §3 Phase 5 still
   names *"the real data migration"* and *"the production copy"* — the predecessor's data, copied once.
 
-### 3.2 What is NOT decided — said plainly
+### 3.2 What was not decided, and the owner's rulings of 6 Dec
 
-- **Dual write, sync, or source of truth during Phase 2: nothing.** No ADR, plan or ruling mentions
-  dual write across engines. (`SPIKE-steps-3-4.md:151` *"dual write until step 13"* is Building's old
-  address columns and `Address` written together inside one database — a behaviour the port must
-  keep, not an engine strategy.)
-- **Whether Phase 2 moves a module's reads to NestJS too**, or only its writes. RUN says *"writes"*;
-  the brief says *"read-only modules first"*; ticket 26 ports the group whole.
-- **Where NestJS lives and what the gateway is.**
+No ADR decided dual write, the source of truth, or whether reads move with writes.
+(`SPIKE-steps-3-4.md:151` *"dual write until step 13"* is Building's old address columns and `Address`
+written together inside one database — a behaviour the port keeps, not an engine strategy.)
 
-### 3.3 Recommendations (Q1, Q2 in §6.2 for the parts that are the owner's)
-
-- **Postgres is the only store of the new stack from the first Phase 2 merge; no dual write.** The
-  gateway process runs the legacy Express app with `SUKAAN_DB=postgres`, so a NestJS write and an
-  Express read of the same table see one database. MongoDB remains what it is today: the reference arm
-  of every comparator, loaded from the lane fixture. Nothing is deployed until Phase 5 (ADR-049), so no
-  live data is split across engines; the predecessor's data is copied once at cutover, after the
-  ticket-78 backfill (`RUN.md` §4, 6 Dec). Dual write was the alternative and is rejected: it doubles
-  every write path for a period in which no user exists, and its divergence is a new class of defect.
-  **Consequence, named:** behind the gateway the *unported* Express writes (pm money included) also run
-  on Postgres, unproven. Acceptable only because nothing is deployed; every module proves its own
-  writes before Phase 5.
-- **NestJS lives inside `apps/api`, not a new app** (taken, §6.3): the port wraps the services already
-  under `src/areas/core/**` — they are Prisma-client functions with no Express in them
-  (`ownership.service.ts:43`, `person-directory.service.ts:134`, `building-owner.service.ts`) — and it
-  must use the same `src/lib/prisma.ts` client, whose PostgreSQL branch carries the translation shim
-  and the ADR-018 omit (`prisma.ts:30-40`). A second package would duplicate both.
-- **The gateway is the NestJS app, with the legacy Express app mounted as its fallback handler**
-  (taken, §6.3): one process, one port; a path NestJS registers wins, everything else falls through to
-  Express unchanged. *"Chosen per route group"* (ticket 24) then means *"which framework registers it"*,
-  and deleting the Express registration in the same PR is what moves the group. Needs `index.ts` to
-  export an app factory without `listen`. Risk to prove in P2-04: NestJS 11's Express adapter is
-  Express 5; the legacy app is Express 4 and keeps its own router and path syntax when mounted whole.
-- **A write is ported with its whole route group, reads included** (Q1): the 32 reads already have a
-  comparator with normalisation rules (`scripts/ab-comparator/lane-m2-core-admin.ts`,
-  `rules-core-manager.ts`) and can be re-run against the gateway for free; leaving them on Express
-  splits one controller across two frameworks indefinitely.
+- **Ruled (Q2): PostgreSQL is the only database of the new stack; no dual write; MongoDB is only the
+  comparators' reference arm.** The gateway runs the legacy Express app with `SUKAAN_DB=postgres`, so a
+  NestJS write and an Express read see one database. Nothing is deployed until Phase 5 (ADR-049); the
+  predecessor's data is copied once, after the ticket-78 backfill. **Named consequence:** behind the
+  gateway the *unported* Express writes (pm money included) run on Postgres unproven until their phase.
+  **The safeguards that come with the ruling:**
+  1. **The reference arm after deletion.** Every group's reads and writes are recorded (request,
+     response, row delta) at a **pinned ref** — the last commit before the PR that deletes its Express
+     registrations — and the ref is written into the recording. The read comparator of a ported route
+     runs NestJS against that recording; re-recording runs the pinned ref in its own worktree.
+  2. **The Mongo-bound suites.** The review counts 13 test files that import the module's controllers
+     or routers (e.g. `routes/admin/pm-routes-characterisation.test.ts`,
+     `controller/manager/manager-pm-scope.b17.test.ts`, `areas/pm/rental-profile/unit-creators.test.ts`).
+     Slice 4 measures the exact set and decides each: re-pointed at the NestJS handler, kept at the
+     pinned ref, or replaced by a comparator scenario. None is deleted silently.
+  3. **The Phase 0 backfills stay runnable and tested** for the Phase 5 copy:
+     `areas/core/property/property-backfill.ts`, `areas/core/address/address-backfill.ts` (and their
+     tests). An extraction that moves the logic they mirror keeps them green.
+- **Ruled (Q1): reads move with writes.** A group is ported whole; its 35 reads keep their comparator
+  rules (`scripts/ab-comparator/lane-m2-core-admin.ts`, `rules-core-manager.ts`) against the reference
+  arm in safeguard 1.
+- **NestJS lives inside `apps/api`** (taken, §6.3): it must use the same `src/lib/prisma.ts` client,
+  whose PostgreSQL branch carries the translation shim and the ADR-018 omit (`prisma.ts:30-40`). Only
+  persons and ownership already have services under `src/areas/core/**`; the rest is extracted (§1.2).
+- **The gateway is the NestJS app, with the legacy Express app mounted as its fallback** (taken):
+  one process; a path NestJS registers wins, everything else falls through unchanged. Needs `index.ts`
+  to export an app factory without `listen` (`:58`, `:342`). **What slice 3 must prove passes through
+  unchanged:** the 50 MB JSON and urlencoded limits and the WaafiPay webhook's raw-body capture
+  (`api/src/index.ts:231-241`, `rawBody` set only for `/webhooks/waafipay`), multipart uploads
+  (`companyDocumentsUpload`, `Building.Routes.ts:59-70`), and the Express 4 app's own path syntax under
+  NestJS 11's Express 5 adapter.
 
 ---
 
@@ -218,7 +241,7 @@ it: the GET that writes (tickets 74/82) is `GET /units/:unitId/assignment`, a pm
 
 | instrument | what it proves today | how it applies to a ported write |
 |---|---|---|
-| **A/B route comparator** (`api/scripts/ab-comparator/run.ts`, lane plans) | a GET answers identically, Mongo vs Postgres | Unchanged for the 32 reads, re-run **through the gateway** after each port (the read-back half below reuses its rules). GET-only: `route-table.ts:89`. |
+| **A/B route comparator** (`api/scripts/ab-comparator/run.ts`, lane plans) | a GET answers identically, Mongo vs Postgres | Unchanged for the 35 reads, re-run **through the gateway** after each port (the read-back half below reuses its rules). GET-only: `route-table.ts:89`. |
 | **reads-wrote-nothing probes** (`api/scripts/m2/reads-wrote-nothing-*.mjs`) | a run left every collection of a model set as found (sha256 per collection) | Becomes the **scope check** of a write: everything outside the write's declared model set is unchanged. Ticket 75's lesson applies: the set must come from the client's DMMF, not a hand list. |
 | **Lane fixture loader** (`api/scripts/m2/fixture-lane.ts:312` `loadFixture`) | loads the same rows into Mongo and Postgres with `legacyId` | Gives both arms of a write scenario the same starting state, and its document-to-row translation maps a Mongo-side delta onto Postgres columns. |
 | **Golden master + database half** (`api/scripts/golden-master/run.ts:1-20`) | frozen clock, seeded demo company, invoice/payment/statement/trial-balance scenario, canonical dump | Its **determinism controls** (`controls.ts`: TZ, frozen clock, seeded randomness) are what the write comparator runs under. Its scenario has no building write; it stays the regression net for the seed path. It is Mongo-only (it refuses any URL but `127.0.0.1:27117`). |
@@ -226,7 +249,7 @@ it: the GET that writes (tickets 74/82) is `GET /units/:unitId/assignment`, a pm
 | **Money-writer register** (`api/src/architecture/money-writers.ts`) | every create of a money model is listed with its guard | Must stay unchanged by every Phase 2 PR: a NestJS file creating a money model fails the build. |
 | **Plant harness** (`apps/web/harness/plant.mjs`) | a plant that fails to apply is refused (exit 3) | Web-only. The write comparator's plants must assert their own landing the same way (`RUN.md` §6). |
 
-**New tooling: the write comparator** (P2-02/03). A *write scenario* is a list of requests (actor,
+**New tooling: the write comparator** (slice 2). A *write scenario* is a list of requests (actor,
 method, path, body) built from fixture rows, as the read lanes build their plans. Each arm starts from a
 freshly loaded lane fixture, under the golden master's controls, with object storage replaced by a
 deterministic fake at the kernel storage port. Per scenario it judges four things, from a JSON report
@@ -242,13 +265,28 @@ and its exit code — never from text:
    measure); a write into an undeclared model is a failure, by name.
 4. **The read-back**: the module's covered reads after the scenario, through the read comparator's rules.
 
+**Scenario rules (from the review):**
+- **A refusal scenario per guard and per validation branch** — unauthenticated, wrong role, read-only
+  company, manager outside scope, each zod branch. Zod's `fieldErrors` bodies are frozen (e.g.
+  `FacilityCompanyController.ts:39-43`), so the class-validator DTOs ADR-051 names must produce the same
+  body, through the presentation mapper.
+- **A 5xx on both arms is never "identical"**; it fails the scenario.
+- **At least one 2xx scenario with a non-empty delta per registration.**
+- **Row translation treats absent and null as one** (`RUN.md` §4, ticket 78).
+- **Ids are mapped by natural key** where a write creates many rows (`createMany`, bulk routes), and
+  the mapping is applied inside AuditLog JSON images too. Database-side timestamps are masked by a
+  named rule, never by a blanket ignore.
+- **Partial failure is a scenario.** `createBuilding` is three steps — the transaction (`:556`), unit
+  generation outside it (`:580`), the audit (`:599`) — so a failure after the first leaves a state the
+  port must reproduce.
+- **Checksums are computed inside PostgreSQL** (`RUN.md` §3), as Phase 1's lanes do.
+
 Plants, each asserted to land: a changed column value on arm B; a write into an extra model; a dropped
 AuditLog row; a difference only in a column no response returns. Each must redden the verdict.
 
-**Which arms.** First Express+Mongo vs Express+Postgres (P2-03): the missing proof that the Express
+**Which arms.** First Express+Mongo vs Express+Postgres (slice 2, then each group before its port): the missing proof that the Express
 writes are already right on Postgres — which the gateway relies on for every unported route. Then, per
-ADR-057, the NestJS port vs the Express+Postgres **recording** taken at a pinned ref before the PR that
-deletes the Express handler. The recording stores request, response and row delta (ticket 24:11).
+ADR-057, the NestJS port vs the Express+Postgres **recording** taken at the pinned ref of §3.2. The recording stores request, response and row delta (ticket 24:11).
 
 ---
 
@@ -273,67 +311,55 @@ deletes the Express handler. The recording stores request, response and row delt
 - **Schema**: no owner column on `Building`, by design (`building-owner.service.ts` header); pm keeps
   dated `pm_building_owners` rows.
 
-**Where it lands in the Phase 2 write path.** The building form posts `POST /admin/buildings` first
+**Owner ruling (Q4): keep the 18 November shape.** **Where it lands in the Phase 2 write path.** The building form posts `POST /admin/buildings` first
 (`BuildingFormWizard.tsx:462-464`), then each business's attachment with its owner
 (`businesses-api.ts:36-43`). So item 1 lives in **P1 (`POST /persons`, the inline create)** and in the
-**attachment writes**, not in B1. Two gaps are measurable today and are the owner's (Q4): a building
+**attachment writes**, not in B1. Two gaps are measured and stay as they are under that ruling: a building
 registered with **no** business records no owner (`RUN.md` §4: *"No business line is compulsory"*), and
 the owner arrives in a second request, so a refused attachment leaves a saved building without one.
-Item 1 is built in by porting P1 in this module and making the three doors' `OWNER_REQUIRED` refusal
+The second door without an owner, `POST /branches`, is retired (§1.2). Item 1 is built in by porting P1 in this module and making the three doors' `OWNER_REQUIRED` refusal
 a comparator scenario from the first write ticket on; the attachment writes themselves are pm/assoc/sales
-routes and move with a measured classification (P2-12) — `attachPmBuilding` also opens lettings
+routes and move with a measured classification (slice 12) — `attachPmBuilding` also opens lettings
 (`building-attachment.service.ts:268`).
 
 ---
 
-## 6. Tickets, and the owner's questions
+## 6. Slices, and the owner's rulings
 
-### 6.1 Tickets (each a PR; each proof a committed JSON report and an exit code)
+### 6.1 Slices (each a PR; each proof a committed JSON report and an exit code, never text)
 
-| id | ticket | blocked by | proof |
+| # | slice | blocked by | proof |
 |---|---|---|---|
-| **P2-01** | **The module's write inventory, measured.** Reuse the route-table walker (`route-table.ts:74`) without its GET filter; pin the 54 registrations of §1.2 with class and declared model set in `scripts/phase-2/buildings-core-writes.json`; a test reddens when a write registration under the module's mounts appears, disappears or changes class. | — **startable now** | vitest JSON reporter; plant: one added `router.post` under `/facilities` reddens, asserted to land. |
-| P2-02 | **The write comparator**, built on facilities (F1–F4, admin + manager): the four judgements of §4, under the golden-master controls, fixture via `loadFixture`. | 01 | report + exit code; the four plants of §4 each redden; self-compare (Mongo vs Mongo) is clean. |
-| P2-03 | **Express writes on Postgres vs Mongo**, all 47 no-money registrations; each difference is a fix ticket or a declared difference, as in Phase 1. Stores the recordings at its ref. | 02 | committed PASS reports per group; the coverage gate still 452. |
-| P2-04 | **NestJS 11 in `apps/api` as the gateway**: app factory exported from `index.ts`, legacy Express mounted as fallback, one process. | 01 | the whole read route table walks identically through the gateway; the 32 core reads re-run PASS through it. |
-| P2-05 | **The dependency rule** (ticket 23) for the NestJS module folders, with plants. | 04 | architecture suite JSON; each rule's plant reddens. |
-| P2-06 | **Port facilities** (reads + F1–F4, both mounts); Express registrations deleted in the same PR. | 03, 05 | write comparator vs recording PASS; read comparator PASS via gateway; P2-01's pin updated by exactly these routes; money register unchanged. |
-| P2-07 | **Port unit-types** (T1–T4). TERM: fresh-context review. | 06 | as 06 + reviewer sign-off. |
-| P2-08 | **Port persons `POST`** (P1) + item 1 scenarios: `OWNER_REQUIRED`, company-self, inline create on all three doors (still Express). | 06 | as 06; the three refusals in the report. |
-| P2-09 | **Port building B2–B6** (uploads via the storage fake; address/property sync kept). | 06 | as 06. |
-| P2-10 | **Port units** (U1–U4 on three mounts, C1–C3). TERM: review. | 09 | as 06 + review. |
-| P2-11 | **Port `POST /buildings`** (B1: plan limit, Property, Address, pin, generated units). TERM: review. | 10 | as 06 + review. |
-| P2-12 | **The attachment writes** (pm/assoc/sales doors): measure models and class; port the no-money ones with the owner field. | 11, Q4 | inventory JSON; then as 06. |
+| **1** | **Inventory pin from the walk.** The route-table walker (`route-table.ts:74`) without its GET filter; the 60 registrations of §1.2 pinned with class, alias twins paired (`/branches` ↔ `/buildings`, admin ↔ manager), and model sets taken from **observed** deltas, in `scripts/phase-2/buildings-core-writes.json`. | none — **startable now** | vitest JSON reporter; agrees with `route-inventory.json`; plant: an added `router.post` under `/facilities` reddens, asserted to land. |
+| 2 | **Write comparator on `POST /facilities` only**, Express+Mongo vs Express+Postgres, with the four plants of §4 and the scenario rules. | 1 | report + exit code; each plant reddens; Mongo-vs-Mongo self-compare clean. |
+| 3 | **Gateway shell, zero routes moved.** NestJS 11 in `apps/api`, Express as fallback. | none | all 452 reads PASS through the gateway; one upload, the WaafiPay raw body and the 50 MB limit pass through; slice 2's write passes through. |
+| 4 | **Decide the Mongo-bound suites that reach the module's handlers** (safeguard 2). | 3 | the measured file list, each with its decision, committed; suite shards green. |
+| 5 | **First port: `POST /facilities`** with guards, refusal scenarios and the dependency rule (ticket 23) and its plants; the Express registration deleted in the same PR. | 2, 3, 4 | write comparator vs the pinned recording PASS; architecture suite JSON with plants; slice 1's pin moves by exactly this route; money register unchanged. |
+| 6 | **Rest of facilities**, both mounts, reads included. | 5 | as 5; read comparator PASS through the gateway. |
+| 7 | **Unit-types** (T1–T4). TERM: fresh Fable review. | 6 | as 6 + review. |
+| 8 | **Persons `POST` and reads**, plus `OWNER_REQUIRED` scenarios on the three doors. | 6 | as 6; the refusals in the report. |
+| 9 | **Buildings B2–B6 with their `/branches` twins** (uploads via a storage fake; address/property sync kept). | 6 | as 6. |
+| 10 | **Units on three mounts plus C1–C3.** TERM: review. | 9 | as 6 + review. |
+| 11 | **`POST /buildings`, and `POST /branches` retired** with the rest of the `/branches` building router. TERM: review. | 10 | as 6 + review; the partial-failure scenario; the route gone from the walk. |
+| 12 | **Attachment doors: classify first**, then port the no-money ones with the owner field. | 11 | inventory JSON; then as 6. |
 
 O1–O3 and H1 stay on Express (on Postgres behind the gateway) until Phase 3.
 
-### 6.2 Owner questions (each parks only its own tickets)
+### 6.2 The owner's rulings, 6 Dec
 
-1. **Does Phase 2 move a module's reads to NestJS with its writes?** *Recommend yes* — the reads are
-   proven and their comparator re-runs for free; writes-only leaves every module in two frameworks.
-   Parks: the read half of P2-06 onward.
-2. **From the first Phase 2 merge, is PostgreSQL the only database of the new stack (no dual write),
-   with MongoDB kept only as the comparators' reference and the predecessor's data copied once at
-   Phase 5?** *Recommend yes* — nothing is deployed (ADR-049), so dual write buys nothing and adds a
-   divergence class. Parks: P2-04's `SUKAAN_DB=postgres` default.
-3. **May writes that store a money *term* without moving money — asking rents, `serviceChargeRate` —
-   land in Phase 2 with a fresh-context reviewer?** *Recommend yes* — stored as typed, no arithmetic,
-   same columns Phase 1 already reads; the review is the `RUN.md` §6 money rule. Parks: P2-07, 10, 11.
-4. **Backlog item 1: is the 18 November shape what "required" means** (an owner on every business
-   attachment, refused without one), **or must a building with no business also carry an owner, saved
-   in the same request?** *Recommend the 18 November shape*, ported unchanged and proven by scenario —
-   a building-level owner contradicts *"the kind is the attachment"* (§4) and would be a product change
-   mid-port. Parks: P2-12 only.
-5. **Ownership create/edit/delete and the unit handover go to Phase 3** (they freeze Mandate fee terms
-   and decide rent credit). *Recommend yes.* Parks: nothing in Phase 2; O1–O3 and H1 wait.
+1. **Q1 — reads move with writes: yes.** The reference arm is the pinned-ref recording (§3.2).
+2. **Q2 — PostgreSQL the only database, no dual write, Mongo only the comparator reference: yes,** with
+   the three safeguards of §3.2.
+3. **Q3 — money-term writes in Phase 2: yes,** C1 and `POST /branches` included, each with a fresh
+   Fable review.
+4. **Q4 — backlog item 1 keeps the 18 November shape.** `POST /branches`, the ownerless door, is retired.
+5. **Q5 — Ownership create/edit/delete and the unit handover go to Phase 3: yes.**
 
 ### 6.3 Taken on the recommendation
 
-- **NestJS inside `apps/api`**, sharing `src/lib/prisma.ts` and the `src/areas/core` services — chose it
-  because the PostgreSQL client's translation shim and omit are load-bearing and must not be duplicated.
+- **NestJS inside `apps/api`**, sharing `src/lib/prisma.ts` — chose it because the PostgreSQL client's
+  translation shim and omit are load-bearing and must not be duplicated.
 - **The gateway is the NestJS app with the Express app as fallback** — chose it because moving a group
   is then one deletion, and nothing is ever live twice (ADR-057).
 - **The write comparator's first arms are Express vs Express** — chose it because the gateway runs every
   unported write on Postgres, and that has never been measured.
-- **Counts in this plan are read from the routers;** P2-01 turns them into a measurement before any
-  route moves.
