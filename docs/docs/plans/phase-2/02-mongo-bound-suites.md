@@ -277,7 +277,11 @@ There is a second problem. `serve-aggregate.ts` imports `Building.Routes` at the
   (`lane-split.ts`): plan and rules restricted to its routes; `run.ts` sets aside the other half's
   declared differences (counted in the report as `declarationsSetAside`) and refuses `--record`. The
   retake drivers take `RETAKE_LANE=<half>`; `lane-split/retake-split-lane.sh <half> <slot> <out>` runs
-  one from nothing on its own mongod, dbpath, PostgreSQL database and ports.
+  one from nothing on its own mongod, dbpath, PostgreSQL database and ports. Each of the eight halves was re-taken from nothing twice at 8f64ccaf
+  (`lane-split/evidence/retakes/`): 16 retakes, every comparator report PASS, both arms clean at that
+  commit; per old lane the halves compare exactly its requests (511, 400, 418, 166), and every
+  request's statuses and difference count equal the old lane's latest PASS report
+  (`retakes/per-request-verdicts.json`).
 - **Identity.** `serving-tree.ts` measures, at boot, from the serving tree itself: `git rev-parse HEAD`
   and `git status --porcelain` over apps/api, package.json and pnpm-lock.yaml. `/__harness/identity`
   (and the write comparator's `/__p2/identity`) answer `servingTree {sha, dirty, dirtyPaths}`. A tree
