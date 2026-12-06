@@ -207,18 +207,24 @@ const STEPS: Step[] = [
       { key: `DELETE ${A}/${m}/${id}`, as: "admin", url: (c) => `${A}/${m}/${c[b]}` },
     ];
   }),
-  // ======================= admin: units, /buildings on Hodan Towers, /branches on Bakara Plaza =====
+  // ======================= admin: units =======================================================
+  // ensureBuildingProperty (BuildingUnitController.ts:476, :804) creates the building's Property and
+  // sets Building.propertyId on the FIRST unit write to a building that has none - a data-dependent
+  // write (classes.json conditionalModels). So /buildings bulk-creates on Hodan Towers and creates
+  // one unit on Waberi Heights, each the first unit write to its building, and both show it; the
+  // /branches twins both run on Bakara Plaza, so the second of them shows the state after the first.
   ...(["buildings", "branches"] as const).flatMap((m): Step[] => {
     const n = m === "buildings" ? "1" : "2";
     const bld = m === "buildings" ? "hodan" : "bakara";
+    const one = m === "buildings" ? "waberi" : "bakara";
     const id = m === "buildings" ? ":buildingId" : ":branchId";
     return [
       { key: `POST ${A}/${m}/${id}/units/bulk`, as: "admin", url: (c) => `${A}/${m}/${c[bld]}/units/bulk`,
         body: () => ({ pattern: { prefix: `P2${n}-`, startNumber: 1, count: 2 }, defaults: { floorNumber: 1, monthlyRent: 300, serviceChargeOverride: 5 } }) },
-      { key: `POST ${A}/${m}/${id}/units`, as: "admin", url: (c) => `${A}/${m}/${c[bld]}/units`,
+      { key: `POST ${A}/${m}/${id}/units`, as: "admin", url: (c) => `${A}/${m}/${c[one]}/units`,
         body: () => ({ unitNumber: `P2-U${n}`, floorNumber: 1, monthlyRent: 450 }),
         after: async (db, c) => { c[`u${n}`] = await idOf(db, "Unit", { unitNumber: `P2-U${n}` }); } },
-      { key: `PUT ${A}/${m}/${id}/units/:unitId`, as: "admin", url: (c) => `${A}/${m}/${c[bld]}/units/${c[`u${n}`]}`, body: () => ({ monthlyRent: 475 }) },
+      { key: `PUT ${A}/${m}/${id}/units/:unitId`, as: "admin", url: (c) => `${A}/${m}/${c[one]}/units/${c[`u${n}`]}`, body: () => ({ monthlyRent: 475 }) },
     ];
   }),
   // ======================= admin: company-wide units ==========================================

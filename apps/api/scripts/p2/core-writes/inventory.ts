@@ -16,14 +16,23 @@
  * names why: a write registration added to or removed from the module (or its neighbourhood) without
  * the inventory being updated, a registration classes.json does not name, a registration with no
  * observation, a class whose evidence rule the observation does not satisfy, or an alias twin that is
- * no longer paired. --write refuses (exit 1) to write a file with any of those open, so a red cannot
- * be turned green by regenerating. Exit 2 = could not run.
+ * no longer paired, a class its evidence rule does not allow, a NO row that writes money, or a walk
+ * that disagrees with scripts/m2/route-inventory.json under the module's prefixes. --write refuses
+ * (exit 1) to write a file with any of those open, so a red cannot be turned green by regenerating.
+ * Exit 2 = could not run.
+ *
+ * KNOWN LIMITS, by design:
+ *   - The classes are judged against the COMMITTED observations. A code change that makes a NO
+ *     route write money does not redden this gate until observe.sh is re-run; the write comparator
+ *     (slice #100) is the guard for behaviour. This gate guards the route table and the judgements.
+ *   - A write on a router that is not the module's, at a path segment outside MODULE_MOUNT_SEGMENTS,
+ *     is outside both nets: it is not the module's route by construction.
  */
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 import { MONEY_MODELS } from "@/architecture/money-writers";
-import { buildApp, walkModule, MOUNTS, type ModuleWrite } from "./module";
+import { buildApp, walkModule, MOUNTS, MODULE_PREFIX_RE, type ModuleWrite } from "./module";
 
 const HERE = __dirname;
 const REPO = path.resolve(HERE, "..", "..", "..", "..", "..");
@@ -32,6 +41,7 @@ const FILES = {
   classes: path.join(HERE, "classes.json"),
   observations: path.join(HERE, "observations.json"),
   verdicts: path.join(REPO, "docs", "scripts", "money-verdicts", "verdicts.json"),
+  m2RouteInventory: path.join(HERE, "..", "..", "m2", "route-inventory.json"),
 };
 const WRITE = process.argv.includes("--write");
 
@@ -44,7 +54,24 @@ const readJson = (p: string) => {
   try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch (e) { cannot(`cannot read ${p}: ${(e as Error).message}`); }
 };
 
-type IdRow = { what: string; class: "NO" | "TERM" | "MONEY"; evidenceRule: string; reason: string; planModels: string[] };
+type IdRow = {
+  what: string;
+  class: "NO" | "TERM" | "MONEY";
+  evidenceRule: string;
+  reason: string;
+  planModels: string[];
+  conditionalModels?: Array<{ models: string[]; when: string }>;
+};
+
+/** The classes each evidence rule may carry. A rule outside this map is a problem. */
+const RULE_CLASSES: Record<string, string[]> = {
+  none: ["NO"],
+  column: ["TERM"],
+  consequence: ["TERM"],
+  "money-model": ["MONEY"],
+  "mandate-observer": ["MONEY"],
+  unobserved: ["MONEY"],
+};
 type Obs = { status: number; outcome: string; whyNoSuccess?: string; refusal?: unknown; changed: Array<{ model: string; fieldsWritten: string[] }> };
 
 function build(): { text: string; problems: string[]; keys: string[] } {
@@ -82,19 +109,44 @@ function build(): { text: string; problems: string[]; keys: string[] } {
       : [];
     const moneyModelsWritten = models.filter((m) => moneyModels.has(m.toLowerCase()));
 
-    let agrees = false;
+    /*
+     * THE CLASS IS TIED TO ITS RULE, AND NO IS TIED TO THE MONEY IT MUST NOT WRITE (review of PR #112:
+     * O1 relabelled NO with its rule left at money-model was written and passed). Three checks:
+     *   1. the rule must be one the class allows (RULE_CLASSES);
+     *   2. a NO row whose observation writes a MONEY_MODELS model or a MONEY-verdict column is a
+     *      problem whatever rule it carries;
+     *   3. the rule itself must hold on the observation.
+     * A REFUSED observation proves no rule: it is counted "not-observable" (its step states why),
+     * never "borne-out", so a refusal cannot pass a rule like `none` vacuously.
+     */
+    let evidence: "borne-out" | "not-observable" | "contradicted" = "contradicted";
     if (id && o) {
-      switch (id.evidenceRule) {
-        case "none": agrees = moneyColumns.length === 0 && moneyModelsWritten.length === 0; break;
-        case "column": agrees = moneyColumns.length > 0 && moneyModelsWritten.length === 0; break;
-        case "consequence": agrees = moneyModelsWritten.length === 0 && o.outcome === "succeeded"; break;
-        case "money-model": agrees = moneyModelsWritten.length > 0; break;
-        case "mandate-observer": agrees = models.includes("ManagementMandate"); break;
-        case "unobserved": agrees = o.outcome !== "succeeded" && Boolean(o.whyNoSuccess); break;
-        default: problems.push(`unknown evidence rule ${id.evidenceRule} for ${planId}`);
+      const allowed = RULE_CLASSES[id.evidenceRule];
+      if (!allowed) problems.push(`unknown evidence rule ${id.evidenceRule} for ${planId}`);
+      else if (!allowed.includes(id.class)) problems.push(`CLASS ${id.class} (${planId}) cannot carry evidence rule ${id.evidenceRule}, which allows only ${allowed.join("/")}: ${w.key}`);
+      if (id.class === "NO" && (moneyColumns.length || moneyModelsWritten.length)) {
+        problems.push(`CLASS NO (${planId}) but the observation of ${w.key} WRITES MONEY: columns [${moneyColumns.join(", ")}], money models [${moneyModelsWritten.join(", ")}]`);
       }
-      if (!agrees) problems.push(`CLASS ${id.class} (${planId}, rule ${id.evidenceRule}) is not borne out by the observation of ${w.key}: money columns [${moneyColumns.join(", ")}], money models [${moneyModelsWritten.join(", ")}]`);
+      let holds = false;
+      if (o.outcome !== "succeeded") {
+        holds = Boolean(o.whyNoSuccess);
+        if (holds) evidence = "not-observable";
+        else problems.push(`${w.key} was refused (${o.status}) and its step states no reason why no success is possible`);
+      } else {
+        switch (id.evidenceRule) {
+          case "none": holds = moneyColumns.length === 0 && moneyModelsWritten.length === 0; break;
+          case "column": holds = moneyColumns.length > 0 && moneyModelsWritten.length === 0; break;
+          case "consequence": holds = moneyModelsWritten.length === 0; break;
+          case "money-model": holds = moneyModelsWritten.length > 0; break;
+          case "mandate-observer": holds = models.includes("ManagementMandate"); break;
+          case "unobserved": holds = false; problems.push(`${w.key} carries rule unobserved but its request SUCCEEDED; give it a rule its observation can bear out`); break;
+          default: break;
+        }
+        if (holds && allowed?.includes(id.class) && !(id.class === "NO" && (moneyColumns.length || moneyModelsWritten.length))) evidence = "borne-out";
+        if (!holds) problems.push(`CLASS ${id.class} (${planId}, rule ${id.evidenceRule}) is not borne out by the observation of ${w.key}: money columns [${moneyColumns.join(", ")}], money models [${moneyModelsWritten.join(", ")}]`);
+      }
     }
+    const conditional = id?.conditionalModels ?? [];
 
     const t = twinKey(w);
     const twin = t && byKey.has(t) && byKey.get(t)!.handler === w.handler ? t : null;
@@ -115,7 +167,7 @@ function build(): { text: string; problems: string[]; keys: string[] } {
       class: id?.class ?? null,
       classReason: id?.reason ?? null,
       evidenceRule: id?.evidenceRule ?? null,
-      classBorneOutByObservation: agrees,
+      classEvidence: evidence,
       observed: o
         ? {
             status: o.status,
@@ -127,10 +179,25 @@ function build(): { text: string; problems: string[]; keys: string[] } {
           }
         : null,
       planModels,
+      conditionalModels: conditional.map((c) => ({ ...c, metByThisRequest: c.models.every((m) => models.includes(m)) })),
       observedNotInPlan: models.filter((m) => !planModels.includes(m)),
       inPlanNotObserved: planModels.filter((m) => !models.includes(m)),
     };
   });
+
+  /*
+   * THE PLAN'S "agrees with route-inventory.json": the M2 walk's writesExcluded (25 Nov), filtered to
+   * the module's mount prefixes, must be exactly this walk's module writes + carve-outs + neighbours.
+   * A registration added or removed under those prefixes is therefore a disagreement with BOTH pins.
+   */
+  const m2 = readJson(FILES.m2RouteInventory) as { writesExcluded: string[] };
+  const m2Under = m2.writesExcluded.filter((k) => MODULE_PREFIX_RE.test(k.slice(k.indexOf(" ") + 1))).sort();
+  const walkUnder = [...walk.writes.map((w) => w.key), ...walk.carvedOut.map((c) => c.key), ...walk.neighbours].sort();
+  const onlyInM2 = m2Under.filter((k) => !walkUnder.includes(k));
+  const onlyInWalk = walkUnder.filter((k) => !m2Under.includes(k));
+  if (onlyInM2.length || onlyInWalk.length) {
+    problems.push(`the walk disagrees with scripts/m2/route-inventory.json writesExcluded under the module's prefixes: only in route-inventory [${onlyInM2.join("; ")}], only in the walk [${onlyInWalk.join("; ")}]`);
+  }
 
   for (const k of Object.keys(classes.routes)) if (!byKey.has(k)) problems.push(`classes.json names ${k}, which is NOT REGISTERED (removed or renamed)`);
   const aliasPairs = rows.filter((r) => r.aliasTwin && r.path.startsWith(`${MOUNTS.admin}/branches`)).length;
@@ -156,6 +223,7 @@ function build(): { text: string; problems: string[]; keys: string[] } {
       "classes.json": sha(FILES.classes),
       "observations.json": sha(FILES.observations),
       "docs/scripts/money-verdicts/verdicts.json": sha(FILES.verdicts),
+      "apps/api/scripts/m2/route-inventory.json": sha(FILES.m2RouteInventory),
     },
     totals: {
       registrations: rows.length,
@@ -168,10 +236,18 @@ function build(): { text: string; problems: string[]; keys: string[] } {
       observedSucceeded: count((r) => r.observed?.outcome === "succeeded"),
       observedRefused: count((r) => r.observed?.outcome === "refused"),
       writingAuditLog: count((r) => Boolean(r.observed?.models.includes("AuditLog"))),
-      classesBorneOut: count((r) => r.classBorneOutByObservation),
+      classesBorneOut: count((r) => r.classEvidence === "borne-out"),
+      classesNotObservable: count((r) => r.classEvidence === "not-observable"),
       observedSetDiffersFromPlan: count((r) => r.observedNotInPlan.length > 0 || r.inPlanNotObserved.length > 0),
     },
     routes: rows,
+    agreesWithM2RouteInventory: {
+      file: "apps/api/scripts/m2/route-inventory.json (writesExcluded, under the module's mount prefixes)",
+      writesThere: m2Under.length,
+      writesInThisWalk: walkUnder.length,
+      onlyInM2,
+      onlyInWalk,
+    },
     carvedOut: walk.carvedOut,
     neighboursOutsideModule: {
       $comment: "write registrations under the module's mount prefixes that are NOT on a module router (pm, platform, users). Pinned so a write added beside the module changes this file.",

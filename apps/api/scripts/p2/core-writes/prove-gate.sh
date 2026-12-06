@@ -12,7 +12,12 @@
 #   plant-beside   a POST mounted under /buildings on a router
 #                  that is NOT a module router (admin index)     -> exit 1, named in neighboursAdded
 #   regenerate     --write while plant-add is in place           -> exit 1 (refuses: the route is unlisted)
+#   plant-class    classes.json: O1 relabelled NO, rule left
+#                  money-model (the PR #112 review's plant)      -> exit 1, problems name the rule/class clash; --write refuses
+#   plant-no-money observations.json: a money column (Unit.monthlyRent) added to what the NO route
+#                  DELETE .../units/:unitId wrote               -> exit 1, problems say the NO row WRITES MONEY; --write refuses
 #   rewrite        --write twice on the clean tree               -> both byte-identical to the committed file
+#                  (inventory.json's original bytes are put back afterwards, so a CRLF checkout is left unmodified)
 # The verdict of each arm is the gate's EXIT CODE plus the field of its JSON that names the route.
 # Exit 0 = every arm answered as stated above; 1 = one did not; 2 = an arm could not be set up.
 set -u
@@ -23,6 +28,8 @@ OUT="${1:-}"
 GATE="$HERE/gate.mjs"
 FAC="$API/src/routes/admin/facility/FacilityCompany.Routes.ts"
 IDX="$API/src/routes/admin/index.ts"
+CLS="$HERE/classes.json"
+OBS="$HERE/observations.json"
 INV="$HERE/inventory.json"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
@@ -30,7 +37,7 @@ results=()
 bad=0
 
 committed() { [ "$(git -C "$REPO" hash-object "$1")" = "$(git -C "$REPO" rev-parse "HEAD:${1#$REPO/}")" ]; }
-for f in "$FAC" "$IDX" "$INV"; do committed "$f" || { echo "$f differs from HEAD; prove on a committed tree" >&2; exit 2; }; done
+for f in "$FAC" "$IDX" "$INV" "$CLS" "$OBS"; do committed "$f" || { echo "$f differs from HEAD; prove on a committed tree" >&2; exit 2; }; done
 
 run_gate() { # $1 = cwd, rest = args ; prints exit code, saves JSON to $TMP/last.json
   (cd "$1" && shift && node "$GATE" "$@") > "$TMP/last.json" 2> "$TMP/last.err"
@@ -80,12 +87,38 @@ for cwd in "$REPO" "$API/src/routes"; do
 done
 cp "$TMP/idx.bak" "$IDX"; committed "$IDX" || { echo "plant-beside did not revert" >&2; exit 2; }
 
+# ---- plant-class: O1 relabelled NO, its evidence rule left at money-model ----
+cp "$CLS" "$TMP/cls.bak"
+node -e "const f=process.argv[1],fs=require('fs'),j=JSON.parse(fs.readFileSync(f,'utf8'));j.ids.O1.class='NO';fs.writeFileSync(f,JSON.stringify(j,null,2)+String.fromCharCode(10))" "$CLS"
+node -e "process.exit(JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).ids.O1.class==='NO'?0:1)" "$CLS" || { cp "$TMP/cls.bak" "$CLS"; echo "plant-class did not land" >&2; exit 2; }
+for cwd in "$REPO" "$API/src/routes"; do
+  rc=$(run_gate "$cwd"); arm plant-class "${cwd#$REPO}" 1 problems "CLASS NO (O1) cannot carry evidence rule money-model" "$rc"
+done
+rc=$(run_gate "$REPO" --write); arm plant-class-write "" 1 problems "CLASS NO (O1) cannot carry evidence rule money-model" "$rc"
+committed "$INV" || { bad=1; echo "--write with plant-class CHANGED inventory.json" >&2; }
+cp "$TMP/cls.bak" "$CLS"; committed "$CLS" || { echo "plant-class did not revert" >&2; exit 2; }
+
+# ---- plant-no-money: a NO route observed writing a MONEY-verdict column ----
+cp "$OBS" "$TMP/obs.bak"
+node -e "const f=process.argv[1],fs=require('fs'),j=JSON.parse(fs.readFileSync(f,'utf8'));const o=j.observations['DELETE /api/v1/admin/buildings/:buildingId/units/:unitId'];const u=o.changed.find(c=>c.model==='Unit');u.fieldsWritten.push('monthlyRent');fs.writeFileSync(f,JSON.stringify(j,null,2)+String.fromCharCode(10))" "$OBS"
+grep -q '"monthlyRent"' "$OBS" && ! committed "$OBS" || { cp "$TMP/obs.bak" "$OBS"; echo "plant-no-money did not land" >&2; exit 2; }
+for cwd in "$REPO" "$API/src/routes"; do
+  rc=$(run_gate "$cwd"); arm plant-no-money "${cwd#$REPO}" 1 problems "WRITES MONEY: columns [Unit.monthlyRent]" "$rc"
+done
+rc=$(run_gate "$REPO" --write); arm plant-no-money-write "" 1 problems "WRITES MONEY: columns [Unit.monthlyRent]" "$rc"
+committed "$INV" || { bad=1; echo "--write with plant-no-money CHANGED inventory.json" >&2; }
+cp "$TMP/obs.bak" "$OBS"; committed "$OBS" || { echo "plant-no-money did not revert" >&2; exit 2; }
+
 # ---- rewrite twice: byte-identical ----
+cp "$INV" "$TMP/inv.bak"
 for n in 1 2; do
   rc=$(run_gate "$REPO" --write); arm "rewrite-$n" "" 0 verdict WRITTEN "$rc"
   if committed "$INV"; then same=true; else same=false; bad=1; fi
   results+=("{\"arm\":\"rewrite-$n-byte-identical\",\"inventorySha256\":\"$(sha256sum "$INV" | cut -d' ' -f1)\",\"equalsCommittedBlob\":$same}")
 done
+
+cp "$TMP/inv.bak" "$INV"   # the checkout's own bytes back (CRLF under core.autocrlf), so git status stays clean
+cmp -s "$TMP/inv.bak" "$INV" || { echo "inventory.json bytes not restored" >&2; exit 2; }
 
 # ---- clean again ----
 rc=$(run_gate "$API/src/routes"); arm clean-after "/apps/api/src/routes" 0 verdict PASS "$rc"

@@ -1,5 +1,5 @@
 {
-  "$comment": "P2-01 (issue #99): the JUDGEMENTS the inventory joins to the walk - each plan id's money class with its reason and the evidence rule that the observed delta must satisfy, the plan's first-reading model set (docs/docs/plans/phase-2/01-buildings-core.md section 1.2), and which plan id each write registration is. A write the walk finds and this file does not name fails the gate. Evidence rules: none = no MONEY-verdict column and no MONEY_MODELS model observed; column = at least one MONEY-verdict column written (docs/scripts/money-verdicts/verdicts.json), no MONEY_MODELS model; consequence = TERM by what the column decides, stated in the reason, no MONEY_MODELS model; money-model = a MONEY_MODELS model (src/architecture/money-writers.ts) observed written; mandate-observer = ManagementMandate observed written; unobserved = no successful request is possible on this fixture (the observation says why).",
+  "$comment": "P2-01 (issue #99): the JUDGEMENTS the inventory joins to the walk - each plan id's money class with its reason and the evidence rule that the observed delta must satisfy, the plan's first-reading model set (docs/docs/plans/phase-2/01-buildings-core.md section 1.2), and which plan id each write registration is. A write the walk finds and this file does not name fails the gate. Evidence rules: none = no MONEY-verdict column and no MONEY_MODELS model observed; column = at least one MONEY-verdict column written (docs/scripts/money-verdicts/verdicts.json), no MONEY_MODELS model; consequence = TERM by what the column decides, stated in the reason, no MONEY_MODELS model; money-model = a MONEY_MODELS model (src/architecture/money-writers.ts) observed written; mandate-observer = ManagementMandate observed written; unobserved = no successful request is possible on this fixture (the observation says why). conditionalModels = models a plan id writes only in some data states, with the state named; the inventory says whether this route's representative request met that state.",
   "ids": {
     "B1": {
       "what": "create a building",
@@ -84,6 +84,15 @@
         "AuditLog",
         "RentalProfile",
         "Unit"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "Building",
+            "Property"
+          ],
+          "when": "the FIRST unit write to a building that has no Property: ensureBuildingProperty (src/controller/admin/building/BuildingUnitController.ts:476 create, :804 bulk) creates the building's Property and sets Building.propertyId. Data-dependent: a later unit write to the same building writes neither."
+        }
       ]
     },
     "U2": {
@@ -95,6 +104,15 @@
         "AuditLog",
         "RentalProfile",
         "Unit"
+      ],
+      "conditionalModels": [
+        {
+          "models": [
+            "Building",
+            "Property"
+          ],
+          "when": "the FIRST unit write to a building that has no Property: ensureBuildingProperty (src/controller/admin/building/BuildingUnitController.ts:476 create, :804 bulk) creates the building's Property and sets Building.propertyId. Data-dependent: a later unit write to the same building writes neither."
+        }
       ]
     },
     "U3": {

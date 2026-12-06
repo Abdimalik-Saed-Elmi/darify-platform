@@ -67,6 +67,9 @@ export const CARVED_OUT: Record<string, string> = {
 /** The module's mount prefixes, for the neighbour net (a write under one of these, off the module's routers). */
 export const MODULE_MOUNT_SEGMENTS = ["buildings", "branches", "units", "ownerships", "unit-types", "facilities", "persons"];
 
+/** A path under one of the module's mount prefixes, on either mount. */
+export const MODULE_PREFIX_RE = new RegExp(`^(${MOUNTS.admin}|${MOUNTS.manager})/(${MODULE_MOUNT_SEGMENTS.join("|")})(/|$)`);
+
 export function buildApp(): express.Express {
   const app = express();
   app.use(express.json({ limit: "50mb" }));
@@ -105,7 +108,7 @@ export function walkModule(app: express.Express): Walk {
   const writes: ModuleWrite[] = [];
   const carvedOut: Walk["carvedOut"] = [];
   const neighbours: string[] = [];
-  const mountRe = new RegExp(`^(${MOUNTS.admin}|${MOUNTS.manager})/(${MODULE_MOUNT_SEGMENTS.join("|")})(/|$)`);
+  const mountRe = MODULE_PREFIX_RE;
   for (const r of all) {
     if (r.method === "GET" || r.method === "HEAD") continue;
     const key = `${r.method} ${r.path}`;

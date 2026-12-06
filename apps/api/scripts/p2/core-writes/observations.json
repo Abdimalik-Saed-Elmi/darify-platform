@@ -1120,6 +1120,16 @@
           ]
         },
         {
+          "model": "Building",
+          "collection": "Building",
+          "inserted": 0,
+          "deleted": 0,
+          "modified": 1,
+          "fieldsWritten": [
+            "propertyId"
+          ]
+        },
+        {
           "model": "Unit",
           "collection": "Unit",
           "inserted": 1,
@@ -1136,6 +1146,20 @@
             "status",
             "unitNumber",
             "unitType",
+            "updatedAt"
+          ]
+        },
+        {
+          "model": "Property",
+          "collection": "core_properties",
+          "inserted": 1,
+          "deleted": 0,
+          "modified": 0,
+          "fieldsWritten": [
+            "companyId",
+            "createdAt",
+            "isDeleted",
+            "name",
             "updatedAt"
           ]
         },
@@ -3770,7 +3794,7 @@
       "outcome": "refused",
       "refusal": {
         "code": null,
-        "error": "Cannot delete building: remove dependencies first (staff assignments: 1, units: 14, maintenance: 1)."
+        "error": "Cannot delete building: remove dependencies first (staff assignments: 1, units: 15, maintenance: 1)."
       },
       "whyNoSuccess": "no manager can delete a building successfully: his scope IS his StaffAssignments, deleteBuilding refuses any building with a live StaffAssignment (BuildingController.ts:883-905), and a manager cannot create one (the 403 stub) - so every building he may touch has an assignment",
       "changed": [],
