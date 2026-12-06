@@ -933,7 +933,21 @@ export const deleteUtilityBill = async (req: AuthRequest, res: Response) => {
       if (now?.status === UtilityBillStatus.CANCELLED) {
         return res.status(400).json(ALREADY_CANCELLED);
       }
-      return res.status(404).json({ success: false, error: "Bill not found" });
+      if (!now) {
+        return res.status(404).json({ success: false, error: "Bill not found" });
+      }
+      /*
+       * THE BILL EXISTS BUT IS NOT DRAFT OR SENT (ticket 96, from the money review). A legacy bill
+       * with no `status` field, or `status: null`, is matched by nothing in the conditional write, and
+       * the owner's ruling is that cancel succeeds only from DRAFT or SENT. It is not "not found" - it
+       * is there - so it gets its own refusal instead of a 404.
+       */
+      return res.status(409).json({
+        success: false,
+        code: "BILL_NOT_CANCELLABLE",
+        error:
+          "This bill is not a draft or an unpaid sent bill, so it cannot be cancelled. Nothing was changed.",
+      });
     }
 
     return res.status(200).json({ success: true, message: "Bill cancelled" });

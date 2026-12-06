@@ -183,4 +183,29 @@ describe.skipIf(!env.local)("ticket 96: a paid bill is never cancellable, on a r
     expect(out.status, JSON.stringify(out.body)).toBe(200);
     expect((await read(bill.id))?.isVoided).toBe(true);
   });
+  /*
+   * FROM THE MONEY REVIEW: a bill that EXISTS with no status, or a null one, is matched by nothing in
+   * the conditional write. Cancel succeeds only from DRAFT or SENT (the owner's ruling), so it is
+   * refused - but with its own 409, never a 404 for a bill that is there.
+   */
+  for (const [label, shape] of [
+    ["NO status field", { $unset: { status: "" } }],
+    ["status: null", { $set: { status: null } }],
+  ] as const) {
+    it(`a bill with ${label} is refused 409 BILL_NOT_CANCELLABLE, not 404, and left unchanged`, async () => {
+      const bill = await makeBill("SENT");
+      await mongo.db(DB).collection("UtilityBill").updateOne({ _id: new ObjectId(bill.id) }, shape);
+      const before = await read(bill.id);
+      const out = await cancelRoute(bill.id);
+      expect(out.status, JSON.stringify(out.body)).toBe(409);
+      expect(out.body).toMatchObject({ success: false, code: "BILL_NOT_CANCELLABLE" });
+      expect(typeof out.body.error).toBe("string");
+      expect(await read(bill.id)).toEqual(before);
+    });
+  }
+
+  it("a bill that does not exist is still 404", async () => {
+    const out = await cancelRoute(new ObjectId().toHexString());
+    expect(out.status).toBe(404);
+  });
 });

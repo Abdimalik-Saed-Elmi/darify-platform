@@ -18,7 +18,15 @@ conditional (`updateMany` where `status IN (DRAFT, SENT)`).
   behaviour**, not only the race.
 - **The race:** a mark-paid landing between cancel's read and its write was overwritten - the real mongod
   read back `{ status: 'CANCELLED', paidReference: 'THE-OTHER-RECEIPT' }`.
-- A second cancel racing a first was also answered 200; it now gets the already-cancelled answer.
+- A second cancel racing a first was also answered 200; it now gets the already-cancelled answer (400).
+- **A bill with no `status` field, or `status: null`, was cancelled (200).** Under the ruling (cancel only
+  from DRAFT or SENT) it is now refused, **409 `BILL_NOT_CANCELLABLE`**, and left unchanged. Found by the
+  independent money review of PR #84: the first version of this ticket answered such a bill 404 "Bill not
+  found" although it exists; 404 is now only for a bill the re-read does not find.
+
+**Behaviour changes, in one list:** (1) PAID -> 409 `BILL_ALREADY_PAID` (was 200, cancelled); (2) a cancel
+losing to a concurrent cancel -> 400 "Bill is already cancelled" (was 200); (3) a bill with a missing or null
+status -> 409 `BILL_NOT_CANCELLABLE` (was 200, cancelled).
 
 ## What was built
 
@@ -26,7 +34,8 @@ conditional (`updateMany` where `status IN (DRAFT, SENT)`).
   `error`, the `ALREADY_RECORDED` shape). The write is now `updateMany({ where: { id, status: { in: [DRAFT,
   SENT] } }, data: { status: CANCELLED, isVoided: true } })`; count 0 re-reads the bill: PAID -> 409
   `BILL_ALREADY_PAID` ("recorded as paid a moment ago"), CANCELLED -> the existing 400 "Bill is already
-  cancelled" (unchanged answer for that case), gone -> 404.
+  cancelled" (unchanged answer for that case), no row -> 404, any other status of an existing bill
+  (missing, null, anything outside DRAFT/SENT) -> 409 `BILL_NOT_CANCELLABLE`.
 - The where names the **status only, never `isVoided`**: ticket 90 measured that `isVoided: false`,
   `{ not: true }` and `NOT: { isVoided: true }` all skip a legacy document without the field on
   Prisma-Mongo. Re-proved here: a bill with no `isVoided` and one with `isVoided: null` are still cancelled.
@@ -54,6 +63,12 @@ Red on `main`, verbatim: cancel of a PAID bill `expected 200 to be 409` (body `{
 The route-level file also covers ticket 90's two `BILL_CANCELLED_DURING_SEND` 409s (portal send and channel
 send), which its reviewer noted had no route test. The reminder route has no 409 of its own: it answers 200
 or 400 with per-channel results, and those results now name PAID correctly.
+
+**Review fix (missing/null status).** `cancel-bill.race.mongo.test.ts` gained three tests (no `status`
+field, `status: null`, a non-existent bill still 404) on the scratch replica set. On the first head
+(7cc4765b): 32 passed, **2 failed** (`{"success":false,"error":"Bill not found"}: expected 404 to be 409`).
+After: **34 passed, 0 failed, 0 skipped** across the three files; `tsc --noEmit` exit 0. Reports:
+`96-evidence/red-on-7cc4765b-status-missing-null.vitest.json`, `96-evidence/green-after-review.vitest.json`.
 
 Wider: `tsc --noEmit` exit 0 (both Prisma clients generated); `vitest run src/controller/utility
 src/services/utility src/areas/utility src/architecture`: 26 files, 281 passed, 0 failed, 33 skipped (the
