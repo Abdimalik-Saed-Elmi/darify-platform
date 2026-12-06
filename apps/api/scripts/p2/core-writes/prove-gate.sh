@@ -61,7 +61,8 @@ done
 
 # ---- plant-add ----
 cp "$FAC" "$TMP/fac.bak"
-sed -i 's|^router.post("/", createCompanyFacility);|router.post("/", createCompanyFacility);\nrouter.post("/planted-unlisted-write", createCompanyFacility);|' "$FAC"
+# #103: POST "/" moved to NestJS, so the plant is added beside the /bulk registration (P2-04 decisions.json).
+sed -i 's|^router.post("/bulk", createCompanyFacilitiesBulk);|router.post("/bulk", createCompanyFacilitiesBulk);\nrouter.post("/planted-unlisted-write", createCompanyFacilitiesBulk);|' "$FAC"
 grep -q 'planted-unlisted-write' "$FAC" || { cp "$TMP/fac.bak" "$FAC"; echo "plant-add did not land" >&2; exit 2; }
 for cwd in "$REPO" "$API/src/routes"; do
   rc=$(run_gate "$cwd"); arm plant-add "${cwd#$REPO}" 1 addedSincePinned "facilities/planted-unlisted-write" "$rc"
