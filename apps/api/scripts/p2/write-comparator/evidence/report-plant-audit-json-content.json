@@ -5,7 +5,7 @@
   "lane": "p2-core-writes",
   "route": "POST /api/v1/admin/facilities",
   "scenariosFile": "scripts/p2/write-comparator/scenarios-admin-facilities.json",
-  "scenariosSha256": "746521eb8f653115760e890bcbd5d8afa8cd9e518d80219964bacfa4a599e3e8",
+  "scenariosSha256": "08cbaf6bc2ed211ceedcc6635b26143d796245353019fd10d07135112405f2c4",
   "declaredModels": {
     "source": "scripts/p2/core-writes/inventory.json observed.models + conditionalModels of POST /api/v1/admin/facilities (bindings.ts)",
     "models": [
@@ -134,6 +134,7 @@
       "guard:authenticate:AUTH_ERROR",
       "guard:authenticate:INVALID_TOKEN",
       "guard:authenticate:NO_TOKEN",
+      "guard:authenticate:TOKEN_EXPIRED",
       "guard:authenticate:TOKEN_REVOKED",
       "guard:authenticate:USER_INACTIVE",
       "guard:authenticate:USER_NOT_FOUND",
@@ -158,10 +159,6 @@
     "excluded": {
       "guard:authenticate:CONFIG_ERROR": {
         "reason": "answered only when JWT_SECRET_KEY is unset at boot - an arm without a secret cannot mint the tokens every other scenario needs; it is a deployment state, not a request"
-      },
-      "guard:authenticate:TOKEN_EXPIRED": {
-        "reason": "UNREACHABLE: jwt.TokenExpiredError extends jwt.JsonWebTokenError, and authenticate's catch tests JsonWebTokenError first (auth.ts:172), so an expired token answers INVALID_TOKEN on both arms",
-        "pinnedBy": "refuse-expired-token"
       }
     },
     "auxiliaryRequests": {
@@ -172,11 +169,13 @@
         "refuse-authenticate-fails"
       ],
       "guard:authenticate:INVALID_TOKEN": [
-        "refuse-invalid-token",
-        "refuse-expired-token"
+        "refuse-invalid-token"
       ],
       "guard:authenticate:NO_TOKEN": [
         "refuse-no-token"
+      ],
+      "guard:authenticate:TOKEN_EXPIRED": [
+        "refuse-expired-token"
       ],
       "guard:authenticate:TOKEN_REVOKED": [
         "refuse-revoked-token"
@@ -882,7 +881,7 @@
     {
       "name": "refuse-expired-token",
       "covers": [
-        "guard:authenticate:INVALID_TOKEN"
+        "guard:authenticate:TOKEN_EXPIRED"
       ],
       "verdict": "PASS",
       "requests": [

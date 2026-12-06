@@ -236,9 +236,9 @@
     {
       "name": "refuse-expired-token",
       "covers": [
-        "guard:authenticate:INVALID_TOKEN"
+        "guard:authenticate:TOKEN_EXPIRED"
       ],
-      "why": "pins the TOKEN_EXPIRED exclusion (bindings.ts): a token that expired a day before the arms' frozen clock answers INVALID_TOKEN, because TokenExpiredError extends JsonWebTokenError and that branch is tested first (auth.ts:172)",
+      "why": "a token that expired a day before the arms' frozen clock answers TOKEN_EXPIRED (issue #125, owner ruling 6 Dec 2026: TokenExpiredError is now tested before its parent JsonWebTokenError; before, this answered INVALID_TOKEN)",
       "requests": [
         {
           "actor": "admin",
@@ -250,7 +250,7 @@
           "token": "expired",
           "expect": {
             "status": 401,
-            "code": "INVALID_TOKEN"
+            "code": "TOKEN_EXPIRED"
           }
         }
       ]

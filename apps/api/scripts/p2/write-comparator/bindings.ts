@@ -57,10 +57,6 @@ export const BINDINGS: Record<string, Binding> = {
     },
     exclusions: {
       "guard:authenticate:CONFIG_ERROR": { reason: "answered only when JWT_SECRET_KEY is unset at boot - an arm without a secret cannot mint the tokens every other scenario needs; it is a deployment state, not a request" },
-      "guard:authenticate:TOKEN_EXPIRED": {
-        reason: "UNREACHABLE: jwt.TokenExpiredError extends jwt.JsonWebTokenError, and authenticate's catch tests JsonWebTokenError first (auth.ts:172), so an expired token answers INVALID_TOKEN on both arms",
-        pinnedBy: "refuse-expired-token",
-      },
     },
     auxiliary: {
       "POST /api/v1/auth/logout": "blacklists the bearer token (AuthController.logout), the only way to reach TOKEN_REVOKED",
