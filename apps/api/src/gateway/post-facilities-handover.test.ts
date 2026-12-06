@@ -141,6 +141,7 @@ const SCENARIOS: Scenario[] = [
   { name: "manager 401 no token", actor: null, path: MANAGER_PATH, json: { name: "No Token" } },
   { name: "trailing slash and upper case reach the same route", actor: "admin", path: "/API/v1/admin/Facilities/", json: { name: "Odd Path" } },
   { name: "query string is ignored", actor: "admin", path: `${ADMIN_PATH}?companyId=665f0000000000000000c002`, json: { name: "Query" } },
+  { name: "malformed param: a bad percent-escape under the path, allowed Origin", actor: "admin", path: `${ADMIN_PATH}/%E0%A4%A`, headers: { origin: ORIGIN }, json: { name: "x" } },
   { name: "preflight OPTIONS, allowed Origin", method: "OPTIONS", actor: null, headers: { origin: ORIGIN, "access-control-request-method": "POST", "access-control-request-headers": "content-type,authorization" } },
   { name: "neighbour still on Express: POST /facilities/bulk", actor: "admin", path: `${ADMIN_PATH}/bulk`, json: { items: [{ name: "Bulk One" }] } },
   { name: "neighbour still on Express: GET /facilities", method: "GET", actor: "admin", path: `${ADMIN_PATH}?search=pool` },

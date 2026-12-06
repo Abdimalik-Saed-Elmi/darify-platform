@@ -4678,6 +4678,134 @@
       }
     },
     {
+      "name": "malformed param: a bad percent-escape under the path, allowed Origin",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/admin/facilities/%E0%A4%A"
+      },
+      "answer": {
+        "status": 500,
+        "statusMessage": "Internal Server Error",
+        "headers": [
+          [
+            "Content-Security-Policy",
+            "default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: https: http:;connect-src 'self' http://localhost:3000 http://localhost:3001;frame-src 'none';object-src 'none';base-uri 'self';form-action 'self';frame-ancestors 'none';script-src-attr 'none'"
+          ],
+          [
+            "Cross-Origin-Opener-Policy",
+            "same-origin"
+          ],
+          [
+            "Cross-Origin-Resource-Policy",
+            "same-origin"
+          ],
+          [
+            "Origin-Agent-Cluster",
+            "?1"
+          ],
+          [
+            "Referrer-Policy",
+            "no-referrer"
+          ],
+          [
+            "Strict-Transport-Security",
+            "max-age=15552000; includeSubDomains"
+          ],
+          [
+            "X-Content-Type-Options",
+            "nosniff"
+          ],
+          [
+            "X-DNS-Prefetch-Control",
+            "off"
+          ],
+          [
+            "X-Download-Options",
+            "noopen"
+          ],
+          [
+            "X-Frame-Options",
+            "SAMEORIGIN"
+          ],
+          [
+            "X-Permitted-Cross-Domain-Policies",
+            "none"
+          ],
+          [
+            "X-XSS-Protection",
+            "0"
+          ],
+          [
+            "Access-Control-Allow-Origin",
+            "http://localhost:3000"
+          ],
+          [
+            "Vary",
+            "Origin"
+          ],
+          [
+            "Access-Control-Allow-Credentials",
+            "true"
+          ],
+          [
+            "Access-Control-Expose-Headers",
+            "Content-Range,X-Content-Range"
+          ],
+          [
+            "RateLimit-Policy",
+            "100;w=900"
+          ],
+          [
+            "RateLimit-Limit",
+            "100"
+          ],
+          [
+            "RateLimit-Remaining",
+            "66"
+          ],
+          [
+            "RateLimit-Reset",
+            "900"
+          ],
+          [
+            "Content-Type",
+            "application/json; charset=utf-8"
+          ],
+          [
+            "Content-Length",
+            "67"
+          ],
+          [
+            "ETag",
+            "W/\"43-i229qyhaJH0kyoGiVC5V+EsYyus\""
+          ],
+          [
+            "Date",
+            "<masked>"
+          ],
+          [
+            "Connection",
+            "close"
+          ]
+        ],
+        "body": "eyJlcnJvciI6IlNvbWV0aGluZyB3ZW50IHdyb25nISIsIm1lc3NhZ2UiOiJJbnRlcm5hbCBzZXJ2ZXIgZXJyb3IifQ=="
+      },
+      "rows": {
+        "facilities": [
+          {
+            "isActive": true,
+            "isDeleted": false,
+            "createdAt": "2026-10-01T00:00:37.000Z",
+            "id": "665f0000000000000000f001",
+            "companyId": "665f0000000000000000c001",
+            "name": "Existing Pool",
+            "description": null
+          }
+        ],
+        "auditLogs": []
+      }
+    },
+    {
       "name": "preflight OPTIONS, allowed Origin",
       "request": {
         "method": "OPTIONS",
@@ -4873,7 +5001,7 @@
           ],
           [
             "RateLimit-Remaining",
-            "66"
+            "65"
           ],
           [
             "RateLimit-Reset",
@@ -5031,7 +5159,7 @@
           ],
           [
             "RateLimit-Remaining",
-            "65"
+            "64"
           ],
           [
             "RateLimit-Reset",
@@ -5155,7 +5283,7 @@
           ],
           [
             "RateLimit-Remaining",
-            "64"
+            "63"
           ],
           [
             "RateLimit-Reset",
@@ -5279,7 +5407,7 @@
           ],
           [
             "RateLimit-Remaining",
-            "63"
+            "62"
           ],
           [
             "RateLimit-Reset",
