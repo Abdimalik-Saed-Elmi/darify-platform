@@ -1,0 +1,13 @@
+{
+  "$comment": "P2-02 (issue #100) R6: the ONLY PostgreSQL-only columns the write comparator does not compare, per model, each with its reason. run.ts derives each declared model's PostgreSQL-only scalar fields from the two generated clients and refuses to run (exit 2) unless they equal this register exactly - so a column the application writes on PostgreSQL only (a companyId added by ADR-054, say) can never drop out of the comparison silently; it must be compared, or named here with a reason a reviewer can reject. A created row must still carry legacyId = NULL, and a modified row must keep its legacyId (judge.ts).",
+  "models": {
+    "Facility": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one",
+      "nameFolded": "ticket 64: a PostgreSQL-GENERATED column, sukaan_case_fold(name) (0004_text_search_folded_companions.sql); no application write can set it, and `name` itself is compared"
+    },
+    "AuditLog": {
+      "legacyId": "ADR-055: the MongoDB ObjectId, written only by the import; checked NULL on a created row and unchanged on a modified one",
+      "userNameFolded": "ticket 64: a PostgreSQL-GENERATED column, sukaan_case_fold(user_name); no application write can set it, and `userName` itself is compared"
+    }
+  }
+}
