@@ -151,4 +151,30 @@ describe("authenticate keeps its responses (shares the same checks)", () => {
     expect(out.status).toBe(401);
     expect(out.body).toEqual({ success: false, error: "Invalid token.", code: "INVALID_TOKEN" });
   });
+
+  // Issue #125 (owner ruling 6 Dec 2026): TokenExpiredError extends JsonWebTokenError, so the expired
+  // branch must be tested first; before the fix an expired token answered INVALID_TOKEN.
+  it("expired token: 401 TOKEN_EXPIRED", async () => {
+    const expired = jwt.sign(
+      { id: "active", email: "active@x", role: "ADMIN", companyId: "c1", exp: Math.floor(Date.now() / 1000) - 60 },
+      SECRET,
+    );
+    const { out } = await run(authenticate, expired);
+    expect(out.next).toBe(false);
+    expect(out.status).toBe(401);
+    expect(out.body).toEqual({
+      success: false,
+      error: "Token has expired. Please login again.",
+      code: "TOKEN_EXPIRED",
+    });
+  });
+
+  it("wrongly signed token: still 401 INVALID_TOKEN", async () => {
+    const forged = jwt.sign({ id: "active", email: "active@x", role: "ADMIN", companyId: "c1" }, "another-secret-another-secret-12345", {
+      expiresIn: "1h",
+    });
+    const { out } = await run(authenticate, forged);
+    expect(out.status).toBe(401);
+    expect(out.body).toEqual({ success: false, error: "Invalid token.", code: "INVALID_TOKEN" });
+  });
 });
