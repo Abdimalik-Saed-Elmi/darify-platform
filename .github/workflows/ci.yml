@@ -355,6 +355,27 @@ jobs:
       - name: Gate - and the plants prove the write-inventory gate would notice
         run: bash apps/api/scripts/p2/core-writes/prove-gate.sh
 
+      # P2-04 (issue #102). Before any buildings/core Express handler is deleted, every test file and
+      # harness that reaches the module's routers, controllers or handler-private files - by import,
+      # by vi.mock, by naming the file's path, through a router mount, or by naming a module route -
+      # carries a written decision (move / keep-pinned / retire / stays) in
+      # apps/api/scripts/p2/mongo-bound-suites/decisions.json. A new test that reaches the module
+      # without one fails here, by name; so does a retired unit-level test, and a Phase 0 backfill (or
+      # its tests or runners) that comes to reach a handler.
+      - name: Gate - every test reaching the buildings/core handlers has a decision (P2-04)
+        run: node apps/api/scripts/p2/mongo-bound-suites/reach.mjs
+
+      - name: Gate - and the plants prove the P2-04 gate would notice
+        run: bash apps/api/scripts/p2/mongo-bound-suites/prove-gate.sh
+
+      - name: Gate - the Phase 0 backfill runners still typecheck (P2-04 safeguard 3)
+        run: pnpm --filter ./apps/api exec tsc -p scripts/p2/mongo-bound-suites/tsconfig.backfills.json
+
+      # #121: each harness lane is its own file and loads only the routers it mounts, so a deleted
+      # module router breaks the module lanes' files - by name - and no other lane's.
+      - name: Gate - the harness lanes typecheck, one file per lane (#121)
+        run: pnpm --filter ./apps/api exec tsc -p scripts/postgres-boot/tsconfig.lanes.json
+
       # `psql -f <file>` WITHOUT ON_ERROR_STOP=1 EXITS 0 WHILE PRINTING `ROLLBACK` - measured on a
       # real PostgreSQL 16.16 on 25 November 2026: one statement of a 230-line single-transaction
       # file failed, the transaction rolled back, and psql reported success on a total no-op. Both

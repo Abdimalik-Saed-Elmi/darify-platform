@@ -1,0 +1,15 @@
+{
+  "$comment": "P2-04 (issue #102), safeguard 3: the Phase 0 backfills' runners typecheck - with the backfills and every file they import - so they stay runnable for the cutover copy after the module's handlers are deleted. CI: tsc -p apps/api/scripts/p2/mongo-bound-suites/tsconfig.backfills.json. reach.mjs separately proves none of these reaches the handler surface.",
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": { "noEmit": true, "rootDir": "../../..", "declaration": false, "declarationMap": false, "sourceMap": false, "incremental": false },
+  "files": [
+    "../../p0-step3-property-up.ts",
+    "../../p0-step3-property-down.ts",
+    "../../p0-step3-property-roundtrip.ts",
+    "../../p0-step4-address-up.ts",
+    "../../p0-step4-address-down.ts",
+    "../../p0-step4-address-check.ts",
+    "../../p0-step4-address-hook.ts"
+  ],
+  "include": ["../../../src/types/*.d.ts"]
+}

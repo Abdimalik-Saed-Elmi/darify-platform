@@ -1,0 +1,821 @@
+{
+  "verdict": "FAIL",
+  "takenAt": "2026-12-06T11:39:54.564Z",
+  "lane": "m1c",
+  "sides": {
+    "mongo": {
+      "provider": "mongodb",
+      "serverVersion": "MongoDB 8.2.5",
+      "database": "sukaan_ab_mongo",
+      "endpoint": "localhost:27017",
+      "probe": "$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"
+    },
+    "postgres": {
+      "provider": "postgresql",
+      "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "database": "sukaan_pg_ab",
+      "endpoint": "port 5432",
+      "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"
+    }
+  },
+  "startingPoint": {
+    "mongo": {
+      "Company": 1,
+      "Building": 4,
+      "UnitType": 4,
+      "Unit": 48
+    },
+    "postgres": {
+      "Company": 1,
+      "Building": 4,
+      "UnitType": 4,
+      "Unit": 48
+    }
+  },
+  "routeTable": {
+    "registrations": 18,
+    "readRoutes": [
+      "/api/v1/admin/buildings",
+      "/api/v1/admin/buildings/:buildingId",
+      "/api/v1/admin/buildings/:buildingId/location",
+      "/api/v1/admin/buildings/:buildingId/report",
+      "/api/v1/admin/buildings/:buildingId/units",
+      "/api/v1/admin/buildings/:buildingId/units/:unitId"
+    ]
+  },
+  "coverage": {
+    "ok": true,
+    "unplanned": [],
+    "foreign": [],
+    "comparisons": 66
+  },
+  "idResolution": {
+    "how": "the PostgreSQL row's legacy_id, read back from the database by this harness. Ticket 17's no-application-lookup check exempts this path by name: the comparator is declared harness (Lane 2's ruling, 25 November 2026).",
+    "rows": 57,
+    "nullLegacyIds": 0
+  },
+  "money": {
+    "comparedExactly": true,
+    "epsilonUsed": false,
+    "pointers": {
+      "/data/[]/monthlyRent": "Unit.monthlyRent — MONEY (MONEY-VERDICTS.md)",
+      "/data/monthlyRent": "Unit.monthlyRent — MONEY",
+      "/data/[]/annualRent": "Unit.annualRent — MONEY",
+      "/data/annualRent": "Unit.annualRent — MONEY",
+      "/data/[]/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/[]/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80: 'called a rate; it is a money amount per period, not a price per unit of measure')",
+      "/data/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80)"
+    }
+  },
+  "differences": [
+    {
+      "key": "GET /api/v1/admin/buildings | the company's buildings, default paging | /data/0/name",
+      "contentSha": "805a877511c36ae02f242870d3eca5c4c8da96e0eb7ea9d0314fb37e8665ee32",
+      "pointer": "/data/0/name",
+      "kind": "value",
+      "left": "Afgooye Homes PLANTED",
+      "right": "Afgooye Homes"
+    }
+  ],
+  "judgement": {
+    "unexpected": [
+      "GET /api/v1/admin/buildings | the company's buildings, default paging | /data/0/name"
+    ],
+    "stale": [],
+    "changed": [],
+    "unhashed": [],
+    "classesChanged": [],
+    "classesStale": [],
+    "classesDeclared": {}
+  },
+  "staleNormalisationRules": [],
+  "perRequest": [
+    {
+      "route": "/api/v1/admin/buildings",
+      "name": "the company's buildings, default paging",
+      "left": "/api/v1/admin/buildings",
+      "right": "/api/v1/admin/buildings",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 1
+    },
+    {
+      "route": "/api/v1/admin/buildings",
+      "name": "the company's buildings, page 1 limit 2",
+      "left": "/api/v1/admin/buildings?page=1&limit=2",
+      "right": "/api/v1/admin/buildings?page=1&limit=2",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId",
+      "name": "building Afgooye Homes",
+      "left": "/api/v1/admin/buildings/6b0323b5616ad62493fb7857",
+      "right": "/api/v1/admin/buildings/cmwvxx9wu0005upe4ebt6xmhj",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units",
+      "name": "units of Afgooye Homes",
+      "left": "/api/v1/admin/buildings/6b0323b5616ad62493fb7857/units",
+      "right": "/api/v1/admin/buildings/cmwvxx9wu0005upe4ebt6xmhj/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/location",
+      "name": "location of Afgooye Homes",
+      "left": "/api/v1/admin/buildings/6b0323b5616ad62493fb7857/location",
+      "right": "/api/v1/admin/buildings/cmwvxx9wu0005upe4ebt6xmhj/location",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/report",
+      "name": "report of Afgooye Homes",
+      "left": "/api/v1/admin/buildings/6b0323b5616ad62493fb7857/report",
+      "right": "/api/v1/admin/buildings/cmwvxx9wu0005upe4ebt6xmhj/report",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId",
+      "name": "building Bakara Plaza",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2f",
+      "right": "/api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units",
+      "name": "units of Bakara Plaza",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2f/units",
+      "right": "/api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/location",
+      "name": "location of Bakara Plaza",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2f/location",
+      "right": "/api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/location",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/report",
+      "name": "report of Bakara Plaza",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2f/report",
+      "right": "/api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/report",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId",
+      "name": "building Hodan Towers",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units",
+      "name": "units of Hodan Towers",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2e/units",
+      "right": "/api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/location",
+      "name": "location of Hodan Towers",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2e/location",
+      "right": "/api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/location",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/report",
+      "name": "report of Hodan Towers",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2e/report",
+      "right": "/api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/report",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId",
+      "name": "building Waberi Heights",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e30",
+      "right": "/api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units",
+      "name": "units of Waberi Heights",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e30/units",
+      "right": "/api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/location",
+      "name": "location of Waberi Heights",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e30/location",
+      "right": "/api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/location",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/report",
+      "name": "report of Waberi Heights",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e30/report",
+      "right": "/api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/report",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 101 of building 6afd5936cb73743928a01e2e",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5936cb73743928a01e31",
+      "right": "/api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa5u000bupe4hiq62tkr",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 101 of building 6afd5936cb73743928a01e2f",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ea4",
+      "right": "/api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/units/cmwvxxaaa001fupe4p9kkiq1w",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 101 of building 6afd5936cb73743928a01e30",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e30/units/6afd5938cb73743928a01ed6",
+      "right": "/api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxac0001vupe4v5wpe5pu",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 102 of building 6afd5936cb73743928a01e2e",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5936cb73743928a01e38",
+      "right": "/api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa62000dupe4q3lq2lnx",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 102 of building 6afd5936cb73743928a01e2f",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01eab",
+      "right": "/api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/units/cmwvxxaai001hupe4i64fz132",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 102 of building 6afd5936cb73743928a01e30",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e30/units/6afd5938cb73743928a01edc",
+      "right": "/api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxac8001xupe4xrfop733",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 103 of building 6afd5936cb73743928a01e2e",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5936cb73743928a01e3e",
+      "right": "/api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa6a000fupe4nzx8w03f",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 103 of building 6afd5936cb73743928a01e30",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e30/units/6afd5939cb73743928a01ee2",
+      "right": "/api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxacg001zupe4zpiirr8m",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 103 of building 6afd5936cb73743928a01e2f",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01eb1",
+      "right": "/api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/units/cmwvxxaap001jupe4myq0xwqd",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 104 of building 6afd5936cb73743928a01e2e",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e44",
+      "right": "/api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa6h000hupe4qg30s4dp",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 104 of building 6afd5936cb73743928a01e2f",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01eb7",
+      "right": "/api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/units/cmwvxxaay001lupe46dcxyhio",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 104 of building 6afd5936cb73743928a01e30",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e30/units/6afd5939cb73743928a01ee8",
+      "right": "/api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxaco0021upe4nfeew1c8",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 201 of building 6afd5936cb73743928a01e2e",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e4a",
+      "right": "/api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa6p000jupe48mob9slw",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 201 of building 6afd5936cb73743928a01e2f",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ebd",
+      "right": "/api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/units/cmwvxxab5001nupe4pinld4i4",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 201 of building 6afd5936cb73743928a01e30",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e30/units/6afd5939cb73743928a01eee",
+      "right": "/api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxacw0023upe4tp8ea49z",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 202 of building 6afd5936cb73743928a01e2e",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e50",
+      "right": "/api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa6x000lupe4qngtiqfe",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 202 of building 6afd5936cb73743928a01e2f",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ec4",
+      "right": "/api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/units/cmwvxxabd001pupe4k0zxhvye",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 202 of building 6afd5936cb73743928a01e30",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e30/units/6afd5939cb73743928a01ef4",
+      "right": "/api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxad50025upe46s12b81h",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 203 of building 6afd5936cb73743928a01e2e",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e56",
+      "right": "/api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa74000nupe4ihq2s8z6",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 203 of building 6afd5936cb73743928a01e2f",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01eca",
+      "right": "/api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/units/cmwvxxabm001rupe4z20k2u9r",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 203 of building 6afd5936cb73743928a01e30",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e30/units/6afd5939cb73743928a01efa",
+      "right": "/api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxadc0027upe4ycg13fo9",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 204 of building 6afd5936cb73743928a01e2e",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e5c",
+      "right": "/api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa7b000pupe4g6u5xy4c",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 204 of building 6afd5936cb73743928a01e2f",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ed0",
+      "right": "/api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/units/cmwvxxabt001tupe43l4vfxek",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 204 of building 6afd5936cb73743928a01e30",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e30/units/6afd5939cb73743928a01f01",
+      "right": "/api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxadk0029upe430sayq94",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 301 of building 6afd5936cb73743928a01e2e",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e62",
+      "right": "/api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa7j000rupe4s56kb6ww",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 301 of building 6afd5936cb73743928a01e30",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e30/units/6afd5939cb73743928a01f07",
+      "right": "/api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxadt002bupe4n2sq29bh",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 302 of building 6afd5936cb73743928a01e2e",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e68",
+      "right": "/api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa7s000tupe4rff2k55s",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 302 of building 6afd5936cb73743928a01e30",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e30/units/6afd5939cb73743928a01f0d",
+      "right": "/api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxae1002dupe4kpj0nbi4",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 303 of building 6afd5936cb73743928a01e2e",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e6e",
+      "right": "/api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa80000vupe4j6k5oluh",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 303 of building 6afd5936cb73743928a01e30",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e30/units/6afd5939cb73743928a01f13",
+      "right": "/api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxae8002fupe4p4ii95nj",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 304 of building 6afd5936cb73743928a01e2e",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e74",
+      "right": "/api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa8a000xupe4lfulumcl",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 304 of building 6afd5936cb73743928a01e30",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e30/units/6afd5939cb73743928a01f19",
+      "right": "/api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxaeh002hupe43dvo7gae",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 305 of building 6afd5936cb73743928a01e30",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e30/units/6afd598fcb73743928a02bad",
+      "right": "/api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxaev002jupe4c3o0p4wp",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 306 of building 6afd5936cb73743928a01e30",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e30/units/6afd598fcb73743928a02bb3",
+      "right": "/api/v1/admin/buildings/cmwvxx9w20004upe4dpuzauz0/units/cmwvxxah8002lupe4itkp724g",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 401 of building 6afd5936cb73743928a01e2e",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e7a",
+      "right": "/api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa8j000zupe42d40vbfs",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 402 of building 6afd5936cb73743928a01e2e",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e81",
+      "right": "/api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa8r0011upe4c64p5q1l",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 403 of building 6afd5936cb73743928a01e2e",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5937cb73743928a01e87",
+      "right": "/api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa900013upe4o3bxh35z",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit 404 of building 6afd5936cb73743928a01e2e",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2e/units/6afd5938cb73743928a01e8d",
+      "right": "/api/v1/admin/buildings/cmwvxx9uo0002upe499li3bj1/units/cmwvxxa970015upe4y1zxm9x8",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit G01 of building 6afd5936cb73743928a01e2f",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01e93",
+      "right": "/api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/units/cmwvxxa9f0017upe44ro7b77c",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit G02 of building 6afd5936cb73743928a01e2f",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01e9a",
+      "right": "/api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/units/cmwvxxa9n0019upe4ga92cx4s",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit G03 of building 6afd5936cb73743928a01e2f",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ea0",
+      "right": "/api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/units/cmwvxxa9v001bupe41zyjmu02",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit G04 of building 6afd5936cb73743928a01e2f",
+      "left": "/api/v1/admin/buildings/6afd5936cb73743928a01e2f/units/6afd5938cb73743928a01ea2",
+      "right": "/api/v1/admin/buildings/cmwvxx9vw0003upe4sygdh0gr/units/cmwvxxaa3001dupe4gowgfnwb",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit Suite 101 of building 6b0323b5616ad62493fb7857",
+      "left": "/api/v1/admin/buildings/6b0323b5616ad62493fb7857/units/6b0323b6616ad62493fb7858",
+      "right": "/api/v1/admin/buildings/cmwvxx9wu0005upe4ebt6xmhj/units/cmwvxxajf002nupe4d9xdr4vr",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit Suite 102 of building 6b0323b5616ad62493fb7857",
+      "left": "/api/v1/admin/buildings/6b0323b5616ad62493fb7857/units/6b0323b6616ad62493fb7859",
+      "right": "/api/v1/admin/buildings/cmwvxx9wu0005upe4ebt6xmhj/units/cmwvxxajt002pupe45ccr1blt",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit Suite 201 of building 6b0323b5616ad62493fb7857",
+      "left": "/api/v1/admin/buildings/6b0323b5616ad62493fb7857/units/6b0323b6616ad62493fb785a",
+      "right": "/api/v1/admin/buildings/cmwvxx9wu0005upe4ebt6xmhj/units/cmwvxxalz002rupe40ayjytgk",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit Suite 202 of building 6b0323b5616ad62493fb7857",
+      "left": "/api/v1/admin/buildings/6b0323b5616ad62493fb7857/units/6b0323b6616ad62493fb785b",
+      "right": "/api/v1/admin/buildings/cmwvxx9wu0005upe4ebt6xmhj/units/cmwvxxaml002tupe4qn9t5qsw",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit Suite 301 of building 6b0323b5616ad62493fb7857",
+      "left": "/api/v1/admin/buildings/6b0323b5616ad62493fb7857/units/6b0323b6616ad62493fb785c",
+      "right": "/api/v1/admin/buildings/cmwvxx9wu0005upe4ebt6xmhj/units/cmwvxxan2002vupe4zpzrz5h8",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/buildings/:buildingId/units/:unitId",
+      "name": "unit Suite 302 of building 6b0323b5616ad62493fb7857",
+      "left": "/api/v1/admin/buildings/6b0323b5616ad62493fb7857/units/6b0323b6616ad62493fb785d",
+      "right": "/api/v1/admin/buildings/cmwvxx9wu0005upe4ebt6xmhj/units/cmwvxxant002xupe4rtfjd8pe",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    }
+  ]
+}

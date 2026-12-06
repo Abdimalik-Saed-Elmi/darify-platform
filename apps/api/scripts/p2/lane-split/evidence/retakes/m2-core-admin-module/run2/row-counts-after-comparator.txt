@@ -1,0 +1,36 @@
+SubscriptionPlan|mongo=4|postgres=4|equal
+SubscriptionFeatureDefinition|mongo=15|postgres=15|equal
+Company|mongo=1|postgres=1|equal
+CompanySettings|mongo=1|postgres=1|equal
+User|mongo=14|postgres=14|equal
+SubscriptionPlanVersion|mongo=4|postgres=4|equal
+SubscriptionPlanFeature|mongo=45|postgres=45|equal
+CompanyMembership|mongo=1|postgres=1|equal
+Person|mongo=8|postgres=8|equal
+Address|mongo=1|postgres=1|equal
+Property|mongo=1|postgres=1|equal
+Building|mongo=4|postgres=4|equal
+UnitType|mongo=4|postgres=4|equal
+Facility|mongo=0|postgres=0|equal
+Unit|mongo=49|postgres=49|equal
+UnitOfMeasure|mongo=10|postgres=10|equal
+UnitEvent|mongo=109|postgres=109|equal
+Ownership|mongo=49|postgres=49|equal
+ManagementMandate|mongo=56|postgres=56|equal
+UnitFeeSettings|mongo=41|postgres=41|equal
+Tenant|mongo=32|postgres=32|equal
+Lease|mongo=33|postgres=33|equal
+LeaseTenant|mongo=33|postgres=33|equal
+StaffAssignment|mongo=3|postgres=3|equal
+Document|mongo=3|postgres=3|equal
+MaintenanceRequest|mongo=4|postgres=4|equal
+RentalProfile|mongo=49|postgres=49|equal
+RentalUnit|mongo=22|postgres=22|equal
+Reservation|mongo=0|postgres=0|equal
+ReservationLink|mongo=1|postgres=1|equal
+UnitLettingGuard|mongo=34|postgres=34|equal
+PmBuildingAttachment|mongo=2|postgres=2|equal
+PmBuildingOwner|mongo=3|postgres=3|equal
+# 0 model(s) drifted
+# 0 declared drift(s), checked against C:\dev\i121-run\apps\api\scripts\m2\declared-drift-core-admin-module.json
+# the drift is EXACTLY the declared drift, on exactly the declared table(s).

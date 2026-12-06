@@ -17,6 +17,15 @@
  *   4. coverage: every GET registration the harness serves must be reached by a request plan.
  *      A route reached by none fails the run as loudly as a difference. The coverage claim is
  *      planted with HARNESS_PLANT_ROUTE=1, which registers an N+1th GET on the same aggregate.
+ *   5. (#121) each side states WHICH CODE it serves - its tree's git commit, measured by the harness
+ *      from its own tree at boot, and whether that tree was dirty (`servingTree` in
+ *      /__harness/identity). A side that does not state it cannot be compared: exit 2. The report
+ *      carries both sides' commits (`trees`), so a recording or a verdict names the code behind it.
+ *
+ * #121, SPLIT LANES: a lane that is a half of a split lane (lanes.ts, lane-split.ts) is judged against
+ * its old lane's expected-differences file with the OTHER half's declarations set aside (by the route
+ * in their key); every declaration of its own routes is judged exactly as before. `--record` refuses a
+ * half: it would rewrite the shared file with half of it.
  *
  * THE VERDICT IS THE EXIT CODE AND THE REPORT'S OWN `verdict` FIELD, and the two are asserted to
  * agree on every run. Nothing is grepped out of the human half of this output. A comparator that
@@ -36,6 +45,7 @@ import {
   type FoundDifference,
 } from "./expected-differences-judge";
 import { laneOrDie, type LogicalRequest } from "./lanes";
+import { routeOfKey } from "./lane-split";
 import { readRoutesOfAggregate, type RouteRegistration } from "./route-table";
 
 const API_ROOT = path.resolve(__dirname, "..", "..");
@@ -409,7 +419,8 @@ function applyVolatileMasks(route: string, bodies: unknown[]): Set<string> {
 
 // ---------------------------------------------------------------------------------------------
 async function main() {
-  const identities: Record<string, { provider: string; serverVersion: string; database: string; probe: string }> = {};
+  type ServingTreeStated = { sha: string; dirty: boolean; dirtyPathCount?: number; dirtyPaths?: string[] };
+  const identities: Record<string, { provider: string; serverVersion: string; database: string; probe: string; lane?: string; servingTree?: ServingTreeStated }> = {};
   for (const [label, base] of [["mongo", MONGO_BASE], ["postgres", POSTGRES_BASE]] as const) {
     let res: Response;
     try {
@@ -420,6 +431,15 @@ async function main() {
     if (!res.ok) return cannotAnswer(`the ${label} side at ${base} would not state its database identity: HTTP ${res.status}`);
     identities[label] = (await res.json()) as (typeof identities)[string];
   }
+  // #121: each side must state the commit it serves, measured from its own tree (serving-tree.ts).
+  for (const label of ["mongo", "postgres"] as const) {
+    const t = identities[label].servingTree;
+    if (!t || typeof t.sha !== "string" || !/^[0-9a-f]{40}$/.test(t.sha) || typeof t.dirty !== "boolean")
+      return cannotAnswer(
+        `the ${label} side did not state the git commit it serves (/__harness/identity servingTree: ${JSON.stringify(t ?? null)}). ` +
+          "A verdict that cannot name the code behind each side is not reproducible; the harness measures it at boot (scripts/postgres-boot/serving-tree.ts).",
+      );
+  }
   if (identities.mongo.provider === identities.postgres.provider)
     return cannotAnswer(
       `both sides report provider=${identities.mongo.provider}, read back from their own live connections. ` +
@@ -428,7 +448,12 @@ async function main() {
 
   console.log(`left  (MongoDB side):    ${MONGO_BASE}  provider=${identities.mongo.provider} database=${identities.mongo.database} server=${JSON.stringify(identities.mongo.serverVersion)}`);
   console.log(`right (PostgreSQL side): ${POSTGRES_BASE}  provider=${identities.postgres.provider} database=${identities.postgres.database} server=${JSON.stringify(identities.postgres.serverVersion)}`);
-  console.log(`both identities were read back out of each side's own live connection, not from its configuration.\n`);
+  console.log(`both identities were read back out of each side's own live connection, not from its configuration.`);
+  for (const label of ["mongo", "postgres"] as const) {
+    const t = identities[label].servingTree!;
+    console.log(`${label} side serves git ${t.sha}${t.dirty ? ` from a DIRTY tree (${t.dirtyPathCount ?? "?"} path(s))` : " (clean tree)"}, measured by the harness from its own tree at boot.`);
+  }
+  console.log("");
 
   // ---- route tables must agree ---------------------------------------------------------------
   const tables: Record<string, RouteRegistration[]> = {};
@@ -638,6 +663,11 @@ async function main() {
     if (d.money) console.log(`      MONEY: ${d.money} - compared exactly; a money difference is never within an epsilon`);
   }
 
+  if (RECORD && LANE.split)
+    return cannotAnswer(
+      `--record refuses lane ${LANE.name}: it is the ${LANE.split.half} half of ${LANE.split.from}, whose declarations share one file. ` +
+        "Record into a scratch --expected file and merge the half's entries by hand.",
+    );
   if (RECORD) {
     /*
      * --record groups the run's differences into CLASSES by route and pointer, because that is the
@@ -685,6 +715,24 @@ async function main() {
   } catch (e) {
     return cannotAnswer(`the expected-differences file is unreadable: ${(e as Error).message}`);
   }
+  /*
+   * #121: a HALF of a split lane sets aside the declarations of the routes the other half owns - by the
+   * route in the key (`GET <route> | ...`). A key whose route cannot be read literally is KEPT, so a
+   * declaration can only fail here, never vanish. What was set aside is counted in the report.
+   */
+  const setAside = { differences: 0, classes: 0 };
+  if (LANE.split) {
+    const { owns } = LANE.split;
+    const othersHalf = (key: string) => {
+      const route = routeOfKey(key);
+      return route !== null && !owns(route);
+    };
+    expected = Object.fromEntries(Object.entries(expected ?? {}).filter(([k]) => (othersHalf(k) ? (setAside.differences++, false) : true)));
+    classes = Object.fromEntries(Object.entries(classes ?? {}).filter(([, c]) => (othersHalf(c.keyPattern) ? (setAside.classes++, false) : true)));
+    console.log(
+      `\nlane ${LANE.name} is the ${LANE.split.half} half of ${LANE.split.from}: ${setAside.differences} declared difference(s) and ${setAside.classes} class(es) of the other half's routes set aside.`,
+    );
+  }
   const judgement = judgeExpectedDifferences(found, expected, classes);
   console.log(`\nexpected to differ: ${Object.keys(expected).length}, from ${EXPECTED_PATH}`);
   for (const line of judgement.lines) console.log(line);
@@ -729,6 +777,12 @@ THESE DECLARED CLASSES CLAIM NOTHING, so they are stale and come out by hand:`);
     verdict: ok ? "PASS" : "FAIL",
     takenAt: new Date().toISOString(),
     lane: LANE.name,
+    ...(LANE.split ? { splitFrom: LANE.split.from, splitHalf: LANE.split.half, declarationsSetAside: setAside } : {}),
+    // #121: the code each side served - its tree's git commit and whether it was dirty, measured by the harness.
+    trees: {
+      mongo: { sha: identities.mongo.servingTree!.sha, dirty: identities.mongo.servingTree!.dirty },
+      postgres: { sha: identities.postgres.servingTree!.sha, dirty: identities.postgres.servingTree!.dirty },
+    },
     sides: identities,
     startingPoint: { mongo: mongoCounts, postgres: ids.counts },
     routeTable: { registrations: tables.postgres.length, readRoutes: readRoutes.map((r) => r.path) },

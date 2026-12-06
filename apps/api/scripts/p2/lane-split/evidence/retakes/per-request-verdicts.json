@@ -1,0 +1,61 @@
+{
+  "tool": "#121: each old lane's latest committed PASS report on main vs the union of its two halves' first comparator report per retake; key = route | request name | [mongo status, postgres status] | differences",
+  "lanes": {
+    "m2-core-admin": {
+      "oldReport": "docs/docs/findings/P2-03-gateway-shell/lanes/core-admin/round2-comparator-report-run1.json",
+      "oldRequests": 511,
+      "run1": {
+        "requests": 511,
+        "identicalPerRequestVerdicts": true,
+        "diff": []
+      },
+      "run2": {
+        "requests": 511,
+        "identicalPerRequestVerdicts": true,
+        "diff": []
+      }
+    },
+    "m2-core-manager": {
+      "oldReport": "docs/docs/findings/P2-03-gateway-shell/lanes/core-manager/round1-comparator-report-run2.json",
+      "oldRequests": 400,
+      "run1": {
+        "requests": 400,
+        "identicalPerRequestVerdicts": true,
+        "diff": []
+      },
+      "run2": {
+        "requests": 400,
+        "identicalPerRequestVerdicts": true,
+        "diff": []
+      }
+    },
+    "m2-tenancy-people": {
+      "oldReport": "docs/docs/findings/M2-lt-on-nullable-1206/tenancy-people/run1/comparator-report-run2.json",
+      "oldRequests": 418,
+      "run1": {
+        "requests": 418,
+        "identicalPerRequestVerdicts": true,
+        "diff": []
+      },
+      "run2": {
+        "requests": 418,
+        "identicalPerRequestVerdicts": true,
+        "diff": []
+      }
+    },
+    "m2-hrm-branches": {
+      "oldReport": "docs/docs/findings/M2-ticket78-backfill-1205/unaffected-lane/arm-e-no-backfill/comparator-report-run2.json",
+      "oldRequests": 166,
+      "run1": {
+        "requests": 166,
+        "identicalPerRequestVerdicts": true,
+        "diff": []
+      },
+      "run2": {
+        "requests": 166,
+        "identicalPerRequestVerdicts": true,
+        "diff": []
+      }
+    }
+  }
+}

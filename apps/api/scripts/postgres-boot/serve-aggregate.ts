@@ -29,14 +29,21 @@
  *
  * Environment: SUKAAN_DB (mongo|postgres), DATABASE_URL or DATABASE_URL_POSTGRES, HARNESS_PORT,
  * HARNESS_COMPANY_ID (the company req.user carries), HARNESS_PLANT_ROUTE (the coverage plant).
+ *
+ * #121: WHICH CODE IS SERVING is measured too, the same way: `git rev-parse HEAD` and `git status` in
+ * THIS FILE'S OWN TREE at boot (serving-tree.ts), stated in the boot log and in /__harness/identity
+ * (`servingTree`), so every comparator report says which commit each arm served and whether its tree
+ * was dirty. A tree git cannot read refuses to serve. And this file imports no router: the lane's
+ * routers are loaded by lane-mounts.ts for that lane only, so deleting one lane's router file cannot
+ * stop another lane from booting.
  */
 import http from "http";
-import express, { type NextFunction, type Request, type Response } from "express";
+import express, { type NextFunction, type Request, type Response, type Router } from "express";
 import { createGateway } from "@/gateway/create-gateway";
 import prisma from "@/lib/prisma";
-import { buildingCoreRoutes, managerBuildingCoreRoutes } from "@/routes/admin/building/Building.Routes";
 import { identityLine, readLiveDatabaseIdentity, type LiveDatabaseIdentity } from "./live-database-identity";
 import { mountLane } from "./lane-mounts";
+import { measureServingTree, servingTreeLine, type ServingTree } from "./serving-tree";
 import { enumerateRouteTable } from "../ab-comparator/route-table";
 
 const PORT = Number(process.env.HARNESS_PORT || 4601);
@@ -70,6 +77,14 @@ async function main() {
     process.exit(2);
   }
   log(identityLine(identity, "live database identity"));
+  let servingTree: ServingTree;
+  try {
+    servingTree = measureServingTree(__dirname);
+  } catch (e) {
+    log(`REFUSING TO SERVE: the serving tree's git commit could not be measured: ${(e as Error).message.split("\n")[0]}`);
+    process.exit(2);
+  }
+  log(servingTreeLine(servingTree));
   if (identity.provider !== ASKED_FOR) {
     log(
       `REFUSING TO SERVE: SUKAAN_DB asked for ${ASKED_FOR} and the live connection answered ` +
@@ -120,7 +135,13 @@ async function main() {
   });
 
   // ---- the application's own routers, at the application's own paths -------------------------
-  mountLane(app, LANE);
+  try {
+    mountLane(app, LANE);
+  } catch (e) {
+    // #121: a lane whose routers are gone (a deleted module router) refuses BY NAME; no other lane loads them.
+    log(`REFUSING TO SERVE: ${(e as Error).message}`);
+    process.exit(2);
+  }
   log(`lane: ${LANE}`);
 
   /*
@@ -137,6 +158,9 @@ async function main() {
      * instance and the enumeration never sees it - a coverage plant that cannot redden. `/buildings`
      * is a mount of both lanes, under a different prefix and a different Router object each.
      */
+    // #121: loaded here, for the plant only - this file imports no router at the top.
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { buildingCoreRoutes, managerBuildingCoreRoutes } = require("@/routes/admin/building/Building.Routes") as Record<"buildingCoreRoutes" | "managerBuildingCoreRoutes", Router>;
     const target = LANE === "m1c" ? buildingCoreRoutes : managerBuildingCoreRoutes;
     const prefix = LANE === "m1c" ? "/api/v1/admin/buildings" : "/api/v1/manager/buildings";
     target.get("/:buildingId/planted-n-plus-one", async (req: Request, res: Response) => {
@@ -149,7 +173,8 @@ async function main() {
   // ---- the harness's own endpoints, excluded from the compared route table -------------------
   app.get("/__harness/identity", async (_req: Request, res: Response) => {
     try {
-      res.status(200).json(await readLiveDatabaseIdentity(prisma as never));
+      // #121: the database (read from the live connection now), the lane, and the serving tree (measured at boot).
+      res.status(200).json({ ...(await readLiveDatabaseIdentity(prisma as never)), lane: LANE, servingTree });
     } catch (e) {
       res.status(503).json({ error: (e as Error).message });
     }

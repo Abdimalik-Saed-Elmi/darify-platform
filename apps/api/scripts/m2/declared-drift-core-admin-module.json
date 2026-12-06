@@ -1,0 +1,5 @@
+{
+  "note": "#121 - THE m2-core-admin-module HALF: WHAT ONE COMPARATOR PASS WRITES, DECLARED AND THEN ASSERTED. NOTHING. The old lane's declared drift (declared-drift-core-admin.json, 93 UnitEvent rows appended on PostgreSQL) is written by GET /api/v1/admin/units/:unitId/assignment via reconcileOwnershipOccupancy - a route of the m2-core-admin-rest half, which keeps that file unchanged. The module half's routes (buildings, units, ownerships, history, businesses) are declared to change no row count on either side; compare-row-counts.mjs fails a drift on any table this file does not name, so a module read that starts writing is caught by name.",
+  "afterOnePassFromTheDeclaredStartingPoint": {},
+  "everyOtherLoadedModel": "unchanged on both sides, and compare-row-counts.mjs checks all 33"
+}

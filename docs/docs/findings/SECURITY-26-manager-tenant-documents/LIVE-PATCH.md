@@ -4,6 +4,12 @@ For the owner, to apply to the LIVE system by hand. The live system's Express co
 repository's `apps/api/` mirrors; every file and function name below is as it is in this repository
 at origin/main db37b02c (the base of this fix), and in the live code.
 
+> **APPLY BY THE TABLES BELOW, BY HAND - NEVER WITH `patch` / `git apply`.** Checked against the live
+> Backend: four of the nine files (`PaymentController`, `LeaseTenantController`, `AdminReportController`,
+> `TenantDocumentController`) reject the diff on import-line context, so a mechanical apply would leave
+> the documents, payment-context and report routes UNPATCHED while the rest looked applied. Every by-hand
+> anchor in rows 1-19 exists in the live code.
+
 **What it changes. Three parts, all to be applied together.**
 
 1. **Eleven tenant routes** (`/api/v1/manager/...`) answered for ANY tenant of the Company. After the patch,

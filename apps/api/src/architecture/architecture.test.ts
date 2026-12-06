@@ -160,7 +160,16 @@ describe("code dependencies between areas", () => {
     // P2-03 (6 Dec 2026): 106 -> 107 for src/legacy-express-app.ts, the statements src/index.ts held
     // (every area's routes mounted) moved unchanged into a factory the gateway and the tests can build
     // without listening. It is a root for the reason index.ts is one; the gateway files are mapped (kernel).
-    const COMPOSITION_ROOT_CEILING = 107;
+    // #121 (6 Dec 2026): 107 -> 108 for src/routes/admin/building/BuildingMaintenance.Routes.ts - pm's
+    // maintenance-request router, moved unchanged out of Building.Routes.ts (the buildings/core module's
+    // router file) so the harness lanes that mount it load no module router file. A routes file is a
+    // root for the reason Building.Routes.ts is one; Building.Routes.ts goes when the module is deleted.
+    // #103 (7 Dec 2026): 108 -> 109 for src/routes/nest/ported-routes.ts - the composition root of the routes
+    // NestJS serves. It binds what no area may bind for itself: the legacy front chain and each mount's guards
+    // (platform middleware) in front of core's FacilityModule, and platform's company-writability port into
+    // it. A routes file is a root for the reason src/routes/admin/index.ts is one; the gateway it feeds stays
+    // kernel and mapped (handover.ts), and the module's own layers are checked by layer-rule.test.ts.
+    const COMPOSITION_ROOT_CEILING = 109;
     expect(
       codeResult.mappedFiles.length,
       `only ${codeResult.mappedFiles.length} files are mapped to an area, against a declared floor of ${MAPPED_FLOOR}. ` +

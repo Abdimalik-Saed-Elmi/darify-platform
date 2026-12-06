@@ -6,6 +6,7 @@ import {
 } from "@prisma/client";
 import { toOccupancy } from "@/utils/occupancy";
 import { optionalNonNegRate } from "@/validation/admin/unit-type/UnitTypeValidation";
+import { FACILITY_NAME_MAX, FACILITY_NAME_TOO_LONG } from "@/areas/core/facility/domain/facility";
 
 /**
  * Occupancy filter for unit lists (rented / owner-occupied / vacant, or
@@ -286,14 +287,25 @@ export const unitUpdateSchema = z
     message: "At least one field is required",
   });
 
+/**
+ * Issue #117 (owner ruling 6 Dec 2026): a facility name is at most 200 characters, counted after
+ * trimming, on every door that writes it (create, bulk create, update) - the name Facility's
+ * (company_id, name) unique index holds. A 3,005-character name answered 201 on MongoDB and 500 on
+ * PostgreSQL (a btree entry is capped near 2,704 bytes); the cap is a deliberate, recorded product
+ * change, the same on the live Express app (docs/docs/findings/ISSUE-117-name-cap/LIVE-PATCH.md).
+ */
+// One source for the cap: the facility domain (src/areas/core/facility/domain/facility.ts), which the
+// NestJS create service checks again for callers that pass no request schema.
+export { FACILITY_NAME_MAX, FACILITY_NAME_TOO_LONG };
+
 export const facilityCreateSchema = z.object({
-  name: z.string().trim().min(1, "Name is required"),
+  name: z.string().trim().min(1, "Name is required").max(FACILITY_NAME_MAX, FACILITY_NAME_TOO_LONG),
   description: optionalTrimmed,
 });
 
 export const facilityUpdateSchema = z
   .object({
-    name: z.string().trim().min(1).optional(),
+    name: z.string().trim().min(1).max(FACILITY_NAME_MAX, FACILITY_NAME_TOO_LONG).optional(),
     description: optionalTrimmed,
     isActive: z.boolean().optional(),
   })
@@ -312,7 +324,7 @@ export const facilityListQuerySchema = z.object({
 export const facilityCompanyCreateSchema = facilityCreateSchema;
 
 const facilityBulkItemSchema = z.object({
-  name: z.string().trim().min(1, "Name is required"),
+  name: z.string().trim().min(1, "Name is required").max(FACILITY_NAME_MAX, FACILITY_NAME_TOO_LONG),
   description: optionalTrimmed,
 });
 

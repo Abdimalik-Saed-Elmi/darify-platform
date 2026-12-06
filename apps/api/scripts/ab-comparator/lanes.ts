@@ -48,6 +48,7 @@ import { m2Pos } from "./lane-m2-pos";
 import { SETTINGS_RULES } from "./rules-m2-settings";
 import { m2Associations } from "./lane-m2-associations";
 import { INVENTORY_RULES, INVENTORY_MONEY_POINTERS } from "./rules-m2-inventory";
+import { splitHalf } from "./lane-split";
 
 /** The principal a request is made as, in MONGODB ids. run.ts resolves each per side. */
 export type Principal = {
@@ -88,6 +89,11 @@ export type Lane = {
   rules: NormalisationRule[];
   moneyPointers: Record<string, string>;
   plan: (ctx: PlanContext) => Promise<LogicalRequest[]>;
+  /**
+   * #121: set on a HALF of a split lane (lane-split.ts) - the lane it was split from, which half it is,
+   * and the routes it owns. run.ts sets aside the declarations of the routes it does not own.
+   */
+  split?: { from: string; half: "module" | "rest"; owns: (route: string) => boolean };
 };
 
 const id = (v: unknown) => String(v);
@@ -635,10 +641,18 @@ const m2Settings: Lane = {
   },
 };
 
-export const LANES: Record<string, Lane> = { m1c, "m2-core-manager": m2CoreManager, "m2-settings": m2Settings, "m2-associations": m2Associations, "m2-inventory": m2Inventory, "m2-leases": m2Leases, "m2-tenancy-people": m2TenancyPeople, "m2-utility-billing": m2UtilityBilling, "m2-owner-tenant-financials": m2OwnerTenantFinancials, "m2-global-platform": m2GlobalPlatform, "m2-messaging-webhooks": m2MessagingWebhooks, "m2-maintenance-suppliers": m2MaintenanceSuppliers, "m2-auth-audit": m2AuthAudit, "m2-accounting": m2Accounting, "m2-core-admin": m2CoreAdmin, "m2-financial-admin": m2FinancialAdmin, "m2-financial-manager": m2FinancialManager, "m2-admin-reports": m2AdminReports, "m2-reports-manager": m2ReportsManager, "m2-hrm-branches": m2HrmBranches, "m2-pos": m2Pos };
+/*
+ * #121: m2-core-manager, m2-tenancy-people, m2-core-admin and m2-hrm-branches mounted the buildings/core
+ * module beside other groups, so each is compared as two halves (lane-split.ts), `-module` and `-rest`,
+ * which together are the old lane. The old names are no longer lanes: their harness lanes are split too.
+ */
+export const LANES: Record<string, Lane> = { m1c, "m2-core-manager-module": splitHalf(m2CoreManager, "module"), "m2-core-manager-rest": splitHalf(m2CoreManager, "rest"), "m2-settings": m2Settings, "m2-associations": m2Associations, "m2-inventory": m2Inventory, "m2-leases": m2Leases, "m2-tenancy-people-module": splitHalf(m2TenancyPeople, "module"), "m2-tenancy-people-rest": splitHalf(m2TenancyPeople, "rest"), "m2-utility-billing": m2UtilityBilling, "m2-owner-tenant-financials": m2OwnerTenantFinancials, "m2-global-platform": m2GlobalPlatform, "m2-messaging-webhooks": m2MessagingWebhooks, "m2-maintenance-suppliers": m2MaintenanceSuppliers, "m2-auth-audit": m2AuthAudit, "m2-accounting": m2Accounting, "m2-core-admin-module": splitHalf(m2CoreAdmin, "module"), "m2-core-admin-rest": splitHalf(m2CoreAdmin, "rest"), "m2-financial-admin": m2FinancialAdmin, "m2-financial-manager": m2FinancialManager, "m2-admin-reports": m2AdminReports, "m2-reports-manager": m2ReportsManager, "m2-hrm-branches-module": splitHalf(m2HrmBranches, "module"), "m2-hrm-branches-rest": splitHalf(m2HrmBranches, "rest"), "m2-pos": m2Pos };
 
 export function laneOrDie(name: string): Lane {
   const lane = LANES[name];
-  if (!lane) throw new Error(`unknown comparator lane ${JSON.stringify(name)}; the lanes are ${Object.keys(LANES).join(", ")}`);
+  if (!lane) {
+    const halves = Object.values(LANES).filter((l) => l.split?.from === name).map((l) => l.name);
+    throw new Error(`unknown comparator lane ${JSON.stringify(name)}${halves.length ? ` - #121 split it into ${halves.join(" and ")}` : ""}; the lanes are ${Object.keys(LANES).join(", ")}`);
+  }
   return lane;
 }

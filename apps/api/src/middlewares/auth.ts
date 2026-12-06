@@ -169,20 +169,22 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
   } catch (error) {
     // Error logging is handled by global error handler
 
-    if (error instanceof jwt.JsonWebTokenError) {
-      res.status(401).json({ 
-        success: false,
-        error: 'Invalid token.',
-        code: 'INVALID_TOKEN'
-      });
-      return;
-    }
-
+    // Issue #125 (owner ruling 6 Dec 2026): TokenExpiredError extends JsonWebTokenError, so it is tested
+    // first; before this an expired token answered INVALID_TOKEN.
     if (error instanceof jwt.TokenExpiredError) {
       res.status(401).json({ 
         success: false,
         error: 'Token has expired. Please login again.',
         code: 'TOKEN_EXPIRED'
+      });
+      return;
+    }
+
+    if (error instanceof jwt.JsonWebTokenError) {
+      res.status(401).json({ 
+        success: false,
+        error: 'Invalid token.',
+        code: 'INVALID_TOKEN'
       });
       return;
     }

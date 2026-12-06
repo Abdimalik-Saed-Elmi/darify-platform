@@ -21,6 +21,8 @@ OUT="${1:?usage: plant-tenancy-people.sh <outdir> <unit_type legacy_id>}"
 LEGACY="${2:?usage: plant-tenancy-people.sh <outdir> <unit_type legacy_id>}"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
+# #121: m2-tenancy-people is split; the planted UnitType is read by the module half's unit-type routes.
+export RETAKE_LANE="${RETAKE_LANE:-m2-tenancy-people-module}"
 
 PG_CONTAINER="${M2_PG_CONTAINER:-sukaan-pg}"
 PG_USER="${M2_PG_USER:-sukaan}"

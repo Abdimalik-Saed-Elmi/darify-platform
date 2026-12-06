@@ -23,6 +23,8 @@ import utilityRoutes from "./routes/utility/index";
 import hormuudWebhookRoutes from "./routes/public/hormuudWebhook.routes";
 import waafipayWebhookRoutes from "./routes/public/waafipayWebhook.routes";
 import waafipayPlatformWebhookRoutes from "./routes/public/waafipayPlatformWebhook.routes";
+import { registerHandover, type LegacyErrorHandler } from "./gateway/handover";
+import { PortedRoutesModule } from "./routes/nest/ported-routes";
 
 /*
  * THE LEGACY EXPRESS APP, BUILT WITHOUT LISTENING (P2-03, the gateway shell).
@@ -40,6 +42,13 @@ import waafipayPlatformWebhookRoutes from "./routes/public/waafipayPlatformWebho
  */
 export function createLegacyExpressApp(): { app: express.Express; whitelist: string[] } {
   const app = express();
+  // #103: the front middleware, each instance kept as it is used, so the routes NestJS now serves run
+  // THE SAME instances in the same order (src/routes/nest/ported-routes.ts) - one rate limiter window.
+  const front: express.RequestHandler[] = [];
+  const useFront = (mw: express.RequestHandler) => {
+    front.push(mw);
+    app.use(mw);
+  };
 
   // Trust proxy - REQUIRED when behind nginx/reverse proxy for correct IP resolution
   // This allows rate limiting and logging to correctly identify client IPs from X-Forwarded-For header
@@ -136,7 +145,7 @@ export function createLegacyExpressApp(): { app: express.Express; whitelist: str
 
   // Middleware
   // Configure helmet with CSP
-  app.use(
+  useFront(
     helmet({
       contentSecurityPolicy: {
         directives: {
@@ -176,7 +185,7 @@ export function createLegacyExpressApp(): { app: express.Express; whitelist: str
       crossOriginEmbedderPolicy: false, // Disable if it breaks your app
     }),
   );
-  app.use(cors(corsOptions));
+  useFront(cors(corsOptions));
 
   // Custom morgan format with beautiful colors
   morgan.token(
@@ -199,7 +208,7 @@ export function createLegacyExpressApp(): { app: express.Express; whitelist: str
     return chalk.white(method);
   });
 
-  app.use(
+  useFront(
     morgan((tokens, req, res) => {
       const method = tokens["method-colored"](req, res);
       const url = chalk.cyan(tokens.url(req, res));
@@ -209,8 +218,8 @@ export function createLegacyExpressApp(): { app: express.Express; whitelist: str
     }),
   );
 
-  app.use(limiter);
-  app.use(
+  useFront(limiter);
+  useFront(
     express.json({
       limit: "50mb",
       verify: (req, _res, buf) => {
@@ -221,15 +230,15 @@ export function createLegacyExpressApp(): { app: express.Express; whitelist: str
       },
     }),
   );
-  app.use(express.urlencoded({ extended: true, limit: "50mb" }));
-  app.use(cookieParser()); // Parse cookies
+  useFront(express.urlencoded({ extended: true, limit: "50mb" }));
+  useFront(cookieParser()); // Parse cookies
 
   // Input sanitization middleware (XSS prevention)
   // Apply to all routes except file uploads (which need special handling)
-  app.use(sanitizeAll);
+  useFront(sanitizeAll);
 
   // API request/response logging (without sensitive data)
-  app.use(apiLogger);
+  useFront(apiLogger);
 
   // Health check endpoint
   app.get("/health", (req, res) => {
@@ -276,33 +285,38 @@ export function createLegacyExpressApp(): { app: express.Express; whitelist: str
   });
 
   // Global error handler - ensure CORS headers are set
-  app.use(
-    (
-      err: any,
-      req: express.Request,
-      res: express.Response,
-      next: express.NextFunction,
-    ) => {
-      // Set CORS headers for error responses
-      const origin = req.headers.origin;
-      if (origin && whitelist.indexOf(origin) !== -1) {
-        res.header("Access-Control-Allow-Origin", origin);
-        res.header("Access-Control-Allow-Credentials", "true");
-      }
+  const globalErrorHandler = (
+    err: any,
+    req: express.Request,
+    res: express.Response,
+    next: express.NextFunction,
+  ) => {
+    // Set CORS headers for error responses
+    const origin = req.headers.origin;
+    if (origin && whitelist.indexOf(origin) !== -1) {
+      res.header("Access-Control-Allow-Origin", origin);
+      res.header("Access-Control-Allow-Credentials", "true");
+    }
 
-      logger.error("Unhandled error:", err.message);
-      if (process.env.NODE_ENV === "development") {
-        logger.debug("Error stack:", err.stack);
-      }
-      res.status(500).json({
-        error: "Something went wrong!",
-        message:
-          process.env.NODE_ENV === "development"
-            ? err.message
-            : "Internal server error",
-      });
-    },
-  );
+    logger.error("Unhandled error:", err.message);
+    if (process.env.NODE_ENV === "development") {
+      logger.debug("Error stack:", err.stack);
+    }
+    res.status(500).json({
+      error: "Something went wrong!",
+      message:
+        process.env.NODE_ENV === "development"
+          ? err.message
+          : "Internal server error",
+    });
+  };
+  app.use(globalErrorHandler);
+
+  // #103: hand the routes NestJS now serves, and this error handler, to the gateway (src/gateway/handover.ts).
+  registerHandover(app, {
+    modules: [PortedRoutesModule.register({ front })],
+    errorHandler: globalErrorHandler as unknown as LegacyErrorHandler,
+  });
 
 
   return { app, whitelist: whitelist as string[] };

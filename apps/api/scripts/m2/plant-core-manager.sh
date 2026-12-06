@@ -25,6 +25,8 @@ OUT="${1:?usage: plant-core-manager.sh <outdir> <unit legacy_id>}"
 LEGACY="${2:?usage: plant-core-manager.sh <outdir> <unit legacy_id>}"
 mkdir -p "$OUT"
 
+# #121: m2-core-manager is split; the planted Unit is read by the module half's /units routes.
+export AB_LANE="${AB_LANE:-m2-core-manager-module}"
 PG_CONTAINER="${M2_PG_CONTAINER:-sukaan-pg}"
 PG_USER="${M2_PG_USER:-sukaan}"
 PG_DB="${M2_PG_DB:-m2_core_manager_pg}"

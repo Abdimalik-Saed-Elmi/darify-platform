@@ -11,11 +11,8 @@ import {
 import { getManagerFinancialsOverview } from "@/controller/manager/ManagerFinancialsController";
 
 import companyUsersRoutes from "@/routes/admin/user/CompanyUsers.Routes";
-import {
-  managerBuildingCoreRoutes,
-  buildingMaintenanceRoutes,
-  buildingUnitsRoutes,
-} from "@/routes/admin/building/Building.Routes";
+import { managerBuildingCoreRoutes, buildingUnitsRoutes } from "@/routes/admin/building/Building.Routes";
+import { buildingMaintenanceRoutes } from "@/routes/admin/building/BuildingMaintenance.Routes";
 import unitCompanyRoutes from "@/routes/admin/unit/UnitCompany.Routes";
 import ownershipUnderUnitRoutes from "@/routes/admin/unit/OwnershipUnderUnit.Routes";
 import ownershipByIdRoutes from "@/routes/admin/unit/OwnershipById.Routes";
