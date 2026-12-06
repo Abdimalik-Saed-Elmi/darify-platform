@@ -1,0 +1,20 @@
+{
+  "ticket": "93",
+  "database": "sukaan_b23_test",
+  "readOnly": "countDocuments only",
+  "fields": [
+    {
+      "field": "user.utilityCompanyId",
+      "collection": "User",
+      "total": 14,
+      "set": 0,
+      "explicitNull": 14,
+      "absent": 0,
+      "sites": [
+        "src/controller/admin/utility/utility-company.helpers.ts:266"
+      ],
+      "utilityAdmins": 0,
+      "utilityAdminsWithNull": 0
+    }
+  ]
+}

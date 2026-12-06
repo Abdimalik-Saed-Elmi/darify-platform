@@ -426,3 +426,86 @@ describe("ticket 64: an insensitive search is rewritten onto the folded companio
     expect(bare.args("Supplier", "findMany", { where: { name: { contains: "a", mode: "insensitive" } } })).toEqual({ where: { name: { contains: "a", mode: "insensitive" } } });
   });
 });
+
+/*
+ * TICKET 93: A NEGATION OVER A NULLABLE COLUMN ANSWERS THE WAY MONGODB DOES.
+ *
+ * Measured on scratch databases of both engines (scripts/m2/probe-not-on-nullable.ts,
+ * docs/docs/findings/M2-not-on-nullable-1206/): MongoDB evaluates a filter on an explicit-null field
+ * with TWO-VALUED logic - `{ f: { not: "x" } }`, `{ f: { notIn: [...] } }` and `NOT: { f: "x" }` all
+ * MATCH the null row - while PostgreSQL's three-valued `NULL <> 'x'` is NULL and drops it. The seam
+ * makes each nullable leaf two-valued with MongoDB's own truth value for null:
+ *   - a leaf that MongoDB's null SATISFIES (a negation) gains `OR f IS NULL`, wherever it is;
+ *   - a leaf that MongoDB's null FAILS, written inside a negation (NOT, every, isNot), gains
+ *     `AND f IS NOT NULL`, so the negation above it sees FALSE rather than NULL.
+ * Required columns, `not: null`, `{ f: null }` and a positive leaf outside any negation are untouched.
+ */
+describe("ticket 93: a negation over a nullable column matches NULL the way MongoDB does", () => {
+  const r = (name: string) => ({ name, kind: "scalar", type: "String", isList: false, isRequired: true });
+  const n = (name: string) => ({ name, kind: "scalar", type: "String", isList: false, isRequired: false });
+  const N_MODELS: DmmfModel[] = [
+    ...MODELS.map((m) => (m.name === "User" ? { ...m, fields: m.fields.map((f) => (f.name === "utilityCompanyId" ? { ...f, isRequired: false } : f)) } : m)),
+    {
+      name: "AuditLog",
+      fields: [r("id"), r("action"), n("userName"), n("buildingId"), o("building", "Building", false), { name: "meta", kind: "scalar", type: "Json", isList: false, isRequired: false }, { name: "tags", kind: "scalar", type: "String", isList: true, isRequired: false }],
+    },
+    { name: "Building", fields: [r("id"), r("name"), n("code"), o("logs", "AuditLog", true)] },
+  ];
+  const tn = buildTranslator(N_MODELS, [...MONGO, { name: "AuditLog", fields: [] }, { name: "Building", fields: [] }]);
+  const orNull = (f: string, v: unknown) => ({ OR: [{ [f]: v }, { [f]: null }] });
+  const andSet = (f: string, v: unknown) => ({ AND: [{ [f]: v }, { [f]: { not: null } }] });
+
+  it("a field-level `not` / `notIn` on a nullable column also matches NULL (ticket 87's two controls, red before the fix)", () => {
+    expect(tn.args("AuditLog", "findMany", { where: { userName: { not: "Plain" } } })).toEqual({ where: { AND: [orNull("userName", { not: "Plain" })] } });
+    expect(tn.args("AuditLog", "findMany", { where: { userName: { not: { contains: "m" } } } })).toEqual({ where: { AND: [orNull("userName", { not: { contains: "m" } })] } });
+    expect(tn.args("AuditLog", "count", { where: { action: "a", userName: { notIn: ["x"] } } })).toEqual({ where: { action: "a", AND: [orNull("userName", { notIn: ["x"] })] } });
+    // the measured nested shapes: not{in}, not{gt}, not{not} match null on MongoDB; not{notIn} does not
+    expect(tn.args("AuditLog", "findMany", { where: { userName: { not: { in: ["x"] } } } })).toEqual({ where: { AND: [orNull("userName", { not: { in: ["x"] } })] } });
+    expect(tn.args("AuditLog", "findMany", { where: { userName: { not: { not: "x" } } } })).toEqual({ where: { AND: [orNull("userName", { not: { not: "x" } })] } });
+    expect(tn.args("AuditLog", "findMany", { where: { userName: { not: { notIn: ["x"] } } } })).toEqual({ where: { userName: { not: { notIn: ["x"] } } } });
+    // `not` beside a positive operator: null fails the positive one, so nothing to add outside a negation
+    expect(tn.args("AuditLog", "findMany", { where: { userName: { not: "x", startsWith: "A" } } })).toEqual({ where: { userName: { not: "x", startsWith: "A" } } });
+  });
+
+  it("a where-level NOT over a nullable leaf sees FALSE for null, not NULL", () => {
+    expect(tn.args("AuditLog", "findMany", { where: { NOT: { userName: "Plain" } } })).toEqual({ where: { NOT: { AND: [andSet("userName", "Plain")] } } });
+    expect(tn.args("AuditLog", "findMany", { where: { NOT: [{ userName: { in: ["a", "b"] } }] } })).toEqual({ where: { NOT: [{ AND: [andSet("userName", { in: ["a", "b"] })] }] } });
+    expect(tn.args("AuditLog", "findMany", { where: { NOT: { OR: [{ userName: "a" }, { action: "b" }] } } })).toEqual({
+      where: { NOT: { OR: [{ AND: [andSet("userName", "a")] }, { action: "b" }] } },
+    });
+    // lt on MongoDB MATCHES null (BSON order puts null first), so under NOT it is an OR-null leaf
+    expect(tn.args("AuditLog", "findMany", { where: { NOT: { userName: { lt: "Z" } } } })).toEqual({ where: { NOT: { AND: [orNull("userName", { lt: "Z" })] } } });
+  });
+
+  it("the census's one at-risk site: listAssignableUtilityAdmins' NOT over User.utilityCompanyId", () => {
+    const out = tn.args("User", "findMany", { where: { NOT: { OR: [{ utilityCompanyId: "u1" }, { utilityCompanyIds: { has: "u1" } }] } } }) as { where: unknown };
+    expect(out.where).toEqual({
+      NOT: { OR: [{ AND: [andSet("utilityCompanyId", "u1")] }, { AND: [{ utilityCompanyLinks: { some: { utilityCompanyId: "u1" } } }] }] },
+    });
+  });
+
+  it("relation filters: some/none reset the context (an EXISTS); every and isNot are negations; is inherits", () => {
+    expect(tn.args("Building", "findMany", { where: { logs: { some: { userName: { not: "x" } } } } })).toEqual({ where: { logs: { some: { AND: [orNull("userName", { not: "x" })] } } } });
+    expect(tn.args("Building", "findMany", { where: { logs: { none: { userName: "x" } } } })).toEqual({ where: { logs: { none: { userName: "x" } } } });
+    expect(tn.args("Building", "findMany", { where: { logs: { every: { userName: "x" } } } })).toEqual({ where: { logs: { every: { AND: [andSet("userName", "x")] } } } });
+    expect(tn.args("AuditLog", "findMany", { where: { building: { isNot: { code: "x" } } } })).toEqual({ where: { building: { isNot: { AND: [andSet("code", "x")] } } } });
+    expect(tn.args("AuditLog", "findMany", { where: { NOT: { building: { is: { code: "x" } } } } })).toEqual({ where: { NOT: { building: { is: { AND: [andSet("code", "x")] } } } } });
+    expect(tn.args("AuditLog", "findMany", { where: { NOT: { building: { code: "x" } } } })).toEqual({ where: { NOT: { building: { AND: [andSet("code", "x")] } } } });
+    expect(tn.args("Building", "findMany", { where: { NOT: { logs: { some: { userName: "x" } } } } })).toEqual({ where: { NOT: { logs: { some: { userName: "x" } } } } });
+  });
+
+  it("left exactly as written: required columns, null tests, positive leaves outside a negation, Json, lists, cursors", () => {
+    const same = (model: string, a: Record<string, unknown>) => expect(tn.args(model, "findMany", a)).toEqual(a);
+    same("AuditLog", { where: { action: { not: "x" } } });
+    same("AuditLog", { where: { NOT: { action: "x" } } });
+    same("AuditLog", { where: { userName: { not: null } } });
+    same("AuditLog", { where: { userName: null } });
+    same("AuditLog", { where: { NOT: { userName: null } } });
+    same("AuditLog", { where: { NOT: { userName: { equals: null } } } });
+    same("AuditLog", { where: { userName: "x" } });
+    same("AuditLog", { where: { userName: { lt: "Z" } } });
+    same("AuditLog", { where: { NOT: { meta: { equals: { a: 1 } } } } });
+    same("AuditLog", { where: { NOT: { tags: { has: "x" } } } });
+    same("AuditLog", { cursor: { id: "a" }, where: { action: "b" } });
+  });
+});

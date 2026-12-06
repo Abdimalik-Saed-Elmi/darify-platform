@@ -350,13 +350,103 @@ export function buildTranslator(models: readonly DmmfModel[], mongoModels: reado
     }
   }
 
-  function where(model: string, w: unknown): unknown {
+  /*
+   * TICKET 93: A NEGATION OVER A NULLABLE COLUMN, MADE TO ANSWER THE WAY MONGODB DOES.
+   *
+   * Measured on scratch databases of both engines (scripts/m2/probe-not-on-nullable.ts, evidence in
+   * docs/docs/findings/M2-not-on-nullable-1206/): MongoDB evaluates a filter against an EXPLICIT NULL
+   * with two-valued logic. `{ f: { not: "x" } }`, `{ f: { notIn: [..] } }`, `NOT: { f: "x" }`, a
+   * relation `isNot`/`every` over a nullable child field - each MATCHES the null row. PostgreSQL's
+   * `NULL <> 'x'` is NULL, and `NOT NULL` is NULL, so every one of them dropped it. Since ticket 78's
+   * backfill made an unset optional field an explicit null on the fixture, that is a different answer,
+   * and MongoDB's is the reference (owner, 5 Dec: a missing field and an explicit null are one thing).
+   *
+   * The repair is per LEAF, `{ f: <filter> }` on a nullable column: the leaf is made two-valued with
+   * MongoDB's own truth value for null (`nullTruth`, the measured table):
+   *   - MongoDB's null SATISFIES the filter, and the filter is a negation (`not`/`notIn`) or sits
+   *     inside one:   `{ OR: [{ f: <filter> }, { f: null }] }`
+   *   - MongoDB's null FAILS the filter, and it sits inside a negation (NOT, `every`, `isNot`), where
+   *     PostgreSQL's NULL would turn into a match:   `{ AND: [{ f: <filter> }, { f: { not: null } }] }`
+   * A negation context is reset by `some`/`none`, which are EXISTS subqueries: a NULL there already
+   * acts as false. `is` (and a bare to-one filter) is a join, so it inherits the context.
+   *
+   * NOT TOUCHED, deliberately: a required column (it cannot hold NULL); `{ f: null }`, `{ f: { equals:
+   * null } }` and `{ f: { not: null } }`, which are already two-valued on PostgreSQL; a Json or list
+   * column; a cursor or `having` (a unique where and an aggregate filter); a shape whose MongoDB truth
+   * was not measured (`nullTruth` answers undefined), which is passed through unchanged.
+   *
+   * NOT FIXED HERE, carried for the owner: a POSITIVE `lt`/`lte` outside any negation. MongoDB's BSON
+   * order puts null below every value, so `{ f: { lt: x } }` MATCHES a null row there and not on
+   * PostgreSQL (measured: plainLt, dateLt). That is not a negation, its sites have their own intents,
+   * and ticket 93 lists them rather than deciding them.
+   */
+  const negatable = new Map(
+    models.map((m) => [
+      m.name,
+      new Set(m.fields.filter((f) => (f.kind === "scalar" || f.kind === "enum") && !f.isList && f.isRequired === false && f.type !== "Json").map((f) => f.name)),
+    ]),
+  );
+  const NULL_FAILS = new Set(["contains", "startsWith", "endsWith", "search", "gt", "gte"]);
+  const NULL_MATCHES_ORDER = new Set(["lt", "lte"]);
+  /**
+   * MongoDB's answer for a field holding an explicit null, as measured; undefined = not measured.
+   * `nested` is the filter object under a `not`, where Prisma reads an inner `not: x` as `x` itself
+   * (measured on BOTH engines: `{ not: { not: "P" } }` excludes "P", the same as `{ not: "P" }`).
+   */
+  function nullTruth(v: unknown, nested = false): boolean | undefined {
+    if (v === null) return true;
+    if (!isObj(v)) return false;
+    const ops = Object.entries(v);
+    if (ops.length === 0) return undefined;
+    let all = true;
+    for (const [op, val] of ops) {
+      let t: boolean | undefined;
+      if (op === "mode") {
+        if (nested) return undefined;
+        continue;
+      } else if (op === "equals") t = val === null;
+      else if (op === "in") t = Array.isArray(val) ? val.includes(null) : undefined;
+      else if (op === "notIn") t = Array.isArray(val) ? !val.includes(null) : undefined;
+      else if (NULL_FAILS.has(op)) t = false;
+      else if (NULL_MATCHES_ORDER.has(op)) t = true;
+      else if (op === "not") {
+        if (nested) t = isObj(val) ? undefined : val === null;
+        else if (val === null) t = false;
+        else if (!isObj(val)) t = true;
+        else {
+          const inner = nullTruth(val, true);
+          t = inner === undefined ? undefined : !inner;
+        }
+      } else t = undefined;
+      if (t === undefined) return undefined;
+      all = all && t;
+    }
+    return all;
+  }
+  const NULL_SAFE = (v: unknown): boolean =>
+    v === null || (isObj(v) && Object.keys(v).length === 1 && ((v.equals === null && "equals" in v) || (v.not === null && "not" in v)));
+  const hasNegation = (v: unknown): boolean => isObj(v) && ("not" in v || "notIn" in v);
+  /** The leaf `{ key: v }` on PostgreSQL, two-valued the MongoDB way where it needs to be (ticket 93). */
+  function nullLeaf(model: string, sourceKey: string, key: string, v: unknown, negated: boolean): Obj | undefined {
+    if (!negatable.get(model)?.has(sourceKey) || NULL_SAFE(v)) return undefined;
+    const t = nullTruth(v);
+    if (t === true && (negated || hasNegation(v))) return { OR: [{ [key]: v }, { [key]: null }] };
+    if (t === false && negated) return { AND: [{ [key]: v }, { [key]: { not: null } }] };
+    return undefined;
+  }
+
+  /**
+   * `negated`: the leaf sits under a NOT, `every` or `isNot` (ticket 93). `filter`: false for a
+   * cursor, a `having` and the unique wheres of a nested write, which are left as written.
+   */
+  function where(model: string, w: unknown, negated = false, filter = true): unknown {
     if (!isObj(w)) return w;
     const out: Obj = {};
     const extraAnd: unknown[] = [];
     for (const [k, v] of Object.entries(w)) {
       if (k === "AND" || k === "OR" || k === "NOT") {
-        out[k] = Array.isArray(v) ? v.map((x) => where(model, x)) : where(model, v);
+        const neg = negated || k === "NOT";
+        out[k] = Array.isArray(v) ? v.map((x) => where(model, x, neg, filter)) : where(model, v, neg, filter);
         continue;
       }
       const link = linkOf(model, k);
@@ -369,18 +459,29 @@ export function buildTranslator(models: readonly DmmfModel[], mongoModels: reado
         const ops = ["some", "every", "none", "is", "isNot"];
         if (Object.keys(v).some((x) => ops.includes(x))) {
           const nv: Obj = {};
-          for (const [op, inner] of Object.entries(v)) nv[op] = ops.includes(op) ? where(rel.type, inner) : inner;
+          for (const [op, inner] of Object.entries(v)) {
+            // some/none are EXISTS subqueries (context reset); every/isNot negate; is inherits
+            const neg = op === "every" || op === "isNot" ? true : op === "is" ? negated : false;
+            nv[op] = ops.includes(op) ? where(rel.type, inner, neg, filter) : inner;
+          }
           out[k] = nv;
-        } else out[k] = where(rel.type, v);
+        } else out[k] = where(rel.type, v, negated, filter);
         continue;
       }
       const companion = foldedOf(model, k);
+      let key: string;
+      let value: unknown;
       if (companion !== undefined && isObj(v) && v.mode === "insensitive") {
-        out[companion] = foldedFilter(model, k, v);
-        continue;
+        key = companion;
+        value = foldedFilter(model, k, v);
+      } else {
+        if (companion !== undefined) refuseNestedMode(model, k, v);
+        key = renameOf(model, k);
+        value = v;
       }
-      if (companion !== undefined) refuseNestedMode(model, k, v);
-      out[renameOf(model, k)] = v;
+      const leaf = filter ? nullLeaf(model, renameOf(model, k), key, value, negated) : undefined;
+      if (leaf) extraAnd.push(leaf);
+      else out[key] = value;
     }
     if (extraAnd.length) {
       const prior = out.AND === undefined ? [] : Array.isArray(out.AND) ? out.AND : [out.AND];
@@ -435,7 +536,8 @@ export function buildTranslator(models: readonly DmmfModel[], mongoModels: reado
   function readArgs(model: string, a: Obj, rowsReturned: boolean): Obj {
     const out: Obj = {};
     for (const [k, v] of Object.entries(a)) {
-      if (k === "where" || k === "cursor" || k === "having") out[k] = where(model, v);
+      if (k === "where") out[k] = where(model, v);
+      else if (k === "cursor" || k === "having") out[k] = where(model, v, false, false);
       else if (k === "orderBy") out[k] = orderBy(model, v);
       else if (k === "distinct") out[k] = Array.isArray(v) ? v.map((x) => renameOf(model, String(x))) : renameOf(model, String(v));
       else if (k === "by") out[k] = Array.isArray(v) ? v.map((x) => renameOf(model, String(x))) : renameOf(model, String(v));
@@ -552,17 +654,19 @@ export function buildTranslator(models: readonly DmmfModel[], mongoModels: reado
       else if (op === "createMany") {
         manyWriteGuard(model, (v as Obj)?.data);
         out[op] = { ...(v as Obj), data: data(model, (v as Obj).data, "create") };
-      } else if (op === "connectOrCreate") out[op] = each(v, (x) => ({ ...x, where: where(model, x.where), create: data(model, x.create, "create") }));
+      } else if (op === "connectOrCreate") out[op] = each(v, (x) => ({ ...x, where: where(model, x.where, false, false), create: data(model, x.create, "create") }));
       else if (op === "update") {
-        out[op] = each(v, (x) => (isObj(x) && "data" in x ? { ...x, where: where(model, x.where), data: data(model, x.data, "update") } : data(model, x, "update")));
+        out[op] = each(v, (x) => (isObj(x) && "data" in x ? { ...x, where: where(model, x.where, false, false), data: data(model, x.data, "update") } : data(model, x, "update")));
       } else if (op === "updateMany") {
         out[op] = each(v, (x) => {
           manyWriteGuard(model, x.data);
           return { ...x, where: where(model, x.where), data: data(model, x.data, "update") };
         });
       } else if (op === "upsert") {
-        out[op] = each(v, (x) => ({ ...x, where: where(model, x.where), create: data(model, x.create, "create"), update: data(model, x.update, "update") }));
-      } else if (op === "connect" || op === "disconnect" || op === "set" || op === "delete" || op === "deleteMany") {
+        out[op] = each(v, (x) => ({ ...x, where: where(model, x.where, false, false), create: data(model, x.create, "create"), update: data(model, x.update, "update") }));
+      } else if (op === "connect" || op === "disconnect" || op === "set" || op === "delete") {
+        out[op] = typeof v === "boolean" ? v : each(v, (x) => where(model, x, false, false));
+      } else if (op === "deleteMany") {
         out[op] = typeof v === "boolean" ? v : each(v, (x) => where(model, x));
       } else out[op] = v;
     }
