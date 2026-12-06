@@ -74,7 +74,7 @@ each run's verdict, the cleanup and the ports freed afterwards. The reports are 
 committed beside this README, e.g. `lanes/core-admin/round1-comparator-report-run1.json`,
 `lanes/core-manager/round1-comparator-report-run1.json`, `lanes/auth-audit/round1-comparator-report-run1.json`,
 `lanes/global-platform/round1-comparator-report-run1.json` and
-`lanes/owner-tenant-financials/round1-comparator-report-run1.json` (each lane's run-2 report sits next to it).
+`lanes/owner-tenant-financials/round1-comparator-report-run1.json` (each lane's second report sits next to it: `round1-comparator-report-run2.json`, or for core-admin, whose reads write and so get one pass per build, `round2-comparator-report-run1.json`).
 The "453 compared" of (a) is the gateway sweep's own count (`green/sweep.json`, field `routes`), backed by that
 committed report; it is not an A/B comparator coverage figure.
 
