@@ -9,6 +9,7 @@ import {
   type FacilityAuditTrail,
   type FacilityRepository,
 } from "./application/create-facility";
+import { BULK_CREATE_FACILITIES, BulkCreateFacilities } from "./application/bulk-create-facilities";
 import { AuditLogFacilityTrail } from "./infrastructure/audit-log.facility-audit-trail";
 import { PrismaFacilityRepository } from "./infrastructure/prisma-facility.repository";
 import { FacilityController } from "./presentation/facility.controller";
@@ -37,6 +38,11 @@ export class FacilityModule {
         {
           provide: CREATE_FACILITY,
           useFactory: (r: FacilityRepository, a: FacilityAuditTrail, w: CompanyWritability) => new CreateFacility(r, a, w),
+          inject: [FACILITY_REPOSITORY, FACILITY_AUDIT_TRAIL, COMPANY_WRITABILITY],
+        },
+        {
+          provide: BULK_CREATE_FACILITIES,
+          useFactory: (r: FacilityRepository, a: FacilityAuditTrail, w: CompanyWritability) => new BulkCreateFacilities(r, a, w),
           inject: [FACILITY_REPOSITORY, FACILITY_AUDIT_TRAIL, COMPANY_WRITABILITY],
         },
       ],

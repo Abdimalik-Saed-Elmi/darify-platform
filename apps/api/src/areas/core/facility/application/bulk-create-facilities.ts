@@ -1,6 +1,8 @@
 import { FacilityRuleError, facilityDescription, facilityName, type FacilityRecord, type NewFacility } from "../domain/facility";
 import { assertMayCreateFacility, type CompanyWritability, type FacilityActor, type FacilityAuditTrail, type FacilityRepository } from "./create-facility";
 
+export const BULK_CREATE_FACILITIES = Symbol("BULK_CREATE_FACILITIES");
+
 /**
  * BULK-CREATE FACILITIES - the application service behind POST /facilities/bulk (issue #104).
  *

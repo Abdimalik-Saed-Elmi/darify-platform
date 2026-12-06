@@ -9,3 +9,9 @@ export const FACILITY_CREATE_ROUTES = {
   admin: "api/v1/admin/facilities",
   manager: "api/v1/manager/facilities",
 } as const;
+
+/** POST /facilities/bulk (#104): the same router served it on both mounts, so it left both together too. */
+export const FACILITY_BULK_CREATE_ROUTES = {
+  admin: "api/v1/admin/facilities/bulk",
+  manager: "api/v1/manager/facilities/bulk",
+} as const;
