@@ -1,0 +1,326 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import crypto from "crypto";
+import net from "net";
+import type express from "express";
+
+/**
+ * P2-03: THE NESTJS GATEWAY CHANGES NOTHING FOR A REQUEST IT DOES NOT ROUTE - AND TODAY IT ROUTES NONE.
+ *
+ * Every scenario is sent to two servers built from the SAME factory (src/legacy-express-app.ts):
+ * BEFORE serves the legacy app as `http.createServer(app)` - src/index.ts before P2-03 - and AFTER
+ * serves it through createGateway() - src/index.ts now. The two raw answers must be identical: status,
+ * status message, every raw header in wire order (only `Date` masked), and the body byte for byte.
+ *
+ * The legacy app's whole middleware chain is the real one: helmet, CORS (whitelist and its error), the
+ * rate limiter, morgan, the 50 MB JSON parser with the WaafiPay raw-body capture, the 50 MB urlencoded
+ * parser, cookie-parser, sanitizeAll, apiLogger, fileUploadErrorHandler, the routers with their own
+ * authenticate / requireWritableCompany / authorize, multer, the 404 handler and the error handler.
+ *
+ * What is harness, declared:
+ *   - the database is the in-memory client (src/test-support/fake-prisma.ts), fresh and identically
+ *     seeded before EACH arm's request, so both arms start every request from the same state;
+ *   - `authenticate` lets a request carrying `x-test-user` through as that user (the characterisation
+ *     suites' stub); a request WITHOUT it runs the REAL authenticate - which is how the 401s below are
+ *     the real ones;
+ *   - the WaafiPay callback controller is replaced by one that runs the REAL signature check
+ *     (verifyWaafiPayWebhookSignature, which reads `req.rawBody`) with a test secret and reports what
+ *     it saw; the real controller would first look the secret up per company, which is not the claim;
+ *   - the storage upload (`uploadFile`) records the bytes it was handed instead of calling Spaces: the
+ *     bytes it was handed ARE the stored file;
+ *   - Date is frozen and process.uptime() is constant, so /health answers the same twice.
+ */
+const h = vi.hoisted(() => {
+  if (!process.env.JWT_SECRET_KEY) process.env.JWT_SECRET_KEY = "gateway-fall-through-test-secret-at-least-32-chars";
+  return {
+    db: null as unknown as import("@/test-support/fake-prisma").FakePrisma,
+    stored: [] as Array<{ sha256: string; size: number; originalname: string; mimetype: string }>,
+    webhookSecret: "whsec-gateway-fall-through-test",
+  };
+});
+vi.mock("@/lib/prisma", () => ({
+  default: new Proxy({}, { get: (_t, p) => (h.db.asGlobalClient as unknown as Record<string | symbol, unknown>)[p] }),
+}));
+vi.mock("@/middlewares/auth", async (importActual) => {
+  const actual = await importActual<typeof import("@/middlewares/auth")>();
+  return {
+    ...actual,
+    authenticate: (req: express.Request, res: express.Response, next: express.NextFunction) => {
+      const raw = req.header("x-test-user");
+      if (!raw) return actual.authenticate(req as never, res, next);
+      (req as unknown as { user: unknown }).user = JSON.parse(raw);
+      next();
+    },
+  };
+});
+vi.mock("@/controller/public/WaafiPayWebhookController", async () => {
+  const { verifyWaafiPayWebhookSignature } = await import("@/services/waafipay-webhook.service");
+  const waafiPayCallbackWebhook = (req: express.Request, res: express.Response) => {
+    const raw = req.rawBody;
+    res.status(200).json({
+      signature: verifyWaafiPayWebhookSignature(req, h.webhookSecret),
+      rawBodyIsBuffer: Buffer.isBuffer(raw),
+      rawBodySha256: Buffer.isBuffer(raw) ? crypto.createHash("sha256").update(raw).digest("hex") : null,
+      rawBodyLength: Buffer.isBuffer(raw) ? raw.length : null,
+      parsedEvent: (req.body as { event?: unknown })?.event ?? null,
+    });
+  };
+  return { waafiPayCallbackWebhook };
+});
+vi.mock("@/lib/digitalocean-spaces", async (importActual) => {
+  const actual = await importActual<typeof import("@/lib/digitalocean-spaces")>();
+  return {
+    ...actual,
+    uploadFile: async (file: Express.Multer.File) => {
+      h.stored.push({ sha256: crypto.createHash("sha256").update(file.buffer).digest("hex"), size: file.buffer.length, originalname: file.originalname, mimetype: file.mimetype });
+      return { success: true, document: { fileUrl: `https://storage.example.invalid/${file.originalname}` } };
+    },
+  };
+});
+// As the characterisation suites: no headless browser, no child process.
+vi.mock("whatsapp-web.js", () => {
+  class Client {
+    on() {
+      return this;
+    }
+    async initialize() {
+      throw new Error("no browser in the gateway test");
+    }
+    async destroy() {}
+    async logout() {}
+  }
+  class LocalAuth {}
+  class MessageMedia {}
+  return { Client, LocalAuth, MessageMedia, default: { Client, LocalAuth, MessageMedia } };
+});
+vi.mock("child_process", async (importActual) => {
+  const actual = await importActual<typeof import("child_process")>();
+  const execSync = () => Buffer.alloc(0);
+  return { ...actual, execSync, default: { ...actual, execSync } };
+});
+
+import { FakePrisma } from "@/test-support/fake-prisma";
+import { comparable, send, startArms, type Arms, type RawAnswer, type RawRequest } from "@/test-support/gateway-arms";
+
+const C = "665f0000000000000000c001";
+const BUILDING = "665f0000000000000000b001";
+const ADMIN = { id: "665f0000000000000000a001", email: "a@x.test", name: "Ayan", role: "ADMIN", companyId: C };
+const ORIGIN = "http://localhost:3000"; // on the legacy app's whitelist unconditionally
+
+function fresh() {
+  h.db = new FakePrisma({ schema: true });
+  h.db.seed("company", { id: C, name: "Demo", currency: "USD", timezone: "Africa/Mogadishu", isActive: true, isDeleted: false });
+  h.db.seed("user", { ...ADMIN, isDeleted: false, isActive: true });
+  h.db.seed("building", { id: BUILDING, companyId: C, name: "Waberi Heights", isDeleted: false, isActive: true });
+}
+
+let arms: Arms;
+const realConnect = net.Socket.prototype.connect;
+
+beforeAll(async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-06T09:00:00.000Z") });
+  vi.spyOn(process, "uptime").mockReturnValue(42);
+  net.Socket.prototype.connect = function (this: net.Socket, ...args: unknown[]) {
+    const first = Array.isArray(args[0]) ? (args[0] as unknown[])[0] : args[0];
+    const opts = (typeof first === "object" && first ? first : {}) as { host?: string; path?: string };
+    const host = opts.host ?? (typeof args[1] === "string" ? (args[1] as string) : undefined);
+    const loopback = !!opts.path || (!!host && ["127.0.0.1", "localhost", "::1"].includes(host));
+    if (!loopback) {
+      process.nextTick(() => this.destroy(new Error(`network refused in the gateway test: ${host ?? "unknown"}`)));
+      return this;
+    }
+    return (realConnect as (...a: unknown[]) => net.Socket).apply(this, args);
+  } as typeof net.Socket.prototype.connect;
+  (await import("@/routes/books-module-ports")).registerBooksModulePorts();
+  const { createLegacyExpressApp } = await import("@/legacy-express-app");
+  const { createGateway } = await import("@/gateway/create-gateway");
+  arms = await startArms(() => createLegacyExpressApp().app as never, (legacy) => createGateway(legacy, { logger: false }));
+}, 180_000);
+
+afterAll(async () => {
+  await arms?.close();
+  net.Socket.prototype.connect = realConnect;
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
+
+/** The same request to BEFORE and AFTER, each from a freshly seeded database; the two answers. */
+async function both(r: RawRequest): Promise<{ before: RawAnswer; after: RawAnswer }> {
+  fresh();
+  const before = await send(arms.before, r);
+  fresh();
+  const after = await send(arms.after, r);
+  return { before, after };
+}
+
+async function identical(r: RawRequest): Promise<RawAnswer> {
+  const { before, after } = await both(r);
+  expect(comparable(after)).toEqual(comparable(before));
+  return after;
+}
+
+const json = (a: RawAnswer) => JSON.parse(a.body.toString("utf8"));
+const sha256 = (b: Buffer | string) => crypto.createHash("sha256").update(b).digest("hex");
+
+function signed(body: Buffer, secret = h.webhookSecret) {
+  const timestamp = String(Math.floor(Date.now() / 1000));
+  const eventId = "evt-gateway-1";
+  const signature = crypto.createHmac("sha256", secret).update(`${timestamp}.${eventId}.${body}`).digest("hex");
+  return {
+    "content-type": "application/json",
+    "content-length": body.length,
+    "x-webhook-timestamp": timestamp,
+    "x-webhook-event-id": eventId,
+    "x-webhook-signature": signature,
+  };
+}
+
+describe("P2-03 gateway shell: every fall-through answer is the legacy app's own, byte for byte", () => {
+  it("the gateway registers no route of its own: its router holds the adapter's hook and the fallback, nothing else", () => {
+    const stack = (arms.gateway.getHttpAdapter().getInstance() as { router: { stack: Array<{ route?: unknown }> } }).router.stack;
+    expect(stack.filter((l) => l.route)).toEqual([]);
+  });
+
+  it("the legacy app receives the request as Node made it: same own keys, Express 4 prototypes, extended query parsing", async () => {
+    // A bare Express 4 probe app, so the request object itself can be read out from inside a handler.
+    const { default: expressFactory } = await import("express");
+    const { createGateway } = await import("@/gateway/create-gateway");
+    const probe = () => {
+      const app = expressFactory();
+      app.get("/probe", (req, res) => {
+        const chain: string[] = [];
+        for (let p = Object.getPrototypeOf(req); p; p = Object.getPrototypeOf(p)) chain.push(p.constructor?.name ?? "?");
+        res.json({
+          query: req.query,
+          ownRequestKeys: Object.keys(req).sort(),
+          ownResponseKeys: Object.keys(res).sort(),
+          requestIsExpress4: Object.getPrototypeOf(req) === app.request,
+          responseIsExpress4: Object.getPrototypeOf(res) === app.response,
+          chain,
+          ip: req.ip,
+          baseUrl: req.baseUrl,
+          originalUrl: req.originalUrl,
+        });
+      });
+      return app as never;
+    };
+    const p = await startArms(probe, (legacy) => createGateway(legacy, { logger: false }));
+    try {
+      const r = { method: "GET", path: "/probe?filter[status]=ACTIVE&page=2&tags=a&tags=b" };
+      const before = await send(p.before, r);
+      const after = await send(p.after, r);
+      expect(comparable(after)).toEqual(comparable(before));
+      expect(json(after)).toMatchObject({ query: { filter: { status: "ACTIVE" }, page: "2", tags: ["a", "b"] }, requestIsExpress4: true, responseIsExpress4: true });
+    } finally {
+      await p.close();
+    }
+  });
+
+  it("404: an unknown path answers the legacy 404 handler's body and CORS headers", async () => {
+    const a = await identical({ method: "GET", path: "/api/v1/no-such-route?x=1", headers: { origin: ORIGIN } });
+    expect(a.status).toBe(404);
+    expect(json(a)).toEqual({ error: "Route not found", path: "/api/v1/no-such-route?x=1" });
+    expect(a.headers.find(([k]) => k.toLowerCase() === "access-control-allow-origin")?.[1]).toBe(ORIGIN);
+  });
+
+  it("401: no token, and an invalid token, answer the REAL authenticate's refusals", async () => {
+    const none = await identical({ method: "GET", path: "/api/v1/admin/buildings", headers: { origin: ORIGIN } });
+    expect(none.status).toBe(401);
+    expect(json(none).code).toBe("NO_TOKEN");
+    const bad = await identical({ method: "GET", path: "/api/v1/admin/buildings", headers: { authorization: "Bearer not-a-jwt" } });
+    expect(bad.status).toBe(401);
+    expect(json(bad).code).toBe("INVALID_TOKEN");
+  });
+
+  it("CORS: a whitelisted preflight, and a blocked origin answered by the legacy error middleware", async () => {
+    const pre = await identical({ method: "OPTIONS", path: "/api/v1/admin/buildings", headers: { origin: ORIGIN, "access-control-request-method": "POST" } });
+    expect(pre.status).toBe(204);
+    const blocked = await identical({ method: "GET", path: "/api/v1/admin/buildings", headers: { origin: "https://not-allowed.example" } });
+    expect(blocked.status).toBe(500);
+    expect(json(blocked)).toEqual({ success: false, error: "Not allowed by CORS" }); // fileUploadErrorHandler answers it first
+  });
+
+  it("role and scope: an authenticated non-admin is refused by the admin router's own authorize", async () => {
+    const a = await identical({ method: "GET", path: "/api/v1/admin/buildings", headers: { "x-test-user": JSON.stringify({ ...ADMIN, role: "TENANT" }) } });
+    expect(a.status).toBe(403);
+  });
+
+  it("an admin read through the real routers answers identically (and is a 200)", async () => {
+    const a = await identical({ method: "GET", path: "/api/v1/admin/buildings", headers: { "x-test-user": JSON.stringify(ADMIN) } });
+    expect(a.status).toBe(200);
+    const health = await identical({ method: "GET", path: "/health" });
+    expect(json(health)).toEqual({ status: "OK", timestamp: "2026-12-06T09:00:00.000Z", uptime: 42 });
+  });
+
+  it("WaafiPay webhook: the signature check sees the IDENTICAL raw bytes through the gateway, and a tampered signature still fails", async () => {
+    // Whitespace, key order and escapes a JSON.stringify of the parsed body would NOT reproduce.
+    const body = Buffer.from('{ "event" : "payment.success",\n  "payment": {"amount": 10.50, "note": "caf\\u00e9 \\u2713"}, "z":1 }', "utf8");
+    expect(JSON.stringify(JSON.parse(body.toString("utf8")))).not.toBe(body.toString("utf8"));
+    const ok = await identical({ method: "POST", path: "/api/v1/webhooks/waafipay/callback", headers: signed(body), body });
+    expect(json(ok)).toEqual({ signature: { ok: true }, rawBodyIsBuffer: true, rawBodySha256: sha256(body), rawBodyLength: body.length, parsedEvent: "payment.success" });
+    const tampered = await identical({ method: "POST", path: "/api/v1/webhooks/waafipay/callback", headers: signed(body, "the-wrong-secret"), body });
+    expect(json(tampered).signature).toEqual({ ok: false, reason: "invalid webhook signature" });
+  });
+
+  it("the 50 MB limit: a 5 MB signed JSON body passes whole; a 51 MB body is refused identically", async () => {
+    const filler = "x".repeat(5 * 1024 * 1024);
+    const big = Buffer.from(JSON.stringify({ event: "payment.success", filler }), "utf8");
+    expect(big.length).toBeGreaterThan(5 * 1024 * 1024);
+    const a = await identical({ method: "POST", path: "/api/v1/webhooks/waafipay/callback", headers: signed(big), body: big });
+    expect(json(a)).toMatchObject({ signature: { ok: true }, rawBodySha256: sha256(big), rawBodyLength: big.length });
+    // The urlencoded parser's limit is the same 50 MB: a 2 MB form reaches the route (it answers 404 there, past the parser).
+    const form = Buffer.from(`a=${"y".repeat(2 * 1024 * 1024)}`);
+    const f = await identical({ method: "POST", path: "/api/v1/no-such-form", headers: { "content-type": "application/x-www-form-urlencoded", "content-length": form.length }, body: form });
+    expect(f.status).toBe(404);
+    const huge = Buffer.from(JSON.stringify({ event: "payment.success", filler: "x".repeat(51 * 1024 * 1024) }), "utf8");
+    const refused = await identical({ method: "POST", path: "/api/v1/webhooks/waafipay/callback", headers: signed(huge), body: huge });
+    expect(refused.status).toBeGreaterThanOrEqual(400);
+  }, 120_000);
+
+  it("multipart: an uploaded image reaches storage byte-identical on both arms", async () => {
+    const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), crypto.createHash("sha512").update("gateway").digest(), Buffer.alloc(300 * 1024, 7)]);
+    const boundary = "----gateway-fall-through-boundary";
+    const multipart = Buffer.concat([
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="image"; filename="cover.png"\r\nContent-Type: image/png\r\n\r\n`),
+      png,
+      Buffer.from(`\r\n--${boundary}--\r\n`),
+    ]);
+    h.stored = [];
+    const a = await identical({
+      method: "POST",
+      path: `/api/v1/admin/buildings/upload/${BUILDING}/image`,
+      headers: { "content-type": `multipart/form-data; boundary=${boundary}`, "content-length": multipart.length, "x-test-user": JSON.stringify(ADMIN) },
+      body: multipart,
+    });
+    expect(a.status).toBe(200);
+    expect(h.stored).toEqual([
+      { sha256: sha256(png), size: png.length, originalname: "cover.png", mimetype: "image/png" },
+      { sha256: sha256(png), size: png.length, originalname: "cover.png", mimetype: "image/png" },
+    ]);
+  });
+
+  it("a write: POST /admin/facilities answers identically and leaves identical rows", async () => {
+    const body = JSON.stringify({ name: "Lift", description: "Passenger lift" });
+    const r = { method: "POST", path: "/api/v1/admin/facilities", headers: { "content-type": "application/json", "content-length": Buffer.byteLength(body), "x-test-user": JSON.stringify(ADMIN) }, body };
+    fresh();
+    const before = await send(arms.before, r);
+    const rowsBefore = await h.db.asGlobalClient.facility.findMany({});
+    fresh();
+    const after = await send(arms.after, r);
+    const rowsAfter = await h.db.asGlobalClient.facility.findMany({});
+    expect(comparable(after)).toEqual(comparable(before));
+    expect(before.status).toBeLessThan(500);
+    expect(rowsAfter).toEqual(rowsBefore);
+  });
+
+  it("the rate limiter: both arms refuse the same request number with the same 429", async () => {
+    let n = 0;
+    for (;;) {
+      n++;
+      const { before, after } = await both({ method: "GET", path: "/api/v1/no-such-route" });
+      expect(comparable(after)).toEqual(comparable(before));
+      if (before.status === 429) break;
+      expect(n).toBeLessThan(150);
+    }
+    expect(n).toBeGreaterThan(1);
+  }, 120_000);
+});

@@ -49,6 +49,12 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
     // one engine's regex semantics), no model, and no import of its own. Declared here rather than
     // allowlisted, because an undeclared kernel file is a map gap and not a tolerated violation.
     "src/lib/case-fold.ts",
+    // P2-03: the NestJS gateway shell (create-gateway.ts, gateway.module.ts). Kernel by the same test as
+    // prisma.ts: HTTP machinery with no business meaning - it puts Nest in front of the legacy app and
+    // imports no area. Mapped, not a composition root, so the kernel rule keeps checking it: the day a
+    // file under src/gateway/ imports an area's module, the area check fails here, and that wiring has to
+    // be declared as a composition root deliberately (architecture.test.ts COMPOSITION_ROOT_CEILING).
+    "src/gateway/**",
     "src/lib/logger.ts",
     "src/utils/logger.ts",
     "src/utils/errors.ts",
@@ -315,6 +321,12 @@ export const CODE_AREA_MAP: readonly CodeAreaRule[] = [
  */
 export const CODE_UNCHECKED_GLOBS: readonly string[] = [
   "src/index.ts",
+  // ----- P2-03 ----- the legacy Express app's factory: the statements src/index.ts held, moved unchanged
+  // so a test or harness can build the app without listening. It mounts every area's routes, which is
+  // what a composition root is for, so it is one - and stays under R1: no checked file may import it.
+  // (The NestJS gateway itself is NOT a root: it imports no area, so it is mapped, to kernel, above.)
+  "src/legacy-express-app.ts",
+  // ----- end P2-03 -----
   "src/routes/**",
   // ----- brief 9 GU ----- the seed, purge and backfill scripts: run by hand, they touch every area by
   // purpose (decided before counting, GU-report.md). Unchecked as before, but now under the root

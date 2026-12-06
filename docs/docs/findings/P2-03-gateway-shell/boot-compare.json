@@ -1,0 +1,85 @@
+{
+ "verdict": "IDENTICAL",
+ "before": "C:/dev/p2-03-base/apps/api",
+ "after": "C:/dev/p2-03/apps/api",
+ "scenarios": [
+  {
+   "name": "404 unknown path, whitelisted Origin",
+   "request": "GET /api/v1/no-such-route?x=1",
+   "identical": true,
+   "status": 404,
+   "body": "{\"error\":\"Route not found\",\"path\":\"/api/v1/no-such-route?x=1\"}"
+  },
+  {
+   "name": "404 unknown path, no Origin",
+   "request": "GET /nothing/here",
+   "identical": true,
+   "status": 404,
+   "body": "{\"error\":\"Route not found\",\"path\":\"/nothing/here\"}"
+  },
+  {
+   "name": "401 admin read, no token",
+   "request": "GET /api/v1/admin/buildings",
+   "identical": true,
+   "status": 401,
+   "body": "{\"success\":false,\"error\":\"Access denied. No token provided.\",\"code\":\"NO_TOKEN\"}"
+  },
+  {
+   "name": "401 admin read, invalid bearer token",
+   "request": "GET /api/v1/admin/buildings?page=2&filter[a]=b",
+   "identical": true,
+   "status": 401,
+   "body": "{\"success\":false,\"error\":\"Invalid token.\",\"code\":\"INVALID_TOKEN\"}"
+  },
+  {
+   "name": "401 manager read, no token",
+   "request": "GET /api/v1/manager/buildings",
+   "identical": true,
+   "status": 401,
+   "body": "{\"success\":false,\"error\":\"Access denied. No token provided.\",\"code\":\"NO_TOKEN\"}"
+  },
+  {
+   "name": "401 tenant read, no token",
+   "request": "GET /api/v1/tenant/dashboard",
+   "identical": true,
+   "status": 401,
+   "body": "{\"success\":false,\"error\":\"Access denied. No token provided.\",\"code\":\"NO_TOKEN\"}"
+  },
+  {
+   "name": "401 global read, no token",
+   "request": "GET /api/v1/global/companies",
+   "identical": true,
+   "status": 401,
+   "body": "{\"success\":false,\"error\":\"Access denied. No token provided.\",\"code\":\"NO_TOKEN\"}"
+  },
+  {
+   "name": "CORS preflight, whitelisted",
+   "request": "OPTIONS /api/v1/admin/buildings",
+   "identical": true,
+   "status": 204,
+   "body": ""
+  },
+  {
+   "name": "CORS blocked origin",
+   "request": "GET /api/v1/admin/buildings",
+   "identical": true,
+   "status": 500,
+   "body": "{\"success\":false,\"error\":\"Not allowed by CORS\"}"
+  },
+  {
+   "name": "malformed JSON body (the parser's error path)",
+   "request": "POST /api/v1/auth/login",
+   "identical": true,
+   "status": 500,
+   "body": "{\"success\":false,\"error\":\"Expected double-quoted property name in JSON at position 19 (line 1 column 20)\"}"
+  },
+  {
+   "name": "login, unknown user (a real controller on an empty database)",
+   "request": "POST /api/v1/auth/login",
+   "identical": true,
+   "status": 401,
+   "body": "{\"success\":false,\"error\":\"Invalid email or password\",\"code\":\"INVALID_CREDENTIALS\"}"
+  }
+ ],
+ "differing": 0
+}

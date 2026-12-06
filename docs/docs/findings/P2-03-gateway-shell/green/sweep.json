@@ -1,0 +1,1827 @@
+{
+ "routes": 453,
+ "statuses": {
+  "200": 300,
+  "400": 17,
+  "401": 1,
+  "403": 47,
+  "404": 84,
+  "500": 2,
+  "501": 2
+ },
+ "differing": 0,
+ "answered": {
+  "/health": {
+   "status": 200,
+   "bytes": 66
+  },
+  "/api/v1/webhooks/hormuud/dlr": {
+   "status": 400,
+   "bytes": 13
+  },
+  "/api/v1/webhooks/waafipay/callback": {
+   "status": 403,
+   "bytes": 9
+  },
+  "/api/v1/webhooks/waafipay/platform": {
+   "status": 401,
+   "bytes": 49
+  },
+  "/api/v1/auth/invitation/:token": {
+   "status": 404,
+   "bytes": 137
+  },
+  "/api/v1/auth/reservation-link/:token": {
+   "status": 404,
+   "bytes": 135
+  },
+  "/api/v1/auth/profile": {
+   "status": 200,
+   "bytes": 572
+  },
+  "/api/v1/auth/check": {
+   "status": 200,
+   "bytes": 76
+  },
+  "/api/v1/global/company/timezones": {
+   "status": 200,
+   "bytes": 4524
+  },
+  "/api/v1/global/company/get": {
+   "status": 200,
+   "bytes": 2387
+  },
+  "/api/v1/global/company/get-by-id/:id": {
+   "status": 404,
+   "bytes": 45
+  },
+  "/api/v1/global/company/report/:id": {
+   "status": 404,
+   "bytes": 45
+  },
+  "/api/v1/global/company/analytics/:id": {
+   "status": 501,
+   "bytes": 78
+  },
+  "/api/v1/global/company/analytics": {
+   "status": 501,
+   "bytes": 84
+  },
+  "/api/v1/global/company/branches/:id": {
+   "status": 404,
+   "bytes": 45
+  },
+  "/api/v1/global/user/get": {
+   "status": 200,
+   "bytes": 252
+  },
+  "/api/v1/global/user/get-by-id/:id": {
+   "status": 404,
+   "bytes": 42
+  },
+  "/api/v1/global/dashboard/overview": {
+   "status": 200,
+   "bytes": 1183
+  },
+  "/api/v1/global/dashboard/platform": {
+   "status": 200,
+   "bytes": 1015
+  },
+  "/api/v1/global/settings/system": {
+   "status": 200,
+   "bytes": 492
+  },
+  "/api/v1/global/settings/health": {
+   "status": 200,
+   "bytes": 243
+  },
+  "/api/v1/global/settings/export": {
+   "status": 200,
+   "bytes": 269
+  },
+  "/api/v1/global/settings/integrations/email": {
+   "status": 200,
+   "bytes": 230
+  },
+  "/api/v1/global/settings/integrations/sms": {
+   "status": 200,
+   "bytes": 130
+  },
+  "/api/v1/global/settings/integrations/whatsapp": {
+   "status": 200,
+   "bytes": 238
+  },
+  "/api/v1/global/settings/integrations/waafipay": {
+   "status": 200,
+   "bytes": 258
+  },
+  "/api/v1/global/settings/email-templates": {
+   "status": 200,
+   "bytes": 10358
+  },
+  "/api/v1/global/settings/email-templates/:id": {
+   "status": 404,
+   "bytes": 46
+  },
+  "/api/v1/global/audit-logs": {
+   "status": 200,
+   "bytes": 91
+  },
+  "/api/v1/global/audit-logs/stats": {
+   "status": 200,
+   "bytes": 110
+  },
+  "/api/v1/global/audit-logs/entity/:entityType/:entityId": {
+   "status": 200,
+   "bytes": 91
+  },
+  "/api/v1/global/audit-logs/user/:userId": {
+   "status": 200,
+   "bytes": 91
+  },
+  "/api/v1/global/audit-logs/:id": {
+   "status": 404,
+   "bytes": 47
+  },
+  "/api/v1/global/alarms": {
+   "status": 200,
+   "bytes": 64
+  },
+  "/api/v1/global/notifications/messages": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/global/notifications/messages/:threadId": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/global/reports/platform-summary": {
+   "status": 200,
+   "bytes": 553
+  },
+  "/api/v1/global/reports/companies-financials": {
+   "status": 200,
+   "bytes": 246
+  },
+  "/api/v1/global/plans": {
+   "status": 200,
+   "bytes": 53
+  },
+  "/api/v1/global/plans/for-sale": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/global/plans/features": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/global/plans/:id": {
+   "status": 404,
+   "bytes": 66
+  },
+  "/api/v1/global/selling/:companyId/overrides": {
+   "status": 200,
+   "bytes": 374
+  },
+  "/api/v1/global/selling/:companyId/billing": {
+   "status": 200,
+   "bytes": 347
+  },
+  "/api/v1/global/companies/billing": {
+   "status": 200,
+   "bytes": 506
+  },
+  "/api/v1/global/companies/billing/settings": {
+   "status": 200,
+   "bytes": 74
+  },
+  "/api/v1/global/companies/:id/memberships": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/global/payments": {
+   "status": 200,
+   "bytes": 91
+  },
+  "/api/v1/global/payments/export": {
+   "status": 200,
+   "bytes": 90
+  },
+  "/api/v1/global/payments/:id": {
+   "status": 404,
+   "bytes": 45
+  },
+  "/api/v1/global/promo-codes": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/global/promo-codes/:id/usages": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/global/entitlements/companies/:companyId": {
+   "status": 200,
+   "bytes": 326
+  },
+  "/api/v1/admin/dashboard": {
+   "status": 200,
+   "bytes": 1727
+  },
+  "/api/v1/admin/users": {
+   "status": 200,
+   "bytes": 1361
+  },
+  "/api/v1/admin/users/:userId": {
+   "status": 404,
+   "bytes": 42
+  },
+  "/api/v1/admin/units/:unitId/leases": {
+   "status": 200,
+   "bytes": 1113
+  },
+  "/api/v1/admin/units/:unitId/reservations": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/units/:unitId/reservations/links": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/units/:unitId/ownerships": {
+   "status": 200,
+   "bytes": 554
+  },
+  "/api/v1/admin/units/:unitId/history": {
+   "status": 200,
+   "bytes": 274
+  },
+  "/api/v1/admin/units/:unitId/assignment": {
+   "status": 200,
+   "bytes": 3901
+  },
+  "/api/v1/admin/units/:unitId/fee-settings": {
+   "status": 200,
+   "bytes": 131
+  },
+  "/api/v1/admin/unit-assignments": {
+   "status": 200,
+   "bytes": 1328
+  },
+  "/api/v1/admin/owners": {
+   "status": 200,
+   "bytes": 1196
+  },
+  "/api/v1/admin/owners/:ownerId/ledger": {
+   "status": 200,
+   "bytes": 1007
+  },
+  "/api/v1/admin/owners/:ownerId/summary": {
+   "status": 200,
+   "bytes": 764
+  },
+  "/api/v1/admin/owners/:ownerId/units": {
+   "status": 200,
+   "bytes": 727
+  },
+  "/api/v1/admin/owners/:ownerId": {
+   "status": 200,
+   "bytes": 1081
+  },
+  "/api/v1/admin/associations/:associationId/owners/:personId/statement": {
+   "status": 403,
+   "bytes": 125
+  },
+  "/api/v1/admin/associations/:associationId/statement": {
+   "status": 403,
+   "bytes": 125
+  },
+  "/api/v1/admin/associations/:associationId/reconciliations": {
+   "status": 403,
+   "bytes": 125
+  },
+  "/api/v1/admin/associations/:associationId/reconciliations/unresolved": {
+   "status": 403,
+   "bytes": 125
+  },
+  "/api/v1/admin/tenants/:tenantId/leases": {
+   "status": 200,
+   "bytes": 923
+  },
+  "/api/v1/admin/tenants/:tenantId/documents": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/leases/:leaseId/lease-tenants": {
+   "status": 200,
+   "bytes": 713
+  },
+  "/api/v1/admin/leases/:leaseId/schedules": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/leases/:leaseId/documents": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/leases": {
+   "status": 200,
+   "bytes": 1688
+  },
+  "/api/v1/admin/leases/:leaseId": {
+   "status": 200,
+   "bytes": 1757
+  },
+  "/api/v1/admin/reservations": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/reservations/:reservationId": {
+   "status": 404,
+   "bytes": 49
+  },
+  "/api/v1/admin/tenants": {
+   "status": 200,
+   "bytes": 1643
+  },
+  "/api/v1/admin/tenants/:tenantId": {
+   "status": 200,
+   "bytes": 1917
+  },
+  "/api/v1/admin/facilities": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/facilities/:facilityId": {
+   "status": 404,
+   "bytes": 46
+  },
+  "/api/v1/admin/unit-types": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/unit-types/:unitTypeId": {
+   "status": 404,
+   "bytes": 47
+  },
+  "/api/v1/admin/maintenance-requests": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/maintenance-requests/:maintenanceId/costs": {
+   "status": 404,
+   "bytes": 57
+  },
+  "/api/v1/admin/maintenance-requests/:maintenanceId": {
+   "status": 404,
+   "bytes": 57
+  },
+  "/api/v1/admin/sms/messages": {
+   "status": 200,
+   "bytes": 71
+  },
+  "/api/v1/admin/sms/batches": {
+   "status": 200,
+   "bytes": 71
+  },
+  "/api/v1/admin/sms/analytics": {
+   "status": 200,
+   "bytes": 546
+  },
+  "/api/v1/admin/sms/recipients": {
+   "status": 200,
+   "bytes": 1267
+  },
+  "/api/v1/admin/messages": {
+   "status": 200,
+   "bytes": 86
+  },
+  "/api/v1/admin/messages/:id": {
+   "status": 404,
+   "bytes": 45
+  },
+  "/api/v1/admin/communication/alerts": {
+   "status": 200,
+   "bytes": 37
+  },
+  "/api/v1/admin/communication/monitor": {
+   "status": 200,
+   "bytes": 76
+  },
+  "/api/v1/admin/units": {
+   "status": 200,
+   "bytes": 987
+  },
+  "/api/v1/admin/units/:unitId": {
+   "status": 200,
+   "bytes": 2840
+  },
+  "/api/v1/admin/associations": {
+   "status": 403,
+   "bytes": 125
+  },
+  "/api/v1/admin/associations/buildings/:buildingId/attachments": {
+   "status": 403,
+   "bytes": 125
+  },
+  "/api/v1/admin/associations/:associationId/building-attachments": {
+   "status": 403,
+   "bytes": 125
+  },
+  "/api/v1/admin/associations/:associationId": {
+   "status": 403,
+   "bytes": 125
+  },
+  "/api/v1/admin/associations/:associationId/period-owners": {
+   "status": 403,
+   "bytes": 125
+  },
+  "/api/v1/admin/buildings/:buildingId/businesses": {
+   "status": 200,
+   "bytes": 182
+  },
+  "/api/v1/admin/pm/buildings/:buildingId/attachments": {
+   "status": 200,
+   "bytes": 38
+  },
+  "/api/v1/admin/buildings": {
+   "status": 200,
+   "bytes": 646
+  },
+  "/api/v1/admin/buildings/:buildingId/report": {
+   "status": 200,
+   "bytes": 767
+  },
+  "/api/v1/admin/buildings/:buildingId/location": {
+   "status": 200,
+   "bytes": 73
+  },
+  "/api/v1/admin/buildings/:buildingId": {
+   "status": 200,
+   "bytes": 562
+  },
+  "/api/v1/admin/buildings/:buildingId/units": {
+   "status": 200,
+   "bytes": 743
+  },
+  "/api/v1/admin/buildings/:buildingId/units/:unitId": {
+   "status": 200,
+   "bytes": 741
+  },
+  "/api/v1/admin/buildings/:buildingId/maintenance-requests": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/buildings/:buildingId/maintenance-requests/:maintenanceId": {
+   "status": 404,
+   "bytes": 57
+  },
+  "/api/v1/admin/branches/:branchId/users": {
+   "status": 200,
+   "bytes": 190
+  },
+  "/api/v1/admin/branches/:branchId/users/:userId": {
+   "status": 404,
+   "bytes": 42
+  },
+  "/api/v1/admin/branches/:branchId/reports": {
+   "status": 200,
+   "bytes": 767
+  },
+  "/api/v1/admin/branches/:branchId/reports/summary": {
+   "status": 200,
+   "bytes": 767
+  },
+  "/api/v1/admin/branches/:branchId/units": {
+   "status": 200,
+   "bytes": 743
+  },
+  "/api/v1/admin/branches/:branchId/units/:unitId": {
+   "status": 200,
+   "bytes": 741
+  },
+  "/api/v1/admin/branches/:branchId/maintenance-requests": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/branches/:branchId/maintenance-requests/:maintenanceId": {
+   "status": 404,
+   "bytes": 57
+  },
+  "/api/v1/admin/branches": {
+   "status": 200,
+   "bytes": 646
+  },
+  "/api/v1/admin/branches/:branchId/report": {
+   "status": 200,
+   "bytes": 767
+  },
+  "/api/v1/admin/branches/:branchId": {
+   "status": 200,
+   "bytes": 562
+  },
+  "/api/v1/admin/settings/company-profile": {
+   "status": 200,
+   "bytes": 357
+  },
+  "/api/v1/admin/settings/company-profile/timezones": {
+   "status": 200,
+   "bytes": 4524
+  },
+  "/api/v1/admin/settings/notifications": {
+   "status": 200,
+   "bytes": 71
+  },
+  "/api/v1/admin/settings/email": {
+   "status": 200,
+   "bytes": 225
+  },
+  "/api/v1/admin/settings/email-templates": {
+   "status": 200,
+   "bytes": 18555
+  },
+  "/api/v1/admin/settings/email-templates/:id": {
+   "status": 404,
+   "bytes": 46
+  },
+  "/api/v1/admin/settings/automation": {
+   "status": 200,
+   "bytes": 353
+  },
+  "/api/v1/admin/settings/lease-terms": {
+   "status": 200,
+   "bytes": 153
+  },
+  "/api/v1/admin/settings/sms": {
+   "status": 200,
+   "bytes": 192
+  },
+  "/api/v1/admin/settings/whatsapp": {
+   "status": 200,
+   "bytes": 151
+  },
+  "/api/v1/admin/settings/pdf": {
+   "status": 200,
+   "bytes": 1087
+  },
+  "/api/v1/admin/settings/pdf/context": {
+   "status": 200,
+   "bytes": 497
+  },
+  "/api/v1/admin/settings/waafipay": {
+   "status": 200,
+   "bytes": 399
+  },
+  "/api/v1/admin/settings/job-demo": {
+   "status": 200,
+   "bytes": 419
+  },
+  "/api/v1/admin/expenses/categories": {
+   "status": 200,
+   "bytes": 1766
+  },
+  "/api/v1/admin/expenses/categories/:categoryId": {
+   "status": 404,
+   "bytes": 54
+  },
+  "/api/v1/admin/expenses/summary-by-category": {
+   "status": 200,
+   "bytes": 50
+  },
+  "/api/v1/admin/expenses": {
+   "status": 200,
+   "bytes": 59
+  },
+  "/api/v1/admin/expenses/:expenseId": {
+   "status": 404,
+   "bytes": 45
+  },
+  "/api/v1/admin/inventory/categories": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/inventory/categories/:categoryId": {
+   "status": 404,
+   "bytes": 56
+  },
+  "/api/v1/admin/inventory/items/low-stock": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/inventory/items/export": {
+   "status": 200,
+   "bytes": 71
+  },
+  "/api/v1/admin/inventory/items": {
+   "status": 200,
+   "bytes": 118
+  },
+  "/api/v1/admin/inventory/items/:itemId/usages": {
+   "status": 404,
+   "bytes": 52
+  },
+  "/api/v1/admin/inventory/items/:itemId/history": {
+   "status": 404,
+   "bytes": 52
+  },
+  "/api/v1/admin/inventory/items/:itemId/batches": {
+   "status": 404,
+   "bytes": 52
+  },
+  "/api/v1/admin/inventory/items/:itemId": {
+   "status": 404,
+   "bytes": 52
+  },
+  "/api/v1/admin/units-of-measure": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/suppliers": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/pos/products/categories": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/pos/products": {
+   "status": 200,
+   "bytes": 121
+  },
+  "/api/v1/admin/pos/products/:productId/batches": {
+   "status": 404,
+   "bytes": 45
+  },
+  "/api/v1/admin/pos/products/:productId/history": {
+   "status": 404,
+   "bytes": 45
+  },
+  "/api/v1/admin/pos/products/:productId": {
+   "status": 404,
+   "bytes": 45
+  },
+  "/api/v1/admin/pos/catalog": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/pos/tenant-units/:tenantId": {
+   "status": 200,
+   "bytes": 574
+  },
+  "/api/v1/admin/pos/sales": {
+   "status": 200,
+   "bytes": 56
+  },
+  "/api/v1/admin/pos/sales/:saleId": {
+   "status": 404,
+   "bytes": 42
+  },
+  "/api/v1/admin/pos/ledger": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/pos/ledger/:tenantId": {
+   "status": 200,
+   "bytes": 356
+  },
+  "/api/v1/admin/financial/owner-payments": {
+   "status": 200,
+   "bytes": 422
+  },
+  "/api/v1/admin/financial/accounts": {
+   "status": 200,
+   "bytes": 230
+  },
+  "/api/v1/admin/financial/accounts/:accountId": {
+   "status": 200,
+   "bytes": 246
+  },
+  "/api/v1/admin/financial/payment-methods": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/financial/invoices/kpis": {
+   "status": 200,
+   "bytes": 110
+  },
+  "/api/v1/admin/financial/invoices/bulk-generate/preview": {
+   "status": 400,
+   "bytes": 149
+  },
+  "/api/v1/admin/financial/invoices": {
+   "status": 200,
+   "bytes": 1964
+  },
+  "/api/v1/admin/financial/invoices/:invoiceId": {
+   "status": 200,
+   "bytes": 1872
+  },
+  "/api/v1/admin/financial/invoices/:invoiceId/reminder-context": {
+   "status": 500,
+   "bytes": 60
+  },
+  "/api/v1/admin/financial/invoices/:invoiceId/waafi-status/:referenceId": {
+   "status": 404,
+   "bytes": 45
+  },
+  "/api/v1/admin/financial/waafipay/availability": {
+   "status": 200,
+   "bytes": 43
+  },
+  "/api/v1/admin/financial/payments": {
+   "status": 200,
+   "bytes": 91
+  },
+  "/api/v1/admin/financial/payments/:paymentId": {
+   "status": 404,
+   "bytes": 45
+  },
+  "/api/v1/admin/financial/payments/:paymentId/receipt-context": {
+   "status": 404,
+   "bytes": 45
+  },
+  "/api/v1/admin/financial/tenants/:tenantId/payment-context": {
+   "status": 200,
+   "bytes": 1105
+  },
+  "/api/v1/admin/financial/utility-charges/units": {
+   "status": 200,
+   "bytes": 712
+  },
+  "/api/v1/admin/financial/utility-charges/report": {
+   "status": 400,
+   "bytes": 159
+  },
+  "/api/v1/admin/financial/utility-charges": {
+   "status": 200,
+   "bytes": 91
+  },
+  "/api/v1/admin/financial/owner-invoices/kpis": {
+   "status": 200,
+   "bytes": 111
+  },
+  "/api/v1/admin/financial/owner-invoices/draft": {
+   "status": 400,
+   "bytes": 155
+  },
+  "/api/v1/admin/financial/owner-invoices/generate/preview": {
+   "status": 400,
+   "bytes": 90
+  },
+  "/api/v1/admin/financial/owner-invoices": {
+   "status": 200,
+   "bytes": 91
+  },
+  "/api/v1/admin/financial/owner-invoices/:ownerInvoiceId": {
+   "status": 404,
+   "bytes": 51
+  },
+  "/api/v1/admin/financial/owner-invoices/:ownerInvoiceId/message-context": {
+   "status": 404,
+   "bytes": 51
+  },
+  "/api/v1/admin/financial/owner-invoice-payments": {
+   "status": 200,
+   "bytes": 91
+  },
+  "/api/v1/admin/financial/owner-invoice-payments/:paymentId": {
+   "status": 404,
+   "bytes": 59
+  },
+  "/api/v1/admin/financial/owner-invoice-payments/:paymentId/message-context": {
+   "status": 404,
+   "bytes": 59
+  },
+  "/api/v1/admin/financial/bank-deposits": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/hrm/designations": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/hrm/designations/:designationId": {
+   "status": 404,
+   "bytes": 49
+  },
+  "/api/v1/admin/hrm/allowances": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/hrm/allowances/:allowanceId": {
+   "status": 404,
+   "bytes": 47
+  },
+  "/api/v1/admin/hrm/deductions": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/hrm/deductions/:deductionId": {
+   "status": 404,
+   "bytes": 47
+  },
+  "/api/v1/admin/hrm/salary-structures": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/hrm/salary-structures/:structureId": {
+   "status": 404,
+   "bytes": 54
+  },
+  "/api/v1/admin/hrm/staff": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/hrm/staff/:employeeId": {
+   "status": 404,
+   "bytes": 50
+  },
+  "/api/v1/admin/hrm/advances": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/hrm/advances/:advanceId": {
+   "status": 404,
+   "bytes": 45
+  },
+  "/api/v1/admin/hrm/payrolls": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/hrm/payrolls/:payrollId": {
+   "status": 404,
+   "bytes": 45
+  },
+  "/api/v1/admin/hrm/payrolls/:payrollId/lines/:lineId": {
+   "status": 404,
+   "bytes": 50
+  },
+  "/api/v1/admin/hrm/payslips": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/hrm/payslips/:payslipId": {
+   "status": 404,
+   "bytes": 45
+  },
+  "/api/v1/admin/accounting/settings": {
+   "status": 200,
+   "bytes": 228
+  },
+  "/api/v1/admin/accounting/system-start/preview": {
+   "status": 400,
+   "bytes": 72
+  },
+  "/api/v1/admin/accounting/system-start/change-preview": {
+   "status": 400,
+   "bytes": 72
+  },
+  "/api/v1/admin/accounting/chart": {
+   "status": 200,
+   "bytes": 9671
+  },
+  "/api/v1/admin/accounting/tenant-balances": {
+   "status": 200,
+   "bytes": 189
+  },
+  "/api/v1/admin/accounting/tenant-receivable": {
+   "status": 200,
+   "bytes": 446
+  },
+  "/api/v1/admin/accounting/split-problems": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/accounting/ledger-accounts": {
+   "status": 200,
+   "bytes": 3403
+  },
+  "/api/v1/admin/accounting/ledger-accounts/:ledgerAccountId/history": {
+   "status": 404,
+   "bytes": 52
+  },
+  "/api/v1/admin/accounting/journal-entries/:entryId": {
+   "status": 404,
+   "bytes": 51
+  },
+  "/api/v1/admin/accounting/manual-journals": {
+   "status": 200,
+   "bytes": 48
+  },
+  "/api/v1/admin/accounting/opening-balances": {
+   "status": 200,
+   "bytes": 83
+  },
+  "/api/v1/admin/accounting/reports/balance-sheet": {
+   "status": 200,
+   "bytes": 418
+  },
+  "/api/v1/admin/accounting/reports/profit-and-loss": {
+   "status": 200,
+   "bytes": 607
+  },
+  "/api/v1/admin/accounting/reports/expenses": {
+   "status": 200,
+   "bytes": 355
+  },
+  "/api/v1/admin/accounting/reports/trial-balance": {
+   "status": 200,
+   "bytes": 232
+  },
+  "/api/v1/admin/accounting/reports/health-check": {
+   "status": 200,
+   "bytes": 2188
+  },
+  "/api/v1/admin/assoc/associations/:associationId/budgets": {
+   "status": 403,
+   "bytes": 125
+  },
+  "/api/v1/admin/assoc/associations/:associationId/levies": {
+   "status": 403,
+   "bytes": 125
+  },
+  "/api/v1/admin/assoc/associations/:associationId/levy-exclusions": {
+   "status": 403,
+   "bytes": 125
+  },
+  "/api/v1/admin/assoc/associations/:associationId/levies/:levyId/notice": {
+   "status": 403,
+   "bytes": 125
+  },
+  "/api/v1/admin/associations/:associationId/levy-payments": {
+   "status": 403,
+   "bytes": 125
+  },
+  "/api/v1/admin/associations/:associationId/levy-payments/:levyPaymentId/receipt": {
+   "status": 403,
+   "bytes": 125
+  },
+  "/api/v1/admin/associations/:associationId/arrears": {
+   "status": 403,
+   "bytes": 125
+  },
+  "/api/v1/admin/utility-companies": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/utility-companies/assignable-users": {
+   "status": 200,
+   "bytes": 366
+  },
+  "/api/v1/admin/utility-companies/:utilityCompanyId": {
+   "status": 404,
+   "bytes": 54
+  },
+  "/api/v1/admin/utility-companies/:utilityCompanyId/users": {
+   "status": 404,
+   "bytes": 54
+  },
+  "/api/v1/admin/bulk-utility-bills/context": {
+   "status": 200,
+   "bytes": 71
+  },
+  "/api/v1/admin/bulk-utility-bills": {
+   "status": 200,
+   "bytes": 139
+  },
+  "/api/v1/admin/bulk-utility-bills/:billId": {
+   "status": 404,
+   "bytes": 47
+  },
+  "/api/v1/admin/supplier-accounts": {
+   "status": 200,
+   "bytes": 128
+  },
+  "/api/v1/admin/supplier-accounts/:supplierId": {
+   "status": 404,
+   "bytes": 46
+  },
+  "/api/v1/admin/audit-logs": {
+   "status": 200,
+   "bytes": 91
+  },
+  "/api/v1/admin/audit-logs/stats": {
+   "status": 200,
+   "bytes": 96
+  },
+  "/api/v1/admin/alarms": {
+   "status": 200,
+   "bytes": 64
+  },
+  "/api/v1/admin/reports/dashboard-financials": {
+   "status": 200,
+   "bytes": 726
+  },
+  "/api/v1/admin/reports/maintenance-summary": {
+   "status": 200,
+   "bytes": 280
+  },
+  "/api/v1/admin/reports/rent-collection": {
+   "status": 200,
+   "bytes": 374
+  },
+  "/api/v1/admin/reports/expenses": {
+   "status": 200,
+   "bytes": 342
+  },
+  "/api/v1/admin/reports/occupancy-vacancy": {
+   "status": 200,
+   "bytes": 382
+  },
+  "/api/v1/admin/reports/maintenance-costs": {
+   "status": 200,
+   "bytes": 538
+  },
+  "/api/v1/admin/reports/tenant-history": {
+   "status": 400,
+   "bytes": 48
+  },
+  "/api/v1/admin/reports/tenant-statement": {
+   "status": 400,
+   "bytes": 48
+  },
+  "/api/v1/admin/reports/account-statement": {
+   "status": 400,
+   "bytes": 49
+  },
+  "/api/v1/admin/reports/monthly-income": {
+   "status": 200,
+   "bytes": 515
+  },
+  "/api/v1/admin/reports/overdue": {
+   "status": 200,
+   "bytes": 586
+  },
+  "/api/v1/admin/reports/outstanding": {
+   "status": 200,
+   "bytes": 393
+  },
+  "/api/v1/admin/reports/occupancy": {
+   "status": 200,
+   "bytes": 983
+  },
+  "/api/v1/admin/reports/lease-analytics": {
+   "status": 200,
+   "bytes": 333
+  },
+  "/api/v1/admin/reports/expense-analysis": {
+   "status": 200,
+   "bytes": 529
+  },
+  "/api/v1/admin/reports/building-performance": {
+   "status": 200,
+   "bytes": 234
+  },
+  "/api/v1/admin/reports/stock-valuation": {
+   "status": 200,
+   "bytes": 245
+  },
+  "/api/v1/admin/reports/utility-profit": {
+   "status": 200,
+   "bytes": 129
+  },
+  "/api/v1/admin/reports/communication/sms-delivery": {
+   "status": 200,
+   "bytes": 4129
+  },
+  "/api/v1/admin/reports/communication/sms-failed": {
+   "status": 200,
+   "bytes": 165
+  },
+  "/api/v1/admin/reports/communication/sms-by-building": {
+   "status": 200,
+   "bytes": 120
+  },
+  "/api/v1/admin/reports/communication/rent-reminder-effectiveness": {
+   "status": 200,
+   "bytes": 207
+  },
+  "/api/v1/admin/reports/communication/sms-export": {
+   "status": 200,
+   "bytes": 85
+  },
+  "/api/v1/admin/automation/jobs": {
+   "status": 200,
+   "bytes": 654
+  },
+  "/api/v1/admin/sales/units/:unitId/inventory-items": {
+   "status": 403,
+   "bytes": 114
+  },
+  "/api/v1/admin/sales/buildings/:buildingId/attachments": {
+   "status": 403,
+   "bytes": 114
+  },
+  "/api/v1/admin/sales/listings": {
+   "status": 403,
+   "bytes": 114
+  },
+  "/api/v1/admin/sales/listings/:listingId": {
+   "status": 403,
+   "bytes": 114
+  },
+  "/api/v1/admin/sales/deals": {
+   "status": 403,
+   "bytes": 114
+  },
+  "/api/v1/admin/sales/deals/:dealId": {
+   "status": 403,
+   "bytes": 114
+  },
+  "/api/v1/admin/sales/title/rules": {
+   "status": 403,
+   "bytes": 114
+  },
+  "/api/v1/admin/sales/title/units/:unitId/chain": {
+   "status": 403,
+   "bytes": 114
+  },
+  "/api/v1/admin/sales/title/chains/:chainId": {
+   "status": 403,
+   "bytes": 114
+  },
+  "/api/v1/admin/sales/title/chains/:chainId/completeness": {
+   "status": 403,
+   "bytes": 114
+  },
+  "/api/v1/admin/sales/title/deals/:dealId/double-sale": {
+   "status": 403,
+   "bytes": 114
+  },
+  "/api/v1/admin/sales/title/holds": {
+   "status": 403,
+   "bytes": 114
+  },
+  "/api/v1/admin/sales/title/holds/:holdId": {
+   "status": 403,
+   "bytes": 114
+  },
+  "/api/v1/admin/sales/title/holds/:holdId/print": {
+   "status": 403,
+   "bytes": 114
+  },
+  "/api/v1/admin/module-access": {
+   "status": 200,
+   "bytes": 1003
+  },
+  "/api/v1/admin/persons": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/admin/persons/:personId": {
+   "status": 404,
+   "bytes": 93
+  },
+  "/api/v1/manager/dashboard": {
+   "status": 200,
+   "bytes": 1803
+  },
+  "/api/v1/manager/communication": {
+   "status": 200,
+   "bytes": 242
+  },
+  "/api/v1/manager/financials": {
+   "status": 200,
+   "bytes": 720
+  },
+  "/api/v1/manager/users": {
+   "status": 200,
+   "bytes": 800
+  },
+  "/api/v1/manager/users/:userId": {
+   "status": 404,
+   "bytes": 42
+  },
+  "/api/v1/manager/units/:unitId/leases": {
+   "status": 200,
+   "bytes": 1113
+  },
+  "/api/v1/manager/units/:unitId/ownerships": {
+   "status": 200,
+   "bytes": 554
+  },
+  "/api/v1/manager/units/:unitId/assignment": {
+   "status": 200,
+   "bytes": 3901
+  },
+  "/api/v1/manager/units/:unitId/fee-settings": {
+   "status": 200,
+   "bytes": 131
+  },
+  "/api/v1/manager/unit-assignments": {
+   "status": 200,
+   "bytes": 1328
+  },
+  "/api/v1/manager/owners": {
+   "status": 200,
+   "bytes": 1196
+  },
+  "/api/v1/manager/owners/:ownerId/ledger": {
+   "status": 200,
+   "bytes": 1007
+  },
+  "/api/v1/manager/owners/:ownerId/summary": {
+   "status": 200,
+   "bytes": 764
+  },
+  "/api/v1/manager/owners/:ownerId/units": {
+   "status": 200,
+   "bytes": 727
+  },
+  "/api/v1/manager/owners/:ownerId": {
+   "status": 200,
+   "bytes": 1081
+  },
+  "/api/v1/manager/tenants/:tenantId/leases": {
+   "status": 200,
+   "bytes": 923
+  },
+  "/api/v1/manager/tenants/:tenantId/documents": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/manager/leases/:leaseId/lease-tenants": {
+   "status": 200,
+   "bytes": 713
+  },
+  "/api/v1/manager/leases/:leaseId/schedules": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/manager/leases/:leaseId/documents": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/manager/leases": {
+   "status": 200,
+   "bytes": 1688
+  },
+  "/api/v1/manager/leases/:leaseId": {
+   "status": 200,
+   "bytes": 1757
+  },
+  "/api/v1/manager/tenants": {
+   "status": 200,
+   "bytes": 1643
+  },
+  "/api/v1/manager/tenants/:tenantId": {
+   "status": 200,
+   "bytes": 1917
+  },
+  "/api/v1/manager/facilities": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/manager/facilities/:facilityId": {
+   "status": 404,
+   "bytes": 46
+  },
+  "/api/v1/manager/unit-types": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/manager/unit-types/:unitTypeId": {
+   "status": 404,
+   "bytes": 47
+  },
+  "/api/v1/manager/maintenance-requests": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/manager/maintenance-requests/:maintenanceId/costs": {
+   "status": 404,
+   "bytes": 57
+  },
+  "/api/v1/manager/maintenance-requests/:maintenanceId": {
+   "status": 404,
+   "bytes": 57
+  },
+  "/api/v1/manager/sms/messages": {
+   "status": 200,
+   "bytes": 71
+  },
+  "/api/v1/manager/sms/batches": {
+   "status": 200,
+   "bytes": 71
+  },
+  "/api/v1/manager/sms/analytics": {
+   "status": 200,
+   "bytes": 546
+  },
+  "/api/v1/manager/sms/recipients": {
+   "status": 200,
+   "bytes": 269
+  },
+  "/api/v1/manager/units": {
+   "status": 200,
+   "bytes": 987
+  },
+  "/api/v1/manager/units/:unitId": {
+   "status": 200,
+   "bytes": 2840
+  },
+  "/api/v1/manager/buildings": {
+   "status": 200,
+   "bytes": 646
+  },
+  "/api/v1/manager/buildings/:buildingId/report": {
+   "status": 200,
+   "bytes": 767
+  },
+  "/api/v1/manager/buildings/:buildingId/location": {
+   "status": 200,
+   "bytes": 73
+  },
+  "/api/v1/manager/buildings/:buildingId": {
+   "status": 200,
+   "bytes": 562
+  },
+  "/api/v1/manager/buildings/:buildingId/units": {
+   "status": 200,
+   "bytes": 743
+  },
+  "/api/v1/manager/buildings/:buildingId/units/:unitId": {
+   "status": 200,
+   "bytes": 741
+  },
+  "/api/v1/manager/buildings/:buildingId/maintenance-requests": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/manager/buildings/:buildingId/maintenance-requests/:maintenanceId": {
+   "status": 404,
+   "bytes": 57
+  },
+  "/api/v1/manager/expenses/categories": {
+   "status": 200,
+   "bytes": 1766
+  },
+  "/api/v1/manager/expenses/categories/:categoryId": {
+   "status": 404,
+   "bytes": 54
+  },
+  "/api/v1/manager/expenses/summary-by-category": {
+   "status": 200,
+   "bytes": 50
+  },
+  "/api/v1/manager/expenses": {
+   "status": 200,
+   "bytes": 59
+  },
+  "/api/v1/manager/expenses/:expenseId": {
+   "status": 404,
+   "bytes": 45
+  },
+  "/api/v1/manager/inventory/categories": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/manager/inventory/categories/:categoryId": {
+   "status": 404,
+   "bytes": 56
+  },
+  "/api/v1/manager/inventory/items/low-stock": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/manager/inventory/items/export": {
+   "status": 200,
+   "bytes": 71
+  },
+  "/api/v1/manager/inventory/items": {
+   "status": 200,
+   "bytes": 118
+  },
+  "/api/v1/manager/inventory/items/:itemId/usages": {
+   "status": 404,
+   "bytes": 52
+  },
+  "/api/v1/manager/inventory/items/:itemId/history": {
+   "status": 404,
+   "bytes": 52
+  },
+  "/api/v1/manager/inventory/items/:itemId/batches": {
+   "status": 404,
+   "bytes": 52
+  },
+  "/api/v1/manager/inventory/items/:itemId": {
+   "status": 404,
+   "bytes": 52
+  },
+  "/api/v1/manager/units-of-measure": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/manager/suppliers": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/manager/pos/products/categories": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/manager/pos/products": {
+   "status": 200,
+   "bytes": 121
+  },
+  "/api/v1/manager/pos/products/:productId/batches": {
+   "status": 404,
+   "bytes": 45
+  },
+  "/api/v1/manager/pos/products/:productId/history": {
+   "status": 404,
+   "bytes": 45
+  },
+  "/api/v1/manager/pos/products/:productId": {
+   "status": 404,
+   "bytes": 45
+  },
+  "/api/v1/manager/pos/catalog": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/manager/pos/tenant-units/:tenantId": {
+   "status": 200,
+   "bytes": 574
+  },
+  "/api/v1/manager/pos/sales": {
+   "status": 200,
+   "bytes": 56
+  },
+  "/api/v1/manager/pos/sales/:saleId": {
+   "status": 404,
+   "bytes": 42
+  },
+  "/api/v1/manager/pos/ledger": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/manager/pos/ledger/:tenantId": {
+   "status": 200,
+   "bytes": 356
+  },
+  "/api/v1/manager/financial/owner-payments": {
+   "status": 200,
+   "bytes": 422
+  },
+  "/api/v1/manager/financial/accounts": {
+   "status": 200,
+   "bytes": 230
+  },
+  "/api/v1/manager/financial/accounts/:accountId": {
+   "status": 200,
+   "bytes": 246
+  },
+  "/api/v1/manager/financial/payment-methods": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/manager/financial/invoices/kpis": {
+   "status": 200,
+   "bytes": 108
+  },
+  "/api/v1/manager/financial/invoices/bulk-generate/preview": {
+   "status": 400,
+   "bytes": 149
+  },
+  "/api/v1/manager/financial/invoices": {
+   "status": 200,
+   "bytes": 91
+  },
+  "/api/v1/manager/financial/invoices/:invoiceId": {
+   "status": 200,
+   "bytes": 1872
+  },
+  "/api/v1/manager/financial/invoices/:invoiceId/reminder-context": {
+   "status": 500,
+   "bytes": 60
+  },
+  "/api/v1/manager/financial/invoices/:invoiceId/waafi-status/:referenceId": {
+   "status": 404,
+   "bytes": 45
+  },
+  "/api/v1/manager/financial/waafipay/availability": {
+   "status": 200,
+   "bytes": 43
+  },
+  "/api/v1/manager/financial/payments": {
+   "status": 200,
+   "bytes": 91
+  },
+  "/api/v1/manager/financial/payments/:paymentId": {
+   "status": 404,
+   "bytes": 45
+  },
+  "/api/v1/manager/financial/payments/:paymentId/receipt-context": {
+   "status": 404,
+   "bytes": 45
+  },
+  "/api/v1/manager/financial/tenants/:tenantId/payment-context": {
+   "status": 200,
+   "bytes": 1105
+  },
+  "/api/v1/manager/financial/utility-charges/units": {
+   "status": 200,
+   "bytes": 712
+  },
+  "/api/v1/manager/financial/utility-charges/report": {
+   "status": 400,
+   "bytes": 159
+  },
+  "/api/v1/manager/financial/utility-charges": {
+   "status": 200,
+   "bytes": 91
+  },
+  "/api/v1/manager/financial/owner-invoices/kpis": {
+   "status": 200,
+   "bytes": 111
+  },
+  "/api/v1/manager/financial/owner-invoices/draft": {
+   "status": 400,
+   "bytes": 155
+  },
+  "/api/v1/manager/financial/owner-invoices/generate/preview": {
+   "status": 400,
+   "bytes": 90
+  },
+  "/api/v1/manager/financial/owner-invoices": {
+   "status": 200,
+   "bytes": 91
+  },
+  "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId": {
+   "status": 404,
+   "bytes": 51
+  },
+  "/api/v1/manager/financial/owner-invoices/:ownerInvoiceId/message-context": {
+   "status": 404,
+   "bytes": 51
+  },
+  "/api/v1/manager/financial/owner-invoice-payments": {
+   "status": 200,
+   "bytes": 91
+  },
+  "/api/v1/manager/financial/owner-invoice-payments/:paymentId": {
+   "status": 404,
+   "bytes": 59
+  },
+  "/api/v1/manager/financial/owner-invoice-payments/:paymentId/message-context": {
+   "status": 404,
+   "bytes": 59
+  },
+  "/api/v1/manager/financial/bank-deposits": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/manager/reports/dashboard-financials": {
+   "status": 200,
+   "bytes": 720
+  },
+  "/api/v1/manager/reports/maintenance-summary": {
+   "status": 200,
+   "bytes": 280
+  },
+  "/api/v1/manager/reports/rent-collection": {
+   "status": 200,
+   "bytes": 374
+  },
+  "/api/v1/manager/reports/expenses": {
+   "status": 200,
+   "bytes": 342
+  },
+  "/api/v1/manager/reports/occupancy-vacancy": {
+   "status": 200,
+   "bytes": 382
+  },
+  "/api/v1/manager/reports/maintenance-costs": {
+   "status": 200,
+   "bytes": 538
+  },
+  "/api/v1/manager/reports/tenant-history": {
+   "status": 400,
+   "bytes": 48
+  },
+  "/api/v1/manager/reports/tenant-statement": {
+   "status": 400,
+   "bytes": 48
+  },
+  "/api/v1/manager/reports/account-statement": {
+   "status": 400,
+   "bytes": 49
+  },
+  "/api/v1/manager/reports/monthly-income": {
+   "status": 200,
+   "bytes": 515
+  },
+  "/api/v1/manager/reports/overdue": {
+   "status": 200,
+   "bytes": 237
+  },
+  "/api/v1/manager/reports/outstanding": {
+   "status": 200,
+   "bytes": 391
+  },
+  "/api/v1/manager/reports/occupancy": {
+   "status": 200,
+   "bytes": 983
+  },
+  "/api/v1/manager/reports/lease-analytics": {
+   "status": 200,
+   "bytes": 333
+  },
+  "/api/v1/manager/reports/expense-analysis": {
+   "status": 200,
+   "bytes": 529
+  },
+  "/api/v1/manager/reports/building-performance": {
+   "status": 200,
+   "bytes": 234
+  },
+  "/api/v1/manager/reports/stock-valuation": {
+   "status": 200,
+   "bytes": 245
+  },
+  "/api/v1/manager/reports/utility-profit": {
+   "status": 200,
+   "bytes": 129
+  },
+  "/api/v1/manager/reports/communication/sms-delivery": {
+   "status": 200,
+   "bytes": 4129
+  },
+  "/api/v1/manager/reports/communication/sms-failed": {
+   "status": 200,
+   "bytes": 165
+  },
+  "/api/v1/manager/reports/communication/sms-by-building": {
+   "status": 200,
+   "bytes": 120
+  },
+  "/api/v1/manager/reports/communication/rent-reminder-effectiveness": {
+   "status": 200,
+   "bytes": 207
+  },
+  "/api/v1/manager/reports/communication/sms-export": {
+   "status": 200,
+   "bytes": 85
+  },
+  "/api/v1/tenant/dashboard": {
+   "status": 200,
+   "bytes": 1474
+  },
+  "/api/v1/tenant/leases": {
+   "status": 200,
+   "bytes": 923
+  },
+  "/api/v1/tenant/leases/:leaseId": {
+   "status": 200,
+   "bytes": 921
+  },
+  "/api/v1/tenant/leases/:leaseId/schedules": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/tenant/leases/:leaseId/payments": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/tenant/maintenance-requests": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/tenant/utility-bills": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/tenant/utility-bills/:billId": {
+   "status": 404,
+   "bytes": 42
+  },
+  "/api/v1/tenant/invoices": {
+   "status": 200,
+   "bytes": 1558
+  },
+  "/api/v1/tenant/payments": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/tenant/invoices/:invoiceId": {
+   "status": 200,
+   "bytes": 1750
+  },
+  "/api/v1/tenant/invoices/:invoiceId/waafi-status/:referenceId": {
+   "status": 404,
+   "bytes": 45
+  },
+  "/api/v1/property-owner/dashboard": {
+   "status": 200,
+   "bytes": 1783
+  },
+  "/api/v1/property-owner/financials": {
+   "status": 200,
+   "bytes": 287
+  },
+  "/api/v1/property-owner/units": {
+   "status": 200,
+   "bytes": 800
+  },
+  "/api/v1/property-owner/units/:unitId": {
+   "status": 200,
+   "bytes": 618
+  },
+  "/api/v1/property-owner/maintenance-requests": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/property-owner/maintenance-requests/:maintenanceId": {
+   "status": 404,
+   "bytes": 57
+  },
+  "/api/v1/property-owner/owner-invoices": {
+   "status": 200,
+   "bytes": 116
+  },
+  "/api/v1/property-owner/owner-invoices/:ownerInvoiceId": {
+   "status": 404,
+   "bytes": 51
+  },
+  "/api/v1/property-owner/owner-invoice-payments": {
+   "status": 200,
+   "bytes": 91
+  },
+  "/api/v1/property-owner/owner-invoice-payments/:paymentId": {
+   "status": 404,
+   "bytes": 59
+  },
+  "/api/v1/property-owner/pdf-context": {
+   "status": 200,
+   "bytes": 497
+  },
+  "/api/v1/utility/my-companies": {
+   "status": 200,
+   "bytes": 26
+  },
+  "/api/v1/utility/dashboard": {
+   "status": 403,
+   "bytes": 67
+  },
+  "/api/v1/utility/settings": {
+   "status": 403,
+   "bytes": 67
+  },
+  "/api/v1/utility/settings/email": {
+   "status": 403,
+   "bytes": 67
+  },
+  "/api/v1/utility/settings/sms": {
+   "status": 403,
+   "bytes": 67
+  },
+  "/api/v1/utility/settings/whatsapp": {
+   "status": 403,
+   "bytes": 67
+  },
+  "/api/v1/utility/settings/pdf": {
+   "status": 403,
+   "bytes": 67
+  },
+  "/api/v1/utility/settings/pdf/context": {
+   "status": 403,
+   "bytes": 67
+  },
+  "/api/v1/utility/property/buildings": {
+   "status": 403,
+   "bytes": 67
+  },
+  "/api/v1/utility/occupied-units": {
+   "status": 403,
+   "bytes": 67
+  },
+  "/api/v1/utility/units/:unitId/pending-bills": {
+   "status": 403,
+   "bytes": 67
+  },
+  "/api/v1/utility/units/:unitId/statement-reminder-context": {
+   "status": 403,
+   "bytes": 67
+  },
+  "/api/v1/utility/units/:unitId/billing-context": {
+   "status": 403,
+   "bytes": 67
+  },
+  "/api/v1/utility/bills": {
+   "status": 403,
+   "bytes": 67
+  },
+  "/api/v1/utility/bills/:billId": {
+   "status": 403,
+   "bytes": 67
+  },
+  "/api/v1/utility/bills/:billId/send-context": {
+   "status": 403,
+   "bytes": 67
+  },
+  "/api/v1/utility/bills/:billId/reminder-context": {
+   "status": 403,
+   "bytes": 67
+  }
+ }
+}
