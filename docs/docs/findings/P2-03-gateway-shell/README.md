@@ -70,7 +70,13 @@ it did fail on a real defect.
 (mongod 27931, harness 4931/4932, PostgreSQL `p203_<lane>_pg`, a fresh dbpath. The shared fixture on
 27017 was only READ, by the lane's copy step). Each harness's boot line, read from its `http.Server`,
 says the request handler **is the NestJS gateway**. `lanes/<lane>/p203-verdicts.txt` holds that line,
-each run's verdict, the cleanup and the ports freed afterwards. The reports are the lane's own JSON.
+each run's verdict, the cleanup and the ports freed afterwards. The reports are the lane's own JSON. They are
+committed beside this README, e.g. `lanes/core-admin/round1-comparator-report-run1.json`,
+`lanes/core-manager/round1-comparator-report-run1.json`, `lanes/auth-audit/round1-comparator-report-run1.json`,
+`lanes/global-platform/round1-comparator-report-run1.json` and
+`lanes/owner-tenant-financials/round1-comparator-report-run1.json` (each lane's run-2 report sits next to it).
+The "453 compared" of (a) is the gateway sweep's own count (`green/sweep.json`, field `routes`), backed by that
+committed report; it is not an A/B comparator coverage figure.
 
 | lane | mounts reached | distinct routes | runs | verdict |
 |---|---|---|---|---|
