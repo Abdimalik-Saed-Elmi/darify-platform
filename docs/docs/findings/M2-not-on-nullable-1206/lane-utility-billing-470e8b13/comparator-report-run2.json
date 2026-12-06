@@ -1,0 +1,1146 @@
+{
+  "verdict": "PASS",
+  "takenAt": "2026-12-06T02:16:51.799Z",
+  "lane": "m2-utility-billing",
+  "sides": {
+    "mongo": {
+      "provider": "mongodb",
+      "serverVersion": "MongoDB 8.2.5",
+      "database": "m2_utb_mongo",
+      "endpoint": "127.0.0.1:27495",
+      "probe": "$runCommandRaw({ buildInfo: 1 }) + { dbStats: 1 } + { hello: 1 }"
+    },
+    "postgres": {
+      "provider": "postgresql",
+      "serverVersion": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "database": "t93_utility_pg",
+      "endpoint": "port 5432",
+      "probe": "SELECT version() AS server_version, current_database() AS database, inet_server_port() AS port"
+    }
+  },
+  "startingPoint": {
+    "mongo": {
+      "Company": 1,
+      "Supplier": 5,
+      "UtilityCompany": 3,
+      "User": 15,
+      "UnitType": 4,
+      "Building": 4,
+      "Unit": 48,
+      "Tenant": 32,
+      "UtilityCustomer": 1,
+      "UtilityBill": 6,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "AccountTransaction": 173,
+      "BulkUtilityBill": 18,
+      "BulkUtilityBillPayment": 12
+    },
+    "postgres": {
+      "Company": 1,
+      "Supplier": 5,
+      "UtilityCompany": 3,
+      "User": 15,
+      "UnitType": 4,
+      "Building": 4,
+      "Unit": 48,
+      "Tenant": 32,
+      "UtilityCustomer": 1,
+      "UtilityBill": 6,
+      "Account": 4,
+      "PaymentMethod": 3,
+      "AccountTransaction": 173,
+      "BulkUtilityBill": 18,
+      "BulkUtilityBillPayment": 12
+    }
+  },
+  "routeTable": {
+    "registrations": 27,
+    "readRoutes": [
+      "/api/v1/admin/bulk-utility-bills",
+      "/api/v1/admin/bulk-utility-bills/:billId",
+      "/api/v1/admin/bulk-utility-bills/context",
+      "/api/v1/admin/utility-companies",
+      "/api/v1/admin/utility-companies/:utilityCompanyId",
+      "/api/v1/admin/utility-companies/:utilityCompanyId/users",
+      "/api/v1/admin/utility-companies/assignable-users",
+      "/api/v1/tenant/utility-bills",
+      "/api/v1/tenant/utility-bills/:billId",
+      "/api/v1/utility/bills",
+      "/api/v1/utility/bills/:billId",
+      "/api/v1/utility/bills/:billId/reminder-context",
+      "/api/v1/utility/bills/:billId/send-context",
+      "/api/v1/utility/dashboard",
+      "/api/v1/utility/property/buildings"
+    ]
+  },
+  "coverage": {
+    "ok": true,
+    "unplanned": [],
+    "foreign": [],
+    "comparisons": 89
+  },
+  "idResolution": {
+    "how": "the PostgreSQL row's legacy_id, read back from the database by this harness. Ticket 17's no-application-lookup check exempts this path by name: the comparator is declared harness (Lane 2's ruling, 25 November 2026).",
+    "rows": 329,
+    "nullLegacyIds": 0
+  },
+  "money": {
+    "comparedExactly": true,
+    "epsilonUsed": false,
+    "pointers": {
+      "/data/[]/monthlyRent": "Unit.monthlyRent — MONEY (MONEY-VERDICTS.md)",
+      "/data/monthlyRent": "Unit.monthlyRent — MONEY",
+      "/data/[]/annualRent": "Unit.annualRent — MONEY",
+      "/data/annualRent": "Unit.annualRent — MONEY",
+      "/data/[]/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/serviceChargeOverride": "Unit.serviceChargeOverride — MONEY",
+      "/data/[]/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80: 'called a rate; it is a money amount per period, not a price per unit of measure')",
+      "/data/unitTypeCatalog/serviceChargeRate": "UnitType.serviceChargeRate — MONEY (MONEY-VERDICTS.md:80)",
+      "/data/recentBills/[]/totalAmount": "UtilityBill.totalAmount - MONEY (dashboard recent bills)",
+      "/data/aggregate/totalAmount": "sum of UtilityBill.totalAmount over the period - MONEY (dashboard aggregate)",
+      "/data/aggregate/outstandingAmount": "sum of DRAFT+SENT UtilityBill.totalAmount over the period - MONEY (dashboard aggregate)",
+      "/data/aggregate/usage/[]/billed": "usage billed across providers - MONEY (dashboard aggregate)",
+      "/data/aggregate/usage/[]/collected": "usage collected across providers - MONEY (dashboard aggregate)",
+      "/data/aggregate/usage/[]/outstanding": "usage outstanding across providers - MONEY (dashboard aggregate)",
+      "/data/companies/[]/stats/totalAmount": "sum of UtilityBill.totalAmount for one provider - MONEY (dashboard provider card)",
+      "/data/companies/[]/stats/outstandingAmount": "sum of DRAFT+SENT UtilityBill.totalAmount for one provider - MONEY (dashboard provider card)",
+      "/data/companies/[]/usage/billed": "providerUsage billed - MONEY (dashboard provider card)",
+      "/data/companies/[]/usage/collected": "providerUsage collected - MONEY (dashboard provider card)",
+      "/data/companies/[]/usage/outstanding": "providerUsage outstanding - MONEY (dashboard provider card)",
+      "/data/companies/[]/company/ratePerUnit": "UtilityCompany.ratePerUnit - RATE (dashboard provider card)",
+      "/data/companies/[]/company/fixedAmount": "UtilityCompany.fixedAmount - MONEY (dashboard provider card)",
+      "/data/stats/totalAmount": "the legacy single-company fold - MONEY (dashboard active context)",
+      "/data/stats/outstandingAmount": "the legacy single-company fold - MONEY (dashboard active context)",
+      "/data/company/ratePerUnit": "UtilityCompany.ratePerUnit - RATE (dashboard active context)",
+      "/data/company/fixedAmount": "UtilityCompany.fixedAmount - MONEY (dashboard active context)",
+      "/data/assignedCompanies/[]/ratePerUnit": "UtilityCompany.ratePerUnit - RATE (dashboard assigned list)",
+      "/data/assignedCompanies/[]/fixedAmount": "UtilityCompany.fixedAmount - MONEY (dashboard assigned list)",
+      "/data/rows/[]/buyingRate": "BulkUtilityBill.buyingRate - RATE (bulk list)",
+      "/data/rows/[]/suggestedTotal": "BulkUtilityBill.suggestedTotal - MONEY (bulk list)",
+      "/data/rows/[]/totalAmount": "BulkUtilityBill.totalAmount - MONEY (bulk list)",
+      "/data/rows/[]/paidAmount": "BulkUtilityBill.paidAmount - MONEY (bulk list)",
+      "/data/rows/[]/balance": "BulkUtilityBill.balance - MONEY (bulk list)",
+      "/data/summary/owed": "sum of open BulkUtilityBill.balance - MONEY (bulk list summary)",
+      "/data/summary/overdue": "sum of overdue BulkUtilityBill.balance - MONEY (bulk list summary)",
+      "/data/summary/paidThisMonth": "sum of BulkUtilityBillPayment.amount this month - MONEY (bulk list summary)",
+      "/data/buyingRate": "BulkUtilityBill.buyingRate - RATE (bulk bill)",
+      "/data/suggestedTotal": "BulkUtilityBill.suggestedTotal - MONEY (bulk bill)",
+      "/data/totalAmount": "BulkUtilityBill.totalAmount / UtilityBill.totalAmount - MONEY (single bill)",
+      "/data/paidAmount": "BulkUtilityBill.paidAmount / UtilityBill.paidAmount - MONEY (single bill)",
+      "/data/balance": "BulkUtilityBill.balance - MONEY (bulk bill)",
+      "/data/payments/[]/amount": "BulkUtilityBillPayment.amount - MONEY (bulk bill payments)",
+      "/data/payments/[]/billBalanceAfter": "BulkUtilityBillPayment.billBalanceAfter - MONEY (bulk bill payments)",
+      "/data/providers/[]/ratePerUnit": "UtilityCompany.ratePerUnit - RATE (bulk context)",
+      "/data/providers/[]/fixedAmount": "UtilityCompany.fixedAmount - MONEY (bulk context)",
+      "/data/providers/[]/buyingRate": "UtilityCompany.buyingRate - RATE (bulk context)",
+      "/data/providers/[]/sellingRate": "computed selling rate - RATE (bulk context)",
+      "/data/providers/[]/margin/margin": "computed utility margin (sellingRate - buyingRate) - RATE (bulk context)",
+      "/data/providers/[]/margin/marginPct": "computed utility margin as a percentage of buyingRate - PERCENTAGE (bulk context)",
+      "/data/[]/ratePerUnit": "UtilityCompany.ratePerUnit / UtilityBill.ratePerUnit - RATE (lists)",
+      "/data/[]/fixedAmount": "UtilityCompany.fixedAmount - MONEY (provider list)",
+      "/data/[]/buyingRate": "UtilityCompany.buyingRate - RATE (provider list)",
+      "/data/ratePerUnit": "UtilityCompany.ratePerUnit / UtilityBill.ratePerUnit - RATE (single)",
+      "/data/fixedAmount": "UtilityCompany.fixedAmount - MONEY (provider by id)",
+      "/data/[]/usageCost": "UtilityBill.usageCost - MONEY (bill lists)",
+      "/data/[]/previousBalance": "UtilityBill.previousBalance - MONEY (bill lists)",
+      "/data/[]/totalAmount": "UtilityBill.totalAmount - MONEY (bill lists)",
+      "/data/[]/paidAmount": "UtilityBill.paidAmount - MONEY (bill lists)",
+      "/data/usageCost": "UtilityBill.usageCost - MONEY (single bill)",
+      "/data/previousBalance": "UtilityBill.previousBalance - MONEY (single bill)",
+      "/data/bill/totalAmount": "UtilityBill.totalAmount - MONEY (send/reminder context)"
+    }
+  },
+  "differences": [],
+  "judgement": {
+    "unexpected": [],
+    "stale": [],
+    "changed": [],
+    "unhashed": [],
+    "classesChanged": [],
+    "classesStale": [],
+    "classesDeclared": {}
+  },
+  "staleNormalisationRules": [],
+  "perRequest": [
+    {
+      "route": "/api/v1/admin/utility-companies",
+      "name": "admin ahmed@gmail.com: service providers",
+      "left": "/api/v1/admin/utility-companies",
+      "right": "/api/v1/admin/utility-companies",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/utility-companies",
+      "name": "admin ahmed@gmail.com: service providers type WATER",
+      "left": "/api/v1/admin/utility-companies?type=WATER",
+      "right": "/api/v1/admin/utility-companies?type=WATER",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/utility-companies",
+      "name": "admin ahmed@gmail.com: service providers search",
+      "left": "/api/v1/admin/utility-companies?search=hamar",
+      "right": "/api/v1/admin/utility-companies?search=hamar",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/utility-companies/assignable-users",
+      "name": "admin ahmed@gmail.com: assignable users",
+      "left": "/api/v1/admin/utility-companies/assignable-users",
+      "right": "/api/v1/admin/utility-companies/assignable-users",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/utility-companies/:utilityCompanyId",
+      "name": "admin ahmed@gmail.com: provider 6afd5936cb73743928a01e21",
+      "left": "/api/v1/admin/utility-companies/6afd5936cb73743928a01e21",
+      "right": "/api/v1/admin/utility-companies/c1t3tyvqti4a5vund8ld5yi3c",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/utility-companies/:utilityCompanyId/users",
+      "name": "admin ahmed@gmail.com: users of provider 6afd5936cb73743928a01e21",
+      "left": "/api/v1/admin/utility-companies/6afd5936cb73743928a01e21/users",
+      "right": "/api/v1/admin/utility-companies/c1t3tyvqti4a5vund8ld5yi3c/users",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/utility-companies/:utilityCompanyId",
+      "name": "admin ahmed@gmail.com: provider 6afd5936cb73743928a01e22",
+      "left": "/api/v1/admin/utility-companies/6afd5936cb73743928a01e22",
+      "right": "/api/v1/admin/utility-companies/cd02zzovagwe2wmopgag4r4b4",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/utility-companies/:utilityCompanyId/users",
+      "name": "admin ahmed@gmail.com: users of provider 6afd5936cb73743928a01e22",
+      "left": "/api/v1/admin/utility-companies/6afd5936cb73743928a01e22/users",
+      "right": "/api/v1/admin/utility-companies/cd02zzovagwe2wmopgag4r4b4/users",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/utility-companies/:utilityCompanyId",
+      "name": "admin ahmed@gmail.com: provider 6afd5936cb73743928a01e23",
+      "left": "/api/v1/admin/utility-companies/6afd5936cb73743928a01e23",
+      "right": "/api/v1/admin/utility-companies/cbviginwh1blitfwuicxm6yfv",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/utility-companies/:utilityCompanyId/users",
+      "name": "admin ahmed@gmail.com: users of provider 6afd5936cb73743928a01e23",
+      "left": "/api/v1/admin/utility-companies/6afd5936cb73743928a01e23/users",
+      "right": "/api/v1/admin/utility-companies/cbviginwh1blitfwuicxm6yfv/users",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/utility-companies/:utilityCompanyId",
+      "name": "admin ahmed@gmail.com: provider that does not exist",
+      "left": "/api/v1/admin/utility-companies/000000000000000000000000",
+      "right": "/api/v1/admin/utility-companies/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/context",
+      "name": "admin ahmed@gmail.com: bulk bill context",
+      "left": "/api/v1/admin/bulk-utility-bills/context",
+      "right": "/api/v1/admin/bulk-utility-bills/context",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills",
+      "name": "admin ahmed@gmail.com: bulk bills",
+      "left": "/api/v1/admin/bulk-utility-bills",
+      "right": "/api/v1/admin/bulk-utility-bills",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills",
+      "name": "admin ahmed@gmail.com: bulk bills status ALL",
+      "left": "/api/v1/admin/bulk-utility-bills?status=ALL",
+      "right": "/api/v1/admin/bulk-utility-bills?status=ALL",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills",
+      "name": "admin ahmed@gmail.com: bulk bills status PAID",
+      "left": "/api/v1/admin/bulk-utility-bills?status=PAID",
+      "right": "/api/v1/admin/bulk-utility-bills?status=PAID",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills",
+      "name": "admin ahmed@gmail.com: bulk bills status OVERDUE",
+      "left": "/api/v1/admin/bulk-utility-bills?status=OVERDUE",
+      "right": "/api/v1/admin/bulk-utility-bills?status=OVERDUE",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills",
+      "name": "admin ahmed@gmail.com: bulk bills from 2026-08 to 2026-09",
+      "left": "/api/v1/admin/bulk-utility-bills?fromMonth=2026-08&toMonth=2026-09",
+      "right": "/api/v1/admin/bulk-utility-bills?fromMonth=2026-08&toMonth=2026-09",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills",
+      "name": "admin ahmed@gmail.com: bulk bills search",
+      "left": "/api/v1/admin/bulk-utility-bills?search=EL-",
+      "right": "/api/v1/admin/bulk-utility-bills?search=EL-",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills",
+      "name": "admin ahmed@gmail.com: bulk bills of one provider",
+      "left": "/api/v1/admin/bulk-utility-bills?utilityCompanyId=6afd5936cb73743928a01e21",
+      "right": "/api/v1/admin/bulk-utility-bills?utilityCompanyId=c1t3tyvqti4a5vund8ld5yi3c",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills",
+      "name": "admin ahmed@gmail.com: bulk bills of one building",
+      "left": "/api/v1/admin/bulk-utility-bills?buildingId=6afd5936cb73743928a01e2e",
+      "right": "/api/v1/admin/bulk-utility-bills?buildingId=cly3qbwqh7s4uxqlvis1gg9ah",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026bd",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd5967cb73743928a026bd",
+      "right": "/api/v1/admin/bulk-utility-bills/ckqnyncy02c8mxsnx045kzmrr",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026c1",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd5967cb73743928a026c1",
+      "right": "/api/v1/admin/bulk-utility-bills/cthe02h5waobgd5qmwlfkttqg",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026c5",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd5967cb73743928a026c5",
+      "right": "/api/v1/admin/bulk-utility-bills/cla844mytfs0qdzpwttkts2sd",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026c9",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd5967cb73743928a026c9",
+      "right": "/api/v1/admin/bulk-utility-bills/c7f3fdzk1c6zige08j9f486sk",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026cd",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd5967cb73743928a026cd",
+      "right": "/api/v1/admin/bulk-utility-bills/carox4555i551eq0ym5a5gigg",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026d1",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd5967cb73743928a026d1",
+      "right": "/api/v1/admin/bulk-utility-bills/cihf0a778yvjfif186lj23sh0",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026d5",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd5967cb73743928a026d5",
+      "right": "/api/v1/admin/bulk-utility-bills/cmg6jj5ja1zdko8tvpc39gsyz",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026d9",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd5967cb73743928a026d9",
+      "right": "/api/v1/admin/bulk-utility-bills/cc98hfr69psqpetv8fnkz4i34",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd5967cb73743928a026dd",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd5967cb73743928a026dd",
+      "right": "/api/v1/admin/bulk-utility-bills/crivzkik16c82djjpovftb7t1",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ad6",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd598ccb73743928a02ad6",
+      "right": "/api/v1/admin/bulk-utility-bills/c71bvgkcp88iqj8qfaqx24zpp",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ada",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd598ccb73743928a02ada",
+      "right": "/api/v1/admin/bulk-utility-bills/c04wjt2r8rhl32ivgoj897q8c",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ade",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd598ccb73743928a02ade",
+      "right": "/api/v1/admin/bulk-utility-bills/c9fd5f4g3jb741jvw41ggzzct",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ae2",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd598ccb73743928a02ae2",
+      "right": "/api/v1/admin/bulk-utility-bills/cga1zpndexfqeh32278srqpd5",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd598ccb73743928a02ae6",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd598ccb73743928a02ae6",
+      "right": "/api/v1/admin/bulk-utility-bills/czif1cgaxdfgevw1oyzg4enla",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd598dcb73743928a02aea",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd598dcb73743928a02aea",
+      "right": "/api/v1/admin/bulk-utility-bills/cbh7z35qoindl4l56iw5g4ey6",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd598dcb73743928a02aee",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd598dcb73743928a02aee",
+      "right": "/api/v1/admin/bulk-utility-bills/cugt8pt9cpa0ypxfmfiy96nks",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd598dcb73743928a02af2",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd598dcb73743928a02af2",
+      "right": "/api/v1/admin/bulk-utility-bills/c8thxlxpuwr88a7ecykqc740b",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill 6afd598dcb73743928a02af6",
+      "left": "/api/v1/admin/bulk-utility-bills/6afd598dcb73743928a02af6",
+      "right": "/api/v1/admin/bulk-utility-bills/ct3q3k8kl0tu20p2d9rxrzez5",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/admin/bulk-utility-bills/:billId",
+      "name": "admin ahmed@gmail.com: bulk bill that does not exist",
+      "left": "/api/v1/admin/bulk-utility-bills/000000000000000000000000",
+      "right": "/api/v1/admin/bulk-utility-bills/000000000000000000000000",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/dashboard",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): dashboard",
+      "left": "/api/v1/utility/dashboard",
+      "right": "/api/v1/utility/dashboard",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/property/buildings",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): property buildings",
+      "left": "/api/v1/utility/property/buildings",
+      "right": "/api/v1/utility/property/buildings",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/bills",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): bills",
+      "left": "/api/v1/utility/bills",
+      "right": "/api/v1/utility/bills",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/bills",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): bills status UNPAID",
+      "left": "/api/v1/utility/bills?status=UNPAID",
+      "right": "/api/v1/utility/bills?status=UNPAID",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/bills/:billId",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): bill {UtilityBill:6b79000000000000000079b1}",
+      "left": "/api/v1/utility/bills/6b79000000000000000079b1",
+      "right": "/api/v1/utility/bills/cm5nt5foiro3m080dmudalgll",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/bills/:billId/send-context",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): send context {UtilityBill:6b79000000000000000079b1}",
+      "left": "/api/v1/utility/bills/6b79000000000000000079b1/send-context",
+      "right": "/api/v1/utility/bills/cm5nt5foiro3m080dmudalgll/send-context",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/bills/:billId/reminder-context",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): reminder context {UtilityBill:6b79000000000000000079b1}",
+      "left": "/api/v1/utility/bills/6b79000000000000000079b1/reminder-context",
+      "right": "/api/v1/utility/bills/cm5nt5foiro3m080dmudalgll/reminder-context",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/bills/:billId",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): bill {UtilityBill:6b79000000000000000079b2}",
+      "left": "/api/v1/utility/bills/6b79000000000000000079b2",
+      "right": "/api/v1/utility/bills/ce69lz6zonw5wdmoq7467mtec",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/bills/:billId/send-context",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): send context {UtilityBill:6b79000000000000000079b2}",
+      "left": "/api/v1/utility/bills/6b79000000000000000079b2/send-context",
+      "right": "/api/v1/utility/bills/ce69lz6zonw5wdmoq7467mtec/send-context",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/bills/:billId/reminder-context",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): reminder context {UtilityBill:6b79000000000000000079b2}",
+      "left": "/api/v1/utility/bills/6b79000000000000000079b2/reminder-context",
+      "right": "/api/v1/utility/bills/ce69lz6zonw5wdmoq7467mtec/reminder-context",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/bills/:billId",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): bill {UtilityBill:6b79000000000000000079b3}",
+      "left": "/api/v1/utility/bills/6b79000000000000000079b3",
+      "right": "/api/v1/utility/bills/ctpvc0sfx878frn8tjo1kp9fv",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/bills/:billId/send-context",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): send context {UtilityBill:6b79000000000000000079b3}",
+      "left": "/api/v1/utility/bills/6b79000000000000000079b3/send-context",
+      "right": "/api/v1/utility/bills/ctpvc0sfx878frn8tjo1kp9fv/send-context",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/bills/:billId/reminder-context",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): reminder context {UtilityBill:6b79000000000000000079b3}",
+      "left": "/api/v1/utility/bills/6b79000000000000000079b3/reminder-context",
+      "right": "/api/v1/utility/bills/ctpvc0sfx878frn8tjo1kp9fv/reminder-context",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/bills/:billId",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): bill {UtilityBill:6b79000000000000000079b4}",
+      "left": "/api/v1/utility/bills/6b79000000000000000079b4",
+      "right": "/api/v1/utility/bills/c9yy8wmycxlcw2nliulmqjg41",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/bills/:billId/send-context",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): send context {UtilityBill:6b79000000000000000079b4}",
+      "left": "/api/v1/utility/bills/6b79000000000000000079b4/send-context",
+      "right": "/api/v1/utility/bills/c9yy8wmycxlcw2nliulmqjg41/send-context",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/bills/:billId/reminder-context",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): reminder context {UtilityBill:6b79000000000000000079b4}",
+      "left": "/api/v1/utility/bills/6b79000000000000000079b4/reminder-context",
+      "right": "/api/v1/utility/bills/c9yy8wmycxlcw2nliulmqjg41/reminder-context",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/bills/:billId",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): bill {UtilityBill:6b79000000000000000079b5}",
+      "left": "/api/v1/utility/bills/6b79000000000000000079b5",
+      "right": "/api/v1/utility/bills/ck1vl4j2xywadycp2oqwslw8k",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/bills/:billId/send-context",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): send context {UtilityBill:6b79000000000000000079b5}",
+      "left": "/api/v1/utility/bills/6b79000000000000000079b5/send-context",
+      "right": "/api/v1/utility/bills/ck1vl4j2xywadycp2oqwslw8k/send-context",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/bills/:billId/reminder-context",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): reminder context {UtilityBill:6b79000000000000000079b5}",
+      "left": "/api/v1/utility/bills/6b79000000000000000079b5/reminder-context",
+      "right": "/api/v1/utility/bills/ck1vl4j2xywadycp2oqwslw8k/reminder-context",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/bills/:billId",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): bill {UtilityBill:6b79000000000000000079b6}",
+      "left": "/api/v1/utility/bills/6b79000000000000000079b6",
+      "right": "/api/v1/utility/bills/co7nzz2ojjevtau4gz4m9kxce",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/bills/:billId/send-context",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): send context {UtilityBill:6b79000000000000000079b6}",
+      "left": "/api/v1/utility/bills/6b79000000000000000079b6/send-context",
+      "right": "/api/v1/utility/bills/co7nzz2ojjevtau4gz4m9kxce/send-context",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/bills/:billId/reminder-context",
+      "name": "utility (ADMIN user as UTILITY_ADMIN): reminder context {UtilityBill:6b79000000000000000079b6}",
+      "left": "/api/v1/utility/bills/6b79000000000000000079b6/reminder-context",
+      "right": "/api/v1/utility/bills/co7nzz2ojjevtau4gz4m9kxce/reminder-context",
+      "status": [
+        403,
+        403
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/dashboard",
+      "name": "utility admin t79-utility-admin@sukaan.invalid: dashboard periodMode=all (no period filter: the control)",
+      "left": "/api/v1/utility/dashboard?periodMode=all",
+      "right": "/api/v1/utility/dashboard?periodMode=all",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/dashboard",
+      "name": "utility admin t79-utility-admin@sukaan.invalid: dashboard periodMode=month (the frozen clock's business month)",
+      "left": "/api/v1/utility/dashboard?periodMode=month",
+      "right": "/api/v1/utility/dashboard?periodMode=month",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/dashboard",
+      "name": "utility admin t79-utility-admin@sukaan.invalid: dashboard periodMode=month month=2026-12",
+      "left": "/api/v1/utility/dashboard?periodMode=month&month=2026-12",
+      "right": "/api/v1/utility/dashboard?periodMode=month&month=2026-12",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/dashboard",
+      "name": "utility admin t79-utility-admin@sukaan.invalid: dashboard periodMode=month month=2026-11",
+      "left": "/api/v1/utility/dashboard?periodMode=month&month=2026-11",
+      "right": "/api/v1/utility/dashboard?periodMode=month&month=2026-11",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/dashboard",
+      "name": "utility admin t79-utility-admin@sukaan.invalid: dashboard periodMode=month month=2026-09",
+      "left": "/api/v1/utility/dashboard?periodMode=month&month=2026-09",
+      "right": "/api/v1/utility/dashboard?periodMode=month&month=2026-09",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/dashboard",
+      "name": "utility admin t79-utility-admin@sukaan.invalid: dashboard periodMode=year year=2026",
+      "left": "/api/v1/utility/dashboard?periodMode=year&year=2026",
+      "right": "/api/v1/utility/dashboard?periodMode=year&year=2026",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/utility/dashboard",
+      "name": "utility admin t79-utility-admin@sukaan.invalid: dashboard periodMode=custom 2026-12-01..2026-12-16",
+      "left": "/api/v1/utility/dashboard?periodMode=custom&dateFrom=2026-12-01&dateTo=2026-12-16",
+      "right": "/api/v1/utility/dashboard?periodMode=custom&dateFrom=2026-12-01&dateTo=2026-12-16",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills",
+      "name": "tenant asha.tenant@hamarhomes.test: my utility bills",
+      "left": "/api/v1/tenant/utility-bills",
+      "right": "/api/v1/tenant/utility-bills",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills/:billId",
+      "name": "tenant asha.tenant@hamarhomes.test: utility bill {UtilityBill:6b79000000000000000079b1}",
+      "left": "/api/v1/tenant/utility-bills/6b79000000000000000079b1",
+      "right": "/api/v1/tenant/utility-bills/cm5nt5foiro3m080dmudalgll",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills/:billId",
+      "name": "tenant asha.tenant@hamarhomes.test: utility bill {UtilityBill:6b79000000000000000079b2}",
+      "left": "/api/v1/tenant/utility-bills/6b79000000000000000079b2",
+      "right": "/api/v1/tenant/utility-bills/ce69lz6zonw5wdmoq7467mtec",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills/:billId",
+      "name": "tenant asha.tenant@hamarhomes.test: utility bill {UtilityBill:6b79000000000000000079b3}",
+      "left": "/api/v1/tenant/utility-bills/6b79000000000000000079b3",
+      "right": "/api/v1/tenant/utility-bills/ctpvc0sfx878frn8tjo1kp9fv",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills/:billId",
+      "name": "tenant asha.tenant@hamarhomes.test: utility bill {UtilityBill:6b79000000000000000079b4}",
+      "left": "/api/v1/tenant/utility-bills/6b79000000000000000079b4",
+      "right": "/api/v1/tenant/utility-bills/c9yy8wmycxlcw2nliulmqjg41",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills/:billId",
+      "name": "tenant asha.tenant@hamarhomes.test: utility bill {UtilityBill:6b79000000000000000079b5}",
+      "left": "/api/v1/tenant/utility-bills/6b79000000000000000079b5",
+      "right": "/api/v1/tenant/utility-bills/ck1vl4j2xywadycp2oqwslw8k",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills/:billId",
+      "name": "tenant asha.tenant@hamarhomes.test: utility bill {UtilityBill:6b79000000000000000079b6}",
+      "left": "/api/v1/tenant/utility-bills/6b79000000000000000079b6",
+      "right": "/api/v1/tenant/utility-bills/co7nzz2ojjevtau4gz4m9kxce",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills",
+      "name": "tenant hodan.tenant@hamarhomes.test: my utility bills",
+      "left": "/api/v1/tenant/utility-bills",
+      "right": "/api/v1/tenant/utility-bills",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills/:billId",
+      "name": "tenant hodan.tenant@hamarhomes.test: utility bill {UtilityBill:6b79000000000000000079b1}",
+      "left": "/api/v1/tenant/utility-bills/6b79000000000000000079b1",
+      "right": "/api/v1/tenant/utility-bills/cm5nt5foiro3m080dmudalgll",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills/:billId",
+      "name": "tenant hodan.tenant@hamarhomes.test: utility bill {UtilityBill:6b79000000000000000079b2}",
+      "left": "/api/v1/tenant/utility-bills/6b79000000000000000079b2",
+      "right": "/api/v1/tenant/utility-bills/ce69lz6zonw5wdmoq7467mtec",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills/:billId",
+      "name": "tenant hodan.tenant@hamarhomes.test: utility bill {UtilityBill:6b79000000000000000079b3}",
+      "left": "/api/v1/tenant/utility-bills/6b79000000000000000079b3",
+      "right": "/api/v1/tenant/utility-bills/ctpvc0sfx878frn8tjo1kp9fv",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills/:billId",
+      "name": "tenant hodan.tenant@hamarhomes.test: utility bill {UtilityBill:6b79000000000000000079b4}",
+      "left": "/api/v1/tenant/utility-bills/6b79000000000000000079b4",
+      "right": "/api/v1/tenant/utility-bills/c9yy8wmycxlcw2nliulmqjg41",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills/:billId",
+      "name": "tenant hodan.tenant@hamarhomes.test: utility bill {UtilityBill:6b79000000000000000079b5}",
+      "left": "/api/v1/tenant/utility-bills/6b79000000000000000079b5",
+      "right": "/api/v1/tenant/utility-bills/ck1vl4j2xywadycp2oqwslw8k",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills/:billId",
+      "name": "tenant hodan.tenant@hamarhomes.test: utility bill {UtilityBill:6b79000000000000000079b6}",
+      "left": "/api/v1/tenant/utility-bills/6b79000000000000000079b6",
+      "right": "/api/v1/tenant/utility-bills/co7nzz2ojjevtau4gz4m9kxce",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills",
+      "name": "tenant yusuf.tenant@hamarhomes.test: my utility bills",
+      "left": "/api/v1/tenant/utility-bills",
+      "right": "/api/v1/tenant/utility-bills",
+      "status": [
+        200,
+        200
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills/:billId",
+      "name": "tenant yusuf.tenant@hamarhomes.test: utility bill {UtilityBill:6b79000000000000000079b1}",
+      "left": "/api/v1/tenant/utility-bills/6b79000000000000000079b1",
+      "right": "/api/v1/tenant/utility-bills/cm5nt5foiro3m080dmudalgll",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills/:billId",
+      "name": "tenant yusuf.tenant@hamarhomes.test: utility bill {UtilityBill:6b79000000000000000079b2}",
+      "left": "/api/v1/tenant/utility-bills/6b79000000000000000079b2",
+      "right": "/api/v1/tenant/utility-bills/ce69lz6zonw5wdmoq7467mtec",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills/:billId",
+      "name": "tenant yusuf.tenant@hamarhomes.test: utility bill {UtilityBill:6b79000000000000000079b3}",
+      "left": "/api/v1/tenant/utility-bills/6b79000000000000000079b3",
+      "right": "/api/v1/tenant/utility-bills/ctpvc0sfx878frn8tjo1kp9fv",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills/:billId",
+      "name": "tenant yusuf.tenant@hamarhomes.test: utility bill {UtilityBill:6b79000000000000000079b4}",
+      "left": "/api/v1/tenant/utility-bills/6b79000000000000000079b4",
+      "right": "/api/v1/tenant/utility-bills/c9yy8wmycxlcw2nliulmqjg41",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills/:billId",
+      "name": "tenant yusuf.tenant@hamarhomes.test: utility bill {UtilityBill:6b79000000000000000079b5}",
+      "left": "/api/v1/tenant/utility-bills/6b79000000000000000079b5",
+      "right": "/api/v1/tenant/utility-bills/ck1vl4j2xywadycp2oqwslw8k",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    },
+    {
+      "route": "/api/v1/tenant/utility-bills/:billId",
+      "name": "tenant yusuf.tenant@hamarhomes.test: utility bill {UtilityBill:6b79000000000000000079b6}",
+      "left": "/api/v1/tenant/utility-bills/6b79000000000000000079b6",
+      "right": "/api/v1/tenant/utility-bills/co7nzz2ojjevtau4gz4m9kxce",
+      "status": [
+        404,
+        404
+      ],
+      "differences": 0
+    }
+  ]
+}
