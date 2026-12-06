@@ -1,0 +1,138 @@
+{
+  "tool": "scripts/p2/lane-split/prove-pin.mjs (#121)",
+  "verdict": "AS-STATED",
+  "tag": "p2-pin/buildings-core/2026-12-06",
+  "generatorHead": "3728bf2f732ec65241ee0de46417b9d4530c86f5",
+  "recordingHeader": {
+    "recording": "p2-04 raw responses",
+    "pinnedRef": "p2-pin/buildings-core/2026-12-06",
+    "pinnedSha": "3728bf2f732ec65241ee0de46417b9d4530c86f5",
+    "pinCheckedAgainst": {
+      "command": "git ls-remote --tags origin refs/tags/p2-pin/buildings-core/2026-12-06",
+      "answered": "d679a82c203d983cdd50a9c584cfd6df96dcf383 refs/tags/p2-pin/buildings-core/2026-12-06 ; 3728bf2f732ec65241ee0de46417b9d4530c86f5 refs/tags/p2-pin/buildings-core/2026-12-06^{}",
+      "annotated": true
+    },
+    "generator": {
+      "upstream": "http://127.0.0.1:47400",
+      "lane": "m1c",
+      "servingTree": {
+        "sha": "3728bf2f732ec65241ee0de46417b9d4530c86f5",
+        "dirty": false,
+        "dirtyPaths": [],
+        "dirtyPathCount": 0,
+        "scope": [
+          "apps/api",
+          "package.json",
+          "pnpm-lock.yaml"
+        ],
+        "measuredWith": "git rev-parse HEAD; git status --porcelain=v1 --untracked-files=all -- apps/api package.json pnpm-lock.yaml (in the serving tree, at boot)",
+        "measuredAt": "2026-12-06T13:56:07.159Z"
+      }
+    },
+    "upstream": "http://127.0.0.1:47400",
+    "fixture": null,
+    "recordedAt": "2026-12-06T13:56:24.735Z"
+  },
+  "processesStarted": [
+    18116,
+    30660,
+    12240,
+    28376,
+    21508,
+    27568
+  ],
+  "results": [
+    {
+      "arm": "pushed",
+      "want": "record starts and records; check exit 0",
+      "record": {
+        "pid": 30660,
+        "listening": true,
+        "exitCode": null,
+        "asked": {
+          "/__harness/identity": 200,
+          "/__harness/route-table": 200
+        },
+        "log": [
+          "[record-replay] recording http://127.0.0.1:47400 on 47401 into C:\\dev\\i121-scratch\\pin\\pushed.recording.ndjson (pin p2-pin/buildings-core/2026-12-06 = 3728bf2f732ec65241ee0de46417b9d4530c86f5, checked against origin)"
+        ]
+      },
+      "check": {
+        "exitCode": 0,
+        "verdict": "PASS",
+        "problems": [],
+        "stderr": [
+          ""
+        ]
+      },
+      "asStated": true
+    },
+    {
+      "arm": "unpushed",
+      "tag": "p2-pin/buildings-core/1999-01-01",
+      "want": "record refuses, exit 2, origin does not list it",
+      "record": {
+        "pid": 12240,
+        "listening": false,
+        "exitCode": 2,
+        "asked": null,
+        "log": [
+          "[record-replay] REFUSED: origin does not list the tag p2-pin/buildings-core/1999-01-01 (git ls-remote --tags origin). Push it first: a recording never names a commit that exists only in a worktree."
+        ]
+      },
+      "asStated": true
+    },
+    {
+      "arm": "bare-ref",
+      "want": "record refuses --ref, exit 2",
+      "record": {
+        "pid": 28376,
+        "listening": false,
+        "exitCode": 2,
+        "asked": null,
+        "log": [
+          "[record-replay] REFUSED: --ref is gone (#121) - the pinned commit is MEASURED from the generator; name its pushed pin tag with --tag p2-pin/<group>/<yyyy-mm-dd>"
+        ]
+      },
+      "asStated": true
+    },
+    {
+      "arm": "moved",
+      "want": "check exit 1 (the header's commit is not the tag's)",
+      "check": {
+        "exitCode": 1,
+        "verdict": "FAIL",
+        "problems": [
+          "origin's p2-pin/buildings-core/2026-12-06 names 3728bf2f732ec65241ee0de46417b9d4530c86f5; the header says 0000000000000000000000000000000000000000",
+          "recorded identity states 3728bf2f732ec65241ee0de46417b9d4530c86f5, the header 0000000000000000000000000000000000000000"
+        ],
+        "stderr": [
+          ""
+        ]
+      },
+      "asStated": true
+    },
+    {
+      "arm": "dirty",
+      "want": "record refuses, exit 2, DIRTY",
+      "generatorStated": {
+        "sha": "3728bf2f732ec65241ee0de46417b9d4530c86f5",
+        "dirty": true,
+        "dirtyPaths": [
+          "?? apps/api/scripts/p2/lane-split/dirty-tree-plant-121.txt"
+        ]
+      },
+      "record": {
+        "pid": 27568,
+        "listening": false,
+        "exitCode": 2,
+        "asked": null,
+        "log": [
+          "[record-replay] REFUSED: the generator serves a DIRTY tree (1 path(s): ?? apps/api/scripts/p2/lane-split/dirty-tree-plant-121.txt). A recording is never made from a dirty tree."
+        ]
+      },
+      "asStated": true,
+      "plantRemoved": true
+    }
+  ]
+}

@@ -45,7 +45,7 @@ case "$LANE" in
 esac
 {
   echo "lane $LANE, slot $SLOT: mongod $MPORT dbpath $DBP, PostgreSQL $PGDB, harness $HM/$HP"
-  echo "driver $(basename "$DRIVER") at $(git -C "$HERE" rev-parse HEAD)"
+  echo "driver $(basename "$DRIVER") at $(cd "$HERE" && git rev-parse HEAD)"
   echo "started $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 } > "$OUT/verdict.txt"
 bash "$DRIVER" "$OUT" > "$OUT/retake.log" 2>&1

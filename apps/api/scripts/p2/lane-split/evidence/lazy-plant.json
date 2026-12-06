@@ -1,0 +1,26 @@
+{
+  "plant": "delete the buildings/core module's Express routers (#121)",
+  "deleted": [
+    "src/routes/admin/building/BuildingBusinesses.Routes.ts",
+    "src/routes/admin/unit/UnitCompany.Routes.ts",
+    "src/routes/admin/unit/OwnershipUnderUnit.Routes.ts",
+    "src/routes/admin/unit/OwnershipById.Routes.ts",
+    "src/routes/admin/unit/UnitHandover.Routes.ts",
+    "src/routes/admin/unit-type/UnitTypeCompany.Routes.ts",
+    "src/routes/admin/facility/FacilityCompany.Routes.ts",
+    "src/routes/admin/person/Person.Routes.ts",
+    "src/routes/admin/branch/Branch.Routes.ts"
+  ],
+  "rewritten": {
+    "file": "src/routes/admin/building/Building.Routes.ts",
+    "exportsRemoved": [
+      "buildingCoreRoutes",
+      "managerBuildingCoreRoutes",
+      "branchCoreRoutes",
+      "buildingUnitsRoutes"
+    ],
+    "exportsKept": [
+      "buildingMaintenanceRoutes"
+    ]
+  }
+}

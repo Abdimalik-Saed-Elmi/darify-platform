@@ -1,0 +1,13 @@
+aaa211182bdcb6897b56d44b705056df47474281 DELETION PLANT (#121 throwaway, never pushed): the buildings/core module's Express routers deleted
+
+ apps/api/src/routes/admin/branch/Branch.Routes.ts  |  1 -
+ .../src/routes/admin/building/Building.Routes.ts   | 97 +---------------------
+ .../admin/building/BuildingBusinesses.Routes.ts    | 40 ---------
+ .../admin/facility/FacilityCompany.Routes.ts       | 20 -----
+ apps/api/src/routes/admin/person/Person.Routes.ts  | 18 ----
+ .../admin/unit-type/UnitTypeCompany.Routes.ts      | 20 -----
+ .../src/routes/admin/unit/OwnershipById.Routes.ts  | 12 ---
+ .../routes/admin/unit/OwnershipUnderUnit.Routes.ts | 12 ---
+ .../src/routes/admin/unit/UnitCompany.Routes.ts    | 32 -------
+ .../src/routes/admin/unit/UnitHandover.Routes.ts   | 55 ------------
+ 10 files changed, 1 insertion(+), 306 deletions(-)

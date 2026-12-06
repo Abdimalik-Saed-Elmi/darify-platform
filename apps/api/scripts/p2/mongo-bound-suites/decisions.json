@@ -412,7 +412,7 @@
     },
     "scripts/p2/lane-split/plant-delete-module-routers.mjs": {
       "decision": "keep-pinned",
-      "reason": "#121's deletion plant: it deletes the module's router files in a THROWAWAY worktree to prove a lane loads only its own routers. Its proof is committed (scripts/p2/lane-split/lazy-proof.json); once a deletion PR deletes those files for real there is nothing left for it to delete, and it refuses by name.",
+      "reason": "#121's deletion plant: it deletes the module's router files in a THROWAWAY worktree to prove a lane loads only its own routers. Its proof is committed (scripts/p2/lane-split/evidence/lazy-proof.json); once a deletion PR deletes those files for real there is nothing left for it to delete, and it refuses by name.",
       "pinned": {
         "lane": "m1c",
         "recording": "scripts/p2/recordings/reads/",

@@ -1,0 +1,5 @@
+{
+  "command": "tsc -p scripts/postgres-boot/tsconfig.lanes.json",
+  "exitCode": 0,
+  "output": ""
+}

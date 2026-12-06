@@ -260,7 +260,7 @@ There is a second problem. `serve-aggregate.ts` imports `Building.Routes` at the
   each is `<lane>-module` + `<lane>-rest`. An old name is refused, naming its halves. `reach.json` →
   `totals.mixedModuleLanes` is **0**, and the gate holds it there. `/admin/branches` is the module's
   (Branch.Routes.ts re-exports `branchCoreRoutes`), so it is in `m2-hrm-branches-module`.
-  Proof: `apps/api/scripts/p2/lane-split/` - `route-tables.before.json` (base c7af2230) and
+  Proof: `apps/api/scripts/p2/lane-split/evidence/` - `route-tables.before.json` (base c7af2230) and
   `route-tables.after.json`, judged by `prove-split.mjs` into `split-proof.json`: per old lane, the
   union of its halves is its table byte for byte (empty diff); every other lane is equal in order;
   at runtime every `-module` lane serves only module routes (plus the one route `inventory.json`
@@ -270,7 +270,7 @@ There is a second problem. `serve-aggregate.ts` imports `Building.Routes` at the
   `require`s only the served lane's file, and `serve-aggregate.ts` imports no router. A lane that
   cannot load or mount its routers refuses: `harness lane <lane> cannot load its routers`. CI
   typechecks the lane files one by one (`tsconfig.lanes.json`). Proof: `plant-delete-module-routers.mjs`
-  deletes the module's router files in a throwaway worktree; `prove-lazy.mjs` judges `lazy-proof.json`
+  deletes the module's router files (and Branch.Routes.ts, only a re-export of one) in a throwaway worktree; `prove-lazy.mjs` judges `evidence/lazy-proof.json`
   - every module lane refuses by name, every other lane boots with an unchanged table, and the
   typecheck fails only in module lane files.
 - **Comparator halves.** `ab-comparator/lanes.ts` derives each half from the old lane
@@ -331,7 +331,7 @@ The tool is `record-replay.mjs`, which has two modes:
   tag), `pinnedSha` and the generator's identity.
 - **check:** `record-replay.mjs check --file <rec>` re-verifies a committed recording: its tag is
   still on origin naming `pinnedSha`, and every recorded identity states that clean commit.
-  `lane-split/prove-pin.mjs` proves it both ways (`pin-proof.json`): a pushed tag records and checks;
+  `lane-split/prove-pin.mjs` proves it both ways (`evidence/pin-proof.json`): a pushed tag records and checks;
   an unpushed tag, a bare `--ref` and a dirty generator are refused; a moved header fails `check`.
 - **replay:** serves those answers. A request that was not recorded gets 599, and a fixture
   fingerprint that differs from the recorded one refuses to start.
@@ -410,9 +410,9 @@ a rule the product no longer used. Those tests import both services by name (`pr
 | prove the generator | `node …/prove-read-reference.mjs <pinned-worktree> <out>` | `read-reference-proof/proof.json` |
 | prove the replay | `node …/prove-replay.mjs <out> [<generator apps/api>] --tag <p2-pin tag>` | `replay-proof/replay-proof.json` |
 | check a recording's pin | `node …/record-replay.mjs check --file <rec>` | exit code + JSON `verdict` |
-| prove the split (#121) | `node apps/api/scripts/p2/lane-split/prove-split.mjs --before … --after … --out …` | `lane-split/split-proof.json` |
-| prove lazy lanes (#121) | `node …/lane-split/prove-lazy.mjs …` (see its header) | `lane-split/lazy-proof.json` |
-| prove pin tags (#121) | `node …/lane-split/prove-pin.mjs --tag <p2-pin tag> --out <dir outside the repo>` | `lane-split/pin-proof.json` |
+| prove the split (#121) | `node apps/api/scripts/p2/lane-split/prove-split.mjs --before … --after … --out …` | `lane-split/evidence/split-proof.json` |
+| prove lazy lanes (#121) | `node …/lane-split/prove-lazy.mjs …` (see its header) | `lane-split/evidence/lazy-proof.json` |
+| prove pin tags (#121) | `node …/lane-split/prove-pin.mjs --tag <p2-pin tag> --out <dir outside the repo>` | `lane-split/evidence/pin-proof.json` |
 | lane typecheck (#121) | `tsc -p apps/api/scripts/postgres-boot/tsconfig.lanes.json` | exit code |
 | backfill runners | `tsc -p apps/api/scripts/p2/mongo-bound-suites/tsconfig.backfills.json` | exit code |
 

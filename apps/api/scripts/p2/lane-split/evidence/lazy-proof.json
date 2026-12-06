@@ -1,0 +1,213 @@
+{
+  "tool": "scripts/p2/lane-split/prove-lazy.mjs (#121)",
+  "verdict": "AS-STATED",
+  "problems": [],
+  "plant": {
+    "plant": "delete the buildings/core module's Express routers (#121)",
+    "deleted": [
+      "src/routes/admin/building/BuildingBusinesses.Routes.ts",
+      "src/routes/admin/unit/UnitCompany.Routes.ts",
+      "src/routes/admin/unit/OwnershipUnderUnit.Routes.ts",
+      "src/routes/admin/unit/OwnershipById.Routes.ts",
+      "src/routes/admin/unit/UnitHandover.Routes.ts",
+      "src/routes/admin/unit-type/UnitTypeCompany.Routes.ts",
+      "src/routes/admin/facility/FacilityCompany.Routes.ts",
+      "src/routes/admin/person/Person.Routes.ts",
+      "src/routes/admin/branch/Branch.Routes.ts"
+    ],
+    "rewritten": {
+      "file": "src/routes/admin/building/Building.Routes.ts",
+      "exportsRemoved": [
+        "buildingCoreRoutes",
+        "managerBuildingCoreRoutes",
+        "branchCoreRoutes",
+        "buildingUnitsRoutes"
+      ],
+      "exportsKept": [
+        "buildingMaintenanceRoutes"
+      ]
+    }
+  },
+  "servedBy": {
+    "control": [
+      "3832df35562a0bed574b099a6dd19f0fef0cfb38"
+    ],
+    "planted": [
+      "aaa211182bdcb6897b56d44b705056df47474281"
+    ]
+  },
+  "typecheck": {
+    "control": {
+      "exitCode": 0,
+      "errorFiles": []
+    },
+    "planted": {
+      "exitCode": 2,
+      "errorFiles": [
+        "scripts/postgres-boot/lanes/m1c.ts",
+        "scripts/postgres-boot/lanes/m2-core-admin-module.ts",
+        "scripts/postgres-boot/lanes/m2-core-manager-module.ts",
+        "scripts/postgres-boot/lanes/m2-hrm-branches-module.ts",
+        "scripts/postgres-boot/lanes/m2-tenancy-people-module.ts"
+      ]
+    }
+  },
+  "lanes": {
+    "m1c": {
+      "module": true,
+      "plantedBooted": false,
+      "plantedExitCode": 2,
+      "refusedByName": "[harness:postgresql] REFUSING TO SERVE: harness lane m1c cannot mount its routers (scripts/postgres-boot/lanes/): Router.use() requires a middleware function but got a undefined"
+    },
+    "m2-core-manager-module": {
+      "module": true,
+      "plantedBooted": false,
+      "plantedExitCode": 2,
+      "refusedByName": "[harness:postgresql] REFUSING TO SERVE: harness lane m2-core-manager-module cannot load its routers (scripts/postgres-boot/lanes/): Cannot find module '@/routes/admin/unit/UnitCompany.Routes'"
+    },
+    "m2-core-manager-rest": {
+      "module": false,
+      "plantedBooted": true,
+      "registrations": 35,
+      "routeTableEqualInOrder": true
+    },
+    "m2-settings": {
+      "module": false,
+      "plantedBooted": true,
+      "registrations": 43,
+      "routeTableEqualInOrder": true
+    },
+    "m2-associations": {
+      "module": false,
+      "plantedBooted": true,
+      "registrations": 34,
+      "routeTableEqualInOrder": true
+    },
+    "m2-associations-seed": {
+      "module": false,
+      "plantedBooted": true,
+      "registrations": 37,
+      "routeTableEqualInOrder": true
+    },
+    "m2-inventory": {
+      "module": false,
+      "plantedBooted": true,
+      "registrations": 40,
+      "routeTableEqualInOrder": true
+    },
+    "m2-leases": {
+      "module": false,
+      "plantedBooted": true,
+      "registrations": 36,
+      "routeTableEqualInOrder": true
+    },
+    "m2-tenancy-people-module": {
+      "module": true,
+      "plantedBooted": false,
+      "plantedExitCode": 2,
+      "refusedByName": "[harness:postgresql] REFUSING TO SERVE: harness lane m2-tenancy-people-module cannot load its routers (scripts/postgres-boot/lanes/): Cannot find module '@/routes/admin/facility/FacilityCompany.Routes'"
+    },
+    "m2-tenancy-people-rest": {
+      "module": false,
+      "plantedBooted": true,
+      "registrations": 36,
+      "routeTableEqualInOrder": true
+    },
+    "m2-utility-billing": {
+      "module": false,
+      "plantedBooted": true,
+      "registrations": 25,
+      "routeTableEqualInOrder": true
+    },
+    "m2-owner-tenant-financials": {
+      "module": false,
+      "plantedBooted": true,
+      "registrations": 11,
+      "routeTableEqualInOrder": true
+    },
+    "m2-global-platform": {
+      "module": false,
+      "plantedBooted": true,
+      "registrations": 45,
+      "routeTableEqualInOrder": true
+    },
+    "m2-messaging-webhooks": {
+      "module": false,
+      "plantedBooted": true,
+      "registrations": 25,
+      "routeTableEqualInOrder": true
+    },
+    "m2-maintenance-suppliers": {
+      "module": false,
+      "plantedBooted": true,
+      "registrations": 40,
+      "routeTableEqualInOrder": true
+    },
+    "m2-auth-audit": {
+      "module": false,
+      "plantedBooted": true,
+      "registrations": 12,
+      "routeTableEqualInOrder": true
+    },
+    "m2-accounting": {
+      "module": false,
+      "plantedBooted": true,
+      "registrations": 27,
+      "routeTableEqualInOrder": true
+    },
+    "m2-core-admin-module": {
+      "module": true,
+      "plantedBooted": false,
+      "plantedExitCode": 2,
+      "refusedByName": "[harness:postgresql] REFUSING TO SERVE: harness lane m2-core-admin-module cannot load its routers (scripts/postgres-boot/lanes/): Cannot find module '@/routes/admin/unit/UnitCompany.Routes'"
+    },
+    "m2-core-admin-rest": {
+      "module": false,
+      "plantedBooted": true,
+      "registrations": 49,
+      "routeTableEqualInOrder": true
+    },
+    "m2-financial-admin": {
+      "module": false,
+      "plantedBooted": true,
+      "registrations": 63,
+      "routeTableEqualInOrder": true
+    },
+    "m2-financial-manager": {
+      "module": false,
+      "plantedBooted": true,
+      "registrations": 63,
+      "routeTableEqualInOrder": true
+    },
+    "m2-admin-reports": {
+      "module": false,
+      "plantedBooted": true,
+      "registrations": 23,
+      "routeTableEqualInOrder": true
+    },
+    "m2-reports-manager": {
+      "module": false,
+      "plantedBooted": true,
+      "registrations": 23,
+      "routeTableEqualInOrder": true
+    },
+    "m2-hrm-branches-module": {
+      "module": true,
+      "plantedBooted": false,
+      "plantedExitCode": 2,
+      "refusedByName": "[harness:postgresql] REFUSING TO SERVE: harness lane m2-hrm-branches-module cannot load its routers (scripts/postgres-boot/lanes/): Cannot find module '@/routes/admin/branch/Branch.Routes'"
+    },
+    "m2-hrm-branches-rest": {
+      "module": false,
+      "plantedBooted": true,
+      "registrations": 56,
+      "routeTableEqualInOrder": true
+    },
+    "m2-pos": {
+      "module": false,
+      "plantedBooted": true,
+      "registrations": 48,
+      "routeTableEqualInOrder": true
+    }
+  }
+}
