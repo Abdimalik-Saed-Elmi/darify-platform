@@ -25,6 +25,8 @@ import {
 import type { JournalLineInput, JournalSourceType } from "./posting-plans";
 import { businessDayKey } from "@/utils/business-timezone";
 import { nullOrUnsetArms } from "@/utils/mongo-filters";
+import { exactSum } from "@/utils/exact-sum";
+import { usePostgres } from "@/lib/db-provider";
 import { companyTimeZone } from "@/areas/platform/company-time-zone";
 
 /**
@@ -744,21 +746,45 @@ export async function getLedgerTotals(
   companyId: string,
   options: { from?: Date; asOf?: Date; ledgerAccountIds?: string[]; bookRef?: string } = {},
 ): Promise<Map<string, LedgerTotals>> {
+  const where: Prisma.JournalLineWhereInput = {
+    companyId,
+    ...(options.bookRef ? { bookRef: options.bookRef } : COMPANY_BOOK),
+    ...(options.asOf || options.from
+      ? {
+          date: {
+            ...(options.from ? { gte: options.from } : {}),
+            ...(options.asOf ? { lte: options.asOf } : {}),
+          },
+        }
+      : {}),
+    ...(options.ledgerAccountIds ? { ledgerAccountId: { in: options.ledgerAccountIds } } : {}),
+  };
+  if (usePostgres) {
+    /*
+     * TICKET 92: PostgreSQL's SUM(float8) adds the Float amounts left to right in whatever order its
+     * scan meets the rows, so the same lines total a few ulps apart from one build to the next
+     * (measured: two from-nothing builds of one fixture disagreed on the chart's totals), and
+     * Prisma hands an aggregate back rounded to 16 significant digits on top. The lines are read
+     * and summed exactly here instead (exactSum), so PostgreSQL's total no longer depends on the
+     * scan order. MongoDB's $sum is NOT always the exact sum (it missed it in 67 of 1,600 random
+     * cent groups, by at most a fraction of a cent: scripts/m2/measure-92-mongo-sum-is-not-exact.mjs);
+     * it matched on all 62 totals of the shared fixture only. A residual 1-ulp A/B difference on
+     * small account groups is therefore possible - a loud false alarm, never a cent. Cost: one row
+     * per journal line crosses the wire per call; ticket 94 owns it.
+     */
+    const lines = await db.journalLine.findMany({ where, select: { ledgerAccountId: true, debit: true, credit: true } });
+    const by = new Map<string, { debit: number[]; credit: number[] }>();
+    for (const l of lines) {
+      const t = by.get(l.ledgerAccountId) ?? { debit: [], credit: [] };
+      t.debit.push(l.debit);
+      t.credit.push(l.credit);
+      by.set(l.ledgerAccountId, t);
+    }
+    return new Map([...by].map(([id, t]) => [id, { debit: exactSum(t.debit), credit: exactSum(t.credit) }]));
+  }
   const rows = await db.journalLine.groupBy({
     by: ["ledgerAccountId"],
-    where: {
-      companyId,
-      ...(options.bookRef ? { bookRef: options.bookRef } : COMPANY_BOOK),
-      ...(options.asOf || options.from
-        ? {
-            date: {
-              ...(options.from ? { gte: options.from } : {}),
-              ...(options.asOf ? { lte: options.asOf } : {}),
-            },
-          }
-        : {}),
-      ...(options.ledgerAccountIds ? { ledgerAccountId: { in: options.ledgerAccountIds } } : {}),
-    },
+    where,
     _sum: { debit: true, credit: true },
   });
   return new Map(

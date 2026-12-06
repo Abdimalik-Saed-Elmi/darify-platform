@@ -1,0 +1,50 @@
+{
+  "verdict": "ORDER-UNMOVED-BY-THE-BACKFILL",
+  "sortKeys": [
+    "buildingId",
+    "floorNumber",
+    "unitNumber"
+  ],
+  "before": {
+    "units": 48,
+    "keys": {
+      "buildingId": {
+        "absent": 0,
+        "null": 0,
+        "set": 48
+      },
+      "floorNumber": {
+        "absent": 0,
+        "null": 0,
+        "set": 48
+      },
+      "unitNumber": {
+        "absent": 0,
+        "null": 0,
+        "set": 48
+      }
+    },
+    "tiedTriples": 0
+  },
+  "after": {
+    "units": 48,
+    "keys": {
+      "buildingId": {
+        "absent": 0,
+        "null": 0,
+        "set": 48
+      },
+      "floorNumber": {
+        "absent": 0,
+        "null": 0,
+        "set": 48
+      },
+      "unitNumber": {
+        "absent": 0,
+        "null": 0,
+        "set": 48
+      }
+    },
+    "tiedTriples": 0
+  }
+}

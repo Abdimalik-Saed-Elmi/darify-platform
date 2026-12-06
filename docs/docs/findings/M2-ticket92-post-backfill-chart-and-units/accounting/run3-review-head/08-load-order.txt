@@ -1,0 +1,2 @@
+# 53 models, 192 resolved edges checked (declared relations + declared opaque ids)
+# PROVE-LOAD-ORDER-PASS: every resolved edge points at an earlier model.

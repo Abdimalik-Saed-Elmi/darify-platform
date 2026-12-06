@@ -19,7 +19,15 @@
 #
 #   bash apps/api/scripts/m2/retake-core-admin.sh <outdir> [step ...]
 #
-# Steps: mongod replset dropdbs source pgdb ddl lane serve compare drift stop
+# Steps: mongod replset dropdbs source plant pgdb ddl lane serve compare drift stop
+#
+# TICKET 92: `plant` IS A DEFAULT STEP. expected-differences-core-admin.json was RECORDED by ticket 69
+# on a build carrying plant-building-less-unit.mjs (T69_PLANT_OWNERSHIP=1), and ticket 69 ran that
+# plant from a wrapper beside its evidence, not from this driver. The ticket-78 post-backfill wave ran
+# this driver as it stood, so it built the lane WITHOUT the plant and every one of the 33 order classes
+# on GET /api/v1/admin/units came back with exactly the membersSha it had BEFORE ticket 69 re-recorded
+# it (measured: docs/docs/findings/M2-ticket92-post-backfill-chart-and-units/units/). A driver that
+# can be run without the state its declarations were recorded on is the defect; the step is now here.
 #
 # ONE COMPARATOR PASS PER FROM-NOTHING RETAKE, as the branch ran it (its retake-core-admin.sh:30): the
 # lane's reads WRITE (93 UnitEvent rows on PostgreSQL in one pass, the declared drift), so a second pass
@@ -40,7 +48,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 API="$(cd "$HERE/../.." && pwd)"
 OUT="${1:?usage: retake-core-admin.sh <outdir> [step ...]}"
 shift || true
-STEPS="${*:-mongod replset dropdbs source pgdb ddl lane serve compare drift stop}"
+STEPS="${*:-mongod replset dropdbs source plant pgdb ddl lane serve compare drift stop}"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 
@@ -133,6 +141,14 @@ if has source; then
   rc=$?
   [ "$rc" -eq 0 ] || fail "the source copy did not land for every collection (exit $rc); see $OUT/04-source-copy.txt"
   say "source copied: $(grep -c 'landed$' "$OUT/04-source-copy.txt") collection(s) landed"
+fi
+
+# -- 2b. ticket 69's building-less Unit, planted in the LANE COPY (ticket 92: a default step) -----
+if has plant; then
+  T69_PLANT_OWNERSHIP=1 node "$(winpath "$HERE/plant-building-less-unit.mjs")" > "$OUT/04c-plant-building-less-unit.json" 2>&1
+  rc=$?
+  [ "$rc" -eq 0 ] || { [ "$rc" -eq 2 ] && cannot "the plant could not answer (exit 2); see $OUT/04c-plant-building-less-unit.json"; fail "the plant did not land (exit $rc); see $OUT/04c-plant-building-less-unit.json"; }
+  say "plant: ticket 69's building-less Unit landed in $M2_LANE_MONGO_SRC_DB (exit 0)"
 fi
 
 # -- 3. PostgreSQL from empty, then the committed baseline and the raw DDL ----------------------

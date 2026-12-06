@@ -1,0 +1,15 @@
+Ticket 92 - the chart measurements, as run (credentials redacted). Resources: mongod 27491 (replSet t92ac),
+harness 4891/4892, PostgreSQL database t92_accounting_pg in the sukaan-pg container; all freed afterwards.
+
+# build A: the UNFIXED code, the lane's own steps, then one comparator pass
+P66_MONGO_PORT=27491 P66_REPLSET=t92ac P66_DBPATH=C:/dev/t92-dbs/acct-measure P66_PG_DB=t92_accounting_pg \
+P66_HARNESS_MONGO_PORT=4891 P66_HARNESS_PG_PORT=4892 \
+  bash scripts/m2/retake-accounting.sh <out> mongod replset dropdbs source pgdb ddl lane readback serve
+  ... same env ... bash scripts/m2/retake-accounting.sh <out> compare      -> exit 1, build-A-unfixed-comparator-report.json
+node scripts/m2/measure-92-chart-summation.mjs --mongo=mongodb://127.0.0.1:27491 --mongo-db=m2_p66_accounting_mongo \
+  --pg=postgresql://***:***@localhost:5432/t92_accounting_pg                -> exit 0, summation-build-A.json
+
+# build B: the FIXED code, the two chart classes retired
+  ... same steps on C:/dev/t92-dbs/acct-plant ... compare                    -> exit 0, build-B-fixed-clean-comparator-report.json
+docker exec -i sukaan-pg psql -U *** -d t92_accounting_pg < plant-one-cent/plant.sql
+  ... compare                                                                -> exit 1, plant-one-cent/comparator-report.json

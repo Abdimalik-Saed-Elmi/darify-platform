@@ -1,0 +1,27 @@
+comparator run 1 exit code: 1
+      left 0 | right -0.01
+  GET /api/v1/admin/accounting/reports/trial-balance | trial balance, dates given (?asOf=2026-11-30) | /data/balanced
+      left true | right false
+  GET /api/v1/admin/accounting/reports/trial-balance | trial balance, dates given (?asOf=2026-11-30) | /data/difference
+      left 0 | right -0.01
+  GET /api/v1/admin/accounting/reports/trial-balance | trial balance, dates given (?asOf=2026-11-30) | /data/rows/4/debit
+      left 4812.3 | right 4812.29
+  GET /api/v1/admin/accounting/reports/trial-balance | trial balance, dates given (?asOf=2026-11-30) | /data/rows/4/totalCredit
+      left 60882.3 | right 60882.31
+  GET /api/v1/admin/accounting/reports/trial-balance | trial balance, dates given (?asOf=2026-11-30) | /data/totals/debit
+      left 93419.8 | right 93419.79
+  GET /api/v1/admin/accounting/reports/trial-balance | trial balance, the handler's default dates as of 26 Nov 2026, pinned (?asOf=2026-11-26) | /data/balanced
+      left true | right false
+  GET /api/v1/admin/accounting/reports/trial-balance | trial balance, the handler's default dates as of 26 Nov 2026, pinned (?asOf=2026-11-26) | /data/difference
+      left 0 | right -0.01
+  GET /api/v1/admin/accounting/reports/trial-balance | trial balance, the handler's default dates as of 26 Nov 2026, pinned (?asOf=2026-11-26) | /data/rows/4/debit
+      left 4812.3 | right 4812.29
+  GET /api/v1/admin/accounting/reports/trial-balance | trial balance, the handler's default dates as of 26 Nov 2026, pinned (?asOf=2026-11-26) | /data/rows/4/totalCredit
+      left 60882.3 | right 60882.31
+  GET /api/v1/admin/accounting/reports/trial-balance | trial balance, the handler's default dates as of 26 Nov 2026, pinned (?asOf=2026-11-26) | /data/totals/debit
+      left 93419.8 | right 93419.79
+
+coverage: PASS (0 read route(s) with no comparison, 0 plan(s) for a route not served)
+A/B comparator verdict: FAIL (185 undeclared, 0 stale, 0 changed, 0 unhashed, 0 class(es) moved, 0 stale class(es), 0 uncompared route(s), 0 stale rule(s))
+exit code: 1  (the report's verdict field says FAIL; the two channels agree by construction and the gate asserts it)
+comparator run 1: FAIL and exit 1 - the channels agree
