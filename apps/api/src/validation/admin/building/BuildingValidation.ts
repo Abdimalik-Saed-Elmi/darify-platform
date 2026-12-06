@@ -286,14 +286,24 @@ export const unitUpdateSchema = z
     message: "At least one field is required",
   });
 
+/**
+ * Issue #117 (owner ruling 6 Dec 2026): a facility name is at most 200 characters, counted after
+ * trimming, on every door that writes it (create, bulk create, update) - the name Facility's
+ * (company_id, name) unique index holds. A 3,005-character name answered 201 on MongoDB and 500 on
+ * PostgreSQL (a btree entry is capped near 2,704 bytes); the cap is a deliberate, recorded product
+ * change, the same on the live Express app (docs/docs/findings/ISSUE-117-name-cap/LIVE-PATCH.md).
+ */
+export const FACILITY_NAME_MAX = 200;
+export const FACILITY_NAME_TOO_LONG = `Name must be ${FACILITY_NAME_MAX} characters or fewer`;
+
 export const facilityCreateSchema = z.object({
-  name: z.string().trim().min(1, "Name is required"),
+  name: z.string().trim().min(1, "Name is required").max(FACILITY_NAME_MAX, FACILITY_NAME_TOO_LONG),
   description: optionalTrimmed,
 });
 
 export const facilityUpdateSchema = z
   .object({
-    name: z.string().trim().min(1).optional(),
+    name: z.string().trim().min(1).max(FACILITY_NAME_MAX, FACILITY_NAME_TOO_LONG).optional(),
     description: optionalTrimmed,
     isActive: z.boolean().optional(),
   })
@@ -312,7 +322,7 @@ export const facilityListQuerySchema = z.object({
 export const facilityCompanyCreateSchema = facilityCreateSchema;
 
 const facilityBulkItemSchema = z.object({
-  name: z.string().trim().min(1, "Name is required"),
+  name: z.string().trim().min(1, "Name is required").max(FACILITY_NAME_MAX, FACILITY_NAME_TOO_LONG),
   description: optionalTrimmed,
 });
 
