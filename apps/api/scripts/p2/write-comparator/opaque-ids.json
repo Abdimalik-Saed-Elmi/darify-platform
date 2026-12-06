@@ -1,0 +1,20 @@
+{
+  "note": "P2-02 (issue #100) p2-core-writes: every id column of this lane's model set that NO relation backs, declared BY HAND (fixture-lane.ts refuses an undeclared one). A model name = translated to that model's PostgreSQL id; null = outside the fixture, nulled and counted; '(any row of the fixture, by its id)' = polymorphic. Taken unchanged from m2-global-platform's declarations (scripts/m2/global-platform-opaque-ids.json) for the columns this set shares, except Building.addressId, which is null here because Address is not loaded (it is hidden from responses by FROZEN_RESPONSE_OMIT, and no compared write reads it). PlatformIntegrationSettings smsSenderId, whatsappPhoneNumberId, whatsappBusinessAccountId, whatsappWebClientId and apiUserId are provider-side identifiers (a sender name, WhatsApp/WaafiPay account ids), not references to a row: carried unchanged.",
+  "columns": {
+    "Building.propertyId": null,
+    "Building.addressId": null,
+    "SubscriptionPlanVersion.createdById": "User",
+    "AuditLog.entityId": "(any row of the fixture, by its id)",
+    "AuditLog.userId": "User",
+    "AuditLog.companyId": "Company",
+    "Facility.companyId": "Company",
+    "PlatformIntegrationSettings.smsSenderId": "(not a reference to a row)",
+    "PlatformIntegrationSettings.whatsappPhoneNumberId": "(not a reference to a row)",
+    "PlatformIntegrationSettings.whatsappBusinessAccountId": "(not a reference to a row)",
+    "PlatformIntegrationSettings.whatsappWebClientId": "(not a reference to a row)",
+    "PlatformIntegrationSettings.apiUserId": "(not a reference to a row)"
+  },
+  "backfill": {
+    "Company.currentMembershipId": "CompanyMembership"
+  }
+}
