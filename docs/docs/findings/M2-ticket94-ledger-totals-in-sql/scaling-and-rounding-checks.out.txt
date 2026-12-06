@@ -1,0 +1,15 @@
+p2_bad|count
+0|972
+(1 row)
+p5_bad|count
+0|1074
+(1 row)
+half_bad
+0
+(1 row)
+?column?
+t
+(1 row)
+tie_to_even_down|tie_to_even_up|above_half_up|min_subnormal_nonzero
+t|t|t|t
+(1 row)

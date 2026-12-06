@@ -25,7 +25,6 @@ import {
 import type { JournalLineInput, JournalSourceType } from "./posting-plans";
 import { businessDayKey } from "@/utils/business-timezone";
 import { nullOrUnsetArms } from "@/utils/mongo-filters";
-import { exactSum } from "@/utils/exact-sum";
 import { usePostgres } from "@/lib/db-provider";
 import { companyTimeZone } from "@/areas/platform/company-time-zone";
 
@@ -759,29 +758,7 @@ export async function getLedgerTotals(
       : {}),
     ...(options.ledgerAccountIds ? { ledgerAccountId: { in: options.ledgerAccountIds } } : {}),
   };
-  if (usePostgres) {
-    /*
-     * TICKET 92: PostgreSQL's SUM(float8) adds the Float amounts left to right in whatever order its
-     * scan meets the rows, so the same lines total a few ulps apart from one build to the next
-     * (measured: two from-nothing builds of one fixture disagreed on the chart's totals), and
-     * Prisma hands an aggregate back rounded to 16 significant digits on top. The lines are read
-     * and summed exactly here instead (exactSum), so PostgreSQL's total no longer depends on the
-     * scan order. MongoDB's $sum is NOT always the exact sum (it missed it in 67 of 1,600 random
-     * cent groups, by at most a fraction of a cent: scripts/m2/measure-92-mongo-sum-is-not-exact.mjs);
-     * it matched on all 62 totals of the shared fixture only. A residual 1-ulp A/B difference on
-     * small account groups is therefore possible - a loud false alarm, never a cent. Cost: one row
-     * per journal line crosses the wire per call; ticket 94 owns it.
-     */
-    const lines = await db.journalLine.findMany({ where, select: { ledgerAccountId: true, debit: true, credit: true } });
-    const by = new Map<string, { debit: number[]; credit: number[] }>();
-    for (const l of lines) {
-      const t = by.get(l.ledgerAccountId) ?? { debit: [], credit: [] };
-      t.debit.push(l.debit);
-      t.credit.push(l.credit);
-      by.set(l.ledgerAccountId, t);
-    }
-    return new Map([...by].map(([id, t]) => [id, { debit: exactSum(t.debit), credit: exactSum(t.credit) }]));
-  }
+  if (usePostgres) return ledgerTotalsOnPostgres(db, companyId, options);
   const rows = await db.journalLine.groupBy({
     by: ["ledgerAccountId"],
     where,
@@ -790,4 +767,108 @@ export async function getLedgerTotals(
   return new Map(
     rows.map((r) => [r.ledgerAccountId, { debit: r._sum?.debit ?? 0, credit: r._sum?.credit ?? 0 }]),
   );
+}
+
+/**
+ * TICKETS 92 AND 94: `getLedgerTotals` on PostgreSQL. ONE ROW PER LEDGER ACCOUNT crosses the wire, and
+ * each total is exactly `exactSum` (src/utils/exact-sum.ts) of the same lines, bit for bit.
+ *
+ * Why not `SUM(debit)`: PostgreSQL's SUM(float8) adds left to right in whatever order its scan meets
+ * the rows, so one fixture totals a few ulps apart from one build to the next (ticket 92, measured).
+ * Why not `SUM(debit::numeric)`: PostgreSQL 16's float8 -> numeric cast keeps 15 significant digits
+ * (0.30000000000000004 -> 0.3, 1e16+2 -> 1e16), so that is the sum of rounded DECIMALS, not of the
+ * stored doubles; it differs from exactSum (0.1 + 0.2: 0.3 against 0.30000000000000004) and can lose
+ * whole units above 1e15. Measured: scripts/m2/measure-94-ledger-totals-in-sql.ts.
+ *
+ * What it does instead: every stored double IS exactly sign * m * 2^e with an integer m < 2^53. The
+ * statement reads m and e from the IEEE-754 bits (float8send), adds the m's EXACTLY per (account,
+ * side, e) as bigint -> numeric, scales each group by 2^e EXACTLY in numeric (2^e, or 5^-e * 10^e when
+ * e < 0: both exact, measured for every e a double can have), adds the groups exactly, and converts
+ * that exact numeric to float8 once. numeric -> float8 goes through the full decimal text and strtod,
+ * which rounds correctly, ties to even (measured, with half-way cases). The double comes back as its
+ * 8 bytes (float8send), so no text formatting or extra_float_digits setting can round it again.
+ *
+ * Refusals match exactSum's: a NaN or infinite line is reported and refused here; a total too large
+ * for a double makes PostgreSQL raise "value out of range", and the call throws.
+ */
+async function ledgerTotalsOnPostgres(
+  db: Db,
+  companyId: string,
+  options: { from?: Date; asOf?: Date; ledgerAccountIds?: string[]; bookRef?: string },
+): Promise<Map<string, LedgerTotals>> {
+  // The same window getLedgerTotals' `where` states for Prisma. Dates bind as their UTC wall clock
+  // against the TIMESTAMP(3) column, which is how Prisma itself writes and compares a DateTime. The
+  // statement is text with bound parameters ($n), never interpolated values: a nested Prisma.sql is
+  // not usable here, because the PostgreSQL client is a second generated client whose runtime does not
+  // recognise the first one's Sql objects (measured: it bound the fragment as a jsonb parameter).
+  const values: unknown[] = [companyId];
+  const bind = (v: unknown, cast = "") => `$${values.push(v)}${cast}`;
+  const filters = [`company_id = $1`];
+  filters.push(options.bookRef ? `book_ref = ${bind(options.bookRef)}` : `book_ref IS NULL`);
+  if (options.from) filters.push(`"date" >= ${bind(options.from.toISOString(), "::timestamp(3)")}`);
+  if (options.asOf) filters.push(`"date" <= ${bind(options.asOf.toISOString(), "::timestamp(3)")}`);
+  if (options.ledgerAccountIds) filters.push(`ledger_account_id = ANY(${bind(options.ledgerAccountIds, "::text[]")})`);
+  // Db is typed from the MongoDB client, which has no SQL; on PostgreSQL the client is the second
+  // generated client (lib/prisma.ts), and $queryRawUnsafe is its own.
+  const sql = db as unknown as { $queryRawUnsafe: <T>(query: string, ...values: unknown[]) => Promise<T> };
+  const rows = await sql.$queryRawUnsafe<{ id: string; debit: Uint8Array | null; credit: Uint8Array | null; nonfinite: bigint }[]>(
+    `
+    -- One pass over the lines. OFFSET 0 keeps PostgreSQL from inlining q, which would decode each
+    -- double once per expression that uses it (measured 2.7x slower).
+    WITH q AS (
+      SELECT ledger_account_id AS a,
+             ('x' || encode(float8send(debit), 'hex'))::bit(64)::bigint AS bd,
+             ('x' || encode(float8send(credit), 'hex'))::bit(64)::bigint AS bc
+      FROM journal_line
+      WHERE ${filters.join(" AND ")}
+      OFFSET 0
+    ), grp AS (
+      -- Per account and biased exponent: the signed significands, added exactly (bigint -> numeric).
+      -- 2047 is the exponent of NaN and the infinities only, so a group there is a non-finite line.
+      SELECT a,
+             GROUPING((bd >> 52) & 2047) = 0 AS is_debit,
+             CASE WHEN GROUPING((bd >> 52) & 2047) = 0 THEN (bd >> 52) & 2047 ELSE (bc >> 52) & 2047 END AS er,
+             CASE WHEN GROUPING((bd >> 52) & 2047) = 0
+                  THEN SUM((CASE WHEN bd < 0 THEN -1 ELSE 1 END) * (CASE WHEN (bd >> 52) & 2047 = 0 THEN bd & 4503599627370495 ELSE (bd & 4503599627370495) | 4503599627370496 END))
+                  ELSE SUM((CASE WHEN bc < 0 THEN -1 ELSE 1 END) * (CASE WHEN (bc >> 52) & 2047 = 0 THEN bc & 4503599627370495 ELSE (bc & 4503599627370495) | 4503599627370496 END))
+             END AS m
+      FROM q
+      GROUP BY GROUPING SETS ((a, (bd >> 52) & 2047), (a, (bc >> 52) & 2047))
+    ), tot AS (
+      -- Each group scaled by 2^e exactly (e = er - 1075; -1074 for subnormals), then added exactly.
+      SELECT a, is_debit,
+             SUM(CASE WHEN er = 2047 THEN 0
+                      WHEN er = 0 THEN m * power(5::numeric, 1074) * 1e-1074
+                      WHEN er >= 1075 THEN m * power(2::numeric, er - 1075)
+                      ELSE m * power(5::numeric, 1075 - er) * ('1e' || (er - 1075)::text)::numeric END) AS t,
+             COUNT(*) FILTER (WHERE er = 2047) AS nonfinite
+      FROM grp GROUP BY 1, 2
+    )
+    SELECT a AS id,
+           float8send((MAX(t) FILTER (WHERE is_debit))::float8) AS debit,
+           float8send((MAX(t) FILTER (WHERE NOT is_debit))::float8) AS credit,
+           SUM(nonfinite)::bigint AS nonfinite
+    FROM tot
+    GROUP BY a
+    HAVING SUM(nonfinite) = 0
+    UNION ALL
+    SELECT a, NULL, NULL, SUM(nonfinite)::bigint FROM tot GROUP BY a HAVING SUM(nonfinite) > 0`,
+    ...values,
+  );
+  const out = new Map<string, LedgerTotals>();
+  for (const r of rows) {
+    if (Number(r.nonfinite) > 0 || !r.debit || !r.credit) {
+      throw new Error(`getLedgerTotals: Ledger Account ${r.id} has a journal line amount that is not a finite number (NaN or infinite)`);
+    }
+    out.set(r.id, { debit: float8FromBytes(r.debit), credit: float8FromBytes(r.credit) });
+  }
+  return out;
+}
+
+/** The double whose 8 big-endian IEEE-754 bytes (PostgreSQL's float8send) these are; -0 comes back as 0, as exactSum's does. */
+export function float8FromBytes(bytes: Uint8Array): number {
+  if (bytes.length !== 8) throw new Error(`float8FromBytes: expected 8 bytes, got ${bytes.length}`);
+  const x = new DataView(bytes.buffer, bytes.byteOffset, 8).getFloat64(0, false);
+  if (!Number.isFinite(x)) throw new Error(`float8FromBytes: ${x} is not a finite total`);
+  return x === 0 ? 0 : x;
 }

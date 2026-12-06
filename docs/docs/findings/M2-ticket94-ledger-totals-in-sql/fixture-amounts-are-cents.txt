@@ -1,0 +1,4 @@
+Read-only, on the run1 lane database t94_accounting_pg_r1 (the post-backfill fixture as loaded):
+SELECT count(*), count(*) FILTER (WHERE debit <> round(debit::numeric,2)::float8), count(*) FILTER (WHERE credit <> round(credit::numeric,2)::float8), count(DISTINCT ledger_account_id) FROM journal_line
+lines|debit_not_cents|credit_not_cents|accounts
+1399|0|0|31
