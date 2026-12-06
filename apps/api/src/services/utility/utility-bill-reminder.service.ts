@@ -458,6 +458,26 @@ async function deliverUtilityBillChannels(
   }
 
   for (const channel of input.channels) {
+    /*
+     * RE-READ BEFORE EVERY MESSAGE (ticket 90). The status check above ran against a read made
+     * before the templates, the SMS actor and the earlier channels - each an await in which the
+     * cancel route can land. Asking the database again immediately before each send shrinks the
+     * window in which a cancelled bill can still get a message to this one round trip plus the
+     * provider call; it cannot close it, because a message already handed to a provider cannot be
+     * recalled. The STATUS is protected completely, by the conditional write in
+     * `sendUtilityBillToTenant`, not by this.
+     */
+    if (!(await isUtilityBillStillDeliverable(input.billId, input.utilityCompanyId, input.mode))) {
+      for (const rest of input.channels.slice(results.length)) {
+        results.push({
+          channel: rest,
+          success: false,
+          error: "This bill was cancelled while it was being sent. Nothing more was sent.",
+        });
+      }
+      break;
+    }
+
     if (channel === "sms") {
       if (!context.channels.sms.configured) {
         results.push({
@@ -613,21 +633,73 @@ export async function sendUtilityBillReminder(
 
 export async function sendUtilityBillToTenant(
   input: SendUtilityBillInput,
-): Promise<{ results: ChannelSendResult[] }> {
+): Promise<{ results: ChannelSendResult[]; statusWritten: boolean }> {
   const { results } = await deliverUtilityBillChannels({
     ...input,
     mode: "send",
   });
 
+  let statusWritten = false;
   if (results.some((r) => r.success)) {
-    await prisma.utilityBill.update({
-      where: { id: input.billId },
-      data: {
-        status: "SENT",
-        sentAt: new Date(),
-      },
-    });
+    statusWritten = await markUtilityBillSentIfStillSendable(input.billId);
   }
 
-  return { results };
+  return { results, statusWritten };
+}
+
+/*
+ * ── TICKET 90: THE STATUS THAT WAS CHECKED GOES IN THE WHERE ─────────────────────────────────────
+ *
+ * The send checked DRAFT-or-SENT, then sent the messages, then wrote `status: SENT` BY ID. The cancel
+ * route writes `status: CANCELLED, isVoided: true` together, so a cancel landing in between was
+ * overwritten back to SENT while `isVoided` stayed true: a live bill the one-live-bill index (ticket
+ * 81, filter `isVoided: false`) does not cover. Measured red on a real mongod before this change:
+ * `{ status: 'SENT', isVoided: true }`.
+ *
+ * So the write carries its own precondition, the house pattern `markUtilityBillPaid` already uses:
+ * `updateMany` with the state in the `where`, and a count of 0 means the cancel won and nothing is
+ * written. There is no window left: Mongo applies the filter and the update to one document
+ * atomically, and so does PostgreSQL.
+ *
+ * THE WHERE NAMES THE STATUS AND NOT `isVoided`, and that was measured, not assumed. A legacy bill may
+ * have no `isVoided` at all, and the owner's ruling is that a missing field and an explicit null are
+ * the same thing - not set, so not voided. On a real mongod (this file's mongo test) Prisma's
+ * `isVoided: false`, `isVoided: { not: true }` and `NOT: { isVoided: true }` ALL skip a document that
+ * lacks the field, and `isSet` is refused on a required field - so any `isVoided` arm in this where
+ * would refuse to send every legacy bill. The status is enough to close the race: the ONLY writer that
+ * sets `isVoided: true` is the cancel route, and it writes `status: CANCELLED` in the same atomic
+ * update, so a bill still DRAFT or SENT was not cancelled. This write never touches `isVoided`, so it
+ * cannot make the pair disagree: it can only turn a not-voided DRAFT/SENT bill into a not-voided SENT
+ * one.
+ *
+ * The write does not set `isVoided: false` either. That would pull a legacy row into the partial
+ * unique index, and a pre-existing duplicate for its unit and period would then fail an ordinary send.
+ */
+const SENDABLE_STATUSES = ["DRAFT", "SENT"] as const;
+
+export async function markUtilityBillSentIfStillSendable(billId: string): Promise<boolean> {
+  const claimed = await prisma.utilityBill.updateMany({
+    where: {
+      id: billId,
+      status: { in: [...SENDABLE_STATUSES] },
+    },
+    data: { status: "SENT", sentAt: new Date() },
+  });
+  return claimed.count === 1;
+}
+
+async function isUtilityBillStillDeliverable(
+  billId: string,
+  utilityCompanyId: string,
+  mode: "send" | "reminder",
+): Promise<boolean> {
+  const bill = await prisma.utilityBill.findFirst({
+    where: {
+      id: billId,
+      utilityCompanyId,
+      status: { in: mode === "reminder" ? ["SENT"] : [...SENDABLE_STATUSES] },
+    },
+    select: { id: true },
+  });
+  return bill !== null;
 }
