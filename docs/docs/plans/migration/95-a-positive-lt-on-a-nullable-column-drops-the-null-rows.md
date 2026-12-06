@@ -136,20 +136,31 @@ tests (`vitest-*-tiebreak*.json`). `sweep-missing-relation-sorts.mjs` PASS on th
 
 ## Lanes
 
-The seam change moves no fixture answer (above), so no lane is re-run for it. The tie-break moves the
-two bounded PostgreSQL reads, so the two lanes that carry them were built from nothing twice each, from
-this branch, on this ticket's own resources (mongod 27961-27964, harness 4961-4968, PostgreSQL `t95_*`),
-with ticket 69's plant (wrappers in `how/`, copied from ticket 70's with only the paths changed). Verdicts
-read from each report's own `verdict` field and the drivers' exit codes.
+The seam change moves no fixture answer (above), so no lane is re-run for it. The tie-break changes two
+bounded PostgreSQL reads, and each is carried by different lanes:
 
-| Lane | Run 1 | Run 2 | Stability (`compare-two-reports.mjs`) |
+- `OwnerProfileController.listOwnerUnits` (`GET /admin|manager/owners/:ownerId/units`): m2-core-admin
+  (admin) and m2-core-manager (manager).
+- `UnitAssignmentController.listUnitAssignments` (`GET /admin|manager/unit-assignments`, unit-centric):
+  m2-tenancy-people only. (The first version of this paragraph said core-admin and core-manager carry
+  both reads; they carry only the first. The review caught it, and tenancy-people was then run.)
+
+Each of the three lanes was built from nothing twice, from this branch, on this ticket's own resources
+(mongod 27961-27964 and 27971-27972, harness 4961-4968 and 4971-4974, PostgreSQL `t95_*`), each with its
+ticket-69/70 plant (wrappers in `how/`, copied from ticket 70's with only the paths changed;
+tenancy-people uses ticket 68's plant between `source` and `pgdb`, as ticket 70 ran it). Verdicts were
+read from each report's own `verdict` and `judgement` fields and the drivers' exit codes.
+
+| Lane (read it carries) | Run 1 | Run 2 | Stability (`compare-two-reports.mjs`) |
 |---|---|---|---|
-| m2-core-admin (`run-post-backfill-wave.sh retake-core-admin.sh`) | exit 0, PASS, 0 undeclared, 0 stale, 511 comparisons | exit 0, PASS, same | exit 0, every URL and status identical |
-| m2-core-manager (`how/t95-run-core-manager.sh`) | exit 0, compare1 + compare2 PASS, 401 each, 0 undeclared, 0 stale | exit 0, same | exit 0 |
+| m2-core-admin (owners/:ownerId/units; `run-post-backfill-wave.sh retake-core-admin.sh`) | exit 0, PASS, 0 undeclared, 0 stale, 511 comparisons | exit 0, PASS, same | exit 0, every URL and status identical |
+| m2-core-manager (owners/:ownerId/units; `how/t95-run-core-manager.sh`) | exit 0, compare1 + compare2 PASS, 401 each, 0 undeclared, 0 stale | exit 0, same | exit 0 |
+| m2-tenancy-people (unit-assignments; `how/t95-run-tenancy-people.sh`) | exit 0, comparator runs 1 and 2 PASS, 418 each (18 unit-assignments requests), 0 undeclared, 0 stale, 0 changed | exit 0, same | exit 0, 546 declared differences identical by key and content sha |
 
-No declared tie class moved: 0 undeclared and 0 stale in all six comparator reports, so nothing was
-re-declared. Reports: `core-admin/run{1,2}/comparator-report-run1.json`,
-`core-manager/run{1,2}/compare{1,2}/comparator-report.json`.
+No declared tie class moved: 0 undeclared, 0 stale and 0 changed in all ten comparator reports, so
+nothing was re-declared. Reports: `core-admin/run{1,2}/comparator-report-run1.json`,
+`core-manager/run{1,2}/compare{1,2}/comparator-report.json`,
+`tenancy-people/run{1,2}/comparator-report-run{1,2}.json`.
 
 ## Coverage
 

@@ -1,2 +1,4 @@
 Teardown 6 Dec 2026: scratch mongods 27951 (probe), 27961-27964 (lanes) stopped; PostgreSQL t95_scratch, t95_ca1, t95_ca2, t95_cm1, t95_cm2 dropped; dbpaths under C:/dev/t95-dbs removed; no listener left on 27950-27999 or 4960-4969 (netstat).
 t95 databases left: 0
+
+Fix round (tenancy-people): mongods 27971 (pid 28024) and 27972 (pid 15056) stopped by the driver's own stop step on its own ports; harness 4971-4974 likewise; PostgreSQL t95_tp1, t95_tp2 dropped; dbpaths removed; no listener left on 27970-27979 or 4970-4979.
