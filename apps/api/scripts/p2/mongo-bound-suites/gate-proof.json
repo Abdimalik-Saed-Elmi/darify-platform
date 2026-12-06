@@ -85,12 +85,112 @@
       "asStated": true
     },
     {
+      "arm": "plant-joined-path",
+      "cwd": "",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "undecided",
+      "value": [
+        "scripts/p2/p204plant-joined.test.ts"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "plant-template-import",
+      "cwd": "",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "undecided",
+      "value": [
+        "src/areas/core/p204plant-template.test.ts"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "plant-joined-source-read",
+      "cwd": "",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "undecided",
+      "value": [
+        "src/architecture/p204plant-read.test.ts"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "plant-shell-sibling",
+      "cwd": "",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "undecided",
+      "value": [
+        "scripts/m2/p204plant-sibling.sh"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "plant-web-lib",
+      "cwd": "",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "undecided",
+      "value": [
+        "../../apps/web/lib/p204plant.test.ts"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "plant-vanish-with-entry",
+      "cwd": "",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "dropped",
+      "value": [
+        "src/controller/manager/manager-pm-scope.b17.test.ts: decided at HEAD, and its entry is gone - keep it with movedTo or noLongerReaches"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "plant-vanish-no-movedTo",
+      "cwd": "",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "vanished",
+      "value": [
+        "src/controller/manager/manager-pm-scope.b17.test.ts: deleted, and its entry names no existing movedTo (null) - a decided test never just disappears"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "plant-pinned-filler",
+      "cwd": "",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "badDecisions",
+      "value": [
+        "scripts/m2/retake-m1c.sh: keep-pinned without a structured \"pinned\" {lane, recording, generator}"
+      ],
+      "asStated": true
+    },
+    {
+      "arm": "plant-stays-own-lane",
+      "cwd": "",
+      "wantExit": 1,
+      "gotExit": 1,
+      "field": "badDecisions",
+      "value": [
+        "scripts/m2/retake-m1c.sh: \"stays\", but its own lane(s) m1c mount module routers"
+      ],
+      "asStated": true
+    },
+    {
       "arm": "plant-retire",
       "cwd": "",
       "wantExit": 1,
       "gotExit": 1,
       "field": "badDecisions",
       "value": [
+        "src/controller/admin/building/BuildingController.photo.test.ts: retire without coveredBy (the comparator scenario that expresses it)",
         "src/controller/admin/building/BuildingController.photo.test.ts: retired, but it imports the surface directly or names no module route - the comparator cannot express its assertions; it moves"
       ],
       "asStated": true
