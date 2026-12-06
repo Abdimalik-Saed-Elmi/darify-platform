@@ -1,0 +1,15 @@
+ref                                      reports verdicts   routes PASS-routes
+origin/fix/26-manager-tenant-documents     393    FAIL/PASS    452       452
+
+incremental contribution, lanes in PASS-route order:
+  +452 new  (452 in lane)  origin/fix/26-manager-tenant-documents
+
+DISTINCT routes in any committed report:       452
+DISTINCT routes in a committed PASS report:    452  (report-level; overcounts declared breakage)
+DISTINCT routes ANSWERING IDENTICALLY:         445  (statuses agree, and no 5xx, in some PASS report)
+  agreed only on a 5xx (excluded):             2  (faithfully broken - each needs an owner ruling, like PR #16)
+owner-ruled differences counted:               7  of 7 ruled (scripts/owner-ruled-differences.json; counts only with a committed PASS report)
+held on fix tickets (excluded):                0  of 0 listed (scripts/held-routes.json; declared sort semantics - enum/NULL/collation/no-total-order-under-paging, tickets 57/63/64/72)
+COVERED (identical + owner-ruled - held):      452  <- the coverage number
+counted by report-level PASS but never status-clean: 5
+sum of per-lane PASS counts (double-counted):  452

@@ -127,3 +127,14 @@ hold each retake's run-1 report, stability, harness identities, drift and verdic
 retakes: PASS. (`ten` and `rm` were retaken on the tree of 514f91f7; the later commit 05734757 moves only
 the POS refusal into a route guard and its fault branch, which neither lane reaches; `pos` and `fm` were
 retaken on 05734757.)
+
+**Coverage gate**, `node scripts/coverage-across-refs.mjs` in a fresh
+`git clone -c core.longpaths=true --single-branch --branch fix/26-manager-tenant-documents --no-tags`
+at 121d34fb: **COVERED 452** (`coverage-fresh-clone-121d34fb.txt`). The committed lane reports above are
+added evidence under their own paths; no earlier report was overwritten.
+
+**Full suite**, `node scripts/suite-shards.js --no-mongo --no-postgres` in `apps/api` at 05734757, after
+`npx prisma generate` for both schemas: `SUITE SHARDS: PASS, BUT NOT THE WHOLE SUITE - every shard green
+in both channels and every file present, BUT 30 declared mongo suite(s) ran nothing.` (The first run, at
+514f91f7, failed `architecture.test.ts` - shop importing pm - which is why the POS refusal became a route
+guard.)
